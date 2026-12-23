@@ -23,7 +23,7 @@ export const figmaMeta = {
       "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22038-22484",
       "source": "manual",
-      "status": "mapped",
+      "status": "verified",
       "isComponentSet": true,
       "codeDefaults": {
         "mode": "active",
@@ -193,7 +193,7 @@ In `focused`, pass `recent` (a list of strings) for the searches shown on focus 
 <tbody>
 <tr><td>Collapsed</td><td>An icon button named by the placeholder, with a tooltip. Only with <code>isCollapsible</code>.</td></tr>
 <tr><td>Rest</td><td>The placeholder shows.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, for keyboard focus only.</td></tr>
+<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the box, on a click as well as from the keyboard.</td></tr>
 <tr><td>Filled</td><td>The clear button appears after the text.</td></tr>
 <tr><td>Loading</td><td>A spinner replaces the search icon.</td></tr>
 <tr><td>Panel open</td><td>A panel under the field, only in <code>focused</code> mode. Recent searches while empty; grouped matches, See all and the optional action row once text is typed.</td></tr>
@@ -284,7 +284,7 @@ The clear action keeps its place at the end, and focusing the field reaches the 
 - **The collapsed icon button is named** by the same words, and its tooltip shows them.
 - **The scope filter has its own name**, "Search scope" unless `scopeLabel` says otherwise.
 - **Loading is announced** through the spinner's status text.
-- **Basic is a search box.** It keeps the search input's role and runs only on Enter.
+- **Active and basic are search boxes.** They keep the search input's role, and become a combobox when `suggestions` are passed. Basic runs only on Enter or on a chosen suggestion.
 - **Focused is a combobox.** The input reports `aria-expanded`, `aria-controls` and the row under the cursor through `aria-activedescendant`; focus stays in the input while arrow keys move the cursor.
 - **The panel is a listbox of options,** named "Suggestions" unless `panelLabel` says otherwise. Group headings label the rows under them.
 

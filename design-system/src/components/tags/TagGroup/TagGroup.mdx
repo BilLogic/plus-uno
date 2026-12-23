@@ -81,7 +81,7 @@ collapses, which edge it lines up on, and whether it is disabled.
 
 ## Behavior
 
-<ComponentExample of={TagGroupStories.CollapseMenu} title="Overflow menu" description={<>Pressing <code>+n</code> opens a menu of the hidden tags: Enter or Space opens it, Tab reaches the tags, Escape closes it.</>} />
+<ComponentExample of={TagGroupStories.CollapseMenu} title="Overflow menu" description={<>Pressing <code>+n</code> opens a menu of the hidden tags: Enter or Space opens it, the arrow keys move between the tags, Escape closes it.</>} />
 
 <ComponentExample of={TagGroupStories.CollapseWithSuggestions} title="Suggestions stay on the row" description={<>Suggestions are never counted into <code>+n</code> or put in its menu; they stay on the row after it.</>} />
 
@@ -202,7 +202,7 @@ at the end of the row, after the tags and `+n`.
 
 `overflow="collapse"` keeps one line and puts the rest behind `+n`, measured by the container's width: give the group a width to fit into, because a group that can grow shows everything. Use `maxVisible` only to show fewer than fit (`maxVisible={0}` puts every tag behind `+n`), and `+n` reserves room for the widest label at its digit count (`+88` when up to `99` tags are hidden).
 
-`Suggestion` children are offers, not values: they are not counted into `+n`, never appear in its menu and always sit after it. Their width comes off the row before tags are counted, so a group with suggestions shows fewer tags, not fewer suggestions. Pass `Suggestion`s as direct children; a custom wrapper must copy the marker (`MySuggestion.isSuggestion = Suggestion.isSuggestion`) or it is counted as a tag. In the `+n` menu, a selectable tag toggles (`aria-pressed`) with the menu staying open, a link tag navigates, a saving tag is a disabled, busy row, a read-only or removable tag is a static row, and remove is only offered on the row, never from the menu.
+`Suggestion` children are offers, not values: they are not counted into `+n`, never appear in its menu and always sit after it. Their width comes off the row before tags are counted, so a group with suggestions shows fewer tags, not fewer suggestions. Pass `Suggestion`s as direct children; a custom wrapper must copy the marker (`MySuggestion.isSuggestion = Suggestion.isSuggestion`) or it is counted as a tag. In the `+n` menu, a selectable tag is a checkbox row that toggles with the menu staying open, a link tag navigates, a saving tag is a disabled, busy row, a read-only or removable tag is a static row, and remove is only offered on the row, never from the menu.
 
 <DoDontPair
     doExample={<FigureStack width="narrow"><TagGroup label="Skills" overflow="collapse"><Tag color="blue">Lincoln Middle</Tag><Tag color="lime">Advocacy</Tag><Tag color="purple">Fractions</Tag><Tag color="magenta">Relationships</Tag><Tag color="teal">Roosevelt K-8</Tag></TagGroup></FigureStack>}
@@ -222,16 +222,20 @@ at the end of the row, after the tags and `+n`.
     dontCaption="End beside left-aligned text."
 />
 
-### Disable the whole group when read-only.
+### Leave the remove button off a group people only read.
 
-Pass `disabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.
+Tags nobody can change here keep their color and lose the ×, so they stay easy to read. When to show a value as read-only is on <a target="_top" href="./?path=/docs/patterns-states-read-only--docs">Read-only</a>.
 
 <DoDontPair
-    doExample={<TagGroup label="Focus areas" disabled><Tag color="blue" isRemovable onAfterRemoveAction={() => {}}>Lincoln Middle</Tag><Tag color="lime" isRemovable onAfterRemoveAction={() => {}}>Advocacy</Tag><Tag color="purple" isRemovable onAfterRemoveAction={() => {}}>Fractions</Tag><Tag color="magenta" isRemovable onAfterRemoveAction={() => {}}>Relationships</Tag><Tag color="teal" isRemovable onAfterRemoveAction={() => {}}>Roosevelt K-8</Tag></TagGroup>}
-    doCaption="The whole group disabled."
-    dontExample={<TagGroup label="Focus areas"><Tag color="blue" isRemovable onAfterRemoveAction={() => {}}>Lincoln Middle</Tag><Tag color="lime" isRemovable onAfterRemoveAction={() => {}}>Advocacy</Tag><Tag color="purple" isRemovable onAfterRemoveAction={() => {}}>Fractions</Tag><Tag color="magenta" isRemovable onAfterRemoveAction={() => {}}>Relationships</Tag><Tag color="teal" isRemovable onAfterRemoveAction={() => {}}>Roosevelt K-8</Tag></TagGroup>}
-    dontCaption="A read-only group that looks editable."
+    doExample={<TagGroup label="Focus areas"><Tag color="blue">Lincoln Middle</Tag><Tag color="lime">Advocacy</Tag><Tag color="purple">Fractions</Tag><Tag color="magenta">Relationships</Tag><Tag color="teal">Roosevelt K-8</Tag></TagGroup>}
+    doCaption="Tags people only read: full color and no ×."
+    dontExample={<TagGroup label="Focus areas" disabled><Tag color="blue">Lincoln Middle</Tag><Tag color="lime">Advocacy</Tag><Tag color="purple">Fractions</Tag><Tag color="magenta">Relationships</Tag><Tag color="teal">Roosevelt K-8</Tag></TagGroup>}
+    dontCaption="The same tags disabled: faded, and hard to read."
 />
+
+### Disable the whole group, never one tag.
+
+`disabled` on the group reaches every `Tag` and `Suggestion` inside, so a group that waits for something else on the screen waits as one. When to disable is on <a target="_top" href="./?path=/docs/patterns-states-disabled--docs">Disabled</a>.
 
 ### Let the group own the gap.
 
@@ -264,7 +268,7 @@ Pass `disabled` on the group so every `Tag` and `Suggestion` inside follows as a
 - **Hidden tags leave the list.** Collapsed tags stay out of the tab order and list count until the `+n` menu opens.
 - **Suggestions stay reachable.** They are never behind `+n`, so a keyboard user reaches them on the row after `+n`.
 - **Disabled is announced per tag.** A selectable tag, a Suggestion and `+n` are native disabled buttons; every other tag is a plain span that carries visually hidden text and reads as "Science, disabled". Nothing in a disabled group takes focus.
-- **`+n` announces its count and menu state.** Its name starts with what it shows ("+3 more tags", "+1 more tag"). Enter or Space opens the menu, Tab reaches each interactive item inside, and Escape returns focus to `+n`. Selectable tags toggle in place (`aria-pressed`), links keep their `href`, and remove stays on the row.
+- **`+n` announces its count and menu state.** Its name starts with what it shows ("+3 more tags", "+1 more tag"). Enter or Space opens the menu, the arrow keys move between its rows, and Escape returns focus to `+n`; Tab closes the menu and moves on. Selectable tags toggle in place as checkbox rows (`aria-checked`), links keep their `href`, and remove stays on the row.
 
 </div>
 

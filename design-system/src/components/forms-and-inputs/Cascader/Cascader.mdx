@@ -26,7 +26,7 @@ export const figmaMeta = {
       "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20075-4669",
       "source": "manual",
-      "status": "mapped",
+      "status": "verified",
       "isComponentSet": true,
       "codeDefaults": {
         "spacing": "default"
@@ -182,7 +182,7 @@ Use `Cascader` when a single path through a hierarchy is chosen one level at a t
 <tr><td>Side padding</td><td><code>--pad-x-md</code>.</td></tr>
 <tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
 <tr><td>Label and caption</td><td><code>--body-sm</code>; label <code>--ds-text</code>, caption <code>--ds-text-subtle</code>, error <code>--ds-text-danger</code>.</td></tr>
-<tr><td>Menu</td><td><code>--ds-surface-overlay</code> with a <code>--ds-border</code> edge, <code>--popup-radius</code> and <code>--ds-shadow-overlay</code>.</td></tr>
+<tr><td>Menu</td><td><code>--ds-surface-overlay</code>, <code>--popup-radius</code> and <code>--ds-shadow-overlay</code>. No visible edge.</td></tr>
 <tr><td>Column rule</td><td><code>--border-width-default</code> in <code>--ds-border</code> between columns.</td></tr>
 <tr><td>Option</td><td><code>--control-md</code> high; hovered <code>--ds-background-neutral-subtle-hovered</code>, chosen <code>--ds-background-selected</code> with <code>--ds-text-selected</code>.</td></tr>
 </tbody>
@@ -262,8 +262,7 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
 - **The field states the full path**, not just the deepest choice, so its
   accessible value matches what's visibly shown.
 - **Without a visible label, name the field explicitly** with `aria-label`
-  or `aria-labelledby`. The first column takes the same name,
-  and an agent finds one entry by it: the field.
+  or `aria-labelledby`. The first column takes the same name.
 - **Keyboard:** Down, Enter or Space on the field opens it; Up, Down, Home, End
   and typing a letter move in a column; Right or Enter opens the next column;
   Left goes back; Enter or Space picks; Tab moves between columns; Escape
@@ -278,9 +277,6 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   outside, Tab or scrolling away before finishing a choice restores the last
   complete choice (or the empty placeholder). `onValueChange` is not
   called for it.
-- **Agents:** an agent can read the path, the options and whether it is open
-  while the field is closed, and can open, close and set it. If the person is
-  using another control, focus stays there.
 
 </div>
 

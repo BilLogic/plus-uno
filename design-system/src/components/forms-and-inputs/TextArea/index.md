@@ -81,7 +81,7 @@ Don't: Disabled dims a value people need to read.
 
 ### Let a `TextArea` note longer than its rows wrap and scroll inside the field. {#let-a-textarea-note-longer-than-its-rows-wrap-and-scroll-inside-the-field}
 
-The field keeps its width, grows to 10 lines, then scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The field keeps its width and grows with the text to its tallest, given under Parts, then scrolls. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
@@ -97,10 +97,10 @@ The field keeps its width, grows to 10 lines, then scrolls. See [Overflow](?path
 
 ## Related
 
-- Asking an assistant instead of filling a field? See also [Prompt input](?path=/docs/ai-ui-components-prompt-input--docs).
+- [Prompt input](?path=/docs/ai-ui-components-prompt-input--docs): use when a person asks an assistant instead of filling a field.
 - `TextField`: use when collecting a single line of text.
 - `RichTextEditor`: use when the text needs formatting such as lists or links.
-- [Form](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.
+- [Label and caption](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing label and caption rules across fields.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextField` · `TimePicker` · `TreeSelect`
 

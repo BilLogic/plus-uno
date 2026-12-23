@@ -6,7 +6,8 @@ import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_W
 import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep, useHeldOpen, useQuestion, isPressSpent } from '@/lib/overlay';
+import { isPressHeld, useReadFirst } from '@/lib/readFirst';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -40,6 +41,11 @@ const safeChoiceIn = (panel) => {
     return (plain.includes(safe) && !safe.disabled ? safe : panel?.querySelector('.plus-dialog-close-btn')) ?? panel;
 };
 
+/** A press on the Blanket never sends focus to the page: it may close only a menu, or nothing. */
+const keepFocus = (event) => {
+    if (event.target === event.currentTarget) event.preventDefault();
+};
+
 const CONTROLS = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
 
 /** Where an in-place Modal starts focus: a question on its safe choice, else the control marked `data-autofocus`, else the first one. */
@@ -58,48 +64,77 @@ const movedOutOf = (panel) => {
  * Answering brings the content back first, then focus, then reports the
  * answer, so an allowed action finds its control on screen.
  */
-const useStep = (canHost, panelRef) => {
+const useStep = (canHost, panelRef, { panel, openedAt, inPlace, isQuestion, isOpen }) => {
     const [step, setStep] = useState(null);
     const asked = useRef(null);
     const answered = useRef(null);
+    const cameFrom = useRef(null);
+    // The question that is on screen. One taken back before that never renders, so nothing after a render can answer it.
+    const seen = useRef(null);
+    const isUp = useRef(canHost);
+    isUp.current = canHost;
     const answer = useCallback((isAllowed) => {
-        if (!asked.current) return;
-        answered.current = { step: asked.current, isAllowed };
+        const last = asked.current;
+        if (!last) return;
         asked.current = null;
         setStep(null);
+        if (seen.current === last) answered.current = { step: last, isAllowed };
+        else last.onAnswer(isAllowed);
     }, []);
 
+    // A Modal of its own asks until it has left the page, so what waited does not open before focus is back.
+    // Before focus moves, so what the question hides does not take that as its cue to close.
+    const isStep = canHost && Boolean(step);
+    useQuestion(isQuestion || isStep, panel, openedAt, inPlace);
+    // Only until the answer: the page is in reach again while a Modal of its own fades.
+    useReadFirst((isQuestion && isOpen) || isStep, panel, step);
     useLayoutEffect(() => {
+        const last = answered.current;
+        answered.current = null;
         if (step) {
+            // The next question came before the last one's answer was drawn.
+            last?.step.onAnswer(last.isAllowed);
+            if (!isUp.current) return;
+            seen.current = step.source;
             announce(`${step.title}. ${step.text}`);
             panelRef.current?.querySelector('.plus-dialog-step-refuse')?.focus({ preventScroll: true });
             return;
         }
-        const last = answered.current;
-        answered.current = null;
         if (!last) return;
-        last.step.returnFocus?.focus?.();
+        // A person who went to a Flag meanwhile stays there.
+        const at = document.activeElement;
+        if (at === document.body || panelRef.current?.contains(at)) {
+            // The control it was about, else where the person was. Never the page, which what opens next would give focus back to.
+            const panel = panelRef.current;
+            [last.step.returnFocus, cameFrom.current, panel?.querySelector('.plus-dialog-close-btn'), panel]
+                .find((el) => { el?.focus?.(); return el && document.activeElement === el; });
+        }
         last.step.onAnswer(last.isAllowed);
     }, [step, panelRef]);
 
     useEffect(() => {
         if (!canHost) return undefined;
         const withdraw = hostModalStep((next) => {
-            answer(false);
+            // One at a time: the next waits until this one is answered.
+            if (asked.current) return null;
             asked.current = next;
-            setStep({ ...next, onAnswer: answer });
+            if (!answered.current) cameFrom.current = panelRef.current?.contains(document.activeElement) ? document.activeElement : null;
+            setStep({ ...next, source: next, onAnswer: answer });
             return () => { if (asked.current === next) answer(false); };
         });
         return () => {
             withdraw();
-            // The Modal closed or left the page with the question open.
-            const left = asked.current ?? answered.current?.step;
+            // The Modal closed or left the page with the question open, or before it showed.
+            const left = asked.current;
+            const last = answered.current;
             asked.current = null;
             answered.current = null;
             setStep(null);
-            left?.onAnswer(false);
+            last?.step.onAnswer(false);
+            if (left && seen.current === left) left.onAnswer(false);
+            else left?.onUnseen();
         };
-    }, [canHost, answer]);
+    }, [canHost, answer, panelRef]);
 
     return [step, answer];
 };
@@ -139,7 +174,7 @@ const Modal = ({
     ...dialogProps
 }) => {
     const reduced = useMotionReduced();
-    const isOpen = Boolean(open);
+    const [isOpen, openedAt] = useHeldOpen(Boolean(open), { inline: Boolean(inline) });
     // Read only while open, so a caller that resets it as it closes the Modal doesn't cut the exit short.
     const shownType = useRef(type);
     if (isOpen) shownType.current = type;
@@ -187,8 +222,12 @@ const Modal = ({
     const blanketRef = useRef(null);
     useLayoutEffect(() => (inPlace && visible && blanketRef.current ? inertBehind(blanketRef.current) : undefined), [inPlace, visible]);
 
-    const [step, answerStep] = useStep(visible && !isPicture, panelRef);
+    // A question of its own shows no other: the next waits its turn.
+    const isQuestion = Boolean(dialogProps['data-agent-question']);
+    const [step, answerStep] = useStep(visible && !isPicture && !isQuestion, panelRef, { panel: panelNode, openedAt, inPlace, isQuestion: present && isQuestion, isOpen: visible });
     const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
+    // In place, the Blanket hears the click, which also ends a drag that began in the panel or a popup.
+    const isFromInside = useRef(false);
     const requestClose = (details) => onOpenChange?.(false, details);
     const closeOnEscape = (event) => {
         if (step) answerStep(false);
@@ -235,6 +274,12 @@ const Modal = ({
 
     const handleOpenChange = (nextOpen, details) => {
         if (nextOpen) return;
+        if (details?.reason === 'outside-press' && (isPressSpent(details.event) || isPressHeld(details.event))) {
+            details.cancel?.();
+            return;
+        }
+        // Closing answers the question in it, and an agent may not answer for the person, not even with a no.
+        if (details?.source === 'agent' && step) throw new Error('Only the person can answer this question. Wait for their answer.');
         if (step) {
             details?.cancel?.();
             answerStep(false);
@@ -298,9 +343,11 @@ const Modal = ({
                         className="plus-modal-blanket-in-place"
                         screenWidth={screenWidth ?? '100%'}
                         screenHeight={screenHeight ?? '100%'}
-                        // A press that closes nothing must not send focus to the page.
-                        onMouseDown={blanketCloses ? undefined : (event) => { if (event.target === event.currentTarget) event.preventDefault(); }}
-                        onBlanketClick={blanketCloses ? (event) => requestClose(changeDetails('outside-press', event)) : undefined}
+                        onPointerDown={(event) => { isFromInside.current = event.target !== event.currentTarget; }}
+                        onMouseDown={keepFocus}
+                        onBlanketClick={blanketCloses ? (event) => {
+                            if (!isFromInside.current && !isPressSpent(event.nativeEvent)) requestClose(changeDetails('outside-press', event));
+                        } : undefined}
                     >
                         <DialogContent
                             inline
@@ -325,7 +372,7 @@ const Modal = ({
             container={getOverlayPortalRoot()}
         >
             <DialogViewport
-                render={(viewportProps) => <Blanket {...viewportProps} show={visible} />}
+                render={(viewportProps) => <Blanket {...viewportProps} show={visible} onMouseDown={keepFocus} />}
             >
                 <DialogContent
                     initialFocus={isConfirm ? () => safeChoiceIn(panelRef.current) : undefined}

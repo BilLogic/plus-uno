@@ -6,7 +6,7 @@ import * as DisabledStories from './Disabled.stories.jsx';
 import { CARD_STAGE } from './disabledDemo.jsx';
 import { CODE, DimmedInMenuCase, LeftOutOfMenuCase, ReasonInCaptionCase, ReasonInTooltipCase } from './DisabledCases.jsx';
 import { ComponentExample, DocsTable, DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
-import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
@@ -69,7 +69,7 @@ Try these options in order; disable only when the earlier options do not fit.
 
 <ComponentExample of={DisabledStories.AnswerHidden} title="Hidden" description="Open More to see only the actions a tutor can take." />
 
-<ComponentExample of={DisabledStories.KeyLocked} title="Locked, not hidden" description={<>The Toolkit in the Sidebar during onboarding: the rows show, faded. The visible line that says what unlocks them is Planned <PlannedTag />.</>} />
+<ComponentExample of={DisabledStories.KeyLocked} title="Locked, not hidden" description="The Toolkit in the Sidebar during onboarding: its title shows a lock, a line under it says what unlocks it, and its rows show, faded." />
 
 </div>
 
@@ -108,7 +108,7 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 <tr><td>Back on step one; Danger until the name matches</td><td>Disabled</td><td>None, or the field caption</td></tr>
 <tr><td>Content this person must read but cannot change</td><td>Read-only</td><td>The caption</td></tr>
 <tr><td>An action this role can never take</td><td>Hidden</td><td>None</td></tr>
-<tr><td>The Toolkit during onboarding</td><td>Locked, visible</td><td>The Sidebar line that says what unlocks it <PlannedTag /></td></tr>
+<tr><td>The Toolkit during onboarding</td><td>Locked, visible</td><td>The line under its title: "Complete your assigned training to unlock the Toolkit"</td></tr>
 </tbody>
 </DocsTable>
 
@@ -132,7 +132,7 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 
 <RuleTag kind="automatic" />
 
-A disabled button gives no direction and leaves the tab order. Pressing an action that cannot run yet marks what is missing. A button disables only while sending. A form's submit follows <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>.
+A disabled button gives no direction and leaves the tab order. Pressing an action that cannot run yet marks what is missing. A button disables only while sending, when it keeps its tab stop. A form's submit follows <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>.
 
 ### Disable a field or option only for a prerequisite the person can fix on the same screen.
 
@@ -146,11 +146,11 @@ Group waits on School; a time slot waits on a date. Anything blocked by somethin
 
 The field caption or the option's description line. When the prerequisite blocks the main action or several items, a warning `SectionMessage` above says how to turn it on. Self-evident cases need no reason: Back on the first step.
 
-### Keep the reason in text on the page, never in a tooltip on a disabled control.
+### Keep the reason in text on the page, never in a tooltip on a control that cannot take focus.
 
 <RuleTag kind="automatic" />
 
-A disabled control gets no events and is absent on touch, so a tooltip would never open for the people who need it most. A disabled control keeps its default behavior and leaves the tab order.
+A disabled field, choice or button takes no focus, and touch has no hover, so a tooltip would never open for the people who need it most. A Tooltip may give the reason only where the locked item can still take focus: a locked step of a task in the Sidebar stays in the tab order, so its Tooltip opens on hover and on keyboard focus. Touch still misses it, so prefer a visible line, as the locked Toolkit has.
 
 <DoDontPair
     doExample={<ReasonInCaptionCase />}
@@ -180,13 +180,13 @@ An action a tutor can never take, such as deleting a school, is left out, not di
 
 <RuleTag kind="review" />
 
-Tutors see what training unlocks. The Sidebar item shows a lock and a line that says what unlocks it; the line is Planned <PlannedTag />.
+Tutors see what training unlocks. The Toolkit's title shows a lock, a line under it says "Complete your assigned training to unlock the Toolkit", and its rows are faded and do nothing when pressed. The line keeps full contrast, shows on touch, and goes away when the Toolkit unlocks. It says the reason once, for the whole group: no Tooltip repeats it.
 
 ### Make content people must read read-only, not disabled.
 
 <RuleTag kind="automatic" />
 
-Disabled takes the disabled color tokens and leaves the tab order; read-only stays readable at full contrast. The two are never swapped.
+A disabled field takes the disabled color tokens and leaves the tab order; read-only stays readable at full contrast. The two are never swapped.
 
 </div>
 
@@ -212,7 +212,9 @@ Disabled takes the disabled color tokens and leaves the tab order; read-only sta
 
 ## Accessibility
 
-- A disabled control leaves the tab order and gets no events; the reason beside it is ordinary text a screen reader reads with the field, tied through the caption.
+- A disabled field, choice or button leaves the tab order and gets no events; the reason beside it is ordinary text a screen reader reads with the field, tied through the caption.
+- A disabled item in a set people move through stays reachable, so they can tell it exists: tabs, the toggles of a disabled Toggle group, Accordion headers, Progress tracker steps, Previous and Next in Pagination, and menu and Tree rows. It carries `aria-disabled`, is announced as unavailable, and does nothing when pressed.
+- A locked Sidebar row and a sending button keep their tab stop with `aria-disabled` too. The line that says what unlocks the Toolkit describes the group, so it is not repeated on each row.
 - The warning `SectionMessage` is announced when it appears.
 - Disabled controls take the disabled color tokens, never an opacity fade; the caption keeps full contrast, so the reason stays readable.
 

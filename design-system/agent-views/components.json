@@ -118,6 +118,7 @@
         "Expanded",
         "ExpandedGrouped",
         "Disabled",
+        "DisabledOpen",
         "MotionOpenClose",
         "MotionReduced",
         "WithSummary",
@@ -132,18 +133,20 @@
         "--border-width-default",
         "--card-pad",
         "--card-radius",
+        "--ds-background-disabled",
         "--ds-background-neutral-subtle-hovered",
         "--ds-background-neutral-subtle-pressed",
         "--ds-background-selected",
         "--ds-background-selected-hovered",
         "--ds-border",
+        "--ds-icon-disabled",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-motion-spatial-fast",
         "--ds-motion-spatial-fast-duration",
-        "--ds-opacity-disabled",
         "--ds-surface",
         "--ds-text",
+        "--ds-text-disabled",
         "--ds-text-subtle",
         "--heading-sm",
         "--heading-sm-tracking",
@@ -387,6 +390,223 @@
           "values": null,
           "description": "The Page content.",
           "deprecated": null
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id set on the frame element.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "areaKey",
+          "type": "string or number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "header",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The Page's header row, the top band (36 high, y 24 to 60), level with the logo row: the breadcrumb. While the Sidebar is closed it follows the toggle.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "sidebar",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The Sidebar, `<Sidebar user activeId />`: every default Frame passes one. Without it there is no Sidebar and no toggle (the bare type).",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "sidebarDocked",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Sets the Sidebar's default request: true opens it, false closes it. Under 1024 it never docks. Unset opens it where it fits.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panel",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Panel area content, usually a `PanelContainer` and its parts. Without it there is no Panel.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelKind",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "ai",
+            "details"
+          ],
+          "description": "Whether the Panel is a Details Panel (`'details'`, the default — always floats over the Page with no Blanket) or the dockable AI panel (`'ai'`).",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled open state. Leave unset to let the Frame keep it (and remember it for the tab).",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "defaultPanelOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Uncontrolled: whether the Panel starts open when the tab has nothing remembered.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "onPanelOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the next open state whenever the Panel opens or closes.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelDefaultWidth",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The width (px) the Panel opens at when the tab has nothing remembered: 320 to 640, default 400.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelPeek",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Hovering the Frame's right edge peeks a closed Panel over the Page, with no Blanket. Off by default.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelTakesFocus",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether a docked Panel takes focus as it opens. Turn it off when the page opens the Panel by itself while a person is on something else. A Panel that covers the Page always takes it.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "panelStorageKey",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The sessionStorage key the Panel's width and open state are kept under; null keeps nothing.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "width",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "full",
+            "reading"
+          ],
+          "description": "Content type: default caps the grid at 1232, full has no cap (chat, a board, a wide table), reading caps it at 864.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "contentAs",
+          "type": "elementType",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Element for the content box. `main` by default, the Page's landmark; pass `div` when the page supplies its own `main`.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "contentClassName",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names added to the content box beside the component's own.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "surfaceDirect",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Render children straight into the page, with no content box or grid (full-bleed views). The Page itself is then the `main`.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "toggleInPage",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The page draws the closed-Sidebar toggle in its own top band, so the Frame adds no row for it: the page must mount `FrameToggle` there. For a full-bleed page (`surfaceDirect`) whose band runs to the Frame's edges.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Extra class names added to the frame element beside the component's own.",
+          "deprecated": null,
+          "from": "Frame"
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline styles on the frame element.",
+          "deprecated": null,
+          "from": "Frame"
         }
       ],
       "stories": [
@@ -1355,6 +1575,7 @@
         "DefaultSize",
         "Shapes",
         "Fallbacks",
+        "IconWidths",
         "Colors",
         "Status",
         "Naming",
@@ -3467,7 +3688,9 @@
           "react/label",
           "react/tooltip"
         ],
-        "uses": [],
+        "uses": [
+          "Icon"
+        ],
         "agent": [],
         "states": [
           "checked",
@@ -3857,7 +4080,10 @@
         "Hovered",
         "Focused",
         "Disabled",
-        "Overflow"
+        "Overflow",
+        "ShortLabelsStayWhole",
+        "EndFadesWhileMoreLiesPast",
+        "DisabledScrolls"
       ],
       "tokens": [
         "--body-default",
@@ -3872,13 +4098,17 @@
         "--ds-surface-sunken",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-width",
+        "--inline-3xl",
         "--pad-x-md",
         "--pad-y-md",
+        "--table-fill-cell-min-width",
         "--table-radius"
       ],
       "behavior": {
         "parts": [
-          "react/radio"
+          "react/radio",
+          "react/scroll-area"
         ],
         "uses": [
           "Checkbox",
@@ -4880,6 +5110,211 @@
           "values": null,
           "description": "Extra class on the tag element.",
           "deprecated": null
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "plain",
+            "person",
+            "agent",
+            "team"
+          ],
+          "description": "What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "avatar",
+          "type": "string or node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to initials. Decorative.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "trailingMetric",
+          "type": "number or string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Selectable tags only: a neutral Count tag after the label, such as a filter's result count. Ignored with a warning elsewhere.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "swatchBefore",
+          "type": "bool or string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A 10 color square in front of the text, off by default, for a tag that uses color for wayfinding such as a chart legend entry. `true` draws it in the tag's own color; a background color token (`background-accent-blue-bolder`, or `--ds-background-accent-blue-bolder`) draws a custom one. Never a raw CSS color. Plain tags only.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "maxWidth",
+          "type": "number or string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "href",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Makes the tag a link to this address.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "linkComponent",
+          "type": "elementType",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Router link to render instead of `<a>` for a link tag.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "isSelected",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Makes the tag a toggle, true or false: it publishes `aria-pressed` and fires `onClick`. Leave it out for a tag that is not selectable.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "isRemovable",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Disables this tag. A field disables all of its tags through `TagContext`.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "isElevated",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "material",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "bold",
+            "subtle"
+          ],
+          "description": "Colored material for a read-only tag over media or a material surface: a bold or subtle fill with the material edge.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "materialColor",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "brand",
+            "success",
+            "warning",
+            "danger",
+            "information",
+            "discovery"
+          ],
+          "description": "The color of the material: a status, brand or category identity.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "onClick",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Fires on a selectable tag and on a link.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "onAfterRemoveAction",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the tag's text and the event after the Remove button is pressed. The caller removes the tag.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "removeButtonLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Overrides the Remove button's accessible name. Defaults to `Remove <label>`.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id set on the tag element.",
+          "deprecated": null,
+          "from": "Tag"
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline style on the tag element, merged over the `maxWidth` cap.",
+          "deprecated": null,
+          "from": "Tag"
         }
       ],
       "stories": [
@@ -5305,7 +5740,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(iso)`, or `([start, end])` with `range`; `\\'\\'` or nulls when cleared.",
+          "description": "`(iso)`, or `([start, end])` with `range`; `''` or nulls when cleared.",
           "deprecated": null
         },
         {
@@ -5382,6 +5817,7 @@
         "--border-width-default",
         "--dropdown-menu-pad",
         "--ds-border",
+        "--ds-icon-disabled",
         "--ds-icon-subtle",
         "--field-width-sm",
         "--inline-md",
@@ -5705,7 +6141,7 @@
           "name": "datePlaceholder",
           "type": "string",
           "required": false,
-          "default": "'MM/DD/YY'",
+          "default": "'MM/DD/YYYY'",
           "values": null,
           "description": "Placeholder text for the date input",
           "deprecated": null
@@ -5894,7 +6330,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`({ date, time, utc })` when either half changes.",
+          "description": "`({ date, time, utc })` when either half changes. `date` is `MM/DD/YYYY`, as the field shows it; `utc` is the one to store.",
           "deprecated": null
         },
         {
@@ -6916,6 +7352,7 @@
         "BulkBarColumnWidths",
         "StickyHeaderAndFrozenColumn",
         "SortableHeadCells",
+        "SortableNameOnTextEdge",
         "Rest",
         "Hovered",
         "Pressed",
@@ -8885,7 +9322,7 @@
       "import": "import { Frame } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Frame/Frame.jsx",
-      "summary": "The Page runs the full height, and meets a docked Sidebar at its 1px edge. - The Frame owns the Sidebar state and hands it to the Sidebar through `SidebarControlContext`. Open, the toggle (`angles-left`) ends the Sidebar's logo row; closed, the Frame draws it (`bars`) at the Page's top left, centered on x 32, and the Page's header row (`header`, the breadcrumb) follows it on the same center line from x 56. A full-bleed page with a top band of its own takes the toggle into that band instead (`toggleInPage`, then `FrameToggle` in the band), so it is never alone on a row. - What docks is decided by the layout resolver (`./frameLayout`) from the Frame's own width: from 1024 the Sidebar docks (240, in flow); under 1024 it never docks. - Docked, the Sidebar sits on the sunken fill with a 1px `--ds-border` on its Page-facing edge. Floating (a peek, or opened by hand under 1024) it lies over the Page on `--ds-surface-material-overlay` with `--ds-shadow-overlay` and no Blanket. - Hovering the left edge peeks a closed Sidebar. An outside press, Escape, or the pointer leaving closes the peek. Floating, the Sidebar is a non-modal ui-sdk `Dialog`: its dismissal runs there, and the Frame hands focus to the toggle that is left. - Either toggle, or Ctrl+[ (Cmd+[ on a Mac), closes a showing Sidebar and opens a closed one; focus follows to the toggle that is left. - Opening a modal closes a floating Sidebar and leaves a docked one alone, and while one is open the Sidebar does not peek. The frame hears it from the shared overlay module (`@/lib/overlay`), so a page does not wire its modals to the frame. A modal opened from inside the floating Sidebar hands focus to the toggle when it closes, since its trigger left with the Sidebar. - The Panel area (`panel`) is the Frame's right-hand area. A Details Panel (`panelKind=\"details\"`, the default) always floats as an overlay at every width with no Blanket, so the Page and Sidebar keep their full width. Only the AI chat panel (`panelKind=\"ai\"`) docks beside the Page at a hairline when the content keeps 720, collapsing a default Sidebar first (and restoring it when the Panel closes). As an overlay, either Panel floats over the Page on the overlay material and shadow, with no Blanket, and a press outside or Escape closes it (a press on a trigger with `aria-controls` leaves it open to swap or toggle). Under 1024 it is capped at 320, and only one overlay is open at a time; under 768 it is full width. From 768 up a floating Details Panel is not modal so the Page and Sidebar stay usable; focus moves into an overlay Panel when it opens and returns to the opener when it closes. An overlay AI panel (and a full-width Details Panel under 768) is modal with the Page and Sidebar inert. Docked or peeking it is not modal. Docked, a Panel takes focus when it opens and closes on Escape from inside it (the Page's own Escape leaves it alone); a peek, a Panel open when the Frame mounts, or a docked one with `panelTakesFocus` off leaves focus where it is. Its open state, dismissal and focus run on a ui-sdk `Dialog` written inline in the Frame's row, so a dock or overlay switch never remounts the Panel's content. Its splitter resizes it from 320 to 640 (when docked, never past what keeps 720 beside a docked Sidebar) by drag or keys, and Escape cancels the resize before it closes the Panel. Width and open state are kept in sessionStorage. A modal leaves it open. Anything inside the Frame opens it through `usePanelControl`. - A multi-step task runs in the Sidebar's inner mode: its steps are the rows, and the Page's footer holds the task's actions. - Landmarks: the Page is `main`; the Sidebar's `nav` is the navigation; the Panel is a complementary landmark named by `panelLabel`. - The Page pads `--page-pad` (24 at every width) and caps its content at `--content-max-width` (1232), centered (`width=\"full\"` lifts the cap, `width=\"reading\"` caps it at 864), on a 12-column grid with a 16 gutter. Children span all 12 columns unless they set `grid-column`.",
+      "summary": "The Page runs the full height, and meets a docked Sidebar at its 1px edge. - The Frame owns the Sidebar state and hands it to the Sidebar through `SidebarControlContext`. Open, the toggle (`angles-left`) ends the Sidebar's logo row; closed, the Frame draws it (`bars`) at the Page's top left, centered on x 32, and the Page's header row (`header`, the breadcrumb) follows it on the same center line from x 56. A full-bleed page with a top band of its own takes the toggle into that band instead (`toggleInPage`, then `FrameToggle` in the band), so it is never alone on a row. - What docks is decided by the layout resolver (`./frameLayout`) from the Frame's own width: from 1024 the Sidebar docks (240, in flow); under 1024 it never docks. - Docked, the Sidebar sits on the sunken fill with a 1px `--ds-border` on its Page-facing edge. Floating (a peek, or opened by hand under 1024) it lies over the Page on `--ds-surface-material-overlay` with `--ds-shadow-overlay` and no Blanket. - Hovering the left edge peeks a closed Sidebar. An outside press, Escape, or the pointer leaving closes the peek. Floating, the Sidebar is a non-modal ui-sdk `Dialog`: its dismissal runs there, and the Frame hands focus to the toggle that is left. - Either toggle, or Ctrl+[ (Cmd+[ on a Mac), closes a showing Sidebar and opens a closed one; focus follows to the toggle that is left. - Opening a modal closes a floating Sidebar and leaves a docked one alone, and while one is open the Sidebar does not peek. The frame hears it from the shared overlay module (`@/lib/overlay`), so a page does not wire its modals to the frame. A modal opened from inside the floating Sidebar hands focus to the toggle when it closes, since its trigger left with the Sidebar. - The Panel area (`panel`) is the Frame's right-hand area. A Details Panel (`panelKind=\"details\"`, the default) always floats as an overlay at every width with no Blanket, so the Page and Sidebar keep their full width. Only the AI chat panel (`panelKind=\"ai\"`) docks beside the Page at a hairline when the content keeps 720, collapsing a default Sidebar first (and restoring it when the Panel closes). As an overlay, either Panel floats over the Page on the overlay material and shadow, with no Blanket, and a press outside or Escape closes it (a press on a trigger with `aria-controls` leaves it open to swap or toggle). Under 1024 it is capped at 320, and only one overlay is open at a time; under 768 it is full width. From 768 up a floating Details Panel is not modal so the Page and Sidebar stay usable; focus moves into an overlay Panel when it opens and returns to the opener when it closes. An overlay AI panel (and a full-width Details Panel under 768) is modal with the Page and Sidebar inert. Docked or peeking it is not modal. Docked, a Panel takes focus when it opens and closes on Escape from inside it (the Page's own Escape leaves it alone); a peek, a Panel open when the Frame mounts, or a docked one with `panelTakesFocus` off leaves focus where it is. Its open state, dismissal and focus run on a ui-sdk `Dialog` written inline in the Frame's row, so a dock or overlay switch never remounts the Panel's content. Its splitter resizes it from 320 to 640 (when docked, never past what keeps 720 beside a docked Sidebar) by drag or keys, and Escape cancels the resize before it closes the Panel. Width and open state are kept in sessionStorage. A modal leaves it open. Anything inside the Frame opens it through `usePanelControl`. - A multi-step task runs in the Sidebar's inner mode: its steps are the rows, and the Page's footer holds the task's actions. - Landmarks: the Page is `main`; the Sidebar's `nav` is the navigation; the Panel is a complementary landmark named by `panelLabel`. - The Page pads `--page-pad` (24 at every width) and caps its content at `--content-max-width` (1232), centered (`width=\"full\"` lifts the cap, `width=\"reading\"` caps it at 864), on a 12-column grid with a 16 gutter. Children span all 12 columns unless they set `grid-column`. - The Page scrolls, not the document, so the Frame gives back what a browser does for a document: with nothing focused, the scroll keys move the Page (`usePageKeys`), and printing prints all of it, without the Sidebar and Panel.",
       "props": [
         {
           "name": "id",
@@ -9222,7 +9659,10 @@
         "MultiStepExampleFooterAt1280",
         "TopBandWithoutBreadcrumb",
         "TopBandWithBreadcrumb",
-        "PageWithoutControlsScrollsByKeyboard"
+        "PageWithoutControlsScrollsByKeyboard",
+        "ScrollKeysReachThePage",
+        "ScrollKeysStayWithWhatUsesThem",
+        "PrintsTheWholePage"
       ],
       "tokens": [
         "--border-width-default",
@@ -9267,6 +9707,7 @@
       "behavior": {
         "parts": [
           "core",
+          "core/renderer",
           "core/shortcuts",
           "react/dialog",
           "react/scroll-area"
@@ -9443,7 +9884,7 @@
             "color.text.inverse",
             "color.text.warning.inverse"
           ],
-          "description": "Applies inverse text color automatically when the ground is dark.",
+          "description": "The text color. Defaults to `color.text`; pass an inverse color when the heading sits on a dark or warning ground, since it does not change on its own.",
           "deprecated": null
         },
         {
@@ -9609,6 +10050,9 @@
         "Names",
         "Styles",
         "Sizes",
+        "WideIcons",
+        "SweepFindsBrokenIcons",
+        "WidthsMatchTheFont",
         "Colors",
         "Inherited",
         "Labeled",
@@ -11804,13 +12248,12 @@
         "BlanketPercentHeight",
         "InPage",
         "InPageKeepsFocus",
+        "FitsAPhone",
         "MotionOpenClose",
         "MotionReduced",
         "BlanketMotionOpenClose",
         "BlanketMotionReduced",
         "Overflow",
-        "FullSizeConfirmNarrow",
-        "FullSizeConfirmWide",
         "FullSizeConfirmsInside",
         "FullSizeModalOnModal",
         "FullSizeFooterPinnedModal",
@@ -13027,7 +13470,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The Frame\\'s own width, in px.",
+          "description": "Falls back to the nearest PanelProvider's width, then `--panel-width-default` (400). Inside the Frame's Panel area it fills the area instead.",
           "deprecated": null
         },
         {
@@ -14872,7 +15315,9 @@
           "react/radio",
           "react/tooltip"
         ],
-        "uses": [],
+        "uses": [
+          "Icon"
+        ],
         "agent": [],
         "states": [
           "checked",
@@ -15744,7 +16189,6 @@
         "--ds-border",
         "--ds-border-disabled",
         "--ds-border-input",
-        "--ds-opacity-disabled",
         "--ds-text",
         "--ds-text-disabled",
         "--ds-text-subtlest",
@@ -17095,7 +17539,7 @@
       "import": "import { Select } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Select/Select.jsx",
-      "summary": "Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not. - **`multiple`** shows Tags in a TagGroup (`displayMode=\"tags\"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into \"+n\" without focus. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle \"Clear\" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).",
+      "summary": "Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not. - **`multiple`** shows Tags in a TagGroup (`displayMode=\"tags\"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into \"+n\" without focus. `displayMode=\"text\"` shows them as one line of text; in a field you type in, typing hides it until a pick, Escape, leaving the field or clearing the typed word. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle \"Clear\" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).",
       "props": [
         {
           "name": "id",
@@ -17259,7 +17703,7 @@
             "tags",
             "text"
           ],
-          "description": "With `multiple`: `tags` (Tag tags) or `text` (comma-separated).",
+          "description": "With `multiple`: `tags` (Tag tags) or `text` (comma-separated; typing hides it until the search ends).",
           "deprecated": null
         },
         {
@@ -17538,6 +17982,7 @@
         "AsyncFailed",
         "Overview",
         "Interactive",
+        "PicksAsText",
         "Colors",
         "Rest",
         "Hovered",
@@ -17569,10 +18014,12 @@
         "--ds-border",
         "--ds-border-input",
         "--ds-border-selected",
+        "--ds-icon-disabled",
         "--ds-icon-inverse",
         "--ds-icon-subtle",
         "--ds-surface-overlay",
         "--ds-text",
+        "--ds-text-disabled",
         "--ds-text-subtle",
         "--ds-text-subtlest",
         "--icon-sm",
@@ -17855,7 +18302,7 @@
       "import": "import { Sidebar } from '@/components';",
       "group": "navigation",
       "source": "design-system/src/components/navigation/Sidebar/Sidebar.jsx",
-      "summary": "The PLUS sidebar: the app's navigation, 240 wide, padded 12, on the sunken fill. Every row sits on one grid: rows 32 high from x 12 to 228 with radius 8, a 24 icon slot centered on x 32, the label on x 48, and a trailing slot centered on x 208. By default it fills with the groups for `user` (`sidebarConfig.js`, defaulting to `'tutor'`), the signed-in person's account row, and open tabs from `useOpenTabs()`. Pass `user` and `groups` together to add or override a prototype's own area(s) by `id` while keeping the role's navigation; pass `groups` without `user` (and/or `tabs`) to render custom groups directly. - **Logo row**: the PLUS Logo lockup at height 24, a link to Home, and the sidebar toggle (`angles-left`) on the trailing column. Inside a Frame the toggle comes from the Frame; standalone, pass `onToggle`. - **Groups**: the first has no title (Home, Slack). Every other group has a title row, a full 32 row that collapses its group; an `angle-down` shows after the title on hover and focus and turns right while collapsed. Each person's collapsed sections are remembered in localStorage. The group title color is intentionally light, and its axe color-contrast finding is accepted. - **Locked group**: while `modulesLeft` is above 0, a group marked `lockedDuringOnboarding` shows a lock in the title's caret slot, its rows in the subtlest text with no hover, and the tooltip \"Complete your assigned training to unlock the Toolkit\" (no number). It neither collapses nor opens. - **Training counts**: a row with `training: 'lessons'` shows the Count tag of `lessonsLeft` (\"2 assigned lessons left\"); `training: 'modules'` shows `modulesLeft` (\"3 onboarding modules left\"), only while onboarding is in progress. Zero shows nothing. - **Trailing slot**: a count, a dot, the external icon for a link that leaves the app, or a close button. - **Open tabs** (`useOpenTabs()` or `tabs[item.id]`): records a person opened (a session, a student) list under their row on a thread, one line on the icon column whose last row turns into the label column. Each tab shows a live dot at rest and Close on hover, focus and while selected; Delete or Backspace closes the focused tab. Three show, then \"Show n more\". On hover the row's icon slot turns into a collapse angle and its trailing slot into Close all. Exactly one row is selected: a selected tab takes the fill and its row goes to ink; collapsed, the row takes the fill and shows the tab count. - **Icons**: every row icon is outlined (Font Awesome Free regular) in the one subtle icon color. A selected row shows the fill and the selected icon color, never a solid icon; a brand mark (`fa-brands fa-slack`) is the only exception. - **Inner mode**: pass `inner` and the Sidebar's content swaps for an inner sidebar: one full-width Back button (`onBack`) with the area name centered, an optional full-width context dropdown (`inner.switcher`), then text-only rows (`inner.rows`: a record's stages, or a task's steps). The container and logo row stay still; only the content swaps. The inner view draws no account row or divider, so Profile, Help Center, Log out and the Inbox bell are reachable only through Back. The old content leaves at once and the new enters as one block, sliding 12 on `spatial.fast` from the end going in and from the start going back, and fading on `appearance.fast`, with no overshoot. Reduced motion keeps only the fade. Back shows the main Sidebar, where what was left sits as one open row (`tabs`) under its area. - **Account row**: `SidebarAccount`, under a divider: the account menu (Profile, Help Center, Log out) and, at the end, the Inbox bell with its unread count. The main Sidebar only; the inner sidebar draws none. Content is data. Nothing here changes the URL.",
+      "summary": "The PLUS sidebar: the app's navigation, 240 wide, padded 12, on the sunken fill. Every row sits on one grid: rows 32 high from x 12 to 228 with radius 8, a 24 icon slot centered on x 32, the label on x 48, and a trailing slot centered on x 208. By default it fills with the groups for `user` (`sidebarConfig.js`, defaulting to `'tutor'`), the signed-in person's account row, and open tabs from `useOpenTabs()`. Pass `user` and `groups` together to add or override a prototype's own area(s) by `id` while keeping the role's navigation; pass `groups` without `user` (and/or `tabs`) to render custom groups directly. - **Logo row**: the PLUS Logo lockup at height 24, a link to Home, and the sidebar toggle (`angles-left`) on the trailing column. Inside a Frame the toggle comes from the Frame; standalone, pass `onToggle`. - **Groups**: the first has no title (Home, Slack). Every other group has a title row, a full 32 row that collapses its group; an `angle-down` shows after the title on hover and focus and turns right while collapsed. Each person's collapsed sections are remembered in localStorage. The group title color is intentionally light, and its axe color-contrast finding is accepted. - **Locked group**: while `modulesLeft` is above 0, a group marked `lockedDuringOnboarding` shows a lock in the title's caret slot, the line \"Complete your assigned training to unlock the Toolkit\" (no number) under the title, and its rows in the subtlest text with no hover. The line describes the group, so nothing else repeats it. It neither collapses nor opens, so the line always shows. - **Training counts**: a row with `training: 'lessons'` shows the Count tag of `lessonsLeft` (\"2 assigned lessons left\"); `training: 'modules'` shows `modulesLeft` (\"3 onboarding modules left\"), only while onboarding is in progress. Zero shows nothing. - **Trailing slot**: a count, a dot, the external icon for a link that leaves the app, or a close button. - **Open tabs** (`useOpenTabs()` or `tabs[item.id]`): records a person opened (a session, a student) list under their row on a thread, one line on the icon column whose last row turns into the label column. Each tab shows a live dot at rest and Close on hover, focus and while selected; Delete or Backspace closes the focused tab. Three show, then \"Show n more\". On hover the row's icon slot turns into a collapse angle and its trailing slot into Close all. Exactly one row is selected: a selected tab takes the fill and its row goes to ink; collapsed, the row takes the fill and shows the tab count. - **Icons**: every row icon is outlined (Font Awesome Free regular) in the one subtle icon color. A selected row shows the fill and the selected icon color, never a solid icon; a brand mark (`fa-brands fa-slack`) is the only exception. - **Inner mode**: pass `inner` and the Sidebar's content swaps for an inner sidebar: one full-width Back button (`onBack`) with the area name centered, an optional full-width context dropdown (`inner.switcher`), then text-only rows (`inner.rows`: a record's stages, or a task's steps). The container and logo row stay still; only the content swaps. The inner view draws no account row or divider, so Profile, Help Center, Log out and the Inbox bell are reachable only through Back. The old content leaves at once and the new enters as one block, sliding 12 on `spatial.fast` from the end going in and from the start going back, and fading on `appearance.fast`, with no overshoot. Reduced motion keeps only the fade. Back shows the main Sidebar, where what was left sits as one open row (`tabs`) under its area. - **Account row**: `SidebarAccount`, under a divider: the account menu (Profile, Help Center, Log out) and, at the end, the Inbox bell with its unread count. The main Sidebar only; the inner sidebar draws none. Content is data. Nothing here changes the URL.",
       "props": [
         {
           "name": "user",
@@ -18175,6 +18622,8 @@
         "DefaultRole",
         "PrototypeAreas",
         "OnboardingInProgress",
+        "OnboardingInProgressDark",
+        "OnboardingInAFrame",
         "OnboardingDone",
         "SectionsOpen",
         "SectionsCollapsed",
@@ -18247,6 +18696,7 @@
         "--pad-x-md",
         "--pad-x-sm",
         "--pad-x-xs",
+        "--pad-y-md",
         "--pad-y-sm",
         "--page-pad",
         "--plus-count-min",
@@ -20026,6 +20476,177 @@
           ],
           "description": "`page` makes the title the page's h1, on a page that is one form only (Forms pattern), which a Table's page is not, so leave it off; by default it nests one level down; passed to the Section",
           "deprecated": null
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id set on the section element.",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "header",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Free-form header in place of title and description (header type `custom`)",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "type",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "custom"
+          ],
+          "description": "Header type: `default` (title and description) or `custom` (your own `header`). Read from the slots when left off.",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "onOpenFilters",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Runs when the one Filter button is pressed: a narrow Section's, or the fold of four or more `filters`.",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Draws a skeleton shape at each header control's real size and position, with no text, and marks the section busy",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "layout",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "single",
+            "split",
+            "subsections"
+          ],
+          "description": "Body layout: the content alone, content beside `side`, or stacked subsections",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "side",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Side column of `layout=\"split\"`",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "detail",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Inline expand content that opens in place inside the Section and pushes the content below it down",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "detailTitle",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Title on the detail disclosure button; also names the detail region",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "detailDescription",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Optional description on the detail disclosure button",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "detailFooter",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Detail footer, such as \"Open full review\"",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "detailOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled open state of the inline detail expand",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "defaultDetailOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether an uncontrolled inline detail expand starts open",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "onDetailOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the next open boolean when the inline detail expand toggles",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "spacing",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "default",
+            "compact",
+            "spacious"
+          ],
+          "description": "Space between the header, the body and the footer (Section/stack tokens); `default` is the Figma value",
+          "deprecated": null,
+          "from": "Section"
+        },
+        {
+          "name": "named",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Makes the section a region named by its title, for a section that stands apart as a landmark",
+          "deprecated": null,
+          "from": "Section"
         }
       ],
       "stories": [
@@ -21014,10 +21635,10 @@
         {
           "name": "options",
           "type": "arrayOf",
-          "required": true,
-          "default": "[]",
+          "required": false,
+          "default": null,
           "values": null,
-          "description": "The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it.",
+          "description": "The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. With none, a person can still type new tags. The caller owns the list and adds what `onCreate` reports to it.",
           "deprecated": null
         },
         {
@@ -22200,6 +22821,7 @@
         "WithBorder",
         "Decorative",
         "Labeled",
+        "IconWidths",
         "Interactive",
         "Rest"
       ],
@@ -22938,7 +23560,7 @@
           "required": false,
           "default": "600",
           "values": null,
-          "description": "Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600.",
+          "description": "Milliseconds the pointer must stay before the tooltip shows. Keyboard focus shows it at once. Defaults to 600.",
           "deprecated": null
         },
         {
@@ -22952,11 +23574,11 @@
         },
         {
           "name": "toggleable",
-          "type": "bool",
+          "type": "bool or enum",
           "required": false,
           "default": "false",
           "values": null,
-          "description": "A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button.",
+          "description": "A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. `'in-place'`, which ClippedTooltip uses for clipped text, makes `children` the button itself, so its box never changes: a pointer press reaches the row or card around it, and Enter or Space opens the tip.",
           "deprecated": null
         },
         {

@@ -49,7 +49,7 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 <ComponentExample of={RadioGroupStories.Overview} title="Stacked" description="A legend over a stacked set of options. The default." />
 
-<ComponentExample of={RadioGroupStories.Orientation} title="Orientation" description="`stacked` (default) or `inline`." />
+<ComponentExample of={RadioGroupStories.Orientation} title="Orientation" description={<><code>stacked</code> (default) or <code>inline</code>.</>} />
 
 </div>
 
@@ -57,11 +57,11 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Content
 
-<ComponentExample of={RadioGroupStories.LinearScale} title="Linear scale" description="`leadingText` and `trailingText` label the scale's ends, for a Likert-style question." />
+<ComponentExample of={RadioGroupStories.LinearScale} title="Linear scale" description={<><code>leadingText</code> and <code>trailingText</code> label the scale's ends, for a Likert-style question.</>} />
 
-<ComponentExample of={RadioGroupStories.Descriptions} title="Descriptions" description="Each option can carry a `description` under its label." />
+<ComponentExample of={RadioGroupStories.Descriptions} title="Descriptions" description={<>Each option can carry a <code>description</code> under its label.</>} />
 
-<ComponentExample of={RadioGroupStories.Reveal} title="Reveal" description="An option's `reveal` content shows only while that option is chosen." />
+<ComponentExample of={RadioGroupStories.Reveal} title="Reveal" description={<>An option's <code>reveal</code> content shows only while that option is chosen.</>} />
 
 </div>
 
@@ -69,7 +69,7 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Soft appearance
 
-<ComponentExample of={RadioGroupStories.Soft} title="Soft options" description="`appearance=&quot;soft&quot;` draws neutral option rows without a visible radio dot; selection is carried by the selected fill, 1px selected border, and trailing check." />
+<ComponentExample of={RadioGroupStories.Soft} title="Soft options" description={<><code>appearance=&quot;soft&quot;</code> draws neutral option rows without a visible radio dot; selection is carried by the selected fill, 1px selected border, and trailing check.</>} />
 
 <ComponentExample of={RadioGroupStories.SoftRest} title="Soft rest" description="Neutral fill, no edge, no check." />
 
@@ -99,9 +99,9 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Tile appearance
 
-<ComponentExample of={RadioGroupStories.Tiles} title="Choice tiles" description="`appearance=&quot;tile&quot;` lays out 224px pictured tiles inline and wrapping; the chosen tile takes a 2px selected border and selected fill with no visible dot." />
+<ComponentExample of={RadioGroupStories.Tiles} title="Choice tiles" description={<><code>appearance=&quot;tile&quot;</code> lays out 224px pictured tiles inline and wrapping; the chosen tile takes a 2px selected border and selected fill with no visible dot.</>} />
 
-<ComponentExample of={RadioGroupStories.TilesFitContainer} title="Tiles that fit the container" description="`shouldFitContainer` puts the tiles on one row at equal widths, filling the group. Use it for two choices in a narrow card." />
+<ComponentExample of={RadioGroupStories.TilesFitContainer} title="Tiles that fit the container" description={<><code>shouldFitContainer</code> puts the tiles on one row at equal widths, filling the group. Use it for two choices in a narrow card.</>} />
 
 <ComponentExample of={RadioGroupStories.TileRest} title="Tile rest" description="Surface fill, default border, centered label and description." />
 
@@ -133,11 +133,11 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 <ComponentExample of={RadioGroupStories.Required} title="Required" description="Draws the marker on the legend and requires an answer natively." />
 
-<ComponentExample of={RadioGroupStories.Invalid} title="Invalid" description="`error` renders one message for the group and marks the unselected options invalid." />
+<ComponentExample of={RadioGroupStories.Invalid} title="Invalid" description={<><code>error</code> renders one message for the group and marks the unselected options invalid.</>} />
 
 <ComponentExample of={RadioGroupStories.ReadOnly} title="Read-only" description="Announced, focusable, and the answer does not change." />
 
-<ComponentExample of={RadioGroupStories.Disabled} title="Disabled" description="`disabled` on the group overrides every option's own." />
+<ComponentExample of={RadioGroupStories.Disabled} title="Disabled" description={<><code>disabled</code> on the group overrides every option's own.</>} />
 
 </div>
 
@@ -444,7 +444,7 @@ The group grows by lines and nothing in it is clipped. See [Overflow](?path=/doc
 
 ## Accessibility
 
-- **One real `radiogroup`, named by the legend.** The outer Fieldset supplies the `<fieldset>`/`<legend>` pair; the inner group repeats the legend's id as its own `aria-labelledby`, so assistive technology announces the question once, not twice.
+- **One real `radiogroup`, named by the legend.** The outer `Fieldset` and the inner group both point at the legend with `aria-labelledby`.
 - **Roving tabindex.** Tab enters and leaves the group as a single stop; arrow keys move the checked state between options, matching native radio button behavior.
 - **A caller's own `aria-label` or `aria-labelledby` wins over the legend**, for the rare case where the question is named another way.
 - **One error, announced once.** `error` renders a single message tied to the group via `aria-describedby`, rather than repeating it per option.

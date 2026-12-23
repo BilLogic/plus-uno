@@ -8,7 +8,7 @@ Tile: a small square frame that holds a logo, thumbnail or icon standing for a t
 
 **Source:** `design-system/src/components/images-and-icons/Tile/Tile.jsx`
 
-**Stories:** `design-system/src/components/images-and-icons/Tile/Tile.stories.jsx` — Sizes, DefaultSize, IconSubtle, IconBold, Logos, LogoDefaultsToWhite, Images, WithBorder, Decorative, Labeled, Interactive, Rest
+**Stories:** `design-system/src/components/images-and-icons/Tile/Tile.stories.jsx` — Sizes, DefaultSize, IconSubtle, IconBold, Logos, LogoDefaultsToWhite, Images, WithBorder, Decorative, Labeled, IconWidths, Interactive, Rest
 
 **Storybook page:** `design-system/src/components/images-and-icons/Tile/Tile.mdx`
 
@@ -37,7 +37,7 @@ Don't: A bold appearance on a logo, which does nothing.
 
 ### Use colors as categories, never statuses. {#use-colors-as-categories-never-statuses}
 
-`color` takes the Tag color set: plain names, never a status. Keep one color per kind of
+`color` takes seven of the Tag colors (gray, blue, green, purple, magenta, yellow and teal), plus `white` for a logo: plain names, never a status. Keep one color per kind of
 item across the app, or leave tiles gray.
 
 Do: One color for each kind of item, across the app.

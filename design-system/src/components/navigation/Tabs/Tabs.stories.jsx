@@ -70,7 +70,7 @@ export const Overview = () => {
     const [value, setValue] = useState('1');
 
     return (
-        <Tabs value={value} onValueChange={(k) => setValue(k)}>
+        <Tabs aria-label="Account" value={value} onValueChange={(k) => setValue(k)}>
             <Tabs.Tab value="1">Home</Tabs.Tab>
             <Tabs.Tab value="2">Profile</Tabs.Tab>
             <Tabs.Tab value="3">Messages</Tabs.Tab>
@@ -113,7 +113,7 @@ export const Layout = () => (
     <div style={col}>
         <section>
             <DemoLabel>JUSTIFIED</DemoLabel>
-            <Tabs alignment="justified" defaultValue="1">
+            <Tabs aria-label="Student pages" alignment="justified" defaultValue="1">
                 <Tabs.Tab value="1">Overview</Tabs.Tab>
                 <Tabs.Tab value="2">Sessions</Tabs.Tab>
                 <Tabs.Tab value="3">Reports</Tabs.Tab>
@@ -140,7 +140,7 @@ export const Alignment = () => (
         {['left', 'center', 'right'].map((alignment) => (
             <section key={alignment}>
                 <DemoLabel>{alignment.toUpperCase()}</DemoLabel>
-                <Tabs alignment={alignment} defaultValue="1">
+                <Tabs aria-label="Student pages" alignment={alignment} defaultValue="1">
                     <Tabs.Tab value="1">Overview</Tabs.Tab>
                     <Tabs.Tab value="2">Sessions</Tabs.Tab>
                     <Tabs.Tab value="3">Reports</Tabs.Tab>
@@ -154,7 +154,7 @@ export const Appearance = () => (
     <div style={col}>
         <section>
             <DemoLabel>DEFAULT (UNDERLINE)</DemoLabel>
-            <Tabs defaultValue="1">
+            <Tabs aria-label="Student pages" defaultValue="1">
                 <Tabs.Tab value="1">Overview</Tabs.Tab>
                 <Tabs.Tab value="2">Sessions</Tabs.Tab>
                 <Tabs.Tab value="3">Reports</Tabs.Tab>
@@ -162,7 +162,7 @@ export const Appearance = () => (
         </section>
         <section>
             <DemoLabel>PILL</DemoLabel>
-            <Tabs appearance="pill" defaultValue="1">
+            <Tabs aria-label="Student pages" appearance="pill" defaultValue="1">
                 <Tabs.Tab value="1">Overview</Tabs.Tab>
                 <Tabs.Tab value="2">Sessions</Tabs.Tab>
                 <Tabs.Tab value="3">Reports</Tabs.Tab>
@@ -174,7 +174,7 @@ export const Appearance = () => (
 /** One size: a 32 tab, padded --pad-x-lg, its top rounded by Radius / Control md. */
 export const UnderlineRadius = () => (
     <div style={col}>
-        <Tabs defaultValue="1" data-testid="default">
+        <Tabs aria-label="Student pages" defaultValue="1" data-testid="default">
             <Tabs.Tab value="1">Overview</Tabs.Tab>
             <Tabs.Tab value="2">Sessions</Tabs.Tab>
         </Tabs>
@@ -208,7 +208,7 @@ export const WithCount = {
         <div style={col}>
             <section>
                 <DemoLabel>UNDERLINE</DemoLabel>
-                <Tabs defaultValue="1">
+                <Tabs aria-label="Student pages" defaultValue="1">
                     <Tabs.Tab value="1">Overview</Tabs.Tab>
                     <Tabs.Tab value="2">Sessions <CountTag value={4} label="4 sessions" /></Tabs.Tab>
                     <Tabs.Tab value="3">Messages <CountTag value={12} isBold appearance="danger" label="12 unread" /></Tabs.Tab>
@@ -216,7 +216,7 @@ export const WithCount = {
             </section>
             <section>
                 <DemoLabel>PILL</DemoLabel>
-                <Tabs appearance="pill" defaultValue="1">
+                <Tabs aria-label="Student pages" appearance="pill" defaultValue="1">
                     <Tabs.Tab value="1">Overview</Tabs.Tab>
                     <Tabs.Tab value="2">Sessions <CountTag value={4} label="4 sessions" /></Tabs.Tab>
                     <Tabs.Tab value="3">Messages <CountTag value={12} isBold appearance="danger" label="12 unread" /></Tabs.Tab>
@@ -253,7 +253,7 @@ export const WithPanels = () => {
     const [value, setValue] = useState('1');
 
     return (
-        <Tabs value={value} onValueChange={(k) => setValue(k)}>
+        <Tabs aria-label="Student pages" value={value} onValueChange={(k) => setValue(k)}>
             <Tabs.Tab value="1">Overview</Tabs.Tab>
             <Tabs.Tab value="2">Sessions</Tabs.Tab>
             <Tabs.Tab value="3" disabled>
@@ -276,7 +276,7 @@ function InteractionStatesDemos() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' /* token gap: 32px */ }}>
                 <div>
                     <p className="body-sm" style={{ marginBottom: 'var(--stack-xl)', fontWeight: 'var(--type-weight-medium)' }}>Unselected tab states</p>
-                    <Tabs defaultValue="none">
+                    <Tabs aria-label="Tab states" defaultValue="none">
                         <Tabs.Tab value="default">Default</Tabs.Tab>
                         <Tabs.Tab value="hover" className="pseudo-hover">Hovered</Tabs.Tab>
                         <Tabs.Tab value="focus" className="pseudo-focus">Focused</Tabs.Tab>
@@ -285,7 +285,7 @@ function InteractionStatesDemos() {
                 </div>
                 <div>
                     <p className="body-sm" style={{ marginBottom: 'var(--stack-xl)', fontWeight: 'var(--type-weight-medium)' }}>Disabled</p>
-                    <Tabs defaultValue="none">
+                    <Tabs aria-label="Tab states" defaultValue="none">
                         <Tabs.Tab value="disabled" disabled>Disabled</Tabs.Tab>
                     </Tabs>
                 </div>
@@ -304,7 +304,7 @@ export const Interactive = (args) => {
     const [value, setValue] = useState('1');
 
     return (
-        <Tabs
+        <Tabs aria-label="Student pages"
             appearance={args.appearance}
             overflow={args.overflow}
             alignment={args.alignment}
@@ -327,7 +327,7 @@ Interactive.args = {
 /* ------------------------------------------------------------------- states */
 
 const StateTabs = (props) => (
-    <Tabs defaultValue="1" {...props}>
+    <Tabs aria-label="Student pages" defaultValue="1" {...props}>
         <Tabs.Tab value="1">Overview</Tabs.Tab>
         <Tabs.Tab value="2">Sessions</Tabs.Tab>
         <Tabs.Tab value="3" disabled>Reports</Tabs.Tab>
@@ -420,7 +420,7 @@ export const Disabled = {
 export const Overflow = {
     render: () => (
         <div style={{ width: '360px' /* demo frame */ }}>
-            <Tabs defaultValue="one">
+            <Tabs aria-label="Student pages" defaultValue="one">
                 <Tabs.Tab value="one">Overview</Tabs.Tab>
                 <Tabs.Tab value="two">{LONG_TOPIC}</Tabs.Tab>
             </Tabs>
@@ -449,7 +449,7 @@ const TOPICS = ['Overview', 'Sessions', 'Progress', 'Reflections', 'Feedback', '
 export const OverflowMore = {
     render: () => (
         <div style={{ width: '440px' /* demo frame */ }}>
-            <Tabs defaultValue="Overview">
+            <Tabs aria-label="Student pages" defaultValue="Overview">
                 {TOPICS.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
                 {TOPICS.map((name) => <Tabs.Panel key={name} value={name}>{name} view</Tabs.Panel>)}
             </Tabs>
@@ -598,7 +598,7 @@ export const NarrowMenu = {
 /** Tabs inside a panel keep their own look: a pill strip under an underline strip draws no underline. */
 export const TabsInsideAPanel = {
     render: () => (
-        <Tabs defaultValue="work" overflow="scroll">
+        <Tabs aria-label="Session panel" defaultValue="work" overflow="scroll">
             <Tabs.Tab value="work">Work</Tabs.Tab>
             <Tabs.Tab value="notes">Notes</Tabs.Tab>
             <Tabs.Panel value="work">

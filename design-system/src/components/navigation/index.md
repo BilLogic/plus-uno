@@ -13,20 +13,19 @@ authored half, counted rather than assumed.
   - For progress through a sequence of steps, use `ProgressTracker`.
   - For moving between sibling views of the same subject, use `Tabs`.
   - For a persistent hierarchy the user browses rather than retraces, use `Sidebar`.
-- **[CommandMenu](CommandMenu/index.md)** — No PLUS screen uses `CommandMenu` yet. It fits workflows where people repeat the same few tasks or jump between pages many times a day and want a fast keyboard path.
-  - `SearchField`: use to find a record on the current page.
-  - `DropdownMenu`: use for a short list of actions tied to one item or button.
-  - `Select`: use to choose one value for a form field.
+- **[CommandMenu](CommandMenu/index.md)** — Use `CommandMenu` where people repeat the same few tasks or jump between pages many times a day and want a fast keyboard path. No PLUS screen uses it yet.
+  - For finding a record on the current page, use `SearchField`.
+  - For a short list of actions tied to one item or button, use `DropdownMenu`.
+  - For choosing one value in a form field, use `Select`.
 - **[Link](Link/index.md)** — Use `Link` for navigation inside a sentence or a block of text — "see the session report," "view the full report." `Link`'s appearances are for inline text, not for a control that stands on its own.
   - For a standalone navigation action styled like a button, use `LinkButton`.
   - For an action that triggers in-page behavior rather than navigating to a URL, use `Button`.
   - For a trail of links showing where a page sits in a hierarchy, use `Breadcrumb`.
-- **[NavigationMenu](NavigationMenu/index.md)** — No PLUS screen uses `NavigationMenu` yet. It fits the top header of a public PLUS site where visitors move between overview pages and topic groups.
-  - `Sidebar`: use inside the PLUS app for persistent workspace navigation.
-  - `Tabs`: use to switch views of one subject on the same page.
-  - `Menubar`: use for a row of menus containing commands and actions rather than site links.
-  - `DropdownMenu`: use for one button that opens a list of actions.
-  - `Link`: use for a single link inside text or a sentence.
+- **[NavigationMenu](NavigationMenu/index.md)** — Use `NavigationMenu` in the top header of a public PLUS site, where visitors move between overview pages and topic groups. No PLUS screen uses it yet.
+  - For navigation that stays on screen inside the PLUS app, use `Sidebar`.
+  - For switching views of one subject on the same page, use `Tabs`.
+  - For a menu of actions rather than site links, use `DropdownMenu`.
+  - For a single link inside a sentence, use `Link`.
 - **[Pagination](Pagination/index.md)** — Use `Pagination` when a list is split into numbered pages and the user needs to move between them or jump to a known one — admin tables of sessions, students, tutors. Pass `page` and `onPageChange` to hold the page yourself, or `defaultPage` to let the row hold its own. `pageCount` is required.
   - For a step-by-step workflow rather than pages of results, use `ProgressTracker`.
   - For a bounded list that scrolls inside a fixed region, use `ScrollBar`.
@@ -35,8 +34,8 @@ authored half, counted rather than assumed.
   - For showing position inside a deep hierarchy above the page title, use `Breadcrumb`.
 - **[Tabs](Tabs/index.md)** — Use `Tabs` for the tab bar that switches between sibling views on the same page — a student's Overview / Sessions / Progress, or the sections of an admin page. Compose it from `Tabs.Tab` children, and declare a `Tabs.Panel` alongside each one when the tab's content should be owned by the component rather than rendered separately.
   - For navigating to a different page in a hierarchy, use `Breadcrumb` or `Sidebar`.
-  - For more options than fit on one strip without wrapping, use `Select`.
-  - For a second-level choice inside a view, use a quick filter after Search that opens a `PopupSelect`.
+  - For a long list of options or one that grows with the data, use `Select`.
+  - For a second-level choice inside a view, use `PopupSelect` as a quick filter after Search.
   - For filtering a list rather than switching between views, use `FilterMenu` or `RadioGroup`.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { KeepsSidebar, showModalStep } from '@/lib/overlay';
+import { KeepsSidebar, showModalStep, untilAskable } from '@/lib/overlay';
 import Modal from './Modal';
 
 /** The words on the control, where the step gives them. A menu's item and a message's action are the first argument; the label is what holds them. */
@@ -66,25 +66,42 @@ const controlFor = (step) => {
 /** Allow looks as serious as the control it answers for. */
 const toneOf = (control) => (control?.matches('[class*="plus-btn--danger"]') ? 'danger' : 'primary');
 
-/** Calls `onGone` when the Modal around it has finished closing. */
-const WhenGone = ({ onGone, children }) => {
-    useEffect(() => onGone, [onGone]);
+/** What asking gives when something else took the question's place before anyone saw it. */
+const UNSEEN = Symbol('unseen');
+
+/** Calls `onSeen` once the Modal around it is on the page, and `onGone` when that Modal has finished closing. */
+const WhenGone = ({ onSeen, onGone, children }) => {
+    useEffect(() => {
+        onSeen();
+        return onGone;
+    }, [onSeen, onGone]);
     return children;
 };
 
 const Question = ({ title, text, tone, signal, onAnswered }) => {
     const [isOpen, setOpen] = useState(true);
     const isAllowed = useRef(false);
+    const isRefused = useRef(false);
     const answer = useCallback((allowed) => {
-        isAllowed.current = allowed;
+        // A no holds, whatever is pressed while it closes.
+        if (!allowed) isRefused.current = true;
+        isAllowed.current = allowed && !isRefused.current;
         setOpen(false);
     }, []);
+    const isSeen = useRef(false);
+    const onSeen = useCallback(() => { isSeen.current = true; }, []);
     const onGone = useCallback(() => onAnswered(isAllowed.current), [onAnswered]);
+    // Taken back before it showed, it has nothing to leave the page.
+    useEffect(() => {
+        if (!isOpen && !isSeen.current) onAnswered(false);
+    }, [isOpen, onAnswered]);
 
     // The bridge stops waiting when nobody answers in time.
     useEffect(() => {
         const refuse = () => answer(false);
         signal.addEventListener('abort', refuse);
+        // It may have aborted before this ran.
+        if (signal.aborted) refuse();
         return () => signal.removeEventListener('abort', refuse);
     }, [signal, answer]);
 
@@ -95,12 +112,18 @@ const Question = ({ title, text, tone, signal, onAnswered }) => {
                 open={isOpen}
                 width="4-col"
                 title={title}
-                onOpenChange={(open) => !open && answer(false)}
+                onOpenChange={(open, details) => {
+                    if (open) return;
+                    // Another Modal opened first.
+                    if (details?.reason === 'refused') onAnswered(UNSEEN);
+                    else answer(false);
+                }}
                 secondaryButton={{ text: "Don't allow", onClick: () => answer(false) }}
                 primaryButton={{ text: 'Allow', appearance: tone, onClick: () => answer(true) }}
                 data-agent-hidden=""
+                data-agent-question="true"
             >
-                <WhenGone onGone={onGone}>{text}</WhenGone>
+                <WhenGone onSeen={onSeen} onGone={onGone}>{text}</WhenGone>
             </Modal>
         </KeepsSidebar>
     );
@@ -122,23 +145,36 @@ const askInOwnModal = (question, signal) => new Promise((resolve) => {
     );
 });
 
+/** Asks as a step inside the open Modal; null when none can show one. */
+const askInOpenModal = (question, control, signal) => {
+    let takeAway = null;
+    const answered = new Promise((resolve) => {
+        takeAway = showModalStep({ ...question, returnFocus: control, onAnswer: resolve, onUnseen: () => resolve(UNSEEN) });
+    });
+    if (!takeAway) return null;
+    signal.addEventListener('abort', takeAway);
+    return answered.finally(() => signal.removeEventListener('abort', takeAway));
+};
+
 /**
  * Asks the person whether an agent may run a marked action: as a step inside
  * the open Modal, whose content comes back afterward, or in a confirm Modal
  * when none is open. The agent can neither read the question nor press it.
  *
+ * It always resolves. When a Modal opens or closes at the same moment and
+ * takes the question's place, it asks again there, or once that Modal has closed.
+ *
  * @param {{ label?: string, action: string, args?: unknown[], confirm: string, assistant?: string }} step
  * @param {AbortSignal} signal
  * @returns {Promise<boolean>} true only for Allow
  */
-export const askPerson = (step, signal) => {
+export const askPerson = async (step, signal) => {
     const control = controlFor(step);
     const question = { ...wordsFor(step), tone: toneOf(control) };
-    let takeAway = null;
-    const inModal = new Promise((resolve) => {
-        takeAway = showModalStep({ ...question, returnFocus: control, onAnswer: resolve });
-    });
-    if (!takeAway) return askInOwnModal(question, signal);
-    signal.addEventListener('abort', takeAway);
-    return inModal.finally(() => signal.removeEventListener('abort', takeAway));
+    while (!signal.aborted) {
+        const answer = await (askInOpenModal(question, control, signal) ?? askInOwnModal(question, signal));
+        if (answer !== UNSEEN) return answer;
+        await untilAskable(signal);
+    }
+    return false;
 };

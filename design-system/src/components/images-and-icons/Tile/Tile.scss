@@ -9,6 +9,8 @@
  * size is the Font Awesome size of the same step, so an icon and a logo in the
  * same tile are the same size.
  */
+@use '../../../styles/icon-glyph' as *;
+
 $tile-sizes: (
     16: (var(--image-xxs), var(--icon-sm)),
     20: (var(--image-xs), var(--icon-sm)),
@@ -38,6 +40,7 @@ $tile-colors: (
 );
 
 .plus-tile {
+    print-color-adjust: exact;
     position: relative;
     display: inline-flex;
     flex: none;
@@ -76,6 +79,8 @@ $tile-colors: (
     justify-content: center;
     font-size: var(--tile-inner);
     line-height: 1;
+
+    @include icon-fit;
 }
 
 /* Two classes deep, so the body's own Font Awesome size cannot win. */
@@ -118,6 +123,8 @@ $tile-colors: (
     line-height: 1;
     border-radius: var(--radius-sm);
     overflow: hidden;
+
+    @include icon-fit;
 }
 
 .plus-tile__logo > img,

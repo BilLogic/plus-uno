@@ -4,6 +4,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 import * as PaginationStories from './Pagination.stories.jsx';
 import {
     ComponentExample,
+    DocsCanvasShell,
     DocsInteractivePlayground,
     DocsTable,
     DoDontPair,
@@ -11,6 +12,7 @@ import {
     FigureStack,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
+import { storyFrameSrc } from '@/storybook-docs/flow-parts/ScaledScreenFrame.jsx';
 import { Pagination } from '@/components';
 import MotionSection from '@/storybook-docs/motion-section.jsx';
 
@@ -25,7 +27,8 @@ export const figmaMeta = {
       "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20095-11283",
       "source": "node-chart",
-      "status": "verified"
+      "status": "verified",
+      "notes": "`navigator=narrow` is the row below 768: Previous, the page in words, Next. Code draws it by itself; it is not a value of the `navigator` prop. `digits` is the width of the last page's number, which code measures."
     }
   ]
 };
@@ -61,6 +64,17 @@ Numbered page controls with Previous and Next, for moving through a long list sp
 <ComponentExample of={PaginationStories.Spacing} title="Spacing" description={<>Default draws 32 high; compact draws 24.</>} />
 
 <ComponentExample of={PaginationStories.StepsInPlace} title="Steps in place" description="Every number is as wide as the last page's, so Previous and Next hold their places on every page." />
+
+<h3 id="on-a-phone">On a phone</h3>
+
+<DocsCanvasShell attachSourceBelow={false} description={<>Below 768 the numbers give way to "Page 1 of 120", and <code>navigator="icon"</code> becomes the words Previous and Next.</>}>
+    <iframe
+        src={storyFrameSrc('components-navigation-pagination--phone-width')}
+        title="Pagination on a phone"
+        loading="lazy"
+        style={{ display: 'block', inlineSize: 'min(375px, 100%)', blockSize: 'calc(var(--control-md) * 2)', border: 0, borderRadius: 'var(--radius-md)' }}
+    />
+</DocsCanvasShell>
 
 </div>
 
@@ -128,7 +142,7 @@ the first and last page, with an ellipsis for each gap. The row keeps its length
 on every page, so Previous and Next hold their places and people can press
 either one repeatedly.
 
-Below 768 the row shows Previous, "Page 1 of 10" and Next instead of the numbers, so it fits a phone.
+Below 768 the row shows Previous, "Page 1 of 10" and Next instead of the numbers, so it fits a phone. Both `navigator` values show the words there.
 
 </div>
 
@@ -145,7 +159,7 @@ Below 768 the row shows Previous, "Page 1 of 10" and Next instead of the numbers
 
 ## Parts
 
-1. **Navigator.** Previous and Next, as a caret alone (named by its label) or as the label text.
+1. **Navigator.** Previous and Next, as a caret alone (named by its label) or as the label text. Below 768 it is always the label text.
 2. **Page.** A numbered button; the current one is selected.
 3. **Gap.** An ellipsis where the row skips pages; hidden from assistive technology.
 4. **Pill.** One bordered, fully rounded row holding every segment, divided by a hairline.
@@ -280,6 +294,8 @@ When the total matters, such as a table of sessions, show it beside the paginati
   Space press it, and none follows a link.
 - **Focus stays put.** A pressed page, Previous or Next keeps focus while the
   numbers move around it.
+- **Below 768 the new page is announced.** Pressing Previous or Next says "Page 2
+  of 10", since no numbered button is there to read.
 - **A disabled Navigator stays reachable.** At the first or last page the
   Previous or Next control keeps its tab stop and carries `aria-disabled="true"`;
   activating it does nothing. It is announced as unavailable rather than
@@ -290,7 +306,6 @@ When the total matters, such as a table of sessions, show it beside the paginati
   shareable, render your own anchors with real URLs.
 - **Focus is a ring inside the segment** (`--focus-ring-width`), and the current page keeps an
   outline in forced-colors mode.
-- **Agents.** Reads `page` and moves with `setPage`, `next`, `previous`, `first` and `last`.
 
 </div>
 

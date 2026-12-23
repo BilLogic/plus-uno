@@ -28,6 +28,13 @@
     }
 }
 
+// Open while an agent's question is up (`useHeldOpen`): out of sight and reach, with everything in it,
+// even a part that sets its own `visibility`.
+[data-waits],
+[data-waits] * {
+    visibility: hidden !important;
+}
+
 .plus-modal-blanket-inline {
     position: relative;
     inset: auto;
@@ -51,6 +58,16 @@
     position: absolute;
     inset: 0;
     z-index: var(--layer-blanket);
+}
+
+// A phone, or a part of the page, can be narrower than the Modal's width step:
+// the Modal then stops at the Blanket's side pad. The docs picture keeps its
+// stand-in screen's width.
+.plus-modal-blanket:not(.plus-modal-blanket-inline),
+.plus-modal-blanket-in-place {
+    > .plus-modal {
+        max-width: 100%;
+    }
 }
 
 .plus-modal {

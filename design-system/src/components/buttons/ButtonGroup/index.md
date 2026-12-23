@@ -78,7 +78,7 @@ The group keeps one row inside its slot. A clipped label has no Tooltip, so keep
 ## Related
 
 - `SegmentedControl`: use when switching how the same content is shown, such as Day / Week / Month or Table / Cards.
-- `Button`: use when an action stands alone or sits in a spaced row.
+- `Button`: use when an action stands alone.
 - `SplitButton`: use when one primary action pairs with an angle menu.
 - `ChoiceGrid`: use when offering illustrated choices (or `RadioGroup` / `CheckboxGroup` with `appearance="tile"`).
 
@@ -101,7 +101,7 @@ Same group: `Button` · `CloseButton` · `DropdownMenu` · `FilterButton` · `Fo
 | Do | Don't |
 | --- | --- |
 | Give the group a label that names the set: "Draft actions". | A generic label such as "Buttons" or "Group". |
-| Keep each button label to one or two words in sentence case: "Edit", "Duplicate". | Long or sentence-length labels that make the group wrap. |
+| Keep each button label to one or two words in sentence case: "Edit", "Duplicate". | Long or sentence-length labels, which the group cuts short with an ellipsis. |
 | Make the labels parallel: all verbs. | A mix such as "Edit", "More options" and "Draft". |
 | Order the buttons by how often people use them. | An arbitrary order. |
 

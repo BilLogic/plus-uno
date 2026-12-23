@@ -15,8 +15,6 @@ import examplesSource from './ModalExamples.jsx?raw';
 
 /** The Show code for each example, read from `ModalExamples.jsx`. */
 export const CODE = showCode(examplesSource, [
-    'ConfirmNarrow',
-    'ConfirmWide',
     'ConfirmsInside',
     'ModalOnModal',
     'FooterPinned',
@@ -41,12 +39,6 @@ const OnScreen = ({ children }) => (
         </div>
     </FitStage>
 );
-
-/** A confirm at the narrow step: the title, one line and two buttons. */
-export const ConfirmNarrow = () => <OnScreen>{openModals(Example.ConfirmNarrow())}</OnScreen>;
-
-/** The same confirm at a wide step: empty width around one line. */
-export const ConfirmWide = () => <OnScreen>{openModals(Example.ConfirmWide())}</OnScreen>;
 
 /** One Modal that confirms inside itself, with a message and its own buttons. */
 export const ConfirmsInside = () => <OnScreen>{openModals(Example.ConfirmsInside())}</OnScreen>;

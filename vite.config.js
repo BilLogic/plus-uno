@@ -28,6 +28,14 @@ try {
   playwright = null;
 }
 
+// A point of the story frame, in the page's own coordinates. From the frame's box, so a scrolled page or a scaled frame does not move it.
+const pointInFrame = async (context, x, y) => {
+  const frame = await context.frame();
+  const box = await (await frame.frameElement()).boundingBox();
+  const scale = box.width / await frame.evaluate(() => window.innerWidth);
+  return { x: box.x + x * scale, y: box.y + y * scale };
+};
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   plugins: [react()],
@@ -207,13 +215,70 @@ export default defineConfig({
                 await context.page.keyboard.press(key);
               },
               pressAt: async (context, x, y) => {
-                // From the frame's own box, so a scrolled page or a scaled frame does not move the point.
-                const frame = await context.frame();
-                const box = await (await frame.frameElement()).boundingBox();
-                const scale = box.width / await frame.evaluate(() => window.innerWidth);
-                await context.page.mouse.click(box.x + x * scale, box.y + y * scale);
+                const at = await pointInFrame(context, x, y);
+                await context.page.mouse.click(at.x, at.y);
                 // Off the frame, so the mouse hovers nothing in the next story.
-                await context.page.mouse.move(0, 0);
+                await context.page.mouse.move(-1, -1);
+              },
+              dragTo: async (context, x, y, toX, toY) => {
+                const from = await pointInFrame(context, x, y);
+                const to = await pointInFrame(context, toX, toY);
+                await context.page.mouse.move(from.x, from.y);
+                await context.page.mouse.down();
+                await context.page.mouse.move(to.x, to.y, { steps: 5 });
+                await context.page.mouse.up();
+                await context.page.mouse.move(-1, -1);
+              },
+              // Two presses in one place, `gap` ms from the start of one to the start of the next: a mouse's, a finger's or a key's.
+              pressTwice: async (context, how, gap, x, y) => {
+                const { mouse, keyboard } = context.page;
+                const at = await pointInFrame(context, x, y);
+                const session = how === 'tap' && await context.page.context().newCDPSession(context.page);
+                await (session ? session.send('Emulation.setTouchEmulationEnabled', { enabled: true }) : mouse.move(at.x, at.y));
+                const press = async () => {
+                  if (how === 'key') return keyboard.press('Enter');
+                  if (how === 'space') return keyboard.press('Space');
+                  if (how === 'mouse') return mouse.down().then(() => mouse.up());
+                  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+                  return session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                };
+                const start = Date.now();
+                await press();
+                await new Promise((resolve) => { setTimeout(resolve, start + gap - Date.now()); });
+                await press();
+                if (session) {
+                  await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+                  await session.detach();
+                } else {
+                  await mouse.move(-1, -1);
+                }
+              },
+              // Holds a key down, repeating as a keyboard does.
+              holdKey: async (context, key, ms) => {
+                const { keyboard } = context.page;
+                const end = Date.now() + ms;
+                while (Date.now() < end) {
+                  await keyboard.down(key);
+                  await new Promise((resolve) => { setTimeout(resolve, 40); });
+                }
+                await keyboard.up(key);
+              },
+              // A finger's tap, which some layers hear only once it lifts.
+              tapAt: async (context, x, y) => {
+                const session = await context.page.context().newCDPSession(context.page);
+                const at = await pointInFrame(context, x, y);
+                await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+                await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+                await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+                await session.detach();
+              },
+              // A real wheel, which scrolls what the browser finds under the mouse.
+              wheelAt: async (context, x, y, deltaX, deltaY) => {
+                const at = await pointInFrame(context, x, y);
+                await context.page.mouse.move(at.x, at.y);
+                await context.page.mouse.wheel(deltaX, deltaY);
+                await context.page.mouse.move(-1, -1);
               }
             }
           },

@@ -1,0 +1,9 @@
+// The end of a row that scrolls sideways, faded out over `$width` while more of
+// it lies past the end. `markOverflowEnd` in `lib/endFade.js` sets the mark.
+//
+//     .plus-x[data-overflow-end] {
+//         @include end-fade(var(--_x-edge-fade));
+//     }
+@mixin end-fade($width) {
+    mask-image: linear-gradient(to right, black calc(100% - #{$width}), transparent);
+}

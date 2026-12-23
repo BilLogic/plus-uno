@@ -236,7 +236,7 @@ Interactive.args = {
     id: 'datetime-interactive',
     label: 'Session start',
     required: true,
-    datePlaceholder: 'MM/DD/YY',
+    datePlaceholder: 'MM/DD/YYYY',
     timePlaceholder: '__ : __',
     spacing: 'default',
     disabled: false,

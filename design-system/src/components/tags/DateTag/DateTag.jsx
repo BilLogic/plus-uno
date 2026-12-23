@@ -6,6 +6,7 @@ import { devWarn } from '../../../lib/devWarn';
 import Tooltip from '../../messaging/Tooltip';
 import useTagOpen from '../useTagOpen';
 import { useIsTruncated } from '../../../lib/useIsTruncated';
+import { useInPlaceToggletip } from '../../../lib/ClippedTooltip';
 import Icon from '../../images-and-icons/Icon';
 import Spinner from '../../progress-and-loading/Spinner/Spinner';
 import Popup from '../../containers/Popup';
@@ -94,6 +95,8 @@ export const DateTag = ({
 
     const labelRef = useRef(null);
     const truncated = useIsTruncated(labelRef, [children, effectiveSpacing, maxWidth]);
+    // A clipped label becomes a toggletip in place: a button named by its own text.
+    const toggletip = useInPlaceToggletip(truncated);
 
     const classes = [
         'plus-date-tag',
@@ -149,13 +152,12 @@ export const DateTag = ({
      * a person is focused on never remounts under them when the page resizes.
      */
     return (
-        <Tooltip text={children} trigger={truncated ? ['hover', 'focus'] : []}>
+        <Tooltip text={children} trigger={truncated ? ['hover', 'focus'] : []} {...toggletip}>
             <span
                 id={id}
                 className={classes}
                 style={{ '--plus-date-tag-max': typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth }}
                 {...rest}
-                tabIndex={truncated ? 0 : undefined}
             >
                 <span className="plus-date-tag__content">
                     <span className="plus-date-tag__visual" aria-hidden="true">

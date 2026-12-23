@@ -16,7 +16,7 @@ import {
     DoDontPair,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
-import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 import {
     ButtonInBodyModal,
@@ -24,9 +24,7 @@ import {
     StepsFooterModal,
     TabsForStepsModal,
     CODE,
-    ConfirmNarrow,
     ConfirmsInside,
-    ConfirmWide,
     DialogDividersScrolling,
     DialogDividersShortBody,
     DialogWidthMatchesContent,
@@ -62,17 +60,14 @@ export const foldedFigmaMeta = {
           "isComponentSet": true
         }
       ],
-      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19502"
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21088"
     },
     "view": {
       "prefix": "Dialog",
       "rules": [
-        "Size the Dialog to its content with a step of `DIALOG_WIDTHS`.",
         "Keep Close on a Dialog unless the person has to answer it.",
         "Add `dividers` when the Dialog body scrolls.",
-        "Give the Dialog footer a button.",
-        "Let a title longer than the Dialog wrap.",
-        "Use `Modal` from `@/components` when a task needs a Blanket and focus trap."
+        "Give the Dialog footer a button."
       ]
     }
   }
@@ -147,31 +142,11 @@ An Active Modal at 8-col with a short form. Every part once; the pad is 20 on ev
 
 ## Widths
 
-A width is a step of the screen grid plus 20 on each side: 4, 6, 8 and 10 columns, here at 1024. It grows with the window and never shrinks; the Sidebar never changes it.
+Each width is a step of the screen grid plus 20 on each side. It grows with the screen until the grid reaches its cap, and the Sidebar never changes it. Where the screen, or an in-page Modal's part of the page, is narrower than the Modal, the Modal stops 16 from each side. The Usage tab says which width to use, and its size on each screen.
 
 <ComponentExample of={ModalStories.WidthStrip} title="4 · 6 · 8 · 10-col" description="Each Modal measured against the screen grid at 1024." />
 
-</div>
-
-<div className="sb-ds-doc-section">
-
-## Width behavior
-
-Drag the screen's width. The Modal grows with it and never shrinks.
-
-<DocsInteractivePlayground of={ModalStories.ResponsiveWidth} description="The width control sets the screen's width." />
-
-<DocsTable>
-<thead>
-<tr><th>Width</th><th>768</th><th>1024</th><th>1440</th><th>Made of</th></tr>
-</thead>
-<tbody>
-<tr><td>4-col</td><td>269</td><td>355</td><td>440</td><td>4 screen-grid columns + 2 × 20</td></tr>
-<tr><td>6-col</td><td>392</td><td>520</td><td>648</td><td>6 columns + 2 × 20</td></tr>
-<tr><td>8-col</td><td>515</td><td>685</td><td>856</td><td>8 columns + 2 × 20</td></tr>
-<tr><td>10-col</td><td>637</td><td>851</td><td>1064</td><td>10 columns + 2 × 20</td></tr>
-</tbody>
-</DocsTable>
+<DocsInteractivePlayground of={ModalStories.ResponsiveWidth} description="The width control sets the screen's width, and the Modal grows with it." />
 
 </div>
 
@@ -187,19 +162,17 @@ Which tier, and its words: <DocsLink id="patterns-common-actions">Common actions
 
 <ComponentExample of={ModalStories.TierTypeName} title="Danger, type the name" description="A delete that cannot be undone: the caption asks for the name, and Danger enables once it matches." />
 
-<ComponentExample of={ModalStories.Overflow} title="Overflow" description="Wrap: a title longer than the Modal takes more lines and never ends in an ellipsis; the close button keeps its place." />
-
 </div>
 
 <div className="sb-ds-doc-section">
 
 ## Footers
 
-The rule for 4-track placement, real actions and Close: <DocsLink id="patterns-common-actions">Common actions</DocsLink>.
+The rule for 4-track placement, real actions and Close: <DocsLink id="patterns-common-actions">Common actions</DocsLink>. Every layout, and when buttons stack: <DocsLink id="components-buttons-footer-actions">Footer actions</DocsLink>.
 
-<ComponentExample of={ModalStories.FooterOne} title="One button" description="Sits on the right half (tracks 3–4), inside the Modal padding." />
+<ComponentExample of={ModalStories.FooterOne} title="One button" description="Sits on the right half (tracks 3–4), inside the Modal padding. In a footer 400 wide or less, as in every 4-col Modal, it fills the row." />
 
-<ComponentExample of={ModalStories.FooterTwo} title="Two buttons" description="A 50/50 split across all four tracks: secondary (Default) left, Primary right." />
+<ComponentExample of={ModalStories.FooterTwo} title="Two buttons" description="A 50/50 split across all four tracks: secondary (Default) left, Primary right. When either label needs more than its half, they stack at full width with the secondary on top and the Primary at the bottom." />
 
 <ComponentExample of={ModalStories.FooterThree} title="Three buttons" description="A quarter each in tracks 2, 3 and 4; only the rightmost is Primary." />
 
@@ -213,13 +186,15 @@ The rule for 4-track placement, real actions and Close: <DocsLink id="patterns-c
 
 ## Key states
 
-<ComponentExample of={ModalStories.KeyLongContent} title="Long content" description="Each width has a maximum height. Past it the body scrolls between the pinned header and footer; the footer never moves." />
+<ComponentExample of={ModalStories.Overflow} title="Long title" description="A title that needs more than one line, with the close button beside it." />
+
+<ComponentExample of={ModalStories.KeyLongContent} title="Long content" description="Past the maximum height the body scrolls between the pinned header and footer; the footer never moves." />
 
 <ComponentExample of={ModalStories.KeyLoading} title="Loading" description={<>No skeleton on the Modal itself; the body shows its content's own loading state: <DocsLink id="patterns-states-loading">Loading</DocsLink>.</>} />
 
 <ComponentExample of={ModalStories.KeyWithForm} title="With a form" description={<>The fields in the body and the Modal's own footer. A blocked submit keeps the Modal open and marks the field: <DocsLink id="patterns-forms">Forms</DocsLink>.</>} />
 
-A Modal that confirms inside itself is under Stacking. The three above are not confirms, so they leave `type` out.
+A Modal that confirms inside itself is under Stacking. The others above are not confirms, so they leave `type` out.
 
 </div>
 
@@ -227,11 +202,13 @@ A Modal that confirms inside itself is under Stacking. The three above are not c
 
 ## Stacking
 
-A confirm Modal may open over a Panel, a Popup or a multi-step task, and brings its own Blanket. A Modal never opens on another Modal: there is one Modal and one Blanket at a time, and a second confirmation is a step inside the same Modal. That holds for an agent's question too. When an agent tries a button in an open Modal that needs a person's yes, the question takes the place of the Modal's content, and Don't allow brings the content back as it was, with focus on that button.
+A confirm Modal may open over a Panel, a Popup or a multi-step task, and brings its own Blanket. A Modal never opens on another Modal: there is one Modal and one Blanket at a time, and a second confirmation is a step inside the same Modal.
+
+An agent's question follows the same rule. In an open Modal it takes the place of the content, and the answer brings the content back as it was, with focus on the button it was about. With no Modal open, it is a confirm of its own. Nothing else opens until the person answers; only a Flag still shows. Questions come one at a time, and each takes a press only after 0.7 seconds on screen, so a double press never answers two. What was under it takes no press for as long after the answer; typing goes through.
 
 <ComponentExample of={ModalStories.StackConfirmOverPanel} title="A confirm over a Panel" description="The Panel stays open under the confirm's own Blanket. Archive instead or Close returns focus to the Panel." />
 
-<ComponentExample of={ModalStories.StackModalOnModalRefused} title="Confirm inside the Modal" description="A Modal that needs a confirm holds it inside itself: `type` turns to `confirm`, with a warning SectionMessage in the body and the action in Danger. The panel stays, so what was typed in it is there after Back. A second Modal never opens on it." />
+<ComponentExample of={ModalStories.StackModalOnModalRefused} title="Confirm inside the Modal" description={<>A Modal that needs a confirm holds it inside itself: <code>type</code> turns to <code>confirm</code>, with a warning SectionMessage in the body and the action in Danger. The panel stays, so what was typed in it is there after Back. A second Modal never opens on it.</>} />
 
 </div>
 
@@ -266,8 +243,6 @@ A Modal covers the whole screen. `inline` keeps it inside one part of the page: 
 <tr><td><code>--ds-blanket</code></td><td>color</td><td>The Blanket's fill.</td></tr>
 </tbody>
 </DocsTable>
-
-The Modal's maximum height is the screen less `--blanket-pad-y` above and below.
 
 </div>
 
@@ -305,7 +280,7 @@ The Blanket carries the screen grid; page frames carry the content grid. Height,
 
 ### States
 
-The Blanket is shown while the Modal is open and gone when it closes. `blanket` decides whether a press on the Blanket outside the Dialog closes the Modal (`true` by default; `static` or `false` keeps it open). A confirm stays open whatever `blanket` says.
+The Blanket is shown while the Modal is open and gone when it closes. `blanket` decides whether a press on the Blanket outside the Dialog closes the Modal (`true` by default; `static` or `false` keeps it open). With a menu, list or popup open in the Modal, the first press closes only that. A confirm stays open whatever `blanket` says.
 
 ### Tokens
 
@@ -333,22 +308,12 @@ Let the Blanket place the modal: it centers the Dialog with the built-in pads. D
 
 The Blanket holds no text of its own. The words belong to the Dialog it holds.
 
-<DocsTable>
-<thead>
-<tr><th>Do</th><th>Don't</th></tr>
-</thead>
-<tbody>
-<tr><td>Title a confirm with the question: "Discard changes?"</td><td>A second dialog that repeats the first one's title.</td></tr>
-<tr><td>Name the confirm's primary action for what it does: "Discard changes".</td><td>"OK" or "Yes".</td></tr>
-</tbody>
-</DocsTable>
-
 ### Blanket accessibility
 
 - The Blanket is a layout layer with no role. The Dialog inside it is the `dialog`, or the `alertdialog` in a confirm.
 - The blanket is a pointer shortcut, not a control. A keyboard closes a dialog from inside it, so the blanket takes no role and no key handler.
 - The blanket at `--ds-blanket` keeps the dialog legible in Light and Dark. The toolbar's Contrast switch changes it with the rest of the page.
-- A layer wider than a narrow screen keeps its width, and the Blanket scrolls.
+- A Modal given a fixed width, a number or a length, keeps it on a narrower screen, and the Blanket scrolls.
 
 ### Blanket playground
 
@@ -385,17 +350,7 @@ The Blanket holds no text of its own. The words belong to the Dialog it holds.
 
 ## Dialog
 
-### Dialog size and layout
-
-The width examples are drawn at the 1024 screen.
-
-<ComponentExample of={DialogStories.Width4Col} title="Width 4-col" description="Four columns of the screen grid plus the dialog pad, for a short confirmation." />
-
-<ComponentExample of={DialogStories.Width6Col} title="Width 6-col" description="Six columns of the screen grid plus the dialog pad, for a confirmation." />
-
-<ComponentExample of={DialogStories.Width8Col} title="Width 8-col" description="Eight columns, for a short form." />
-
-<ComponentExample of={DialogStories.Width10Col} title="Width 10-col" description="Ten columns, for a table or an editor." />
+### Dialog height and layout
 
 <ComponentExample of={DialogStories.HeightHug} title="Height hug" description="The default grows with its content to the cap, then its body scrolls. Drawn against a 320 cap." />
 
@@ -404,14 +359,6 @@ The width examples are drawn at the 1024 screen.
 <ComponentExample of={DialogStories.Layout} title="Footer" description="Header only, and header with a 50/50 secondary and primary pair." />
 
 <ComponentExample of={DialogStories.Content} title="Content" description="Short and long bodies, with and without footer actions." />
-
-<ComponentExample of={DialogStories.Overflow} title="Overflow" description="Wrap: a title longer than the dialog takes more lines and never ends in an ellipsis; the close button keeps its place." />
-
-### Dialog footer actions
-
-`Dialog` renders its bottom bar with <DocsLink id="components-buttons-footer-actions">FooterActions</DocsLink>: pass `primaryButton` and `secondaryButton` for a `50/50` pair (`secondaryButton` draws in the left half when `primaryButton` is also given, defaulting to "Discard" in the soft neutral fill), `primaryButton` alone for the right half, or `footer` with `<FooterActions>` for three actions or a leading action (a `danger` side action or a link, never "Not now"). Because the header close button dismisses the dialog, Dialog footers name real outcomes rather than Cancel. See <DocsLink id="components-buttons-footer-actions">Footer actions</DocsLink> for the full placement rules, do and don't pairs, and the hug-or-fill surface map.
-
-<ComponentExample of={DialogStories.FooterLayouts} title="Footer tracks" description="One action in the right half, two split 50/50, a leading danger action beside tracks 3–4, and a 50/50 destructive pair." />
 
 ### Dialog behavior
 
@@ -471,11 +418,9 @@ import { Button, Modal } from '@/components';
 <tr><td><code>body</code></td><td>Text, a list, fields or a table. It scrolls past the cap.</td></tr>
 <tr><td><code>footer</code> or <code>primaryButton</code> · <code>secondaryButton</code></td><td>The footer's buttons. Leave them out for Passive.</td></tr>
 <tr><td><code>blanket</code> · <code>keyboard</code></td><td>Whether a Blanket press or Escape closes the Modal (`true` by default; <code>blanket="static"</code> keeps it open). A confirm never closes on a Blanket press.</td></tr>
-<tr><td>Full-bleed footer <PlannedTag /></td><td>Planned. Cells that fill the footer edge to edge and never change the Modal's height, with the inner corners squared. Today the page composes it from Button.</td></tr>
 <tr><td><code>tabs</code></td><td>Two to five views of one thing under the title.</td></tr>
 <tr><td><code>inline</code></td><td><code>true</code> keeps a working Modal inside its nearest positioned ancestor. <code>static</code> draws a picture of one. See In-page Modal.</td></tr>
 <tr><td><code>type</code></td><td>`confirm` for a Modal that asks one question and waits for its answer. For a confirm about the Modal itself, turn an open Modal's `type` to `confirm` and swap its title, body and footer. Content you keep in place keeps what was typed in it. In development, a Danger `primaryButton` with no `type` logs a warning: pass `default` when it doesn't answer the title.</td></tr>
-<tr><td>Blocked-submit shake <PlannedTag /></td><td>Planned. The Modal's single shake when a submit is blocked.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -507,36 +452,36 @@ Use a Modal when the next step has to happen before anything else can: a confirm
 </tbody>
 </DocsTable>
 
+### Which width
+
+`width` takes a step of `DIALOG_WIDTHS`{` (${DIALOG_WIDTHS.join(' · ')})`}. Left out, it is `6-col`.
+
+<DocsTable>
+<thead>
+<tr><th>Width</th><th>Use for</th><th><code>DIALOG_WIDTH_PX</code> at {DIALOG_WIDTH_SCREENS.join(' · ')}</th></tr>
+</thead>
+<tbody>
+<tr><td>4-col</td><td>A one-line notice with one button, such as "Report sent". An agent's question opens here too.</td><td>{DIALOG_WIDTH_PX['4-col'].join(' · ')}</td></tr>
+<tr><td>6-col</td><td>A confirm, or a short question.</td><td>{DIALOG_WIDTH_PX['6-col'].join(' · ')}</td></tr>
+<tr><td>8-col</td><td>A short form.</td><td>{DIALOG_WIDTH_PX['8-col'].join(' · ')}</td></tr>
+<tr><td>10-col</td><td>A table, an editor or steps.</td><td>{DIALOG_WIDTH_PX['10-col'].join(' · ')}</td></tr>
+</tbody>
+</DocsTable>
+
+A confirm asked inside an open Modal keeps that Modal's width.
+
 ### Dialog usage
 
-Use `Dialog` as the panel inside the <DocsLink id="components-containers-modal">Modal</DocsLink> container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/components`.
+Use `Dialog` as the panel inside the <DocsLink id="components-containers-modal">Modal</DocsLink> container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/components`, and never place a bare `Dialog` over the page. It takes the same `width` steps as the Modal.
 
 The footer runs on `FooterActions`: pass `primaryButton` and `secondaryButton`
 as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
 pass `footer` with `<FooterActions>` for three actions or a leading action
 (a `danger` side action or a link).
 
-#### Width guidance
-
-`width` takes a step of `DIALOG_WIDTHS`{` (${DIALOG_WIDTHS.join(' · ')})`}: that
-many columns of the screen grid plus the dialog pad.
-
-<DocsTable>
-<thead>
-<tr><th>Width</th><th>When to use</th><th><code>DIALOG_WIDTH_PX</code> at {DIALOG_WIDTH_SCREENS.join(' · ')}</th></tr>
-</thead>
-<tbody>
-<tr><td>4-col</td><td>A compact confirmation.</td><td>{DIALOG_WIDTH_PX['4-col'].join(' · ')}</td></tr>
-<tr><td>6-col</td><td>A confirmation or a short question.</td><td>{DIALOG_WIDTH_PX['6-col'].join(' · ')}</td></tr>
-<tr><td>8-col</td><td>A short form.</td><td>{DIALOG_WIDTH_PX['8-col'].join(' · ')}</td></tr>
-<tr><td>10-col</td><td>A table or an editor.</td><td>{DIALOG_WIDTH_PX['10-col'].join(' · ')}</td></tr>
-</tbody>
-</DocsTable>
-
 `Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
 
-The width grows with the screen, never shrinks, and ignores the Sidebar. The
-height hugs its content up to the screen's height;
+The height hugs its content up to the screen's height;
 `height="fill"` sits at that height.
 
 </div>
@@ -545,16 +490,12 @@ height hugs its content up to the screen's height;
 
 ## Alternatives
 
-- For the dialog panel itself with no Blanket or modal behavior, use `Dialog` (`@/components`).
-- For content read beside the page, use `Panel`.
-- For a short aside off a control, use `Popup`.
-- For a long or stepped task, use `Frame`.
-- For a passing notice, use `Flag`.
-- For a blocking overlay over the page, use `Modal` (`@/components`), which adds the Blanket, focus trap, Escape and scroll lock.
-- For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
 - For a task that keeps the page in view, use `Panel`, floating: a row's details, filters, a short edit.
 - For a small aside anchored to a control, use `Popup`.
 - For a list of actions or a value to pick, use `DropdownMenu` or `Select`.
+- For a long or stepped task, use `Frame`.
+- For a message the person only reads, use `SectionMessage` in the page or `Flag` at the screen corner.
+- For the dialog panel itself with no Blanket or modal behavior, use `Dialog`.
 
 </div>
 
@@ -600,21 +541,19 @@ touched in the Harness tab.
 
 A button, a link, an icon opens it when a person clicks. Never open a Modal on its own, such as automatically on page load.
 
-### Size a confirm at the smallest step and step up with a detail line or a field.
+### Size a Modal to its content, not to how it looks.
 
 <RuleTag kind="review" />
 
-A confirm takes 4-col or 6-col; a short form is 8-col; a table, editor or steps is 10-col. Choose width by task.
+Take the width that Which width, above, gives for the job. A wider one leaves empty space around a short question. A step grows with the screen; a fixed number keeps one size on every screen.
 
 <DoDontPair
-    doExample={<ConfirmNarrow />}
-    doFullSize="?path=/story/components-containers-modal--full-size-confirm-narrow"
-    doCode={CODE.ConfirmNarrow}
-    doCaption="A confirm at the narrow step: the title, one line and two buttons."
-    dontExample={<ConfirmWide />}
-    dontFullSize="?path=/story/components-containers-modal--full-size-confirm-wide"
-    dontCode={CODE.ConfirmWide}
-    dontCaption="The same confirm at a wide step: empty width around one line, picked to make it look a certain way."
+    doExample={<DialogWidthMatchesContent />}
+    doCode={CODE.DialogWidthMatchesContent}
+    doCaption="A confirm at 6-col: the title, one line and two buttons."
+    dontExample={<DialogWidthTooWide />}
+    dontCode={CODE.DialogWidthTooWide}
+    dontCaption="The same confirm at 10-col, with empty width around one line."
 />
 
 ### Let a title longer than the Modal wrap.
@@ -642,7 +581,7 @@ One Modal and one Blanket at a time; a second confirmation is a step inside the 
 
 <RuleTag kind="automatic" />
 
-Each width has a maximum height, the screen less `--blanket-pad-y` above and below. Header and footer are pinned and the footer never moves. Actions never sit in the body, which scrolls away; a missing-field error shows on the field and the body scrolls to it, and a rejected submit shows its message at the top of the body.
+The maximum height, at every width, is the screen less `--blanket-pad-y` above and below. Header and footer are pinned and the footer never moves. Actions never sit in the body, which scrolls away; a missing-field error shows on the field, and a rejected submit shows its message at the top of the body.
 
 <DoDontPair
     doExample={<FooterPinnedModal />}
@@ -673,21 +612,6 @@ Two to five views of one thing opened in any order; one footer saves them all. V
 />
 
 Footer buttons, real actions and Close, and which destructive tier, including type the name: <DocsLink id="patterns-common-actions">Common actions</DocsLink>. A blocked submit: <DocsLink id="patterns-forms">Forms</DocsLink>. The sending button: <DocsLink id="patterns-states-loading">Loading</DocsLink>.
-
-### Size the Dialog to its content with a step of `DIALOG_WIDTHS`.
-
-A short confirmation takes `6-col`, a short form `8-col`, a table or an editor
-`10-col`. A step grows with the screen; a fixed number keeps one size on every
-screen.
-
-<DoDontPair
-    doExample={<DialogWidthMatchesContent />}
-    doCode={CODE.DialogWidthMatchesContent}
-    doCaption="The narrowest step for a short question."
-    dontExample={<DialogWidthTooWide />}
-    dontCode={CODE.DialogWidthTooWide}
-    dontCaption="The widest step around one sentence."
-/>
 
 ### Keep Close on a Dialog unless the person has to answer it.
 
@@ -732,19 +656,6 @@ objects and the component renders the `FooterActions` pair.
     dontCaption="A confirm dialog with no footer action."
 />
 
-### Let a title longer than the Dialog wrap.
-
-A title takes more lines and never ends in an ellipsis; the close button keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
-
-### Use `Modal` from `@/components` when a task needs a Blanket and focus trap.
-
-`Dialog` draws the panel inline; `Modal` places it on a Blanket with ui-sdk
-focus management, Escape dismissal and scroll lock.
-
-Do: Use `Modal` for live overlay confirmations and short forms.
-
-Don't: Render a bare `Dialog` over page content on your own.
-
 </div>
 
 <div className="sb-ds-doc-section">
@@ -757,12 +668,9 @@ Don't: Render a bare `Dialog` over page content on your own.
 </thead>
 <tbody>
 <tr><td>Title a confirm with the question: "Delete this session?"</td><td>"Are you sure?" or "Warning".</td></tr>
-<tr><td>Give the consequence in one line: "This cannot be undone."</td><td>A paragraph that repeats the title.</td></tr>
-<tr><td>Name the action after the question: "Delete session".</td><td>"OK" or "Yes".</td></tr>
+<tr><td>Say in one line what happens and whether it can be undone: "This cannot be undone."</td><td>A paragraph that repeats the title or hides the consequence.</td></tr>
+<tr><td>Name the action after the question, beside a real alternative: "Delete session", "Archive instead".</td><td>"OK", "Yes", "No" or "Cancel".</td></tr>
 <tr><td>On the last step, name Next after the outcome: "Schedule".</td><td>"Finish".</td></tr>
-<tr><td>Title the Dialog with the action or decision: "Delete account?".</td><td>Use a vague title such as "Warning".</td></tr>
-<tr><td>Say what happens and whether it can be undone.</td><td>Hide the consequence in the body.</td></tr>
-<tr><td>Label buttons with verbs that match the title: "Delete recording", "Archive instead".</td><td>Use "Cancel", "Yes" or "No" in a Dialog footer.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -773,8 +681,8 @@ Don't: Render a bare `Dialog` over page content on your own.
 ## Accessibility
 
 - The Modal is a dialog named by its title, which is its h1; a Section inside opens at h2. A Modal with a custom header needs its own name.
-- Focus moves into the Dialog on open (to the first input or control) and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it. A confirm (`type="confirm"`) is an `alertdialog`: a screen reader reads its title, then its description and body, as it opens. Its focus starts on `secondaryButton`, or in a custom footer on the one button that isn't drawn as an action (Primary, Warning, Danger) or marked with `data-agent-confirm`. When more than one is left, or none, it starts on Close. Enter then never presses the button drawn as the action, but it does press the secondary: draw a secondary that loses something, such as "Leave without saving", in Danger, and focus starts on Close. Escape and Close cancel it; a press on the Blanket does nothing. When an open Modal turns into a confirm, its title is announced and focus moves to the safe choice. Where a Modal holds a step-by-step view of its own, Close and Escape leave that view first, and Close names it ("Close check-in").
-- Set `type="confirm"` on every Modal whose buttons answer the question in its title. A question an agent must not answer also marks its action with `data-agent-confirm`: an agent can read the confirm and cancel it, and runs the action only when a person allows it.
+- Focus moves into the Dialog on open, to its first control, which is Close when the header has one, and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it. A confirm (`type="confirm"`) is an `alertdialog`: a screen reader reads its title, then its description and body, as it opens. Its focus starts on `secondaryButton`, or in a custom footer on the one button that isn't drawn or marked as the action. When more than one is left, or none, it starts on Close. Enter then never presses the button drawn as the action, but it does press the secondary: draw a secondary that loses something, such as "Leave without saving", in Danger, and focus starts on Close. Escape and Close cancel it; a press on the Blanket does nothing. When an open Modal turns into a confirm, its title is announced and focus moves to the safe choice. Where a Modal holds a step-by-step view of its own, Close and Escape leave that view first, and Close names it ("Close check-in").
+- Set `type="confirm"` on every Modal whose buttons answer the question in its title.
 - A body that scrolls and holds no control is a tab stop; otherwise Tab goes to its controls. With tabs, Left and Right move between tabs and the panel is named by its tab.
 - A blocked submit announces the first error; the color, icon, message and focus move carry it.
 - Close is named "Close". The Danger button in a type-the-name confirm stays disabled until the name matches, and the caption carries the reason.
@@ -807,8 +715,7 @@ Don't: Render a bare `Dialog` over page content on your own.
 - <DocsLink id="components-containers-panel">Panel</DocsLink>: use when the page must stay usable.
 - <DocsLink id="components-containers-popup">Popup</DocsLink>: use when the content is a menu or a short list.
 - <DocsLink id="patterns-overview">Patterns</DocsLink>: use when you need the rules across Modals: <DocsLink id="patterns-common-actions">Common actions</DocsLink>, <DocsLink id="patterns-forms">Forms</DocsLink>, Errors, Loading.
-- `Modal` container: use when the `Dialog` must sit on a Blanket with portal, focus trap, Escape and scroll lock.
-- `FooterActions`: use when placing three actions or a leading action across the Dialog's four-track footer slot.
+- `FooterActions`: use when placing three actions or a leading action across the four-track footer.
 
 </div>
 

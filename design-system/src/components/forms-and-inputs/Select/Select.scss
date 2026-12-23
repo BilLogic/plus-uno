@@ -5,6 +5,7 @@
  * disabled) are `_Field`'s. This file only lays out what Select puts in the
  * box: the tags, the combobox, the clear × and the caret.
  */
+@use '../../../styles/icon-glyph' as *;
 @use '../../../styles/state' as *;
 @use '../../../styles/label-heights' as label;
 
@@ -69,10 +70,15 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--ds-text);
 
+    // The value takes the box's text color, disabled included; only the
+    // placeholder has one of its own.
     &.plus-select-placeholder {
         color: var(--ds-text-subtlest);
+
+        .plus-field--disabled & {
+            color: var(--ds-text-disabled);
+        }
     }
 }
 
@@ -121,6 +127,13 @@
     cursor: pointer;
 }
 
+// Its own color outranks what the box hands its icons, so it takes the
+// disabled one by name.
+.plus-field--disabled .plus-select-caret {
+    color: var(--ds-icon-disabled);
+    cursor: not-allowed;
+}
+
 // ── "Select all" in the list, and the list's search-first hint ──
 
 // The "Select all" row: the first row of a multiple list, kept in view as the
@@ -165,6 +178,8 @@
     background-color: var(--ds-background-input);
     border-radius: var(--radius-md);
     font-size: var(--icon-sm);
+
+    @include icon-fit;
 
     &.is-checked {
         border-color: var(--ds-border-selected);

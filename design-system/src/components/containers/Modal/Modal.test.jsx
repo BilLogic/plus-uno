@@ -7,7 +7,7 @@ import { createAgent } from '@ui-sdk/react/agent';
 import { Button, ButtonItem, DropdownMenu, FooterActions, IconButton, Select, Tooltip } from '@/components';
 import Popup from '@/components/containers/Popup/Popup';
 import { subscribeOverlays } from '@/lib/overlay';
-import { CODE as MODAL_CODE, FooterPinnedModal, ButtonInBodyModal, StepsFooterModal, TabsForStepsModal, ConfirmNarrow, ConfirmWide, ConfirmsInside, ModalOnModal } from './ModalCases';
+import { CODE as MODAL_CODE, FooterPinnedModal, ButtonInBodyModal, StepsFooterModal, TabsForStepsModal, ConfirmsInside, ModalOnModal } from './ModalCases';
 
 describe('Modal container', () => {
     const open = async (props = {}) => {
@@ -172,16 +172,6 @@ describe('Modal container', () => {
 });
 
 describe('Modal live do and dont examples', () => {
-    it('ConfirmNarrow and ConfirmWide render the same confirm at 4-col and 10-col', () => {
-        const narrow = render(<ConfirmNarrow />);
-        expect(screen.getByRole('alertdialog', { name: 'Delete session?' })).toBeInTheDocument();
-        const narrowClass = narrow.container.querySelector('[role="alertdialog"]').className;
-        narrow.unmount();
-        const wide = render(<ConfirmWide />);
-        expect(screen.getByRole('alertdialog', { name: 'Delete session?' })).toBeInTheDocument();
-        expect(wide.container.querySelector('[role="alertdialog"]').className).not.toBe(narrowClass);
-    });
-
     it('ConfirmsInside opens on the details and every button does something; ModalOnModal stacks two', async () => {
         const user = userEvent.setup();
         const inside = render(<ConfirmsInside />);
@@ -199,8 +189,6 @@ describe('Modal live do and dont examples', () => {
 
     it('has Show code source for each', () => {
         expect(Object.keys(MODAL_CODE)).toEqual([
-            'ConfirmNarrow',
-            'ConfirmWide',
             'ConfirmsInside',
             'ModalOnModal',
             'FooterPinned',
@@ -387,7 +375,12 @@ describe('Modal on ui-sdk Dialog', () => {
     it('exposes the dialog to a ui-sdk agent, and setOpen(false) calls onOpenChange', async () => {
         const agent = createAgent();
         const onClose = vi.fn();
-        render(<Modal open title="Settings" onOpenChange={onClose} />);
+        // An app's own state, which the close updates.
+        const App = () => {
+            const [open, setOpen] = React.useState(true);
+            return <Modal open={open} title="Settings" onOpenChange={(next, details) => { onClose(next, details); setOpen(next); }} />;
+        };
+        render(<App />);
         await screen.findByRole('dialog', { name: 'Settings' });
         const entry = agent.snapshot().find((item) => item.component === 'dialog');
         expect(entry).toBeDefined();
@@ -396,6 +389,7 @@ describe('Modal on ui-sdk Dialog', () => {
         expect(entry.actions).toContain('setOpen');
         await agent.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [false] }] });
         expect(onClose).toHaveBeenCalled();
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull());
     });
 });
 

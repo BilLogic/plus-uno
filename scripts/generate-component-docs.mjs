@@ -34,7 +34,8 @@ import { resolveNamedOneOf } from './doc-identifiers.mjs';
 import { varReferencePattern } from '../design-system/src/lib/tokens.mjs';
 import { readBarrel } from './lib/ds-facts.mjs';
 import { DS_GLOSSARY, aliasInputs, searchAliases } from './lib/ds-vocabulary.mjs';
-import { buildComponentsManifest, serializeManifest } from './lib/agent-manifests.mjs';
+import { buildComponentsManifest, serializeManifest, withPassedProps } from './lib/agent-manifests.mjs';
+import { forwardedProps } from './lib/ds-placements.mjs';
 import { behaviorOf } from './lib/component-behavior.mjs';
 import { helperSources } from './lib/component-helpers.mjs';
 import { AGENT_ROOT } from './agent-views-paths.js';
@@ -85,29 +86,43 @@ const fail = (msg) => {
 
 /* ------------------------------------------------------------------ parsing */
 
-/** The JSDoc block immediately above `export const <Name> =` / `const <Name> =`. */
-function jsdocFor(source, name) {
+/** The lines of the JSDoc block immediately above `export const <Name> =` / `const <Name> =`, tags included. */
+function jsdocLines(source, name) {
   const decl = new RegExp(`(?:export\\s+)?(?:const\\s+${name}\\s*=|function\\s+${name}\\s*\\()`, 'g');
   let declIndex = -1;
   for (const m of source.matchAll(decl)) declIndex = m.index;
-  if (declIndex === -1) return '';
+  if (declIndex === -1) return [];
 
   // nearest preceding /** ... */, and only if nothing but whitespace separates them
   const before = source.slice(0, declIndex);
   const close = before.lastIndexOf('*/');
-  if (close === -1 || before.slice(close + 2).trim() !== '') return '';
+  if (close === -1 || before.slice(close + 2).trim() !== '') return [];
   const open = before.lastIndexOf('/**', close);
-  if (open === -1) return '';
+  if (open === -1) return [];
 
-  const lines = before
+  return before
     .slice(open + 3, close)
     .split('\n')
     .map((l) => l.replace(/^\s*\*\s?/, '').trim())
-    .filter((l) => l && !l.startsWith('@'));
+    .filter(Boolean);
+}
+
+/** What that block says about the component, its tags left out. */
+function jsdocFor(source, name) {
+  const lines = jsdocLines(source, name).filter((l) => !l.startsWith('@'));
   // A first line that is only a title ("<Name> Component") is not a description; one that goes on ("<Name>: a …", "<Name> — …") is.
   if (lines[0] && new RegExp(`^${name}\\b`, 'i').test(lines[0]) && !new RegExp(`^${name}\\s*[:—–-]\\s`, 'i').test(lines[0]) && lines.length > 1) lines.shift();
   return lines.join(' ').trim();
 }
+
+/**
+ * The component this one says it takes the props of: `@passes-props-to Frame`.
+ * It is said, not inferred from the spread, because several components spread
+ * what is left onto another one and still rule its props out (a Close button
+ * has no `disabled`, a Time picker no `label`).
+ */
+const passesPropsTo = (source, name) =>
+  jsdocLines(source, name).map((l) => l.match(/^@passes-props-to\s+(\w+)$/)?.[1]).find(Boolean) ?? null;
 
 /**
  * The symbol the component is actually implemented as.
@@ -253,17 +268,21 @@ function parseDefaults(source, name) {
   return out;
 }
 
-/** `description:` strings from the stories file's argTypes — authored, and already maintained. */
+/**
+ * `description:` strings from the stories file's argTypes — authored, and already maintained.
+ * Only the default export's: one story's own argTypes are the controls of its stage, so its
+ * `width` can be a page's width and not the component's.
+ */
 function parseArgTypeDescriptions(storiesSource) {
   const out = {};
-  if (!storiesSource) return out;
-  const at = storiesSource.indexOf('argTypes:');
+  const meta = storyMeta(storiesSource ?? '');
+  const at = meta.search(/\bargTypes:/);
   if (at === -1) return out;
 
-  const blockOpen = storiesSource.indexOf('{', at);
-  const blockEnd = matchBrace(storiesSource, blockOpen);
+  const blockOpen = meta.indexOf('{', at);
+  const blockEnd = matchBrace(meta, blockOpen);
   if (blockEnd === -1) return out;
-  const body = storiesSource.slice(blockOpen + 1, blockEnd);
+  const body = meta.slice(blockOpen + 1, blockEnd);
 
   // walk entries at depth 0 of the argTypes object: `name: { ... }`
   const entry = /([A-Za-z_$][\w$]*)\s*:\s*\{/g;
@@ -275,10 +294,21 @@ function parseArgTypeDescriptions(storiesSource) {
     const inner = body.slice(open + 1, end);
     // only the description of THIS prop, not one nested inside table:{}
     const desc = inner.match(/description:\s*'((?:[^'\\]|\\.)*)'|description:\s*"((?:[^"\\]|\\.)*)"/);
-    if (desc) out[m[1]] = (desc[1] || desc[2]).trim();
+    if (desc) out[m[1]] = (desc[1] || desc[2]).replace(/\\(['"])/g, '$1').trim();
     entry.lastIndex = end + 1;
   }
   return out;
+}
+
+/** The object a stories file exports by default, written in place or named first; '' when there is none. */
+function storyMeta(source) {
+  const at = source.match(/^export default\s*(?:\{|(\w+))/m);
+  if (!at) return '';
+  const from = at[1] ? source.search(new RegExp(`^(?:const|let)\\s+${at[1]}\\s*=\\s*\\{`, 'm')) : at.index;
+  if (from === -1) return '';
+  const open = source.indexOf('{', from);
+  const end = matchBrace(source, open);
+  return end === -1 ? '' : source.slice(open, end + 1);
 }
 
 /** Index of the `}` matching the `{` at `open`, or -1. */
@@ -412,7 +442,7 @@ function parseEntry({ name, group, jsx }) {
     ...(subs.length ? { subComponents: subs } : {}),
     behavior: behaviorOf(source, props, helperSources({ jsx, source, root: REPO_ROOT, read: readOrNull }).map((h) => h.source)),
   };
-  return { entry, gaps };
+  return { entry, gaps, passesTo: passesPropsTo(source, symbol) };
 }
 
 /** The machine record for one parsed component or pattern (`scripts/lib/agent-manifests.mjs`). */
@@ -509,15 +539,28 @@ let described = 0;
 let failed = false;
 
 const parsedByName = new Map();
+const passesToByName = new Map();
 for (const group of groups) {
   for (const c of group.components) {
     const built = parseEntry({ name: c.name, group: group.name, jsx: c.jsx });
     if (!built) continue;
     parsedByName.set(c.name, built.entry);
-    manifestEntries.push(built.entry);
+    if (built.passesTo) passesToByName.set(c.name, built.passesTo);
     gapsByComponent[c.name] = built.gaps;
   }
 }
+// Every owner is parsed by now, so what a component passes on can join its own props.
+for (const [name, to] of passesToByName) {
+  const entry = parsedByName.get(name);
+  const owner = parsedByName.get(to);
+  const names = owner ? forwardedProps({ ...entry, implementedAs: entry.doc.implementedAs }, owner, REPO_ROOT) : [];
+  if (!names.length || passesToByName.has(to)) {
+    fail(`${entry.source}: \`@passes-props-to ${to}\`, but ${!owner ? `there is no component ${to}` : !names.length ? `it spreads no rest props onto \`<${to}>\`` : `${to} passes its own props on, and one hop is all this reads`}`);
+    continue;
+  }
+  parsedByName.set(name, withPassedProps(entry, owner, names));
+}
+manifestEntries.push(...parsedByName.values());
 
 /**
  * The machine copy of the same facts, for checkers and the eval
@@ -574,7 +617,7 @@ const renderOne = (facts) => {
   const usage = docs?.page ? sectionText(docs.page, 'Usage') : '';
   const lead = usage ? usage.split(/\n\n+/)[0].replace(/\s*\n\s*/g, ' ').trim() : (facts.summary || '').replace(/\s*\n\s*/g, ' ').trim();
   const alternatives = docs?.page?.alternatives?.map((a) => a.text.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean) ?? [];
-  rendered.set(facts.name, { coverage: coverageOf(docs?.page), propCount: (facts.props ?? []).length, lead, alternatives });
+  rendered.set(facts.name, { coverage: coverageOf(docs?.page), propCount: (facts.props ?? []).filter((p) => !p.from).length, lead, alternatives });
 };
 for (const record of manifest.components) {
   if (record.source) renderOne(componentFacts(manifest, record.name, aliasRows));

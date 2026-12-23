@@ -12,7 +12,7 @@ Also asked as: user photo, initials, profile image, user picture, tutor photo, s
 
 **Source:** `design-system/src/components/images-and-icons/Avatar/Avatar.jsx`
 
-**Stories:** `design-system/src/components/images-and-icons/Avatar/Avatar.stories.jsx` — Initials, Sizes, DefaultSize, Shapes, Fallbacks, Colors, Status, Naming, Interactive, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/images-and-icons/Avatar/Avatar.stories.jsx` — Initials, Sizes, DefaultSize, Shapes, Fallbacks, IconWidths, Colors, Status, Naming, Interactive, Rest, Hovered, Pressed, Focused, Disabled
 
 **Storybook page:** `design-system/src/components/images-and-icons/Avatar/Avatar.mdx`
 
@@ -90,8 +90,8 @@ Same group: `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCroppe
 ## Parts
 
 1. **Face.** The picture once it loads; until then, and if it fails, the initials, then the icon, then a plain person glyph.
-2. **Frame.** A circle for a person; a square for a team or an agent, with a radius of a quarter of its size.
-3. **Presence dot.** Optional, a quarter of the avatar's size at the bottom right, ringed in the surface color.
+2. **Frame.** A circle for a person; a square for a team or an agent, with a radius of a quarter of its size, up to `--radius-xxl`.
+3. **Presence dot.** Optional, a quarter of the avatar's size and never under 6 px, at the bottom right, ringed in the surface color.
 
 ### States
 
@@ -108,7 +108,7 @@ Same group: `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCroppe
 | Part | Token |
 | --- | --- |
 | Size | `--image-xxs` to `--image-lg` for 16 to 40; 96 and 128 are `--avatar-size-96` and `--avatar-size-128`. |
-| Ground and ink | `--ds-background-accent-blue-subtler` and `--ds-text-accent-blue` for blue, and the same pair for each other Tag color. |
+| Ground and ink | `--ds-background-accent-blue-subtler` and `--ds-text-accent-blue` for blue, and the same pair for gray, green, purple, magenta, yellow and teal. |
 | Radius | `--radius-full` for a circle; a quarter of the size for a square, capped at `--radius-xxl`. |
 | Presence dot | `--ds-background-success-bold`, `-warning-bold`, `-danger-bold`, `-neutral-bold`; ring `--ds-surface`. |
 

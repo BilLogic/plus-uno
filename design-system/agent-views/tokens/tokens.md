@@ -162,7 +162,7 @@ Tokens one component (including containers) owns, named for it.
 --modal-radius  /* Corner rounding of a Modal. */
 --modal-shadow  /* Shadow of a Modal on its Blanket. */
 --modal-width-10-col  /* Width of a large Modal, such as a table or a long form. */
---modal-width-4-col  /* Width of a compact Modal, such as a confirmation. */
+--modal-width-4-col  /* Width of a compact Modal: a one-line notice, or a question an agent asks on its own. */
 --modal-width-6-col  /* Width of a small Modal, such as a single question or a one-field form. */
 --modal-width-8-col  /* Width of a default Modal, such as a short form. */
 --option-menu-width  /* Width of a fixed-width option menu. */
@@ -242,7 +242,7 @@ Tokens one component (including containers) owns, named for it.
 --table-cell-max-width  /* Maximum width of a table cell before its text truncates. */
 --table-empty-radius  /* Corner rounding of the empty state box that replaces an empty table. */
 --table-empty-surface  /* Surface of the empty state box that replaces an empty table. */
---table-fill-cell-min-width  /* Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content. */
+--table-fill-cell-min-width  /* Narrowest the first column of a Dynamic or Tree table gets while the other columns size to their content, and a long row label in a Choice grid. */
 --table-fit-cell-max-width  /* Maximum width of a Dynamic or Tree table cell in a column sized to its content before its text truncates. */
 --table-footer-height  /* Height of a table footer row: the range, the page-size Select and Pagination on one line. */
 --table-inline  /* Horizontal gap between controls in a table footer. */

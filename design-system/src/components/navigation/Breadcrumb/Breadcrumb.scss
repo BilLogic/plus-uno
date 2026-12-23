@@ -67,13 +67,9 @@
         }
 
         // Plain-text item: a level given no href
+        // Its text ends in an ellipsis like a link's (`.plus-breadcrumb-text`); the divider stays in front.
         &.plus-breadcrumb-plain {
             color: var(--ds-text-subtlest);
-            // Block, so the text can end in an ellipsis; the divider stays in front.
-            display: block;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
         }
     }
 }

@@ -27,9 +27,9 @@ There is no Form component or container. A form is a `Fieldset` of fields inside
 
 - **Submit stays enabled.** The Primary is pressable with fields missing. After the press every missing field is marked and focus moves to the first.
 
-- **Blocked submit in a Modal.** The Modal stays open, marks the field and says what to fix inline. Scrolling the body to it and a single shake are Planned . Never a second dialog.
+- **Blocked submit in a Modal.** The Modal stays open, marks the field and says what to fix inline. Never a second dialog.
 
-- **Rejected by the server.** A danger SectionMessage at the top of the form, plus the field errors it names. Scrolling it into view is Planned . Nothing shakes.
+- **Rejected by the server.** A danger SectionMessage at the top of the form, plus the field errors it names.
 
 - **Sending.** After Save session is pressed the button swaps its label for a spinner in place and keeps its width. Only that button disables; Discard stays live.
 
@@ -79,14 +79,14 @@ Where the buttons sit and in which look is each host's footer, and Common action
 - A field error is announced and sets `aria-invalid`; the submit moves focus to the first invalid field. A server message is announced when it appears.
 - A required field sets `aria-required` whether or not it carries a visible `"(required)"` marker; only the form's minority case is marked in the label text.
 - A sending button keeps its name and sets `aria-busy`; the secondary action stays reachable.
-- A dialog opens only from a person's action. Focus goes to the first input and stays trapped until it closes.
+- A dialog opens only from a person's action. Focus goes to its first control, which is Close, and stays trapped until it closes.
 
 ## Parts
 
 | Part | Component | Notes |
 | --- | --- | --- |
 | Fields | `Fieldset` | There is no Form component: a Fieldset groups the fields inside a host. |
-| Rejection at the top | `SectionMessage` | A danger message; scrolling it into view is Planned . |
+| Rejection at the top | `SectionMessage` | A danger message, announced when it appears. |
 | Choices | `RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker` | A control that cannot be wrong; pictured tiles for one big question per step. |
 | Settings rows | `SettingRow`, `Switch`, `Select`, `StatusTag`, `Flag` | Divided rows under section headings with no card per row; flipping a switch confirms via Flag. |
 | Hosts | Section, Panel, Modal, Frame | A page (under its Section header, no Section around the fields), a Panel, a Modal, or the multi-step task on Frame. Each owns its footer. |
@@ -133,7 +133,7 @@ A disabled submit gives no direction and leaves the tab order. Pressing it marks
 
 **Checked:** Automatic
 
-Mark the field and say what to fix inline. Scrolling the body to it and a single shake are Planned . Never a second dialog for the error. Reduced motion drops the shake; the color, icon, message and focus move carry it. A server failure: Errors.
+Mark each missing field, say what to fix inline and move focus to the first. Never a second dialog for the error. The color, icon, message and focus move carry it. A server failure: Errors.
 
 Do: The message under the field, in the same Modal.
 Don't: A second dialog over the first, with the field left unexplained.
@@ -160,7 +160,7 @@ Don't: Help only in a tooltip: gone on touch, gone after typing.
 
 **Checked:** Automatic
 
-Close, Discard, Cancel (on a page form) and navigating away raise a 4-col Modal: Back returns without losing anything typed; Discard is Danger. A form already in a Modal asks in the same Modal, which turns to `type="confirm"`, so two layers never become three. A form with no edits leaves at once. In a multi-step task, Back in the inner sidebar asks first if anything is unsaved.
+Close, Discard, Cancel (on a page form) and navigating away raise a confirm Modal: Back returns without losing anything typed; Discard is Danger. Its width: Modal. A form already in a Modal asks in the same Modal, which turns to `type="confirm"`, so two layers never become three. A form with no edits leaves at once. In a multi-step task, Back in the inner sidebar asks first if anything is unsaved.
 
 ### Prefer a bound input to a free one. {#prefer-a-bound-input-to-a-free-one}
 

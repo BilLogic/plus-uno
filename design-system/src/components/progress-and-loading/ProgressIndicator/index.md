@@ -76,7 +76,7 @@ The array's content never renders visually. Its length becomes the number of ste
 ## Accessibility
 
 - **A named group.** The row has `role="group"` with a `label` ("Progress" by
-  default), so a screen reader announces it as one control.
+  default), so a screen reader announces the markers as one group.
 - **The current step is `aria-current="step"`.** This is the only state a
   non-interactive indicator exposes.
 - **Interactive markers are real buttons**, each named from its `values` entry
@@ -84,7 +84,6 @@ The array's content never renders visually. Its length becomes the number of ste
 - **The bar is hidden from assistive technology.** Its fill is a picture of
   time; `aria-current` still names the current step.
 - **Reduced motion shows the bar full**, so nothing grows on screen.
-- **Agents.** When interactive, reads `steps`, `selectedIndex`, and `progress` and selects a step via `select`.
 
 ## Related
 
@@ -105,7 +104,7 @@ Same group: `ProgressBar` · `ProgressRing` · `ProgressTracker` · `Skeleton` �
 
 | State | What changes |
 | --- | --- |
-| Rest | Subtlest icon ground; the current marker is on its appearance ground. |
+| Rest | The bold border ground; the current marker is on its appearance ground. |
 | Hovered | Interactive only: an unselected marker takes the subtle icon ground. |
 | Pressed | Interactive only: an unselected marker takes the default icon ground. |
 | Focused | Interactive only: shows the focus ring; see Border. |

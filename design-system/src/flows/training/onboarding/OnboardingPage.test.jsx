@@ -122,6 +122,7 @@ describe('Training › OnboardingPage', () => {
             render(<OnboardingPage />);
             const nav = screen.getByRole('navigation', { name: 'Main' });
             expect(within(nav).getByRole('button', { name: 'Sessions' })).toHaveAttribute('aria-disabled', 'true');
+            expect(within(nav).getByText('Complete your assigned training to unlock the Toolkit')).toBeInTheDocument();
             expect(within(nav).getByRole('button', { name: 'Onboarding' })).toBeInTheDocument();
             expect(within(nav).queryByText(/onboarding modules? left/)).toBeNull();
         });

@@ -20,7 +20,7 @@ export const figmaMeta = {
       "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21008-2420",
       "source": "manual",
-      "status": "mapped",
+      "status": "verified",
       "isComponentSet": true,
       "codeDefaults": {
         "state": "enabled"
@@ -40,7 +40,7 @@ export const figmaMeta = {
 <Meta of={SidebarTabStories} tags={['dev']} />
 
 <Title />
-one row of the Sidebar: a 32 row padded 12 at the sides, with a 16 icon and a label that truncates. The Sidebar draws its rows from its `groups` config; use `SidebarTab` directly only for a row outside it.
+One row of the Sidebar: a 32 row padded 12 at the sides, with a 16 icon and a label that truncates. The Sidebar draws its rows from its `groups` config; use `SidebarTab` directly only for a row outside it.
 
 <DocsTabs of={SidebarTabStories}>
 
@@ -156,6 +156,24 @@ touched in the Harness tab.
 ### Keep navigation icons outlined.
 
 Selection is shown by the selected fill and ink, never by swapping an outlined icon for a solid one.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Name the page the row opens, in its own title: "Sessions", "Lessons".</td><td>An instruction: "Go to sessions".</td></tr>
+<tr><td>Keep the label to one or two words in sentence case.</td><td>A label long enough to end in an ellipsis.</td></tr>
+<tr><td>Put a number in <code>elemAfter</code>, and say what it counts for a screen reader: "2 assigned lessons left".</td><td>A number in the label: "Lessons (2)".</td></tr>
+<tr><td>Use the description for one short fact about the page.</td><td>A description that repeats the label.</td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 

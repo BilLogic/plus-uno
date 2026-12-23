@@ -5,6 +5,7 @@ import * as AiSourcesStories from './AiSources.stories.jsx';
 import {
     ComponentExample,
     DocsInteractivePlayground,
+    DocsTable,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
 
@@ -19,7 +20,7 @@ export const figmaMeta = {
       "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20398-3405",
       "source": "manual",
-      "status": "mapped",
+      "status": "verified",
       "isComponentSet": true,
       "codeDefaults": {
         "defaultOpen": false
@@ -104,6 +105,46 @@ Without `target`, external links open in a new window.
 
 <div className="sb-ds-doc-section">
 
+## Parts
+
+1. **Toggle.** A compact subtle Button that reads "Sources" and the count, such as "Sources (3)", with a chevron.
+2. **List.** One row per address, in the order they came.
+3. **Title.** The source's name, as a link to it.
+4. **Type** (optional). What kind of record it is, beside the title.
+
+### States
+
+<DocsTable>
+<thead>
+<tr><th>State</th><th>What changes</th></tr>
+</thead>
+<tbody>
+<tr><td>Closed</td><td>The default. Only the toggle shows, with its chevron down.</td></tr>
+<tr><td>Open</td><td>The list shows under the toggle, and the chevron points up. <code>defaultOpen</code> starts here.</td></tr>
+<tr><td>No sources</td><td>Nothing renders.</td></tr>
+</tbody>
+</DocsTable>
+
+Hover, pressed and focus belong to the toggle and the links: <a href="?path=/docs/components-buttons-button--docs">Button</a> and <a href="?path=/docs/components-navigation-link--docs">Link</a>.
+
+### Tokens
+
+<DocsTable>
+<thead>
+<tr><th>Part</th><th>Token</th></tr>
+</thead>
+<tbody>
+<tr><td>Toggle</td><td><code>--ds-text-subtle</code>, pulled in by <code>--pad-x-sm</code> so its label lines up with the reply's text.</td></tr>
+<tr><td>Title</td><td>The Link's own color, in <code>--body-default</code>.</td></tr>
+<tr><td>Type</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--stack-sm</code> above the toggle, under it and between rows, <code>--inline-md</code> between a title and its type.</td></tr>
+</tbody>
+</DocsTable>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
 ## Best practices
 
 ### Pass AiSources one entry per record an answer read.
@@ -116,6 +157,22 @@ answer that read nothing passes none, and nothing renders.
 
 Write "Session notes, Oct 24" with the type "Session". A bare address tells a
 tutor nothing about what the answer drew on.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Content guidelines
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>Tell similar records apart in the title: "Session notes, Oct 24".</td><td>List "Session notes" three times.</td></tr>
+<tr><td>Keep the type to one word: "Session", "Report", "Student".</td><td>Repeat the title in the type.</td></tr>
+</tbody>
+</DocsTable>
 
 </div>
 

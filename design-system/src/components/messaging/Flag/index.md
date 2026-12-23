@@ -157,7 +157,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 1. **Icon.** On a default flag the `icon` (the information icon unless set); on a bold flag the appearance glyph. Decorative.
 2. **Title.** What happened, in a few words, in `--heading-xs` whatever level the page around it is at.
 3. **Timestamp.** Optional, subtle, after the title.
-4. **Description.** At most one line.
+4. **Description.** Keep it to one line; longer text wraps.
 5. **Actions.** At most two, under the description: links on a default flag, compact `Button`s on a bold one; an action with an `href` navigates either way.
 6. **Expand toggle.** Only on a bold flag that has a description or actions; it starts collapsed to its title.
 7. **Dismiss.** The shared `CloseButton`, named "Dismiss flag", on default flags only.
@@ -167,8 +167,8 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | State | What changes |
 | --- | --- |
 | Rest | The appearance icon color on the overlay surface; a bold flag fills the surface instead. |
-| Hovered | The flag does not react; Dismiss and the toggle take the subtle hovered step. |
-| Pressed | Dismiss and the toggle take the subtle pressed step. |
+| Hovered | The flag does not react. Dismiss takes the subtle hovered step; the toggle, on a bold fill, takes the inverse hovered step. |
+| Pressed | Dismiss takes the subtle pressed step; the toggle takes the inverse pressed step. |
 | Focused | The flag itself, Dismiss, the toggle and each action show the focus ring. On a bold fill the ring of the controls is inverse. |
 | Disabled | Not supported. |
 | Expanded | A bold flag shows its description and actions; collapsed, only the title. |
@@ -185,7 +185,8 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 | Title, description | `--heading-xs`, `--ds-text`; `--body-default`, `--ds-text-subtle` |
 | Icon | `--ds-icon-subtle`, `--ds-icon-information`, `--ds-icon-success`, `--ds-icon-warning`, `--ds-icon-danger`, at `--icon-md` |
 | Bold fill | `--ds-background-neutral-bold` (information), `-success-bold`, `-warning-bold`, `-danger-bold`, with `--ds-text-inverse` (`--ds-text-warning-inverse` on warning) |
-| Dismiss, toggle | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
+| Dismiss | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
+| Toggle | `--ds-interaction-inverse-hovered`, `--ds-interaction-inverse-pressed` |
 | Gaps | `--inline-lg` before Dismiss, `--inline-md`, `--stack-sm`; `--flag-stack` between flags |
 | Group | `--layer-flag`, `--popup-gap-screen` |
 

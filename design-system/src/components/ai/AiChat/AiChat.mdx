@@ -23,7 +23,7 @@ export const figmaMeta = {
       "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20915-70218",
       "source": "manual",
-      "status": "mapped",
+      "status": "verified",
       "isComponentSet": true,
       "codeDefaults": {
         "defaultMode": "popup"
@@ -115,7 +115,7 @@ Use AI chat to ask about the current page. Choose a mode for the task.
 </tbody>
 </DocsTable>
 
-Follow the six <a href="?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a> for identity, answer marking, fallibility, sources, confirmation and feedback.
+Follow the <a href="?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a> for identity, answer marking, fallibility, sources, confirmation and feedback.
 Call the chat "AI chat". Return `{ text, sources }` from `respond` for answers
 based on records; `linkTarget` controls where source links open. `onFeedback`
 receives the reply and its rating, which persists across modes.
@@ -267,7 +267,7 @@ Full screen gives long answers room. A docked Panel squeezes them.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.
 - The popup without the button (`launcher={false}`) takes focus in its prompt input on open, and Escape closes it.
 - Full screen is a dialog named by `title`, and focus moves into it.
-- **Agents.** An agent can read the conversation and draft a message. Sending, rating and clearing stay with the person.
+- **The person has the last word.** When an agent tries to send a message, rate a reply or clear the chat, <a href="?path=/docs/ai-ui-ai-suggests-you-decide--docs#foundation-several-changes-at-once">a question asks the person first</a>.
 
 </div>
 
@@ -275,7 +275,7 @@ Full screen gives long answers room. A docked Panel squeezes them.
 
 ## Related
 
-- <a href="?path=/docs/components-containers-frame--docs">Frame</a>: use with `panelKind="ai"` when the chat docks in a Panel beside the Page (only the AI panel docks); the Panel never draws a Blanket and the Page stays in view.
+- <a href="?path=/docs/components-containers-frame--docs">Frame</a>: use when the chat docks in a Panel beside the Page, with `panelKind="ai"` (only the AI panel docks); the Panel never draws a Blanket and the Page stays in view.
 - `AiMessage`: use when one reply stands on its own.
 - `PromptInput`: use when only the field is needed.
 - `PromptStarters`: use when people need suggested prompts before they type.

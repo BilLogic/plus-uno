@@ -27,7 +27,7 @@ The third case is Disabled: the value waits on something fixable on this screen.
 
 - **A whole form someone else owns.** A tutor reads a session the supervisor set: the title is the page's h1 and the fields sit straight on the Page, every one read-only, one caption on the group, no Save.
 
-- **A long value.** A read-only value is shown whole. A TextArea does not size itself to its value yet, so set its rows to show all of it. Growing to fit is Planned .
+- **A long value.** A read-only value is shown whole. A TextArea grows with its text to 10 lines; for a longer value, set its rows to show all of it.
 
 - **Plain text.** Static details sit in a definition list inside a details Section, with no input border or tab stop.
 
@@ -111,7 +111,7 @@ Don't: A faded value with no reason: out of the tab order and hard to read.
 
 **Checked:** Review
 
-A `Select` wraps to show its full value; for a `TextArea`, set `rows` to show it all. Automatic TextArea growth is Planned .
+A `Select` wraps to show its full value; a `TextArea` grows with its text to 10 lines, then scrolls. For a longer value, set `rows` to show it all.
 
 ### Show never-editable content as plain text. {#show-never-editable-content-as-plain-text}
 
@@ -126,7 +126,7 @@ Don't: A field for a value that was never editable: it promises an input.
 
 **Checked:** Automatic
 
-Disabled is for a prerequisite fixable on this screen and leaves the tab order. Read-only is for content people must read.
+Disabled is for a prerequisite fixable on this screen, and a disabled field leaves the tab order. Read-only is for content people must read.
 
 ## In code
 

@@ -14,7 +14,7 @@
  * - Expanded ([data-open] on the trigger): selected bg in grouped; separated stays plain
  * - Focus: 2px ring via the state mixin
  * - Pressed: neutral-subtle-pressed bg
- * - Disabled: 38% opacity (78% for flush)
+ * - Disabled: the header's text and icons take the disabled colors; an open body keeps its own
  */
 
 .plus-accordion {
@@ -220,8 +220,24 @@
     }
 
     // --- DISABLED STATE ---
-    // the disabled opacity token, flush or not
-    .plus-accordion-item--disabled {
-        opacity: var(--ds-opacity-disabled);
+    // A change of color, not a fade. Only the header is the control: an open
+    // body is content, so it stays readable, and a photo avatar stays whole.
+    .plus-accordion-item--disabled .plus-accordion-trigger {
+        color: var(--ds-text-disabled);
+
+        .plus-accordion-summary {
+            color: var(--ds-text-disabled);
+        }
+
+        .plus-accordion-elem,
+        .plus-accordion-chevron {
+            color: var(--ds-icon-disabled);
+        }
+    }
+
+    // Where an open header is filled, the fill steps down with it, as a
+    // disabled selected Button's does.
+    &:not(.plus-accordion--separated) .plus-accordion-item--disabled .plus-accordion-trigger[data-open] {
+        background-color: var(--ds-background-disabled);
     }
 }

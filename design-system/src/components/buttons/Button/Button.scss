@@ -65,6 +65,7 @@ $btn-link-pressed: (
 }
 
 .plus-btn {
+    print-color-adjust: exact;
     // Layout
     display: inline-flex;
     align-items: center;

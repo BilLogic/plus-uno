@@ -45,7 +45,7 @@ Checkbox reads these motion tokens and no literal duration or curve.
 
 Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
 
-Do: Two tiles with descriptions with top-end checkboxes for one focal question.
+Do: Two described tiles, each with its checkbox at the top end, for one focal question.
 Don't: Bare one-word options drawn as tiles.
 
 ### Say what is being agreed to. {#say-what-is-being-agreed-to}
@@ -64,7 +64,7 @@ Don't: All caps with a period.
 
 ### Keep each label to one line. {#keep-each-label-to-one-line}
 
-A short label sits level with the box. A long one wraps and pushes the box away from its first line.
+A short label sits level with the box. A long one wraps, and the box centers on the whole label, away from its first line.
 
 Do: One short line.
 Don't: A label that wraps into a paragraph.
@@ -104,7 +104,7 @@ The underlying value is still checked or unchecked. Clicking a mixed box resolve
 
 ### Let a `Checkbox` label longer than its line wrap. {#let-a-checkbox-label-longer-than-its-line-wrap}
 
-The box keeps its size at the top of the row, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The box keeps its size, centered beside the lines, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
@@ -207,7 +207,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/checkbox`, `react/field`, `react/label`, `react/tooltip`.
+ui-sdk: `react/checkbox`, `react/field`, `react/label`, `react/tooltip`. Composes: `Icon`.
 States: `checked`, `defaultChecked`, `isIndeterminate`, `invalid`, `disabled`, `readOnly`, `required`.
 Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.
 

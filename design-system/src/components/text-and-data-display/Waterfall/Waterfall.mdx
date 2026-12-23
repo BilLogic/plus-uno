@@ -21,7 +21,7 @@ export const figmaMeta = {
       "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=25140-1236",
       "source": "manual",
-      "status": "mapped",
+      "status": "verified",
       "isComponentSet": true,
       "codeDefaults": {},
       "variantProps": {},
@@ -157,12 +157,9 @@ const [selected, setSelected] = useState('search');
 
 ## Alternatives
 
-- Looking for a chart of numbers over time? See [Waterfall chart](?path=/docs/data-visualizations-temporal-waterfall-chart--docs).
-- To compare totals, such as minutes per student, use a bar chart instead.
-- To show a value over days or weeks, use a line chart.
-- `Timeline`: use for dated events in chronological order.
-- `TreeTable`: use for nested rows with multiple columns of data.
-- `ProgressTracker`: use for sequential steps a person works through.
+- For dated events in chronological order, use `Timeline`.
+- For nested rows with several columns of data, use `TreeTable`.
+- For steps a person works through in order, use `ProgressTracker`.
 
 </div>
 
@@ -260,7 +257,6 @@ Use `onValueChange` to show full metadata, logs, or error details for the chosen
 - **Beyond color alone.** Failed steps show an exclamation icon and running steps display Running beside the bar, so status never relies on color alone.
 - **Full names when clipped.** A cut-off step name opens in a tooltip on pointer hover or when the name cell receives keyboard focus.
 - **Narrow layout.** On a narrow container, each bar stacks beneath its step name while staying aligned with the shared axis.
-- **Agent readable and controllable.** Agents read the trace label, selected step, open groups, flat step list with parent and timing fields, and loading state, and can select, open, or close steps.
 
 </div>
 
@@ -268,10 +264,13 @@ Use `onValueChange` to show full metadata, logs, or error details for the chosen
 
 ## Related
 
-- `Timeline`: shows dated events in order.
-- `TreeTable`: shows nested items with multiple data columns.
-- `ProgressTracker`: shows sequential steps a person completes.
-- `Tree`: shows nested items without a time axis.
+- `Timeline`: use when showing dated events in order.
+- `TreeTable`: use when nested items have several columns of data.
+- `ProgressTracker`: use when a person completes steps in order.
+- `Tree`: use when nested items need no time axis.
+- [Waterfall chart](?path=/docs/data-visualizations-temporal-waterfall-chart--docs): use when showing how gains and losses add up to a total.
+- [Bar chart](?path=/docs/data-visualizations-comparison-bar-chart--docs): use when comparing totals, such as minutes per student.
+- [Line chart](?path=/docs/data-visualizations-temporal-line-chart--docs): use when showing a value over days or weeks.
 
 </div>
 

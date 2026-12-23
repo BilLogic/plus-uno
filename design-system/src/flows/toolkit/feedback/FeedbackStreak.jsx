@@ -13,6 +13,7 @@ export const PART_PATTERNS = ['Indicators'];
  */
 const Dot = ({ isOnTime }) => (
     <span
+        className="plus-icon-fit"
         style={{
             display: 'inline-grid',
             placeItems: 'center',
@@ -20,6 +21,7 @@ const Dot = ({ isOnTime }) => (
             blockSize: 'var(--icon-lg)',
             borderRadius: 'var(--radius-full)',
             background: isOnTime ? 'var(--ds-background-brand-bold)' : 'transparent',
+            printColorAdjust: 'exact',
             boxShadow: isOnTime ? 'none' : 'inset 0 0 0 var(--border-width-default) var(--ds-border-bold)',
         }}
     >

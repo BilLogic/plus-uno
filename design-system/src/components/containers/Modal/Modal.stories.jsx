@@ -1,5 +1,6 @@
 import { expectOverlayExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { readQuestion } from '@/storybook-docs/lib/read-question.js';
+import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -7,7 +8,7 @@ import Modal, { MODAL_HEIGHTS, MODAL_WIDTHS, MODAL_WIDTH_PX } from './Modal';
 import { askPerson, Button, ButtonItem, ColorPicker, DatePicker, DropdownMenu, FlagGroup, FooterActions, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Popup, Select, TextField, Tooltip, useFlagQueue } from '@/components';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
-import { probe, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { probe, px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { LiveAnatomy } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { fitsCanvas, leadersCrossNoOtherPart, markersLevelWithParts } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
@@ -285,7 +286,10 @@ export const BodyMinHeight = {
     play: async ({ canvasElement }) => {
         await settleAnimations(canvasElement);
         const body = canvasElement.querySelector('.plus-dialog-body');
-        await expect(getComputedStyle(body).minHeight, 'Modal/body-min-height').toBe('80px');
+        const { paddingTop, paddingBottom } = getComputedStyle(body);
+        await expect(body.clientHeight - px(paddingTop) - px(paddingBottom), 'the room for the focus ring adds to Modal/body-min-height').toBe(tokenLength(body, '--modal-body-min-height'));
+        await expect(tokenLength(body, '--modal-body-min-height')).toBe(80);
+        await expect(body.scrollHeight, 'a short body does not scroll').toBe(body.clientHeight);
     },
 };
 
@@ -1077,6 +1081,7 @@ export const QuestionOnAPhone = {
                     });
                 }
             }
+            await readQuestion();
             await userEvent.click(refuse);
             await expect(await asked).toBe(false);
         };
@@ -1601,6 +1606,57 @@ export const InPageKeepsFocus = {
     },
 };
 
+/** On a phone a Modal keeps the Blanket's side pad at every width step, over the page or in a part of it, and nothing scrolls sideways; from 768 it keeps its step. */
+export const FitsAPhone = {
+    name: 'Test: A Modal fits a phone',
+    tags: ['!dev'],
+    parameters: { layout: 'fullscreen' },
+    render: function Render() {
+        const [shown, setShown] = useState(null);
+        const kinds = { 'over the page': false, 'in the page': true };
+        return (
+            <>
+                {Object.keys(kinds).flatMap((kind) => MODAL_WIDTHS.map((width) => (
+                    <Button key={`${width} ${kind}`} text={`${width} ${kind}`} onClick={() => setShown({ kind, width })} />
+                )))}
+                <div style={{ position: 'relative', blockSize: '360px' /* demo frame */ }}>
+                    {shown ? (
+                        <Modal key={shown.kind} inline={kinds[shown.kind]} open width={shown.width} title={`${shown.width} ${shown.kind}`} onOpenChange={() => setShown(null)} footer={footerActions}>
+                            {bodyCopy}
+                        </Modal>
+                    ) : null}
+                </div>
+            </>
+        );
+    },
+    play: async ({ canvas, canvasElement }) => {
+        // Plain Storybook can't resize its own viewport.
+        if (!inTestRunner()) return;
+        const { body } = canvasElement.ownerDocument;
+        const page = within(body);
+        const pad = tokenLength(canvasElement, '--blanket-pad-x');
+        for (const kind of ['over the page', 'in the page']) {
+            for (const step of MODAL_WIDTHS) {
+                const name = `${step} ${kind}`;
+                await userEvent.click(canvas.getByRole('button', { name }));
+                const modal = await page.findByRole('dialog', { name });
+                await settleAnimations(body);
+                const blanket = modal.closest('.plus-modal-blanket');
+                for (const width of [320, 375, 390, 767, 768]) {
+                    await withTestViewport(width, 720, async () => {
+                        const room = blanket.clientWidth - 2 * pad;
+                        await expect(rect(modal).width, `${name} at ${width}`).toBeCloseTo(Math.min(MODAL_WIDTH_PX[step][0], room), 0);
+                        await expect(rect(modal).left - rect(blanket).left, `${name} at ${width}: side margin`).toBeGreaterThanOrEqual(pad - 0.01);
+                        await expect(blanket.scrollWidth, `${name} at ${width}: sideways scroll`).toBeLessThanOrEqual(blanket.clientWidth);
+                    });
+                }
+                await userEvent.keyboard('{Escape}');
+                await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+            }
+        }
+    },
+};
+
 const MotionOverlay = () => {
     const [open, setOpen] = useState(false);
     return (
@@ -1667,8 +1723,6 @@ export const Overflow = {
 };
 
 /** Full size: each screen-sized Do/Don't example of the Modal page, at its own width in a page view. The pair's "Open full size" link opens these. */
-export const FullSizeConfirmNarrow = fullSizeStory(FullSizeCases.ConfirmNarrow, 1024, 'ConfirmNarrow');
-export const FullSizeConfirmWide = fullSizeStory(FullSizeCases.ConfirmWide, 1024, 'ConfirmWide');
 export const FullSizeConfirmsInside = fullSizeStory(FullSizeCases.ConfirmsInside, 1024, 'ConfirmsInside');
 export const FullSizeModalOnModal = fullSizeStory(FullSizeCases.ModalOnModal, 1024, 'ModalOnModal');
 export const FullSizeFooterPinnedModal = fullSizeStory(FullSizeCases.FooterPinnedModal, 1024, 'FooterPinnedModal');

@@ -51,3 +51,9 @@
     text-align: inherit;
     cursor: inherit;
 }
+
+// Clipped text toggles its tip from the keyboard only; a pointer press belongs to what is around it,
+// so the text keeps that cursor and stays selectable.
+[data-toggletip="in-place"] {
+    cursor: inherit;
+}

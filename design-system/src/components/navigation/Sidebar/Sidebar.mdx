@@ -72,7 +72,7 @@ The Sidebar, the app's navigation: the logo row, the groups with their section t
 
 <ComponentExample of={SidebarStories.Overflow} title="Overflow" description="Truncate: an open tab whose label is longer than the row ends in an ellipsis, and its full text opens in a Tooltip on hover and focus, only while it is clipped." />
 
-<ComponentExample of={SidebarStories.InnerSidebar} title="Inner sidebar" description="A record with stages (a session) or a multi-step task swaps the Sidebar's content: one full-width Back button with the area name centered, an optional context dropdown, then text-only rows." />
+<ComponentExample of={SidebarStories.InnerSidebar} title="Inner sidebar" description="A record with stages (a session) or a multi-step task swaps the Sidebar's content: one full-width Back button with the area name centered, an optional context menu, then text-only rows." />
 
 <ComponentExample of={SidebarStories.InnerTaskOpenRow} title="Open row" description="Back shows the main Sidebar. What you left sits as one open row under its area, a task under Home with its progress. The page stays put." />
 
@@ -94,9 +94,9 @@ The Sidebar, the app's navigation: the logo row, the groups with their section t
 
 <ComponentExample of={SidebarStories.TabsCollapsedWithSelection} title="Collapsed with a selected tab" description="The row takes the fill and shows its tab count." />
 
-<ComponentExample of={SidebarStories.OnboardingInProgress} title="Locked" description="Mid-onboarding, the Toolkit is locked, not hidden: its rows are dimmed, with no tabs." />
+<ComponentExample of={SidebarStories.OnboardingInProgress} title="Locked" description="Mid-onboarding, the Toolkit is locked, not hidden: a line under its title says what unlocks it, and its rows take the subtlest text, with no tabs." />
 
-<ComponentExample of={SidebarStories.OnboardingDone} title="Unlocked" description="Onboarding done: the lock becomes the caret and the Toolkit collapses like the other groups." />
+<ComponentExample of={SidebarStories.OnboardingDone} title="Unlocked" description="Onboarding done: the line goes, the lock becomes the caret and the Toolkit collapses like the other groups." />
 
 Hover and focus are the browser's own states and are described under Usage.
 
@@ -187,7 +187,7 @@ Every part sits on one grid: icon centers on x `32`, labels start on x `48`, tra
 <tr><td>Focused</td><td>Shows the focus ring inside the row's edge and the same swaps as hover; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
 <tr><td>Disabled</td><td>Not used. A row the person cannot reach yet is locked instead.</td></tr>
 <tr><td>Selected</td><td>The selected fill, ink text and icon and the medium weight, with <code>aria-current="page"</code>. A selected tab takes the fill and its row goes to ink without it.</td></tr>
-<tr><td>Locked</td><td>While <code>modulesLeft</code> is above 0, a group marked <code>lockedDuringOnboarding</code> shows a lock and its rows take the subtlest text, with no hover and no press.</td></tr>
+<tr><td>Locked</td><td>While <code>modulesLeft</code> is above 0, a group marked <code>lockedDuringOnboarding</code> shows a lock, a line under its title that says what unlocks it, and its rows in the subtlest text, with no hover and no press. It never collapses, so the line always shows.</td></tr>
 <tr><td>Collapsed</td><td>A collapsed section hides its rows and turns its angle right. Collapsed sections are remembered per person under <code>storageKey</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -208,7 +208,8 @@ The Sidebar's width, 240, belongs to the Frame: see <a href="?path=/docs/compone
 <tr><td>Row text and icon</td><td><code>--ds-text-subtle</code> and <code>--ds-icon-subtle</code>, at <code>--body-default</code>.</td></tr>
 <tr><td>Hovered, pressed</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>-pressed</code>.</td></tr>
 <tr><td>Selected</td><td><code>--ds-background-selected</code> with hovered and pressed steps; <code>--ds-text-selected</code>, <code>--ds-icon-selected</code>.</td></tr>
-<tr><td>Section title and locked rows</td><td><code>--ds-text-subtlest</code>, <code>--ds-icon-subtlest</code>; titles at <code>--body-default</code>.</td></tr>
+<tr><td>Section title and locked rows</td><td><code>--ds-text-subtlest</code>, <code>--ds-icon-subtlest</code>; titles at <code>--body-sm</code>.</td></tr>
+<tr><td>Line under a locked title</td><td><code>--ds-text-subtle</code> at <code>--body-sm</code>, so it reads at full contrast; 6 below: <code>--pad-y-md</code>.</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code>, inside the row.</td></tr>
 <tr><td>Account row</td><td>8 above: <code>--stack-md</code>; 12 below and at the start: <code>--frame-sidebar-pad</code>; 16 at the end: <code>--pad-x-lg</code>.</td></tr>
 <tr><td>Account row divider</td><td><code>--ds-border</code>.</td></tr>
@@ -250,9 +251,11 @@ Past three open tabs the rest go behind Show n more. The Sidebar does this for y
 
 ### Lock the Toolkit during onboarding, never hide it.
 
+The Sidebar writes the line itself from the group's title: "Complete your assigned training to unlock the Toolkit". It wraps, sits above the rows it explains, and shows wherever the Sidebar shows: docked, peeking, or opened over the page on a phone. Don't add a Tooltip that says it again. While the Sidebar is closed, its rows and the line are both away; a press on the toggle brings them back.
+
 <DoDontPair
     doExample={<LockDo />}
-    doCaption="The Toolkit shows, locked, so the tutor sees what training unlocks."
+    doCaption="The Toolkit shows, locked, and a line says what unlocks it."
     dontExample={<LockDont />}
     dontCaption="With the Toolkit left out, nothing says it is coming."
 />
@@ -293,13 +296,12 @@ Past three open tabs the rest go behind Show n more. The Sidebar does this for y
 - The Sidebar is a `nav` named by `label`, Main by default. A titled group is a `group` named by its title.
 - The selected row or tab carries `aria-current="page"`, so selection never rests on the fill alone.
 - A section title is a button that reports whether its rows are expanded and points at them. It opens and closes with Enter and Space, as does "Show n more"; both are built on ui-sdk's Collapsible, and the account button opens its menu on ui-sdk's menu.
-- A locked group's lock is focusable and named "Locked. Complete your assigned training to unlock the Toolkit".
+- A locked group is described by its line, "Complete your assigned training to unlock the Toolkit", so the reason belongs to the group and no row repeats it. The lock is named "Locked" and takes no focus. The rows stay in the tab order with `aria-disabled`, so people can tell they exist.
 - Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row. A key held down closes one tab.
 - The toggle is named "Close sidebar", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.
 - The account button's name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
 - A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".
-- An agent finds each row and open tab by its label, without the count, and reads whether it is current, where it goes and whether it is locked. The Logo's link repeats Home, so it is not listed.
-- In the inner sidebar, focus lands on Back when it opens and returns to the open row when Back closes it. Back, then the context Select, then each row are reached with Tab; Enter picks a row.
+- In the inner sidebar, focus lands on Back when it opens and returns to the open row when Back closes it. Back, then the context menu, then each row are reached with Tab; Enter picks a row.
 - The swap slides 12 and fades. With reduced motion it only fades.
 - Chevrons turn with their section. With reduced motion they fade at the new angle.
 

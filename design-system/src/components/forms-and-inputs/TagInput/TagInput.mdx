@@ -33,9 +33,9 @@ export const figmaMeta = {
       "keyType": "COMPONENT_SET",
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-58780",
       "source": "manual",
-      "status": "unpublished",
+      "status": "verified",
       "isComponentSet": true,
-      "notes": "2 spacings × 10 states: empty, filled, focus, typing, create, option menu, reordering, invalid, read-only and disabled. `spacing` is the code prop of the same name. `state` draws code's live states still: empty and filled are the tags, focus and typing are focus and the typed text (the hovered row shows its \"…\" when the field has a menu handler), create is a Create row in the list, option menu is the `_Option menu` open from a row's \"…\" (`onRename`, `onDelete`, `onColorChange`), reordering is a row lifted by its handle with the drop line and the keys in the hint (`onReorder`), and invalid, read-only and disabled are `invalid`, `readOnly` and `disabled`. The rows are OptionRow instances, as in code. Signed off; the status stays `unpublished` until the library publishes it, then becomes `verified`."
+      "notes": "2 spacings × 10 states: empty, filled, focus, typing, create, option menu, reordering, invalid, read-only and disabled. `spacing` is the code prop of the same name. `state` draws code's live states still: empty and filled are the tags, focus and typing are focus and the typed text (the hovered row shows its \"…\" when the field has a menu handler), create is a Create row in the list, option menu is the `_Option menu` open from a row's \"…\" (`onRename`, `onDelete`, `onColorChange`), reordering is a row lifted by its handle with the drop line and the keys in the hint (`onReorder`), and invalid, read-only and disabled are `invalid`, `readOnly` and `disabled`. The rows are OptionRow instances, as in code."
     },
     {
       "id": "option-menu",
@@ -47,7 +47,7 @@ export const figmaMeta = {
       "url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20009-58762",
       "source": "manual",
       "status": "unpublished",
-      "notes": "The menu a TagInput row's \"…\" opens: a `_Listbox` whose Header holds a small field for the name, a Text field (code: `TextField spacing=\"compact\"`, Enter renames, Esc cancels), and whose Body holds OptionRow rows: Delete with a trash icon and a divider, then a Color heading and one row per Tag color showing the Tag, the current one `state=selected`. It opens 4px under the \"…\", right-aligned to it. Each part shows only when its handler is passed."
+      "notes": "The menu a TagInput row's \"…\" opens: a `_Listbox` whose Header holds a small field for the name, a Text field (code: `TextField spacing=\"compact\"`, Enter renames, Esc cancels), and whose Body holds OptionRow rows: Delete with a trash icon and a divider, then a Color heading and one row per Tag color showing the Tag, the current one `state=selected`. It opens 4px under the \"…\", right-aligned to it. Each part shows only when its handler is passed. A private part of Tag input: `_`-prefixed, so the library never publishes it and the status stays `unpublished`."
     }
   ]
 };
@@ -256,7 +256,7 @@ On a row's handle and in its menu:
 <tr><td>Radius</td><td>10: <code>--radius-control-lg</code>. Compact 8: <code>--radius-control-md</code>.</td></tr>
 <tr><td>Tags and entry</td><td><code>--stack-md</code> between them; with focus, up to three rows of tags before the content scrolls.</td></tr>
 <tr><td>Entry text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
-<tr><td>List</td><td><code>--ds-surface-overlay</code> with a <code>--ds-border</code> edge, <code>--popup-radius</code> and <code>--ds-shadow-overlay</code>.</td></tr>
+<tr><td>List</td><td><code>--ds-surface-overlay</code>, <code>--popup-radius</code> and <code>--ds-shadow-overlay</code>. No visible edge.</td></tr>
 <tr><td>List hint</td><td><code>--body-sm</code> in <code>--ds-text-subtle</code>, <code>--pad-x-xs</code> top and bottom, <code>--pad-x-md</code> either side.</td></tr>
 <tr><td>Row handle</td><td><code>--ds-icon-subtle</code>.</td></tr>
 <tr><td>Option menu</td><td><code>--option-menu-width</code> wide; the name field <code>--pad-x-xs</code> top and bottom, <code>--pad-x-sm</code> either side; a <code>--border-width-default</code> rule in <code>--ds-border</code> above the colors.</td></tr>
@@ -416,7 +416,7 @@ No blank line is drawn under the last row, and past its maximum height the field
   each say the row and its position through ui-sdk's live region, such as "Dropped Design judgment at position 3 of 4.".
 - **The menu takes focus and gives it back.** Opening it moves focus to the
   name field, and arrow keys move real focus into the list. Closing it returns focus to the "…".
-- **Agents.** The `tag-input` agent entry exposes `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`, and `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, and `moveOption` actions. Deleting an option is not one of them: it goes through the option's menu, where an agent is refused Delete because a person presses it. `data-agent-confirm` on the field refuses every change to it.
+- **Deleting an option is a person's press.** An AI assistant can add, remove, rename and recolor tags, and only a person can press Delete in an option's menu.
 
 </div>
 

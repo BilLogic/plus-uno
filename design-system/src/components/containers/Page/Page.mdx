@@ -36,7 +36,7 @@ import {
     DsCanvasQuiet,
     ResourcesBlock,
 } from '@/storybook-docs/ds-docs-layout.jsx';
-import { PlannedTag, TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
+import { TypeCard, TypeGrid } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 export const trail = [{ text: 'Students', href: '#' }];
@@ -60,7 +60,7 @@ export const foldedFigmaMeta = {
           "isComponentSet": false
         }
       ],
-      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-2827"
+      "docsPageUrl": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21082"
     },
     "view": {
       "prefix": "Page header",
@@ -305,10 +305,9 @@ A menu's label names a group, and a table's labels are column headers. Neither j
 <tr><td><code>title</code></td><td>The page's one h1, at the heading-xxl size, above the content.</td></tr>
 <tr><td><code>children</code></td><td>The Sections and other page content. Existing pages may still supply the header and banner here.</td></tr>
 <tr><td><code>header</code></td><td>One <code>PageHeader</code>: the h1 with <code>breadcrumbs</code> after a drill-in, <code>actions</code> and page tabs in <code>bottomBar</code>. Replaces <code>title</code>. A page that is one form has none, and its breadcrumb sits in the Frame's header row (<DocsLink id="patterns-forms">Forms</DocsLink>).</td></tr>
-<tr><td><code>description</code> · <code>status</code> <PlannedTag /></td><td>Planned. <code>PageHeader</code> has neither slot yet, so the examples here compose both in its <code>title</code> block: the <code>Heading</code>, a StatusTag after it, then one description line.</td></tr>
+<tr><td>StatusTag and description</td><td>Both go inside the <code>PageHeader</code>'s <code>title</code>, with <code>disableTitleStyles</code>: the <code>Heading</code>, a StatusTag after it, then one description line.</td></tr>
 <tr><td><code>banner</code></td><td>One page <code>Banner</code>, below the header. Page separates the slots and content with <code>--page-stack-md</code>.</td></tr>
 <tr><td>Type</td><td>Set on the Frame's <code>width</code>: <code>default</code> (1232), <code>full</code> (no cap) or <code>reading</code> (864).</td></tr>
-<tr><td>Scrolled header <PlannedTag /></td><td>Planned. The sticky one-row header.</td></tr>
 <tr><td><code>as</code></td><td>The container element.</td></tr>
 </tbody>
 </DocsTable>
@@ -478,12 +477,6 @@ The rule and its reasons: the <DocsLink id="patterns-navigation">Navigation</Doc
     dontCaption="Pill views under page tabs: two tab systems on one page."
 />
 
-### Shrink the scrolled header to one sticky row.
-
-<RuleTag kind="review" />
-
-The breadcrumb with the title at its end, then the page actions; page tabs stick under it. The Section header rows scroll away. This state is planned.
-
 ### Show one banner at a time, scrolling with the content.
 
 <RuleTag kind="review" />
@@ -570,7 +563,7 @@ title is a custom element already carrying its own heading semantics.
 <tr><td>One detail line: "Grade 8 · Math · Lincoln Middle School".</td><td>A paragraph under the title.</td></tr>
 <tr><td>Page tab labels of one or two words: "Overview", "Sessions".</td><td>Numbered tabs, or tabs that wrap.</td></tr>
 <tr><td>Name the page for what a person does or sees: "Session plans".</td><td>Use the product name or "Page" as the title.</td></tr>
-<tr><td>Keep the title to a few words.</td><td>Write a sentence with a verb and a full stop.</td></tr>
+<tr><td>Keep the title to a few words.</td><td>Write a sentence with a verb and a period.</td></tr>
 <tr><td>Put the one main action first in the actions.</td><td>Fill the actions with every command the page has.</td></tr>
 </tbody>
 </DocsTable>
@@ -585,7 +578,7 @@ title is a custom element already carrying its own heading semantics.
 - The breadcrumb is a `nav` named "Breadcrumb".
 - Page tabs are a tablist; the selected tab names its panel. Views swap in place and are announced.
 - The StatusTag is text, never color alone.
-- A title that truncates keeps its full text in a Tooltip on hover and focus.
+- A long title wraps, so its full text always shows: <DocsLink id="patterns-states-overflow">Overflow</DocsLink>.
 - Text on a Page uses `--ds-text` at every level, in every color mode.
 
 ### Page header accessibility

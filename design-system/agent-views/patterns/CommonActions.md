@@ -18,7 +18,7 @@ One question picks the footer: what does it finish? An action that leaves is a l
 
 | Where | Footer |
 | --- | --- |
-| Modal, Panel | FooterActions: four equal tracks, filled buttons 48 high, Primary last, no Cancel (the corner Close dismisses). A side action leads as a link, or as a danger link when it destroys. "Not now", "Skip" and "Keep editing" are Default buttons in the left half, never the leading slot. |
+| Modal, Panel | FooterActions: four equal tracks, filled buttons 48 high, Primary last, no Cancel (the corner Close dismisses). Two buttons stack at full width when either label needs more than its half, with the Primary at the bottom. A side action leads as a link, or as a danger link when it destroys. "Not now", "Skip" and "Keep editing" are Default buttons in the left half, never the leading slot. |
 | Multi-step task (Frame) | The same FooterActions pinned under every step, one-question steps too: Save and exit as a link at the start, Back, then Next or Finish. No centered Back and Continue, no progress dots. |
 | A form on a page | Buttons hug their labels at 32, at the start under the last field, Primary first: Save, then Cancel or Reset. Never pinned or full bleed. |
 | Card | Buttons hug at the start. One action that goes somewhere is a link; two are a compact pair with no Primary; a card that is all one action is clickable and has no buttons. |
@@ -65,8 +65,8 @@ Choose a button's appearance by importance, placement by what it acts on, and la
 
 | Action | Appearance | Place | Word |
 | --- | --- | --- | --- |
-| The main action of an area | Primary, one per area | Last in its group (on a page form: first, before Cancel) | Verb and object: "Add students" |
-| Another action in the area | Default | Before the Primary | Verb and object: "Reschedule session" |
+| The main action of an area | Primary, one per area | On a page form, first, before Cancel. In a footer and everywhere else, last in its group | Verb and object: "Add students" |
+| Another action in the area | Default | Before the Primary, or after it on a page form | Verb and object: "Reschedule session" |
 | Decline or postpone: "Not now", "Skip", "Keep editing", "Save for later" | Default | Left half of a two-action footer, beside the Primary | "Not now" |
 | A side action that is not one of the footer's two outcomes | Link when it leaves, danger link when it destroys | The leading slot, at the left edge | "Save and exit"; "Delete draft" |
 | Leave a page form without saving | Subtle | After Primary on a page form | "Cancel"; a link is allowed |
@@ -154,7 +154,7 @@ Don't: Two Primary buttons in one row: neither reads as the next step.
 
 **Checked:** Automatic
 
-On a page the Primary comes first, read in the same direction as the fields. In a layer the Primary is furthest right, where the eye ends. Stacked buttons put the Primary on top. Never top-aligned.
+On a page form the Primary comes first, read in the same direction as the fields. In a footer the Primary comes last: furthest right, where the eye ends, or at the bottom when two buttons stack. Never top-aligned.
 
 Do: Primary first, then Cancel, left-aligned under the fields.
 Don't: The buttons at the far end of the page, away from the fields, with the Primary last.
@@ -163,7 +163,7 @@ Don't: The buttons at the far end of the page, away from the fields, with the Pr
 
 **Checked:** Automatic
 
-FooterActions divides the footer into four equal tracks: filled buttons 48 high (`--footer-height`), Primary in the last track. One button takes the right half. A side action leads as a link and takes no track. A Panel's editing footer and a multi-step task's footer use the same component. A multi-step task's footer is the Frame footer, so its buttons stay 32 high.
+FooterActions divides the footer into four equal tracks: filled buttons 48 high (`--footer-height`), Primary in the last track. One button takes the right half. Two take half each; when either label needs more than its half, they stack at full width with the secondary on top and the Primary at the bottom, and the footer grows to hold both. A side action leads as a link and takes no track. A Panel's editing footer and a multi-step task's footer use the same component. A multi-step task's footer is the Frame footer, so its buttons stay 32 high.
 
 Do: Two buttons filling the footer's four tracks.
 Don't: Small buttons in a group, with spare footer around them instead of filling the tracks.
