@@ -6,7 +6,7 @@ import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_W
 import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep } from '@/lib/overlay';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -195,6 +195,7 @@ const Modal = ({
         else if (keyboard) requestClose(changeDetails('escape-key', event));
     };
     useTooltipEscapeClaim(blanketRef, inPlace && visible && (keyboard || Boolean(step)), closeOnEscape);
+    useOpenSurface(inPlace && visible);
     useSurfaceLayer({
         open: visible && !isPicture,
         // Set in a layout effect; the panel's arrival renders again, so this is the trigger by then.

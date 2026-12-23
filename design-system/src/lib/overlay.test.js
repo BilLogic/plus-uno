@@ -18,6 +18,7 @@ import {
     useOverlaySlot,
     useTooltipEscapeClaim,
     isOverlayRaisedOver,
+    isAnythingOpen,
 } from './overlay';
 
 const opened = [];
@@ -30,6 +31,22 @@ const open = () => {
 afterEach(() => {
     while (opened.length) opened.pop().release();
     vi.restoreAllMocks();
+});
+
+describe('isAnythingOpen', () => {
+    it.each([
+        ['a Modal', () => { open(); return () => opened.pop().release(); }, true],
+        ['a menu or popup', () => renderHook(() => useLayer({ open: true })).unmount, true],
+        ['a pinned popup', () => renderHook(() => useLayer({ open: true, dismissible: false })).unmount, true],
+        ['a Tooltip', () => renderHook(() => useLayer({ open: true, takesFocus: false })).unmount, false],
+        ['a floating Panel', () => renderHook(() => useSurfaceLayer({ open: true, anywhere: true })).unmount, true],
+        ['a docked Panel', () => renderHook(() => useSurfaceLayer({ open: true })).unmount, false],
+    ])('%s: %s', (_, show, expected) => {
+        const close = show();
+        expect(isAnythingOpen()).toBe(expected);
+        close();
+        expect(isAnythingOpen()).toBe(false);
+    });
 });
 
 describe('openOverlay', () => {

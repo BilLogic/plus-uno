@@ -79,6 +79,23 @@ export function openOverlay({ keepsSidebar = false } = {}) {
 /** How many Modals are open: zero or one. */
 export const openOverlayCount = () => count;
 
+// Surfaces a person is in the middle of: menus, popups, floating Panels and Sidebars.
+// A Tooltip, a docked Panel and an AI chat that stays open beside the page are not.
+const openSurfaces = new Set();
+
+/** Counts a surface as open for `isAnythingOpen` while `isOpen`. An in-place Modal calls it, since it takes no Modal slot. */
+export function useOpenSurface(isOpen, node) {
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        const surface = { node };
+        openSurfaces.add(surface);
+        return () => { openSurfaces.delete(surface); };
+    }, [isOpen, node]);
+}
+
+/** Whether a Modal, menu, popup, floating Panel or floating Sidebar is open anywhere on the page, other than the Panel `except`. */
+export const isAnythingOpen = (except) => count > 0 || [...openSurfaces].some(({ node }) => !except || node !== except);
+
 let stepHost = null;
 
 /**
@@ -400,6 +417,7 @@ export const changeDetails = (reason, event) => {
 export function useSurfaceLayer({ open, owner, surface, anywhere = false, onEscape }) {
     const latest = useRef(onEscape);
     latest.current = onEscape;
+    useOpenSurface(open && anywhere, surface);
     useEffect(() => {
         if (!open) return undefined;
         const entry = { owner, surface, takesFocus: true, isHost: true, anywhere, escape: (event) => latest.current?.(event) };
@@ -595,6 +613,7 @@ export function useLayer({
         : container;
     const resolvedContainer = bounded ? bounded.container : (explicitContainer ?? overlayMountOf(fromNode));
 
+    useOpenSurface(open && takesFocus);
     const close = useRef(null);
     useEffect(() => {
         if (!open || !dismissible) return undefined;
