@@ -400,6 +400,14 @@ describe('CommandMenu', () => {
         expect(screen.queryByRole('dialog', { name: 'Command menu' })).not.toBeInTheDocument();
     });
 
+    it('lists its agent layer by the dialog name', async () => {
+        const agent = createAgent();
+        render(<Host initialOpen />);
+        await screen.findByRole('dialog', { name: 'Command menu' });
+        expect(agent.snapshot().find((item) => item.component === 'command-menu')?.label).toBe('Command menu');
+        expect(screen.queryAllByText('Command menu').filter((el) => !el.closest('[hidden]'))).toEqual([]);
+    });
+
     it('tells agents what is loading, running and unavailable', async () => {
         const user = userEvent.setup();
         const agent = createAgent();
