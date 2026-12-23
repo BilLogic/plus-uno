@@ -1,9 +1,10 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Tooltip as SdkTooltip, TooltipContent, TooltipTrigger, createTooltipController } from '@ui-sdk/react/tooltip';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { renderTrigger, reportTooltipEscape, useLayer } from '@/lib/overlay';
+import { isShownField } from '@/lib/shownField';
 import './Tooltip.scss';
 
 /** What counts as a control around in-place text: it takes focus and presses of its own. */
@@ -97,6 +98,17 @@ const Tooltip = ({
         wasControlled.current = isControlled;
     }, [isControlled, triggerNode]);
 
+    // A blocked submit focused the trigger: the tip would cover the question the person is being
+    // shown, so it stays shut for that focus and its text describes the trigger from a hidden copy.
+    const [staysShut, setStaysShut] = useState(false);
+    const copyId = useId();
+    useEffect(() => {
+        if (!staysShut || !triggerNode) return undefined;
+        const onBlur = () => { if (!isShownField(triggerNode)) setStaysShut(false); };
+        triggerNode.addEventListener('blur', onBlur);
+        return () => triggerNode.removeEventListener('blur', onBlur);
+    }, [staysShut, triggerNode]);
+
     const layer = useLayer({
         placement,
         triggerNode,
@@ -106,6 +118,11 @@ const Tooltip = ({
         open: isOpen,
         onOpenChange: (next, details) => {
             if (details?.canceled) return;
+            if (next && !isControlled && details?.reason === 'trigger-focus' && isShownField(triggerNode)) {
+                details.cancel?.();
+                setStaysShut(true);
+                return;
+            }
             // ui-sdk stops Escape here, so it is reported to the overlay layer
             // (see "Tooltip Escape" in lib/overlay.js). A Tooltip held open by
             // `open` does not close on it, so it reports nothing.
@@ -145,10 +162,12 @@ const Tooltip = ({
                     'aria-describedby': [
                         triggerElement.props['aria-describedby'],
                         isOpen && !duplicatesName ? sdkProps['aria-describedby'] : undefined,
+                        staysShut && !isOpen && !duplicatesName ? copyId : undefined,
                     ].filter(Boolean).join(' ') || undefined,
                     // A tooltip that is off has no trigger as far as ui-sdk knows, so an agent is not told of it.
                 })(disabled ? sdkProps : { ...sdkProps, ref: sdkRef })}
             />
+            {staysShut && !isOpen && <span id={copyId} hidden>{text}</span>}
             {(mounted || layer.open) && (
                 <TooltipContent
                     {...layer.contentProps}
