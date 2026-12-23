@@ -70,8 +70,8 @@ function onRequest(root) {
   return Object.fromEntries(found.filter(([, section]) => section));
 }
 
-/** The first page without its section for maintainers, frontmatter kept: what the package carries. */
-export const withoutUpdating = (text) => `${sectionsOf(text).filter((s) => !isHeaded(s, UPDATING)).join('').trimEnd()}\n`;
+/** The first page without its section for maintainers or the pointer to it, frontmatter kept: what the package carries. */
+export const withoutUpdating = (text) => `${sectionsOf(text).filter((s) => !isHeaded(s, UPDATING)).join('').replace(` (§ ${UPDATING})`, '').trimEnd()}\n`;
 
 /** PLUS's rules for ui-sdk as one text, without the sections in `ON_REQUEST` or the generators' markers; null in a tree that has no such page. */
 export function plusRules(root) {

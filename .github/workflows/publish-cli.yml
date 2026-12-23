@@ -32,6 +32,8 @@ on:
       - design-system/src/components/index.js
       - design-system/agent-views/components.json
       - scripts/lib/ui-sdk-skill.mjs
+      - scripts/lib/packed-links.mjs
+      - scripts/lib/repo-url.mjs
       - scripts/install-ui-sdk-files.sh
       - .github/workflows/publish-cli.yml
 

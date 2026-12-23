@@ -634,10 +634,11 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
   const records = index.entries;
   const flows = (index.flows ?? []).filter((record) => record.type !== 'screen');
   const screens = (index.flows ?? []).filter((record) => record.type === 'screen');
-  const screensById = new Map(screens.map((screen) => [screen.id?.toLowerCase(), screen]));
+  // By the spelling a call is printed in, so a name in words is found with its spaces or with hyphens.
+  const screensById = new Map(screens.map((screen) => [guideSlug(screen.id ?? ''), screen]));
   const screensByName = new Map();
   for (const screen of screens) {
-    const key = screen.name?.toLowerCase();
+    const key = guideSlug(screen.name ?? '');
     if (!key) continue;
     if (!screensByName.has(key)) screensByName.set(key, []);
     screensByName.get(key).push(screen);
@@ -1295,23 +1296,24 @@ export function createLookup(root, { readPaths = true, aliases = true, iconMetad
     const trimmed = name.trim().toLowerCase().replace(/^screens\//, '').replace(/\/+$/, '');
     if (!trimmed) return { topic: 'screen', path: null, text: null, status: 'unknown', next: `"${name}" is not a PLUS screen. The screens that exist: ${listed}.` };
 
-    const direct = screensById.get(trimmed);
+    const slug = guideSlug(trimmed);
+    const direct = screensById.get(slug);
     if (direct) {
       return { topic: `screen ${guideSlug(`${direct.area}/${direct.name}`)}`, path: direct.view, brief: false, text: direct.text, next: 'Use this Screen as the worked page, then ds_get the components and parts you reuse.' };
     }
 
     // An area or a tab folder ("toolkit", "toolkit/sessions") names its pages: the one page, or the list to pick from.
-    const inside = screens.filter((screen) => screen.id?.toLowerCase().startsWith(`${trimmed}/`));
+    const inside = screens.filter((screen) => guideSlug(screen.id ?? '').startsWith(`${slug}/`));
     if (inside.length === 1) {
       const one = inside[0];
       return { topic: `screen ${guideSlug(one.id)}`, path: one.view, brief: false, text: one.text, next: 'Use this Screen as the worked page, then ds_get the components and parts you reuse.' };
     }
     if (inside.length > 1) {
       const pages = inside.map((screen) => `${screen.id} → ${screenGuideCall(screen)}`).join('; ');
-      return { topic: `screen ${guideSlug(trimmed)}`, path: `${AGENT_VIEWS}/flows/index.md`, text: `Screens under ${name.trim()}: ${pages}.`, next: 'ds_guide("screen <area>[/<tab>]/<page>") opens one.' };
+      return { topic: `screen ${slug}`, path: `${AGENT_VIEWS}/flows/index.md`, text: `Screens under ${name.trim()}: ${pages}.`, next: 'ds_guide("screen <area>[/<tab>]/<page>") opens one.' };
     }
 
-    const byName = screensByName.get(trimmed) ?? [];
+    const byName = screensByName.get(slug) ?? [];
     if (byName.length === 1) {
       const one = byName[0];
       return { topic: `screen ${guideSlug(`${one.area}/${one.name}`)}`, path: one.view, brief: false, text: one.text, next: 'Use this Screen as the worked page, then ds_get the components and parts you reuse.' };

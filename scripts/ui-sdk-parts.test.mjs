@@ -49,7 +49,9 @@ test('every piece PLUS keeps says where it is and why, and that place is still t
     ? ['.js', '.jsx'].some((ext) => fs.existsSync(path.join(ROOT, 'design-system/src', `${place.slice(2)}${ext}`)))
     : components.has(place));
   for (const [behavior, where, why] of kept) {
-    assert.ok(behavior && why, `a row with no behavior or no reason: ${behavior} | ${where} | ${why}`);
+    assert.ok(behavior, `a row with no behavior: ${where} | ${why}`);
+    // A reason is a sentence about ui-sdk, the browser or a PLUS rule, or the page that gives it.
+    assert.ok(why.split(/\s+/).length >= 5 && /ui-sdk|browser|PLUS|\.md`/.test(why), `${behavior}: "${why}" is no reason`);
     assert.ok(codes(where).length, `${behavior}: names no place`);
     assert.deepEqual(codes(where).filter((place) => !isThere(place)), [], `${behavior}: these are gone, so change or drop the row`);
   }

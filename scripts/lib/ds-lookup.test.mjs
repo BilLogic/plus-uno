@@ -705,6 +705,7 @@ test('guide returns a phase Flow and a Screen by name, lists both, and disambigu
   assert.match(ambiguous.next, /ambiguous.*Admin\/Sessions\/Overview.*Toolkit\/Sessions\/Overview/i);
   assert.equal(lookup.guide('screen Screens/Toolkit/Sessions/Overview').path, screen.path, 'the shelf path with its Screens/ prefix resolves');
   assert.equal(lookup.guide('screen home').path, lookup.guide('screen home/overview').path, 'an area with one page resolves to it');
+  for (const asked of ['login/before-you-start', 'Login/Before you start', 'before-you-start']) assert.match(lookup.guide(`screen ${asked}`).path, /Login\/Before you start\.md$/, `${asked}: a name in words, as printed or as written`);
   const tab = lookup.guide('screen admin/tutors');
   assert.equal(tab.status, undefined);
   assert.match(tab.text, /Admin\/Tutors\/Detail → ds_guide\("screen admin\/tutors\/detail"\).*Admin\/Tutors\/Overview/, 'a tab folder lists its pages');

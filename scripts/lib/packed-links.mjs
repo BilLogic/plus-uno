@@ -78,10 +78,12 @@ export function packedText(text, { from, root, ships, ref = 'main' }) {
     if (code.startsWith(`${SKILL_LINK}/`)) return `\`${code.replace(SKILL_LINK, PACKED_SKILL)}\``;
     const [file, anchor] = code.split('#');
     const rel = file.replace(/\/$/, '');
-    if (!/[/.]/.test(rel) || /[\s<*]/.test(rel) || READERS_OWN.has(rel) || rel.startsWith('.') && !/^\.\w/.test(rel)) return `\`${code}\``;
-    if (ships(rel) || ships(posix.join(here, rel))) return `\`${code}\``;
+    if (!/[/.]/.test(rel) || /[\s<*]/.test(rel) || READERS_OWN.has(rel) || /^[./]+$/.test(rel)) return `\`${code}\``;
+    const beside = posix.join(here, rel);
+    if (ships(rel) || ships(beside)) return `\`${code}\``;
     // A story is named `file.stories.jsx#Export`, which is no heading to land on.
-    const url = github(rel, anchor && rel.endsWith('.md') ? `#${anchor}` : '');
+    const at = anchor && rel.endsWith('.md') ? `#${anchor}` : '';
+    const url = [rel, beside].filter((p) => !p.startsWith('..')).map((p) => github(p, at)).find(Boolean);
     return url ? `[\`${code}\`](${url})` : `\`${code}\``;
   };
   const ours = (s) => OURS.reduce((out, [from_, to]) => out.replace(from_, to), s);
@@ -93,10 +95,11 @@ export function packedText(text, { from, root, ships, ref = 'main' }) {
     return out;
   };
   // In order: a comment, a fenced block, a link with its label, a code span.
-  const PIECES = /<!--[\s\S]*?-->|^(```|~~~)[^\n]*\n[\s\S]*?^\1|(\[(?:`[^`\n]*`|[^[\]`\n]|\[[^\]\n]*\])*\]\()([^)\s]+)(?=[)\s])|`([^`\n]+)`/gm;
+  const PIECES = /<!--[\s\S]*?-->|^(```|~~~)[^\n]*\n[\s\S]*?^\1|(\[(?:`[^`\n]*`|[^[\]`\n]|\[[^\]\n]*\])*\]\()(<[^>\n]*>|(?:[^()<\n]|\([^()\n]*\))+?)(?=(?:\s+"[^"\n]*")?\))|`([^`\n]+)`/gm;
   const out = text.replace(PIECES, (whole, fence, label, target, inline) => {
     if (fence) return whole.replace(/\n([\s\S]*)$/, (_, body) => `\n${code(body)}`);
-    if (label) return `${label}${link(target)}`;
+    // A flow's page is named in words, and Markdown ends a bare target at a space.
+    if (label) return `${label}${link(target.replace(/^<(.*)>$/, '$1')).replace(/ /g, '%20')}`;
     if (inline) return span(code(inline));
     return whole;
   });

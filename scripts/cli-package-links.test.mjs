@@ -65,6 +65,14 @@ const anchorsOf = (text) => {
   return new Set([...text.matchAll(/^#{1,6}\s+(.+)$/gm)].flatMap(([, h]) => [slug(h), ...(h.match(/\{#([^}]+)\}/)?.slice(1) ?? [])]));
 };
 
+/** A link's target, up to the parenthesis that closes it: a name in this repo may hold spaces or a pair of parentheses. */
+const TARGETS = /\]\(((?:[^()\n]|\([^()\n]*\))+)\)|\b(?:href|src)="([^"]+)"/g;
+/** The destination alone, without a title or the angle brackets that let it hold spaces. */
+const destinationOf = (inside) => {
+  const bare = inside.trim().replace(/\s+"[^"]*"$/, '');
+  return bare.startsWith('<') && bare.endsWith('>') ? { target: bare.slice(1, -1) } : { target: bare, isBroken: /\s/.test(bare) };
+};
+
 /** Everything in `text`, read at `from` inside `root`, that a reader could not follow. */
 function deadEnds(text, from, root) {
   const dead = [];
@@ -96,22 +104,24 @@ function deadEnds(text, from, root) {
     return null;
   };
 
-  for (const m of prose.matchAll(/\]\(<?([^)\s>]+)>?(?:\s+"[^"]*")?\)|\b(?:href|src)="([^"]+)"/g)) {
-    const target = m[1] ?? m[2];
+  for (const m of prose.matchAll(TARGETS)) {
+    const { target, isBroken } = m[1] ? destinationOf(m[1]) : { target: m[2] };
     // An `href` from a site's root is a route in example code, not a page here.
     if (m[2]?.startsWith('/')) continue;
-    const why = follow(target);
+    const why = isBroken ? 'is no link in Markdown: its target holds a space' : follow(target);
     if (why) dead.push(`${from}: link ${target} ${why}`);
   }
   if (from.startsWith(UI_SDKS_OWN)) return dead;
 
   // A code span that is a link's own label is followed by the link.
-  const unlinked = prose.replace(/\[(?:`[^`]*`|[^[\]`])*\]\([^)]*\)/g, '');
+  const unlinked = prose.replace(/\[(?:`[^`]*`|[^[\]`])*\]\((?:[^()\n]|\([^()\n]*\))*\)/g, '');
   for (const [, code] of unlinked.matchAll(/`([^`\n]+)`/g)) {
     const file = code.replace(/#.*$/, '').replace(/\/$/, '');
     // A bare word (`skills`) is a word, whatever folder shares its name.
-    if (!/[/.]/.test(code) || READERS_OWN.has(file) || has(file) || has(path.posix.join(path.posix.dirname(from), file))) continue;
-    if (inRepo.has(file)) dead.push(`${from}: \`${code}\` is in the repo and not in the package`);
+    if (!/[/.]/.test(code) || READERS_OWN.has(file) || has(file)) continue;
+    const beside = path.posix.join(path.posix.dirname(from), file);
+    if (has(beside)) continue;
+    if (inRepo.has(file) || inRepo.has(beside)) dead.push(`${from}: \`${code}\` is in the repo and not in the package`);
     else if (/^\.(?:claude|cursor|github|storybook)\//.test(file) && !SAYS_IT_IS_FOR_A_CLONE.test(text)) dead.push(`${from}: \`${code}\` is a place only this repo has`);
   }
 
@@ -129,6 +139,7 @@ test('every link, path and command in the packed pages leads somewhere', () => {
   const root = path.join(scratch, 'package');
   const pages = filesOnDisk(root, []).filter((f) => f.endsWith('.md'));
   assert.ok(pages.length > 150 && pages.includes('README.md') && pages.includes('dist/design-system/guidelines/overview.md'), `read ${pages.length} pages`);
+  assert.doesNotMatch(fs.readFileSync(path.join(dist, 'docs/engineering/ui-sdk.md'), 'utf8'), /Updating ui-sdk/, 'the section for maintainers stays home, and so does the pointer to it');
   const dead = pages.flatMap((page) => {
     const text = fs.readFileSync(path.join(root, page), 'utf8');
     // `dist/` is laid out as the repo's root, so a path from the repo's root is read from there.
@@ -146,6 +157,8 @@ test('every link, path and command in an answer of the packed lookup leads somew
     ...['', 'flows', 'screens', 'ui-sdk', 'ui-sdk testing', 'ui-sdk kept', 'patterns', 'containers'].map((t) => ['guide', t]),
     ...index.entries.flatMap((e) => [['get', e.name], ['get', e.name, 'behavior']]),
   ];
+  /** Every call an answer tells the reader to make, by who says it. */
+  const calls = new Map();
   const dead = asks.flatMap(([op, name, section]) => {
     const answer = op === 'get' ? lookup.get([name], section) : lookup.guide(name);
     assert.notEqual(answer.status, 'unknown', `${op} ${name}`);
@@ -156,9 +169,13 @@ test('every link, path and command in an answer of the packed lookup leads somew
     // ui-sdk's own text follows PLUS's rules in one answer; it is held to its links alone, as its files are.
     const plus = text.split("\n# ui-sdk's own skill\n")[0];
     const own = name === 'ui-sdk testing' ? '' : plus;
+    for (const [, asked] of text.matchAll(/\bds_guide\("([^"<]+)"\)/g)) calls.set(asked, `ds ${op} ${name}`);
     return [...head, ...deadEnds(own, at, dist).map((d) => `ds ${op} ${name}: ${d}`)];
   });
   assert.equal(dead.length, 0, report([...new Set(dead)]));
+  assert.ok(calls.size > 50, `answers name ${calls.size} calls`);
+  const unanswered = [...calls].filter(([asked]) => lookup.guide(asked).status === 'unknown').map(([asked, by]) => `${by} says ds_guide("${asked}"), which has no answer`);
+  assert.equal(unanswered.length, 0, report(unanswered));
 });
 
 test('a finding of the packed `ds check` says where to read its rule', () => {
@@ -177,6 +194,9 @@ test('a page packed for a release links to that release', async () => {
   assert.equal(page('[setup](../../docs/engineering/setup.md#aliases)'), '[setup](https://github.com/BilLogic/plus-uno/blob/v1.2.3/docs/engineering/setup.md#aliases)');
   assert.equal(page('`docs/adr/`'), '[`docs/adr/`](https://github.com/BilLogic/plus-uno/tree/v1.2.3/docs/adr)');
   assert.equal(page('[`Spacing.mdx`](../src/styles/Spacing.mdx)'), '[`Spacing.mdx`](../agent-views/foundations/Spacing.md)', 'a page that ships as a copy opens the copy');
+  assert.equal(page('[a guide](../../docs/a guide (old).md)'), '[a guide](../../docs/a%20guide%20(old).md)', 'a space is written so Markdown reads the link');
+  assert.equal(page('[a guide](<../../docs/a guide.md> "Title")'), '[a guide](../../docs/a%20guide.md "Title")');
+  assert.equal(page('`figma/mcp-guide.md`'), '[`figma/mcp-guide.md`](https://github.com/BilLogic/plus-uno/blob/v1.2.3/design-system/guidelines/figma/mcp-guide.md)', 'a path beside the page');
   assert.equal(page('Run `npm run ds -- get Button`.'), 'Run `npx @plus-uno/cli get Button`.');
 });
 
@@ -185,7 +205,13 @@ test('the follower notices a new link the package cannot open', () => {
   const found = (line) => deadEnds(`# A page\n\n${line}\n`, page, dist);
   assert.deepEqual(found('See [tokens](../agent-views/tokens/tokens.md) and `docs/engineering/ui-sdk.md`.'), []);
   assert.deepEqual(found('Run `npx @plus-uno/cli find Button`.'), []);
+  assert.deepEqual(found('See [tokens](<../agent-views/tokens/tokens.md> "Tokens").'), []);
   for (const line of [
+    'See [setup](../agent-views/flows/Screens/Login/Before you start.md).',
+    'See [setup](../agent-views/flows/Screens/Login/Before%20you%20leave.md).',
+    'See [setup](<../agent-views/flows/Screens/Login/Before you leave.md>).',
+    'Read `documentation-ia.md` first.',
+    'Read `../../docs/engineering/setup.md` first.',
     'See [setup](../../docs/engineering/setup.md).',
     'See [tokens](../agent-views/tokens/tokens.md#no-such-heading).',
     'See [Disabled](?path=/docs/patterns-states-disabled--docs).',
