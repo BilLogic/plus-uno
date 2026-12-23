@@ -1,4 +1,15 @@
 import '@testing-library/jest-dom';
+import { configure } from '@testing-library/react';
+import { configure as configureStoryPlays } from 'storybook/test';
+
+// How long `findBy*` and `waitFor` keep looking before they fail. A page change
+// waits for the old page to fade out, and on a busy CI machine that can pass the
+// library's one second. It stays under Vitest's five seconds a test, so a real
+// failure still names what was missing. `storybook/test` carries its own copy of
+// the library, and story plays run in this suite too, so both are set.
+const ASYNC_WAIT_MS = 3000;
+configure({ asyncUtilTimeout: ASYNC_WAIT_MS });
+configureStoryPlays({ asyncUtilTimeout: ASYNC_WAIT_MS });
 
 // The components barrel loads the chart library, which asks `CSS.supports` on
 // load; jsdom has no such function. Setup files run before each test file's
