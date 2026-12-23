@@ -515,7 +515,7 @@ test('a story the agent check did not run on fails the run', () => {
 const longPage = (total, { names = () => false, unnamed = [] } = {}) => {
   const els = Array.from({ length: total }, (_, i) => {
     const marks = new Set();
-    return {
+    const el = {
       ref: `c${i}`,
       hasAttribute: (name) => marks.has(name),
       setAttribute: (name) => marks.add(name),
@@ -523,7 +523,9 @@ const longPage = (total, { names = () => false, unnamed = [] } = {}) => {
       // Inside a <label>, so it names another control and is never hidden.
       closest: () => (names(i) ? {} : null),
       isHidden: () => marks.size > 0,
+      contains: (other) => other === el,
     };
+    return el;
   });
   const snapshot = () => {
     const shown = els.filter((el) => !el.isHidden()).map(({ ref }) => ({ ref, component: 'button', label: unnamed.includes(ref) ? '' : ref }));
