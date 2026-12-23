@@ -459,22 +459,22 @@ export const GradesInAnyDontFigure = () => (
 );
 
 export const AGreenTickDoFigure = () => (
-    <>
+    <div style={{ inlineSize: '100%' }}>
     <div style={{ ...typeStyle('body-sm'), marginBlockEnd: 'var(--stack-sm)' }}>Lincoln Middle · 86% attended</div>
     <div style={{ position: 'relative', height: 'var(--icon-md)', borderRadius: 'var(--radius-sm)', boxShadow: 'inset 0 0 0 var(--border-width-default) var(--chart-success)' }}>
         <span style={{ position: 'absolute', insetBlock: 0, insetInlineStart: 0, width: '86%', borderRadius: 'var(--radius-sm)', background: 'var(--chart-brand)' }} />
         <span style={{ position: 'absolute', insetBlock: '-25%', insetInlineStart: '90%', width: 'var(--stroke-2)', background: 'var(--chart-success)', boxShadow: '0 0 0 var(--stroke-2) var(--ds-surface)' }} />
     </div>
-    </>
+    </div>
 );
 
 export const AShadedBandDontFigure = () => (
-    <>
+    <div style={{ inlineSize: '100%' }}>
     <div style={{ ...typeStyle('body-sm'), marginBlockEnd: 'var(--stack-sm)' }}>Lincoln Middle · 86% attended · Target 90%</div>
     <div style={{ position: 'relative', height: 'var(--icon-md)', background: 'var(--chart-success)' }}>
         <span style={{ position: 'absolute', insetBlock: 0, insetInlineStart: 0, width: '86%', background: 'var(--chart-brand)' }} />
     </div>
-    </>
+    </div>
 );
 
 export const DisabledTakesColorDoFigure = () => (
