@@ -1,5 +1,5 @@
-import React from 'react';
-import { expect, within } from 'storybook/test';
+import React, { useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
     Button,
     FooterActions,
@@ -25,6 +25,36 @@ const stageStyle = {
 };
 
 const rect = (el) => el.getBoundingClientRect();
+
+const narrowStyle = { inlineSize: '300px' /* demo frame */ };
+
+/** Every label in the footer is drawn whole. */
+const expectWholeLabels = async (footer) => {
+    for (const label of footer.querySelectorAll('.plus-btn-text')) {
+        await expect(label.scrollWidth, `"${label.textContent}" is cut`).toBeLessThanOrEqual(label.clientWidth + 1);
+    }
+};
+
+/**
+ * Where each action sits, one list per row, read off the screen: `start` is an
+ * action that hugs the start edge, `full` one across the footer, `half` one
+ * across half of it, and `track` one across a quarter.
+ */
+const rowsOf = (footer) => {
+    const { box, trackWidth, gap } = footerTracks(footer);
+    const isAt = (a, b) => Math.abs(a - b) < 1;
+    const rows = new Map();
+    for (const action of footer.children) {
+        const { top, width } = rect(action);
+        let place = 'start';
+        if (isAt(width, box.width)) place = 'full';
+        else if (isAt(width, trackWidth * 2 + gap)) place = 'half';
+        else if (isAt(width, trackWidth)) place = 'track';
+        const row = Math.round(top);
+        rows.set(row, [...(rows.get(row) ?? []), `${action.textContent}: ${place}`]);
+    }
+    return [...rows.values()];
+};
 
 export default {
     title: 'Components/Buttons/Footer actions',
@@ -347,7 +377,7 @@ export const Interactive = {
     ),
 };
 
-/** Truncate: two buttons stack when a label needs more than its half, and one longer than the footer ends in an ellipsis; the footer stays inside its well. */
+/** Two buttons stack when a label needs more than its half, and one longer than the footer ends in an ellipsis; the footer stays inside its well. */
 export const Overflow = {
     render: () => (
         <div style={{ width: '300px' /* demo frame */ }}>
@@ -362,5 +392,183 @@ export const Overflow = {
         await expectInsideWell(canvasElement.firstElementChild.firstElementChild, canvasElement.firstElementChild);
         const [cancel, save] = within(canvasElement).getAllByRole('button');
         await expect(Math.round(save.getBoundingClientRect().height)).toBe(Math.round(cancel.getBoundingClientRect().height));
+    },
+};
+
+/** Three buttons and a side action, then two and a side action, in a footer too narrow for one row: the side action takes its own row at the start, and the filled buttons stack under it with the last two in halves. */
+export const StackedWithLeading = {
+    render: () => (
+        <div style={{ display: 'grid', gap: 'var(--stack-3xl)', ...narrowStyle }}>
+            <FooterActions leadingAction={<Button text="Delete draft" appearance="danger" />}>
+                <Button text="Discard" />
+                <Button text="Save draft" />
+                <Button text="Schedule" appearance="primary" />
+            </FooterActions>
+            <FooterActions leadingAction={<Button text="Delete session" appearance="danger" />}>
+                <Button text="Discard" />
+                <Button text="Save" appearance="primary" />
+            </FooterActions>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const [three, two] = canvasElement.querySelectorAll('[data-probe="footer"]');
+        await expect(rowsOf(three)).toEqual([['Delete draft: start'], ['Discard: full'], ['Save draft: half', 'Schedule: half']]);
+        await expect(rowsOf(two)).toEqual([['Delete session: start'], ['Discard: half', 'Save: half']]);
+        for (const footer of [three, two]) {
+            const [leading, first] = footer.children;
+            await expect(rect(leading).left, 'the side action hugs the start edge').toBeCloseTo(rect(footer).left, 0);
+            await expect(rect(first).top - rect(leading).bottom, 'the rows sit one track gap apart').toBeCloseTo(footerTracks(footer).gap, 0);
+            await expectWholeLabels(footer);
+            await expectInsideWell(footer);
+        }
+    },
+};
+
+/** Every other count in a footer too narrow for one row, and labels too long for half of it: each stacks before a label is cut. */
+export const StackedCounts = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ display: 'grid', gap: 'var(--stack-3xl)', ...narrowStyle }}>
+            <FooterActions>
+                <Button text="Discard" />
+                <Button text="Save draft" />
+                <Button text="Schedule" appearance="primary" />
+            </FooterActions>
+            <FooterActions>
+                <LinkButton text="Read the attendance guide" href="#guide" />
+                <Button text="Send to supervisor" appearance="primary" />
+            </FooterActions>
+            <FooterActions leadingAction={<Button text="Delete draft" appearance="danger" />}>
+                <Button text="Discard all changes" />
+                <Button text="Save draft for later" />
+                <Button text="Schedule" appearance="primary" />
+            </FooterActions>
+            <FooterActions leadingAction={<Button text="Delete session" appearance="danger" />}>
+                <Button text="Discard" />
+                <Button text={LONG_SCHOOL} appearance="primary" />
+            </FooterActions>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const [three, one, longThree, longest] = canvasElement.querySelectorAll('[data-probe="footer"]');
+        await expect(rowsOf(three), 'three with no side action').toEqual([['Discard: full'], ['Save draft: half', 'Schedule: half']]);
+        await expect(rowsOf(one), 'one with a side action').toEqual([['Read the attendance guide: start'], ['Send to supervisor: full']]);
+        await expect(rowsOf(longThree), 'a label needs more than its half').toEqual([
+            ['Delete draft: start'], ['Discard all changes: full'], ['Save draft for later: full'], ['Schedule: full'],
+        ]);
+        await expect(rowsOf(longest), 'a label needs more than the footer').toEqual([
+            ['Delete session: start'], ['Discard: full'], [`${LONG_SCHOOL}: full`],
+        ]);
+        for (const footer of [three, one, longThree]) await expectWholeLabels(footer);
+        await expectNoSilentClip(longest);
+        await expectInsideWell(longest);
+    },
+};
+
+/** One long label with nothing beside it, in a footer wide enough that one action would take the right half: it takes the row. */
+export const StackedLongSingle = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={stageStyle}>
+            <FooterActions>
+                <Button text="Send this session to my supervisor for review" appearance="primary" />
+            </FooterActions>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const footer = canvasElement.querySelector('[data-probe="footer"]');
+        await expect(rowsOf(footer)).toEqual([['Send this session to my supervisor for review: full']]);
+        await expectWholeLabels(footer);
+    },
+};
+
+/** Right to left: the side action hugs the right edge and the last action takes the left half. */
+export const StackedRightToLeft = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div dir="rtl" style={narrowStyle}>
+            <FooterActions leadingAction={<Button text="Delete draft" appearance="danger" />}>
+                <Button text="Discard" />
+                <Button text="Save draft" />
+                <Button text="Schedule" appearance="primary" />
+            </FooterActions>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const footer = canvasElement.querySelector('[data-probe="footer"]');
+        const [leading, , draft, schedule] = footer.children;
+        await expect(rowsOf(footer)).toEqual([['Delete draft: start'], ['Discard: full'], ['Save draft: half', 'Schedule: half']]);
+        await expect(rect(leading).right, 'the side action hugs the right edge').toBeCloseTo(rect(footer).right, 0);
+        await expect(rect(schedule).right, 'the last action is left of the one before it').toBeLessThan(rect(draft).left);
+    },
+};
+
+const RefitDemo = () => {
+    const [width, setWidth] = useState(560);
+    const [label, setLabel] = useState('Save');
+    const [size, setSize] = useState(undefined);
+    return (
+        <div>
+            <Button text="Narrow" onClick={() => setWidth(300)} />
+            <Button text="Wide" onClick={() => setWidth(560)} />
+            <Button text="Long label" onClick={() => setLabel('Save and tell everyone')} />
+            <Button text="Short label" onClick={() => setLabel('Save')} />
+            <Button text="Large text" onClick={() => setSize('2.4em')} />
+            <Button text="Normal text" onClick={() => setSize(undefined)} />
+            {size ? <style>{`[data-probe="footer"] .plus-btn-text { font-size: ${size}; }`}</style> : null}
+            <div style={{ inlineSize: `${width}px` }}>
+                <RefitFooter label={label} />
+            </div>
+        </div>
+    );
+};
+
+/** Memoized, so a new width or text size reaches it from the page alone, never through a render. */
+const RefitFooter = React.memo(({ label }) => (
+    <FooterActions leadingAction={<Button text="Delete session" appearance="danger" />}>
+        <Button text="Discard" />
+        <Button text={label} appearance="primary" />
+    </FooterActions>
+));
+
+/** The footer fits its labels again when its width, a label or the text size changes, both ways, and keeps focus and its layout on screen while it does. */
+export const StackedRefits = {
+    parameters: { docs: { disable: true } },
+    render: () => <RefitDemo />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const footer = canvasElement.querySelector('[data-probe="footer"]');
+        const press = (name) => userEvent.click(canvas.getByRole('button', { name }));
+        const oneRow = () => expect(rowsOf(footer)).toEqual([[expect.stringContaining('Delete session'), 'Discard: track', 'Save: track']]);
+        const stacked = (last) => expect(rowsOf(footer)).toEqual([['Delete session: start'], ['Discard: half', `${last}: half`]]);
+        const errors = [];
+        const onError = (event) => errors.push(event.message);
+        window.addEventListener('error', onError);
+        try {
+            await waitFor(oneRow);
+            await press('Narrow');
+            await waitFor(() => stacked('Save'));
+            await press('Wide');
+            await waitFor(oneRow);
+            await press('Long label');
+            await waitFor(() => stacked('Save and tell everyone'));
+            await press('Short label');
+            await waitFor(oneRow);
+            await press('Large text');
+            await waitFor(() => stacked('Save'));
+            await press('Normal text');
+            await waitFor(oneRow);
+
+            const discard = within(footer).getByRole('button', { name: 'Discard' });
+            discard.focus();
+            footer.parentElement.style.inlineSize = '300px';
+            await waitFor(() => stacked('Save'));
+            await expect(discard, 'focus stays where it was').toHaveFocus();
+            await userEvent.tab();
+            await expect(within(footer).getByRole('button', { name: 'Save' }), 'the next stop is the next action').toHaveFocus();
+            await expect(errors, 'no resize loop').toEqual([]);
+        } finally {
+            window.removeEventListener('error', onError);
+        }
     },
 };

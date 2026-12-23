@@ -46,7 +46,8 @@ Use Overflow when a value may exceed its space. Choose by element so it behaves 
 | Inline edit, read view | Truncate at the end, one line | Tooltip when clipped; the edit view follows the Text field |
 | Prompt input | Grow to five lines, then scroll inside | Always reachable by scrolling |
 | Menu item, custom row and Popup row | Truncate at the end | Tooltip on hover and focus when clipped |
-| Button label | Truncate at the end, no Tooltip | Shorten the label; the full label stays in the accessible name |
+| Buttons in a Modal, Panel or task footer | Stack | Always visible, unless a label is longer than the footer |
+| Button label anywhere else | Truncate at the end, no Tooltip; in a Button group the longest label gives way first | Shorten the label; the full label stays in the accessible name |
 | File name | Truncate mid-line, keeping the extension | Tooltip on hover and focus when clipped |
 | A list of items, tags or notes | "Show n more", "Show less" from a Button | Expanded in place |
 
@@ -151,7 +152,7 @@ A field that grows adds a whole line or a whole tag row and never a blank one: t
 
 A text field the person types in, such as a Text field, a Search field, a Select you type in, or a Date, Time or Date time picker, has no Tooltip, because focus reaches the value: the caret walks to the end and the field scrolls with it. A control that is picked from, such as a Select with `isSearchable` off, a Popup select, a Tree select, a Cascader, a Filter button, a menu item or a file row, opens the full text in a Tooltip on hover and focus, only while it is clipped. Slot elements, the angle and the clear button keep their places and stay visible at the end.
 
-The one exception is a Button, Link button, Split button or Button group: its label ends in an ellipsis with no Tooltip, so shorten the label. The full label stays in the accessible name.
+The one exception is a Button, Link button, Split button or Button group: its label ends in an ellipsis with no Tooltip, so shorten the label. The full label stays in the accessible name. A footer's buttons stack first, so a label there is cut only when it is longer than the footer. See Footer actions.
 
 ### Make a bare ellipsis open a menu. {#make-a-bare-ellipsis-open-a-menu}
 

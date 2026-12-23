@@ -4,12 +4,17 @@
  * radius and state. The gap is the inline spacing between items in a row.
  */
 .plus-button-group {
-    display: inline-flex;
+    // One row. Buttons that do not fit give up width from the longest down and
+    // end their labels in an ellipsis, so the row keeps to its well.
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, max-content);
     align-items: center;
     vertical-align: middle;
     gap: var(--inline-md);
-    // Buttons that do not fit shrink and end their labels in an ellipsis, so the row keeps to its well.
     max-width: 100%;
+    // Beside other content in a flex row the group keeps its labels whole, and the neighbor gives way.
+    flex-shrink: 0;
 
     > .plus-btn {
         min-width: 0;

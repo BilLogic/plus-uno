@@ -114,7 +114,9 @@ export const MultiStepTask = ({
                         style={{
                             display: 'flex',
                             alignItems: 'center',
-                            blockSize: `var(${TASK_BAR_TOKEN})`,
+                            // One row is 52; stacked rows grow the footer with the same room around them.
+                            minBlockSize: `var(${TASK_BAR_TOKEN})`,
+                            paddingBlock: `calc((var(${TASK_BAR_TOKEN}) - var(--control-md)) / 2)`,
                             flex: '0 0 auto',
                             boxSizing: 'border-box',
                             overflow: 'hidden',
@@ -124,7 +126,7 @@ export const MultiStepTask = ({
                     >
                         <FooterActions
                             data-probe="bar-column"
-                            style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
+                            style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', minBlockSize: 0, marginInline: 'auto' }}
                             leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" onClick={(event) => { event.preventDefault(); onSaveAndExit?.(); }} />}
                         >
                             <Button text="Back" spacing="default" disabled={at === 0} onClick={() => go(at - 1)} />
