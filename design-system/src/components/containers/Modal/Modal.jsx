@@ -207,8 +207,8 @@ const Modal = ({
 
     const [step, answerStep] = useStep(visible && !isPicture, panelRef, { panel: panelNode, openedAt, inPlace, isQuestion: present && Boolean(dialogProps['data-agent-question']) });
     const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
-    // In place, the Blanket hears the click, which follows the press that may have closed a menu.
-    const isClickSpent = useRef(false);
+    // In place, the Blanket hears the click, which also ends a drag that began in the panel or a popup.
+    const isFromInside = useRef(false);
     const requestClose = (details) => onOpenChange?.(false, details);
     const closeOnEscape = (event) => {
         if (step) answerStep(false);
@@ -322,10 +322,10 @@ const Modal = ({
                         className="plus-modal-blanket-in-place"
                         screenWidth={screenWidth ?? '100%'}
                         screenHeight={screenHeight ?? '100%'}
-                        onPointerDown={(event) => { isClickSpent.current = isPressSpent(event.nativeEvent); }}
+                        onPointerDown={(event) => { isFromInside.current = event.target !== event.currentTarget; }}
                         onMouseDown={keepFocus}
                         onBlanketClick={blanketCloses ? (event) => {
-                            if (!isClickSpent.current && !isPressSpent(event.nativeEvent)) requestClose(changeDetails('outside-press', event));
+                            if (!isFromInside.current && !isPressSpent(event.nativeEvent)) requestClose(changeDetails('outside-press', event));
                         } : undefined}
                     >
                         <DialogContent

@@ -271,6 +271,15 @@ export default defineConfig({
                 // Off the frame, so the mouse hovers nothing in the next story.
                 await context.page.mouse.move(-1, -1);
               },
+              dragTo: async (context, x, y, toX, toY) => {
+                const from = await pointInFrame(context, x, y);
+                const to = await pointInFrame(context, toX, toY);
+                await context.page.mouse.move(from.x, from.y);
+                await context.page.mouse.down();
+                await context.page.mouse.move(to.x, to.y, { steps: 5 });
+                await context.page.mouse.up();
+                await context.page.mouse.move(-1, -1);
+              },
               // A finger's tap, which some layers hear only once it lifts.
               tapAt: async (context, x, y) => {
                 const session = await context.page.context().newCDPSession(context.page);

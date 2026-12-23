@@ -164,3 +164,13 @@ export const pressAt = (x, y) => runBrowserCommand('pressAt', [x, y]);
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
 export const tapAt = (x, y) => runBrowserCommand('tapAt', [x, y]);
+
+/**
+ * Drags the mouse, button down, from one point of the story's frame to another.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} toX
+ * @param {number} toY
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const dragTo = (x, y, toX, toY) => runBrowserCommand('dragTo', [x, y, toX, toY]);
