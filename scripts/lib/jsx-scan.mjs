@@ -279,10 +279,11 @@ function endOfExpression(text, start) {
   return text.length;
 }
 
-/** The innermost `{` whose block holds `index`, or -1 at the top of the file. */
-function blockAround(text, index) {
+/** The innermost `{` whose block holds `index`, or -1 at the top of the file. `ends` keeps each block's end between questions. */
+function blockAround(text, index, ends) {
   for (let i = text.lastIndexOf('{', index - 1); i !== -1; i = i === 0 ? -1 : text.lastIndexOf('{', i - 1)) {
-    if (closeOf(text, i) > index) return i;
+    if (!ends.has(i)) ends.set(i, closeOf(text, i));
+    if (ends.get(i) > index) return i;
   }
   return -1;
 }
@@ -318,6 +319,7 @@ function branchesOf(text, start, end) {
 export function builtStyleObjectsOf(text) {
   const opens = new Set();
   const followed = new Set();
+  const ends = new Map();
 
   /** Where the values a name stands for start, as seen from `use`: its declaration, and what it is set to beside it. */
   const valuesOf = (name, use) => {
@@ -327,12 +329,12 @@ export function builtStyleObjectsOf(text) {
     for (const m of text.matchAll(new RegExp(`\\b(?:let|var)\\s+${word}\\s*;`, 'g'))) declared.push({ at: m.index, start: null });
     for (const m of text.matchAll(new RegExp(`\\bfunction\\s+${word}\\s*\\(`, 'g'))) declared.push({ at: m.index, start: m.index });
     const inReach = declared
-      .map((entry) => ({ ...entry, block: blockAround(text, entry.at) }))
-      .filter(({ block }) => block === -1 || (block < use && use < closeOf(text, block)))
+      .map((entry) => ({ ...entry, block: blockAround(text, entry.at, ends) }))
+      .filter(({ block }) => block === -1 || (block < use && use < ends.get(block)))
       .sort((one, other) => other.block - one.block);
     if (!inReach.length) return [];
     const [{ block, start, at }] = inReach;
-    const until = block === -1 ? text.length : closeOf(text, block);
+    const until = block === -1 ? text.length : ends.get(block);
     const set = [];
     if (/^(?:let|var)\b/.test(text.slice(at))) {
       for (const m of text.slice(0, until).matchAll(new RegExp(`(?<![\\w$.]|(?:const|let|var)\\s+)${word}\\s*=(?![=>])\\s*(?=[^\\s{]|\\{[^{])`, 'g'))) if (m.index > at) set.push(m.index + m[0].length);
