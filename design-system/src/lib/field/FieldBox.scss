@@ -263,7 +263,7 @@ textarea.plus-field__control {
 
 // A row that scrolls is a tab stop with no ring of its own: the box rings for it.
 .plus-field__content:focus-visible {
-    outline: none;
+    @include plus-ring-reset();
 }
 
 .plus-field--invalid {

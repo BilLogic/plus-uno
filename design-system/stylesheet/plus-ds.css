@@ -22127,6 +22127,7 @@
   }
   .plus-field__content:focus-visible {
     outline: none;
+    box-shadow: none;
   }
   .plus-field--invalid {
     border-color: var(--ds-border-danger);
