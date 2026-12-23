@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { askPerson, Button, DropdownMenu, ButtonItem, Modal, SectionMessage } from '@/components';
+import { wordsFor } from './askPerson';
 import { openOverlayCount } from '@/lib/overlay';
 import { startAgentBridge } from '@/lib/agentBridge';
 
@@ -256,11 +257,39 @@ describe('what the question says', () => {
         ['Take it', 'Takes the fill-in at Lincoln Middle', 'take the fill-in at Lincoln Middle'],
         ['Request lead tutor', 'Asks for a lead tutor in Slack', 'ask for a lead tutor in Slack'],
         ['Delete roster.pdf', 'Permanently deletes roster.pdf', 'permanently delete roster.pdf'],
-        ['Add tutor to PLUS', 'Adds the tutor and sends them an invite', 'add the tutor'],
+        ['Add tutor to PLUS', 'Adds the tutor\nSends them an invite', 'add the tutor'],
         ['Delete session now', 'Deletes the session for Ana and her tutor', 'delete the session for Ana and her tutor'],
         ['Absent', 'Marks Maya Torres Absent', 'mark Maya Torres Absent'],
+        ['Remove tutor', 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins', 'remove Ben Carter from PLUS'],
     ])('%s, which "%s"', async (label, confirm, does) => {
         expect(await titleOf(label, confirm)).toBe(`Let the AI assistant ${does}?`);
+    });
+
+    it.each([
+        ['Take fill-in', 'Takes the fill-in at Roosevelt Middle\nPuts Wed Nov 25 on your schedule', 'take the fill-in at Roosevelt Middle', 'Puts Wed Nov 25 on your schedule.'],
+        ['Delete', 'Permanently deletes the option Reading and maths skills\nRemoves it for everyone', 'permanently delete the option Reading and maths skills', 'Removes it for everyone.'],
+        ['Delete', 'Permanently deletes Notes and plans, which vary.pdf\nYou can’t undo this', 'permanently delete Notes and plans, which vary.pdf', 'You can’t undo this.'],
+        ['Take', 'Takes the fill-in at Arts and letters Middle', 'take the fill-in at Arts and letters Middle', 'Takes the fill-in at Arts and letters Middle.'],
+        ['Send reply', 'Sends your reply to Sam R.', 'send this reply', 'Sends your reply to Sam R.'],
+        ['Send', 'Sends the message\n', 'send the message', 'Sends the message.'],
+    ])('%s, marked %j: the line is what the title leaves out, or the whole sentence', (label, confirm, does, text) => {
+        expect(wordsFor({ label, action: 'press', confirm })).toEqual({ title: `Let the AI assistant ${does}?`, text });
+    });
+
+    it('shows the two parts in the question', async () => {
+        const agent = start();
+        render(<Button text="Take fill-in" data-agent-confirm={'Takes the fill-in at Arts and letters Middle\nPuts it on your schedule'} />);
+        const done = press(agent, 'Take fill-in');
+        const dialog = await screen.findByRole('alertdialog', { name: 'Let the AI assistant take the fill-in at Arts and letters Middle?' });
+        expect(dialog).toHaveAccessibleDescription('Puts it on your schedule.');
+        fireEvent.click(within(dialog).getByRole('button', { name: "Don't allow" }));
+        await done;
+    });
+
+    it('gives the line one period, where a name brings its own', () => {
+        const textOf = (confirm) => wordsFor({ label: 'Send', action: 'press', confirm }).text;
+        expect(textOf('Sends your reply to Sam R.')).toBe('Sends your reply to Sam R.');
+        expect(textOf('Sends your reply to Sam')).toBe('Sends your reply to Sam.');
     });
 
     it('names Claude when the bridge was told, or the browser says so', async () => {

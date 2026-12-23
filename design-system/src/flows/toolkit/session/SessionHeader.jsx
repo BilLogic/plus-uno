@@ -95,7 +95,7 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
                             ))}
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--inline-md)' }}>
                                 <Button text="Not now" spacing="compact" onClick={closeHelp} />
-                                <Button text="Request lead tutor" appearance="primary" spacing="compact" onClick={request} data-agent-confirm="Asks for a lead tutor in Slack" />
+                                <Button text="Request lead tutor" appearance="primary" spacing="compact" onClick={request} data-agent-confirm={'Asks for a lead tutor in Slack\nPosts to #in-session-support, which leads and supervisors read'} />
                             </div>
                         </div>
                     </Popup>

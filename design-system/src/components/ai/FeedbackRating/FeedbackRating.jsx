@@ -77,7 +77,7 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
                 label={label}
                 value={rating ? [rating] : []}
                 onValueChange={([next = null]) => rate(next)}
-                data-agent-confirm="Rates this item in your name"
+                data-agent-confirm={'Rates this item in your name\nReplaces any rating you gave it'}
             >
                 {FEEDBACK_RATINGS.map((key) => (
                     <Toggle key={key} value={key} text={RATINGS[key].label} appearance="subtle" spacing="compact" />
@@ -93,7 +93,7 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
                         onChange={(event) => setComment(event.target.value)}
                     />
                     <div className="plus-feedback-rating__actions">
-                        <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm="Sends the comment" />
+                        <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm={`Sends the comment\nAttaches your ${RATINGS[rating].label} rating`} />
                     </div>
                 </div>
             )}
