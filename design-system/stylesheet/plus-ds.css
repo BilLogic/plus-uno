@@ -10707,6 +10707,9 @@
   .plus-filter-btn.plus-btn--selected :is(.plus-filter-btn__label, .plus-filter-btn__value) {
     color: inherit;
   }
+  .plus-filter-btn:is(:disabled, [data-disabled]) :is(.plus-filter-btn__label, .plus-filter-btn__value, .plus-filter-btn__metric) {
+    color: inherit;
+  }
   .plus-btn.plus-icon-btn--metric {
     padding-inline: calc((var(--control-md) - var(--icon-md)) / 2 - var(--border-width-default));
     gap: 0;
@@ -14372,7 +14375,8 @@
   .plus-rich-text-editor-disabled .plus-rich-text-editor-content {
     cursor: default;
   }
-  .plus-rich-text-editor-disabled .plus-rich-text-editor-content {
+  .plus-rich-text-editor-disabled .plus-rich-text-editor-content,
+  .plus-rich-text-editor-disabled:not(.plus-rich-text-editor-has-value) .plus-rich-text-editor-content:empty::before {
     color: var(--ds-text-disabled);
   }
   @keyframes plus-reduced-fade-off {
@@ -14745,10 +14749,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--ds-text);
   }
   .plus-select-text.plus-select-placeholder {
     color: var(--ds-text-subtlest);
+  }
+  .plus-field--disabled .plus-select-text.plus-select-placeholder {
+    color: var(--ds-text-disabled);
   }
   .plus-select-wrapper:not(.plus-select-nowrap) .plus-select-tags.plus-tag-group--wrap {
     display: contents;

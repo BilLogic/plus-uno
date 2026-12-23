@@ -18008,6 +18008,7 @@
         "--ds-icon-subtle",
         "--ds-surface-overlay",
         "--ds-text",
+        "--ds-text-disabled",
         "--ds-text-subtle",
         "--ds-text-subtlest",
         "--icon-sm",
