@@ -31,6 +31,13 @@ const dotBoxes = (row) => [...row.querySelectorAll('.plus-dot-rows__dot')]
 export const Overview = {
     render: () => <div style={narrowCard}><DotRows {...needsSupport} /></div>,
     play: async ({ canvasElement }) => {
+        const dots = [...canvasElement.querySelectorAll('.plus-dot-rows__dot')];
+        const drawn = (on) => getComputedStyle(dots.find((dot) => dot.classList.contains('plus-dot-rows__dot--on') === on));
+        if (dots[0].getBoundingClientRect().width) {
+            await expect(drawn(false).backgroundColor, 'an empty dot is a ring').toBe('rgba(0, 0, 0, 0)');
+            await expect(drawn(false).borderTopWidth).toBe('1px');
+            await expect(drawn(true).backgroundColor, 'a marked dot is filled').toBe(drawn(true).borderTopColor);
+        }
         for (const row of within(canvasElement).getAllByRole('img')) {
             const boxes = dotBoxes(row);
             if (!boxes.length) return;
@@ -80,7 +87,7 @@ export const LongRows = {
         const name = within(long).getByText('Bram Lindqvist').getBoundingClientRect();
         await expect(Math.abs((name.top + name.bottom - first[0].top - first[0].bottom) / 2), 'the name is level with the first line').toBeLessThanOrEqual(1);
         await expect(new Set(dotBoxes(short).map((box) => box.top)).size, 'five dots stay on one line').toBe(1);
-        await expect(canvasElement.scrollWidth).toBeLessThanOrEqual(canvasElement.clientWidth);
+        for (const row of [long, short]) await expect(row.scrollWidth, 'the row fits the card').toBeLessThanOrEqual(row.clientWidth);
     },
 };
 

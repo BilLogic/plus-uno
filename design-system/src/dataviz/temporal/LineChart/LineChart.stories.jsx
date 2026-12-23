@@ -148,12 +148,10 @@ export const WithNote = {
     play: async ({ canvasElement }) => {
         await drawnChart(canvasElement);
         await expect(within(canvasElement).getByText('1 is Rough, 5 is Great.')).toBeInTheDocument();
-        // Points are drawn, and so hovered, only in a browser.
-        const point = canvasElement.querySelector('.highcharts-point');
-        if (!point) return;
-        await userEvent.hover(point);
+        // Points are drawn, and so reached, only in a browser. Focus opens the same tooltip as hover.
+        if (!canvasElement.querySelector('.highcharts-point')) return;
+        await userEvent.tab();
         await waitFor(() => expect(document.querySelector('.highcharts-tooltip-container .plus-chart-note')).toHaveTextContent('1 is Rough, 5 is Great.'));
-        await userEvent.unhover(point);
     },
 };
 

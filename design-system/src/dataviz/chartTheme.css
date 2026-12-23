@@ -162,5 +162,4 @@
     display: block;
     max-inline-size: var(--tooltip-max-width);
     white-space: normal;
-    color: var(--ds-text-subtle);
 }
