@@ -21621,10 +21621,10 @@
         {
           "name": "options",
           "type": "arrayOf",
-          "required": true,
-          "default": "[]",
+          "required": false,
+          "default": null,
           "values": null,
-          "description": "The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it.",
+          "description": "The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. With none, a person can still type new tags. The caller owns the list and adds what `onCreate` reports to it.",
           "deprecated": null
         },
         {

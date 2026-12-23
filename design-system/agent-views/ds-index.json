@@ -43640,10 +43640,10 @@
 				{
 					"name": "options",
 					"type": "arrayOf",
-					"required": true,
-					"default": "[]",
+					"required": false,
+					"default": null,
 					"values": null,
-					"description": "The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it.",
+					"description": "The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. With none, a person can still type new tags. The caller owns the list and adds what `onCreate` reports to it.",
 					"deprecated": null
 				},
 				{
@@ -44085,7 +44085,7 @@
 					"| `info` | node | — | Text for an info tooltip beside the label. |\n",
 					"| `caption` | node | — | Standing help under the field. A validation message takes its place. |\n",
 					"| `placeholder` | string | `'Select or create a tag'` | Shown in the entry while there are no tags. |\n",
-					"| `options` | arrayOf (required) | `[]` | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. Required; the caller owns the list and adds what `onCreate` reports to it. |\n",
+					"| `options` | arrayOf | — | The options the list offers: strings, or objects with `value`, `label` (or `text`) and a Tag `color`. With none, a person can still type new tags. The caller owns the list and adds what `onCreate` reports to it. |\n",
 					"| `value` | arrayOf | — | The picked tags, controlled. Pass `onValueChange` with it. |\n",
 					"| `defaultValue` | arrayOf | — | The picked tags at first, uncontrolled. |\n",
 					"| `spacing` | enum | `'default'` | `default` draws a 40 field and `compact` a 32 one. |\n",
