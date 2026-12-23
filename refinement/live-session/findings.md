@@ -2,7 +2,7 @@
 
 19 findings: 11 bugs, 5 refinements, 3 ideas. Ranked by how many people meet each one, how often, and how much it helps.
 
-**How width was weighed.** Tutors run sessions on a laptop with Zoom open, and using a phone in a session is one of the behaviors Tutor Coach flags (`docs/product-and-service/features.md`, “No Laptop”). So I also looked at 720 wide, half a laptop screen, and ranked what breaks there above what breaks only at 375. Bill has since decided this: design the live session for half a laptop screen, about 720 wide, and keep phones usable. The ranking stands. This covers the live session only, not the other pages asked about on #4228.
+**How width was weighed.** Tutors run sessions on a laptop with Zoom open, and using a phone in a session is one of the behaviors Tutor Coach flags (`docs/product-and-service/features.md`, “No Laptop”). So I also looked at 720 wide, half a laptop screen, and ranked what breaks there above what breaks only at 375. Bill has since decided this: design the live session for half a laptop screen, about 720 wide, and keep phones usable. The ranking stands. On a phone, usable means nothing scrolls sideways and the main action is in view (#4228). Also decided there: Get ready's recording step moves after the wait for a room range.
 
 **How “proposed” was made.** Each one is our own components, built from a scratch copy of the code and photographed from the live story. No product file changed.
 
