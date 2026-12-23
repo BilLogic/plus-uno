@@ -6,7 +6,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { heard } from '@/lib/heard';
 import { FitStage, ScreenStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { TextField } from '@/components';
-import { BesideThePage, CHANGES, InTheTable } from './agentReviewDemo.jsx';
+import { BesideThePage, CHANGES, FromTheChat, InTheTable } from './agentReviewDemo.jsx';
 
 /**
  * Reviewing several of an agent's changes: the page's two live examples, one
@@ -186,4 +186,55 @@ export const BesidePageReplacesChat = {
         await userEvent.clear(box);
         await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
     },
+};
+
+const ask = async (page) => {
+    const chat = await page.findByRole('dialog', { name: 'AI chat' });
+    const box = within(chat).getByRole('textbox', { name: 'Message to AI chat' });
+    await userEvent.type(box, 'Mark attendance from the Zoom call{Enter}');
+    await within(chat).findByText(/suggested attendance for all 8 students/, { selector: '[role="log"] *' });
+    return { chat, box };
+};
+/** The review waits behind a full-screen chat, which says so; the person goes to it, and their half-written message is there when they come back. */
+const goToTheReview = (name) => async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const { chat, box } = await ask(page);
+    await userEvent.type(box, 'Also');
+    const go = await within(chat).findByRole('button', { name: 'Review changes' });
+    await wait(2800);
+    await expect(chat).toBeVisible();
+    await expect(box).toHaveFocus();
+    await expect(page.queryByRole('button', { name, hidden: true })).toBeNull();
+
+    await userEvent.click(go);
+    await waitFor(() => expect(page.getByRole('button', { name })).toBeVisible());
+    await waitFor(() => expect(page.getByText('Ben Okafor', { selector: '.plus-agent-review-name' })).toHaveFocus());
+    await userEvent.click(page.getByRole('button', { name: 'Undo all' }));
+    await userEvent.click(await page.findByRole('button', { name: /^(Close|Dismiss message)$/ }));
+    await userEvent.click(await page.findByRole('button', { name: 'AI chat' }));
+    const again = await page.findByRole('dialog', { name: 'AI chat' });
+    await expect(within(again).getByRole('textbox', { name: 'Message to AI chat' })).toHaveValue('Also');
+    await expect(within(again).getByRole('log')).toHaveTextContent('Mark attendance from the Zoom call');
+};
+
+export const FromFullScreenChat = {
+    name: 'In the table, asked from the full-screen chat',
+    tags: ['test'],
+    parameters: { layout: 'fullscreen', viewport: WIDE },
+    globals: { viewport: { value: 'wide' } },
+    render: () => <FromTheChat />,
+    play: goToTheReview('Keep Absent for Ben Okafor'),
+};
+
+export const FromFullScreenChatToList = {
+    ...FromFullScreenChat,
+    name: 'Beside the page, asked from the full-screen chat',
+    render: () => <FromTheChat isAcross />,
+};
+
+export const FromFullScreenChatSmallScreen = {
+    ...FromFullScreenChatToList,
+    name: 'Beside the page, asked from the chat, small screen',
+    parameters: { layout: 'fullscreen', viewport: SMALL },
+    globals: { viewport: { value: 'small' } },
 };
