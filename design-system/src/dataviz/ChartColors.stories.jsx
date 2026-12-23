@@ -140,10 +140,19 @@ const markPaints = (container) => [...container.querySelectorAll('.highcharts-se
         return paints;
     });
 
+/** The marks of a chart drawn in HTML rather than SVG. */
+const HTML_MARKS = '.plus-dot-rows__dot';
+
+/** The grounds and edges HTML marks compute to. */
+const htmlMarkPaints = (section) => [...section.querySelectorAll(HTML_MARKS)].flatMap((el) => {
+    const style = getComputedStyle(el);
+    return [['background', style.backgroundColor], ['border', style.borderTopColor]].filter(([, paint]) => isPainted(paint));
+});
+
 const rendered = async (canvasElement) => {
     await waitFor(() => {
         for (const section of canvasElement.querySelectorAll('[data-chart]')) {
-            expect(section.querySelector('.highcharts-series, svg path'), section.dataset.chart).not.toBeNull();
+            expect(section.querySelector(`.highcharts-series, svg path, ${HTML_MARKS}`), section.dataset.chart).not.toBeNull();
         }
     });
 };
@@ -165,8 +174,11 @@ export const EveryChartInEveryMode = {
             const border = tokenColor(canvasElement, '--ds-border');
             for (const section of canvasElement.querySelectorAll('[data-chart]')) {
                 const chart = section.dataset.chart;
+                for (const [what, paint] of htmlMarkPaints(section)) {
+                    if (!allowed.has(key(paint))) strays.push(`${mode}: ${chart} mark ${what} ${paint}`);
+                }
                 const container = section.querySelector('.highcharts-container');
-                if (!container) continue; // the donut draws its own SVG
+                if (!container) continue; // the donut draws its own SVG, and DotRows HTML
                 if (!INTERPOLATED.has(chart)) {
                     for (const [what, paint] of markPaints(container)) {
                         if (!allowed.has(key(paint))) strays.push(`${mode}: ${chart} mark ${what} ${paint}`);
