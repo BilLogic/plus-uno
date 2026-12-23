@@ -334,31 +334,6 @@ export const TestHomeFollowsACallOff = {
     },
 };
 
-/** Test walk: a fill-in taken from Home's notice is taken in Sessions, and Undo there puts the notice back. */
-export const TestSessionsFollowsHomeNotice = {
-    ...HOME_WALK,
-    name: 'Test: Sessions follows a fill-in taken from Home',
-    args: { ...HOME_ARGS, homeNotice: 'fillin' },
-    play: async ({ canvasElement }) => {
-        const canvas = within(canvasElement);
-        const notice = () => within(canvas.getByTestId('home-notice'));
-        const takeName = 'Take session, Roosevelt Middle, Wed, Nov 25';
-        await userEvent.click(notice().getByText('Take fill-in'));
-        await expect(notice().getByText('Fill-in taken · Roosevelt Middle')).toBeInTheDocument();
-        await expect(notice().getByRole('heading', { name: 'Wed Nov 25, 10:00–11:00 AM' })).toHaveFocus();
-        await expect(homeDays(canvasElement)['Wed 25']).toBe('10:00 AM · Haddad');
-
-        await openSessionsList(canvasElement);
-        await expect(canvas.queryByRole('button', { name: takeName })).toBeNull();
-        await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
-        await expect(await canvas.findByRole('button', { name: takeName })).toBeInTheDocument();
-
-        await goHome(canvasElement, GREETING);
-        await expect(notice().getByText('Fill-in open · Roosevelt Middle')).toBeInTheDocument();
-        await expect(homeDays(canvasElement)['Wed 25']).toBe('— · Free');
-    },
-};
-
 /** Test walk: choosing an unbuilt area does nothing. */
 export const TestUnbuiltRowDoesNothing = {
     name: 'Test: a row for an unbuilt area does nothing',

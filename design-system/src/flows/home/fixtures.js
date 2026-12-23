@@ -742,7 +742,6 @@ export const DEFAULT_STUDENTS = [
 export const HOME_NOTICES = {
     fillin: {
         id: 'fillin',
-        sessionId: 'roosevelt-middle-haddad-nov-25',
         appearance: 'primary',
         icon: 'user-plus',
         title: 'Wed Nov 25, 10:00–11:00 AM',

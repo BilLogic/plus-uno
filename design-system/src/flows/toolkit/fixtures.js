@@ -1029,13 +1029,13 @@ export const sessionViewOf = (entry) => {
 };
 
 /**
- * Today's sessions as the session view's switcher lists them, with any of
- * `entries` (Home's sessions today) it leaves out, in time order.
+ * Today's sessions as the session view's switcher lists them: `entries`
+ * (Home's sessions today, in time order) on a day with one the usual list
+ * leaves out, so the switcher and the Schedule list the same day.
  */
 export const todaysSessionsWith = (entries = []) => {
-    const missing = entries.map((entry) => TODAYS_SESSION_OF[entry.id]).filter((s) => s && !TODAYS_SESSIONS.includes(s));
-    if (!missing.length) return TODAYS_SESSIONS;
-    return [...TODAYS_SESSIONS, ...missing].sort((a, b) => startOf(a.time).localeCompare(startOf(b.time)));
+    const todays = entries.map((entry) => TODAYS_SESSION_OF[entry.id]).filter(Boolean);
+    return todays.every((s) => TODAYS_SESSIONS.includes(s)) ? TODAYS_SESSIONS : todays;
 };
 
 /** Earlier this week on Thu, Nov 19: both reflected. */

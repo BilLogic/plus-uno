@@ -52,15 +52,14 @@ const expectNext5DaysTitleStyle = async (canvas) => {
 
 /**
  * Home with a host that loads its sessions again on Try again, as an app
- * does. Each press takes the next of `outcomes`; `whileLoading` is the status
- * the host gives until the reply is in.
+ * does. Each press takes the next of `outcomes`; until its reply is in, the
+ * message stays.
  */
-const HomeThatRetries = ({ outcomes = ['ready'], whileLoading = 'loading', onRetry, sessionsStatus, ...props }) => {
+const HomeThatRetries = ({ outcomes = ['ready'], onRetry, sessionsStatus, ...props }) => {
     const [status, setStatus] = useState(sessionsStatus);
     const [left, setLeft] = useState(outcomes);
     const retry = (part) => {
         onRetry?.(part);
-        setStatus(whileLoading);
         setLeft(left.slice(1));
         setTimeout(() => setStatus(left[0]), 300);
     };
@@ -347,7 +346,7 @@ export const TestTryAgainLoadsCard = {
         // Sessions card reloads: Next session, in 35 min, Open session are back
         await expect(await within(sessionCard).findByText('Next session')).toBeInTheDocument();
         await expect(within(sessionCard).getByTestId('countdown')).toHaveTextContent('in 35 min');
-        await expect(within(sessionCard).getByRole('button', { name: 'Open session' })).toBeInTheDocument();
+        await expect(within(sessionCard).getByRole('button', { name: 'Open session' })).toHaveFocus();
         await expect(within(sessionCard).queryByRole('alert')).toBeNull();
 
         // onRetry callback was called
@@ -368,7 +367,7 @@ export const TestTryAgainFailsAgain = {
         sessionsStatus: 'error',
         onRetry: fn(),
     },
-    render: (args) => <HomeThatRetries {...args} outcomes={['error', 'ready']} whileLoading="error" />,
+    render: (args) => <HomeThatRetries {...args} outcomes={['error', 'ready']} />,
     play: async ({ canvasElement, args }) => {
         const card = within(within(canvasElement).getByTestId('next-session-card'));
         const expectNotLoaded = async () => {
@@ -377,14 +376,16 @@ export const TestTryAgainFailsAgain = {
             await expect(card.queryByRole('button', { name: 'Open session' })).toBeNull();
         };
 
-        await userEvent.click(card.getByRole('button', { name: 'Try again' }));
+        card.getByRole('button', { name: 'Try again' }).focus();
+        await userEvent.keyboard('{Enter}');
         await expectNotLoaded();
         await new Promise((resolve) => { setTimeout(resolve, 500); });
         await expectNotLoaded();
+        await expect(card.getByRole('button', { name: 'Try again' })).toHaveFocus();
 
-        await userEvent.click(card.getByRole('button', { name: 'Try again' }));
+        await userEvent.keyboard('{Enter}');
         await expectNotLoaded();
-        await expect(await card.findByRole('button', { name: 'Open session' })).toBeInTheDocument();
+        await expect(await card.findByRole('button', { name: 'Open session' })).toHaveFocus();
         await expect(card.getByTestId('countdown')).toHaveTextContent('in 35 min');
         await expect(args.onRetry).toHaveBeenCalledTimes(2);
     },

@@ -467,7 +467,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 2,
-            text: 'If sessions fail to load, select Try again or get the Zoom link in Slack.',
+            text: 'If sessions fail to load, select Try again or get the Zoom link in Slack. The message stays until the sessions have loaded.',
             screen: 'Home/Overview',
             state: 'LeadError',
             parts: ['Today card (Lead tutor)'],
@@ -481,7 +481,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 4,
-            text: 'Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live.',
+            text: 'Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Lead',
             parts: ['Today card (Lead tutor)'],

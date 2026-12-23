@@ -26,7 +26,7 @@ import useLessonSession from '../training/lessons/useLessonSession.js';
 
 import { HomePageBody } from '../home/HomePage.jsx';
 import { SupervisorHomePageBody } from '../home/SupervisorHomePage.jsx';
-import { DEFAULT_NOW, HOME_NOTICES, INBOX_ITEMS_SUPERVISOR, INBOX_ITEMS_TUTOR, SUPERVISOR_ACCOUNT, SUPERVISOR_DEFAULT_NOW, TUTOR } from '../home/fixtures.js';
+import { DEFAULT_NOW, INBOX_ITEMS_SUPERVISOR, INBOX_ITEMS_TUTOR, SUPERVISOR_ACCOUNT, SUPERVISOR_DEFAULT_NOW, TUTOR } from '../home/fixtures.js';
 import { homeSessionOf } from '../home/homeSession.js';
 import InboxPanel from '../home/InboxPanel.jsx';
 import useInbox from '../home/useInbox.js';
@@ -61,8 +61,7 @@ export const FLOW_PATTERNS = ['Navigation'];
  * reflections the Sessions Earlier group owes.
  *
  * Home reads the same session: its Today card and Next 5 days follow what
- * was taken, signed up for, called off, undone or withdrawn in Sessions, and
- * a fill-in taken from Home's notice is taken in Sessions.
+ * was taken, signed up for, called off, undone or withdrawn in Sessions.
  *
  * Open session on Sessions (its button or the school's name), Home's Today
  * card and a tutor's session tab all open the session view in Sessions, each
@@ -84,7 +83,6 @@ const AppFlow = ({
     account,
     now: givenNow,
     homeSession,
-    homeNotice,
     homeTodoItems,
     onOpenSession,
     onJoinZoom,
@@ -146,7 +144,6 @@ const AppFlow = ({
     const [modalHost, setModalHost] = useState(null);
 
     const rootRef = useRef(null);
-    const tookFromNotice = useRef(false);
 
     const currentAccount = account ?? (currentRole === 'supervisor' ? SUPERVISOR_ACCOUNT : TUTOR);
 
@@ -445,26 +442,6 @@ const AppFlow = ({
         openSessionView(row ?? shown);
     };
 
-    // The fill-in notice says how that fill-in stands in Sessions: open, taken, or gone to another tutor.
-    const openFillIn = sessionsSession.open.find((row) => row.id === HOME_NOTICES[homeNotice]?.sessionId);
-    const isFillInTaken = sessionsSession.all.some((row) => row.id === HOME_NOTICES[homeNotice]?.sessionId && row.kind === 'took');
-    const shownNotice = !HOME_NOTICES[homeNotice]?.sessionId || openFillIn ? homeNotice : (isFillInTaken ? 'filltaken' : null);
-    const handleNoticeAction = (notice) => {
-        if (notice.sessionId) {
-            tookFromNotice.current = true;
-            sessionsSession.take(openFillIn);
-        } else if (notice.id === 'filltaken') setArea('sessions');
-    };
-    // The link that was pressed is gone: focus lands on the title of the notice that answers it, which a second press leaves alone.
-    useEffect(() => {
-        if (!tookFromNotice.current) return;
-        tookFromNotice.current = false;
-        const title = rootRef.current?.querySelector('[data-testid="home-notice"] h2');
-        if (!title) return;
-        title.tabIndex = -1;
-        title.focus({ preventScroll: true });
-    }, [shownNotice]);
-
     // Every way out of the session view lands on Sessions; one opened with no row to return to puts focus on its title.
     const climbOutOfSessionView = (entry) => {
         sessionsDrillController.climb();
@@ -728,8 +705,6 @@ const AppFlow = ({
                                                 <HomePageBody
                                                     now={now}
                                                     session={homeDay}
-                                                    notice={shownNotice}
-                                                    onNoticeAction={handleNoticeAction}
                                                     account={currentAccount}
                                                     todoItems={homeTodoItems}
                                                     onClaimCertificate={certificateModal.claim}
@@ -970,8 +945,6 @@ AppFlow.propTypes = {
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** A day drawn for Home by hand, in place of the one read from Sessions; Home then no longer follows Sessions. */
     homeSession: PropTypes.object,
-    /** The notice under Home's greeting, by its key: `fillin` follows its fill-in in Sessions, open then taken. None by default. */
-    homeNotice: PropTypes.oneOf(Object.keys(HOME_NOTICES)),
     /** To do items for the tutor's Home, such as the finished Certified Tutor row whose Claim certificate opens the certificate. */
     homeTodoItems: PropTypes.array,
     /** Today card actions, each called with the session the card shows. */

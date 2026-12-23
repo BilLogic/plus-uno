@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, sessionViewOf, todaysSessionsWith } from '../toolkit/fixtures.js';
 import useSessionsSession from '../toolkit/sessions/useSessionsSession.js';
 import {
-    DEFAULT_NOW, HOME_NOTICES, HOME_SESSION_DEFAULT, HOME_SESSION_FREE_DAY, HOME_SESSION_TWO_SESSIONS,
+    DEFAULT_NOW, HOME_SESSION_DEFAULT, HOME_SESSION_FREE_DAY, HOME_SESSION_TWO_SESSIONS,
 } from './fixtures.js';
 import { homeSessionOf } from './homeSession.js';
 
@@ -24,7 +24,7 @@ describe('homeSessionOf, Home read from Sessions', () => {
     it('reads a day with two sessions at one school, each under its own id', () => {
         const home = homeSessionOf(sessionsOf('twoToday').current, DEFAULT_NOW);
         expect(home).toMatchObject(HOME_SESSION_TWO_SESSIONS);
-        expect(todaysSessionsWith(home.sessions).map((s) => s.startLabel)).toEqual(['today 1:40 PM', 'today 2:15 PM', 'today 3:30 PM']);
+        expect(todaysSessionsWith(home.sessions).map((s) => s.startLabel)).toEqual(['today 1:40 PM', 'today 3:30 PM']);
         const [first, second] = home.sessions.map(sessionViewOf);
         expect(first).toMatchObject({ school: 'Lincoln Middle', teacher: 'Alvarez', startLabel: 'today 1:40 PM' });
         expect(second).toMatchObject({ school: 'Lincoln Middle', teacher: 'Ms. Whitaker', startLabel: 'today 3:30 PM' });
@@ -41,7 +41,7 @@ describe('homeSessionOf, Home read from Sessions', () => {
 
     it('follows a take, its call-off and its withdrawal, and Undo', () => {
         const result = sessionsOf();
-        const { sessionId } = HOME_NOTICES.fillin;
+        const sessionId = 'roosevelt-middle-haddad-nov-25';
         let flag;
         act(() => { flag = result.current.take(result.current.open.find((row) => row.id === sessionId)); });
         expect(dayOf(result.current, 'Wed 25')).toBe('10:00 AM · Haddad');

@@ -478,7 +478,7 @@ export const JOIN_MY_SESSION_ON_TIME = {
     steps: [
         {
             number: 1,
-            text: 'Select Open session before the join window opens; 15 minutes before the session, select Join Zoom when it appears, or Back to the session while live. Each opens the session the card shows.',
+            text: 'Select Open session before the join window opens; 15 minutes before the session, select Join Zoom when it appears, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Tutor',
             parts: ['Today card'],
