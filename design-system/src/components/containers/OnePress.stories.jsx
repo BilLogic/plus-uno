@@ -136,6 +136,22 @@ export const SavesOnceEnterHeld = held(PIN, 'Pin', 'Enter', ['sent']);
 export const IconButtonSavesOnce = twice(() => <Saves as={IconButton} icon="star" label="Pin" />, 'Pin', 'mouse', ['sent']);
 export const FilterButtonSavesOnce = twice(() => <Saves as={FilterButton} text="Pin" />, 'Pin', 'mouse', ['sent']);
 
+/** One that says `isLoading` itself takes no key either, though it keeps focus. */
+export const LoadingTakesNoKey = {
+    render: () => <Saves isLoading>Pin</Saves>,
+    play: async () => {
+        if (!inTestRunner()) return;
+        ran = [];
+        await over();
+        button('Pin').focus();
+        expect(button('Pin')).toHaveFocus();
+        await pressKey('Enter');
+        await pressKey('Space');
+        await wait(100);
+        expect(ran).toEqual([]);
+    },
+};
+
 // --- A key held on what opens something ---
 
 const Menu = () => (
