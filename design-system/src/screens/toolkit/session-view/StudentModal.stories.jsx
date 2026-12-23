@@ -55,6 +55,7 @@ export const ANATOMY = [
 
 export const RULES = [
     'One Modal, 8 columns wide: See all notes turns it into All notes, and Back returns; it never opens a second Modal.',
+    'One press on Notes and goals only opens it: the second half of a double press doesn’t close it, and Enter held down types nothing in the note.',
     'Tutors and supervisors see tips and notes; the info button beside Tips says so.',
     'Tips are an AI summary of every tutor’s notes, grouped Try, Watch and Avoid. Confidence is High at 3 or more tutors and 5 or more sessions, Medium at 2 and 3, Low below.',
     'Today’s note saves 800 ms after typing stops, and "Saved" shows for 2 seconds. A failed save keeps the text and offers Try again; a note over 500 characters does not save until shortened.',

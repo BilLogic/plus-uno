@@ -235,17 +235,18 @@ export default defineConfig({
                 const at = await pointInFrame(context, x, y);
                 const session = how === 'tap' && await context.page.context().newCDPSession(context.page);
                 await (session ? session.send('Emulation.setTouchEmulationEnabled', { enabled: true }) : mouse.move(at.x, at.y));
-                const press = async () => {
+                const press = async (clickCount) => {
                   if (how === 'key') return keyboard.press('Enter');
                   if (how === 'space') return keyboard.press('Space');
-                  if (how === 'mouse') return mouse.down().then(() => mouse.up());
+                  if (how === 'mouse') return mouse.down({ clickCount }).then(() => mouse.up({ clickCount }));
                   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
                   return session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
                 };
                 const start = Date.now();
-                await press();
+                await press(1);
                 await new Promise((resolve) => { setTimeout(resolve, start + gap - Date.now()); });
-                await press();
+                // Within half a second the browser counts a mouse's second press as a double click's.
+                await press(gap < 500 ? 2 : 1);
                 if (session) {
                   await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
                   await session.detach();

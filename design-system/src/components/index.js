@@ -2,6 +2,7 @@
 // from design-system/src/components/<group>/<Name>/index.js — one folder shape, no _internal exports.
 
 import '../styles/main.scss';
+import '@/lib/onePress';
 
 export { default as AiChat, AI_CHAT_DISCLAIMER, AI_CHAT_FULLSCREEN_BELOW, AI_CHAT_MODES, AI_CHAT_STORAGE_KEY, useAiChat } from '@/components/ai/AiChat';
 export { default as AiIcon, AI_ICON_ALL_SIZES, AI_ICON_NAMES, AI_ICON_SIZES } from '@/components/ai/AiIcon';
