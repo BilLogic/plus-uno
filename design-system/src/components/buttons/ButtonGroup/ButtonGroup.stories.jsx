@@ -178,7 +178,7 @@ export const Interactive = {
 /** Truncate: buttons that do not fit one row shrink, the longest label first, and a cut label ends in an ellipsis; the group stays on one line inside its well. */
 export const Overflow = {
     render: () => (
-        <div style={{ width: '260px' /* demo frame */ }}>
+        <div style={{ width: '320px' /* demo frame */ }}>
             <ButtonGroup label="Sites">
                 <Button text={LONG_SCHOOL} />
                 <Button text="Lincoln Middle" />
