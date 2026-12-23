@@ -24,12 +24,4 @@ export const SESSION_INFORMATION_FIXTURES = {
         tickMs: 1200,
         paused: false,
     },
-    /** Each student's avatar color, following the boards' roster tints in roster order. */
-    avatarColors: {
-        'iris-calloway': 'purple',
-        'mateo-brandt': 'teal',
-        'wren-haddad': 'yellow',
-        'lena-duarte': 'blue',
-        'tobias-kerr': 'green',
-    },
 };

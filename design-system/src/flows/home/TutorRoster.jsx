@@ -121,7 +121,6 @@ const TutorRoster = ({
                             <Avatar
                                 name={tutor.name}
                                 initials={tutor.initials}
-                                color={tutor.color || 'blue'}
                                 size={32}
                             />
                             <span
@@ -154,7 +153,6 @@ TutorRoster.propTypes = {
             initials: PropTypes.string,
             name: PropTypes.string.isRequired,
             isFillIn: PropTypes.bool,
-            color: PropTypes.string,
         })
     ),
     status: PropTypes.oneOf(['ready', 'loading']),

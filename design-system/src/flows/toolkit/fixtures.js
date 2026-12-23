@@ -716,9 +716,9 @@ export const MATCH_RECORDS = [
  * recorded for them.
  */
 export const WALK_IN = (() => {
-    const { id, name, initials, color } = TUTOR_STUDENTS.find((s) => s.id === 'ana-silva');
+    const { id, name, initials } = TUTOR_STUDENTS.find((s) => s.id === 'ana-silva');
     return {
-        student: { id, name, firstName: name.split(' ')[0], initials, color, attendance: null, engagement: null, goalStatus: 'To set' },
+        student: { id, name, firstName: name.split(' ')[0], initials, attendance: null, engagement: null, goalStatus: 'To set' },
         addedBy: TUTOR.name.split(' ')[0],
         at: '3:41 PM',
         recorded: { attendance: 'Present', engagement: 'Fully engaged' },
@@ -748,26 +748,16 @@ const GOAL_STATUS_OF = {
     'omar-aziz': 'Check due',
 };
 
-/** Each student's avatar tint, following the boards' roster tints; a student left out takes the default. */
-const TINT_OF = {
-    'iris-calloway': 'purple',
-    'mateo-brandt': 'teal',
-    'wren-haddad': 'yellow',
-    'tobias-kerr': 'green',
-    'lena-duarte': 'blue',
-};
-
 /**
  * A session's roster as Work with students lists it before anything is
- * recorded: the session's students, each with their tint and goal status,
+ * recorded: the session's students, each with their goal status,
  * and attendance and engagement not set.
  */
-export const rosterOf = (session) => session.students.map(({ id, name, firstName, initials, color }) => ({
+export const rosterOf = (session) => session.students.map(({ id, name, firstName, initials }) => ({
     id,
     name,
     firstName,
     initials,
-    color: color ?? TINT_OF[id] ?? 'blue',
     attendance: null,
     engagement: null,
     goalStatus: GOAL_STATUS_OF[id] ?? null,
@@ -801,12 +791,11 @@ const PEAK_EXTRA = [
 /** The peak: eleven students, today's five first. */
 export const PEAK_ROSTER = [
     ...PRE_SESSION_ROSTER,
-    ...PEAK_EXTRA.map(({ student: { id, name, initials, color }, goalStatus }) => ({
+    ...PEAK_EXTRA.map(({ student: { id, name, initials }, goalStatus }) => ({
         id,
         name,
         firstName: name.split(' ')[0],
         initials,
-        color,
         attendance: null,
         engagement: null,
         goalStatus,
