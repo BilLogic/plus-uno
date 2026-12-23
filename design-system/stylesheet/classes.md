@@ -24,7 +24,7 @@ and markup come from the component's source and docs
 | Component | Root class | Modifiers | Parts |
 |---|---|---|---|
 | `Accordion` | `.plus-accordion` | `--flush` `--grouped` `--separated` | `-body` `-chevron` `-elem` `-header` `-item` `-item--disabled` `-item--has-elem` `-summary` `-text` `-trigger` |
-| `AiChat` | `.plus-ai-chat` | `--fullscreen` | `__body` `__compose` `__disclaimer` `__empty` `__empty-text` `__fab` `__floating` `__footer` `__fullscreen` `__list` `__message` `__message--user` `__messages` `__popup` `__scroll` `__text` `__title-icon` |
+| `AiChat` | `.plus-ai-chat` | `--fullscreen` | `__body` `__compose` `__disclaimer` `__empty` `__empty-text` `__fab` `__floating` `__footer` `__fullscreen` `__list` `__message` `__message--user` `__messages` `__page-notice` `__popup` `__scroll` `__text` `__title-icon` |
 | `AiIcon` | `.plus-ai-icon` | `--12` `--16` |  |
 | `AiMessage` | `.plus-ai-message` | `--thinking` | `__body` `__caret` `__icon` `__markdown` `__part` `__text` `__typing` |
 | `AiNoteCleanup` | `.plus-ai-note` |  | `__actions` `__ai` `__change` `__count` `__dot` `__field` `__label` `__legend` `__mark` `__review` `__separator` `__steps` `__sweep` `__text` `__time` `__was` |
@@ -125,7 +125,7 @@ and markup come from the component's source and docs
 | `Suggestion` | `.plus-suggestion` |  | `__icon` `__label` |
 | `Switch` | `.plus-switch` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tabs` | `.plus-tabs` | `--appearance-default` `--appearance-pill` `--collapse` `--justified` `--menu` `--scroll` | `-ghosts` `-indicator` `-list` `-list--center` `-list--justified` `-list--right` `-menu-check` `-panel` |
-| `Tag` | `.plus-tag` | `--agent` `--blue` `--brown` `--disabled` `--elevated` `--gray` `--green` `--lime` `--link` `--loading` `--magenta` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--orange` `--person` `--purple` `--selectable` `--selected` `--split` `--teal` `--team` `--yellow` | `__avatar` `__avatar--agent` `__avatar--person` `__avatar--saving` `__avatar--team` `__avatar-img` `__avatar-spinner` `__elem-before` `__initials` `__label` `__link` `__remove` `__spinner` `__status` `__swatch` `__swatch--custom` |
+| `Tag` | `.plus-tag` | `--avatar` `--blue` `--brown` `--circle` `--disabled` `--elevated` `--gray` `--green` `--lime` `--link` `--loading` `--magenta` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--orange` `--purple` `--selectable` `--selected` `--split` `--square` `--teal` `--yellow` | `__avatar` `__avatar--saving` `__avatar-img` `__avatar-spinner` `__elem-before` `__initials` `__label` `__link` `__remove` `__spinner` `__status` `__swatch` `__swatch--custom` |
 | `TagGroup` | `.plus-tag-group` | `--collapse` `--end` `--wrap` | `__item` `__item--hidden` `__item--squeezed` |
 | `TagInput` | `.plus-tag-input` |  | `__anchor` `__content` `__content--collapsed` `__content--expanded` `__content--has-tags` `__entry` `__grip` `__grip-mark` `__hint` `__menu` `__more` `__rename` `__tags` |
 | `TextArea` | `.plus-text-area` |  | `__control` |

@@ -57,7 +57,7 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [AiChat](AiChat/index.md) | 17 | ✅ | ✅ | ✅ |
+| [AiChat](AiChat/index.md) | 18 | ✅ | ✅ | ✅ |
 | [AiIcon](AiIcon/index.md) | 5 | ✅ | ✅ | ✅ |
 | [AiMessage](AiMessage/index.md) | 11 | ✅ | ✅ | ✅ |
 | [AiNoteCleanup](AiNoteCleanup/index.md) | 13 | ✅ | ✕ | ✅ |

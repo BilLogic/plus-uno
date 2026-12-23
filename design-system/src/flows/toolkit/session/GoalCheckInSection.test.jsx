@@ -213,7 +213,10 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
             expect(screen.getByRole('combobox', { name: 'If I…' })).toHaveAttribute('aria-invalid', 'true');
             expect(screen.getByRole('combobox', { name: 'Then I will…' })).toHaveAttribute('aria-invalid', 'true');
             expect(screen.getAllByText('Pick one for each to finish'), 'one error, not one per field').toHaveLength(1);
-            expect(screen.getByText('Pick one for each to finish').closest('[role="alert"]')).not.toBeNull();
+            const first = screen.getByRole('combobox', { name: 'If I…' });
+            expect(first, 'Finish goes to the first of them').toHaveFocus();
+            expect(first, 'which reads the error drawn under the last').toHaveAccessibleDescription('Pick one for each to finish');
+            expect(screen.getByText('Pick one for each to finish').closest('[role="alert"]'), 'so it is not announced as well').toBeNull();
         });
 
         it('marks only the empty choice when If is missing and Then is chosen', async () => {
@@ -225,8 +228,8 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
             expect(onFinish).not.toHaveBeenCalled();
             expect(screen.getByRole('combobox', { name: 'If I…' })).toHaveAttribute('aria-invalid', 'true');
             expect(screen.getByRole('combobox', { name: 'Then I will…' })).not.toHaveAttribute('aria-invalid', 'true');
-            const error = screen.getByText('Pick one for each to finish');
-            expect(error.closest('[role="alert"]')).not.toBeNull();
+            expect(screen.getByRole('combobox', { name: 'If I…' })).toHaveFocus();
+            expect(screen.getByText('Pick one for each to finish').closest('[role="alert"]')).toBeNull();
             expect(screen.getByRole('combobox', { name: 'If I…' }), 'the error belongs to the empty field').toHaveAccessibleDescription(/Pick one for each to finish/);
         });
 

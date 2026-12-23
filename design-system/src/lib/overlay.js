@@ -86,21 +86,24 @@ export function openOverlay({ keepsSidebar = false } = {}) {
 export const openOverlayCount = () => count;
 
 // Surfaces a person is in the middle of: menus, popups, floating Panels and Sidebars.
-// A Tooltip, a docked Panel and an AI chat that stays open beside the page are not.
+// A Tooltip, a docked Panel and an AI chat docked in it are not.
 const openSurfaces = new Set();
 
-/** Counts a surface as open for `isAnythingOpen` while `isOpen`. An in-place Modal calls it, since it takes no Modal slot. */
-export function useOpenSurface(isOpen, node) {
+/** Counts a surface as open for `isAnythingOpen` while `isOpen`. An in-place Modal and an AI chat over the page call it, since they take no Modal slot. `coversPage` says what is under it can't be used. */
+export function useOpenSurface(isOpen, node, coversPage = false) {
     useEffect(() => {
         if (!isOpen) return undefined;
-        const surface = { node };
+        const surface = { node, coversPage };
         openSurfaces.add(surface);
         return () => { openSurfaces.delete(surface); };
-    }, [isOpen, node]);
+    }, [isOpen, node, coversPage]);
 }
 
 /** Whether a Modal, menu, popup, floating Panel or floating Sidebar is open anywhere on the page, other than the Panel `except`. */
 export const isAnythingOpen = (except) => count > 0 || [...openSurfaces].some(({ node }) => !except || node !== except);
+
+/** Whether a Modal is over the page, or an AI chat as a popup or full screen. */
+export const isPageCovered = () => count > 0 || [...openSurfaces].some(({ coversPage }) => coversPage);
 
 // The agent's question that is up: its panel, when the Modal it is asked in opened, and whether that Modal is in place.
 let question = null;

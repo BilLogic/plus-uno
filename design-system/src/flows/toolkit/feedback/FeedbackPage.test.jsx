@@ -50,6 +50,7 @@ describe('FeedbackPageBody', () => {
             expect(ai).toHaveTextContent('3 of 8 sessions');
             expect(within(ai).getByRole('img', { name: 'Seen in 3 of 8 sessions this period' })).toBeInTheDocument();
             expect(ai).toHaveTextContent('AI');
+            expect(ai.querySelector('.plus-tag .fa-robot'), 'the AI is an agent').toBeInTheDocument();
             expect(within(ai).getByRole('img', { name: 'Approved by Sam R.' })).toBeInTheDocument();
 
             const supervisor = itemRow(FIRST_STEP);
@@ -274,8 +275,8 @@ describe('FeedbackPageBody', () => {
                 expect.stringMatching(/^Greet each student by name when they join\.2 of 7 sessionsAI/),
             ]);
             expect(within(group('Doing well')).getAllByRole('button').map((b) => b.textContent)).toEqual([
-                expect.stringMatching(/^You asked students to explain their steps\.\s*SRSam R\./),
-                expect.stringMatching(/^You checked in with every student within 5 minutes\.\s*SRSam R\./),
+                expect.stringMatching(/^You asked students to explain their steps\.\s*SSam R\./),
+                expect.stringMatching(/^You checked in with every student within 5 minutes\.\s*SSam R\./),
             ]);
         });
 

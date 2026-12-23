@@ -65,6 +65,14 @@ describe('Spotlight', () => {
         expect(screen.getByText('2 of 4')).toBeInTheDocument();
     });
 
+    it('draws no step count for 0, with or without an action', () => {
+        const { unmount } = renderSpotlight({ stepCount: 0 });
+        expect(document.querySelector('.plus-spotlight-footer')).toBeNull();
+        unmount();
+        renderSpotlight({ stepCount: 0, primaryAction: <button type="button">Next</button> });
+        expect(document.querySelector('.plus-spotlight-footer')).toHaveTextContent(/^Next$/);
+    });
+
     it('portals to document.body in the app, and stays inside an OverlayContainer when bounded', async () => {
         const { container: appRoot, unmount } = renderSpotlight({ headline: 'App spotlight' });
         expect(appRoot.querySelector('.plus-spotlight')).toBeNull();
