@@ -11136,6 +11136,9 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: 0;
   }
+  .plus-prompt-input__toolbar .plus-btn--primary:focus-visible {
+    box-shadow: inset 0 0 0 var(--focus-ring-width) var(--ds-background-input);
+  }
   .plus-prompt-input__tools,
   .plus-prompt-input__trailing-group {
     display: inline-flex;

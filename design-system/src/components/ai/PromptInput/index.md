@@ -124,7 +124,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Rest | The input fill and `--border-width-default` input edge. Send is held back until there is text, a skill or an uploaded file. |
 | Hovered | The edge turns `--ds-border-focused`. |
 | Pressed | No step of its own on the field; the send button takes its own pressed fill. |
-| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. On a button in the toolbar, the ring hugs the button. |
+| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. On a button in the toolbar, the ring hugs the button; Send, whose fill is the ring's color, keeps a `--focus-ring-width` gap inside its edge. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and nothing sends. |
 | Files held over it | The resting fill with the focus ring. For files it doesn't take, the disabled colors on the field and everything in it, with no focus ring. The draft stays in view either way. |
 | Loading | Send becomes Stop, and a GenerativeBorder rings the field and sets `aria-busy`. Stop is never held back by `disabled`. |
@@ -194,7 +194,7 @@ Events: `onValueChange`, `onSubmit`, `onStop`, `onAddFiles`, `onSkillChange`, `o
 
 ## Tokens touched
 
-`--body-sm` · `--border-width-default` · `--control-md` · `--ds-background-disabled` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-danger` · `--ds-text-disabled` · `--inline-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-prompt-input-max-height` · `--prompt-input-line` · `--prompt-input-min-height` · `--stack-sm`
+`--body-sm` · `--border-width-default` · `--control-md` · `--ds-background-disabled` · `--ds-background-input` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text-danger` · `--ds-text-disabled` · `--focus-ring-width` · `--inline-sm` · `--pad-x-xs` · `--pad-y-md` · `--plus-prompt-input-max-height` · `--prompt-input-line` · `--prompt-input-min-height` · `--stack-sm`
 
 From `design-system/src/components/ai/PromptInput/PromptInput.scss`. Override these through the token layer, never with a literal.
 

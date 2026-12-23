@@ -77,6 +77,11 @@
     .plus-btn:focus-visible {
         @include plus-ring-hug;
     }
+
+    // Send's fill is the ring's own color, so the field shows between them, inside the button.
+    .plus-btn--primary:focus-visible {
+        box-shadow: inset 0 0 0 var(--focus-ring-width) var(--ds-background-input);
+    }
 }
 
 .plus-prompt-input__tools,
