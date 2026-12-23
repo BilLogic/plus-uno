@@ -511,12 +511,13 @@ export function escapeIsTaken(event, surface) {
  * itself, such as an inline edit. A Modal or popup around it does not count.
  * Neither does a layer that focus never enters: a Tooltip closes with the edit,
  * and Prompt input's lists take their own Escape before it gets this far.
+ * Search field's list is placed by ui-sdk alone, so its open field says so.
  *
  * @param {Element} surface
  * @returns {boolean}
  */
 export const hasPopupOpenInside = (surface) => [...openDismissibleLayers].some((entry) => entry.takesFocus && !entry.isHidden?.()
-    && isFromInside(entry, surface));
+    && isFromInside(entry, surface)) || Boolean(surface.querySelector('[role="combobox"][aria-expanded="true"]'));
 
 /** Whether an open layer other than `skip` holds the event's target or was opened from inside `surface`. */
 function layerTakesEscape(event, surface, skip) {

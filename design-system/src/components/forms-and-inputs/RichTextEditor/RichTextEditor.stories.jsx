@@ -367,6 +367,7 @@ export const NewValueWhileWriting = {
                 <RichTextEditor label="Note" placeholder="What did you cover?" value={note} minHeight={96} onValueChange={setNote} />
                 <div style={{ display: 'flex', gap: 'var(--stack-sm)' }}>
                     <Button text="Send" onClick={send} />
+                    <Button text="Make a list" onClick={() => setNote('<ul><li>one</li><li>two</li></ul>')} />
                     <Button text="Tidy" onClick={() => setNote((html) => html.replaceAll('<b>', '<strong>').replaceAll('</b>', '</strong>'))} />
                 </div>
             </div>
@@ -394,6 +395,16 @@ export const NewValueWhileWriting = {
         await waitFor(() => expect(editor.querySelector('strong')).not.toBeNull());
         typeText('-');
         await expect(editor).toHaveTextContent('Ne-xt');
+
+        // At the start of a line, the caret stays on that line.
+        document.execCommand('selectAll');
+        document.execCommand('insertHTML', false, '<p>one</p><p>two</p>');
+        const [, line] = editor.querySelectorAll('p');
+        document.getSelection().setPosition(line.firstChild, 0);
+        press('Make a list');
+        await waitFor(() => expect(within(editor).getAllByRole('listitem')).toHaveLength(2));
+        typeText('-');
+        await expect(within(editor).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['one', '-two']);
         editor.blur();
     },
 };

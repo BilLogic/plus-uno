@@ -6,10 +6,11 @@ const setup = () => {
     const send = vi.fn(() => new Promise((resolve, reject) => { replies.push({ resolve, reject }); }));
     const done = vi.fn();
     const settle = () => new Promise((resolve) => { setTimeout(resolve); });
+    const queue = createSaveQueue({ done });
     return {
         send,
         done,
-        queue: createSaveQueue({ send, done }),
+        queue: { get sending() { return queue.sending; }, save: (value, reason) => queue.save(value, { send, reason }) },
         reply: (message) => { replies.shift().resolve(message); return settle(); },
         fail: (error) => { replies.shift().reject(error); return settle(); },
     };
@@ -20,7 +21,7 @@ describe('createSaveQueue', () => {
         const { queue, send, done, reply } = setup();
         queue.save('a', 'enter');
         queue.save('a', 'blur');
-        expect(queue.sending).toEqual({ value: 'a', reason: 'enter' });
+        expect(queue.sending).toEqual({ value: 'a', send, reason: 'enter' });
         await reply();
         expect(send.mock.calls).toEqual([['a']]);
         expect(done.mock.calls).toEqual([[{ value: 'a', reason: 'enter', error: null }]]);
@@ -65,5 +66,23 @@ describe('createSaveQueue', () => {
         await reply('Enter a name.');
         await reply();
         expect(done.mock.calls).toEqual([[{ value: 'a', reason: undefined, error: null }]]);
+    });
+
+    it('gives each value to the handler it was asked for with', async () => {
+        const finish = [];
+        const first = vi.fn(() => new Promise((resolve) => { finish.push(resolve); }));
+        const second = vi.fn();
+        const done = vi.fn();
+        const queue = createSaveQueue({ done });
+        queue.save('B', { send: first });
+        queue.save('BC', { send: first });
+        // Asked for again after the page moved on: it is still the first one's.
+        queue.save('BC', { send: second });
+        finish.shift()();
+        await vi.waitFor(() => expect(first).toHaveBeenCalledTimes(2));
+        finish.shift()();
+        await vi.waitFor(() => expect(done).toHaveBeenCalledTimes(1));
+        expect(first.mock.calls).toEqual([['B'], ['BC']]);
+        expect(second).not.toHaveBeenCalled();
     });
 });

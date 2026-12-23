@@ -58,11 +58,6 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
     }, []);
 
     const [queue] = useState(() => createSaveQueue({
-        send: async (text) => {
-            sent.current.push(text);
-            await latest.current.onSave?.(text);
-            if (!latest.current.controlled) setSavedInternal(text);
-        },
         done: ({ value: text, error: message }) => {
             typed.current = Boolean(message) || draftRef.current !== text;
             setError(message);
@@ -97,7 +92,14 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
             sent.current = [];
             setSaving(true);
         }
-        queue.save(text);
+        const { controlled: isHeld, onSave: saveHere } = latest.current;
+        queue.save(text, {
+            send: async () => {
+                sent.current.push(text);
+                await saveHere?.(text);
+                if (!isHeld) setSavedInternal(text);
+            },
+        });
     }, [queue]);
 
     const cancel = useCallback(() => {

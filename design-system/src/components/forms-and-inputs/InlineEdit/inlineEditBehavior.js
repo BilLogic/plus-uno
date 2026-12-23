@@ -86,11 +86,6 @@ export const inlineEdit = definePrimitive({
         );
 
         const queue = createSaveQueue({
-            send: async (draft) => {
-                const refusal = await options().validate?.(draft);
-                if (!refusal) await options().onConfirm?.(draft);
-                return refusal;
-            },
             done: ({ value, reason, error }) => {
                 store.set({ saving: false, error });
                 if (error || !Object.is(store.get().draft, value)) return;
@@ -102,13 +97,21 @@ export const inlineEdit = definePrimitive({
 
         const save = (draft, reason) => {
             store.set({ saving: true });
-            queue.save(draft, reason);
+            const { validate, onConfirm } = options();
+            queue.save(draft, {
+                reason,
+                send: async () => {
+                    const refusal = await validate?.(draft);
+                    if (!refusal) await onConfirm?.(draft);
+                    return refusal;
+                },
+            });
         };
 
         const end = (reason, event) => {
             const { saving, draft } = store.get();
             if (saving) {
-                queue.save(draft, reason);
+                save(draft, reason);
                 return;
             }
             returnsFocus = reason !== 'focus-out';

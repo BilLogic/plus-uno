@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { TextArea, TextField } from '@/components';
+import { Button, InlineEditableTextfield, TextArea, TextField } from '@/components';
 
 /**
- * The subtle Text field and Text area during a slow save.
+ * The subtle Text field and Text area during a slow save, and all three fields
+ * that edit in place when the page moves to another record meanwhile.
  *
  * Both edit in place through one hook, `lib/field/useInlineEdit.js`, with the
  * same rules as Inline edit: typing goes on, one edit is sent once, and Escape
@@ -17,7 +18,7 @@ export default {
     parameters: {
         docs: {
             description: {
-                component: 'What a subtle Text field and Text area do while a save is on its way.',
+                component: 'What the fields that edit in place do while a save is on its way.',
             },
         },
     },
@@ -106,5 +107,74 @@ export const TextAreaDuringASave = {
         await userEvent.keyboard('{Escape}');
         await expect(field).toHaveValue('Slope and area');
         await expect(args.onSave).toHaveBeenCalledTimes(2);
+    },
+};
+
+/** One field with no `key`, showing one record after another. */
+const Records = ({ draw, onSave }) => {
+    const [records, setRecords] = useState({ 1: 'one', 2: 'two' });
+    const [id, setId] = useState(1);
+    const save = async (next) => {
+        await onSave(id, next);
+        setRecords((held) => ({ ...held, [id]: next }));
+    };
+    return (
+        <div style={{ display: 'grid', gap: 'var(--stack-lg)', justifyItems: 'start', maxWidth: '360px' /* demo frame */ }}>
+            {draw(records[id], save)}
+            <Button text="Next student" onClick={() => setId(2)} />
+            <ul aria-label="Saved">{Object.values(records).map((text) => <li key={text}>{text}</li>)}</ul>
+        </div>
+    );
+};
+
+/** What was confirmed on one record is saved there, also when the page has moved on before it is sent. */
+const movesOn = (open, confirm) => async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const finishSave = heldSave(args.onSave);
+    const field = await open(canvas);
+    await userEvent.clear(field);
+    await userEvent.type(field, 'B');
+    await userEvent.keyboard(confirm);
+    await userEvent.type(field, 'C');
+    await userEvent.keyboard(confirm);
+    await userEvent.click(canvas.getByRole('button', { name: 'Next student' }));
+    finishSave();
+    await waitFor(() => expect(args.onSave).toHaveBeenCalledTimes(2));
+    finishSave();
+    await waitFor(() => expect(canvas.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['BC', 'two']));
+    await expect(args.onSave.mock.calls).toEqual([[1, 'B'], [1, 'BC']]);
+};
+const byLabel = async (canvas) => canvas.getByRole('textbox', { name: 'Covered today' });
+
+export const TextFieldNextRecord = {
+    args: { onSave: fn() },
+    render: ({ onSave }) => <Records onSave={onSave} draw={(value, save) => <TextField label="Covered today" appearance="subtle" value={value} onSave={save} />} />,
+    play: async (context) => {
+        await movesOn(byLabel, '{Enter}')(context);
+        const field = await byLabel(within(context.canvasElement));
+        await waitFor(() => expect(field).toHaveValue('two'));
+    },
+};
+
+export const TextAreaNextRecord = {
+    args: { onSave: fn() },
+    render: ({ onSave }) => <Records onSave={onSave} draw={(value, save) => <TextArea label="Covered today" appearance="subtle" value={value} onSave={save} />} />,
+    play: async (context) => {
+        await movesOn(byLabel, '{Control>}{Enter}{/Control}')(context);
+        const field = await byLabel(within(context.canvasElement));
+        await waitFor(() => expect(field).toHaveValue('two'));
+    },
+};
+
+export const InlineEditNextRecord = {
+    args: { onSave: fn() },
+    render: ({ onSave }) => <Records onSave={onSave} draw={(value, save) => <InlineEditableTextfield label="Covered today" value={value} onConfirm={save} />} />,
+    play: async (context) => {
+        const open = async (canvas) => {
+            await userEvent.click(canvas.getByRole('button', { name: 'Covered today one' }));
+            return byLabel(canvas);
+        };
+        await movesOn(open, '{Enter}')(context);
+        await waitFor(() => expect(within(context.canvasElement).getByRole('button', { name: 'Covered today two' })).toBeVisible());
     },
 };

@@ -7,29 +7,37 @@ export const SAVE_FAILED = 'Couldn’t save. Try again.';
  *   - asking to save the same value again does nothing
  *   - asking to save a newer value sends it, as it was then, once the save in
  *     hand is done, whether that one worked or not. The latest one asked for wins
+ *   - a value goes to the `send` it was asked for with. By the time it is sent,
+ *     the page may show another record, whose handler must not get it
  *
  * Each keeps its own draft and what it shows. A draft that differs from the
  * `value` given to `done` was typed during the save and is not saved yet.
  *
  * @param {object} options
- * @param {(value: any) => Promise<string|null|undefined|void>} options.send saves
- *   the value. Resolve with a message to refuse it; throw or reject when it fails
  * @param {(result: { value: any, reason: any, error: string|null }) => void} options.done
  *   called once nothing is left to send, with the last value sent, the reason
  *   given with it, and why it was not saved
  */
-export function createSaveQueue({ send, done }) {
+export function createSaveQueue({ done }) {
     let sending = null;
     let waiting = null;
     return {
-        /** The value being saved, as `{ value, reason }`, or `null`. */
+        /** The value being saved, as `{ value, send, reason }`, or `null`. */
         get sending() { return sending; },
-        async save(value, reason) {
+        /**
+         * @param {any} value
+         * @param {object} how
+         * @param {(value: any) => Promise<string|null|undefined|void>} how.send saves
+         *   the value. Resolve with a message to refuse it; throw or reject when it fails
+         * @param {any} [how.reason]
+         */
+        async save(value, { send, reason }) {
             if (sending) {
-                waiting = Object.is(value, sending.value) ? null : { value, reason };
+                if (Object.is(value, sending.value)) waiting = null;
+                else if (!waiting || !Object.is(value, waiting.value)) waiting = { value, send, reason };
                 return;
             }
-            let next = { value, reason };
+            let next = { value, send, reason };
             let last;
             let error;
             while (next) {
@@ -37,14 +45,14 @@ export function createSaveQueue({ send, done }) {
                 sending = next;
                 waiting = null;
                 try {
-                    error = (await send(next.value)) || null;
+                    error = (await next.send(next.value)) || null;
                 } catch (failure) {
                     error = failure?.message || SAVE_FAILED;
                 }
                 next = waiting;
             }
             sending = null;
-            done({ ...last, error });
+            done({ value: last.value, reason: last.reason, error });
         },
     };
 }

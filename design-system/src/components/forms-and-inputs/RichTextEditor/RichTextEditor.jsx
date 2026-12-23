@@ -81,14 +81,15 @@ const holdPlace = (editor, node, offset) => {
         const same = path.reduce((at, index) => at?.childNodes[index], editor);
         const room = same?.nodeType === Node.TEXT_NODE ? same.length : same?.childNodes.length;
         if (same?.nodeType === node.nodeType && offset <= room && textBefore(editor, same, offset) === count) return [same, offset];
-        // The shape changed, so the same number of letters in, or the end.
+        // The shape changed, so the same number of letters in, or the end. The start of a
+        // line has as many before it as the end of the line above, so it looks one text on.
         const texts = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
         let left = count;
         let place = [editor, 0];
         while (texts.nextNode()) {
             const text = texts.currentNode;
             place = [text, Math.min(left, text.length)];
-            if (left <= text.length) break;
+            if (left < text.length || (left === text.length && offset > 0)) break;
             left -= text.length;
         }
         return place;
