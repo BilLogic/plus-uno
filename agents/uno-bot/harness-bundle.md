@@ -2585,8 +2585,10 @@ propose it for the design system; Bill approves the move
 (`docs/engineering/local-components.md`, rung 4).
 
 When ui-sdk's version is worse than what PLUS has, keep PLUS's for that piece,
-record the reason in the PR and carry on. Worse means a person loses something
-they can do today, or meets a bug with no workaround.
+record the reason in `docs/engineering/ui-sdk-parts.md` § What PLUS keeps, and
+why, and carry on. Read that list before moving a piece of a PLUS component onto
+ui-sdk. Worse means a person loses something they can do today, or meets a bug
+with no workaround.
 
 ## Use ours instead
 
@@ -2596,8 +2598,8 @@ narrower job, `docs/engineering/ui-sdk-parts.md` picks by need. "Also inside"
 lists the PLUS components that reach it through a shared file. For `field`,
 `listbox`, `scroll-area`, `toolbar`, `trigger-menu` and any ui-sdk component with
 no row, use what `docs/engineering/ui-sdk-parts.md` § What imports can't say
-names instead. `npm run check:ds-usage` fails on an import with a twin, and
-`-- --fix` swaps the ones it can (`docs/engineering/ds-usage-rules.md`,
+names instead. `npm run check:ds-usage` fails on an import with a twin; in this
+repo, `npm run check:ds-usage -- --fix` swaps the ones it can (`docs/engineering/ds-usage-rules.md`,
 `ds/use-plus-twin`).
 
 The table is generated from the imports; `npm run regenerate` refreshes it.
@@ -2691,7 +2693,7 @@ the two large files by heading.
 
 | The skill says | In PLUS |
 |---|---|
-| Install the packages | Both are installed. Take a new version in a pull request of its own (§ Updating ui-sdk) |
+| Install the packages | This repo has both, and takes a new version in a pull request of its own. In another project, `ds add` brings them with the first component that needs them |
 | Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. `main.scss` names the `ui-sdk` layer first instead, which keeps ui-sdk's own rules under every PLUS style. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | The same. Call `useLayer` from `@/lib/overlay` for PLUS's placement and Escape rules; open a Modal with `Modal`, so there is only ever one |
 | Call `createAgent()` | Call `startAgentBridge({ ask: askPerson })` from `@/lib/agentBridge`, with `askPerson` from `@/components`, in Storybook and prototypes only. The prototype scaffold already does. It answers for `data-agent-confirm`: a PLUS Modal asks the person |

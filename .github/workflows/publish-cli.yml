@@ -102,5 +102,7 @@ jobs:
         if: steps.prepare.outputs.publish == 'true'
         env:
           DIST_TAG: ${{ steps.prepare.outputs.dist_tag }}
+          # `prepack` bakes the package again here: the tag is the ref its GitHub links open.
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: npm publish --provenance --access public --tag "$DIST_TAG"
         working-directory: packages/cli

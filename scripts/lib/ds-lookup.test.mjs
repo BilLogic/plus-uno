@@ -838,7 +838,7 @@ test("guide ui-sdk serves PLUS's rules, then ui-sdk's own skill, at the installe
 test("guide opens each of the skill's files by name, and a name it lacks lists them", () => {
   const { names } = lookup.guide('ui-sdk');
   const shipped = fs.readdirSync(path.join(REPO_ROOT, 'node_modules/@ui-sdk/core/skills/ui-sdk/references')).map((f) => f.replace(/\.md$/, ''));
-  assert.deepEqual(names, [...shipped.sort(), 'updating']);
+  assert.deepEqual(names, [...shipped.sort(), 'updating', 'kept']);
   const opening = lookup.guide('ui-sdk').text.slice(0, 1000);
   for (const name of names) {
     assert.ok(opening.includes(`ds_guide("ui-sdk ${name}")`), `the first answer names ${name} at the top`);
