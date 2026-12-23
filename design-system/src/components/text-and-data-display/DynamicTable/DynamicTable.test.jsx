@@ -781,6 +781,32 @@ describe('DynamicTable keyboard and selection', () => {
             expect(onSelectionChange).toHaveBeenLastCalledWith(['Lena Park'], expect.anything());
         });
 
+        it('Select all still clears the kept choices when a server page failed to load', async () => {
+            const user = userEvent.setup();
+            const onSelectionChange = vi.fn();
+            render(table({ defaultSelectedRowKeys: ['Lena Park'], onSelectionChange, rowsPerPage: 2, totalRows: 5, rows: [], state: 'error' }));
+            expect(count()).toBe('1 selected');
+            expect(selectAll()).toHaveAttribute('aria-checked', 'mixed');
+            selectAll().focus();
+            await user.keyboard(' ');
+            expect(count()).toBeUndefined();
+            expect(onSelectionChange).toHaveBeenLastCalledWith([], expect.anything());
+            expect(selectAll()).toHaveFocus();
+            await user.tab();
+            expect(selectAll()).toHaveAttribute('aria-disabled', 'true');
+        });
+
+        it('Select all takes no press on a failed page with nothing selected', () => {
+            render(table({ rowsPerPage: 2, totalRows: 5, rows: [], state: 'error' }));
+            expect(selectAll()).toHaveAttribute('aria-disabled', 'true');
+        });
+
+        it.each([['found nothing', 'no results'], ['lost its last row', undefined]])('shows no bar or actions when a server page %s', (_, state) => {
+            render(table({ defaultSelectedRowKeys: ['Lena Park'], rowsPerPage: 2, totalRows: 5, rows: [], state }));
+            expect(count()).toBeUndefined();
+            expect(screen.queryByRole('button', { name: 'Message' })).toBeNull();
+        });
+
         it('counts other pages of a server-paged table, and clearing Select all clears a deleted record too', () => {
             const onSelectionChange = vi.fn();
             const props = { defaultSelectedRowKeys: ['Deleted'], onSelectionChange, rowsPerPage: 2, totalRows: 5, rows: rows.slice(0, 2) };

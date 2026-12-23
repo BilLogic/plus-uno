@@ -106,7 +106,8 @@ export const Spotlight = ({
         sideOffset: 8,
         dismissible,
         open,
-        onOpenChange: (next, details) => { if (!next) onOpenChange?.(false, details); },
+        // A section that closes around it hides it: nobody dismissed it, so it comes back with the section.
+        onOpenChange: (next, details) => { if (!next && details?.reason !== 'area-close') onOpenChange?.(false, details); },
     });
 
     const dismissControl = dismissible && (

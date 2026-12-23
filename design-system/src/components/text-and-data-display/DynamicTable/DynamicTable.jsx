@@ -340,6 +340,10 @@ const DynamicTable = ({
     // While rows are selected the head row is the bulk bar. Once it has been,
     // the column heads fade back in when it goes, as the bar faded in.
     const showsBulkBar = isSelectable && selected.length > 0;
+    // A page of a server's rows that failed to load still counts choices on other pages, so Select all clears them.
+    const clearsOtherPages = serverPaged && !isWaiting && visibleKeys.length === 0 && selected.length > 0;
+    // Once it has, it takes no more presses but keeps focus until the person moves on.
+    const [holdsFocus, setHoldsFocus] = useState(false);
     const [hasShownBulkBar, setHasShownBulkBar] = useState(false);
     if (showsBulkBar && !hasShownBulkBar) setHasShownBulkBar(true);
 
@@ -512,9 +516,14 @@ const DynamicTable = ({
                                 <Checkbox
                                     aria-label="Select all rows"
                                     checked={allOnPage}
-                                    isIndeterminate={selectedOnPage > 0 && !allOnPage}
-                                    disabled={visibleKeys.length === 0}
-                                    onCheckedChange={(next, details) => (serverPaged && allOnPage ? api.clearAll : api.toggleAll)({ event: details?.event })}
+                                    isIndeterminate={clearsOtherPages || (selectedOnPage > 0 && !allOnPage)}
+                                    disabled={visibleKeys.length === 0 && !clearsOtherPages && !holdsFocus}
+                                    readOnly={visibleKeys.length === 0 && !clearsOtherPages && holdsFocus}
+                                    onBlur={() => setHoldsFocus(false)}
+                                    onCheckedChange={(next, details) => {
+                                        if (clearsOtherPages) setHoldsFocus(true);
+                                        (clearsOtherPages || (serverPaged && allOnPage) ? api.clearAll : api.toggleAll)({ event: details?.event });
+                                    }}
                                 />
                             </th>
                         )}

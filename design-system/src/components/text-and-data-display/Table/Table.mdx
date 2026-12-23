@@ -354,7 +354,7 @@ Use a Dynamic table when people act on the rows.
 
 A choice whose row a search or a filter hides is kept and comes back with the row. Until then it isn't counted: the bulk bar says how many are in the table and closes when there are none. A table that holds its own selection reports only those keys, so an action never reaches a hidden row. A screen that passes `selectedRowKeys` gets every key back, so its actions take only the rows in its list, and it drops the key of a record that is gone. While all the rows are loading the bar stays and its actions wait.
 
-With `totalRows` the table holds one page, so it counts every key and can't tell a deleted record from one on another page. The screen says which are gone by passing `selectedRowKeys` without them, and clearing Select all clears every page's choices.
+With `totalRows` the table holds one page, so it counts every key and can't tell a deleted record from one on another page. The screen says which are gone by passing `selectedRowKeys` without them, and clearing Select all clears every page's choices. When a page fails to load, Select all still clears them.
 
 With more than 100 rows on one page the checkboxes change without their fade, so Select all answers at once.
 
