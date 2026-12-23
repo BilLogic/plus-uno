@@ -16,8 +16,9 @@
  *                       protan and deutan simulation and for full color vision
  *   chart contrast      every chart color keeps 3:1 on the surfaces a chart is drawn on
  *   chart ramps         sequential ramps move away from the surface at every step; the palest bar
- *                       stands clear of a cell ground without passing the next bar; a diverging
- *                       midpoint sits nearer the surface than either arm
+ *                       never passes the next bar, and stands clear of a cell ground except in dark
+ *                       increased contrast, where the subtle fill is no clearer; a diverging midpoint
+ *                       sits nearer the surface than either arm
  *   teal vs Lagoon      the accent teal never reads as the brand
  *   plan parity         plans differ in primitive values only, never in a semantic mapping
  *

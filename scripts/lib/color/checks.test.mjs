@@ -88,6 +88,12 @@ test('chart ramps: a palest bar that paints a cell ground, or passes the next ba
   assert.ok(failing(set(fresh(), 'color.background.accent.teal.subtle', 'light', bolder)).includes('chart ramps'));
 });
 
+test('chart ramps: a palest bar that paints a cell ground in light increased contrast fails', () => {
+  const sem = fresh();
+  const ground = sem.rows.find((r) => r.name === 'color.background.accent.teal.subtler').light_ic;
+  assert.ok(failing(set(sem, 'color.background.accent.teal.subtle', 'light_ic', ground)).includes('chart ramps'));
+});
+
 test('chart ramps: a diverging midpoint further from the surface than an arm fails', () => {
   assert.ok(failing(set(fresh(), 'color.background.accent.gray.subtler', 'light', '#333333')).includes('chart ramps'));
 });

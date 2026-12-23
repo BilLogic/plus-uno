@@ -171,6 +171,7 @@ describe('the data-viz palette', () => {
 
     it.each(['light', 'dark'])('keeps the smallest bar off the page, a card and the sunken ground in %s', (mode) => {
         for (const h of HUES) {
+            // 1.75 is a floor against fading back, set by yellow in light on the sunken ground (1.8). It is not a 3:1 pass.
             for (const count of [2, 3, 4, 6, 8]) {
                 const smallest = barPaints(count, h, mode).at(-1);
                 for (const ground of ['--ds-surface', '--ds-surface-raised', '--ds-surface-sunken']) {

@@ -40,7 +40,7 @@ A chart sits in a Card: <C>--card-pad</C> sets the chart inset, and the chart ad
 
 <FoundationSection title="Sorting">
 
-Category charts sort items from most to least by default through <C>mostToLeast</C> (<C>sortCategories</C> when categories and series are separate arrays), so the reader finds the largest value first without scanning every number. Sorting and sequential toning are two explicit steps: <C>mostToLeast</C> orders the items, and <C>toneByRank</C> ranks items by value (keeping input order) so <C>sequentialTone</C> spreads the ramp from <C>boldest</C> on the largest value down to <C>--ds-background-accent-&lt;hue&gt;-subtle</C>, one step past the palest heatmap cell so the smallest bar doesn't fade into the card. Pass <C>{'sort={false}'}</C> when the axis has an inherent ordinal, temporal or profile order (such as grades A–E, weekdays or radar spokes).
+Category charts sort items from most to least by default through <C>mostToLeast</C> (<C>sortCategories</C> when categories and series are separate arrays), so the reader finds the largest value first without scanning every number. Sorting and sequential toning are two explicit steps: <C>mostToLeast</C> orders the items, and <C>toneByRank</C> ranks items by value (keeping input order) so <C>sequentialTone</C> spreads the ramp from <C>boldest</C> on the largest value down to <C>--ds-background-accent-&lt;hue&gt;-subtle</C>, which is easier to see on a card than the palest heatmap cell, except in dark with increased contrast. Pass <C>{'sort={false}'}</C> when the axis has an inherent ordinal, temporal or profile order (such as grades A–E, weekdays or radar spokes).
 
 <RefTable
     head={['Helper / prop', 'Role']}

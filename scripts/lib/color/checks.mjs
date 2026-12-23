@@ -283,10 +283,10 @@ export function colorChecks({ rows, palette }) {
       for (let i = 0; i + 1 < ramp.length; i++) {
         if (!(away(ramp[i + 1]) > away(ramp[i]))) chartRamps.push(`${ramp[i + 1]} is not past ${ramp[i]}, ${m}`);
       }
-      // The palest bar stands clear of the cell ground, and never past the next bar. Increased contrast
-      // pales the subtle fill, so there only the order holds.
+      // The palest bar stands clear of the cell ground, and never past the next bar. Dark increased contrast
+      // darkens the subtle fill to the cell ground or below, so there only the second half holds.
       const [palest, next] = barRamp(h);
-      if (!m.endsWith('_ic') && !(away(palest) > away(ramp[0]))) chartRamps.push(`palest bar ${palest} is not past ${ramp[0]}, ${m}`);
+      if (m !== 'dark_ic' && !(away(palest) > away(ramp[0]))) chartRamps.push(`palest bar ${palest} is not past ${ramp[0]}, ${m}`);
       if (away(palest) > away(next)) chartRamps.push(`palest bar ${palest} is past ${next}, ${m}`);
       const [mid, first] = divergingArm(h);
       if (!(away(first) > away(mid))) chartRamps.push(`diverging midpoint ${mid} is not nearer the surface than ${first}, ${m}`);
