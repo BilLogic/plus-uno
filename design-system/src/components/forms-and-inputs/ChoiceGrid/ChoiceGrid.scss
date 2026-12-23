@@ -50,6 +50,67 @@
     }
 }
 
+// While the grid scrolls, the row labels stay at the start edge and the choices
+// move under them. A grid that fits takes none of this.
+.plus-choice-grid-wrapper[data-scrolls] {
+    // How far a focus ring reaches past its choice.
+    --_choice-grid-ring: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+
+    // A choice reached with the keyboard stops with its ring clear of the labels and both fades.
+    scroll-padding-inline: calc(var(--_choice-grid-label-width) + var(--_choice-grid-edge-fade) + var(--_choice-grid-ring))
+        calc(var(--_choice-grid-edge-fade) + var(--_choice-grid-ring));
+    // The labels stack over the choices inside the grid, never over the page around it.
+    isolation: isolate;
+
+    // `clip`, not `hidden`: `hidden` would hold the labels to the table, and they stick to the wrapper.
+    .plus-choice-grid-table {
+        overflow: clip;
+    }
+
+    .plus-choice-grid-row-header,
+    .plus-choice-grid-row-label {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: var(--layer-card);
+    }
+
+    // The corners stay round once the table's own have scrolled away.
+    &[data-overflow-start] {
+        border-radius: var(--table-radius);
+    }
+
+    // The ring of the area (while its choices are disabled) is inside the edge, where the labels
+    // would paint over it, so they stop short of it.
+    &:focus-visible {
+        --_choice-grid-inner-radius: calc(var(--table-radius) - var(--focus-ring-width));
+        --_choice-grid-past-fade: calc(-1 * var(--_choice-grid-edge-fade));
+
+        .plus-choice-grid-row-header {
+            clip-path: inset(var(--focus-ring-width) var(--_choice-grid-past-fade) 0 var(--focus-ring-width) round var(--_choice-grid-inner-radius) 0 0 0);
+        }
+
+        .plus-choice-grid-row-label {
+            clip-path: inset(0 var(--_choice-grid-past-fade) 0 var(--focus-ring-width));
+        }
+
+        .plus-choice-grid-row:last-child .plus-choice-grid-row-label {
+            clip-path: inset(0 var(--_choice-grid-past-fade) var(--focus-ring-width) var(--focus-ring-width) round 0 0 0 var(--_choice-grid-inner-radius));
+        }
+    }
+
+    // The fade the end has, drawn beside the labels, so a choice fades out before it goes under.
+    &[data-overflow-start] :is(.plus-choice-grid-row-header, .plus-choice-grid-row-label)::after {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 100%;
+        width: var(--_choice-grid-edge-fade);
+        background: linear-gradient(to right, var(--ds-surface-sunken), transparent);
+        // A press beside a label reaches the choice under the fade.
+        pointer-events: none;
+    }
+}
+
 // Visually hidden but accessible to screen readers (labels the corner
 // header cell above the row-label column, which has no visible text).
 .plus-choice-grid-visually-hidden {

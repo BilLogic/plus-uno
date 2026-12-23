@@ -81,22 +81,41 @@ const ChoiceGrid = ({
      */
     const fieldId = useFieldId(id);
     const baseId = id || name || fieldId;
-    // The end fades while more columns lie past it, as a scrolling Tabs strip does.
+    // While the grid scrolls, the row labels stay and the choices move under them. The end fades
+    // while more columns lie past it, as a scrolling Tabs strip does.
     const tableRef = useRef(null);
     useLayoutEffect(() => {
         const table = tableRef.current;
         const wrapper = table.parentElement;
-        const update = () => markOverflowEnd(wrapper);
+        const corner = table.querySelector('.plus-choice-grid-row-header');
+        const update = () => {
+            markOverflowEnd(wrapper);
+            const scrolls = wrapper.scrollWidth > wrapper.clientWidth;
+            wrapper.toggleAttribute('data-scrolls', scrolls);
+            // The start fades beside the labels once choices lie under them.
+            wrapper.toggleAttribute('data-overflow-start', scrolls && wrapper.scrollLeft > 1);
+            // A choice reached with the keyboard stops this far in, clear of the labels.
+            wrapper.style.setProperty('--_choice-grid-label-width', `${corner.offsetWidth}px`);
+        };
         update();
         wrapper.addEventListener('scroll', update, { passive: true });
         const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
         observer?.observe(wrapper);
         observer?.observe(table);
+        observer?.observe(corner);
         return () => {
             wrapper.removeEventListener('scroll', update);
             observer?.disconnect();
         };
     }, []);
+
+    // The browser leaves a choice that is already partly in view where it is, so a choice
+    // focused by the keyboard is brought the rest of the way. A press moves nothing.
+    const reveal = ({ target }) => {
+        if (tableRef.current.parentElement.hasAttribute('data-scrolls') && target.matches(':focus-visible')) {
+            target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+    };
 
     const rowHeaderId = `${baseId}-row-header`;
 
@@ -109,7 +128,7 @@ const ChoiceGrid = ({
 
     return (
         <ScrollRegion className={wrapperClasses} style={style} data-size={size} scrollingProps={scrollingProps} {...props}>
-            <table ref={tableRef} className="plus-choice-grid-table">
+            <table ref={tableRef} className="plus-choice-grid-table" onFocus={reveal}>
                 <thead>
                     <tr>
                         <th className="plus-choice-grid-row-header">

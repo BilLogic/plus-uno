@@ -565,3 +565,186 @@ export const DisabledScrolls = {
         area.blur();
     },
 };
+
+const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+// What a sighted person loses a focused choice under: a row label and the fade beside it, or the end fade.
+const expectChoiceClear = async (wrapper, control, where) => {
+    await frames();
+    const style = getComputedStyle(control);
+    await expect(style.outlineStyle, `${where}: the ring shows`).toBe('solid');
+    const ring = px(style.outlineWidth) + px(style.outlineOffset);
+    const fade = px(getComputedStyle(wrapper.querySelector('.plus-choice-grid-row-label'), '::after').width) || 0;
+    const box = control.getBoundingClientRect();
+    const area = wrapper.getBoundingClientRect();
+    const label = control.closest('tr').querySelector('.plus-choice-grid-row-label').getBoundingClientRect();
+    const startFade = wrapper.scrollLeft > 1 ? fade : 0;
+    const endFade = wrapper.hasAttribute('data-overflow-end') ? tokenLength(wrapper, '--inline-3xl') : 0;
+    await expect(label.left, `${where}: the row label is at the start edge`).toBeCloseTo(area.left, 0);
+    await expect(box.left - ring, `${where}: clear of the label`).toBeGreaterThanOrEqual(label.right + startFade - 0.5);
+    await expect(box.right + ring, `${where}: clear of the end`).toBeLessThanOrEqual(area.right - endFade + 0.5);
+};
+
+// Every choice by real keys, forward and back.
+const walk = async (wrapper, type, rows, columnCount, width) => {
+    const controls = [...wrapper.querySelectorAll('.plus-choice-grid-cell [role]')];
+    // A checkbox is a tab stop of its own; a radio row is one, and the arrows move along it.
+    const steps = [];
+    for (let row = 0; row < rows; row += 1) {
+        for (let column = 0; column < columnCount; column += 1) {
+            const forward = type === 'radio' && column > 0 ? 'ArrowRight' : 'Tab';
+            steps.push([forward, row * columnCount + column]);
+        }
+    }
+    const visit = async (key, index) => {
+        await pressKey(key);
+        await expect(document.activeElement, `${width}px ${type}: ${key} reaches choice ${index}`).toBe(controls[index]);
+        await expectChoiceClear(wrapper, controls[index], `${width}px ${type} ${controls[index].getAttribute('aria-labelledby')} by ${key}`);
+    };
+    wrapper.scrollLeft = 0;
+    for (const [key, index] of steps) await visit(key, index);
+    if (type === 'checkbox') {
+        for (let index = controls.length - 2; index >= 0; index -= 1) await visit('Shift+Tab', index);
+        return;
+    }
+    for (let row = rows - 1; row >= 0; row -= 1) {
+        const first = row * columnCount;
+        // Leaving the row behind, Shift+Tab lands on the row's selected choice, its last.
+        if (row < rows - 1) await visit('Shift+Tab', first + columnCount - 1);
+        for (let index = first + columnCount - 2; index >= first; index -= 1) await visit('ArrowLeft', index);
+    }
+};
+
+const longRows = [{ id: 'row-1', label: LONG_TOPIC }, ...interactiveRows.slice(1, 3)];
+
+// A small phone, a 375 phone's well, and the last width at which the columns still run past the edge.
+const walkScrollingWidths = async (canvasElement, type) => {
+    if (!await pressKey('Shift')) return;
+    const frame = canvasElement.firstElementChild;
+    const wrapper = canvasElement.querySelector('.plus-choice-grid-wrapper');
+    frame.style.width = '240px';
+    await frames();
+    for (const width of [240, 343, wrapper.scrollWidth - 1]) {
+        frame.style.width = `${width}px`;
+        await frames();
+        // Tab starts just before the first choice.
+        wrapper.setAttribute('tabindex', '-1');
+        wrapper.focus({ preventScroll: true });
+        await walk(wrapper, type, longRows.length, columns.length, width);
+        wrapper.removeAttribute('tabindex');
+        document.activeElement.blur();
+    }
+};
+
+const scrollingGrid = (type) => ({
+    parameters: { docs: { disable: true } },
+    render: function ScrollingGrid() {
+        const [values, setValues] = useState({});
+        return (
+            <div style={{ width: '343px' /* demo frame */ }}>
+                <ChoiceGrid id={`cg-stay-${type}`} type={type} rows={longRows} columns={columns} value={values} onValueChange={setValues} />
+            </div>
+        );
+    },
+    play: ({ canvasElement }) => walkScrollingWidths(canvasElement, type),
+});
+
+/** Wider than its place: a radio choice reached with the arrow keys or Tab is never under a row label or a fade. */
+export const RadioChoicesClearOfRowLabels = scrollingGrid('radio');
+
+/** The same for checkboxes, each a tab stop, forward and back. */
+export const CheckboxChoicesClearOfRowLabels = scrollingGrid('checkbox');
+
+/** Scrolled: the row labels stay, the choices fade out beside them, and a press beside a label reaches the choice. */
+export const RowLabelsStayWhileChoicesScroll = {
+    parameters: { docs: { disable: true } },
+    render: function RowLabelsGrid() {
+        const [values, setValues] = useState({});
+        return (
+            <div style={{ width: '343px' /* demo frame */ }}>
+                <ChoiceGrid id="cg-stay-scrolled" type="radio" rows={longRows} columns={columns} value={values} onValueChange={setValues} />
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const wrapper = canvasElement.querySelector('.plus-choice-grid-wrapper');
+        wrapper.scrollLeft = wrapper.scrollWidth;
+        await frames();
+        const area = wrapper.getBoundingClientRect();
+        const cells = wrapper.querySelectorAll('.plus-choice-grid-row-header, .plus-choice-grid-row-label');
+        for (const cell of cells) {
+            const box = cell.getBoundingClientRect();
+            await expect(box.left, 'stays at the start edge').toBeCloseTo(area.left, 0);
+            await expect(getComputedStyle(cell, '::after').backgroundImage, 'the choices fade out beside it').toContain('linear-gradient');
+            // It lies over the choices that went under it, the header row included.
+            await expect(document.elementFromPoint(box.right - 2, box.top + box.height / 2).closest('th, td')).toBe(cell);
+        }
+        await expect(getComputedStyle(wrapper).borderTopLeftRadius, 'the corners stay round').toBe('12px');
+        wrapper.scrollLeft = 0;
+        await frames();
+        await expect(getComputedStyle(cells[1], '::after').content, 'nothing lies under it yet').toBe('none');
+
+        // A press on the label changes nothing; a press beside it, in its fade, lands on the choice.
+        const target = wrapper.querySelectorAll('.plus-choice-grid-cell [role="radio"]')[5];
+        const edge = target.closest('tr').querySelector('.plus-choice-grid-row-label').getBoundingClientRect().right;
+        wrapper.scrollLeft = target.getBoundingClientRect().left - edge - 2;
+        await frames();
+        const box = target.getBoundingClientRect();
+        const before = wrapper.scrollLeft;
+        if (!await pressAt(edge - 6, box.top + box.height / 2)) return;
+        await expect(target).toHaveAttribute('aria-checked', 'false');
+        await pressAt(box.left + 3, box.top + box.height / 2);
+        await expect(target).toHaveAttribute('aria-checked', 'true');
+        await expect(wrapper.scrollLeft, 'the press does not move the grid').toBe(before);
+    },
+};
+
+/** A grid that fits takes none of the scrolling grid's rules. */
+export const FittingGridIsUntouched = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ width: '343px' /* demo frame */ }}>
+            <ChoiceGrid id="cg-untouched" type="radio" rows={interactiveRows.slice(0, 2)} columns={overviewColumns} value={{}} onValueChange={() => {}} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const wrapper = canvasElement.querySelector('.plus-choice-grid-wrapper');
+        const label = wrapper.querySelector('.plus-choice-grid-row-label');
+        const style = () => getComputedStyle(label);
+        await frames();
+        await expect(style().position).toBe('static');
+        await expect(getComputedStyle(wrapper).isolation).toBe('auto');
+        await expect(getComputedStyle(wrapper.firstElementChild).overflow).toBe('hidden');
+        // Narrower it scrolls, and the labels stay; wide again it is as it was.
+        canvasElement.firstElementChild.style.width = '260px';
+        await waitFor(() => expect(style().position).toBe('sticky'));
+        canvasElement.firstElementChild.style.width = '343px';
+        await waitFor(() => expect(style().position).toBe('static'));
+    },
+};
+
+/** Disabled and wider than its place: the arrow keys scroll the choices under the labels, which stay. */
+export const DisabledKeepsRowLabels = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ width: '343px' /* demo frame */ }}>
+            <ChoiceGrid id="cg-disabled-labels" type="radio" rows={interactiveRows} columns={columns} value={{ 'row-1': 'col-4' }} disabled />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const wrapper = canvasElement.querySelector('.plus-choice-grid-wrapper');
+        await frames();
+        wrapper.focus({ focusVisible: true });
+        await pressKey('ArrowRight');
+        await waitFor(() => expect(wrapper.scrollLeft).toBeGreaterThan(0));
+        const label = wrapper.querySelector('.plus-choice-grid-row-label');
+        const area = wrapper.getBoundingClientRect();
+        await expect(label.getBoundingClientRect().left).toBeCloseTo(area.left, 0);
+        // The labels stop short of the area's ring, at the start, the top and the bottom.
+        const cells = [...wrapper.querySelectorAll('.plus-choice-grid-row-header, .plus-choice-grid-row-label')];
+        const [corner, last] = [cells[0], cells[cells.length - 1]].map((cell) => cell.getBoundingClientRect());
+        for (const [x, y] of [[area.left + 1, corner.top + corner.height / 2], [area.left + 20, area.top + 1], [area.left + 20, last.bottom - 1]]) {
+            await expect(cells, `nothing covers the ring at ${x}, ${y}`).not.toContain(document.elementFromPoint(x, y).closest('td, th'));
+        }
+    },
+};
