@@ -20,7 +20,7 @@ const newest = (dir) => Math.max(...fs.readdirSync(dir).map((f) => fs.statSync(p
 const build = () => {
     const out = path.join(PAGES, 'index.html');
     if (fs.existsSync(out) && fs.statSync(out).mtimeMs > newest(path.join(here, 'pages')) && !process.env.REBUILD) return;
-    execFileSync('npx', ['vite', 'build', '-c', path.join(here, 'pages/vite.config.mjs')], { cwd: path.join(here, '../..'), env: { ...process.env, PAGES_OUT: PAGES }, stdio: ['ignore', 'ignore', 'inherit'] });
+    execFileSync('npx', ['vite', 'build', '-c', path.join(here, 'pages/vite.config.mjs')], { cwd: path.join(here, '../..'), env: { ...process.env, PAGES_OUT: PAGES }, stdio: 'pipe' });
 };
 const serve = (dir) => new Promise((resolve) => {
     const server = http.createServer((req, res) => {
@@ -41,6 +41,7 @@ export async function start() {
         const context = await browser.newContext({ viewport: { width: 1000, height: 800 }, ...options });
         await context.grantPermissions(['clipboard-read', 'clipboard-write']);
         const page = await context.newPage();
+        page.setDefaultTimeout(5000);
         page.noise = [];
         page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) page.noise.push(`${m.type()}: ${m.text()}`); });
         page.on('pageerror', (e) => page.noise.push(`uncaught: ${e.message}`));

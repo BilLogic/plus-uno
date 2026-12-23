@@ -11,11 +11,16 @@ export const TREE = [
     { value: 'math', label: 'Math', children: [{ value: 'alg', label: 'Algebra' }, { value: 'geo', label: 'Geometry' }] },
     { value: 'sci', label: 'Science', children: [{ value: 'bio', label: 'Biology' }, { value: 'chem', label: 'Chemistry' }] },
 ];
+// ?props={json} and window.setProps(props) add props to any of these while it is in use.
+const START = JSON.parse(new URLSearchParams(location.search).get('props') ?? 'null');
 const held = (initial, render) => function Held({ on, two }) {
     const [value, setValue] = useState(initial);
+    const [extra, setExtra] = useState(START);
     window[two ? 'setValue2' : 'setValue'] = setValue;
+    window[two ? 'setProps2' : 'setProps'] = setExtra;
     const name = two ? 'Second' : 'First';
-    return render({ value, on, name, key: name, two, change: (next, details) => { on(`${name} change`)(next, details); setValue(next); } });
+    const element = render({ value, on, name, two, change: (next, details) => { on(`${name} change`)(next, details); if (!window.refuse) setValue(next); } });
+    return extra ? React.cloneElement(element, extra) : element;
 };
 
 export const components = {

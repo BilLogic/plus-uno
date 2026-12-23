@@ -20,7 +20,7 @@ export default defineConfig({
     resolve: { dedupe: ['react', 'react-dom', 'motion'], alias: { '@': src, '@plus-ds': src, '~': path.join(repo, 'node_modules') } },
     css: { preprocessorOptions: { scss: {
         loadPaths: [path.join(src, 'components'), path.resolve(repo, TOKEN_DIR), path.join(src, 'styles')],
-        silenceDeprecations: ['legacy-js-api', 'import', 'global-builtin'],
+        silenceDeprecations: ['legacy-js-api', 'import', 'global-builtin', 'if-function'],
     } } },
     build: { outDir: process.env.PAGES_OUT || path.join(here, 'dist'), emptyOutDir: true, minify: false, sourcemap: false, chunkSizeWarningLimit: 1e6 },
 });

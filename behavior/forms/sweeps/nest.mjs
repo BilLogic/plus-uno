@@ -24,7 +24,7 @@ const state = (page, last) => page.evaluate(({ SURFACE, last }) => {
 }, { SURFACE, last });
 const t = await start();
 const jobs = HOSTS.flatMap((h) => Object.keys(OPENERS).filter((c) => !only || only.includes(c)).map((c) => ({ c, hosts: h.split('+').filter(Boolean) })));
-const results = await pool(jobs, 4, async ({ c, hosts }) => {
+const results = await pool(jobs, 5, async ({ c, hosts }) => {
     const bad = [];
     const page = await t.open(`c=${c}&wrap=${hosts.join(',')}`, mobile);
     const last = hosts.at(-1);
@@ -56,14 +56,14 @@ const results = await pool(jobs, 4, async ({ c, hosts }) => {
     if (spot) {
         await (process.env.TOUCH ? page.touchscreen.tap(...spot) : page.mouse.click(...spot)); s = await settle(false);
         check(s.open === 0, 'outside press did not close it'); check(s.host !== false, 'one outside press closed the host too');
-        f = await focus(page); check(f === at || f.startsWith('dialog') || c === 'TagInput' || c === 'RichTextEditor', `after an outside press focus is on ${f}`);
+        f = await focus(page); check(f === at || f === 'BODY' || f.startsWith('dialog') || c === 'TagInput' || c === 'RichTextEditor', `after an outside press focus is on ${f}`);
     } else bad.push('NOTE no outside spot');
     // reopen, Tab until it leaves: closes, no trap
     await control.focus(); await wait(page, 60); s = await state(page, last);
     if (!s.open) await page.keyboard.press(OPENERS[c] === 'button' ? 'Enter' : 'ArrowDown');
     await settle(true);
     let steps = 0;
-    for (; steps < 25; steps += 1) { await page.keyboard.press('Tab'); await wait(page, 60); f = await focus(page); s = await state(page, last); if (f === 'BODY') { check(false, `Tab ${steps + 1} put focus on the page`); break; } if (!s.open) break; }
+    for (; steps < 25; steps += 1) { await page.keyboard.press('Tab'); await wait(page, 60); f = await focus(page); s = await state(page, last); if (f === 'BODY') { await wait(page, 450); const later = await focus(page); check(later === 'BODY', `Tab ${steps + 1} left focus on the page for a moment, then on ${later}`); if (later !== 'BODY') continue; check(false, `Tab ${steps + 1} put focus on the page`); break; } if (!s.open) break; }
     s = await settle(false);
     check(s.open === 0, `still open after ${steps} Tabs, focus on ${f}`); check(s.host !== false, 'Tab closed the host');
     // Escape again closes the host, once

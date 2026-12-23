@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Accordion, Button, Fieldset, Modal, Popup, Table } from '@/components';
+import { Accordion, Button, Fieldset, Modal, Popup } from '@/components';
 import { PanelContainer, PanelOverlay } from '@/components/containers/Panel/Panel.jsx';
 
 const InModal = ({ children }) => {
@@ -9,7 +9,7 @@ const InModal = ({ children }) => {
             <Button text="Open modal" onClick={() => setOpen(true)} />
             <Modal title="Host modal" open={open} onOpenChange={setOpen} type="default"
                 primaryButton={{ text: 'Done', onClick: () => setOpen(false) }}>
-                <div data-host="modal">{children}</div>
+                <div data-host="modal">{children}<button>Modal end</button></div>
             </Modal>
         </>
     );
@@ -28,16 +28,16 @@ const InPanel = ({ children }) => {
 };
 const InPopup = ({ children }) => (
     <Popup trigger={<Button text="Open popup" />} label="Host popup" placement="bottom-start" width="4-col">
-        <div data-host="popup">{children}</div>
+        <div data-host="popup">{children}<button>Popup end</button></div>
     </Popup>
 );
 const InTable = ({ children }) => (
-    <Table>
+    <table>
         <thead><tr><th>Student</th><th>Value</th></tr></thead>
         <tbody>{['Ada Moss', 'Ben Ortiz'].map((n, i) => (
             <tr key={n}><td>{n}</td><td>{i === 0 ? <div data-host="table">{children}</div> : '—'}</td></tr>
         ))}</tbody>
-    </Table>
+    </table>
 );
 const InAccordion = ({ children }) => (
     <Accordion items={[{ value: 'a', header: 'Section one', body: <div data-host="accordion">{children}</div> }, { value: 'b', header: 'Section two', body: 'Text' }]} defaultValue="a" />
