@@ -83,9 +83,10 @@ Breadcrumb reads these motion tokens and no literal duration or curve.
 ]} />
 ```
 
-`onClick` runs on a plain click, a tap and Enter. With Cmd, Ctrl or Shift held, or
-on a middle click, the browser follows `href` to a new tab or window and this
-page stays. The levels in the "…" menu do the same.
+`onClick` runs on a plain click, a tap and Enter. With Cmd, Ctrl, Shift or
+Alt held, or on a middle click, the browser does what it does with any link: a new
+tab, a new window or a download of `href`. This page stays. The levels in the "…"
+menu do the same, by click and by Enter.
 
 ### Pass a string to `separator`, not a node. {#pass-a-string-to-separator-not-a-node}
 
@@ -181,7 +182,7 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `items` | arrayOf (required) | `[]` | The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation on a plain click; a click with Cmd, Ctrl or Shift held, or the middle button, follows `href` as the browser does. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". |
+| `items` | arrayOf (required) | `[]` | The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation on a plain click; a click or Enter with Cmd, Ctrl, Shift or Alt held, or a middle click, follows `href` as the browser does. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". |
 | `id` | string | — | The `id` attribute of the last item. |
 | `separator` | node | `'/'` | What is drawn between items. A string is used as is; the default is `/`. |
 | `label` | string | `'breadcrumb'` | Accessible label for the nav region that wraps the breadcrumbs. |

@@ -56,7 +56,7 @@ Don't: Person Avatar initials on an automated system reminder.
 - **Unread state announced in words.** The unread dot is `aria-hidden="true"` and paired with visually hidden `"Unread"` inside the link, so assistive technology announces unread status without relying on color or shape.
 - **No duplicate actor announcement.** `actor` sits in an `aria-hidden="true"` start slot because `title` names who acted.
 - **Keyboard-reachable Mark as read.** Keyboard focus on the row link reveals `"Mark as read"` as the next Tab stop.
-- **A press lands on what shows.** While `"Mark as read"` isn't showing it takes no press. On a device with both a mouse and a touch screen it waits for the mouse or the keyboard, and a tap anywhere on the row opens the update.
+- **A press lands on what shows.** While `"Mark as read"` isn't showing it takes no press. On a device with both a mouse and a touch screen it waits for the mouse or the keyboard: until then a tap anywhere on the row opens the update, and once it shows, a tap on it marks the update as read.
 
 ## Related
 
