@@ -51,7 +51,7 @@ Source paths start at `design-system/src/flows/`.
 - **Who it helps:** tutors who write several reflections in one sitting. `docs/product-and-service/users.md` says back-to-back sessions make details hard to recall.
 - **Evidence:** Reflection never shows the school, and its date is cut in the Sidebar ("Ms. Whitaker · Wed Nov…"). Report shows a date only. Missed session already has the full line, but writes "Thu Nov 5" where `language.md` asks for "Wed, Nov 13".
 - **Change:** put the line Missed session uses under the title of all three: "Lincoln Middle · Ms. Whitaker · Wed, Nov 18 · 3:30–4:30 PM". The date heading inside the Report card goes, since the line now says it.
-- **Also touches:** the step titles in Reflection, and the Missed session date format.
+- **Also touches:** the step titles in Reflection, and the Missed session date format. The picture for finding 21 was taken before this change, so it still shows "Thu Nov 5".
 
 ## 3. Every row keeps its button in view at 1024
 **Bug** · M · [picture](03-row-buttons-stay-in-view.png)
