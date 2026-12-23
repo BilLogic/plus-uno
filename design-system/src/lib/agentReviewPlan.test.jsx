@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { readPlan } from './agentReview';
+import { readPlan } from './agentReviewPlan';
 
 const FIELDS = {
     attendance: { options: ['Present', 'Late', 'Absent'], isRoutine: ({ from, to }) => from === null && to === 'Present' },
