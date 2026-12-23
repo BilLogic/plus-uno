@@ -48,3 +48,8 @@
 .plus-filter-btn.plus-btn--selected :is(.plus-filter-btn__label, .plus-filter-btn__value) {
     color: inherit;
 }
+
+// Disabled, every part takes the button's disabled color.
+.plus-filter-btn:is(:disabled, [data-disabled]) :is(.plus-filter-btn__label, .plus-filter-btn__value, .plus-filter-btn__metric) {
+    color: inherit;
+}

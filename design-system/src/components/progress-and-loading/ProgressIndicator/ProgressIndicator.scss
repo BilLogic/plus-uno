@@ -18,6 +18,7 @@
 @use '../../../styles/state' as *;
 
 .plus-progress-indicator {
+    print-color-adjust: exact;
     --progress-indicator-dot: var(--progress-indicator-dot-size-8);
     // `default` spacing: 8. `compact` is 4 and `spacious` 12.
     --progress-indicator-spacing: var(--inline-md);
