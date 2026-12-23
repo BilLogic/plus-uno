@@ -34,7 +34,7 @@ export const Overview = {
         const dots = [...canvasElement.querySelectorAll('.plus-dot-rows__dot')];
         const drawn = (on) => getComputedStyle(dots.find((dot) => dot.classList.contains('plus-dot-rows__dot--on') === on));
         if (dots[0].getBoundingClientRect().width) {
-            await expect(drawn(false).backgroundColor, 'an empty dot is a ring').toBe('rgba(0, 0, 0, 0)');
+            await expect(drawn(false).backgroundColor, 'an empty dot shows the card through it').toBe(getComputedStyle(dots[0].parentElement).backgroundColor);
             await expect(drawn(false).borderTopWidth).toBe('1px');
             await expect(drawn(true).backgroundColor, 'a marked dot is filled').toBe(drawn(true).borderTopColor);
         }
