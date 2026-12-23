@@ -178,7 +178,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | `title` | string | — | Optional title/heading for the message |
 | `headingLevel` | enum | — | Heading level the title renders as, 1 through 6. Defaults to `h2`. |
 | `children` | node (required) | — | Message content - supports text, JSX, or React components |
-| `icon` | bool or string or node | `true` | Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative. |
+| `icon` | bool or string or node | `true` | Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative. |
 | `actions` | arrayOf | — | Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it. |
 | `dismissible` | bool | `true` | Whether the message can be dismissed |
 | `onDismiss` | func | — | Callback when the message is dismissed |

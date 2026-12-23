@@ -99,7 +99,8 @@ export const Spotlight = ({
     const contextAnchor = useContext(SpotlightContext);
     const anchor = target ?? contextAnchor;
     const reduced = useMotionReduced();
-    const hasFooter = Boolean(stepCount || primaryAction || secondaryAction);
+    const hasStepCount = Boolean(stepCount);
+    const hasFooter = Boolean(hasStepCount || primaryAction || secondaryAction);
 
     const layer = useLayer({
         placement,
@@ -138,7 +139,7 @@ export const Spotlight = ({
                 <PopoverDescription className="plus-spotlight-body">{children}</PopoverDescription>
                 {hasFooter && (
                     <div className="plus-spotlight-footer">
-                        {stepCount && <span className="plus-spotlight-step-count">{stepCount}</span>}
+                        {hasStepCount && <span className="plus-spotlight-step-count">{stepCount}</span>}
                         <div className="plus-spotlight-actions">
                             {secondaryAction}
                             {primaryAction}

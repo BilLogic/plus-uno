@@ -35020,7 +35020,7 @@
 					"required": false,
 					"default": "true",
 					"values": null,
-					"description": "Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative.",
+					"description": "Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative.",
 					"deprecated": null
 				},
 				{
@@ -35246,7 +35246,7 @@
 					"| `title` | string | — | Optional title/heading for the message |\n",
 					"| `headingLevel` | enum | — | Heading level the title renders as, 1 through 6. Defaults to `h2`. |\n",
 					"| `children` | node (required) | — | Message content - supports text, JSX, or React components |\n",
-					"| `icon` | bool or string or node | `true` | Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative. |\n",
+					"| `icon` | bool or string or node | `true` | Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative. |\n",
 					"| `actions` | arrayOf | — | Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it. |\n",
 					"| `dismissible` | bool | `true` | Whether the message can be dismissed |\n",
 					"| `onDismiss` | func | — | Callback when the message is dismissed |\n",
@@ -86276,7 +86276,7 @@
 				"\n",
 				"## Font Awesome Free and color tokens\n",
 				"\n",
-				"Use Font Awesome Free 7.2 only: `fa-solid`, `fa-regular` and `fa-brands` (such as `fa-brands fa-figma` and `fa-brands fa-github`). Pro families (`fa-light`, `fa-thin`, `fa-sharp`, `fa-duotone`) and Pro-only names are unlicensed and render blank, so check a glyph name against the Free set first. Regular is the default weight; solid is used where Free has no regular glyph. The one exception is the icon a Flag, Section message or Inline message draws for its appearance: it is always solid, so success is as strong as the rest. Where one set of icons needs a glyph Free draws only in solid, that one glyph is solid and the rest stay regular. Always use current glyph names rather than legacy aliases (`calendar-days`, not `calendar-alt`).\n",
+				"Use Font Awesome Free 7.2 only: `fa-solid`, `fa-regular` and `fa-brands` (such as `fa-brands fa-figma` and `fa-brands fa-github`). Pro families (`fa-light`, `fa-thin`, `fa-sharp`, `fa-duotone`) and Pro-only names are unlicensed and render blank, so check a glyph name against the Free set first. Regular is the default weight; solid is used where Free has no regular glyph. A Flag, Section message or Inline message always draws its appearance icon solid, so success is as strong as the rest. Where one set of icons needs a glyph Free draws only in solid, that one glyph is solid and the rest stay regular. Always use current glyph names rather than legacy aliases (`calendar-days`, not `calendar-alt`).\n",
 				"\n",
 				"Color icons with `--ds-icon-*` tokens (`--ds-icon-success`, `--ds-icon-danger`, or the text color beside the icon), never a raw hex value.\n",
 				"\n",

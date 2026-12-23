@@ -753,7 +753,6 @@ export const HOME_NOTICES = {
     filltaken: {
         id: 'filltaken',
         appearance: 'success',
-        icon: 'circle-check',
         title: 'Wed Nov 25, 10:00–11:00 AM',
         description: 'Fill-in taken · Roosevelt Middle',
         actionText: 'See in Sessions',

@@ -81,7 +81,7 @@ const SectionMessage = ({
     const strut = <span className={`plus-section-message-strut ${firstLineClass}`} aria-hidden="true">{'​'}</span>;
 
     // `true` (the default) is the style's own icon; a string is a Font Awesome
-    // solid name, as Button and Status take it; a node renders as given.
+    // Free name, drawn regular where Free has a regular; a node renders as given.
     const visual = icon === true ? (SECTION_MESSAGE_ICONS[sectionMessageAppearance] ?? SECTION_MESSAGE_ICONS.primary) : icon;
 
     const actionElement = (text) => {
@@ -187,7 +187,7 @@ SectionMessage.propTypes = {
     headingLevel: PropTypes.oneOf([1, 2, 3, 4, 5, 6]),
     /** Message content - supports text, JSX, or React components */
     children: PropTypes.node.isRequired,
-    /** Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative. */
+    /** Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative. */
     icon: PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.node]),
     /** Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it. */
     actions: PropTypes.arrayOf(PropTypes.shape({

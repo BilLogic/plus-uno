@@ -283,7 +283,7 @@ export const LeadingIcon = () => (
             Short body.
         </SectionMessage>
         <SectionMessage appearance="info" title="Replaced by name" icon="bell" data-testid="icon-named">
-            A Font Awesome solid name replaces the default icon.
+            A Font Awesome Free name replaces the default icon.
         </SectionMessage>
         <SectionMessage appearance="info" icon={<Icon name="star" />} data-testid="icon-node">
             A node replaces it too.

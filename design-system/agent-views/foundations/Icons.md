@@ -56,7 +56,7 @@ There is no 20 or 24 plain icon. Plain icon sizes are 12 and 16 only. Tile sizes
 
 ## Font Awesome Free and color tokens
 
-Use Font Awesome Free 7.2 only: `fa-solid`, `fa-regular` and `fa-brands` (such as `fa-brands fa-figma` and `fa-brands fa-github`). Pro families (`fa-light`, `fa-thin`, `fa-sharp`, `fa-duotone`) and Pro-only names are unlicensed and render blank, so check a glyph name against the Free set first. Regular is the default weight; solid is used where Free has no regular glyph. The one exception is the icon a Flag, Section message or Inline message draws for its appearance: it is always solid, so success is as strong as the rest. Where one set of icons needs a glyph Free draws only in solid, that one glyph is solid and the rest stay regular. Always use current glyph names rather than legacy aliases (`calendar-days`, not `calendar-alt`).
+Use Font Awesome Free 7.2 only: `fa-solid`, `fa-regular` and `fa-brands` (such as `fa-brands fa-figma` and `fa-brands fa-github`). Pro families (`fa-light`, `fa-thin`, `fa-sharp`, `fa-duotone`) and Pro-only names are unlicensed and render blank, so check a glyph name against the Free set first. Regular is the default weight; solid is used where Free has no regular glyph. A Flag, Section message or Inline message always draws its appearance icon solid, so success is as strong as the rest. Where one set of icons needs a glyph Free draws only in solid, that one glyph is solid and the rest stay regular. Always use current glyph names rather than legacy aliases (`calendar-days`, not `calendar-alt`).
 
 Color icons with `--ds-icon-*` tokens (`--ds-icon-success`, `--ds-icon-danger`, or the text color beside the icon), never a raw hex value.
 

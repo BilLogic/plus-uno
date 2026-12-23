@@ -17255,7 +17255,7 @@
           "required": false,
           "default": "true",
           "values": null,
-          "description": "Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative.",
+          "description": "Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative.",
           "deprecated": null
         },
         {
