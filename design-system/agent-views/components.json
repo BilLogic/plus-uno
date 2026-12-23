@@ -2773,7 +2773,8 @@
         "LoadingCard",
         "Rows",
         "PlacementBoundary",
-        "Overflow"
+        "Overflow",
+        "TestActionsDropOnAPhone"
       ],
       "tokens": [
         "--body-default-tracking",
@@ -2801,7 +2802,8 @@
         "--ds-motion-appearance-fast-duration",
         "--ds-utility-elevation-surface-current",
         "--focus-ring-width",
-        "--heading-md-tracking"
+        "--heading-md-tracking",
+        "--width-1000"
       ],
       "behavior": {
         "parts": [],

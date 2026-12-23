@@ -38,6 +38,7 @@ The Frame and the components do the work themselves, so a small window or a zoom
 | Panel | Fills the width of the page, and keeps keyboard focus inside until it closes |
 | AI chat | The popup opens full screen |
 | Tabs | Page tabs scroll sideways; pill views become one menu |
+| Card | Actions that leave the title less than 160 drop under it, still at the end |
 | Section | A Primary with an icon shows the icon alone; two or more filters fold into one Filter button |
 | Pagination | The page numbers become words: “Page 1 of 10” |
 | Table | Scrolls sideways in its own box. With `isEndFrozen` the last column, each row’s action, stays in view |

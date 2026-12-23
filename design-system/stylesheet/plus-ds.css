@@ -11782,6 +11782,19 @@
     flex-shrink: 0;
     gap: var(--card-inline-md);
   }
+  @media (max-width: 767.98px) {
+    .plus-container-card-header--default {
+      flex-wrap: wrap;
+    }
+    .plus-container-card-header--default > .plus-container-card-heading {
+      flex-basis: 0;
+      min-width: min(100%, var(--width-1000));
+    }
+    .plus-container-card-actions {
+      max-width: 100%;
+      margin-inline-start: auto;
+    }
+  }
   .plus-container-card-body {
     flex: 1 1 auto;
     min-width: 0;
