@@ -151,7 +151,7 @@ the date it was created, when the reader only needs to read them.
 
 ### Give each `Facts` label one value.
 
-`Facts` keys each row by its label, so a repeated label collides and drops a row. Put several values for one label in that label's value.
+`Facts` keys each row by its label, so two rows with the same label share a key, and one can go missing or repeat when the list changes. Put several values for one label in that label's value.
 
 ### Keep a `Facts` list free of controls.
 

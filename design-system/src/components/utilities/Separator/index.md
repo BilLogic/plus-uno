@@ -21,8 +21,8 @@ Use `Separator` between two groups of content when space alone does not keep the
 ## Alternatives
 
 - For groups that each have a title, use `Section` or `Card`; the title and space already separate them.
-- For lines between the rows of a list or table, use the lines `Accordion`, `SettingRow` and `Table` draw themselves.
-- For groups of rows in a menu, use the line a `DropdownMenu` section draws itself.
+- For lines between the rows of a list or table, use `Accordion`, `SettingRow` or `Table`, which draw their own.
+- For groups of rows in a menu, use `DropdownMenu`, whose sections can draw a line of their own.
 
 ## Best practices
 
@@ -51,7 +51,6 @@ The line has no margin. Put it in a stack or row and let that container's `gap` 
 - **A plain line is announced.** It has the `separator` role and its orientation, so a screen reader can say that one group ended.
 - **Mark repeated lines `decorative`.** Lines between short facts in a row add noise; `decorative` hides them from assistive technology.
 - **A word is read as text.** A line with a word has no `separator` role, because that role hides what is inside it.
-- **Agents skip it.** It has nothing to read or change, so ui-sdk leaves it out of what an agent sees.
 
 ## Related
 

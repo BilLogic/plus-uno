@@ -124,7 +124,7 @@ it in place.
 
 <ComponentExample of={StatusTagStories.Hovered} title="Hovered" description="No change: a status tag is not a control." />
 
-<ComponentExample of={StatusTagStories.Pressed} title="Pressed" description="No change. To edit a status, the field around it uses a Select." />
+<ComponentExample of={StatusTagStories.Pressed} title="Pressed" description={<>No change. Give it a <code>menu</code> to let a person change the status in place.</>} />
 
 <ComponentExample of={StatusTagStories.Focused} title="Focused" description="Not in the tab order, unless the text is truncated." />
 
@@ -194,9 +194,8 @@ Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
 
 ## Alternatives
 
-- For a status that nobody changes in that place, leave `menu` off: the tag stays a label.
 - For a status inside a form that a Save button submits, use `Select`.
-- For a menu that only reads, with nothing to pick, use `Popup`.
+- For a list that only reads and has nothing to pick, use `Popup`.
 - For a number on its own, use `CountTag`.
 - For a due or event date, use `DateTag`.
 - For a change over time such as "+3 vs last week", use `ChangeTag`.
@@ -241,8 +240,8 @@ Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
 <tr><td>Padding and gap</td><td><code>--pad-x-xs</code> on the leading edge, <code>--tag-pad-x-end-compact</code> on the trailing edge, <code>--tag-gap-compact</code> between icon and label, <code>--stack-sm</code> inside the text; spacious <code>--pad-x-md</code> leading, <code>--tag-pad-x-end</code> trailing, <code>--tag-gap</code> between icon and label.</td></tr>
 <tr><td>Corner</td><td><code>--radius-md</code>; spacious <code>--radius-control-md</code>.</td></tr>
 <tr><td>With a menu: padding and gap</td><td><code>--pad-x-xs</code> on both sides with <code>--stack-sm</code> between the label and the angle; spacious <code>--pad-x-md</code> on both sides with <code>--tag-gap</code>.</td></tr>
-<tr><td>With a menu: angle and spinner</td><td>The angle is <code>--icon-sm</code> (12), or <code>--icon-md</code> (16) when spacious. The spinner is <code>size={'{12}'}</code> (<code>--icon-sm</code>), or <code>size={'{16}'}</code> when spacious.</td></tr>
-<tr><td>With a menu: hovered, pressed, open</td><td>The tone's <code>--ds-background-&lt;tone&gt;-hovered</code> and <code>-pressed</code>; open uses the pressed one.</td></tr>
+<tr><td>With a menu: angle and spinner</td><td>The angle is <code>--icon-sm</code> (12), or <code>--icon-md</code> (16) when spacious. The spinner is 12 (<code>--icon-sm</code>), or 16 (<code>--icon-md</code>) when spacious.</td></tr>
+<tr><td>With a menu: hovered, pressed, open</td><td>The tone's <code>--ds-background-&lt;tone&gt;-hovered</code> and <code>-pressed</code>; open uses the pressed one. The label takes <code>--ds-text-&lt;tone&gt;-bolder</code> when pressed or open.</td></tr>
 <tr><td>With a menu: disabled</td><td><code>--ds-background-disabled</code> and <code>--ds-text-disabled</code>, with no opacity.</td></tr>
 <tr><td>Neutral</td><td><code>--ds-background-neutral</code>, <code>--ds-text</code>, edge <code>--ds-background-neutral-pressed</code>.</td></tr>
 <tr><td>Success, warning, danger</td><td>The same three for each: <code>--ds-background-success</code>, <code>--ds-text-success</code>, edge <code>--ds-background-success-pressed</code>.</td></tr>
@@ -391,9 +390,9 @@ tag, and `default` in table rows and lists.
 ## Related
 
 - `CountTag`: use when nesting a metric inside `StatusTag` through `trailingMetric`.
-- `DropdownMenu`: the menu the tag opens. Its rows are `ButtonItem`s.
+- `DropdownMenu`: use when writing the rows of `menu`, which are `ButtonItem`s.
 - `Select`: use when letting a person change a status in a form that a Save button submits.
-- `Spinner`: the loading ring, `size={'{12}'}` on a default tag and `size={'{16}'}` on a spacious one.
+- `Spinner`: use when something other than a status tag is saving; the tag draws its own while a change saves.
 
 </div>
 
