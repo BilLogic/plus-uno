@@ -16,7 +16,7 @@ node behavior/before-session/scripts/run.mjs --walks
 node behavior/before-session/scripts/sweep.mjs
 ```
 
-The first shows the failures, the second walks what held up, and the third opens every shipped story in scope and lists its console. They build a small Storybook of the shipped screens with nothing pressing them, because the shipped stories press things as they load.
+The first shows the failures (46 checks, each failing 10 of 10), the second walks what held up (34 checks, all passing), and the third opens every shipped story in scope and lists its console. They build a small Storybook of the shipped screens with nothing pressing them, because the shipped stories press things as they load.
 
 ## The ten tests
 
@@ -117,7 +117,15 @@ What these Parts and Screens build themselves:
 
 ## Console
 
-CONSOLE_PLACEHOLDER
+163 shipped stories were opened in development mode, where ui-sdk and React print their warnings. 162 plays passed. `Test columns stack tablet` didn't, because it needs a tablet-size window and the sweep always uses 1440.
+
+| Seen | Where | What it means |
+|---|---|---|
+| `TypeError: Cannot read properties of undefined (reading 'id')`, or `'sortDate'` after a sign-up | A refresh after a take or a sign-up | Failure 03 |
+| `[ui-sdk] … the "toJSON" part isn't defined`, for a scroll area, link, tooltip, card and button | Only the Calendar sync story `Test focus tooltips and close`, every time | Something in the test turns ui-sdk's parts into JSON. I didn't see it when using the Modal, so probably the test and not the screen |
+| Two Storybook deprecation warnings | That story and Home's `Test kind filter narrows and counts` | Storybook's own |
+
+No other error or ui-sdk warning showed, in the stories or while making the failures. A failed save also logs `Save failed`, which is the scripts' own error.
 
 ## Not tested, and why
 
