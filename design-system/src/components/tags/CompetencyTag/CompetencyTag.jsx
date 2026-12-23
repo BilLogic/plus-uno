@@ -47,7 +47,11 @@ const warn = (message) => {
     console.warn(`[CompetencyTag] ${message}`);
 };
 
-/** A tag for one of the five competency areas. The `subject` fixes its color and leading icon, and the rest is passed to Tag. */
+/**
+ * A tag for one of the five competency areas. The `subject` fixes its color and leading icon, and the rest is passed to Tag.
+ *
+ * @passes-props-to Tag
+ */
 export const CompetencyTag = ({ subject, spacing = 'default', children, text, className = '', ...rest }) => {
     const normalized = SUBJECT_ALIASES[subject] || subject;
     let effectiveSubject = normalized;

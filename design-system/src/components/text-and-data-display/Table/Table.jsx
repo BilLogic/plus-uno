@@ -36,6 +36,8 @@ const KIND_COMPONENTS = {
  *
  * Every other prop goes to the Section (`title`, `description`, `actions`,
  * `views`, `search`, `filters`, `filterMenu`).
+ *
+ * @passes-props-to Section
  */
 const Table = ({
     kind,

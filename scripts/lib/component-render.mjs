@@ -193,8 +193,11 @@ export function renderComponent(facts, docs, edges) {
   d += usageTab(page, facts.related, motion);
 
   // A deprecated prop or sub-component stays in the machine manifest (usage checks read it) and out of the agent view.
-  const props = (facts.props ?? []).filter((p) => !p.deprecated);
+  const current = (facts.props ?? []).filter((p) => !p.deprecated);
+  const props = current.filter((p) => !p.from);
+  const passed = current.filter((p) => p.from);
   if (props.length) d += `## Props\n\n${propsTable(props)}`;
+  if (passed.length) d += `It also passes these on to ${code(passed[0].from)}, whose page describes them: ${passed.map((p) => code(p.name)).join(' · ')}\n\n`;
   const enums = props.filter((p) => p.values?.length);
   if (enums.length) {
     d += `## Variants\n\n`;
