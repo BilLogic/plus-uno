@@ -35,7 +35,20 @@ describe('Training › module steps', () => {
         expect(rowsFor([]).map((row) => row.id)).toEqual(['before-you-start', 'before-students-join', 'getting-started', 'tutoring', 'tools-for-supporting-students', 'quiz', 'reflect']);
         expect(rowsFor(quizIds.slice(1)).find((row) => row.id === 'quiz').done).toBe(false);
         expect(rowsFor(quizIds).find((row) => row.id === 'quiz').done).toBe(true);
-        expect(rowsFor([]).find((row) => row.id === 'reflect')).toMatchObject({ disabled: false });
+    });
+
+    it('turns off the rows past the tutor’s answers, says why, and keeps a done one open', () => {
+        const steps = stepsOf({ ...HELPING_STUDENTS, upcoming: [{ id: 'later', title: 'Later' }] });
+        const ids = steps.map((step) => step.id);
+        const off = (done, current) => rows(steps, done, current).filter((row) => row.disabled).map((row) => row.id);
+        expect(off([], 'before-you-start')).toEqual(['before-students-join', 'getting-started', 'tutoring', 'tools-for-supporting-students', 'quiz', 'reflect', 'later']);
+        // Partway through the quiz, back on the cover: the Quiz row is still open and Reflect is not
+        expect(off(ids.slice(0, ids.indexOf('quiz-2')), 'before-you-start')).toEqual(['reflect', 'later']);
+        expect(off(ids, 'before-you-start')).toEqual(['later']);
+        const text = (id) => rows(steps, [], 'before-you-start').find((row) => row.id === id).disabledText;
+        expect(text('before-you-start')).toBeUndefined();
+        expect(text('reflect')).toBe('Finish the earlier steps first.');
+        expect(text('later')).toBe('Opens after the reading');
     });
 
     it('keeps one Reflect row for Reflect and Module done, ticked once both are done', () => {
@@ -160,9 +173,15 @@ describe('Training › OnboardingModuleView Reflect and Module done', () => {
     it('finishes with the written answer, then shows Module done with counts from the module list', async () => {
         const user = userEvent.setup();
         const onComplete = vi.fn();
-        open({ currentStepId: undefined, initialReflection: ANSWER, onComplete });
-        await user.click(screen.getByRole('button', { name: 'Quiz' }));
-        await user.click(screen.getByRole('button', { name: /Reflect/ }));
+        const initialAnswers = Object.fromEntries(HELPING_STUDENTS.quiz.map(({ id, kind, correct }) => {
+            const selected = kind === 'multiple' ? correct : correct[0];
+            return [id, { picks: [selected], selected }];
+        }));
+        open({ currentStepId: undefined, initialReflection: ANSWER, initialAnswers, onComplete });
+        await user.click(screen.getByRole('button', { name: 'Start module' }));
+        while (!screen.queryByRole('button', { name: 'Finish module' })) {
+            await user.click(screen.getByRole('button', { name: 'Next' }));
+        }
         await user.click(screen.getByRole('button', { name: 'Finish module' }));
         expect(onComplete).toHaveBeenCalledTimes(1);
         expect(onComplete).toHaveBeenCalledWith(ANSWER);
