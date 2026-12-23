@@ -1312,6 +1312,69 @@ describe('a review in a table that may not fit the screen', () => {
         await waitFor(() => expect(views()).toEqual([false, true]));
     }, 10000);
 
+    /** Something around the table that slides, for as long as `isOver` says no. */
+    const slideAround = () => {
+        const slide = { playState: 'running', effect: { getComputedTiming: () => ({ endTime: 400 }) } };
+        Element.prototype.getAnimations = function animations() { return this.matches('.plus-frame__content, .plus-frame__surface') && slide.playState ? [slide] : []; };
+        onTestFinished(() => { delete Element.prototype.getAnimations; });
+        return { end: () => { slide.playState = 'finished'; } };
+    };
+
+    it('stays in the table when it is cut off only while something slides out of its way', async () => {
+        const { turn } = screenOf();
+        await begin();
+        const slide = slideAround();
+        await turn(500);
+        await pause(700);
+        expect(isInTable()).toBe(true);
+        slide.end();
+        await turn(768);
+        await pause(700);
+        expect(isInTable()).toBe(true);
+    });
+
+    it('goes to the list once what slides has stopped and the table is still cut off, with no other sign', async () => {
+        const { turn } = screenOf();
+        await begin();
+        const slide = slideAround();
+        await turn(390);
+        await pause(700);
+        expect(isInTable()).toBe(true);
+        slide.end();
+        await waitFor(() => expect(views()).toEqual([false, true]));
+    });
+
+    it('waits while the window is dragged narrower, but not for good', async () => {
+        const { turn } = screenOf();
+        await begin();
+        for (let i = 0; i < 12; i += 1) { await turn(600 - i); await pause(50); }
+        expect(isInTable()).toBe(true);
+        let turns = 0;
+        for (; turns < 80 && isInTable(); turns += 1) { await turn(588 - turns); await pause(50); }
+        expect(views()).toEqual([false, true]);
+        expect(turns).toBeLessThan(80);
+    }, 20000);
+
+    it('goes to the list though what slides never says it is over', async () => {
+        const { turn } = screenOf();
+        await begin();
+        slideAround();
+        await turn(390);
+        await waitFor(() => expect(views()).toEqual([false, true]), { timeout: 4000 });
+    }, 10000);
+
+    it('says a save that failed again with the move, so the move does not talk over it', async () => {
+        const { turn } = screenOf();
+        const user = userEvent.setup();
+        const agent = start();
+        render(<Framed tableIds={Object.keys(NAMES)} server={() => Promise.reject(new Error('offline'))} />);
+        await act(() => propose(agent));
+        await user.click(await screen.findByRole('button', { name: 'Keep Absent for Ben Okafor' }));
+        await hears('Could not save Ben Okafor');
+        await turn(390);
+        await waitFor(() => expect(heard()).toMatch(/^Could not save Ben Okafor.* Moved to a list\. 4 left\.$/));
+    });
+
     it('a finished review stays where it is, with its Undo', async () => {
         const { turn } = screenOf();
         const { user } = await begin();

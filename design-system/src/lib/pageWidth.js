@@ -63,3 +63,51 @@ export const isCutOff = (node) => {
     }
     return false;
 };
+
+/** An element and all that is around it, from the inside out. */
+const around = (node) => { const areas = []; for (let area = node; area; area = area.parentElement) areas.push(area); return areas; };
+
+/** Whether something that takes room around an element is sliding, such as the Sidebar on its way out. One that never ends, such as a spinner, is not. */
+export const isLayoutMoving = (node) => around(node).some((area) => [area, ...area.children].some((each) => each.getAnimations?.()
+    .some(({ playState, effect }) => playState === 'running' && Number.isFinite(Number(effect?.getComputedTiming().endTime)))));
+
+/** Where an element and the scroll areas around it are, in whole pixels, to tell whether they have moved. */
+const placeOf = (node) => around(node).map((area) => { const { left, right } = area.getBoundingClientRect(); return [Math.round(left), Math.round(right), area.clientWidth].join(); }).join(' ');
+
+/** How long the page keeps still between two looks, in ms. */
+const STILL_FOR = 100;
+/** How long an element may be cut off while the page never keeps still, in ms: longer than anything slides, and too long to be without its buttons. */
+const CUT_OFF_LIMIT = 2000;
+
+/**
+ * Tells whether an element is cut off, each time that may have changed. That it
+ * is comes only once the layout has settled: nothing around it is sliding, and
+ * two looks a moment and a frame apart find everything in the same place. That
+ * it fits comes at once. If the page never keeps still, such as while someone
+ * drags the edge of the window, it comes after 2 seconds of being cut off.
+ * @param {Element} node
+ * @param {(isCutOff: boolean) => void} tell
+ * @returns {() => void} stops watching
+ */
+export const watchCutOff = (node, tell) => {
+    let timer = null;
+    let frame = null;
+    let since = null;
+    let place = null;
+    const look = () => {
+        frame = null;
+        if (!isCutOff(node)) { since = null; place = null; tell(false); return; }
+        since ??= Date.now();
+        const now = placeOf(node);
+        if ((now === place && !isLayoutMoving(node)) || Date.now() - since >= CUT_OFF_LIMIT) { place = null; tell(true); return; }
+        place = now;
+        // A frame as well, so a busy page has drawn what changed.
+        timer = setTimeout(() => { timer = null; frame = requestAnimationFrame(look); }, STILL_FOR);
+    };
+    const start = () => { if (timer === null && frame === null) look(); };
+    start();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(start);
+    // What is around it may shrink while it keeps its own width.
+    if (observer) around(node).forEach((area) => observer.observe(area));
+    return () => { observer?.disconnect(); clearTimeout(timer); if (frame !== null) cancelAnimationFrame(frame); };
+};

@@ -4,7 +4,7 @@ import {
     count, FAILURES, isOpen, isUndoDue, leftOutText, newsOf, plural, readPlan, resultOf, routineValue, routineWords, titleOf, undoAllLabelOf, undoneText, unseen, valueIn, viewOf,
 } from './agentReviewPlan';
 import { assistantName } from './assistantName';
-import { isCutOff } from './pageWidth';
+import { isCutOff, isLayoutMoving, watchCutOff } from './pageWidth';
 import { hasDraft, isFocusNowhere, isPageOutOfSight, isPersonBusy, isTypedIn, LOOK_EVERY, oncePersonIsFree, watchTyping } from './personBusy';
 
 /**
@@ -208,9 +208,11 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         if (next === was) return;
         const isNew = next?.id !== was?.id;
         const left = next?.changes.filter(isOpen) ?? [];
-        const news = !next || isNew || next.isUndone ? '' : newsOf(was.changes, next.changes);
         // The table's buttons go, and focus may stay where it was, so nothing else would say it.
         const moved = next && !isNew && next.view !== was.view ? 'Moved to a list.' : '';
+        // A failure is said again with the move, which would otherwise talk over it.
+        const before = moved ? was.changes.map((change) => ({ ...change, hasFailed: false, hasUndoFailed: false })) : was?.changes;
+        const news = !next || isNew || next.isUndone ? '' : newsOf(before, next.changes);
         if (next && next.view !== was?.view) next.takesFocus = Boolean(press) || isFocusNowhere();
         drawn.current = next;
         setPlan(next);
@@ -219,7 +221,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             if (isNew) announce(`${plural(left.length)} from ${assistant} to check. Nothing is saved yet.`);
             else if (!next.isUndone) {
                 undoSaid.current = undoNewsOf(next);
-                announce([moved, news, say, left.length ? `${left.length} left.` : resultOf(next.changes)].filter(Boolean).join(' '));
+                announce([news, moved, say, left.length ? `${left.length} left.` : resultOf(next.changes)].filter(Boolean).join(' '));
             }
             const at = next.changes.findIndex((change) => change.id === press?.from);
             const to = left.find((change) => next.changes.indexOf(change) > at) ?? left[0];
@@ -256,6 +258,12 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         const view = viewOf(changes.filter((change) => change.state !== 'gone'), latest.current.tableIds);
         return view === 'table' && panelRef.current && isCutOff(nodes.current.get('page')) ? 'list' : view;
     }, []);
+
+    /** Whether the table is cut off only until something has slid out of its way, so it is too soon to tell where changes would show. */
+    const isTurning = useCallback((changes) => {
+        const table = nodes.current.get('page');
+        return viewNow(changes) === 'list' && isCutOff(table) && isLayoutMoving(table);
+    }, [viewNow]);
 
     /** Lets go of a plan with nothing left to decide, so the agent can hand over the next one. */
     const drop = useCallback(() => {
@@ -453,7 +461,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 setLeftOut([]);
                 setNoLongerApplies(false);
                 // An Undo that fails in the meantime is theirs to try again first.
-                const isBusy = () => canUndo(truth.current) || canUndo(drawn.current) || [...sending.current.values()].some(({ late }) => !late) || isBusyFor(viewNow((waiting.current ?? next).changes));
+                const isBusy = () => canUndo(truth.current) || canUndo(drawn.current) || [...sending.current.values()].some(({ late }) => !late) || isBusyFor(viewNow((waiting.current ?? next).changes)) || isTurning((waiting.current ?? next).changes);
                 if (isBusy()) {
                     waiting.current = { changes: next.changes, stop: oncePersonIsFree(() => show(waiting.current), isBusy) };
                     setIsWaiting(true);
@@ -463,18 +471,16 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 return `The person is reviewing ${plural(next.changes.length)}. Nothing is saved until they keep it.`;
             },
         };
-    }, [draw, catchUp, show, viewNow, isBusyFor, remind, timeout]);
+    }, [draw, catchUp, show, viewNow, isTurning, isBusyFor, remind, timeout]);
 
-    // The table's place may change size at any time, such as when a tablet is turned.
+    // The table may stop fitting at any time, such as when a tablet is turned.
     const isTableOpen = plan?.view === 'table' && plan.changes.some(isOpen);
-    const [size, resized] = useReducer((times) => times + 1, 0);
+    const [isTooWide, setIsTooWide] = useState(false);
     useEffect(() => {
         const table = isTableOpen && nodes.current.get('page');
-        if (!table || typeof ResizeObserver === 'undefined') return undefined;
-        const observer = new ResizeObserver(resized);
-        // What is around it may shrink while the table keeps its width.
-        for (let area = table; area; area = area.parentElement) observer.observe(area);
-        return () => observer.disconnect();
+        if (!table) return undefined;
+        const stop = watchCutOff(table, setIsTooWide);
+        return () => { stop(); setIsTooWide(false); };
     }, [isTableOpen]);
 
     // An edit on the page wins over the plan, open or waiting.
@@ -499,11 +505,12 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         // Its table left the screen, or no longer fits it, so the rest is reviewed in the list. It stays there: a review
         // moves only when it has to. Until it is drawn there, a table that fits again keeps it.
         const { view: shown } = drawn.current?.id === open.id ? drawn.current : open;
-        const view = shown === 'table' && changes.some(isOpen) ? viewNow(changes.filter(isOpen)) : open.view;
+        const fitting = isTooWide && panelRef.current ? 'list' : viewOf(changes.filter(isOpen), now.tableIds);
+        const view = shown === 'table' && changes.some(isOpen) ? fitting : open.view;
         if (changes === open.changes && view === open.view) return;
         truth.current = { ...open, changes, view };
         catchUp();
-    }, [records, subjects, tableIds, plan, size, viewNow, catchUp, drop]);
+    }, [records, subjects, tableIds, plan, isTooWide, catchUp, drop]);
 
     // Each decision starts the wait again, and so does coming back to a page that was out of sight. A finished
     // review runs out there too: nothing is left to decide, and it holds back the agent's next plan.

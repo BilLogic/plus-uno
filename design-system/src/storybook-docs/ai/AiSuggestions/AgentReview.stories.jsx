@@ -6,6 +6,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { heard } from '@/lib/heard';
 import { FitStage, ScreenStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { TextField } from '@/components';
 import { BesideThePage, CHANGES, FromTheChat, InTheTable } from './agentReviewDemo.jsx';
 
@@ -338,6 +339,55 @@ export const TurnedDuringReview = {
             await waitFor(() => expect(page.getByRole('group', { name: 'Review finished' })).toHaveTextContent('7 changes saved. 1 left as it was.'));
         });
     },
+};
+
+/** Longer than the Sidebar takes to slide, and the list to open after it. */
+const staysInTable = async (what) => {
+    for (const end = Date.now() + 1200; Date.now() < end; await wait(50)) await expect(inList(), `${what} opened the list`).toBe(false);
+    await expect(inTable()).toBe(true);
+    await expectButtonsInView(ALL_BUTTONS);
+};
+const turnsAndStays = (turns, andThen = async () => {}) => async ({ canvasElement }) => {
+    const [[first]] = turns;
+    await withTestViewport(first, 900, async () => {
+        await wait(600);
+        handOver.current(CHANGES);
+        await waitFor(() => expect(inTable()).toBe(true));
+        for (const [from, to] of turns) {
+            await withTestViewport(from, 900, async () => {
+                await withTestViewport(to, 900, () => staysInTable(`${from} to ${to}`));
+                await staysInTable(`${to} back to ${from}`);
+            });
+        }
+        await andThen(within(canvasElement.ownerDocument.body));
+    });
+};
+
+/** The table fits at both widths, so the review stays in it while the Sidebar slides out of the way, on the way back, and when the Sidebar is closed and opened by hand. */
+export const TurnedAndStillFits = {
+    ...InAFramePhone,
+    name: 'One table in a Frame, turned to a width that still fits',
+    play: turnsAndStays([[1024, 768]], async (page) => {
+        await userEvent.click(page.getByRole('button', { name: 'Close sidebar' }));
+        await staysInTable('closing the Sidebar');
+        await userEvent.click(page.getByRole('button', { name: 'Open sidebar' }));
+        await staysInTable('opening the Sidebar');
+    }),
+};
+
+/** The same at the sizes of two other tablets. */
+export const TurnedAndStillFitsTablets = {
+    ...InAFramePhone,
+    name: 'One table in a Frame, turned to a width that still fits, other tablets',
+    play: turnsAndStays([[1180, 820], [1024, 960]]),
+};
+
+/** The same with reduced motion, where the Sidebar fades. */
+export const TurnedAndStillFitsReduced = {
+    ...InAFramePhone,
+    name: 'One table in a Frame, turned to a width that still fits, reduced motion',
+    decorators: [withReducedMotion],
+    play: turnsAndStays([[1024, 768], [1180, 820]]),
 };
 
 /** A result from the table stays there when the screen turns: its Undo is in view, and nothing opens over the page. */
