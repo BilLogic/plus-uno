@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import PropTypes from 'prop-types';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
 import { ariaKeyshortcuts, registerShortcut } from '@ui-sdk/core/shortcuts';
-import { openOverlayCount, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
+import { openOverlayCount, useHeldOpen, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { useOverlayPresence } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
@@ -470,7 +470,7 @@ const Frame = ({
 
     /* ------------------------------------------------------------- panel */
 
-    const panelShown = panelOpen && panelState !== 'none';
+    const [panelShown] = useHeldOpen(panelOpen && panelState !== 'none', { inline: true });
     const panelPeekShown = hasPanel && panelPeek && !panelOpen && panelPeeking;
 
     const cancelPanelLeave = useCallback(() => {
@@ -580,7 +580,12 @@ const Frame = ({
     useEffect(() => {
         if (!panelShown) panelOpenedQuietlyRef.current = false;
     }, [panelShown]);
-    const panelInitialFocus = panelPeekShown || ((panelOpenedQuietlyRef.current || !panelTakesFocus) && panelState === 'docked') ? 'none' : 'auto';
+    // One that waited for an agent's question to be answered leaves the person where they are, unless it covers the Page.
+    const panelWaitedRef = useRef(false);
+    useEffect(() => {
+        if (!panelShown) panelWaitedRef.current = panelOpen;
+    }, [panelOpen, panelShown]);
+    const panelInitialFocus = panelPeekShown || (panelWaitedRef.current && !panelModal) || ((panelOpenedQuietlyRef.current || !panelTakesFocus) && panelState === 'docked') ? 'none' : 'auto';
 
     // Closing hands focus back to what opened it, or to the toggle that is left
     // if that opener left the page. ui-sdk only asks when focus was inside or lost.

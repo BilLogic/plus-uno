@@ -186,7 +186,7 @@ const PopupSelect = ({
                 autoHighlight="always"
                 query={query}
                 onQueryChange={(text, details) => setQuery(details.reason === 'input-change' ? text : '')}
-                open={isOpen}
+                open={layer.open}
                 onOpenChange={layer.onOpenChange}
                 onOpenChangeComplete={(next) => { if (!next) returnFocus(); }}
                 onValueChange={pick}
@@ -215,7 +215,7 @@ const PopupSelect = ({
             trigger={triggerNode}
             label={label}
             placement={placement}
-            open={isOpen}
+            open={layer.open}
             onOpenChange={setOpen}
             width="auto"
             container={container}
