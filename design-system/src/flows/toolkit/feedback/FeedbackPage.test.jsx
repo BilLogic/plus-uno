@@ -50,6 +50,7 @@ describe('FeedbackPageBody', () => {
             expect(ai).toHaveTextContent('3 of 8 sessions');
             expect(within(ai).getByRole('img', { name: 'Seen in 3 of 8 sessions this period' })).toBeInTheDocument();
             expect(ai).toHaveTextContent('AI');
+            expect(ai.querySelector('.plus-tag .fa-robot'), 'the AI is an agent').toBeInTheDocument();
             expect(within(ai).getByRole('img', { name: 'Approved by Sam R.' })).toBeInTheDocument();
 
             const supervisor = itemRow(FIRST_STEP);

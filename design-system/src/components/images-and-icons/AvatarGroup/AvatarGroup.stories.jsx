@@ -143,7 +143,7 @@ GroupTypes.play = async ({ canvasElement }) => {
     await expect(getComputedStyle(coach).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-accent-purple-subtler'));
 
     const agents = canvas.getByRole('group', { name: 'Agents' });
-    await expect(corner(within(agents).getByRole('button', { name: '+2, 2 more people' })), 'the +2 of a row of agents is square too').toBe(8);
+    await expect(corner(within(agents).getByRole('button', { name: '+2, 2 more' })), 'the +2 of a row of agents is square too').toBe(8);
 };
 
 /** The group's size and shape win over each avatar's own. */

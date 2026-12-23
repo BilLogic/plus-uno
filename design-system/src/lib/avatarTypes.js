@@ -10,4 +10,4 @@ export const AVATAR_TYPE_LOOKS = Object.freeze({
 });
 
 /** The three types: a person, an agent or a team. */
-export const AVATAR_TYPES = Object.keys(AVATAR_TYPE_LOOKS);
+export const AVATAR_TYPES = ['person', 'agent', 'team'];

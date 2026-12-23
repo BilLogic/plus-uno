@@ -46,13 +46,14 @@ export const AvatarGroup = ({
     const overflowShape = shape ?? (members.every((child) => shapeOf(child) === 'square') ? 'square' : 'circle');
 
     const count = hidden.length;
+    const people = hidden.every(({ props }) => (props.type ?? 'person') === 'person') && (count === 1 ? ' person' : ' people');
     const text = overflowLabel ? overflowLabel(count) : `+${count}`;
 
     const toggle = (
         <button
             type="button"
             className={`plus-avatar plus-avatar--${size} plus-avatar--${overflowShape} plus-avatar--gray plus-avatar--overflow`}
-            aria-label={`${text}, ${count} more ${count === 1 ? 'person' : 'people'}`}
+            aria-label={`${text}, ${count} more${people || ''}`}
         >
             <span className="plus-avatar__initials">{text}</span>
         </button>

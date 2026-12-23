@@ -5,14 +5,14 @@
  * centered while the picture in it is not. A canvas gives the glyph's own edges
  * around its baseline, and a stand-in for `::before` says where that baseline is.
  */
-import { glyphOf } from './drawn-glyph.js';
+import { glyphOf, standInStyle } from './drawn-glyph.js';
 
-/** `x` and `y`, in px: positive is right of, or below, the middle of `box`. `width` is how wide the drawing is. */
+/** `x` and `y`, in px: positive is right of, or below, the middle of `box`. */
 export const inkInBox = (el, box) => {
     const doc = el.ownerDocument;
     const icon = glyphOf(el);
     const text = icon || el.textContent;
-    const { font, fontFamily, fontSize, fontWeight, left, letterSpacing, lineHeight, position, scale, translate } = doc.defaultView
+    const { font, fontFamily, fontSize, fontWeight, scale } = doc.defaultView
         .getComputedStyle(el, icon ? '::before' : null);
     const drawnAt = (icon && parseFloat(scale)) || 1;
 
@@ -22,7 +22,7 @@ export const inkInBox = (el, box) => {
     const baseline = doc.createElement('span');
     Object.assign(baseline.style, { display: 'inline-block', width: '0', height: '0' });
     if (icon) {
-        Object.assign(standIn.style, { font: 'inherit', fontSize, left, letterSpacing, lineHeight, position, scale, translate });
+        Object.assign(standIn.style, standInStyle(el));
         el.style.setProperty('--fa', '""');
     }
     standIn.append(text, baseline);
@@ -41,6 +41,5 @@ export const inkInBox = (el, box) => {
     return {
         x: start + middle(-ink.actualBoundingBoxLeft, ink.actualBoundingBoxRight) * drawnAt - middle(frame.left, frame.right),
         y: line + middle(-ink.actualBoundingBoxAscent, ink.actualBoundingBoxDescent) * drawnAt - middle(frame.top, frame.bottom),
-        width: (ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight) * drawnAt,
     };
 };

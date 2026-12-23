@@ -350,6 +350,7 @@ export const TypesMatchAvatar = () => (
                 <Tag type={type} isSelected={false} data-testid={`${type}-selectable`}>Rosa Chen</Tag>
                 <Tag type={type} isSelected data-testid={`${type}-selected`}>Rosa Chen</Tag>
                 <Tag type={type} isRemovable data-testid={`${type}-removable`}>Rosa Chen</Tag>
+                <Tag type={type} isLoading data-testid={`${type}-saving`}>Rosa Chen</Tag>
                 <Tag type={type} disabled data-testid={`${type}-disabled`}>Rosa Chen</Tag>
                 <Tag type={type} avatar={<Icon name={AVATAR_TYPE_LOOKS[type].icon} />} data-testid={`${type}-icon`}>Rosa Chen</Tag>
                 <Tag type={type} maxWidth={80} data-testid={`${type}-long`}>Rosa Chen-Montgomery</Tag>
@@ -376,6 +377,9 @@ TypesMatchAvatar.play = async ({ canvasElement }) => {
                 await expect(ink, `${mode} ${type} ${id} ink`).toBe(avatar.color);
                 await expect(contrastRatio(ink, avatar.backgroundColor), `${mode} ${type} ${id} reads`).toBeGreaterThanOrEqual(4.5);
             }
+            const selectable = canvas.getByTestId(`${type}-selectable`);
+            await expect(whileForced(selectable, ':hover', 'backgroundColor', avatarOf(selectable)), `${mode} ${type} hovered fill`)
+                .toBe(avatar.backgroundColor);
             const locked = avatarOf(canvas.getByTestId(`${type}-disabled`));
             await expect(getComputedStyle(locked.querySelector('i') ?? locked.firstElementChild).color, `${mode} ${type} disabled ink`)
                 .toBe(tokenColor(canvasElement, '--ds-text-disabled'));
@@ -388,9 +392,10 @@ TypesMatchAvatar.play = async ({ canvasElement }) => {
             await expect(px(getComputedStyle(tag).height), `${type} ${id} is 20 tall`).toBe(20);
             await expect(gapsOf(tag), `${type} ${id}: an even 1`).toEqual({ left: 1, top: 1, bottom: 1 });
             const mark = inkInBox(box.querySelector('i') ?? box.firstElementChild, box);
-            await expect(Math.abs(mark.x), `${type} ${id} is centered across`).toBeLessThanOrEqual(0.5);
-            await expect(Math.abs(mark.y), `${type} ${id} is centered down`).toBeLessThanOrEqual(0.5);
+            await expect(Math.abs(mark.x), `${type} ${id} is centered across`).toBeLessThanOrEqual(0.25);
+            await expect(Math.abs(mark.y), `${type} ${id} is centered down`).toBeLessThanOrEqual(type === 'agent' ? 0.1 : 0.25);
         }
+        await expect(gapsOf(canvas.getByTestId(`${type}-saving`)), `${type} saving: an even 1`).toEqual({ left: 1, top: 1, bottom: 1 });
         await expect(avatarOf(canvas.getByTestId(`${type}-rest`)).textContent).toBe(type === 'agent' ? '' : 'R');
     }
     await expect(avatarOf(canvas.getByTestId('agent-rest')).querySelector('.fa-robot'), 'an agent is a robot').not.toBeNull();
@@ -684,7 +689,8 @@ export const AvatarFills = () => (
     <div style={row}>
         <Tag type="team" color="blue" data-testid="team-blue">Math team</Tag>
         <Tag type="person" color="teal" data-testid="person-teal">Rosa Chen</Tag>
-        <Tag type="team" data-testid="team-gray">Science team</Tag>
+        <Tag type="team" data-testid="team-unset">Science team</Tag>
+        <Tag type="team" color="gray" data-testid="team-gray">Art team</Tag>
         <TagContext.Provider value={{ disabled: true }}>
             <Tag type="person" avatar={PHOTO} data-testid="disabled-photo">Kai Brooks</Tag>
         </TagContext.Provider>
@@ -699,7 +705,9 @@ AvatarFills.play = async ({ canvasElement }) => {
         .toBe(tokenColor(canvasElement, '--ds-background-accent-blue-subtler'));
     await expect(fill('person-teal'), 'a teal person fills the teal subtler step')
         .toBe(tokenColor(canvasElement, '--ds-background-accent-teal-subtler'));
-    await expect(fill('team-gray'), 'a team with no color is teal')
+    await expect(fill('team-gray'), 'gray is a color like any other')
+        .toBe(tokenColor(canvasElement, '--ds-background-accent-gray-subtler'));
+    await expect(fill('team-unset'), 'a team with no color is teal')
         .toBe(tokenColor(canvasElement, '--ds-background-accent-teal-subtler'));
 
     // Disabled grays the tag, never the person: the photo shows as it is.

@@ -22,16 +22,21 @@ export const iconFonts = async (doc = document) => {
 
 const drawing = (icon) => icon.ownerDocument.defaultView.getComputedStyle(icon, '::before');
 
+/** The styles that make a stand-in draw what `::before` draws, where it draws it. */
+export const standInStyle = (icon) => {
+    const { fontSize, left, letterSpacing, lineHeight, position, scale, translate } = drawing(icon);
+    return { font: 'inherit', fontSize, left, letterSpacing, lineHeight, position, scale, translate };
+};
+
 /** The character an icon draws, or '' when it draws none. */
 export const glyphOf = (icon) => JSON.parse(drawing(icon).content.match(/"(?:[^"\\]|\\.)*"/)?.[0] ?? '""');
 
 /** The rectangle each icon's glyph is drawn in, as wide as the font draws it. All are placed before any is measured, so a page of icons lays out once. */
 export const drawnGlyphs = (icons) => {
     const standIns = icons.map((icon) => {
-        const { fontSize, left, letterSpacing, lineHeight, position, scale, translate } = drawing(icon);
         const el = icon.ownerDocument.createElement('span');
         el.textContent = glyphOf(icon);
-        Object.assign(el.style, { font: 'inherit', fontSize, left, letterSpacing, lineHeight, position, scale, translate });
+        Object.assign(el.style, standInStyle(icon));
         return { icon, el, style: icon.getAttribute('style') };
     });
     for (const { icon, el } of standIns) {

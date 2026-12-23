@@ -17,8 +17,6 @@ import { LINK_OUTDENT } from '../shared/linkOutdent.js';
 
 export const PART_PATTERNS = ['Empty', 'Overflow'];
 
-
-
 /**
  * Centers the All students link on the title's first line. The cell is one
  * title line tall (`1lh` of the card title), so a taller link centers on that

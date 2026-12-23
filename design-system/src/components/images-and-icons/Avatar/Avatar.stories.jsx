@@ -149,8 +149,8 @@ Types.play = async ({ canvasElement }) => {
         await expect(agent, 'the robot is decoration, the name is said').toHaveAccessibleName('Study coach');
         await expect(agent.textContent, 'no letters').toBe('');
         const robot = inkInBox(agent.querySelector('.fa-robot'), agent);
-        await expect(Math.abs(robot.x), `the robot is centered across at ${size}`).toBeLessThanOrEqual(0.25);
-        await expect(Math.abs(robot.y), `the robot is centered down at ${size}`).toBeLessThanOrEqual(0.5);
+        await expect(Math.abs(robot.x), `the robot is centered across at ${size}`).toBeLessThanOrEqual(0.1);
+        await expect(Math.abs(robot.y), `the robot is centered down at ${size}`).toBeLessThanOrEqual(0.1);
         await expect(canvas.getByTestId(`person-${size}`).textContent).toBe(size === 16 ? 'J' : 'JP');
         await expect(canvas.getByTestId(`team-${size}`).textContent).toBe(size === 16 ? 'M' : 'MT');
     }
@@ -210,7 +210,7 @@ export const Fallbacks = () => (
 
 /**
  * The picture covers the frame when it loads. When it fails, the initials
- * show; an agent shows its robot; with no name, a plain person glyph.
+ * show; an agent shows its robot; with no name, its type's icon.
  */
 Fallbacks.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);

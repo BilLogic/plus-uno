@@ -2,7 +2,7 @@ import React, { createContext, useContext, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Avatar, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
-import { AVATAR_TYPE_LOOKS, AVATAR_TYPES } from '../../../lib/avatarTypes';
+import { AVATAR_TYPE_LOOKS } from '../../../lib/avatarTypes';
 import { devWarn } from '../../../lib/devWarn';
 import CountTag from '../CountTag';
 import Tooltip from '../../messaging/Tooltip';
@@ -68,7 +68,7 @@ export const TAG_MATERIALS = ['bold', 'subtle'];
 export const TAG_MATERIAL_COLORS = ['brand', 'success', 'warning', 'danger', 'information', 'discovery'];
 
 /** The types that lead with a 16 avatar: a person, an agent or a team. */
-export const AVATAR_TAG_TYPES = AVATAR_TYPES;
+export const AVATAR_TAG_TYPES = ['person', 'agent', 'team'];
 
 /** What the tag names: a plain category, or one of the avatar types. */
 export const TAG_TYPES = ['plain', ...AVATAR_TAG_TYPES];
@@ -165,7 +165,6 @@ const AvatarSpinner = () => (
  */
 const TagAvatar = ({ type, avatar, label, isLoading }) => {
     const isNode = Boolean(avatar) && typeof avatar !== 'string';
-    const standIn = type === 'agent' ? <Icon name={AVATAR_TYPE_LOOKS.agent.icon} /> : initialOf(label);
 
     return (
         <Avatar
@@ -176,7 +175,11 @@ const TagAvatar = ({ type, avatar, label, isLoading }) => {
             {isLoading && <AvatarSpinner />}
             {!isLoading && (isNode
                 ? avatar
-                : <AvatarFallback className="plus-tag__initials">{standIn}</AvatarFallback>)}
+                : (
+                    <AvatarFallback className={type === 'agent' ? undefined : 'plus-tag__initials'}>
+                        {type === 'agent' ? <Icon name={AVATAR_TYPE_LOOKS.agent.icon} /> : initialOf(label)}
+                    </AvatarFallback>
+                ))}
         </Avatar>
     );
 };
@@ -188,7 +191,7 @@ const TagAgent = ({ state, actions, children, ...props }) => useAgentLayer({ nam
 export const Tag = ({
     text,
     children,
-    color = 'gray',
+    color,
     type = 'plain',
     avatar,
     trailingMetric,
@@ -223,9 +226,8 @@ export const Tag = ({
     const resolved = resolveTagKind({ href, isSelected, isRemovable });
     const hasAvatar = AVATAR_TAG_TYPES.includes(type);
     const look = AVATAR_TYPE_LOOKS[type];
-    const namedColor = TAG_COLORS.includes(color) ? color : 'gray';
-    // With no color of its own, an avatar takes its type's.
-    const resolvedColor = hasAvatar && namedColor === 'gray' ? look.color : namedColor;
+    // With no color set, an avatar takes its type's and a plain tag is gray.
+    const resolvedColor = TAG_COLORS.includes(color) ? color : look?.color ?? 'gray';
     if (!hasAvatar && avatar) {
         warn('`avatar` is only shown on type="person", "agent" or "team"; a plain tag has no avatar.');
     }
@@ -532,7 +534,7 @@ Tag.propTypes = {
     text: PropTypes.string,
     /** The label (takes precedence over `text`). */
     children: PropTypes.node,
-    /** A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. On an avatar type the border is neutral and the color fills the avatar; left gray, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team. */
+    /** A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team. */
     color: PropTypes.oneOf(TAG_COLORS),
     /** What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar. */
     type: PropTypes.oneOf(TAG_TYPES),

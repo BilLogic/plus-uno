@@ -5,7 +5,6 @@ import { Avatar, Fieldset, Heading, Select, Tile, Card } from '@/components';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS } from '../fixtures.js';
 
-
 export const STUDENTS_TITLE_ID = 'session-information-students';
 
 export const attendanceId = (studentId) => `session-information-attendance-${studentId}`;
