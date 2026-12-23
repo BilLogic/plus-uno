@@ -155,11 +155,15 @@
 }
 
 /*
- * Words about the whole chart, under the point's own line in the tooltip
- * (`CHART_NOTE_CLASS`). They wrap at the Tooltip component's width.
+ * Words about the whole chart, set apart under the point's own lines in the
+ * tooltip (`CHART_NOTE_CLASS`). `max-content` keeps Highcharts from squeezing
+ * them to the width of the lines above: they run to the Tooltip component's
+ * width, then wrap, and the box stays inside a narrow window.
  */
 .plus-chart-note {
     display: block;
-    max-inline-size: var(--tooltip-max-width);
+    inline-size: max-content;
+    max-inline-size: min(var(--tooltip-max-width), calc(100vw - 4 * var(--popup-pad)));
+    margin-block-start: var(--stack-md);
     white-space: normal;
 }

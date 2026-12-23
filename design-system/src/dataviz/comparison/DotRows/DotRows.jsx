@@ -22,7 +22,7 @@ const DotRows = ({ rows, note }) => (
                 const count = countOf(marks);
                 return (
                     <li key={index}>
-                        <Tooltip text={note ? <>{count}<br />{note}</> : count}>
+                        <Tooltip text={note ? <>{count}<span className="plus-dot-rows__note">{note}</span></> : count}>
                             <div className="plus-dot-rows__row" role="img" tabIndex={0} aria-label={`${name}, ${count}`}>
                                 <span className="plus-dot-rows__name">{name}</span>
                                 <span className="plus-dot-rows__dots">
