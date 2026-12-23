@@ -27,15 +27,21 @@ const changeShape = PropTypes.shape({ id: PropTypes.string.isRequired });
 
 const NOT_SET = 'Not set';
 
+/** What to do about a save that hangs. A reload shows what is saved, but would drop an open review or an Undo still waiting. */
+const whatNext = ({ isUndoHeld, heldBecause }) => {
+    if (isUndoHeld) return 'Keep this page open. Your Undo is waiting.';
+    return heldBecause ? 'Finish this review, then reload the page.' : 'Reload the page to see what’s saved.';
+};
+
 /**
  * Takes the agent's plan, and shows a save that failed after its review had
- * closed. Draw it once, in the Page of the Frame whose Panel has the list, for
+ * closed, or that has had no answer. Draw it once, in the Page of the Frame whose Panel has the list, for
  * as long as the page is open. Its elements sit at the end of the document,
  * because a Panel that floats puts the Page out of an agent's reach.
  */
 export const AgentReviewStatus = ({ review }) => {
     // How the list would open decides whether it can show beside what a person is typing.
-    const { panelRef, lost } = review;
+    const { panelRef, lost, unsure } = review;
     const panel = usePanelControl();
     useEffect(() => { panelRef.current = panel; }, [panelRef, panel]);
     const entry = useAgentLayer(
@@ -45,6 +51,7 @@ export const AgentReviewStatus = ({ review }) => {
                 isOpen: review.isReviewing,
                 isWaiting: review.isWaiting,
                 canUndo: review.canUndo,
+                leftOut: review.leftOut,
                 left: review.left.length,
                 saved: review.saved,
                 outOfDate: review.changes.filter((change) => change.state === 'outdated').length,
@@ -58,11 +65,18 @@ export const AgentReviewStatus = ({ review }) => {
         <>
             {entry}
             <div data-agent-hidden="">
-                {lost && (
-                    <FlagGroup aria-label="Changes that failed">
-                        <Flag appearance="error" title={lost} defaultExpanded actions={[{ text: 'Got it', onClick: review.dismissLost }]} onOpenChange={(open) => !open && review.dismissLost()}>
-                            The page shows what is saved. Make the change there.
-                        </Flag>
+                {(lost || unsure) && (
+                    <FlagGroup aria-label="Changes that did not save">
+                        {lost && (
+                            <Flag appearance="error" title={lost} defaultExpanded actions={[{ text: 'Got it', onClick: review.dismissLost }]} onOpenChange={(open) => !open && review.dismissLost()}>
+                                The page shows what is saved. Make the change there.
+                            </Flag>
+                        )}
+                        {unsure && (
+                            <Flag appearance="warning" title={unsure} defaultExpanded actions={[{ text: 'Got it', onClick: review.dismissUnsure }]} onOpenChange={(open) => !open && review.dismissUnsure()}>
+                                {[review.leftOutText, whatNext(review)].filter(Boolean).join(' ')}
+                            </Flag>
+                        )}
                     </FlagGroup>
                 )}
             </div>
