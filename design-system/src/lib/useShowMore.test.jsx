@@ -127,4 +127,20 @@ describe('useShowMore', () => {
         act(() => button.click());
         expect(button).toHaveFocus();
     });
+
+    it('leaves focus alone when it was nowhere before a press from code', () => {
+        render(<Toggling />);
+        act(() => screen.getByRole('button', { name: 'Show 5 more' }).click());
+        expect(said()).toEqual(['Showing 6 of 6 students']);
+        expect(document.body).toHaveFocus();
+    });
+
+    it('says nothing more when the list changes by itself after a press', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<Toggling />);
+        await user.click(screen.getByRole('button', { name: 'Show 5 more' }));
+        rerender(<Toggling names={NAMES.slice(0, 5)} />);
+        expect(screen.getAllByRole('listitem')).toHaveLength(5);
+        expect(said()).toEqual(['Showing 6 of 6 students']);
+    });
 });

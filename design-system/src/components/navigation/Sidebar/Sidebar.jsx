@@ -95,7 +95,7 @@ ItemWithTabs.propTypes = {
 
 /** The "Show n more" row under an item's first tabs, and its "Show less". */
 const MoreTabs = ({ open, onToggle, listId, more, shown, total }) => {
-    const { buttonRef, press } = useShowMore({ shown, total, noun: 'tabs', isExpanded: open });
+    const { buttonRef, press } = useShowMore({ shown, total, noun: 'tabs', open });
     return (
         <Collapsible
             render={<li />}

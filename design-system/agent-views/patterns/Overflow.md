@@ -92,7 +92,7 @@ A field answers a value longer than its room with one of four rules, chosen by w
 | `useShowMore` | What it is |
 | --- | --- |
 | `shown`, `total`, `noun` | Passed in: how many items show, how many the list holds, and what they are, in the plural. |
-| `isExpanded` | Passed in only when a press can open the list without changing how many items show. |
+| `open` | Passed in only when a press can open the list without changing how many items show. |
 | `press` | Wraps the handler that changes the list: `onClick={press(() => setExpanded(!expanded))}`. Items that load later are announced once they show. |
 | `buttonRef` | Goes on the Button's `ref`. |
 | `listRef` | Goes on the element whose children are the items. Needed only when the button goes away. |

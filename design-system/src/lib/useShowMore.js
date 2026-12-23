@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { announce } from '@ui-sdk/core';
+import { isFocusNowhere } from './personBusy';
 import { focusTargetIn } from './useFocusRecovery';
-
-const isFocusLost = () => !document.activeElement || document.activeElement === document.body;
 
 /**
  * The behavior behind a "Show n more" button and its "Show less". Each press
@@ -13,29 +12,31 @@ const isFocusLost = () => !document.activeElement || document.activeElement === 
  *     const { listRef, buttonRef, press } = useShowMore({ shown, total: students.length, noun: 'students' });
  *     <Button ref={buttonRef} onClick={press(() => setAll(!all))} … />
  *
- * Rows that arrive later, from a server, are said once they show.
+ * Rows that arrive later, from a server, are said once they show. The hook
+ * can't tell a load that failed from a slow one, so after a failure the next
+ * change to how many show is said, whatever made it.
  *
  * @param {object} options
  * @param {number} options.shown how many items show now
  * @param {number} options.total how many the list holds; with a filter on, how many match it
  * @param {string} options.noun what the items are, in the plural: a list that folds holds two or more
- * @param {boolean} [options.isExpanded] pass it when a press can open the list without changing how many items show
+ * @param {boolean} [options.open] pass it when a press can open the list without changing how many items show
  * @returns {{ listRef: React.RefObject<HTMLElement>, buttonRef: React.RefObject<HTMLElement>, press: (handler: Function) => Function }}
  *   `listRef` goes on the element whose children are the items; only a button that goes away needs it.
  *   `buttonRef` goes on the button, and `press` wraps the handler that changes the list.
  */
-export function useShowMore({ shown, total, noun, isExpanded }) {
+export function useShowMore({ shown, total, noun, open }) {
     const listRef = useRef(null);
     const buttonRef = useRef(null);
     // What the list was at the press, until the list answers it.
     const pressed = useRef(null);
 
-    // Before paint, so a dialog's own focus rule never sees the focus missing.
+    // A layout effect, so focus has its new place before the browser paints, for rows that load later too.
     useLayoutEffect(() => {
         const was = pressed.current;
-        if (!was || (was.shown === shown && was.isExpanded === isExpanded)) return;
+        if (!was || (was.shown === shown && was.open === open)) return;
         pressed.current = null;
-        if (isFocusLost()) {
+        if (isFocusNowhere()) {
             if (!buttonRef.current) {
                 const firstNew = [...(listRef.current?.children ?? [])].find((item) => !was.items.has(item));
                 focusTargetIn(firstNew)?.focus();
@@ -45,14 +46,14 @@ export function useShowMore({ shown, total, noun, isExpanded }) {
         }
         // After the focus move: a screen reader reads the item it lands on, then this.
         announce(`Showing ${shown} of ${total} ${noun}`);
-    }, [shown, total, noun, isExpanded]);
+    }, [shown, total, noun, open]);
 
     const press = (handler) => (...args) => {
         pressed.current = {
             shown,
-            isExpanded,
+            open,
             items: new Set(listRef.current?.children),
-            hadFocus: !isFocusLost(),
+            hadFocus: !isFocusNowhere(),
         };
         return handler?.(...args);
     };

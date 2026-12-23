@@ -265,7 +265,7 @@ A "…" that stands for hidden items, such as the breadcrumb middle, is a button
 </thead>
 <tbody>
 <tr><td>`shown`, `total`, `noun`</td><td>Passed in: how many items show, how many the list holds, and what they are, in the plural.</td></tr>
-<tr><td>`isExpanded`</td><td>Passed in only when a press can open the list without changing how many items show.</td></tr>
+<tr><td>`open`</td><td>Passed in only when a press can open the list without changing how many items show.</td></tr>
 <tr><td>`press`</td><td>Wraps the handler that changes the list: `onClick={press(() => setExpanded(!expanded))}`. Items that load later are announced once they show.</td></tr>
 <tr><td>`buttonRef`</td><td>Goes on the Button's `ref`.</td></tr>
 <tr><td>`listRef`</td><td>Goes on the element whose children are the items. Needed only when the button goes away.</td></tr>

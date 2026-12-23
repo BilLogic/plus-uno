@@ -15,12 +15,13 @@ export const listen = () => {
     const said = [];
     const observer = new MutationObserver((records) => {
         const regions = new Set(records
-            .filter((record) => record.addedNodes.length)
-            .map((record) => record.target.closest?.('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]')));
+            .filter(({ type, addedNodes }) => type === 'characterData' || addedNodes.length)
+            // Text changed in place is reported on the text node, which has no `closest`.
+            .map(({ target }) => (target.closest ? target : target.parentElement)?.closest('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"], [role="log"]')));
         regions.forEach((region) => {
             if (region?.textContent) said.push(region.textContent);
         });
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, characterData: true, subtree: true });
     return { said, stop: () => observer.disconnect() };
 };
