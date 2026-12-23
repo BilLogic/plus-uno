@@ -165,7 +165,8 @@ export const AnAgentIsRefused = {
     play: async ({ canvasElement }) => {
         const bench = benchIn(canvasElement);
         const agent = createAgent();
-        const here = () => agent.snapshot().filter((entry) => !entry.offPage);
+        // The two buttons around the group stay on.
+        const here = () => agent.snapshot().filter((entry) => !entry.offPage && !['Before', 'After'].includes(entry.label));
         for (const group of Object.keys(GROUPS)) {
             for (const name of [...Object.keys(FIELDS), ...Object.keys(CONTROLS)]) {
                 const at = `${name} in a ${group}`;
