@@ -2,6 +2,11 @@ import '@testing-library/jest-dom';
 import { configure } from '@testing-library/react';
 import { configure as configureStoryPlays } from 'storybook/test';
 
+// ui-sdk throws its warnings here instead of printing them, so a test fails on a
+// new one. What an app meant to happen, such as an action that failed, is a note
+// and never throws.
+globalThis.__UI_SDK_STRICT__ = true;
+
 // How long `findBy*` and `waitFor` keep looking before they fail. A page change
 // waits for the old page to fade out, and on a busy CI machine that can pass the
 // library's one second. It stays under Vitest's five seconds a test, so a real

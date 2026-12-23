@@ -3236,7 +3236,8 @@
           "react/field",
           "react/label",
           "react/listbox",
-          "react/popover"
+          "react/popover",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon"
@@ -4657,7 +4658,8 @@
           "react/color",
           "react/color-picker",
           "react/field",
-          "react/label"
+          "react/label",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -4851,6 +4853,7 @@
           "react/command",
           "react/field",
           "react/label",
+          "react/scroll-area",
           "react/shortcuts"
         ],
         "uses": [
@@ -5841,7 +5844,8 @@
           "react/field",
           "react/label",
           "react/popover",
-          "react/radio"
+          "react/radio",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -14006,6 +14010,7 @@
           "react/field",
           "react/label",
           "react/listbox",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
@@ -14843,6 +14848,7 @@
           "react/field",
           "react/file-input",
           "react/label",
+          "react/scroll-area",
           "react/trigger-menu"
         ],
         "uses": [
@@ -16732,7 +16738,8 @@
           "react/autocomplete",
           "react/field",
           "react/input",
-          "react/label"
+          "react/label",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon",
@@ -17974,6 +17981,7 @@
         "MultiRows",
         "OverflowWrap",
         "OverflowNowrap",
+        "OverflowNowrapDisabled",
         "OverflowTruncate",
         "Searchable",
         "Marker",
@@ -18048,6 +18056,7 @@
           "react/field",
           "react/label",
           "react/listbox",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
@@ -21900,6 +21909,7 @@
           "react/listbox",
           "react/popover",
           "react/primitive",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
@@ -22259,6 +22269,7 @@
           "core",
           "react/field",
           "react/label",
+          "react/scroll-area",
           "react/textarea"
         ],
         "uses": [
@@ -22673,7 +22684,8 @@
           "react/input",
           "react/label",
           "react/number-input",
-          "react/password-input"
+          "react/password-input",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -24065,6 +24077,7 @@
           "react/field",
           "react/label",
           "react/popover",
+          "react/scroll-area",
           "react/tree"
         ],
         "uses": [

@@ -450,7 +450,8 @@ const Select = ({
         </ClippedTooltip>
     ) : buildControl(null);
 
-    const tags = multi && hasValue ? (
+    const hasTags = multi && hasValue;
+    const tags = hasTags ? (
         <SelectTags
             displayMode={displayMode}
             values={current}
@@ -620,6 +621,10 @@ const Select = ({
                     ref={setFieldEl}
                     spacing={spacing}
                     grow={(multi && lineWrap) || readOnly}
+                    // Disabled, one row of tags holds nothing to Tab to, so the row itself is the tab stop that scrolls it.
+                    scrollingProps={disabled && hasTags && !lineWrap && !readOnly
+                        ? { role: 'group', 'aria-labelledby': props['aria-labelledby'] || labelId, 'aria-label': props['aria-label'] || comboName }
+                        : undefined}
                     disabled={disabled}
                     readOnly={readOnly}
                     {...tones.field}

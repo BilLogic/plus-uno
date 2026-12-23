@@ -279,6 +279,21 @@ export const OverflowNowrap = {
     },
 };
 
+/** Disabled, the row still scrolls, by the pointer or with the arrow keys once Tab reaches it, and it goes by the field's name. */
+export const OverflowNowrapDisabled = {
+    name: 'Overflow: nowrap, disabled',
+    render: () => <OverflowSet lineWrap={false} disabled />,
+    play: async ({ canvasElement }) => {
+        const row = await within(canvasElement).findByRole('group', { name: 'Many sites' });
+        await userEvent.tab();
+        await expect(row).toHaveFocus();
+        // One ring: the box's.
+        await expect(getComputedStyle(row).outlineStyle).toBe('none');
+        await expect(getComputedStyle(row.closest('.plus-field')).outlineStyle).toBe('solid');
+        await expect(boxOf(canvasElement, 'Many sites').getBoundingClientRect().height).toBe(40);
+    },
+};
+
 /** Truncate: one row with a "+n" count until the field is focused, then every tag. Pick it for dense forms and filter bars. */
 export const OverflowTruncate = {
     name: 'Overflow: truncate',
