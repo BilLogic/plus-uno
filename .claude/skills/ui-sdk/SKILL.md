@@ -33,7 +33,7 @@ underneath wherever it has the behavior. Take the first that fits:
    names it, and `npm run ds -- find "<need>"` finds it by words. From a ui-sdk
    component, § Use ours instead names it. Use it through its props.
    `npm run ds -- get <Name> --section behavior` says what it runs on; a few,
-   like `ProgressRing`, are written by hand.
+   like `Spinner`, are written by hand.
 2. **`@ui-sdk/react` has the component and PLUS doesn't.** Import it
    directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
    following the skill's `references/build-interface.md`.
@@ -96,7 +96,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `pagination` | `Pagination` | |
 | `password-input` | `TextField` | |
 | `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
-| `progress` | `ProgressBar` | |
+| `progress` | `ProgressBar`, `ProgressRing` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
 | `scroll-area` | `AiChat` | `ChoiceGrid`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `ScrollBar`, `StaticTable`, `Table`, `TreeTable` |
@@ -245,7 +245,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Move through pages of results | `Pagination` |
 | Open and close sections | `Accordion`, `Section` |
 | Follow steps | `ProgressTracker` |
-| See progress or an amount | `ProgressBar` |
+| See progress or an amount | `ProgressBar`; `ProgressRing` in an icon-sized slot |
 | Browse things that nest | `Tree`, `TreeTable` |
 | Sort, select or act on rows | `DynamicTable` |
 | Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |

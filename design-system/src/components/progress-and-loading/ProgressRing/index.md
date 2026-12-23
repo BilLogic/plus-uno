@@ -2,7 +2,7 @@
 
 # ProgressRing
 
-`ProgressRing` — a determinate ring for a known amount of progress in a small slot. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.
+`ProgressRing` — a determinate ring for a known amount of progress in a small slot, on ui-sdk's `progress`. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.
 
 **Import:** `import { ProgressRing } from '@/components';`
 
@@ -78,8 +78,8 @@ Don't: Default appearance lost against a brand-bold fill.
 
 ## Accessibility
 
-- **Announced as a determinate progressbar.** Renders `role="progressbar"` with
-  `aria-label` set from the required `label` prop, `aria-valuemin="0"`,
+- **Announced as a determinate progressbar.** ui-sdk's `progress` gives it
+  `role="progressbar"`, with `aria-label` from the required `label` prop, `aria-valuemin="0"`,
   `aria-valuemax="100"`, and `aria-valuenow` clamped to `0`–`100` together with
   the drawn arc.
 - **Name each ring distinctly in a list.** When several file rows upload at the
@@ -150,6 +150,10 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skelet
 **`appearance`** — `default` · `inverse`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
+
+## Behavior
+
+ui-sdk: `react/progress`.
 
 ## Tokens touched
 
