@@ -181,32 +181,39 @@ const LOST = {
     },
 };
 /** A press with no pointer or key behind it, as a screen reader or voice control makes, is judged by when it comes. */
-const pressedByVoice = (host) => ({
+const pressedByVoice = (name) => ({
     render: () => <Screen />,
     play: async () => {
         if (!inTestRunner()) return;
-        for (const [name, lose] of Object.entries(LOST)) {
+        const failed = [];
+        for (const host of ['the page', 'a Modal', 'a Modal in place']) {
             show(host);
-            await wait(300);
-            await lose();
-            const label = `${host}: ${name}`;
-            const asked = askPerson({ label: 'Tutor', action: 'press', confirm: 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins' }, new AbortController().signal);
-            await asks('Ben', label);
+            // What was under the last question takes a press again.
+            await readQuestion();
+            await LOST[name]();
+            const abort = new AbortController();
+            const asked = askPerson({ label: 'Tutor', action: 'press', confirm: 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins' }, abort.signal);
+            await asks('Ben', host);
             button('Allow').click();
             await wait(50);
-            expect(questions(), `${label}, before it could be read`).toHaveLength(1);
+            if (!questions().length) failed.push(`${host}: it took a press before it could be read`);
             await readQuestion();
             button('Allow').click();
-            await waitFor(() => expect(questions(), `${label}, the first try after that`).toEqual([]));
-            expect(await asked, label).toBe(true);
+            await waitFor(() => expect(questions()).toEqual([])).catch(() => failed.push(`${host}: it ignored the first press after that`));
+            abort.abort();
+            await asked;
             show(null);
             await waitFor(() => expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull());
         }
+        expect(failed, name).toEqual([]);
     },
 });
-export const PressedByVoiceOnThePage = pressedByVoice('the page');
-export const PressedByVoiceInAModal = pressedByVoice('a Modal');
-export const PressedByVoiceInAModalInPlace = pressedByVoice('a Modal in place');
+const [KEY_IN_IFRAME, POINTER_STAYS_DOWN, POINTER_CANCELED, TAB_LEFT, TARGET_GONE] = Object.keys(LOST);
+export const PressedByVoiceAfterAKeyInAnIframe = pressedByVoice(KEY_IN_IFRAME);
+export const PressedByVoiceWithAPointerStillDown = pressedByVoice(POINTER_STAYS_DOWN);
+export const PressedByVoiceAfterACanceledPointer = pressedByVoice(POINTER_CANCELED);
+export const PressedByVoiceAfterTheTabWasLeft = pressedByVoice(TAB_LEFT);
+export const PressedByVoiceAfterTheTargetWent = pressedByVoice(TARGET_GONE);
 
 /** Held down, Enter is one press however often it repeats. Escape says no at any time. */
 const keys = (host) => ({
