@@ -92,6 +92,18 @@ export default {
 /** Walks beyond a drawn board: run as tests, left out of the Storybook sidebar. */
 const TEST = ['!dev'];
 
+/** A phone shows two days of the Calendar at once, so an open slot on another day waits a sideways scroll in its own box. The same slot is in Open to you, whole. */
+const OTHER_DAY_ON_A_PHONE = {
+    redline: {
+        accept: [{
+            rule: 'page-fits',
+            label: 'Take session, Lincoln Middle, Fri, Nov 20',
+            widths: [375, 320],
+            reason: 'The Calendar scrolls sideways in its own box on a phone. The same Take session is whole on screen in Open to you, above it.',
+        }],
+    },
+};
+
 const table = (canvas, name) => canvas.getByRole('table', { name });
 
 /** The body rows of a table, top to bottom. */
@@ -1344,6 +1356,7 @@ export const ScheduleCalendarMax = calendarStory({
  */
 export const CalendarWalk = calendarStory({
     name: 'Test: the Calendar, a week at a time, and a fill-in taken from it',
+    parameters: OTHER_DAY_ON_A_PHONE,
     tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
@@ -1420,6 +1433,7 @@ export const TestBlocksFitTight = {
  */
 export const TestBlockIsOneTarget = calendarStory({
     name: 'Test: a click anywhere on a block does its action',
+    parameters: OTHER_DAY_ON_A_PHONE,
     tags: [...TEST, 'measures-layout'],
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);

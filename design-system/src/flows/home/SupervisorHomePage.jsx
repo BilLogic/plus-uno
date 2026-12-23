@@ -16,6 +16,7 @@ import {
     PanelOverlay,
 } from '@/components';
 import { SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
+import { useWindowNarrow } from '@/lib/pageWidth';
 import { formatHour } from '../shared/sessionTimes.js';
 
 import {
@@ -106,6 +107,7 @@ export const SupervisorHomePageBody = ({
     const callOffsStatus = isCallOffsControlled ? callOffsStatusProp : internalCallOffsStatus;
 
     const isLoading = statusProp === 'loading';
+    const isNarrow = useWindowNarrow();
 
     const handleRetry = () => {
         if (!isCallOffsControlled) {
@@ -353,8 +355,8 @@ export const SupervisorHomePageBody = ({
                     >
                         {isLoading ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 'var(--inline-md)' }}>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', ...(isNarrow && { flexWrap: 'wrap', gap: 'var(--inline-md)' }) }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minInlineSize: isNarrow ? 0 : undefined }}>
                                         <Skeleton shape="text" width="var(--width-1400)" height="var(--control-lg)" />
                                         <Skeleton shape="text" width="var(--width-3000)" height="var(--control-sm)" />
                                     </div>

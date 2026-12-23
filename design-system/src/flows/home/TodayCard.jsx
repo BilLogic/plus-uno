@@ -792,10 +792,10 @@ export const Next5DaysCard = ({
                 {/* 5-day grid */}
                 <div
                     style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(5, 1fr)',
+                        display: 'flex',
+                        flexWrap: 'wrap',
                         gap: 'var(--inline-sm)',
-                        alignItems: 'start',
+                        alignItems: 'flex-start',
                     }}
                 >
                     {nextDays.map((tile) => {
@@ -815,6 +815,7 @@ export const Next5DaysCard = ({
                                     data-testid={isToday ? 'day-tile-today' : `day-tile-${tile.day.toLowerCase().replace(/\s+/g, '-')}`}
                                     data-today={isToday ? 'true' : undefined}
                                     style={{
+                                        flex: '1 1 0',
                                         display: 'flex',
                                         flexDirection: 'column',
                                         alignItems: 'center',

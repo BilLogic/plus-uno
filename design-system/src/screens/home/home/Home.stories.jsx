@@ -1350,6 +1350,15 @@ export const TestFitsPhone = {
             canvas.getByRole('button', { name: /^Open session/ }),
             canvas.getAllByRole('button', { name: /^Write reflection/ })[0],
         ]);
+        if (!window.__vitest_browser__) return;
+        await withTestViewport(320, 812, async () => {
+            const days = canvas.getAllByTestId(/^day-tile-/);
+            await expect(days, 'five days').toHaveLength(5);
+            const card = days[0].closest('.plus-container-card').getBoundingClientRect();
+            for (const day of days) {
+                await expect(day.getBoundingClientRect().right, `"${day.getAttribute('aria-label')}" is inside its card`).toBeLessThanOrEqual(card.right);
+            }
+        });
     },
 };
 
