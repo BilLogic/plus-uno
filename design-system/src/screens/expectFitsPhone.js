@@ -1,5 +1,6 @@
 import { expect, waitFor } from 'storybook/test';
 
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /** The widths a page keeps its basics at: a phone, and the narrowest one. */
@@ -18,6 +19,8 @@ export const expectFitsPhone = async (canvasElement, actions) => {
     for (const width of PHONES) {
         await withTestViewport(width, 812, async () => {
             const page = canvasElement.querySelector('.plus-frame__surface');
+            // A docked Sidebar slides away at the new width and carries the page with it.
+            await settleAnimations(page.closest('.plus-frame'));
             await waitFor(() => expect(page.scrollWidth, `the page scrolls sideways at ${width}`).toBeLessThanOrEqual(page.clientWidth));
             for (const action of actions()) {
                 action.scrollIntoView({ block: 'center', inline: 'nearest' });
