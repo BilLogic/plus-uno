@@ -22,7 +22,6 @@ const HISTORY = [
   'scripts/figma-component-snapshot.json',
   'scripts/baselines/figma-node-types.json',
   'design-system/figma/node-types.json',
-  'design-system/figma/registry-audit.md',
 ];
 
 const trackedFiles = () =>

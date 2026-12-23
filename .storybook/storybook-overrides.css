@@ -289,11 +289,30 @@ body,
     display: inline !important;
 }
 
+/* A name in a table stays whole: the table scrolls in its box instead of breaking "className" in three. */
+.sbdocs .sb-ds-agent-view__table :not(pre) > code {
+    overflow-wrap: break-word;
+}
+
+@media (max-width: 767px) {
+    .sbdocs .sb-ds-doc-table-wrap :not(pre) > code {
+        overflow-wrap: break-word;
+    }
+}
+
 /* A wide block (a swatch row, a table) scrolls inside its own box. */
 .sbdocs .sb-docs-scroll {
     position: relative;
     max-width: 100%;
     overflow-x: auto;
+}
+
+/* On a phone a part wider than the page scrolls in its own box, from its start edge. */
+@media (max-width: 767px) {
+    .sbdocs .sb-ds-part-figure {
+        min-inline-size: 0;
+        overflow-x: auto !important;
+    }
 }
 
 /* A token name wraps inside its swatch cell instead of spilling out of it. */
@@ -1102,18 +1121,22 @@ html[data-color-mode="dark"] .docs-story {
     color: var(--ds-text);
 }
 
-/* The "All props" fold under a playground: closed by default, a summary line the page's prose size. */
-.sbdocs .sb-ds-docs-all-props {
-    margin-block-start: var(--stack-md);
+/* A fold (DocsFold): its button, then what it holds. "Show all props" sits under its playground. */
+.sb-ds-docs-fold {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--stack-md);
+    min-inline-size: 0;
 }
 
-.sbdocs .sb-ds-docs-all-props > summary {
-    font: var(--body-lg);
-    letter-spacing: var(--body-lg-tracking);
-    font-weight: var(--type-weight-medium);
-    color: var(--ds-text);
-    cursor: pointer;
-    margin-block-end: var(--stack-sm);
+.sb-ds-docs-fold__body {
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.sbdocs .sb-ds-docs-all-props {
+    margin-block-start: var(--stack-md);
 }
 
 .sbdocs .sb-ds-docs-props .docblock-argstable {

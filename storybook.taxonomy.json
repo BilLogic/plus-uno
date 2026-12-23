@@ -262,9 +262,7 @@
           "Choreography",
           "Transitions",
           "Library",
-          "Playground",
-          "Stage never blank",
-          "Engine speed"
+          "Playground"
         ],
         "Sound",
         [
@@ -294,31 +292,11 @@
         "Overview",
         "Frame",
         "Page",
-        [
-          "Page",
-          "Page header"
-        ],
         "Section",
-        [
-          "Section"
-        ],
         "Card",
         "Modal",
-        [
-          "Modal",
-          "Dialog"
-        ],
         "Panel",
-        [
-          "Panel"
-        ],
-        "Popup",
-        [
-          "Popup",
-          "Popup component",
-          "Dismissal",
-          "Behavior"
-        ]
+        "Popup"
       ],
       "Buttons",
       [
@@ -457,13 +435,6 @@
         "Heading",
         "Sortable list",
         "Table",
-        [
-          "Table",
-          "Static table",
-          "Dynamic table",
-          "Tree table",
-          "Table shell"
-        ],
         "Tree",
         "Timeline",
         "Waterfall"
@@ -514,7 +485,6 @@
       [
         "Button",
         "Icon",
-        "Illustration",
         "Generative border",
         "Prompt input",
         "Prompt starters",
@@ -537,6 +507,8 @@
     ],
     "Data visualizations",
     [
+      "Overview",
+      "Foundations",
       "Color",
       "Comparison",
       "Correlation",
@@ -648,7 +620,6 @@
           "Feedback streak",
           "*"
         ],
-        "Shared parts",
         "*"
       ],
       "Admin",
