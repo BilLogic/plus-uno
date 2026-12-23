@@ -169,7 +169,7 @@ describe('AddTutorsModal', () => {
             );
 
             // Danger SectionMessage
-            const alert = screen.getByRole('alert');
+            const alert = within(screen.getByRole('dialog')).getByRole('alert');
             expect(within(alert).getByText('Tutor wasn’t added')).toBeInTheDocument();
             expect(within(alert).getByText('Your entries are kept. Check your connection, then Try again.')).toBeInTheDocument();
 

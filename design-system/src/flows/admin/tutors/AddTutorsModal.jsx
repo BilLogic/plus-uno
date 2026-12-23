@@ -29,7 +29,6 @@ import {
     SAMPLE_DUPLICATE_TUTOR,
     getAssignedSupervisor,
 } from './fixtures.js';
-import { OverFrame } from '../../shared/FrameOverlay.jsx';
 
 const UNIVERSITY_SELECT_OPTIONS = [
     { label: 'Carnegie Mellon', value: 'Carnegie Mellon' },
@@ -63,6 +62,7 @@ export default function AddTutorsModal({
     onImport,
     onOpenTutor,
     onDownloadTemplate,
+    pageFlags = [],
 }) {
     const id = useId();
 
@@ -134,23 +134,23 @@ export default function AddTutorsModal({
     const handleDownloadTemplateClick = () => {
         onDownloadTemplate?.();
         setFlags((prev) => [
-            ...prev,
             {
                 id: `template-${Date.now()}`,
                 title: 'Downloaded CSV template',
                 description: 'plus-tutors-template.csv',
             },
+            ...prev,
         ]);
     };
 
     const handleDownloadAttentionRows = () => {
         setFlags((prev) => [
-            ...prev,
             {
                 id: `errors-${Date.now()}`,
                 title: `Downloaded ${attentionRows.length} ${attentionRows.length === 1 ? 'row that needs' : 'rows that need'} attention`,
                 description: 'fall-2026-tutors-errors.csv',
             },
+            ...prev,
         ]);
     };
 
@@ -228,17 +228,6 @@ export default function AddTutorsModal({
     // Individual Tab Content
     const renderIndividualTab = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
-            {flags.length > 0 && (
-                <OverFrame>
-                    <FlagGroup
-                        position="top-end"
-                        containerPosition="absolute"
-                        flags={flags}
-                        onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
-                    />
-                </OverFrame>
-            )}
-
             {isFailed && (
                 <SectionMessage appearance="danger" title="Tutor wasn’t added" dismissible={false}>
                     Your entries are kept. Check your connection, then Try again.
@@ -333,17 +322,6 @@ export default function AddTutorsModal({
     // Multiple Tab Content
     const renderMultipleTab = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
-            {flags.length > 0 && (
-                <OverFrame>
-                    <FlagGroup
-                        position="top-end"
-                        containerPosition="absolute"
-                        flags={flags}
-                        onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
-                    />
-                </OverFrame>
-            )}
-
             {step === 'upload' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
@@ -605,6 +583,11 @@ export default function AddTutorsModal({
                     {renderMultipleTab()}
                 </Tabs.Panel>
             </Tabs>
+            {/* In the pop-up, so Tab reaches the Flags and focus comes back here; held to the screen, so it never cuts them off. */}
+            <FlagGroup
+                flags={[...flags, ...pageFlags]}
+                onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
+            />
         </Modal>
     );
 }
@@ -631,4 +614,6 @@ AddTutorsModal.propTypes = {
     onImport: PropTypes.func,
     onOpenTutor: PropTypes.func,
     onDownloadTemplate: PropTypes.func,
+    /** The page's own Flags, newest first, which the pop-up shows under its own while it is open. */
+    pageFlags: PropTypes.arrayOf(PropTypes.object),
 };

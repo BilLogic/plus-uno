@@ -39,7 +39,6 @@ export const NO_HISTORY = [{ date: 'Sep 14', what: 'No call-offs before this one
  * - `noLead`: the session has no lead without this tutor; `fillIn` is the tutor
  *   signed up who has led before, and `startsIn` how soon the session starts.
  * - `staffing`: the seats in words, for the Panel, which adds the lead when `noLead`.
- * - `filledBy`: a fill-in already took the seat.
  * - `isMine`: one of Sam's own tutors.
  */
 export const CALL_OFFS = [
@@ -79,7 +78,6 @@ export const CALL_OFFS = [
         reason: 'Family emergency.',
         asked: '9:05 AM',
         staffing: '4 of 4 · Leah Park fills in',
-        filledBy: 'Leah Park',
         isMine: true,
         history: [{ date: 'Oct 22', what: 'Called off 10 hours before · Unexcused' }],
     },

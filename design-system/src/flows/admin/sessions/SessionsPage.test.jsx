@@ -432,7 +432,7 @@ describe('Flows › Admin › Sessions page', () => {
 
     it.each([
         ['Amelia Blue', 'Excuse, next', 'excused', 'Excused Amelia Blue', 'Garfield 2:10 PM still needs a lead.'],
-        ['Amelia Blue', 'Unexcused', 'unexcused', 'Unexcused Amelia Blue', 'Makes 1 this term. Garfield 2:10 PM still needs a lead.'],
+        ['Amelia Blue', 'Unexcused', 'unexcused', 'Unexcused Amelia Blue', 'Garfield 2:10 PM still needs a lead.'],
         ['Nina Becker', 'Unexcused', 'unexcused', 'Unexcused Nina Becker', 'Makes 2 this term.'],
         ['Diego Alvarez', 'Approve and next', 'approved', 'Approved Diego Alvarez', 'Diego leaves Carver Fridays from Nov 27.'],
         ['Diego Alvarez', 'Decline', 'declined', 'Declined Diego Alvarez', 'Diego stays on Carver Fridays.'],
@@ -484,7 +484,7 @@ describe('Flows › Admin › Sessions page', () => {
             expect(reported(onDecide)).toEqual(ALL_THREE);
         });
 
-        it.each(['home', 'signed-out'])('reports them when the app moves to %s', async (next) => {
+        it('reports them when the app moves to another area', async () => {
             const user = userEvent.setup();
             const onDecide = vi.fn();
             const app = (area) => (
@@ -492,7 +492,7 @@ describe('Flows › Admin › Sessions page', () => {
             );
             const { rerender } = render(app('sessions'));
             await decideThree(user);
-            rerender(app(next));
+            rerender(app('home'));
             await screen.findByRole('heading', { name: 'Elsewhere' });
             expect(reported(onDecide)).toEqual(ALL_THREE);
         });

@@ -9,7 +9,6 @@ import {
     DynamicTable,
     EmptyState,
     FilterButton,
-    Flag,
     FlagGroup,
     FooterActions,
     Icon,
@@ -136,6 +135,14 @@ const seatsLine = (seats) => {
     return seats === 1 ? '1 weekly seat goes to a fill-in.' : `${seats} weekly seats go to fill-ins.`;
 };
 
+/** The same results with the ones that just arrived ahead of the ones already there. */
+const useNewestFirst = (results) => {
+    const [seen, setSeen] = useState([]);
+    const ordered = [...results.filter((result) => !seen.includes(result)), ...seen.filter((result) => results.includes(result))];
+    if (ordered.length !== seen.length || ordered.some((result, index) => result !== seen[index])) setSeen(ordered);
+    return ordered;
+};
+
 const getRemindFlagDescription = (result, tutorsList) => {
     const { status, tutorIds = [] } = result;
     const isSuccess = status === 'sent';
@@ -229,8 +236,55 @@ export const TutorsPageBody = ({
     const [internalAddResult, setInternalAddResult] = useState(null);
     const addResult = addResultProp !== undefined ? addResultProp : internalAddResult;
 
+    const results = useNewestFirst([
+        addResult?.status && addResult,
+        remindResult?.status && remindResult,
+        removeResult,
+    ].filter(Boolean));
+    // Add tutors draws these again over itself, and the page again as it closes. They are heard once.
+    const [heard, setHeard] = useState([]);
+    const flagFor = (result) => {
+        if (result === removeResult) {
+            return {
+                id: 'tutors-remove-flag',
+                icon: <Icon name="circle-check" color="success" />,
+                title: `Removed ${removeResult.name}`,
+                description: seatsLine(removeResult.seats),
+                onDismiss: (_id, details) => onDismissRemoveResult?.(details),
+            };
+        }
+        if (result === remindResult) {
+            const isSent = remindResult.status === 'sent';
+            return {
+                id: 'tutors-remind-flag',
+                icon: isSent ? <Icon name="circle-check" color="success" /> : <Icon name="triangle-exclamation" color="danger" />,
+                title: isSent ? 'Reminder sent' : 'Reminder didn’t send',
+                description: getRemindFlagDescription(remindResult, tutors),
+                // A failure stays until it is dismissed; good news closes itself.
+                autohide: isSent,
+                onDismiss: (_id, details) => onDismissRemindResult?.(details),
+            };
+        }
+        return {
+            id: 'tutors-add-flag',
+            icon: <Icon name="circle-check" color="success" />,
+            title: addResult.title,
+            description: addResult.body,
+            autohide: false,
+            actions: addResult.type === 'multiple' && (addResult.skippedCount ?? 0) > 0
+                ? [{ text: 'Download skipped rows', onClick: () => { onDownloadSkippedRows?.(); } }]
+                : undefined,
+            onDismiss: () => {
+                setInternalAddResult(null);
+                onDismissAddResult?.();
+            },
+        };
+    };
+    const pageFlags = results.map((result) => ({ ...flagFor(result), sound: heard.includes(result) ? false : undefined }));
+
     const handleOpenAddTutors = () => {
         onAddTutors?.();
+        setHeard(results);
         setAddTutorsModal((prev) => ({ ...prev, open: true }));
     };
 
@@ -888,68 +942,10 @@ export const TutorsPageBody = ({
                         </Section>
                     </Page>
             </div>
-            {(removeResult || remindResult?.status || addResult?.status) && (
+            {/* While Add tutors is open its own group shows these, so there is one stack and Tab reaches all of it. */}
+            {!isAddTutorsOpen && (
                 <OverFrame>
-                    <FlagGroup position="top-end" containerPosition="absolute">
-                        {removeResult && (
-                            <Flag
-                                id="tutors-remove-flag"
-                                appearance="normal"
-                                icon={<Icon name="circle-check" color="success" />}
-                                title={`Removed ${removeResult.name}`}
-                                onOpenChange={(open, details) => !open && onDismissRemoveResult?.(details)}
-                            >
-                                {seatsLine(removeResult.seats)}
-                            </Flag>
-                        )}
-                        {remindResult?.status && (
-                            <Flag
-                                id="tutors-remind-flag"
-                                appearance="normal"
-                                icon={
-                                    remindResult.status === 'sent' ? (
-                                        <Icon name="circle-check" color="success" />
-                                    ) : (
-                                        <Icon name="triangle-exclamation" color="danger" />
-                                    )
-                                }
-                                title={remindResult.status === 'sent' ? 'Reminder sent' : 'Reminder didn’t send'}
-                                // A failure stays until it is dismissed; good news closes itself.
-                                autohide={remindResult.status === 'sent'}
-                                onOpenChange={(open, details) => !open && onDismissRemindResult?.(details)}
-                            >
-                                {getRemindFlagDescription(remindResult, tutors)}
-                            </Flag>
-                        )}
-                        {addResult?.status && (
-                            <Flag
-                                id="tutors-add-flag"
-                                appearance="normal"
-                                icon={<Icon name="circle-check" color="success" />}
-                                title={addResult.title}
-                                autohide={false}
-                                actions={
-                                    addResult.type === 'multiple' && (addResult.skippedCount ?? 0) > 0
-                                        ? [
-                                            {
-                                                text: 'Download skipped rows',
-                                                onClick: () => {
-                                                    onDownloadSkippedRows?.();
-                                                },
-                                            },
-                                        ]
-                                        : undefined
-                                }
-                                onOpenChange={(open) => {
-                                    if (open) return;
-                                    setInternalAddResult(null);
-                                    onDismissAddResult?.();
-                                }}
-                            >
-                                {addResult.body}
-                            </Flag>
-                        )}
-                    </FlagGroup>
+                    <FlagGroup position="top-end" containerPosition="absolute" flags={pageFlags} />
                 </OverFrame>
             )}
             {isExportModalOpen && (
@@ -991,6 +987,7 @@ export const TutorsPageBody = ({
                         onImport={handleImportTutorsSuccess}
                         onOpenTutor={onOpenTutor}
                         onDownloadTemplate={onDownloadTemplate}
+                        pageFlags={pageFlags}
                     />
                 </OverFrame>
             )}

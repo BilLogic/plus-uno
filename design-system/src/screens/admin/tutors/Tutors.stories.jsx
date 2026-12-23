@@ -1,7 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
@@ -519,6 +519,60 @@ export const TestDownloadFlagOnAPhone = {
         await canvas.findByText('Downloaded CSV template');
         await expectFlagInWindow(() => canvas.getByText('Downloaded CSV template'));
         await userEvent.click(canvas.getByRole('button', { name: 'Dismiss flag' }));
+        await waitFor(() => expect(canvas.queryByText('Downloaded CSV template')).toBeNull());
+        await expect(canvas.getByRole('dialog', { name: 'Add a new tutor' })).toBeInTheDocument();
+
+        // By keyboard: Tab goes round the pop-up and the Flag, and closing the Flag stays in the pop-up.
+        if (navigator.userAgent.includes('jsdom') || !inTestRunner()) return;
+        const download = dialog.getByRole('button', { name: /Download template/ });
+        for (const close of ['Escape', 'Enter']) {
+            await userEvent.click(download);
+            const dismiss = await canvas.findByRole('button', { name: 'Dismiss flag' });
+            for (let i = 0; i < 12 && document.activeElement !== dismiss; i += 1) await pressKey('Tab');
+            await expect(dismiss, 'Tab reaches the Flag’s Dismiss').toHaveFocus();
+            await pressKey(close);
+            await waitFor(() => expect(canvas.queryByText('Downloaded CSV template')).toBeNull());
+            const popUp = canvas.getByRole('dialog', { name: 'Add a new tutor' });
+            await expect(popUp.contains(document.activeElement), `focus is in the pop-up after ${close}`).toBe(true);
+        }
+    },
+};
+
+/** A download from Add tutors stacks its Flag over the one the last import left, and both can be read and closed. */
+export const TestDownloadFlagStacks = {
+    name: 'Test: a download’s Flag stacks over the import’s',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        addResult: {
+            type: 'multiple',
+            status: 'success',
+            title: '21 tutors added, 3 rows skipped',
+            body: 'Download the 3 skipped rows to fix and import them again.',
+            addedCount: 21,
+            skippedCount: 3,
+        },
+        onDismissAddResult: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByText('21 tutors added, 3 rows skipped');
+        await userEvent.click(canvas.getByRole('button', { name: 'Add tutors' }));
+        const dialog = within(await canvas.findByRole('dialog', { name: 'Add a new tutor' }));
+        await userEvent.click(dialog.getByRole('tab', { name: 'Multiple tutors' }));
+        await userEvent.click(dialog.getByRole('button', { name: /Download template/ }));
+        await canvas.findByText('Downloaded CSV template');
+        const flagOf = (title) => canvas.getByText(title).closest('.plus-flag');
+        const titles = () => [...canvasElement.querySelectorAll('.plus-flag-title')].map((title) => title.textContent);
+        await waitFor(() => expect(titles()).toEqual(['Downloaded CSV template', '21 tutors added, 3 rows skipped']));
+        const SIZES = [[1440, 900], [375, 740]];
+        await expectFlagInWindow(() => canvas.getByText('Downloaded CSV template'), SIZES);
+        await expectFlagInWindow(() => canvas.getByText('21 tutors added, 3 rows skipped'), SIZES);
+        await userEvent.click(within(flagOf('21 tutors added, 3 rows skipped')).getByRole('button', { name: 'Dismiss flag' }));
+        await expect(args.onDismissAddResult).toHaveBeenCalledTimes(1);
+        await userEvent.click(within(flagOf('Downloaded CSV template')).getByRole('button', { name: 'Dismiss flag' }));
         await waitFor(() => expect(canvas.queryByText('Downloaded CSV template')).toBeNull());
         await expect(canvas.getByRole('dialog', { name: 'Add a new tutor' })).toBeInTheDocument();
     },

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 
 import { useFlagQueue } from '@/components';
+import { reportFailure } from '@/lib/reportFailure';
 
 /**
  * Decisions a person can still take back, each waiting with its own Flag.
@@ -14,6 +15,13 @@ import { useFlagQueue } from '@/components';
  * waiting, in the order they were made. While `isHeld` (a Modal covers the
  * Flags, Undo with them), a Flag whose time ends waits, and is sent once the
  * hold ends.
+ *
+ * A send that fails, by throwing or by its promise, is reported to the page's
+ * error handling and never stops the others. The person is told nothing yet.
+ *
+ * A send can start as the tab closes, when the browser drops an ordinary
+ * request: `onCommit` has to use `navigator.sendBeacon`, or `fetch` with
+ * `keepalive: true`.
  *
  * @param {{ onCommit?: (decision: object) => void, onUndo?: (decision: object) => void, isHeld?: boolean }} options
  * @returns {{ waiting: { id: string, decision: object }[], add: (decision: object) => string, commit: (id: string) => void, undo: (id: string) => void }}
@@ -40,7 +48,12 @@ export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
 
     const send = (id) => {
         const decision = take(id);
-        if (decision) latest.current.onCommit?.(decision);
+        if (!decision) return;
+        try {
+            reportFailure(latest.current.onCommit)?.(decision);
+        } catch {
+            // Reported already. One that fails must not keep the rest from being sent.
+        }
     };
 
     const add = (decision) => {

@@ -165,14 +165,14 @@ export const decisionFlag = (request, outcome, leadMade) => {
     const first = firstNameOf(request.name);
     const weeklySeat = `${request.schoolShort} ${weekdaysOf(request)}`;
     const session = `${request.schoolShort} ${timeOf(request)}`;
-    const lines = {
-        excused: [],
-        unexcused: [`Makes ${request.unexcused + 1} this term.`],
-        approved: [`${first} leaves ${weeklySeat} from ${request.startsFrom}.`],
-        declined: [`${first} stays on ${weeklySeat}.`],
+    const line = {
+        unexcused: `Makes ${request.unexcused + 1} this term.`,
+        approved: `${first} leaves ${weeklySeat} from ${request.startsFrom}.`,
+        declined: `${first} stays on ${weeklySeat}.`,
     }[outcome];
-    if (request.noLead) lines.push(leadMade ? `${request.fillIn} leads ${session}.` : `${session} still needs a lead.`);
-    return { title: `${DECISION_WORDS[outcome]} ${request.name}`, body: lines.join(' ') || undefined };
+    // A Flag holds two lines, so who leads is all it says when that is in question. The Panel has the count.
+    const body = request.noLead ? (leadMade ? `${request.fillIn} leads ${session}.` : `${session} still needs a lead.`) : line;
+    return { title: `${DECISION_WORDS[outcome]} ${request.name}`, body };
 };
 
 // The same order the table sorts in: numbers by value, text by locale, ties in arrival order.
@@ -1175,7 +1175,7 @@ ApprovalsTable.propTypes = {
     defaultSelectedIds: PropTypes.arrayOf(PropTypes.string),
     /** The positioned page element the Panel, the Modal and the Flags float in; the queue's own box when left out. */
     panelContainer: PropTypes.object,
-    /** Called once a decision holds, with the request and `excused`, `unexcused`, `approved` or `declined`: when its Flag's time ends, the Flag is dismissed or the page is left. A bulk Unexcused has no Flag: it reports once per call-off, on confirm. */
+    /** Called once a decision holds, with the request and `excused`, `unexcused`, `approved` or `declined`: when its Flag's time ends, the Flag is dismissed or the page is left. A bulk Unexcused has no Flag: it reports once per call-off, on confirm. It can be called as the tab closes, so a request it starts then has to use `navigator.sendBeacon` or `fetch` with `keepalive: true`. */
     onDecide: PropTypes.func,
     /** Called with the request when Undo on its Flag puts it back in the queue. */
     onUndo: PropTypes.func,

@@ -448,6 +448,21 @@ describe('Flows › Admin › Tutors', () => {
             expect(within(bulkBar).getByRole('button', { name: 'Export' })).toBeInTheDocument();
         });
 
+        it('shows Flags newest first, whichever came first', () => {
+            const added = { type: 'single', status: 'success', title: 'Added Alex Chen', body: 'Invite sent to set a password.' };
+            const removed = { name: 'Ben Carter', seats: 0 };
+            const reminded = { status: 'sent', tutorIds: ['dev-kapoor'] };
+            const again = { status: 'sent', tutorIds: ['marcus-chen'] };
+            const titles = () => [...document.querySelectorAll('.plus-flag-title')].map((title) => title.textContent);
+            const { rerender } = render(<TutorsPage tutors={MY_TUTORS} remindResult={reminded} />);
+            rerender(<TutorsPage tutors={MY_TUTORS} remindResult={reminded} removeResult={removed} />);
+            expect(titles()).toEqual(['Removed Ben Carter', 'Reminder sent']);
+            rerender(<TutorsPage tutors={MY_TUTORS} remindResult={reminded} removeResult={removed} addResult={added} />);
+            expect(titles()).toEqual(['Added Alex Chen', 'Removed Ben Carter', 'Reminder sent']);
+            rerender(<TutorsPage tutors={MY_TUTORS} remindResult={again} removeResult={removed} addResult={added} />);
+            expect(titles()).toEqual(['Reminder sent', 'Added Alex Chen', 'Removed Ben Carter']);
+        });
+
         it.each([
             [2, '2 weekly seats go to fill-ins.'],
             [1, '1 weekly seat goes to a fill-in.'],

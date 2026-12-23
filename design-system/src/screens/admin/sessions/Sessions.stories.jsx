@@ -408,7 +408,7 @@ export const TestMakeLeadThenUnexcused = {
         await expect(args.onMakeLead).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
         await expect(panel.getByText('Kofi Mensah leads this session. Now decide the call-off.')).toBeInTheDocument();
         await userEvent.click(panel.getByRole('button', { name: 'Unexcused' }));
-        await expect(await canvas.findByText('Makes 1 this term. Kofi Mensah leads Garfield 2:10 PM.')).toBeInTheDocument();
+        await expect(await canvas.findByText('Kofi Mensah leads Garfield 2:10 PM.')).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Dismiss flag' }));
         await expect(args.onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }), 'unexcused');
         await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull(), { timeout: 3000 });
