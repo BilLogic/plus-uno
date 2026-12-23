@@ -65,12 +65,17 @@ const withLyingAxis = (axis) => {
 /**
  * Lays a drawn chart out again with its text measured afresh. Highcharts keeps
  * every size it measured, and wraps a text only when its words or width change,
- * so both are cleared before the redraw.
+ * so both are cleared before the redraw. The scales and the marks stay as they are.
  */
 function remeasureText(chart) {
     chart.renderer.cache = {};
     chart.renderer.cacheKeys = [];
-    chart.axes.forEach((axis) => axis.update({}, false));
+    // Dropped, the ticks are drawn afresh; `axis.update` would also reset the range a series gave its axis.
+    chart.axes.forEach((axis) => {
+        Object.values(axis.ticks).forEach((tick) => tick.destroy());
+        axis.ticks = {};
+        axis.isDirty = true;
+    });
     chart.series.forEach((series) => {
         pointsOf(series).flatMap((point) => point.dataLabels ?? []).forEach((label) => {
             if (label?.text) Object.assign(label.text, { textStr: undefined, textCache: undefined });

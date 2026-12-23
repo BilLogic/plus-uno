@@ -59,6 +59,15 @@ describe('a chart drawn before its font arrives', () => {
         expect(chart.renderer.cache.stale).toBeUndefined();
     });
 
+    it.each(['treemap', 'timeline'])('keeps the range a series gave its axis: %s', (type) => {
+        const arrive = fontSet();
+        const { chart } = drawn({ ...withFont(), yAxis: undefined, series: [{ type, data: [{ name: 'Math', value: 3 }, { name: 'Reading', value: 1 }] }] });
+        const range = () => chart.axes.map(({ min, max }) => [min, max]);
+        const before = range();
+        arrive('Google Sans Flex');
+        expect(range()).toEqual(before);
+    });
+
     it('stays as it is for a font it does not use, and once it is gone', () => {
         const arrive = fontSet();
         const { chart, unmount } = drawn(withFont());
