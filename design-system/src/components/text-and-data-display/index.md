@@ -51,7 +51,7 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Accordion](Accordion/index.md) | 10 | ✅ | ✅ | ✅ |
+| [Accordion](Accordion/index.md) | 11 | ✅ | ✅ | ✅ |
 | [Carousel](Carousel/index.md) | 13 | ✅ | ✅ | ✅ |
 | [Code](Code/index.md) | 2 | ✅ | ✅ | ✅ |
 | [CodeBlock](CodeBlock/index.md) | 7 | ✅ | ✅ | ✅ |

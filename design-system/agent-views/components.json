@@ -86,6 +86,15 @@
           "deprecated": null
         },
         {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "What the accordion is called: it becomes a named group, so a screen reader and an agent hear one name for its items. Pass it where more than one item sits together. Where a heading sits right above, pass `aria-labelledby` with the heading's id instead, so the name is the heading's own text.",
+          "deprecated": null
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -2986,6 +2995,7 @@
         "NeighborsWrap",
         "ThreeSlidesWrap",
         "DotFills",
+        "DotFillsRightToLeft",
         "StaticBarFull",
         "DotTargets"
       ],
@@ -3032,6 +3042,7 @@
         "--ds-text",
         "--ds-text-subtle",
         "--inline-md",
+        "--progress-indicator-fill-empty",
         "--stack-2xl",
         "--stack-sm",
         "--stack-xl"
@@ -7373,6 +7384,7 @@
         "StickyHeaderAndFrozenColumn",
         "SortableHeadCells",
         "SortableNameOnTextEdge",
+        "SortArrowCentered",
         "Rest",
         "Hovered",
         "Pressed",
@@ -14149,6 +14161,7 @@
         "Inverse",
         "WithACaption",
         "Indeterminate",
+        "JustStarted",
         "Measurement",
         "Interactive",
         "Rest",
@@ -14159,9 +14172,9 @@
       "tokens": [
         "--ds-background-brand-bold",
         "--ds-background-inverse-subtle",
-        "--ds-background-inverse-subtle-pressed",
-        "--ds-background-neutral",
+        "--ds-background-neutral-hovered",
         "--ds-background-success-bold",
+        "--ds-icon-inverse",
         "--ds-motion-linear",
         "--ds-motion-loop",
         "--ds-motion-loop-duration",
@@ -14298,6 +14311,8 @@
         "Decorative",
         "SizeTokens",
         "Timed",
+        "TimedRightToLeft",
+        "TimedReducedMotion",
         "Clock",
         "TimedInteractive"
       ],
@@ -14309,6 +14324,7 @@
         "--ds-background-inverse-subtle",
         "--ds-background-inverse-subtle-hovered",
         "--ds-background-inverse-subtle-pressed",
+        "--ds-background-neutral-hovered",
         "--ds-border-bold",
         "--ds-border-focused",
         "--ds-icon",
@@ -14326,6 +14342,7 @@
         "--progress-indicator-dot-size-12",
         "--progress-indicator-dot-size-8",
         "--progress-indicator-fill",
+        "--progress-indicator-fill-empty",
         "--progress-indicator-gap",
         "--progress-indicator-progress",
         "--progress-indicator-spacing",
@@ -14437,7 +14454,7 @@
       "tokens": [
         "--ds-background-brand-bold",
         "--ds-background-inverse-subtle",
-        "--ds-background-neutral",
+        "--ds-background-neutral-hovered",
         "--ds-icon-inverse",
         "--ds-motion-linear",
         "--ds-motion-spatial-fast-duration",
@@ -14519,6 +14536,7 @@
         "Interactive",
         "Vertical",
         "Spacing",
+        "RightToLeft",
         "Clickable",
         "Links",
         "Keyboard",
@@ -14556,6 +14574,7 @@
         "--pad-x-md",
         "--progress-tracker-connector-width",
         "--progress-tracker-dot-size",
+        "--progress-tracker-gap",
         "--radius-control-md",
         "--radius-full",
         "--stack-lg",
@@ -17364,7 +17383,6 @@
           {
             "name": "section-message",
             "state": [
-              "label",
               "appearance",
               "choices",
               "dismissible"
@@ -18650,6 +18668,7 @@
         "TabsNone",
         "TabsFew",
         "TabsMany",
+        "TabsManyHeard",
         "Overflow",
         "TabRest",
         "TabHover",
