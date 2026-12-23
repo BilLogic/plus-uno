@@ -49,12 +49,16 @@ Don't: Wrap pushes the row taller.
 Do: Start beside left-aligned text.
 Don't: End beside left-aligned text.
 
-### Disable the whole group when read-only. {#disable-the-whole-group-when-read-only}
+### Leave the remove button off a group people only read. {#leave-the-remove-button-off-a-group-people-only-read}
 
-Pass `disabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.
+Tags nobody can change here keep their color and lose the ×, so they stay easy to read. When to show a value as read-only is on Read-only.
 
-Do: The whole group disabled.
-Don't: A read-only group that looks editable.
+Do: Tags people only read: full color and no ×.
+Don't: The same tags disabled: faded, and hard to read.
+
+### Disable the whole group, never one tag. {#disable-the-whole-group-never-one-tag}
+
+`disabled` on the group reaches every `Tag` and `Suggestion` inside, so a group that waits for something else on the screen waits as one. When to disable is on Disabled.
 
 ### Let the group own the gap. {#let-the-group-own-the-gap}
 

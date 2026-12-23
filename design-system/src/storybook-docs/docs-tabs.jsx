@@ -29,46 +29,21 @@
  * is passed through by Storybook and simply deselects its toolbar tabs, so old
  * links keep working after the retirement rather than erroring.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArgTypes, Markdown, useOf } from '@storybook/addon-docs/blocks';
 
 import { Button, CodeBlock, LinkButton, Tabs } from '@/components';
-import { useScrollsSideways } from './ds-docs-layout.jsx';
+import { AGENT_VIEW_MARKDOWN, GeneratedProps, importPathOf, useAgentEntry, useAgentText } from './generated-props.jsx';
+import { holdsSection, onOpenSection, readAddress, tabHolding } from './lib/section-links.js';
 import {
   TABS,
-  agentViewEntry,
   agentViewMarkdown,
-  agentViewSlug,
+  componentIdentity,
   importLineFor,
   importSourceFor,
   reportProblemUrl,
+  partOf,
 } from './lib/component-tabs-contract.js';
-
-/**
- * Every generated agent file, through ONE raw glob (ADR-040), so no MDX page
- * carries agent text and the tab cannot show anything but the committed bytes.
- * Lazy: each file is its own chunk, fetched when its Harness opens, so the
- * docs bundle does not carry a hundred files to show one.
- *
- * The patterns match what `npm run generate:component-docs` writes: nested
- * components' `index.md`, flat components' `<Name>.md` (the group index is
- * excluded — it is a list, not a component), and `index.md` beside a pattern
- * and the Logo. A docs-only container, pattern or foundation page's file is the
- * one `npm run generate:docs-agent-files` writes under
- * `agent-views/<containers|patterns|foundations>/`.
- */
-const AGENT_DOCS = import.meta.glob(
-  [
-    '../components/*/*/index.md',
-    '../components/*/*.md',
-    '!../components/*/index.md',
-    '../assets/*/index.md',
-    '../../agent-views/containers/*.md',
-    '../../agent-views/patterns/*.md',
-    '../../agent-views/foundations/*.md',
-  ],
-  { query: '?raw', import: 'default' },
-);
 
 /**
  * The window whose query string holds the tab — the manager's, normally.
@@ -92,7 +67,7 @@ function tabWindow() {
 /** @returns {string | null} The `tab` query value, or null when absent or unreadable. */
 function readTabParam(win) {
   try {
-    return new URLSearchParams(win.location.search).get('tab');
+    return readAddress(win.location).tab;
   } catch {
     return null;
   }
@@ -102,8 +77,13 @@ function readTabParam(win) {
  * `replaceState`, not `pushState`: switching tabs is not a navigation, and
  * stacking history entries would make Back walk the tabs instead of leaving the
  * page. Failing to write the URL must never break the page, hence the catch.
+ *
+ * The section stays in the address only when the new tab holds it. Left behind,
+ * it would send a reload back to the tab it is on.
+ *
+ * @param {(section: string) => boolean} holds
  */
-function writeTabParam(win, id) {
+function writeTabParam(win, id, holds) {
   try {
     // Edited as TEXT, not through `URLSearchParams`. Storybook writes
     // `?path=/docs/components-buttons-button--docs` with the slashes unencoded;
@@ -116,7 +96,9 @@ function writeTabParam(win, id) {
       .filter((pair) => pair && !/^tab=/.test(pair));
     if (id) pairs.push(`tab=${id}`);
     const query = pairs.length ? `?${pairs.join('&')}` : '';
-    win.history.replaceState(null, '', `${win.location.pathname}${query}${win.location.hash}`);
+    const { section } = readAddress(win.location);
+    const hash = section && holds(section) ? `#${win.location.hash.slice(1).split('&')[0]}` : '';
+    win.history.replaceState(null, '', `${win.location.pathname}${query}${hash}`);
   } catch {
     // A read-only or cross-origin location: the tab still switches, it just
     // cannot be linked to.
@@ -158,70 +140,42 @@ function GeneratedTabBody({ children }) {
 }
 
 /**
- * The Code tab: the import line, then a container page's authored Slots table
- * (its planned slots marked), then the props table. The rest is generated.
+ * The Code tab: the import line, then a container page's authored Slots table,
+ * then the props table. The rest is generated.
  *
- * `ArgTypes` derives the props table from the story meta, so it cannot drift
- * from the component the way a hand-written table does. The full source is
+ * The import line names the generated file's component. The component's own `name`
+ * will not do: the build shortens it to a letter. A page with no generated file
+ * documents no export, so it has no import line.
+ *
+ * The props table is the one in the component's generated file, so designers and
+ * agents read the same names, types and defaults. A page with no generated file,
+ * or a part's page whose file is its parent's, shows Storybook's table, from the
+ * story meta. The full source is
  * deliberately NOT inlined: it would put every component file into the docs
  * bundle to duplicate something GitHub already renders better, with history.
  */
-function CodeTabPanel({ of, importName, importFrom, children }) {
+function CodeTabPanel({ of, entry, hasProps, importName, importFrom, children }) {
   const importLine = importLineFor(importName, importFrom);
   return (
-    <GeneratedTabBody>
+    <div className="sb-ds-component-docs sb-ds-component-docs--page">
       {importLine ? (
-        <>
+        <div className="sb-ds-doc-section">
           <h2>Import</h2>
           <pre className="sb-ds-code-import">
             <code>{importLine}</code>
           </pre>
-        </>
+        </div>
       ) : null}
       {children}
-      <h2>Props</h2>
-      <ArgTypes of={of} />
-    </GeneratedTabBody>
-  );
-}
-
-/**
- * A table's name: the heading above it, else its first header. A second table
- * under the same name is numbered, so no two regions on a page share one.
- */
-function tableLabel(box) {
-  const baseOf = (table) => {
-    let heading = table.previousElementSibling;
-    while (heading && !/^H[1-6]$/.test(heading.tagName)) heading = heading.previousElementSibling;
-    return (heading?.textContent || table.querySelector('th')?.textContent || 'Generated file').trim();
-  };
-  const base = baseOf(box);
-  const tables = [...(box.parentElement?.querySelectorAll('.sb-ds-agent-view__table') || [])];
-  const index = tables.filter((table) => baseOf(table) === base).indexOf(box);
-  return index > 0 ? `${base} table ${index + 1}` : `${base} table`;
-}
-
-/**
- * A table in the generated file keeps its own width and scrolls in its own box,
- * so a wide one never pushes the docs column wide. The box takes focus and a name
- * only while it scrolls sideways, so the keyboard can scroll it.
- */
-function AgentViewTable(props) {
-  const ref = useRef(null);
-  const { scrolls, label } = useScrollsSideways(ref, tableLabel);
-  return (
-    <div
-      ref={ref}
-      className="sb-ds-agent-view__table"
-      {...(scrolls ? { role: 'region', 'aria-label': label, tabIndex: 0 } : {})}
-    >
-      <table {...props} />
+      {hasProps ? (
+        <div className="sb-ds-doc-section">
+          <h2>Props</h2>
+          <GeneratedProps entry={entry} fallback={<ArgTypes of={of} />} />
+        </div>
+      ) : null}
     </div>
   );
 }
-
-/** `slugify` and the table box: Storybook's block keeps its own overrides beside them. */
-export const AGENT_VIEW_MARKDOWN = { slugify: agentViewSlug, overrides: { table: AgentViewTable } };
 
 /**
  * The Harness tab: the component's generated file, exactly as agents read
@@ -235,22 +189,9 @@ export const AGENT_VIEW_MARKDOWN = { slugify: agentViewSlug, overrides: { table:
  * The raw view and Copy keep the bytes.
  */
 function AgentViewPanel({ entry }) {
-  const [text, setText] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const { text, failed } = useAgentText(entry);
   const [raw, setRaw] = useState(false);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    setText(null);
-    setFailed(false);
-    Promise.resolve(entry.value())
-      .then((value) => live && setText(String(value)))
-      .catch(() => live && setFailed(true));
-    return () => {
-      live = false;
-    };
-  }, [entry]);
 
   const copy = useCallback(() => {
     if (text === null || !navigator.clipboard) return;
@@ -338,11 +279,13 @@ export function DocsTabs({ of, examplesTitle, children }) {
    * Storybook records the stories file as the meta's `parameters.fileName`.
    * No file, no Harness tab.
    */
-  const importPath = resolved?.csfFile?.meta?.parameters?.fileName ?? resolved?.preparedMeta?.parameters?.fileName;
-  const agentEntry = useMemo(() => agentViewEntry(AGENT_DOCS, { importPath }), [importPath]);
+  const importPath = importPathOf(resolved);
+  const agentEntry = useAgentEntry(resolved);
+  const part = partOf({ importPath }, agentEntry);
 
   /**
-   * Whether there is a props table to show at all.
+   * Whether there is a props table to show at all: a component's generated file has
+   * one, and a page without that file has the rows its story meta describes.
    *
    * `ArgTypes` renders "This story has no controls" rather than nothing when a
    * meta has none, and a tab whose whole content is that sentence is the empty
@@ -356,6 +299,8 @@ export function DocsTabs({ of, examplesTitle, children }) {
     return Object.values(argTypes).filter((arg) => !arg?.table?.disable).length;
   }, [resolved]);
 
+  const hasProps = argCount > 0 || Boolean(componentIdentity({ importPath }) && agentEntry);
+
   /**
    * Which tabs exist on THIS page. A tab with nothing to show is not rendered
    * empty, it is absent — 30 of the 48 component pages have no usage content.
@@ -364,11 +309,11 @@ export function DocsTabs({ of, examplesTitle, children }) {
     () =>
       TABS.filter(({ key }) => {
         if (key === 'examples') return true;
-        if (key === 'code') return argCount > 0;
+        if (key === 'code') return hasProps || Boolean(authored.code);
         if (key === 'agent') return Boolean(agentEntry);
         return Boolean(authored[key]);
       }).map((tab) => (tab.key === 'examples' && examplesTitle ? { ...tab, title: examplesTitle } : tab)),
-    [agentEntry, argCount, authored, examplesTitle],
+    [agentEntry, hasProps, authored, examplesTitle],
   );
 
   const win = useMemo(() => tabWindow(), []);
@@ -397,9 +342,23 @@ export function DocsTabs({ of, examplesTitle, children }) {
       const tab = present.find((entry) => entry.key === key);
       if (!tab) return;
       setActive(key);
-      writeTabParam(win, tab.id);
+      writeTabParam(win, tab.id, (section) => holdsSection(authored[key], section));
     },
-    [present, win],
+    [authored, present, win],
+  );
+
+  // A link to a section in a closed tab opens that tab.
+  useEffect(
+    () =>
+      onOpenSection((id) => {
+        // The Harness repeats most of Usage's sections under the same ids, once its file has loaded.
+        if (active === 'agent' && !document.querySelector('.sb-ds-agent-view__rendered')) return false;
+        const key = tabHolding(authored, id);
+        if (!key || !present.some((tab) => tab.key === key)) return false;
+        select(key);
+        return true;
+      }),
+    [active, authored, present, select],
   );
 
   if (present.length <= 1) return <>{authored.examples ?? null}</>;
@@ -429,7 +388,9 @@ export function DocsTabs({ of, examplesTitle, children }) {
         {activeTab.key === 'code' ? (
           <CodeTabPanel
             of={of}
-            importName={resolved?.preparedMeta?.component?.displayName ?? resolved?.preparedMeta?.component?.name}
+            entry={part ? null : agentEntry}
+            hasProps={hasProps}
+            importName={part ?? agentEntry?.name}
             importFrom={importSourceFor({ importPath }, Boolean(agentEntry))}
           >
             {authored.code?.props.children ?? null}

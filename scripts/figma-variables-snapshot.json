@@ -2,10 +2,10 @@
   "note": "Snapshot of every variable in the PLUS Figma library, captured with figma.variables.getLocalVariableCollectionsAsync + getLocalVariablesAsync. Consumed by scripts/generate-token-registry.mjs to validate the Figma-variable -> CSS-token mapping, and held to a capture date by check:figma-snapshots. Refresh with `npm run snapshot:figma-variables`, which prints the probe to run in Figma, and `npm run snapshot:figma-variables -- --write <probe.json>`, which writes this file from what the probe returned.",
   "figmaFileKey": "PHmUnivNcuL93FFbW41iQO",
   "figmaFileName": "PLUS Design System - Core",
-  "capturedAt": "2026-12-22",
-  "totalVariables": 1409,
+  "capturedAt": "2026-12-23",
+  "totalVariables": 1406,
   "byType": {
-    "FLOAT": 578,
+    "FLOAT": 575,
     "STRING": 5,
     "COLOR": 806,
     "TIMING": 19,
@@ -1480,11 +1480,8 @@
         "Layer/frame-panel-peek",
         "Layer/frame-sidebar",
         "Layer/frame-splitter",
-        "Layer/modal",
         "Layer/navigation",
-        "Layer/popup",
-        "Layer/spotlight",
-        "Layer/tooltip"
+        "Layer/popup"
       ],
       "codeSyntax": {
         "Layer/blanket": "var(--layer-blanket)",
@@ -1496,11 +1493,8 @@
         "Layer/frame-panel-peek": "var(--layer-frame-panel-peek)",
         "Layer/frame-sidebar": "var(--layer-frame-sidebar)",
         "Layer/frame-splitter": "var(--layer-frame-splitter)",
-        "Layer/modal": "var(--layer-modal)",
         "Layer/navigation": "var(--layer-navigation)",
-        "Layer/popup": "var(--layer-popup)",
-        "Layer/spotlight": "var(--layer-spotlight)",
-        "Layer/tooltip": "var(--layer-tooltip)"
+        "Layer/popup": "var(--layer-popup)"
       }
     },
     "motion": {
