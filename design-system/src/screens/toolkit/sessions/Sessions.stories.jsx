@@ -1458,16 +1458,30 @@ const CALLED_OFF_WEEK = {
     },
 };
 
-/** Every called-off block shows its whole status inside its edges. */
-const expectStatusesWhole = async (canvasElement) => {
+/** The words of a tag that are drawn: a part kept for screen readers only is left out. */
+const drawnText = (tag) => [...tag.querySelector('.plus-status__label').childNodes]
+    .filter((node) => node.nodeType === Node.TEXT_NODE || node.getBoundingClientRect().width > 1).map((node) => node.textContent).join('').trim();
+
+/**
+ * Every called-off block shows its status on one line inside its edges, ends
+ * with its hour, and names the status in full. `drawn` is the words each
+ * status shows.
+ */
+const expectStatusesWhole = async (canvasElement, drawn) => {
     await expectBlocksWhole(canvasElement, 23);
+    // An hour's block that is not called off, for the height to match.
+    const { height } = canvasElement.querySelector('[data-block-kind="mine"]').getBoundingClientRect();
     const tags = [...canvasElement.querySelectorAll('[data-block-kind] .plus-status')];
     await expect(tags.map((tag) => tag.textContent).sort()).toEqual([
         'Called off · Auto', 'Called off · Excused', 'Called off · Unexcused', 'Called off · Unexcused', 'Pending · Sam R.',
     ]);
+    await waitFor(() => expect(tags.map(drawnText).sort()).toEqual(drawn));
     tags.forEach((tag) => {
         const box = tag.closest('[data-block-kind]').getBoundingClientRect();
-        const { right, bottom } = tag.getBoundingClientRect();
+        const { right, bottom, height: tagHeight } = tag.getBoundingClientRect();
+        expect(Math.abs(box.height - height), `${tag.textContent}: the block keeps to its hour`).toBeLessThan(1);
+        expect(tagHeight, `${tag.textContent}: one line`).toBeLessThan(24);
+        expect(tag.closest('[tabindex="0"]')).toHaveAccessibleName(tag.textContent);
         expect(right, `${tag.textContent}: inside the block`).toBeLessThanOrEqual(box.right);
         expect(bottom, `${tag.textContent}: above the block's edge`).toBeLessThan(box.bottom);
         const label = tag.querySelector('.plus-status__label');
@@ -1475,12 +1489,27 @@ const expectStatusesWhole = async (canvasElement) => {
     });
 };
 
-/** On a 1024 screen a called-off block's status is whole: a long one takes a second line. */
+const SHORT_STATUSES = ['Called off · Auto', 'Excused', 'Pending · Sam R.', 'Unexcused', 'Unexcused'];
+
+/** On a 1440 screen there is room for every status in full. */
+export const TestCalledOffFitsAt1440 = {
+    ...AT_1024,
+    name: 'Test: called-off blocks read in full at 1440',
+    args: CALLED_OFF_WEEK,
+    render: (args) => (
+        <div style={{ inlineSize: 1440, blockSize: 800 }}>
+            <SessionsPage {...args} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => expectStatusesWhole(canvasElement, ['Called off · Auto', 'Called off · Excused', 'Called off · Unexcused', 'Called off · Unexcused', 'Pending · Sam R.']),
+};
+
+/** On a 1024 screen a decision that doesn't fit in full shows as its last word, on one line, and the rest fit. */
 export const TestCalledOffFitsAt1024 = {
     ...AT_1024,
     name: 'Test: called-off blocks read whole at 1024',
     args: CALLED_OFF_WEEK,
-    play: async ({ canvasElement }) => expectStatusesWhole(canvasElement),
+    play: async ({ canvasElement }) => expectStatusesWhole(canvasElement, SHORT_STATUSES),
 };
 
 /** The same on a 768 screen, under a time that wraps. */
@@ -1488,7 +1517,43 @@ export const TestCalledOffFitsTight = {
     ...TestBlocksFitTight,
     name: 'Test: called-off blocks read whole at 768',
     args: CALLED_OFF_WEEK,
-    play: async ({ canvasElement }) => expectStatusesWhole(canvasElement),
+    play: async ({ canvasElement }) => expectStatusesWhole(canvasElement, SHORT_STATUSES),
+};
+
+/** On a phone's 375, where the grid scrolls sideways, the same words fit. */
+export const TestCalledOffFitsAt375 = {
+    ...TestBlocksFitTight,
+    name: 'Test: called-off blocks read whole at 375',
+    args: CALLED_OFF_WEEK,
+    render: (args) => (
+        <div style={{ inlineSize: 375, blockSize: 800 }}>
+            <SessionsPage {...args} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => expectStatusesWhole(canvasElement, SHORT_STATUSES),
+};
+
+/** A column that widens or narrows changes the words with it: they follow the room, not the screen. */
+export const TestCalledOffFollowsItsRoom = {
+    ...AT_1024,
+    name: 'Test: a called-off status follows the room it has',
+    args: CALLED_OFF_WEEK,
+    render: (args) => (
+        <div data-testid="room" style={{ inlineSize: 1024, blockSize: 800 }}>
+            <SessionsPage {...args} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('group', { name: /^Calendar, / });
+        await canvasElement.ownerDocument.fonts?.ready;
+        const status = () => drawnText([...canvasElement.querySelectorAll('[data-block-kind] .plus-status')].find((tag) => /Unexcused/.test(tag.textContent)));
+        await waitFor(() => expect(status()).toBe('Unexcused'));
+        canvas.getByTestId('room').style.inlineSize = '1440px';
+        await waitFor(() => expect(status()).toBe('Called off · Unexcused'));
+        canvas.getByTestId('room').style.inlineSize = '1024px';
+        await waitFor(() => expect(status()).toBe('Unexcused'));
+    },
 };
 
 /**

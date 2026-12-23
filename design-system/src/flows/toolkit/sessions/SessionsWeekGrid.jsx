@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, IconButton, StatusTag, Tooltip } from '@/components';
@@ -79,6 +79,49 @@ const BlockButton = ({ id, action, ...buttonProps }) => {
 };
 
 /**
+ * A called-off block's status, on one line. A decision that doesn't fit shows
+ * as its last word, "Excused" or "Unexcused"; the words before it stay for a
+ * screen reader. Measured, since the room depends on the page around it.
+ */
+const CallOffStatus = ({ id, status: { text, short, tip, appearance } }) => {
+    const box = useRef(null);
+    const before = useRef(null);
+    useLayoutEffect(() => {
+        if (!short) return undefined;
+        const measure = () => {
+            before.current.classList.remove('visually-hidden');
+            before.current.classList.toggle('visually-hidden', box.current.scrollWidth > box.current.clientWidth);
+        };
+        measure();
+        // The block, not the tag: the tag's own width changes with its words.
+        const observer = new ResizeObserver(measure);
+        observer.observe(box.current.parentElement);
+        document.fonts?.addEventListener('loadingdone', measure);
+        return () => {
+            observer.disconnect();
+            document.fonts?.removeEventListener('loadingdone', measure);
+        };
+    }, [short, text]);
+    return (
+        <span ref={box} className="plus-week-block__tag">
+            <TipTag id={id} tip={tip} appearance={appearance}>
+                {short ? <><span ref={before}>{text.slice(0, -short.length).trim()}</span>{` ${short}`}</> : text}
+            </TipTag>
+        </span>
+    );
+};
+
+CallOffStatus.propTypes = {
+    id: PropTypes.string.isRequired,
+    status: PropTypes.shape({
+        text: PropTypes.string.isRequired,
+        short: PropTypes.string,
+        tip: PropTypes.string.isRequired,
+        appearance: PropTypes.string.isRequired,
+    }).isRequired,
+};
+
+/**
  * One block, read top down as a session is named everywhere else: the school,
  * the teacher and period, then the time, each on its own line from one edge.
  * In a narrow column the period leaves whole rather than cut mid-word. Under
@@ -124,9 +167,7 @@ const Block = ({ block, dayLabel, today, range, handlers, supervisor }) => {
                 {kind === 'new' ? (
                     <span className="plus-week-block__tag"><TipTag id={`${id}-new`} tip={block.tip} appearance="success">New</TipTag></span>
                 ) : null}
-                {calledOff ? (
-                    <span className="plus-week-block__tag"><TipTag id={`${id}-call-off`} tip={calledOff.tip} appearance={calledOff.appearance}>{calledOff.text}</TipTag></span>
-                ) : null}
+                {calledOff ? <CallOffStatus id={`${id}-call-off`} status={calledOff} /> : null}
             </div>
         </li>
     );

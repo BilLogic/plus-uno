@@ -92,16 +92,17 @@ export const sessionLine = (row, now) => {
  * What a row's status reads once a call-off is sent, with its tip: Called
  * off · Auto 12 or more hours out, Pending · the supervisor under 12 hours,
  * then Called off · Excused or Called off · Unexcused once the supervisor
- * records it. Null for a row with no call-off.
+ * records it. A decision also comes with `short`, the one word that says it
+ * where the whole status doesn't fit. Null for a row with no call-off.
  */
 export const callOffTag = (row, callOff, supervisor) => {
     if (!callOff) return null;
     const { decision } = callOff;
     if (decision?.outcome === 'excused') {
-        return { text: 'Called off · Excused', appearance: 'neutral', tip: `${supervisor} recorded it as Excused ${stampOf(decision.at)}.` };
+        return { text: 'Called off · Excused', short: 'Excused', appearance: 'neutral', tip: `${supervisor} recorded it as Excused ${stampOf(decision.at)}.` };
     }
     if (decision?.outcome === 'unexcused') {
-        return { text: 'Called off · Unexcused', appearance: 'danger', tip: `${supervisor} recorded it as Unexcused ${stampOf(decision.at)}.` };
+        return { text: 'Called off · Unexcused', short: 'Unexcused', appearance: 'danger', tip: `${supervisor} recorded it as Unexcused ${stampOf(decision.at)}.` };
     }
     const sent = `Sent ${stampOf(callOff.sentAt)}.`;
     if (isLate(row, callOff.sentAt)) {
