@@ -17,7 +17,7 @@
  */
 
 /** Two presses that begin closer than this are one double press, as they are to the operating system. */
-const DOUBLE_PRESS_MS = 500;
+export const DOUBLE_PRESS_MS = 500;
 /** How far the second half may land from the first, in px. A finger is less exact. */
 const REACH = { mouse: 8, touch: 24 };
 /** A finger's click comes this long after it lifts at most. */
