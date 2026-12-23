@@ -1,0 +1,917 @@
+diff --git a/design-system/src/flows/admin/coaching/CoachingPage.jsx b/design-system/src/flows/admin/coaching/CoachingPage.jsx
+index db919ef59..b8bb4514a 100644
+--- a/design-system/src/flows/admin/coaching/CoachingPage.jsx
++++ b/design-system/src/flows/admin/coaching/CoachingPage.jsx
+@@ -1,5 +1,6 @@
+ import React, { useLayoutEffect, useRef, useState } from 'react';
+ import PropTypes from 'prop-types';
++import { DEC, PF } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Button,
+@@ -56,6 +57,31 @@ const RecordingPanel = ({ recording, onPrevious, onNext, onClose, onReview }) =>
+         go();
+     } : undefined);
+ 
++    if (DEC) {
++        return (
++            <PanelContainer>
++                <PanelHeader title={recording.tutor} actions={<PanelCloseAction appearance="subtle" onClick={onClose} />} />
++                <PanelBody>
++                    <div className="rt-pan">
++                        <div className="rt-pf">
++                            <span className="rt-lead">{recording.moment}</span>
++                            <span className="rt-urgent-t" style={{ fontWeight: 400 }}><StatusTag appearance={recording.severity === 'High' ? 'danger' : 'neutral'}>{recording.severity}</StatusTag><span className="rt-quiet">{`${recording.area}, at ${recording.at}`}</span></span>
++                        </div>
++                        <div className="rt-facts">
++                            <PF label="Session">{`${formatDay(recording.session)}, flagged ${formatDay(recording.flagged)}`}</PF>
++                            <PF label="In this recording"><span>{`${plural(recording.flags, 'flag')}${more > 0 ? ', decided in order' : ''}`}</span></PF>
++                        </div>
++                    </div>
++                </PanelBody>
++                <PanelFooter>
++                    <div className="rt-foot">
++                        <span className="rt-pair"><PanelUpAction appearance="subtle" ref={previousRef} onClick={step('previous', onPrevious)} disabled={!onPrevious} /><PanelDownAction appearance="subtle" ref={nextRef} onClick={step('next', onNext)} disabled={!onNext} /></span>
++                        <Button appearance="primary" text="Review recording" onClick={() => onReview?.(recording)} />
++                    </div>
++                </PanelFooter>
++            </PanelContainer>
++        );
++    }
+     return (
+         <PanelContainer>
+             <PanelHeader
+diff --git a/design-system/src/flows/admin/coaching/FlagsTable.jsx b/design-system/src/flows/admin/coaching/FlagsTable.jsx
+index 33c05a42e..012b69aa3 100644
+--- a/design-system/src/flows/admin/coaching/FlagsTable.jsx
++++ b/design-system/src/flows/admin/coaching/FlagsTable.jsx
+@@ -1,5 +1,6 @@
+ import React, { useId, useState } from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Button,
+@@ -231,7 +232,7 @@ const FlagsTable = ({
+                     {
+                         key: r.tutor,
+                         content: isDecided ? r.tutor : (
+-                            <Button appearance="link" text={r.tutor} data-recording-id={r.id} onClick={open(r)} />
++                            <Name text={r.tutor} data-recording-id={r.id} onClick={open(r)} />
+                         ),
+                     },
+                     {
+@@ -244,7 +245,7 @@ const FlagsTable = ({
+                                 <span className="plus-flag-moment__line">
+                                     {r.severity === 'High' && <span className="plus-flag-moment__note"><StatusTag appearance="danger">High</StatusTag></span>}
+                                     {isNew && <span className="plus-flag-moment__note"><TipTag id={`${id}-${r.id}-new`} tip={`Flagged today, ${today.long}`} appearance="discovery">New</TipTag></span>}
+-                                    <Button
++                                    {SYS === 'a' ? <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minInlineSize: 0 }}>{r.moment}</span> : <Button
+                                         appearance="link"
+                                         className="plus-flag-moment__quote"
+                                         text={r.moment}
+@@ -252,7 +253,7 @@ const FlagsTable = ({
+                                             event.stopPropagation();
+                                             onReviewRecording?.(r);
+                                         }}
+-                                    />
++                                    />}
+                                     {!isDecided && more > 0 && (
+                                         <span className="plus-flag-moment__note">
+                                             <TipTag id={`${id}-${r.id}-more`} tip={`${r.flags} flags in this recording; you decide them in order`}>
+diff --git a/design-system/src/flows/admin/sessions/ApprovalsTable.jsx b/design-system/src/flows/admin/sessions/ApprovalsTable.jsx
+index 180cfce2f..f3d015e20 100644
+--- a/design-system/src/flows/admin/sessions/ApprovalsTable.jsx
++++ b/design-system/src/flows/admin/sessions/ApprovalsTable.jsx
+@@ -1,6 +1,7 @@
+ import React, { useEffect, useMemo, useRef, useState } from 'react';
+ import { createPortal } from 'react-dom';
+ import PropTypes from 'prop-types';
++import { PAN, PF, More, SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Avatar,
+@@ -14,6 +15,7 @@ import {
+     HeadingContextProvider,
+     Icon,
+     LinkButton,
++    RadioGroup,
+     PopupSelect,
+     SearchField,
+     SectionMessage,
+@@ -160,6 +162,7 @@ const makeLeadConfirm = (request) => `Makes ${request.fillIn} the lead\nMessages
+ /** The two-line flag after a call-off is excused. */
+ export const excusedFlag = (request, leadMade) => {
+     const session = `${request.schoolShort} ${timeOf(request)}`;
++    if (request.marked) return { title: `${request.name} marked ${request.marked}`, body: request.noLead && !leadMade ? `${session} still needs a lead.` : undefined };
+     if (!request.noLead) return { title: `Excused ${request.name}` };
+     return {
+         title: `Excused ${request.name}`,
+@@ -221,6 +224,69 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
+     const d = describeRequest(request, leadMade);
+     const noId = `approvals-no-${request.id}`;
+     const yesId = `approvals-yes-${request.id}`;
++    const [answer, setAnswer] = useState(null);
++    useEffect(() => setAnswer(null), [request.id]);
++    const weekly = request.type === 'weekly';
++    const day = weekly ? weekdaysOf(request) : '';
++    const choices = weekly ? [
++        { value: 'yes', label: 'Approve', description: `${d.first} leaves ${request.schoolShort} ${day} from ${request.startsFrom}` },
++        { value: 'no', label: 'Decline', description: `${d.first} stays on ${request.schoolShort} ${day}` },
++    ] : [
++        { value: 'yes', label: 'Excused', description: `Count stays at ${request.unexcused}` },
++        { value: 'no', label: 'Unexcused', description: `Count goes to ${request.unexcused + 1}` },
++    ];
++    const noLead = request.noLead && !leadMade;
++    if (DEC) {
++        return (
++            <HeadingContextProvider value={2}>
++                <PanelContainer data-approvals-panel="">
++                    <PanelHeader title={d.title} actions={<PanelCloseAction appearance="subtle" onClick={onClose} />} />
++                    <PanelBody>
++                        <div className="rt-pan">
++                            <div className="rt-pf">
++                                <span className="rt-lead">{`${request.when}, ${request.school}`}</span>
++                                <span className="rt-quiet">{weekly ? `Asked ${request.asked} · leaves from ${request.startsFrom}` : `Called off at ${request.asked}, ${request.noticeHours} hours before`}</span>
++                                {PAN === '1' ? <span className="rt-quiet">{request.staffing.replace(/^(\d+ of \d+)( · )?/, (m, n, dot) => `${n} tutors${dot ? '. ' : ''}`)}</span> : null}
++                            </div>
++                            {noLead && (
++                                <div className="rt-urgent">
++                                    <span className="rt-urgent-t"><StatusTag appearance="warning">No lead</StatusTag><span>{`Starts in ${request.startsIn}`}</span></span>
++                                    <span className="rt-quiet">{`${request.fillIn} is signed up and has led before`}</span>
++                                    <Button appearance="primary" text={`Make ${firstNameOf(request.fillIn)} lead`} onClick={onMakeLead} />
++                                </div>
++                            )}
++                            {request.noLead && leadMade ? <span className="rt-urgent-t"><Icon name="circle-check" color="success" />{`${request.fillIn} leads this session`}</span> : null}
++                            <div className="rt-facts">
++                                <PF label="Reason">{`“${request.reason}”`}</PF>
++                                {PAN === '2' ? <PF label="Staffing">{request.staffing.replace(/^(\d+ of \d+)( · )?/, (m, n, dot) => `${n} tutors${dot ? '. ' : ''}`)}</PF> : null}
++                                <PF label="This term">
++                                    <span>{`${request.unexcused} unexcused`}</span>
++                                    {d.history.map((h) => <span key={h.date} className="rt-quiet">{`${h.date} · ${h.what.replace(' · no late call-offs this term', ', no late call-offs')}`}</span>)}
++                                    <LinkButton appearance="link" spacing="compact" href="#" text={`Open ${d.first}'s page`} style={{ paddingInline: 0, alignSelf: 'flex-start' }} />
++                                </PF>
++                                {PAN === '2' ? <PF label="If you wait">Stays open, with reminders</PF> : null}
++                            </div>
++                            {PAN === '1' ? <More><span>{weekly ? 'Weekly change' : 'One-time call-off'}</span><span>If undecided, it stays open, with reminders</span>{weekly ? <span>If approved, the open seat goes to fill-ins</span> : null}</More> : null}
++                        </div>
++                    </PanelBody>
++                    <PanelFooter>
++                        {DEC === 'two' ? (
++                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--inline-md)', inlineSize: '100%' }}>
++                                {[choices[1], choices[0]].map((c) => (
++                                    <button key={c.value} type="button" className="plus-btn plus-btn--default rt-two" onClick={c.value === 'yes' ? onYes : onNo}><b>{c.label}</b><span>{c.description}</span></button>
++                                ))}
++                            </div>
++                        ) : (
++                            <div className={`rt-dec ${weekly ? 'rt-dec--stack' : ''}`}>
++                                <RadioGroup legend={weekly ? 'Approve this change?' : `Does this count against ${d.first}?`} appearance="card" orientation={weekly ? 'stacked' : 'inline'} value={answer} onValueChange={setAnswer} options={choices} />
++                                <div className="rt-foot"><span className="rt-pair"><PanelUpAction appearance="subtle" label="Previous request" onClick={onPrevious} disabled={!onPrevious} /><PanelDownAction appearance="subtle" label="Next request" onClick={onNext} disabled={!onNext} /></span><Button appearance={noLead && !answer ? 'default' : 'primary'} text={onNext ? 'Save and next' : 'Save'} onClick={() => (answer === 'yes' ? onYes() : onNo())} /></div>
++                            </div>
++                        )}
++                    </PanelFooter>
++                </PanelContainer>
++            </HeadingContextProvider>
++        );
++    }
+     return (
+         // The Panel floats outside the page's heading outline: its title opens at h2.
+         <HeadingContextProvider value={2}>
+@@ -655,7 +721,12 @@ const ApprovalsTable = ({
+     const handleYes = () => (selected.type === 'weekly'
+         ? decideNow(selected, 'approved', { advance: true })
+         : excuse(selected));
+-    const handleNo = () => decideNow(selected, selected.type === 'weekly' ? 'declined' : 'unexcused');
++    const flagNo = (r, options) => {
++        flagSeq.current += 1;
++        flagQueue.push({ id: `f-${r.id}-${flagSeq.current}`, request: { ...r, marked: r.type === 'weekly' ? 'Declined' : 'Unexcused' } });
++        leaveQueue([r], 'unexcused', options);
++    };
++    const handleNo = () => DEC ? flagNo(selected, { advance: true }) : decideNow(selected, selected.type === 'weekly' ? 'declined' : 'unexcused');
+ 
+     // Bulk Excused: each call-off lands as its own Flag with Undo, reported as a single excuse is.
+     // A bulk decision clears the whole selection, a weekly change left out of it included.
+@@ -764,15 +835,15 @@ const ApprovalsTable = ({
+             { key: 'coverage', content: 'Coverage', isSortable: true, width: WIDTH.coverage },
+             // Reason wraps, so it can give room back: the table fits a 1280 screen before it scrolls sideways.
+             { key: 'reason', content: 'Reason', minWidth: WIDTH.reason },
+-            { key: 'decide', content: 'Decide', isLabelHidden: true, width: WIDTH.decide },
+-        ],
++            { key: 'decide', content: 'Decide', isLabelHidden: true, width: SYS === 'b' ? 'calc(var(--width-500) * 1.1)' : WIDTH.decide },
++        ].filter((c) => !(SYS === 'a' && c.key === 'decide')),
+     };
+ 
+     const queueRows = shown.map((r) => ({
+         key: r.id,
+         onClick: () => open(r),
+         cells: [
+-            { key: r.name, content: <TutorCell name={r.name} /> },
++            { key: r.name, content: SYS ? <span style={rowStyle}><Avatar size={24} initials={initialsOf(r.name)} /><Name text={r.name} data-decide-id={r.id} onClick={(e) => { e.stopPropagation(); open(r, e.currentTarget); }} /></span> : <TutorCell name={r.name} /> },
+             {
+                 key: startOf(r).getTime(),
+                 content: (
+@@ -798,7 +869,8 @@ const ApprovalsTable = ({
+             { key: r.reason, content: <span style={subtle}>{r.reason}</span>, overflow: 'wrap' },
+             {
+                 key: 'decide',
+-                content: (
++                align: 'end',
++                content: SYS === 'c' ? <Arrow /> : SYS ? <Word word="Decide" name={`Decide ${r.name}`} onClick={() => {}} /> : (
+                     <Button
+                         appearance="default"
+                         spacing="compact"
+@@ -813,7 +885,7 @@ const ApprovalsTable = ({
+                     </Button>
+                 ),
+             },
+-        ],
++        ].filter((c) => !(SYS === 'a' && c.key === 'decide')),
+     }));
+ 
+     const decidedHead = {
+diff --git a/design-system/src/flows/admin/tutors/AddTutorsModal.jsx b/design-system/src/flows/admin/tutors/AddTutorsModal.jsx
+index 49e7f38a0..d26fb9577 100644
+--- a/design-system/src/flows/admin/tutors/AddTutorsModal.jsx
++++ b/design-system/src/flows/admin/tutors/AddTutorsModal.jsx
+@@ -1,5 +1,6 @@
+ import React, { useEffect, useId, useMemo, useState } from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Button,
+@@ -484,7 +485,9 @@ export default function AddTutorsModal({
+                                 ]}
+                                 rows={attentionRows.map((row) => {
+                                     let fixControl = null;
+-                                    if (row.fixType === 'skip') {
++                                    if (SYS && row.fixType === 'skip') fixControl = <Word data-wide="" word="Skip" name={`Skip ${row.name}`} onClick={() => handleSkipRow(row.id)} />;
++                                    else if (SYS && row.fixType === 'replace-university') fixControl = <Word data-wide="" word="Fix" name={`Use ${row.suggestedValue} for ${row.name}`} onClick={() => handleFixUniversity(row.id, row.suggestedValue, row.university)} />;
++                                    else if (row.fixType === 'skip') {
+                                         fixControl = (
+                                             <Button
+                                                 appearance="default"
+@@ -527,7 +530,7 @@ export default function AddTutorsModal({
+                                             emphasis: 'title',
+                                         },
+                                         {
+-                                            content: row.issue,
++                                            content: SYS && row.fixType === 'replace-university' ? `“Carnegie Melon” should be ${row.suggestedValue}` : row.issue,
+                                             overflow: 'wrap',
+                                             state: row.issueTone === 'danger' ? 'error' : 'rest',
+                                             style: row.issueTone === 'subtle' ? { color: 'var(--ds-text-subtle)' } : undefined,
+diff --git a/design-system/src/flows/admin/tutors/TutorsPage.jsx b/design-system/src/flows/admin/tutors/TutorsPage.jsx
+index 3fa6bc5c9..3542edca5 100644
+--- a/design-system/src/flows/admin/tutors/TutorsPage.jsx
++++ b/design-system/src/flows/admin/tutors/TutorsPage.jsx
+@@ -1,5 +1,6 @@
+ import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Avatar,
+@@ -501,7 +502,7 @@ export const TutorsPageBody = ({
+                 width: isOnboardingView ? 'calc(var(--width-500) * 2.1)' : 'calc(var(--width-500) * 1.55)',
+             },
+             { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.4)' },
+-            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: 'calc(var(--width-500) * 1.1)' },
++            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: SYS ? 'calc(var(--width-500) * 1.25)' : 'calc(var(--width-500) * 1.1)' },
+         ],
+     }), [isOnboardingView]);
+ 
+@@ -539,14 +540,14 @@ export const TutorsPageBody = ({
+ 
+             return {
+                 key: tutor.id,
++                ...(SYS ? { onClick: () => onOpenTutor?.(tutor.id) } : {}),
+                 cells: [
+                     {
+                         key: `${tutor.surname}, ${tutor.name}`,
+                         content: (
+                             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                                 <Avatar initials={tutor.initials} size={24} />
+-                                <Button
+-                                    appearance="link"
++                                <Name
+                                     data-drill-row={tutor.id}
+                                     text={tutor.name}
+                                     onClick={() => onOpenTutor?.(tutor.id)}
+@@ -602,7 +603,7 @@ export const TutorsPageBody = ({
+                     {
+                         key: hasMissingItems ? 'remind' : '',
+                         overflow: 'wrap',
+-                        content: hasMissingItems ? (
++                        content: hasMissingItems && SYS ? <Word word="Remind" name={`Remind ${tutor.name}`} onClick={(e) => { e.stopPropagation(); onRemind?.(tutor.id); }} /> : hasMissingItems ? (
+                             <Button
+                                 appearance="subtle"
+                                 spacing="compact"
+diff --git a/design-system/src/flows/home/HomePage.jsx b/design-system/src/flows/home/HomePage.jsx
+index b02a803e9..01fbc8146 100644
+--- a/design-system/src/flows/home/HomePage.jsx
++++ b/design-system/src/flows/home/HomePage.jsx
+@@ -1,5 +1,6 @@
+ import React, { useEffect, useMemo, useRef, useState } from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Button,
+@@ -125,7 +126,7 @@ const HomeStageRow = ({
+         <Tile content="icon" icon={icon} hasBorder appearance="subtle" size={32} />
+     ) : null);
+ 
+-    const trailingNode = elemAfter || (actionLabel ? (
++    const trailingNode = elemAfter || (actionLabel && SYS && actionAppearance !== 'primary' ? <Word word={actionLabel.split(' ')[0]} name={`${actionLabel}: ${title}`} onClick={onAction} /> : actionLabel ? (
+         <Button appearance={actionAppearance} onClick={onAction}>
+             {actionLabel}
+         </Button>
+@@ -133,6 +134,7 @@ const HomeStageRow = ({
+ 
+     return (
+         <div
++            data-rt-stage=""
+             style={{
+                 display: 'flex',
+                 alignItems: 'center',
+diff --git a/design-system/src/flows/home/SupervisorHomePage.jsx b/design-system/src/flows/home/SupervisorHomePage.jsx
+index 10838e70f..0d2ac5d3a 100644
+--- a/design-system/src/flows/home/SupervisorHomePage.jsx
++++ b/design-system/src/flows/home/SupervisorHomePage.jsx
+@@ -1,5 +1,8 @@
+ import React, { useMemo, useRef, useState } from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
++import { DecisionPanel } from '@/flows/admin/sessions/ApprovalsTable.jsx';
++import { CALL_OFFS } from '@/flows/admin/sessions/fixtures.js';
+ 
+ import {
+     Button,
+@@ -740,6 +743,8 @@ const SupervisorHomePage = ({
+         inboxCount,
+     });
+ 
++    const [asked, setAsked] = useState(OPEN);
++    const request = CALL_OFFS.find((c) => c.id === asked);
+     return (
+         <div ref={setHost} style={{ position: 'relative', blockSize: '100%' }}>
+             <Frame
+@@ -767,7 +772,7 @@ const SupervisorHomePage = ({
+                     onRetry={onRetry}
+                     onOpenSchedule={onOpenSchedule}
+                     onCoaching={onCoaching}
+-                    onAction={onAction}
++                    onAction={(v, item) => { const id = item?.id?.replace(/^(calloff|change)-/, ''); if (SYS && CALL_OFFS.some((c) => c.id === id)) setAsked(id); onAction?.(v, item); }}
+                     onKindChange={onKindChange}
+                     activeKind={activeKind}
+                     defaultKind={defaultKind}
+@@ -776,6 +781,11 @@ const SupervisorHomePage = ({
+                     onFilterOpenChange={onFilterOpenChange}
+                 />
+             </Frame>
++            {host && SYS ? (
++                <PanelOverlay open={Boolean(request)} onOpenChange={(o) => !o && setAsked('')} placement="end" label="Decide a call-off" container={host}>
++                    {request ? <DecisionPanel request={request} onNext={() => {}} onClose={() => setAsked('')} onNo={() => {}} onYes={() => {}} onMakeLead={() => {}} /> : null}
++                </PanelOverlay>
++            ) : null}
+             {host ? (
+                 <PanelOverlay
+                     open={isInboxOpen}
+diff --git a/design-system/src/flows/home/ToDoSection.jsx b/design-system/src/flows/home/ToDoSection.jsx
+index d8cbcce04..eff129844 100644
+--- a/design-system/src/flows/home/ToDoSection.jsx
++++ b/design-system/src/flows/home/ToDoSection.jsx
+@@ -1,5 +1,6 @@
+ import React, { useState } from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Button,
+@@ -7,6 +8,7 @@ import {
+     Icon,
+     LinkButton,
+     ProgressRing,
++    StatusTag,
+     Skeleton,
+     Tabs,
+     Tile,
+@@ -169,6 +171,7 @@ const ToDoSection = ({
+             <div
+                 data-testid="home-todo-list"
+                 role="list"
++                className="rt-list"
+                 style={{
+                     backgroundColor: 'var(--ds-surface-sunken)',
+                     borderRadius: 'var(--radius-xl)',
+@@ -204,6 +207,23 @@ const ToDoSection = ({
+                         ? Math.round((item.completedLessons / item.totalLessons) * 100)
+                         : 0;
+ 
++                    if (SYS) {
++                        const done = isDone;
++                        const word = { reflection: 'Write', lesson: 'Start', certificate: 'Claim' }[item.actionKind];
++                        const [a, b] = String(item.detail || '').split(' · ');
++                        const lead = isDone ? <span style={LEADING_MARK_BOX}><Icon name="circle-check" color="success" size={16} label="Done" /></span>
++                            : isCertified ? <span style={LEADING_MARK_BOX}><ProgressRing value={percent} size={24} label={`${item.completedLessons} of ${item.totalLessons} lessons`} /></span>
++                                : <span style={LEADING_MARK_BOX}><Tile content="icon" size={24} appearance="subtle" color="gray" icon={resolveItemIcon(item)} label="" /></span>;
++                        const dueText = /^was due/.test(b || '') ? 'Overdue' : (b || '').replace(/^(submitted|finished) /, '');
++                        return (
++                            <div key={item.id} data-rt-row role="listitem" data-done={done ? '' : undefined} onClick={done ? undefined : handleRowAction}>
++                                {lead}
++                                <span className="rt-main"><span className="rt-title" style={done ? { fontWeight: 400, color: 'var(--ds-text-subtle)' } : undefined}>{item.title.replace("Reflection for Tuesday's session", 'Tuesday’s reflection').replace("Reflection for Monday's session", 'Monday’s reflection')}</span><span className="rt-sub">{a.replace(/, M[rs]+\. \w+/, '').replace(/^From (the )?/, '').replace(/^r/, 'R').replace(/^Lesson$/, '')}</span></span>
++                                <span className="rt-due">{dueText === 'Overdue' ? <StatusTag appearance="danger">Overdue</StatusTag> : dueText}</span>
++                                {done ? <span style={{ inlineSize: SYS === 'c' ? 24 : 'var(--width-500)', flexShrink: 0 }} /> : SYS === 'c' ? <Arrow /> : <Word word={word} name={`${item.actionText}: ${item.title}`} onClick={handleRowAction} />}
++                            </div>
++                        );
++                    }
+                     return (
+                         <div
+                             key={item.id}
+diff --git a/design-system/src/flows/home/ToDoSectionSupervisor.jsx b/design-system/src/flows/home/ToDoSectionSupervisor.jsx
+index 29130a07f..8be8d8e78 100644
+--- a/design-system/src/flows/home/ToDoSectionSupervisor.jsx
++++ b/design-system/src/flows/home/ToDoSectionSupervisor.jsx
+@@ -1,5 +1,6 @@
+ import React, { useState } from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Avatar,
+@@ -11,6 +12,7 @@ import {
+     Icon,
+     SectionMessage,
+     Skeleton,
++    StatusTag,
+     Tag,
+     Tile,
+     Section,
+@@ -21,6 +23,16 @@ import {
+     SUPERVISOR_TODO_KINDS,
+ } from './fixtures.js';
+ 
++// Trial copy: each row names the thing once; the word at its end says what to do.
++const T = {
++    'calloff-amelia-blue': ['Amelia Blue called off', 'Garfield · no lead yet', 'In 18 min', 'Decide', true],
++    'debrief-thursday': ['Thursday’s lead debrief', '2 items, 1 open action', '3:00 PM', 'Prep'],
++    'calloff-nina-becker': ['Nina Becker called off', 'Lincoln · Leah Park fills in', '3:30 PM', 'Decide'],
++    'change-diego-alvarez': ['Diego Alvarez asked to leave Fridays', 'Carver · from Nov 27', 'By Nov 26', 'Decide'],
++    'onboarding-new-tutors': ['2 tutors still onboarding', '26 of 28 done', 'By Mon', 'See'],
++    'reflections-remind-tutors': ['3 tutors owe reflections', '15 in all', 'This week', 'Remind'],
++    'flags-review': ['Flags and follow-ups', '14 open, 2 due', 'This week', 'Review'],
++};
+ export const PART_PATTERNS = ['Filtering', 'Common actions'];
+ 
+ /** What a row action does when it decides a request or messages tutors: an agent needs a person for these. */
+@@ -272,7 +284,17 @@ const ToDoSectionSupervisor = ({
+                             </div>
+                         ))
+                     ) : (
+-                        filteredItems.map((item, index) => {
++                        SYS ? <div className="rt-list">{filteredItems.map((item) => {
++                            const [title, sub, due, word, hot] = T[item.id];
++                            return (
++                                <div key={item.id} data-rt-row role="listitem" onClick={() => onAction?.(word === 'Remind' ? 'open' : word, item)} data-row-id={item.id}>
++                                    {item.avatar ? <Avatar initials={item.avatar.initials} name={item.avatar.name} color={item.avatar.color || 'blue'} size={24} /> : <Tile size={24} icon={item.tile.icon} appearance="subtle" />}
++                                    <span className="rt-main"><span className="rt-title">{title}</span><span className="rt-sub">{sub}</span></span>
++                                    <span className="rt-due">{hot ? <StatusTag appearance="warning">{due}</StatusTag> : due}</span>
++                                    {SYS === 'c' ? <Arrow /> : <Word word={word} name={`${word}: ${title}`} onClick={() => onAction?.(word, item)} />}
++                                </div>
++                            );
++                        })}</div> : filteredItems.map((item, index) => {
+                             const isLast = index === filteredItems.length - 1;
+                             return (
+                                 <div
+diff --git a/design-system/src/flows/toolkit/reflection/RosterRecapSection.jsx b/design-system/src/flows/toolkit/reflection/RosterRecapSection.jsx
+index 1bc599e1e..df964f132 100644
+--- a/design-system/src/flows/toolkit/reflection/RosterRecapSection.jsx
++++ b/design-system/src/flows/toolkit/reflection/RosterRecapSection.jsx
+@@ -1,8 +1,12 @@
+ import React from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Accordion,
++    ButtonItem,
++    DropdownMenu,
++    IconButton,
+     Button,
+     Heading,
+     StatusTag,
+@@ -48,13 +52,13 @@ const RosterRecapSection = ({
+                             {itemRow.status === 'pending' ? (
+                                 <>
+                                     <StatusTag appearance="warning">Pending</StatusTag>
+-                                    <Button appearance="subtle" spacing="compact" text="Edit" />
+-                                    <Button appearance="subtle" spacing="compact" text="Withdraw" data-agent-confirm={`Withdraws the roster change for ${itemRow.student}\nTakes it back from ${supervisor}`} />
++                                    {SYS ? <DropdownMenu placement="bottom-end" defaultOpen={Boolean(OPEN)} trigger={<IconButton icon="ellipsis" label="More actions" appearance="subtle" spacing="compact" />}><ButtonItem>Edit</ButtonItem><ButtonItem>Withdraw</ButtonItem></DropdownMenu> : <><Button appearance="subtle" spacing="compact" text="Edit" />
++                                    <Button appearance="subtle" spacing="compact" text="Withdraw" data-agent-confirm={`Withdraws the roster change for ${itemRow.student}\nTakes it back from ${supervisor}`} /></>}
+                                 </>
+                             ) : (
+                                 <>
+                                     <StatusTag appearance="success">Saved</StatusTag>
+-                                    <Button appearance="subtle" spacing="compact" text="Undo" data-agent-confirm={`Undoes the roster change for ${itemRow.student}\nPuts back what tutors saw before`} />
++                                    {SYS ? <Word word="Undo" name={`Undo ${itemRow.student}`} /> : <Button appearance="subtle" spacing="compact" text="Undo" data-agent-confirm={`Undoes the roster change for ${itemRow.student}\nPuts back what tutors saw before`} />}
+                                 </>
+                             )}
+                         </li>
+diff --git a/design-system/src/flows/toolkit/reflections/ReflectionsTable.jsx b/design-system/src/flows/toolkit/reflections/ReflectionsTable.jsx
+index a0f53a5fb..4aa5ea596 100644
+--- a/design-system/src/flows/toolkit/reflections/ReflectionsTable.jsx
++++ b/design-system/src/flows/toolkit/reflections/ReflectionsTable.jsx
+@@ -13,6 +13,7 @@ import {
+ import { formatRowTime } from '../../shared/sessionTimes.js';
+ import { OWED_KINDS } from '../fixtures.js';
+ 
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ import { TipTag } from '@/flows/shared/describedControls.jsx';
+ // The pills over the table, and which rows each keeps.
+ export const VIEWS = [
+@@ -29,6 +30,7 @@ const OWED_ACTIONS = {
+ };
+ const VIEW_ACTION = { text: 'View', name: (date) => `View the reflection for ${date}` };
+ 
++const WORDS = { write: 'Write', 'explain-absence': 'Explain', report: 'Report' };
+ /** Status sorts owed first: due soon, then overdue, then submitted. */
+ const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);
+ 
+@@ -42,14 +44,14 @@ const subtle = { color: 'var(--ds-text-subtle)' };
+ // as "Action".
+ export const HEAD = {
+     cells: [
+-        { key: 'date', content: 'Date', isSortable: true, width: 'calc(var(--width-500) * 1.25)' },
++        { key: 'date', content: 'Date', isSortable: true, width: SYS ? 'calc(var(--width-500) * 1.35)' : 'calc(var(--width-500) * 1.25)' },
+         { key: 'time', content: 'Time', isSortable: true, width: 'calc(var(--width-500) * 1.4)' },
+         { key: 'school', content: 'School', isSortable: true, minWidth: 'calc(var(--width-500) * 1.55)' },
+         { key: 'period', content: 'Teacher', isSortable: true, width: 'calc(var(--width-500) * 2.1)' },
+         { key: 'students', content: 'Students', isSortable: true, width: 'calc(var(--width-500) * 1.5)' },
+-        { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 1.85)' },
+-        { key: 'action', content: 'Action', isLabelHidden: true, width: 'calc(var(--width-500) * 2.55)' },
+-    ],
++        { key: 'status', content: 'Status', isSortable: true, width: SYS ? 'calc(var(--width-500) * 1.4)' : 'calc(var(--width-500) * 1.85)' },
++        { key: 'action', content: 'Action', isLabelHidden: true, width: SYS ? 'calc(var(--width-500) * 1.2)' : 'calc(var(--width-500) * 2.55)' },
++    ].filter((c) => !(SYS && NARROW && c.key === 'students')),
+ };
+ 
+ // One table row: date, time, school, teacher, students, status, and the one Button.
+@@ -59,8 +61,9 @@ const tableRow = (row, onOpen) => {
+     return {
+         key: row.id,
+         'data-drill-row': row.id,
++        ...(SYS ? { onClick: () => onOpen?.(row, actionId) } : {}),
+         cells: [
+-            { key: row.sortDate, content: <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.date}</span> },
++            { key: row.sortDate, content: SYS ? <Name text={row.date} /> : <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.date}</span> },
+             { key: row.sortTime, content: formatRowTime(row) },
+             { key: row.school, content: row.school },
+             { key: row.period, content: <span style={subtle}>{row.period}</span> },
+@@ -74,7 +77,7 @@ const tableRow = (row, onOpen) => {
+                         ) : (
+                             <StatusTag appearance="success">Submitted</StatusTag>
+                         )}
+-                        {row.escalation ? (
++                        {row.escalation && !SYS ? (
+                             <TipTag id={`${row.id}-escalation`} tip={row.escalation}>Escalation · Closed</TipTag>
+                         ) : null}
+                     </span>
+@@ -83,7 +86,7 @@ const tableRow = (row, onOpen) => {
+             {
+                 key: 'action',
+                 align: 'end',
+-                content: (
++                content: SYS === 'c' ? <Arrow /> : SYS ? (row.owed ? <Word word={WORDS[row.owed]} name={action.name(row.date)} /> : null) : (
+                     <Button
+                         text={action.text}
+                         spacing="compact"
+@@ -92,7 +95,7 @@ const tableRow = (row, onOpen) => {
+                     />
+                 ),
+             },
+-        ],
++        ].filter((c, i) => !(SYS && NARROW && i === 4)),
+     };
+ };
+ 
+diff --git a/design-system/src/flows/toolkit/sessions/SessionsTable.jsx b/design-system/src/flows/toolkit/sessions/SessionsTable.jsx
+index 0ff5ca524..b330b7c6f 100644
+--- a/design-system/src/flows/toolkit/sessions/SessionsTable.jsx
++++ b/design-system/src/flows/toolkit/sessions/SessionsTable.jsx
+@@ -23,6 +23,7 @@ import { dayOf, toDate } from './slotDates.js';
+ import { REFLECTION_LEFT } from './reflectionLeft.js';
+ import { formatJoinTime, formatRowTime } from './sessionTimes.js';
+ import CallOffMenu from './CallOffMenu.jsx';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ import { DescribedButton, DescribedText, TipTag } from '@/flows/shared/describedControls.jsx';
+ import SessionsWeekGrid, { WeekNav } from './SessionsWeekGrid.jsx';
+ import { scheduleOf, shiftWeek, weekOfNow } from './weekGrid.js';
+@@ -88,6 +89,8 @@ const KIND_TAGS = {
+ };
+ const tagOf = (row) => {
+     if (row.full) return KIND_TAGS.full;
++    if (SYS && NARROW && row.kind === 'weekly') return { text: `Weekly · ${row.sessions}`, appearance: 'neutral' };
++    if (SYS && NARROW && row.kind === 'fill-in') return { text: 'Fill-in', appearance: 'info' };
+     if (row.kind === 'weekly') return { text: `Weekly · ${row.sessions} sessions`, appearance: 'neutral' };
+     return KIND_TAGS[row.kind];
+ };
+@@ -136,6 +139,8 @@ const rowAction = (row, { onTakeSession, onSignUp }, from) => {
+     const text = actionText(row);
+     if (!text) return null;
+     const onClick = row.kind === 'fill-in' ? () => onTakeSession?.(row, { from }) : () => onSignUp?.(row, { from });
++    if (SYS === 'c') return <Arrow />;
++    if (SYS) return <Word word={row.kind === 'fill-in' ? 'Take' : 'Sign up'} name={actionLabel(row)} onClick={onClick} />;
+     return <Button text={text} spacing="compact" aria-label={actionLabel(row)} onClick={onClick} data-agent-confirm={takeConfirm(row)} />;
+ };
+ 
+@@ -146,16 +151,18 @@ const rowAction = (row, { onTakeSession, onSignUp }, from) => {
+ // every row of all three tables is one line
+ // and no table scrolls sideways.
+ const WIDTH = {
+-    date: 'calc(var(--width-500) * 1.75)',
+-    mineDate: 'var(--width-1000)',
+-    time: 'calc(var(--width-500) * 1.75)',
++    date: SYS && NARROW ? '134px' : 'calc(var(--width-500) * 1.75)',
++    mineDate: SYS && NARROW ? '144px' : 'var(--width-1000)',
++    time: SYS && NARROW ? '124px' : 'calc(var(--width-500) * 1.75)',
+     // School has no width: it takes the room left, and no less than the longest school name here needs.
+-    school: 'calc(var(--width-500) * 1.8125)',
+-    period: 'calc(var(--width-500) * 2.1875)',
++    school: SYS && NARROW ? '122px' : 'calc(var(--width-500) * 1.8125)',
++    period: SYS && NARROW ? '124px' : 'calc(var(--width-500) * 2.1875)',
+     tutors: 'calc(var(--width-500) * 1.125)',
+-    tag: 'calc(var(--width-500) * 1.875)',
+-    longTag: 'var(--width-1400)',
+-    action: 'calc(var(--width-500) * 1.625)',
++    tag: SYS && NARROW ? '108px' : 'calc(var(--width-500) * 1.875)',
++    longTag: SYS && NARROW ? '138px' : 'var(--width-1400)',
++    action: SYS ? 'calc(var(--width-500) * 1.2)' : 'calc(var(--width-500) * 1.625)',
++    minePeriod: '108px',
++    mineAction: SYS && NARROW ? '104px' : SYS ? 'calc(var(--width-500) * 1.45)' : 'calc(var(--width-500) * 1.625)',
+ };
+ const OPEN_HEAD = {
+     cells: [
+@@ -165,8 +172,8 @@ const OPEN_HEAD = {
+         { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
+         { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
+         { key: 'kind', content: 'Type', isSortable: true, width: WIDTH.tag },
+-        { key: 'action', content: 'Action', width: WIDTH.action },
+-    ],
++        { key: 'action', content: 'Action', isLabelHidden: Boolean(SYS), width: WIDTH.action },
++    ].filter((c) => !(SYS && NARROW && c.key === 'tutors')),
+ };
+ const ALL_HEAD = {
+     cells: [
+@@ -176,17 +183,17 @@ const ALL_HEAD = {
+         { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
+         { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
+         { key: 'kind', content: 'Status', isSortable: true, width: WIDTH.tag },
+-        { key: 'action', content: 'Action', width: WIDTH.action },
+-    ],
++        { key: 'action', content: 'Action', isLabelHidden: Boolean(SYS), width: WIDTH.action },
++    ].filter((c) => !(SYS && NARROW && c.key === 'tutors')),
+ };
+ const MINE_HEAD = {
+     cells: [
+         { key: 'date', content: 'Date', isSortable: true, width: WIDTH.mineDate },
+-        { key: 'time', content: 'Time', isSortable: true, width: WIDTH.time },
++        { key: 'time', content: 'Time', isSortable: true, width: SYS && NARROW ? '120px' : WIDTH.time },
+         { key: 'school', content: 'School', isSortable: true, minWidth: WIDTH.school },
+-        { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
++        { key: 'period', content: 'Teacher', isSortable: true, width: SYS && NARROW ? WIDTH.minePeriod : WIDTH.period },
+         { key: 'status', content: 'Status', isSortable: true, width: WIDTH.longTag },
+-        { key: 'action', content: 'Action', width: WIDTH.action },
++        { key: 'action', content: 'Action', isLabelHidden: Boolean(SYS), width: WIDTH.mineAction },
+     ],
+ };
+ 
+@@ -207,11 +214,11 @@ const openRow = (row, handlers, from) => {
+             { key: row.sortDate, content: <span style={medium}>{row.date}</span> },
+             { key: row.sortTime, content: time },
+             { key: row.school, content: row.school },
+-            { key: row.period, content: row.period },
++            { key: row.period, content: SYS && NARROW ? row.period.split(',')[0] : row.period },
+             { key: row.tutors, content: <span style={subtle}>{row.tutors}</span> },
+             { key: tag.text, content: <StatusTag appearance={tag.appearance}>{tag.text}</StatusTag> },
+             { key: 'action', align: 'end', content: rowAction(row, handlers, from) },
+-        ],
++        ].filter((c, i) => !(SYS && NARROW && i === 4)),
+     };
+ };
+ 
+@@ -242,7 +249,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, {
+         status = <TipTag id={`${row.id}-call-off`} tip={calledOff.tip} appearance={calledOff.appearance}>{calledOff.text}</TipTag>;
+         statusKey = calledOff.text;
+     } else if (canceled) {
+-        status = <TipTag id={`${row.id}-canceled`} tip={row.canceled} appearance="warning">Canceled by the school</TipTag>;
++        status = <TipTag id={`${row.id}-canceled`} tip={row.canceled} appearance="warning">{SYS && NARROW ? 'Canceled' : 'Canceled by the school'}</TipTag>;
+         statusKey = 'Canceled by the school';
+     } else if (row.tag) {
+         // A tag with something more to say takes focus for its tip; a fill-in's Fill-in tag says it all.
+@@ -258,6 +265,15 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, {
+         statusKey = 'Scheduled';
+     }
+     const rowActionOf = () => {
++        if (SYS) {
++            const more = !canceled && (isToday || hasCallOffMenu(row, now, callOff));
++            return (
++                <span className="rt-cell">
++                    {isToday && !canceled && SYS !== 'c' ? <Word word="Open" name={`Open session, ${row.school}, ${row.date}`} onClick={() => onOpenSession?.(row)} /> : null}
++                    <span className="rt-slot">{more ? <CallOffMenu row={row} isSent={Boolean(callOff)} onCallOff={onCallOff} onWithdraw={onWithdrawCallOff} /> : null}</span>
++                </span>
++            );
++        }
+         if (isToday && !canceled) {
+             return (
+                 <DescribedButton
+@@ -276,13 +292,14 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, {
+     const time = formatRowTime(row);
+     return {
+         key: row.id,
++        ...(SYS && !canceled ? { onClick: () => onOpenSession?.(row) } : {}),
+         cells: [
+             {
+                 key: `${row.day} ${row.start}`,
+                 ...NO_ELLIPSIS,
+                 content: (
+                     <span style={dateAndTag}>
+-                        {row.date}
++                        {SYS && !canceled ? <Name text={row.date} /> : row.date}
+                         {isToday ? <StatusTag appearance="info">Today</StatusTag> : null}
+                     </span>
+                 ),
+@@ -295,8 +312,8 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, {
+             },
+             {
+                 key: row.school,
+-                content: canceled ? (
+-                    <span style={subtle}>{row.school}</span>
++                content: canceled || SYS ? (
++                    <span style={canceled ? subtle : undefined}>{row.school}</span>
+                 ) : (
+                     <DescribedButton
+                         id={`${row.id}-open-tip`}
+@@ -307,7 +324,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, {
+                     />
+                 ),
+             },
+-            { key: row.period, content: row.period },
++            { key: row.period, content: SYS && NARROW ? row.period.split(',')[0] : row.period },
+             { key: statusKey, ...NO_ELLIPSIS, content: status },
+             // Where the session view opened from: climbing back out returns focus to this cell's Button.
+             {
+@@ -374,7 +391,14 @@ const earlierRow = (row, handlers) => {
+     const status = earlierStatus(row);
+     const time = formatRowTime(row);
+     let action;
+-    if (left) {
++    if (SYS) {
++        action = (
++            <span className="rt-cell">
++                {left && SYS !== 'c' ? <Word word={row.reflection === 'upload' ? 'Upload' : 'Write'} name={`${left.action.text}, ${row.school}`} /> : null}
++                <span className="rt-slot">{SYS === 'c' ? <Arrow /> : null}</span>
++            </span>
++        );
++    } else if (left) {
+         action = (
+             <DescribedButton
+                 id={`${row.id}-action-tip`}
+@@ -404,11 +428,12 @@ const earlierRow = (row, handlers) => {
+     }
+     return {
+         key: row.id,
++        ...(SYS ? { onClick: () => handlers.onOpenReflection?.(row) } : {}),
+         cells: [
+-            { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
++            { key: `${row.day} ${row.start}`, content: SYS ? <Name text={row.date} /> : <span style={medium}>{row.date}</span> },
+             { key: row.start, content: time },
+             { key: row.school, content: row.school },
+-            { key: row.period, content: row.period },
++            { key: row.period, content: SYS && NARROW ? row.period.split(',')[0] : row.period },
+             { key: status.text, ...NO_ELLIPSIS, content: status.content },
+             // Where a reflection opened from: climbing back out returns focus to this cell's Button, past the row's tags.
+             { key: 'action', align: 'end', ...NO_ELLIPSIS, 'data-drill-row': row.id, content: action },
+diff --git a/design-system/src/flows/toolkit/sessions/SessionsWeekGrid.jsx b/design-system/src/flows/toolkit/sessions/SessionsWeekGrid.jsx
+index 8d5a5dfcd..086e31054 100644
+--- a/design-system/src/flows/toolkit/sessions/SessionsWeekGrid.jsx
++++ b/design-system/src/flows/toolkit/sessions/SessionsWeekGrid.jsx
+@@ -1,5 +1,7 @@
+ import React from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
++
+ 
+ import { Button, IconButton, StatusTag, Tooltip } from '@/components';
+ 
+@@ -112,7 +114,7 @@ const Block = ({ block, dayLabel, range, handlers }) => {
+                 </span>
+                 {action?.text ? (
+                     <span className="plus-week-block__action">
+-                        <BlockButton id={`${id}-tip`} action={action} appearance={action.appearance ?? 'default'} shouldFitContainer text={action.text} />
++                        <BlockButton id={`${id}-tip`} action={action} appearance={action.appearance ?? 'default'} shouldFitContainer text={SYS ? ({ 'Take session': 'Take', 'Open session': 'Open', 'Start reflection': 'Write' }[action.text] ?? action.text) : action.text} {...(SYS === 'a' ? { appearance: 'link', className: 'rt-word', shouldFitContainer: false } : {})} />
+                     </span>
+                 ) : null}
+                 {kind === 'new' ? (
+diff --git a/design-system/src/flows/toolkit/students/StudentsTable.jsx b/design-system/src/flows/toolkit/students/StudentsTable.jsx
+index 13beb176c..bd11c6fe5 100644
+--- a/design-system/src/flows/toolkit/students/StudentsTable.jsx
++++ b/design-system/src/flows/toolkit/students/StudentsTable.jsx
+@@ -1,5 +1,6 @@
+ import React, { useEffect, useRef, useState } from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Avatar,
+@@ -90,7 +91,7 @@ const studentRow = (student, { onOpenStudent, onStudentActions }) => {
+                 content: (
+                     <span style={inline}>
+                         <Avatar initials={student.initials} color={student.color} size={24} />
+-                        <Button appearance="link" text={student.name} onClick={(event) => { event.stopPropagation(); open(); }} />
++                        <Name text={student.name} onClick={(event) => { event.stopPropagation(); open(); }} />
+                     </span>
+                 ),
+             },
+@@ -104,7 +105,7 @@ const studentRow = (student, { onOpenStudent, onStudentActions }) => {
+             {
+                 key: 'actions',
+                 align: 'end',
+-                content: (
++                content: SYS ? null : (
+                     <IconButton
+                         icon="ellipsis"
+                         label={`Actions for ${student.name}`}
+diff --git a/design-system/src/flows/training/lessons/AlsoAssignedTable.jsx b/design-system/src/flows/training/lessons/AlsoAssignedTable.jsx
+index 525213a5c..675ced261 100644
+--- a/design-system/src/flows/training/lessons/AlsoAssignedTable.jsx
++++ b/design-system/src/flows/training/lessons/AlsoAssignedTable.jsx
+@@ -1,5 +1,6 @@
+ import React from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import { Button, DynamicTable, Tile, Table } from '@/components';
+ 
+@@ -33,6 +34,7 @@ export const AlsoAssignedTable = ({ assigned = [], onStart }) => {
+ 
+         return {
+             key: row.id,
++            ...(SYS ? { onClick: () => onStart?.(row.id) } : {}),
+             'data-drill-row': row.id,
+             cells: [
+                 {
+@@ -45,7 +47,7 @@ export const AlsoAssignedTable = ({ assigned = [], onStart }) => {
+                                 label={row.hasAi ? 'AI feedback' : 'Lesson'}
+                                 style={{ flexShrink: 0 }}
+                             />
+-                            <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.title}</span>
++                            {SYS ? <Name text={row.title} onClick={() => onStart?.(row.id)} /> : <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.title}</span>}
+                         </div>
+                     ),
+                 },
+@@ -59,7 +61,7 @@ export const AlsoAssignedTable = ({ assigned = [], onStart }) => {
+                 },
+                 {
+                     key: 'action',
+-                    content: (
++                    content: SYS === 'a' ? null : (
+                         <Button
+                             text="Start"
+                             appearance="default"
+diff --git a/design-system/src/flows/training/onboarding/OnboardingStepsTable.jsx b/design-system/src/flows/training/onboarding/OnboardingStepsTable.jsx
+index 459d3296b..4bc841467 100644
+--- a/design-system/src/flows/training/onboarding/OnboardingStepsTable.jsx
++++ b/design-system/src/flows/training/onboarding/OnboardingStepsTable.jsx
+@@ -1,5 +1,6 @@
+ import React from 'react';
+ import PropTypes from 'prop-types';
++import { SYS, DEC, OPEN, NARROW, NAMES, Word, Arrow, Name } from '@/flows/shared/rowTrial.jsx';
+ 
+ import {
+     Button,
+@@ -82,6 +83,7 @@ const stepRow = (step, { onOpen, onAction, hasCovers }) => {
+     const status = STATUS[step.status];
+     return {
+         key: step.id,
++        ...(SYS && step.status !== 'locked' ? { onClick: () => onOpen?.(step) } : {}),
+         cells: [
+             {
+                 key: step.number,
+@@ -92,7 +94,7 @@ const stepRow = (step, { onOpen, onAction, hasCovers }) => {
+                         {step.status === 'locked' ? (
+                             <LockedTitle id={`${step.id}-lock-tip`} title={step.title} tip={step.lockTip} />
+                         ) : (
+-                            <Button appearance="link" text={step.title} onClick={() => onOpen?.(step)} />
++                            <Name text={step.title} onClick={() => onOpen?.(step)} />
+                         )}
+                     </span>
+                 ),
+@@ -101,7 +103,7 @@ const stepRow = (step, { onOpen, onAction, hasCovers }) => {
+             { key: status.text, content: <StatusTag appearance={status.appearance}>{status.text}</StatusTag> },
+             {
+                 key: 'action',
+-                content: step.action ? (
++                content: step.action && SYS ? <Word word={step.action.split(' ')[0]} name={`${step.action}: ${step.title}`} onClick={() => onAction?.(step)} /> : step.action ? (
+                     <Button spacing="compact" text={step.action} onClick={() => onAction?.(step)} />
+                 ) : null,
+             },
