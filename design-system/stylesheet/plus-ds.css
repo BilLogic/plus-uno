@@ -7240,6 +7240,9 @@
     text-align: inherit;
     cursor: inherit;
   }
+  [data-toggletip=in-place] {
+    cursor: inherit;
+  }
   @keyframes plus-overlay-fade {
     from {
       opacity: 0;

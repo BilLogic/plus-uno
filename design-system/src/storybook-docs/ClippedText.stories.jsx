@@ -122,6 +122,8 @@ export const TableNamesAreOnlyTheirText = {
         await expect(await canvas.findByRole('columnheader', { name: LONG }), 'the column is named by its text alone').toBeInTheDocument();
         await expect(canvas.getByRole('columnheader', { name: 'Sessions' })).toBeInTheDocument();
         const cell = canvas.getByRole('cell', { name: LONG });
-        await expect(within(cell).getByRole('button', { name: LONG }), 'the clipped cell text is a button named by its text').toBeInTheDocument();
+        const text = within(cell).getByRole('button', { name: LONG });
+        await expect(text, 'the clipped cell text is a button named by its text').toBeInTheDocument();
+        await expect(getComputedStyle(text).cursor, 'a press there does nothing of its own, so no pointer').not.toBe('pointer');
     },
 };
