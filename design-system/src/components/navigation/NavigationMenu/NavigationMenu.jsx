@@ -326,7 +326,7 @@ const NavigationMenu = ({
                 <>
                     <Sdk.NavigationMenu
                         aria-label={label}
-                        value={current}
+                        value={layer.open ? current : null}
                         onValueChange={handleValueChange}
                         className="plus-navigation-menu__nav"
                     >

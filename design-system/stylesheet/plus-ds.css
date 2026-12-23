@@ -6313,6 +6313,10 @@
     position: relative;
     margin: auto;
   }
+  [data-waits],
+  [data-waits] * {
+    visibility: hidden !important;
+  }
   .plus-modal-blanket-inline {
     position: relative;
     inset: auto;

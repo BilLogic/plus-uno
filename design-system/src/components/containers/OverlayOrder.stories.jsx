@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { askPerson, Button, ButtonItem, DatePicker, DropdownMenu, Flag, FlagGroup, Modal, PanelContainer, PanelBody, PanelOverlay, Popup, Select, Spotlight, Tooltip } from '@/components';
+import { askPerson, Button, ButtonItem, DatePicker, DropdownMenu, Flag, FlagGroup, Modal, PanelContainer, PanelBody, PanelOverlay, Popup, Select, Spotlight, SpotlightAction, Tooltip } from '@/components';
 import { inTestRunner, pressAt, pressKey } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -8,7 +8,7 @@ import { inTestRunner, pressAt, pressKey } from '@/storybook-docs/lib/test-viewp
  *
  * `opens` lists what is opened, in order; each opens from the one before it
  * where that one can hold it. `closes` lists what each press takes away, one
- * press per item. Everything else must stay. Those presses are a real key and
+ * press per item. `opensAfter` waited for the question's answer. Everything else must stay. Those presses are a real key and
  * a real mouse button (`pressKey`, `pressAt`), so what has focus and what is on
  * top decide. The clicks and hovers that open each one are synthetic.
  *
@@ -33,15 +33,15 @@ const SPOTLIGHT = [
     { opens: ['Modal', 'Spotlight'], closes: ['Spotlight', 'Modal'] },
     { opens: ['Modal', 'Spotlight', 'tooltip'], closes: ['tooltip', 'Spotlight', 'Modal'] },
     { opens: ['Modal', 'pinned Spotlight', 'tooltip'], closes: ['tooltip', 'Modal'] },
-    { name: 'the question takes focus from the Spotlight', opens: ['Modal', 'Spotlight', 'question'], closes: ['question'] },
-    { name: 'the Spotlight opens over the question', opens: ['Modal', 'question', 'Spotlight'], closes: ['Spotlight', 'question', 'Modal'] },
+    { name: 'the Spotlight gives way to the question', opens: ['Modal', 'Spotlight', 'question'], left: ['Modal', 'question'], closes: ['question'], opensAfter: ['Spotlight'] },
+    { name: 'the Spotlight waits for the answer', opens: ['Modal', 'question', 'Spotlight'], left: ['Modal', 'question'], closes: ['question', 'Spotlight', 'Modal'], opensAfter: ['Spotlight'] },
     { name: 'one Modal closes and another opens', opens: ['Modal', 'Spotlight', 'no Modal', 'Modal'], closes: ['Modal', 'Spotlight'] },
 ];
 
 /** An agent's question is answered first, with a no, and leaves what was open as it was. */
 const QUESTION = [
     ...['menu', 'list', 'popup', 'Panel', 'Flag', 'Spotlight'].map((under) => ({ opens: [under, 'question'], closes: ['question'] })),
-    { name: 'a menu in the Modal gives way to it', opens: ['Modal', 'menu', 'question'], left: ['Modal', 'question'], closes: ['question', 'Modal'] },
+    { name: 'a menu in the Modal gives way to it', opens: ['Modal', 'menu', 'question'], left: ['Modal', 'question'], closes: ['question', 'menu', 'Modal'], opensAfter: ['menu'] },
 ];
 
 /** A press outside all of them. Under a Modal, what raised it stays. */
@@ -72,6 +72,7 @@ const Controls = () => (
     </div>
 );
 
+const tippedAction = <Tooltip text="Hides this" delayShow={0}><SpotlightAction>Got it</SpotlightAction></Tooltip>;
 const tippedButton = <Tooltip text="Hides this" delayShow={0}><Button>Got it</Button></Tooltip>;
 
 let set;
@@ -98,11 +99,11 @@ const Screen = () => {
                 onOpenChange={change('Spotlight')}
                 target={target}
                 headline="Your sessions"
-                primaryAction={tippedButton}
+                primaryAction={tippedAction}
             >
                 They are listed here.
             </Spotlight>
-            <Spotlight open={Boolean(open['pinned Spotlight'])} dismissible={false} target={target} headline="Start here" className="overlay-order-pinned" primaryAction={tippedButton}>
+            <Spotlight open={Boolean(open['pinned Spotlight'])} dismissible={false} target={target} headline="Start here" className="overlay-order-pinned" primaryAction={tippedAction}>
                 Pick a session.
             </Spotlight>
             <FlagGroup>
@@ -128,8 +129,8 @@ const SURFACES = {
     'bold Flag': '.overlay-order-bold',
     question: '[role="alertdialog"]',
 };
-/** One on its way out counts as closed. */
-const surfaceOf = (name) => [...document.querySelectorAll(SURFACES[name])].find((el) => !el.closest('[data-ending-style], [data-leaving]'));
+/** One on its way out, or hidden while a question is up, counts as closed. */
+const surfaceOf = (name) => [...document.querySelectorAll(SURFACES[name])].find((el) => !el.closest('[data-ending-style], [data-leaving]') && getComputedStyle(el).visibility !== 'hidden');
 const shown = () => Object.keys(SURFACES).filter(surfaceOf);
 /** The innermost open surface that has the controls in it, else the page. */
 const holder = (page) => within(['popup', 'Modal', 'Panel'].map(surfaceOf).find(Boolean) ?? page);
@@ -157,14 +158,14 @@ const twoFrames = () => new Promise((resolve) => { requestAnimationFrame(() => r
 
 /** Opens a row's overlays, presses once for each item in `closes`, and checks what is left each time. */
 const run = async (row, press, page) => {
-    const { opens, closes, left = opens.filter((name) => !name.startsWith('no ')) } = row;
+    const { opens, closes, opensAfter = [], left = opens.filter((name) => !name.startsWith('no ')) } = row;
     const label = row.name ?? opens.join(', then ');
     answers = [];
     for (const [i, name] of opens.entries()) {
         if (name.startsWith('no ')) set(name.slice(3), false);
         else if (OPENERS[name]) await OPENERS[name](page, opens[i + 1], opens[i - 1]);
         else set(name, true);
-        await waitFor(() => expect(Boolean(surfaceOf(name.replace('no ', ''))), `${label}: ${name}`).toBe(!name.startsWith('no ')));
+        if (!opensAfter.includes(name) || !opens.slice(0, i).includes('question')) await waitFor(() => expect(Boolean(surfaceOf(name.replace('no ', ''))), `${label}: ${name}`).toBe(!name.startsWith('no ')));
         await twoFrames();
     }
     let open = [...new Set(left)];
@@ -173,6 +174,7 @@ const run = async (row, press, page) => {
         await press(row.at);
         const gone = item.split('+');
         open = open.filter((name) => !gone.includes(name));
+        if (item === 'question') open.push(...opensAfter);
         await expectOpen(open, `${label}: after ${item} closes`);
         await twoFrames();
     }

@@ -84,7 +84,7 @@ const DropdownMenu = ({
 
     return (
         <Menu
-            open={open}
+            open={layer.open}
             onOpenChange={layer.onOpenChange}
             modal={false}
             container={layer.container}
