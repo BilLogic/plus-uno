@@ -192,8 +192,17 @@
     }
 }
 
-// The button to what waits on the page lines up with a reply's text, past its icon.
-.plus-ai-chat__page-notice { margin-inline-start: calc(var(--icon-md) + var(--inline-md)); }
+// In place of a reply that failed: the words, then Try again a line-gap under them.
+.plus-ai-chat__failed {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--stack-sm);
+}
+
+// A button under a reply lines up with its text, past its icon.
+.plus-ai-chat__page-notice,
+.plus-ai-chat__failed > .plus-btn { margin-inline-start: calc(var(--icon-md) + var(--inline-md)); }
 
 // The footer is a PanelFooter, which centers a button row; the chat's footer
 // is a stack (compose, disclaimer), so each part takes the full width. The

@@ -26,12 +26,35 @@ const NO_ITEMS = [];
 const NO_FILES = [];
 const SOURCES = { drop: 'drop', paste: 'paste', picker: 'pick' };
 
-// Types into the field the way a person would, so a controlled owner hears it.
-const writeText = (control, next, caret) => {
-    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
-    setter.call(control, next);
-    control.dispatchEvent(new Event('input', { bubbles: true }));
-    control.setSelectionRange(caret, caret);
+/** Sets the text without an event. The browser forgets what Undo could bring back. */
+const setText = (control, next) => {
+    Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(control, next);
+};
+
+/**
+ * Types over the whole text as the browser's own editing does, so Undo brings
+ * the old text back. Only a field with focus takes it. No other API writes to
+ * the undo history. Whether it worked.
+ */
+const typeOver = (control, next) => {
+    if (document.activeElement !== control || control.value === next) return control.value === next;
+    control.select();
+    if (next) document.execCommand?.('insertText', false, next);
+    else document.execCommand?.('delete');
+    return control.value === next;
+};
+
+/** A "/" or "@" just before the caret with no list yet, as ui-sdk's trigger menu matches it. */
+const ASKS_FOR_LIST = /(?:^|[\s([{"'])([/@])[\p{L}\p{N}\p{M}_.-]{0,50}$/u;
+
+/** Files as React keys: two pasted pictures are both "image.png". */
+const withKeys = (items) => {
+    const seen = {};
+    return items.map((item) => {
+        if (item.id !== undefined) return [`id:${item.id}`, item];
+        seen[item.name] = (seen[item.name] ?? 0) + 1;
+        return [`name:${item.name}:${seen[item.name]}`, item];
+    });
 };
 
 /**
@@ -84,6 +107,7 @@ const PromptInput = ({
     state,
     className = '',
     onKeyDown,
+    onFocus,
     ...props
 }) => {
     const fieldId = useFieldId(id);
@@ -130,6 +154,18 @@ const PromptInput = ({
     useEffect(() => {
         if (!hasLists) setListOpen(false);
     }, [hasLists]);
+
+    // The first skills or mentions to come open the list when the text is already asking for them.
+    const had = useRef({ '/': skills.length > 0, '@': mentions.length > 0 });
+    useEffect(() => {
+        const has = { '/': skills.length > 0, '@': mentions.length > 0 };
+        const came = (char) => has[char] && !had.current[char];
+        const control = controlRef.current;
+        const asked = control === document.activeElement && control.selectionStart === control.selectionEnd
+            ? ASKS_FOR_LIST.exec(control.value.slice(0, control.selectionEnd))?.[1] : null;
+        if (hasLists && asked && came(asked)) controller.open({ trigger: asked });
+        had.current = has;
+    }, [skills, mentions, hasLists, controller]);
 
     const handleListOpenChange = (next, details) => {
         closedBy.current = next ? null : (details?.event ?? null);
@@ -270,6 +306,34 @@ const PromptInput = ({
         </span>
     ) : null;
 
+    // An agent's text in place of the person's: `{ before, after }`, until they come back to the field and can undo it.
+    const replaced = useRef(null);
+    const writeText = (next) => {
+        const control = controlRef.current;
+        const before = control.value;
+        if (!typeOver(control, next)) {
+            // Nobody is in the field. Written this way, so its owner hears it.
+            const first = replaced.current?.after === before ? replaced.current.before : before;
+            replaced.current = { before: first, after: next };
+            setText(control, next);
+            control.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        control.setSelectionRange(next.length, next.length);
+        // A "/" or "@" in it is words, not the person asking for a list.
+        if (controller.getMatch?.()) controller.close();
+    };
+    const handleFocus = (event) => {
+        const { before, after } = replaced.current ?? {};
+        replaced.current = null;
+        const control = event.currentTarget;
+        // Puts the replacement in the browser's undo history. The text ends as it was, so nothing changes hands.
+        if (before && control.value === after) {
+            setText(control, before);
+            if (!typeOver(control, after)) setText(control, after);
+        }
+        onFocus?.(event);
+    };
+
     const agentState = {
         label,
         value: text,
@@ -283,9 +347,7 @@ const PromptInput = ({
     // There is no send action, and no attach action: both stay with the person.
     const agentActions = {
         setValue: (next) => {
-            const control = controlRef.current;
-            if (typeof next !== 'string' || !control) return;
-            writeText(control, next, next.length);
+            if (typeof next === 'string' && controlRef.current) writeText(next);
         },
         setSkill: (next) => {
             if (next === null || next === undefined) {
@@ -327,8 +389,8 @@ const PromptInput = ({
                         <div className="plus-prompt-input__composer">
                             {attachments.length > 0 && (
                                 <div className="plus-prompt-input__attachments">
-                                    {attachments.map((item) => (
-                                        <FileItem key={item.id ?? item.name} {...item} className={[item.className, off && 'plus-file-item--disabled'].filter(Boolean).join(' ')} />
+                                    {withKeys(attachments).map(([key, item]) => (
+                                        <FileItem key={key} {...item} className={[item.className, off && 'plus-file-item--disabled'].filter(Boolean).join(' ')} />
                                     ))}
                                 </div>
                             )}
@@ -356,6 +418,7 @@ const PromptInput = ({
                                 className="plus-field__control plus-prompt-input__control"
                                 onChange={handleChange}
                                 onKeyDown={handleKeyDown}
+                                onFocus={handleFocus}
                             />
                             <div className="plus-prompt-input__toolbar">
                                 {tools}

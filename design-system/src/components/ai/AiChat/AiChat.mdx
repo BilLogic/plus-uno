@@ -72,6 +72,8 @@ Use the toolbar's **Color mode** switch for these examples.
 
 <ComponentExample of={AiChatStories.LongConversation} title="Long conversation" description="The message box floats, and messages run on behind it. Scroll up, and an arrow above the box goes back to the newest message." />
 
+<ComponentExample of={AiChatStories.CouldNotAnswer} title="Couldn't answer" description="A reply that fails says so in its place. Try again asks the same question once more." />
+
 Full screen covers the window and is not shown inline. Below 768, the popup is full screen. Replying runs from sending a prompt until the answer arrives; its indicator uses <a href="?path=/docs/ai-ui-components-ai-message-ai-message--docs">AI message</a>'s `thinking` status. See Best practices for answer identity, sources and feedback.
 
 </div>
@@ -122,6 +124,12 @@ Call the chat "AI chat". Return `{ text, sources }` from `respond` for answers
 based on records; `linkTarget` controls where source links open. `onFeedback`
 receives the reply and its rating, which persists across modes.
 
+Let `respond` throw or reject when it fails. The chat then says "Couldn't answer.
+Your question is still here." where the reply would be, with Try again, which
+calls `respond` with the same question, skill and history. A reply with no text
+counts as failed. A new question leaves the words in place and takes Try again
+away. Stop is not a failure.
+
 When something on the page waits for the person, such as a review of an agent's
 changes, pass it as `pageNotice`. The popup and full screen end the
 conversation with a button that closes chat and goes there.
@@ -160,7 +168,7 @@ and the component index and names that fallback.
 7. **Message box.** The prompt input, floating over the end of the conversation. While a reply is coming, its send button becomes Stop.
 8. **Fallibility line.** One line under the message box.
 
-The same surface fills every mode; the mode only changes which header controls show and where the surface sits.
+The same surface fills every mode; the mode only changes which header controls show and where the surface sits. The words and the picked skill in the message box move with it.
 
 ### States
 
@@ -176,6 +184,7 @@ The same surface fills every mode; the mode only changes which header controls s
 <tr><td>Scrolled up</td><td>Messages pass behind the message box, and the arrow shows. A new reply does not move the conversation.</td></tr>
 <tr><td>Long prompt</td><td>The message box grows upward to five lines, and the newest message stays whole above it.</td></tr>
 <tr><td>Replying</td><td>A thinking line stands in for the reply, and the prompt input's send button becomes Stop.</td></tr>
+<tr><td>Couldn't answer</td><td>An AI message says so where the reply would be, with a Try again button under it while it is the newest message. It moves with the chat, and a reload keeps it.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -275,7 +284,8 @@ Full screen gives long answers room. A docked Panel squeezes them.
 - The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
 - "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input. With reduced motion it jumps there at once.
 - A link or button in the conversation that you reach with Tab stops above the message box and the arrow.
-- An answer is announced once, when it is finished, in plain words.
+- An answer is announced once, when it is finished, in plain words. A failed reply is announced each time it fails.
+- Pressing Try again takes the button away, so focus on it moves to the prompt input.
 - Escape leaves full screen. On a screen narrower than 768 it closes the chat.
 - Every reply carries one AI icon named "AI", so no answer reads as a person's to a screen reader.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.

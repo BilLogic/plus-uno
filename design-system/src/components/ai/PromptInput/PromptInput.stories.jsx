@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { expect, fireEvent, fn, userEvent, within, waitFor } from 'storybook/test';
+import { createAgent } from '@ui-sdk/react/agent';
+import { expect, fireEvent, fn, spyOn, userEvent, within, waitFor } from 'storybook/test';
 import { Icon } from '@/components';
 import PromptInput from './PromptInput';
 import { heard } from '@/lib/heard';
 import { keys, type } from '@/lib/trustedInput';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 /**
@@ -439,6 +441,236 @@ Mentions.play = async ({ canvasElement }) => {
     await waitFor(() => expect(body.queryByRole('listbox')).toBeNull());
     await expect(field).toHaveValue('@Maya Chen ');
     await expect(field).toHaveFocus();
+};
+
+/* ------------------------------------------- lists that change while open */
+
+const SOME = (kind, count) => Array.from({ length: count }, (_, i) => ({ value: `${kind}-${i}`, label: `${kind} ${i}` }));
+const listChanges = {};
+const onPick = fn();
+
+/** Its lists change under it, as a page does when a search or a load comes back. */
+const ChangingLists = () => {
+    const [count, setCount] = useState(4);
+    listChanges.to = setCount;
+    return (
+        <div style={{ ...wrap, paddingTop: '220px' /* demo frame: room for the list */ }}>
+            <PromptInput label="Message to AI chat" mentions={SOME('Person', count)} skills={SOME('Skill', count)} onSkillChange={onPick} />
+        </div>
+    );
+};
+
+const middleOf = (element) => {
+    const box = element.getBoundingClientRect();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+};
+
+const changingParts = (canvasElement) => {
+    const field = within(canvasElement).getByRole('textbox', { name: 'Message to AI chat' });
+    const body = within(document.body);
+    return {
+        field,
+        listed: () => body.queryAllByRole('option').map((option) => option.textContent),
+        option: (name) => body.getByRole('option', { name }),
+        /** Opens a list of four and goes to the last one, then leaves `count`. */
+        openAndChange: async (char, count) => {
+            onPick.mockClear();
+            listChanges.to(4);
+            await userEvent.clear(field);
+            field.focus();
+            await type(char);
+            await waitFor(() => expect(body.queryAllByRole('option')).toHaveLength(4));
+            await keys('ArrowDown', 'ArrowDown', 'ArrowDown');
+            listChanges.to(count);
+            await waitFor(() => expect(body.queryAllByRole('option')).toHaveLength(count));
+        },
+    };
+};
+
+/** Enter picks a person or skill that is on show, never one that has left the list. */
+export const ListShrinksWhileOpen = () => <ChangingLists />;
+ListShrinksWhileOpen.play = async ({ canvasElement }) => {
+    const p = changingParts(canvasElement);
+    await p.openAndChange('@', 1);
+    await waitFor(() => expect(p.option('Person 0'), 'the one left is what Enter picks').toHaveAttribute('aria-selected', 'true'));
+    await keys('Enter');
+    await expect(p.field).toHaveValue('@Person 0 ');
+
+    await p.openAndChange('/', 1);
+    await waitFor(() => expect(p.option('Skill 0')).toHaveAttribute('aria-selected', 'true'));
+    await keys('Enter');
+    await waitFor(() => expect(onPick).toHaveBeenCalledWith('Skill-0'));
+    await expect(onPick, 'and nothing else').toHaveBeenCalledTimes(1);
+};
+
+/** A list that empties closes, and Enter leaves the picked skill and the words alone. */
+export const ListEmptiesWhileOpen = () => <ChangingLists />;
+ListEmptiesWhileOpen.play = async ({ canvasElement }) => {
+    const p = changingParts(canvasElement);
+    for (const char of ['@', '/']) {
+        await p.openAndChange(char, 0);
+        await waitFor(() => expect(within(document.body).queryByRole('listbox')).toBeNull());
+        await keys('Enter');
+        await expect(p.field).not.toHaveValue(expect.stringContaining('Person'));
+        await expect(onPick).not.toHaveBeenCalled();
+    }
+};
+
+/** What was reached with the arrows stays reached when others come and go around it, and late ones show at once. */
+export const ListGrowsWhileOpen = () => <ChangingLists />;
+ListGrowsWhileOpen.play = async ({ canvasElement }) => {
+    const p = changingParts(canvasElement);
+    await p.openAndChange('@', 6);
+    await expect(p.option('Person 3'), 'still the one reached').toHaveAttribute('aria-selected', 'true');
+    await keys('ArrowDown', 'ArrowDown', 'Enter');
+    await expect(p.field).toHaveValue('@Person 5 ');
+};
+
+/** A mouse and a finger pick what they press after the list changed. */
+export const ListShrinksThenPressed = () => <ChangingLists />;
+ListShrinksThenPressed.play = async ({ canvasElement }) => {
+    if (!inTestRunner()) return;
+    const p = changingParts(canvasElement);
+    for (const pressOn of [pressAt, tapAt]) {
+        await p.openAndChange('@', 2);
+        await pressOn(...middleOf(p.option('Person 1')));
+        await waitFor(() => expect(p.field).toHaveValue('@Person 1 '));
+    }
+};
+
+const lateSkills = {};
+/** Skills that load after "/" was typed show by themselves. After Escape they don't. */
+export const SkillsArriveLate = () => {
+    const [skills, setSkills] = useState([]);
+    lateSkills.to = setSkills;
+    return (
+        <div style={{ ...wrap, paddingTop: '220px' /* demo frame: room for the list */ }}>
+            <PromptInput label="Message to AI chat" mentions={PEOPLE} skills={skills} />
+        </div>
+    );
+};
+SkillsArriveLate.play = async ({ canvasElement }) => {
+    const p = changingParts(canvasElement);
+    p.field.focus();
+    lateSkills.to(SKILLS);
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+    await expect(p.listed(), 'nobody asked for them').toHaveLength(0);
+    lateSkills.to([]);
+    await type('/');
+    await expect(p.listed()).toHaveLength(0);
+    lateSkills.to(SKILLS);
+    await waitFor(() => expect(p.listed()).toHaveLength(SKILLS.length));
+    await keys('Escape');
+    await waitFor(() => expect(p.listed()).toHaveLength(0));
+    lateSkills.to(SKILLS.slice(0, 2));
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+    await expect(p.listed(), 'closed by the person, so it stays closed').toHaveLength(0);
+};
+
+/* ------------------------------------------------ undo of an agent's words */
+
+const DRAFT = 'Maya did well on slope today';
+const undoKeys = () => pressKey('ControlOrMeta+z');
+
+const Drafting = () => {
+    const [text, setText] = useState('');
+    return (
+        <div style={wrap}>
+            <PromptInput label="Message to AI chat" value={text} onValueChange={setText} />
+            <button type="button">Elsewhere</button>
+        </div>
+    );
+};
+
+const replaceDraft = async (next) => {
+    const agent = createAgent();
+    const { ref } = agent.snapshot().find((entry) => entry.component === 'prompt-input');
+    const { ok } = await agent.act({ steps: [{ ref, action: 'setValue', args: [next] }] });
+    await expect(ok).toBe(true);
+};
+
+const typeDraft = async (field) => {
+    field.focus();
+    for (const letter of DRAFT) await pressKey(letter === ' ' ? 'Space' : letter);
+    await expect(field).toHaveValue(DRAFT);
+};
+
+/** An agent replaces the words while the person is in the field: Undo brings them back, and Redo the agent's. */
+export const UndoBringsTheDraftBack = () => <Drafting />;
+UndoBringsTheDraftBack.play = async ({ canvasElement }) => {
+    if (!inTestRunner()) return;
+    const field = within(canvasElement).getByRole('textbox', { name: 'Message to AI chat' });
+    await typeDraft(field);
+    await replaceDraft('Summarize my week');
+    await expect(field).toHaveValue('Summarize my week');
+    await expect(field.selectionStart, 'the caret is after it').toBe('Summarize my week'.length);
+    await undoKeys();
+    await expect(field, 'one Undo').toHaveValue(DRAFT);
+    await pressKey('ControlOrMeta+Shift+z');
+    await expect(field).toHaveValue('Summarize my week');
+    await undoKeys();
+    await expect(within(canvasElement).getByRole('button', { name: 'Send' }), 'and the draft can be sent').toBeEnabled();
+
+    await replaceDraft('Line one\nLine two');
+    await expect(field, 'more than one line').toHaveValue('Line one\nLine two');
+    await undoKeys();
+    await expect(field).toHaveValue(DRAFT);
+
+    await replaceDraft('');
+    await expect(field, 'an agent can empty it too').toHaveValue('');
+    await undoKeys();
+    await expect(field).toHaveValue(DRAFT);
+};
+
+/** The person had left the field: focus stays where they are, and Undo works once they come back by keyboard, mouse or finger. */
+export const UndoAfterComingBack = () => <Drafting />;
+UndoAfterComingBack.play = async ({ canvasElement }) => {
+    if (!inTestRunner()) return;
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole('textbox', { name: 'Message to AI chat' });
+    const elsewhere = canvas.getByRole('button', { name: 'Elsewhere' });
+    await typeDraft(field);
+    for (const comeBack of [() => pressKey('Shift+Tab'), () => pressAt(...middleOf(field)), () => tapAt(...middleOf(field))]) {
+        elsewhere.focus();
+        await replaceDraft('Line one\nLine two');
+        await replaceDraft('Summarize my week');
+        await expect(elsewhere, 'an agent does not take focus').toHaveFocus();
+        await comeBack();
+        if (document.activeElement !== field) await pressKey('Shift+Tab');
+        await waitFor(() => expect(field).toHaveFocus());
+        await expect(field).toHaveValue('Summarize my week');
+        await undoKeys();
+        await expect(field).toHaveValue(DRAFT);
+    }
+};
+
+/** An agent's "/" or "@" is words, not a person asking for the list. */
+export const AgentTextOpensNoList = () => <div style={wrap}><PromptInput label="Message to AI chat" mentions={PEOPLE} /></div>;
+AgentTextOpensNoList.play = async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole('textbox', { name: 'Message to AI chat' });
+    field.focus();
+    await replaceDraft('Ask @ma');
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+    await expect(field).toHaveValue('Ask @ma');
+    await expect(within(document.body).queryByRole('listbox')).toBeNull();
+};
+
+/* --------------------------------------------------------- files, one name */
+
+const PASTED = [{ name: 'image.png', status: 'done', onRemove: fn() }, { name: 'image.png', status: 'done', onRemove: fn() }];
+
+/** Two pasted pictures have one name. Both show, and React has no key twice. */
+export const TwoFilesOneName = {
+    render: () => <div style={wrap}><PromptInput label="Message to AI chat" onAddFiles={fn()} attachments={PASTED} /></div>,
+    beforeEach: () => {
+        const errors = spyOn(console, 'error');
+        return () => errors.mockRestore();
+    },
+    play: async ({ canvasElement }) => {
+        await expect(within(canvasElement).getAllByText('image.png')).toHaveLength(2);
+        // eslint-disable-next-line no-console
+        await expect(console.error.mock.calls.filter(([message]) => String(message).includes('same key'))).toEqual([]);
+    },
 };
 
 export const NoSkills = () => (

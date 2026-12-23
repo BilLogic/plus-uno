@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import {
     TriggerMenu,
@@ -18,8 +18,6 @@ const itemShape = PropTypes.shape({
     icon: PropTypes.string,
 });
 
-const plain = (item) => ({ value: item.value, label: item.label });
-
 /**
  * The lists above the composer: AI skills after a "/", and people or records
  * after an "@". Focus stays in the text area, which the trigger menu reads and
@@ -37,19 +35,30 @@ const TriggerList = ({
         onOpenChange,
     });
 
-    const triggers = useMemo(() => {
-        const rules = [];
-        if (skills.length) rules.push({ char: '/', items: skills.map(plain), insert: () => '' });
-        if (mentions.length) rules.push({ char: '@', items: mentions.map(plain) });
-        return rules;
-    }, [skills, mentions]);
+    // The rows are the items, and ui-sdk hides those that don't match. Given `items` here instead, it reads them only
+    // when the person types, so Enter could pick one that has left the list.
+    const hasSkills = skills.length > 0;
+    const hasMentions = mentions.length > 0;
+    const triggers = useMemo(() => [
+        ...(hasSkills ? [{ char: '/', insert: () => '' }] : []),
+        ...(hasMentions ? [{ char: '@' }] : []),
+    ], [hasSkills, hasMentions]);
 
-    const sourceOf = (char) => (char === '/' ? skills : mentions);
+    // Items that come while the text still asks for them open the list. After Escape it no longer does.
+    useEffect(() => {
+        if (controller.getMatch?.()) controller.setOpen(true);
+    }, [controller, skills, mentions]);
 
-    const renderRows = (state) => state.items.map((row) => {
-        const item = sourceOf(state.trigger).find((entry) => entry.value === row.value);
-        if (!item) return null;
-        const showIcon = Boolean(item.icon) || state.trigger === '/';
+    // On its way out the list has no trigger, and keeps the rows it had.
+    const lastTrigger = useRef(null);
+    const renderRows = (state) => {
+        const char = state.trigger ?? lastTrigger.current;
+        lastTrigger.current = char;
+        return (char === '/' ? skills : mentions).map((item) => renderRow(item, char));
+    };
+
+    const renderRow = (item, char) => {
+        const showIcon = Boolean(item.icon) || char === '/';
         return (
             <TriggerMenuItem key={item.value} value={item.value} label={item.label} className="plus-prompt-skills__option">
                 {showIcon ? <TriggerMenuItemIcon className="plus-prompt-skills__icon"><SkillIcon icon={item.icon} /></TriggerMenuItemIcon> : null}
@@ -59,10 +68,11 @@ const TriggerList = ({
                 </span>
             </TriggerMenuItem>
         );
-    });
+    };
 
     const handleSelect = (value, details) => {
-        if (details.trigger === '/') onSkill(skills.find((item) => item.value === value) ?? null);
+        const picked = details.trigger === '/' && skills.find((item) => item.value === value);
+        if (picked) onSkill(picked);
     };
 
     return (

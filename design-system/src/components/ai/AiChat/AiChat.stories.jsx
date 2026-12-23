@@ -10,7 +10,7 @@ import {
     Modal,
     PANEL_STORAGE_KEY,
 } from '@/components';
-import { pressKey, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, pressKey, pressTwice, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { stubReducedMotionQuery } from '@/storybook-docs/lib/reduced-motion.js';
 import { slotContent } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import DocsAiAgent from '@/storybook-docs/chrome/DocsAiAgent';
@@ -537,6 +537,237 @@ export const KeyboardFocusIsNeverCovered = {
         // Forward again from the header, over a conversation left at its start.
         p.log.scrollTop = 0;
         await expect(await walk('Tab', 'forward')).toBe(4);
+    }),
+};
+
+const QUESTION = 'Which students missed two sessions this month?';
+const FAILED_CHAT_KEY = 'plus-ai-chat-failed';
+const FAILED = "Couldn't answer. Your question is still here.";
+
+/** Answers with what each call of `outcomes` gives, in order: an Error fails, anything else is the reply. The last one repeats. */
+const answersInTurn = (...outcomes) => {
+    const answer = fn(async () => {
+        const outcome = outcomes[Math.min(answer.mock.calls.length, outcomes.length) - 1];
+        await new Promise((resolve) => { setTimeout(resolve, 250); });
+        if (outcome instanceof Error) throw outcome;
+        return outcome;
+    });
+    return answer;
+};
+
+const failedParts = () => {
+    const chat = document.querySelector('.plus-ai-chat');
+    const log = within(chat).getByRole('log', { name: 'Conversation' });
+    return {
+        chat,
+        field: within(chat).getByRole('textbox', { name: 'Message to AI chat' }),
+        shown: () => within(log).queryByText(FAILED),
+        again: () => within(log).queryByRole('button', { name: 'Try again' }),
+        asked: (text = QUESTION) => within(log).queryAllByText(text).length,
+        answer: (text) => within(log).findByText(text),
+        said: () => within(chat).getAllByRole('status').map((region) => region.textContent).join(' '),
+    };
+};
+
+const askAndFail = async (p, text = QUESTION) => {
+    await userEvent.type(p.field, `${text}{Enter}`);
+    await waitFor(() => expect(p.shown(), 'the chat says it couldn’t answer').toBeVisible());
+};
+
+const failingChat = (respondWith) => ({
+    args: { defaultMode: 'panel', defaultOpen: true, storageKey: null, height: DOCS_HEIGHT, respond: respondWith },
+});
+
+/** Docs: a question the chat couldn't answer, with the way to ask it again. Kept for the tab, so a reload shows it too. */
+export const CouldNotAnswer = {
+    args: { defaultMode: 'panel', defaultOpen: true, storageKey: FAILED_CHAT_KEY, height: DOCS_HEIGHT, respond: async () => 'Leo and Ava missed two sessions this month.' },
+    parameters: { layout: 'padded' },
+    beforeEach: () => {
+        window.sessionStorage.setItem(`${FAILED_CHAT_KEY}-messages`, JSON.stringify([{ id: 'u0', role: 'user', text: QUESTION, failed: 1 }]));
+        return () => [FAILED_CHAT_KEY, `${FAILED_CHAT_KEY}-messages`].forEach((key) => window.sessionStorage.removeItem(key));
+    },
+    play: async () => {
+        const p = failedParts();
+        await expect(p.shown()).toBeVisible();
+        await expect(p.again()).toBeVisible();
+        await expect(p.said(), 'a restored failure is not read out again').not.toContain("Couldn't answer");
+    },
+};
+
+/** A failed reply is said in the conversation and read out. Try again, from the keyboard, sends the same question once, and the thread stays. */
+export const FailedReplyTriedAgain = {
+    ...failingChat(answersInTurn('First answer.', new Error('offline'), 'Leo and Ava.')),
+    play: async ({ args }) => {
+        const p = failedParts();
+        await userEvent.type(p.field, 'Hello{Enter}');
+        await p.answer('First answer.');
+        await askAndFail(p);
+        await expect(p.said(), 'and it is read out').toContain(FAILED);
+
+        p.again().focus();
+        await (inTestRunner() ? pressKey('Enter') : userEvent.keyboard('{Enter}'));
+        await expect(p.field, 'the button has gone, so focus is in the message box').toHaveFocus();
+        await expect(p.shown(), 'no failure while it is asked again').toBeNull();
+        await p.answer('Leo and Ava.');
+        await expect(args.respond).toHaveBeenCalledTimes(3);
+        await expect(args.respond.mock.calls[2], 'the same question, with the same thread before it').toEqual(args.respond.mock.calls[1]);
+        await expect(p.asked(), 'the question is there once').toBe(1);
+        await expect(p.asked('Hello'), 'the thread stayed').toBe(1);
+        await expect(p.again(), 'and nothing is left to try').toBeNull();
+    },
+};
+
+/** A second failure is said and read out again. */
+export const FailedReplyFailsAgain = {
+    ...failingChat(answersInTurn(new Error('offline'))),
+    play: async ({ args }) => {
+        const p = failedParts();
+        await askAndFail(p);
+        const region = [...p.chat.querySelectorAll('[role="status"]')].at(-1);
+        const first = region.firstElementChild;
+        await userEvent.click(p.again());
+        await waitFor(() => expect(p.shown()).toBeNull());
+        await waitFor(() => expect(p.shown()).toBeVisible());
+        await expect(region, 'read out again').toHaveTextContent(FAILED);
+        await expect(region.firstElementChild, 'as new words').not.toBe(first);
+        await expect(p.chat.querySelectorAll('.plus-ai-chat__failed'), 'one message, not two').toHaveLength(1);
+        await expect(args.respond).toHaveBeenCalledTimes(2);
+        await expect(p.asked()).toBe(1);
+    },
+};
+
+/** A reply with nothing in it is a failed reply. */
+export const EmptyReply = {
+    ...failingChat(answersInTurn('  ', { text: '' }, undefined)),
+    play: async () => {
+        const p = failedParts();
+        await askAndFail(p);
+        for (let i = 0; i < 2; i += 1) {
+            await userEvent.click(p.again());
+            await waitFor(() => expect(p.shown()).toBeNull());
+            await waitFor(() => expect(p.shown()).toBeVisible());
+        }
+        await expect(p.chat.querySelectorAll('.plus-ai-message [aria-label="Rate this answer"]'), 'no empty answer to rate').toHaveLength(0);
+    },
+};
+
+/** A new question leaves the old one saying it wasn't answered. Only the newest can be tried again, so answers stay in order. */
+export const FailedReplyThenAnotherQuestion = {
+    ...failingChat(answersInTurn(new Error('offline'), 'Thursday at 4:00 PM.')),
+    play: async () => {
+        const p = failedParts();
+        await askAndFail(p);
+        await userEvent.type(p.field, 'When is the next session?{Enter}');
+        await p.answer('Thursday at 4:00 PM.');
+        await expect(p.shown(), 'still said under its question').toBeVisible();
+        await expect(p.again()).toBeNull();
+    },
+};
+
+/** Stop while it is asked again: the way to try again comes back. The failure moves with the chat. */
+export const FailedReplyStoppedAndMoved = {
+    ...failingChat(answersInTurn(new Error('offline'))),
+    play: async ({ canvasElement }) => withTestViewport(1440, HEIGHT, async () => {
+        const p = failedParts();
+        await askAndFail(p);
+        await userEvent.click(p.again());
+        await userEvent.click(within(p.chat).getByRole('button', { name: 'Stop generating' }));
+        await expect(p.again()).toBeVisible();
+        await press(within(p.chat), 'Move to popup');
+        await waitFor(() => expect(parts(canvasElement).popup()).not.toBeNull());
+        await waitFor(() => expect(parts(canvasElement).panel()).toBeNull());
+        await expect(failedParts().again(), 'the failure came along').toBeVisible();
+    }),
+};
+
+/** A double click, a double tap and two quick presses of Enter or Space on Try again each ask once. */
+export const TryAgainPressedTwice = {
+    ...failingChat(answersInTurn(new Error('offline'))),
+    play: async ({ args }) => {
+        if (!inTestRunner()) return;
+        const p = failedParts();
+        await askAndFail(p);
+        let asked = 1;
+        for (const how of ['mouse', 'tap', 'key', 'space']) {
+            await waitFor(() => expect(p.again()).not.toBeNull());
+            const button = p.again();
+            const box = button.getBoundingClientRect();
+            if (how === 'key' || how === 'space') button.focus();
+            await pressTwice(how, 90, box.x + box.width / 2, box.y + box.height / 2);
+            asked += 1;
+            await waitFor(() => expect(p.again(), `after ${how}`).not.toBeNull());
+            await expect(args.respond, `once for ${how}`).toHaveBeenCalledTimes(asked);
+            await userEvent.clear(p.field);
+        }
+        await expect(p.asked()).toBe(1);
+    },
+};
+
+/** Stop is the person's own choice, so it is no failure: nothing is said, and the box takes the next question. */
+export const StoppedIsNoFailure = {
+    ...failingChat(fn(() => new Promise((_, reject) => { setTimeout(() => reject(new Error('stopped')), 200); }))),
+    play: async () => {
+        const p = failedParts();
+        await userEvent.type(p.field, `${QUESTION}{Enter}`);
+        await userEvent.click(within(p.chat).getByRole('button', { name: 'Stop generating' }));
+        await new Promise((resolve) => { setTimeout(resolve, 400); });
+        await expect(p.shown()).toBeNull();
+        await expect(p.said()).not.toContain("Couldn't answer");
+        await expect(p.asked()).toBe(1);
+    },
+};
+
+/** The reply fails while the chat is closed, or on its way to the Panel: the failure is there when the person is. */
+export const FailsWhileClosedOrMoving = {
+    args: { defaultOpen: true, storageKey: null, respond: answersInTurn(new Error('offline')) },
+    play: async ({ canvasElement, args }) => withTestViewport(1440, HEIGHT, async () => {
+        const at = parts(canvasElement);
+        await waitFor(() => expect(at.popup()).not.toBeNull());
+        await userEvent.type(failedParts().field, `${QUESTION}{Enter}`);
+        await press(within(at.popup()), 'Close chat');
+        await waitFor(() => expect(at.popup()).toBeNull());
+        await new Promise((resolve) => { setTimeout(resolve, 400); });
+        await userEvent.click(at.fab());
+        await waitFor(() => expect(failedParts().again(), 'there when it opens').toBeVisible());
+
+        await userEvent.click(failedParts().again());
+        await press(within(at.popup()), 'Move to Panel');
+        await waitFor(() => expect(at.popup()).toBeNull());
+        await waitFor(() => expect(failedParts().again()).toBeVisible());
+        await expect(failedParts().said(), 'and it is read out where the chat is now').toContain(FAILED);
+        await expect(document.querySelectorAll('.plus-ai-chat__failed'), 'one message').toHaveLength(1);
+        await expect(args.respond).toHaveBeenCalledTimes(2);
+    }),
+};
+
+/** The picked skill moves with the chat, is sent with the question and with Try again, and is gone after that. */
+export const SkillFollowsTheMode = {
+    args: {
+        defaultOpen: true,
+        storageKey: null,
+        respond: answersInTurn(new Error('offline'), 'Here is a plan.'),
+        // An example only: PLUS ships no AI skill until a surface needs one.
+        skills: [{ value: 'plan', label: 'Plan a session' }],
+    },
+    play: async ({ canvasElement, args }) => withTestViewport(1440, HEIGHT, async () => {
+        const at = parts(canvasElement);
+        await waitFor(() => expect(at.popup()).not.toBeNull());
+        const picked = () => within(document.querySelector('.plus-ai-chat')).queryByRole('button', { name: 'Remove skill Plan a session' });
+        await userEvent.click(within(at.popup()).getByRole('button', { name: 'Skills' }));
+        await userEvent.click(await at.body.findByRole('option', { name: 'Plan a session' }));
+        await userEvent.type(failedParts().field, 'for Maya');
+        for (const move of ['Move to Panel', 'Full screen', 'Exit full screen', 'Move to popup']) {
+            await press(within(document.querySelector('.plus-ai-chat')), move);
+            await waitFor(() => expect(document.querySelectorAll('.plus-ai-chat')).toHaveLength(1));
+            await waitFor(() => expect(picked(), `after ${move}`).toBeVisible());
+            await expect(failedParts().field).toHaveValue('for Maya');
+        }
+        await userEvent.click(within(at.popup()).getByRole('button', { name: 'Send' }));
+        await waitFor(() => expect(failedParts().again()).toBeVisible());
+        await expect(picked(), 'the next question starts without it').toBeNull();
+        await userEvent.click(failedParts().again());
+        await failedParts().answer('Here is a plan.');
+        await expect(args.respond.mock.calls.map(([text, , extra]) => [text, extra.skill])).toEqual([['for Maya', 'plan'], ['for Maya', 'plan']]);
     }),
 };
 

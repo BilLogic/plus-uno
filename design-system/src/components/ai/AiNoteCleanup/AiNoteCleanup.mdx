@@ -121,7 +121,7 @@ Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied
 <tbody>
 <tr><td>Idle</td><td>The person is writing. "Tidy up" shows once there is text, and calls <code>onTidy</code>.</td></tr>
 <tr><td>Working</td><td>The page set this after <code>onTidy</code>. Move <code>step</code> from 0 (reading) to 1 (fixing).</td></tr>
-<tr><td>Review</td><td>The changes arrived, as <code>segments</code>. When the last one is decided, <code>onResolve</code> gets the note and the page goes back to idle.</td></tr>
+<tr><td>Review</td><td>The changes arrived, as <code>segments</code>. When the last one is decided, <code>onResolve</code> gets the note, once, and the page goes back to idle. If the page stays on the review while it saves, the buttons do nothing more.</td></tr>
 </tbody>
 </DocsTable>
 

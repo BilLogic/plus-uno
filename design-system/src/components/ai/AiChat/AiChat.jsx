@@ -74,6 +74,9 @@ const useNarrow = () => {
 /** The one fallibility line, under the prompt input. */
 export const AI_CHAT_DISCLAIMER = 'AI can make mistakes. Check important info.';
 
+/** What stands where the reply would be when none came. */
+const AI_CHAT_FAILED = "Couldn't answer. Your question is still here.";
+
 const AiChatContext = createContext(null);
 
 /** The chat's state and actions, for anything inside an `AiChat`. Null outside one. */
@@ -136,6 +139,26 @@ const ToNewest = () => (
 );
 
 /**
+ * In place of a reply that failed: what happened, and Try again on the newest
+ * one. A press takes the button away, so focus on it goes to the prompt input.
+ */
+const FailedReply = ({ onRetry }) => (
+    <div className="plus-ai-chat__failed">
+        <AiMessage className="plus-ai-chat__text" text={AI_CHAT_FAILED} />
+        {onRetry ? (
+            <Button
+                text="Try again"
+                onMouseDown={pressKeepsFocus}
+                onClick={({ currentTarget }) => { if (document.activeElement === currentTarget) focusPrompt(currentTarget); onRetry(); }}
+                data-agent-confirm={'Sends the question again\nAsks for an answer from the AI'}
+            />
+        ) : null}
+    </div>
+);
+
+FailedReply.propTypes = { onRetry: PropTypes.func };
+
+/**
  * One chat surface for every mode: the Panel parts (header, body, footer)
  * holding the conversation and a prompt input. `presentation` only changes
  * which controls the header carries.
@@ -143,27 +166,30 @@ const ToNewest = () => (
 const ChatSurface = ({ presentation }) => {
     const chat = useAiChat();
     const {
-        title, placeholder, emptyText, messages, loading, draft, setDraft, starters, skills, mentions, dispatch, clear, send, stop, narrow, linkTarget, resolveHref, rate, pageNotice, refuseAgentMove,
+        title, placeholder, emptyText, messages, loading, draft, setDraft, skill, setSkill, starters, skills, mentions, dispatch, clear, send, retry, stop, narrow, linkTarget, resolveHref, rate, pageNotice, refuseAgentMove,
     } = chat;
     const [scroller] = useState(() => createScrollAreaController());
     const last = messages[messages.length - 1] ?? null;
-    const seenId = useRef(last?.id ?? null);
+    // A question whose reply failed is news again each time it fails.
+    const newsId = last ? `${last.id}:${last.failed ?? 0}` : null;
+    const seenId = useRef(newsId);
     const [said, setSaid] = useState(null);
 
     // A message that arrives after mount: the reader's own goes into view; an answer is announced once.
     // A restored conversation and a change of mode are present at mount, so they say nothing.
     useEffect(() => {
-        const id = last?.id ?? null;
-        if (id === seenId.current) return;
-        seenId.current = id;
+        if (newsId === seenId.current) return;
+        seenId.current = newsId;
         if (!last) {
             setSaid(null);
+        } else if (last.failed) {
+            setSaid({ id: newsId, words: AI_CHAT_FAILED });
         } else if (last.role === 'user') {
             scroller.scrollToEnd({ behavior: 'instant' });
         } else {
-            setSaid(last);
+            setSaid({ id: newsId, words: `AI: ${plainText(last.text)}` });
         }
-    }, [last, scroller]);
+    }, [last, newsId, scroller]);
 
     // Emptied once it has been read out, so someone browsing the chat does not meet the answer twice.
     useEffect(() => {
@@ -173,7 +199,7 @@ const ChatSurface = ({ presentation }) => {
     }, [said]);
 
     const agentMessages = useMemo(
-        () => messages.map((m) => ({ role: m.role, text: m.text, rating: m.feedback ?? null })),
+        () => messages.map((m) => ({ role: m.role, text: m.text, rating: m.feedback ?? null, ...(m.failed ? { failed: true } : {}) })),
         [messages],
     );
 
@@ -238,27 +264,30 @@ const ChatSurface = ({ presentation }) => {
                                     ) : null}
                                 </div>
                             ) : messages.map((m) => (
-                                <div key={m.id} className={`plus-ai-chat__message plus-ai-chat__message--${m.role}`}>
-                                    {m.role === 'ai'
-                                        ? (
-                                            <AiMessage
-                                                className="plus-ai-chat__text"
-                                                text={m.text}
-                                                sources={m.sources}
-                                                linkTarget={linkTarget}
-                                                resolveHref={resolveHref}
-                                                feedback={m.feedback ?? null}
-                                                onFeedback={(feedback) => rate(m, feedback)}
-                                            />
-                                        )
-                                        : (
-                                            <>
-                                                {/* The picked skill, read-only, above what was typed. */}
-                                                {m.skill ? <SentSkill skill={skills?.find((item) => item.value === m.skill)} /> : null}
-                                                {m.text ? <p className="plus-ai-chat__text">{m.text}</p> : null}
-                                            </>
-                                        )}
-                                </div>
+                                <React.Fragment key={m.id}>
+                                    <div className={`plus-ai-chat__message plus-ai-chat__message--${m.role}`}>
+                                        {m.role === 'ai'
+                                            ? (
+                                                <AiMessage
+                                                    className="plus-ai-chat__text"
+                                                    text={m.text}
+                                                    sources={m.sources}
+                                                    linkTarget={linkTarget}
+                                                    resolveHref={resolveHref}
+                                                    feedback={m.feedback ?? null}
+                                                    onFeedback={(feedback) => rate(m, feedback)}
+                                                />
+                                            )
+                                            : (
+                                                <>
+                                                    {/* The picked skill, read-only, above what was typed. */}
+                                                    {m.skill ? <SentSkill skill={skills?.find((item) => item.value === m.skill)} /> : null}
+                                                    {m.text ? <p className="plus-ai-chat__text">{m.text}</p> : null}
+                                                </>
+                                            )}
+                                    </div>
+                                    {m.failed && !(loading && m === last) ? <FailedReply onRetry={m === last ? () => retry(m) : undefined} /> : null}
+                                </React.Fragment>
                             ))}
                             {loading ? (
                                 <div className="plus-ai-chat__message plus-ai-chat__message--ai">
@@ -280,8 +309,10 @@ const ChatSurface = ({ presentation }) => {
                         value={draft}
                         onValueChange={(text) => setDraft(text)}
                         skills={skills}
+                        skill={skill}
+                        onSkillChange={setSkill}
                         mentions={mentions}
-                        onSubmit={(text, extra) => { setDraft(''); send(text, extra?.skill); }}
+                        onSubmit={(text, extra) => { setDraft(''); setSkill(null); send(text, extra?.skill); }}
                         isLoading={loading}
                         onStop={stop}
                         onKeyDown={ignoreHeldEnter}
@@ -294,7 +325,7 @@ const ChatSurface = ({ presentation }) => {
             </PanelFooter>
             {/* Always mounted and empty at first, so only an answer that arrives is read out. Inside the surface: full screen makes the rest of the page inert. ui-sdk's announcer keeps one message at a time, so an answer said there could replace one, or be replaced. */}
             <VisuallyHidden role="status">
-                {said ? <span key={said.id}>AI: {plainText(said.text)}</span> : null}
+                {said ? <span key={said.id}>{said.words}</span> : null}
             </VisuallyHidden>
         </PanelContainer>,
     );
@@ -454,7 +485,9 @@ const AiChat = ({
     const [messages, setMessages] = useState(() => readAiChatMessages(storageKey));
     const messagesRef = useRef(messages);
     messagesRef.current = messages;
+    // What is in the message box: it moves with the chat, whose surface starts over in each mode.
     const [draft, setDraft] = useState('');
+    const [skill, setSkill] = useState(null);
     const [loading, setLoading] = useState(false);
     const narrow = useNarrow();
     const pending = useRef(0);
@@ -480,28 +513,43 @@ const AiChat = ({
         setLoading(false);
     }, []);
 
-    const send = useCallback(async (text, skillValue) => {
+    // Asks for the reply to one question. A reply that fails, or has nothing in it, is kept on the question it was to.
+    const ask = useCallback(async (question, before) => {
+        if (!respond) return;
         const ticket = pending.current + 1;
         pending.current = ticket;
-        const history = messagesRef.current.map((m) => ({ role: m.role === 'ai' ? 'assistant' : 'user', text: m.text }));
-        const stamp = Date.now().toString(36);
-        setMessages((prev) => [...prev, { id: `u${prev.length}-${stamp}`, role: 'user', text, ...(skillValue ? { skill: skillValue } : {}) }]);
-        if (!respond) return;
+        const history = before.map((m) => ({ role: m.role === 'ai' ? 'assistant' : 'user', text: m.text }));
         setLoading(true);
         let reply;
         try {
-            reply = await respond(text, history, { skill: skillValue ?? null });
+            reply = await respond(question.text, history, { skill: question.skill ?? null });
         } catch {
             reply = null;
         }
         // A clear or a stop in the meantime owns the conversation now.
         if (pending.current !== ticket) return;
         setLoading(false);
-        if (reply == null) return;
         // A reply is its text, or `{ text, sources }`; sources are what it drew on.
-        const { text: replyText, sources } = typeof reply === 'string' ? { text: reply } : reply;
-        setMessages((prev) => [...prev, { id: `a${prev.length}-${stamp}`, role: 'ai', text: replyText, sources }]);
+        const { text, sources } = typeof reply === 'string' ? { text: reply } : (reply ?? {});
+        const answered = typeof text === 'string' && text.trim() !== '';
+        setMessages((prev) => {
+            const next = prev.map((m) => (m.id === question.id ? { ...m, failed: answered ? undefined : (m.failed ?? 0) + 1 } : m));
+            return answered ? [...next, { id: `a${prev.length}-${Date.now().toString(36)}`, role: 'ai', text, sources }] : next;
+        });
     }, [respond]);
+
+    const send = useCallback((text, skill) => {
+        const before = messagesRef.current;
+        const question = { id: `u${before.length}-${Date.now().toString(36)}`, role: 'user', text, ...(skill ? { skill } : {}) };
+        setMessages((prev) => [...prev, question]);
+        ask(question, before);
+    }, [ask]);
+
+    // The same question, with what came before it.
+    const retry = useCallback((question) => {
+        const all = messagesRef.current;
+        ask(question, all.slice(0, all.findIndex((m) => m.id === question.id)));
+    }, [ask]);
 
     // Every answer takes a rating; it stays on the message as chat moves between modes.
     const rate = useCallback((message, feedback) => {
@@ -514,8 +562,8 @@ const AiChat = ({
     }, [pageNotice]);
 
     const value = useMemo(() => ({
-        title, placeholder, emptyText, messages, loading, draft, setDraft, starters, skills, mentions, state, dispatch, clear, send, stop, narrow, launcher, linkTarget, resolveHref, rate, pageNotice, refuseAgentMove,
-    }), [pageNotice, refuseAgentMove, launcher, linkTarget, resolveHref, title, placeholder, emptyText, messages, loading, draft, starters, skills, mentions, state, clear, send, stop, narrow, rate]);
+        title, placeholder, emptyText, messages, loading, draft, setDraft, skill, setSkill, starters, skills, mentions, state, dispatch, clear, send, retry, stop, narrow, launcher, linkTarget, resolveHref, rate, pageNotice, refuseAgentMove,
+    }), [pageNotice, refuseAgentMove, launcher, linkTarget, resolveHref, title, placeholder, emptyText, messages, loading, draft, skill, starters, skills, mentions, state, clear, send, retry, stop, narrow, rate]);
 
     return (
         <AiChatContext.Provider value={value}>
@@ -552,7 +600,7 @@ AiChat.propTypes = {
     resolveHref: PropTypes.func,
     /** Called with the new mode whenever chat moves between popup, Panel and full screen. */
     onModeChange: PropTypes.func,
-    /** Returns the reply (or a promise of it) to a sent message: a string, or `{ text, sources: [{ title, href, type }] }`. Without it nothing answers. */
+    /** Returns the reply (or a promise of it) to a sent message: a string, or `{ text, sources: [{ title, href, type }] }`. Without it nothing answers. When it throws, rejects or returns no text, the chat says it couldn’t answer and offers Try again, which calls it again with the same question and history. */
     respond: PropTypes.func,
     /** Called with the answer and `{ rating }` (or `{ rating: 'down', comment }`) when a person rates it. Every answer offers thumbs. */
     onFeedback: PropTypes.func,

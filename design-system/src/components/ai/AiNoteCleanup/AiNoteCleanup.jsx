@@ -116,6 +116,8 @@ const AiNoteCleanup = ({
     };
 
     const decide = (ids, decision) => {
+        // Every change is decided already, and the note went out then.
+        if (ids.length === 0) return;
         const next = { ...decisions };
         ids.forEach((id) => { next[id] = decision; });
         setDecisions(next);
@@ -170,14 +172,14 @@ const AiNoteCleanup = ({
                     <div ref={reviewRef} className="plus-ai-note__review" role="group" aria-label={`${label}, suggested changes`} tabIndex={-1}>
                         <p className="plus-ai-note__text">
                             {segments.map((segment, index) => {
-                                if (typeof segment === 'string') return <React.Fragment key={index}>{segment}</React.Fragment>;
+                                if (typeof segment === 'string') return <React.Fragment key={`text-${index}`}>{segment}</React.Fragment>;
                                 const decision = decisions[segment.id];
                                 if (decision) {
-                                    return <React.Fragment key={segment.id}>{decision === 'kept' ? segment.to : segment.from}</React.Fragment>;
+                                    return <React.Fragment key={`change-${segment.id}`}>{decision === 'kept' ? segment.to : segment.from}</React.Fragment>;
                                 }
                                 return (
                                     <Popup
-                                        key={segment.id}
+                                        key={`change-${segment.id}`}
                                         triggerType={['hover', 'focus', 'click']}
                                         placement="top"
                                         label={`Change from ${segment.from}`}
