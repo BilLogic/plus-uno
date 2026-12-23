@@ -84,18 +84,7 @@ const OneTimeCode = ({
         ? label
         : (props['aria-label'] || null);
 
-    const boxes = useAgentLayer(
-        {
-            name: 'one-time-code',
-            state: {
-                field,
-                length: maxLength,
-                entered,
-                required,
-                invalid: tone === 'invalid',
-                isLoading,
-            },
-        },
+    const boxes = (
         <SdkCode.OTPInput
             id={fieldId}
             name={name}
@@ -120,8 +109,8 @@ const OneTimeCode = ({
             }}
             {...toneProps(tone).control}
         >
-            {/* The field's label sits outside the boxes, so the layer gets its own copy, hidden: an agent lists the code by it. */}
-            {field && <AgentLabel render={<span hidden>{field}</span>} />}
+            {/* With no visible label, an agent lists the code by the `aria-label`, in a hidden copy. */}
+            {!label && field && <AgentLabel render={<span hidden>{field}</span>} />}
             {groups.map((slots, groupIndex) => (
                 <React.Fragment key={groupIndex}>
                     {groupIndex > 0 && (
@@ -138,10 +127,22 @@ const OneTimeCode = ({
                     </SdkCode.OTPInputGroup>
                 </React.Fragment>
             ))}
-        </SdkCode.OTPInput>,
+        </SdkCode.OTPInput>
     );
 
-    return (
+    // The layer is the whole field, so the visible label is the name an agent lists it by.
+    return useAgentLayer(
+        {
+            name: 'one-time-code',
+            state: {
+                field,
+                length: maxLength,
+                entered,
+                required,
+                invalid: tone === 'invalid',
+                isLoading,
+            },
+        },
         <FieldFrame
             disabled={disabled}
             invalid={tone === 'invalid'}
@@ -153,9 +154,10 @@ const OneTimeCode = ({
                 labelMarker={labelMarker}
                 required={required}
                 info={info}
+                name={typeof label === 'string' ? label : undefined}
                 hidden={isLabelHidden}
             >
-                {label}
+                {label && <AgentLabel render={<span>{label}</span>} />}
             </FieldLabel>
             <div className="plus-one-time-code__row">
                 {boxes}
@@ -171,7 +173,7 @@ const OneTimeCode = ({
                 </div>
             </div>
             <FieldCaption messageId={messageId} message={message} tone={tone} />
-        </FieldFrame>
+        </FieldFrame>,
     );
 };
 
