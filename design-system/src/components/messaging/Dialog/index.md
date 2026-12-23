@@ -18,41 +18,19 @@ Also asked as: dialog panel, dialog layout.
 
 ## Usage
 
-Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/components`.
+Use `Dialog` as the panel inside the Modal container, or when a docs illustration or mockup draws the dialog panel inline with no Blanket and no modal behavior. For a working overlay over the page (Blanket, portal, focus trap, Escape and scroll lock), use the `Modal` container from `@/components`, and never place a bare `Dialog` over the page. It takes the same `width` steps as the Modal.
 
 The footer runs on `FooterActions`: pass `primaryButton` and `secondaryButton`
 as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
 pass `footer` with `<FooterActions>` for three actions or a leading action
 (a `danger` side action or a link).
 
-#### Width guidance
-
-`width` takes a step of `DIALOG_WIDTHS` (4-col · 6-col · 8-col · 10-col): that
-many columns of the screen grid plus the dialog pad.
-
-| Width | When to use | `DIALOG_WIDTH_PX` at 768 · 1024 · 1280 |
-| --- | --- | --- |
-| 4-col | A compact confirmation. | 269 · 355 · 440 |
-| 6-col | A confirmation or a short question. | 392 · 520 · 648 |
-| 8-col | A short form. | 515 · 685 · 856 |
-| 10-col | A table or an editor. | 637 · 851 · 1064 |
-
 `Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
 
-The width grows with the screen, never shrinks, and ignores the Sidebar. The
-height hugs its content up to the screen's height;
+The height hugs its content up to the screen's height;
 `height="fill"` sits at that height.
 
 ## Best practices
-
-### Size the Dialog to its content with a step of `DIALOG_WIDTHS`. {#size-the-dialog-to-its-content-with-a-step-of-dialogwidths}
-
-A short confirmation takes `6-col`, a short form `8-col`, a table or an editor
-`10-col`. A step grows with the screen; a fixed number keeps one size on every
-screen.
-
-Do: The narrowest step for a short question.
-Don't: The widest step around one sentence.
 
 ### Keep Close on a Dialog unless the person has to answer it. {#keep-close-on-a-dialog-unless-the-person-has-to-answer-it}
 
@@ -78,19 +56,6 @@ objects and the component renders the `FooterActions` pair.
 
 Do: A confirm dialog passes primaryButton for its decision.
 Don't: A confirm dialog with no footer action.
-
-### Let a title longer than the Dialog wrap. {#let-a-title-longer-than-the-dialog-wrap}
-
-A title takes more lines and never ends in an ellipsis; the close button keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
-
-### Use `Modal` from `@/components` when a task needs a Blanket and focus trap. {#use-modal-from-components-when-a-task-needs-a-blanket-and-focus-trap}
-
-`Dialog` draws the panel inline; `Modal` places it on a Blanket with ui-sdk
-focus management, Escape dismissal and scroll lock.
-
-Do: Use `Modal` for live overlay confirmations and short forms.
-
-Don't: Render a bare `Dialog` over page content on your own.
 
 ## Accessibility
 

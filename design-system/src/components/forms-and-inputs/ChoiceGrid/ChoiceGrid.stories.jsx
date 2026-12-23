@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
+import { pressAt, pressKey, wheelAt } from '@/storybook-docs/lib/test-viewport.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import ChoiceGrid from './ChoiceGrid';
@@ -520,5 +521,47 @@ export const EndFadesWhileMoreLiesPast = {
         // A narrower grid measures again.
         fits.parentElement.style.width = '280px';
         await waitFor(() => expect(mask(fits), 'now its columns run past the edge').toContain('linear-gradient'));
+    },
+};
+
+/** Disabled, wider than its place: a wheel and the arrow keys scroll it to the last choice, and a press on a choice changes nothing. */
+export const DisabledScrolls = {
+    parameters: { docs: { disable: true } },
+    render: function DisabledScrollsGrid() {
+        const [values, setValues] = useState({ 'row-1': 'col-4' });
+        return (
+            <div style={{ width: '343px' /* demo frame */ }}>
+                <ChoiceGrid id="cg-disabled-scrolls" type="radio" rows={singleRow} columns={columns} value={values} onValueChange={setValues} disabled />
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const area = await canvas.findByRole('group', { name: 'Choice grid' });
+        const midday = canvas.getByRole('radio', { name: 'Monday Midday' });
+        const picked = canvas.getByRole('radio', { name: 'Monday Evening' });
+        const middle = (el) => {
+            const box = el.getBoundingClientRect();
+            return [box.left + box.width / 2, box.top + box.height / 2];
+        };
+        const atEnd = () => expect(area.scrollLeft + area.clientWidth).toBeGreaterThanOrEqual(area.scrollWidth - 1);
+
+        // Over a choice, which lets the wheel through to the area behind it.
+        if (!await wheelAt(...middle(midday), 1000, 0)) return;
+        await waitFor(atEnd);
+        await expect(picked.getBoundingClientRect().right).toBeLessThanOrEqual(area.getBoundingClientRect().right);
+
+        area.scrollLeft = 0;
+        area.focus({ focusVisible: true });
+        await expect(getComputedStyle(area).outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await expect(getComputedStyle(area).maskImage, 'the fade does not cut the ring').toBe('none');
+        await pressKey('ArrowRight');
+        await waitFor(() => expect(area.scrollLeft).toBeGreaterThan(0));
+
+        area.scrollLeft = 0;
+        await pressAt(...middle(midday));
+        await expect(midday).toHaveAttribute('aria-checked', 'false');
+        await expect(picked).toHaveAttribute('aria-checked', 'true');
+        area.blur();
     },
 };

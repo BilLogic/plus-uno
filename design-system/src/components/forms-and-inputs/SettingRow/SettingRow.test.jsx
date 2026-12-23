@@ -165,8 +165,10 @@ describe('SettingRow', () => {
         const user = userEvent.setup();
         const onReadOnlyChange = vi.fn();
 
+        // Three rows, one at a time: each its own Switch, as on a settings page.
         const { rerender } = render(
             <SettingRow
+                key="auto-record"
                 label="Auto-record sessions"
                 description="Start cloud recording when a video room opens."
                 control={<Switch checked isLoading onCheckedChange={onReadOnlyChange} />}
@@ -181,6 +183,7 @@ describe('SettingRow', () => {
 
         rerender(
             <SettingRow
+                key="calendar"
                 label="Calendar invites"
                 description="Connect Google Calendar above to send invites automatically."
                 disabled
@@ -194,6 +197,7 @@ describe('SettingRow', () => {
 
         rerender(
             <SettingRow
+                key="background"
                 label="Background check reminders"
                 description="Managed by your program supervisor; required for active tutors."
                 readOnly
