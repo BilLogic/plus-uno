@@ -10,7 +10,7 @@
 
 **Source:** `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.jsx`
 
-**Stories:** `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.stories.jsx` — Sequence, Working, Review, NoNote, Interactive
+**Stories:** `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.stories.jsx` — Sequence, Working, Review, NoNote, Interactive, SavesOnceByMouse, SavesOnceByTouch, SavesOnceByEnter, SavesOnceBySpace, NumberedChanges
 
 **Storybook page:** `design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.mdx`
 
@@ -26,7 +26,7 @@ Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied
 | --- | --- |
 | Idle | The person is writing. "Tidy up" shows once there is text, and calls `onTidy`. |
 | Working | The page set this after `onTidy`. Move `step` from 0 (reading) to 1 (fixing). |
-| Review | The changes arrived, as `segments`. When the last one is decided, `onResolve` gets the note and the page goes back to idle. |
+| Review | The changes arrived, as `segments`. When the last one is decided, `onResolve` gets the note, once, and the page goes back to idle. If the page stays on the review while it saves, the buttons do nothing more. |
 
 ## Motion
 

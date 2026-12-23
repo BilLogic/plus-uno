@@ -10149,7 +10149,14 @@
     border-radius: var(--radius-md);
     background-color: var(--ds-surface-sunken);
   }
-  .plus-ai-chat__page-notice {
+  .plus-ai-chat__failed {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--stack-sm);
+  }
+  .plus-ai-chat__page-notice,
+  .plus-ai-chat__failed > .plus-btn {
     margin-inline-start: calc(var(--icon-md) + var(--inline-md));
   }
   .plus-ai-chat .plus-ai-chat__footer {

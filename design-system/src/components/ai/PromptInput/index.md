@@ -12,7 +12,7 @@ Also asked as: ask the assistant, prompt box, chat input.
 
 **Source:** `design-system/src/components/ai/PromptInput/PromptInput.jsx`
 
-**Stories:** `design-system/src/components/ai/PromptInput/PromptInput.stories.jsx` — Default, ButtonInside, ButtonStaysBottom, RingFollowsField, EnterSends, ShiftEnterStartsALine, CannotSendWhenEmpty, Loading, WithSlots, SendsAttachment, UploadingHoldsSend, DragRejected, AddsFiles, Skills, Mentions, NoSkills, ComposingDoesNotSend, Focused, Disabled, Interactive, Overflow
+**Stories:** `design-system/src/components/ai/PromptInput/PromptInput.stories.jsx` — Default, ButtonInside, ButtonStaysBottom, RingFollowsField, EnterSends, ShiftEnterStartsALine, CannotSendWhenEmpty, Loading, WithSlots, SendsAttachment, UploadingHoldsSend, DragRejected, AddsFiles, Skills, Mentions, ListShrinksWhileOpen, ListEmptiesWhileOpen, ListGrowsWhileOpen, ListShrinksThenPressed, SkillsArriveLate, UndoBringsTheDraftBack, UndoAfterComingBack, AgentTextOpensNoList, TwoFilesOneName, NoSkills, ComposingDoesNotSend, Focused, Disabled, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/ai/PromptInput/PromptInput.mdx`
 
@@ -62,6 +62,10 @@ Focus tells the user the field accepts input. The field draws its own focus ring
 Do: The placeholder hints at what can be asked.
 Don't: The placeholder describes the control.
 
+### Give each file its own `id`. {#give-each-file-its-own-id}
+
+Two pasted pictures are often both "image.png". Without an `id` they are told apart by their order.
+
 ### Leave the PromptInput enabled when idle. {#leave-the-promptinput-enabled-when-idle}
 
 A disabled field blocks follow-up questions.
@@ -89,7 +93,7 @@ Don't: A disabled idle field blocks the next question.
   no visible label by default.
 - **Focus stays in the text after sending**, by Enter or the send button, and after Stop, so the next message can be typed at once. Your `onSubmit` can still move it.
 - **The lists keep focus in the text.** While one is open the text area points at the highlighted row, and the list is named "Skills" or "Mentions". Adding and removing a skill, added files and refused files are announced politely.
-- **The person has the last word.** An agent may draft the text, but when it tries to send, a question asks the person first.
+- **The person has the last word.** An agent may draft the text, and Undo brings back what the person had written, even if they had left the field. When it tries to send, a question asks the person first.
 - **Drop is never the only way in.** The attach button opens the file picker from the keyboard.
 - **Send and Stop are both labeled buttons**, each with its own
   `aria-label`, not just an icon.

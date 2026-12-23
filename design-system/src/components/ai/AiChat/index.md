@@ -8,11 +8,11 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Import:** `import { AiChat } from '@/components';`
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Errors (`ds guide errors`)
 
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
 
-**Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, ScrollingUpStopsFollowing, LongConversation, LongConversationFullscreen, LongConversationAt375, ShortConversation, LongPromptGrowsTheBox, LongPromptOverAChatThatFits, ArrowFromTheKeyboard, KeyboardFocusIsNeverCovered, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
+**Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, ScrollingUpStopsFollowing, LongConversation, LongConversationFullscreen, LongConversationAt375, ShortConversation, LongPromptGrowsTheBox, LongPromptOverAChatThatFits, ArrowFromTheKeyboard, KeyboardFocusIsNeverCovered, CouldNotAnswer, FailedReplyTriedAgain, FailedReplyFailsAgain, EmptyReply, FailedReplyThenAnotherQuestion, FailedReplyStoppedAndMoved, TryAgainPressedTwice, StoppedIsNoFailure, FailsWhileClosedOrMoving, SkillFollowsTheMode, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
 
 **Storybook page:** `design-system/src/components/ai/AiChat/AiChat.mdx`
 
@@ -32,6 +32,12 @@ Follow the AI interaction guidelines for identity, answer marking, fallibility, 
 Call the chat "AI chat". Return `{ text, sources }` from `respond` for answers
 based on records; `linkTarget` controls where source links open. `onFeedback`
 receives the reply and its rating, which persists across modes.
+
+Let `respond` throw or reject when it fails. The chat then says "Couldn't answer.
+Your question is still here." where the reply would be, with Try again, which
+calls `respond` with the same question, skill and history. A reply with no text
+counts as failed. A new question leaves the words in place and takes Try again
+away. Stop is not a failure.
 
 When something on the page waits for the person, such as a review of an agent's
 changes, pass it as `pageNotice`. The popup and full screen end the
@@ -99,7 +105,8 @@ Don't: An answer from records with nothing to check it against.
 - The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
 - "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input. With reduced motion it jumps there at once.
 - A link or button in the conversation that you reach with Tab stops above the message box and the arrow.
-- An answer is announced once, when it is finished, in plain words.
+- An answer is announced once, when it is finished, in plain words. A failed reply is announced each time it fails.
+- Pressing Try again takes the button away, so focus on it moves to the prompt input.
 - Escape leaves full screen. On a screen narrower than 768 it closes the chat.
 - Every reply carries one AI icon named "AI", so no answer reads as a person's to a screen reader.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.
@@ -127,7 +134,7 @@ Same group: `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `
 7. **Message box.** The prompt input, floating over the end of the conversation. While a reply is coming, its send button becomes Stop.
 8. **Fallibility line.** One line under the message box.
 
-The same surface fills every mode; the mode only changes which header controls show and where the surface sits.
+The same surface fills every mode; the mode only changes which header controls show and where the surface sits. The words and the picked skill in the message box move with it.
 
 ### States
 
@@ -140,6 +147,7 @@ The same surface fills every mode; the mode only changes which header controls s
 | Scrolled up | Messages pass behind the message box, and the arrow shows. A new reply does not move the conversation. |
 | Long prompt | The message box grows upward to five lines, and the newest message stays whole above it. |
 | Replying | A thinking line stands in for the reply, and the prompt input's send button becomes Stop. |
+| Couldn't answer | An AI message says so where the reply would be, with a Try again button under it while it is the newest message. It moves with the chat, and a reload keeps it. |
 
 Hover, pressed, focus and disabled belong to the Icon buttons in the header and the button, and are described on the Icon button page. Clear chat is disabled while the conversation is empty.
 
@@ -179,7 +187,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | `linkTarget` | string | — | Where a reply's links and source links open, such as `_top` from inside a frame. |
 | `resolveHref` | func | — | Rewrites a link's address in a reply's text: `(href) => href`, such as a page named by its title. |
 | `onModeChange` | func | — | Called with the new mode whenever chat moves between popup, Panel and full screen. |
-| `respond` | func | — | Returns the reply (or a promise of it) to a sent message: a string, or `{ text, sources: [{ title, href, type }] }`. Without it nothing answers. |
+| `respond` | func | — | Returns the reply (or a promise of it) to a sent message: a string, or `{ text, sources: [{ title, href, type }] }`. Without it nothing answers. When it throws, rejects or returns no text, the chat says it couldn’t answer and offers Try again, which calls it again with the same question and history. |
 | `onFeedback` | func | — | Called with the answer and `{ rating }` (or `{ rating: 'down', comment }`) when a person rates it. Every answer offers thumbs. |
 | `starters` | arrayOf | — | `{ id, label, text }` prompts offered in the empty conversation, under its opening line. |
 | `skills` | arrayOf | — | AI skills the composer offers, as `PromptInput`'s `skills`. A sent message shows the one it used. |
