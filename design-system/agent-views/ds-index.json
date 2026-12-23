@@ -3979,7 +3979,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/buttons/Button/Button.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/buttons/Button/Button.stories.jsx` — Overview, Appearances, Spacing, Icons, WithCount, States, Default, Primary, Subtle, Warning, Danger, Link, DangerLink, Discovery, Ai, Compact, Spacious, Selected, Disabled, Loading, ExplainsOnPress, FitContainer, Truncation, Interactive, StateSteps, LinkStates, KeyboardFocus, AnchorKeyboard, AnchorHref, Anatomy, FooterLayouts, Overflow\n",
+					"**Stories:** `design-system/src/components/buttons/Button/Button.stories.jsx` — Overview, Appearances, Spacing, Icons, WithCount, States, Default, Primary, Subtle, Warning, Danger, Link, DangerLink, Discovery, Ai, Compact, Spacious, Selected, Disabled, SelectedDisabled, Loading, ExplainsOnPress, FitContainer, Truncation, Interactive, StateSteps, LinkStates, KeyboardFocus, AnchorKeyboard, AnchorHref, Anatomy, FooterLayouts, Overflow\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/buttons/Button/Button.mdx`\n",
 					"\n",
@@ -4090,6 +4090,7 @@
 					"| Focused | A 2px ring in `--ds-border-focused`, 2px off the edge, for keyboard focus only. |\n",
 					"| Selected | The selected role fill, 1px `--ds-border-selected` edge, label and icon. Applies to default and subtle, and sets `aria-pressed`. |\n",
 					"| Disabled | The disabled fill, label and icon: a change of color, not of opacity. Subtle stays transparent. |\n",
+					"| Selected and disabled | The disabled fill, label and icon, with a 1px `--ds-border-bold` edge. Default and subtle look the same. |\n",
 					"| Loading | A 16 `Spinner` replaces the label and icons. The container keeps its fill, blocks interaction and sets `aria-busy`. |\n",
 					"\n",
 					"### Tokens\n",
@@ -4099,7 +4100,7 @@
 					"| Fill: default, subtle | `--ds-background-neutral` (default) and `--ds-background-neutral-subtle` (subtle), each with hovered and pressed steps. Neither draws an edge. |\n",
 					"| Fill: primary, warning, danger, discovery | `--ds-background-brand-bold`, `-warning-bold`, `-danger-bold`, `-discovery-bold`, each with hovered and pressed steps. |\n",
 					"| Fill: AI | `--ds-ai-background-bold`, with hovered and pressed steps. |\n",
-					"| Fill: selected, disabled | `--ds-background-selected` with hovered and pressed steps and a 1px `--ds-border-selected` edge; `--ds-background-disabled`. |\n",
+					"| Fill: selected, disabled | `--ds-background-selected` with hovered and pressed steps and a 1px `--ds-border-selected` edge; `--ds-background-disabled`, with a 1px `--ds-border-bold` edge while also selected. |\n",
 					"| Label and icon | `--ds-text` and `--ds-icon` (default); `--ds-text-subtle` and `--ds-icon-subtle` (subtle); `--ds-text-inverse` and `--ds-icon-inverse` (primary, danger, discovery, ai); `--ds-text-warning-inverse` (warning); the selected and disabled roles. |\n",
 					"| Focus ring | `--ds-border-focused`, 2px, 2px offset. |\n",
 					"| Height | Default 32: `--control-md`. Compact 24: `--control-sm`. Spacious 48: `--control-xl`. |\n",
@@ -4160,7 +4161,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--border-width-default` · `--button-radius-compact` · `--button-radius-default` · `--button-radius-spacious` · `--control-md` · `--control-sm` · `--control-xl` · `--ds-background-disabled` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text-disabled` · `--icon-md` · `--icon-sm` · `--inline-sm` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--radius-full` · `--type-weight-medium`\n",
+					"`--body-default` · `--border-width-default` · `--button-radius-compact` · `--button-radius-default` · `--button-radius-spacious` · `--control-md` · `--control-sm` · `--control-xl` · `--ds-background-disabled` · `--ds-border-bold` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text-disabled` · `--icon-md` · `--icon-sm` · `--inline-sm` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--radius-full` · `--type-weight-medium`\n",
 					"\n",
 					"From `design-system/src/components/buttons/Button/Button.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -6744,6 +6745,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "tooltip",
+					"type": "node",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label.",
+					"deprecated": null
+				},
+				{
 					"name": "appearance",
 					"type": "enum",
 					"required": false,
@@ -7024,6 +7034,7 @@
 					"| `required` | bool | `false` | Set aria-required on the checkbox |\n",
 					"| `description` | node | — | Secondary text under the label. It describes the box and does not name it. |\n",
 					"| `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |\n",
+					"| `tooltip` | node | — | One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. |\n",
 					"| `appearance` | enum | `'plain'` | `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. |\n",
 					"| `grouped` | bool | `false` | Set by `CheckboxGroup`. Not for direct use. |\n",
 					"| `onCheckedChange` | func | — | Called with `(checked, details)` when the box is toggled. |\n",
@@ -7044,7 +7055,7 @@
 					"\n",
 					"## Behavior\n",
 					"\n",
-					"ui-sdk: `react/checkbox`, `react/field`, `react/label`.\n",
+					"ui-sdk: `react/checkbox`, `react/field`, `react/label`, `react/tooltip`.\n",
 					"States: `checked`, `defaultChecked`, `isIndeterminate`, `invalid`, `disabled`, `readOnly`, `required`.\n",
 					"Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.\n",
 					"\n",
@@ -7347,7 +7358,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.stories.jsx` — Overview, Orientation, Descriptions, Reveal, Soft, Tiles, Unselected, Selected, Required, Invalid, ReadOnly, Disabled, TileRest, TileHovered, TileSelected, TileFocused, TileInvalid, TileReadOnly, TileDisabled, SoftRest, SoftHovered, SoftPressed, SoftSelected, SoftSelectedHovered, SoftFocused, SoftInvalid, SoftInvalidSelected, SoftReadOnly, SoftDisabled, Interactive, Overflow\n",
+					"**Stories:** `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.stories.jsx` — Overview, Orientation, Descriptions, OptionTooltip, Reveal, Soft, Tiles, Unselected, Selected, Required, Invalid, ReadOnly, Disabled, TileRest, TileHovered, TileSelected, TileFocused, TileInvalid, TileReadOnly, TileDisabled, SoftRest, SoftHovered, SoftPressed, SoftSelected, SoftSelectedHovered, SoftFocused, SoftInvalid, SoftInvalidSelected, SoftReadOnly, SoftDisabled, Interactive, Overflow\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.mdx`\n",
 					"\n",
@@ -19505,7 +19516,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/buttons/IconButton/IconButton.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/buttons/IconButton/IconButton.stories.jsx` — Overview, Appearances, Spacing, Shapes, States, Default, Subtle, Primary, Discovery, Compact, Circle, Selected, Disabled, DisabledWithReason, Loading, FilterCount, HoveredState, PressedState, KeyboardFocus, Interactive\n",
+					"**Stories:** `design-system/src/components/buttons/IconButton/IconButton.stories.jsx` — Overview, Appearances, Spacing, Shapes, States, Default, Subtle, Primary, Discovery, Compact, Circle, Selected, Disabled, SelectedDisabled, DisabledWithReason, Loading, FilterCount, HoveredState, PressedState, KeyboardFocus, Interactive\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/buttons/IconButton/IconButton.mdx`\n",
 					"\n",
@@ -19624,6 +19635,7 @@
 					"| Focused | A 2px ring in `--ds-border-focused`, 2px off the edge, for keyboard focus only. |\n",
 					"| Selected | The selected role fill, 1px `--ds-border-selected` edge and icon. Applies to default and subtle, and sets `aria-pressed`. |\n",
 					"| Disabled | The disabled fill and icon. Avoid disabling icon buttons. |\n",
+					"| Selected and disabled | The disabled fill and icon, with a 1px `--ds-border-bold` edge. Default and subtle look the same. |\n",
 					"| Loading | A spinner replaces the icon. The container keeps its fill, blocks interaction and sets `aria-busy`. |\n",
 					"| Count changes | The first count opens the button to its width; set at the end of a toolbar, the right edge stays put and it grows left. Each new count fades in; it never counts up. With reduced motion both are instant. |\n",
 					"\n",
@@ -19633,7 +19645,7 @@
 					"| --- | --- |\n",
 					"| Fill: default, subtle | `--ds-background-neutral` (default) and `--ds-background-neutral-subtle` (subtle), each with hovered and pressed steps. Neither draws an edge. |\n",
 					"| Fill: primary, discovery | `--ds-background-brand-bold`, `--ds-background-discovery-bold`, each with hovered and pressed steps. |\n",
-					"| Fill: selected, disabled | `--ds-background-selected` with hovered and pressed steps and a 1px `--ds-border-selected` edge; `--ds-background-disabled`. |\n",
+					"| Fill: selected, disabled | `--ds-background-selected` with hovered and pressed steps and a 1px `--ds-border-selected` edge; `--ds-background-disabled`, with a 1px `--ds-border-bold` edge while also selected. |\n",
 					"| Icon | `--ds-icon` (default), `--ds-icon-subtle` (subtle), `--ds-icon-inverse` (primary, discovery); the selected and disabled roles. 16, `--icon-md` (12, `--icon-sm` for chevrons). |\n",
 					"| Focus ring | `--ds-border-focused`, 2px, 2px offset. |\n",
 					"| Size | 32: `--control-md`. 24: `--control-sm`. Square, except with a count. |\n",
@@ -30844,6 +30856,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "tooltip",
+					"type": "node",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label.",
+					"deprecated": null
+				},
+				{
 					"name": "appearance",
 					"type": "enum",
 					"required": false,
@@ -31102,6 +31123,7 @@
 					"| `required` | bool | `false` | Sets the required constraint (`aria-required`) on a standalone radio. Pair with `labelMarker=\"required\"` only when required fields are the minority in the form. |\n",
 					"| `description` | node | — | Secondary text under the label. It describes the option; it does not name it. |\n",
 					"| `illustration` | node | — | Decorative picture shown above the label when `appearance` is `tile`. |\n",
+					"| `tooltip` | node | — | One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. |\n",
 					"| `appearance` | enum | `'plain'` | `plain` (default) is a radio beside its label; `card` draws a bordered row; `soft` draws a neutral row without a radio dot; `tile` draws a centered pictured tile. |\n",
 					"| `grouped` | bool | `false` | Set by `RadioGroup`. Not for direct use. |\n",
 					"| `onCheckedChange` | func | — | Called with `(checked, details)` when the option's checked state changes. |\n",
@@ -31122,7 +31144,7 @@
 					"\n",
 					"## Behavior\n",
 					"\n",
-					"ui-sdk: `react/field`, `react/label`, `react/radio`.\n",
+					"ui-sdk: `react/field`, `react/label`, `react/radio`, `react/tooltip`.\n",
 					"States: `checked`, `defaultChecked`, `invalid`, `disabled`, `readOnly`, `required`.\n",
 					"Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.\n",
 					"\n",
@@ -46284,7 +46306,7 @@
 					"\n",
 					"- **A pressed button.** The element is a `button` with `aria-pressed`, so a screen reader says the name and whether it is pressed.\n",
 					"- **Keyboard.** Enter or Space presses it.\n",
-					"- **Not by color alone.** The pressed state adds an edge to the fill and sets `aria-pressed`.\n",
+					"- **Not by color alone.** The pressed state adds an edge to the fill and sets `aria-pressed`. The edge stays while the toggle is disabled.\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -46308,6 +46330,7 @@
 					"| Hovered, held | The next step of the fill it has, pressed or not. |\n",
 					"| Focused | A 2px ring outside the container, for keyboard focus only. |\n",
 					"| Disabled | The disabled fill and ink. The button leaves the tab order. |\n",
+					"| Pressed and disabled | The disabled fill and ink, with a 1px `--ds-border-bold` edge. Default and subtle look the same. |\n",
 					"\n",
 					"### Tokens\n",
 					"\n",
@@ -46762,6 +46785,24 @@
 					"values": null,
 					"description": "A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button.",
 					"deprecated": null
+				},
+				{
+					"name": "anchor",
+					"type": "object",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`.",
+					"deprecated": null
+				},
+				{
+					"name": "controller",
+					"type": "object",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "A controller from ui-sdk's `createTooltipController()`, which opens and closes the tip from outside its trigger. ui-sdk's `controller`.",
+					"deprecated": null
 				}
 			],
 			"replacement": [],
@@ -46988,6 +47029,8 @@
 					"| `delayShow` | number | `600` | Milliseconds the pointer or focus must stay before the tooltip shows. Defaults to 600. |\n",
 					"| `delayHide` | number | `0` | Milliseconds before the tooltip hides after the pointer or focus leaves. Defaults to 0. |\n",
 					"| `toggleable` | bool | `false` | A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. |\n",
+					"| `anchor` | object | — | Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`. |\n",
+					"| `controller` | object | — | A controller from ui-sdk's `createTooltipController()`, which opens and closes the tip from outside its trigger. ui-sdk's `controller`. |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -60915,7 +60958,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -61113,7 +61155,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -61418,7 +61459,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -61994,7 +62034,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -62188,7 +62227,6 @@
 				"Switch",
 				"TextArea",
 				"Tile",
-				"Tooltip",
 				"Whole session section"
 			],
 			"patterns": [
@@ -71765,8 +71803,7 @@
 				"StepStage",
 				"Switch",
 				"TextArea",
-				"Tile",
-				"Tooltip"
+				"Tile"
 			],
 			"patterns": [
 				"Forms",
@@ -71933,7 +71970,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`, `Tooltip`\n"
+					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`\n"
 				]
 			}
 		},
@@ -72092,8 +72129,7 @@
 				"SectionMessage",
 				"Sidebar",
 				"TextArea",
-				"Tile",
-				"Tooltip"
+				"Tile"
 			],
 			"patterns": [
 				"Forms",
@@ -72153,7 +72189,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`, `Tooltip`\n"
+					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`\n"
 				]
 			}
 		},
@@ -84317,6 +84353,7 @@
 				"| `Border/width-default` | `color/border/input` | A field’s outline. |\n",
 				"| `Border/width-default` | `color/border/danger` | An invalid field. |\n",
 				"| `Border/width-default` | `color/border/disabled` | A disabled control. |\n",
+				"| `Border/width-default` | `color/border/bold` | A tag or button that is selected and disabled. |\n",
 				"| `Border/width-selected` | `color/border/selected` | The selected option in a group. |\n",
 				"| `Border/width-focused` | `color/border/focused` | The focus ring. Use `color/border/focused/inverse` on a dark surface. |\n",
 				"\n",
@@ -84569,7 +84606,7 @@
 				"\n",
 				"## Disabled\n",
 				"\n",
-				"Disabled is a dedicated color token (`color/text/disabled`, `color/background/disabled`, `color/border/disabled`), not an opacity fade. `--ds-opacity-disabled` is reserved for dimmed images and de-emphasized chart series. State the reason a control is disabled in nearby text (see Accessibility).\n",
+				"Disabled is a dedicated color token (`color/text/disabled`, `color/background/disabled`, `color/border/disabled`), not an opacity fade. `--ds-opacity-disabled` is reserved for dimmed images and de-emphasized chart series. A control that is on keeps a mark while disabled, so its state does not rest on color alone: the check, the thumb, or a `color/border/bold` edge on a tag or button. State the reason a control is disabled in nearby text (see Accessibility).\n",
 				"\n",
 				"### Disable with color tokens\n",
 				"\n",

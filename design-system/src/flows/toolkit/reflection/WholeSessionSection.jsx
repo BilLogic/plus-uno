@@ -10,7 +10,6 @@ import {
     Rating,
     TextArea,
     Tile,
-    Tooltip,
 } from '@/components';
 
 import {
@@ -52,14 +51,7 @@ export const concernAnswered = (a) => {
 
 export const sessionLeft = (a) => (a.rating ? 0 : 1) + (followUpAnswered(a) ? 0 : 1) + (concernAnswered(a) ? 0 : 1);
 
-const withTip = (label) => ({
-    value: label,
-    label: OPTION_TIPS[label] ? (
-        <Tooltip text={OPTION_TIPS[label]} placement="top">
-            <span>{label}</span>
-        </Tooltip>
-    ) : label,
-});
+const withTip = (label) => ({ value: label, label, tooltip: OPTION_TIPS[label] });
 
 export const multiLegend = (title, optional = false) => (
     <>

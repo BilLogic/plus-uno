@@ -142,7 +142,7 @@ authored half, counted rather than assumed.
 |-----------|------:|:---:|:---:|:---:|
 | [Calendar](Calendar/index.md) | 15 | ✅ | ✅ | ✅ |
 | [Cascader](Cascader/index.md) | 17 | ✅ | ✅ | ✅ |
-| [Checkbox](Checkbox/index.md) | 23 | ✅ | ✅ | ✅ |
+| [Checkbox](Checkbox/index.md) | 24 | ✅ | ✅ | ✅ |
 | [CheckboxGroup](CheckboxGroup/index.md) | 17 | ✅ | ✅ | ✅ |
 | [ChoiceGrid](ChoiceGrid/index.md) | 12 | ✅ | ✅ | ✅ |
 | [ColorPicker](ColorPicker/index.md) | 23 | ✅ | ✕ | ✅ |
@@ -157,7 +157,7 @@ authored half, counted rather than assumed.
 | [InlineEditableTextfield](InlineEditableTextfield/index.md) | 21 | ✕ | ✕ | ✕ |
 | [OneTimeCode](OneTimeCode/index.md) | 24 | ✅ | ✕ | ✅ |
 | [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
-| [Radio](Radio/index.md) | 22 | ✅ | ✅ | ✅ |
+| [Radio](Radio/index.md) | 23 | ✅ | ✅ | ✅ |
 | [RadioGroup](RadioGroup/index.md) | 20 | ✅ | ✅ | ✅ |
 | [Range](Range/index.md) | 13 | ✅ | ✅ | ✅ |
 | [Rating](Rating/index.md) | 14 | ✅ | ✅ | ✅ |

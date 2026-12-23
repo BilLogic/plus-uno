@@ -19,6 +19,8 @@ import './Tooltip.scss';
  * @param {boolean} [props.open] - Controlled visibility (skips hover delay)
  * @param {number} [props.delayShow=600] - ms before show on hover/focus
  * @param {number} [props.delayHide=0] - ms before hide
+ * @param {Element} [props.anchor] - where the tip opens, when not over its trigger
+ * @param {object} [props.controller] - a controller from ui-sdk's `createTooltipController()`, to open the tip from outside its trigger
  * @param {boolean} [props.toggleable=false] - a toggletip: Tooltip draws a button around `children` that keeps their look, and a press opens and closes the tip
  */
 const Tooltip = ({
@@ -33,6 +35,8 @@ const Tooltip = ({
     delayShow = 600,
     delayHide = 0,
     toggleable = false,
+    anchor,
+    controller: controllerProp,
     ...outerTriggerProps
 }) => {
     const reduced = useMotionReduced();
@@ -49,7 +53,8 @@ const Tooltip = ({
     const disabled = Array.isArray(trigger) ? trigger.length === 0 : !trigger;
 
     const [triggerNode, setTriggerNode] = useState(null);
-    const [controller] = useState(() => createTooltipController());
+    const [ownController] = useState(() => createTooltipController());
+    const controller = controllerProp ?? ownController;
     const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
     const isControlled = open !== undefined;
     const isOpen = isControlled ? Boolean(open) : uncontrolledOpen;
@@ -70,6 +75,7 @@ const Tooltip = ({
     const layer = useLayer({
         placement,
         triggerNode,
+        anchor,
         dismissible: !isControlled,
         takesFocus: false,
         open: isOpen,
@@ -153,6 +159,10 @@ Tooltip.propTypes = {
     delayHide: PropTypes.number,
     /** A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. */
     toggleable: PropTypes.bool,
+    /** Where the tip opens, when not over its trigger: an option's tip describes its checkbox and opens over its label. ui-sdk's `anchor`. */
+    anchor: PropTypes.object,
+    /** A controller from ui-sdk's `createTooltipController()`, which opens and closes the tip from outside its trigger. ui-sdk's `controller`. */
+    controller: PropTypes.object,
 };
 
 export default Tooltip;

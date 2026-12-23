@@ -61,6 +61,23 @@ export const expectPressed = async (host, element, appearance, name = appearance
     await expect(readGround(element, ':active'), `${name} pressed`).toBe(tokenColor(host, pressed));
 };
 
+/** Selected and disabled: the disabled fill and ink, and an edge that an unselected disabled button never draws. */
+export const expectSelectedDisabled = async (host, element, name = 'button') => {
+    element.style.transition = 'none';
+    const style = getComputedStyle(element);
+    await expect(style.backgroundColor, `${name} disabled fill`).toBe(tokenColor(host, '--ds-background-disabled'));
+    await expect(style.color, `${name} disabled ink`).toBe(tokenColor(host, '--ds-text-disabled'));
+    await expect(px(style.borderTopWidth), `${name} edge width`).toBe(1);
+    await expect(style.borderTopColor, `${name} edge`).toBe(tokenColor(host, '--ds-border-bold'));
+};
+
+/** Disabled and not selected: no edge shows. */
+export const expectNoEdge = async (element, name = 'button') => {
+    element.style.transition = 'none';
+    // docs-literal: how a browser reports `transparent`, which has no token.
+    await expect(getComputedStyle(element).borderTopColor, `${name} has no edge`).toBe('rgba(0, 0, 0, 0)');
+};
+
 /** Keyboard focus draws the 2px ring 2px off the edge (`offset` -2 for a ring inside it) and leaves the fill alone. */
 export const expectFocusRing = async (host, element, name = 'button', offset = 2) => {
     element.style.transition = 'none';

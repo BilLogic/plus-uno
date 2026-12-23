@@ -63,7 +63,7 @@ Pass `aria-label` with what it turns on, and `title` with the same words.
 
 - **A pressed button.** The element is a `button` with `aria-pressed`, so a screen reader says the name and whether it is pressed.
 - **Keyboard.** Enter or Space presses it.
-- **Not by color alone.** The pressed state adds an edge to the fill and sets `aria-pressed`.
+- **Not by color alone.** The pressed state adds an edge to the fill and sets `aria-pressed`. The edge stays while the toggle is disabled.
 
 ## Related
 
@@ -87,6 +87,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Hovered, held | The next step of the fill it has, pressed or not. |
 | Focused | A 2px ring outside the container, for keyboard focus only. |
 | Disabled | The disabled fill and ink. The button leaves the tab order. |
+| Pressed and disabled | The disabled fill and ink, with a 1px `--ds-border-bold` edge. Default and subtle look the same. |
 
 ### Tokens
 

@@ -155,6 +155,8 @@ Inside <DocsLink id="components-buttons-footer-actions">FooterActions</DocsLink>
 
 <ComponentExample of={ButtonStories.Disabled} title="Disabled" description="A change of color, not of opacity. Disable a button only while it is sending; use Loading for that." />
 
+<ComponentExample of={ButtonStories.SelectedDisabled} title="Selected and disabled" description="Keeps an edge, so it still shows which one is on. Month and Goals are selected." />
+
 <ComponentExample of={ButtonStories.Loading} title="Loading" description="A spinner replaces the label and icons while the button is busy." />
 
 </div>
@@ -256,6 +258,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 <tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the edge, for keyboard focus only.</td></tr>
 <tr><td>Selected</td><td>The selected role fill, 1px <code>--ds-border-selected</code> edge, label and icon. Applies to default and subtle, and sets <code>aria-pressed</code>.</td></tr>
 <tr><td>Disabled</td><td>The disabled fill, label and icon: a change of color, not of opacity. Subtle stays transparent.</td></tr>
+<tr><td>Selected and disabled</td><td>The disabled fill, label and icon, with a 1px <code>--ds-border-bold</code> edge. Default and subtle look the same.</td></tr>
 <tr><td>Loading</td><td>A 16 <code>Spinner</code> replaces the label and icons. The container keeps its fill, blocks interaction and sets <code>aria-busy</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -270,7 +273,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 <tr><td>Fill: default, subtle</td><td><code>--ds-background-neutral</code> (default) and <code>--ds-background-neutral-subtle</code> (subtle), each with hovered and pressed steps. Neither draws an edge.</td></tr>
 <tr><td>Fill: primary, warning, danger, discovery</td><td><code>--ds-background-brand-bold</code>, <code>-warning-bold</code>, <code>-danger-bold</code>, <code>-discovery-bold</code>, each with hovered and pressed steps.</td></tr>
 <tr><td>Fill: AI</td><td><code>--ds-ai-background-bold</code>, with hovered and pressed steps.</td></tr>
-<tr><td>Fill: selected, disabled</td><td><code>--ds-background-selected</code> with hovered and pressed steps and a 1px <code>--ds-border-selected</code> edge; <code>--ds-background-disabled</code>.</td></tr>
+<tr><td>Fill: selected, disabled</td><td><code>--ds-background-selected</code> with hovered and pressed steps and a 1px <code>--ds-border-selected</code> edge; <code>--ds-background-disabled</code>, with a 1px <code>--ds-border-bold</code> edge while also selected.</td></tr>
 <tr><td>Label and icon</td><td><code>--ds-text</code> and <code>--ds-icon</code> (default); <code>--ds-text-subtle</code> and <code>--ds-icon-subtle</code> (subtle); <code>--ds-text-inverse</code> and <code>--ds-icon-inverse</code> (primary, danger, discovery, ai); <code>--ds-text-warning-inverse</code> (warning); the selected and disabled roles.</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px, 2px offset.</td></tr>
 <tr><td>Height</td><td>Default 32: <code>--control-md</code>. Compact 24: <code>--control-sm</code>. Spacious 48: <code>--control-xl</code>.</td></tr>

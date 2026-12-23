@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Checkbox as SdkCheckbox, CheckboxIndicator } from '@ui-sdk/react/checkbox';
 import useFieldId from '../useFieldId';
 import { choiceClasses, activateChoiceTile } from '../choiceItem';
+import { useOptionTooltip } from '../optionTooltip';
 import { FieldFrame, FieldLabel, FieldCaption, toneProps, fieldDescription } from '@/lib/field';
 import './Checkbox.scss';
 
@@ -37,6 +38,7 @@ const Checkbox = ({
     description,
     /** Decorative picture shown above the label when `appearance` is `tile`. */
     illustration,
+    tooltip,
     /** `card` draws the choice as a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. */
     appearance = 'plain',
     /** Set by `CheckboxGroup`: takes state from the ambient ui-sdk CheckboxGroup. Not for direct use. */
@@ -53,6 +55,7 @@ const Checkbox = ({
 }) => {
 
     const fieldId = useFieldId(id);
+    const tip = useOptionTooltip(tooltip);
     const isControlled = checked !== undefined;
     const [internalChecked, setInternalChecked] = useState(() => Boolean(defaultChecked));
     const isTile = appearance === 'tile';
@@ -104,7 +107,8 @@ const Checkbox = ({
                     {illustration}
                 </div>
             )}
-            <div className="plus-form-checkbox-row">
+            <div className="plus-form-checkbox-row" ref={tip.rowRef}>
+                {tip.wrap(
                 <SdkCheckbox
                     ref={ref}
                     id={fieldId}
@@ -125,7 +129,8 @@ const Checkbox = ({
                     {...inputRest}
                 >
                     <CheckboxIndicator keepMounted className="plus-form-checkbox-indicator" />
-                </SdkCheckbox>
+                </SdkCheckbox>,
+                )}
                 <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} required={required} name={name} className="plus-form-checkbox-label">
                     {label}
                 </FieldLabel>
@@ -170,6 +175,8 @@ Checkbox.propTypes = {
     description: PropTypes.node,
     /** Decorative picture shown above the label when `appearance` is `tile`. */
     illustration: PropTypes.node,
+    /** One line of help about this option, on hover and keyboard focus. It describes the control and opens over the label. */
+    tooltip: PropTypes.node,
     /** `plain` (default) draws the box and label inline; `card` draws a bordered row that a click anywhere on it toggles; `soft` draws a neutral row without a checkbox; `tile` draws a centered pictured tile with the checkbox at its top end. */
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),
     /** Set by `CheckboxGroup`. Not for direct use. */

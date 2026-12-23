@@ -3,7 +3,7 @@ import { expect, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import IconButton, { ICON_BUTTON_APPEARANCES } from './IconButton';
-import { expectFocusRing, expectHovered, expectPressed } from '@/storybook-docs/lib/button-states.js';
+import { expectFocusRing, expectHovered, expectNoEdge, expectPressed, expectSelectedDisabled } from '@/storybook-docs/lib/button-states.js';
 
 const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-xl) var(--inline-xl)', alignItems: 'center' };
 const title = (name) => name.charAt(0).toUpperCase() + name.slice(1);
@@ -163,6 +163,23 @@ export const Disabled = {
     render: () => <IconButton icon="trash" label="Delete unavailable" disabled />,
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByRole('button', { name: 'Delete unavailable' })).toBeDisabled();
+    },
+};
+
+/** Selected and disabled keeps an edge, so it still shows which one is on. */
+export const SelectedDisabled = {
+    render: () => (
+        <div style={row}>
+            <IconButton icon="grip" label="Grid view" isSelected={false} disabled />
+            <IconButton icon="list" label="List view" isSelected disabled />
+            <IconButton icon="thumbtack" label="Pin" appearance="subtle" isSelected={false} disabled />
+            <IconButton icon="star" label="Favorite" appearance="subtle" isSelected disabled />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        for (const name of ['Grid view', 'Pin']) await expectNoEdge(canvas.getByRole('button', { name }), name);
+        for (const name of ['List view', 'Favorite']) await expectSelectedDisabled(canvasElement, canvas.getByRole('button', { name }), name);
     },
 };
 
