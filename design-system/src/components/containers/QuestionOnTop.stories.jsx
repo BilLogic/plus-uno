@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { askPerson, Button, ButtonItem, DropdownMenu, Flag, FlagGroup, Frame, Modal, PanelBody, PanelContainer, PanelOverlay, Popup, Sidebar, Spotlight, TextField, Tooltip } from '@/components';
 import { createAgent } from '@ui-sdk/react/agent';
+import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import { inTestRunner, pressAt, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -109,10 +110,14 @@ const shows = (name, label) => waitFor(() => expect(Boolean(surfaceOf(name)), `$
 
 let answers;
 const asking = new Set();
-const ask = async (label, confirm = 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins') => {
+const askNow = (confirm = 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins') => {
     const abort = new AbortController();
     asking.add(abort);
     askPerson({ label: 'Ben Carter', action: 'press', confirm }, abort.signal).then((isAllowed) => answers.push(isAllowed));
+    return abort;
+};
+const ask = async (label, confirm) => {
+    askNow(confirm);
     await shows('question', label);
 };
 const open = async (names, label) => {
@@ -143,6 +148,7 @@ const expectInCharge = async (label, others = []) => {
 /** One press answers the question and does nothing else. */
 const answerWith = async (key, label) => {
     const before = answers.length;
+    if (key !== 'Escape') await readQuestion();
     await pressKey(key);
     await waitFor(() => expect(answers.slice(before), `${label}: ${key} answers`).toEqual([key === 'Enter']));
 };
@@ -250,7 +256,7 @@ const TypedIn = () => {
         </div>
     );
 };
-export const AnActionInAPopupRuns = {
+const actionInAPopup = (isAllowed) => ({
     render: () => <TypedIn />,
     play: async () => {
         if (!inTestRunner()) return;
@@ -258,30 +264,31 @@ export const AnActionInAPopupRuns = {
             const agent = createAgent({ allow: (step, { signal }) => askPerson(step, signal) });
             try {
                 for (const names of [['Modal', 'pinned in the Modal'], ['Modal', 'popup in the Modal'], ['Modal in place', 'pinned popup']]) {
-                    for (const isAllowed of [true, false]) {
-                        await row(`${names.join(', then ')}, ${isAllowed ? 'Allow' : "Don't allow"}`, async (label) => {
-                            ran = 0;
-                            await open(names, label);
-                            const popup = surfaceOf(names[1]);
-                            const field = within(popup).getByRole('textbox', { name: 'Reason' });
-                            await userEvent.type(field, 'Moved away');
-                            const result = agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] }).then(({ ok }) => ok, () => false);
-                            await shows('question', label);
-                            await settled();
-                            for (const text of ["Don't allow", 'Allow']) expect(drawnAt(centerOf(button(text))), `${label}: on top at ${text}`).toBe('question');
-                            expect(document.activeElement, `${label}: focus is on the question`).toBe(button("Don't allow"));
-                            await pressAt(...centerOf(button(isAllowed ? 'Allow' : "Don't allow")));
-                            expect(await result, `${label}: what the agent is told`).toBe(isAllowed);
-                            expect(ran, `${label}: what ran`).toBe(isAllowed ? 1 : 0);
-                            await shows(names[1], label);
-                            expect(field.isConnected && field.value, `${label}: what was typed`).toBe('Moved away');
-                        });
-                    }
+                    await row(`${names.join(', then ')}, ${isAllowed ? 'Allow' : "Don't allow"}`, async (label) => {
+                        ran = 0;
+                        await open(names, label);
+                        const popup = surfaceOf(names[1]);
+                        const field = within(popup).getByRole('textbox', { name: 'Reason' });
+                        await userEvent.type(field, 'Moved away');
+                        const result = agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] }).then(({ ok }) => ok, () => false);
+                        await shows('question', label);
+                        await settled();
+                        for (const text of ["Don't allow", 'Allow']) expect(drawnAt(centerOf(button(text))), `${label}: on top at ${text}`).toBe('question');
+                        expect(document.activeElement, `${label}: focus is on the question`).toBe(button("Don't allow"));
+                        await readQuestion();
+                        await pressAt(...centerOf(button(isAllowed ? 'Allow' : "Don't allow")));
+                        expect(await result, `${label}: what the agent is told`).toBe(isAllowed);
+                        expect(ran, `${label}: what ran`).toBe(isAllowed ? 1 : 0);
+                        await shows(names[1], label);
+                        expect(field.isConnected && field.value, `${label}: what was typed`).toBe('Moved away');
+                    });
                 }
             } finally { agent.destroy?.(); }
         });
     },
-};
+});
+export const AnAllowedActionInAPopupRuns = actionInAPopup(true);
+export const ARefusedActionInAPopupDoesNot = actionInAPopup(false);
 
 const MenuInAModal = () => {
     const [is, setIs] = useState({});
@@ -350,6 +357,7 @@ export const AMenuComesBackAsItWas = {
         const result = agent.act({ steps: [{ ref: 'Menu', action: 'press', args: ['Remove tutor'] }] });
         await shows('question', 'menu');
         button('Allow').focus();
+        await readQuestion();
         await pressKey('Enter');
         expect(await result, 'the agent is told').toMatchObject({ ok: true });
         expect(ran, 'it ran once').toBe(1);
@@ -400,15 +408,15 @@ export const KeepsTheOrderAfterwards = story(async () => {
         expect(covers(surfaceOf('pinned popup'), point), label).toBe(true);
         expect(drawnAt(point), label).toBe('Modal');
     });
-    await row('a second question inside the first', async (label) => {
+    await row('a second question waits for the first', async (label) => {
         await ask(label);
         set('popup', true);
-        await ask(label);
+        askNow('Sends 2 reminders\nBen Carter gets both today');
         await expectInCharge(label);
         await answerWith('Escape', label);
-        await settled();
-        expect(surfaceOf('popup'), `${label}: the first still waits for its answer`).toBeUndefined();
-        expect(drawnAt(centerOf(button('Allow'))), label).toBe('question');
+        await waitFor(() => expect(surfaceOf('question')?.textContent, `${label}: then the second`).toContain('reminders'));
+        // The popup had its turn in between, and is under this one.
+        await expectInCharge(label);
         await answerWith('Escape', label);
         await shows('popup', label);
     });
@@ -435,4 +443,104 @@ export const WhatStaysAbove = story(async () => {
         dismiss.focus();
         expect(document.activeElement, `${label}: a person can go to it`).toBe(dismiss);
     });
+});
+
+/** Whatever opens, closes or asks in the same tick, the question shows and its answer arrives. `then` runs right after the question, `left` stays open. */
+const SAME_TICK = [
+    ...['Modal', 'Modal in place', 'Spotlight'].map((name) => ({ name: `${name}, then question`, first: () => set(name, true), left: name })),
+    ...['Modal', 'Modal in place', 'Spotlight'].map((name) => ({ name: `question, then ${name}`, then: () => set(name, true), left: name })),
+    { name: 'a Modal that opens and closes, then question', first: () => { set('Modal', true); set('Modal', false); } },
+    { name: 'a Modal that opens, question, and it closes', first: () => set('Modal', true), then: () => set('Modal', false) },
+    { name: 'a Modal that closes a moment after it opens', first: () => set('Modal', true), then: () => queueMicrotask(() => queueMicrotask(() => set('Modal', false))) },
+    { name: 'the open Modal closes, then question', before: ['Modal'], first: () => set('Modal', false) },
+    { name: 'question, then the open Modal closes', before: ['Modal'], then: () => set('Modal', false) },
+    { name: 'the open Modal in place closes, then question', before: ['Modal in place'], first: () => set('Modal in place', false) },
+];
+const sameTick = (rows) => story(async () => {
+    for (const { name, before = [], first, then, left } of rows) {
+        await row(name, async (label) => {
+            await open(before, label);
+            first?.();
+            askNow();
+            then?.();
+            await shows('question', label);
+            await expectInCharge(label);
+            await answerWith('Enter', label);
+            await waitFor(() => expect(surfaceOf('question'), `${label}: it goes`).toBeUndefined());
+            if (left) await shows(left, label);
+        });
+    }
+});
+export const AlwaysShowsAfterAnotherOpens = sameTick(SAME_TICK.slice(0, 3));
+export const AlwaysShowsBeforeAnotherOpens = sameTick(SAME_TICK.slice(3, 6));
+export const AlwaysShowsWhenAModalOpensAndCloses = sameTick(SAME_TICK.slice(6, 9));
+export const AlwaysShowsWhenTheOpenModalCloses = sameTick(SAME_TICK.slice(9));
+
+/** Two questions at once are each answered by the person, and one taken back never shows. Each promise settles once. */
+const settles = (...before) => story(async () => {
+    const answered = (count, label) => waitFor(() => expect(answers, `${label}: answered`).toHaveLength(count));
+    const bothAnswer = async (label) => {
+        for (const key of ['Escape', 'Enter']) {
+            await shows('question', label);
+            await settled();
+            await waitFor(() => expect(document.activeElement, `${label}: focus is on the question`).toBe(button("Don't allow")));
+            if (key === 'Enter') button('Allow').focus();
+            await answerWith(key, label);
+        }
+        expect(answers, label).toEqual([false, true]);
+    };
+    await row('two questions at once', async (label) => {
+        await open(before, label);
+        askNow();
+        askNow();
+        await bothAnswer(label);
+    });
+    await row('two questions, one after the other', async (label) => {
+        await open(before, label);
+        await ask(label);
+        askNow();
+        await settled();
+        await bothAnswer(label);
+    });
+    await row('the second of two is taken back', async (label) => {
+        await open(before, label);
+        await ask(label);
+        askNow().abort();
+        await answered(1, label);
+        await settled();
+        await shows('question', label);
+        await answerWith('Escape', label);
+    });
+    await row('a question taken back at once', async (label) => {
+        await open(before, label);
+        askNow().abort();
+        await answered(1, label);
+        await settled();
+        expect(answers, label).toEqual([false]);
+        expect(surfaceOf('question'), `${label}: it does not show`).toBeUndefined();
+    });
+});
+export const EachSettlesOnThePage = settles();
+export const EachSettlesInAModal = settles('Modal');
+export const EachSettlesInAModalInPlace = settles('Modal in place');
+export const SettlesWithNobodyToAnswer = story(async () => {
+    const no = (label) => waitFor(() => expect(answers, label).toEqual([false]));
+    await row('a Modal opens and a question is taken back, at once', async (label) => {
+        set('Modal', true);
+        askNow().abort();
+        await no(label);
+        await shows('Modal', label);
+    });
+    await row('a question taken back before it is asked', async (label) => {
+        const isAllowed = await askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins' }, AbortSignal.abort());
+        expect(isAllowed, label).toBe(false);
+    });
+    for (const name of ['Modal', 'Modal in place']) {
+        await row(`the ${name} closes with the question up`, async (label) => {
+            await open([name], label);
+            await ask(label);
+            set(name, false);
+            await no(label);
+        });
+    }
 });
