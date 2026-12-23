@@ -251,31 +251,31 @@ test('Tabs: neutral subtle hovered and pressed on every tab, focus a ring with n
 
 /*
  * Checkbox and Radio are on the new tokens: an unchecked control hovers to the
- * input's hovered fill, and a checked one steps its Lagoon fill to the opaque
- * named hovered step, keeping its mark, rather than laying a layer over it.
+ * input's hovered fill, and a checked one steps its Lagoon (a box's fill, a radio's
+ * ring and dot) to the opaque named hovered step, rather than laying a layer over it.
  */
 test('Checkbox: unchecked hover is the input hovered fill; a checked box steps to selected.bold.hovered', () => {
   const file = 'components/forms-and-inputs/Checkbox/Checkbox.scss';
   const control = '.plus-form-checkbox';
-  expectRule(file, `${control}:hover:not([data-disabled]):not([data-readonly]):not([data-checked]):not([data-indeterminate])`, {
+  const on = ':is([data-checked], [data-indeterminate])';
+  expectRule(file, `${control}:hover:not(${on}):not([data-disabled]):not([data-readonly])`, {
     'background-color': layer('--ds-background-input-hovered'),
   });
-  for (const checked of ['[data-checked]:hover:not([data-disabled]):not([data-readonly])', '[data-indeterminate]:hover:not([data-disabled]):not([data-readonly])']) {
-    const decls = declarations(sheet(file), `${control}${checked}`);
-    assert.equal(decls['background-color'], layer('--ds-background-selected-bold-hovered'), `${checked} does not take the hovered step`);
-    assert.equal(decls['box-shadow'], undefined, `${checked} still lays a layer over the fill`);
-  }
+  const checked = declarations(sheet(file), `${control}${on}:hover:not([data-disabled]):not([data-readonly])`);
+  assert.equal(checked['background-color'], layer('--ds-background-selected-bold-hovered'), 'a checked box does not take the hovered step');
+  assert.equal(checked['box-shadow'], undefined, 'a checked box still lays a layer over the fill');
 });
 
-test('Radio: unchecked hover is the input hovered fill; a checked radio steps to selected.bold.hovered', () => {
+test('Radio: unchecked hover is the input hovered fill; the ring and dot of a checked radio step to selected.bold.hovered', () => {
   const file = 'components/forms-and-inputs/Radio/Radio.scss';
   const control = '.plus-form-radio';
-  expectRule(file, `${control}:hover:not([data-disabled]):not([data-readonly]):not([data-checked])`, {
+  const checked = `${control}[data-checked]:hover:not([data-disabled]):not([data-readonly])`;
+  expectRule(file, `${control}:hover:not([data-checked]):not([data-disabled]):not([data-readonly])`, {
     'background-color': layer('--ds-background-input-hovered'),
   });
-  const checked = declarations(sheet(file), `${control}[data-checked]:hover:not([data-disabled]):not([data-readonly])`);
-  assert.equal(checked['background-color'], layer('--ds-background-selected-bold-hovered'), 'a checked radio does not take the hovered step');
-  assert.equal(checked['background-image'], undefined, 'a checked radio draws its dot with a separate indicator span, not background-image');
+  expectRule(file, checked, { 'border-color': layer('--ds-background-selected-bold-hovered') });
+  expectRule(file, `${checked} .plus-form-radio-indicator`, { 'background-color': layer('--ds-background-selected-bold-hovered') });
+  assert.equal(declarations(sheet(file), checked)['background-color'], undefined, 'a checked radio is open: it has no fill to step');
 });
 
 test('Switch: hover steps the track, neutral bold off and selected bold on', () => {
