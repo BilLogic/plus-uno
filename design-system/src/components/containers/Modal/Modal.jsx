@@ -7,7 +7,7 @@ import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep, useHeldOpen, useQuestion, isPressSpent } from '@/lib/overlay';
-import { useReadFirst } from '@/lib/readFirst';
+import { isPressHeld, useReadFirst } from '@/lib/readFirst';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -274,7 +274,7 @@ const Modal = ({
 
     const handleOpenChange = (nextOpen, details) => {
         if (nextOpen) return;
-        if (details?.reason === 'outside-press' && isPressSpent(details.event)) {
+        if (details?.reason === 'outside-press' && (isPressSpent(details.event) || isPressHeld(details.event))) {
             details.cancel?.();
             return;
         }

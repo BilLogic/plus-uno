@@ -43,7 +43,6 @@ const Short = () => {
     return <Modal open={isOpen} onOpenChange={setOpen} width="4-col" title="Ben" showBottomButtons={false} className="press-after-short" />;
 };
 
-const HOSTS = ['the page', 'a Modal', 'a Modal in place'];
 const question = () => [...document.querySelectorAll('[role="alertdialog"]')].find((el) => !el.closest('[data-ending-style]'));
 const allow = () => within(question()).getByRole('button', { name: 'Allow' });
 const center = (el) => {
@@ -120,19 +119,20 @@ export const EnterInAModalInPlace = doublePress('a Modal in place', 'key');
 export const SpaceInAModalInPlace = doublePress('a Modal in place', 'space');
 export const ReducedInAModalInPlace = doublePress('a Modal in place', 'mouse', REDUCED);
 
-export const EnterHeld = {
+const enterHeld = (host) => ({
     render: () => <Screen />,
     play: async () => {
         if (!inTestRunner()) return;
-        for (const host of HOSTS) {
-            await row(host, async (done) => {
-                allow().focus();
-                await holdKey('Enter', 1200);
-                await afterwards(done, `${host}, Enter held`, PRESS.key);
-            });
-        }
+        await row(host, async (done) => {
+            allow().focus();
+            await holdKey('Enter', 1200);
+            await afterwards(done, `${host}, Enter held`, PRESS.key);
+        });
     },
-};
+});
+export const EnterHeldOnThePage = enterHeld('the page');
+export const EnterHeldInAModal = enterHeld('a Modal');
+export const EnterHeldInAModalInPlace = enterHeld('a Modal in place');
 
 /** Typing, Escape and a press away from where the question was all work at once. */
 export const TheRestWorksAtOnce = {
@@ -183,7 +183,7 @@ export const TheBlanketWaitsToo = {
         await waitFor(() => expect(modal()).toBeTruthy());
         await wait(300);
         for (const how of ['mouse', 'tap']) {
-            const asked = askPerson({ label: 'Note', action: 'press', confirm: 'Sends 2 reminders\nBen Carter gets both today' }, new AbortController().signal);
+            const asked = askPerson({ label: 'Note', action: 'press', confirm: `Sends 2 reminders\n${'Ben Carter gets both today, and so does everyone he works with. '.repeat(6)}` }, new AbortController().signal);
             await waitFor(() => expect(question()).toBeTruthy());
             await readQuestion();
             const at = center(allow());

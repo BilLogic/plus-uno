@@ -21,23 +21,49 @@ const end = () => {
     setTimeout(() => { if (startedAt === ended) startedAt = null; }, READ_FIRST_MS);
 };
 
-/** The last question: when what was under it came back, and where it was. */
-let backAt = -Infinity;
+/** The last answer: when what was under the question came back, and where the question was. */
+let backAt = null;
 let under = null;
+const HELD = ['pointerdown', 'mousedown', 'click', 'keydown'];
 const TEXT = 'textarea, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="range"], [type="color"]), [contenteditable]:not([contenteditable="false"])';
+
 /**
- * Holds a press meant for the question from what was under it. Typing goes
- * through, and so does a press anywhere else. So does an agent's, which is not
- * a real one: it runs the action the moment a person allows it.
+ * Whether a press was meant for a question that has just been answered, and
+ * is held from what was under it. A pointer's is held only where the question
+ * was; a key's goes where focus is. Typing goes through. So does an agent's
+ * press, which is not a real one: it runs the action once a person allows it.
+ * @param {Event} [event]
+ * @returns {boolean}
  */
-const holdUnder = (event) => {
-    if (!event.isTrusted || !isTooSoon(event, backAt) || event.target.closest?.(TEXT)) return;
-    const isByKey = event.type === 'keydown' || (event.type === 'click' && event.detail === 0);
-    const isUnder = under && event.clientX >= under.left && event.clientX <= under.right && event.clientY >= under.top && event.clientY <= under.bottom;
-    if (isByKey ? event.type === 'keydown' && !isPressKey(event) : !isUnder) return;
+export const isPressHeld = (event) => {
+    if (backAt === null || !event?.isTrusted || !isTooSoon(event, backAt) || event.target?.closest?.(TEXT)) return false;
+    if (event.type === 'keydown') return isPressKey(event);
+    if (event.type === 'click' && event.detail === 0) return true;
+    const { clientX: x, clientY: y } = event;
+    return Boolean(under) && x >= under.left && x <= under.right && y >= under.top && y <= under.bottom;
+};
+const drop = (event) => {
     event.preventDefault();
-    // Not only from the control: ui-sdk listens here too, and would close a Modal that is now smaller than the question was.
-    event.stopImmediatePropagation();
+    event.stopPropagation();
+};
+const hold = (event) => { if (isPressHeld(event)) drop(event); };
+/** Listens only until the wait is over and no press from before it is still down. */
+const release = () => {
+    if (backAt === null) return;
+    const isOver = performance.now() - backAt >= READ_FIRST_MS && (startedAt === null || startedAt - backAt >= READ_FIRST_MS);
+    if (!isOver) {
+        setTimeout(release, READ_FIRST_MS / 5);
+        return;
+    }
+    backAt = null;
+    HELD.forEach((type) => window.removeEventListener(type, hold, true));
+};
+const holdUnder = () => {
+    // From now, then from when it is drawn, so a tab that draws nothing never holds for longer.
+    backAt = performance.now();
+    onceDrawn((now) => { if (backAt !== null) backAt = now; });
+    HELD.forEach((type) => window.addEventListener(type, hold, true));
+    release();
 };
 
 // From the start, since a press can begin before there is a question.
@@ -53,8 +79,6 @@ if (typeof window !== 'undefined') {
         else startedAt ??= -Infinity;
     });
     on('keyup', (event) => { if (isPressKey(event)) end(); });
-    // After those, which note when the press began.
-    ['pointerdown', 'mousedown', 'click', 'keydown'].forEach((type) => window.addEventListener(type, holdUnder, true));
 }
 
 /**
@@ -77,16 +101,14 @@ export function useReadFirst(isAsking, panel, question) {
         const ignore = (event) => {
             measure();
             if (!isTooSoon(event, readableAt)) return;
-            event.preventDefault();
-            event.stopPropagation();
+            drop(event);
         };
         panel.addEventListener('click', ignore, true);
         // Focus moves on this one.
         panel.addEventListener('mousedown', ignore, true);
         return () => {
             stop();
-            backAt = Infinity;
-            onceDrawn((now) => { backAt = now; });
+            holdUnder();
             panel.removeEventListener('click', ignore, true);
             panel.removeEventListener('mousedown', ignore, true);
         };

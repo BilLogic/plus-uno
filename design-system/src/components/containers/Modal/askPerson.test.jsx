@@ -217,6 +217,25 @@ describe('a marked action inside the open Modal', () => {
     });
 });
 
+it('listens for presses on what was under the question only for a moment after the answer, even in a tab that draws nothing', async () => {
+    const holds = (spy) => spy.mock.calls.filter(([, listener]) => listener.name === 'hold').map(([type]) => type).sort();
+    const added = vi.spyOn(window, 'addEventListener');
+    const removed = vi.spyOn(window, 'removeEventListener');
+    const types = ['click', 'keydown', 'mousedown', 'pointerdown'];
+    const agent = start();
+    render(<Button text="Remove tutor" data-agent-confirm={MARK} />);
+    const done = press(agent, 'Remove tutor');
+    const button = within(await question()).getByRole('button', { name: "Don't allow" });
+    await readQuestion();
+    expect(holds(added)).toEqual([]);
+    const frame = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => 0);
+    fireEvent.click(button);
+    await waitFor(() => expect(holds(added)).toEqual(types));
+    await waitFor(() => expect(holds(removed)).toEqual(types), { timeout: 2000 });
+    frame.mockRestore();
+    await done;
+});
+
 describe('how the question looks and where it comes from', () => {
     it.each([['danger', 'danger'], ['primary', 'primary'], ['default', 'primary']])('Allow for a %s button is %s', async (appearance, tone) => {
         const agent = start();
