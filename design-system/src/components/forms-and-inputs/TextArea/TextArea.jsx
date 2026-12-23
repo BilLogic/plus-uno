@@ -25,7 +25,7 @@ const TextArea = ({
     isLabelHidden = false,
     info,
     caption,
-    value,
+    value: valueProp,
     defaultValue,
     placeholder,
     rows = 3,
@@ -51,6 +51,8 @@ const TextArea = ({
 
     /** One id for the label and the control — see `useFieldId`. */
     const fieldId = useFieldId(id);
+    // `null` is an empty value, as it is in every field. React would let go of the field and leave the old text in it.
+    const value = valueProp === null ? '' : valueProp;
     const isSubtle = appearance === 'subtle';
 
     const edit = useInlineEdit({

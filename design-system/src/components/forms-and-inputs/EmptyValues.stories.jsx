@@ -4,7 +4,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
     AiNoteCleanup, Button, Cascader, Checkbox, CheckboxGroup, ChoiceGrid, ColorPicker, DatePicker, FileUpload, FilterMenu, InlineEditableTextfield,
     OneTimeCode, PopupSelect, PromptInput, RadioGroup, Range, Rating, RichTextEditor, SearchField, SegmentedControl, Select, Switch, TagInput,
-    TimePicker, Toggle, ToggleGroup, TreeSelect,
+    TextArea, TextField, TimePicker, Toggle, ToggleGroup, TreeSelect,
 } from '@/components';
 
 /**
@@ -33,6 +33,11 @@ const TREE = [{ value: 'math', label: 'Math', children: [{ value: 'geometry', la
 /** Each field with a value, by its form name. */
 const FIELDS = {
     note: ['<p>Well done</p>', (value) => <RichTextEditor label="Note" name="note" value={value} />],
+    text: ['Ada', (value) => <TextField label="Name" name="text" value={value} />],
+    email: ['ada@example.com', (value) => <TextField label="Email" name="email" type="email" value={value} />],
+    password: ['secret', (value) => <TextField label="Password" name="password" type="password" value={value} />],
+    count: [3, (value) => <TextField label="Count" name="count" type="number" value={value} />],
+    long: ['Went well', (value) => <TextArea label="Summary" name="long" value={value} />],
     color: ['#0055cc', (value) => <ColorPicker label="Color" name="color" value={value} />],
     grid: [{ focus: 'high' }, (value) => <ChoiceGrid aria-label="Grid" name="grid" rows={[{ id: 'focus', label: 'Focus' }]} columns={[{ id: 'low', label: 'Low' }, { id: 'high', label: 'High' }]} value={value} />],
     code: ['123', (value) => <OneTimeCode label="Code" name="code" value={value} />],
