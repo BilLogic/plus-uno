@@ -12,7 +12,7 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 
 **Source:** `design-system/src/components/text-and-data-display/Accordion/Accordion.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, MotionOpenClose, MotionReduced, WithSummary, OpenCloseByClickAndKeyboard, Overflow
+**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, DisabledOpen, MotionOpenClose, MotionReduced, WithSummary, OpenCloseByClickAndKeyboard, Overflow
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Accordion/Accordion.mdx`
 
@@ -153,7 +153,7 @@ Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · 
 | Pressed | `--ds-background-neutral-subtle-pressed`. |
 | Focused | Shows the focus ring with no fill change; see Border. |
 | Expanded | Separated: the header stays on the surface. Grouped: `--ds-background-selected`, and `--ds-background-selected-hovered` under the pointer. The chevron turns up. |
-| Disabled | The item is dimmed to `--ds-opacity-disabled`. The trigger carries `aria-disabled="true"`, stays in the tab order, and a press never opens it. |
+| Disabled | The header's text takes `--ds-text-disabled` and its icons `--ds-icon-disabled`, never an opacity fade; a body that is already open stays readable. The trigger carries `aria-disabled="true"`, stays in the tab order, and a press never opens it. |
 
 ### Tokens
 
@@ -166,7 +166,7 @@ Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · 
 | Edge | `--ds-border` at `--border-width-default`, corners `--card-radius`; separated items sit `--stack-sm` apart. |
 | Padding | `--card-pad` on every side; a separated body has none above it. |
 | Focus ring | `--ds-border-focused`, `--focus-ring-width` wide and offset. |
-| Disabled | `--ds-opacity-disabled`. |
+| Disabled | `--ds-text-disabled` text, `--ds-icon-disabled` icons; an open grouped header fills with `--ds-background-disabled`. |
 
 ## Content guidelines
 
@@ -221,7 +221,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-pad` · `--card-radius` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-opacity-disabled` · `--ds-surface` · `--ds-text` · `--ds-text-subtle` · `--heading-sm` · `--heading-sm-tracking` · `--image-md` · `--inline-md` · `--stack-sm`
+`--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-pad` · `--card-radius` · `--ds-background-disabled` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-icon-disabled` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--heading-sm` · `--heading-sm-tracking` · `--image-md` · `--inline-md` · `--stack-sm`
 
 From `design-system/src/components/text-and-data-display/Accordion/Accordion.scss`. Override these through the token layer, never with a literal.
 

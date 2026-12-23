@@ -133,16 +133,17 @@
 
 .plus-dialog-body {
     flex: 1 1 auto;
-    min-height: var(--modal-body-min-height);
     overflow-y: auto;
     overflow-x: hidden;
     // The body scrolls, so it clips what is drawn past its edge, and a field as
     // wide as the body draws its focus ring outside itself. The body reaches
     // out by the ring's size and pads the same amount back in: content keeps
-    // its place and the ring shows whole.
+    // its place and the ring shows whole. The room is added to the smallest
+    // height too, so it never comes out of the content's.
     --modal-body-ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
     margin: calc(-1 * var(--modal-body-ring-room));
     padding: var(--modal-body-ring-room);
+    min-height: calc(var(--modal-body-min-height) + 2 * var(--modal-body-ring-room));
 }
 
 .plus-dialog.plus-dialog-body-only .plus-dialog-body {

@@ -121,6 +121,13 @@
     cursor: pointer;
 }
 
+// Its own color outranks what the box hands its icons, so it takes the
+// disabled one by name.
+.plus-field--disabled .plus-select-caret {
+    color: var(--ds-icon-disabled);
+    cursor: not-allowed;
+}
+
 // ── "Select all" in the list, and the list's search-first hint ──
 
 // The "Select all" row: the first row of a multiple list, kept in view as the
