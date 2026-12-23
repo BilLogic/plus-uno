@@ -4,7 +4,7 @@ import {
     count, FAILURES, isOpen, isUndoDue, leftOutText, newsOf, plural, readPlan, resultOf, routineValue, routineWords, titleOf, undoAllLabelOf, undoneText, unseen, valueIn, viewOf,
 } from './agentReviewPlan';
 import { assistantName } from './assistantName';
-import { hasDraft, isFocusNowhere, isPageOutOfSight, isPersonBusy, oncePersonIsFree, watchTyping } from './personBusy';
+import { hasDraft, isFocusNowhere, isPageOutOfSight, isPersonBusy, isTypedIn, LOOK_EVERY, oncePersonIsFree, watchTyping } from './personBusy';
 
 /**
  * One plan of an agent's changes, and a person's decision on each. The table
@@ -28,10 +28,7 @@ const FOCUS_SETTLES = 250;
 /** How long a review waits for the next decision, and its result for an Undo. The same 5 minutes as a single question. */
 const TIMEOUT = 5 * 60 * 1000;
 
-/** How often the wait checks that the page is in sight, since its time runs only then. */
-const LOOK_EVERY = 200;
-
-/** A plan this soon after a person asked to see it is their own press still. */
+/** What comes this soon after a person pressed to see the review is their press still, unless they have gone on to something else. */
 const PRESS_LASTS = 1000;
 
 /** How long a save may take before the person hears it may not have saved, and the next plan no longer waits for it. */
@@ -181,6 +178,16 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
     const [isWaiting, setIsWaiting] = useState(false);
     const catching = useRef(null);
     const going = useRef(null);
+    // When the person pressed to see the review, until they press or type anything else, or are in a field.
+    const askedAt = useRef(-Infinity);
+    const isAsked = () => Date.now() - askedAt.current < PRESS_LASTS && !isTypedIn(document.activeElement);
+    useEffect(() => {
+        const forget = () => { askedAt.current = -Infinity; };
+        ['pointerdown', 'keydown'].forEach((type) => document.addEventListener(type, forget, true));
+        return () => ['pointerdown', 'keydown'].forEach((type) => document.removeEventListener(type, forget, true));
+    }, []);
+    // When the wait for the next decision last began.
+    const waitsSince = useRef(0);
     useEffect(() => () => { clearTimeout(settling.current); waiting.current?.stop(); catching.current?.(); going.current?.(); sending.current.forEach(({ timer }) => clearTimeout(timer)); }, []);
 
     // How far an Undo has come, as last said.
@@ -252,7 +259,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             return;
         }
         truth.current = { id: {}, changes, view: viewNow(changes), takesFocus: isFocusNowhere() };
-        draw({ press: Date.now() - next.askedAt < PRESS_LASTS ? {} : null });
+        draw({ press: isAsked() ? {} : null });
     }, [assistant, draw, viewNow, remind]);
 
     const actions = useMemo(() => {
@@ -363,7 +370,14 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 else clear();
             }),
             /** Nobody pressed anything for a while: an open review ends, and a finished one closes. */
-            timeOut: () => end(null, () => (truth.current?.changes.some(isOpen) ? leave(() => true, { say: 'Nobody answered in time.' }) : clear())),
+            timeOut: () => {
+                const changes = truth.current?.changes ?? [];
+                if (changes.some(isOpen) || !isPageOutOfSight()) { end(null, () => (changes.some(isOpen) ? leave(() => true, { say: 'Nobody answered in time.' }) : clear())); return; }
+                // Behind a chat, what failed since they last saw the review is told in a Flag.
+                const failed = Object.entries(FAILURES).flatMap(([verb, test]) => unseen(test, drawn.current.changes, changes).map(({ name }) => ({ verb, name })));
+                if (failed.length) setLost((all) => [...all, ...failed]);
+                clear();
+            },
             /** Puts back the values from before the review, except any edited since. One still being saved is put back once that is done. */
             undoSaved: () => {
                 const undos = [];
@@ -386,11 +400,14 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             },
             /** Takes the person to the review once nothing covers it. The AI chat calls it as it closes. */
             goToReview: () => {
-                if (waiting.current) { waiting.current.askedAt = Date.now(); return; }
+                askedAt.current = Date.now();
+                waitsSince.current = Date.now();
+                // One that waits opens by itself, and takes focus for the same press.
+                if (waiting.current) return;
                 going.current?.();
                 going.current = oncePersonIsFree(
-                    () => nodes.current.get(drawn.current?.changes.find(isOpen)?.id ?? 'result')?.focus(),
-                    () => isBusyFor(drawn.current?.view),
+                    () => { if (isAsked()) nodes.current.get(drawn.current?.changes.find(isOpen)?.id ?? 'result')?.focus(); },
+                    () => isAsked() && isBusyFor(drawn.current?.view),
                 );
             },
             /** Clears the failures that came after a review had closed. */
@@ -443,20 +460,23 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         catchUp();
     }, [records, subjects, tableIds, plan, catchUp]);
 
-    // Each decision starts the wait again, and so does coming back to a page that was out of sight.
+    // Each decision starts the wait again, and so does coming back to a page that was out of sight. A finished
+    // review runs out there too: nothing is left to decide, and it holds back the agent's next plan.
     const { timeOut } = actions;
     useEffect(() => {
         if (!plan) return undefined;
-        let stop;
-        const isBusy = () => isBusyFor(plan.view);
-        let since = Date.now();
+        waitsSince.current = Date.now();
+        let wasFree = true;
         const timer = setInterval(() => {
-            if (isPageOutOfSight()) { since = Date.now(); return; }
-            if (Date.now() - since < timeout) return;
-            clearInterval(timer);
-            if (isBusy()) stop = oncePersonIsFree(timeOut, isBusy); else timeOut();
+            const isOver = !truth.current?.changes.some(isOpen);
+            const isAway = isPageOutOfSight();
+            if (isAway && !isOver) waitsSince.current = Date.now();
+            if (Date.now() - waitsSince.current < timeout) return;
+            const isFree = isAway || !isBusyFor(plan.view);
+            if (isFree && wasFree) { clearInterval(timer); timeOut(); }
+            wasFree = isFree;
         }, Math.min(LOOK_EVERY, timeout));
-        return () => { clearInterval(timer); stop?.(); };
+        return () => clearInterval(timer);
     }, [plan, timeout, timeOut, isBusyFor]);
 
     const changes = plan?.changes ?? [];
@@ -483,7 +503,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         /** A plan has arrived and shows once the person is free. */
         isWaiting,
         /** For `AiChat`'s `pageNotice`: that changes wait on the page the chat is over. Null with none left to decide. */
-        notice: toDecide > 0 ? { text: `${plural(toDecide)} to check on the page.`, action: 'Review changes', onAction: actions.goToReview } : null,
+        notice: toDecide > 0 ? { text: `${plural(toDecide)} to check on the page.`, action: { text: 'Review changes', onClick: actions.goToReview } } : null,
         isReviewing,
         isFinished,
         saved,

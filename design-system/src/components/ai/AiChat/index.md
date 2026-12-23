@@ -102,7 +102,7 @@ Don't: An answer from records with nothing to check it against.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.
 - The popup without the button (`launcher={false}`) takes focus in its prompt input on open, and Escape closes it.
 - Full screen is a dialog named by `title`, and focus moves into it.
-- **The person has the last word.** When an agent tries to send a message, rate a reply or clear the chat, a question asks the person first. While a page notice shows, an agent can't move or close chat.
+- **The person has the last word.** When an agent tries to send a message, rate a reply or clear the chat, a question asks the person first. While a page notice shows, an agent can't open, move or close chat.
 
 ## Related
 
@@ -180,7 +180,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | `placeholder` | string | `'Ask anything'` | The prompt input's placeholder: what this chat can be asked about. Keep it to one line. |
 | `emptyText` | string | `'Ask about what you are working on.'` | The line an empty conversation opens with, above the starters. |
 | `panelLabel` | string | — | Overrides the Panel landmark's name; defaults to `title`. |
-| `pageNotice` | shape | `null` | What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action, onAction }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls `onAction`. Until it is null an agent can't move or close chat. |
+| `pageNotice` | shape | `null` | What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action: { text, onClick } }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls its `onClick`. Until it is null an agent can't open, move or close chat. |
 | `children` | node | — | The Page content. |
 
 It also passes these on to `Frame`, whose page describes them: `id` · `areaKey` · `header` · `sidebar` · `sidebarDocked` · `panel` · `panelKind` · `panelOpen` · `defaultPanelOpen` · `onPanelOpenChange` · `panelDefaultWidth` · `panelPeek` · `panelTakesFocus` · `panelStorageKey` · `width` · `contentAs` · `contentClassName` · `surfaceDirect` · `toggleInPage` · `className` · `style`

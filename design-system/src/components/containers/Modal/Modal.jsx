@@ -215,7 +215,7 @@ const Modal = ({
         else if (keyboard) requestClose(changeDetails('escape-key', event));
     };
     useTooltipEscapeClaim(blanketRef, inPlace && visible && (keyboard || Boolean(step)), closeOnEscape);
-    useOpenSurface(inPlace && visible);
+    useOpenSurface(inPlace && visible, null, true);
     useSurfaceLayer({
         open: visible && !isPicture,
         // Set in a layout effect; the panel's arrival renders again, so this is the trigger by then.

@@ -31,7 +31,9 @@ const Page = ({ onSave }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [menu, setMenu] = useState(null);
     useOpenSurface(isMenuOpen, menu);
-    page = { records, ids, hasTable, isMenuOpen, setRecords, setIds, setHasTable, setIsMenuOpen };
+    const [isChatOpen, setIsChatOpen] = useState(false);
+    useOpenSurface(isChatOpen, null, true);
+    page = { records, ids, hasTable, isMenuOpen, isChatOpen, setRecords, setIds, setHasTable, setIsMenuOpen, setIsChatOpen };
     const review = useAgentReview({
         fields: FIELDS, records, onSave, timeout: 20000, assistant: 'Uno',
         // The same until they change, as on a page that holds its lists: the review hears of nothing it would not there.
@@ -41,6 +43,7 @@ const Page = ({ onSave }) => {
     return (
         <>
             <input id="note" />
+            <input id="prompt" />
             <div ref={setMenu} />
             {hasTable && <table key={String(review.view === 'table')} ref={review.refFor('page')} tabIndex={-1}><tbody><tr><td><input id="cell" /></td></tr></tbody></table>}
             {review.changes.map((change) => (
@@ -96,6 +99,9 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
     // What has been said of the Undo now on screen, and how long the person has been free and nothing else has happened.
     let undoSaid = '';
     let quietFor = 0;
+    // Since Review changes was pressed, and since a finished review went behind the chat, with nothing but time passing.
+    let wentFor = -1;
+    let coveredFor = 0;
     let closedFlagAt = -1;
     const undoneAt = {};
     let lastKeyAt = -Infinity;
@@ -114,7 +120,9 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
         return new Promise((done, reject) => { calls.push({ id, mark, from, verb, sentAt: clock, sentTime: Date.now(), done, reject }); });
     };
 
-    const isBusy = () => page.isMenuOpen
+    // A person on the page has closed what was over it.
+    const leaveMenuAndChat = () => { page.setIsMenuOpen(false); page.setIsChatOpen(false); };
+    const isBusy = () => page.isMenuOpen || page.isChatOpen
         || (document.activeElement.id === 'note' && Boolean(document.activeElement.value) && Date.now() - lastKeyAt < 2000)
         || (document.activeElement.id === 'cell' && hook.view === 'table');
     const shapeOf = (review) => JSON.stringify([review.view, planOf(review), review.changes.map(({ state }) => state)]);
@@ -161,6 +169,17 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
         if (hook.isUndoHeld && Math.max(...Object.values(undoneAt)) > closedFlagAt) expect(hook.unsure, 'an Undo waits behind a save that hangs, with no Flag').not.toBe('');
     };
 
+    /** Review changes leads to the review and leaves the person there, and a finished review ends behind the chat too. */
+    const checkChat = (name) => {
+        if (name !== 'time') { wentFor = -1; coveredFor = 0; return; }
+        coveredFor = page.isChatOpen && hook.isFinished && !hook.notice ? coveredFor + 200 : 0;
+        expect(coveredFor, 'a finished review never ends behind the chat').toBeLessThan(21000);
+        if (wentFor < 0) return;
+        wentFor += 200;
+        if (wentFor < 19000) expect(hook.left.length, 'Review changes, and the review ended').toBeGreaterThan(0);
+        if (wentFor === 1000) expect(document.activeElement.textContent, 'Review changes, and focus is not on the first change').toBe(hook.left[0].name);
+    };
+
     /** Does one thing, then checks what must hold whatever came before. */
     const step = async (name, isPress, action) => {
         clock += 1;
@@ -172,12 +191,15 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
         if (isField && !isPress && before.hasTable === page.hasTable) {
             expect(document.activeElement, `${name} took focus from the ${before.focus.id}`).toBe(before.focus);
         }
-        if (before.isBusy && isBusy() && !isPress && before.hasTable === page.hasTable) expect(shapeOf(hook), `${name} changed the review while the person was busy`).toBe(before.shape);
+        // A review with nothing left to decide may run out behind the chat.
+        const mayRunOut = page.isChatOpen && (before.review.isFinished || !before.review.notice);
+        if (before.isBusy && isBusy() && !isPress && !mayRunOut && before.hasTable === page.hasTable) expect(shapeOf(hook), `${name} changed the review while the person was busy`).toBe(before.shape);
         if (before.review.canUndo && !isPress && planOf(hook) !== null) expect(planOf(hook), `${name} replaced a review that could still be undone`).toBe(planOf(before.review));
         expect(wrong.join('; ')).toBe('');
         checkFailures();
         quietFor = name === 'time' && !isBusy() ? quietFor + 200 : 0;
         checkUndo();
+        checkChat(name);
         // It says "undone" only of what was sent and shows. A person's edit or an older value the page shows late may come after.
         hook.changes.forEach((change) => {
             const was = before.review.changes.find((each) => each.id === change.id && each.why === change.why);
@@ -228,7 +250,7 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
 
     /** A person's press: it closes a menu, takes focus, and may save only what it says. */
     const press = (name, buttonId, saves, action, decidedId = null) => step(name, true, async () => {
-        page.setIsMenuOpen(false);
+        leaveMenuAndChat();
         document.getElementById(buttonId)?.focus();
         allowed = allowed.filter((each) => each.verb === 'undo' && !saves.some(({ id }) => id === each.id)).concat(saves);
         await action();
@@ -288,7 +310,7 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
         }),
         edit: (id = any(page.ids), mark = any([...VALUES, null].filter((value) => value !== shown(id)))) => {
             return step(`edit ${id} to ${mark}`, true, () => {
-                page.setIsMenuOpen(false);
+                leaveMenuAndChat();
                 touchedAt[id] = clock;
                 // A value on its way to the page is as good as one on its way to the server.
                 const pending = calls.find((call) => call.id === id) ?? unshown.find((each) => each.id === id);
@@ -321,15 +343,23 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
         'half a minute': () => step('half a minute', true, () => vi.advanceTimersByTime(31000)),
         type: () => step('type', true, () => {
             const field = document.getElementById('note');
-            page.setIsMenuOpen(false);
+            leaveMenuAndChat();
             field.focus();
             field.value = 'Ask';
             lastKeyAt = Date.now();
             field.dispatchEvent(new Event('keydown', { bubbles: true }));
         }),
-        'into the table': () => step('into the table', true, () => { page.setIsMenuOpen(false); document.getElementById('cell')?.focus(); }),
+        'into the table': () => step('into the table', true, () => { leaveMenuAndChat(); document.getElementById('cell')?.focus(); }),
+        'opens the chat': () => step('opens the chat', true, () => { page.setIsMenuOpen(false); page.setIsChatOpen(true); document.getElementById('prompt').focus(); }),
+        'leaves the chat': () => page.isChatOpen && step('leaves the chat', true, () => { page.setIsChatOpen(false); document.activeElement.blur(); }),
+        'reviews changes': () => {
+            if (!page.isChatOpen || !hook.notice) return null;
+            const isThere = hook.left.length > 0 && !hook.isWaiting;
+            return step('reviews changes', true, () => { page.setIsChatOpen(false); document.activeElement.blur(); hook.notice.action.onClick(); })
+                .then(() => { wentFor = isThere && hook.left.length > 0 ? 0 : -1; });
+        },
         'opens a menu': () => step('opens a menu', true, () => page.setIsMenuOpen(true)),
-        free: () => step('free', true, () => { page.setIsMenuOpen(false); document.activeElement.blur(); }),
+        free: () => step('free', true, () => { leaveMenuAndChat(); document.activeElement.blur(); }),
     };
 
     render(<Page onSave={onSave} />);
@@ -371,8 +401,8 @@ const run = async ({ random, script, isShownAtOnce = true }, steps) => {
     }
     const dropped = allowed.filter((each) => each.isNeeded && page.ids.includes(each.id) && !((touchedAt[each.id] ?? -1) >= each.since));
     expect(dropped.map(({ id }) => id), 'an Undo that never reached the server').toEqual([]);
-    // A person who set the same new value by hand can't be told from the page showing the save.
-    const stuck = hook.changes.filter(({ state, record, to }) => state === 'undoing' && !(touchedAt[record] >= keptAt[record] && shown(record) === to));
+    // A person who set the same new value by hand during the plan can't be told from the page showing the save.
+    const stuck = hook.changes.filter(({ state, record, to, why }) => state === 'undoing' && !(touchedAt[record] >= proposedAt[why] && shown(record) === to));
     expect(stuck.map(({ record }) => record), 'still "Undoing" once all is settled').toEqual([]);
     page.ids.forEach((id) => expect(server[id] ?? null, `the server and the page differ on ${id}`).toBe(shown(id)));
     // One whose save failed may show the new value still: that is the page's to put back.
@@ -422,6 +452,12 @@ it.each([
     ['a save that fails for a record that has left does not take focus to its name', [
         ['propose', { ana: 'A', dev: 'B' }], ['keep', 'dev'], ['opens a menu'], ['leaves', 'dev'], ['fails', 'dev'], ['keep', 'ana'],
     ], false],
+    ['a review waits behind the chat for as long as it is open, and Review changes leads to it', [
+        ['propose', { ana: 'A', ben: 'B' }], ['opens the chat'], ['time', 21000], ['reviews changes'], ['time', 2000],
+    ]],
+    ['a press on Review changes takes focus from no field the person has gone to since', [
+        ['propose', { ana: 'A', ben: 'B' }], ['opens the chat'], ['reviews changes'], ['type'], ['time', 3000],
+    ]],
 ])('%s', async (_, script, isShownAtOnce) => {
     announce.mockClear();
     await run({ script, isShownAtOnce }, []);

@@ -84,12 +84,18 @@ const transcriptOf = (messages) => messages
     .map((m) => `${m.role === 'user' ? 'You' : 'AI'}: ${textOf(m)}`)
     .join('\n\n');
 
+/** What an agent hears when it may not move the chat. */
+const WAITS_ON_PAGE = 'Something on the page waits for the person.';
+
+/** Marks a control that moves the chat, which only the person may press while something on the page waits for them. */
+const personOnly = (pageNotice) => (pageNotice ? { 'data-agent-hidden': '' } : {});
+
 /**
  * Says what waits on the page while the chat is over it, and closes the chat to
  * go there. Only the person can: an agent neither reads nor presses it.
  */
 const PageNotice = () => {
-    const { pageNotice: { text, action, onAction }, dispatch } = useAiChat();
+    const { pageNotice: { text, action }, dispatch } = useAiChat();
     const box = useRef(null);
     const first = useRef(text);
     // Said as it comes, not each time its count changes.
@@ -102,7 +108,7 @@ const PageNotice = () => {
     return (
         <div ref={box} data-agent-hidden="">
             {/* It is announced, so the message is not an alert as well. */}
-            <SectionMessage role="presentation" dismissible={false} actions={[{ text: action, onClick: () => { dispatch({ type: 'close' }); onAction(); } }]}>
+            <SectionMessage role="presentation" dismissible={false} actions={[{ ...action, onClick: () => { dispatch({ type: 'close' }); action.onClick(); } }]}>
                 {text}
             </SectionMessage>
         </div>
@@ -156,8 +162,6 @@ const ChatSurface = ({ presentation }) => {
     };
 
     const inPanel = presentation === 'panel';
-    // Something on the page waits for the person, so only they move the chat.
-    const personOnly = pageNotice ? { 'data-agent-hidden': '' } : {};
     const actions = (
         <>
             <IconButton icon="eraser" label="Clear chat" spacing="compact" appearance="subtle" disabled={messages.length === 0} onClick={clear} data-agent-confirm={`Clears ${messages.length === 1 ? 'the only message' : `all ${messages.length} messages`}\nYou can’t undo this`} />
@@ -167,7 +171,7 @@ const ChatSurface = ({ presentation }) => {
                 spacing="compact"
                 appearance="subtle"
                 onClick={() => dispatch({ type: 'switchMode' })}
-                {...personOnly}
+                {...personOnly(pageNotice)}
             />
             {narrow ? null : (
                 <IconButton
@@ -176,7 +180,7 @@ const ChatSurface = ({ presentation }) => {
                     spacing="compact"
                     appearance="subtle"
                     onClick={() => dispatch({ type: 'toggleFullscreen' })}
-                    {...personOnly}
+                    {...personOnly(pageNotice)}
                 />
             )}
             <DropdownMenu
@@ -185,7 +189,7 @@ const ChatSurface = ({ presentation }) => {
             >
                 <ButtonItem disabled={messages.length === 0} onClick={copy}>Copy conversation</ButtonItem>
             </DropdownMenu>
-            <IconButton icon="xmark" label="Close chat" spacing="compact" appearance="subtle" onClick={() => dispatch({ type: 'close' })} {...personOnly} />
+            <IconButton icon="xmark" label="Close chat" spacing="compact" appearance="subtle" onClick={() => dispatch({ type: 'close' })} {...personOnly(pageNotice)} />
         </>
     );
 
@@ -200,7 +204,7 @@ const ChatSurface = ({ presentation }) => {
                 },
             },
         },
-        <PanelContainer className={`plus-ai-chat plus-ai-chat--${presentation}`} data-ai-chat-presentation={presentation}>
+        <PanelContainer className={`plus-ai-chat plus-ai-chat--${presentation}`} data-ai-chat-presentation={presentation} data-agent-keeps-open={pageNotice ? WAITS_ON_PAGE : undefined}>
             <PanelHeader titleIcon={<AiIcon name="ask" className="plus-ai-chat__title-icon" />} title={title} actions={actions} />
             <PanelBody className="plus-ai-chat__body">
                 <ScrollArea stickToEnd controller={scroller} className="plus-ai-chat__scroll">
@@ -290,7 +294,7 @@ const ChatLayer = ({ open: asksToOpen, onClose, presentation }) => {
     const [open] = useHeldOpen(asksToOpen, { surface: node, inline: !fullscreen });
     // Escape inside is nobody else's; a let-go press still reaches the chat.
     useSurfaceLayer({ open, surface: node, onEscape: onClose });
-    useOpenSurface(open && fullscreen, node, true);
+    useOpenSurface(open, node, true);
     return (
         <Dialog open={open} onOpenChange={(next, details) => { if (details?.source === 'agent') refuseAgentMove(); if (!next) onClose(); }} modal={fullscreen} container={fullscreen ? getOverlayPortalRoot() : undefined}>
             <DialogContent
@@ -316,11 +320,13 @@ ChatLayer.propTypes = {
 
 /** The one entry point: a floating action button at the bottom right of the Page, with the popup anchored to it. */
 const Launcher = () => {
-    const { state, dispatch, title, narrow, launcher } = useAiChat();
+    const { state, dispatch, title, narrow, launcher, pageNotice, refuseAgentMove } = useAiChat();
     const fabHidden = isFabHidden(state);
     // Under 768 a popup is shown full screen, the same layer as full screen mode.
     const fullscreenShown = state.open && (state.mode === 'fullscreen' || (state.mode === 'popup' && narrow));
     const popupShown = state.open && state.mode === 'popup' && !narrow;
+    // On its button the popup covers the page as the layers below do.
+    useOpenSurface(launcher && popupShown, null, true);
 
     const handleFullscreenChange = (next) => {
         if (next) return;
@@ -348,7 +354,10 @@ const Launcher = () => {
                     className="plus-ai-chat__popup"
                     label={title}
                     open={popupShown}
-                    onOpenChange={(next) => dispatch({ type: next ? 'open' : 'close' })}
+                    onOpenChange={(next, details) => {
+                        if (details?.source === 'agent') refuseAgentMove();
+                        dispatch({ type: next ? 'open' : 'close' });
+                    }}
                     offset={[12]}
                     trigger={(
                         <IconButton
@@ -357,6 +366,7 @@ const Launcher = () => {
                             appearance="primary"
                             shape="circle"
                             className="plus-ai-chat__fab"
+                            {...personOnly(pageNotice)}
                         />
                     )}
                 >
@@ -477,7 +487,7 @@ const AiChat = ({
     }, [onFeedback]);
 
     const refuseAgentMove = useCallback(() => {
-        if (pageNotice) throw new Error(`${pageNotice.text} Leave the chat as it is until the person has seen them.`);
+        if (pageNotice) throw new Error(`${WAITS_ON_PAGE} Leave the chat as it is.`);
     }, [pageNotice]);
 
     const value = useMemo(() => ({
@@ -491,7 +501,10 @@ const AiChat = ({
                 panelKind="ai"
                 panelLabel={panelLabel ?? title}
                 panelOpen={state.open && state.mode === 'panel'}
-                onPanelOpenChange={(next) => dispatch({ type: next ? 'open' : 'close' })}
+                onPanelOpenChange={(next, details) => {
+                    if (details?.source === 'agent') refuseAgentMove();
+                    dispatch({ type: next ? 'open' : 'close' });
+                }}
                 {...frameProps}
             >
                 {children}
@@ -548,11 +561,10 @@ AiChat.propTypes = {
     emptyText: PropTypes.string,
     /** Overrides the Panel landmark's name; defaults to `title`. */
     panelLabel: PropTypes.string,
-    /** What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action, onAction }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls `onAction`. Until it is null an agent can't move or close chat. */
+    /** What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action: { text, onClick } }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls its `onClick`. Until it is null an agent can't open, move or close chat. */
     pageNotice: PropTypes.shape({
         text: PropTypes.string.isRequired,
-        action: PropTypes.string.isRequired,
-        onAction: PropTypes.func.isRequired,
+        action: PropTypes.shape({ text: PropTypes.string.isRequired, onClick: PropTypes.func.isRequired }).isRequired,
     }),
     /** The Page content. */
     children: PropTypes.node,

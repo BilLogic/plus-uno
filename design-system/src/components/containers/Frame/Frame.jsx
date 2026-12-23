@@ -320,7 +320,7 @@ const Frame = ({
     stateRef.current = layout.sidebar;
 
     const panelOpenerCapturedRef = useRef(false);
-    const setPanelOpen = useCallback((next) => {
+    const setPanelOpen = useCallback((next, details) => {
         const doc = frameRef.current?.ownerDocument ?? document;
         if (next) {
             const active = doc.activeElement;
@@ -333,7 +333,7 @@ const Frame = ({
         }
         setPanelPeeking(false);
         if (panelOpenProp === undefined) setPanelOpenState(next);
-        onPanelOpenChange?.(next);
+        if (details) onPanelOpenChange?.(next, details); else onPanelOpenChange?.(next);
     }, [panelOpenProp, onPanelOpenChange, setHand]);
 
     const toggle = useCallback(() => {
@@ -764,8 +764,9 @@ const Frame = ({
         if (!hasPanel || typeof next !== 'boolean') return;
         if (!next) refuseAgentClose();
         if (next !== panelOpen) {
+            // The page may refuse it, by a throw.
+            setPanelOpen(next, { source: 'agent' });
             panelOpenedQuietlyRef.current = next;
-            setPanelOpen(next);
         } else if (!next) setPanelPeeking(false);
     };
 
@@ -894,7 +895,7 @@ Frame.propTypes = {
     panelOpen: PropTypes.bool,
     /** Uncontrolled: whether the Panel starts open when the tab has nothing remembered. */
     defaultPanelOpen: PropTypes.bool,
-    /** Called with the next open state whenever the Panel opens or closes. */
+    /** Called with the next open state whenever the Panel opens or closes. When an agent does it, `{ source: 'agent' }` comes second, and a throw refuses it with those words. */
     onPanelOpenChange: PropTypes.func,
     /** The width (px) the Panel opens at when the tab has nothing remembered: 320 to 640, default 400. */
     panelDefaultWidth: PropTypes.number,

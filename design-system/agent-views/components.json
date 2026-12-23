@@ -388,7 +388,7 @@
           "required": false,
           "default": "null",
           "values": null,
-          "description": "What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action, onAction }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls `onAction`. Until it is null an agent can't move or close chat.",
+          "description": "What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, action: { text, onClick } }`. While chat is over the page, as a popup or full screen, it says `text` above the prompt input, and `action` closes chat, then calls its `onClick`. Until it is null an agent can't open, move or close chat.",
           "deprecated": null
         },
         {
@@ -499,7 +499,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next open state whenever the Panel opens or closes.",
+          "description": "Called with the next open state whenever the Panel opens or closes. When an agent does it, `{ source: 'agent' }` comes second, and a throw refuses it with those words.",
           "deprecated": null,
           "from": "Frame"
         },
@@ -9430,7 +9430,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next open state whenever the Panel opens or closes.",
+          "description": "Called with the next open state whenever the Panel opens or closes. When an agent does it, `{ source: 'agent' }` comes second, and a throw refuses it with those words.",
           "deprecated": null
         },
         {

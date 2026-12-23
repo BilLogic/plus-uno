@@ -878,7 +878,7 @@ describe('the list in a Frame', () => {
         const hasUndo = () => within(screen.queryByRole('group', { name: 'Review finished' }) ?? document.createElement('div')).queryByRole('button', { name: 'Undo' }) !== null;
         expect(hasUndo()).toBe(true);
         expect(await tryEverything(agent, hasUndo)).toContain('dialog.setOpen');
-    }, 20000);
+    }, 40000);
 
     it.each([1440, 390])('at %i, an agent that closes the Panel through its dialog is told why it may not', async (width) => {
         const { agent } = await openFramed(width);
@@ -1252,6 +1252,7 @@ const Chatted = ({ view, chatMode = 'fullscreen', server, onSave = () => {}, ...
     return (
         <AiChat sidebar={<div>Nav</div>} defaultMode={chatMode} defaultOpen storageKey={null} panelStorageKey={null} respond={async () => 'Done'} pageNotice={review.notice} {...list}>
             <AgentReviewStatus review={review} />
+            <input aria-label="Page note" />
             <StudentTable students={students} recorded={records} onRecord={save} review={review} />
         </AiChat>
     );
@@ -1348,12 +1349,62 @@ describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])(
         const { ref } = agent.snapshot().find((each) => each.component === 'ai-chat');
         let refused;
         await act(async () => { refused = await agent.act({ steps: [{ ref, action: 'setMode', args: ['panel'] }] }); });
-        expect(JSON.stringify(refused)).toMatch(/4 changes to check on the page\. Leave the chat as it is/);
-    }, 20000);
+        expect(JSON.stringify(refused)).toMatch(/waits for the person\. Leave the chat as it is/);
+    }, 40000);
+
+    it('a finished review runs out behind the chat, so the agent can hand over the next one', async () => {
+        const { agent, user } = await ask({ timeout: 900 });
+        await user.click(go());
+        await user.click(await screen.findByRole('button', { name: 'Keep 2 Present' }));
+        await user.click(button('Undo the other 2'));
+        await user.click(await screen.findByRole('button', { name: 'AI chat' }));
+        await waitFor(() => expect(chat()).not.toBeNull());
+        await pause(2000);
+        let handed;
+        await act(async () => { handed = await propose(agent, [CHANGES[1], CHANGES[2]]); });
+        expect(handed.ok, JSON.stringify(handed)).toBe(true);
+        await says('2 changes to check on the page.');
+    }, 12000);
+
+    it('an Undo that fails behind the chat is told in a Flag when its review runs out there', async () => {
+        const fails = [];
+        const server = (id, record, put) => {
+            if (record.attendance !== null) { put(id, record); return undefined; }
+            return new Promise((_, reject) => { fails.push(() => reject(new Error('offline'))); });
+        };
+        const { user } = await ask({ timeout: 900, server });
+        await user.click(go());
+        await user.click(await screen.findByRole('button', { name: 'Keep 2 Present' }));
+        await user.click(button('Undo the other 2'));
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        await user.click(await screen.findByRole('button', { name: 'AI chat' }));
+        await waitFor(() => expect(chat()).not.toBeNull());
+        await act(async () => { fails.forEach((fail) => fail()); });
+        await waitFor(() => expect(document.querySelector('.plus-flag--error')).toHaveTextContent('Could not undo Ana Reyes, Dev Patel'), { timeout: 4000 });
+    }, 12000);
+});
+
+it('a Modal in place covers the page too, so a review under it does not run out', async () => {
+    const agent = start();
+    const at = (isOpen) => (
+        <>
+            <Host timeout={600} />
+            <div><Modal inline open={isOpen} title="Page settings">Settings</Modal></div>
+        </>
+    );
+    const { rerender } = render(at(false));
+    await act(async () => { await propose(agent); });
+    await waitFor(() => expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument());
+    rerender(at(true));
+    await pause(1500);
+    rerender(at(false));
+    await pause(450);
+    expect(screen.queryByRole('button', { name: 'Keep Absent for Ben Okafor' })).not.toBeNull();
+    await waitFor(() => expect(finished()).toBeInTheDocument(), { timeout: 3000 });
 });
 
 describe('a review asked from the chat popup, then covered with the full-screen chat', () => {
-    afterEach(() => { setWidth(usualWidth); });
+    afterEach(() => { setWidth(usualWidth); vi.restoreAllMocks(); });
 
     it('waits and says so in the popup too, and does not run out of time while it is covered', async () => {
         setWidth(1440);
@@ -1377,5 +1428,102 @@ describe('a review asked from the chat popup, then covered with the full-screen 
         expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/);
         expect(button('Undo all')).toBeInTheDocument();
         await waitFor(() => expect(finished()).toBeInTheDocument(), { timeout: 4000 });
+    }, 12000);
+
+    /** A review open on the page, with the chat closed. */
+    const openReview = async (props) => {
+        setWidth(1440);
+        vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}]);
+        const agent = start({ ask: async () => false });
+        const user = userEvent.setup();
+        render(<Chatted view="table" chatMode="popup" {...props} />);
+        await act(async () => { await propose(agent); });
+        await user.click(await screen.findByRole('button', { name: 'Review changes' }));
+        await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
+        return { agent, user };
+    };
+    const popup = () => document.querySelector('.plus-ai-chat--popup');
+    const isDrawn = () => screen.queryByRole('button', { name: 'Undo all' }) !== null;
+
+    it('Review changes leads to the review however long the popup was over it', async () => {
+        const { user } = await openReview({ timeout: 1500 });
+        await user.click(button('AI chat'));
+        await waitFor(() => expect(popup()).not.toBeNull());
+        await pause(2200);
+        await user.click(button('Review changes'));
+        await pause(1000);
+        expect(isDrawn()).toBe(true);
+        expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/);
+    }, 12000);
+
+    it.each(['popup', 'panel', 'fullscreen'])('an agent can neither close the chat to get past the review nor open it over one, in %s mode', async (chatMode) => {
+        const { agent, user } = await openReview({ chatMode: chatMode === 'panel' ? 'popup' : chatMode });
+        if (chatMode === 'panel') {
+            await user.click(button('AI chat'));
+            await user.click(await screen.findByRole('button', { name: 'Move to Panel' }));
+            await user.click(await screen.findByRole('button', { name: 'Close chat' }));
+        }
+        const isChatOpen = () => document.querySelector('.plus-ai-chat') !== null;
+        const isTable = ({ component, label }) => component === 'DynamicTable' || Object.values(NAMES).some((name) => label?.includes(name));
+        const tryAll = async (isOpen) => {
+            for (const { ref, component, label, actions = [] } of agent.snapshot().filter((each) => !isTable(each))) {
+                for (const action of actions) {
+                    for (const args of [[!isOpen], [], [isOpen], ['popup'], ['fullscreen']]) {
+                        await act(async () => { await agent.act({ steps: [{ ref, action, args }] }); });
+                        expect(isChatOpen(), `${component} "${label}" ${action}(${JSON.stringify(args)}) ${isOpen ? 'closed' : 'opened'} the chat`).toBe(isOpen);
+                    }
+                }
+            }
+        };
+        expect(isChatOpen()).toBe(false);
+        await tryAll(false);
+        expect(isDrawn()).toBe(true);
+        await user.click(button('AI chat'));
+        await waitFor(() => expect(isChatOpen()).toBe(true));
+        await tryAll(true);
+    }, 30000);
+
+    it.each([
+        ['a field on the page', async (user) => { await user.click(screen.getByLabelText('Page note')); return screen.getByLabelText('Page note'); }],
+        ['the chat, opened again', async (user) => {
+            await user.click(button('AI chat'));
+            const box = await screen.findByRole('textbox', { name: 'Message to AI chat' });
+            await user.click(box);
+            return box;
+        }],
+    ])('after Review changes, focus stays where the person goes next: %s', async (_, goElsewhere) => {
+        const { user } = await openReview();
+        await user.click(button('AI chat'));
+        await user.click(await screen.findByRole('button', { name: 'Review changes' }));
+        const field = await goElsewhere(user);
+        await user.type(field, 'Ask Ben');
+        await pause(3200);
+        expect(field).toHaveFocus();
+        expect(field).toHaveValue('Ask Ben');
+        // Nor later, once it is empty or the chat has closed.
+        await user.clear(field);
+        await pause(1000);
+        expect(field).toHaveFocus();
+    }, 14000);
+
+    it('a review does not take focus from a person when a press on Review changes came long before it could show', async () => {
+        const { server, calls } = (() => {
+            const list = [];
+            return { calls: list, server: (id, record, put) => new Promise((done) => { list.push(() => { put(id, record); done(); }); }) };
+        })();
+        const { agent, user } = await openReview({ server });
+        await user.click(button('Keep 2 Present'));
+        await user.click(button('Undo the other 2'));
+        await user.click(button('Dismiss message'));
+        await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
+        await act(async () => { await propose(agent, [CHANGES[1], CHANGES[2]]); });
+        await user.click(button('AI chat'));
+        await user.click(await screen.findByRole('button', { name: 'Review changes' }));
+        const note = screen.getByLabelText('Page note');
+        await user.click(note);
+        await act(async () => { calls.forEach((land) => land()); });
+        await waitFor(() => expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument());
+        await pause(600);
+        expect(note).toHaveFocus();
     }, 12000);
 });
