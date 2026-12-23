@@ -10,7 +10,7 @@ TagInput - a field of Tags with a text entry after them, built on ui-sdk Combobo
 
 **Source:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.stories.jsx` — TypingFilters, CreateWhenNothingMatches, MatchIgnoresCase, ClickPicks, BackspaceRemovesTheLastTag, KeysRemoveTags, EscClearsOnlyTheText, PasteSplitsOnCommas, PastedTagsGetTagColors, MaxLength, PickLimit, CollapsesWithoutFocus, SmallFitsItsTags, TemporaryIdUntilConfirmed, ReadOnly, Invalid, Disabled, Controlled, OptionMenuRenames, OptionMenuDeletes, OptionMenuChangesColor, KeyboardReorder, DragReorder, DragHandlePressStartsDrag, DragDropsWherePointerIs, DragHandleRemovedMidDrag, TabLeavesAnOpenList, PressOutsideCloses, ComingBackOpensTheList, HeldBackspaceKeepsTheTags, FailedSave, NotAdded, FailedSavesDroppedOrTypedAgain, SameTextTwice, EscapeInAModal, NoTidyingWithoutHandlers, OptionMenu, Reordering, Overview, SpacingDefault, SpacingCompact, Interactive, Rest, Hovered, Focused, FieldDisabled, OverflowCollapse, OverflowGrow
+**Stories:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.stories.jsx` — TypingFilters, CreateWhenNothingMatches, MatchIgnoresCase, ClickPicks, BackspaceRemovesTheLastTag, KeysRemoveTags, EscClearsOnlyTheText, PasteSplitsOnCommas, PastedTagsGetTagColors, MaxLength, PickLimit, CollapsesWithoutFocus, SmallFitsItsTags, TemporaryIdUntilConfirmed, ReadOnly, Invalid, Disabled, Controlled, OptionMenuRenames, OptionMenuDeletes, OptionMenuChangesColor, KeyboardReorder, DragReorder, DragHandlePressStartsDrag, DragDropsWherePointerIs, DragHandleRemovedMidDrag, TabLeavesAnOpenList, PressOutsideCloses, ComingBackOpensTheList, HeldBackspaceKeepsTheTags, FailedSave, NotAdded, FailedSavesDroppedOrTypedAgain, LeavingKeepsThePress, EachFailureIsHeard, SameTextTwice, CreatedAgainAfterARename, EscapeInAModal, NoTidyingWithoutHandlers, OptionMenu, Reordering, Overview, SpacingDefault, SpacingCompact, Interactive, Rest, Hovered, Focused, FieldDisabled, OverflowCollapse, OverflowGrow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.mdx`
 
@@ -78,7 +78,8 @@ If it rejects, `onValueChange` reports the list without the tag, and a form
 does not send it. The field keeps it for the person: the tag stays with a danger icon, and
 "Couldn't add" and the tag's text show under the field with Retry. What they are typing
 stays in the entry. Retry, or picking the tag in the list, calls `onCreate` again. The × drops it.
-Until then the tag counts toward `maxTags`.
+Until then the tag counts toward `maxTags`, and it stays when you put in another
+`value`, unless that has a tag with its text.
 
 ```jsx
 <TagInput
@@ -146,8 +147,9 @@ No blank line is drawn under the last row, and past its maximum height the field
   tag beside it. After a pointer press on a ×, it goes to the entry.
 - **Changes are announced.** Adding or removing a tag says so once, through
   ui-sdk's announcer, such as "Music added".
-- **A failed save is announced.** "Couldn't add" and the tag has `role="alert"`,
-  describes the entry, and names the icon on the tag. Retry is the next Tab stop after the field.
+- **Each failed save is announced once.** "Couldn't add" and the tag, a retry's
+  failure too. The message describes the entry and the icon on the tag has the same words. Retry,
+  named with the tag, is the next Tab stop after the field.
 - **Invalid is announced.** The message under the field has `role="alert"`,
   and the entry has `aria-invalid` and is described by it.
 - **Read-only and disabled leave nothing to press.** Neither draws a × or opens
