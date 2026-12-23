@@ -2,14 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createFocusRecovery } from '@ui-sdk/core';
 import { FOCUSABLE, canFocus, isShown } from './focusable';
 import { lists, successors, waiting } from './focusSuccessor';
+import { isFocusNowhere } from './personBusy';
 
 /** A surface that holds focus over the page and gives it back when it closes. */
 const LAYER = '[role="dialog"], [role="alertdialog"], [role="menu"]';
 
 /** The keys that press a control or remove an item. Held down, they repeat. */
 const PRESS_KEYS = ['Enter', ' ', 'Delete', 'Backspace'];
-
-const isLost = () => !document.activeElement || document.activeElement === document.body;
 
 /** The steps from an item down to an element inside it: the place of each child on the way. */
 const pathTo = (item, el) => {
@@ -49,6 +48,9 @@ const borrowFocus = (el) => {
     el.addEventListener('blur', onBlur);
     return el;
 };
+
+/** What takes focus in an item it moves to: the item when it is a control, else its first control, else the item itself, once and as no tab stop. */
+export const focusTargetIn = (item) => (item ? borrowFocus(sameControl(item, []) ?? item) : null);
 
 const createTracker = (containerRef, latest) => {
     const bound = new Map();
@@ -106,13 +108,13 @@ const createTracker = (containerRef, latest) => {
         waiting.find = find;
         const check = () => {
             if (waiting.find !== find) return;
-            const inLayer = !isLost() && document.activeElement.closest(LAYER);
+            const inLayer = !isFocusNowhere() && document.activeElement.closest(LAYER);
             if (inLayer && containerRef.current) {
                 setTimeout(check, 50);
                 return;
             }
             waiting.find = null;
-            if (isLost()) find()?.focus({ preventScroll: true });
+            if (isFocusNowhere()) find()?.focus({ preventScroll: true });
         };
         setTimeout(check);
     };

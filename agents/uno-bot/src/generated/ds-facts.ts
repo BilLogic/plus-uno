@@ -515,6 +515,7 @@ export const DS_FACTS: BakedDsFacts = {
 "useOwnWidth",
 "usePanelControl",
 "usePanelManager",
+"useShowMore",
 "useSidebarControl",
 "useSound",
 "useTagContext"
