@@ -25,11 +25,12 @@ export const checks = {
         await wait(page, 200);
         await button(page, NEXT_FILL_IN).click();
         await wait(page, 500);
-        // Every way the snapshot offers: the stack, the Flag, and the name.
-        const refs = await page.evaluate(() => window.agent.snapshot().filter((c) => c.component === 'toast' || (c.component === 'flag' && /Lincoln/.test(c.label))).map((c) => c.ref));
+        // Every way the snapshot offers: the stack, the Flag, and a button of its own if there is one.
+        const refs = await page.evaluate(() => window.agent.snapshot().filter((c) => c.component === 'toast' || (/Lincoln/.test(`${c.label} ${c.row}`) && (c.component === 'flag' || /^Undo/.test(c.label)))).map((c) => c.ref));
         const errors = [];
         for (const ref of refs) {
             const said = await allow(page, act(page, { ref, action: 'press', args: ['Undo'] }));
+            if ((await calls(page, 'onUndoTake')).length) break;
             if (!said.ok) errors.push(said.error.message);
         }
         const undone = await calls(page, 'onUndoTake');

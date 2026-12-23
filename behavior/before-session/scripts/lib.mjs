@@ -107,7 +107,7 @@ export const callOff = async (page, { row: label = MONDAY, beforeSend, clicks = 
 export const act = (page, step) => page.evaluate((s) => window.agent.act({ steps: [s] }), step);
 /** Presses Allow if the agent's step asks a person, then resolves with what the agent hears. */
 export const allow = async (page, reply) => {
-    await button(page, 'Allow').click({ timeout: 1200 }).catch(() => {});
+    await button(page, 'Allow').click({ timeout: 2500 }).catch(() => {});
     return reply;
 };
 

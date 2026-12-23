@@ -5,7 +5,7 @@ export const title = 'Enter pressed twice, or held, on Claim certificate starts 
 export const checks = {
     'Enter pressed twice opens the certificate and stops there': async (open) => {
         const page = await open('home-certificate');
-        await button(page, 'Claim certificate').focus();
+        await button(page, /^Claim certificate/).focus();
         await page.keyboard.press('Enter');
         await wait(page, 180);
         await page.keyboard.press('Enter');
@@ -15,7 +15,7 @@ export const checks = {
     },
     'Enter held opens the certificate and stops there': async (open) => {
         const page = await open('home-certificate');
-        await button(page, 'Claim certificate').focus();
+        await button(page, /^Claim certificate/).focus();
         for (let i = 0; i < 14; i += 1) {
             await page.keyboard.down('Enter');
             await wait(page, 33);
