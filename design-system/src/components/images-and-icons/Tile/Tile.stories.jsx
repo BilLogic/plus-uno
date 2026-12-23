@@ -338,7 +338,8 @@ IconWidths.play = async ({ canvasElement }) => {
             const { width, offCenter, cut } = glyphInBox(tile.querySelector('i'), tile);
             await expect(cut, `${icon} at ${size} is whole`).toBeLessThanOrEqual(0.1);
             await expect(offCenter, `${icon} at ${size} is centered`).toBeLessThanOrEqual(0.1);
-            await expect(width, `${icon} at ${size} is as wide as it should be`).toBeCloseTo(INNER[size] * Math.min(units / 512, 1), 0);
+            // Some systems draw a glyph in whole pixels, so up to half a pixel is rounding.
+            await expect(Math.abs(width - INNER[size] * Math.min(units / 512, 1)), `${icon} at ${size} is as wide as it should be`).toBeLessThanOrEqual(0.51);
         }
     }
 };

@@ -5,6 +5,8 @@
  * sweep and the travel; the marked line and the finding fade in at once.
  */
 
+@use '../../../styles/icon-glyph' as *;
+
 .plus-ai-trail {
     display: grid;
     grid-template-columns: minmax(0, var(--ai-source-trail-column-width)) minmax(0, 1fr);
@@ -49,6 +51,8 @@
         background: var(--ds-background-neutral);
         color: var(--ds-icon-subtle);
         transition: background-color var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default);
+
+        @include icon-fit;
     }
 
     &__step[data-state='current'] &__node,

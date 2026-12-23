@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { OUT, PIN, parse, pinned, render, rulesFor, run } from './generate-icon-widths.mjs';
+import { OUT, PIN, assertListed, parse, pinned, render, rulesFor, run } from './generate-icon-widths.mjs';
 
 const link = (version) => `<link href="https://cdn.example/fontawesome-free@${version}/css/all.min.css" />`;
 const GLYPHS = [
@@ -39,6 +39,11 @@ test('the file reads back as the rules it was written from', () => {
 test('the pinned link gives the version, and a page without one is an error', () => {
   assert.equal(pinned(link('7.2.0')).version, '7.2.0');
   assert.throws(() => pinned('<link href="/other.css" />'), /no pinned/);
+});
+
+test('an icon the font has and the lists lack stops the run', () => {
+  assert.doesNotThrow(() => assertListed(GLYPHS));
+  assert.throws(() => assertListed([...GLYPHS, { names: ['new-wide'], widths: {} }]), /no icon list: 1 .*new-wide.*FA_ICONS_JSON/);
 });
 
 test('the check passes on the generated file and names a hand edit, another version and a missing file', () => {

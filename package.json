@@ -21,7 +21,7 @@
     "generate:design-tokens": "node scripts/generate-design-tokens.mjs",
     "generate:sound-spec": "node scripts/generate-sound-spec.mjs",
     "generate:icon-lists": "node scripts/generate-icon-lists.mjs",
-    "generate:icon-widths": "node scripts/generate-icon-widths.mjs",
+    "generate:icon-widths": "npm run generate:icon-lists && node scripts/generate-icon-widths.mjs",
     "generate:brand-image": "node scripts/generate-brand-image.js",
     "generate:social-card": "node scripts/generate-social-card.mjs",
     "generate:agent": "node scripts/generate-agent.js",

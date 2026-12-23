@@ -21,6 +21,13 @@ test('Icon, a named icon and another class do not count', () => {
   assert.deepEqual(scan('<div className="sofas far-left" />\n'), []);
 });
 
+test('a comment mark inside a string hides nothing', () => {
+  const icon = '<i className="fa-solid fa-robot" />\n';
+  assert.deepEqual(scan(`<input accept="image/*" />\n${icon}/* later */\n`), [2]);
+  assert.deepEqual(scan(`const kinds = ['image/*'];\n${icon}/* later */\n`), [2]);
+  assert.deepEqual(scan(`/* it's "quoted" */\n${icon}`), [2]);
+});
+
 test('comments and inline code in MDX do not count', () => {
   assert.deepEqual(scan('/* <i className="fa-solid fa-robot" /> */\n// <i className="fa-solid fa-robot" />\n'), []);
   assert.deepEqual(scan('Do not write `<i className="fa-solid fa-robot" />`.\n', { mdx: true }), []);

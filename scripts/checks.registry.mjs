@@ -1394,7 +1394,7 @@ export const GENERATED = [
     name: 'Wide icon list',
     generator: 'scripts/generate-icon-widths.mjs',
     check: 'check:icon-widths',
-    inputs: ['.storybook/preview-head.html', 'scripts/lib/icon-lists.mjs', 'design-system/src/lib/icon-*.generated.js'],
+    inputs: ['.storybook/preview-head.html', 'scripts/lib/icon-lists.mjs', 'design-system/src/storybook-docs/lib/icon-font.mjs', 'design-system/src/lib/icon-*.generated.js'],
     outputs: ['design-system/src/styles/_icon-widths.generated.scss'],
   },
   {

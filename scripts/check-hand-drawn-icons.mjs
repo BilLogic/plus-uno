@@ -14,6 +14,9 @@
  * `iconClass(...)`. A family inside an icon name (`<Icon name="fa-brands fa-slack">`,
  * `icon="fa-brands fa-slack"`) is how a brand mark is asked for, and does not count.
  *
+ * WHAT IT CANNOT SEE: a class that reaches the attribute through a variable or a
+ * helper of another name. It reads what is written in the attribute, no further.
+ *
  * WHAT IT SKIPS: comments, inline code in backticks in `.mdx`, and an element whose
  * previous line carries `hand-drawn-icon: <reason>`. `Icon` itself is the one
  * file that writes the classes.
@@ -33,10 +36,13 @@ const EXEMPT = /hand-drawn-icon:\s*\S/;
 const CLASS_ATTR = /\bclass(?:Name)?=(?:"[^"]*"|'[^']*'|\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})/g;
 const FAMILY = /(?<![\w-])(?:fa-(?:solid|regular|brands)|fa[srb])(?![\w-])|\biconClass\(/;
 
+/** A string, kept, or a comment, blanked. Strings come first, so the `/*` in `accept="image/*"` opens no comment. */
+const STRING_OR_COMMENT = /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\[\s\S])*`)|\/\*[\s\S]*?\*\/|^[^\S\n]*\/\/.*$/gm;
+
 /** The text with comments, and inline code in MDX, blanked. Lengths and line breaks stay, so positions hold. */
 function codeOnly(text, mdx) {
   const blank = (match) => match.replace(/[^\n]/g, ' ');
-  const code = text.replace(/\/\*[\s\S]*?\*\//g, blank).replace(/^\s*\/\/.*$/gm, blank);
+  const code = text.replace(STRING_OR_COMMENT, (match, string) => (string ? match : blank(match)));
   return mdx ? code.replace(/`[^`\n]*`/g, blank) : code;
 }
 
