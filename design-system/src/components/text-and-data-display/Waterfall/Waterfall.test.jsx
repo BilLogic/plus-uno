@@ -348,6 +348,16 @@ describe('Waterfall', () => {
         expect(container.querySelectorAll('.plus-waterfall__row')).toHaveLength(1000);
     });
 
+    it('lists the steps layer by the trace name, loading or empty too, with nothing more to hear', () => {
+        const agent = createAgent();
+        const steps = () => agent.snapshot().find((entry) => entry.component === 'waterfall-steps');
+        const { rerender } = render(<Waterfall label="Answer trace" items={answerItems} />);
+        expect(steps()?.label).toBe('Answer trace');
+        rerender(<Waterfall label="Answer trace" items={[]} isLoading />);
+        expect(steps()?.label).toBe('Answer trace');
+        expect(screen.queryAllByText('Answer trace').filter((el) => !el.closest('[hidden]'))).toEqual([]);
+    });
+
     it('exposes waterfall and waterfall-steps agent entries and supports agent expand', async () => {
         const agent = createAgent();
         const find = (component) => agent.snapshot().find((entry) => entry.component === component);

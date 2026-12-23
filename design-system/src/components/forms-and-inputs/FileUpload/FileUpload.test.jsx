@@ -1,7 +1,8 @@
 import React from 'react';
-import { act, render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { createFileInputController } from '@ui-sdk/react/file-input';
+import { createAgent } from '@ui-sdk/react/agent';
 import FileUpload from './FileUpload';
 import FileItem from '../FileItem';
 
@@ -355,5 +356,53 @@ describe('FileUpload', () => {
             fireEvent.drop(zoneOf(container), drag(file('a.csv')));
             expect(onValueChange).not.toHaveBeenCalled();
         });
+    });
+});
+
+describe('FileUpload agent name', () => {
+    const entry = (agent) => agent.snapshot().find((item) => item.component === 'file-upload');
+
+    it('takes the words its aria-labelledby points to', async () => {
+        const agent = createAgent();
+        render(
+            <>
+                <h2 id="recording-title">Zoom recording</h2>
+                <FileUpload aria-labelledby="recording-title" />
+            </>,
+        );
+        await waitFor(() => expect(entry(agent)?.label).toBe('Zoom recording'));
+    });
+
+    it('follows a heading that changes, or that comes later', async () => {
+        const agent = createAgent();
+        const Field = ({ heading }) => (
+            <>
+                {heading && <h2 id="recording-title">{heading}</h2>}
+                <FileUpload aria-labelledby="recording-title" />
+            </>
+        );
+        const { rerender } = render(<Field />);
+        expect(entry(agent)?.label).toBe('File upload');
+        rerender(<Field heading="Zoom recording" />);
+        await waitFor(() => expect(entry(agent)?.label).toBe('Zoom recording'));
+        rerender(<Field heading="Class recording" />);
+        await waitFor(() => expect(entry(agent)?.label).toBe('Class recording'));
+    });
+
+    it.each([
+        ['aria-labelledby over a label', { label: 'Roster', 'aria-labelledby': 'head' }, 'Head'],
+        ['an aria-label over a label', { label: 'Roster', 'aria-label': 'Class list' }, 'Class list'],
+        ['a label that is not plain text', { label: <b>Roster</b>, required: true, labelMarker: 'required' }, 'Roster'],
+    ])('goes by the name a person hears: %s', async (_, props, name) => {
+        const agent = createAgent();
+        render(<><h2 id="head">Head</h2><FileUpload {...props} /></>);
+        expect(screen.getByRole('button', { name: new RegExp(`^${name}`) })).toBeInTheDocument();
+        await waitFor(() => expect(entry(agent)?.label).toBe(name));
+    });
+
+    it('falls back to the name its drop area already uses', () => {
+        const agent = createAgent();
+        render(<FileUpload />);
+        expect(entry(agent)?.label).toBe('File upload');
     });
 });
