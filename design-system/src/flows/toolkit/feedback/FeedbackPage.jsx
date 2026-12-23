@@ -252,8 +252,9 @@ FeedbackPageBody.propTypes = {
  * Toolkit › Feedback: the tutor's two-week wrap, in the Frame with the PLUS
  * Sidebar. The reflection streak, then Doing well and Try next items from
  * AI and the supervisor; an AI item is rated, a supervisor item answered
- * with a reply. Everything is read from the Feedback fixtures in memory; an
- * action reports through a callback, and nothing is saved.
+ * with a reply. Everything is read from the Feedback fixtures; an action
+ * reports through a callback. What the tutor does stays while the page is
+ * open, and a reload starts over.
  */
 const FeedbackPage = ({ onInbox = () => {}, ...bodyProps }) => (
     <Frame sidebarDocked sidebar={<FeedbackSidebar onInbox={onInbox} count={itemsToRate(bodyProps.state ?? 'current')} />}>

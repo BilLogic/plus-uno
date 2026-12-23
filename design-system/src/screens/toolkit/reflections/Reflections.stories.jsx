@@ -25,7 +25,8 @@ import ReflectionsPage, { NeedsSupportBars } from '@/flows/toolkit/reflections/R
  * board, then a new tutor's page, loading and the load that failed; walks beyond a board are `Test: …` stories, kept out of the sidebar.
  * Whole flow is the journey: the list opens each row's form (Write, Explain
  * absence, Report what happened, View) and every way out comes back to it,
- * all in memory (`ReflectionsJourney.jsx`). A `Test: …` journey story walks
+ * all in memory (`ReflectionsJourney.jsx`), with the list as it was left and
+ * each form's answers kept until they are sent. A `Test: …` journey story walks
  * to each of the four forms and back.
  * A story with a play is a test: `Reflections.test.jsx` runs each one on
  * jsdom, and the Storybook run in the browser.

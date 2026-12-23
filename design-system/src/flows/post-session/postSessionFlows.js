@@ -127,7 +127,7 @@ export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
         },
         {
             number: 2,
-            text: 'Work partway through the reflection (with Save and exit in the footer or the Sidebar back arrow to Reflections available at any step) and pick back up on Students.',
+            text: 'Work partway through the reflection, then leave with Save and exit in the footer or the Sidebar back arrow to Reflections. Open the same row again: it is on the step you had reached, with your answers.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'StudentsFromReflection',
             parts: ['Student questions section'],
@@ -141,7 +141,7 @@ export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
         },
     ],
     doneWhen: 'Done when the tutor returns to the saved reflection, clicks Submit, and sees the Reflection submitted modal with Back to reflections.',
-    walk: { screen: 'Toolkit/Reflections/Overview', state: 'JourneyWrite' },
+    walk: { screen: 'Toolkit/Reflections/Overview', state: 'KeepsReflections' },
 };
 
 export const UPLOAD_MY_SESSION_RECORDING = {
@@ -488,7 +488,7 @@ export const RATE_AN_AI_FEEDBACK_ITEM = {
     steps: [
         {
             number: 1,
-            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag.',
+            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag. A rating or comment you have not sent stays if you fold the item or look at another period.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'Current',
             parts: ['Feedback item'],
@@ -518,7 +518,7 @@ export const REPLY_TO_MY_SUPERVISOR_S_FEEDBACK = {
         },
         {
             number: 2,
-            text: 'Read the supervisor\'s note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note.',
+            text: 'Read the supervisor\'s note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note. A reply you have not sent stays if you fold the item or look at another period.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'NoRecordings',
             parts: ['Feedback item'],
