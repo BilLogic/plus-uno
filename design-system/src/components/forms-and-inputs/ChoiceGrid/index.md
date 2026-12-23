@@ -137,7 +137,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorP
 | Padding | `--pad-y-md` and `--pad-x-md` on headers, labels and cells. |
 | Corner | `--table-radius`. |
 | Text | `--ds-text`, body default, or the label font `size` picks. |
-| Control | `--checkbox-control-size`, or `--choice-grid-control-size-10` and `-12` through `size`. A selected Radio’s dot is `--choice-dot-size`, or `--choice-grid-dot-size-10` and `-12` to match. |
+| Control | `--checkbox-control-size`, or `--choice-grid-control-size-10` and `-12` through `size`. A selected Radio’s dot is `--radio-dot-size`, or `--choice-grid-dot-size-10` and `-12` to match. |
 
 ## Content guidelines
 

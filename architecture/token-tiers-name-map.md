@@ -199,10 +199,10 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Forms and inputs | Calendar | `--calendar-cell-sm` |  |
 | Forms and inputs | Checkbox | `--choice-control-size` |  |
 | Forms and inputs | Checkbox | `--checkbox-control-size` |  |
-| Forms and inputs | Radio | `--choice-dot-size` |  |
 | Forms and inputs | Choice tile | `--choice-tile-width` |  |
 | Forms and inputs | File item | `--file-item-height` |  |
 | Forms and inputs | Radio | `--radio-control-size` |  |
+| Forms and inputs | Radio | `--radio-dot-size` |  |
 | Forms and inputs | Radio | `--radio-control-size-10` | RadioGroup size 10 |
 | Forms and inputs | Radio | `--radio-control-size-14` | RadioGroup size 14 |
 | Forms and inputs | Choice grid | `--choice-grid-control-size-10` | ChoiceGrid size 12 |

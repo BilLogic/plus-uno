@@ -752,13 +752,6 @@
           }
         },
         {
-          "name": "Choice/dot-size",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--choice-dot-size)"
-          }
-        },
-        {
           "name": "Choice/tile-width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -777,6 +770,13 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--radio-control-size)"
+          }
+        },
+        {
+          "name": "Radio/dot-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--radio-dot-size)"
           }
         },
         {

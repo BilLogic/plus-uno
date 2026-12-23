@@ -8080,7 +8080,7 @@
 					"| Padding | `--pad-y-md` and `--pad-x-md` on headers, labels and cells. |\n",
 					"| Corner | `--table-radius`. |\n",
 					"| Text | `--ds-text`, body default, or the label font `size` picks. |\n",
-					"| Control | `--checkbox-control-size`, or `--choice-grid-control-size-10` and `-12` through `size`. A selected Radio’s dot is `--choice-dot-size`, or `--choice-grid-dot-size-10` and `-12` to match. |\n",
+					"| Control | `--checkbox-control-size`, or `--choice-grid-control-size-10` and `-12` through `size`. A selected Radio’s dot is `--radio-dot-size`, or `--choice-grid-dot-size-10` and `-12` to match. |\n",
 					"\n",
 					"## Content guidelines\n",
 					"\n",
@@ -31397,7 +31397,7 @@
 					"| Part | Token |\n",
 					"| --- | --- |\n",
 					"| Circle fill and edge | `--ds-background-input` and `--ds-border-input`; selected no fill and `--ds-border-selected`; invalid `--ds-border-danger`. |\n",
-					"| Dot | `--choice-dot-size` (8), `--ds-background-selected-bold`. |\n",
+					"| Dot | `--radio-dot-size` (8), `--ds-background-selected-bold`. |\n",
 					"| Circle size, edge width | `--radio-control-size` (16, from `--choice-control-size`); `--border-width-default`. |\n",
 					"| Row | `--control-sm` (24); gap `--inline-md`. |\n",
 					"| Label | `--ds-text`, body default. |\n",
@@ -76783,13 +76783,6 @@
 			"intent": "Size of a choice control: the Checkbox box and the Radio circle."
 		},
 		{
-			"name": "--choice-dot-size",
-			"tier": "component",
-			"group": "Ladder Components",
-			"value": "8px",
-			"intent": "Size of the dot in a selected radio, in a form or a menu: half of the circle."
-		},
-		{
 			"name": "--choice-grid-control-size-10",
 			"tier": "component",
 			"group": "Ladder Components",
@@ -81226,8 +81219,8 @@
 			"name": "--option-row-dot-size",
 			"tier": "component",
 			"group": "Ladder Components",
-			"value": "var(--choice-dot-size)",
-			"intent": "Do not use. The dot of a radio in a row is --choice-dot-size."
+			"value": "var(--radio-dot-size)",
+			"intent": "Do not use. The dot of a radio in a row is --radio-dot-size."
 		},
 		{
 			"name": "--option-row-indent-step",
@@ -82911,6 +82904,13 @@
 			"group": "Ladder Components",
 			"value": "14px",
 			"intent": "Size of the circle in a RadioGroup with size 14."
+		},
+		{
+			"name": "--radio-dot-size",
+			"tier": "component",
+			"group": "Ladder Components",
+			"value": "8px",
+			"intent": "Size of the dot in a selected radio, in a form or a menu: half of the circle."
 		},
 		{
 			"name": "--radio-group-inline-gap",

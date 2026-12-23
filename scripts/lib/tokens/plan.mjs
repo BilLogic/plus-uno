@@ -322,7 +322,6 @@ export const TOKEN_LADDER = [
   // ─── Components / Forms and inputs / Checkbox, Radio ──────────────────
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Checkbox', new: '--choice-control-size', old: null, ref: '16px', use: 'Size of a choice control: the Checkbox box and the Radio circle.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Checkbox', new: '--checkbox-control-size', old: '--layout-control-checkbox', ref: 'var(--choice-control-size)', use: 'Size of the Checkbox box.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--choice-dot-size', old: null, ref: '8px', use: 'Size of the dot in a selected radio, in a form or a menu: half of the circle.' },
 
   // ─── Components / Forms and inputs / Choice tile ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Choice tile', new: '--choice-tile-width', old: null, ref: 'var(--size-1400)', use: 'Width of a choice tile in a Radio, RadioGroup, Checkbox or CheckboxGroup with tile appearance.' },
@@ -333,6 +332,7 @@ export const TOKEN_LADDER = [
   // The `size` prop's px values (Radio group, Choice grid, Range, Switch) are rows too, so the
   // components read a named token and never a literal. Each name ends in the `size` step it serves.
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size', old: '--layout-control-radio', ref: 'var(--choice-control-size)', use: 'Size of the Radio circle.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-dot-size', old: null, ref: '8px', use: 'Size of the dot in a selected radio, in a form or a menu: half of the circle.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size-10', old: null, ref: '10px', note: 'RadioGroup size 10', use: 'Size of the circle in a RadioGroup with size 10.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size-14', old: null, ref: '14px', note: 'RadioGroup size 14', use: 'Size of the circle in a RadioGroup with size 14.' },
 
@@ -374,7 +374,7 @@ export const TOKEN_LADDER = [
   // ─── Components / sizes once written with primitives ─────────────────
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-indent-step', old: null, ref: 'var(--space-125)', use: 'Indent added for each level of a nested option row.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-control-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between an option row\'s control and its label.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-dot-size', old: null, ref: 'var(--choice-dot-size)', note: 'kept while Figma still names it', use: 'Do not use. The dot of a radio in a row is --choice-dot-size.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-dot-size', old: null, ref: 'var(--radio-dot-size)', note: 'kept while Figma still names it', use: 'Do not use. The dot of a radio in a row is --radio-dot-size.' },
 
   // ─── Components / Forms and inputs / Field ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Field', new: '--field-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between slots inside a field.' },

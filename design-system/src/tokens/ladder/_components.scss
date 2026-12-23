@@ -88,17 +88,17 @@
     --choice-control-size: 16px;
     --checkbox-control-size: var(--choice-control-size);
 
-    /* Forms and inputs / Radio */
-    --choice-dot-size: 8px;
-    --radio-control-size: var(--choice-control-size);
-    --radio-control-size-10: 10px; /* RadioGroup size 10 */
-    --radio-control-size-14: 14px; /* RadioGroup size 14 */
-
     /* Forms and inputs / Choice tile */
     --choice-tile-width: var(--size-1400);
 
     /* Forms and inputs / File item */
     --file-item-height: calc(var(--space-300) + var(--space-050));
+
+    /* Forms and inputs / Radio */
+    --radio-control-size: var(--choice-control-size);
+    --radio-dot-size: 8px;
+    --radio-control-size-10: 10px; /* RadioGroup size 10 */
+    --radio-control-size-14: 14px; /* RadioGroup size 14 */
 
     /* Forms and inputs / Choice grid */
     --choice-grid-control-size-10: 10px; /* ChoiceGrid size 12 */
@@ -138,7 +138,7 @@
     /* Forms and inputs / Option row */
     --option-row-indent-step: var(--space-125);
     --option-row-control-gap: var(--space-0625);
-    --option-row-dot-size: var(--choice-dot-size); /* kept while Figma still names it */
+    --option-row-dot-size: var(--radio-dot-size); /* kept while Figma still names it */
 
     /* Forms and inputs / Field */
     --field-gap: var(--space-0625);

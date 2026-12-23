@@ -121,7 +121,6 @@ Tokens one component (including containers) owns, named for it.
 --checklist-action-min-width  /* Narrowest a checklist card's trailing action column may shrink. */
 --checklist-action-width  /* Width of the trailing action column in a checklist card, and of its header progress slot. */
 --choice-control-size  /* Size of a choice control: the Checkbox box and the Radio circle. */
---choice-dot-size  /* Size of the dot in a selected radio, in a form or a menu: half of the circle. */
 --choice-grid-control-size-10  /* Size of the control in a ChoiceGrid with size 12. */
 --choice-grid-control-size-12  /* Size of the control in a ChoiceGrid with size 14 or 16. */
 --choice-grid-dot-size-10  /* Size of the dot in a selected radio of a ChoiceGrid with size 12. */
@@ -170,7 +169,7 @@ Tokens one component (including containers) owns, named for it.
 --modal-width-8-col  /* Width of a default Modal, such as a short form. */
 --option-menu-width  /* Width of a fixed-width option menu. */
 --option-row-control-gap  /* Horizontal gap between an option row's control and its label. */
---option-row-dot-size  /* Do not use. The dot of a radio in a row is --choice-dot-size. */
+--option-row-dot-size  /* Do not use. The dot of a radio in a row is --radio-dot-size. */
 --option-row-indent-step  /* Indent added for each level of a nested option row. */
 --page-border-width  /* Width of the edge drawn around a Page frame. */
 --page-header-gap  /* Horizontal gap between a PageHeader title and its actions. */
@@ -208,6 +207,7 @@ Tokens one component (including containers) owns, named for it.
 --radio-control-size  /* Size of the Radio circle. */
 --radio-control-size-10  /* Size of the circle in a RadioGroup with size 10. */
 --radio-control-size-14  /* Size of the circle in a RadioGroup with size 14. */
+--radio-dot-size  /* Size of the dot in a selected radio, in a form or a menu: half of the circle. */
 --radio-group-inline-gap  /* Horizontal gap between inline options and between scale ends in a RadioGroup. */
 --range-dot-size-12  /* Thumb size of a Range with size 12. */
 --range-dot-size-16  /* Thumb size of a Range with size 16. */

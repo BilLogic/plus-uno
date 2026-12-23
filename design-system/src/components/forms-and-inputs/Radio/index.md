@@ -130,7 +130,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Part | Token |
 | --- | --- |
 | Circle fill and edge | `--ds-background-input` and `--ds-border-input`; selected no fill and `--ds-border-selected`; invalid `--ds-border-danger`. |
-| Dot | `--choice-dot-size` (8), `--ds-background-selected-bold`. |
+| Dot | `--radio-dot-size` (8), `--ds-background-selected-bold`. |
 | Circle size, edge width | `--radio-control-size` (16, from `--choice-control-size`); `--border-width-default`. |
 | Row | `--control-sm` (24); gap `--inline-md`. |
 | Label | `--ds-text`, body default. |
