@@ -55,3 +55,29 @@
         letter-spacing: 0;
     }
 }
+
+// An icon on an avatar: it fits as above, and its drawing sits in the middle of
+// the avatar both ways. A browser drops the half pixel of a scaled part's place,
+// so the glyph starts at the middle and is moved back by half its own width.
+// Font Awesome draws the robot, an agent's icon, a sixteenth of its size high.
+//
+//     .plus-x__icon {
+//         @include avatar-glyph;
+//     }
+@mixin avatar-glyph {
+    @include icon-fit;
+
+    :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+        justify-content: flex-start;
+
+        &::before {
+            position: relative;
+            left: 50%;
+            translate: -50%;
+        }
+
+        &.fa-robot::before {
+            translate: -50% calc(1em / 16 * var(--plus-icon-fit, 1));
+        }
+    }
+}

@@ -154,7 +154,8 @@ Rule id `avatar-size` (report).
 An avatar is 16, 24, 32, 40, 96 or 128 (sizes on
 [`Avatar.mdx`](../../src/components/images-and-icons/Avatar/Avatar.mdx)). A
 stacked group overlaps its avatars and rings each in the surface color, so
-neighbors read as separate people.
+neighbors read as separate people. `type` gives the shape and color: person,
+agent or team, the same in an Avatar and in a Tag.
 
 ## Other rules
 

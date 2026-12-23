@@ -4,7 +4,7 @@
  * An icon's own box is a square and a wide glyph is drawn past it, so the
  * `<i>`'s rectangle says nothing about where the picture is. `::before` draws the
  * glyph and has no rectangle to ask for, so this stands a real element in for it
- * (the same character, size and scale) for one measurement, then takes it out.
+ * (the same character, size, scale and place) for one measurement, then takes it out.
  */
 
 // docs-literal: a font has to be named with a size to be loaded; nothing is drawn at it.
@@ -28,10 +28,10 @@ export const glyphOf = (icon) => JSON.parse(drawing(icon).content.match(/"(?:[^"
 /** The rectangle each icon's glyph is drawn in, as wide as the font draws it. All are placed before any is measured, so a page of icons lays out once. */
 export const drawnGlyphs = (icons) => {
     const standIns = icons.map((icon) => {
-        const { fontSize, letterSpacing, lineHeight, scale } = drawing(icon);
+        const { fontSize, left, letterSpacing, lineHeight, position, scale, translate } = drawing(icon);
         const el = icon.ownerDocument.createElement('span');
         el.textContent = glyphOf(icon);
-        Object.assign(el.style, { font: 'inherit', fontSize, letterSpacing, lineHeight, scale });
+        Object.assign(el.style, { font: 'inherit', fontSize, left, letterSpacing, lineHeight, position, scale, translate });
         return { icon, el, style: icon.getAttribute('style') };
     });
     for (const { icon, el } of standIns) {

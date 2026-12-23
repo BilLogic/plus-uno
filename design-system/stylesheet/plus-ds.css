@@ -16455,7 +16455,8 @@
     animation: none;
   }
   /*
-   * Avatar and AvatarGroup: a person or an agent as a picture, initials or icon.
+   * Avatar and AvatarGroup: a person, an agent or a team as a picture, initials or icon.
+   * `lib/avatarTypes.js` says which shape and color each type has.
    *
    * 16 to 40 are the Media sizes (--image-*). 96 and 128 are profile sizes
    * no role names yet, so they sit here, built from the spacing primitives. A
@@ -16569,6 +16570,17 @@
   .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
     letter-spacing: 0;
+  }
+  .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    translate: -50%;
+  }
+  .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.0625em * var(--plus-icon-fit, 1));
   }
   .plus-avatar .plus-avatar__icon > * {
     font-size: var(--avatar-glyph);
@@ -20125,7 +20137,7 @@
    *   6 selected                  background.accent.{hue}.subtler, held under
    *                               hover and press
    *   7 the avatar fill           background.accent.{hue}.subtler
-   *   8 the avatar's initials     text.accent.{hue}, the ink made for that fill
+   *   8 the avatar's letter or icon     text.accent.{hue}, the ink made for that fill
    *
    * The text stays neutral (`color.text`) on every name: the steps it sits on
    * are the accent's lightest, made for neutral text. Gray is the accent gray,
@@ -20137,6 +20149,7 @@
   .plus-tag {
     print-color-adjust: exact;
     --plus-tag-height: var(--label-height-md);
+    --plus-tag-radius: var(--radius-md);
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -20154,7 +20167,7 @@
     margin: 0;
     padding: 0 var(--pad-x-xs);
     border: var(--border-width-default) solid var(--plus-tag-border-rest);
-    border-radius: var(--radius-md);
+    border-radius: var(--plus-tag-radius);
     background-color: transparent;
     appearance: none;
     /* Neutral text on every color: the hue is on the border and swatch. */
@@ -20273,34 +20286,31 @@
   /*
    * A person, an agent or a team: the border and state layers are neutral on
    * every color, because the avatar already says who it is and a hued border
-   * would claim a category as well. The color moves into the avatar's fill.
+   * would claim a category as well. The color moves into the avatar's fill; which
+   * shape and color each type has is in `lib/avatarTypes.js`.
+   *
+   * The avatar is as far from the tag's leading edge as from its top and bottom:
+   * what 20 leaves around 16 and the border. The words get more room at the end,
+   * most where the tag is round. A × brings its own room.
    */
-  .plus-tag--person,
-  .plus-tag--agent,
-  .plus-tag--team {
+  .plus-tag--avatar {
     --plus-tag-border-rest: var(--ds-border-accent-gray-subtle);
     --plus-tag-hue: var(--ds-icon-accent-gray);
     --plus-tag-border-selected: var(--ds-border-accent-gray);
     --plus-tag-hovered: var(--ds-background-accent-gray-subtlest);
     --plus-tag-pressed: var(--ds-background-accent-gray-subtlest-pressed);
     --plus-tag-selected: var(--ds-background-accent-gray-subtler);
+    --plus-tag-avatar-inset: calc((var(--plus-tag-height) - var(--image-xxs)) / 2 - var(--border-width-default));
+    padding-inline: var(--plus-tag-avatar-inset) var(--tag-pad-x-end);
   }
-  /*
-   * Gray avatars, as the Figma set draws them: a gray agent sits on discovery
-   * (the AI purple, which no longer borrows a SMART subject) and a gray team on
-   * the lightest blue, so neither reads as a person's neutral disc. Each takes
-   * the ink made for its fill.
-   */
-  .plus-tag--gray.plus-tag--agent {
-    --plus-tag-avatar: var(--ds-background-discovery-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-discovery);
+  .plus-tag--avatar.plus-tag--circle {
+    padding-inline-end: var(--pad-x-sm);
   }
-  .plus-tag--gray.plus-tag--team {
-    --plus-tag-avatar: var(--ds-background-accent-blue-subtlest);
-    --plus-tag-avatar-ink: var(--ds-text-accent-blue);
+  .plus-tag--avatar:has(> .plus-tag__remove) {
+    padding-inline-end: var(--plus-tag-avatar-inset);
   }
   /* A person is round: the tag, the avatar and the ×. */
-  .plus-tag--person {
+  .plus-tag--circle {
     border-radius: var(--radius-full);
   }
   /* The 16 avatar in the swatch's place. It holds the image that is still loading. */
@@ -20316,16 +20326,18 @@
     overflow: hidden;
     background-color: var(--plus-tag-avatar);
   }
-  .plus-tag__avatar--person {
+  .plus-tag--circle .plus-tag__avatar {
     border-radius: var(--radius-full);
   }
-  /* Radius 2: the small radius role. */
-  .plus-tag__avatar--team {
-    border-radius: var(--radius-sm);
+  /* The tag's radius less the border and the inset, so the two corners run parallel. */
+  .plus-tag--square .plus-tag__avatar {
+    border-radius: calc(var(--plus-tag-radius) - var(--border-width-default) - var(--plus-tag-avatar-inset));
   }
-  /* A hexagon 13.86 wide in the 16 box, pointed top and bottom, as in Figma. */
-  .plus-tag__avatar--agent {
-    clip-path: polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+  /* An icon in the avatar: 12, in the ink made for the fill. */
+  .plus-tag .plus-tag__avatar .plus-icon {
+    font-size: var(--icon-sm);
+    line-height: 1;
+    color: var(--plus-tag-avatar-ink);
   }
   /* While saving, the box stays and holds the spinner, with no fill. */
   .plus-tag__avatar--saving {
@@ -20341,14 +20353,16 @@
     display: none;
   }
   /*
-   * Initials: Google Sans Flex Medium 7. No text style is that small; 7 is
-   * the one size that fits two letters in the 16 disc, so it is the disc's size
-   * scaled, not a number of its own. The ink is the one made for the disc's fill.
+   * One letter at 10: no text style is that small, so it is the avatar's size
+   * scaled. A capital has nothing below its baseline, so it sits high in its
+   * line and is drawn that much lower. The ink is the one made for the fill.
    */
   .plus-tag__initials {
+    display: inline-flex;
     color: var(--plus-tag-avatar-ink);
     font-family: var(--type-family-heading);
-    font-size: calc(var(--icon-md) * 7 / 16);
+    font-size: calc(var(--image-xxs) * 10 / 16);
+    translate: 0 0.05em;
     font-weight: var(--type-weight-medium);
     line-height: 1;
     letter-spacing: 0;
@@ -20380,10 +20394,24 @@
     align-items: center;
     flex: none;
   }
-  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before,
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    scale: var(--plus-icon-fit, none);
+    letter-spacing: 0;
+  }
   .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
     letter-spacing: 0;
+  }
+  .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    translate: -50%;
+  }
+  .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.0625em * var(--plus-icon-fit, 1));
   }
   /* ------------------------------------------------------------ interactive */
   /* Selectable tag: the tag is the button. */
@@ -20478,7 +20506,7 @@
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   /* Round on a person tag, as its host is. */
-  .plus-tag--person .plus-tag__remove {
+  .plus-tag--circle .plus-tag__remove {
     border-radius: var(--radius-full);
   }
   /* Focus: a 2px Focus Ring 2px outside the ×, and no fill. */
@@ -20587,13 +20615,14 @@
     text-decoration: none;
   }
   /*
-   * A disabled avatar's fill and initials follow the tag's own. Saving keeps its
+   * A disabled avatar's fill, letter and icon follow the tag's own. Saving keeps its
    * clear ground, so the spinner never sits on a gray disc.
    */
   .plus-tag--disabled .plus-tag__avatar:not(.plus-tag__avatar--saving) {
     background-color: var(--ds-background-disabled);
   }
-  .plus-tag--disabled .plus-tag__initials {
+  .plus-tag--disabled .plus-tag__initials,
+  .plus-tag.plus-tag--disabled .plus-tag__avatar .plus-icon {
     color: var(--ds-text-disabled);
   }
   /* -------------------------------------------------------------- on images */

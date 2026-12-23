@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { AVATAR_SIZES, AVATAR_SHAPES } from '../Avatar';
+import { AVATAR_TYPE_LOOKS } from '../../../lib/avatarTypes';
 import DropdownMenu from '../../buttons/DropdownMenu';
 import { CustomItem } from '@/lib/menu';
 import '../Avatar/Avatar.scss';
@@ -17,7 +18,7 @@ export const AvatarGroup = ({
     children,
     max = 5,
     size = 32,
-    shape = 'circle',
+    shape,
     label,
     overflowLabel,
     className = '',
@@ -40,13 +41,17 @@ export const AvatarGroup = ({
         [hidden.map((child) => child.props.name || child.props.label || '').join('\n')],
     );
 
+    // `+n` takes the row's shape: square only when everyone on it is.
+    const shapeOf = ({ props }) => props.shape ?? AVATAR_TYPE_LOOKS[props.type ?? 'person']?.shape;
+    const overflowShape = shape ?? (members.every((child) => shapeOf(child) === 'square') ? 'square' : 'circle');
+
     const count = hidden.length;
     const text = overflowLabel ? overflowLabel(count) : `+${count}`;
 
     const toggle = (
         <button
             type="button"
-            className={`plus-avatar plus-avatar--${size} plus-avatar--${shape} plus-avatar--gray plus-avatar--overflow`}
+            className={`plus-avatar plus-avatar--${size} plus-avatar--${overflowShape} plus-avatar--gray plus-avatar--overflow`}
             aria-label={`${text}, ${count} more ${count === 1 ? 'person' : 'people'}`}
         >
             <span className="plus-avatar__initials">{text}</span>
@@ -62,7 +67,7 @@ export const AvatarGroup = ({
         >
             {shown.map((child) => (
                 <span className="plus-avatar-group__item" key={child.key}>
-                    {React.cloneElement(child, { size, shape })}
+                    {React.cloneElement(child, { size, ...(shape && { shape }) })}
                 </span>
             ))}
             {overflows && (
@@ -87,7 +92,7 @@ AvatarGroup.propTypes = {
     max: PropTypes.number,
     /** One size for the whole row; it overrides each avatar's own. */
     size: PropTypes.oneOf(AVATAR_SIZES),
-    /** One shape for the whole row. */
+    /** One shape for the whole row. Without it each avatar keeps its own type's shape. */
     shape: PropTypes.oneOf(AVATAR_SHAPES),
     /** Names the group for assistive technology: "Session attendees". */
     label: PropTypes.string,

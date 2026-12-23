@@ -1,17 +1,21 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Avatar as AvatarRoot, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
+import { AVATAR_TYPE_LOOKS, AVATAR_TYPES } from '../../../lib/avatarTypes';
 import Icon from '../Icon';
 import './Avatar.scss';
 
 /**
- * A person or an agent, as a picture, their initials or an icon.
+ * A person, an agent or a team, as a picture, their initials or an icon.
  *
  * One frame for every kind of face, so a list of people lines up whether or not
  * each has a photo. The picture shows once it loads; until then, or when it is
- * missing or fails, the initials stand in, then the icon, then a plain person glyph.
- * Circles are people; squares are teams and agents.
+ * missing or fails, the initials stand in, then the icon. `type` sets the shape and
+ * color together: a person is round and blue, an agent square and purple with a robot
+ * in place of initials, a team square and teal.
  */
+
+export { AVATAR_TYPES };
 
 /** 16 to 40 are the Media sizes; 96 and 128 are the profile sizes, set in `Avatar.scss`. */
 export const AVATAR_SIZES = [16, 24, 32, 40, 96, 128];
@@ -40,22 +44,24 @@ const renderIcon = (icon) => {
     return <Icon name={icon} />;
 };
 
-/** A person or an agent shown as a picture, initials or an icon. The picture shows once it loads; until then the initials do, then the icon, then a plain person glyph. */
+/** A person, an agent or a team shown as a picture, initials or an icon, in the one shape and color its type has. The picture shows once it loads; until then the initials do, then the icon. */
 export const Avatar = ({
     src,
     name,
     initials,
     icon,
+    type = 'person',
     size = 32,
-    shape = 'circle',
-    color = 'blue',
+    shape,
+    color,
     status,
     label,
     className = '',
     ...rest
 }) => {
-    // Too small to read two letters: the 16 and 20 avatars keep one.
-    const letters = initials ?? initialsOf(name, size <= 20 ? 1 : 2);
+    const look = AVATAR_TYPE_LOOKS[type] ?? AVATAR_TYPE_LOOKS.person;
+    // An agent is a robot, not letters. Too small to read two letters: the 16 avatar keeps one.
+    const letters = initials ?? (type === 'agent' ? '' : initialsOf(name, size <= 20 ? 1 : 2));
 
     // Decorative beside a name; one image with a name when it stands alone. The
     // status is said in the name too, since a dot's color says nothing to a
@@ -69,8 +75,8 @@ export const Avatar = ({
     const classes = ({ loadingStatus }) => [
         'plus-avatar',
         `plus-avatar--${size}`,
-        `plus-avatar--${shape}`,
-        loadingStatus === 'loaded' ? 'plus-avatar--photo' : `plus-avatar--${color}`,
+        `plus-avatar--${shape ?? look.shape}`,
+        loadingStatus === 'loaded' ? 'plus-avatar--photo' : `plus-avatar--${color ?? look.color}`,
         className,
     ].filter(Boolean).join(' ');
 
@@ -78,7 +84,7 @@ export const Avatar = ({
         <AvatarRoot className={classes} {...a11y} {...rest}>
             {src && <AvatarImage className="plus-avatar__image" src={src} alt="" />}
             <AvatarFallback className={letters ? 'plus-avatar__initials' : 'plus-avatar__icon'}>
-                {letters || renderIcon(icon ?? 'user')}
+                {letters || renderIcon(icon ?? look.icon)}
             </AvatarFallback>
             {status && <span className={`plus-avatar__status plus-avatar__status--${status}`} data-status={status} />}
         </AvatarRoot>
@@ -88,17 +94,19 @@ export const Avatar = ({
 Avatar.propTypes = {
     /** The picture's URL. While it loads, and if it is missing or fails, the initials show. */
     src: PropTypes.string,
-    /** The person's or agent's name. Gives the initials and, unless `label` is set, the accessible name. */
+    /** The person's, agent's or team's name. Gives the initials (an agent has none) and, unless `label` is set, the accessible name. */
     name: PropTypes.string,
     /** Overrides the initials taken from `name`. */
     initials: PropTypes.string,
-    /** The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to `user`. */
+    /** The fallback when there is no picture and no initials: a Font Awesome Free name (`robot`), a class list, or a node. Defaults to the type's own: `user`, `robot` or `user-group`. */
     icon: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
+    /** Who it stands for. Sets the shape and color together: a `person` is round and blue, an `agent` square and purple, a `team` square and teal. */
+    type: PropTypes.oneOf(AVATAR_TYPES),
     /** 16 to 40 follow the Media sizes; 96 and 128 are for profiles. */
     size: PropTypes.oneOf(AVATAR_SIZES),
-    /** `circle` for a person, `square` for a team or an agent. */
+    /** Overrides the type's shape. Leave it out for a person, an agent or a team. */
     shape: PropTypes.oneOf(AVATAR_SHAPES),
-    /** The ground of the initials and icon, from the Tag color set. A picture covers it. */
+    /** Overrides the type's color, the ground of the initials and icon, from the Tag color set. Leave it out for a person, an agent or a team. */
     color: PropTypes.oneOf(AVATAR_COLORS),
     /** A presence dot at the bottom right. It is said in the accessible name. */
     status: PropTypes.oneOf(AVATAR_STATUSES),

@@ -9,7 +9,7 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Avatar](Avatar/index.md)** — Use `Avatar` for a person's or an agent's profile picture, initials or icon wherever they are named in a row, a thread or a list of attendees. Circles represent people; squares represent teams and agents.
+- **[Avatar](Avatar/index.md)** — Use `Avatar` for a person's, an agent's or a team's picture, initials or icon wherever they are named in a row, a thread or a list of attendees. Set `type` to `agent` or `team` for those; a person is the default.
   - For a short set of people that would crowd a line, use `AvatarGroup`.
   - For a school or tool or lesson in a square frame, use `Tile`.
   - For a workflow state or condition beside a name, use `StatusTag`.
@@ -46,7 +46,7 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [Avatar](Avatar/index.md) | 10 | ✅ | ✅ | ✅ |
+| [Avatar](Avatar/index.md) | 11 | ✅ | ✅ | ✅ |
 | [AvatarGroup](AvatarGroup/index.md) | 7 | ✅ | ✅ | ✅ |
 | [Icon](Icon/index.md) | 7 | ✅ | ✅ | ✅ |
 | [Illustration](Illustration/index.md) | 5 | ✅ | ✅ | ✅ |
