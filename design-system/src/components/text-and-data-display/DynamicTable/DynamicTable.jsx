@@ -241,17 +241,21 @@ const DynamicTable = ({
     const askedSelection = selectionControlled ? selectedProp : ownSelection;
     const bodyState = deriveState(state, isLoading, rows.length);
     const isWaiting = isLoading || bodyState === 'loading' || bodyState === 'refreshing';
+    // A message in place of the rows hides any that are still passed in, so none of them can be selected or acted on.
+    const isEmptyState = bodyState === 'empty' || bodyState === 'no results';
+    const showsBodyMessage = bodyState === 'loading' || bodyState === 'error';
+    const showsMessage = isEmptyState || showsBodyMessage;
     // A key counts only while its row is in the table. One page of a server's rows can't say which others exist.
-    const presentKeys = serverPaged ? null : new Set(sorted.map(rowKey));
+    const presentKeys = serverPaged ? null : new Set(showsMessage ? [] : sorted.map(rowKey));
     // While every row is on its way the bar keeps the rows it last had, and its actions wait.
-    const awaitsAllRows = isWaiting && rows.length === 0;
+    const awaitsAllRows = isWaiting && (rows.length === 0 || showsMessage);
     const lastPresentKeys = useRef(null);
     const countedKeys = awaitsAllRows ? lastPresentKeys.current ?? presentKeys : presentKeys;
     const isCounted = (key) => !countedKeys || countedKeys.has(key);
     const selected = askedSelection.filter(isCounted);
     const selectedSet = new Set(selected);
     const isSelected = (key) => selectedSet.has(key);
-    const visibleKeys = visible.map((row, index) => rowKey(row, start + index));
+    const visibleKeys = showsMessage ? [] : visible.map((row, index) => rowKey(row, start + index));
     const selectedOnPage = visibleKeys.filter(isSelected).length;
     const allOnPage = visibleKeys.length > 0 && selectedOnPage === visibleKeys.length;
 
@@ -349,9 +353,6 @@ const DynamicTable = ({
 
     const highlighted = [].concat(highlightedRowIndex ?? []);
 
-    const isEmptyState = bodyState === 'empty' || bodyState === 'no results';
-    const showsBodyMessage = bodyState === 'loading' || bodyState === 'error';
-    const showsMessage = isEmptyState || showsBodyMessage;
 
     const toEmptyState = (view, fallback) => {
         const content = view ?? fallback;

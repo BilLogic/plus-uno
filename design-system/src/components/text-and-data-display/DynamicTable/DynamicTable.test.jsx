@@ -796,6 +796,42 @@ describe('DynamicTable keyboard and selection', () => {
             expect(selectAll()).toHaveAttribute('aria-disabled', 'true');
         });
 
+        it('a failed page that still has its old rows never selects or acts on them', () => {
+            const onSelectionChange = vi.fn();
+            const props = { defaultSelectedRowKeys: ['Lena Park'], onSelectionChange };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, state: 'error' }));
+            expect(count()).toBeUndefined();
+            expect(screen.queryByRole('button', { name: 'Message' })).toBeNull();
+            expect(onSelectionChange).toHaveBeenLastCalledWith([], expect.anything());
+            expect(selectAll()).toHaveAttribute('aria-disabled', 'true');
+            fireEvent.click(selectAll());
+            expect(count()).toBeUndefined();
+            rerender(table(props));
+            expect(count()).toBe('1 selected');
+        });
+
+        it('a failed server page that still has its old rows only clears', () => {
+            const onSelectionChange = vi.fn();
+            render(table({ defaultSelectedRowKeys: ['Elsewhere'], onSelectionChange, rowsPerPage: 2, totalRows: 5, rows: rows.slice(0, 2), state: 'error' }));
+            expect(count()).toBe('1 selected');
+            fireEvent.click(selectAll());
+            expect(count()).toBeUndefined();
+            expect(onSelectionChange).toHaveBeenLastCalledWith([], expect.anything());
+        });
+
+        it('old rows hidden while the table loads wait too', () => {
+            const act = vi.fn();
+            const props = { defaultSelectedRowKeys: ['Lena Park'], bulkActions: [{ label: 'Message', onClick: act }] };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, state: 'loading' }));
+            expect(count()).toBe('1 selected');
+            fireEvent.click(screen.getByRole('button', { name: 'Message' }));
+            fireEvent.click(selectAll());
+            expect(act).not.toHaveBeenCalled();
+            expect(count()).toBe('1 selected');
+        });
+
         it('Select all takes no press on a failed page with nothing selected', () => {
             render(table({ rowsPerPage: 2, totalRows: 5, rows: [], state: 'error' }));
             expect(selectAll()).toHaveAttribute('aria-disabled', 'true');

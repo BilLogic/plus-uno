@@ -125,9 +125,10 @@ as a card. On the bare page, keep the default separated look.
   `aria-disabled="true"` so people can discover the item, and a press never
   opens it, so the reason can't go in its body. Say why in the `summary` or in
   text beside the item.
-- **Name an accordion for assistive technology.** Pass `aria-label` or
-  `aria-labelledby` on `Accordion` when a section heading does not already
-  name it.
+- **Name an accordion that holds more than one item.** Pass `label`, and it
+  becomes a named group, so a screen reader and an agent hear one name for its
+  items. Where a heading sits right above, pass `aria-labelledby` with the
+  heading's id instead.
 - **A closed body is out of reach.** It is hidden, skipped by Tab and not read,
   though what was typed in it is kept.
 - **Focus stays on the header after a toggle.** Opening an item does not move
@@ -194,6 +195,7 @@ Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · 
 | `flush` | bool | `false` | Grouped look without the outer border, for an accordion inside a card or panel |
 | `multiple` | bool | `false` | Allow multiple items to be open simultaneously |
 | `onValueChange` | func | — | Callback `(value, details)` when open items change |
+| `label` | string | — | What the accordion is called: it becomes a named group, so a screen reader and an agent hear one name for its items. Pass it where more than one item sits together. Where a heading sits right above, pass `aria-labelledby` with the heading's id instead, so the name is the heading's own text. |
 | `className` | string | `''` | Additional CSS classes |
 | `id` | string | — | HTML ID attribute |
 
