@@ -199,6 +199,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Forms and inputs | Calendar | `--calendar-cell-sm` |  |
 | Forms and inputs | Checkbox | `--choice-control-size` |  |
 | Forms and inputs | Checkbox | `--checkbox-control-size` |  |
+| Forms and inputs | Radio | `--choice-dot-size` |  |
 | Forms and inputs | Choice tile | `--choice-tile-width` |  |
 | Forms and inputs | File item | `--file-item-height` |  |
 | Forms and inputs | Radio | `--radio-control-size` |  |
@@ -206,6 +207,8 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Forms and inputs | Radio | `--radio-control-size-14` | RadioGroup size 14 |
 | Forms and inputs | Choice grid | `--choice-grid-control-size-10` | ChoiceGrid size 12 |
 | Forms and inputs | Choice grid | `--choice-grid-control-size-12` | ChoiceGrid size 14 and 16 |
+| Forms and inputs | Choice grid | `--choice-grid-dot-size-10` | in the 10 circle |
+| Forms and inputs | Choice grid | `--choice-grid-dot-size-12` | in the 12 circle |
 | Forms and inputs | Range | `--range-dot-size-8` | Range size 8 |
 | Forms and inputs | Range | `--range-dot-size-12` | Range size 12 |
 | Forms and inputs | Range | `--range-dot-size-16` | Range size 16 |
@@ -227,7 +230,6 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Forms and inputs | Option menu | `--option-menu-width` |  |
 | Forms and inputs | Option row | `--option-row-indent-step` |  |
 | Forms and inputs | Option row | `--option-row-control-gap` |  |
-| Forms and inputs | Option row | `--option-row-dot-size` |  |
 | Forms and inputs | Field | `--field-gap` |  |
 | Forms and inputs | Radio group | `--radio-group-inline-gap` |  |
 | Forms and inputs | Rating | `--rating-gap` |  |
@@ -240,7 +242,6 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Forms and inputs | Color picker | `--picker-track-height` |  |
 | Forms and inputs | Color picker | `--picker-chip-radius` |  |
 | Forms and inputs | Color picker | `--picker-thumb-size` |  |
-| Forms and inputs | Select | `--select-check-size` | the OptionRow check mark (14), as Radio keeps its own 14 |
 | Images and icons | Image cropper | `--cropper-edge` |  |
 | Images and icons | Image cropper | `--cropper-frame-pad` |  |
 | Images and icons | Image cropper | `--cropper-handle-radius` |  |

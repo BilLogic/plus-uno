@@ -1,0 +1,181 @@
+// The checkbox and radio mark, drawn once: a form's control, a menu's row, a
+// grid's cell and a table's checkbox all include this, and none keeps its own.
+//
+// A box is a thin edge on the input fill; selected, it takes the selected fill
+// with a stroked check, or a dash when mixed. A circle is the same edge; selected,
+// it is open: a ring and a dot in the selected color, with the ground between them.
+//
+//     .plus-x-mark {
+//         @include choice-mark(circle, $selected: '.is-checked', $disabled: '.is-disabled &');
+//     }
+//
+// `$ink` is where the check, dash or dot is drawn: the mark's own `::before`, or
+// an element inside it (` .plus-x-indicator`, with the space).
+//
+// A part that draws its marks at another size sets `--plus-choice-mark-size` and
+// `--plus-choice-mark-dot` around them. Both are even, so the ring, the gap and the
+// dot are whole pixels and the dot is in the middle.
+@use 'sass:map';
+@use './state' as *;
+
+// The check and the dash, on the 16 box: one 1.5 stroke with round ends, and the
+// same width. Each is a mask, so its color is a token.
+@function -stroke($path) {
+    @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='#{$path}'/%3E%3C/svg%3E");
+}
+
+$check: -stroke('M4 8.3l2.8 2.8 5.2-6.1');
+$dash: -stroke('M4 8h8');
+
+@mixin choice-mark($shape, $selected, $disabled, $mixed: null, $ink: '::before') {
+    $circle: $shape == circle;
+    $on: if($mixed, ':is(#{$selected}, #{$mixed})', $selected);
+
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: var(--plus-choice-mark-size, var(--choice-control-size));
+    height: var(--plus-choice-mark-size, var(--choice-control-size));
+    min-width: var(--plus-choice-mark-size, var(--choice-control-size));
+    min-height: var(--plus-choice-mark-size, var(--choice-control-size));
+    border: var(--border-width-default) solid var(--ds-border-input);
+    border-radius: if($circle, var(--radius-full), var(--radius-md));
+    background-color: var(--ds-background-input);
+    print-color-adjust: exact;
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+
+    // `:where()` leaves the part free to say how its ink moves.
+    :where(&)#{$ink} {
+        @if $ink == '::before' {
+            content: '';
+        }
+
+        position: absolute;
+        transform: scale(0);
+
+        @if $circle {
+            inset: 0;
+            margin: auto;
+            width: var(--plus-choice-mark-dot, var(--choice-dot-size));
+            height: var(--plus-choice-mark-dot, var(--choice-dot-size));
+            border-radius: var(--radius-full);
+            background-color: var(--ds-background-selected-bold);
+        } @else {
+            // Over the edge too, so the check keeps its place on the whole box.
+            inset: calc(-1 * var(--border-width-default));
+            background-color: var(--ds-icon-inverse);
+            mask: $check center / 100% 100% no-repeat;
+        }
+    }
+
+    &#{$on} {
+        border-color: var(--ds-border-selected);
+        background-color: if($circle, transparent, var(--ds-background-selected-bold));
+    }
+
+    &#{$on}#{$ink} {
+        transform: none;
+    }
+
+    @if $mixed {
+        &#{$mixed}#{$ink} {
+            mask-image: $dash;
+        }
+    }
+
+    #{$disabled} {
+        border-color: var(--ds-border-disabled);
+        background-color: var(--ds-background-disabled);
+    }
+
+    #{$disabled}#{$ink} {
+        background-color: var(--ds-icon-disabled);
+    }
+
+    // Forced colors repaint every fill, which would leave a selected mark looking
+    // like an empty one. The system's own colors are kept.
+    @media (forced-colors: active) {
+        &#{$on} {
+            border-color: Highlight;
+            background-color: if($circle, Canvas, Highlight);
+        }
+
+        &#{$ink} {
+            background-color: if($circle, Highlight, HighlightText);
+        }
+
+        #{$disabled} {
+            border-color: GrayText;
+            background-color: Canvas;
+        }
+
+        #{$disabled}#{$ink} {
+            background-color: GrayText;
+        }
+    }
+}
+
+// The same mark as a control of its own (Checkbox, Radio): it also answers the
+// pointer and the keyboard, and says when it is invalid or read-only. `$ink` is
+// the element ui-sdk keeps inside the control.
+@mixin choice-mark-control($shape, $ink, $mixed: null) {
+    $circle: $shape == circle;
+    $on: if($mixed, ':is([data-checked], #{$mixed})', '[data-checked]');
+    $live: ':not([data-disabled]):not([data-readonly])';
+    // There is no hovered border role, so the edge takes the fill's hovered step.
+    $edge-hovered: (border-color: var(--ds-background-selected-bold-hovered));
+    $fill-hovered: (background-color: var(--ds-background-selected-bold-hovered));
+
+    @include choice-mark($shape, $selected: '[data-checked]', $disabled: '&[data-disabled]', $mixed: $mixed, $ink: $ink);
+
+    padding: 0;
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
+
+    // The focus ring is 2 wide and 2 off the mark, and the mark under it stays as
+    // it was: an edge in the ring's color would read as a second ring.
+    @include plus-state(
+        $states: (
+            disabled: (cursor: not-allowed),
+        ),
+        $disabled-selector: '&[data-disabled]'
+    );
+
+    // Read-only: the neutral fill wherever the inside of the mark shows.
+    &[data-readonly]#{if($circle, '', ':not(#{$on})')} {
+        background-color: var(--ds-background-neutral);
+    }
+
+    // Only an unselected mark shows that it is invalid.
+    &[aria-invalid='true']:not(#{$on}):not([data-disabled]) {
+        border-color: var(--ds-border-danger);
+    }
+
+    // In forced colors a pointed-at mark keeps the system's colors.
+    @media not (forced-colors: active) {
+        @include plus-state(
+            $states: (hovered: (border-color: var(--ds-border-brand), background-color: var(--ds-background-input-hovered))),
+            $ring: false,
+            $hovered-selector: '&:hover:not(#{$on})#{$live}'
+        );
+        @include plus-state(
+            $states: (hovered: (border-color: var(--ds-border-danger))),
+            $ring: false,
+            $hovered-selector: '&[aria-invalid=true]:hover:not(#{$on})#{$live}'
+        );
+        @include plus-state(
+            $states: (hovered: if($circle, $edge-hovered, map.merge($edge-hovered, $fill-hovered))),
+            $ring: false,
+            $hovered-selector: '&#{$on}:hover#{$live}'
+        );
+
+        @if $circle {
+            @include plus-state(
+                $states: (hovered: $fill-hovered),
+                $ring: false,
+                $hovered-selector: '&#{$on}:hover#{$live}#{$ink}'
+            );
+        }
+    }
+}

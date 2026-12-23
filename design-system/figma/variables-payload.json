@@ -752,6 +752,13 @@
           }
         },
         {
+          "name": "Choice/dot-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--choice-dot-size)"
+          }
+        },
+        {
           "name": "Choice/tile-width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -798,6 +805,20 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--choice-grid-control-size-12)"
+          }
+        },
+        {
+          "name": "Choice/grid-dot-size-10",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--choice-grid-dot-size-10)"
+          }
+        },
+        {
+          "name": "Choice/grid-dot-size-12",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--choice-grid-dot-size-12)"
           }
         },
         {
@@ -945,13 +966,6 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--option-row-control-gap)"
-          }
-        },
-        {
-          "name": "Option/row-dot-size",
-          "resolvedType": "FLOAT",
-          "codeSyntax": {
-            "WEB": "var(--option-row-dot-size)"
           }
         },
         {

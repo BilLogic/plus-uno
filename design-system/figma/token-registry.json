@@ -501,7 +501,6 @@
       "Menu/group-min-width": "var(--menu-group-min-width)",
       "Option/menu-width": "var(--option-menu-width)",
       "Option/row-control-gap": "var(--option-row-control-gap)",
-      "Option/row-dot-size": "var(--option-row-dot-size)",
       "Option/row-indent-step": "var(--option-row-indent-step)",
       "Page header/gap": "var(--page-header-gap)",
       "Page header/stack": "var(--page-header-stack)",
@@ -535,7 +534,6 @@
       "Rich text editor/max-width": "var(--rich-text-editor-max-width)",
       "Scroll/bar-max-height": "var(--scroll-bar-max-height)",
       "Scroll/bar-size": "var(--scroll-bar-size)",
-      "Select/check-size": "var(--select-check-size)",
       "Setting row/end-min-height": "var(--setting-row-end-min-height)",
       "Setting row/pad-y": "var(--setting-row-pad-y)",
       "Setting row/select-min-width": "var(--setting-row-select-min-width)",
@@ -1534,11 +1532,11 @@
     }
   },
   "validation": {
-    "scssTokenCount": 1274,
+    "scssTokenCount": 1275,
     "unknownTokens": [],
     "figmaVariableCoverage": {
       "total": 1406,
-      "resolved": 1324,
+      "resolved": 1322,
       "percent": 94,
       "skippedCollections": [],
       "unresolved": [
@@ -1619,6 +1617,22 @@
           "figmaVariable": "Dialog/stack-sm",
           "tried": [
             "--dialog-stack-sm"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Option/row-dot-size",
+          "tried": [
+            "--option-row-dot-size"
+          ],
+          "reason": "code syntax names a token the code does not have"
+        },
+        {
+          "collection": "spacing / components",
+          "figmaVariable": "Select/check-size",
+          "tried": [
+            "--select-check-size"
           ],
           "reason": "code syntax names a token the code does not have"
         }

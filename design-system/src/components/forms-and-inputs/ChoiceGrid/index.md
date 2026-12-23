@@ -124,7 +124,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorP
 | Hovered | As the Radio or Checkbox in the cell: the input hovered fill and a brand edge. |
 | Pressed | No step of its own. The hovered look holds while the pointer is down. |
 | Focused | As the control in the cell: a 2px ring in `--ds-border-focused`. |
-| Selected | As the control in the cell: the selected bold fill. |
+| Selected | As the control in the cell: a Checkbox fills and shows its check, and a Radio shows its ring and dot. |
 | Read-only | Full contrast, cells stay in the tab order with `aria-readonly`; changes are ignored. |
 | Disabled | Cells take the disabled fill and edge and leave the tab order; header text uses a solid muted token, not opacity. |
 | Invalid | Not drawn by the grid. Put the message above it and mark the question there. |
@@ -137,7 +137,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ColorP
 | Padding | `--pad-y-md` and `--pad-x-md` on headers, labels and cells. |
 | Corner | `--table-radius`. |
 | Text | `--ds-text`, body default, or the label font `size` picks. |
-| Control | `--checkbox-control-size`, or `--choice-grid-control-size-10` and `-12` through `size`. |
+| Control | `--checkbox-control-size`, or `--choice-grid-control-size-10` and `-12` through `size`. A selected Radio’s dot is `--choice-dot-size`, or `--choice-grid-dot-size-10` and `-12` to match. |
 
 ## Content guidelines
 
@@ -181,7 +181,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--checkbox-control-size` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-3xl` · `--pad-x-md` · `--pad-y-md` · `--table-fill-cell-min-width` · `--table-radius`
+`--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--choice-grid-dot-size-10` · `--choice-grid-dot-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-3xl` · `--pad-x-md` · `--pad-y-md` · `--table-fill-cell-min-width` · `--table-radius`
 
 From `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.scss`. Override these through the token layer, never with a literal.
 
