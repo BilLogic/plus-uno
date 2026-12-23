@@ -22,6 +22,7 @@
  */
 
 .plus-segmented-control {
+    print-color-adjust: exact;
     --_sc-height: var(--control-md);
     --_sc-radius: var(--radius-control-md);
     --_sc-pad-x: var(--pad-x-md);

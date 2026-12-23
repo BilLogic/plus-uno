@@ -69,10 +69,15 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--ds-text);
 
+    // The value takes the box's text color, disabled included; only the
+    // placeholder has one of its own.
     &.plus-select-placeholder {
         color: var(--ds-text-subtlest);
+
+        .plus-field--disabled & {
+            color: var(--ds-text-disabled);
+        }
     }
 }
 

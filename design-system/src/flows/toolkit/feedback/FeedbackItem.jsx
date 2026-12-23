@@ -45,6 +45,7 @@ const Meter = ({ meter, kind }) => {
                             blockSize: 'var(--stack-lg)',
                             borderRadius: 'var(--radius-full)',
                             background: index < meter.filled ? fill : 'var(--ds-background-neutral)',
+                            printColorAdjust: 'exact',
                         }}
                     />
                 ))}
