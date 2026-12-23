@@ -15,8 +15,8 @@ import { agentViewEntry, agentViewSlug, propsTableOf } from './lib/component-tab
 /**
  * Every generated agent file, through ONE raw glob (ADR-040), so no MDX page
  * carries agent text and the tab cannot show anything but the committed bytes.
- * Lazy: each file is its own chunk, fetched when its Harness opens, so the
- * docs bundle does not carry a hundred files to show one.
+ * Lazy: each file is its own chunk, fetched when a page's Code tab, Harness tab or
+ * "Show all props" opens, so the docs bundle does not carry a hundred files to show one.
  *
  * The patterns match what `npm run generate:component-docs` writes: nested
  * components' `index.md`, flat components' `<Name>.md` (the group index is
@@ -85,7 +85,7 @@ const PROPS_MARKDOWN = { overrides: { table: PropsTable } };
  * The stories file a resolved story or meta came from. Storybook records it as
  * the meta's `parameters.fileName`.
  */
-const importPathOf = (resolved) =>
+export const importPathOf = (resolved) =>
   resolved?.csfFile?.meta?.parameters?.fileName ??
   resolved?.preparedMeta?.parameters?.fileName ??
   resolved?.story?.parameters?.fileName;

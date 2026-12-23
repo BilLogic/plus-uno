@@ -28,7 +28,7 @@ export const exampleSlug = (text) => (typeof text === 'string'
     : undefined);
 
 /** Whether authored content holds the section, read from its elements: a closed tab has no document to search. */
-function holdsSection(node, id) {
+export function holdsSection(node, id) {
     return React.Children.toArray(node).some((child) => React.isValidElement(child)
         && (child.props.id === id
             || (typeof child.type !== 'string' && exampleSlug(child.props.title) === id)
@@ -38,21 +38,41 @@ function holdsSection(node, id) {
 /** The key of the authored tab that holds the section, or undefined. */
 export const tabHolding = (authored, id) => Object.keys(authored).find((key) => holdsSection(authored[key], id));
 
+/**
+ * The section and the tab one address names. Storybook moves the query behind the hash
+ * when a page loads, so `&tab=plus-usage#rules` comes back as `#rules&tab=plus-usage`:
+ * both forms are read, and what follows the first `&` is never part of a section's id.
+ *
+ * @param {{ search: string, hash: string }} location
+ * @returns {{ section: string | null, tab: string | null }}
+ */
+export function readAddress({ search, hash }) {
+    const [section, ...moved] = hash.slice(1).split('&');
+    const tab = new URLSearchParams(search).get('tab') ?? new URLSearchParams(moved.join('&')).get('tab');
+    try {
+        return { section: decodeURIComponent(section) || null, tab };
+    } catch {
+        return { section: null, tab }; // a malformed escape
+    }
+}
+
 /** The section an address names, or null. The manager's address comes first: links write it there. */
 export function sectionInAddress(win = window) {
     const read = (from) => {
         try {
-            return decodeURIComponent(from.location.hash.slice(1)) || null;
+            return readAddress(from.location).section;
         } catch {
-            return null; // another origin, or a malformed escape
+            return null; // another origin
         }
     };
     return read(win.parent) ?? read(win);
 }
 
-/** How long a page may take to draw a section, then to stop moving under it. */
+/** How long a page may take to draw a section, then to stop moving under it, counted while it is on screen. */
 const FIND_MS = 5000;
 const SETTLE_MS = 2500;
+/** The most one frame counts for: a browser stops the frames of a background tab, and that wait is not the page's. */
+const FRAME_MS = 100;
 const READER_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
 
 /**
@@ -65,22 +85,27 @@ const READER_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
  * @returns {() => void} stops it
  */
 export function landOnSection(id, { win = window, settle = (section) => section.scrollIntoView({ block: 'start' }) } = {}) {
-    const started = Date.now();
-    let found = 0;
+    let last = performance.now();
+    let waited = 0;
+    let found = false;
     let frame = 0;
     const stop = () => {
         win.cancelAnimationFrame(frame);
         for (const type of READER_EVENTS) win.removeEventListener(type, stop, true);
     };
     const step = () => {
+        const now = performance.now();
+        waited += Math.min(now - last, FRAME_MS);
+        last = now;
         const section = win.document.getElementById(id);
         if (section) {
-            found ||= Date.now();
+            if (!found) waited = 0;
+            found = true;
             settle(section);
         } else {
             openSection(id);
         }
-        if (Date.now() - (found || started) < (found ? SETTLE_MS : FIND_MS)) frame = win.requestAnimationFrame(step);
+        if (waited < (found ? SETTLE_MS : FIND_MS)) frame = win.requestAnimationFrame(step);
         else stop();
     };
     for (const type of READER_EVENTS) win.addEventListener(type, stop, true);

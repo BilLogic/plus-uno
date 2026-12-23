@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DocsTab, DocsTabs } from './docs-tabs.jsx';
-import { landOnSection } from './lib/section-links.js';
+import { landOnSection, sectionInAddress } from './lib/section-links.js';
 
 const meta = vi.hoisted(() => ({ current: {} }));
 
@@ -134,5 +134,46 @@ describe('DocsTabs', () => {
         await waitFor(() => expect(Element.prototype.scrollIntoView.mock.contexts[0]).toBe(document.getElementById('keep-the-title-short')));
         expect(tabParam()).toBeTruthy();
         stop();
+    });
+
+    describe('an address with a tab and a section', () => {
+        const withSections = () => (
+            <DocsTabs of={{}}>
+                <DocsTab tab="examples"><h2 id="types">Types</h2></DocsTab>
+                <DocsTab tab="usage"><h2 id="best-practices">Best practices</h2></DocsTab>
+            </DocsTabs>
+        );
+        const base = '?path=/docs/components-containers-modal--docs';
+
+        // Storybook moves the query after the hash when a page loads.
+        it.each([`${base}&tab=plus-usage#best-practices`, `${base}#best-practices&tab=plus-usage`])('opens the tab and names the section on a fresh load: %s', (address) => {
+            window.history.replaceState(null, '', address);
+            render(withSections());
+            expect(tab('Usage')).toHaveAttribute('aria-selected', 'true');
+            expect(sectionInAddress()).toBe('best-practices');
+        });
+
+        it('drops the section when the new tab does not hold it, so a reload stays on the tab', async () => {
+            const user = userEvent.setup();
+            window.history.replaceState(null, '', `${base}#best-practices&tab=plus-usage`);
+            const { unmount } = render(withSections());
+            await user.click(tab('Code'));
+            expect(window.location.search).toBe(`${base}&tab=plus-code`);
+            expect(window.location.hash).toBe('');
+            unmount();
+
+            render(withSections());
+            expect(tab('Code')).toHaveAttribute('aria-selected', 'true');
+            expect(sectionInAddress()).toBeNull();
+        });
+
+        it('keeps the section when a link to it opens its tab', async () => {
+            window.history.replaceState(null, '', `${base}#best-practices`);
+            render(withSections());
+            const stop = landOnSection('best-practices');
+            await waitFor(() => expect(tab('Usage')).toHaveAttribute('aria-selected', 'true'));
+            expect(window.location.hash).toBe('#best-practices');
+            stop();
+        });
     });
 });

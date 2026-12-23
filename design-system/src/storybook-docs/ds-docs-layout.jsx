@@ -167,9 +167,9 @@ export function DocsTable({ children, className = '' }) {
  * Figma: specs and tokens. GitHub: full source tree, history, and PR context — unlike the Overview code snippet,
  * which is usually a curated web-app/JSP-style excerpt, not the whole React implementation.
  *
- * @param {boolean} [props.isCodeOnly] - says there is no Figma counterpart, for a page that would otherwise only lack the link
+ * @param {string} [props.codeOnly] - what the page is about ("chart"), when Figma has no version of it: says so where the Figma link would be missed
  */
-export function ResourcesBlock({ figmaLink, githubLink, isCodeOnly }) {
+export function ResourcesBlock({ figmaLink, githubLink, codeOnly }) {
     if (!figmaLink && !githubLink) return null;
     return (
         <div className="sb-ds-resources sb-docs-section">
@@ -190,7 +190,7 @@ export function ResourcesBlock({ figmaLink, githubLink, isCodeOnly }) {
                     />
                 )}
             </div>
-            {isCodeOnly ? <p>Code only: the Figma library has no version of this chart.</p> : null}
+            {codeOnly ? <p>Code only: the Figma library has no version of this {codeOnly}.</p> : null}
         </div>
     );
 }

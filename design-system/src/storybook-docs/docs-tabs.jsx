@@ -33,8 +33,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArgTypes, Markdown, useOf } from '@storybook/addon-docs/blocks';
 
 import { Button, CodeBlock, LinkButton, Tabs } from '@/components';
-import { AGENT_VIEW_MARKDOWN, GeneratedProps, useAgentEntry, useAgentText } from './generated-props.jsx';
-import { onOpenSection, tabHolding } from './lib/section-links.js';
+import { AGENT_VIEW_MARKDOWN, GeneratedProps, importPathOf, useAgentEntry, useAgentText } from './generated-props.jsx';
+import { holdsSection, onOpenSection, readAddress, tabHolding } from './lib/section-links.js';
 import {
   TABS,
   agentViewMarkdown,
@@ -67,7 +67,7 @@ function tabWindow() {
 /** @returns {string | null} The `tab` query value, or null when absent or unreadable. */
 function readTabParam(win) {
   try {
-    return new URLSearchParams(win.location.search).get('tab');
+    return readAddress(win.location).tab;
   } catch {
     return null;
   }
@@ -77,8 +77,13 @@ function readTabParam(win) {
  * `replaceState`, not `pushState`: switching tabs is not a navigation, and
  * stacking history entries would make Back walk the tabs instead of leaving the
  * page. Failing to write the URL must never break the page, hence the catch.
+ *
+ * The section stays in the address only when the new tab holds it. Left behind,
+ * it would send a reload back to the tab it is on.
+ *
+ * @param {(section: string) => boolean} holds
  */
-function writeTabParam(win, id) {
+function writeTabParam(win, id, holds) {
   try {
     // Edited as TEXT, not through `URLSearchParams`. Storybook writes
     // `?path=/docs/components-buttons-button--docs` with the slashes unencoded;
@@ -91,7 +96,9 @@ function writeTabParam(win, id) {
       .filter((pair) => pair && !/^tab=/.test(pair));
     if (id) pairs.push(`tab=${id}`);
     const query = pairs.length ? `?${pairs.join('&')}` : '';
-    win.history.replaceState(null, '', `${win.location.pathname}${query}${win.location.hash}`);
+    const { section } = readAddress(win.location);
+    const hash = section && holds(section) ? `#${win.location.hash.slice(1).split('&')[0]}` : '';
+    win.history.replaceState(null, '', `${win.location.pathname}${query}${hash}`);
   } catch {
     // A read-only or cross-origin location: the tab still switches, it just
     // cannot be linked to.
@@ -272,7 +279,7 @@ export function DocsTabs({ of, examplesTitle, children }) {
    * Storybook records the stories file as the meta's `parameters.fileName`.
    * No file, no Harness tab.
    */
-  const importPath = resolved?.csfFile?.meta?.parameters?.fileName ?? resolved?.preparedMeta?.parameters?.fileName;
+  const importPath = importPathOf(resolved);
   const agentEntry = useAgentEntry(resolved);
   const part = partOf({ importPath }, agentEntry);
 
@@ -335,21 +342,23 @@ export function DocsTabs({ of, examplesTitle, children }) {
       const tab = present.find((entry) => entry.key === key);
       if (!tab) return;
       setActive(key);
-      writeTabParam(win, tab.id);
+      writeTabParam(win, tab.id, (section) => holdsSection(authored[key], section));
     },
-    [present, win],
+    [authored, present, win],
   );
 
   // A link to a section in a closed tab opens that tab.
   useEffect(
     () =>
       onOpenSection((id) => {
+        // The Harness repeats Usage's sections under the same ids, once its file has loaded.
+        if (active === 'agent' && !document.querySelector('.sb-ds-agent-view__rendered')) return false;
         const key = tabHolding(authored, id);
         if (!key || !present.some((tab) => tab.key === key)) return false;
         select(key);
         return true;
       }),
-    [authored, present, select],
+    [active, authored, present, select],
   );
 
   if (present.length <= 1) return <>{authored.examples ?? null}</>;
