@@ -93,6 +93,15 @@
 					"deprecated": null
 				},
 				{
+					"name": "label",
+					"type": "string",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "What the accordion is called: it becomes a named group, so a screen reader and an agent hear one name for its items. Pass it where more than one item sits together. Where a heading sits right above, pass `aria-labelledby` with the heading's id instead, so the name is the heading's own text.",
+					"deprecated": null
+				},
+				{
 					"name": "className",
 					"type": "string",
 					"required": false,
@@ -308,6 +317,7 @@
 					"| `flush` | bool | `false` | Grouped look without the outer border, for an accordion inside a card or panel |\n",
 					"| `multiple` | bool | `false` | Allow multiple items to be open simultaneously |\n",
 					"| `onValueChange` | func | — | Callback `(value, details)` when open items change |\n",
+					"| `label` | string | — | What the accordion is called: it becomes a named group, so a screen reader and an agent hear one name for its items. Pass it where more than one item sits together. Where a heading sits right above, pass `aria-labelledby` with the heading's id instead, so the name is the heading's own text. |\n",
 					"| `className` | string | `''` | Additional CSS classes |\n",
 					"| `id` | string | — | HTML ID attribute |\n",
 					"\n",
@@ -35263,7 +35273,7 @@
 					"## Behavior\n",
 					"\n",
 					"No ui-sdk component of its own, agent layer only. Composes: `CloseButton`, `Icon`.\n",
-					"Agent layer `section-message`: state `label`, `appearance`, `choices`, `dismissible`; actions `choose`, `dismiss`.\n",
+					"Agent layer `section-message`: state `appearance`, `choices`, `dismissible`; actions `choose`, `dismiss`.\n",
 					"Events: `onDismiss`.\n",
 					"\n",
 					"## Tokens touched\n",

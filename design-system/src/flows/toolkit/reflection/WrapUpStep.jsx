@@ -25,13 +25,13 @@ import WholeSessionSection, {
     questions,
     sessionLeft,
 } from './WholeSessionSection.jsx';
-
-/** The page's h1, and what its sections are called to an agent and a screen reader. */
-const TITLE = 'Wrap-up';
 import {
     IMPROVE_OPTIONS,
     OPTION_TIPS,
 } from './WrapUpStep.fixtures.js';
+
+/** The page's h1, and what its sections are called to an agent and a screen reader. */
+const TITLE = 'Wrap-up';
 
 export {
     FORM_FEEDBACK_ID,

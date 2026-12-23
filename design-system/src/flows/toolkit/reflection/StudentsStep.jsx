@@ -23,9 +23,6 @@ import StudentQuestionsSection, {
     tippedOption,
 } from './StudentQuestionsSection.jsx';
 import { reflectedStudents } from './escalations.js';
-
-/** The page's h1, and what the list of students is called to an agent and a screen reader. */
-const TITLE = 'How did each student do?';
 import {
     CONCERN_OPTIONS,
     EFFORT_OPTIONS,
@@ -37,6 +34,9 @@ import {
     followUpFor,
     noteTime,
 } from './StudentsStep.fixtures.js';
+
+/** The page's h1, and what the list of students is called to an agent and a screen reader. */
+const TITLE = 'How did each student do?';
 
 export {
     AVATAR_COLORS,

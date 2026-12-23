@@ -33,10 +33,10 @@ import { DescribedText } from '@/flows/shared/describedControls.jsx';
 import { goalTone } from './StudentTable.jsx';
 import RosterChangesSection, { EMPTY_REPORT, PreferredNameEdit, reportErrors, reportToSend } from './RosterChangesSection.jsx';
 import GoalCheckInSection, { amountOf, cycleOf, goalsShape, strategySentence, useGoalCheckin } from './GoalCheckInSection.jsx';
+import PastNotes from './PastNotes.jsx';
 
 /** The tips section's title, and what its list is called to an agent and a screen reader. */
 const TIPS = 'Tips';
-import PastNotes from './PastNotes.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Empty', 'Errors', 'Forms', 'Overflow'];

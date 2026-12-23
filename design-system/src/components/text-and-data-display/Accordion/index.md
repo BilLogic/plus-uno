@@ -189,6 +189,7 @@ Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · 
 | `flush` | bool | `false` | Grouped look without the outer border, for an accordion inside a card or panel |
 | `multiple` | bool | `false` | Allow multiple items to be open simultaneously |
 | `onValueChange` | func | — | Callback `(value, details)` when open items change |
+| `label` | string | — | What the accordion is called: it becomes a named group, so a screen reader and an agent hear one name for its items. Pass it where more than one item sits together. Where a heading sits right above, pass `aria-labelledby` with the heading's id instead, so the name is the heading's own text. |
 | `className` | string | `''` | Additional CSS classes |
 | `id` | string | — | HTML ID attribute |
 

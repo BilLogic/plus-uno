@@ -86,6 +86,15 @@
           "deprecated": null
         },
         {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "What the accordion is called: it becomes a named group, so a screen reader and an agent hear one name for its items. Pass it where more than one item sits together. Where a heading sits right above, pass `aria-labelledby` with the heading's id instead, so the name is the heading's own text.",
+          "deprecated": null
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,
@@ -17334,7 +17343,6 @@
           {
             "name": "section-message",
             "state": [
-              "label",
               "appearance",
               "choices",
               "dismissible"
