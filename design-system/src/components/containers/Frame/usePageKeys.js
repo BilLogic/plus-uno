@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
 import { isComposing } from '@ui-sdk/core';
+import { isApple } from '@ui-sdk/core/renderer';
 import { isAnythingOpen } from '@/lib/overlay';
 
-/** How far Chrome scrolls for an arrow key, and what a full page keeps in view from the one before. */
+/** How far Chrome scrolls for an arrow key. */
 const LINE = 40;
-const pageStep = (height) => Math.max(height * 0.875, height - LINE);
+/** And for a full page: seven eighths of what shows, or on a Mac all but 40 of it where that is more. */
+const pageStep = (height) => (isApple() ? Math.max(height * 0.875, height - 40) : height * 0.875);
 
 /** Where each key takes the Page: the axis it moves on, and the new position on it. */
 const KEYS = {

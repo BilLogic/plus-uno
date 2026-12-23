@@ -3695,20 +3695,17 @@ const restingTop = async (surface) => {
     return Math.round(last);
 };
 
-const expectKeysScroll = async (surface, keys = SCROLL_KEYS) => {
-    const end = surface.scrollHeight - surface.clientHeight;
-    const page = surface.clientHeight - 40;
-    const from = 200;
-    const lands = {
-        Space: from + page, 'Shift+Space': 0, PageDown: from + page, PageUp: 0, End: end, Home: 0, ArrowDown: from + 40, ArrowUp: from - 40,
-    };
+/** Where each key takes the page area from `from`. */
+const landingsOf = async (surface, keys = SCROLL_KEYS, from = 1000) => {
+    const lands = {};
     for (const key of keys) {
         surface.scrollTo({ top: from, behavior: 'instant' });
         await restingTop(surface);
         await pressKey(key);
-        await waitFor(() => expect(surface.scrollTop, `${key} scrolls the page`).toBeCloseTo(lands[key], -0.5));
-        await expect(await restingTop(surface), `${key} stops there`).toBeCloseTo(lands[key], -0.5);
+        await waitFor(() => expect(Math.round(surface.scrollTop), `${key} scrolls the page`).not.toBe(from));
+        lands[key] = await restingTop(surface);
     }
+    return lands;
 };
 
 const expectKeysLeaveThePage = async (surface, label, keys = SCROLL_KEYS, from = 200) => {
@@ -3722,7 +3719,7 @@ const expectKeysLeaveThePage = async (surface, label, keys = SCROLL_KEYS, from =
 
 /**
  * 1280: on arrival, after a press on the Sidebar's empty space, after one on the page, and from a Sidebar row, the
- * keys that scroll a document scroll the page. Focus stays where it was and the area is no tab stop. Real keys.
+ * keys that scroll a document scroll the page, as far as the browser itself does. Focus stays where it was and the area is no tab stop. Real keys.
  */
 export const ScrollKeysReachThePage = {
     parameters: { frameWidth: 1280, browserFrame: 'none' },
@@ -3741,20 +3738,26 @@ export const ScrollKeysReachThePage = {
             // The runner shows the story in an iframe, which hears keys once its window has focus.
             doc.defaultView.focus();
             await untouched();
-            await expectKeysScroll(surface);
+            const onArrival = await landingsOf(surface);
             await untouched();
+
+            // After a press on the page the browser scrolls it by itself, at its own distances: they differ by system.
+            await pressAt(rect(surface).left + 8, rect(surface).top + 300);
+            await untouched();
+            const byBrowser = await landingsOf(surface);
+            const expectAsBrowser = async (lands, where) => {
+                for (const [key, top] of Object.entries(lands)) {
+                    await expect(Math.abs(top - byBrowser[key]), `${where}: ${key} lands at ${top}, the browser at ${byBrowser[key]}`).toBeLessThanOrEqual(1);
+                }
+            };
+            await expectAsBrowser(onArrival, 'on arrival');
 
             const account = canvas.getByRole('button', { name: /account menu/i });
             await pressAt(rect(sidebar()).left + 100, rect(account).top - 60);
             await untouched();
-            await expectKeysScroll(surface, ['Space', 'End']);
-
-            await pressAt(rect(surface).left + 8, rect(surface).top + 300);
-            await untouched();
-            await expectKeysScroll(surface, ['PageDown']);
+            await expectAsBrowser(await landingsOf(surface, ['Space', 'End']), 'beside the page');
 
             // A held key adds up, however far the page has got.
-            await pressAt(rect(sidebar()).left + 100, rect(account).top - 60);
             surface.scrollTo({ top: 0, behavior: 'instant' });
             await restingTop(surface);
             for (let i = 0; i < 5; i += 1) await pressKey('ArrowDown');
@@ -3763,7 +3766,7 @@ export const ScrollKeysReachThePage = {
             // An area can open and leave focus on the row that was pressed. Space still belongs to the row.
             const row = within(frame).getByRole('button', { name: 'Home' });
             row.focus();
-            await expectKeysScroll(surface, ['PageDown', 'ArrowDown']);
+            await expectAsBrowser(await landingsOf(surface, ['PageDown', 'ArrowDown']), 'on a Sidebar row');
             await expectKeysLeaveThePage(surface, 'on a Sidebar row', ['Space']);
             await expect(row, 'focus stays on the row').toHaveFocus();
         });

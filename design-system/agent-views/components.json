@@ -9704,6 +9704,7 @@
       "behavior": {
         "parts": [
           "core",
+          "core/renderer",
           "core/shortcuts",
           "react/dialog",
           "react/scroll-area"
