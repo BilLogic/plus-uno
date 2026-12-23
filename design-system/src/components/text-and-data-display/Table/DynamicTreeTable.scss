@@ -199,7 +199,11 @@
     // Columns sized to their content cannot squeeze it.
     min-width: var(--plus-table-row-height);
     padding: 0;
-    text-align: center;
+
+    // The checkbox's row fills the cell, so the row does the centering.
+    .plus-form-checkbox-row {
+        justify-content: center;
+    }
 }
 
 /*
