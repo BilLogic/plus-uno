@@ -143,7 +143,7 @@ export const CraftBreaks = () => (
             <a href="#one" aria-current="page">One</a>
             <a href="#two" aria-current="page">Two</a>
         </nav>
-        <Frame>
+        <Frame surfaceDirect>
             <div style={{ width: 'calc(var(--content-max-width) * 2)' }}>Wider than its page</div>
         </Frame>
     </div>

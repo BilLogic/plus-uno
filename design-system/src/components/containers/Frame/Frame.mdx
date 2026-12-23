@@ -32,7 +32,7 @@ export const tokens = [
     ['--panel-max-width', '640', '640', '640', 'The widest the splitter goes, and never past what keeps the content at 720 beside a docked Sidebar.'],
     ['--content-max-width', '1232', '1232', '1232', 'The content cap.'],
     ['--content-max-width-reading', '864', '864', '864', 'The content cap for the reading width.'],
-    ['--content-min-width', '720', '720', '720', 'The narrowest the content gets. Narrower, the Page scrolls sideways.'],
+    ['--content-min-width', '720', '720', '720', 'The narrowest the content gets from 768 up. A narrower Frame lets it go, and the content takes the width it has.'],
     ['--page-stack-sm', '16', '16', '16', 'Related sections.'],
     ['--page-stack-md', '24', '24', '24', 'Sections, and the row gap of the content grid.'],
 ];
@@ -131,7 +131,7 @@ A task with several steps runs in the Sidebar's inner mode on a default Frame. A
 
 ## Width behavior
 
-The Frame lays itself out from its own width, so the content never drops under 720. The Sidebar docks from 1024 (in Figma, the `Sidebar docked` variable); in code the Frame measures its own width through the layout resolver and has no token for it. Drag the width to see the Sidebar and the AI panel dock, close and float. The panel's widths: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
+The Frame lays itself out from its own width, so from 768 up the content never drops under 720. Under 768 the content takes the width there is, and wraps or stacks. The Sidebar docks from 1024 (in Figma, the `Sidebar docked` variable); in code the Frame measures its own width through the layout resolver and has no token for it. Drag the width to see the Sidebar and the AI panel dock, close and float. The panel's widths: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
 
 <DocsInteractivePlayground of={FrameStories.ResponsiveWidth} description="The width control sets the Frame's own width, with the AI panel open." />
 

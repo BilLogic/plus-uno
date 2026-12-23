@@ -71,7 +71,7 @@ const ReflectionDueCard = ({ owedCount, oldestOwed, onTime, onWriteReflection })
         title={owedCount ? `${owedCount} reflection${owedCount === 1 ? '' : 's'} to write` : "You're caught up"}
         description={oldestOwed ? `The oldest is from ${oldestOwed.date} at ${oldestOwed.school}.` : 'No reflections to write.'}
         actions={(
-            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 'var(--inline-xl)' }}>
                 <OnTimeMeter written={onTime.written} of={onTime.of} />
                 {owedCount ? <Button data-testid="due-banner-write-button" text="Write reflection" appearance="primary" onClick={() => onWriteReflection?.()} /> : null}
             </div>

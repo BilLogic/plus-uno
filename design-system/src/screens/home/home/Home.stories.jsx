@@ -1388,8 +1388,9 @@ export const TestSupervisorFitsPhone = {
         ]);
         if (!window.__vitest_browser__) return;
         await withTestViewport(375, 812, async () => {
-            const row = canvas.getByRole('button', { name: /^Prep debrief/ }).closest('[role="listitem"]');
-            await expect(row.querySelector('p').getBoundingClientRect().width, 'the words keep their room').toBeGreaterThan(120);
+            const button = canvas.getByRole('button', { name: /^Prep debrief/ });
+            const words = button.closest('[role="listitem"]').querySelector('p');
+            await waitFor(() => expect(button.getBoundingClientRect().top, 'the words keep the row, and the action sits under them').toBeGreaterThanOrEqual(words.getBoundingClientRect().bottom));
         });
     },
 };

@@ -194,7 +194,7 @@ const ProgressSkeleton = () => (
             <Skeleton shape="rect" width="100%" height={8} />
             <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
                 <Skeleton shape="rect" width={16} height={16} />
-                <div style={{ flex: '1 1 0', minInlineSize: 0 }}>
+                <div style={{ display: 'flex', flex: '1 1 0', minInlineSize: 0 }}>
                     <Skeleton shape="text" width={460} height={16} />
                 </div>
             </div>

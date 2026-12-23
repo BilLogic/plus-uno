@@ -1,6 +1,7 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { chooseReason } from '@/flows/toolkit/no-show/NoShowFlow.play.js';
 import { answerReport } from '@/flows/toolkit/report/ReportFlow.play.js';
@@ -318,6 +319,17 @@ export const Owed = {
             await expectSchoolHeaderOneLine(canvas);
             await expectReflectionsLayout(canvas);
         });
+    },
+};
+
+/** On a phone, nothing scrolls sideways and the card's Write reflection is in view. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    args: Owed.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [canvas.getByTestId('due-banner-write-button')]);
     },
 };
 

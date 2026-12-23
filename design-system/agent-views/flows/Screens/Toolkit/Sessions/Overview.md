@@ -43,4 +43,4 @@ OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneSte
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Card`, `Frame`, `Modal`, `Page`, `Table`
-- **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `Icon`, `IconButton`, `Illustration`, `Image`, `Link`, `PageHeader`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Button`, `ButtonItem`, `CloseButton`, `CountTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FlagGroup`, `Icon`, `IconButton`, `Illustration`, `Image`, `Link`, `PageHeader`, `PopupSelect`, `RadioGroup`, `ScrollBar`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `StatusTag`, `Tabs`, `TextField`, `Tooltip`, `VisuallyHidden`

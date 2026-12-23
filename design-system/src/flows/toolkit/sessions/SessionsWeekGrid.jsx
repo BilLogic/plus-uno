@@ -5,6 +5,7 @@ import { Button, IconButton, ScrollBar, StatusTag, Tooltip } from '@/components'
 
 import { JOIN_OPENS_MINUTES_BEFORE } from '../fixtures.js';
 import { TipTag } from '@/flows/shared/describedControls.jsx';
+import { useWindowNarrow } from '@/lib/pageWidth';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { weekLabel } from './slotDates.js';
@@ -172,7 +173,7 @@ WeekNav.propTypes = {
  * drawn: past, today, the tutor's own, new, an open fill-in (dashed) and a
  * weekly slot with a spot left (dashed). A line marks now on today, named for the time. Mine
  * shows the tutor's sessions; All sessions adds the fill-ins and weekly slots.
- * On a page narrower than the content minimum the week keeps its columns and
+ * On a screen under 768 the week keeps its columns and
  * scrolls sideways in its own box, as a wide table does, and opens with today in view.
  */
 const SessionsWeekGrid = ({
@@ -184,87 +185,88 @@ const SessionsWeekGrid = ({
     const nowAt = hoursOfNow(now);
     const showNow = nowAt >= range.from && nowAt <= range.to;
     const bodyHeight = `calc(${HOUR} * ${range.to - range.from})`;
+    const isNarrow = useWindowNarrow();
     const boxRef = useRef(null);
     const todayRef = useRef(null);
     useLayoutEffect(() => {
         const box = boxRef.current;
         const past = todayRef.current?.getBoundingClientRect().right - box?.getBoundingClientRect().right;
         if (past > 0) box.scrollLeft += past;
-    }, [monday]);
-    return (
-        <ScrollBar ref={boxRef} horizontal role="group" aria-label={`Calendar, ${weekLabel(monday)}`}>
-            <div style={{ minInlineSize: 'var(--content-min-width)', '--week-hour': HOUR_HEIGHT, borderBlockStart: LINE }}>
-                <div style={{ ...columns, borderBlockEnd: LINE }}>
-                    <span />
-                    {days.map((d) => (
-                        <span key={d.day} ref={d.day === today ? todayRef : undefined} className="body-sm" style={{ ...inline, ...tabular, flexWrap: 'wrap', paddingBlock: 'var(--stack-md)', paddingInline: TEXT_EDGE }}>
-                            <span style={{ whiteSpace: 'nowrap', ...(d.day === today ? { color: 'var(--ds-text)', fontWeight: 'var(--type-weight-semibold)' } : subtle) }}>{d.label}</span>
-                            {d.day === today ? <StatusTag appearance="info">Today</StatusTag> : null}
+    }, [monday, isNarrow]);
+    const week = (
+        <div style={{ minInlineSize: 'var(--content-min-width)', '--week-hour': HOUR_HEIGHT, borderBlockStart: LINE }}>
+            <div style={{ ...columns, borderBlockEnd: LINE }}>
+                <span />
+                {days.map((d) => (
+                    <span key={d.day} ref={d.day === today ? todayRef : undefined} className="body-sm" style={{ ...inline, ...tabular, flexWrap: 'wrap', paddingBlock: 'var(--stack-md)', paddingInline: TEXT_EDGE }}>
+                        <span style={{ whiteSpace: 'nowrap', ...(d.day === today ? { color: 'var(--ds-text)', fontWeight: 'var(--type-weight-semibold)' } : subtle) }}>{d.label}</span>
+                        {d.day === today ? <StatusTag appearance="info">Today</StatusTag> : null}
+                    </span>
+                ))}
+            </div>
+            <div style={{ ...columns, borderBlockEnd: LINE }}>
+                <span className="body-sm" style={{ color: 'var(--ds-text-subtlest)', padding: 'var(--stack-sm) var(--inline-md) var(--stack-sm) 0', textAlign: 'end' }}>All day</span>
+                {days.map((d) => (
+                    <ul
+                        key={d.day}
+                        aria-label={`All day, ${d.label}`}
+                        style={{ ...bare, display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', padding: 'var(--stack-sm)', minInlineSize: 0, borderInlineStart: LINE }}
+                    >
+                        {d.notes.map((note) => (
+                            <li key={note.key}>
+                                <TipTag id={`week-note-${note.key}`} tip={note.tip} appearance="warning">{note.text}</TipTag>
+                            </li>
+                        ))}
+                    </ul>
+                ))}
+            </div>
+            <div style={columns}>
+                <div aria-hidden="true" style={{ position: 'relative', blockSize: bodyHeight }}>
+                    {hours.map((hour) => (
+                        <span
+                            key={hour}
+                            data-hour={hour}
+                            className="body-sm"
+                            style={{ position: 'absolute', insetInlineEnd: 'var(--inline-md)', insetBlockStart: `calc(${HOUR} * ${hour - range.from} + var(--stack-sm))`, color: 'var(--ds-text-subtlest)' }}
+                        >
+                            {hourLabel(hour)}
                         </span>
                     ))}
                 </div>
-                <div style={{ ...columns, borderBlockEnd: LINE }}>
-                    <span className="body-sm" style={{ color: 'var(--ds-text-subtlest)', padding: 'var(--stack-sm) var(--inline-md) var(--stack-sm) 0', textAlign: 'end' }}>All day</span>
-                    {days.map((d) => (
-                        <ul
-                            key={d.day}
-                            aria-label={`All day, ${d.label}`}
-                            style={{ ...bare, display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', padding: 'var(--stack-sm)', minInlineSize: 0, borderInlineStart: LINE }}
-                        >
-                            {d.notes.map((note) => (
-                                <li key={note.key}>
-                                    <TipTag id={`week-note-${note.key}`} tip={note.tip} appearance="warning">{note.text}</TipTag>
-                                </li>
-                            ))}
-                        </ul>
-                    ))}
-                </div>
-                <div style={columns}>
-                    <div aria-hidden="true" style={{ position: 'relative', blockSize: bodyHeight }}>
-                        {hours.map((hour) => (
+                {days.map((d) => (
+                    <div key={d.day} style={{ position: 'relative', blockSize: bodyHeight, borderInlineStart: LINE }}>
+                        {hours.slice(1).map((hour) => (
                             <span
                                 key={hour}
-                                data-hour={hour}
-                                className="body-sm"
-                                style={{ position: 'absolute', insetInlineEnd: 'var(--inline-md)', insetBlockStart: `calc(${HOUR} * ${hour - range.from} + var(--stack-sm))`, color: 'var(--ds-text-subtlest)' }}
-                            >
-                                {hourLabel(hour)}
-                            </span>
+                                aria-hidden="true"
+                                style={{ position: 'absolute', insetInline: 0, insetBlockStart: `calc(${HOUR} * ${hour - range.from})`, borderBlockStart: LINE }}
+                            />
                         ))}
-                    </div>
-                    {days.map((d) => (
-                        <div key={d.day} style={{ position: 'relative', blockSize: bodyHeight, borderInlineStart: LINE }}>
-                            {hours.slice(1).map((hour) => (
-                                <span
-                                    key={hour}
-                                    aria-hidden="true"
-                                    style={{ position: 'absolute', insetInline: 0, insetBlockStart: `calc(${HOUR} * ${hour - range.from})`, borderBlockStart: LINE }}
-                                />
+                        <ul aria-label={d.label} style={bare}>
+                            {d.blocks.map((block) => (
+                                <Block key={block.key} block={block} dayLabel={d.label} range={range} handlers={handlers} />
                             ))}
-                            <ul aria-label={d.label} style={bare}>
-                                {d.blocks.map((block) => (
-                                    <Block key={block.key} block={block} dayLabel={d.label} range={range} handlers={handlers} />
-                                ))}
-                            </ul>
-                            {d.day === today && showNow ? (
-                                <span
-                                    data-now
-                                    role="img"
-                                    aria-label={`Now, ${clockLabel(now)}`}
-                                    style={{
-                                        position: 'absolute',
-                                        insetInline: 0,
-                                        insetBlockStart: `calc(${HOUR} * ${nowAt - range.from})`,
-                                        borderBlockStart: 'var(--border-width-selected) solid var(--ds-border-selected)',
-                                    }}
-                                />
-                            ) : null}
-                        </div>
-                    ))}
-                </div>
+                        </ul>
+                        {d.day === today && showNow ? (
+                            <span
+                                data-now
+                                role="img"
+                                aria-label={`Now, ${clockLabel(now)}`}
+                                style={{
+                                    position: 'absolute',
+                                    insetInline: 0,
+                                    insetBlockStart: `calc(${HOUR} * ${nowAt - range.from})`,
+                                    borderBlockStart: 'var(--border-width-selected) solid var(--ds-border-selected)',
+                                }}
+                            />
+                        ) : null}
+                    </div>
+                ))}
             </div>
-        </ScrollBar>
+        </div>
     );
+    const box = { ref: boxRef, role: 'group', 'aria-label': `Calendar, ${weekLabel(monday)}` };
+    return isNarrow ? <ScrollBar horizontal {...box}>{week}</ScrollBar> : <div {...box}>{week}</div>;
 };
 
 SessionsWeekGrid.propTypes = {

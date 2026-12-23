@@ -177,4 +177,5 @@ carries the id.
 | One selected item per navigation group | `one-selected` | gate |
 | Popup placement | `popup-placement` | report |
 | Modal fit | `modal-fit` | report |
+| A page never scrolls sideways; on a phone its Primary is whole on screen | `page-fits` | gate |
 | Repeated facts | `repeated-facts` | report |

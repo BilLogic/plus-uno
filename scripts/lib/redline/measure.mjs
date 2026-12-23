@@ -761,6 +761,8 @@ export function measure(parts = {}) {
   const pageFitOf = (el) => {
     if (!SELECTORS.framePage || !el.matches(SELECTORS.framePage)) return null;
     const page = el.getBoundingClientRect();
+    // The page's whole box: a scrollbar that takes room on a desktop is not content running past it.
+    const room = el.offsetWidth;
     /** The box that cuts `node` off sideways: a scroller of its own, else the page. */
     const cutBy = (node) => {
       for (let box = node.parentElement; box && box !== el; box = box.parentElement) if (getComputedStyle(box).overflowX !== 'visible') return box;
@@ -768,8 +770,8 @@ export function measure(parts = {}) {
     };
     const named = (node) => ({ selector: selectorOf(node), label: labelOf(node) });
     let widest = null;
-    if (el.scrollWidth > el.clientWidth) {
-      let right = page.left + el.clientWidth;
+    if (el.scrollWidth > room) {
+      let right = page.left + room;
       for (const node of el.querySelectorAll('*')) {
         const r = node.getBoundingClientRect();
         if (r.right <= right || !visible(node) || node.closest('svg') || cutBy(node) !== el) continue;
@@ -780,9 +782,9 @@ export function measure(parts = {}) {
     const hidden = [...el.querySelectorAll(SELECTORS.primaries)].filter(visible).map((node) => {
       const r = node.getBoundingClientRect();
       const box = cutBy(node).getBoundingClientRect();
-      return { ...named(node), cut: Math.max(0, r.right - Math.min(box.right, page.left + el.clientWidth), Math.max(box.left, page.left) - r.left) };
+      return { ...named(node), cut: Math.max(0, r.right - Math.min(box.right, page.left + room), Math.max(box.left, page.left) - r.left) };
     }).filter((action) => action.cut > 0);
-    return { room: el.clientWidth, content: el.scrollWidth, widest, hidden };
+    return { room, content: el.scrollWidth, widest, hidden };
   };
 
   const STACKED = '.plus-container-section, .plus-container-card';

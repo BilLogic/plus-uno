@@ -7287,6 +7287,15 @@
           "deprecated": null
         },
         {
+          "name": "isEndFrozen",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "On a screen under 768, pin the last column, so each row's action stays in view while the rest scrolls sideways. There the first column scrolls, `isFrozen` or not.",
+          "deprecated": null
+        },
+        {
           "name": "columnWidths",
           "type": "objectOf",
           "required": false,
@@ -7351,6 +7360,7 @@
         "Selection",
         "BulkBarColumnWidths",
         "StickyHeaderAndFrozenColumn",
+        "LastColumnStaysOnAPhone",
         "SortableHeadCells",
         "SortableNameOnTextEdge",
         "Rest",
@@ -9592,6 +9602,7 @@
         "OverlaySplitterKeepsSidebarAt1100",
         "OneOverlayAt768",
         "FullWidthUnder768",
+        "ContentFitsUnder768",
         "SplitterKeyboardAt1440",
         "SplitterDragAt1440",
         "SplitterEscapeAt1440",
