@@ -294,7 +294,7 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 </thead>
 <tbody>
 <tr><td>Rest</td><td><code>sunken</code> (default): <code>--ds-surface-sunken</code>, flat. <code>default</code>: <code>--ds-surface</code> with a 1px <code>--ds-border</code>, flat. <code>raised</code>: <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>. Every surface keeps a 1px border (transparent on sunken and raised) for forced colors.</td></tr>
-<tr><td>Hovered</td><td>A clickable card only: <code>sunken</code> and <code>default</code> lift in place to <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>; <code>raised</code> lifts to <code>--ds-surface-raised-hovered</code> with <code>--ds-shadow-overlay</code>. A card with no <code>onClick</code> does not change.</td></tr>
+<tr><td>Hovered</td><td>A clickable card only: <code>sunken</code> and <code>default</code> lift in place to <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>; <code>raised</code> lifts to <code>--ds-surface-raised-hovered</code> with <code>--ds-shadow-overlay</code>. A card with no <code>onClick</code> does not change, except the Card around a Section's detail, which lifts from its row.</td></tr>
 <tr><td>Pressed</td><td>A clickable card only: settles to <code>--ds-surface-raised-pressed</code> with <code>--ds-shadow-raised</code>.</td></tr>
 <tr><td>Focused</td><td>A card made clickable as a whole draws the focus ring when the keyboard reaches it; a pointer click does not. <code>role="button"</code> with <code>onClick</code> makes it one.</td></tr>
 <tr><td>Disabled</td><td>A card is never disabled. Disable the controls inside it.</td></tr>
