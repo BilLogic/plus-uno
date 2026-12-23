@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { FieldLabel } from '@/lib/field';
+import { FieldLabel, useFieldsetDisabled } from '@/lib/field';
 import useFieldId from '@/components/forms-and-inputs/useFieldId';
 import DropdownMenu from '@/components/buttons/DropdownMenu/DropdownMenu';
 import { ButtonItem } from '@/lib/menu';
@@ -95,7 +95,7 @@ const RichTextEditor = ({
     defaultValue = '',
     spacing = 'default',
     readOnly = false,
-    disabled = false,
+    disabled: ownDisabled = false,
     minHeight,
     toolbarButtons,
     toolbarPreset = 'compact',
@@ -106,6 +106,9 @@ const RichTextEditor = ({
     onBlur,
     ...props
 }) => {
+    // A `contentEditable` area doesn't hear the `<fieldset>` around it, as a native control does.
+    const fieldsetDisabled = useFieldsetDisabled();
+    const disabled = ownDisabled || fieldsetDisabled;
     const fieldId = useFieldId(id);
     const editorId = `${fieldId}-editor`;
     const labelId = label ? `${fieldId}-label` : undefined;

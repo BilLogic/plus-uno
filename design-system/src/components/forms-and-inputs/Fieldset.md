@@ -93,7 +93,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Required | `required` adds a visually hidden `"(required)"` to the legend's accessible name when no visible `labelMarker="required"` is shown; pass `labelMarker="required"` only when required fields are the minority in the form. |
 | Invalid | The error shows in `--ds-text-danger`, announced with `role="alert"` and linked with `aria-describedby`. |
-| Disabled | The native `disabled` attribute disables every field inside, and the legend takes `--ds-text-disabled`. It does the same when every field inside is disabled one by one; one that is still on keeps it `--ds-text`. |
+| Disabled | The native `disabled` attribute disables every field inside, and the legend takes `--ds-text-disabled`. It does the same when every field inside is disabled one by one, whatever the field; one that is still on keeps it `--ds-text`. |
 
 A fieldset has no hover, pressed or focus state of its own. The fields inside carry theirs.
 

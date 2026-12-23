@@ -1,7 +1,7 @@
 import React from 'react';
 import { expect } from 'storybook/test';
 
-import { Checkbox, CheckboxGroup, DateTimePicker, Fieldset, FileUpload, RadioGroup, Range, Rating, RichTextEditor, SettingRow, Switch, TextField } from '@/components';
+import { Button, Checkbox, CheckboxGroup, DateTimePicker, Fieldset, FileUpload, RadioGroup, Range, Rating, RichTextEditor, SettingRow, Switch, TextField } from '@/components';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 
 /**
@@ -108,6 +108,10 @@ const ALL_OFF = [
     ['Radio group tiles, each option off', <RadioGroup legend="Question" options={off(CHOICES)} appearance="tile" />],
     ['Radio group, each option off, with help', <RadioGroup legend="Question" options={off(CHOICES).map((option) => ({ ...option, tooltip: 'Closed for this term.' }))} />],
     ['Fieldset, each child off', <Fieldset legend="Question"><Checkbox label="Yes" disabled /><Checkbox label="No" disabled /></Fieldset>],
+    ['Fieldset, a switch off', <Fieldset legend="Question"><Switch label="Remind me" disabled /></Fieldset>],
+    ['Fieldset, a rating off', <Fieldset legend="Question"><Rating label="Score" disabled /></Fieldset>],
+    ['Fieldset, a file upload off', <Fieldset legend="Question"><FileUpload label="Recording" disabled /></Fieldset>],
+    ['Fieldset, a text editor off', <Fieldset legend="Question"><RichTextEditor label="Notes" disabled /></Fieldset>],
 ];
 const SOME_ON = [
     ['Radio group, one option off', <RadioGroup legend="Question" options={[...off(['Yes']), 'No']} />],
@@ -116,6 +120,12 @@ const SOME_ON = [
     ['Fieldset, a text field on', <Fieldset legend="Question"><Checkbox label="Yes" disabled /><TextField label="Why" /></Fieldset>],
     ['Fieldset, a switch on', <Fieldset legend="Question"><Checkbox label="Yes" disabled /><Switch label="Remind me" /></Fieldset>],
     ['Fieldset, a rating on', <Fieldset legend="Question"><Checkbox label="Yes" disabled /><Rating label="Score" /></Fieldset>],
+    ['Fieldset, a file upload on', <Fieldset legend="Question"><Switch label="Remind me" disabled /><FileUpload label="Recording" /></Fieldset>],
+    ['Fieldset, a text editor on', <Fieldset legend="Question"><Rating label="Score" disabled /><RichTextEditor label="Notes" /></Fieldset>],
+    ['Fieldset, a text editor to read', <Fieldset legend="Question"><FileUpload label="Recording" disabled /><RichTextEditor label="Notes" readOnly defaultValue="<p>Fractions.</p>" /></Fieldset>],
+    ['Fieldset, only a text editor to read', <Fieldset legend="Question"><RichTextEditor label="Notes" readOnly defaultValue="<p>Fractions.</p>" /></Fieldset>],
+    ['Fieldset, a switch and a button off', <Fieldset legend="Question"><Switch label="Remind me" /><Button text="Add" disabled /></Fieldset>],
+    ['Fieldset, only a button off', <Fieldset legend="Question"><p>Nothing yet.</p><Button text="Add" disabled /></Fieldset>],
     ['Fieldset, a group on inside', <Fieldset legend="Question"><Checkbox label="Yes" disabled /><RadioGroup legend="Inner" options={CHOICES} /></Fieldset>],
     ['Fieldset, nothing to choose', <Fieldset legend="Question"><p>Nothing yet.</p></Fieldset>],
 ];
