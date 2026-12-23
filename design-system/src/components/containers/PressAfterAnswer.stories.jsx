@@ -86,12 +86,12 @@ const afterwards = async (done, label, press) => {
     await press();
     await waitFor(() => expect(ran, `${label}: a press after that counts`).toBe(2));
 };
-const doublePress = (host, how, decorators) => ({
+const doublePress = (host, how, decorators, gaps = [150, 400]) => ({
     decorators,
     render: () => <Screen />,
     play: async () => {
         if (!inTestRunner()) return;
-        for (const gap of [150, 400]) {
+        for (const gap of gaps) {
             await row(host, async (done) => {
                 const label = `${host}, ${how}, ${gap} ms apart`;
                 const at = center(allow());
@@ -118,6 +118,20 @@ export const TapInAModalInPlace = doublePress('a Modal in place', 'tap');
 export const EnterInAModalInPlace = doublePress('a Modal in place', 'key');
 export const SpaceInAModalInPlace = doublePress('a Modal in place', 'space');
 export const ReducedInAModalInPlace = doublePress('a Modal in place', 'mouse', REDUCED);
+
+/** A slow double press. */
+export const SlowMouseOnThePage = doublePress('the page', 'mouse', undefined, [600]);
+export const SlowTapOnThePage = doublePress('the page', 'tap', undefined, [600]);
+export const SlowEnterOnThePage = doublePress('the page', 'key', undefined, [600]);
+export const SlowSpaceOnThePage = doublePress('the page', 'space', undefined, [600]);
+export const SlowMouseInAModal = doublePress('a Modal', 'mouse', undefined, [600]);
+export const SlowTapInAModal = doublePress('a Modal', 'tap', undefined, [600]);
+export const SlowEnterInAModal = doublePress('a Modal', 'key', undefined, [600]);
+export const SlowSpaceInAModal = doublePress('a Modal', 'space', undefined, [600]);
+export const SlowMouseInAModalInPlace = doublePress('a Modal in place', 'mouse', undefined, [600]);
+export const SlowTapInAModalInPlace = doublePress('a Modal in place', 'tap', undefined, [600]);
+export const SlowEnterInAModalInPlace = doublePress('a Modal in place', 'key', undefined, [600]);
+export const SlowSpaceInAModalInPlace = doublePress('a Modal in place', 'space', undefined, [600]);
 
 const enterHeld = (host) => ({
     render: () => <Screen />,

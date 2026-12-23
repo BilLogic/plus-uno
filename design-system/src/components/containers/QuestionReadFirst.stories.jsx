@@ -97,12 +97,12 @@ const PRESS = {
     tap: () => tapAt(...center(button('Allow'))),
     key: () => { button('Allow').focus(); return pressKey('Enter'); },
 };
-const doublePress = (ask, host, how, decorators) => ({
+const doublePress = (ask, host, how, decorators, gaps = [150, 400]) => ({
     decorators,
     render: () => <Screen />,
     play: async () => {
         if (!inTestRunner()) return;
-        for (const gap of [150, 400]) {
+        for (const gap of gaps) {
             await row(host, ask, async (answers, at) => {
                 const label = `${at}, ${how}, ${gap} ms apart`;
                 if (how === 'key') button('Allow').focus();
@@ -140,6 +140,74 @@ export const AtOnceTapInAModalInPlace = doublePress(AT_ONCE, 'a Modal in place',
 export const AtOnceEnterInAModalInPlace = doublePress(AT_ONCE, 'a Modal in place', 'key');
 export const AtOnceReducedInAModalInPlace = doublePress(AT_ONCE, 'a Modal in place', 'mouse', REDUCED);
 
+/** A slow double press, for each way of asking. */
+const slowPress = (host, how) => ({
+    render: () => <Screen />,
+    play: async (context) => {
+        for (const ask of [STEPS, AT_ONCE]) await doublePress(ask, host, how, undefined, [600]).play(context);
+    },
+});
+export const SlowMouseOnThePage = slowPress('the page', 'mouse');
+export const SlowTapOnThePage = slowPress('the page', 'tap');
+export const SlowEnterOnThePage = slowPress('the page', 'key');
+export const SlowMouseInAModal = slowPress('a Modal', 'mouse');
+export const SlowTapInAModal = slowPress('a Modal', 'tap');
+export const SlowEnterInAModal = slowPress('a Modal', 'key');
+export const SlowMouseInAModalInPlace = slowPress('a Modal in place', 'mouse');
+export const SlowTapInAModalInPlace = slowPress('a Modal in place', 'tap');
+export const SlowEnterInAModalInPlace = slowPress('a Modal in place', 'key');
+
+/** Presses whose end the page never hears, or hears late. */
+const LOST = {
+    'Enter goes into an iframe before it is let go': async () => {
+        const frame = document.body.appendChild(document.createElement('iframe'));
+        window.addEventListener('keydown', () => frame.focus(), { once: true });
+        await pressKey('Enter');
+        frame.remove();
+    },
+    'a pointer is never let go': () => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' })),
+    'a pointer is canceled': () => ['pointerdown', 'pointercancel'].forEach((type) => document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch' }))),
+    'the tab is left with Space down': () => {
+        document.body.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: ' ' }));
+        window.dispatchEvent(new Event('blur'));
+    },
+    'what was pressed goes': async () => {
+        const target = document.createElement('div');
+        target.style.cssText = 'width: 40px; height: 40px;';
+        target.addEventListener('pointerdown', () => target.remove());
+        document.querySelector('[data-agent-confirm]').before(target);
+        await pressAt(...center(target));
+        expect(target.isConnected).toBe(false);
+    },
+};
+/** A press with no pointer or key behind it, as a screen reader or voice control makes, is judged by when it comes. */
+const pressedByVoice = (host) => ({
+    render: () => <Screen />,
+    play: async () => {
+        if (!inTestRunner()) return;
+        for (const [name, lose] of Object.entries(LOST)) {
+            show(host);
+            await wait(300);
+            await lose();
+            const label = `${host}: ${name}`;
+            const asked = askPerson({ label: 'Tutor', action: 'press', confirm: 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins' }, new AbortController().signal);
+            await asks('Ben', label);
+            button('Allow').click();
+            await wait(50);
+            expect(questions(), `${label}, before it could be read`).toHaveLength(1);
+            await readQuestion();
+            button('Allow').click();
+            await waitFor(() => expect(questions(), `${label}, the first try after that`).toEqual([]));
+            expect(await asked, label).toBe(true);
+            show(null);
+            await waitFor(() => expect(document.querySelector('[role="alertdialog"], [role="dialog"]')).toBeNull());
+        }
+    },
+});
+export const PressedByVoiceOnThePage = pressedByVoice('the page');
+export const PressedByVoiceInAModal = pressedByVoice('a Modal');
+export const PressedByVoiceInAModalInPlace = pressedByVoice('a Modal in place');
+
 /** Held down, Enter is one press however often it repeats. Escape says no at any time. */
 const keys = (host) => ({
     render: () => <Screen />,
@@ -164,35 +232,36 @@ export const KeysInAModal = keys('a Modal');
 export const KeysInAModalInPlace = keys('a Modal in place');
 
 /** A question that comes while another is being read waits, so a press aimed at one never answers the other. */
-export const ASecondQuestionWaits = {
+const secondWaits = (host) => ({
     render: () => <Screen />,
     play: async () => {
         if (!inTestRunner()) return;
-        for (const host of ['the page', 'a Modal', 'a Modal in place']) {
-            ran = [];
-            show(host);
-            await wait(300);
-            const answers = [];
-            const first = askPerson({ label: 'Tutor', action: 'press', confirm: FIRST }, new AbortController().signal).then((isAllowed) => answers.push(isAllowed && 'Ben'));
-            await asks('Ben', host);
-            await readQuestion();
-            const second = askPerson({ label: 'Tutor', action: 'press', confirm: SECOND }, new AbortController().signal).then((isAllowed) => answers.push(isAllowed && 'Ana'));
-            // One whose agent stops waiting before its turn is a no, and never shows.
-            const gone = askPerson({ label: 'Tutor', action: 'press', confirm: FIRST }, AbortSignal.timeout(200));
-            await wait(60);
-            await PRESS.mouse();
-            await first;
-            expect(answers, `${host}: the one that was read`).toEqual(['Ben']);
-            await asks('Ana', host);
-            expect(await gone, `${host}: nobody waits for it`).toBe(false);
-            await readQuestion();
-            await PRESS.mouse();
-            await second;
-            expect(answers, `${host}: then the other`).toEqual(['Ben', 'Ana']);
-            await wait(300);
-            expect(questions(), `${host}: nothing more`).toEqual([]);
-            show(null);
-            await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
-        }
+        ran = [];
+        show(host);
+        await wait(300);
+        const answers = [];
+        const first = askPerson({ label: 'Tutor', action: 'press', confirm: FIRST }, new AbortController().signal).then((isAllowed) => answers.push(isAllowed && 'Ben'));
+        await asks('Ben', host);
+        await readQuestion();
+        const second = askPerson({ label: 'Tutor', action: 'press', confirm: SECOND }, new AbortController().signal).then((isAllowed) => answers.push(isAllowed && 'Ana'));
+        // One whose agent stops waiting before its turn is a no, and never shows.
+        const gone = askPerson({ label: 'Tutor', action: 'press', confirm: FIRST }, AbortSignal.timeout(200));
+        await wait(60);
+        await PRESS.mouse();
+        await first;
+        expect(answers, `${host}: the one that was read`).toEqual(['Ben']);
+        await asks('Ana', host);
+        expect(await gone, `${host}: nobody waits for it`).toBe(false);
+        await readQuestion();
+        await PRESS.mouse();
+        await second;
+        expect(answers, `${host}: then the other`).toEqual(['Ben', 'Ana']);
+        await wait(300);
+        expect(questions(), `${host}: nothing more`).toEqual([]);
+        show(null);
+        await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
     },
-};
+});
+export const ASecondQuestionWaitsOnThePage = secondWaits('the page');
+export const ASecondQuestionWaitsInAModal = secondWaits('a Modal');
+export const ASecondQuestionWaitsInAModalInPlace = secondWaits('a Modal in place');

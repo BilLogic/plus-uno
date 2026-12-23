@@ -117,7 +117,7 @@ const TutorsFlow = ({
     };
 
     return (
-        <div ref={rootRef} style={{ inlineSize: '100%', minBlockSize: '100%' }}>
+        <div ref={rootRef} style={{ inlineSize: '100%', blockSize: '100%' }}>
             <FrameOverlayHost>
                 <Frame
                     sidebarDocked

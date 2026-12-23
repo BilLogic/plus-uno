@@ -737,7 +737,7 @@ const SupervisorHomePage = ({
     });
 
     return (
-        <div ref={setHost} style={{ position: 'relative' }}>
+        <div ref={setHost} style={{ position: 'relative', blockSize: '100%' }}>
             <Frame
                 sidebarDocked
                 sidebar={(

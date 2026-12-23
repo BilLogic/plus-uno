@@ -278,6 +278,8 @@ const Modal = ({
             details.cancel?.();
             return;
         }
+        // Closing answers the question in it, and an agent may not answer for the person, not even with a no.
+        if (details?.source === 'agent' && step) throw new Error('Only the person can answer this question. Wait for their answer.');
         if (step) {
             details?.cancel?.();
             answerStep(false);

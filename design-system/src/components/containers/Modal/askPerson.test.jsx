@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import { askPerson, Button, DropdownMenu, ButtonItem, Modal, SectionMessage } from '@/components';
 import { wordsFor } from './askPerson';
 import { openOverlayCount } from '@/lib/overlay';
@@ -99,11 +100,31 @@ describe('an agent asks a person before a marked action', () => {
         const done = press(agent, 'Remove tutor');
         await question();
         expect(agent.snapshot().map((entry) => entry.label)).not.toContain('Allow');
+        expect(agent.snapshot().flatMap((entry) => entry.actions)).not.toContain('setOpen');
         const self = press(agent, 'Allow');
         await answer("Don't allow");
         expect((await done).ok).toBe(false);
         expect((await self).ok).toBe(false);
         expect(onRemove).not.toHaveBeenCalled();
+    });
+
+    it.each([false, true])('refuses an agent that closes the Modal it is asked in, since a no is the person\'s too (inline: %s)', async (inline) => {
+        const agent = start();
+        const onRemove = vi.fn();
+        render(<Modal inline={inline} open title="Edit tutor"><Button text="Remove tutor" onClick={onRemove} data-agent-confirm={MARK} /></Modal>);
+        const done = press(agent, 'Remove tutor');
+        await question();
+        // One agent does one thing at a time, so it takes another to try.
+        const other = createAgent();
+        const entry = other.snapshot().find(({ actions }) => actions?.includes('setOpen'));
+        const closed = await other.act({ steps: [{ ref: entry.ref, action: 'setOpen', args: [false] }] });
+        other.destroy?.();
+        expect(closed.ok).toBe(false);
+        expect(JSON.stringify(closed)).toContain('Only the person can answer');
+        expect(screen.getByRole('alertdialog', { name: QUESTION })).toBeInTheDocument();
+        await answer('Allow');
+        expect((await done).ok).toBe(true);
+        expect(onRemove).toHaveBeenCalledTimes(1);
     });
 
     it('names the choice when the action is one of several', async () => {
