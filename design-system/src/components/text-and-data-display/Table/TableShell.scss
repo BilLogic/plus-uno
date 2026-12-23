@@ -6,6 +6,9 @@
 
 @use '../../../styles/state' as *;
 
+// The rows that react to the pointer.
+$reacts: '.plus-table-row--clickable, .plus-tree-table-row';
+
 .plus-table-shell {
     // How far past a sticky edge `clip-path` lets the overflow shadow reach.
     // It must cover `--ds-shadow-overflow`'s blur (12px in dark, the widest
@@ -79,14 +82,17 @@
         border-bottom-color: var(--ds-border-bold);
     }
 
+    // Only a row that does something when pressed reacts to the pointer: one
+    // that opens, or a Tree table's.
     @include plus-state(
         (
             hovered: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-hovered)),
             pressed: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed)),
         ),
         $ring: false,
-        $hovered-selector: 'tbody tr:hover',
-        $pressed-selector: 'tbody tr:active'
+        $hovered-selector: 'tbody tr:is(#{$reacts}):hover',
+        // A press on the row's word or menu is not one on the row.
+        $pressed-selector: 'tbody tr:is(#{$reacts}):active:not(:has(.plus-row-action :active))'
     );
 
     /*
@@ -105,8 +111,8 @@
             pressed: (--plus-table-shell-row-state: var(--ds-background-selected-pressed)),
         ),
         $ring: false,
-        $hovered-selector: 'tbody tr[aria-selected=true]:hover',
-        $pressed-selector: 'tbody tr[aria-selected=true]:active'
+        $hovered-selector: 'tbody tr[aria-selected=true]:is(#{$reacts}):hover',
+        $pressed-selector: 'tbody tr[aria-selected=true]:is(#{$reacts}):active:not(:has(.plus-row-action :active))'
     );
 }
 

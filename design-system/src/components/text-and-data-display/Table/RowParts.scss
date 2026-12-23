@@ -1,0 +1,81 @@
+/**
+ * The parts of a row people press: the name that opens it, and the one word
+ * that asks something of them. Both show more while the row is pointed at, and
+ * neither moves.
+ */
+
+@use '../../../styles/state' as *;
+
+$row: ':is(.plus-table-row, .plus-list-row)';
+
+// The name is dark, so teal in a row means one thing: do this.
+.plus-btn.plus-btn--link.plus-row-link {
+    --_button-fg: var(--ds-text);
+    text-underline-offset: var(--inline-sm);
+    justify-content: flex-start;
+    // No edge at the sides, so the name starts where its column's heading does.
+    border-inline-width: 0;
+    padding-inline: 0;
+    user-select: text;
+
+    // The whole row is the target, so the line shows wherever the row is pointed at.
+    @include plus-state(
+        (hovered: (text-decoration: underline)),
+        $ring: false,
+        $hovered-selector: '#{$row}:hover &, &:focus-visible'
+    );
+}
+
+.plus-list-row {
+    cursor: pointer;
+
+    // A row with no name to open is not one to press.
+    &:not(:has(.plus-row-link)) {
+        cursor: inherit;
+    }
+}
+
+// The word at the start, the menu at the end, whichever of the two a row has.
+.plus-row-action {
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.plus-row-action__menu {
+    display: inline-flex;
+    margin-inline-start: auto;
+}
+
+.plus-row-action .plus-btn.plus-btn--link.plus-row-action__word {
+    flex: none;
+    justify-content: flex-start;
+    min-width: var(--table-row-action-width);
+    text-decoration: none;
+
+    // The box around the word, once its row is pointed at.
+    @include plus-state(
+        (hovered: (background-color: var(--ds-background-neutral))),
+        $ring: false,
+        $hovered-selector: '#{$row}:hover &'
+    );
+
+    // The word itself, read through its row so it outweighs the box above.
+    @include plus-state(
+        (
+            hovered: (background-color: var(--ds-background-neutral-hovered), text-decoration: none),
+            pressed: (background-color: var(--ds-background-neutral-pressed), text-decoration: none),
+        ),
+        $ring: false,
+        $hovered-selector: '#{$row}:hover &:hover',
+        $pressed-selector: '#{$row}:active &:active'
+    );
+}
+
+.plus-row-action--narrow .plus-btn.plus-btn--link.plus-row-action__word {
+    min-width: calc(2 * var(--control-md));
+}
+
+.plus-row-action--fill .plus-btn.plus-btn--link.plus-row-action__word {
+    flex: 1;
+}

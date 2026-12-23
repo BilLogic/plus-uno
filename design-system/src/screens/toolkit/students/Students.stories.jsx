@@ -9,8 +9,8 @@ import StudentsPage from '@/flows/toolkit/students/StudentsPage.jsx';
  * Needs support, Eligible for reward) and a search by name combine; once
  * either narrows the list a count says how many are listed. A search that finds no one says so and keeps the search. A
  * lead tutor sees everyone across the groups they lead, paged at 50. A row,
- * or a student's name, reports its student through `onOpenStudent`, and the
- * row's Actions button through `onStudentActions`; nothing opens yet. Data
+ * or a student's name, reports its student through `onOpenStudent`;
+ * nothing opens yet. Data
  * lives in memory and resets on reload.
  *
  * One story per drawn state (the list, no match, loading, the lead view),
@@ -31,7 +31,6 @@ export default {
         onSearchChange: fn(),
         onPageChange: fn(),
         onOpenStudent: fn(),
-        onStudentActions: fn(),
         onInbox: fn(),
     },
     render: (args) => (
@@ -49,8 +48,8 @@ const studentsTable = (canvas) => canvas.getByRole('table', { name: 'Students' }
 /** The body rows of the table, top to bottom. */
 const bodyRows = (canvas) => within(studentsTable(canvas)).getAllByRole('row').filter((row) => !within(row).queryAllByRole('columnheader').length);
 
-/** The student named in each row, top to bottom: the name button's text. */
-const names = (canvas) => bodyRows(canvas).map((row) => within(row).getAllByRole('button')[0].textContent);
+/** The student named in each row, top to bottom: the name link's text. */
+const names = (canvas) => bodyRows(canvas).map((row) => within(row).getByRole('link').textContent);
 
 const view = (canvas, name) => canvas.getByRole('tab', { name });
 
@@ -79,7 +78,7 @@ const expectAllStudents = async (canvas) => {
 /**
  * Students list: a tutor's 27 students on All students. Kiera needs
  * support, Baxter is eligible for a reward, Milo is on track; each row ends
- * on its last session and an Actions button.
+ * on its last session.
  */
 export const StudentsList = {
     name: 'Students list',
@@ -94,7 +93,7 @@ export const StudentsList = {
         await expect(kiera).toHaveTextContent('Tue, Nov 17');
         await expect(baxter).toHaveTextContent('Eligible for reward');
         await expect(milo).toHaveTextContent('On track');
-        await expect(within(kiera).getByRole('button', { name: 'Actions for Kiera Wintervale' })).toBeInTheDocument();
+        await expect(within(kiera).queryAllByRole('button'), 'no menu that opens nothing').toHaveLength(0);
     },
 };
 
@@ -227,8 +226,7 @@ export const PageLeadView = {
 
 /**
  * The seam test: a student's name and their row report the student through
- * `onOpenStudent`, and the Actions button through `onStudentActions`
- * without opening the student. Nothing opens.
+ * `onOpenStudent`, once each. Nothing opens.
  */
 export const RowActions = {
     name: 'Test: row actions',
@@ -237,14 +235,12 @@ export const RowActions = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Students' });
 
-        await userEvent.click(canvas.getByRole('button', { name: 'Kiera Wintervale' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Kiera Wintervale' }));
         await expect(args.onOpenStudent).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Kiera Wintervale' }));
         const milo = bodyRows(canvas)[2];
         await userEvent.click(within(milo).getByText('Tue, Nov 17'));
         await expect(args.onOpenStudent).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Milo Thorne' }));
 
-        await userEvent.click(canvas.getByRole('button', { name: 'Actions for Dev Patil' }));
-        await expect(args.onStudentActions).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Dev Patil' }));
         await expect(args.onOpenStudent).toHaveBeenCalledTimes(2);
         await expect(canvas.queryByRole('dialog')).toBeNull();
     },

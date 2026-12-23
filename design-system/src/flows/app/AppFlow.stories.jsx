@@ -390,7 +390,7 @@ export const TestDrillWriteAndWaysOut = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredWrite1 = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        const restoredWrite1 = canvas.getByRole('link', { name: 'Wed, Nov 18' });
         await waitFor(() => expect(restoredWrite1).toHaveFocus());
         expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
 
@@ -399,7 +399,7 @@ export const TestDrillWriteAndWaysOut = {
         await canvas.findByRole('heading', { level: 1, name: 'Session information' });
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredWrite2 = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        const restoredWrite2 = canvas.getByRole('link', { name: 'Wed, Nov 18' });
         await waitFor(() => expect(restoredWrite2).toHaveFocus());
 
         // 3. Open Write, answer all steps, submit, and return by Back to reflections on confirmation
@@ -420,7 +420,7 @@ export const TestDrillWriteAndWaysOut = {
         await userEvent.click(backToReflections);
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredWrite3 = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        const restoredWrite3 = canvas.getByRole('link', { name: 'Wed, Nov 18' });
         await waitFor(() => expect(restoredWrite3).toHaveFocus());
     },
 };
@@ -456,7 +456,7 @@ export const TestDrillReflectionSteps = {
         // Leave via Save and exit
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        const restoredBtn = canvas.getByRole('link', { name: 'Wed, Nov 18' });
         await waitFor(() => expect(restoredBtn).toHaveFocus());
     },
 };
@@ -505,7 +505,7 @@ export const TestDrillExplainAbsenceAndWaysOut = {
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn0 = canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' });
+        const restoredBtn0 = canvas.getByRole('link', { name: 'Thu, Nov 5' });
         await waitFor(() => expect(restoredBtn0).toHaveFocus());
 
         // 2. Open again and return via Save and exit
@@ -514,7 +514,7 @@ export const TestDrillExplainAbsenceAndWaysOut = {
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn1 = canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' });
+        const restoredBtn1 = canvas.getByRole('link', { name: 'Thu, Nov 5' });
         await waitFor(() => expect(restoredBtn1).toHaveFocus());
 
         // 3. Open again, submit with reason, return via sent confirmation
@@ -529,7 +529,7 @@ export const TestDrillExplainAbsenceAndWaysOut = {
         await userEvent.click(backToReflections);
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn2 = canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' });
+        const restoredBtn2 = canvas.getByRole('link', { name: 'Thu, Nov 5' });
         await waitFor(() => expect(restoredBtn2).toHaveFocus());
     },
 };
@@ -553,7 +553,7 @@ export const TestDrillReportAndWaysOut = {
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn1 = canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' });
+        const restoredBtn1 = canvas.getByRole('link', { name: 'Mon, Nov 9' });
         await waitFor(() => expect(restoredBtn1).toHaveFocus());
 
         // 2. Open again and return via Save and exit
@@ -562,7 +562,7 @@ export const TestDrillReportAndWaysOut = {
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn2 = canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' });
+        const restoredBtn2 = canvas.getByRole('link', { name: 'Mon, Nov 9' });
         await waitFor(() => expect(restoredBtn2).toHaveFocus());
 
         // 3. Open again, fill report, submit, return via Report sent modal
@@ -577,7 +577,7 @@ export const TestDrillReportAndWaysOut = {
         await userEvent.click(backToReflections);
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn3 = canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' });
+        const restoredBtn3 = canvas.getByRole('link', { name: 'Mon, Nov 9' });
         await waitFor(() => expect(restoredBtn3).toHaveFocus());
     },
 };
@@ -595,12 +595,12 @@ export const TestDrillViewAndReturn = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
 
-        await userEvent.click(canvas.getByRole('button', { name: 'View the reflection for Tue, Nov 17' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Tue, Nov 17' }));
         await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
 
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredViewBtn = canvas.getByRole('button', { name: 'View the reflection for Tue, Nov 17' });
+        const restoredViewBtn = canvas.getByRole('link', { name: 'Tue, Nov 17' });
         await waitFor(() => expect(restoredViewBtn).toHaveFocus());
     },
 };
@@ -672,7 +672,7 @@ export const TestDrillReducedMotion = {
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
         expect(stage).toHaveAttribute('data-drill-mode', 'fade');
-        const restoredBtn = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        const restoredBtn = canvas.getByRole('link', { name: 'Wed, Nov 18' });
         await waitFor(() => expect(restoredBtn).toHaveFocus());
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
         await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());
@@ -947,7 +947,7 @@ export const TestSupervisorRecordJourney = {
         expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
 
         // 2. Open a tutor (Ben Carter)
-        const benRowBtn = await canvas.findByRole('button', { name: 'Ben Carter' });
+        const benRowBtn = await canvas.findByRole('link', { name: 'Ben Carter' });
         await userEvent.click(benRowBtn);
 
         // Prove Drill: assert drill stage mode is 'grow'
@@ -979,7 +979,7 @@ export const TestSupervisorRecordJourney = {
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         const main = canvasElement.querySelector('main');
-        const benBtnAfter = within(main).getByRole('button', { name: 'Ben Carter' });
+        const benBtnAfter = within(main).getByRole('link', { name: 'Ben Carter' });
         await waitFor(() => expect(benBtnAfter).toHaveFocus(), { timeout: 4000 });
         await expect(args.onBackToList).toHaveBeenCalled();
 
@@ -1005,7 +1005,7 @@ export const TestSupervisorRecordJourney = {
         await waitFor(() => expect(document.activeElement).not.toBe(closeBtn), { timeout: 4000 });
 
         // 7. Open two tutors and see two tabs
-        const benRowBtn2 = within(main).getByRole('button', { name: 'Ben Carter' });
+        const benRowBtn2 = within(main).getByRole('link', { name: 'Ben Carter' });
         await userEvent.click(benRowBtn2);
         await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
@@ -1013,7 +1013,7 @@ export const TestSupervisorRecordJourney = {
         await userEvent.click(breadcrumbBack2);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
 
-        const devRowBtn = within(main).getByRole('button', { name: 'Dev Kapoor' });
+        const devRowBtn = within(main).getByRole('link', { name: 'Dev Kapoor' });
         await userEvent.click(devRowBtn);
         await canvas.findByRole('heading', { level: 1, name: 'Dev Kapoor' });
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
@@ -1048,7 +1048,7 @@ export const TestSupervisorReducedMotion = {
         const main = canvasElement.querySelector('main');
 
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
-        const benBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+        const benBtn = within(main).getByRole('link', { name: 'Ben Carter' });
         await userEvent.click(benBtn);
 
         const drillStage = canvasElement.querySelector('[data-drill-stage]');
@@ -1081,7 +1081,7 @@ export const TestSupervisorReducedMotion = {
 
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
-        await waitFor(() => expect(within(main).getByRole('button', { name: 'Ben Carter' })).toHaveFocus(), { timeout: 4000 });
+        await waitFor(() => expect(within(main).getByRole('link', { name: 'Ben Carter' })).toHaveFocus(), { timeout: 4000 });
     },
 };
 

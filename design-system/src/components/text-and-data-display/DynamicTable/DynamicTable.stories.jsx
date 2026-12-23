@@ -16,6 +16,8 @@ import {
     StatusTag,
     Section,
     VisuallyHidden,
+    ROW_ACTION_WIDTH,
+    RowAction,
 } from '@/components';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { HeadingLevelContext } from '@/lib/headingLevel';
@@ -1038,14 +1040,14 @@ export const OneLineHeaders = {
     },
 };
 
-/** Hidden header: a column of row buttons sets `isLabelHidden`, so its header draws nothing and is still read as "Action". The column keeps its `width`. */
+/** Hidden header: a column of row actions sets `isLabelHidden`, so its header draws nothing and is still read as "Action". The column keeps its `width`. */
 export const HiddenColumnHeader = {
     args: {
         head: {
             cells: [
                 { key: 'student', content: 'Student', isSortable: true },
                 { key: 'last', content: 'Last session', isSortable: true },
-                { key: 'action', content: 'Action', isLabelHidden: true, width: '120px' /* demo frame */ },
+                { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH },
             ],
         },
         rows: ROSTER.slice(0, 3).map(([student, , last, lastKey]) => ({
@@ -1053,7 +1055,7 @@ export const HiddenColumnHeader = {
             cells: [
                 { key: student, content: student },
                 { key: lastKey, content: last },
-                { key: `${student}-open`, content: <Button spacing="compact" aria-label={`Open ${student}`}>Open</Button> },
+                { key: `${student}-open`, content: <RowAction word="Remind" label={`Remind ${student}`} onClick={() => {}} /> },
             ],
         })),
         label: 'Students',
@@ -1066,7 +1068,7 @@ export const HiddenColumnHeader = {
         const box = within(header).getByText('Action').getBoundingClientRect();
         await expect(box.width * box.height, 'the header text is not drawn').toBeLessThanOrEqual(1);
         await expect(within(header).queryByRole('button'), 'nothing to press in the header').toBeNull();
-        await expect(canvas.getAllByRole('button', { name: /^Open / })).toHaveLength(3);
+        await expect(canvas.getAllByRole('button', { name: /^Remind / })).toHaveLength(3);
     },
 };
 

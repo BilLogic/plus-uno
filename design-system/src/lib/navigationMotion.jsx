@@ -345,7 +345,8 @@ export function useDrillStack(initial = { key: 'root' }) {
 const focusableInRow = (rowEl) => {
     if (!rowEl) return null;
     if (rowEl.matches('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])')) return rowEl;
-    return rowEl.querySelector('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])') ?? rowEl;
+    // A row that opens is known by its name, wherever a checkbox or a word sits in it.
+    return rowEl.querySelector('[data-row-link]') ?? rowEl.querySelector('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])') ?? rowEl;
 };
 
 /**

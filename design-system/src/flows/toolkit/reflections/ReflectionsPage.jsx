@@ -71,13 +71,13 @@ export const ReflectionsPageBody = ({
     const data = REFLECTIONS_PAGE[state];
     const owedCount = data.reflections.filter((row) => row.owed).length;
     const firstOwed = data.reflections.find((row) => row.owed);
-    // Back from a form, focus lands on the Button that opened it.
+    // Back from a form, focus lands on the row's name, or on the banner's Button.
     useEffect(() => {
         if (!returnFocusTo) return;
         const originRow = typeof document !== 'undefined'
             ? document.querySelector(`[data-drill-row="${CSS.escape(returnFocusTo)}"]`)
             : null;
-        const target = originRow?.querySelector('button') ?? originRow;
+        const target = originRow?.querySelector('a[href], button') ?? originRow;
         target?.focus();
     }, [returnFocusTo]);
 
@@ -110,7 +110,7 @@ ReflectionsPageBody.propTypes = {
      * reflection.
      */
     returnFocusTo: PropTypes.string,
-    /** A row's Button: called with the row (from the fixtures) and its action, `write`, `explain-absence`, `report` or `view`. */
+    /** A row, or its word: called with the row (from the fixtures) and what it opens, `write`, `explain-absence`, `report` or `view`. */
     onOpen: PropTypes.func,
     /** The Due banner's Write reflection. Called with the oldest owed reflection row. */
     onWriteReflection: PropTypes.func,

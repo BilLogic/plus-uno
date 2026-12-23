@@ -5,6 +5,7 @@ import { TableBodyMotion } from '@/lib/listMotion';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { ScrollRegion } from '@/lib/ScrollRegion';
 import { useFocusRecovery } from '@/lib/useFocusRecovery';
+import { openRow } from './rowPress';
 import './Table.scss';
 import './TableShell.scss';
 
@@ -128,13 +129,14 @@ TableCell.propTypes = {
  * - `state`: `rest` | `highlighted` | `selected` | `disabled`
  * - `divider`: the hairline under the row (default on)
  *
- * Hover and pressed come from the table (`hover`) or from a row that takes
- * `onClick`; focus is a ring on the control inside the row, never a fill.
+ * Hover and pressed come from the table (`hover`) or from a row that `opens` or
+ * takes `onClick`; focus is a ring on the control inside the row, never a fill.
  */
 export const TableRow = ({
     children,
     state = 'rest',
     divider = true,
+    opens = false,
     className = '',
     onClick,
     ...props
@@ -144,12 +146,12 @@ export const TableRow = ({
             'plus-table-row',
             state !== 'rest' && `plus-table-row--${state}`,
             !divider && 'plus-table-row--no-divider',
-            onClick && 'plus-table-row--clickable',
+            (opens || onClick) && 'plus-table-row--clickable',
             className
         )}
         aria-selected={state === 'selected' ? 'true' : undefined}
         aria-disabled={state === 'disabled' ? 'true' : undefined}
-        onClick={onClick}
+        onClick={opens ? openRow : onClick}
         {...props}
     >
         {children}
@@ -162,6 +164,8 @@ TableRow.propTypes = {
     children: PropTypes.node,
     state: PropTypes.oneOf(['rest', 'highlighted', 'selected', 'disabled']),
     divider: PropTypes.bool,
+    /** The row holds a `RowLink`, and a press anywhere on it is a press on that link. */
+    opens: PropTypes.bool,
     className: PropTypes.string,
     onClick: PropTypes.func,
 };

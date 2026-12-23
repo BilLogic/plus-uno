@@ -249,6 +249,7 @@ Tokens one component (including containers) owns, named for it.
 --table-message-gap  /* Vertical gap between parts of a Table empty or error message row. */
 --table-overflow-reach  /* How far a table lets a row's overflow, such as a focus ring, reach past its clip. */
 --table-radius  /* Corner rounding of a table. */
+--table-row-action-width  /* Width of the box around the one word a row says, in a table or a list. */
 --table-stack  /* Vertical gap between the stacked parts of a table. */
 --tag-dot-size  /* Size of the dot in a Tag. */
 --tag-gap  /* Horizontal gap between a Tag's parts with default spacing. */

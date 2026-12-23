@@ -110,7 +110,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             });
 
             // 2. Open Caleb Fox record
-            const calebBtn = await screen.findByRole('button', { name: 'Caleb Fox' });
+            const calebBtn = await screen.findByRole('link', { name: 'Caleb Fox' });
             await user.click(calebBtn);
 
             // Record h1 rendered
@@ -126,7 +126,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             expect(screen.getByRole('button', { name: 'View: Onboarding' })).toBeInTheDocument();
             const main = screen.getByRole('main');
             await waitFor(() => {
-                expect(within(main).getByRole('button', { name: 'Caleb Fox' })).toHaveFocus();
+                expect(within(main).getByRole('link', { name: 'Caleb Fox' })).toHaveFocus();
             });
 
             // Session tab stays under Tutors in Sidebar
@@ -172,7 +172,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // Open Ben Carter
-            const benRowBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            const benRowBtn = within(main).getByRole('link', { name: 'Ben Carter' });
             await user.click(benRowBtn);
             expect(onOpenTutor).toHaveBeenCalledWith('ben-carter');
 
@@ -211,7 +211,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // Open Ben Carter and climb back to list
-            const benRowBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            const benRowBtn = within(main).getByRole('link', { name: 'Ben Carter' });
             await user.click(benRowBtn);
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
@@ -244,7 +244,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // Open Ben Carter and climb back to list
-            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
             await user.click(screen.getByRole('link', { name: 'Tutors' }));
@@ -279,13 +279,13 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // 1. Open Ben Carter, climb back
-            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
             await user.click(screen.getByRole('link', { name: 'Tutors' }));
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
 
             // 2. Open Caleb Fox, climb back
-            await user.click(within(main).getByRole('button', { name: 'Caleb Fox' }));
+            await user.click(within(main).getByRole('link', { name: 'Caleb Fox' }));
             await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
             await user.click(screen.getByRole('link', { name: 'Tutors' }));
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
@@ -323,7 +323,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // Open Ben Carter
-            const benRowBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            const benRowBtn = within(main).getByRole('link', { name: 'Ben Carter' });
             await user.click(benRowBtn);
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
@@ -404,7 +404,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             );
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
-            const benBtn = screen.getByRole('button', { name: 'Ben Carter' });
+            const benBtn = screen.getByRole('link', { name: 'Ben Carter' });
             await user.click(benBtn);
 
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });

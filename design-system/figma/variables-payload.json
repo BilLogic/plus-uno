@@ -1417,6 +1417,13 @@
           }
         },
         {
+          "name": "Table/row-action-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-row-action-width)"
+          }
+        },
+        {
           "name": "Table/message-gap",
           "resolvedType": "FLOAT",
           "codeSyntax": {

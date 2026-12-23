@@ -1,10 +1,10 @@
 import React from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { RowIconButton, expectNameUnseen, removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import { removeRowsPlay, useRemovable } from '../../_internal/removeRows.play';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import Table, { TABLE_KINDS } from './Table';
-import { Button, ButtonGroup, ButtonItem, DropdownMenu, Modal, StaticTable } from '@/components';
+import { Button, ButtonItem, DropdownMenu, IconButton, ListRow, Modal, ROW_ACTION_WIDTH, RowAction, RowLink, StaticTable, StatusTag } from '@/components';
 import PlusEmptyState from '../../messaging/EmptyState';
 
 const MEMBERS = [
@@ -330,101 +330,112 @@ export const Interactive = {
     },
 };
 
-const actionsHead = { key: 'actions', content: 'Actions', isLabelHidden: true };
+const STATUS = { owed: ['warning', 'Due in 5 h'], late: ['danger', 'Overdue'], sent: ['success', 'Submitted'] };
 
-const iconActions = {
-    label: 'Team members',
-    head: {
-        cells: [
-            { key: 'name', content: 'Name', width: '180px' /* demo frame */ },
-            { key: 'role', content: 'Role', width: '120px' /* demo frame */ },
-            { ...actionsHead, width: '88px' /* demo frame */ },
-        ],
-    },
-    rows: MEMBERS.map(({ id, name, role }) => ({
-        key: id,
-        cells: [
-            { content: name },
-            { content: role },
-            {
-                align: 'end',
-                content: (
-                    <ButtonGroup>
-                        <RowIconButton icon="pen" label={`Edit ${name}`} onClick={() => {}} />
-                        <RowIconButton icon="trash" label={`Remove ${name}`} onClick={() => {}} />
-                    </ButtonGroup>
-                ),
-            },
-        ],
-    })),
-};
+const REFLECTIONS = [
+    { id: 'nov-18', date: 'Wed, Nov 18', school: 'Lincoln Middle', status: 'owed', word: 'Write', label: 'Write the reflection for Wed, Nov 18' },
+    { id: 'nov-9', date: 'Mon, Nov 9', school: 'Westview K-8', status: 'late', word: 'Report', label: 'Report what happened for Mon, Nov 9' },
+    { id: 'nov-17', date: 'Tue, Nov 17', school: 'Lincoln Middle', status: 'sent' },
+];
 
-const menuActions = {
-    label: 'Students',
-    head: {
-        cells: [
-            { key: 'name', content: 'Name', width: '116px' /* demo frame */ },
-            { key: 'grade', content: 'Grade', width: '72px' /* demo frame */ },
-            { key: 'tutor', content: 'Tutor', width: '100px' /* demo frame */ },
-            { key: 'last', content: 'Last session', width: '100px' /* demo frame */ },
-            { ...actionsHead, width: '44px' /* demo frame */ },
-        ],
-    },
-    rows: [
-        ['Ava Thompson', 'Grade 7', 'Priya Nair', 'Nov 2'],
-        ['Marcus Lee', 'Grade 8', 'Daniel Kim', 'Oct 24'],
-        ['Sofia Ramirez', 'Grade 7', 'Priya Nair', 'Oct 9'],
-    ].map(([name, ...rest]) => ({
-        key: name,
-        cells: [
-            { content: name },
-            ...rest.map((content) => ({ content })),
-            {
-                align: 'end',
-                content: (
-                    <DropdownMenu placement="bottom-end" trigger={<RowIconButton icon="ellipsis" label={`Actions for ${name}`} />}>
-                        <ButtonItem onClick={() => {}}>Edit</ButtonItem>
-                        <ButtonItem onClick={() => {}}>Message</ButtonItem>
-                        <ButtonItem onClick={() => {}}>Change tutor</ButtonItem>
-                        <ButtonItem onClick={() => {}}>Remove</ButtonItem>
-                    </DropdownMenu>
-                ),
-            },
-        ],
-    })),
-};
+const moreFor = (date) => (
+    <DropdownMenu placement="bottom-end" trigger={<IconButton icon="ellipsis" label={`Actions for ${date}`} spacing="compact" appearance="subtle" />}>
+        <ButtonItem onClick={() => {}}>Copy link</ButtonItem>
+        <ButtonItem onClick={() => {}}>Download</ButtonItem>
+    </DropdownMenu>
+);
 
-/** The two ways to act on a row: icon buttons for one or two plain actions, and one menu for more, or for a crowded row. */
+/** The left edge of each row's word, as drawn: the text's, not its box's. */
+const wordEdges = (root) => [...root.querySelectorAll('.plus-row-action__word .plus-btn-text')].map((el) => el.getBoundingClientRect().left);
+
+/** Rows that open. A row that waits for this person says so in one word; everything else is in the menu at its end. */
 export const RowActions = {
-    render: () => (
-        <div
-            style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 440px), 1fr))' /* demo frame */,
-                gap: 'var(--page-stack-md)',
-                maxWidth: '936px' /* demo frame */,
-                // Half the docs width is under a table's own minimum, which would scroll the actions out of view.
-                '--content-min-width': '0px',
+    args: { onOpen: fn(), onWord: fn() },
+    argTypes: { onOpen: { table: { disable: true } }, onWord: { table: { disable: true } } },
+    render: ({ onOpen, onWord }) => (
+        <Table
+            title="All reflections"
+            kind="dynamic"
+            tableProps={{
+                label: 'All reflections',
+                head: {
+                    cells: [
+                        { key: 'date', content: 'Date' },
+                        { key: 'school', content: 'School' },
+                        { key: 'status', content: 'Status' },
+                        { key: 'action', content: 'Action', isLabelHidden: true, width: `calc(${ROW_ACTION_WIDTH} + var(--control-sm))` },
+                    ],
+                },
+                rows: REFLECTIONS.map(({ id, date, school, status, word, label }) => ({
+                    key: id,
+                    href: `#reflection-${id}`,
+                    onOpen: () => onOpen(id),
+                    cells: [
+                        { content: date },
+                        { content: school },
+                        { content: <StatusTag appearance={STATUS[status][0]}>{STATUS[status][1]}</StatusTag> },
+                        { content: <RowAction word={word} label={label} onClick={() => onWord(id)} menu={moreFor(date)} /> },
+                    ],
+                })),
             }}
-        >
-            <Table title="Team members" description="Two plain actions: icon buttons" kind="dynamic" tableProps={iconActions} />
-            <Table title="Students" description="More actions, or a crowded row: one menu" kind="dynamic" tableProps={menuActions} />
-        </div>
+        />
     ),
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const page = within(canvasElement.ownerDocument.body);
-        for (const button of canvas.getAllByRole('button')) await expectNameUnseen(button);
-        for (const region of canvasElement.querySelectorAll('.plus-table-scroll')) {
-            await expect(region.scrollWidth, 'no action is scrolled out of view').toBeLessThanOrEqual(region.clientWidth);
-        }
-        await userEvent.hover(canvas.getByRole('button', { name: 'Edit Jordan Blake' }));
-        await expect(await page.findByRole('tooltip')).toHaveTextContent('Edit Jordan Blake');
-        await userEvent.click(canvas.getByRole('button', { name: 'Actions for Marcus Lee' }));
-        const items = await page.findAllByRole('menuitem');
-        await expect(items.map((item) => item.textContent)).toEqual(['Edit', 'Message', 'Change tutor', 'Remove']);
-        await userEvent.keyboard('{Escape}');
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Actions for Marcus Lee' })).toHaveFocus());
+        args.onOpen.mockClear();
+        args.onWord.mockClear();
+        await expect(canvas.getAllByRole('link').map((link) => link.textContent), 'one link per row, its name').toEqual(REFLECTIONS.map((row) => row.date));
+
+        const word = canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' });
+        await expect(word).toHaveTextContent(/^Report$/);
+        const box = word.getBoundingClientRect();
+        await expect(Math.min(box.width, box.height), 'the press area is at least 24 by 24').toBeGreaterThanOrEqual(24);
+        const rest = wordEdges(canvasElement);
+        await expect(new Set(rest).size, 'every word starts at one place').toBe(1);
+
+        await userEvent.click(canvas.getByText('Westview K-8'));
+        await expect(args.onOpen, 'the row opens').toHaveBeenLastCalledWith('nov-9');
+        await userEvent.click(word);
+        await expect(args.onWord).toHaveBeenLastCalledWith('nov-9');
+        await userEvent.click(canvas.getByRole('button', { name: 'Actions for Tue, Nov 17' }));
+        await userEvent.click(await page.findByRole('menuitem', { name: 'Copy link' }));
+        await expect(args.onOpen, 'neither the word nor the menu opens the row').toHaveBeenCalledTimes(1);
+
+        await userEvent.hover(canvas.getByText('Westview K-8'));
+        await expect(wordEdges(canvasElement), 'the box appears around the word, and the word stays put').toEqual(rest);
+    },
+};
+
+/** The same parts outside a table: each list row opens by its name and ends in one word. */
+export const RowsInAList = {
+    args: { onOpen: fn(), onWord: fn() },
+    argTypes: { onOpen: { table: { disable: true } }, onWord: { table: { disable: true } } },
+    render: ({ onOpen, onWord }) => (
+        <ul style={{ margin: 0, padding: 0, listStyle: 'none', maxWidth: '560px' /* demo frame */ }}>
+            {REFLECTIONS.map(({ id, date, school, word, label }) => (
+                <ListRow
+                    key={id}
+                    as="li"
+                    style={{ display: 'grid', gridTemplateColumns: 'auto 1fr var(--table-row-action-width)', alignItems: 'center', gap: 'var(--inline-md)', minHeight: 'var(--control-xl)', borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)' }}
+                >
+                    <RowLink href={`#reflection-${id}`} onOpen={() => onOpen(id)}>{date}</RowLink>
+                    <span style={{ color: 'var(--ds-text-subtle)' }}>{school}</span>
+                    <RowAction word={word} label={label} onClick={() => onWord(id)} />
+                </ListRow>
+            ))}
+        </ul>
+    ),
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        args.onOpen.mockClear();
+        args.onWord.mockClear();
+        await expect(new Set(wordEdges(canvasElement)).size, 'every word starts at one place').toBe(1);
+        await userEvent.click(canvas.getByText('Westview K-8'));
+        await expect(args.onOpen).toHaveBeenLastCalledWith('nov-9');
+        await userEvent.click(canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' }));
+        await expect(args.onWord).toHaveBeenLastCalledWith('nov-18');
+        await expect(args.onOpen).toHaveBeenCalledTimes(1);
     },
 };
 
