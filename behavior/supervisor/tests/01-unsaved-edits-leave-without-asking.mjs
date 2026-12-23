@@ -38,12 +38,15 @@ for (const [way, leave] of Object.entries({
     Escape: (p) => p.keyboard.press('Escape'),
     'a press outside': (p) => p.mouse.click(8, 600),
 })) {
-    test(`a half-filled Add tutors asks before it goes: ${way}`, async () => {
+    test(`a half-filled Add tutors is not lost: ${way}`, async () => {
         const p = await adding();
         await leave(p);
         await p.settle(700);
-        const kept = await p.getByRole('textbox', { name: 'First name' }).count();
-        expect(kept || await asked(p), 'the entries were dropped and nothing asked');
+        // Asking first or keeping the entries for next time would both do (the decision on #4238).
+        const field = p.getByRole('textbox', { name: 'First name' });
+        if (await asked(p)) return;
+        if (!(await field.count())) { await p.btn('Add tutors').click(); await p.settle(); }
+        expect(await field.inputValue() === 'Robin', 'the entries were dropped, nothing asked, and Add tutors opens empty');
     });
 }
 await run();
