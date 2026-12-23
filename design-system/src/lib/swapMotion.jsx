@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { cloneElement, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { animate } from 'motion/react';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
@@ -140,7 +140,8 @@ export function SwapInPlace({
                     aria-hidden="true"
                     inert
                 >
-                    {swapState.outgoing}
+                    {/* The copy on its way out gives up its id and role, or a field would still be described by its old words. */}
+                    {isValidElement(swapState.outgoing) ? cloneElement(swapState.outgoing, { id: undefined, role: undefined }) : swapState.outgoing}
                 </div>
             )}
             <div ref={inRef} data-swap-incoming="">

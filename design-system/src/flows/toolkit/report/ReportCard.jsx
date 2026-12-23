@@ -39,9 +39,9 @@ const fieldIds = (id) => ({
     recording: `${id}-recording`,
 });
 
-/** The `id` a Report page gives its card, and the DOM ids it makes: what a gap's link moves focus to. */
+/** The `id` a Report page gives its card, and the DOM ids it makes, which name the questions left. */
 export const REPORT_ID = 'report';
-export const FIELD_IDS = fieldIds(REPORT_ID);
+const FIELD_IDS = fieldIds(REPORT_ID);
 const firstOption = (groupId) => `${groupId}-option-0`;
 
 const blank = (text) => !(text ?? '').trim();

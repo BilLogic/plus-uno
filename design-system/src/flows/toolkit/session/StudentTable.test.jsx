@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { PEAK_ROSTER, PRE_SESSION_ROSTER, rosterOf, REFLECTION_SESSION, WORKING_RECORDED } from '../fixtures.js';
+import { PEAK_ROSTER, PRE_SESSION_ROSTER, WORKING_RECORDED } from '../fixtures.js';
 import { TUTOR_STUDENTS } from '../students/fixtures.js';
 import StudentTable from './StudentTable.jsx';
 import { attendanceOf, engagementOf, pick as pickIn } from './studentRowsTesting.js';
@@ -176,19 +176,19 @@ describe('Flows › Toolkit › Session view › Student rows', () => {
         expect(within(table()).getAllByRole('row')).toHaveLength(12);
     });
 
-    it('builds the peak from today\'s five and six of the tutor\'s own students, with their tints', () => {
+    it('builds the peak from today\'s five and six of the tutor\'s own students', () => {
         const ids = ['jayden-cole', 'amara-okoye', 'lucas-ferreira', 'sofia-garcia', 'noah-turner', 'isla-grant'];
         expect(PEAK_ROSTER.slice(5).map((s) => s.id)).toEqual(ids);
         PEAK_ROSTER.slice(5).forEach((s) => {
             const known = TUTOR_STUDENTS.find((t) => t.id === s.id);
-            expect(s).toMatchObject({ name: known.name, initials: known.initials, color: known.color });
+            expect(s).toMatchObject({ name: known.name, initials: known.initials });
         });
     });
 
-    it('gives each roster student their tint, which the avatar draws', () => {
-        const roster = rosterOf(REFLECTION_SESSION);
-        expect(roster.map((s) => s.color)).toEqual(['purple', 'teal', 'yellow', 'green', 'blue']);
+    it('draws every student round and blue, as a person is everywhere', () => {
         const { container } = render(<Host />);
-        expect(container.querySelector('tbody tr:first-child .plus-avatar')).toHaveClass('plus-avatar--purple');
+        const avatars = [...container.querySelectorAll('tbody .plus-avatar')];
+        expect(avatars).toHaveLength(5);
+        avatars.forEach((avatar) => expect(avatar).toHaveClass('plus-avatar--circle', 'plus-avatar--blue'));
     });
 });

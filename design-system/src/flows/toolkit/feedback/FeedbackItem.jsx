@@ -4,7 +4,6 @@ import { announce } from '@ui-sdk/core';
 
 import {
     Accordion,
-    AiIcon,
     Avatar,
     Button,
     Comment,
@@ -15,6 +14,7 @@ import {
     StatusTag,
     Tag,
     TextArea,
+    useBlockedSubmit,
 } from '@/components';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -69,7 +69,7 @@ const ItemRow = ({ item, supervisor, ratedAs }) => (
         {item.meter && <Meter meter={item.meter} kind={item.kind} />}
         {item.isExample && <Tag>Example</Tag>}
         {item.source === 'ai'
-            ? <Tag type="agent" avatar={<AiIcon name="generate" size={12} />}>AI</Tag>
+            ? <Tag type="agent">AI</Tag>
             : <Tag type="person">{supervisor}</Tag>}
         {item.approvedBy && !item.isExample && (
             <Icon name="user-check" color="success" label={`Approved by ${item.approvedBy}`} />
@@ -99,6 +99,7 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
     const [draft, setDraft] = useState('');
     const [isMissing, setMissing] = useState(false);
     const rootRef = useRef(null);
+    const { showFirstField } = useBlockedSubmit(rootRef);
     const hasToggled = useRef(false);
     const notes = item.thread ?? [];
 
@@ -125,7 +126,7 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
         const text = draft.trim();
         if (!text) {
             setMissing(true);
-            rootRef.current?.querySelector('textarea')?.focus();
+            showFirstField();
             return;
         }
         setReplies((list) => [...list, { id: `reply-${list.length + 1}`, text }]);

@@ -32,7 +32,7 @@ const groupByDay = (itemList) =>
 
 const actorFor = (item) => {
     if (item.kind === 'person') {
-        return <Avatar initials={item.initials} name={item.name} color={item.color} size={32} />;
+        return <Avatar initials={item.initials} name={item.name} size={32} />;
     }
     return <Tile icon={item.icon} size={32} color={item.color} />;
 };

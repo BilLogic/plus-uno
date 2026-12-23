@@ -78,8 +78,8 @@ const ReflectionsJourney = ({ state = 'owed' }) => {
 };
 
 ReflectionsJourney.propTypes = {
-    /** Which drawn state the list opens in: `owed` (board 1.1) or `caughtUp` (board 1.2). */
-    state: PropTypes.oneOf(Object.keys(REFLECTIONS_PAGE)),
+    /** Which drawn state the list opens in: `owed` (board 1.1) or `caughtUp` (board 1.2), the two with reflections to open. */
+    state: PropTypes.oneOf(['owed', 'caughtUp']),
 };
 
 export default ReflectionsJourney;

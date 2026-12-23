@@ -47,8 +47,8 @@ export const figmaMeta = {
 <Meta of={AvatarStories} tags={['dev']} />
 
 <Title />
-A person or an agent as a picture, their initials or an icon. Circles are
-people; squares are teams and agents. `AvatarGroup` overlaps a row of them and
+The profile picture of a person, an agent or a team, or their initials or an
+icon. A person is round and blue, an agent square and purple, a team square and teal. `AvatarGroup` overlaps a row of them and
 folds the rest into a `+n`.
 
 <DocsTabs of={AvatarStories}>
@@ -74,15 +74,19 @@ folds the rest into a `+n`.
 
 ## Initials, icons and pictures
 
-<ComponentExample of={AvatarStories.Initials} title="Initials" description={<>Initials are the first letters of the first and last words of the name. A 16 keeps one.</>} />
+<ComponentExample of={AvatarStories.Initials} title="Initials" description={<>Initials are the first letters of the first and last words of the name. A 16 keeps one. An agent shows a robot instead.</>} />
 
-<ComponentExample of={AvatarStories.Fallbacks} title="Fallbacks" description={<>The picture shows once it loads. While it loads, or when it fails, the initials show, then the icon, then a plain person glyph.</>} />
+<ComponentExample of={AvatarStories.Fallbacks} title="Fallbacks" description={<>The picture shows once it loads. While it loads, or when it fails, the initials show, then the icon. An agent has a robot, and an avatar with no name its type's icon.</>} />
 
 </div>
 
 <div className="sb-ds-doc-section">
 
-## Shape and color
+## Type, shape and color
+
+<ComponentExample of={AvatarStories.Types} title="Types" description={<><code>type</code> sets the shape and color together: a person is round and blue, an agent square and purple with a robot, a team square and teal. A person, agent or team <code>Tag</code> has the same look.</>} />
+
+<ComponentExample of={AvatarStories.TypeSetByHand} title="Set by hand" description={<>A <code>shape</code>, <code>color</code>, <code>initials</code> or <code>icon</code> of its own wins over the type's.</>} />
 
 <ComponentExample of={AvatarStories.Shapes} title="Shapes" description={<>A square takes a quarter of its size as its radius, up to <code>--radius-xxl</code>.</>} />
 
@@ -137,9 +141,9 @@ folds the rest into a `+n`.
 
 ## Usage
 
-Use `Avatar` for a person's or an agent's profile picture, initials or icon
-wherever they are named in a row, a thread or a list of attendees. Circles
-represent people; squares represent teams and agents.
+Use `Avatar` for a person's, an agent's or a team's profile picture, initials or icon
+wherever they are named in a row, a thread or a list of attendees. Set `type` to
+`agent` or `team` for those; a person is the default.
 
 </div>
 
@@ -157,8 +161,8 @@ represent people; squares represent teams and agents.
 
 ## Parts
 
-1. **Face.** The picture once it loads; until then, and if it fails, the initials, then the icon, then a plain person glyph.
-2. **Frame.** A circle for a person; a square for a team or an agent, with a radius of a quarter of its size, up to `--radius-xxl`.
+1. **Face.** The picture once it loads; until then, and if it fails, the initials, or an agent's robot, then the icon.
+2. **Frame.** A blue circle for a person, a purple square for an agent, a teal square for a team, the square with a radius of a quarter of its size, up to `--radius-xxl`.
 3. **Presence dot.** Optional, a quarter of the avatar's size and never under 6 px, at the bottom right, ringed in the surface color.
 
 ### States
@@ -168,7 +172,7 @@ represent people; squares represent teams and agents.
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Rest</td><td>The only state. The ground and ink come from the Tag color set; a picture covers them.</td></tr>
+<tr><td>Rest</td><td>The only state. The ground and ink come from the type; a picture covers them.</td></tr>
 <tr><td>Hovered, pressed</td><td>None. An avatar is a picture, not a control; wrap it in a button or link for a click.</td></tr>
 <tr><td>Focused</td><td>None. It is not in the tab order.</td></tr>
 <tr><td>Disabled</td><td>None. A person is never dimmed; a state for the account belongs in the name or the page.</td></tr>
@@ -184,7 +188,7 @@ represent people; squares represent teams and agents.
 </thead>
 <tbody>
 <tr><td>Size</td><td><code>--image-xxs</code> to <code>--image-lg</code> for 16 to 40; 96 and 128 are <code>--avatar-size-96</code> and <code>--avatar-size-128</code>.</td></tr>
-<tr><td>Ground and ink</td><td><code>--ds-background-accent-blue-subtler</code> and <code>--ds-text-accent-blue</code> for blue, and the same pair for gray, green, purple, magenta, yellow and teal.</td></tr>
+<tr><td>Ground and ink</td><td><code>--ds-background-accent-blue-subtler</code> and <code>--ds-text-accent-blue</code> for a person, and the same pair in purple for an agent and in teal for a team. <code>color</code> also takes gray, green, magenta and yellow.</td></tr>
 <tr><td>Radius</td><td><code>--radius-full</code> for a circle; a quarter of the size for a square, capped at <code>--radius-xxl</code>.</td></tr>
 <tr><td>Presence dot</td><td><code>--ds-background-success-bold</code>, <code>-warning-bold</code>, <code>-danger-bold</code>, <code>-neutral-bold</code>; ring <code>--ds-surface</code>.</td></tr>
 </tbody>
@@ -196,16 +200,16 @@ represent people; squares represent teams and agents.
 
 ## Best practices
 
-### Use a circle for people and a square for teams and agents.
+### Say who it is with `type`, not with a shape and a color.
 
-Keep one shape per kind within a list, so the shape tells a person from an
-agent at a glance.
+One look per type, in a list and in a tag, tells a person from an agent or a
+team at a glance.
 
 <DoDontPair
-    doExample={<FigureRow><Avatar name="Jane Park" /><Avatar shape="square" icon="robot" label="Study bot" /></FigureRow>}
-    doCaption="A circle for a person, a square for an agent."
+    doExample={<FigureRow><Avatar name="Jane Park" /><Avatar type="agent" name="Study bot" /><Avatar type="team" name="Math team" /></FigureRow>}
+    doCaption="A person, an agent and a team, each with its type's look."
     dontExample={<FigureRow><Avatar shape="square" name="Jane Park" /><Avatar icon="robot" label="Study bot" /></FigureRow>}
-    dontCaption="A person in a square and an agent in a circle."
+    dontCaption="A person in a square, and an agent that looks like a person."
 />
 
 ### Keep the name beside bare initials.
@@ -213,10 +217,10 @@ agent at a glance.
 Two people can share initials. The name tells them apart, so drop it only where
 the person is already named nearby.
 
-### Let `AvatarGroup` set the size and shape in a stack.
+### Let `AvatarGroup` set the size in a stack.
 
-`AvatarGroup` passes its `size` and `shape` to every child avatar so the row
-stays even.
+`AvatarGroup` passes its `size` to every child avatar so the row stays even. Each
+keeps its type's shape and color.
 
 ```jsx
 <AvatarGroup label="Session attendees" max={5}>
@@ -224,13 +228,13 @@ stays even.
 </AvatarGroup>
 ```
 
-### Use color for a category, never a status.
+### Leave the color to the type.
 
-Keep one color per kind of person, or leave avatars blue. Green, yellow and red belong to the presence dot, so a green avatar reads as "online".
+Color shows whether it's a person, an agent or a team, never which person. So every person is blue. Green, yellow and red belong to the presence dot, so a green avatar reads as "online".
 
 <DoDontPair
     doExample={<FigureRow><Avatar name="Jane Park" /><Avatar name="Sam Lee" /></FigureRow>}
-    doCaption="One color for all people, or one per kind."
+    doCaption="One color for all people."
     dontExample={<FigureRow><Avatar name="Jane Park" color="green" /><Avatar name="Sam Lee" color="yellow" /></FigureRow>}
     dontCaption="Green and yellow read as online and away."
 />

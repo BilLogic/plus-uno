@@ -6,7 +6,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 ## Purpose
 
-Training › Module: one onboarding module read inside the app, laid out like a Lesson. The inner Sidebar lists the module's sections; Before you start shows its cover and what it covers; each reading section is built from text, numbered steps, a note and a status glossary, and a block that depends on the tutor's profile shows only the version that fits.
+Training › Module: one onboarding module read inside the app, laid out like a Lesson. The inner Sidebar lists the module's sections; a step past the tutor's answers is off until the ones before it are done. Before you start shows its cover and what it covers; each reading section is built from text, numbered steps, a note and a status glossary, and a block that depends on the tutor's profile shows only the version that fits.
 
 **Summary:** main container `Frame`; 13 states; 0 parts.
 

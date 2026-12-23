@@ -1,22 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Link, PageHeader, SectionMessage, Sidebar } from '@/components';
+import { Button, Link, PageHeader, SectionMessage, Sidebar, useBlockedSubmit } from '@/components';
 
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
-import ReportCard, { EMPTY_ANSWERS, FIELD_IDS, REPORT_ID, questionsLeft, recordingMissing } from './ReportCard.jsx';
+import ReportCard, { EMPTY_ANSWERS, REPORT_ID, questionsLeft, recordingMissing } from './ReportCard.jsx';
 import ReportSent from './ReportSent.jsx';
 
 /** The screens: the form, then the Report sent Modal over it. */
 export const REPORT_SCREENS = ['report', 'sent'];
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Notifications', 'Common actions', 'Navigation'];
-
-/** The gap summary's id, for focus. */
-const GAPS_ID = 'report-gaps';
 
 /** Whether the tutor has given any answer: a reason, some text, a recording answer or a file. */
 const anyAnswer = (a) => a.reasons.length > 0
@@ -46,8 +43,8 @@ export const ReportFlowBody = ({
     const [sent, setSent] = useState(initialScreen === 'sent');
     const [tried, setTried] = useState(false);
     const [recordingTried, setRecordingTried] = useState(false);
-    const [focusId, setFocusId] = useState(null);
     const root = useRef(null);
+    const { showFirstField } = useBlockedSubmit(root);
 
     const leave = useCallback(() => onLeave?.(), [onLeave]);
     // Saved shows whenever any answer exists, as the board draws it, including answers the screen opened with.
@@ -55,22 +52,15 @@ export const ReportFlowBody = ({
     const left = questionsLeft(answers);
     const shownLeft = tried ? left : [];
 
-    // Focus follows the move that asked for it, once the screen has rendered.
-    useEffect(() => {
-        if (!focusId) return;
-        root.current?.ownerDocument?.getElementById(focusId)?.focus();
-        setFocusId(null);
-    }, [focusId]);
-
     const submit = () => {
         if (left.length) {
             setTried(true);
-            setFocusId(GAPS_ID);
+            showFirstField();
             return;
         }
         if (recordingMissing(answers)) {
             setRecordingTried(true);
-            setFocusId(FIELD_IDS.recording);
+            showFirstField();
             return;
         }
         setSent(true);
@@ -127,8 +117,6 @@ export const ReportFlowBody = ({
         >
             {shownLeft.length ? (
                 <SectionMessage
-                    id={GAPS_ID}
-                    tabIndex={-1}
                     appearance="danger"
                     dismissible={false}
                     title="Fix 1 thing to continue"
@@ -139,7 +127,7 @@ export const ReportFlowBody = ({
                         onClick={(event) => {
                             if (!event.target.closest?.('a[href^="#"]')) return;
                             event.preventDefault();
-                            setFocusId(shownLeft[0]);
+                            showFirstField();
                         }}
                     >
                         <li>
