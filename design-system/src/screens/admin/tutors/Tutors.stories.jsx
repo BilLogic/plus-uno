@@ -1,8 +1,9 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
 import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
 import { ALL_TUTORS, MY_TUTORS, SAMPLE_DUPLICATE_TUTOR, SAMPLE_FAILED_TUTOR } from '@/flows/admin/tutors/fixtures.js';
@@ -316,20 +317,20 @@ export const TestRowAndHeaderActions = {
     },
 };
 
-/** Board 9: Bulk selection (3 tutors selected, showing the bulk action bar). */
+/** Board 9: Bulk selection (3 tutors selected, one of whom owes work: Remind counts that one). */
 export const BulkSelection = {
     name: 'Bulk selection',
     args: {
         view: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'nina-becker', 'liam-brown'],
+        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'dev-kapoor'],
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
         await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
-        await expect(within(bulkBar).getByRole('button', { name: 'Remind' })).toBeInTheDocument();
+        await expect(within(bulkBar).getByRole('button', { name: 'Remind, 1' })).toBeInTheDocument();
         await expect(within(bulkBar).getByRole('button', { name: 'Export' })).toBeInTheDocument();
     },
 };
@@ -463,25 +464,117 @@ export const SelectedRowsWerentReminded = {
     },
 };
 
-/** Test: bulk Remind calls onRemindSelected with selected ids and rows stay selected. */
+/** Test: bulk Remind counts and messages only the selected tutors who owe work, and rows stay selected. */
 export const TestBulkRemind = {
     name: 'Test: bulk remind',
     tags: TEST,
     args: {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'nina-becker', 'liam-brown'],
+        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'dev-kapoor'],
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
+        await userEvent.click(within(bulkBar).getByRole('button', { name: 'Remind, 1' }));
+        await expect(args.onRemindSelected).toHaveBeenCalledWith(['dev-kapoor']);
         await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
 
-        const bulkRemindBtn = within(bulkBar).getByRole('button', { name: 'Remind' });
-        await userEvent.click(bulkRemindBtn);
+        // With nobody left who owes work, Remind goes and Export stays.
+        const row = canvas.getByRole('button', { name: 'Dev Kapoor' }).closest('tr');
+        await userEvent.click(within(row).getByRole('checkbox'));
+        const smallerBar = await canvas.findByRole('columnheader', { name: /2 selected/ });
+        await expect(within(smallerBar).queryByRole('button', { name: /^Remind/ })).toBeNull();
+        await expect(within(smallerBar).getByRole('button', { name: 'Export' })).toBeInTheDocument();
+    },
+};
 
-        await expect(args.onRemindSelected).toHaveBeenCalledWith(['ben-carter', 'nina-becker', 'liam-brown']);
-        await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
+/** On a phone, where the page is wider than the screen, a reminder's Flag is whole in the window. */
+export const TestFlagOnAPhone = {
+    name: 'Test: the Flag is in the window on a phone',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: ReminderDidntSend.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByText('Reminder didn’t send');
+        await expectFlagInWindow(() => canvas.getByText('Reminder didn’t send'));
+    },
+};
+
+/** On a phone, the Flag a download leaves over Add tutors is whole in the window, and closes. */
+export const TestDownloadFlagOnAPhone = {
+    name: 'Test: a download’s Flag is in the window on a phone',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: { open: true, defaultActiveTab: 'multiple', defaultStep: 'upload' },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const dialog = within(await canvas.findByRole('dialog', { name: 'Add a new tutor' }));
+        await userEvent.click(dialog.getByRole('button', { name: /Download template/ }));
+        await canvas.findByText('Downloaded CSV template');
+        await expectFlagInWindow(() => canvas.getByText('Downloaded CSV template'));
+        await userEvent.click(canvas.getByRole('button', { name: 'Dismiss flag' }));
+        await waitFor(() => expect(canvas.queryByText('Downloaded CSV template')).toBeNull());
+        await expect(canvas.getByRole('dialog', { name: 'Add a new tutor' })).toBeInTheDocument();
+
+        // By keyboard: Tab goes round the pop-up and the Flag, and closing the Flag stays in the pop-up.
+        if (navigator.userAgent.includes('jsdom') || !inTestRunner()) return;
+        const download = dialog.getByRole('button', { name: /Download template/ });
+        for (const close of ['Escape', 'Enter']) {
+            await userEvent.click(download);
+            const dismiss = await canvas.findByRole('button', { name: 'Dismiss flag' });
+            for (let i = 0; i < 12 && document.activeElement !== dismiss; i += 1) await pressKey('Tab');
+            await expect(dismiss, 'Tab reaches the Flag’s Dismiss').toHaveFocus();
+            await pressKey(close);
+            await waitFor(() => expect(canvas.queryByText('Downloaded CSV template')).toBeNull());
+            const popUp = canvas.getByRole('dialog', { name: 'Add a new tutor' });
+            await expect(popUp.contains(document.activeElement), `focus is in the pop-up after ${close}`).toBe(true);
+        }
+    },
+};
+
+/** A download from Add tutors stacks its Flag over the one the last import left, and both can be read and closed. */
+export const TestDownloadFlagStacks = {
+    name: 'Test: a download’s Flag stacks over the import’s',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        addResult: {
+            type: 'multiple',
+            status: 'success',
+            title: '21 tutors added, 3 rows skipped',
+            body: 'Download the 3 skipped rows to fix and import them again.',
+            addedCount: 21,
+            skippedCount: 3,
+        },
+        onDismissAddResult: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByText('21 tutors added, 3 rows skipped');
+        await userEvent.click(canvas.getByRole('button', { name: 'Add tutors' }));
+        const dialog = within(await canvas.findByRole('dialog', { name: 'Add a new tutor' }));
+        await userEvent.click(dialog.getByRole('tab', { name: 'Multiple tutors' }));
+        await userEvent.click(dialog.getByRole('button', { name: /Download template/ }));
+        await canvas.findByText('Downloaded CSV template');
+        const flagOf = (title) => canvas.getByText(title).closest('.plus-flag');
+        const titles = () => [...canvasElement.querySelectorAll('.plus-flag-title')].map((title) => title.textContent);
+        await waitFor(() => expect(titles()).toEqual(['Downloaded CSV template', '21 tutors added, 3 rows skipped']));
+        const SIZES = [[1440, 900], [375, 740]];
+        await expectFlagInWindow(() => canvas.getByText('Downloaded CSV template'), SIZES);
+        await expectFlagInWindow(() => canvas.getByText('21 tutors added, 3 rows skipped'), SIZES);
+        await userEvent.click(within(flagOf('21 tutors added, 3 rows skipped')).getByRole('button', { name: 'Dismiss flag' }));
+        await expect(args.onDismissAddResult).toHaveBeenCalledTimes(1);
+        await userEvent.click(within(flagOf('Downloaded CSV template')).getByRole('button', { name: 'Dismiss flag' }));
+        await waitFor(() => expect(canvas.queryByText('Downloaded CSV template')).toBeNull());
+        await expect(canvas.getByRole('dialog', { name: 'Add a new tutor' })).toBeInTheDocument();
     },
 };
 

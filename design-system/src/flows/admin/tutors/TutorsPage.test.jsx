@@ -420,25 +420,59 @@ describe('Flows › Admin › Tutors', () => {
             }
         });
 
-        it('renders selection bar and handles bulk Remind keeping rows selected', () => {
+        it('renders selection bar and handles bulk Remind for those who owe, keeping rows selected', () => {
             const onRemindSelected = vi.fn();
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
-                    defaultSelectedRowKeys={['ben-carter', 'nina-becker', 'liam-brown']}
+                    defaultSelectedRowKeys={['ben-carter', 'amelia-blue', 'dev-kapoor']}
                     onRemindSelected={onRemindSelected}
                 />
             );
             const bulkBar = screen.getByRole('columnheader', { name: /3 selected/ });
             expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
-            const bulkRemind = within(bulkBar).getByRole('button', { name: 'Remind' });
+            const bulkRemind = within(bulkBar).getByRole('button', { name: 'Remind, 1' });
             const bulkExport = within(bulkBar).getByRole('button', { name: 'Export' });
             expect(bulkRemind).toBeInTheDocument();
             expect(bulkExport).toBeInTheDocument();
 
             fireEvent.click(bulkRemind);
-            expect(onRemindSelected).toHaveBeenCalledWith(['ben-carter', 'nina-becker', 'liam-brown']);
+            expect(onRemindSelected).toHaveBeenCalledWith(['dev-kapoor']);
             expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
+        });
+
+        it('offers no Remind when nobody selected owes anything', () => {
+            render(<TutorsPage tutors={MY_TUTORS} defaultSelectedRowKeys={['ben-carter', 'nina-becker', 'liam-brown']} />);
+            const bulkBar = screen.getByRole('columnheader', { name: /3 selected/ });
+            expect(within(bulkBar).queryByRole('button', { name: /^Remind/ })).toBeNull();
+            expect(within(bulkBar).getByRole('button', { name: 'Export' })).toBeInTheDocument();
+        });
+
+        it('shows Flags newest first, whichever came first', () => {
+            const added = { type: 'single', status: 'success', title: 'Added Alex Chen', body: 'Invite sent to set a password.' };
+            const removed = { name: 'Ben Carter', seats: 0 };
+            const reminded = { status: 'sent', tutorIds: ['dev-kapoor'] };
+            const again = { status: 'sent', tutorIds: ['marcus-chen'] };
+            const titles = () => [...document.querySelectorAll('.plus-flag-title')].map((title) => title.textContent);
+            const { rerender } = render(<TutorsPage tutors={MY_TUTORS} remindResult={reminded} />);
+            rerender(<TutorsPage tutors={MY_TUTORS} remindResult={reminded} removeResult={removed} />);
+            expect(titles()).toEqual(['Removed Ben Carter', 'Reminder sent']);
+            rerender(<TutorsPage tutors={MY_TUTORS} remindResult={reminded} removeResult={removed} addResult={added} />);
+            expect(titles()).toEqual(['Added Alex Chen', 'Removed Ben Carter', 'Reminder sent']);
+            rerender(<TutorsPage tutors={MY_TUTORS} remindResult={again} removeResult={removed} addResult={added} />);
+            expect(titles()).toEqual(['Reminder sent', 'Added Alex Chen', 'Removed Ben Carter']);
+        });
+
+        it.each([
+            [2, '2 weekly seats go to fill-ins.'],
+            [1, '1 weekly seat goes to a fill-in.'],
+            [0, null],
+        ])('says who was removed and where %i weekly seats go', (seats, line) => {
+            render(<TutorsPage tutors={MY_TUTORS} removeResult={{ name: 'Ben Carter', seats }} />);
+            const flag = screen.getByText('Removed Ben Carter').closest('.plus-flag');
+            if (line) expect(within(flag).getByText(line)).toBeInTheDocument();
+            else expect(within(flag).queryByText(/seat/)).toBeNull();
+            expect(within(flag).queryByRole('button', { name: 'Undo' })).toBeNull();
         });
 
         it('retains selection when switching view', () => {
