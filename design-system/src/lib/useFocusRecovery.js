@@ -55,6 +55,9 @@ const borrowFocus = (el) => {
     return el;
 };
 
+/** What takes focus in an item it moves to: the item when it is a control, else its first control, else the item itself, once and as no tab stop. */
+export const focusTargetIn = (item) => (item ? borrowFocus(sameControl(item, []) ?? item) : null);
+
 const createTracker = (containerRef, latest) => {
     const bound = new Map();
     let order = [];
