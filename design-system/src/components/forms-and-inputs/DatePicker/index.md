@@ -177,7 +177,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `maxDate` | string or instanceOf | — | Optional maximum allowed date |
 | `calendarAlign` | enum | `'left'` | Calendar dropdown alignment |
 | `container` | object | — | Where a filter popup portals to; defaults to the page overlay layer. |
-| `onValueChange` | func | — | `(iso)`, or `([start, end])` with `range`; `\'\'` or nulls when cleared. |
+| `onValueChange` | func | — | `(iso)`, or `([start, end])` with `range`; `''` or nulls when cleared. |
 | `onFocus` | func | — | Called with the focus event when the input gains focus. |
 | `onBlur` | func | — | Called with the blur event when the input loses focus, after any typed text has been checked. |
 | `className` | string | `''` | Extra class on the field frame, beside `plus-date-picker`. |

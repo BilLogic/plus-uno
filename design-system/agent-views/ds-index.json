@@ -5599,7 +5599,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Card",
+						"name": "Container/Card",
 						"node": "17169:137",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-137",
 						"variantProps": {
@@ -11247,7 +11247,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "`(iso)`, or `([start, end])` with `range`; `\\'\\'` or nulls when cleared.",
+					"description": "`(iso)`, or `([start, end])` with `range`; `''` or nulls when cleared.",
 					"deprecated": null
 				},
 				{
@@ -11472,7 +11472,7 @@
 					"| `maxDate` | string or instanceOf | — | Optional maximum allowed date |\n",
 					"| `calendarAlign` | enum | `'left'` | Calendar dropdown alignment |\n",
 					"| `container` | object | — | Where a filter popup portals to; defaults to the page overlay layer. |\n",
-					"| `onValueChange` | func | — | `(iso)`, or `([start, end])` with `range`; `\\'\\'` or nulls when cleared. |\n",
+					"| `onValueChange` | func | — | `(iso)`, or `([start, end])` with `range`; `''` or nulls when cleared. |\n",
 					"| `onFocus` | func | — | Called with the focus event when the input gains focus. |\n",
 					"| `onBlur` | func | — | Called with the blur event when the input loses focus, after any typed text has been checked. |\n",
 					"| `className` | string | `''` | Extra class on the field frame, beside `plus-date-picker`. |\n",
@@ -12998,7 +12998,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19502"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21088"
 			},
 			"rankedText": {
 				"usage": {
@@ -14166,7 +14166,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27042"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086"
 			},
 			"rankedText": {
 				"usage": {
@@ -18760,7 +18760,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Frame",
+						"name": "Container/Frame",
 						"node": "19393:46679",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46679",
 						"variantProps": {
@@ -23781,7 +23781,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/containers/Modal/Modal.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/containers/Modal/Modal.stories.jsx` — Overview, Widths, Heights, Tabs, BodyMinHeight, CustomHeader, Divider, Loading, WidthsAtEveryScreen, Width4Col, Width6Col, Width8Col, Width10Col, HugLong, HeightFill, TabsStill, Interactive, LiveBehavior, StaticBlanketRefusesToClose, BlockingShadow, SelectKeepsOverlayShadow, EveryPopupOpensAboveIt, InlineSelectOverRaisedContent, TypePassive, TypeActive, TypeAcknowledge, TypeSteps, AnatomyActive, WidthStrip, ResponsiveWidth, ConfirmKeys, QuestionOnAPhone, ConfirmSwapped, TierActive, TierDanger, TierTypeName, FooterOne, FooterTwo, FooterThree, FooterLeadingAction, FooterDestructive, FooterNarrow, KeyLongContent, KeyLoading, KeyWithForm, KeyConfirmInside, StackConfirmOverPanel, StackModalOnModalRefused, BlanketInline, BlanketPads, BlanketScreenGrid, BlanketInteractive, BlanketLayers, BlanketConfirmOverPanel, BlanketPercentHeight, InPage, InPageKeepsFocus, FitsAPhone, MotionOpenClose, MotionReduced, BlanketMotionOpenClose, BlanketMotionReduced, Overflow, FullSizeConfirmNarrow, FullSizeConfirmWide, FullSizeConfirmsInside, FullSizeModalOnModal, FullSizeFooterPinnedModal, FullSizeButtonInBodyModal, FullSizeStepsFooterModal, FullSizeTabsForStepsModal\n",
+					"**Stories:** `design-system/src/components/containers/Modal/Modal.stories.jsx` — Overview, Widths, Heights, Tabs, BodyMinHeight, CustomHeader, Divider, Loading, WidthsAtEveryScreen, Width4Col, Width6Col, Width8Col, Width10Col, HugLong, HeightFill, TabsStill, Interactive, LiveBehavior, StaticBlanketRefusesToClose, BlockingShadow, SelectKeepsOverlayShadow, EveryPopupOpensAboveIt, InlineSelectOverRaisedContent, TypePassive, TypeActive, TypeAcknowledge, TypeSteps, AnatomyActive, WidthStrip, ResponsiveWidth, ConfirmKeys, QuestionOnAPhone, ConfirmSwapped, TierActive, TierDanger, TierTypeName, FooterOne, FooterTwo, FooterThree, FooterLeadingAction, FooterDestructive, FooterNarrow, KeyLongContent, KeyLoading, KeyWithForm, KeyConfirmInside, StackConfirmOverPanel, StackModalOnModalRefused, BlanketInline, BlanketPads, BlanketScreenGrid, BlanketInteractive, BlanketLayers, BlanketConfirmOverPanel, BlanketPercentHeight, InPage, InPageKeepsFocus, FitsAPhone, MotionOpenClose, MotionReduced, BlanketMotionOpenClose, BlanketMotionReduced, Overflow, FullSizeConfirmsInside, FullSizeModalOnModal, FullSizeFooterPinnedModal, FullSizeButtonInBodyModal, FullSizeStepsFooterModal, FullSizeTabsForStepsModal\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/containers/Modal/Modal.mdx`\n",
 					"\n",
@@ -23831,7 +23831,7 @@
 					"\n",
 					"| Event | Transition | Tokens | What it does |\n",
 					"| --- | --- | --- | --- |\n",
-					"| enter | Open and close an overlay | `--ds-motion-spatial-default` · `--ds-motion-appearance-default` | Scales from 96% and fades in; the Blanket dims on appearance.default. It opens only from something the person did, and focus moves to its first input as the motion starts. |\n",
+					"| enter | Open and close an overlay | `--ds-motion-spatial-default` · `--ds-motion-appearance-default` | Scales from 96% and fades in; the Blanket dims on appearance.default. It opens only from something the person did, and focus moves to its first control, which is Close, as the motion starts; a confirm starts on its safe choice. |\n",
 					"| exit | Open and close an overlay | `--ds-motion-spatial-exit` · `--ds-motion-appearance-fast` | Leaves at 98%, fading; stays mounted until the exit completes. |\n",
 					"| swap | Swap content in place | `--ds-motion-appearance-fast` | One Modal at a time: a confirm replaces the content in place, never a second Modal. |\n",
 					"\n",
@@ -24129,7 +24129,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Modal",
+						"name": "Container/Modal",
 						"node": "17169:43279",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43279",
 						"variantProps": {
@@ -26063,7 +26063,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Page",
+						"name": "Container/Page",
 						"node": "19393:46582",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19393-46582",
 						"variantProps": {
@@ -26424,7 +26424,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=20455-2827"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21082"
 			},
 			"rankedText": {
 				"usage": {
@@ -26950,7 +26950,7 @@
 					"required": false,
 					"default": null,
 					"values": null,
-					"description": "The Frame\\'s own width, in px.",
+					"description": "Falls back to the nearest PanelProvider's width, then `--panel-width-default` (400). Inside the Frame's Panel area it fills the area instead.",
 					"deprecated": null
 				},
 				{
@@ -27283,7 +27283,7 @@
 					"\n",
 					"| Prop | Type | Default | Description |\n",
 					"|------|------|---------|-------------|\n",
-					"| `width` | string | — | The Frame\\'s own width, in px. |\n",
+					"| `width` | string | — | Falls back to the nearest PanelProvider's width, then `--panel-width-default` (400). Inside the Frame's Panel area it fills the area instead. |\n",
 					"| `className` | string | — | Extra class names added to the panel element beside the component's own. |\n",
 					"| `children` | node | — | Panel parts: header, body and footer. |\n",
 					"\n",
@@ -27304,7 +27304,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Panel",
+						"name": "Container/Panel",
 						"node": "22015:462",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22015-462",
 						"variantProps": {
@@ -28030,7 +28030,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=3497-19506"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21090"
 			},
 			"rankedText": {
 				"usage": {
@@ -34831,7 +34831,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Section",
+						"name": "Container/Section",
 						"node": "17169:43292",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17169-43292",
 						"variantProps": {
@@ -37151,7 +37151,7 @@
 			"import": "import { Sidebar } from '@/components';",
 			"source": "design-system/src/components/navigation/Sidebar/Sidebar.jsx",
 			"aliasOf": null,
-			"summary": "The PLUS sidebar: the app's navigation, 240 wide, padded 12, on the sunken fill. Every row sits on one grid: rows 32 high from x 12 to 228 with radius 8, a 24 icon slot centered on x 32, the label on x 48, and a trailing slot centered on x 208. By default it fills with the groups for `user` (`sidebarConfig.js`, defaulting to `'tutor'`), the signed-in person's account row, and open tabs from `useOpenTabs()`. Pass `user` and `groups` together to add or override a prototype's own area(s) by `id` while keeping the role's navigation; pass `groups` without `user` (and/or `tabs`) to render custom groups directly. - **Logo row**: the PLUS Logo lockup at height 24, a link to Home, and the sidebar toggle (`angles-left`) on the trailing column. Inside a Frame the toggle comes from the Frame; standalone, pass `onToggle`. - **Groups**: the first has no title (Home, Slack). Every other group has a title row, a full 32 row that collapses its group; an `angle-down` shows after the title on hover and focus and turns right while collapsed. Each person's collapsed sections are remembered in localStorage. The group title color is intentionally light, and its axe color-contrast finding is accepted. - **Locked group**: while `modulesLeft` is above 0, a group marked `lockedDuringOnboarding` shows a lock in the title's caret slot, its rows in the subtlest text with no hover, and the tooltip \"Complete your assigned training to unlock the Toolkit\" (no number). It neither collapses nor opens. - **Training counts**: a row with `training: 'lessons'` shows the Count tag of `lessonsLeft` (\"2 assigned lessons left\"); `training: 'modules'` shows `modulesLeft` (\"3 onboarding modules left\"), only while onboarding is in progress. Zero shows nothing. - **Trailing slot**: a count, a dot, the external icon for a link that leaves the app, or a close button. - **Open tabs** (`useOpenTabs()` or `tabs[item.id]`): records a person opened (a session, a student) list under their row on a thread, one line on the icon column whose last row turns into the label column. Each tab shows a live dot at rest and Close on hover, focus and while selected; Delete or Backspace closes the focused tab. Three show, then \"Show n more\". On hover the row's icon slot turns into a collapse angle and its trailing slot into Close all. Exactly one row is selected: a selected tab takes the fill and its row goes to ink; collapsed, the row takes the fill and shows the tab count. - **Icons**: every row icon is outlined (Font Awesome Free regular) in the one subtle icon color. A selected row shows the fill and the selected icon color, never a solid icon; a brand mark (`fa-brands fa-slack`) is the only exception. - **Inner mode**: pass `inner` and the Sidebar's content swaps for an inner sidebar: one full-width Back button (`onBack`) with the area name centered, an optional full-width context dropdown (`inner.switcher`), then text-only rows (`inner.rows`: a record's stages, or a task's steps). The container and logo row stay still; only the content swaps. The inner view draws no account row or divider, so Profile, Help Center, Log out and the Inbox bell are reachable only through Back. The old content leaves at once and the new enters as one block, sliding 12 on `spatial.fast` from the end going in and from the start going back, and fading on `appearance.fast`, with no overshoot. Reduced motion keeps only the fade. Back shows the main Sidebar, where what was left sits as one open row (`tabs`) under its area. - **Account row**: `SidebarAccount`, under a divider: the account menu (Profile, Help Center, Log out) and, at the end, the Inbox bell with its unread count. The main Sidebar only; the inner sidebar draws none. Content is data. Nothing here changes the URL.",
+			"summary": "The PLUS sidebar: the app's navigation, 240 wide, padded 12, on the sunken fill. Every row sits on one grid: rows 32 high from x 12 to 228 with radius 8, a 24 icon slot centered on x 32, the label on x 48, and a trailing slot centered on x 208. By default it fills with the groups for `user` (`sidebarConfig.js`, defaulting to `'tutor'`), the signed-in person's account row, and open tabs from `useOpenTabs()`. Pass `user` and `groups` together to add or override a prototype's own area(s) by `id` while keeping the role's navigation; pass `groups` without `user` (and/or `tabs`) to render custom groups directly. - **Logo row**: the PLUS Logo lockup at height 24, a link to Home, and the sidebar toggle (`angles-left`) on the trailing column. Inside a Frame the toggle comes from the Frame; standalone, pass `onToggle`. - **Groups**: the first has no title (Home, Slack). Every other group has a title row, a full 32 row that collapses its group; an `angle-down` shows after the title on hover and focus and turns right while collapsed. Each person's collapsed sections are remembered in localStorage. The group title color is intentionally light, and its axe color-contrast finding is accepted. - **Locked group**: while `modulesLeft` is above 0, a group marked `lockedDuringOnboarding` shows a lock in the title's caret slot, the line \"Complete your assigned training to unlock the Toolkit\" (no number) under the title, and its rows in the subtlest text with no hover. The line describes the group, so nothing else repeats it. It neither collapses nor opens, so the line always shows. - **Training counts**: a row with `training: 'lessons'` shows the Count tag of `lessonsLeft` (\"2 assigned lessons left\"); `training: 'modules'` shows `modulesLeft` (\"3 onboarding modules left\"), only while onboarding is in progress. Zero shows nothing. - **Trailing slot**: a count, a dot, the external icon for a link that leaves the app, or a close button. - **Open tabs** (`useOpenTabs()` or `tabs[item.id]`): records a person opened (a session, a student) list under their row on a thread, one line on the icon column whose last row turns into the label column. Each tab shows a live dot at rest and Close on hover, focus and while selected; Delete or Backspace closes the focused tab. Three show, then \"Show n more\". On hover the row's icon slot turns into a collapse angle and its trailing slot into Close all. Exactly one row is selected: a selected tab takes the fill and its row goes to ink; collapsed, the row takes the fill and shows the tab count. - **Icons**: every row icon is outlined (Font Awesome Free regular) in the one subtle icon color. A selected row shows the fill and the selected icon color, never a solid icon; a brand mark (`fa-brands fa-slack`) is the only exception. - **Inner mode**: pass `inner` and the Sidebar's content swaps for an inner sidebar: one full-width Back button (`onBack`) with the area name centered, an optional full-width context dropdown (`inner.switcher`), then text-only rows (`inner.rows`: a record's stages, or a task's steps). The container and logo row stay still; only the content swaps. The inner view draws no account row or divider, so Profile, Help Center, Log out and the Inbox bell are reachable only through Back. The old content leaves at once and the new enters as one block, sliding 12 on `spatial.fast` from the end going in and from the start going back, and fading on `appearance.fast`, with no overshoot. Reduced motion keeps only the fade. Back shows the main Sidebar, where what was left sits as one open row (`tabs`) under its area. - **Account row**: `SidebarAccount`, under a divider: the account menu (Profile, Help Center, Log out) and, at the end, the Inbox bell with its unread count. The main Sidebar only; the inner sidebar draws none. Content is data. Nothing here changes the URL.",
 			"aliases": [
 				"left nav",
 				"side nav",
@@ -37478,7 +37478,7 @@
 					"\n",
 					"# Sidebar\n",
 					"\n",
-					"The PLUS sidebar: the app's navigation, 240 wide, padded 12, on the sunken fill. Every row sits on one grid: rows 32 high from x 12 to 228 with radius 8, a 24 icon slot centered on x 32, the label on x 48, and a trailing slot centered on x 208. By default it fills with the groups for `user` (`sidebarConfig.js`, defaulting to `'tutor'`), the signed-in person's account row, and open tabs from `useOpenTabs()`. Pass `user` and `groups` together to add or override a prototype's own area(s) by `id` while keeping the role's navigation; pass `groups` without `user` (and/or `tabs`) to render custom groups directly. - **Logo row**: the PLUS Logo lockup at height 24, a link to Home, and the sidebar toggle (`angles-left`) on the trailing column. Inside a Frame the toggle comes from the Frame; standalone, pass `onToggle`. - **Groups**: the first has no title (Home, Slack). Every other group has a title row, a full 32 row that collapses its group; an `angle-down` shows after the title on hover and focus and turns right while collapsed. Each person's collapsed sections are remembered in localStorage. The group title color is intentionally light, and its axe color-contrast finding is accepted. - **Locked group**: while `modulesLeft` is above 0, a group marked `lockedDuringOnboarding` shows a lock in the title's caret slot, its rows in the subtlest text with no hover, and the tooltip \"Complete your assigned training to unlock the Toolkit\" (no number). It neither collapses nor opens. - **Training counts**: a row with `training: 'lessons'` shows the Count tag of `lessonsLeft` (\"2 assigned lessons left\"); `training: 'modules'` shows `modulesLeft` (\"3 onboarding modules left\"), only while onboarding is in progress. Zero shows nothing. - **Trailing slot**: a count, a dot, the external icon for a link that leaves the app, or a close button. - **Open tabs** (`useOpenTabs()` or `tabs[item.id]`): records a person opened (a session, a student) list under their row on a thread, one line on the icon column whose last row turns into the label column. Each tab shows a live dot at rest and Close on hover, focus and while selected; Delete or Backspace closes the focused tab. Three show, then \"Show n more\". On hover the row's icon slot turns into a collapse angle and its trailing slot into Close all. Exactly one row is selected: a selected tab takes the fill and its row goes to ink; collapsed, the row takes the fill and shows the tab count. - **Icons**: every row icon is outlined (Font Awesome Free regular) in the one subtle icon color. A selected row shows the fill and the selected icon color, never a solid icon; a brand mark (`fa-brands fa-slack`) is the only exception. - **Inner mode**: pass `inner` and the Sidebar's content swaps for an inner sidebar: one full-width Back button (`onBack`) with the area name centered, an optional full-width context dropdown (`inner.switcher`), then text-only rows (`inner.rows`: a record's stages, or a task's steps). The container and logo row stay still; only the content swaps. The inner view draws no account row or divider, so Profile, Help Center, Log out and the Inbox bell are reachable only through Back. The old content leaves at once and the new enters as one block, sliding 12 on `spatial.fast` from the end going in and from the start going back, and fading on `appearance.fast`, with no overshoot. Reduced motion keeps only the fade. Back shows the main Sidebar, where what was left sits as one open row (`tabs`) under its area. - **Account row**: `SidebarAccount`, under a divider: the account menu (Profile, Help Center, Log out) and, at the end, the Inbox bell with its unread count. The main Sidebar only; the inner sidebar draws none. Content is data. Nothing here changes the URL.\n",
+					"The PLUS sidebar: the app's navigation, 240 wide, padded 12, on the sunken fill. Every row sits on one grid: rows 32 high from x 12 to 228 with radius 8, a 24 icon slot centered on x 32, the label on x 48, and a trailing slot centered on x 208. By default it fills with the groups for `user` (`sidebarConfig.js`, defaulting to `'tutor'`), the signed-in person's account row, and open tabs from `useOpenTabs()`. Pass `user` and `groups` together to add or override a prototype's own area(s) by `id` while keeping the role's navigation; pass `groups` without `user` (and/or `tabs`) to render custom groups directly. - **Logo row**: the PLUS Logo lockup at height 24, a link to Home, and the sidebar toggle (`angles-left`) on the trailing column. Inside a Frame the toggle comes from the Frame; standalone, pass `onToggle`. - **Groups**: the first has no title (Home, Slack). Every other group has a title row, a full 32 row that collapses its group; an `angle-down` shows after the title on hover and focus and turns right while collapsed. Each person's collapsed sections are remembered in localStorage. The group title color is intentionally light, and its axe color-contrast finding is accepted. - **Locked group**: while `modulesLeft` is above 0, a group marked `lockedDuringOnboarding` shows a lock in the title's caret slot, the line \"Complete your assigned training to unlock the Toolkit\" (no number) under the title, and its rows in the subtlest text with no hover. The line describes the group, so nothing else repeats it. It neither collapses nor opens, so the line always shows. - **Training counts**: a row with `training: 'lessons'` shows the Count tag of `lessonsLeft` (\"2 assigned lessons left\"); `training: 'modules'` shows `modulesLeft` (\"3 onboarding modules left\"), only while onboarding is in progress. Zero shows nothing. - **Trailing slot**: a count, a dot, the external icon for a link that leaves the app, or a close button. - **Open tabs** (`useOpenTabs()` or `tabs[item.id]`): records a person opened (a session, a student) list under their row on a thread, one line on the icon column whose last row turns into the label column. Each tab shows a live dot at rest and Close on hover, focus and while selected; Delete or Backspace closes the focused tab. Three show, then \"Show n more\". On hover the row's icon slot turns into a collapse angle and its trailing slot into Close all. Exactly one row is selected: a selected tab takes the fill and its row goes to ink; collapsed, the row takes the fill and shows the tab count. - **Icons**: every row icon is outlined (Font Awesome Free regular) in the one subtle icon color. A selected row shows the fill and the selected icon color, never a solid icon; a brand mark (`fa-brands fa-slack`) is the only exception. - **Inner mode**: pass `inner` and the Sidebar's content swaps for an inner sidebar: one full-width Back button (`onBack`) with the area name centered, an optional full-width context dropdown (`inner.switcher`), then text-only rows (`inner.rows`: a record's stages, or a task's steps). The container and logo row stay still; only the content swaps. The inner view draws no account row or divider, so Profile, Help Center, Log out and the Inbox bell are reachable only through Back. The old content leaves at once and the new enters as one block, sliding 12 on `spatial.fast` from the end going in and from the start going back, and fading on `appearance.fast`, with no overshoot. Reduced motion keeps only the fade. Back shows the main Sidebar, where what was left sits as one open row (`tabs`) under its area. - **Account row**: `SidebarAccount`, under a divider: the account menu (Profile, Help Center, Log out) and, at the end, the Inbox bell with its unread count. The main Sidebar only; the inner sidebar draws none. Content is data. Nothing here changes the URL.\n",
 					"\n",
 					"Also asked as: left nav, side nav, side navigation.\n",
 					"\n",
@@ -37490,7 +37490,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/navigation/Sidebar/Sidebar.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx` — Overview, Geometry, KeyboardDisclosure, Tutor, DefaultRole, PrototypeAreas, OnboardingInProgress, OnboardingDone, SectionsOpen, SectionsCollapsed, TabsNone, TabsFew, TabsMany, Overflow, TabRest, TabHover, TabFocus, TabSelected, TabsCollapsedWithSelection, ClosingTabs, AccountHug, AccountRow, InboxCount, SidebarOpen, SidebarClosed, SidebarFloating, InnerSidebar, InnerNoAccountRow, RowsRoundEight, InnerSwapInAndBack, InnerTaskOpenRow, StudentBreadcrumb, InnerStepsDoneAndOff, InnerKeyboard, InnerSwapMotion, InnerSwapReducedMotion, Interactive, Light, Dark\n",
+					"**Stories:** `design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx` — Overview, Geometry, KeyboardDisclosure, Tutor, DefaultRole, PrototypeAreas, OnboardingInProgress, OnboardingInProgressDark, OnboardingInAFrame, OnboardingDone, SectionsOpen, SectionsCollapsed, TabsNone, TabsFew, TabsMany, Overflow, TabRest, TabHover, TabFocus, TabSelected, TabsCollapsedWithSelection, ClosingTabs, AccountHug, AccountRow, InboxCount, SidebarOpen, SidebarClosed, SidebarFloating, InnerSidebar, InnerNoAccountRow, RowsRoundEight, InnerSwapInAndBack, InnerTaskOpenRow, StudentBreadcrumb, InnerStepsDoneAndOff, InnerKeyboard, InnerSwapMotion, InnerSwapReducedMotion, Interactive, Light, Dark\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/navigation/Sidebar/Sidebar.mdx`\n",
 					"\n",
@@ -37555,7 +37555,9 @@
 					"\n",
 					"### Lock the Toolkit during onboarding, never hide it. {#lock-the-toolkit-during-onboarding-never-hide-it}\n",
 					"\n",
-					"Do: The Toolkit shows, locked, so the tutor sees what training unlocks.\n",
+					"The Sidebar writes the line itself from the group's title: \"Complete your assigned training to unlock the Toolkit\". It wraps, sits above the rows it explains, and shows wherever the Sidebar shows: docked, peeking, or opened over the page on a phone. Don't add a Tooltip that says it again. While the Sidebar is closed, its rows and the line are both away; a press on the toggle brings them back.\n",
+					"\n",
+					"Do: The Toolkit shows, locked, and a line says what unlocks it.\n",
 					"Don't: With the Toolkit left out, nothing says it is coming.\n",
 					"\n",
 					"### Name a tab by when and who. {#name-a-tab-by-when-and-who}\n",
@@ -37568,7 +37570,7 @@
 					"- The Sidebar is a `nav` named by `label`, Main by default. A titled group is a `group` named by its title.\n",
 					"- The selected row or tab carries `aria-current=\"page\"`, so selection never rests on the fill alone.\n",
 					"- A section title is a button that reports whether its rows are expanded and points at them. It opens and closes with Enter and Space, as does \"Show n more\"; both are built on ui-sdk's Collapsible, and the account button opens its menu on ui-sdk's menu.\n",
-					"- A locked group's lock is focusable and named \"Locked. Complete your assigned training to unlock the Toolkit\". Its rows take focus too, and their Tooltip gives the same reason.\n",
+					"- A locked group is described by its line, \"Complete your assigned training to unlock the Toolkit\", so the reason belongs to the group and no row repeats it. The lock is named \"Locked\" and takes no focus. The rows stay in the tab order with `aria-disabled`, so people can tell they exist.\n",
 					"- Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row. A key held down closes one tab.\n",
 					"- The toggle is named \"Close sidebar\", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.\n",
 					"- The account button's name starts with the initials and the name shown on the row, then the role and \"account menu\". A preferred name keeps the full name between them.\n",
@@ -37605,7 +37607,7 @@
 					"| Focused | Shows the focus ring inside the row's edge and the same swaps as hover; see Border. |\n",
 					"| Disabled | Not used. A row the person cannot reach yet is locked instead. |\n",
 					"| Selected | The selected fill, ink text and icon and the medium weight, with `aria-current=\"page\"`. A selected tab takes the fill and its row goes to ink without it. |\n",
-					"| Locked | While `modulesLeft` is above 0, a group marked `lockedDuringOnboarding` shows a lock and its rows take the subtlest text, with no hover and no press. |\n",
+					"| Locked | While `modulesLeft` is above 0, a group marked `lockedDuringOnboarding` shows a lock, a line under its title that says what unlocks it, and its rows in the subtlest text, with no hover and no press. It never collapses, so the line always shows. |\n",
 					"| Collapsed | A collapsed section hides its rows and turns its angle right. Collapsed sections are remembered per person under `storageKey`. |\n",
 					"\n",
 					"### Tokens\n",
@@ -37621,7 +37623,8 @@
 					"| Row text and icon | `--ds-text-subtle` and `--ds-icon-subtle`, at `--body-default`. |\n",
 					"| Hovered, pressed | `--ds-background-neutral-subtle-hovered`, `-pressed`. |\n",
 					"| Selected | `--ds-background-selected` with hovered and pressed steps; `--ds-text-selected`, `--ds-icon-selected`. |\n",
-					"| Section title and locked rows | `--ds-text-subtlest`, `--ds-icon-subtlest`; titles at `--body-default`. |\n",
+					"| Section title and locked rows | `--ds-text-subtlest`, `--ds-icon-subtlest`; titles at `--body-sm`. |\n",
+					"| Line under a locked title | `--ds-text-subtle` at `--body-sm`, so it reads at full contrast; 6 below: `--pad-y-md`. |\n",
 					"| Focus ring | `--ds-border-focused`, `--focus-ring-width`, inside the row. |\n",
 					"| Account row | 8 above: `--stack-md`; 12 below and at the start: `--frame-sidebar-pad`; 16 at the end: `--pad-x-lg`. |\n",
 					"| Account row divider | `--ds-border`. |\n",
@@ -37691,7 +37694,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-icon` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-selected` · `--ds-text-subtle` · `--ds-text-subtlest` · `--focus-ring-width` · `--frame-head-band` · `--frame-sidebar-group-gap` · `--frame-sidebar-pad` · `--frame-sidebar-row-gap` · `--frame-sidebar-row-radius` · `--frame-sidebar-title-gap` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--inline-lg` · `--inline-sm` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-sm` · `--page-pad` · `--plus-count-min` · `--radius-sm` · `--stack-md` · `--type-weight-medium`\n",
+					"`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-icon` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-selected` · `--ds-text-subtle` · `--ds-text-subtlest` · `--focus-ring-width` · `--frame-head-band` · `--frame-sidebar-group-gap` · `--frame-sidebar-pad` · `--frame-sidebar-row-gap` · `--frame-sidebar-row-radius` · `--frame-sidebar-title-gap` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--inline-lg` · `--inline-sm` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-md` · `--pad-y-sm` · `--page-pad` · `--plus-count-min` · `--radius-sm` · `--stack-md` · `--type-weight-medium`\n",
 					"\n",
 					"From `design-system/src/components/navigation/Sidebar/Sidebar.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -37760,7 +37763,9 @@
 						"\n",
 						"### Lock the Toolkit during onboarding, never hide it.\n",
 						"\n",
-						"Do: The Toolkit shows, locked, so the tutor sees what training unlocks.\n",
+						"The Sidebar writes the line itself from the group's title: \"Complete your assigned training to unlock the Toolkit\". It wraps, sits above the rows it explains, and shows wherever the Sidebar shows: docked, peeking, or opened over the page on a phone. Don't add a Tooltip that says it again. While the Sidebar is closed, its rows and the line are both away; a press on the toggle brings them back.\n",
+						"\n",
+						"Do: The Toolkit shows, locked, and a line says what unlocks it.\n",
 						"Don't: With the Toolkit left out, nothing says it is coming.\n",
 						"\n",
 						"### Name a tab by when and who.\n",
@@ -39714,7 +39719,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=17156-122"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086"
 			},
 			"rankedText": {
 				"usage": {
@@ -41988,7 +41993,7 @@
 				"fileKey": null,
 				"sets": [
 					{
-						"name": "Template/Table",
+						"name": "Component/Table",
 						"node": "22593:6700",
 						"url": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22593-6700",
 						"variantProps": {
@@ -43400,12 +43405,16 @@
 					"Do: Start beside left-aligned text.\n",
 					"Don't: End beside left-aligned text.\n",
 					"\n",
-					"### Disable the whole group when read-only. {#disable-the-whole-group-when-read-only}\n",
+					"### Leave the remove button off a group people only read. {#leave-the-remove-button-off-a-group-people-only-read}\n",
 					"\n",
-					"Pass `disabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.\n",
+					"Tags nobody can change here keep their color and lose the ×, so they stay easy to read. When to show a value as read-only is on Read-only.\n",
 					"\n",
-					"Do: The whole group disabled.\n",
-					"Don't: A read-only group that looks editable.\n",
+					"Do: Tags people only read: full color and no ×.\n",
+					"Don't: The same tags disabled: faded, and hard to read.\n",
+					"\n",
+					"### Disable the whole group, never one tag. {#disable-the-whole-group-never-one-tag}\n",
+					"\n",
+					"`disabled` on the group reaches every `Tag` and `Suggestion` inside, so a group that waits for something else on the screen waits as one. When to disable is on Disabled.\n",
 					"\n",
 					"### Let the group own the gap. {#let-the-group-own-the-gap}\n",
 					"\n",
@@ -43541,12 +43550,16 @@
 						"Do: Start beside left-aligned text.\n",
 						"Don't: End beside left-aligned text.\n",
 						"\n",
-						"### Disable the whole group when read-only.\n",
+						"### Leave the remove button off a group people only read.\n",
 						"\n",
-						"Pass `disabled` on the group so every `Tag` and `Suggestion` inside follows as a unit; never disable one tag and leave its neighbors live.\n",
+						"Tags nobody can change here keep their color and lose the ×, so they stay easy to read. When to show a value as read-only is on Read-only.\n",
 						"\n",
-						"Do: The whole group disabled.\n",
-						"Don't: A read-only group that looks editable.\n",
+						"Do: Tags people only read: full color and no ×.\n",
+						"Don't: The same tags disabled: faded, and hard to read.\n",
+						"\n",
+						"### Disable the whole group, never one tag.\n",
+						"\n",
+						"`disabled` on the group reaches every `Tag` and `Suggestion` inside, so a group that waits for something else on the screen waits as one. When to disable is on Disabled.\n",
 						"\n",
 						"### Let the group own the gap.\n",
 						"\n",
@@ -47405,7 +47418,7 @@
 					"\n",
 					"### Never put a tooltip on a control that can't take focus. {#never-put-a-tooltip-on-a-control-that-can-t-take-focus}\n",
 					"\n",
-					"A disabled button takes no focus, so its tooltip never opens for a keyboard, and touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception: a locked row in the Sidebar stays in the tab order, so its tooltip opens on hover and on keyboard focus. The whole rule: Disabled.\n",
+					"A disabled button takes no focus, so its tooltip never opens for a keyboard, and touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception: a locked step of a task in the Sidebar stays in the tab order, so its tooltip opens on hover and on keyboard focus. The whole rule: Disabled.\n",
 					"\n",
 					"```jsx\n",
 					"// Incorrect: the disabled button cannot show the tooltip.\n",
@@ -47629,7 +47642,7 @@
 						"\n",
 						"### Never put a tooltip on a control that can't take focus.\n",
 						"\n",
-						"A disabled button takes no focus, so its tooltip never opens for a keyboard, and touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception: a locked row in the Sidebar stays in the tab order, so its tooltip opens on hover and on keyboard focus. The whole rule: Disabled.\n",
+						"A disabled button takes no focus, so its tooltip never opens for a keyboard, and touch has no hover at all. Explain why in text on the page. A locked item that still takes focus is the exception: a locked step of a task in the Sidebar stays in the tab order, so its tooltip opens on hover and on keyboard focus. The whole rule: Disabled.\n",
 						"\n",
 						"```jsx\n",
 						"// Incorrect: the disabled button cannot show the tooltip.\n",
@@ -48797,7 +48810,7 @@
 						"variantProps": null
 					}
 				],
-				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=19685-27043"
+				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=21757-21086"
 			},
 			"rankedText": {
 				"usage": {
@@ -49813,35 +49826,35 @@
 			"name": "VisuallyHidden"
 		},
 		{
-			"alias": "Template/Card",
+			"alias": "Container/Card",
 			"name": "Card"
 		},
 		{
-			"alias": "Template/Section",
+			"alias": "Container/Section",
 			"name": "Section"
 		},
 		{
-			"alias": "Template/Modal",
+			"alias": "Container/Modal",
 			"name": "Modal"
 		},
 		{
-			"alias": "Template/Table",
+			"alias": "Component/Table",
 			"name": "Table"
 		},
 		{
-			"alias": "Template/Page",
+			"alias": "Container/Page",
 			"name": "Page"
 		},
 		{
-			"alias": "Template/Frame",
+			"alias": "Container/Frame",
 			"name": "Frame"
 		},
 		{
-			"alias": "Template/Panel",
+			"alias": "Container/Panel",
 			"name": "Panel"
 		},
 		{
-			"alias": "Template/Popup",
+			"alias": "Container/Popup",
 			"name": "Popup"
 		}
 	],
@@ -50326,7 +50339,7 @@
 					"\n",
 					"A confirm Modal may open over a Panel, a Popup or a multi-step task, and brings its own Blanket. A Modal never opens on another Modal: there is one Modal and one Blanket at a time, and a second confirmation is a step inside the same Modal.\n",
 					"\n",
-					"An agent's question follows the same rule. In an open Modal it takes the place of the content, and the answer brings the content back as it was, with focus on the button it was about. With no Modal open, it is a confirm of its own. Nothing else opens until the person answers; only a Flag still shows.\n",
+					"An agent's question follows the same rule. In an open Modal it takes the place of the content, and the answer brings the content back as it was, with focus on the button it was about. With no Modal open, it is a confirm of its own. Nothing else opens until the person answers; only a Flag still shows. Questions come one at a time, and each takes a press only after 0.7 seconds on screen, so a double press never answers two. What was under it takes no press for as long after the answer; typing goes through.\n",
 					"\n",
 					"## In-page Modal\n",
 					"\n",
@@ -52616,7 +52629,7 @@
 					"| Back on step one; Danger until the name matches | Disabled | None, or the field caption |\n",
 					"| Content this person must read but cannot change | Read-only | The caption |\n",
 					"| An action this role can never take | Hidden | None |\n",
-					"| The Toolkit during onboarding | Locked, visible | A Tooltip on the lock and on each row, which still take focus |\n",
+					"| The Toolkit during onboarding | Locked, visible | The line under its title: \"Complete your assigned training to unlock the Toolkit\" |\n",
 					"\n",
 					"## Alternatives\n",
 					"\n",
@@ -52640,7 +52653,7 @@
 					"\n",
 					"### Keep the reason in text on the page, never in a tooltip on a control that cannot take focus.\n",
 					"\n",
-					"A disabled field, choice or button takes no focus, and touch has no hover, so a tooltip would never open for the people who need it most. A Tooltip may give the reason only where the locked item can still take focus: a locked row or step in the Sidebar stays in the tab order, so its Tooltip opens on hover and on keyboard focus.\n",
+					"A disabled field, choice or button takes no focus, and touch has no hover, so a tooltip would never open for the people who need it most. A Tooltip may give the reason only where the locked item can still take focus: a locked step of a task in the Sidebar stays in the tab order, so its Tooltip opens on hover and on keyboard focus. Touch still misses it, so prefer a visible line, as the locked Toolkit has.\n",
 					"\n",
 					"Do: The reason as the caption: \"Choose a school first\".\n",
 					"Don't: The reason in a tooltip on a disabled field: it never opens on touch.\n",
@@ -52654,7 +52667,7 @@
 					"\n",
 					"### Lock the Toolkit during onboarding and keep it visible.\n",
 					"\n",
-					"Tutors see what training unlocks. The Toolkit's title shows a lock, its rows are faded and do nothing when pressed, and a Tooltip on the lock and on each row says \"Complete your assigned training to unlock the Toolkit\".\n",
+					"Tutors see what training unlocks. The Toolkit's title shows a lock, a line under it says \"Complete your assigned training to unlock the Toolkit\", and its rows are faded and do nothing when pressed. The line keeps full contrast, shows on touch, and goes away when the Toolkit unlocks. It says the reason once, for the whole group: no Tooltip repeats it.\n",
 					"\n",
 					"### Make content people must read read-only, not disabled.\n",
 					"\n",
@@ -52673,7 +52686,7 @@
 					"\n",
 					"- A disabled field, choice or button leaves the tab order and gets no events; the reason beside it is ordinary text a screen reader reads with the field, tied through the caption.\n",
 					"- A disabled item in a set people move through stays reachable, so they can tell it exists: tabs, the toggles of a disabled Toggle group, Accordion headers, Progress tracker steps, Previous and Next in Pagination, and menu and Tree rows. It carries `aria-disabled`, is announced as unavailable, and does nothing when pressed.\n",
-					"- A locked Sidebar row and a sending button keep their tab stop with `aria-disabled` too.\n",
+					"- A locked Sidebar row and a sending button keep their tab stop with `aria-disabled` too. The line that says what unlocks the Toolkit describes the group, so it is not repeated on each row.\n",
 					"- The warning `SectionMessage` is announced when it appears.\n",
 					"- Disabled controls take the disabled color tokens, never an opacity fade; the caption keeps full contrast, so the reason stays readable.\n",
 					"\n",
@@ -53334,7 +53347,7 @@
 					"- A field error is announced and sets `aria-invalid`; the submit moves focus to the first invalid field. A server message is announced when it appears.\n",
 					"- A required field sets `aria-required` whether or not it carries a visible `\"(required)\"` marker; only the form's minority case is marked in the label text.\n",
 					"- A sending button keeps its name and sets `aria-busy`; the secondary action stays reachable.\n",
-					"- A dialog opens only from a person's action. Focus goes to the first input and stays trapped until it closes.\n",
+					"- A dialog opens only from a person's action. Focus goes to its first control, which is Close, and stays trapped until it closes.\n",
 					"\n",
 					"## Parts\n",
 					"\n",
@@ -81009,7 +81022,7 @@
 			"tier": "component",
 			"group": "Ladder Components",
 			"value": "269px",
-			"intent": "Width of a compact Modal, such as a confirmation."
+			"intent": "Width of a compact Modal: a one-line notice, or a question an agent asks on its own."
 		},
 		{
 			"name": "--modal-width-6-col",
@@ -84750,7 +84763,7 @@
 				"\n",
 				"- A disabled button, field or choice leaves the tab order.\n",
 				"- A disabled item in a set stays reachable, so people can hear that it exists, and carries `aria-disabled`: Previous and Next in Pagination, an Accordion header, a tab, a Toggle group, a Progress tracker step and a Tree row. Pressing it does nothing.\n",
-				"- State the reason a field or option is disabled in visible text beside it at full contrast, never in a tooltip on a control that cannot take focus. A tooltip may give the reason only where the locked item still takes focus, as a locked Sidebar row or task step does.\n",
+				"- State the reason a field or option is disabled in visible text beside it at full contrast, never in a tooltip on a control that cannot take focus. A tooltip may give the reason only where the locked item still takes focus, as a locked step of a task in the Sidebar does.\n",
 				"- Keep submit actions enabled and explain what is missing when pressed; disable a button only while it is sending.\n",
 				"\n",
 				"## Forms\n",
@@ -87184,7 +87197,7 @@
 				"\n",
 				"A menu is opened dozens of times a day, so it changes opacity and nothing else: the same fade in and out for every member of the family, instant when opened from the keyboard. Under both reduced-motion settings, the in-app one and the system's, the fade stays. Only the floating layers above (Modal, Panel, Flag) move.\n",
 				"\n",
-				"A Modal opens only from user action, moves focus to its first input as the motion starts, and never stacks a second Modal (a confirm swaps content in place). Scale is for floating layers only.\n",
+				"A Modal opens only from user action, moves focus to its first control, Close, as the motion starts (a confirm starts on its safe choice), and never stacks a second Modal (a confirm swaps content in place). Scale is for floating layers only.\n",
 				"\n",
 				"Product examples for Popup opening and Flag queue stacking live on [Popup](?path=/docs/components-containers-popup--docs) and [Flag](?path=/docs/components-messaging-flag--docs).\n",
 				"\n",
@@ -88379,7 +88392,7 @@
 				"\n",
 				"- **Hidden.** Open More to see only the actions a tutor can take.\n",
 				"\n",
-				"- **Locked, not hidden.** The Toolkit in the Sidebar during onboarding: its title shows a lock and its rows show, faded. Hover or tab to a row or the lock, and a Tooltip says what unlocks them.\n",
+				"- **Locked, not hidden.** The Toolkit in the Sidebar during onboarding: its title shows a lock, a line under it says what unlocks it, and its rows show, faded.\n",
 				"\n",
 				"## Usage\n",
 				"\n",
@@ -88395,7 +88408,7 @@
 				"| Back on step one; Danger until the name matches | Disabled | None, or the field caption |\n",
 				"| Content this person must read but cannot change | Read-only | The caption |\n",
 				"| An action this role can never take | Hidden | None |\n",
-				"| The Toolkit during onboarding | Locked, visible | A Tooltip on the lock and on each row, which still take focus |\n",
+				"| The Toolkit during onboarding | Locked, visible | The line under its title: \"Complete your assigned training to unlock the Toolkit\" |\n",
 				"\n",
 				"## Alternatives\n",
 				"\n",
@@ -88416,7 +88429,7 @@
 				"\n",
 				"- A disabled field, choice or button leaves the tab order and gets no events; the reason beside it is ordinary text a screen reader reads with the field, tied through the caption.\n",
 				"- A disabled item in a set people move through stays reachable, so they can tell it exists: tabs, the toggles of a disabled Toggle group, Accordion headers, Progress tracker steps, Previous and Next in Pagination, and menu and Tree rows. It carries `aria-disabled`, is announced as unavailable, and does nothing when pressed.\n",
-				"- A locked Sidebar row and a sending button keep their tab stop with `aria-disabled` too.\n",
+				"- A locked Sidebar row and a sending button keep their tab stop with `aria-disabled` too. The line that says what unlocks the Toolkit describes the group, so it is not repeated on each row.\n",
 				"- The warning `SectionMessage` is announced when it appears.\n",
 				"- Disabled controls take the disabled color tokens, never an opacity fade; the caption keeps full contrast, so the reason stays readable.\n",
 				"\n",
@@ -88466,7 +88479,7 @@
 				"\n",
 				"**Checked:** Automatic\n",
 				"\n",
-				"A disabled field, choice or button takes no focus, and touch has no hover, so a tooltip would never open for the people who need it most. A Tooltip may give the reason only where the locked item can still take focus: a locked row or step in the Sidebar stays in the tab order, so its Tooltip opens on hover and on keyboard focus.\n",
+				"A disabled field, choice or button takes no focus, and touch has no hover, so a tooltip would never open for the people who need it most. A Tooltip may give the reason only where the locked item can still take focus: a locked step of a task in the Sidebar stays in the tab order, so its Tooltip opens on hover and on keyboard focus. Touch still misses it, so prefer a visible line, as the locked Toolkit has.\n",
 				"\n",
 				"Do: The reason as the caption: \"Choose a school first\".\n",
 				"Don't: The reason in a tooltip on a disabled field: it never opens on touch.\n",
@@ -88484,7 +88497,7 @@
 				"\n",
 				"**Checked:** Review\n",
 				"\n",
-				"Tutors see what training unlocks. The Toolkit's title shows a lock, its rows are faded and do nothing when pressed, and a Tooltip on the lock and on each row says \"Complete your assigned training to unlock the Toolkit\".\n",
+				"Tutors see what training unlocks. The Toolkit's title shows a lock, a line under it says \"Complete your assigned training to unlock the Toolkit\", and its rows are faded and do nothing when pressed. The line keeps full contrast, shows on touch, and goes away when the Toolkit unlocks. It says the reason once, for the whole group: no Tooltip repeats it.\n",
 				"\n",
 				"### Make content people must read read-only, not disabled. {#make-content-people-must-read-read-only-not-disabled}\n",
 				"\n",
@@ -89139,7 +89152,7 @@
 				"- A field error is announced and sets `aria-invalid`; the submit moves focus to the first invalid field. A server message is announced when it appears.\n",
 				"- A required field sets `aria-required` whether or not it carries a visible `\"(required)\"` marker; only the form's minority case is marked in the label text.\n",
 				"- A sending button keeps its name and sets `aria-busy`; the secondary action stays reachable.\n",
-				"- A dialog opens only from a person's action. Focus goes to the first input and stays trapped until it closes.\n",
+				"- A dialog opens only from a person's action. Focus goes to its first control, which is Close, and stays trapped until it closes.\n",
 				"\n",
 				"## Parts\n",
 				"\n",
@@ -91757,7 +91770,7 @@
 				"\n",
 				"**Source:** `design-system/src/components/containers/Modal/Modal.jsx`\n",
 				"\n",
-				"**Stories:** `design-system/src/components/containers/Modal/Modal.stories.jsx` — Overview, Widths, Heights, Tabs, BodyMinHeight, CustomHeader, Divider, Loading, WidthsAtEveryScreen, Width4Col, Width6Col, Width8Col, Width10Col, HugLong, HeightFill, TabsStill, Interactive, LiveBehavior, StaticBlanketRefusesToClose, BlockingShadow, SelectKeepsOverlayShadow, EveryPopupOpensAboveIt, InlineSelectOverRaisedContent, TypePassive, TypeActive, TypeAcknowledge, TypeSteps, AnatomyActive, WidthStrip, ResponsiveWidth, ConfirmKeys, QuestionOnAPhone, ConfirmSwapped, TierActive, TierDanger, TierTypeName, FooterOne, FooterTwo, FooterThree, FooterLeadingAction, FooterDestructive, FooterNarrow, KeyLongContent, KeyLoading, KeyWithForm, KeyConfirmInside, StackConfirmOverPanel, StackModalOnModalRefused, BlanketInline, BlanketPads, BlanketScreenGrid, BlanketInteractive, BlanketLayers, BlanketConfirmOverPanel, BlanketPercentHeight, InPage, InPageKeepsFocus, FitsAPhone, MotionOpenClose, MotionReduced, BlanketMotionOpenClose, BlanketMotionReduced, Overflow, FullSizeConfirmNarrow, FullSizeConfirmWide, FullSizeConfirmsInside, FullSizeModalOnModal, FullSizeFooterPinnedModal, FullSizeButtonInBodyModal, FullSizeStepsFooterModal, FullSizeTabsForStepsModal\n",
+				"**Stories:** `design-system/src/components/containers/Modal/Modal.stories.jsx` — Overview, Widths, Heights, Tabs, BodyMinHeight, CustomHeader, Divider, Loading, WidthsAtEveryScreen, Width4Col, Width6Col, Width8Col, Width10Col, HugLong, HeightFill, TabsStill, Interactive, LiveBehavior, StaticBlanketRefusesToClose, BlockingShadow, SelectKeepsOverlayShadow, EveryPopupOpensAboveIt, InlineSelectOverRaisedContent, TypePassive, TypeActive, TypeAcknowledge, TypeSteps, AnatomyActive, WidthStrip, ResponsiveWidth, ConfirmKeys, QuestionOnAPhone, ConfirmSwapped, TierActive, TierDanger, TierTypeName, FooterOne, FooterTwo, FooterThree, FooterLeadingAction, FooterDestructive, FooterNarrow, KeyLongContent, KeyLoading, KeyWithForm, KeyConfirmInside, StackConfirmOverPanel, StackModalOnModalRefused, BlanketInline, BlanketPads, BlanketScreenGrid, BlanketInteractive, BlanketLayers, BlanketConfirmOverPanel, BlanketPercentHeight, InPage, InPageKeepsFocus, FitsAPhone, MotionOpenClose, MotionReduced, BlanketMotionOpenClose, BlanketMotionReduced, Overflow, FullSizeConfirmsInside, FullSizeModalOnModal, FullSizeFooterPinnedModal, FullSizeButtonInBodyModal, FullSizeStepsFooterModal, FullSizeTabsForStepsModal\n",
 				"\n",
 				"**Storybook page:** `design-system/src/components/containers/Modal/Modal.mdx`\n",
 				"\n",
@@ -91807,7 +91820,7 @@
 				"\n",
 				"| Event | Transition | Tokens | What it does |\n",
 				"| --- | --- | --- | --- |\n",
-				"| enter | Open and close an overlay | `--ds-motion-spatial-default` · `--ds-motion-appearance-default` | Scales from 96% and fades in; the Blanket dims on appearance.default. It opens only from something the person did, and focus moves to its first input as the motion starts. |\n",
+				"| enter | Open and close an overlay | `--ds-motion-spatial-default` · `--ds-motion-appearance-default` | Scales from 96% and fades in; the Blanket dims on appearance.default. It opens only from something the person did, and focus moves to its first control, which is Close, as the motion starts; a confirm starts on its safe choice. |\n",
 				"| exit | Open and close an overlay | `--ds-motion-spatial-exit` · `--ds-motion-appearance-fast` | Leaves at 98%, fading; stays mounted until the exit completes. |\n",
 				"| swap | Swap content in place | `--ds-motion-appearance-fast` | One Modal at a time: a confirm replaces the content in place, never a second Modal. |\n",
 				"\n",
@@ -92717,7 +92730,7 @@
 				"\n",
 				"| Prop | Type | Default | Description |\n",
 				"|------|------|---------|-------------|\n",
-				"| `width` | string | — | The Frame\\'s own width, in px. |\n",
+				"| `width` | string | — | Falls back to the nearest PanelProvider's width, then `--panel-width-default` (400). Inside the Frame's Panel area it fills the area instead. |\n",
 				"| `className` | string | — | Extra class names added to the panel element beside the component's own. |\n",
 				"| `children` | node | — | Panel parts: header, body and footer. |\n",
 				"\n",
