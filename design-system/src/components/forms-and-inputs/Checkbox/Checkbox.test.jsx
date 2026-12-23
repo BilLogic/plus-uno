@@ -129,9 +129,21 @@ describe('Checkbox', () => {
         const agent = createAgent();
         const onCheckedChange = vi.fn();
 
+        // An app's own state for the mixed box, which the agent's change updates.
+        const SelectAll = () => {
+            const [checked, setChecked] = useState('indeterminate');
+            return (
+                <Checkbox
+                    label="Select all"
+                    isIndeterminate={checked === 'indeterminate'}
+                    checked={checked === true}
+                    onCheckedChange={(next, details) => { onCheckedChange(next, details); setChecked(next); }}
+                />
+            );
+        };
         render(
             <>
-                <Checkbox label="Select all" isIndeterminate onCheckedChange={onCheckedChange} />
+                <SelectAll />
                 <Checkbox label="Disabled box" disabled />
                 <Checkbox label="ReadOnly box" defaultChecked readOnly />
             </>
@@ -148,6 +160,7 @@ describe('Checkbox', () => {
 
         await agent.act({ steps: [{ ref: 'Select all', action: 'setChecked', args: [true] }] });
         expect(onCheckedChange).toHaveBeenCalledWith(true, expect.objectContaining({ source: 'agent' }));
+        expect(screen.getByRole('checkbox', { name: 'Select all' })).toHaveAttribute('aria-checked', 'true');
 
         await agent.act({ steps: [{ ref: 'Disabled box', action: 'setChecked', args: [true] }] });
         expect(screen.getByRole('checkbox', { name: 'Disabled box' })).toHaveAttribute('aria-checked', 'false');

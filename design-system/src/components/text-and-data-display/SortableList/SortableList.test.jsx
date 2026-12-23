@@ -87,9 +87,40 @@ describe('SortableList', () => {
     ]);
   });
 
-  it('goes back when controlled without updating value', async () => {
+  it('warns, then puts the row back, when a controlled list neither takes nor refuses the move', async () => {
+    // On purpose: the app leaves `value` as it was without calling `details.cancel()`, which ui-sdk warns about.
+    const strict = globalThis.__UI_SDK_STRICT__;
+    globalThis.__UI_SDK_STRICT__ = false;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const user = userEvent.setup();
+      render(
+        <SortableList items={sampleItems} value={['a', 'b', 'c']} onValueChange={vi.fn()} label="Lessons" />,
+      );
+      screen.getByRole('button', { name: 'Move Getting to Know Students' }).focus();
+      await user.keyboard(' ');
+      await user.keyboard('{ArrowDown}');
+      await user.keyboard(' ');
+
+      // ui-sdk gives a late value one second before it warns and puts the row back.
+      await waitFor(
+        () => expect(warn).toHaveBeenCalledWith(expect.stringMatching(/stayed \["a","b","c"\]/)),
+        { timeout: 2500 },
+      );
+      expect(screen.getAllByRole('listitem').map((r) => r.textContent)).toEqual([
+        'Getting to Know Students',
+        'Establishing Norms',
+        'Generating Trust',
+      ]);
+    } finally {
+      warn.mockRestore();
+      globalThis.__UI_SDK_STRICT__ = strict;
+    }
+  });
+
+  it('puts the row back when a controlled list refuses the move', async () => {
     const user = userEvent.setup();
-    const onValueChange = vi.fn();
+    const onValueChange = vi.fn((next, details) => details.cancel());
     render(
       <SortableList
         items={sampleItems}
@@ -107,16 +138,11 @@ describe('SortableList', () => {
     await user.keyboard(' ');
 
     expect(onValueChange).toHaveBeenCalledTimes(1);
-    // ui-sdk gives a late value one second before it puts the row back.
-    await waitFor(
-      () =>
-        expect(screen.getAllByRole('listitem').map((r) => r.textContent)).toEqual([
-          'Getting to Know Students',
-          'Establishing Norms',
-          'Generating Trust',
-        ]),
-      { timeout: 2500 },
-    );
+    expect(screen.getAllByRole('listitem').map((r) => r.textContent)).toEqual([
+      'Getting to Know Students',
+      'Establishing Norms',
+      'Generating Trust',
+    ]);
   });
 
   it('disables an individual item and the whole list', () => {
