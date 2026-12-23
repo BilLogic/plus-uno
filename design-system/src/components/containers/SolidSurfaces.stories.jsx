@@ -6,6 +6,7 @@ import { InAppFrame } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays.js';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { inTestRunner, pictureOfFrame, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -24,7 +25,7 @@ const LINES = Array.from({ length: 60 }, (_, i) => i);
 
 /** Heavy text over the whole page. It takes no room, so hiding it moves nothing. */
 const TextBehind = () => (
-    <div data-behind="" aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', font: 'var(--heading-lg)', color: 'var(--ds-text)', whiteSpace: 'nowrap' }}>
+    <div data-behind="" aria-hidden="true" style={{ position: 'absolute', inset: 0, overflow: 'hidden', ...typeStyle('heading-lg'), color: 'var(--ds-text)', whiteSpace: 'nowrap' }}>
         {LINES.map((line) => <div key={line}>{'Lincoln Middle, period 5 with Ms. Park '.repeat(8)}</div>)}
     </div>
 );
@@ -110,18 +111,20 @@ const expectSolid = async (surface, edge) => {
     surface.style.visibility = '';
 };
 
+const present = (selector) => waitFor(() => {
+    const found = document.querySelector(selector);
+    expect(found, `${selector} is there`).not.toBeNull();
+    return found;
+});
+
 /** One story: the page at `width`, what opens the surface, and the surface. */
 const solid = (render, { width = 1280, selector, edge = 'left', open, full = false }) => ({
     render,
     play: async ({ canvasElement }) => {
         if (!inTestRunner()) return;
         await withTestViewport(width, HEIGHT, async () => {
-            await open?.(canvasElement);
-            const surface = await waitFor(() => {
-                const found = document.querySelector(selector);
-                expect(found, `${selector} is open`).not.toBeNull();
-                return found;
-            });
+            await open?.();
+            const surface = await present(selector);
             await settleAnimations(document.body);
             if (full) await expect(surface.getBoundingClientRect().width, 'the full width').toBeGreaterThanOrEqual(width - 2 * tokenLength(canvasElement, '--blanket-pad-x'));
             await expectSolid(surface, edge);
@@ -146,18 +149,13 @@ export const ModalWhileSaving = solid(modal({ primaryButton: { text: 'Send', isL
 export const ModalWhileLoading = solid(modal({ loading: true }), MODAL);
 export const ModalWithABodyOnly = solid(modal({ title: undefined, ariaLabel: 'Notes', showBottomButtons: false }), MODAL);
 
-const hover = (selector) => async (canvasElement) => {
-    const strip = await waitFor(() => {
-        const found = canvasElement.querySelector(selector);
-        expect(found).not.toBeNull();
-        return found;
-    });
-    await userEvent.hover(strip);
-};
+const hover = (selector) => async () => userEvent.hover(await present(selector));
 
 const FRAME_PANEL = { selector: '.plus-frame__panel--overlay' };
 const withPanel = (props) => () => <Page panel={<DetailsPanel />} panelOpen {...props} />;
 export const FramePanel = solid(withPanel(), FRAME_PANEL);
+export const FramePanelOnATablet = solid(withPanel(), { ...FRAME_PANEL, width: 800 });
+export const AiPanelFloating = solid(withPanel({ panelKind: 'ai' }), { ...FRAME_PANEL, width: 1100 });
 export const FramePanelAcrossAPhone = solid(withPanel(), { ...FRAME_PANEL, width: 375, full: true });
 export const FramePanelPeeking = solid(withPanel({ panelOpen: false, panelPeek: true }), { selector: '.plus-frame__panel--peek', open: hover('.plus-frame__panel-edge') });
 
@@ -174,27 +172,28 @@ export const PanelAtTheEnd = solid(panelOverlay('end'), { selector: '.plus-panel
 export const PanelBesideTheSidebar = solid(panelOverlay('start'), { selector: '.plus-panel-overlay', edge: 'right' });
 
 const SIDEBAR = { selector: '.plus-frame__sidebar--raised', edge: 'right' };
+const openSidebar = async () => userEvent.click(await present('[aria-label="Open sidebar"]'));
 export const SidebarOpened = solid(() => <Page />, {
     ...SIDEBAR,
     width: 900,
-    open: async (canvasElement) => userEvent.click(await waitFor(() => canvasElement.querySelector('[aria-label="Open sidebar"]') ?? Promise.reject(new Error('no toggle')))),
+    open: openSidebar,
 });
+export const SidebarOnAPhone = solid(() => <Page />, { ...SIDEBAR, width: 375, open: openSidebar });
 export const SidebarPeeking = solid(() => <Page sidebarDocked={false} />, { ...SIDEBAR, open: hover('.plus-frame__edge') });
 
 /** What is docked is part of the Frame, not floating over it, so it keeps its own fill and takes no overlay surface. */
 const docked = (render, selector, token) => ({
     render,
-    play: async ({ canvasElement }) => withTestViewport(1440, HEIGHT, async () => {
-        const surface = await waitFor(() => {
-            const found = canvasElement.querySelector(selector);
-            expect(found, `${selector} is docked`).not.toBeNull();
-            return found;
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        await withTestViewport(1440, HEIGHT, async () => {
+            const surface = await present(selector);
+            await inEveryColorModeOf(canvasElement, async (mode, color) => {
+                await expect(getComputedStyle(surface).backgroundColor, `${mode}: ${token}`).toBe(color(token));
+                if (mode.startsWith('dark')) await expect(getComputedStyle(surface).backgroundColor, `${mode}: not the overlay surface`).not.toBe(color('--ds-surface-overlay'));
+            });
         });
-        await inEveryColorModeOf(canvasElement, async (mode, color) => {
-            await expect(getComputedStyle(surface).backgroundColor, `${mode}: ${token}`).toBe(color(token));
-            if (mode.startsWith('dark')) await expect(getComputedStyle(surface).backgroundColor, `${mode}: not the overlay surface`).not.toBe(color('--ds-surface-overlay'));
-        });
-    }),
+    },
 });
 export const ADockedPanelKeepsThePageFill = docked(withPanel({ panelKind: 'ai' }), '.plus-frame__panel--docked', '--ds-surface');
 export const ADockedSidebarKeepsTheSunkenFill = docked(() => <Page />, '.plus-frame__sidebar--docked', '--ds-surface-sunken');

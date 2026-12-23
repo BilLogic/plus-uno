@@ -47,7 +47,7 @@ Floats while the page stays usable: the floating Sidebar and Panel, Popup types,
 
 #### Usage & styling
 
-- **Overlay pair,** no border. The floating Sidebar and Panel add a 1px edge. Both are solid: see Color.
+- **Overlay pair,** no border, except the 1px edge of the floating Sidebar and Panel. Both are solid: see Color.
 - **Dark mode:** steps lighter.
 - **Dialog step:** a floating Panel sits on `--layer-dialog` (300), above navigation.
 - **Top layer:** Popup types, Flags and Spotlights open in the browser's top layer, above everything in the page. No card or table clips them.
