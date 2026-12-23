@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { announce } from '@ui-sdk/core';
@@ -34,7 +34,8 @@ const Page = ({ onSave }) => {
     page = { records, ids, hasTable, isMenuOpen, setRecords, setIds, setHasTable, setIsMenuOpen };
     const review = useAgentReview({
         fields: FIELDS, records, onSave, timeout: 20000, assistant: 'Uno',
-        subjects: ids.map((id) => ({ id, name: id })), tableIds: hasTable ? ids : [],
+        // The same until they change, as on a page that holds its lists: the review hears of nothing it would not there.
+        subjects: useMemo(() => ids.map((id) => ({ id, name: id })), [ids]), tableIds: useMemo(() => (hasTable ? ids : []), [hasTable, ids]),
     });
     hook = review;
     return (
@@ -65,10 +66,10 @@ const randomFrom = (seed) => {
 };
 
 /** One page and one person, either in the random order of `random` or through a fixed `script`. */
-const run = async ({ random, script }, steps) => {
+const run = async ({ random, script, isShownAtOnce = true }, steps) => {
     const any = (list) => list[Math.floor(random() * list.length)];
     // Some pages show a value before it is saved, and some after.
-    const showsAtOnce = script ? true : random() < 0.5;
+    const showsAtOnce = script ? isShownAtOnce : random() < 0.5;
     // Of those that show it after, some do so a while later.
     const showsLate = !script && !showsAtOnce && random() < 0.5;
     let unshown = [];
@@ -418,7 +419,10 @@ it.each([
         ['propose', { ana: 'A', ben: 'B' }], ['keep', 'ana'], ['undo', 'ben'], ['undo saved'], ['half a minute'],
         ['propose', { ben: 'A', cleo: 'A' }], ['keep', 'ben'], ['lands', 'ana'], ['lands', 'ana'],
     ]],
-])('%s', async (_, script) => {
+    ['a save that fails for a record that has left does not take focus to its name', [
+        ['propose', { ana: 'A', dev: 'B' }], ['keep', 'dev'], ['opens a menu'], ['leaves', 'dev'], ['fails', 'dev'], ['keep', 'ana'],
+    ], false],
+])('%s', async (_, script, isShownAtOnce) => {
     announce.mockClear();
-    await run({ script }, []);
+    await run({ script, isShownAtOnce }, []);
 });

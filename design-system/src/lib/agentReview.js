@@ -203,7 +203,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         setPlan(next);
         if (!next) goTo.current = { id: was.view === 'list' ? 'panel' : 'page', onlyIfLost: true };
         else if (press || say || news || isNew) {
-            if (isNew) announce([`${plural(left.length)} from ${assistant} to check. Nothing is saved yet.`, say].filter(Boolean).join(' '));
+            if (isNew) announce(`${plural(left.length)} from ${assistant} to check. Nothing is saved yet.`);
             else if (!next.isUndone) {
                 undoSaid.current = undoNewsOf(next);
                 announce([news, say, left.length ? `${left.length} left.` : resultOf(next.changes)].filter(Boolean).join(' '));
@@ -242,18 +242,17 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         const offered = compare(next.changes, latest.current).filter(isOpen);
         const changes = compare(next.changes, latest.current).filter((change) => !isHanging(change));
         const names = offered.filter(isHanging).map(({ name }) => name);
-        const say = leftOutText(names);
         setLeftOut(names);
-        // The Flag about those saves says it too, though the person may have closed it.
-        if (say) remind([...sending.current.values()].filter(({ late, change }) => late && names.includes(change.name)));
+        // The Flag about those saves says who, and reads it out, even one the person had closed.
+        if (names.length) remind([...sending.current.values()].filter(({ late, change }) => late && names.includes(change.name)));
         waiting.current = null;
         setIsWaiting(false);
         if (!changes.some(isOpen)) {
-            announce(say || `The changes from ${assistant} no longer apply. Nothing was saved.`);
+            if (!names.length) announce(`The changes from ${assistant} no longer apply. Nothing was saved.`);
             return;
         }
         truth.current = { id: {}, changes, view: viewNow(changes), takesFocus: isFocusNowhere() };
-        draw({ say, press: Date.now() - next.askedAt < PRESS_LASTS ? {} : null });
+        draw({ press: Date.now() - next.askedAt < PRESS_LASTS ? {} : null });
     }, [assistant, draw, viewNow, remind]);
 
     const actions = useMemo(() => {

@@ -1165,7 +1165,11 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         const again = (record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' });
         await act(async () => { await propose(agent, [again('ana'), again('ben'), again('eli')]); });
         await waitFor(() => expect(button('Keep Late for Ben Okafor')).toBeInTheDocument(), { timeout: 3000 });
-        await hears('2 changes from the AI assistant to check. Nothing is saved yet. New changes for Ana Reyes were left out.');
+        const leftOut = 'New changes for Ana Reyes were left out.';
+        await hears('2 changes from the AI assistant to check. Nothing is saved yet.');
+        await waitFor(() => expect(heard('assertive')).toContain(leftOut));
+        // The Flag reads it out, so the plan doesn't.
+        expect([...document.querySelectorAll('[aria-live]')].filter((el) => el.textContent.includes(leftOut))).toHaveLength(1);
         expect(screen.getByText('New changes for Ana Reyes were left out. Finish this review, then reload the page.')).toBeInTheDocument();
         expect(agent.snapshot().find((each) => each.component === 'agent-review').leftOut).toEqual(['Ana Reyes']);
         restore();
@@ -1177,7 +1181,8 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await closeIt(user);
         await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
         await act(async () => { await propose(agent, ['ana', 'dev'].map((record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' }))); });
-        await waitFor(() => expect(heard()).toBe('New changes for Ana Reyes, Dev Patel were left out.'), { timeout: 3000 });
+        await waitFor(() => expect(heard('assertive')).toContain('New changes for Ana Reyes, Dev Patel were left out.'), { timeout: 3000 });
+        expect(heard()).not.toMatch(/left out|no longer apply/);
         expect(screen.getByText('New changes for Ana Reyes, Dev Patel were left out. Reload the page to see what’s saved.')).toBeInTheDocument();
         restore();
     });
