@@ -5,15 +5,17 @@ import FeedbackPage from '@/flows/toolkit/feedback/FeedbackPage.jsx';
 /**
  * Toolkit › Feedback: the tutor's two-week wrap. The page header holds
  * "Period:", which steps back through two-week periods. Under it, the
- * reflection streak: a flame, how many sessions in a row had a reflection
- * on time, a dot per session and a summary. Then two lists, Doing well and
- * Try next, of items from AI (at most two a period, each with a meter, an
- * excerpt from the session and a FeedbackRating) and from the supervisor
- * (with their note and Reply). Items are closed on one line and open one at
- * a time. A rating reports `{ rating }` (Helpful) or `{ rating, comment }`
- * (Send after Not helpful or Inaccurate) through `onRate` and folds the item
- * to a "Rated …" tag; Send reply reports the text through `onReply` and adds
- * it to the thread. Data lives in memory and resets on reload.
+ * reflection streak: a flame, how many on-time reflections in a row (saying
+ * "ended with" for an earlier period), a dot per session and a summary.
+ * Then two lists, Doing well (words, no bar) and Try next (keeping its bar),
+ * of items from AI (at most two a period, each with a meter, an excerpt from
+ * the session and a FeedbackRating) and from the supervisor (with their note
+ * and Reply). The Sidebar's Feedback count goes down when an AI item is rated
+ * and disappears at 0. Items are closed on one line and open one at a time.
+ * A rating reports `{ rating }` (Helpful) or `{ rating, comment }` (Send after
+ * Not helpful or Inaccurate) through `onRate` and folds the item to a "Rated …"
+ * tag; Send reply reports the text through `onReply` and adds it to the thread.
+ * Data lives in memory and resets on reload.
  *
  * One story per drawn board (1 to 1.5), each ending on its board; walks
  * beyond a board are `Test: …` stories, kept out of the sidebar. A story
@@ -62,10 +64,10 @@ const expectFeedbackSelected = async (canvas) => {
 };
 
 /**
- * Board 1, Feedback: streak, doing well, try next. Nov 2 to 13: a
- * six-session streak, one dot late of eight; Doing well holds the AI item
- * on greeting Kiera; Try next the AI item on negative self-talk and Sam
- * R.'s first step. Every item is closed.
+ * Board 1, Feedback: streak, doing well, try next. Nov 2 to 13: six
+ * on-time reflections in a row, one dot late of eight; Doing well holds
+ * the AI item on greeting Kiera (words, no bar); Try next the AI item on
+ * negative self-talk and Sam R.'s first step. Every item is closed.
  */
 export const Current = {
     name: 'Feedback: streak, doing well, try next',
@@ -74,21 +76,24 @@ export const Current = {
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Feedback' })).toBeInTheDocument();
         await expectFeedbackSelected(canvas);
         await expect(canvas.getByRole('button', { name: /^Period: / })).toHaveTextContent('Period: Nov 2 to 13');
-        await expect(canvas.getByRole('heading', { level: 2, name: 'You’re on a 6-session streak' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'You have 6 on-time reflections in a row' })).toBeInTheDocument();
         await expect(canvas.getByRole('img', { name: '7 of 8 sessions had a reflection on time' })).toBeInTheDocument();
         await expect(summary(canvas)).toHaveTextContent('8 sessions · 7 reflections on time · you tried last time’s tip with Kiera');
         await expect(rows(canvas, 'Doing well')).toHaveLength(1);
         await expect(rows(canvas, 'Try next')).toHaveLength(2);
         for (const row of [...rows(canvas, 'Doing well'), ...rows(canvas, 'Try next')]) await expect(row).toHaveAttribute('aria-expanded', 'false');
-        await expect(canvas.getByRole('button', { name: SELF_TALK })).toHaveTextContent('3 of 8 sessions');
+        await expect(canvas.getByRole('button', { name: SELF_TALK })).toHaveTextContent('Seen in 3 of 8 sessions');
         await expect(canvas.getByRole('button', { name: FIRST_STEP })).toHaveTextContent('Sam R.');
+        const [wellRow] = rows(canvas, 'Doing well');
+        await expect(within(wellRow).queryByTestId('feedback-item-meter-bar')).toBeNull();
+        await expect(within(canvas.getByRole('button', { name: SELF_TALK })).getByTestId('feedback-item-meter-bar')).toBeInTheDocument();
     },
 };
 
 /**
- * Board 1.1, an earlier period, from the period select: Oct 19 to 30, a
- * four-session streak over seven sessions, one AI item to try and two of
- * Sam R.'s to keep doing.
+ * Board 1.1, an earlier period, from the period select: Oct 19 to 30, ended
+ * with four on-time reflections in a row over seven sessions, one AI item
+ * to try and two of Sam R.'s to keep doing.
  */
 export const Earlier = {
     name: 'An earlier period, from the period select',
@@ -96,7 +101,7 @@ export const Earlier = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('button', { name: /^Period: / })).toHaveTextContent('Period: Oct 19 to 30');
-        await expect(canvas.getByRole('heading', { level: 2, name: 'You’re on a 4-session streak' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'You ended with 4 on-time reflections in a row' })).toBeInTheDocument();
         await expect(summary(canvas)).toHaveTextContent('7 sessions · 6 reflections on time');
         await expect(rows(canvas, 'Try next')).toHaveLength(1);
         await expect(rows(canvas, 'Doing well')).toHaveLength(2);
@@ -228,7 +233,56 @@ export const PickEarlierPeriod = {
 
         await expect(args.onPeriodChange).toHaveBeenLastCalledWith('oct-19');
         await expect(canvas.getByRole('button', { name: /^Period: / })).toHaveTextContent('Period: Oct 19 to 30');
-        await expect(canvas.getByRole('heading', { level: 2, name: 'You’re on a 4-session streak' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'You ended with 4 on-time reflections in a row' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: /^Greet each student by name/ })).toBeInTheDocument();
+    },
+};
+
+/** The Sidebar's Feedback count goes down when an AI item is rated, and disappears at 0. */
+export const CountDropsOnRating = {
+    name: 'Test: count goes down on the full page',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        const feedbackRow = () => within(nav).getAllByText('Feedback')[0].closest('a, button');
+
+        await expect(feedbackRow()).toHaveTextContent(/^Feedback, 2/);
+
+        // Rate the first item Helpful
+        await userEvent.click(await canvas.findByRole('button', { name: SELF_TALK }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Helpful' }));
+        await expect(feedbackRow()).toHaveTextContent(/^Feedback, 1/);
+
+        // Rate the second item Helpful
+        await userEvent.click(await canvas.findByRole('button', { name: /^You greeted Kiera by name/ }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Helpful' }));
+        await expect(feedbackRow()).not.toHaveTextContent(/\d/);
+    },
+};
+
+/** The row skeletons in Loading are as wide as their list container. */
+export const SkeletonRowsAsWideAsList = {
+    name: 'Test: skeleton rows are as wide as their list',
+    tags: TEST,
+    args: { state: 'loading' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByRole('status')).toHaveTextContent('Loading feedback…');
+
+        const busy = canvasElement.querySelector('[aria-busy="true"]');
+        const skeletons = busy.querySelectorAll('.plus-skeleton--rect');
+        await expect(skeletons).toHaveLength(3);
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips them.
+        if (navigator.userAgent.includes('jsdom')) return;
+        const sections = busy.querySelectorAll(':scope > div:not(:first-child)');
+        for (const section of sections) {
+            const listWidth = section.getBoundingClientRect().width;
+            await expect(listWidth).toBeGreaterThan(0);
+            for (const skeleton of section.querySelectorAll('.plus-skeleton--rect')) {
+                await expect(Math.round(skeleton.getBoundingClientRect().width)).toBe(Math.round(listWidth));
+                await expect(skeleton.style.getPropertyValue('--plus-skeleton-width')).toBe('100%');
+            }
+        }
     },
 };

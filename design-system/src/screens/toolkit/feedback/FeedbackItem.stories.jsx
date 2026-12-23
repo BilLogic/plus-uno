@@ -12,7 +12,7 @@ export const ANATOMY = [
     { label: 'Item', selector: ITEM, component: 'Accordion, separated', description: 'A row that opens; each item is its own container, --stack-md apart', side: 'top', at: 'start', holds: true },
     { label: 'Kind icon', selector: `${ITEM} .plus-accordion-elem`, component: 'Icon', description: 'A check for Doing well, a lightbulb for Try next', side: 'start', at: 'start' },
     { label: 'Item text', selector: '[data-testid="feedback-item-text"]', component: 'Page-specific', description: 'One sentence about this tutor’s sessions', side: 'top', at: 'middle' },
-    { label: 'Meter', selector: '[data-testid="feedback-item-meter"]', component: 'Page-specific', description: 'One segment per session, filled for the sessions it was seen in, with the count beside it', side: 'top', at: 'end' },
+    { label: 'Meter', selector: '[data-testid="feedback-item-meter"]', component: 'Page-specific', description: 'One segment per session, filled for the sessions it was seen in, with the count beside it (Doing well has words, no bar)', side: 'top', at: 'end' },
     { label: 'Source', selector: `${ITEM} .plus-tag`, component: 'Tag, agent or person', description: '"AI" with the robot, or the supervisor’s name such as "Sam R."', side: 'end', at: 'start' },
     { label: 'Approved mark', selector: `${ITEM} [aria-label^="Approved by"]`, component: 'Icon', description: 'A supervisor approved the AI item', side: 'end', at: 'start' },
     { label: 'Chevron', selector: `${ITEM} .plus-accordion-chevron`, component: 'Accordion', description: 'Opens and closes the item', side: 'end', at: 'start' },
@@ -27,6 +27,7 @@ export const RULES = [
     'Helpful folds the item to a "Rated …" tag at once; Not helpful and Inaccurate ask an optional follow-up and fold it on Send. Focus moves to the item’s row.',
     'The AI tag, the approved mark and the supervisor’s name keep the source clear without relying on color.',
     'At most two AI items appear in a period.',
+    'Doing well has words, no bar; Try next items keep their bar.',
 ];
 
 const DEFAULT_PROPS = {
