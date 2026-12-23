@@ -43,7 +43,7 @@ async function shoot(ctx, scene, mode, variant) {
         const col = Math.max(...f.scenes.map((s) => Math.max(s.real[2], (s.zoom?.[2] || 0) * 4)));
         const row = (kind, m, i, s) => `<div class="row">${variants.map((v, k) => {
             const shot = cell[`${i}${m}${k}`][kind];
-            return `<div class="c" style="width:${col}px"><p>${esc(v.name)}</p><div class="f">${img(shot, kind === 'zoom' ? s.zoom[2] * 4 : s.real[2])}</div></div>`;
+            return `<div class="c" style="width:${col}px"><p>${esc(v.name)}, ${m}</p><div class="f">${img(shot, kind === 'zoom' ? s.zoom[2] * 4 : s.real[2])}</div></div>`;
         }).join('')}</div>`;
         const block = (kind) => f.scenes.map((s, i) => s[kind] ? `${s.title && f.scenes.length > 1 ? `<h3>${esc(s.title)}</h3>` : ''}${row(kind, 'light', i, s)}${row(kind, 'dark', i, s)}` : '').join('');
         const html = `<style>body{margin:0;padding:32px;background:#e8e6e1;font:14px/1.4 Helvetica,Arial,sans-serif;color:#1c1b18;width:max-content}
