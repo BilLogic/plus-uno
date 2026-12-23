@@ -22,12 +22,14 @@ const Chat = () => {
     const [streamed, setStreamed] = useState(null);
     const [said, setSaid] = useState('');
     const [atEnd, setAtEnd] = useState(true);
+    // Read by the next word: state would still hold the old answer if the reader scrolled up a moment before it.
+    const following = useRef(true);
     const talk = useRef(null);
     const timer = useRef(null);
     const toEnd = () => { talk.current.scrollTop = talk.current.scrollHeight; };
 
     useEffect(() => () => clearInterval(timer.current), []);
-    useEffect(() => { if (atEnd) toEnd(); }, [messages, streamed, atEnd]);
+    useEffect(() => { if (following.current) toEnd(); }, [messages, streamed]);
 
     const finish = (text) => {
         clearInterval(timer.current);
@@ -39,6 +41,7 @@ const Chat = () => {
         if (!text.trim() || streamed !== null) return;
         setDraft('');
         setSaid('');
+        following.current = true;
         setAtEnd(true);
         setMessages((now) => [...now, { id: now.length + 1, role: 'user', text }]);
         setStreamed('');
@@ -64,7 +67,10 @@ const Chat = () => {
                     role="log"
                     aria-label="Conversation"
                     aria-live="off"
-                    onScroll={({ currentTarget: el }) => setAtEnd(el.scrollHeight - el.scrollTop - el.clientHeight <= END_SLACK)}
+                    onScroll={({ currentTarget: el }) => {
+                        following.current = el.scrollHeight - el.scrollTop - el.clientHeight <= END_SLACK;
+                        setAtEnd(following.current);
+                    }}
                 >
                     {messages.map((message) => (message.role === 'ai'
                         ? <AiMessage key={message.id} text={message.text} />

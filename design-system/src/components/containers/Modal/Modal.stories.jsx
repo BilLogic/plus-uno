@@ -1,4 +1,5 @@
 import { expectOverlayExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
+import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useState } from 'react';
@@ -1080,6 +1081,7 @@ export const QuestionOnAPhone = {
                     });
                 }
             }
+            await readQuestion();
             await userEvent.click(refuse);
             await expect(await asked).toBe(false);
         };
@@ -1721,8 +1723,6 @@ export const Overflow = {
 };
 
 /** Full size: each screen-sized Do/Don't example of the Modal page, at its own width in a page view. The pair's "Open full size" link opens these. */
-export const FullSizeConfirmNarrow = fullSizeStory(FullSizeCases.ConfirmNarrow, 1024, 'ConfirmNarrow');
-export const FullSizeConfirmWide = fullSizeStory(FullSizeCases.ConfirmWide, 1024, 'ConfirmWide');
 export const FullSizeConfirmsInside = fullSizeStory(FullSizeCases.ConfirmsInside, 1024, 'ConfirmsInside');
 export const FullSizeModalOnModal = fullSizeStory(FullSizeCases.ModalOnModal, 1024, 'ModalOnModal');
 export const FullSizeFooterPinnedModal = fullSizeStory(FullSizeCases.FooterPinnedModal, 1024, 'FooterPinnedModal');
