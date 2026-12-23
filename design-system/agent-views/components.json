@@ -4089,7 +4089,8 @@
         "Disabled",
         "Overflow",
         "ShortLabelsStayWhole",
-        "EndFadesWhileMoreLiesPast"
+        "EndFadesWhileMoreLiesPast",
+        "DisabledScrolls"
       ],
       "tokens": [
         "--body-default",
@@ -4104,6 +4105,7 @@
         "--ds-surface-sunken",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-3xl",
         "--pad-x-md",
         "--pad-y-md",
@@ -4112,7 +4114,8 @@
       ],
       "behavior": {
         "parts": [
-          "react/radio"
+          "react/radio",
+          "react/scroll-area"
         ],
         "uses": [
           "Checkbox",
