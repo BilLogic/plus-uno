@@ -11473,6 +11473,32 @@
   .plus-frame__sidebar-host {
     display: contents;
   }
+  /* ------------------------------------------------------------- print */
+  @media print {
+    .plus-frame,
+    .plus-frame__row,
+    .plus-frame__surface {
+      display: block;
+      height: auto;
+      overflow: visible;
+    }
+    .plus-frame__surface {
+      padding: 0;
+    }
+    .plus-frame__sidebar,
+    .plus-frame__edge,
+    .plus-frame__panel,
+    .plus-frame__panel-edge,
+    .plus-frame__toggle {
+      display: none;
+    }
+    .plus-frame__surface :is(tr, li, figure, img, svg, .plus-container-card) {
+      break-inside: avoid;
+    }
+    .plus-frame__surface :is(h1, h2, h3, h4, h5, h6, thead, .plus-container-section-header, .plus-container-card-header) {
+      break-after: avoid;
+    }
+  }
   [data-area-stage] {
     display: flex;
     flex-direction: column;

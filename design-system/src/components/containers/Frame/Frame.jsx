@@ -16,6 +16,7 @@ import { PageWidthContext } from '@/lib/pageWidth';
 import { PanelControlContext } from './PanelControl';
 import PanelSplitter from './PanelSplitter';
 import { useOwnWidth } from './useOwnWidth';
+import { usePageKeys } from './usePageKeys';
 import { ScrollRegion } from '@/lib/ScrollRegion';
 import { FRAME_LAYOUT, clamp, dockedPanelMax, panelCanDock, resolveFrameLayout } from './frameLayout';
 import './Frame.scss';
@@ -126,6 +127,9 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  * - The Page pads `--page-pad` (24 at every width) and caps its content at
  *   `--content-max-width` (1232), centered (`width="full"` lifts the cap, `width="reading"` caps it at 864), on a 12-column grid with a
  *   16 gutter. Children span all 12 columns unless they set `grid-column`.
+ * - The Page scrolls, not the document, so the Frame gives back what a browser
+ *   does for a document: with nothing focused, the scroll keys move the Page
+ *   (`usePageKeys`), and printing prints all of it, without the Sidebar and Panel.
  */
 const Frame = ({
     id,
@@ -154,6 +158,7 @@ const Frame = ({
     ...props
 }) => {
     const frameRef = useRef(null);
+    const pageRef = useRef(null);
     const toggleRef = useRef(null);
     const closeRef = useRef(null);
     // Set by a toggle press or the shortcut: focus follows to the toggle that is left.
@@ -268,6 +273,7 @@ const Frame = ({
     // `DialogContent`, which keeps it mounted until its exit finishes.
     const dockedRef = useRef(null);
     const dockedPresent = useOverlayPresence(docked, dockedRef);
+    usePageKeys(pageRef, dockedRef, reduced);
 
     /** The toggle that shows: the Page's when the Sidebar is closed, else the Sidebar's own. */
     const focusToggle = useCallback(() => {
@@ -806,7 +812,7 @@ const Frame = ({
                 <div className="plus-frame__row">
                     {dockedPresent && hasSidebar ? sidebarPanel(false, !docked, dockedEnteringRef.current) : null}
                     {/* With an overlay Panel open the Page is out of reach for keyboards too. */}
-                    <ScrollRegion as={surfaceDirect ? 'main' : 'div'} className="plus-frame__surface" inert={panelModal}>
+                    <ScrollRegion ref={pageRef} as={surfaceDirect ? 'main' : 'div'} className="plus-frame__surface" inert={panelModal}>
                         {(() => {
                             const body = surfaceDirect ? children : (
                                 <Content
