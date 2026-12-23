@@ -56,10 +56,12 @@ export const start = async ({ rebuild = false } = {}) => {
         const noise = [];
         page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) noise.push(`${m.type()}: ${m.text().slice(0, 400)}`); });
         page.on('pageerror', (e) => noise.push(`uncaught: ${e.message.slice(0, 400)}`));
+        // Web fonts and the like: a page must not wait for the network.
+        await page.route((url) => !['127.0.0.1', ''].includes(url.hostname), (route) => route.abort());
         await page.addInitScript(listen);
         const [kind, rest] = [at.slice(0, at.indexOf(':')), at.slice(at.indexOf(':') + 1)];
         if (kind === 'story' && !stories) throw new Error('No Storybook build: set STORYBOOK_DIR');
-        await page.goto(kind === 'story' ? `${stories.url}/iframe.html?id=${rest}&viewMode=story` : `${bench.url}/?${rest}`);
+        await page.goto(kind === 'story' ? `${stories.url}/iframe.html?id=${rest}&viewMode=story` : `${bench.url}/?${rest}`, { timeout: 20000, waitUntil: 'domcontentloaded' });
         await page.waitForSelector(kind === 'story' ? '#storybook-root > *' : '#root > *', { timeout: 15000, state: 'attached' });
         const t = {
             page, context, noise,
@@ -73,14 +75,16 @@ export const start = async ({ rebuild = false } = {}) => {
             focus: () => page.evaluate(() => {
                 const el = document.activeElement;
                 if (!el || el === document.body) return 'body';
-                return (el.getAttribute('aria-label') || el.textContent || el.id || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 80);
+                const shown = el.cloneNode(true);
+                shown.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+                return (el.getAttribute('aria-label') || shown.textContent || el.id || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 80);
             }),
             seesFocus: () => page.evaluate(() => {
                 const el = document.activeElement;
                 const s = getComputedStyle(el);
                 return el.checkVisibility({ visibilityProperty: true }) && ((s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== 'none');
             }),
-            snapshot: () => page.evaluate(() => window.agent.snapshot().map(({ ref, component, label, state, actions, offPage, items }) => ({ ref, component, label, state, actions, offPage, items }))),
+            snapshot: () => page.evaluate(() => window.agent.snapshot()),
             act: (...steps) => page.evaluate(async (s) => { const r = await window.agent.act({ steps: s }); return { ok: r.ok, error: r.error?.message }; }, steps),
             button: (name) => page.getByRole('button', { name, exact: typeof name === 'string' }),
         };

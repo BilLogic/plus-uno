@@ -27,6 +27,24 @@ const openIt = async (t, o, how = 'key') => {
     ok(await isOpen(t, o), `did not open by ${how}`);
 };
 
+/* Small parts with no popup of their own: act by key and by tap in each place, and Escape still belongs to the container. */
+const ACTS = {
+    toggles: { parts: ['ToggleGroup', 'Toggle'], find: (t) => t.button('Bold'), said: 'value Bold' },
+    tracker: { parts: ['ProgressTracker'], find: (t) => t.page.getByRole('button', { name: /Plan/ }), said: 'step plan' },
+    dots: { parts: ['ProgressIndicator'], find: (t) => t.button('Two'), said: 'dot 1' },
+    removable: { parts: ['TagGroup', 'Tag'], find: (t) => t.button('Remove Drama'), said: 'remove Drama' },
+    cropper: { parts: ['ImageCropper'], find: (t) => t.button('Reset') },
+};
+const QUIET = Object.entries(ACTS).flatMap(([part, a]) => NESTS.flatMap((nest) => [['key', undefined], ['tap', { viewport: { width: 375, height: 740 }, touch: true }], ['click', { zoom: 2 }]].map(([how, opts]) => ({
+    parts: a.parts, ways: { key: [1, 2, 3], tap: [1, 8], click: [1, 8] }[how], at: `bench:part=${part}&in=${nest}`, opts, name: `acts once by ${how === 'click' ? 'click at 200% zoom' : how}, and Escape is the container's, in ${nest || 'page'}`,
+    run: async (t) => {
+        await enter(t, nest); await t.wait(200); await t.clear();
+        if (how === 'key') { await a.find(t).focus(); await t.key('Enter'); } else await a.find(t)[how]();
+        await t.wait(100); if (a.said) same((await t.log()).filter((x) => !x.startsWith('change')), [a.said], 'actions');
+        if (holds(nest)) { ok(await containerIsOpen(t), 'the container closed'); await t.key('Escape'); await t.wait(400); ok(!(await containerIsOpen(t)), 'Escape did not close the container'); same(await t.focus(), 'Open container', 'focus after'); }
+    },
+}))));
+
 export default Object.entries(OPENERS).flatMap(([part, o]) => NESTS.flatMap((nest) => {
     const base = { parts: o.parts, at: `bench:part=${part}&in=${nest}` };
     const where = nest || 'page';
@@ -66,14 +84,14 @@ export default Object.entries(OPENERS).flatMap(([part, o]) => NESTS.flatMap((nes
             for (let i = 0; i < 6; i += 1) await trigger(t, o).click({ delay: 0, force: true });
             await t.wait(350);
             const opened = await isOpen(t, o);
-            const shown = await t.page.locator('[role=menu]:visible, [popover]:popover-open').filter({ hasText: o.first ?? 'November' }).count() > 0;
+            const shown = await t.page.locator('[role=menu]:visible, [popover]:popover-open').filter({ hasText: o.first ?? 'November', hasNotText: 'Plain text to press on' }).count() > 0;
             same(shown, opened, 'what is on screen against aria-expanded');
             if (opened) { await t.key('Escape'); await settled(t); ok(!(await isOpen(t, o)), 'stuck open'); }
             if (holds(nest)) ok(await containerIsOpen(t), 'the container closed');
         }),
         probe([8], 'by touch at 375', async (t) => {
             await openIt(t, o, 'tap');
-            const pop = t.page.locator('[role=menu]:visible, [popover]:popover-open').filter({ hasText: o.first ?? 'November' }).last();
+            const pop = t.page.locator('[role=menu]:visible, [popover]:popover-open').filter({ hasText: o.first ?? 'November', hasNotText: 'Plain text to press on' }).last();
             const box = await pop.boundingBox();
             ok(box.x >= 0 && box.x + box.width <= 376, `popup runs off the screen: ${box.x} to ${box.x + box.width}`);
             await trigger(t, o).tap({ force: true }); await settled(t);
@@ -103,7 +121,7 @@ export default Object.entries(OPENERS).flatMap(([part, o]) => NESTS.flatMap((nes
         ok(!(await isOpen(t, o)), 'opened again by itself once enabled');
     } },
     { parts: o.parts, ways: [8], name: 'at 200% zoom, in modal', at: `bench:part=${part}&in=modal`, opts: { zoom: 2 }, run: async (t) => {
-        await enter(t, 'modal'); await openIt(t, o, 'click'); const box = await t.page.locator('[role=menu]:visible, [popover]:popover-open').filter({ hasText: o.first ?? 'November' }).last().boundingBox();
+        await enter(t, 'modal'); await openIt(t, o, 'click'); const box = await t.page.locator('[role=menu]:visible, [popover]:popover-open').filter({ hasText: o.first ?? 'November', hasNotText: 'Plain text to press on' }).last().boundingBox();
         ok(box.x >= 0 && box.y >= -1 && box.x + box.width <= 641 && box.y + box.height <= 451, `popup is off the screen: ${JSON.stringify(box)}`);
     } },
-]));
+])).concat(QUIET);

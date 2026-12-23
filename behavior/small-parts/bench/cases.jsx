@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuTrigger } from '@ui-sdk/react/menu';
+import { Toggle as SdkToggle } from '@ui-sdk/react/toggle';
 import * as DS from '@/components';
 import { PEOPLE, SUBJECTS, photo } from './parts.jsx';
 
@@ -131,6 +133,29 @@ export const cases = {
             <DS.DropdownMenu trigger={<DS.Button text="Session actions" />}><DS.ButtonItem data-agent-confirm={'Calls off the session\nTutors are told.'} onClick={() => say('called off')}>Call off</DS.ButtonItem></DS.DropdownMenu>
         </Box>
     ),
+    /* ui-sdk's own menu, as its docs draw it, to tell its behavior from ours. */
+    sdkMenu: ({ now, say }) => {
+        const [on, setOn] = useState({});
+        const rows = ['Red', 'Green', 'Blue'].map((k) => {
+            const row = now.controlled ? <MenuCheckboxItem key={k} checked={Boolean(on[k])} onCheckedChange={(v) => setOn((s) => ({ ...s, [k]: v }))}>{k}</MenuCheckboxItem> : <MenuCheckboxItem key={k} value={now.keyed ? k : undefined} defaultChecked={false}>{k}</MenuCheckboxItem>;
+            return now.keyed && now.controlled ? React.cloneElement(row, { value: k }) : row;
+        });
+        return <Box><Menu open={now.byCode ? Boolean(now.open) : undefined} onOpenChange={(v) => { say('asked', v); window.bench.set({ open: v }); }}><MenuTrigger>Colors</MenuTrigger><MenuContent>{rows}<MenuItem>Reset</MenuItem></MenuContent></Menu></Box>;
+    },
+    sdkToggle: ({ say }) => <Box><SdkToggle onPressedChange={(v) => say('pressed', v)} onClick={async () => { say('sent'); await wait(600); say('done'); }}>Pin</SdkToggle></Box>,
+    checks: () => {
+        const [on, setOn] = useState({});
+        return <Box><DS.DropdownMenu trigger={<DS.Button text="Colors" />}>{['Red', 'Green', 'Blue'].map((k) => <DS.CheckboxItem key={k} checked={Boolean(on[k])} onCheckedChange={(v) => setOn((s) => ({ ...s, [k]: v }))}>{k}</DS.CheckboxItem>)}<DS.ButtonItem>Reset</DS.ButtonItem></DS.DropdownMenu></Box>;
+    },
+    /* A disabled Fieldset, as PLUS draws one, around a hand-written trigger. */
+    fieldset: ({ now, say }) => {
+        const [open, setOpen] = useState(false);
+        const own = now.own === 'false' ? { disabled: false } : {};
+        return <Box><DS.Fieldset legend="Locked" disabled><DS.DropdownMenu trigger={<button type="button" {...own}>Raw</button>} {...(now.controlled ? { open, onOpenChange: setOpen } : {})}><DS.ButtonItem onClick={() => say('pick')}>Go</DS.ButtonItem></DS.DropdownMenu>
+            <Menu><MenuTrigger>Bare</MenuTrigger><MenuContent><MenuItem>Go</MenuItem></MenuContent></Menu>
+            <DS.Tag isRemovable onAfterRemoveAction={() => say('remove')}>Music</DS.Tag><DS.Tag isSelected={false} onClick={() => say('toggle')}>Art</DS.Tag><DS.ProgressIndicator label="Slides" values={['One', 'Two']} selectedIndex={0} onSelect={() => say('dot')} />
+            <DS.AvatarGroup label="People" max={2}>{PEOPLE.slice(0, 4).map((p) => <DS.Avatar key={p} name={p} />)}</DS.AvatarGroup></DS.Fieldset></Box>;
+    },
     /* What is only read. */
     readonly: ({ now }) => (
         <Box width={400}>
