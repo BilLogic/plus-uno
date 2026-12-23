@@ -33,6 +33,24 @@ export function deprecationOf(description) {
 }
 
 /**
+ * A parsed component with the props it passes on to another one (`owner`)
+ * added after its own, each marked `from` its owner. A name the component
+ * declares itself keeps its own entry. No default is carried: the component may
+ * set the prop before the caller's reaches it, as AiChat does.
+ *
+ * @param {ParsedComponent} component
+ * @param {ParsedComponent} owner
+ * @param {string[]} names  what reaches the owner (`forwardedProps`)
+ */
+export function withPassedProps(component, owner, names) {
+  const own = new Set(component.props.map((p) => p.name));
+  const passed = owner.props
+    .filter((p) => names.includes(p.name) && !own.has(p.name))
+    .map((p) => ({ ...p, description: owner.descriptions?.[p.name] || p.description, from: owner.name }));
+  return { ...component, props: [...component.props, ...passed] };
+}
+
+/**
  * One record per barrel export, each with its `kind`: a `component` or a
  * `container` from `@/components`. A component the barrel does not export is not part of the
  * public surface and is left out; an export with no parsed component (a hook,
@@ -97,6 +115,7 @@ function recordOf(name, c, kind, from) {
         values: p.enumValues && p.enumValues.length ? [...p.enumValues] : null,
         description: description.replace(/@deprecated\b\s*/g, '').trim() || null,
         deprecated: deprecationOf(p.description) || deprecationOf(description),
+        ...(p.from ? { from: p.from } : {}),
       };
     }),
     // What the generated doc carries beyond props (`component-render.mjs`), present when the parse read it.
