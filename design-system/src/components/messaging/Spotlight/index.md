@@ -10,7 +10,7 @@ Also asked as: onboarding, feature tour, coach mark, new feature highlight, walk
 
 **Source:** `design-system/src/components/messaging/Spotlight/Spotlight.jsx`
 
-**Stories:** `design-system/src/components/messaging/Spotlight/Spotlight.stories.jsx` — Basic, WithMedia, LinkAction, PrimaryAction, SecondaryAction, Interactive, Rest, Hovered, Pressed, Focused, BestPracticesLive, MotionOpenAndClose, MotionReduced
+**Stories:** `design-system/src/components/messaging/Spotlight/Spotlight.stories.jsx` — Basic, WithMedia, LinkAction, PrimaryAction, SecondaryAction, Interactive, Rest, Hovered, Pressed, Focused, TextOnlyFocus, BestPracticesLive, MotionOpenAndClose, MotionReduced
 
 **Storybook page:** `design-system/src/components/messaging/Spotlight/Spotlight.mdx`
 
@@ -119,7 +119,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Rest | Popup on the brand bold fill with inverse text. |
 | Hovered | Dismiss takes the inverse hovered layer. |
 | Pressed | Dismiss takes the inverse pressed layer. |
-| Focused | Dismiss and actions show the inverse focus ring; see Border. |
+| Focused | Dismiss and actions show the inverse focus ring; see Border. With neither, the spotlight itself takes focus and shows no ring. |
 | Disabled | Not supported. |
 | Dismissed | The popup closes and `onOpenChange` fires. |
 
