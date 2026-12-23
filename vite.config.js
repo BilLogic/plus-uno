@@ -27,6 +27,14 @@ try {
   playwright = null;
 }
 
+// A point of the story frame, in the page's own coordinates. From the frame's box, so a scrolled page or a scaled frame does not move it.
+const pointInFrame = async (context, x, y) => {
+  const frame = await context.frame();
+  const box = await (await frame.frameElement()).boundingBox();
+  const scale = box.width / await frame.evaluate(() => window.innerWidth);
+  return { x: box.x + x * scale, y: box.y + y * scale };
+};
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   plugins: [react()],
@@ -258,13 +266,20 @@ export default defineConfig({
                 await context.page.keyboard.press(key);
               },
               pressAt: async (context, x, y) => {
-                // From the frame's own box, so a scrolled page or a scaled frame does not move the point.
-                const frame = await context.frame();
-                const box = await (await frame.frameElement()).boundingBox();
-                const scale = box.width / await frame.evaluate(() => window.innerWidth);
-                await context.page.mouse.click(box.x + x * scale, box.y + y * scale);
+                const at = await pointInFrame(context, x, y);
+                await context.page.mouse.click(at.x, at.y);
                 // Off the frame, so the mouse hovers nothing in the next story.
                 await context.page.mouse.move(-1, -1);
+              },
+              // A finger's tap, which some layers hear only once it lifts.
+              tapAt: async (context, x, y) => {
+                const session = await context.page.context().newCDPSession(context.page);
+                const at = await pointInFrame(context, x, y);
+                await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+                await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+                await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+                await session.detach();
               }
             }
           },

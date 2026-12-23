@@ -69,6 +69,7 @@ The Modal, and nothing else.
 - **A confirm Modal may open over a Panel or a Popup,** with its own Blanket.
 - **Popups and Tooltips open over a Modal.**
 - **The last one opened is on top,** and Escape closes that one first.
+- **One press outside closes one layer.** What is open in a Modal or a Panel goes first; the next press closes the Modal or Panel. A press on another control closes the menu and still works the control.
 - **Nothing else opens while an agent's question is up.** It waits for the answer. Only a Flag still shows.
 - **`--layer-*` tokens are for what stays in the page,** and are set in code. The `layers` collection in Figma records the same numbers. Components name the token, never a number.
 

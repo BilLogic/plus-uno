@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { askPerson, Button, ButtonItem, DatePicker, DropdownMenu, Flag, FlagGroup, Modal, PanelContainer, PanelBody, PanelOverlay, Popup, Select, Spotlight, SpotlightAction, Tooltip } from '@/components';
-import { inTestRunner, pressAt, pressKey } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
  * What closes, and in what order, when one overlay is open over another.
@@ -44,18 +44,29 @@ const QUESTION = [
     { name: 'a menu in the Modal gives way to it', opens: ['Modal', 'menu', 'question'], left: ['Modal', 'question'], closes: ['question', 'menu', 'Modal'], opensAfter: ['menu'] },
 ];
 
-/** A press outside all of them. Under a Modal, what raised it stays. */
+/**
+ * A press outside all of them, by mouse and by touch. What is open over a Modal
+ * or a Panel goes first, and the next press closes the Modal or Panel. A Tooltip
+ * goes along with it. Under a Modal, what raised it stays.
+ */
 const PRESS_OUTSIDE = [
-    ...['menu', 'list', 'calendar', 'popup'].map((inside) => ({ opens: ['Modal', inside], closes: [`Modal+${inside}`] })),
-    { opens: ['Panel', 'menu'], closes: ['Panel+menu'] },
+    ...['menu', 'list', 'calendar', 'popup'].map((inside) => ({ opens: ['Modal', inside], closes: [inside, 'Modal'] })),
+    { opens: ['Modal', 'popup', 'menu'], closes: ['popup+menu', 'Modal'] },
+    ...['menu', 'list', 'calendar', 'popup'].map((inside) => ({ opens: ['Modal in place', inside], closes: [inside, 'Modal in place'] })),
+    { opens: ['Panel', 'menu'], closes: ['menu', 'Panel'] },
+    { opens: ['Panel', 'list'], closes: ['list', 'Panel'] },
     { opens: ['Panel', 'Modal'], closes: ['Modal', 'Panel'] },
     { opens: ['popup', 'Modal'], closes: ['Modal', 'popup'] },
     { opens: ['Spotlight'], closes: ['Spotlight'] },
-    { opens: ['Modal', 'Spotlight'], closes: ['Modal+Spotlight'] },
+    { opens: ['Modal', 'Spotlight'], closes: ['Spotlight', 'Modal'] },
+    { opens: ['Modal', 'tooltip'], closes: ['Modal+tooltip'] },
     { name: 'a press inside the Modal', opens: ['Modal', 'Spotlight'], at: 'Modal', closes: ['Spotlight'] },
 ];
 
 const SITES = [{ value: 'south', label: 'South High' }, { value: 'north', label: 'North High' }];
+
+const tippedAction = <Tooltip text="Hides this" delayShow={0}><SpotlightAction>Got it</SpotlightAction></Tooltip>;
+const tippedButton = <Tooltip text="Hides this" delayShow={0}><Button>Got it</Button></Tooltip>;
 
 const Controls = () => (
     <div style={{ display: 'grid', gap: 'var(--stack-md)', justifyItems: 'start' }}>
@@ -69,11 +80,9 @@ const Controls = () => (
                 <ButtonItem>Copy link</ButtonItem>
             </DropdownMenu>
         </Popup>
+        {tippedButton}
     </div>
 );
-
-const tippedAction = <Tooltip text="Hides this" delayShow={0}><SpotlightAction>Got it</SpotlightAction></Tooltip>;
-const tippedButton = <Tooltip text="Hides this" delayShow={0}><Button>Got it</Button></Tooltip>;
 
 let set;
 
@@ -94,6 +103,7 @@ const Screen = () => {
                 <PanelContainer><PanelBody><Controls /></PanelBody></PanelContainer>
             </PanelOverlay>
             <Modal open={Boolean(open.Modal)} onOpenChange={change('Modal')} title="Edit session" className="overlay-order-modal"><Controls /></Modal>
+            <Modal inline open={Boolean(open['Modal in place'])} onOpenChange={change('Modal in place')} title="Edit session" className="overlay-order-in-place"><Controls /></Modal>
             <Spotlight
                 open={Boolean(open.Spotlight)}
                 onOpenChange={change('Spotlight')}
@@ -117,6 +127,7 @@ const Screen = () => {
 /** What shows that each one is open. */
 const SURFACES = {
     Modal: '.overlay-order-modal',
+    'Modal in place': '.overlay-order-in-place',
     Panel: '.plus-panel-overlay',
     popup: '[data-overlay="popup"]',
     menu: '[role="menu"]',
@@ -133,7 +144,7 @@ const SURFACES = {
 const surfaceOf = (name) => [...document.querySelectorAll(SURFACES[name])].find((el) => !el.closest('[data-ending-style], [data-leaving]') && getComputedStyle(el).visibility !== 'hidden');
 const shown = () => Object.keys(SURFACES).filter(surfaceOf);
 /** The innermost open surface that has the controls in it, else the page. */
-const holder = (page) => within(['popup', 'Modal', 'Panel'].map(surfaceOf).find(Boolean) ?? page);
+const holder = (page) => within(['popup', 'Modal', 'Modal in place', 'Panel'].map(surfaceOf).find(Boolean) ?? page);
 
 let answers;
 const OPENERS = {
@@ -177,9 +188,11 @@ const run = async (row, press, page) => {
         if (item === 'question') open.push(...opensAfter);
         await expectOpen(open, `${label}: after ${item} closes`);
         await twoFrames();
+        const modal = press !== escape && open.length === 1 && open[0].startsWith('Modal') && surfaceOf(open[0]);
+        if (modal) await waitFor(() => expect(modal.contains(document.activeElement), `${label}: focus stays in the Modal after ${item}`).toBe(true));
     }
     if (closes.includes('question')) await waitFor(() => expect(answers, `${label}: the answer is no`).toEqual([false]));
-    ['Modal', 'Panel', 'Spotlight', 'pinned Spotlight', 'Flag', 'bold Flag'].forEach((name) => set(name, false));
+    ['Modal', 'Modal in place', 'Panel', 'Spotlight', 'pinned Spotlight', 'Flag', 'bold Flag'].forEach((name) => set(name, false));
     if (surfaceOf('menu') || surfaceOf('list') || surfaceOf('popup')) await pressKey('Escape');
     await waitFor(() => expect(Object.values(SURFACES).some((selector) => document.querySelector(selector)), `${label}: cleared`).toBe(false));
 };
@@ -193,11 +206,13 @@ const table = (rows, press) => ({
 });
 
 const escape = () => pressKey('Escape');
-/** The page's bottom corner, or the title of the Modal it names. ui-sdk ignores a press on a Blanket that is still fading, so that goes first. */
-const pressOutside = async (at) => {
+/** The page's bottom corner, the in-place Modal's own Blanket, or the title of the Modal it names. ui-sdk ignores a press on a Blanket that is still fading, so that goes first. */
+const pressOutside = (press) => async (at) => {
     await waitFor(() => expect(document.querySelector('.plus-modal-blanket[data-ending-style]')).toBeNull());
     const title = at && within(surfaceOf(at)).getByRole('heading').getBoundingClientRect();
-    await (title ? pressAt(title.left + 4, title.top + 4) : pressAt(4, window.innerHeight - 4));
+    const own = document.querySelector('.plus-modal-blanket-in-place')?.getBoundingClientRect();
+    if (own) await press(own.left + 4, own.bottom - 4);
+    else await (title ? press(title.left + 4, title.top + 4) : press(4, window.innerHeight - 4));
 };
 
 export default {
@@ -209,4 +224,32 @@ export default {
 export const EscapeClosesTheInnermost = table(ESCAPE, escape);
 export const EscapeWithASpotlight = table(SPOTLIGHT, escape);
 export const EscapeAnswersTheQuestion = table(QUESTION, escape);
-export const APressOutside = table(PRESS_OUTSIDE, pressOutside);
+export const APressOutside = table(PRESS_OUTSIDE.slice(0, 5), pressOutside(pressAt));
+export const APressOutsideInPlace = table(PRESS_OUTSIDE.slice(5, 9), pressOutside(pressAt));
+export const APressOutsideAPanelOrPopup = table(PRESS_OUTSIDE.slice(9), pressOutside(pressAt));
+export const ATapOutside = table(PRESS_OUTSIDE.filter(({ opens }) => ['menu', 'calendar'].includes(opens[1])), pressOutside(tapAt));
+
+/** A press on another control closes the menu and still works the control. The Modal or Panel stays. */
+export const APressOnAnotherControl = {
+    render: () => <Screen />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        for (const name of ['Modal', 'Modal in place', 'Panel']) {
+            for (const press of [pressAt, tapAt]) {
+                const label = `${name}, then menu, ${press === tapAt ? 'tap' : 'press'} on the date field`;
+                set(name, true);
+                await waitFor(() => expect(surfaceOf(name), label).toBeTruthy());
+                await OPENERS.menu(canvasElement);
+                await expectOpen([name, 'menu'], label);
+                await twoFrames();
+                const { right, top } = within(surfaceOf(name)).getByRole('combobox', { name: 'Session date' }).getBoundingClientRect();
+                await press(right - 60, top + 8);
+                await expectOpen([name, 'calendar'], label);
+                await pressKey('Escape');
+                await expectOpen([name], label);
+                set(name, false);
+                await expectOpen([], label);
+            }
+        }
+    },
+};

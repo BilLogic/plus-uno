@@ -446,6 +446,37 @@ describe('Frame raised Sidebar on ui-sdk', () => {
         await sidebarGone();
     });
 
+    const menuGone = () => waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+
+    it('stays for the press that closes a menu open in it, and closes on the next', async () => {
+        drawRaised();
+        const sidebar = await openSidebar();
+        await userEvent.click(within(sidebar).getByRole('button', { name: 'Account' }));
+        await screen.findByRole('menu');
+        await userEvent.click(screen.getByRole('button', { name: 'Page button' }));
+        await menuGone();
+        expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Page button' }));
+        await sidebarGone();
+    });
+
+    it('does the same for its floating Panel', async () => {
+        setWidth(1100);
+        const onPanelOpenChange = vi.fn();
+        render(
+            <Frame panelStorageKey={null} panelLabel="Session details" panelOpen onPanelOpenChange={onPanelOpenChange} panel={<Menu />} sidebar={<nav aria-label="Primary" />}>
+                <p>Page text</p>
+            </Frame>,
+        );
+        await userEvent.click(screen.getByRole('button', { name: 'Account' }));
+        await screen.findByRole('menu');
+        await userEvent.click(screen.getByText('Page text'));
+        await menuGone();
+        expect(onPanelOpenChange).not.toHaveBeenCalled();
+        await userEvent.click(screen.getByText('Page text'));
+        await waitFor(() => expect(onPanelOpenChange).toHaveBeenCalledWith(false));
+    });
+
     it('toggles once when the page toggle is pressed while the Sidebar peeks', async () => {
         const { container } = drawRaised();
         await userEvent.hover(container.querySelector('.plus-frame__edge'));

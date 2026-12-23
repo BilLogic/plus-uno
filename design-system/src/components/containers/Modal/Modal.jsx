@@ -6,7 +6,7 @@ import Dialog, { DIALOG_HEIGHTS, DIALOG_WIDTH_PX, DIALOG_WIDTH_SCREENS, DIALOG_W
 import { DialogStepContext } from '../../messaging/Dialog/DialogStep';
 import { devWarn } from '@/lib/devWarn';
 import { useMotionReduced } from '@/lib/motionPreference';
-import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep, useHeldOpen, useQuestion } from '@/lib/overlay';
+import { useOverlaySlot, reportFocusLost, useOpenSurface, useSurfaceLayer, useTooltipEscapeClaim, getOverlayPortalRoot, changeDetails, hostModalStep, useHeldOpen, useQuestion, isPressSpent } from '@/lib/overlay';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useOverlayOrigin, useOverlayPresence } from '@/lib/overlayMotion';
 import Blanket from './Blanket';
@@ -38,6 +38,11 @@ const safeChoiceIn = (panel) => {
     const safe = buttons.find((button) => button.matches('.plus-dialog-button-secondary'))
         ?? (plain.length === 1 && buttons.length > 1 ? plain[0] : undefined);
     return (plain.includes(safe) && !safe.disabled ? safe : panel?.querySelector('.plus-dialog-close-btn')) ?? panel;
+};
+
+/** A press on the Blanket never sends focus to the page: it may close only a menu, or nothing. */
+const keepFocus = (event) => {
+    if (event.target === event.currentTarget) event.preventDefault();
 };
 
 const CONTROLS = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
@@ -194,6 +199,8 @@ const Modal = ({
 
     const [step, answerStep] = useStep(visible && !isPicture, panelRef, { panel: panelNode, openedAt, inPlace, isQuestion: present && Boolean(dialogProps['data-agent-question']) });
     const blanketCloses = !step && !isConfirm && blanket !== false && blanket !== 'static';
+    // In place, the Blanket hears the click, which follows the press that may have closed a menu.
+    const isClickSpent = useRef(false);
     const requestClose = (details) => onOpenChange?.(false, details);
     const closeOnEscape = (event) => {
         if (step) answerStep(false);
@@ -240,6 +247,10 @@ const Modal = ({
 
     const handleOpenChange = (nextOpen, details) => {
         if (nextOpen) return;
+        if (details?.reason === 'outside-press' && isPressSpent(details.event)) {
+            details.cancel?.();
+            return;
+        }
         if (step) {
             details?.cancel?.();
             answerStep(false);
@@ -303,9 +314,11 @@ const Modal = ({
                         className="plus-modal-blanket-in-place"
                         screenWidth={screenWidth ?? '100%'}
                         screenHeight={screenHeight ?? '100%'}
-                        // A press that closes nothing must not send focus to the page.
-                        onMouseDown={blanketCloses ? undefined : (event) => { if (event.target === event.currentTarget) event.preventDefault(); }}
-                        onBlanketClick={blanketCloses ? (event) => requestClose(changeDetails('outside-press', event)) : undefined}
+                        onPointerDown={(event) => { isClickSpent.current = isPressSpent(event.nativeEvent); }}
+                        onMouseDown={keepFocus}
+                        onBlanketClick={blanketCloses ? (event) => {
+                            if (!isClickSpent.current && !isPressSpent(event.nativeEvent)) requestClose(changeDetails('outside-press', event));
+                        } : undefined}
                     >
                         <DialogContent
                             inline
@@ -330,7 +343,7 @@ const Modal = ({
             container={getOverlayPortalRoot()}
         >
             <DialogViewport
-                render={(viewportProps) => <Blanket {...viewportProps} show={visible} />}
+                render={(viewportProps) => <Blanket {...viewportProps} show={visible} onMouseDown={keepFocus} />}
             >
                 <DialogContent
                     initialFocus={isConfirm ? () => safeChoiceIn(panelRef.current) : undefined}

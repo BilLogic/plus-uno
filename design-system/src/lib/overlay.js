@@ -22,6 +22,8 @@ import { isComposing } from '@ui-sdk/core';
  *   `--layer-*` scale, under everything in the top layer. So is a surface given a `container`.
  * - **Nothing else opens while an agent's question is up.** It waits, and opens once the question
  *   is answered (`useHeldOpen`). Only a Flag, and what opens from it, shows at once.
+ * - **One press outside closes one layer.** What is open over a Modal, a Panel or a raised Sidebar
+ *   goes first, and the next press closes that (`isPressSpent`).
  * - **A Modal never opens on another Modal.** `useOverlaySlot(active, onRefused)`
  *   refuses a second Modal while one is open, warns in dev, and calls `onRefused`.
  *   A question about a control in the open Modal is a step inside it
@@ -422,6 +424,18 @@ const BOUNDED_COLLISION_PADDING = -10000;
 // Escape events that ui-sdk prevented before onOpenChange ran, but the layer
 // kept itself open and let the press go to enclosing surfaces.
 const letGoEscapes = new WeakSet();
+// Outside presses that closed a layer. ui-sdk's `modal="pointer"` would stop the press at the layer too,
+// but it also keeps it from the control it landed on, so moving on to the next field would take two presses.
+const spentPresses = new WeakSet();
+
+/**
+ * True when this press already closed something open over the Modal, Panel or
+ * Sidebar asking, so it closes nothing more. ui-sdk tells the newest layer first.
+ * A Tooltip does not count: it goes with whatever is pressed.
+ * @param {Event} [event]
+ * @returns {boolean}
+ */
+export const isPressSpent = (event) => Boolean(event) && spentPresses.has(event);
 // Open dismissible ui-sdk layers ({ owner, surface, takesFocus, escape }) so a Section
 // and the Sidebar know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
@@ -728,6 +742,7 @@ export function useLayer({
             }
         }
         onOpenChange?.(next, details);
+        if (!next && takesFocus && details?.reason === 'outside-press' && details.event && !details.canceled) spentPresses.add(details.event);
         if (!next && details?.reason === 'escape-key') {
             if (details.canceled) {
                 if (details.event) letGoEscapes.add(details.event);
