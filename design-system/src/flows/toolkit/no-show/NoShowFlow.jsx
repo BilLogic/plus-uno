@@ -57,13 +57,6 @@ export const NoShowFlowBody = ({
     const gaps = tried ? gapsOf(answers) : [];
     const isOther = answers.reason === OTHER;
 
-    // Focus follows Submit to the first blank field, once it is marked.
-    useEffect(() => {
-        if (!focusId) return;
-        root.current?.ownerDocument.getElementById(focusId)?.focus();
-        setFocusId(null);
-    }, [focusId]);
-
     const submit = () => {
         const blank = gapsOf(answers);
         if (blank.length) {
@@ -138,6 +131,9 @@ export const NoShowFlowBody = ({
                 onAnswersChange={set}
                 gaps={gaps}
                 showHeader={false}
+                // Focus follows Submit to the first blank field, once it is marked.
+                focus={focusId}
+                onFocused={() => setFocusId(null)}
             />
         </FlowShell>
     );
