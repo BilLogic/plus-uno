@@ -23558,11 +23558,11 @@
         },
         {
           "name": "toggleable",
-          "type": "bool",
+          "type": "bool or enum",
           "required": false,
           "default": "false",
           "values": null,
-          "description": "A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button.",
+          "description": "A toggletip, for text or a tag that says more: Tooltip draws a native button around `children` that keeps their look, so the content takes focus, has a role and a name, and shows its tip on hover, focus or a press (a tablet can too). The press does nothing else and reaches no row or card around it, and the tip is announced when a press opens it. Props such as `className` and `aria-describedby` go on that button. `'in-place'`, which ClippedTooltip uses for clipped text, makes `children` the button itself, so its box never changes: a pointer press reaches the row or card around it, and Enter or Space opens the tip.",
           "deprecated": null
         },
         {
