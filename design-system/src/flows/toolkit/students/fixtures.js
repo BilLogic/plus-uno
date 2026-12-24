@@ -72,7 +72,7 @@ export const LEAD_STUDENTS = [...TUTOR_ROWS, ...LEAD_ROWS].map(student);
 
 /** The page's line under its title, by who is signed in. */
 export const STUDENTS_SUBTITLES = {
-    tutor: 'Everyone you have tutored this semester.',
+    tutor: 'Everyone you’ve tutored this semester.',
     lead: 'Students across the groups you lead this semester.',
 };
 

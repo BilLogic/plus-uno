@@ -1839,8 +1839,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(within(footer()).getByRole('button', { name: 'Next: Work with students' }));
             await screen.findByRole('heading', { level: 1, name: 'Work with students' });
             expect(stage('Work with students')).toHaveAttribute('aria-current', 'page');
-            await user.click(screen.getByRole('button', { name: 'More' }));
-            await user.click(await screen.findByRole('menuitem', { name: 'Request lead tutor' }));
+            await user.click(screen.getByRole('button', { name: 'Need help?' }));
             await user.click(within(await screen.findByRole('dialog', { name: 'Need help?' })).getByRole('button', { name: 'Request lead tutor' }));
             await screen.findByText('Lead tutor requested · 3:58 PM');
 

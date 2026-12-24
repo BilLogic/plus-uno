@@ -21,7 +21,7 @@ As a tutor, I want to open a student's modal and type a note that saves automati
    - **State:** `StudentPopupNoteEmpty`
    - **Parts:** Student modal
 
-3. Type your note about the student during the session; the "Notes save as you type" caption gives way as you type.
+3. Type your note about the student during the session; the "Notes save as you type" caption stays until "Saved" takes its place.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `StudentPopupTyping`
    - **Parts:** Student modal

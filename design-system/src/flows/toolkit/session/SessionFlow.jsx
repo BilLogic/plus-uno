@@ -60,6 +60,22 @@ export const GET_READY_ADVANCE_MS = 520;
 /** The Students list, redrawn only when what it shows changes: a note is typed letter by letter beside it. */
 const Students = React.memo(StudentTable);
 
+/** Under 480 wide, where two named stage buttons no longer read whole. */
+const PHONE = '(max-width: 479.98px)';
+
+const useUnder = (query) => {
+    const [matches, setMatches] = useState(() => Boolean(window.matchMedia?.(query).matches));
+    useEffect(() => {
+        const media = window.matchMedia?.(query);
+        if (!media) return undefined;
+        const read = () => setMatches(media.matches);
+        read();
+        media.addEventListener('change', read);
+        return () => media.removeEventListener('change', read);
+    }, [query]);
+    return matches;
+};
+
 /** A function that stays the same from draw to draw and calls the latest `fn`. */
 const useStable = (fn) => {
     const latest = useRef(fn);
@@ -170,6 +186,8 @@ export const SessionFlowBody = ({
     walkIns = NONE,
     outcomes = NONE,
     tip = GET_READY_TIPS.lastFeedback,
+    joinOpen = true,
+    onJoinZoom,
     leadRequestTime = LEAD_REQUEST_TIME,
     nameSavedTime = NAME_SAVED_TIME,
     reportSentTime = REPORT_SENT_TIME,
@@ -233,6 +251,9 @@ export const SessionFlowBody = ({
     studentsNow.current = students;
     const shownOutcomes = isOpened ? outcomes.filter((o) => !dismissedOutcomes.includes(o.id)) : NONE;
     const studentsStatus = isOpened ? rosterStatus : 'ready';
+    // A tip belongs to the session opened, and one about a student only where that student is.
+    const shownTip = isOpened && (!tip.studentId || students.some((s) => s.id === tip.studentId)) ? tip : null;
+    const isPhone = useUnder(PHONE);
     const leave = useCallback(() => onLeave?.(), [onLeave]);
 
     const go = useCallback((stageId) => {
@@ -407,7 +428,7 @@ export const SessionFlowBody = ({
         return {
             id,
             icon: <Icon name="circle-check" color="success" />,
-            title: 'Preferred name saved.',
+            title: 'Preferred name saved',
             children: `${legalFirst} shows as ${name} everywhere tutors see them.`,
             actions: [{
                 text: 'Undo',
@@ -678,16 +699,18 @@ export const SessionFlowBody = ({
             leadingAction={<SaveAndExit appearance="link" spacing="default" onExit={leave} />}
             // A key for each stage's action, so the rest of a double press never lands on the next stage's.
             actions={[
-                <Button
-                    key={`back-${stage.id}`}
-                    text={prev ? `Back: ${prev.text}` : 'Back'}
-                    spacing="default"
-                    disabled={!prev}
-                    onClick={() => go(prev.id)}
-                />,
+                // A first stage has no Back. On a phone the two say Back and Next, so both read whole.
+                prev ? (
+                    <Button
+                        key={`back-${stage.id}`}
+                        text={isPhone ? 'Back' : `Back: ${prev.text}`}
+                        spacing="default"
+                        onClick={() => go(prev.id)}
+                    />
+                ) : null,
                 <Button
                     key={`next-${stage.id}`}
-                    text={`Next: ${next.text}`}
+                    text={isPhone ? 'Next' : `Next: ${next.text}`}
                     appearance="primary"
                     spacing="default"
                     onClick={() => go(next.id)}
@@ -695,7 +718,13 @@ export const SessionFlowBody = ({
             ]}
         >
             {stage.id === GET_READY ? (
-                <GetReady tip={tip} checked={state.checked} onCheck={checkStep} onLearnMore={onLearnMore} />
+                <GetReady
+                    tip={shownTip}
+                    checked={state.checked}
+                    onCheck={checkStep}
+                    onLearnMore={onLearnMore}
+                    onJoinZoom={isOpened && joinOpen ? () => onJoinZoom?.(shown) : undefined}
+                />
             ) : null}
             {stage.id === WORK ? (
                 <div style={WORK_STACK}>
@@ -834,6 +863,10 @@ const bodyPropTypes = {
         toClass: PropTypes.string,
         reason: PropTypes.string,
     })),
+    /** Whether the room can be joined yet (15 minutes before the start, as Home has it); Join Zoom shows only then. */
+    joinOpen: PropTypes.bool,
+    /** Join Zoom on Get ready: called with the session. */
+    onJoinZoom: PropTypes.func,
     /** The tip Get ready opens with (`GET_READY_TIPS`): from the last feedback by default. */
     tip: PropTypes.shape({
         id: PropTypes.string.isRequired,
