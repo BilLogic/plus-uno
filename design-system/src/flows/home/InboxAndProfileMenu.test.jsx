@@ -233,6 +233,55 @@ describe('Home: Inbox Panel and Profile menu', () => {
         });
     });
 
+    describe('Inbox: Mark one item as read', { timeout: 15_000 }, () => {
+        it('opening an item marks it as read and decrements the bell unread count', async () => {
+            const user = userEvent.setup();
+            render(<HomePage />);
+
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
+            await user.click(bell);
+
+            const panel = screen.getByRole('complementary', { name: 'Inbox' });
+            expect(panel).toBeInTheDocument();
+
+            const itemLink = within(panel).getByRole('link', { name: /Sam R\. assigned a lesson/i });
+            await user.click(itemLink);
+
+            // Count decrements to 2
+            await waitFor(() => {
+                expect(screen.getByRole('button', { name: 'Inbox, 2 unread notifications' })).toBeInTheDocument();
+            });
+
+            // Reopening the Inbox shows the item is no longer on the Unread tab
+            await user.click(screen.getByRole('button', { name: 'Inbox, 2 unread notifications' }));
+            const reopenedPanel = await screen.findByRole('complementary', { name: 'Inbox' });
+            await user.click(within(reopenedPanel).getByRole('tab', { name: /^Unread/i }));
+            expect(within(reopenedPanel).queryByText(/Sam R\. assigned a lesson/i)).toBeNull();
+        });
+
+        it('mark as read button marks an item read in place while keeping the Inbox open', async () => {
+            const user = userEvent.setup();
+            render(<HomePage />);
+
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
+            await user.click(bell);
+
+            const panel = screen.getByRole('complementary', { name: 'Inbox' });
+            expect(panel).toBeInTheDocument();
+
+            const markReadBtn = within(panel).getAllByRole('button', { name: 'Mark as read' })[0];
+            await user.click(markReadBtn);
+
+            // Inbox stays open
+            expect(panel).toBeInTheDocument();
+
+            // Count decrements to 2
+            await waitFor(() => {
+                expect(screen.getByRole('button', { name: 'Inbox, 2 unread notifications' })).toBeInTheDocument();
+            });
+        });
+    });
+
     describe('Profile menu: role label per fixture', { timeout: 15_000 }, () => {
         it('shows Tutor role for tutor fixture', async () => {
             const user = userEvent.setup();

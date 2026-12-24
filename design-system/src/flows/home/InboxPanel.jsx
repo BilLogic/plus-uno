@@ -43,6 +43,7 @@ const actorFor = (item) => {
 const InboxPanel = ({
     items = INBOX_ITEMS_TUTOR,
     onMarkAllRead,
+    onMarkRead,
     onClose,
     onSettings,
     onOpenItem,
@@ -100,6 +101,7 @@ const InboxPanel = ({
                                         meta={item.meta}
                                         unread={item.unread}
                                         href={`#${item.area}`}
+                                        onMarkRead={onMarkRead ? () => onMarkRead(item.id) : undefined}
                                         onClick={(event) => {
                                             event.preventDefault();
                                             onOpenItem?.(item);
@@ -172,6 +174,8 @@ InboxPanel.propTypes = {
     ),
     /** Callback when Mark all as read is clicked. */
     onMarkAllRead: PropTypes.func,
+    /** Callback when an item is marked read. */
+    onMarkRead: PropTypes.func,
     /** Callback when close button is clicked. */
     onClose: PropTypes.func,
     /** Callback for notification settings. */

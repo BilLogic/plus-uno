@@ -270,7 +270,6 @@ export const TutorsPageBody = ({
             icon: <Icon name="circle-check" color="success" />,
             title: addResult.title,
             description: addResult.body,
-            autohide: false,
             actions: addResult.type === 'multiple' && (addResult.skippedCount ?? 0) > 0
                 ? [{ text: 'Download skipped rows', onClick: () => { onDownloadSkippedRows?.(); } }]
                 : undefined,

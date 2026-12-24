@@ -296,6 +296,16 @@ describe('Flows › Admin › Coaching', () => {
         expect(screen.getByText('Your scope, last 4 weeks.')).toBeInTheDocument();
     });
 
+    it('exports as CSV naming the active scope when viewing All tutors', async () => {
+        const onExport = vi.fn();
+        render(<CoachingPage {...PROPS} defaultFilters={{ scope: 'All tutors' }} onExport={onExport} />);
+        fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Export as CSV' }));
+        expect(onExport).toHaveBeenCalled();
+        expect(await screen.findByText('CSV exported')).toBeInTheDocument();
+        expect(screen.getByText('All tutors, last 4 weeks.')).toBeInTheDocument();
+    });
+
     it('filters in memory: scope, area, severity and search, sessions on real dates', () => {
         const all = { ...DEFAULT_FILTERS, scope: 'All tutors' };
         const data = { recordings: OPEN_RECORDINGS, decided: DECIDED_RECORDINGS, supervisor: ME };

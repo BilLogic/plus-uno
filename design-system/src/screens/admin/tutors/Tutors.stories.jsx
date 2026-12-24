@@ -1081,7 +1081,8 @@ export const TestAddOneTutorFlow = {
         });
 
         const canvas = within(canvasElement);
-        await expect(await canvas.findByText('Added Alex Chen')).toBeInTheDocument();
+        const flagTitle = await canvas.findByText('Added Alex Chen');
+        await expect(flagTitle).toBeInTheDocument();
         await expect(canvas.getByText('Invite sent to set a password.')).toBeInTheDocument();
         await expect(args.onAddTutorsSuccess).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -1091,6 +1092,14 @@ export const TestAddOneTutorFlow = {
                 supervisor: 'Sam Rivera · last names A to K',
             })
         );
+
+        const flag = flagTitle.closest('.plus-flag');
+        await userEvent.click(within(flag).getByRole('button', { name: 'Dismiss flag' }));
+        await waitFor(() => expect(canvas.queryByText('Added Alex Chen')).toBeNull());
+
+        const addTutorsBtn = canvas.getByRole('button', { name: 'Add tutors' });
+        await userEvent.click(addTutorsBtn);
+        await expect(await body.findByRole('dialog', { name: 'Add a new tutor' })).toBeInTheDocument();
     },
 };
 

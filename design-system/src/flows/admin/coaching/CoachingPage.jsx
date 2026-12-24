@@ -211,7 +211,7 @@ export const CoachingPageBody = ({
                             title="CSV exported"
                             onOpenChange={(open) => !open && setExported(false)}
                         >
-                            Your scope, last 4 weeks.
+                            {`${filters.scope === 'Mine' ? 'Your scope' : filters.scope}, last 4 weeks.`}
                         </Flag>
                     </FlagGroup>
                 </OverFrame>

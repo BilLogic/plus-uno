@@ -729,6 +729,7 @@ const SupervisorHomePage = ({
         handleClose: handleInboxClose,
         handleOpenChange: handleInboxOpenChange,
         handleMarkAllRead: handleMarkAllReadLocal,
+        handleMarkRead,
     } = useInbox({
         open: controlledInboxOpen,
         defaultOpen: defaultInboxOpen,
@@ -788,8 +789,10 @@ const SupervisorHomePage = ({
                     <InboxPanel
                         items={currentInboxItems}
                         onMarkAllRead={handleMarkAllReadLocal}
+                        onMarkRead={handleMarkRead}
                         onClose={handleInboxClose}
                         onOpenItem={(item) => {
+                            handleMarkRead(item.id);
                             handleInboxClose();
                             onSelectSidebar?.(item.area);
                         }}

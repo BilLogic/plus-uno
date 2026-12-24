@@ -1343,3 +1343,96 @@ export const TestSupervisorWalksReducedMotion = {
     },
 };
 
+/**
+ * Test walk: supervisor opening an update in the Inbox marks it read, and the Inbox keeps count.
+ */
+export const TestSupervisorInboxOpenUpdateMarksRead = {
+    name: 'Test: supervisor opens an update in the Inbox, marking it read and decrementing the count',
+    tags: TEST,
+    args: {
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialSignedIn: true,
+        initialArea: 'home',
+        tutors: MY_TUTORS,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const bell = await canvas.findByRole('button', { name: /^Inbox, 3 unread/i });
+        await userEvent.click(bell);
+
+        const panel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        await expect(panel).toBeInTheDocument();
+
+        const unreadLink = within(panel).getByRole('link', { name: /Nina Becker called off/i });
+        await userEvent.click(unreadLink);
+
+        // Opening the item marks it read and decrements the count to 2
+        await waitFor(() => {
+            expect(canvas.getByRole('button', { name: /^Inbox, 2 unread/i })).toBeInTheDocument();
+        });
+
+        // Reopening the Inbox shows the opened item is no longer on the Unread tab
+        const reopenBell = canvas.getByRole('button', { name: /^Inbox, 2 unread/i });
+        await userEvent.click(reopenBell);
+        const reopenedPanel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        const unreadTab = within(reopenedPanel).getByRole('tab', { name: /^Unread/i });
+        await userEvent.click(unreadTab);
+        expect(within(reopenedPanel).queryByText(/Nina Becker called off/i)).toBeNull();
+
+        // Mark as read button appears on hover and marks read in place while keeping Inbox open
+        const row = within(reopenedPanel).getByRole('link', { name: /Amelia Blue called off/i }).closest('.plus-notification-item');
+        await userEvent.hover(row);
+        const markReadBtn = within(row).getByRole('button', { name: 'Mark as read' });
+        await userEvent.click(markReadBtn);
+        await expect(reopenedPanel).toBeInTheDocument();
+        await waitFor(() => {
+            expect(canvas.getByRole('button', { name: /^Inbox, 1 unread/i })).toBeInTheDocument();
+        });
+    },
+};
+
+/**
+ * Test walk: tutor opening an update in the Inbox marks it read, and the Inbox keeps count.
+ */
+export const TestTutorInboxOpenUpdateMarksRead = {
+    name: 'Test: tutor opens an update in the Inbox, marking it read and decrementing the count',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        account: TUTOR,
+        initialSignedIn: true,
+        initialArea: 'home',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const bell = await canvas.findByRole('button', { name: /^Inbox, 3 unread/i });
+        await userEvent.click(bell);
+
+        const panel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        await expect(panel).toBeInTheDocument();
+
+        const unreadLink = within(panel).getByRole('link', { name: /Sam R\. assigned a lesson/i });
+        await userEvent.click(unreadLink);
+
+        // Opening the item marks it read, decrements the count to 2, and opens Lessons
+        await waitFor(() => {
+            expect(canvas.getByRole('button', { name: /^Inbox, 2 unread/i })).toBeInTheDocument();
+        });
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+
+        const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
+        if (pageStage) {
+            await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'));
+        }
+
+        // Reopening the Inbox shows the lesson update is no longer on the Unread tab
+        const reopenBell = canvas.getByRole('button', { name: /^Inbox, 2 unread/i });
+        await userEvent.click(reopenBell);
+        const reopenedPanel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        const unreadTab = within(reopenedPanel).getByRole('tab', { name: /^Unread/i });
+        await userEvent.click(unreadTab);
+        expect(within(reopenedPanel).queryByText(/Sam R\. assigned a lesson/i)).toBeNull();
+    },
+};
+

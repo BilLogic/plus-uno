@@ -158,6 +158,7 @@ const AppFlow = ({
         handleClose: handleInboxClose,
         handleOpenChange: handleInboxOpenChange,
         handleMarkAllRead: handleInboxMarkAllRead,
+        handleMarkRead: handleInboxMarkRead,
         resetInbox,
     } = useInbox({
         onInbox,
@@ -907,8 +908,10 @@ const AppFlow = ({
                             <InboxPanel
                                 items={inboxItemsState}
                                 onMarkAllRead={handleInboxMarkAllRead}
+                                onMarkRead={handleInboxMarkRead}
                                 onClose={handleInboxClose}
                                 onOpenItem={(item) => {
+                                    handleInboxMarkRead(item.id);
                                     handleInboxClose();
                                     handleSelect(item.area);
                                 }}

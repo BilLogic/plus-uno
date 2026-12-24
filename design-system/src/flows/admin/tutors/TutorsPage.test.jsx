@@ -775,6 +775,33 @@ describe('Flows › Admin › Tutors', () => {
             fireEvent.click(dismissBtn);
             expect(onDismissAddResult).toHaveBeenCalledTimes(1);
         });
+
+        it('closes the Add tutor Flag automatically so Add tutors is not blocked', async () => {
+            vi.useFakeTimers();
+            try {
+                const onDismissAddResult = vi.fn();
+                render(
+                    <TutorsPage
+                        tutors={MY_TUTORS}
+                        addResult={{
+                            status: 'success',
+                            type: 'single',
+                            title: 'Added Alex Chen',
+                            body: 'Invite sent to set a password.',
+                        }}
+                        onDismissAddResult={onDismissAddResult}
+                    />
+                );
+
+                expect(screen.getByText('Added Alex Chen')).toBeInTheDocument();
+                act(() => {
+                    vi.advanceTimersByTime(8000);
+                });
+                expect(onDismissAddResult).toHaveBeenCalledTimes(1);
+            } finally {
+                vi.useRealTimers();
+            }
+        });
     });
 
     describe('Storybook plays', () => {
