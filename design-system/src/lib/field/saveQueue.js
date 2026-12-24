@@ -34,7 +34,7 @@ export function createSaveQueue({ done }) {
          */
         async save(value, { send, reason, key } = {}) {
             const target = key ?? send;
-            const entry = { value, send, reason, ...(key !== undefined ? { key } : {}) };
+            const entry = { value, send, reason, ...(key != null ? { key } : {}) };
             if (sending) {
                 const sendingTarget = sending.key ?? sending.send;
                 if (target === sendingTarget && Object.is(value, sending.value)) {
@@ -48,9 +48,7 @@ export function createSaveQueue({ done }) {
                     }
                     return;
                 }
-                if (!waiting.some((item) => Object.is(value, item.value))) {
-                    waiting.push(entry);
-                }
+                waiting.push(entry);
                 return;
             }
             let next = entry;

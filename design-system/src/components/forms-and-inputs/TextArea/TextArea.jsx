@@ -58,6 +58,7 @@ const TextArea = ({
     const edit = useInlineEdit({
         enabled: isSubtle && !disabled && !readOnly,
         multiline: true,
+        id,
         value,
         defaultValue,
         onSave,

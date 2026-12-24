@@ -26,11 +26,12 @@ import { createSaveQueue } from './saveQueue';
  * @param {object} options
  * @param {boolean} options.enabled
  * @param {boolean} [options.multiline]
+ * @param {string} [options.id]
  * @param {string|number} [options.value] the saved value, when the caller holds it
  * @param {string|number} [options.defaultValue] the starting value otherwise
  * @param {(value: string) => (void|Promise<void>)} [options.onSave]
  */
-export default function useInlineEdit({ enabled, multiline = false, value, defaultValue, onSave }) {
+export default function useInlineEdit({ enabled, multiline = false, id, value, defaultValue, onSave }) {
     const controlled = value !== undefined;
     const [savedInternal, setSavedInternal] = useState(defaultValue ?? '');
     const saved = String((controlled ? value : savedInternal) ?? '');
@@ -43,7 +44,7 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
     const canceling = useRef(false);
     const controlRef = useRef(null);
     const latest = useRef({});
-    latest.current = { saved, controlled, onSave };
+    latest.current = { saved, controlled, onSave, id };
 
     // Someone typed text that is not saved yet.
     const typed = useRef(false);
@@ -92,9 +93,9 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
             sent.current = [];
             setSaving(true);
         }
-        const { controlled: isHeld, onSave: saveHere } = latest.current;
+        const { controlled: isHeld, onSave: saveHere, id: recordId } = latest.current;
         queue.save(text, {
-            key: saveHere,
+            key: (recordId != null && recordId !== '') ? recordId : saveHere,
             send: async () => {
                 sent.current.push(text);
                 await saveHere?.(text);

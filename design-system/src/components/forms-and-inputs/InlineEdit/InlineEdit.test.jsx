@@ -304,6 +304,49 @@ describe('InlineEdit on ui-sdk', () => {
         expect(onConfirmA.mock.calls).toEqual([['1'], ['12']]);
         expect(onConfirmB.mock.calls).toEqual([['123']]);
     });
+
+    it('keeps equal waiting values and distinct id slots separate with one stable onConfirm handler', async () => {
+        const user = userEvent.setup();
+        const saves = [];
+        const onConfirm = vi.fn(() => new Promise((resolve) => { saves.push(resolve); }));
+        const { rerender } = render(
+            <InlineEdit
+                id="record-1"
+                label="Status"
+                defaultValue="Open"
+                readView={() => 'Open'}
+                editView={({ id, value, onChange }) => <input id={id} value={value ?? ''} onChange={onChange} />}
+                onConfirm={onConfirm}
+            />,
+        );
+        await user.click(screen.getByRole('button', { name: 'Status Open' }));
+        await user.keyboard('Draft{Enter}');
+        expect(onConfirm).toHaveBeenCalledWith('Draft');
+
+        await user.clear(screen.getByRole('textbox'));
+        await user.type(screen.getByRole('textbox'), 'Absent{Enter}');
+
+        rerender(
+            <InlineEdit
+                id="record-2"
+                label="Status"
+                defaultValue="Published"
+                readView={() => 'Published'}
+                editView={({ id, value, onChange }) => <input id={id} value={value ?? ''} onChange={onChange} />}
+                onConfirm={onConfirm}
+            />,
+        );
+        await user.clear(screen.getByRole('textbox'));
+        await user.type(screen.getByRole('textbox'), 'Absent{Enter}');
+
+        saves.shift()();
+        await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(2));
+        saves.shift()();
+        await waitFor(() => expect(onConfirm).toHaveBeenCalledTimes(3));
+        saves.shift()();
+
+        expect(onConfirm.mock.calls).toEqual([['Draft'], ['Absent'], ['Absent']]);
+    });
 });
 
 describe('InlineEdit for an agent', () => {

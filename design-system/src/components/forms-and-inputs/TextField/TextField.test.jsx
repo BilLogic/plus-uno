@@ -477,6 +477,86 @@ describe('TextField, subtle (edit in place)', () => {
         expect(field('Grade level')).toHaveValue('8th');
         expect(onSave).not.toHaveBeenCalled();
     });
+
+    it('sends a waiting value on a second record even when it matches a waiting value from the first', async () => {
+        const user = userEvent.setup();
+        const savesA = [];
+        const savesB = [];
+        const onSaveA = vi.fn(() => new Promise((resolve) => { savesA.push(resolve); }));
+        const onSaveB = vi.fn(() => new Promise((resolve) => { savesB.push(resolve); }));
+        const Host = () => {
+            const [records, setRecords] = useState({ A: 'Open', B: 'Published' });
+            const [id, setId] = useState('A');
+            const save = async (next) => {
+                if (id === 'A') await onSaveA(next);
+                else await onSaveB(next);
+                setRecords((held) => ({ ...held, [id]: next }));
+            };
+            return (
+                <>
+                    <TextField label="Status" appearance="subtle" value={records[id]} onSave={save} />
+                    <button type="button" onClick={() => setId('B')}>Switch</button>
+                </>
+            );
+        };
+        render(<Host />);
+        await user.click(field('Status'));
+        await user.clear(field('Status'));
+        await user.type(field('Status'), 'Draft{Enter}');
+        await waitFor(() => expect(onSaveA).toHaveBeenCalledWith('Draft'));
+
+        await user.click(field('Status'));
+        await user.clear(field('Status'));
+        await user.type(field('Status'), 'Absent{Enter}');
+
+        await user.click(screen.getByRole('button', { name: 'Switch' }));
+        await user.click(field('Status'));
+        await user.clear(field('Status'));
+        await user.type(field('Status'), 'Absent{Enter}');
+
+        savesA.shift()();
+        await waitFor(() => expect(onSaveA).toHaveBeenCalledTimes(2));
+        savesA.shift()();
+        await waitFor(() => expect(onSaveB).toHaveBeenCalledTimes(1));
+        savesB.shift()();
+
+        await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+        expect(onSaveA.mock.calls).toEqual([['Draft'], ['Absent']]);
+        expect(onSaveB.mock.calls).toEqual([['Absent']]);
+        expect(field('Status')).toHaveValue('Absent');
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('keeps queued saves separate across records when the host uses one stable onSave handler', async () => {
+        const user = userEvent.setup();
+        const saves = [];
+        const onSave = vi.fn(() => new Promise((resolve) => { saves.push(resolve); }));
+        const { rerender } = render(
+            <TextField id="record-1" label="Status" appearance="subtle" value="Open" onSave={onSave} />,
+        );
+        await user.click(field('Status'));
+        await user.clear(field('Status'));
+        await user.type(field('Status'), 'Draft{Enter}');
+        await waitFor(() => expect(onSave).toHaveBeenCalledWith('Draft'));
+
+        await user.click(field('Status'));
+        await user.clear(field('Status'));
+        await user.type(field('Status'), 'Absent{Enter}');
+
+        rerender(<TextField id="record-2" label="Status" appearance="subtle" value="Published" onSave={onSave} />);
+        await user.click(field('Status'));
+        await user.clear(field('Status'));
+        await user.type(field('Status'), 'Closed{Enter}');
+
+        saves.shift()();
+        await waitFor(() => expect(onSave).toHaveBeenCalledTimes(2));
+        saves.shift()();
+        await waitFor(() => expect(onSave).toHaveBeenCalledTimes(3));
+        saves.shift()();
+
+        await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+        expect(onSave.mock.calls).toEqual([['Draft'], ['Absent'], ['Closed']]);
+    });
 });
 
 describe('TextField, invalid icon', () => {

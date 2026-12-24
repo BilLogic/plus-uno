@@ -97,9 +97,9 @@ export const inlineEdit = definePrimitive({
 
         const save = (draft, reason) => {
             store.set({ saving: true });
-            const { validate, onConfirm } = options();
+            const { recordId, validate, onConfirm } = options();
             queue.save(draft, {
-                key: onConfirm ?? validate,
+                key: (recordId != null && recordId !== '') ? recordId : (onConfirm ?? validate),
                 reason,
                 send: async () => {
                     const refusal = await validate?.(draft);

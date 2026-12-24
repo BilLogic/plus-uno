@@ -94,6 +94,7 @@ const TextField = ({
 
     const edit = useInlineEdit({
         enabled: isSubtle && !isNumber && !isPassword && !disabled && !readOnly,
+        id,
         value,
         defaultValue,
         onSave,

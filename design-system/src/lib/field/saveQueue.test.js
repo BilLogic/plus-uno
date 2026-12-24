@@ -68,22 +68,23 @@ describe('createSaveQueue', () => {
         expect(done.mock.calls).toEqual([[{ value: 'a', reason: undefined, error: null }]]);
     });
 
-    it('gives each value to the handler it was asked for with', async () => {
+    it('gives each value to the handler it was asked for with, even when values are equal across records', async () => {
         const finish = [];
         const first = vi.fn(() => new Promise((resolve) => { finish.push(resolve); }));
-        const second = vi.fn();
+        const second = vi.fn(() => new Promise((resolve) => { finish.push(resolve); }));
         const done = vi.fn();
         const queue = createSaveQueue({ done });
         queue.save('B', { send: first });
         queue.save('BC', { send: first });
-        // Asked for again after the page moved on: it is still the first one's.
         queue.save('BC', { send: second });
         finish.shift()();
         await vi.waitFor(() => expect(first).toHaveBeenCalledTimes(2));
         finish.shift()();
+        await vi.waitFor(() => expect(second).toHaveBeenCalledTimes(1));
+        finish.shift()();
         await vi.waitFor(() => expect(done).toHaveBeenCalledTimes(1));
         expect(first.mock.calls).toEqual([['B'], ['BC']]);
-        expect(second).not.toHaveBeenCalled();
+        expect(second.mock.calls).toEqual([['BC']]);
     });
 
     it('never replaces a confirmed value for one record with another record’s during a slow save', async () => {
@@ -158,5 +159,23 @@ describe('createSaveQueue', () => {
         finish.shift()();
         await vi.waitFor(() => expect(done).toHaveBeenCalledTimes(1));
         expect(send.mock.calls).toEqual([['a']]);
+    });
+
+    it('keeps separate waiting slots by key when one stable send handler serves every record', async () => {
+        const finish = [];
+        const send = vi.fn(() => new Promise((resolve) => { finish.push(resolve); }));
+        const done = vi.fn();
+        const queue = createSaveQueue({ done });
+        queue.save('Draft', { key: 'record-1', send });
+        queue.save('Absent', { key: 'record-1', send });
+        queue.save('Absent', { key: 'record-2', send });
+        queue.save('Closed', { key: 'record-2', send });
+        finish.shift()();
+        await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+        finish.shift()();
+        await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(3));
+        finish.shift()();
+        await vi.waitFor(() => expect(done).toHaveBeenCalledTimes(1));
+        expect(send.mock.calls).toEqual([['Draft'], ['Absent'], ['Closed']]);
     });
 });

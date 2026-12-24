@@ -179,6 +179,32 @@ describe('useInlineEdit during and after a save', () => {
         expect(onSaveA.mock.calls).toEqual([['A1'], ['A3']]);
         expect(onSaveB.mock.calls).toEqual([['B2']]);
     });
+
+    it('keeps equal waiting values and distinct id slots separate with one stable onSave handler', async () => {
+        const saves = [];
+        const onSave = vi.fn(() => new Promise((resolve) => { saves.push(resolve); }));
+
+        const hook = renderHook((props) => useInlineEdit({ enabled: true, multiline: true, onSave, ...props }), {
+            initialProps: { id: 'record-1', value: 'Open' },
+        });
+
+        act(() => hook.result.current.setDraft('Draft'));
+        await act(async () => { hook.result.current.save(); });
+
+        act(() => hook.result.current.setDraft('Absent'));
+        await act(async () => { hook.result.current.save(); });
+
+        hook.rerender({ id: 'record-2', value: 'Published' });
+
+        act(() => hook.result.current.setDraft('Absent'));
+        await act(async () => { hook.result.current.save(); });
+
+        await act(async () => saves.shift()());
+        await act(async () => saves.shift()());
+        await act(async () => saves.shift()());
+
+        expect(onSave.mock.calls).toEqual([['Draft'], ['Absent'], ['Absent']]);
+    });
 });
 
 describe('useInlineEdit while an input method is composing', () => {

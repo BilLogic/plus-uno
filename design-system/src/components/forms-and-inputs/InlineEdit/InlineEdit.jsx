@@ -68,6 +68,7 @@ const InlineEdit = ({
     const hintId = `${baseId}-hint`;
 
     const handle = usePrimitive(inlineEdit, {
+        recordId: id,
         label: typeof label === 'string' ? label : null,
         value: defaultValue ?? null,
         startOpen: startWithEditViewOpen,
