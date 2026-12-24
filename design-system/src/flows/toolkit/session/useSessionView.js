@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
 import { JOIN_AND_RECORD_STEPS, SESSION_STAGES } from '../fixtures.js';
+import useSaves from '../../shared/useSaves.js';
 
 const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id);
 
@@ -20,10 +21,17 @@ const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id
  * change sent to the supervisor, by student id (`{ change, detail, match,
  * note, at }`); `walkIns` each walk-in's usual-class answer, by student id;
  * `furthest` is the index
- * of the furthest stage the tutor has been on; `draft` is the reflection as
+ * of the furthest stage the tutor has been on; `reportDrafts` and
+ * `checkinDrafts` hold, by student id, a roster change not yet sent and a
+ * goal check-in not yet finished, so closing the pop-up keeps them; `draft` is the reflection as
  * Reflect last reported it (`{ screen, answers }`).
  */
-const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, walkIns: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
+const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, reportDrafts: {}, checkinDrafts: {}, walkIns: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
+
+const without = (map, key) => {
+    const { [key]: _gone, ...rest } = map;
+    return rest;
+};
 
 /** A session's state as given: a stage given alone counts as reached. */
 const startOf = (given = {}) => ({
@@ -40,13 +48,15 @@ const startOf = (given = {}) => ({
  * Today's note and finished goal check-in, preferred names saved, roster
  * changes sent and walk-ins answered, whether the share message was
  * hidden, the stages they moved past, the reflection's step and answers, whether it was sent, and when they
- * asked for a lead tutor. `initial` seeds sessions by id
+ * asked for a lead tutor. `saves` (`useSaves`) holds what is on its way to
+ * the server or failed to get there. `initial` seeds sessions by id
  * (`{ stage, checked, recorded, notes, goals, names, reports, walkIns, shareHidden, leadRequestedAt }`), as a story draws
  * them; `reset` returns to it, as Log out does.
  */
 const useSessionView = (initial) => {
     const [seed] = useState(() => initial ?? {});
     const [byId, setById] = useState(seed);
+    const saves = useSaves();
 
     const stateOf = useCallback((id) => startOf(byId[id]), [byId]);
 
@@ -78,7 +88,19 @@ const useSessionView = (initial) => {
     const finishCheckin = useCallback((id, studentId, result) => change(id, (s) => ({
         ...s,
         goals: { ...s.goals, [studentId]: result },
-        editingGoal: null,
+        // A save can land late: another student's edit, opened since, stays open.
+        editingGoal: s.editingGoal === studentId ? null : s.editingGoal,
+        checkinDrafts: without(s.checkinDrafts, studentId),
+    })), [change]);
+
+    const keepReport = useCallback((id, studentId, draft) => change(id, (s) => ({
+        ...s,
+        reportDrafts: { ...s.reportDrafts, [studentId]: draft },
+    })), [change]);
+
+    const keepCheckin = useCallback((id, studentId, draft) => change(id, (s) => ({
+        ...s,
+        checkinDrafts: { ...s.checkinDrafts, [studentId]: draft },
     })), [change]);
 
     const startGoalEdit = useCallback((id, studentId) => change(id, (s) => ({
@@ -100,6 +122,7 @@ const useSessionView = (initial) => {
     const sendReport = useCallback((id, studentId, report) => change(id, (s) => ({
         ...s,
         reports: { ...s.reports, [studentId]: report },
+        reportDrafts: without(s.reportDrafts, studentId),
     })), [change]);
 
     const answerWalkIn = useCallback((id, studentId, answer) => change(id, (s) => ({
@@ -115,11 +138,15 @@ const useSessionView = (initial) => {
 
     const saveDraft = useCallback((id, draft) => change(id, (s) => ({ ...s, draft })), [change]);
 
-    const reset = useCallback(() => setById(seed), [seed]);
+    const { reset: resetSaves } = saves;
+    const reset = useCallback(() => {
+        setById(seed);
+        resetSaves();
+    }, [resetSaves, seed]);
 
     return useMemo(
-        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, answerWalkIn, hideShare, requestLead, markReflected, saveDraft, reset }),
-        [answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, markReflected, record, requestLead, reset, saveDraft, saveNote, savePreferredName, sendReport, startGoalEdit, stateOf]
+        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, keepReport, keepCheckin, answerWalkIn, hideShare, requestLead, markReflected, saveDraft, saves, reset }),
+        [answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, keepCheckin, keepReport, markReflected, record, requestLead, reset, saveDraft, saveNote, savePreferredName, saves, sendReport, startGoalEdit, stateOf]
     );
 };
 
