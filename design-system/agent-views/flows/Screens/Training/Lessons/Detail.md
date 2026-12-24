@@ -32,5 +32,5 @@ No parts declared.
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Container:** `Frame`, `FrameToggle`, `Page`, `Popup`
+- **Container:** `Frame`, `FrameToggle`, `Page`
 - **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`

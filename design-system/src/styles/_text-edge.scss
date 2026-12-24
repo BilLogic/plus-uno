@@ -1,0 +1,11 @@
+// A Button with no fill at rest starts its words on the edge of the text above
+// it, defined once. Its padding and border hang outside that edge, so the hover
+// fill and the press area keep their shape. Put it on the first Button, or on a
+// row holding only such Buttons, so every row they wrap to starts on the edge.
+//
+//     .plus-x-actions {
+//         @include text-edge(var(--pad-x-sm)); // the Button's side padding
+//     }
+@mixin text-edge($pad-x) {
+    margin-inline-start: calc(-1 * (#{$pad-x} + var(--border-width-default)));
+}

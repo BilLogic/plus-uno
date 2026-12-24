@@ -215,8 +215,12 @@ HiddenLabels.play = async ({ canvasElement }) => {
     await expect([...canvas.getAllByRole('textbox'), ...canvas.getAllByRole('combobox')]).toHaveLength(named.length);
 
     // And none of those names is on screen: `showLabel` moves pixels only, so
-    // all three field labels are rendered and all three are clipped to nothing.
-    const labels = Array.from(canvasElement.querySelectorAll('label'));
+    // every field label is rendered and clipped to nothing. The section labels
+    // "Date" and "Time" have their own prop, and stay in sight.
+    const isSection = (label) => ['Date', 'Time'].includes(label.textContent);
+    const all = Array.from(canvasElement.querySelectorAll('label'));
+    await expect(all.filter(isSection)).toHaveLength(2);
+    const labels = all.filter((label) => !isSection(label));
     await expect(labels).toHaveLength(4);
     for (const label of labels) {
         await expect(label.getBoundingClientRect().width).toBeLessThanOrEqual(1);

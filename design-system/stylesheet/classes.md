@@ -52,9 +52,9 @@ and markup come from the component's source and docs
 | `Comment` | `.plus-comment` | `--highlighted` | `-actions` `-author` `-avatar` `-content` `-edited` `-header` `-main` `-replies` `-restricted` `-row` `-saving` `-time` |
 | `CompetencyTag` | `.plus-competency-tag` | `--spacious` |  |
 | `CountTag` | `.plus-count` | `--bold` `--danger` `--discovery` `--dot` `--info` `--inverse` `--neutral` `--ring` `--subtle` `--success` `--warning` | `__label` `__value` |
-| `DatePicker` | `.plus-date-picker` |  | `__icon` `__input` |
+| `DatePicker` | `.plus-date-picker` |  | `__icon` |
 | `DateTag` | `.plus-date-tag` | `--danger` `--loading` `--menu` `--neutral` `--spacious` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
-| `DateTimePicker` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
+| `DateTimePicker` | `.plus-datetime-wrapper` |  |  |
 | `Dialog` | `.plus-dialog` |  | `-body` `-body-only` `-body-text` `-close-btn` `-content` `-description` `-divider` `-footer` `-header` `-header-actions` `-header-custom` `-header-group` `-heading` `-height-fill` `-skeleton` `-tabs` `-title` `-width-10-col` `-width-4-col` `-width-6-col` `-width-8-col` |
 | `DropdownMenu` | `.plus-dropdown-menu` |  | `-loading` |
 | `DynamicTable` | `.plus-dynamic-table` | `--frozen-pair` | `-bulk` `-bulk--sortable` `-caption` `-col--fill` `-col--fit` `-col--select` `-head--returned` `-message` `-overlay` `-row--highlighted` `-select` `-sizer` `-table` `-table--fixed` `-table--resized` |
@@ -93,8 +93,8 @@ and markup come from the component's source and docs
 | `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` `__words` |
 | `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
 | `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
-| `PopupSelect` | `.plus-popup-select` |  |  |
-| `ProgressBar` | `.plus-progressbar` | `--empty` `--indeterminate` `--inverse` `--success` | `-fill` |
+| `PopupSelect` | `.plus-popup-select` |  | `__list` |
+| `ProgressBar` | `.plus-progressbar` | `--empty` `--indeterminate` `--inverse` `--segmented` `--success` | `-fill` `-segment` `-segment--filled` |
 | `ProgressIndicator` | `.plus-progress-indicator` | `--help` `--interactive` `--inverted` `--primary` `--size-12` `--spacing-compact` `--spacing-spacious` `--timed` | `__bar` `__dot` `__dot--selected` `__fill` |
 | `ProgressRing` | `.plus-progress-ring` | `--empty` `--inverse` | `__fill` `__svg` `__track` |
 | `ProgressTracker` | `.plus-progress-tracker` | `--compact` `--default` `--horizontal` `--spacious` `--vertical` | `__dot` `__icon` `__icon--visited` `__item` `__item--current` `__item--disabled` `__item--reachable` `__item--visited-current` `__item-wrap` `__label` `__list` |
@@ -103,9 +103,9 @@ and markup come from the component's source and docs
 | `ProvenanceIndicator` | `.plus-provenance` |  | `__source` |
 | `Radio` | `.plus-form-radio` |  | `-alone` `-indicator` `-invalid` `-label` `-row` `-wrapper` |
 | `RadioGroup` | `.plus-radio-group-fit` |  |  |
-| `Range` | `.plus-form-range` |  | `-control` `-indicator` `-label` `-row` `-thumb` `-track` `-wrapper` |
+| `Range` | `.plus-form-range` |  | `-control` `-indicator` `-row` `-thumb` `-track` `-wrapper` |
 | `Rating` | `.plus-rating-item` |  | `-disabled` `-label` `-selected` `-unselected` `-wrapper` |
-| `RichTextEditor` | `.plus-rich-text-editor` | `--compact` `--full` | `-biu-cluster` `-box` `-content` `-disabled` `-full-group` `-ghost-tools` `-has-value` `-label` `-readonly` `-toolbar` |
+| `RichTextEditor` | `.plus-rich-text-editor` | `--compact` `--full` | `-biu-cluster` `-box` `-content` `-disabled` `-full-group` `-ghost-tools` `-has-value` `-readonly` `-toolbar` |
 | `ScrollBar` | `.plus-scrollbar` |  | `-horizontal` `-vertical` |
 | `SearchField` | `.plus-search-field` | `--closed` `--grow` `--open` `--shrink` | `__field` `__icon` `__none` `__panel` `__popup` `__scope` `__spinner` |
 | `Section` | `.plus-section-row` | `--views` | `__applied` `__count` `__end` `__filters` `__search` `__search--fill` `__views` |
@@ -113,7 +113,7 @@ and markup come from the component's source and docs
 | `SegmentedControl` | `.plus-segmented-control` | `--fit-container` `--spacing-compact` | `__icon` `__indicator` `__item` `__item--icon-only` `__text` |
 | `Select` | `.plus-select-all` | `.is-highlighted` |  |
 | `Separator` | `.plus-separator` | `--word` |  |
-| `SettingRow` | `.plus-setting-row` | `--disabled` | `__body` `__description` `__end` `__error` `__label` `__label-row` `__status` |
+| `SettingRow` | `.plus-setting-row` | `--disabled` | `__body` `__description` `__end` `__label` `__label-row` `__status` |
 | `Sidebar` | `.plus-sidebar-tab` | `--disabled` `--focus` `--hover` `--selected` `--with-description` | `-item` `__actions` `__after` `__description` `__icon` `__label` `__text` |
 | `Skeleton` | `.plus-skeleton` | `--circle` `--count` `--shimmer` `--status` `--status-spacious` `--tag` `--tag-narrow` `--tag-person` `--tag-widest` `--text` | `-group--lines` `-group--tags` |
 | `SortableList` | `.plus-sortable-list` |  | `__handle` `__label` `__number` `__remove` `__row` |
