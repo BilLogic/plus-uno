@@ -1,0 +1,12 @@
+Remove the runtime-agent layer, pull request 1 of 2. The whole layer is being cut, change review included: "agent" in PLUS means one that builds with PLUS, not one that operates a running page.
+
+This pull request covers, and only covers:
+1. The bridge start-up (find where agentBridge and the ui-sdk agent page layer are started, in the app, Storybook and flows) and the bridge itself.
+2. Change review: the part that asks a person to approve what a running-page agent did, and its wiring.
+3. The checks that only test this layer (scripts, their rows in scripts/checks.registry.mjs, package.json scripts, workflow steps).
+4. The docs that describe it, and an amendment to ADR-055 (docs/adr/) that says the runtime-agent layer is removed and why. Keep the ADR's ui-sdk behavior decisions.
+
+Left for pull request 2: the data-agent-* attributes and per-component agent state inside components. Leave them unless the build or a test breaks without removing one.
+
+Keep: skills, checks, eval and guidance for agents that write code with PLUS. Keep every behavior a person uses.
+First grep, list the files you will delete or edit, then do it. Run the tests next to each file you edit.
