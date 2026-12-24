@@ -160,6 +160,10 @@ most one regeneration.
 
 ## 4. Hard gates — at any fidelity
 
+**Let the layout explain.** A wireframe, mockup, canvas or build adds secondary
+text only where `design-system/guidelines/foundations/craft-rules.md` § Let the
+layout explain earns it.
+
 **Missing context → ask, never invent.** If the grounded brief lacks what the
 artifact needs — screen states (empty/error/loading), an ambiguous interaction,
 a missing Figma target or frame intent, unclear DS expectations — surface it

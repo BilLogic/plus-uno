@@ -24,6 +24,24 @@ Judgment calls (copy, how motion feels, icon meaning) stay with review.
 Run the check on your own page before you say it is done, and read each
 finding's rule id here.
 
+## Let the layout explain
+
+Judged in review, at every fidelity, on product screens and on the examples that
+teach them. Make the thing say it first: its name, a label, a unit, a legend,
+grouping. Add words only when without them the reader would act wrong or could
+not read what is there; hide them to test it. Field labels and accessible names
+stay.
+
+This rule decides whether words are needed. Where they go belongs to the pattern:
+[Forms](../../agent-views/patterns/Forms.md),
+[Disabled](../../agent-views/patterns/Disabled.md),
+[Read-only](../../agent-views/patterns/ReadOnly.md),
+[Errors](../../agent-views/patterns/Errors.md),
+[Empty](../../agent-views/patterns/Empty.md),
+[Overflow](../../agent-views/patterns/Overflow.md) and
+[Notifications](../../agent-views/patterns/Notifications.md). An explanation most
+people will never need opens from an `InlineMessage` beside the thing.
+
 ## Text edge
 
 Rule id `left-edge` (report).
