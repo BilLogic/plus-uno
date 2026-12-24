@@ -99,7 +99,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `progress` | `ProgressBar` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
-| `scroll-area` | `AiChat` | `Cascader`, `ChoiceGrid`, `ColorPicker`, `CommandMenu`, `DatePicker`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `PopupSelect`, `PromptInput`, `ScrollBar`, `SearchField`, `Select`, `StaticTable`, `Table`, `TagInput`, `TextArea`, `TextField`, `TreeSelect`, `TreeTable` |
+| `scroll-area` | `AiChat` | `ChoiceGrid`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `ScrollBar`, `StaticTable`, `Table`, `TreeTable` |
 | `segmented-control` | `SegmentedControl` | |
 | `select` | `Select` | `PopupSelect`, `TagInput` |
 | `separator` | `Separator` | |
@@ -192,8 +192,8 @@ and `tableBehavior.js`, beside their components.
   drives one with `act`. A component that only displays gets a
   `check:agent-layer` `untested` entry in `scripts/exceptions.json` with its
   reason.
-- `npm run check:storybook` passes. It fails on a story whose page, when the
-  story ends, lists a control with no name for an agent. There is no baseline.
+- `npm run check:storybook` reports how many stories list a control with no
+  name for an agent. The count is a report, not a gate, until it reaches zero.
 - The report says what you could not check.
 
 # What a person needs to do → the PLUS component

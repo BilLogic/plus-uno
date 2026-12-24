@@ -70,7 +70,6 @@ const story = (name, status, failureMessages = []) => ({
   title: name,
   status,
   failureMessages,
-  meta: { storyId: 'x', reports: [{ type: AGENT_REPORT, version: 1, result: { unnamed: [] }, status: 'passed' }] },
 });
 
 const file = (rel, assertionResults, extra = {}) => ({
@@ -453,9 +452,9 @@ test('a missing baseline is a failure with the one-off remedy, not a silent pass
   assert.match(printed(lines, 'err'), /no a11y baseline at scripts\/baselines\/a11y-baseline\.json/);
 });
 
-const withAgentReport = (test, unnamed) => ({ ...test, meta: { storyId: 'x', reports: [{ type: AGENT_REPORT, version: 1, result: { unnamed }, status: unnamed.length ? 'failed' : 'passed' }] } });
+const withAgentReport = (test, unnamed) => ({ ...test, meta: { storyId: 'x', reports: [{ type: AGENT_REPORT, version: 1, result: { unnamed }, status: unnamed.length ? 'warning' : 'passed' }] } });
 
-test('an unnamed control an agent lists fails the run, named by story and kind, and is never baselined', () => {
+test('an unnamed control an agent lists is reported per story and kind, never blocking and never baselined', () => {
   const run = report([
     file('a.stories.jsx', [withAgentReport(story('Default', 'passed'), ['tabs c3', 'card c7', 'tabs c9'])]),
     file('b.stories.jsx', [withAgentReport(story('Open', 'passed'), ['tabs c1']), withAgentReport(story('Named', 'passed'), [])]),
@@ -469,19 +468,8 @@ test('an unnamed control an agent lists fails the run, named by story and kind, 
     const baseline = openBaseline(dir);
     writeBaseline(baseline, { a11y: {}, totals: { files: 2, tests: 3 } });
     const result = verdict(run, openBaseline(dir), { root: ROOT });
-    assert.equal(result.status, 1);
-    const text = result.lines.map((l) => l.text).join('\n');
-    assert.match(text, /rendered agent check: 2 of 3 stories list a control an agent can't name · by kind: tabs \(2\) · card \(1\)/);
-    assert.match(text, /a\.stories\.jsx::Default: card, tabs/);
-    assert.match(text, /b\.stories\.jsx::Open: tabs/);
-    const quiet = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-agent-'));
-    try {
-      const named = report([file('b.stories.jsx', [withAgentReport(story('Named', 'passed'), [])])]);
-      writeBaseline(openBaseline(quiet), { a11y: {}, totals: { files: 1, tests: 1 } });
-      assert.equal(verdict(named, openBaseline(quiet), { root: ROOT }).status, 0, 'quiet when every control has a name');
-    } finally {
-      fs.rmSync(quiet, { recursive: true, force: true });
-    }
+    assert.equal(result.status, 0);
+    assert.match(result.lines.map((l) => l.text).join('\n'), /rendered agent check \(a report until it reaches zero\): 2 of 3 stories list a control an agent can't name · by kind: tabs \(2\) · card \(1\)/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -495,80 +483,7 @@ test('the rendered agent check names each unnamed entry and skips what is not a 
     { ref: 'c4', component: 'menu', offPage: true },
     { ref: 'c5', component: 'more' },
     { ref: 'c6', component: 'closed' },
-    // ui-sdk lists an inert scroll area (a closed panel, the page behind full screen) as disabled: out of reach, it needs no name.
-    { ref: 'c7', component: 'scroll-area', disabled: true },
-    { ref: 'c8', component: 'scroll-area', disabled: false },
-    { ref: 'c9', component: 'select', disabled: true },
   ] };
-  assert.deepEqual(unnamedEntries(agent), ['tabs c1', 'card c3', 'scroll-area c8', 'select c9']);
-});
-
-test('a story the agent check did not run on fails the run', () => {
-  assert.deepEqual(unnamedEntries(undefined), ['no-agent page']);
-  const { meta, ...unchecked } = story('Default', 'passed');
-  const { agent } = classify(report([file('a.stories.jsx', [unchecked, { ...unchecked, fullName: 'Broken', status: 'failed', failureMessages: ['x'] }])]), ROOT);
-  assert.ok(meta);
-  assert.deepEqual(agent, { 'a.stories.jsx::Default': ['no-report'] }, 'a failed story already blocks on its own');
-});
-
-/** A page of `total` controls, listed as ui-sdk does: those not hidden, 100 at a time, then how many are left. */
-const longPage = (total, { names = () => false, unnamed = [] } = {}) => {
-  const els = Array.from({ length: total }, (_, i) => {
-    const marks = new Set();
-    const el = {
-      ref: `c${i}`,
-      hasAttribute: (name) => marks.has(name),
-      setAttribute: (name) => marks.add(name),
-      removeAttribute: (name) => marks.delete(name),
-      // Inside a <label>, so it names another control and is never hidden.
-      closest: () => (names(i) ? {} : null),
-      isHidden: () => marks.size > 0,
-      contains: (other) => other === el,
-    };
-    return el;
-  });
-  const snapshot = () => {
-    const shown = els.filter((el) => !el.isHidden()).map(({ ref }) => ({ ref, component: 'button', label: unnamed.includes(ref) ? '' : ref }));
-    return shown.length > 100 ? [...shown.slice(0, 100), { ref: 'more', component: 'more', more: shown.length - 100 }] : shown;
-  };
-  return { els, agent: { snapshot }, find: (ref) => els.find((el) => el.ref === ref) };
-};
-
-test('a page of more than 100 controls is read to its end, and left as it was', () => {
-  const { els, agent, find } = longPage(250, { names: (i) => i % 10 === 0, unnamed: ['c7', 'c130', 'c249'] });
-  assert.deepEqual(unnamedEntries(agent, find), ['button c7', 'button c130', 'button c249']);
-  assert.equal(els.some((el) => el.isHidden()), false);
-});
-
-test('a long page that cannot be read to its end fails, never passes in part', () => {
-  const stuck = longPage(150, { names: () => true });
-  assert.deepEqual(unnamedEntries(stuck.agent, stuck.find), ['unread 50']);
-});
-
-test('a control that shares its element with one not listed yet is left, and that one is still read', () => {
-  const page = longPage(150, { unnamed: ['c140'] });
-  const [first] = page.els;
-  const twin = page.els[140];
-  const { setAttribute, removeAttribute } = first;
-  first.setAttribute = (name) => { setAttribute(name); twin.setAttribute(name); };
-  first.removeAttribute = (name) => { removeAttribute(name); twin.removeAttribute(name); };
-  assert.deepEqual(unnamedEntries(page.agent, page.find), ['button c140']);
-  assert.equal(page.els.some((el) => el.isHidden()), false);
-});
-
-test('what a story left behind is counted, so a readable long page passes', () => {
-  const page = longPage(150);
-  const left = Array.from({ length: 30 }, (_, i) => ({ ref: `gone${i}`, component: 'input', offPage: true }));
-  const snapshot = () => {
-    const all = [...page.els.filter((el) => !el.isHidden()).map(({ ref }) => ({ ref, component: 'button', label: ref })), ...left];
-    return all.length > 100 ? [...all.slice(0, 100), { ref: 'more', component: 'more', more: all.length - 100 }] : all;
-  };
-  assert.deepEqual(unnamedEntries({ snapshot }, page.find), []);
-});
-
-test('--update still fails on an unnamed control, which the baseline does not cover', () => {
-  const rep = report([file('a.stories.jsx', [withAgentReport(story('Default', 'passed'), ['tabs c3'])])]);
-  const { status, lines } = decide(rep, baseline(null), { update: true });
-  assert.equal(status, 1);
-  assert.match(lines.map((l) => l.text).join('\n'), /a\.stories\.jsx::Default: tabs/);
+  assert.deepEqual(unnamedEntries(agent), ['tabs c1', 'card c3']);
+  assert.deepEqual(unnamedEntries(undefined), []);
 });

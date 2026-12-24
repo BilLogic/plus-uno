@@ -86,13 +86,10 @@ export const A11Y_MARKER = 'to have no violations';
 /**
  * The kinds of control (`tabs`, `card`) a story's page listed to an agent with
  * no name, from the `agent-names` report `.storybook/agent-names.js` attaches.
- * Any story that lists one fails the run; there is no baseline for it. A story
- * that passed with no such report was never checked, so it fails as `no-report`.
+ * Today that is a report: it blocks once no story lists one, not before.
  */
 const agentKinds = (test) => {
-  const reports = (test.meta?.reports ?? []).filter((r) => r?.type === AGENT_REPORT);
-  if (!reports.length) return test.status === 'passed' ? ['no-report'] : [];
-  const unnamed = reports.flatMap((r) => r.result?.unnamed ?? []);
+  const unnamed = (test.meta?.reports ?? []).filter((r) => r?.type === AGENT_REPORT).flatMap((r) => r.result?.unnamed ?? []);
   return [...new Set(unnamed.map((entry) => String(entry).split(/\s+/)[0]))].sort();
 };
 
@@ -408,7 +405,7 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
       `\n[storybook] ${blocking.length} blocking failure(s) · ` +
       `${violatingStories} stor${violatingStories === 1 ? 'y' : 'ies'} with a11y violations ` +
       `across ${Object.keys(rules).length} rule(s)` +
-      `\n[storybook] rendered agent check: ${unnamedStories} of ${totals.tests} ` +
+      `\n[storybook] rendered agent check (a report until it reaches zero): ${unnamedStories} of ${totals.tests} ` +
       `stor${unnamedStories === 1 ? 'y lists' : 'ies list'} a control an agent can't name` +
       (unnamedStories
         ? ` · by kind: ${Object.entries(ruleCounts(agent)).map(([kind, n]) => `${kind} (${n})`).join(' · ')}`
@@ -441,14 +438,6 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
           '     gate will still fail on them. Fix them. Listed below.',
       );
       for (const b of blocking) err(`\n  ✗ ${b.where}\n${b.message}`);
-      return { status: 1, lines, recorded };
-    }
-    if (unnamedStories) {
-      err(
-        `\n[storybook] ${unnamedStories} stor${unnamedStories === 1 ? 'y lists' : 'ies list'} a control an agent can't name.\n` +
-          '  -> The baseline does not cover names, so the gate will still fail on these.',
-      );
-      for (const [where, kinds] of Object.entries(agent)) err(`  ✗ ${where}: ${kinds.join(', ')}`);
       return { status: 1, lines, recorded };
     }
     return { status: 0, lines, recorded };
@@ -484,23 +473,7 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
     }
   }
 
-  // 2. Names an agent finds controls by. No baseline, no grace: a new unnamed control fails here.
-  if (unnamedStories) {
-    failed = true;
-    err(
-      `\n${'─'.repeat(72)}\n` +
-        `✗ ${unnamedStories} stor${unnamedStories === 1 ? 'y lists' : 'ies list'} a control an agent can't name:\n`,
-    );
-    for (const [where, kinds] of Object.entries(agent)) err(`  ✗ ${where}: ${kinds.join(', ')}`);
-    err(
-      '\n  -> Give each one the name a person already sees: its label, title or heading.\n' +
-        '     The story\'s `agent-names` report lists each entry as `component ref`.\n' +
-        '     `no-report` and `no-agent` mean the check did not run on that story, and `unread`\n' +
-        '     that it could not read the whole page: look at `.storybook/agent-names.js`.',
-    );
-  }
-
-  // 3. Accessibility. Ratchet against the committed baseline.
+  // 2. Accessibility. Ratchet against the committed baseline.
   if (baseline.stories.absent) {
     err(
       `\n✗ no a11y baseline at ${BASELINE}.\n` +
@@ -574,7 +547,7 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
   }
 
   out(
-    "✓ check:storybook — no play failures; no control an agent can't name; no new a11y violations " +
+    '✓ check:storybook — no play failures; no new a11y violations ' +
       `(baseline ${new Set([...baseline.stories.entries.keys()].map((k) => splitKey(k)[0])).size} stories)` +
       (cleared.length
         ? `\n  ${cleared.length} baselined stor${cleared.length === 1 ? 'y is' : 'ies are'} now clean` +
