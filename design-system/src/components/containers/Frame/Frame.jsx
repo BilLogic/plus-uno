@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@ui-sdk/react/dialog';
 import { ariaKeyshortcuts, registerShortcut } from '@ui-sdk/core/shortcuts';
 import { openOverlayCount, useHeldOpen, isPressSpent, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
@@ -81,7 +81,7 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  *   it never docks.
  * - Docked, the Sidebar sits on the sunken fill with a 1px `--ds-border` on
  *   its Page-facing edge. Floating (a peek, or opened by hand under 1024) it
- *   lies over the Page on `--ds-surface-material-overlay` with `--ds-shadow-overlay`
+ *   lies over the Page on `--ds-surface-overlay` with `--ds-shadow-overlay`
  *   and no Blanket.
  * - Hovering the left edge peeks a closed Sidebar. An outside press, Escape,
  *   or the pointer leaving closes the peek. Floating, the Sidebar is a
@@ -101,7 +101,7 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  *   the AI chat panel (`panelKind="ai"`) docks beside the Page at a hairline
  *   when the content keeps 720, collapsing a default Sidebar first (and
  *   restoring it when the Panel closes). As an overlay, either Panel floats over
- *   the Page on the overlay material and shadow, with no Blanket, and a press
+ *   the Page on the overlay surface and shadow, with no Blanket, and a press
  *   outside or Escape closes it (a press on a trigger with `aria-controls`
  *   leaves it open to swap or toggle). Under 1024 it is capped at 320, and only
  *   one overlay is open at a time; under 768 it is full width. From 768 up a
@@ -166,6 +166,12 @@ const Frame = ({
     const raisedRef = useRef(null);
     // The floating Sidebar's box and the Panel's, as state, so effects run when they mount.
     const [raisedNode, setRaisedNodeState] = useState(null);
+    // The raised Sidebar's navigation name, read from its `nav`: an agent lists the floating box by it.
+    const [raisedName, setRaisedName] = useState(null);
+    useLayoutEffect(() => {
+        const name = raisedNode?.querySelector('nav[aria-label]')?.getAttribute('aria-label') || null;
+        setRaisedName((current) => (current === name ? current : name));
+    });
     const [panelNode, setPanelNodeState] = useState(null);
     const leaveTimer = useRef(null);
     const sidebarId = useId();
@@ -326,7 +332,7 @@ const Frame = ({
     stateRef.current = layout.sidebar;
 
     const panelOpenerCapturedRef = useRef(false);
-    const setPanelOpen = useCallback((next) => {
+    const setPanelOpen = useCallback((next, details) => {
         const doc = frameRef.current?.ownerDocument ?? document;
         if (next) {
             const active = doc.activeElement;
@@ -339,7 +345,7 @@ const Frame = ({
         }
         setPanelPeeking(false);
         if (panelOpenProp === undefined) setPanelOpenState(next);
-        onPanelOpenChange?.(next);
+        if (details) onPanelOpenChange?.(next, details); else onPanelOpenChange?.(next);
     }, [panelOpenProp, onPanelOpenChange, setHand]);
 
     const toggle = useCallback(() => {
@@ -717,6 +723,8 @@ const Frame = ({
                 onPointerEnter={isRaised && !leaving ? cancelLeave : undefined}
                 onPointerLeave={isRaised && !leaving ? leave : undefined}
             >
+                {/* Hidden, and the box has no role, so a screen reader hears nothing new. */}
+                {isRaised && !leaving && raisedName && <DialogTitle hidden aria-label={raisedName} />}
                 {sidebar}
             </div>
         );
@@ -779,8 +787,9 @@ const Frame = ({
         if (!hasPanel || typeof next !== 'boolean') return;
         if (!next) refuseAgentClose();
         if (next !== panelOpen) {
+            // The page may refuse it, by a throw.
+            setPanelOpen(next, { source: 'agent' });
             panelOpenedQuietlyRef.current = next;
-            setPanelOpen(next);
         } else if (!next) setPanelPeeking(false);
     };
 
@@ -909,7 +918,7 @@ Frame.propTypes = {
     panelOpen: PropTypes.bool,
     /** Uncontrolled: whether the Panel starts open when the tab has nothing remembered. */
     defaultPanelOpen: PropTypes.bool,
-    /** Called with the next open state whenever the Panel opens or closes. */
+    /** Called with the next open state whenever the Panel opens or closes. When an agent does it, `{ source: 'agent' }` comes second, and a throw refuses it with those words. */
     onPanelOpenChange: PropTypes.func,
     /** The width (px) the Panel opens at when the tab has nothing remembered: 320 to 640, default 400. */
     panelDefaultWidth: PropTypes.number,

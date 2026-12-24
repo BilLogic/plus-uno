@@ -25,9 +25,9 @@ There is no Form component or container. A form is a `Fieldset` of fields inside
 
 - **On blur.** Student was clicked into and left empty. The field checks itself when it loses focus; the error says what to fix and clears once the rule is met. Subject was not touched, so it is not marked.
 
-- **Submit stays enabled.** The Primary is pressable with fields missing. After the press every missing field is marked and focus moves to the first.
+- **Submit stays enabled.** The Primary is pressable with fields missing. After the press every missing field is marked, and the first comes into view with focus on it.
 
-- **Blocked submit in a Modal.** The Modal stays open, marks the field and says what to fix inline. Never a second dialog.
+- **Blocked submit in a Modal.** The Modal stays open, marks the field, scrolls its body to the first one and says what to fix inline. Never a second dialog.
 
 - **Rejected by the server.** A danger SectionMessage at the top of the form, plus the field errors it names.
 
@@ -76,7 +76,8 @@ Where the buttons sit and in which look is each host's footer, and Common action
 ## Accessibility
 
 - Every input has a visible label. A group is a `fieldset` with a `legend`; its one error is announced once.
-- A field error is announced and sets `aria-invalid`; the submit moves focus to the first invalid field. A server message is announced when it appears.
+- A field error sets `aria-invalid` and is announced when it appears on its own, such as after blur. A blocked submit moves focus to the first invalid field, which reads its label and message once; the messages it draws are not announced as well. Each other field reads its own when focus reaches it.
+- A server message is announced when it appears, and focus stays where it is.
 - A required field sets `aria-required` whether or not it carries a visible `"(required)"` marker; only the form's minority case is marked in the label text.
 - A sending button keeps its name and sets `aria-busy`; the secondary action stays reachable.
 - A dialog opens only from a person's action. Focus goes to its first control, which is Close, and stays trapped until it closes.
@@ -86,7 +87,7 @@ Where the buttons sit and in which look is each host's footer, and Common action
 | Part | Component | Notes |
 | --- | --- | --- |
 | Fields | `Fieldset` | There is no Form component: a Fieldset groups the fields inside a host. |
-| Rejection at the top | `SectionMessage` | A danger message, announced when it appears. |
+| Rejection at the top | `SectionMessage` | A danger message, announced when it appears and scrolled into view. |
 | Choices | `RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker` | A control that cannot be wrong; pictured tiles for one big question per step. |
 | Settings rows | `SettingRow`, `Switch`, `Select`, `StatusTag`, `Flag` | Divided rows under section headings with no card per row; flipping a switch confirms via Flag. |
 | Hosts | Section, Panel, Modal, Frame | A page (under its Section header, no Section around the fields), a Panel, a Modal, or the multi-step task on Frame. Each owns its footer. |
@@ -127,13 +128,35 @@ The error shows on the field, says what to fix, and goes away as soon as the val
 
 **Checked:** Automatic
 
-A disabled submit gives no direction and leaves the tab order. Pressing it marks every missing field and moves focus to the first; the body scrolls to it. The button disables only while sending, when it swaps its label for a spinner in place and keeps its width.
+A disabled submit gives no direction and leaves the tab order. Pressing it marks every missing field and shows the first: the next rule. The button disables only while sending, when it swaps its label for a spinner in place and keeps its width.
+
+### Show the first missing field. {#show-the-first-missing-field}
+
+**Checked:** Automatic
+
+The field comes into view with its label and message, and takes focus. `useBlockedSubmit` from `@/components` does this for every form, so no screen moves focus or scrolls on its own. Give it a ref to the element that holds the form, and call it in the handler that marks the fields:
+
+```jsx
+const form = useRef(null);
+const { showFirstField, showMessage } = useBlockedSubmit(form);
+
+const submit = async () => {
+    if (missing.length) { setTried(true); showFirstField(); return; }
+    try { await save(values); } catch { setRefused(true); showMessage(); }
+};
+```
+
+- `showFirstField()` focuses the first marked field in the order the page draws them, then scrolls it, its label and its message clear of a pinned header or footer. It works in a page, a Modal, a Panel and a full-screen task, and for a group it focuses the first choice. A group taller than the space shows its label and its top.
+- `showMessage()` scrolls the danger message at the top of the form into view. Focus stays on the button.
+- `showField(element)` is for one field the form names itself, such as an answer held back by a warning. A warning on a group describes the group and carries `data-group-message`, so the choice that takes focus reads it.
+
+It scrolls on `spatial.slow`, or at once with reduced motion, and stops when the person scrolls or moves on. A field that already shows stays where it is. A choice's tip stays shut until the person moves, so it covers no question. When fields sit in sections that fold, open the first section with a gap in the same update. A field marks itself with `invalid`; a group, a choice grid or a rich text field takes the message from its `Fieldset` as `error`.
 
 ### Keep a blocked submit in the same Modal. {#keep-a-blocked-submit-in-the-same-modal}
 
 **Checked:** Automatic
 
-Mark each missing field, say what to fix inline and move focus to the first. Never a second dialog for the error. The color, icon, message and focus move carry it. A server failure: Errors.
+Mark each missing field, say what to fix inline and show the first. Never a second dialog for the error. The color, icon, message and focus move carry it. A server failure: Errors.
 
 Do: The message under the field, in the same Modal.
 Don't: A second dialog over the first, with the field left unexplained.
@@ -217,28 +240,29 @@ From `design-system/src/storybook-docs/patterns/CodeExamples.stories.jsx#Forms`.
 
 ```jsx
 import { useRef, useState } from 'react';
-import { Button, Fieldset, Sidebar, TextField, Frame, Page, Section } from '@/components';
+import { Button, Fieldset, Sidebar, TextField, Frame, Page, Section, useBlockedSubmit } from '@/components';
 import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 
 function FormExample() {
     const [name, setName] = useState('');
     const [error, setError] = useState(null);
-    const input = useRef(null);
+    const form = useRef(null);
+    const { showFirstField } = useBlockedSubmit(form);
     const check = (value) => (value.trim() ? null : 'Enter the student’s name.');
     const submit = (event) => {
         event.preventDefault();
         const problem = check(name);
         setError(problem);
-        if (problem) input.current?.focus();
+        if (problem) showFirstField();
     };
     // A page that is one form: the page-level Section header is its title, with no PageHeader.
     return (
         <Frame sidebar={<Sidebar user="tutor" activeId="students" account={ACCOUNT} />}>
             <Page>
                 <Section level="page" title="Add a student">
-                    <form noValidate onSubmit={submit}>
+                    <form ref={form} noValidate onSubmit={submit}>
                         <Fieldset legend="Student details">
-                            <TextField label="Student name" value={name} inputRef={input} required
+                            <TextField label="Student name" value={name} required
                                 invalid={Boolean(error)} errorMessage={error}
                                 onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
                                 onBlur={() => setError(check(name))}

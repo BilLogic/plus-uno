@@ -12,7 +12,7 @@ Also asked as: label, keyword.
 
 **Source:** `design-system/src/components/tags/Tag/Tag.jsx`
 
-**Stories:** `design-system/src/components/tags/Tag/Tag.stories.jsx` — Colors, LeadingSwatchAndIcon, SwatchRefusesRawColor, NewColorsContrast, Behaviors, Types, AvatarFallback, TypeBehaviors, PersonFocusRing, RemoveFocusRingOnTypes, AvatarEdgeCases, AvatarFills, Selecting, StateLayers, Removing, RemoveNeedsANameForNodeLabels, FocusRing, LinkWithRemove, DisabledInField, CountOnSelectable, Saving, Overflow, OnImages, ColoredMaterial, ElevatedAvatarTypes, ElevatedDisabled, ElevatedRemoveFocus, ElevatedOnlyReadOnlyAndLink, AnswerTags, IsDisabled, Interactive, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/tags/Tag/Tag.stories.jsx` — Colors, LeadingSwatchAndIcon, LeadingIcon, SwatchRefusesRawColor, NewColorsContrast, Behaviors, Types, TypesMatchAvatar, AvatarFallback, TypeBehaviors, PersonFocusRing, RemoveFocusRingOnTypes, AvatarEdgeCases, AvatarFills, Selecting, StateLayers, Removing, RemoveNeedsANameForNodeLabels, FocusRing, LinkWithRemove, DisabledInField, CountOnSelectable, Saving, Overflow, OnImages, ColoredMaterial, ElevatedAvatarTypes, ElevatedDisabled, ElevatedRemoveFocus, ElevatedOnlyReadOnlyAndLink, AnswerTags, IsDisabled, Interactive, Rest, Hovered, Pressed, Focused, Disabled
 
 **Storybook page:** `design-system/src/components/tags/Tag/Tag.mdx`
 
@@ -62,13 +62,13 @@ Don't: A new color for selected.
 
 ### Add a swatch only when color is the way to find the tag. {#add-a-swatch-only-when-color-is-the-way-to-find-the-tag}
 
-A plain tag is its outline and neutral words. Turn on `swatchBefore` for a tag that is a legend entry or a color-coded filter, where the reader matches the square to a chart or a key. An icon in `elemBefore` is for when the icon carries meaning of its own.
+A plain tag is its outline and neutral words. Turn on `swatchBefore` for a tag that is a legend entry or a color-coded filter, where the reader matches the square to a chart or a key. An icon in `elemBefore` is only for when it tells the reader something: a skill area, a date, AI. Leave a decorative one out.
 
 ```jsx
 <Tag color="blue">Lincoln Middle</Tag>                                  {/* plain: outline only */}
 <Tag color="blue" swatchBefore>Lincoln Middle</Tag>                       {/* the tag's own color */}
 <Tag swatchBefore="background-accent-orange-bolder">Week 3</Tag>   {/* a background color token */}
-<Tag elemBefore={<Icon name="star" />}>Starred</Tag>                {/* an icon that means something */}
+<Tag elemBefore={<Icon name="calendar" />}>Fall term</Tag>          {/* an icon that means something: a date */}
 ```
 
 ### Let the props pick the kind of tag. {#let-the-props-pick-the-kind-of-tag}
@@ -100,7 +100,7 @@ Do: Types name the owner.
 Don't: Plain tags hide the owner.
 
 `avatar` takes an image source or a node. Leave it out and
-initials stand in, as they do while an image loads or if it fails, without moving the tag. On a plain tag it is ignored with a
+one letter stands in, or a robot for an agent, as they do while an image loads or if it fails, without moving the tag. Leave `color` out too. Color shows whether it's a person, an agent or a team, never which person. A color set by hand wins over the type's. On a plain tag it is ignored with a
 warning.
 
 ### Lift a tag onto an image with `isElevated`. {#lift-a-tag-onto-an-image-with-iselevated}
@@ -168,7 +168,7 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
   label takes focus while, and only while, it is clipped.
 - **The swatch and the avatar are decoration** and are hidden from assistive
   technology; an avatar image has empty alt text. The tag's words name the
-  person, agent or team, so the initials are never read out or folded into the
+  person, agent or team, so the letter is never read out or folded into the
   ×'s name.
 - **Some removals ask first.** Put `data-agent-confirm` on a tag whose removal affects someone else or can't be undone: when an agent tries to remove it, a question asks the person first.
 
@@ -183,7 +183,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 
 ## Parts
 
-1. **Lead, optional.** Nothing by default. A `10` swatch (`swatchBefore`), an icon (`elemBefore`), or for a person, an agent or a team a `16` avatar.
+1. **Lead, optional.** Nothing by default. A `10` swatch (`swatchBefore`), a `12` icon in the tag's own color, centered in a `16` square (`elemBefore`), or for a person, an agent or a team a `16` avatar with an even `1` around it.
 2. **Label.** Neutral text; the hue never colors the words.
 3. **Trailing metric.** Optional on a selectable tag: a `CountTag`, such as a filter's result count.
 4. **Remove button.** Optional, with its own focus ring and a name that says what it removes.
@@ -192,7 +192,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 
 | State | What changes |
 | --- | --- |
-| Rest | Outlined, clear ground, the hue on the border. A person, an agent or a team keeps a gray border and puts the hue in its avatar. |
+| Rest | Outlined, clear ground, the hue on the border. A person, an agent or a team keeps a gray border; the color is in its avatar. |
 | Hovered, pressed | A link or a selectable tag takes the accent's subtlest and subtlest pressed steps; a link's words underline. On a removable tag only the × reacts. |
 | Selected | The subtler ground with a full-hue border, held under hover and press. |
 | Focused | Shows the focus ring on the tag or on the ×; see Border. |
@@ -208,6 +208,10 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 | Words | `--ds-text` on every hue. |
 | Disabled | `--ds-background-disabled`, `--ds-text-disabled`, `--ds-icon-disabled`. |
 | Padding, gap, corner | `--pad-x-xs`, `--stack-sm`, `--radius-md`; a person tag is `--radius-full`. |
+| Icon | `--icon-sm` in `--ds-icon-accent-blue`, and the same step for each hue; `--ds-icon-disabled` when disabled. |
+| Padding with an icon | `--tag-pad-x-end-compact` before its square, 3 to the words, and `--tag-pad-x-end` after them. |
+| Avatar | Blue, purple or teal: `--ds-background-accent-blue-subtler` with `--ds-text-accent-blue`, and the same pair for the other two. Its corner is the tag's less the border and the 1 around it. |
+| Padding with an avatar | 1 before it; `--tag-pad-x-end` after the words, or `--pad-x-sm` on a round tag. |
 
 ## Content guidelines
 
@@ -224,11 +228,11 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 |------|------|---------|-------------|
 | `text` | string | — | The label (alternative to children). |
 | `children` | node | — | The label (takes precedence over `text`). |
-| `color` | enum | `'gray'` | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. On an avatar type the border is neutral and the color fills the avatar; gray agents fill discovery (the AI purple) and gray teams the lightest blue. |
-| `type` | enum | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar. |
-| `avatar` | string or node | — | The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to initials. Decorative. |
+| `color` | enum | — | A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team. |
+| `type` | enum | `'plain'` | What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar. |
+| `avatar` | string or node | — | The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to one letter, or to an agent's robot. Decorative. |
 | `trailingMetric` | number or string | — | Selectable tags only: a neutral Count tag after the label, such as a filter's result count. Ignored with a warning elsewhere. |
-| `elemBefore` | node | — | The leading icon slot, empty by default: an icon in front of the text, for when the icon carries meaning. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. |
+| `elemBefore` | node | — | The leading icon slot, empty by default: an icon in front of the text, only when it means something, such as a skill area, a date or AI. Drawn at 12 in the tag's own color, whatever size it is given. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. |
 | `swatchBefore` | bool or string | — | A 10 color square in front of the text, off by default, for a tag that uses color for wayfinding such as a chart legend entry. `true` draws it in the tag's own color; a background color token (`background-accent-blue-bolder`, or `--ds-background-accent-blue-bolder`) draws a custom one. Never a raw CSS color. Plain tags only. |
 | `maxWidth` | number or string | `180` | Caps the whole tag (default 180). A clipped label ellipsizes and shows its full text as a tooltip. |
 | `href` | string | — | Makes the tag a link to this address. |
@@ -236,7 +240,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 | `isSelected` | bool | — | Makes the tag a toggle, true or false: it publishes `aria-pressed` and fires `onClick`. Leave it out for a tag that is not selectable. |
 | `isRemovable` | bool | `false` | Adds a Remove button, with the 2px focus ring on the button itself. Not shown while the tag is disabled. |
 | `disabled` | bool | — | Disables this tag. A field disables all of its tags through `TagContext`. |
-| `isLoading` | bool | `false` | Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. |
+| `isLoading` | bool | `false` | Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done. |
 | `isElevated` | bool | `false` | For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. |
 | `material` | enum | — | Colored material for a read-only tag over media or a material surface: a bold or subtle fill with the material edge. |
 | `materialColor` | enum | `'brand'` | The color of the material: a status, brand or category identity. |
@@ -268,7 +272,7 @@ Events: `onClick`, `onAfterRemoveAction`.
 
 ## Tokens touched
 
-`--body-sm` · `--border-width-default` · `--ds-background-accent-blue-subtler` · `--ds-background-accent-blue-subtlest` · `--ds-background-accent-blue-subtlest-pressed` · `--ds-background-accent-brown-subtler` · `--ds-background-accent-brown-subtlest` · `--ds-background-accent-brown-subtlest-pressed` · `--ds-background-accent-gray-subtler` · `--ds-background-accent-gray-subtlest` · `--ds-background-accent-gray-subtlest-pressed` · `--ds-background-accent-green-subtler` · `--ds-background-accent-green-subtlest` · `--ds-background-accent-green-subtlest-pressed` · `--ds-background-accent-lime-subtler` · `--ds-background-accent-lime-subtlest` · `--ds-background-accent-lime-subtlest-pressed` · `--ds-background-accent-magenta-subtler` · `--ds-background-accent-magenta-subtlest` · `--ds-background-accent-magenta-subtlest-pressed` · `--ds-background-accent-orange-subtler` · `--ds-background-accent-orange-subtlest` · `--ds-background-accent-orange-subtlest-pressed` · `--ds-background-accent-purple-subtler` · `--ds-background-accent-purple-subtlest` · `--ds-background-accent-purple-subtlest-pressed` · `--ds-background-accent-teal-subtler` · `--ds-background-accent-teal-subtlest` · `--ds-background-accent-teal-subtlest-pressed` · `--ds-background-accent-yellow-subtler` · `--ds-background-accent-yellow-subtlest` · `--ds-background-accent-yellow-subtlest-pressed` · `--ds-background-disabled` · `--ds-background-discovery-subtler` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-border` · `--ds-border-accent-blue` · `--ds-border-accent-blue-subtle` · `--ds-border-accent-brown` · `--ds-border-accent-brown-subtle` · `--ds-border-accent-gray` · `--ds-border-accent-gray-subtle` · `--ds-border-accent-green` · `--ds-border-accent-green-subtle` · `--ds-border-accent-lime` · `--ds-border-accent-lime-subtle` · `--ds-border-accent-magenta` · `--ds-border-accent-magenta-subtle` · `--ds-border-accent-orange` · `--ds-border-accent-orange-subtle` · `--ds-border-accent-purple` · `--ds-border-accent-purple-subtle` · `--ds-border-accent-teal` · `--ds-border-accent-teal-subtle` · `--ds-border-accent-yellow` · `--ds-border-accent-yellow-subtle` · `--ds-border-bold` · `--ds-border-focused` · `--ds-icon-accent-blue` · `--ds-icon-accent-brown` · `--ds-icon-accent-gray` · `--ds-icon-accent-green` · `--ds-icon-accent-lime` · `--ds-icon-accent-magenta` · `--ds-icon-accent-orange` · `--ds-icon-accent-purple` · `--ds-icon-accent-teal` · `--ds-icon-accent-yellow` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-accent-blue` · `--ds-text-accent-brown` · `--ds-text-accent-gray` · `--ds-text-accent-green` · `--ds-text-accent-lime` · `--ds-text-accent-magenta` · `--ds-text-accent-orange` · `--ds-text-accent-purple` · `--ds-text-accent-teal` · `--ds-text-accent-yellow` · `--ds-text-disabled` · `--ds-text-discovery` · `--focus-ring-width` · `--icon-md` · `--icon-sm` · `--image-xxs` · `--pad-x-xs` · `--plus-tag-avatar` · `--plus-tag-avatar-ink` · `--plus-tag-border-rest` · `--plus-tag-border-selected` · `--plus-tag-height` · `--plus-tag-hovered` · `--plus-tag-hue` · `--plus-tag-max` · `--plus-tag-pressed` · `--plus-tag-selected` · `--plus-tag-swatch` · `--radius-full` · `--radius-md` · `--radius-sm` · `--stack-sm` · `--tag-dot-size` · `--type-family-heading` · `--type-weight-medium`
+`--body-sm` · `--border-width-default` · `--ds-background-accent-blue-subtler` · `--ds-background-accent-blue-subtlest` · `--ds-background-accent-blue-subtlest-pressed` · `--ds-background-accent-brown-subtler` · `--ds-background-accent-brown-subtlest` · `--ds-background-accent-brown-subtlest-pressed` · `--ds-background-accent-gray-subtler` · `--ds-background-accent-gray-subtlest` · `--ds-background-accent-gray-subtlest-pressed` · `--ds-background-accent-green-subtler` · `--ds-background-accent-green-subtlest` · `--ds-background-accent-green-subtlest-pressed` · `--ds-background-accent-lime-subtler` · `--ds-background-accent-lime-subtlest` · `--ds-background-accent-lime-subtlest-pressed` · `--ds-background-accent-magenta-subtler` · `--ds-background-accent-magenta-subtlest` · `--ds-background-accent-magenta-subtlest-pressed` · `--ds-background-accent-orange-subtler` · `--ds-background-accent-orange-subtlest` · `--ds-background-accent-orange-subtlest-pressed` · `--ds-background-accent-purple-subtler` · `--ds-background-accent-purple-subtlest` · `--ds-background-accent-purple-subtlest-pressed` · `--ds-background-accent-teal-subtler` · `--ds-background-accent-teal-subtlest` · `--ds-background-accent-teal-subtlest-pressed` · `--ds-background-accent-yellow-subtler` · `--ds-background-accent-yellow-subtlest` · `--ds-background-accent-yellow-subtlest-pressed` · `--ds-background-disabled` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-border` · `--ds-border-accent-blue` · `--ds-border-accent-blue-subtle` · `--ds-border-accent-brown` · `--ds-border-accent-brown-subtle` · `--ds-border-accent-gray` · `--ds-border-accent-gray-subtle` · `--ds-border-accent-green` · `--ds-border-accent-green-subtle` · `--ds-border-accent-lime` · `--ds-border-accent-lime-subtle` · `--ds-border-accent-magenta` · `--ds-border-accent-magenta-subtle` · `--ds-border-accent-orange` · `--ds-border-accent-orange-subtle` · `--ds-border-accent-purple` · `--ds-border-accent-purple-subtle` · `--ds-border-accent-teal` · `--ds-border-accent-teal-subtle` · `--ds-border-accent-yellow` · `--ds-border-accent-yellow-subtle` · `--ds-border-bold` · `--ds-border-focused` · `--ds-icon-accent-blue` · `--ds-icon-accent-brown` · `--ds-icon-accent-gray` · `--ds-icon-accent-green` · `--ds-icon-accent-lime` · `--ds-icon-accent-magenta` · `--ds-icon-accent-orange` · `--ds-icon-accent-purple` · `--ds-icon-accent-teal` · `--ds-icon-accent-yellow` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-accent-blue` · `--ds-text-accent-brown` · `--ds-text-accent-gray` · `--ds-text-accent-green` · `--ds-text-accent-lime` · `--ds-text-accent-magenta` · `--ds-text-accent-orange` · `--ds-text-accent-purple` · `--ds-text-accent-teal` · `--ds-text-accent-yellow` · `--ds-text-disabled` · `--focus-ring-width` · `--icon-sm` · `--image-xxs` · `--pad-x-sm` · `--pad-x-xs` · `--plus-tag-avatar` · `--plus-tag-avatar-ink` · `--plus-tag-avatar-inset` · `--plus-tag-border-rest` · `--plus-tag-border-selected` · `--plus-tag-height` · `--plus-tag-hovered` · `--plus-tag-hue` · `--plus-tag-icon-air` · `--plus-tag-icon-size` · `--plus-tag-max` · `--plus-tag-pressed` · `--plus-tag-radius` · `--plus-tag-selected` · `--plus-tag-swatch` · `--radius-full` · `--radius-md` · `--radius-sm` · `--stack-sm` · `--tag-dot-size` · `--tag-pad-x-end` · `--tag-pad-x-end-compact` · `--type-family-heading` · `--type-weight-medium`
 
 From `design-system/src/components/tags/Tag/Tag.scss`. Override these through the token layer, never with a literal.
 

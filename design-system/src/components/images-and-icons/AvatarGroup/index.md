@@ -10,7 +10,7 @@ A row of avatars that overlap, with the rest behind a `+n`. The group owns what 
 
 **Source:** `design-system/src/components/images-and-icons/AvatarGroup/AvatarGroup.jsx`
 
-**Stories:** `design-system/src/components/images-and-icons/AvatarGroup/AvatarGroup.stories.jsx` — Group, GroupFits, Sizes, GroupSizeAndShape, Interactive, Rest, Hovered, Pressed, Focused, Disabled, Overflow
+**Stories:** `design-system/src/components/images-and-icons/AvatarGroup/AvatarGroup.stories.jsx` — Group, GroupFits, Sizes, CoveredInitials, GroupSizeAndShape, GroupTypes, Interactive, Rest, Hovered, Pressed, Focused, Disabled, Overflow
 
 **Storybook page:** `design-system/src/components/images-and-icons/AvatarGroup/AvatarGroup.mdx`
 
@@ -27,13 +27,14 @@ a `+n` menu, reachable by name.
 
 ## Best practices
 
-### Let the group set the size and shape. {#let-the-group-set-the-size-and-shape}
+### Let the group set the size, and the type the shape. {#let-the-group-set-the-size-and-the-type-the-shape}
 
-`AvatarGroup` passes its `size` and `shape` to every `Avatar` child, so the
-row stays even even when a child sets its own.
+`AvatarGroup` passes its `size` to every `Avatar` child, so the row stays even
+when a child sets its own. Leave `shape` out: people stay round, and agents and
+teams square.
 
-Do: The group sets one size and shape for every child.
-Don't: Children that set their own size and shape, which the group ignores.
+Do: The group sets one size for every child.
+Don't: Children that set their own size, which the group ignores.
 
 ### Count the `+n` slot inside `max`. {#count-the-n-slot-inside-max}
 
@@ -72,7 +73,7 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 
 ## Parts
 
-1. **Avatars.** Up to `max`; when people overflow, `max` minus one plus the `+n`. Each takes the group's size and shape, overlapping by a quarter.
+1. **Avatars.** Up to `max`; when people overflow, `max` minus one plus the `+n`. Each takes the group's size and keeps its type's shape, overlapping by an eighth. The letters of a covered avatar move 2 toward the part that shows. At 24 the widest pairs, such as WC, still touch the next avatar.
 2. **Ring.** A surface-colored ring around each avatar that separates neighbors.
 3. **Overflow.** A gray `+n` button that opens a menu of the people left out, by name.
 
@@ -81,7 +82,7 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 | State | What changes |
 | --- | --- |
 | Rest | Overlapping avatars; the `+n` in `--ds-background-accent-gray-subtler`. |
-| Hovered | The `+n` takes `--ds-background-accent-gray-subtle`. The avatars do not change. |
+| Hovered | The `+n` takes `--ds-interaction-hovered` over its gray, so its number still reads. The avatars do not change. |
 | Pressed | Opens the menu and sets `aria-expanded`. Escape closes it. |
 | Focused | Shows the focus ring on the `+n` for keyboard focus; see Border. |
 | Disabled | None. With nothing to fold there is no `+n`, only pictures. |
@@ -91,8 +92,8 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 | Part | Token |
 | --- | --- |
 | Avatar size | `--image-xxs` to `--image-lg`, then `--avatar-size-96` and `--avatar-size-128`, from the group's `size`. |
-| Overlap | A quarter of the avatar size. |
-| Overflow fill | `--ds-background-accent-gray-subtler`; hovered `--ds-background-accent-gray-subtle`. |
+| Overlap | An eighth of the avatar size. |
+| Overflow fill | `--ds-background-accent-gray-subtler`; hovered `--ds-interaction-hovered` over it. |
 | Focus ring | `--ds-border-focused`. |
 
 ## Content guidelines
@@ -109,7 +110,7 @@ Same group: `Avatar` · `Icon` · `Illustration` · `Image` · `ImageCropper` ·
 | `children` | node | — | `Avatar` elements. |
 | `max` | number | `5` | The most avatars on the row, counting the `+n`. Default 5. |
 | `size` | enum | `32` | One size for the whole row; it overrides each avatar's own. |
-| `shape` | enum | `'circle'` | One shape for the whole row. |
+| `shape` | enum | — | One shape for the whole row. Without it each avatar keeps its own type's shape. |
 | `label` | string | — | Names the group for assistive technology: "Session attendees". |
 | `overflowLabel` | func | — | Formats the overflow's visible text. Defaults to `+n`. |
 | `className` | string | `''` | Extra class names added to the group element beside the component's own. |

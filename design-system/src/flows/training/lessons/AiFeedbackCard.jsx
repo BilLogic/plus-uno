@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -7,6 +7,7 @@ import {
     Icon,
     Skeleton,
 } from '@/components';
+import { FieldCaption } from '@/lib/field';
 
 const RATING_LABELS = {
     helpful: 'Helpful',
@@ -33,7 +34,11 @@ const AiFeedbackCard = ({
     onSubmitRating,
     headingRef,
     readingStatusRef,
+    ratingRef,
+    isRatingMissing = false,
 }) => {
+    const missingId = useId();
+
     if (status === 'reading') {
         return (
             <article
@@ -89,6 +94,9 @@ const AiFeedbackCard = ({
 
     const ratingValue = (typeof rating === 'object' ? rating?.rating : rating) || undefined;
 
+    // A finished lesson whose feedback was never rated ends with the feedback.
+    const showsRating = !readOnly || Boolean(ratingValue);
+
     const handleFeedback = ({ rating: nextRating, comment }) => {
         if (!nextRating) {
             return;
@@ -103,6 +111,7 @@ const AiFeedbackCard = ({
     return (
         <article
             aria-label="AI feedback"
+            aria-describedby={isRatingMissing ? missingId : undefined}
             style={{
                 padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                 borderRadius: 'var(--radius-lg)',
@@ -226,13 +235,15 @@ const AiFeedbackCard = ({
                 </div>
             )}
 
-            <div
-                style={{
-                    borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
-                }}
-            />
+            {showsRating ? (
+                <div
+                    style={{
+                        borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
+                    }}
+                />
+            ) : null}
 
-            {readOnly ? (
+            {showsRating && readOnly ? (
                 <div
                     style={{
                         display: 'flex',
@@ -246,13 +257,24 @@ const AiFeedbackCard = ({
                     <Icon name="check" size={16} color="success" />
                     <span>{`Rating submitted: ${RATING_LABELS[ratingValue] || ratingValue}`}</span>
                 </div>
-            ) : (
-                <FeedbackRating
-                    label="Rate this feedback"
-                    value={ratingValue}
-                    onFeedback={handleFeedback}
-                />
-            )}
+            ) : null}
+
+            {!readOnly ? (
+                <div ref={ratingRef}>
+                    <FeedbackRating
+                        label="Rate this feedback"
+                        value={ratingValue}
+                        onFeedback={handleFeedback}
+                    />
+                </div>
+            ) : null}
+
+            <FieldCaption
+                tone="warning"
+                message={isRatingMissing
+                    ? <span id={missingId} data-group-message="">Rate this feedback to go on.</span>
+                    : undefined}
+            />
         </article>
     );
 };
@@ -272,7 +294,7 @@ AiFeedbackCard.propTypes = {
     feedbackMax: PropTypes.number,
     /** Current rating value or rating payload object. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
-    /** When true, hides the FeedbackRating controls and displays the submitted rating line. */
+    /** When true, hides the FeedbackRating controls and displays the submitted rating line, or nothing when no rating was sent. */
     readOnly: PropTypes.bool,
     /** Handler called with `{ rating, comment }` when feedback is rated. */
     onSubmitRating: PropTypes.func,
@@ -286,6 +308,13 @@ AiFeedbackCard.propTypes = {
         PropTypes.func,
         PropTypes.shape({ current: PropTypes.any }),
     ]),
+    /** Optional ref attached to the rating and its follow-up, for going to it when it is missing. */
+    ratingRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+    /** The tutor chose Next before rating: a warning under the rating says so. */
+    isRatingMissing: PropTypes.bool,
 };
 
 export default AiFeedbackCard;

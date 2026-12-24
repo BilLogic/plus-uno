@@ -273,12 +273,33 @@ export default defineConfig({
                 await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
                 await session.detach();
               },
+              // A picture of the story frame, as a base64 PNG: what is really drawn, which no computed style says.
+              pictureOfFrame: async (context) => {
+                const frame = await (await context.frame()).frameElement();
+                return (await context.page.screenshot({ clip: await frame.boundingBox(), scale: 'css' })).toString('base64');
+              },
               // A real wheel, which scrolls what the browser finds under the mouse.
               wheelAt: async (context, x, y, deltaX, deltaY) => {
                 const at = await pointInFrame(context, x, y);
                 await context.page.mouse.move(at.x, at.y);
                 await context.page.mouse.wheel(deltaX, deltaY);
                 await context.page.mouse.move(-1, -1);
+              },
+              // What Chromium tells a screen reader about the focused element,
+              // then about each element around it.
+              readFocused: async (context) => {
+                const session = await context.page.context().newCDPSession(context.page);
+                const { result } = await session.send('Runtime.evaluate', {
+                  expression: '(() => { let el = document.activeElement; while (el?.contentDocument) el = el.contentDocument.activeElement; return el; })()'
+                });
+                const { nodes } = await session.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: true });
+                await session.detach();
+                const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+                const chain = [];
+                for (let node = nodes[0]; node; node = byId.get(node.parentId)) {
+                  if (!node.ignored) chain.push({ role: node.role?.value ?? '', name: node.name?.value ?? '', description: node.description?.value ?? '' });
+                }
+                return chain;
               }
             }
           },

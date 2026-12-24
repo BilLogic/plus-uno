@@ -5,7 +5,7 @@
 // Point COLOR_REFERENCE_DIR at the folder that holds `generator/` and `out/` to
 // run it from another checkout.
 //
-// Nine departures from the reference are deliberate, and the comparison is
+// Eleven departures from the reference are deliberate, and the comparison is
 // shaped around them:
 // - PLUS adds tokens the reference never had: `opacity.chart.*`, `color.background.smart.<subject>.subtle`,
 //   the mid-strength SMART fill for illustration bodies, `color.text.chart.*`, the inks of a
@@ -31,6 +31,8 @@
 //   before any comparison, so every other value is still held to the reference.
 // - `color.text.code.gutter` is one neutral step darker in light (`semantics.mjs`) so line
 //   numbers clear 4.5:1 on the code gutter. It is left out of every comparison.
+// - Dark `color.background.disabled` takes the neutral fill (`semantics.mjs`), so a disabled control
+//   is never the brightest. It is left out of every comparison; `semantics.test.mjs` holds it.
 // - Surface elevation moved after the reference was cut: `elevation.surface.container*`
 //   was retired, and dark `elevation.surface.raised` moved to the page tone
 //   (`darkNeutral.100`), held by `semantics.test.mjs` and `check:color-system`.
@@ -74,7 +76,8 @@ const withoutPlusOnly = (spec) => ({
 const CHART_DEPARTURE = /^color\.chart\.(categorical|smart)\.|^color\.chart\.(neutral|gray\.bold)$/;
 const SURFACE_DEPARTURE = /^elevation\.surface\.(container(\.|$)|raised$)/;
 const CONTRAST_DEPARTURE = /^color\.text\.code\.gutter$/;
-const isDeparture = (name) => CHART_DEPARTURE.test(name) || SURFACE_DEPARTURE.test(name) || CONTRAST_DEPARTURE.test(name);
+const DISABLED_DEPARTURE = /^color\.background\.disabled$/;
+const isDeparture = (name) => CHART_DEPARTURE.test(name) || SURFACE_DEPARTURE.test(name) || CONTRAST_DEPARTURE.test(name) || DISABLED_DEPARTURE.test(name);
 const keptRows = (rows) => rows.filter((r) => !isDeparture(r.name));
 /** A Figma spec without the departed variables (`color/chart/neutral/default` is `color.chart.neutral`). */
 const keptSpec = (spec) => ({
@@ -100,7 +103,7 @@ const withoutElevation2Lines = (css) => css.split('\n').filter((l) => !ELEVATION
 const keptCss = (css) =>
   css
     .split('\n')
-    .filter((l) => !/--chart-(categorical|smart)-|--chart-(neutral|gray-bold):|--ds-surface-(container(-hovered|-pressed)?|raised):|--ds-text-code-gutter:/.test(l))
+    .filter((l) => !/--chart-(categorical|smart)-|--chart-(neutral|gray-bold):|--ds-surface-(container(-hovered|-pressed)?|raised):|--ds-text-code-gutter:|--ds-background-disabled:/.test(l))
     .join('\n');
 /** Rewrites the reference's Lagoon values (hex, bare hex and rgb triplets) to ours, for the plan's retuned steps. */
 function lagoonSwap(key) {

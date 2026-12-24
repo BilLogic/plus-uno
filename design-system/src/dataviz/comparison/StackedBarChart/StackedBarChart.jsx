@@ -11,7 +11,7 @@ import chartTheme, {
     CHART_LEGEND_LINE_GAP,
     CHART_LIST_GAP,
 } from '@/dataviz/chartTheme';
-import { CHART_LEGEND_ROW_CLASS, CHART_VALUE_CLASS, escapeHtml } from '@/dataviz/chartFormat';
+import { CHART_LEGEND_ROW_CLASS, CHART_VALUE_CLASS, escapeHtml, tooltipNoteFormat } from '@/dataviz/chartFormat';
 import { BRAND, CATEGORICAL, CHROME, sortCategories } from '@/dataviz/palette';
 
 /**
@@ -28,6 +28,7 @@ const StackedBarChart = ({
     horizontal = false,
     showAxes = true,
     showLegend = false,
+    note,
 }) => {
     const { categories: orderedDates, series: [{ data: orderedData }] } = useMemo(
         () =>
@@ -152,8 +153,10 @@ const StackedBarChart = ({
         },
         tooltip: {
             ...chartTheme.tooltip,
-            enabled: true
+            enabled: true,
+            ...(note && { footerFormat: tooltipNoteFormat(note) })
         },
+        ...(note && { accessibility: { ...chartTheme.accessibility, description: note } }),
         legend: {
             ...chartTheme.legend,
             enabled: showLegend,
@@ -224,6 +227,8 @@ StackedBarChart.propTypes = {
     showAxes: PropTypes.bool,
     /** Name each segment with its count in a static legend, one line each; the segments then print no labels, and the chart grows by the legend, so `height` is the bars' area. */
     showLegend: PropTypes.bool,
+    /** Words about the whole chart that its card does not print, such as "1 is Rough, 5 is Great.": they close every tooltip, and the screen-reader summary reads them. */
+    note: PropTypes.string,
 };
 
 export default StackedBarChart;

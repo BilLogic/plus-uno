@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
+import { useToldAgain } from '../../shared/useToldAgain.js';
 import OnboardingModuleView from './OnboardingModuleView.jsx';
 import OnboardingPage from './OnboardingPage.jsx';
 import { MODULES_DONE } from './fixtures.js';
@@ -13,17 +14,22 @@ export const FLOW_PATTERNS = ['Common actions', 'Navigation'];
  * The Onboarding journey: the page and a module wired together with in-memory
  * state.
  *
- * - A module row's title or its Continue module opens the module on Before you
+ * - The top card's Continue or a module row's title opens the module on Before you
  *   start, or where the tutor left off. A module with no content yet does not
  *   open and calls `onModuleUnavailable`.
- * - Start module, Next and Back move through the steps; the Sidebar ticks each
- *   one passed.
+ * - A lesson's Start, on the card or in its row, calls `onStartLesson`; the
+ *   journey has no lesson view of its own.
+ * - Start module, Next and Back move through the steps, and Next stays on a quiz
+ *   question until its answer is right; the Sidebar ticks each
+ *   one passed. Steps past the tutor's answers are off; one done before stays
+ *   open.
  * - Reflect is a written answer; Finish module completes the module. Onboarding
  *   then shows it done and the next module open, and Module done offers Start
  *   next module and Back to onboarding.
  * - A done module opens read-only with its answers kept.
  * - Save and exit and the Sidebar's back row return to Onboarding. A failed save
- *   (`saveOutcome="failure"`) keeps the tutor on the module with a warning.
+ *   (`saveOutcome="failure"`) keeps the tutor on the module with a warning, told
+ *   again each time it fails; Saved stays hidden until a save works.
  */
 const OnboardingFlow = ({
     moduleContent = {},
@@ -35,12 +41,14 @@ const OnboardingFlow = ({
     initialModulesDone = MODULES_DONE,
     onExit,
     onModuleUnavailable,
+    onStartLesson,
 }) => {
     const firstModuleId = initialModuleId ?? Object.keys(moduleContent)[0] ?? null;
     const [screen, setScreen] = useState(initialScreen);
     const [moduleId, setModuleId] = useState(initialScreen === 'module' ? firstModuleId : null);
     const [places, setPlaces] = useState({});
-    const [saveFailed, setSaveFailed] = useState(false);
+    // How many times each module's save has failed since it last worked.
+    const [failedSaves, setFailedSaves] = useState({});
     const [modulesDone, setModulesDone] = useState(initialModulesDone);
     // What each module's tutor has written, kept for when a done module is reopened.
     const [kept, setKept] = useState({});
@@ -61,6 +69,9 @@ const OnboardingFlow = ({
     const content = moduleId ? moduleContent[moduleId] : null;
     const place = (moduleId && places[moduleId]) || { stepId: COVER_STEP_ID, doneIds: [] };
     const completed = Boolean(content) && content.number <= modulesDone;
+    const failed = failedSaves[moduleId] ?? 0;
+    const isTold = useToldAgain(failed);
+    const saveWorked = () => setFailedSaves((all) => ({ ...all, [moduleId]: 0 }));
     const keep = (patch) => setKept((all) => ({ ...all, [moduleId]: { ...all[moduleId], ...patch } }));
 
     const open = (row) => {
@@ -71,7 +82,6 @@ const OnboardingFlow = ({
         // A done module opens from its start, read-only.
         if (row.status === 'done') setPlaces((all) => ({ ...all, [row.id]: { stepId: COVER_STEP_ID, doneIds: [] } }));
         setModuleId(row.id);
-        setSaveFailed(false);
         setScreen('module');
     };
 
@@ -83,6 +93,7 @@ const OnboardingFlow = ({
 
     const complete = (reflection) => {
         keep({ reflection });
+        saveWorked();
         setModulesDone((done) => Math.max(done, content.number));
     };
 
@@ -92,19 +103,18 @@ const OnboardingFlow = ({
             return;
         }
         setModuleId(nextId);
-        setSaveFailed(false);
     };
 
     const exitToOnboarding = () => {
-        setSaveFailed(false);
         setScreen('onboarding');
     };
 
     const saveAndExit = () => {
         if (saveOutcome === 'failure') {
-            setSaveFailed(true);
+            setFailedSaves((all) => ({ ...all, [moduleId]: failed + 1 }));
             return;
         }
+        saveWorked();
         exitToOnboarding();
         onExit?.();
     };
@@ -118,8 +128,8 @@ const OnboardingFlow = ({
                     profile={profile}
                     currentStepId={place.stepId}
                     doneIds={place.doneIds}
-                    saved={Object.keys(places).includes(moduleId) && !saveFailed}
-                    saveFailed={saveFailed}
+                    saved={Object.keys(places).includes(moduleId) && failed === 0}
+                    saveFailed={failed > 0 && isTold}
                     completed={completed}
                     initialAnswers={kept[moduleId]?.answers}
                     initialReflection={kept[moduleId]?.reflection}
@@ -134,7 +144,7 @@ const OnboardingFlow = ({
                     onExitToOnboarding={exitToOnboarding}
                 />
             ) : (
-                <OnboardingPage state={state} modulesDone={state === 'modules' ? modulesDone : undefined} onOpenModule={open} onContinueModule={open} />
+                <OnboardingPage state={state} modulesDone={state === 'modules' ? modulesDone : undefined} onOpenModule={open} onContinueModule={open} onStartLesson={(row) => onStartLesson?.(row.id)} />
             )}
         </div>
     );
@@ -159,6 +169,8 @@ OnboardingFlow.propTypes = {
     onExit: PropTypes.func,
     /** Called with a module id that has no content yet. */
     onModuleUnavailable: PropTypes.func,
+    /** A lesson's Start: called with the lesson id. */
+    onStartLesson: PropTypes.func,
 };
 
 export default OnboardingFlow;

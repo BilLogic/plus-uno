@@ -164,7 +164,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
         ]);
         // Biggest value ('Re-engaged', 650) gets the darkest tone (--chart-blue-boldest).
         expect(tonedOptions.series[0].data[1].color).toBe('var(--chart-blue-boldest)');
-        expect(tonedOptions.series[0].data[2].color).toBe('var(--ds-background-accent-blue-subtler)');
+        expect(tonedOptions.series[0].data[2].color).toBe('var(--ds-background-accent-blue-subtle)');
     });
 
     it('NetworkGraph uses --chart-brand for its single series and drops tooltip-style override on dataLabels', () => {

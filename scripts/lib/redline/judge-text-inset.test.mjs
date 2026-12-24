@@ -108,7 +108,7 @@ test('text-inset: a line count that varies by content in stacked rows (Option ro
 });
 
 test("text-inset: a chip's own parts (a tag's avatar, a change tag's inner tag) keep the chip's padding", () => {
-  const avatars = [0, 1, 2].map((i) => tile(i, 40, { ...ROW_TIGHT, radius: 4, classes: ['plus-tag__avatar', 'plus-tag__avatar--agent'] }));
+  const avatars = [0, 1, 2].map((i) => tile(i, 40, { ...ROW_TIGHT, radius: 4, classes: ['plus-tag__avatar'] }));
   assert.deepEqual(run(avatars, 'text-inset'), []);
   const changes = [0, 1, 2].map((i) => tile(i, 40, { ...ROW_TIGHT, radius: 4, classes: ['plus-change-tag__tag'] }));
   assert.deepEqual(run(changes, 'text-inset'), []);

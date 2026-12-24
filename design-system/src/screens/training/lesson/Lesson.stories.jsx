@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import LessonView from '@/flows/training/lessons/LessonView.jsx';
 import {
     DRAWN_ANSWER,
@@ -14,8 +15,20 @@ import {
     REVISED_ANSWER,
     SHORT_ANSWER,
 } from '@/flows/training/lessons/lessonFixtures.js';
+import { sectionsWithOff } from '@/flows/training/lessons/useLessonSession.js';
 
 const TEST = ['!dev'];
+
+/** What Next says on the thing that is missing. */
+const RATE_FIRST = 'Rate this feedback to go on.';
+const WRITE_MORE = 'Write what you would say to Kiera in a full sentence.';
+
+/** Runs `check` at 375 wide in the browser run; on jsdom and in plain Storybook there is no runner to resize, so it runs where it is. */
+const onAPhone = (check) => (window.__vitest_browser__ ? withTestViewport(375, 812, check) : check());
+
+/** The drawn lesson as the Lessons Flow hands it over on a section: the ones past the tutor's answers are off. */
+const lessonOn = (currentSectionId) => ({ ...DRAWN_LESSON, currentSectionId, sections: sectionsWithOff(DRAWN_LESSON.sections, currentSectionId) });
+const LESSON = lessonOn(DRAWN_LESSON.currentSectionId);
 
 /**
  * Interactive walk wrapper that holds controlled feedback state in memory.
@@ -79,8 +92,10 @@ const InteractiveLessonWalk = ({
 /**
  * Training › Lesson: the single-lesson view for tutors working through an
  * assigned training lesson. Shows the lesson's sections in the inner Sidebar,
- * the section's reading and scenario, a free-text answer with AI feedback to
- * rate, and footer actions. Answers live in memory.
+ * the ones past the tutor's answers off; the section's reading and scenario, a
+ * free-text answer with AI feedback to rate, and footer actions. A lesson left
+ * partway opens where the tutor left it, with their answers; one they finished
+ * opens read-only with their own words. Answers live in memory.
  *
  * Run: npx vitest run --project=storybook design-system/src/screens/training/lesson/Lesson.stories.jsx
  */
@@ -92,7 +107,7 @@ export default {
     // The shell fills its container, so the story gives it the window's height.
     decorators: [(Story) => <div style={{ blockSize: '100vh' }}><Story /></div>],
     args: {
-        lesson: DRAWN_LESSON,
+        lesson: LESSON,
         question: DRAWN_QUESTION,
         onAnswerChange: fn(),
         onGetFeedback: fn(),
@@ -153,7 +168,7 @@ export const Lesson = {
 /**
  * Board: Answer too short. Get feedback was chosen with fewer words than minAnswerWords (5).
  * The field displays a warning message tied to the field, count reads "nothing used",
- * Saved remains showing, focus moves to the text area, and Next is disabled.
+ * Saved remains showing, and focus moves to the text area. Next says the same, less the last part.
  */
 export const AnswerTooShort = {
     name: 'Answer too short',
@@ -189,9 +204,7 @@ export const AnswerTooShort = {
 
         // Focus moves to the textarea
         await expect(textarea).toHaveFocus();
-
-        // Next is disabled
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        await expect(textarea).toHaveAccessibleDescription(`${WRITE_MORE} Nothing was used.`);
     },
 };
 
@@ -230,8 +243,8 @@ export const ReadingTheAnswer = {
 /**
  * Board: Feedback to rate. AI feedback has arrived. The answer is locked under
  * "Your answer", the AI feedback card shows "What you did well", "Try next time",
- * and "For example", rating choices are unselected, and Next is disabled with
- * the "Before you go on" popup.
+ * and "For example", and rating choices are unselected. Next, pressed before a
+ * rating, goes to the choices and says so under them.
  */
 export const FeedbackToRate = {
     name: 'Feedback to rate',
@@ -242,7 +255,7 @@ export const FeedbackToRate = {
         feedback: DRAWN_FEEDBACK_1,
         feedbackUsed: 1,
     },
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' })).toBeInTheDocument();
 
@@ -267,18 +280,19 @@ export const FeedbackToRate = {
         await expect(canvas.getByRole('button', { name: 'Not helpful' })).toHaveAttribute('aria-pressed', 'false');
         await expect(canvas.getByRole('button', { name: 'Inaccurate' })).toHaveAttribute('aria-pressed', 'false');
 
-        // Footer: Next is disabled and popup is shown
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
-        const body = within(canvasElement.ownerDocument.body);
-        const dialog = body.getByRole('dialog', { name: 'Before you go on' });
-        await expect(dialog).toBeInTheDocument();
-        await expect(within(dialog).getByText('Rate the AI feedback on this answer')).toBeInTheDocument();
+        // Nothing is said, or covered, until Next is pressed too soon
+        await expect(canvas.queryByText(RATE_FIRST)).toBeNull();
+        await expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await expect(args.onNext).not.toHaveBeenCalled();
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Helpful' })).toHaveFocus());
+        await expect(within(article).getByText(RATE_FIRST)).toBeInTheDocument();
     },
 };
 
 /**
  * Board: Rating picked. A rating choice (Not helpful) is selected. An optional
- * comment field is revealed under it, and Next remains disabled with the "Before you go on" popup.
+ * comment field is revealed under it. The rating goes with Send, so Next, pressed before that, goes to Send.
  */
 export const RatingPicked = {
     name: 'Rating picked',
@@ -290,7 +304,7 @@ export const RatingPicked = {
         feedbackUsed: 1,
         rating: 'not-helpful',
     },
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' })).toBeInTheDocument();
 
@@ -302,16 +316,17 @@ export const RatingPicked = {
         await expect(canvas.getByLabelText('What would have helped? (optional)')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Send' })).toBeInTheDocument();
 
-        // Next remains disabled with popup
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
-        const body = within(canvasElement.ownerDocument.body);
-        await expect(body.getByRole('dialog', { name: 'Before you go on' })).toBeInTheDocument();
+        // The rating is not sent yet: Next goes to Send
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await expect(args.onNext).not.toHaveBeenCalled();
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Send' })).toHaveFocus());
+        await expect(canvas.getByRole('button', { name: 'Send' })).toHaveAccessibleDescription(RATE_FIRST);
     },
 };
 
 /**
  * Board: Rating submitted. Rating has been submitted. Helpful rating is selected,
- * "Revise · 2 left" appears above the answer, Next is enabled, and popup is dismissed.
+ * "Revise · 2 left" appears above the answer, and Next goes on.
  */
 export const RatingSubmitted = {
     name: 'Rating submitted',
@@ -323,7 +338,7 @@ export const RatingSubmitted = {
         feedbackUsed: 1,
         rating: 'helpful',
     },
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' })).toBeInTheDocument();
 
@@ -334,10 +349,10 @@ export const RatingSubmitted = {
         // Helpful button is pressed
         await expect(canvas.getByRole('button', { name: 'Helpful' })).toHaveAttribute('aria-pressed', 'true');
 
-        // Next is enabled and popup is dismissed
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
-        const body = within(canvasElement.ownerDocument.body);
-        await waitFor(() => expect(body.queryByRole('dialog', { name: 'Before you go on' })).toBeNull());
+        // Nothing is missing, so Next goes on
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await expect(args.onNext).toHaveBeenCalledTimes(1);
+        await expect(canvas.queryByText(RATE_FIRST)).toBeNull();
     },
 };
 
@@ -501,7 +516,7 @@ export const SaveAndExitDidntSave = {
 export const CheckYourself = {
     name: 'Check yourself',
     args: {
-        lesson: DRAWN_LESSON,
+        lesson: LESSON,
         question: DRAWN_CHECK_YOURSELF_QUESTION,
         defaultAnswer: DRAWN_CHECK_YOURSELF_ANSWER,
         saved: true,
@@ -667,29 +682,71 @@ export const TestRetry = {
     },
 };
 
-/** Test walk: typing in the textarea updates validation and enables Next. */
-export const TestTypingEnablesNext = {
-    name: 'Test: typing a valid answer enables Next button',
+/** Test walk: Next, pressed on too short an answer, goes to the field and says so there; a full sentence clears it and Next goes on. */
+export const TestNextOnAShortAnswer = {
+    name: 'Test: Next on a short answer goes to the field and says what is missing',
     tags: TEST,
     args: {
         defaultAnswer: SHORT_ANSWER,
         minAnswerWords: 5,
+        onNext: fn(),
     },
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
 
         const nextBtn = canvas.getByRole('button', { name: 'Next' });
-        await expect(nextBtn).toBeDisabled();
-
         const textarea = canvas.getByRole('textbox', { name: 'What would you say to Kiera?' });
+        await userEvent.click(nextBtn);
+        await expect(args.onNext).not.toHaveBeenCalled();
+        await waitFor(() => expect(textarea).toHaveFocus());
+        await expect(textarea).toHaveAccessibleDescription(WRITE_MORE);
+        // No turn was asked for, so the count says nothing about one
+        await expect(canvas.getByText('3 of 3 feedback left')).toBeInTheDocument();
+
         await userEvent.clear(textarea);
         await userEvent.type(textarea, 'One two three four five');
-
-        await waitFor(() => {
-            expect(nextBtn).toBeEnabled();
-        });
+        await waitFor(() => expect(canvas.queryByText(WRITE_MORE)).toBeNull());
+        await userEvent.click(nextBtn);
+        await expect(args.onNext).toHaveBeenCalledTimes(1);
     },
+};
+
+/**
+ * On a phone the rating sits under the fold: Next brings it clear of the footer with its message, nothing covers a
+ * choice, and Not helpful can be pressed, sent and passed.
+ */
+export const TestNotHelpfulOnAPhone = {
+    name: 'Test: on a phone, Not helpful can be reached, sent and passed',
+    tags: TEST,
+    render: (args) => <InteractiveLessonWalk {...args} initialFeedbackStatus="shown" initialFeedbackUsed={1} />,
+    args: { feedback: DRAWN_FEEDBACK_1, onNext: fn(), onSubmitRating: fn() },
+    play: ({ canvasElement, args }) => onAPhone(async () => {
+        const canvas = within(canvasElement);
+        const next = await canvas.findByRole('button', { name: 'Next' });
+        await userEvent.click(next);
+        const message = await canvas.findByText(RATE_FIRST);
+        const footer = canvas.getByRole('group', { name: 'Lesson steps' });
+        const isInTheOpen = (el) => {
+            if (!document.elementFromPoint) return true; // jsdom draws nothing
+            const box = el.getBoundingClientRect();
+            const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+            return el.contains(top);
+        };
+        const choice = (name) => canvas.getByRole('button', { name });
+        await waitFor(() => {
+            for (const name of ['Helpful', 'Not helpful', 'Inaccurate']) expect(isInTheOpen(choice(name)), `${name} is covered`).toBe(true);
+            expect(message.getBoundingClientRect().bottom).toBeLessThanOrEqual(footer.getBoundingClientRect().top + 1);
+        });
+
+        await userEvent.click(choice('Not helpful'));
+        await expect(await canvas.findByRole('textbox', { name: /What would have helped/ })).toHaveFocus();
+        await userEvent.click(choice('Send'));
+        await expect(args.onSubmitRating).toHaveBeenCalledWith({ rating: 'not-helpful', comment: '' });
+        await waitFor(() => expect(canvas.queryByText(RATE_FIRST)).toBeNull());
+        await userEvent.click(next);
+        await expect(args.onNext).toHaveBeenCalledTimes(1);
+    }),
 };
 
 /** Test walk: idle to reading to shown state transition. */
@@ -718,10 +775,9 @@ export const TestFeedbackTransition = {
         await expect(canvas.getByText('Feedback 1 of 3')).toBeInTheDocument();
         await expect(canvas.getByRole('group', { name: 'Rate this feedback' })).toBeInTheDocument();
 
-        // Next is held by popup
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
-        const body = within(canvasElement.ownerDocument.body);
-        await expect(body.getByRole('dialog', { name: 'Before you go on' })).toBeInTheDocument();
+        // Next can be pressed, and nothing covers the feedback
+        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
+        await expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull();
     },
 };
 
@@ -794,12 +850,11 @@ export const TestPickSubmitAndNext = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
 
-        const body = within(canvasElement.ownerDocument.body);
-
-        // Next is initially disabled with popup
+        // Next, pressed first, says what is missing and goes nowhere
         const nextBtn = canvas.getByRole('button', { name: 'Next' });
-        await expect(nextBtn).toBeDisabled();
-        await expect(body.getByRole('dialog', { name: 'Before you go on' })).toBeInTheDocument();
+        await userEvent.click(nextBtn);
+        await expect(await canvas.findByText(RATE_FIRST)).toBeInTheDocument();
+        await expect(args.onNext).not.toHaveBeenCalled();
 
         // Click Helpful
         const helpfulBtn = canvas.getByRole('button', { name: 'Helpful' });
@@ -814,9 +869,8 @@ export const TestPickSubmitAndNext = {
             await expect(canvas.getByRole('button', { name: 'Revise · 2 left' })).toBeInTheDocument();
         });
 
-        // Next is released and popup dismissed
-        await expect(nextBtn).toBeEnabled();
-        await waitFor(() => expect(body.queryByRole('dialog', { name: 'Before you go on' })).toBeNull());
+        // The message goes with the rating
+        await waitFor(() => expect(canvas.queryByText(RATE_FIRST)).toBeNull());
 
         // Click Next
         await userEvent.click(nextBtn);
@@ -937,7 +991,7 @@ export const TestCheckYourselfRevealAndNext = {
     tags: TEST,
     render: (args) => <InteractiveLessonWalk {...args} initialAnswer="" />,
     args: {
-        lesson: DRAWN_LESSON,
+        lesson: LESSON,
         question: DRAWN_CHECK_YOURSELF_QUESTION,
         onAnswerChange: fn(),
         onNext: fn(),
@@ -948,9 +1002,13 @@ export const TestCheckYourselfRevealAndNext = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
 
-        // Next button is initially disabled
+        // Next, pressed before a pick, goes to the first choice and says so under them
         const nextBtn = canvas.getByRole('button', { name: 'Next' });
-        await expect(nextBtn).toBeDisabled();
+        await userEvent.click(nextBtn);
+        await expect(args.onNext).not.toHaveBeenCalled();
+        const firstOption = canvas.getAllByRole('radio')[0];
+        await waitFor(() => expect(firstOption).toHaveFocus());
+        await expect(firstOption).toHaveAccessibleDescription('Choose one');
 
         // Model answer is not shown yet
         await expect(canvas.queryByText('Right. A small step she can finish raises her expectancy of success.')).toBeNull();
@@ -965,6 +1023,7 @@ export const TestCheckYourselfRevealAndNext = {
         await userEvent.keyboard(' ');
         await expect(document.activeElement).toBe(wrongOption);
         await expect(args.onAnswerChange).toHaveBeenCalledWith('“This is easy, you’ll get it.”');
+        await expect(canvas.queryByText('Choose one')).toBeNull();
 
         // Wrong pick shows no line
         await expect(canvas.queryByText('Right. A small step she can finish raises her expectancy of success.')).toBeNull();
@@ -1055,10 +1114,7 @@ export const TestLastSectionReadsFinish = {
     name: 'Test: last section reads Finish',
     tags: TEST,
     args: {
-        lesson: {
-            ...DRAWN_LESSON,
-            currentSectionId: 'wrap-up',
-        },
+        lesson: lessonOn('wrap-up'),
         question: {
             ...DRAWN_QUESTION,
             sectionTitle: 'Wrap-up',

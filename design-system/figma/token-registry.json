@@ -184,7 +184,8 @@
       "Raised surface (cards)": "var(--ds-surface-raised)",
       "Raised shadow (cards; a clickable card lifts to the overlay shadow on hover or drag)": "var(--ds-shadow-raised)",
       "Overlay surface (Popups, menus, listboxes, Flags, the floating Sidebar and Panel; the Modal too)": "var(--ds-surface-overlay)",
-      "Overlay material (the floating Sidebar, the floating Panel and the Modal: translucent, no blur, solid under reduced transparency and increased contrast)": "var(--ds-surface-material-overlay)",
+      "Overlay material (a subtle Tag or Status tag on media: translucent, no blur, solid under reduced transparency and increased contrast)": "var(--ds-surface-material-overlay)",
+      "Overlay edge (the Frame's floating Sidebar and Panel, and the Modal, on the solid Overlay surface)": "var(--ds-border-material)",
       "Overlay shadow (Popups, menus, listboxes, Flags, the floating Sidebar and Panel; the Tooltip takes none)": "var(--ds-shadow-overlay)",
       "Blocking shadow (the Modal on its Blanket, only)": "var(--ds-shadow-blocking)"
     }
@@ -1534,7 +1535,7 @@
     }
   },
   "validation": {
-    "scssTokenCount": 1276,
+    "scssTokenCount": 1279,
     "unknownTokens": [],
     "figmaVariableCoverage": {
       "total": 1406,

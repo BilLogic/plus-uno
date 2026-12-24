@@ -57,14 +57,14 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [AiChat](AiChat/index.md) | 17 | ✅ | ✅ | ✅ |
+| [AiChat](AiChat/index.md) | 18 | ✅ | ✅ | ✅ |
 | [AiIcon](AiIcon/index.md) | 5 | ✅ | ✅ | ✅ |
 | [AiMessage](AiMessage/index.md) | 11 | ✅ | ✅ | ✅ |
 | [AiNoteCleanup](AiNoteCleanup/index.md) | 13 | ✅ | ✕ | ✅ |
 | [AiQuestionBlock](AiQuestionBlock/index.md) | 13 | ✅ | ✅ | ✅ |
 | [AiSourceTrail](AiSourceTrail/index.md) | 4 | ✅ | ✕ | ✅ |
 | [EvidenceBlock](EvidenceBlock/index.md) | 11 | ✅ | ✅ | ✅ |
-| [FeedbackRating](FeedbackRating/index.md) | 5 | ✅ | ✅ | ✅ |
+| [FeedbackRating](FeedbackRating/index.md) | 7 | ✅ | ✅ | ✅ |
 | [GenerativeBorder](GenerativeBorder/index.md) | 5 | ✅ | ✅ | ✅ |
 | [PromptInput](PromptInput/index.md) | 24 | ✅ | ✅ | ✅ |
 | [PromptStarters](PromptStarters/index.md) | 4 | ✅ | ✅ | ✅ |

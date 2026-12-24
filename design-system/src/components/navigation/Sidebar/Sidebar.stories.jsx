@@ -989,7 +989,7 @@ export const SidebarFloating = {
             return el;
         });
         await expect(getComputedStyle(aside).position).toBe('absolute');
-        await expect(getComputedStyle(aside).backgroundColor, 'the overlay material').toBe(tokenColor(canvasElement, '--ds-surface-material-overlay'));
+        await expect(getComputedStyle(aside).backgroundColor, 'the overlay surface').toBe(tokenColor(canvasElement, '--ds-surface-overlay'));
         await expect(getComputedStyle(aside).boxShadow, 'the overlay shadow').not.toBe('none');
         await expect(canvas.getByRole('button', { name: 'Close sidebar' })).toHaveFocus();
         // The first Escape may close the focused toggle's tooltip; the next closes the Sidebar.
@@ -1234,7 +1234,7 @@ export const StudentBreadcrumb = {
     },
 };
 
-/** A task's steps: done ones tick and stay pressable; steps past the answers are dimmed, explain why, and do nothing. */
+/** A task's steps: done ones tick and stay pressable; steps past the answers take the disabled color, explain why, and do nothing. */
 export const InnerStepsDoneAndOff = {
     render: () => {
         const [step, setStep] = useState('step-availability');
@@ -1244,7 +1244,7 @@ export const InnerStepsDoneAndOff = {
             ...row,
             done: i < at,
             disabled: i > at,
-            disabledText: 'Answer the steps before it first.',
+            disabledText: 'Finish the earlier steps first.',
         }));
         return (
             <Box height={520}>
@@ -1268,6 +1268,19 @@ export const InnerStepsDoneAndOff = {
         await expect(rowOf('Your profile'), 'and stays pressable').not.toHaveAttribute('aria-disabled');
         await expect(rowOf('Availability'), 'the current step is marked').toHaveAttribute('aria-current', 'page');
         await expect(rowOf('Agreements'), 'a step past the answers is off').toHaveAttribute('aria-disabled', 'true');
+        const colorOf = (token) => {
+            const probe = canvasElement.ownerDocument.createElement('span');
+            probe.style.color = `var(${token})`;
+            canvasElement.append(probe);
+            const { color } = getComputedStyle(probe);
+            probe.remove();
+            return color;
+        };
+        await expect(getComputedStyle(rowOf('Agreements')).color, 'in the disabled text color, unlike an open row').toBe(colorOf('--ds-text-disabled'));
+        rowOf('Availability').focus();
+        await userEvent.tab();
+        await expect(rowOf('Agreements'), 'an off step stays in the tab order').toHaveFocus();
+        await expect(await within(document.body).findByText('Finish the earlier steps first.'), 'and says why on focus').toBeInTheDocument();
         await userEvent.click(rowOf('Agreements'));
         await expect(rowOf('Availability'), 'pressing an off step does nothing').toHaveAttribute('aria-current', 'page');
         await userEvent.click(rowOf('Your profile'));

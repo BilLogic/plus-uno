@@ -178,6 +178,33 @@ Links.play = async ({ canvasElement }) => {
     await expect(canvas.getByRole('button', { name: 'Form feedback' })).toHaveAttribute('aria-disabled', 'true');
 };
 
+/** Space opens a step that is a link, as Enter does. */
+export const LinkStepKeys = {
+    args: { onValueChange: fn() },
+    render: (args) => (
+        <ProgressTracker
+            label="Linked steps"
+            items={[
+                { id: 'one', label: 'Session information', status: 'visited', href: '#session-information' },
+                { id: 'two', label: 'Student reflection', status: 'current' },
+            ]}
+            onValueChange={args.onValueChange}
+        />
+    ),
+    play: async ({ args, canvasElement }) => {
+        const link = within(canvasElement).getByRole('link', { name: 'Completed Session information' });
+        const onClick = fn((event) => event.preventDefault());
+        link.addEventListener('click', onClick);
+        await userEvent.tab();
+        await userEvent.keyboard('{ArrowLeft}');
+        await expect(link).toHaveFocus();
+        await userEvent.keyboard(' ');
+        await expect(onClick, 'Space presses the link once').toHaveBeenCalledTimes(1);
+        await userEvent.keyboard('{Enter}');
+        await expect(onClick, 'Enter still does').toHaveBeenCalledTimes(2);
+    },
+};
+
 export const Keyboard = {
     args: {
         onValueChange: fn(),

@@ -4,9 +4,6 @@ import PropTypes from 'prop-types';
 import { Avatar, Fieldset, Heading, Select, Tile, Card } from '@/components';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS } from '../fixtures.js';
-import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.js';
-
-const { avatarColors: AVATAR_COLORS } = SESSION_INFORMATION_FIXTURES;
 
 export const STUDENTS_TITLE_ID = 'session-information-students';
 
@@ -70,13 +67,15 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
 
     const pickAttendance = (student, value) => {
         const row = attendance[student.id] ?? {};
-        if (value === 'Absent') {
-            setRow(student.id, { attendance: value, engagement: null });
+        const wasOff = row.attendance === 'Absent' || !row.attendance;
+        const kept = wasOff ? row.kept : row.engagement;
+        if (value === 'Absent' || !value) {
+            setRow(student.id, { attendance: value || null, engagement: null, kept });
             return;
         }
-        // Back from Absent, engagement starts again from what the session recorded; a first mark leaves it blank.
-        const engagement = row.attendance === 'Absent' ? (student.engagement ?? null) : row.engagement;
-        setRow(student.id, { attendance: value || null, engagement: value ? engagement : null });
+        // Turned on again, engagement is the tutor's own pick. With none, a student back from Absent starts from what the session recorded; a first mark leaves it blank.
+        const fallback = row.attendance === 'Absent' ? (student.engagement ?? null) : null;
+        setRow(student.id, { attendance: value, engagement: wasOff ? (kept ?? fallback) : row.engagement });
     };
 
     return (
@@ -108,7 +107,7 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
                     return (
                         <div key={student.id} style={{ ...gridColumns, paddingBlock: 'var(--stack-sm)' }}>
                             <span data-testid="session-info-student" style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
-                                <Avatar initials={student.initials} size={32} color={AVATAR_COLORS[student.id]} />
+                                <Avatar initials={student.initials} size={32} />
                                 <span className="body-default" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{student.name}</span>
                             </span>
                             <Select

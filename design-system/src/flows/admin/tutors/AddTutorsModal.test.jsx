@@ -84,7 +84,7 @@ describe('AddTutorsModal', () => {
             expect(supervisorField).toHaveValue('');
         });
 
-        it('shows empty field error messages when submitting without required fields', () => {
+        it('marks every empty field on submit and reads the first one: focus is on it, and no message is announced as well', () => {
             render(<AddTutorsModal show onClose={vi.fn()} />);
 
             const addButton = screen.getByRole('button', { name: 'Add tutor' });
@@ -92,18 +92,18 @@ describe('AddTutorsModal', () => {
 
             const firstNameErr = screen.getByText('Enter a first name');
             expect(firstNameErr).toBeInTheDocument();
-            expect(firstNameErr.closest('[role="alert"]')).toBeInTheDocument();
 
             const lastNameErr = screen.getByText('Enter a last name');
             expect(lastNameErr).toBeInTheDocument();
-            expect(lastNameErr.closest('[role="alert"]')).toBeInTheDocument();
 
             const emailErr = screen.getByText('Enter an email');
             expect(emailErr).toBeInTheDocument();
-            expect(emailErr.closest('[role="alert"]')).toBeInTheDocument();
 
             const firstNameInput = screen.getByRole('textbox', { name: 'First name' });
             expect(firstNameInput).toHaveAttribute('aria-invalid', 'true');
+            expect(firstNameInput).toHaveFocus();
+            expect(firstNameInput).toHaveAccessibleDescription('Enter a first name');
+            expect(screen.queryByRole('alert')).toBeNull();
         });
 
         it('shows duplicate email error replacing caption with link to profile and calls onOpenTutor on click', () => {
@@ -265,14 +265,16 @@ describe('AddTutorsModal', () => {
             expect(screen.getByRole('button', { name: 'Import 21 tutors' })).toBeEnabled();
         });
 
-        it('shows Flag when clicking "Download template"', () => {
+        it('raises a Flag when clicking "Download template"', () => {
             const onDownloadTemplate = vi.fn();
+            const onFlag = vi.fn();
             render(
                 <AddTutorsModal
                     show
                     onClose={vi.fn()}
                     defaultActiveTab="multiple"
                     onDownloadTemplate={onDownloadTemplate}
+                    onFlag={onFlag}
                 />
             );
 
@@ -280,8 +282,7 @@ describe('AddTutorsModal', () => {
             fireEvent.click(downloadBtn);
 
             expect(onDownloadTemplate).toHaveBeenCalledTimes(1);
-            expect(screen.getByText('Downloaded CSV template')).toBeInTheDocument();
-            expect(screen.getByText('plus-tutors-template.csv')).toBeInTheDocument();
+            expect(onFlag).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: 'Downloaded CSV template', description: 'plus-tutors-template.csv' }));
         });
 
         it('renders reading the file (parsing) state with progress bar and percent', () => {
@@ -368,14 +369,14 @@ describe('AddTutorsModal', () => {
             expect(importBtn).toBeEnabled();
         });
 
-        it('shows flag when downloading attention rows', () => {
-            render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
+        it('raises a Flag when downloading attention rows', () => {
+            const onFlag = vi.fn();
+            render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" onFlag={onFlag} />);
 
             const downloadBtn = screen.getByRole('button', { name: 'Download 3 rows' });
             fireEvent.click(downloadBtn);
 
-            expect(screen.getByText('Downloaded 3 rows that need attention')).toBeInTheDocument();
-            expect(screen.getByText('fall-2026-tutors-errors.csv')).toBeInTheDocument();
+            expect(onFlag).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: 'Downloaded 3 rows that need attention', description: 'fall-2026-tutors-errors.csv' }));
         });
 
         it('updates counts when skipping duplicate row', () => {

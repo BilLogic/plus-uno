@@ -6,21 +6,21 @@ import { Tooltip } from '@/components';
 /**
  * Weekly attendance mark types:
  * - attended: A filled box (--ds-text-subtle)
- * - missed / unexcused: A hatched box with a warning outline (--ds-background-warning-bold)
+ * - unexcused: A hatched box with a warning outline (--ds-background-warning-bold)
  * - excused: A dashed outline, no fill (--ds-border-bold)
  * - no-session: A pale box for a week with nothing booked (--ds-background-neutral)
+ *
+ * Missed means every session the tutor wasn't at: excused and unexcused add up to it.
  */
 export const MARK_STATUS_LABELS = {
     attended: 'Attended',
-    missed: 'Missed',
-    unexcused: 'Missed',
-    excused: 'Excused',
+    unexcused: 'Missed, unexcused',
+    excused: 'Missed, excused',
     'no-session': 'No session',
 };
 
 const getMarkStyle = (status) => {
     switch (status) {
-        case 'missed':
         case 'unexcused':
             return {
                 backgroundColor: 'var(--ds-background-warning-bold)',
@@ -46,6 +46,19 @@ const getMarkStyle = (status) => {
     }
 };
 
+/** How many were missed, and how many of those were excused, in words. */
+const sentenceFor = (weeks) => {
+    const count = (status) => weeks.filter((week) => week === status).length;
+    const excused = count('excused');
+    const missed = excused + count('unexcused');
+    if (missed > 0) {
+        if (excused === 0) return `${missed} missed`;
+        return excused === missed ? `${missed} missed, excused` : `${missed} missed, ${excused} excused`;
+    }
+    const attended = count('attended');
+    return attended > 0 ? `all ${attended} attended` : 'no sessions yet';
+};
+
 /**
  * AttendanceStrip: A flow-local component rendering a 10-week attendance strip.
  * One box per week, oldest first. Every box is 8px by 16px with radius 2px and gap 4px.
@@ -54,36 +67,18 @@ const getMarkStyle = (status) => {
 const AttendanceStrip = ({
     weeks = [],
     windowWeeks = 10,
-    tooltipText,
     className = '',
 }) => {
     // Standardize weeks to windowWeeks items
     const normalizedWeeks = Array.from({ length: windowWeeks }, (_, i) => weeks[i] || 'no-session');
 
-    // Counts for text alternative if tooltipText not explicitly provided
-    const missedCount = normalizedWeeks.filter((w) => w === 'missed' || w === 'unexcused').length;
-    const excusedCount = normalizedWeeks.filter((w) => w === 'excused').length;
-    const attendedCount = normalizedWeeks.filter((w) => w === 'attended').length;
-
-    let computedBreakdown = tooltipText;
-    if (!computedBreakdown) {
-        if (attendedCount === 0 && missedCount === 0 && excusedCount === 0) {
-            computedBreakdown = `Attendance, last ${windowWeeks} weeks: no sessions yet`;
-        } else if (missedCount === 0 && excusedCount === 0) {
-            computedBreakdown = `Attendance, last ${windowWeeks} weeks: all ${attendedCount} attended`;
-        } else {
-            const parts = [];
-            if (missedCount > 0) parts.push(`${missedCount} missed`);
-            if (excusedCount > 0) parts.push(`${excusedCount} excused`);
-            computedBreakdown = `Attendance, last ${windowWeeks} weeks: ${parts.join(', ')}`;
-        }
-    }
+    const breakdown = `Attendance, last ${windowWeeks} weeks: ${sentenceFor(normalizedWeeks)}`;
 
     return (
-        <Tooltip text={computedBreakdown}>
+        <Tooltip text={breakdown}>
             <div
                 role="group"
-                aria-label={computedBreakdown}
+                aria-label={breakdown}
                 tabIndex={0}
                 className={className}
                 style={{
@@ -119,12 +114,10 @@ const AttendanceStrip = ({
 };
 
 AttendanceStrip.propTypes = {
-    /** List of weekly attendance statuses ('attended' | 'missed' | 'excused' | 'no-session') */
+    /** List of weekly attendance statuses ('attended' | 'excused' | 'unexcused' | 'no-session') */
     weeks: PropTypes.arrayOf(PropTypes.string),
     /** Total number of weeks in the window (default 10) */
     windowWeeks: PropTypes.number,
-    /** Breakdown tooltip text override */
-    tooltipText: PropTypes.string,
     /** Extra class name */
     className: PropTypes.string,
 };

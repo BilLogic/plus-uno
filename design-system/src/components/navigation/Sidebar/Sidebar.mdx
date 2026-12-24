@@ -78,7 +78,7 @@ The Sidebar, the app's navigation: the logo row, the groups with their section t
 
 <ComponentExample of={SidebarStories.StudentBreadcrumb} title="Student breadcrumb" description="A record without stages keeps the main Sidebar. The student sits as an open row under Students, and the page's Breadcrumb says where they are." />
 
-<ComponentExample of={SidebarStories.InnerStepsDoneAndOff} title="Steps of a task" description="A done step ticks and stays pressable; a step past your answers is dimmed, does nothing, and says why in a tooltip. The layout around it is on Frame." />
+<ComponentExample of={SidebarStories.InnerStepsDoneAndOff} title="Steps of a task" description="A done step ticks and stays pressable; a step past your answers takes the disabled color, does nothing, and says why in a tooltip. The layout around it is on Frame." />
 
 <ComponentExample of={SidebarStories.AccountRow} title="Account row" description="The initials avatar and the name open the account menu, headed by the name and the role; the bell, with its unread count, opens the Inbox." />
 
@@ -185,7 +185,7 @@ Every part sits on one grid: icon centers on x `32`, labels start on x `48`, tra
 <tr><td>Hovered</td><td>The neutral hovered fill and ink text. A row with tabs swaps its icon for the collapse angle and its trailing slot for Close all; a tab swaps its live dot for Close.</td></tr>
 <tr><td>Pressed</td><td>The neutral pressed fill.</td></tr>
 <tr><td>Focused</td><td>Shows the focus ring inside the row's edge and the same swaps as hover; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
-<tr><td>Disabled</td><td>Not used. A row the person cannot reach yet is locked instead.</td></tr>
+<tr><td>Disabled</td><td>A step past the person's answers, in <code>--ds-text-disabled</code>, with no hover and no press. It stays in the tab order, and its tooltip says why. Main rows are never disabled: one the person cannot reach yet is locked instead.</td></tr>
 <tr><td>Selected</td><td>The selected fill, ink text and icon and the medium weight, with <code>aria-current="page"</code>. A selected tab takes the fill and its row goes to ink without it.</td></tr>
 <tr><td>Locked</td><td>While <code>modulesLeft</code> is above 0, a group marked <code>lockedDuringOnboarding</code> shows a lock, a line under its title that says what unlocks it, and its rows in the subtlest text, with no hover and no press. It never collapses, so the line always shows.</td></tr>
 <tr><td>Collapsed</td><td>A collapsed section hides its rows and turns its angle right. Collapsed sections are remembered per person under <code>storageKey</code>.</td></tr>
@@ -209,6 +209,7 @@ The Sidebar's width, 240, belongs to the Frame: see <a href="?path=/docs/compone
 <tr><td>Hovered, pressed</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>-pressed</code>.</td></tr>
 <tr><td>Selected</td><td><code>--ds-background-selected</code> with hovered and pressed steps; <code>--ds-text-selected</code>, <code>--ds-icon-selected</code>.</td></tr>
 <tr><td>Section title and locked rows</td><td><code>--ds-text-subtlest</code>, <code>--ds-icon-subtlest</code>; titles at <code>--body-sm</code>.</td></tr>
+<tr><td>Step past the answers</td><td><code>--ds-text-disabled</code>.</td></tr>
 <tr><td>Line under a locked title</td><td><code>--ds-text-subtle</code> at <code>--body-sm</code>, so it reads at full contrast; 6 below: <code>--pad-y-md</code>.</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused</code>, <code>--focus-ring-width</code>, inside the row.</td></tr>
 <tr><td>Account row</td><td>8 above: <code>--stack-md</code>; 12 below and at the start: <code>--frame-sidebar-pad</code>; 16 at the end: <code>--pad-x-lg</code>.</td></tr>
@@ -216,7 +217,7 @@ The Sidebar's width, 240, belongs to the Frame: see <a href="?path=/docs/compone
 </tbody>
 </DocsTable>
 
-Docked, collapsed, peeking and overlay are the Frame's states, on the <a href="?path=/docs/components-containers-frame--docs">Frame</a> page.
+Docked, collapsed, peeking and overlay are the Frame's states (peeking or overlay, the Sidebar is solid), on the <a href="?path=/docs/components-containers-frame--docs">Frame</a> page.
 
 </div>
 

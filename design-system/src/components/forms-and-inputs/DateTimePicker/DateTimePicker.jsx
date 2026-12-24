@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Label } from '@ui-sdk/react/label';
 import DatePicker from '../DatePicker/DatePicker';
 import TimePicker from '../TimePicker/TimePicker';
 import useFieldId from '../useFieldId';
-import { FieldCaption, LabelMarker } from '@/lib/field';
+import { FieldCaption, FieldLabel } from '@/lib/field';
 import { formatDisplay, formatIso, parseDate } from '../_internal/dates';
 import { knownZone, localTimeZone, timeZoneCaption, wallTimeToUtc } from '../_internal/timeZones';
 import './DateTimePicker.scss';
@@ -194,20 +193,21 @@ onBlur,
             aria-describedby={[props['aria-describedby'], timeZoneId, validationId]
                 .filter(Boolean).join(' ') || undefined}
         >
-            {hasLabel && (
-                <Label
-                    id={labelId}
-                    htmlFor={showDate ? dateInputId : timeInputId}
-                    className={`plus-datetime-label${isLabelHidden ? ' plus-datetime-label-hidden' : ''}`}
-                >
-                    {label}<LabelMarker marker={labelMarker} required={required} />
-                </Label>
-            )}
+            <FieldLabel
+                id={labelId}
+                htmlFor={showDate ? dateInputId : timeInputId}
+                labelMarker={labelMarker}
+                required={required}
+                hidden={isLabelHidden}
+                disabled={disabled}
+            >
+                {label}
+            </FieldLabel>
 
             <div className="plus-datetime-sections">
             {/* Date: the real DatePicker, as its own page draws it. */}
             {showDate && <div className="plus-datetime-section">
-                {showSectionLabels && <div id={dateSectionLabelId} className="plus-datetime-section-label">Date</div>}
+                {showSectionLabels && <FieldLabel id={dateSectionLabelId} htmlFor={dateInputId} disabled={disabled}>Date</FieldLabel>}
                 <DatePicker
                     id={dateInputId}
                     name={name ? `${name}-date` : undefined}
@@ -233,7 +233,7 @@ onBlur,
 
             {/* Time: the real TimePicker, as its own page draws it. */}
             <div className="plus-datetime-section">
-                {showSectionLabels && <div id={timeSectionLabelId} className="plus-datetime-section-label">Time</div>}
+                {showSectionLabels && <FieldLabel id={timeSectionLabelId} htmlFor={timeInputId} disabled={disabled}>Time</FieldLabel>}
                 <TimePicker
                     id={timeInputId}
                     name={name ? `${name}-time` : undefined}

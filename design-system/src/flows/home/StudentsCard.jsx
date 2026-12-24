@@ -17,9 +17,6 @@ import { LINK_OUTDENT } from '../shared/linkOutdent.js';
 
 export const PART_PATTERNS = ['Empty', 'Overflow'];
 
-const STUDENT_COLORS = ['blue', 'green', 'purple', 'yellow'];
-
-
 /**
  * Centers the All students link on the title's first line. The cell is one
  * title line tall (`1lh` of the card title), so a taller link centers on that
@@ -127,14 +124,13 @@ const StudentsCard = ({
         >
             {hasStudents ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                    {students.map((student, index) => {
+                    {students.map((student) => {
                         const minutesPct = student.minutesGoal
                             ? Math.round((student.minutesDone / student.minutesGoal) * 100)
                             : 0;
                         const skillsPct = student.skillsGoal
                             ? Math.round((student.skillsDone / student.skillsGoal) * 100)
                             : 0;
-                        const avatarColor = student.color || STUDENT_COLORS[index % STUDENT_COLORS.length];
 
                         return (
                             <div
@@ -151,7 +147,6 @@ const StudentsCard = ({
                                     size={24}
                                     initials={student.initials}
                                     name={student.name}
-                                    color={avatarColor}
                                 />
                                 <div
                                     style={{
@@ -275,7 +270,6 @@ StudentsCard.propTypes = {
         initials: PropTypes.string,
         name: PropTypes.string.isRequired,
         note: PropTypes.string,
-        color: PropTypes.string,
         minutesDone: PropTypes.number,
         minutesGoal: PropTypes.number,
         skillsDone: PropTypes.number,

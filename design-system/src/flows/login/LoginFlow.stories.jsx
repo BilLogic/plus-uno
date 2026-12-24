@@ -265,6 +265,26 @@ export const TestLoginFailed = {
     },
 };
 
+/** The same log-in fails twice: each failure is a new message, so a screen reader says it again. */
+export const TestLoginFailsTwice = {
+    name: 'Test: a second failed login is told again',
+    tags: TEST,
+    args: {
+        googleOutcome: 'failed',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+        const googleBtn = canvas.getByRole('button', { name: 'Continue with Google' });
+        await userEvent.click(googleBtn);
+        const first = await canvas.findByRole('alert');
+        await userEvent.click(googleBtn);
+        await waitFor(() => expect(canvas.getByRole('alert')).not.toBe(first));
+        await expect(canvas.getByRole('alert')).toHaveTextContent("Login didn't complete. Try again.");
+        await expect(googleBtn).toHaveFocus();
+    },
+};
+
 /** Key flow 8: Google account has no invitation. */
 export const TestNoInvitation = {
     name: 'Test: no invitation',

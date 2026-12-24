@@ -2,7 +2,7 @@
 
 # Feedback item
 
-Feedback item: one Doing well or Try next item. Closed, it is one line: the sentence, the meter on an AI item, who wrote it and whether the supervisor approved it. Open, it says why it matters, then the excerpt behind an AI item and its rating, or the supervisor's note and a Reply, and Learn more when the item has a lesson or a clip. The rating is Core `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds the item to a "Rated …" tag and puts focus on its row. Each item is its own Accordion container; the page opens one at a time through `open` and `onOpenChange`.
+Feedback item: one Doing well or Try next item. Closed, it is one line: the sentence, the meter on an AI item, who wrote it and whether the supervisor approved it. Open, it says why it matters, then the excerpt behind an AI item and its rating, or the supervisor's note and a Reply, and Learn more when the item has a lesson or a clip. The rating is Core `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds the item to a "Rated …" tag and puts focus on its row. Each item is its own Accordion container; the page opens one at a time through `open` and `onOpenChange`. What the tutor did in it (`work`) stays when it folds. The page holds it, so it stays when the item leaves the page too, and an item rated once is not rated again.
 
 - **Screen:** Feedback/Overview
 - **Story file:** `design-system/src/screens/toolkit/feedback/FeedbackItem.stories.jsx`
@@ -11,7 +11,7 @@ Feedback item: one Doing well or Try next item. Closed, it is one line: the sent
 ## Built from
 
 - **Containers:** none
-- **Components:** `Accordion`, `AiIcon`, `Avatar`, `Button`, `Comment`, `EvidenceBlock`, `FeedbackRating`, `Heading`, `Icon`, `StatusTag`, `Tag`, `TextArea`
+- **Components:** `Accordion`, `Avatar`, `Button`, `Comment`, `EvidenceBlock`, `FeedbackRating`, `Heading`, `Icon`, `StatusTag`, `Tag`, `TextArea`
 - **Patterns:** `Forms`, `Indicators`, `Overflow`
 
 ## Where used

@@ -55,7 +55,7 @@ as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
 pass `footer` with `<FooterActions>` for three actions or a leading action
 (a `danger` side action or a link).
 
-`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
+`Dialog` draws the solid `--ds-surface-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
 
 The height hugs its content up to the screen's height;
 `height="fill"` sits at that height.
@@ -115,7 +115,7 @@ Don't: A Modal opened on another Modal, a second Blanket dimming the first.
 
 **Checked:** Automatic
 
-The maximum height, at every width, is the screen less `--blanket-pad-y` above and below. Header and footer are pinned and the footer never moves. Actions never sit in the body, which scrolls away; a missing-field error shows on the field, and a rejected submit shows its message at the top of the body.
+The maximum height, at every width, is the screen less `--blanket-pad-y` above and below. Header and footer are pinned and the footer never moves. Actions never sit in the body, which scrolls away; a missing-field error shows on the field and the body scrolls to it, and a rejected submit shows its message at the top of the body.
 
 Do: Past the cap the body scrolls; the footer stays pinned with its buttons.
 Don't: The button inside the scrolling body: it scrolls out of reach.
@@ -168,7 +168,7 @@ Don't: A confirm dialog with no footer action.
 - Focus moves into the Dialog on open, to its first control, which is Close when the header has one, and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it. A confirm (`type="confirm"`) is an `alertdialog`: a screen reader reads its title, then its description and body, as it opens. Its focus starts on `secondaryButton`, or in a custom footer on the one button that isn't drawn or marked as the action. When more than one is left, or none, it starts on Close. Enter then never presses the button drawn as the action, but it does press the secondary: draw a secondary that loses something, such as "Leave without saving", in Danger, and focus starts on Close. Escape and Close cancel it; a press on the Blanket does nothing. When an open Modal turns into a confirm, its title is announced and focus moves to the safe choice. Where a Modal holds a step-by-step view of its own, Close and Escape leave that view first, and Close names it ("Close check-in").
 - Set `type="confirm"` on every Modal whose buttons answer the question in its title.
 - A body that scrolls and holds no control is a tab stop; otherwise Tab goes to its controls. With tabs, Left and Right move between tabs and the panel is named by its tab.
-- A blocked submit announces the first error; the color, icon, message and focus move carry it.
+- A blocked submit moves focus to the first missing field, which reads its label and message once, and the body scrolls to show both.
 - Close is named "Close". The Danger button in a type-the-name confirm stays disabled until the name matches, and the caption carries the reason.
 
 ### Dialog accessibility
@@ -230,7 +230,7 @@ Each width is a step of the screen grid plus 20 on each side. It grows with the 
 
 - **Loading.** No skeleton on the Modal itself; the body shows its content's own loading state: Loading.
 
-- **With a form.** The fields in the body and the Modal's own footer. A blocked submit keeps the Modal open and marks the field: Forms.
+- **With a form.** The fields in the body and the Modal's own footer. A blocked submit keeps the Modal open, marks the field and scrolls the body to it: Forms.
 
 A Modal that confirms inside itself is under Stacking. The others above are not confirms, so they leave `type` out.
 
@@ -285,7 +285,7 @@ import { Button, Modal } from '@/components';
 | `--modal-radius` | 16 | Corner radius at every width. |
 | `--modal-stack-sm`, `-md`, `-lg` | 8, 16, 24 | Title to tabs; header, body and footer; groups of fields. |
 | `--modal-body-min-height` | 80 | The least the body draws. |
-| `--ds-surface-material-overlay`, `--ds-border-material`, `--ds-shadow-blocking` | pair | The Modal's fill, edge and elevation, the one surface that lifts above a Blanket. The fill is translucent with no blur, and turns solid under reduced transparency and increased contrast. |
+| `--ds-surface-overlay`, `--ds-border-material`, `--ds-shadow-blocking` | pair | The Modal's fill, edge and elevation, the one surface that lifts above a Blanket. The fill is solid: see Elevation, Color. |
 | `--ds-blanket` | color | The Blanket's fill. |
 
 ## Content guidelines

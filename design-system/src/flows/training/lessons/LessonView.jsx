@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 
@@ -8,16 +8,17 @@ import {
     Heading,
     Illustration,
     PageHeader,
-    Popup,
     SectionMessage,
     Sidebar,
     Skeleton,
     VisuallyHidden,
     StepStage,
+    useBlockedSubmit,
 } from '@/components';
 
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
+import { useLiveRef } from '../../shared/useLiveRef.js';
 import QuestionBlock from './QuestionBlock.jsx';
 import ScenarioBlock from './ScenarioBlock.jsx';
 
@@ -32,21 +33,11 @@ export const FLOW_PATTERNS = [
     'Disabled',
 ];
 
-/**
- * A ref that two sections can share while one slides in and the other slides away: it holds the section in
- * view, and the section leaving the stage does not empty it. Each element clears only itself as it unmounts
- * (a ref cleanup, React 19).
- */
-const useLiveRef = () => {
-    const ref = useRef(null);
-    const setRef = useCallback((element) => {
-        if (!element) return undefined;
-        ref.current = element;
-        return () => {
-            if (ref.current === element) ref.current = null;
-        };
-    }, []);
-    return [ref, setRef];
+/** What the rating still needs: Send, once a rating that asks why is picked, else the choice picked or the first one. */
+const ratingControlOf = (rating) => {
+    const buttons = [...rating.querySelectorAll('button')];
+    if (rating.querySelector('textarea')) return buttons.at(-1);
+    return buttons.find((button) => button.getAttribute('aria-pressed') === 'true') ?? buttons[0];
 };
 
 /**
@@ -83,11 +74,10 @@ export const LessonViewBody = ({
 }) => {
     const root = useRef(null);
     const h1Ref = useRef(null);
-    const nextButtonRef = useRef(null);
     const [feedbackHeadingRef, setFeedbackHeadingRef] = useLiveRef();
     const [readingStatusRef, setReadingStatusRef] = useLiveRef();
     const [textareaRef, setTextareaRef] = useLiveRef();
-    const nextReasonId = useId();
+    const [ratingRef, setRatingRef] = useLiveRef();
 
     const lessonTitle = lesson.title;
 
@@ -137,8 +127,12 @@ export const LessonViewBody = ({
     const [draftAnswer, setDraftAnswer] = useState(defaultAnswer ?? '');
     const currentAnswer = answer !== undefined ? answer : draftAnswer;
 
-    const [hasError, setHasError] = useState(false);
-    const [shouldFocusAnswer, setShouldFocusAnswer] = useState(false);
+    // The button that found something missing, by question: what it said stays with its own question.
+    const [heldBy, setHeldBy] = useState({});
+    const questionKey = [lesson.id, activeSectionId, question?.id].join('/');
+    const hold = (button) => setHeldBy((all) => ({ ...all, [questionKey]: button }));
+    // An answer too short and feedback not rated are warnings, which mark nothing as invalid, so they are named here.
+    const { showField, showFirstField } = useBlockedSubmit(root);
 
     const isCheckYourself = question?.kind === 'check-yourself';
     const kind = isCheckYourself ? 'check-yourself' : undefined;
@@ -154,12 +148,6 @@ export const LessonViewBody = ({
         }
     }, [isCheckYourself, isCorrectChoice, question?.modelAnswer, feedbackStatus]);
 
-    useEffect(() => {
-        if (!shouldFocusAnswer) return;
-        textareaRef.current?.focus();
-        setShouldFocusAnswer(false);
-    }, [shouldFocusAnswer]);
-
     const wordCount = (currentAnswer || '').trim().split(/\s+/).filter(Boolean).length;
     const isAnswerLongEnough = wordCount >= minAnswerWords;
 
@@ -168,23 +156,21 @@ export const LessonViewBody = ({
         if (answer === undefined) {
             setDraftAnswer(val);
         }
-        if (hasError) {
+        if (heldBy[questionKey]) {
             const nextWords = val.trim().split(/\s+/).filter(Boolean).length;
-            if (nextWords >= minAnswerWords) {
-                setHasError(false);
-            }
+            if (isCheckYourself || nextWords >= minAnswerWords) hold(null);
         }
         onAnswerChange?.(val);
     };
 
     const handleGetFeedback = () => {
         if (!isAnswerLongEnough) {
-            setHasError(true);
-            setShouldFocusAnswer(true);
+            hold('feedback');
+            showField(textareaRef.current);
             return;
         }
 
-        setHasError(false);
+        hold(null);
         onGetFeedback?.(currentAnswer);
     };
 
@@ -193,13 +179,28 @@ export const LessonViewBody = ({
         activeSectionId === lesson.sections[lesson.sections.length - 1].id;
     const nextButtonText = !readOnly && isLastSection ? 'Finish' : 'Next';
 
-    // Next button state & Popup
-    const isNextBlockedByFeedback = !readOnly && !isCheckYourself && feedbackStatus === 'shown';
-    const isNextDisabled = readOnly || !question
-        ? false
-        : isCheckYourself
-            ? !currentAnswer
-            : (!isAnswerLongEnough || feedbackStatus === 'reading' || isNextBlockedByFeedback);
+    // The one thing Next still needs on this question. While AI reads, nothing is missing and there is only the wait.
+    const isAsking = Boolean(question) && !readOnly;
+    const isReading = isAsking && !isCheckYourself && feedbackStatus === 'reading';
+    let missing = null;
+    if (isAsking && isCheckYourself) missing = currentAnswer ? null : 'choice';
+    else if (isAsking && feedbackStatus === 'shown') missing = 'rating';
+    else if (isAsking && !isAnswerLongEnough) missing = 'answer';
+
+    const handleNext = (event) => {
+        if (!missing) {
+            onNext?.(event);
+            return;
+        }
+        hold('next');
+        if (missing === 'choice') showFirstField();
+        else showField(missing === 'rating' ? ratingControlOf(ratingRef.current) : textareaRef.current);
+    };
+
+    const handleSubmitRating = (payload) => {
+        hold(null);
+        onSubmitRating?.(payload);
+    };
 
     // Question and scenario data
     const currentSection = (lesson?.sections || []).find((s) => s.id === activeSectionId) || lesson?.sections?.[0];
@@ -217,6 +218,7 @@ export const LessonViewBody = ({
             text: sec.title || sec.text || '',
             done: Boolean(sec.done),
             disabled: Boolean(sec.disabled),
+            disabledText: sec.disabledText,
         })) : [],
     }), [isReady, lesson?.sections]);
 
@@ -332,14 +334,12 @@ export const LessonViewBody = ({
                     onClick={onBack}
                 />,
                 <Button
-                    ref={nextButtonRef}
                     key="next"
                     appearance="primary"
                     spacing="default"
                     text={nextButtonText}
-                    disabled={isNextDisabled}
-                    aria-describedby={isNextBlockedByFeedback ? nextReasonId : undefined}
-                    onClick={onNext}
+                    disabled={isReading}
+                    onClick={handleNext}
                     data-agent-confirm={!readOnly && isLastSection ? 'Finishes the lesson\nMakes your answers read-only' : undefined}
                 />,
             ]}
@@ -387,7 +387,7 @@ export const LessonViewBody = ({
                             question={question}
                             answer={currentAnswer}
                             onChange={handleAnswerChange}
-                            showError={hasError}
+                            heldBy={missing ? heldBy[questionKey] : null}
                             feedbackStatus={feedbackStatus}
                             feedback={feedback}
                             feedbackUsed={feedbackUsed}
@@ -395,11 +395,12 @@ export const LessonViewBody = ({
                             rating={rating}
                             readOnly={readOnly}
                             onGetFeedback={handleGetFeedback}
-                            onSubmitRating={onSubmitRating}
+                            onSubmitRating={handleSubmitRating}
                             onRevise={onRevise}
                             headingRef={setFeedbackHeadingRef}
                             readingStatusRef={setReadingStatusRef}
                             textareaRef={setTextareaRef}
+                            ratingRef={setRatingRef}
                         >
                             {children}
                         </QuestionBlock>
@@ -420,24 +421,6 @@ export const LessonViewBody = ({
                             Check your connection, then choose Save and exit again.
                         </SectionMessage>
                     ) : null}
-
-                    {isNextBlockedByFeedback && (
-                        <VisuallyHidden id={nextReasonId}>
-                            Rate the AI feedback on this answer
-                        </VisuallyHidden>
-                    )}
-
-                    <Popup
-                        anchor={nextButtonRef}
-                        open={isNextBlockedByFeedback}
-                        triggerType="manual"
-                        placement="top"
-                        title="Before you go on"
-                    >
-                        <ul style={{ margin: 0, paddingInlineStart: 'var(--inline-lg)' }}>
-                            <li>Rate the AI feedback on this answer</li>
-                        </ul>
-                    </Popup>
                 </div>
             </StepStage>
         </FlowShell>
@@ -455,6 +438,8 @@ LessonViewBody.propTypes = {
             text: PropTypes.string,
             done: PropTypes.bool,
             disabled: PropTypes.bool,
+            /** Why the section is off, in its row's tooltip. */
+            disabledText: PropTypes.string,
         })),
         currentSectionId: PropTypes.string,
     }).isRequired,
@@ -503,9 +488,9 @@ LessonViewBody.propTypes = {
     feedbackMax: PropTypes.number,
     /** Selected or submitted rating value. */
     rating: PropTypes.oneOfType([PropTypes.string, PropTypes.object]),
-    /** When true, hides Save and exit, the Saved indicator, feedback rating blockers, and interactive question controls. */
+    /** When true, hides Save and exit, the Saved indicator and interactive question controls. */
     readOnly: PropTypes.bool,
-    /** Minimum words required for an answer to be valid and allow Next. */
+    /** The fewest words an answer needs before Get feedback or Next takes it. */
     minAnswerWords: PropTypes.number,
     /** Extension slot for future feedback states under the question. */
     children: PropTypes.node,
@@ -519,7 +504,7 @@ LessonViewBody.propTypes = {
     onRevise: PropTypes.func,
     /** Handler called when the Back button is pressed. */
     onBack: PropTypes.func,
-    /** Handler called when the Next button is pressed. */
+    /** Handler called when Next is pressed with nothing missing. Pressed too soon, Next goes to what is missing instead. */
     onNext: PropTypes.func,
     /** Handler called when Save and exit is pressed. Required unless readOnly. */
     onSaveAndExit: PropTypes.func,
@@ -541,6 +526,8 @@ LessonViewBody.propTypes = {
  * at reading width with the lesson title, section meta, section heading,
  * scenario with student chat, question with TextArea / locked answer, feedback
  * block, and the footer group with Save and exit, Saved status, Back and Next.
+ * Next stays pressable: with an answer, a choice or a rating missing, it goes
+ * there and says so in place.
  */
 const LessonView = (props) => (
     <LessonViewBody {...props} hasOwnFrame={true} />

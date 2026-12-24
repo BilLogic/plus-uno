@@ -125,6 +125,12 @@ export async function openSessions(canvasElement) {
     expect(within(nav).getByRole('button', { name: 'Sessions' })).toHaveAttribute('aria-current', 'page');
 }
 
+/** Today's schedule on Home: what Next 5 days says of each day, by its label. */
+export const homeDays = (canvasElement) => Object.fromEntries(
+    within(within(canvasElement).getByTestId('next-5-days')).getAllByRole('group')
+        .map((tile) => tile.getAttribute('aria-label').split(': '))
+);
+
 /**
  * Walk tutor: complete journey from Log in to Log out.
  */

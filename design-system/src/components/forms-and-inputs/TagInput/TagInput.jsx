@@ -1008,6 +1008,7 @@ const TagInput = ({
             <FieldCaption messageId={messageId} message={message} tone={tone} />
             {menuOption && listOpen && (
                 <AnchoredListboxSurface
+                    agentName={`Options for ${textOf(menuOption)}`}
                     open
                     anchorRef={moreRef}
                     align="right"

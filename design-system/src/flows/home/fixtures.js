@@ -104,7 +104,6 @@ export const INBOX_ITEMS_TUTOR = [
         kind: 'person',
         name: 'Sam R.',
         initials: 'SR',
-        color: 'purple',
         title: 'Sam R. assigned a lesson: Asking Questions to Guide Thinking',
         meta: 'Lessons · Tue Nov 17',
         area: 'lessons',
@@ -130,7 +129,6 @@ export const INBOX_ITEMS_LEAD = [
         kind: 'person',
         name: 'Leah Park',
         initials: 'LP',
-        color: 'magenta',
         title: "Leah Park took Nina Becker's fill-in, Ms. Whitaker 3:30 PM",
         meta: 'Fill-ins · 11:40 AM',
         area: 'sessions',
@@ -142,7 +140,6 @@ export const INBOX_ITEMS_LEAD = [
         kind: 'person',
         name: 'Nina Becker',
         initials: 'NB',
-        color: 'yellow',
         title: 'Nina Becker called off your 3:30 PM with Ms. Whitaker',
         meta: 'Sessions · 9:05 AM',
         area: 'sessions',
@@ -154,7 +151,6 @@ export const INBOX_ITEMS_LEAD = [
         kind: 'person',
         name: 'Hannah Brown',
         initials: 'HB',
-        color: 'blue',
         title: 'Hannah Brown joins your Thursday session with Ms. Whitaker',
         meta: 'Sessions · 2:10 PM',
         area: 'sessions',
@@ -170,7 +166,6 @@ export const INBOX_ITEMS_SUPERVISOR = [
         kind: 'person',
         name: 'Ben Carter',
         initials: 'BC',
-        color: 'gray',
         title: 'Ben Carter called off Fri 9:10 AM, 20 hours before: approved automatically',
         meta: 'Call-offs · nothing to decide · 1:02 PM',
         area: 'admin-sessions',
@@ -182,7 +177,6 @@ export const INBOX_ITEMS_SUPERVISOR = [
         kind: 'person',
         name: 'Nina Becker',
         initials: 'NB',
-        color: 'yellow',
         title: 'Nina Becker called off Thu 3:30 PM at Lincoln, 6 hours before',
         meta: 'Call-offs · 9:05 AM',
         area: 'admin-sessions',
@@ -194,7 +188,6 @@ export const INBOX_ITEMS_SUPERVISOR = [
         kind: 'person',
         name: 'Amelia Blue',
         initials: 'AB',
-        color: 'blue',
         title: 'Amelia Blue called off Thu 2:10 PM at Garfield, 6 hours before',
         meta: 'Call-offs · 7:40 AM',
         area: 'admin-sessions',
@@ -216,7 +209,6 @@ export const INBOX_ITEMS_SUPERVISOR = [
         kind: 'person',
         name: 'Maya R.',
         initials: 'MR',
-        color: 'purple',
         title: 'Maya R. added Mateo Ruiz to Lincoln Tue 3:30 PM',
         meta: 'Students · missing grade and group · Tue',
         area: 'admin-students',
@@ -228,7 +220,6 @@ export const INBOX_ITEMS_SUPERVISOR = [
         kind: 'person',
         name: 'Hannah Brown',
         initials: 'HB',
-        color: 'blue',
         title: 'Hannah Brown called off Tue Dec 1, 14 days ahead: approved',
         meta: 'Call-offs · nothing to decide · Tue',
         area: 'admin-sessions',
@@ -293,9 +284,9 @@ export const DEFAULT_NEXT_DAYS = [
 /** As of timestamp for Next 5 days when sessions fail to load: as drawn on the board. */
 export const DEFAULT_AS_OF = 'As of 2:40 PM';
 
-/** Default session fixture: Lincoln Middle, Ms. Whitaker, 3:30 to 4:30. */
+/** Default session fixture: Lincoln Middle, Ms. Whitaker, 3:30 to 4:30. A session's id is its row's in the Schedule. */
 export const HOME_SESSION_DEFAULT = {
-    id: 'lincoln-middle-thu-nov-19',
+    id: 'lincoln-middle-whitaker-nov-19',
     school: 'Lincoln Middle',
     teacher: 'Ms. Whitaker',
     date: '2026-11-19',
@@ -306,9 +297,9 @@ export const HOME_SESSION_DEFAULT = {
     days: DEFAULT_NEXT_DAYS,
 };
 
-/** Two sessions today fixture: Alvarez at 1:40, Whitaker at 3:30. */
+/** Two sessions today fixture at 2:55: Alvarez at 1:40 is over, Whitaker at 3:30 is left. */
 export const HOME_SESSION_TWO_SESSIONS = {
-    id: 'lincoln-middle-thu-nov-19-two',
+    id: 'lincoln-middle-whitaker-nov-19',
     school: 'Lincoln Middle',
     teacher: 'Ms. Whitaker',
     date: '2026-11-19',
@@ -317,11 +308,11 @@ export const HOME_SESSION_TWO_SESSIONS = {
     startTime: '15:30',
     endTime: '16:30',
     sessions: [
-        { id: 'alvarez', teacher: 'Alvarez', startTime: '13:40', endTime: '14:40', time: '1:40–2:40 PM' },
-        { id: 'whitaker', teacher: 'Ms. Whitaker', startTime: '15:30', endTime: '16:30', time: '3:30–4:30 PM', isSelected: true },
+        { id: 'lincoln-middle-alvarez-nov-19', teacher: 'Alvarez', startTime: '13:40', endTime: '14:40', time: '1:40–2:40 PM' },
+        { id: 'lincoln-middle-whitaker-nov-19', teacher: 'Ms. Whitaker', startTime: '15:30', endTime: '16:30', time: '3:30–4:30 PM' },
     ],
     days: [
-        { day: 'Thu 19', time: '1:40 PM +1', status: 'Today', isToday: true },
+        { day: 'Thu 19', time: '3:30 PM', status: 'Today', isToday: true },
         { day: 'Fri 20', time: '2:15 PM', status: 'Canceled', isCanceled: true },
         { day: 'Mon 23', time: '1:45 PM', status: 'Okafor' },
         { day: 'Tue 24', time: '3:30 PM', status: 'Whitaker' },
@@ -331,7 +322,7 @@ export const HOME_SESSION_TWO_SESSIONS = {
 
 /** Free day fixture: next session on Monday, Nov 23. */
 export const HOME_SESSION_FREE_DAY = {
-    id: 'westview-mon-nov-23',
+    id: 'westview-k-8-okafor-nov-23',
     school: 'Westview K-8',
     teacher: 'Mr. Okafor',
     date: '2026-11-23',
@@ -352,7 +343,7 @@ export const HOME_SESSION_FREE_DAY = {
 
 /** Today canceled fixture: next session Friday, Nov 20. */
 export const HOME_SESSION_TODAY_CANCELED = {
-    id: 'westview-fri-nov-20',
+    id: 'westview-k-8-okafor-nov-20',
     school: 'Westview K-8',
     teacher: 'Mr. Okafor',
     date: '2026-11-20',
@@ -696,7 +687,6 @@ export const DEFAULT_STUDENTS = [
         id: 'kw',
         initials: 'KW',
         name: 'Kiera Wintervale',
-        color: 'blue',
         note: 'Warming up. Asked for a hint herself.',
         minutesDone: 35,
         minutesGoal: 60,
@@ -707,7 +697,6 @@ export const DEFAULT_STUDENTS = [
         id: 'be',
         initials: 'BE',
         name: 'Baxter Ellington',
-        color: 'green',
         note: 'Ready for a harder ratios set.',
         minutesDone: 55,
         minutesGoal: 60,
@@ -718,7 +707,6 @@ export const DEFAULT_STUDENTS = [
         id: 'mt',
         initials: 'MT',
         name: 'Milo Thorne',
-        color: 'purple',
         note: 'Start with one worked example.',
         minutesDone: 25,
         minutesGoal: 60,
@@ -729,7 +717,6 @@ export const DEFAULT_STUDENTS = [
         id: 'nh',
         initials: 'NH',
         name: 'Noor Haddad',
-        color: 'yellow',
         note: 'Working on unlike denominators.',
         minutesDone: 40,
         minutesGoal: 60,
@@ -753,7 +740,6 @@ export const HOME_NOTICES = {
     filltaken: {
         id: 'filltaken',
         appearance: 'success',
-        icon: 'circle-check',
         title: 'Wed Nov 25, 10:00–11:00 AM',
         description: 'Fill-in taken · Roosevelt Middle',
         actionText: 'See in Sessions',
@@ -954,7 +940,7 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         detail: 'Called off 7:40 AM · Kofi Mensah can lead · 0 unexcused late call-offs this term',
         due: 'Due 2:10 PM',
         dueAppearance: 'warning',
-        avatar: { initials: 'AB', name: 'Amelia Blue', color: 'blue' },
+        avatar: { initials: 'AB', name: 'Amelia Blue' },
         actions: [
             { label: 'Excuse', value: 'excuse' },
             { label: 'Unexcused', value: 'unexcused' },
@@ -982,7 +968,7 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         detail: 'Ms. Whitaker · called off 9:05 AM · Leah Park fills in · 1 unexcused late call-off this term',
         due: 'Due 3:30 PM',
         dueAppearance: 'warning',
-        avatar: { initials: 'NB', name: 'Nina Becker', color: 'purple' },
+        avatar: { initials: 'NB', name: 'Nina Becker' },
         actions: [
             { label: 'Excuse', value: 'excuse' },
             { label: 'Unexcused', value: 'unexcused' },
@@ -997,7 +983,7 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         detail: 'From Nov 27 · 5 of 6 seats if approved',
         due: 'Before Nov 26',
         dueAppearance: 'neutral',
-        avatar: { initials: 'DA', name: 'Diego Alvarez', color: 'green' },
+        avatar: { initials: 'DA', name: 'Diego Alvarez' },
         actions: [
             { label: 'Approve', value: 'approve' },
             { label: 'Decline', value: 'decline' },
@@ -1249,7 +1235,6 @@ export const LEAD_STUDENTS = [
         id: 'ro',
         initials: 'RO',
         name: 'Rio Okoye',
-        color: 'blue',
         note: 'Give one first step.',
         minutesDone: 10,
         minutesGoal: 60,
@@ -1260,7 +1245,6 @@ export const LEAD_STUDENTS = [
         id: 'ta',
         initials: 'TA',
         name: 'Tariq Aziz',
-        color: 'purple',
         note: 'Works fast, skips checking.',
         minutesDone: 15,
         minutesGoal: 60,
@@ -1271,7 +1255,6 @@ export const LEAD_STUDENTS = [
         id: 'mt',
         initials: 'MT',
         name: 'Milo Thorne',
-        color: 'purple',
         note: 'Start with a worked example.',
         minutesDone: 25,
         minutesGoal: 60,
@@ -1282,7 +1265,6 @@ export const LEAD_STUDENTS = [
         id: 'nh',
         initials: 'NH',
         name: 'Noor Haddad',
-        color: 'yellow',
         note: 'Working on unlike denominators.',
         minutesDone: 40,
         minutesGoal: 60,
@@ -1337,14 +1319,12 @@ export const LEAD_TUTOR_ROSTER = {
             initials: 'LP',
             name: 'Leah Park',
             isFillIn: true,
-            color: 'magenta',
         },
         {
             id: 'hannah-brown',
             initials: 'HB',
             name: 'Hannah Brown',
             isFillIn: false,
-            color: 'blue',
         },
     ],
 };

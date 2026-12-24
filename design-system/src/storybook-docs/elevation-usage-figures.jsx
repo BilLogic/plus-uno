@@ -540,7 +540,7 @@ const COLOR_TOKENS = [
     { token: '--ds-surface-sunken', usedBy: 'Frame; Sunken cards, empty box' },
     { token: '--ds-surface', usedBy: 'Page · Default' },
     { token: '--ds-surface-raised', usedBy: 'Page · Raised; in dark it takes the page tone' },
-    { token: '--ds-surface-overlay', usedBy: 'Layer 3; the solid fallback for overlay material' },
+    { token: '--ds-surface-overlay', usedBy: 'Layers 3 and 4; the solid fallback for material' },
 ];
 
 const toHex = (value) => {

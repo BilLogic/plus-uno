@@ -11,27 +11,27 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
 
 ## Steps
 
-1. Choose Resume or Start on Lessons to open the lesson.
+1. Choose Resume or Start on Lessons to open the lesson. A lesson left partway opens where you left it, with your answers, feedback and finished sections kept.
    - **Screen:** Training/Lessons/Overview
    - **State:** `Lessons`
    - **Parts:** none
 
-2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question).
+2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). Next, chosen before there is an answer, goes to the answer and says there what is missing. In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.
    - **Screen:** Training/Lessons/Detail
    - **State:** `Lesson`
    - **Parts:** none
 
-3. While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled.
+3. While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled. You can go to another section: the feedback is there when you come back. If you leave the lesson and open it again before the feedback comes, your answer is ready to edit and nothing was used.
    - **Screen:** Training/Lessons/Detail
    - **State:** `ReadingTheAnswer`
    - **Parts:** none
 
-4. When AI feedback arrives (What you did well, Try next time, and For example), pick a rating to unlock Next.
+4. When AI feedback arrives (What you did well, Try next time, and For example), pick a rating. Next, chosen before that, goes to the rating and asks for it there.
    - **Screen:** Training/Lessons/Detail
    - **State:** `FeedbackToRate`
    - **Parts:** none
 
-5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed.
+5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on.
    - **Screen:** Training/Lessons/Detail
    - **State:** `RatingSubmitted`
    - **Parts:** none

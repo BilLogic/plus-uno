@@ -16,10 +16,19 @@ export const reflectedStudents = (flowAnswers = {}, session) => {
 };
 
 /** Whether a student's supervisor concern answer, `{ choices, description }`, raises a concern: some choice, and not "No". */
-const raisesConcern = (answer) => {
+export const raisesConcern = (answer) => {
     const choices = answer?.choices ?? [];
     return choices.length > 0 && !choices.includes('No');
 };
+
+/**
+ * A closed escalation, as the one tag on its session's row tells it in Sessions
+ * and in Reflections: that it closed, then what the supervisor did.
+ *
+ * @param {string} note the supervisor's closing note, with their name
+ * @returns {string}
+ */
+export const closedEscalationTip = (note) => `Escalation closed. ${note}`;
 
 /**
  * What the submitted reflection sent on to the supervisor, as the sentences
