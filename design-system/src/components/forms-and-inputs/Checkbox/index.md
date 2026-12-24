@@ -64,7 +64,7 @@ Don't: All caps with a period.
 
 ### Keep each label to one line. {#keep-each-label-to-one-line}
 
-A short label sits level with the box. A long one wraps, and the box centers on the whole label, away from its first line.
+A checkbox lines up with the first line of its label, however many lines follow. Keep each label short so a list of choices is easy to scan.
 
 Do: One short line.
 Don't: A label that wraps into a paragraph.
@@ -104,7 +104,7 @@ The underlying value is still checked or unchecked. Clicking a mixed box resolve
 
 ### Let a `Checkbox` label longer than its line wrap. {#let-a-checkbox-label-longer-than-its-line-wrap}
 
-The box keeps its size, centered beside the lines, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The box keeps its size, level with the first line of the label, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
@@ -213,7 +213,7 @@ Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--checkbox-control-size` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--plus-choice-indent` · `--radius-control-md` · `--stack-lg` · `--stack-sm` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--checkbox-control-size` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--plus-choice-indent` · `--radius-control-md` · `--stack-lg` · `--stack-sm` · `--type-line-height-125` · `--type-weight-medium`
 
 From `design-system/src/components/forms-and-inputs/Checkbox/Checkbox.scss`. Override these through the token layer, never with a literal.
 

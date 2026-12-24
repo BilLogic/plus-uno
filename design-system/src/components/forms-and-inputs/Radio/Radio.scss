@@ -29,6 +29,20 @@
     min-height: var(--control-sm);
 }
 
+// The control lines up with the label's first line, however many lines follow.
+// A grid centers the pair in the 24 row, so a one-line choice stays where it was. A control with no label (a grid or table cell) is left alone.
+.plus-form-radio-wrapper:where(:not(.plus-choice-soft, .plus-choice-tile)) > .plus-form-radio-row:has(> .plus-form-radio-label) {
+    display: grid;
+    grid-auto-flow: column;
+    align-content: center;
+    align-items: start;
+    justify-content: start;
+
+    > .plus-form-radio {
+        margin-block-start: calc((var(--type-line-height-125) - var(--radio-control-size)) / 2);
+    }
+}
+
 .plus-form-radio {
     @include choice-mark-control(circle, $ink: ' .plus-form-radio-indicator');
     display: block;

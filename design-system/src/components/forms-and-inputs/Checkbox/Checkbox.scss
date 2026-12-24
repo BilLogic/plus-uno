@@ -26,6 +26,20 @@
     min-height: var(--control-sm);
 }
 
+// The control lines up with the label's first line, however many lines follow.
+// A grid centers the pair in the 24 row, so a one-line choice stays where it was. A control with no label (a grid or table cell) is left alone.
+.plus-form-checkbox-wrapper:where(:not(.plus-choice-soft, .plus-choice-tile)) > .plus-form-checkbox-row:has(> .plus-form-checkbox-label) {
+    display: grid;
+    grid-auto-flow: column;
+    align-content: center;
+    align-items: start;
+    justify-content: start;
+
+    > .plus-form-checkbox {
+        margin-block-start: calc((var(--type-line-height-125) - var(--checkbox-control-size)) / 2);
+    }
+}
+
 .plus-form-checkbox {
     @include choice-mark-control(box, $ink: ' .plus-form-checkbox-indicator', $mixed: '[data-indeterminate]');
     display: block;

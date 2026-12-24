@@ -3710,6 +3710,7 @@
         "--radius-control-md",
         "--stack-lg",
         "--stack-sm",
+        "--type-line-height-125",
         "--type-weight-medium"
       ],
       "behavior": {
@@ -15338,6 +15339,7 @@
         "--radio-control-size",
         "--radius-control-md",
         "--stack-sm",
+        "--type-line-height-125",
         "--type-weight-medium"
       ],
       "behavior": {
