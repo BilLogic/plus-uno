@@ -4117,9 +4117,12 @@
         "DisabledScrolls",
         "RadioChoicesClearOfRowLabels",
         "CheckboxChoicesClearOfRowLabels",
+        "WideRowLabelLeavesRoom",
+        "NarrowGridLeavesRoom",
         "RowLabelsStayWhileChoicesScroll",
         "FittingGridIsUntouched",
-        "DisabledKeepsRowLabels"
+        "DisabledKeepsRowLabels",
+        "RowLabelsStayUnderThePage"
       ],
       "tokens": [
         "--body-default",

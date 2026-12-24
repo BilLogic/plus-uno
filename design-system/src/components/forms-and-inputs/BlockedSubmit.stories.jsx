@@ -13,7 +13,7 @@ import { SUBMITTED_REFLECTION_ANSWERS } from '@/flows/toolkit/reflection/Reflect
 import ReportFlow from '@/flows/toolkit/report/ReportFlow.jsx';
 import NoShowFlow from '@/flows/toolkit/no-show/NoShowFlow.jsx';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
-import { inTestRunner, pressKey, readFocused, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, pressAt, pressKey, readFocused, tapAt, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
  * What a blocked submit does in every place a form lives (`useBlockedSubmit`):
@@ -314,6 +314,80 @@ export const MotionGlides = {
         await withTestViewport(375, 667, () => watchScroll(false));
     },
 };
+
+const SKILLS = ['Listens', 'Asks', 'Explains'].map((label) => ({ id: label, label }));
+const HOW_OFTEN = ['Never', 'Rarely', 'Sometimes', 'Often', 'Always'].map((label) => ({ id: label, label }));
+
+/** A grid of choices wider than a phone, a screen above Send. */
+const GridForm = () => {
+    const form = useRef(null);
+    const { showFirstField } = useBlockedSubmit(form);
+    const [tried, setTried] = useState(false);
+    return (
+        <div ref={form} style={{ ...stack, padding: 'var(--page-pad)' }}>
+            <Fieldset legend="How it went" error={tried ? MESSAGE : undefined}>
+                <ChoiceGrid aria-label="How it went" rows={SKILLS} columns={HOW_OFTEN} value={{ Listens: 'Often' }} onValueChange={() => {}} />
+            </Fieldset>
+            {LONG.map((label) => <TextField key={label} label={label} defaultValue="Answered" />)}
+            <Send onClick={() => { setTried(true); showFirstField(); }} />
+        </div>
+    );
+};
+
+/**
+ * The grid scrolled to its last column, then Send: the first choice of the row
+ * left blank comes out from under its row label. Focus itself moves nothing;
+ * the one scroll that shows the field does, on its spring or at once.
+ */
+const gridFromItsEnd = (submit, { reduced = false } = {}) => ({
+    decorators: reduced ? [withReducedMotion] : [],
+    render: () => <GridForm />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        await withTestViewport(375, 667, async () => {
+            const choice = within(canvasElement).getByRole('radio', { name: 'Asks Never' });
+            const grid = canvasElement.querySelector('.plus-choice-grid-wrapper');
+            sendButton().scrollIntoView({ block: 'end', behavior: 'instant' });
+            grid.scrollLeft = grid.scrollWidth;
+            await settle(choice);
+            const place = () => [choice.getBoundingClientRect().top, grid.scrollLeft].map(Math.round);
+            await expect(grid.scrollLeft, 'the grid is at its last column').toBeGreaterThan(50);
+            let atFocus = null;
+            let wasGliding = false;
+            let isWatching = true;
+            const watch = () => {
+                wasGliding ||= Boolean(document.querySelector('[data-scroll-phase="scrolling"]'));
+                if (isWatching) requestAnimationFrame(watch);
+            };
+            // The message makes room for itself first, so the place is read on each side of the focus alone.
+            choice.focus = (options) => {
+                const before = place();
+                HTMLElement.prototype.focus.call(choice, options);
+                atFocus ??= { before, after: place() };
+            };
+            watch();
+            await submit();
+            await waitFor(() => expect(choice).toHaveFocus());
+            await settle(choice);
+            isWatching = false;
+            delete choice.focus;
+            await expect(atFocus.after, 'focus itself scrolls nothing').toEqual(atFocus.before);
+            await expect(wasGliding, 'on the spring of a scroll to a spot').toBe(!reduced);
+            await expectSeen(choice, 'the choice');
+            const label = choice.closest('tr').querySelector('.plus-choice-grid-row-label').getBoundingClientRect();
+            await expect(choice.getBoundingClientRect().left, 'clear of its row label').toBeGreaterThan(label.right);
+            await expectSeen(within(canvasElement).getByText(MESSAGE), 'the message');
+        });
+    },
+});
+const atSend = (act) => () => {
+    const rect = sendButton().getBoundingClientRect();
+    return act(rect.left + rect.width / 2, rect.top + rect.height / 2);
+};
+export const GridFromItsEndByMouse = gridFromItsEnd(atSend(pressAt));
+export const GridFromItsEndByTouch = gridFromItsEnd(atSend(tapAt));
+export const GridFromItsEndByKeyboard = gridFromItsEnd(() => press(sendButton()));
+export const GridFromItsEndReducedMotion = gridFromItsEnd(() => press(sendButton()), { reduced: true });
 
 /** A person who scrolls while the page does is left alone: `move` goes up, away from the field, and the page stays there. */
 const yields = (move) => ({

@@ -131,6 +131,13 @@ const windowOf = ({ el, isPage }) => {
     return { top, bottom: top + el.clientHeight, left, right: left + el.clientWidth };
 };
 
+/** Where a box shows a control across: inside its `scroll-padding`, which keeps a control clear of what stays at its edges. */
+const acrossOf = (el, { left, right }) => {
+    const { scrollPaddingLeft, scrollPaddingRight } = el.ownerDocument.defaultView.getComputedStyle(el);
+    const size = (value) => (parseFloat(value) || 0) * (value?.endsWith('%') ? (right - left) / 100 : 1);
+    return [left + size(scrollPaddingLeft), right - size(scrollPaddingRight)];
+};
+
 /** Moves an edge past whatever is pinned over it: a header or footer that stays put while the rest scrolls. */
 const clearEdge = (element, box, x, isTop) => {
     const doc = element.ownerDocument;
@@ -168,8 +175,9 @@ const bringIntoView = (root, element, { groups, across, scroll }) => {
             ? limit(el.scrollTop, distance(range.top - shift, range.bottom - shift, low, high), el.scrollHeight - el.clientHeight)
             : el.scrollTop;
         // Sideways, only the control has to show, as in a wide grid of choices: its start, when it is wider than the box.
+        const [near, far] = acrossOf(el, box);
         const left = across && scroller.across && groups
-            ? limit(el.scrollLeft, distance(rect.left, Math.min(rect.right, rect.left + box.right - box.left), box.left, box.right), el.scrollWidth - el.clientWidth)
+            ? limit(el.scrollLeft, distance(rect.left, Math.min(rect.right, rect.left + far - near), near, far), el.scrollWidth - el.clientWidth)
             : el.scrollLeft;
         if (Math.abs(top - el.scrollTop) < 1 && Math.abs(left - el.scrollLeft) < 1) continue;
         shift += top - el.scrollTop;

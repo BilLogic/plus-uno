@@ -577,12 +577,17 @@ const expectChoiceClear = async (wrapper, control, where) => {
     const fade = px(getComputedStyle(wrapper.querySelector('.plus-choice-grid-row-label'), '::after').width) || 0;
     const box = control.getBoundingClientRect();
     const area = wrapper.getBoundingClientRect();
-    const label = control.closest('tr').querySelector('.plus-choice-grid-row-label').getBoundingClientRect();
-    const startFade = wrapper.scrollLeft > 1 ? fade : 0;
+    const labelCell = control.closest('tr').querySelector('.plus-choice-grid-row-label');
+    const label = labelCell.getBoundingClientRect();
+    const stays = getComputedStyle(labelCell).position === 'sticky';
+    // Labels that scroll away with the choices cover none of them.
+    const start = stays ? label.right + (wrapper.scrollLeft > 1 ? fade : 0) : area.left;
     const endFade = wrapper.hasAttribute('data-overflow-end') ? tokenLength(wrapper, '--inline-3xl') : 0;
-    await expect(label.left, `${where}: the row label is at the start edge`).toBeCloseTo(area.left, 0);
-    await expect(box.left - ring, `${where}: clear of the label`).toBeGreaterThanOrEqual(label.right + startFade - 0.5);
+    if (stays) await expect(label.left, `${where}: the row label is at the start edge`).toBeCloseTo(area.left, 0);
+    await expect(box.left - ring, `${where}: clear of the label`).toBeGreaterThanOrEqual(start - 0.5);
     await expect(box.right + ring, `${where}: clear of the end`).toBeLessThanOrEqual(area.right - endFade + 0.5);
+    const onTop = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    await expect(control.contains(onTop), `${where}: a pointer reaches it, not ${onTop?.className}`).toBe(true);
 };
 
 // Every choice by real keys, forward and back.
@@ -622,11 +627,13 @@ const walkScrollingWidths = async (canvasElement, type) => {
     if (!await pressKey('Shift')) return;
     const frame = canvasElement.firstElementChild;
     const wrapper = canvasElement.querySelector('.plus-choice-grid-wrapper');
+    const label = wrapper.querySelector('.plus-choice-grid-row-label');
     frame.style.width = '240px';
     await frames();
     for (const width of [240, 343, wrapper.scrollWidth - 1]) {
         frame.style.width = `${width}px`;
         await frames();
+        await expect(getComputedStyle(label).position, `${width}px: the row labels stay`).toBe('sticky');
         // Tab starts just before the first choice.
         wrapper.setAttribute('tabindex', '-1');
         wrapper.focus({ preventScroll: true });
@@ -655,6 +662,39 @@ export const RadioChoicesClearOfRowLabels = scrollingGrid('radio');
 /** The same for checkboxes, each a tab stop, forward and back. */
 export const CheckboxChoicesClearOfRowLabels = scrollingGrid('checkbox');
 
+/** Row labels that leave no room for a choice beside them scroll away with the choices, so every choice can be seen and pressed. */
+const noRoomBesideLabels = (rows, widths) => ({
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ width: '343px' /* demo frame */ }}>
+            <ChoiceGrid id={`cg-no-room-${widths[0]}`} type="checkbox" rows={rows} columns={columns} value={{}} onValueChange={() => {}} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        if (!await pressKey('Shift')) return;
+        const frame = canvasElement.firstElementChild;
+        const wrapper = canvasElement.querySelector('.plus-choice-grid-wrapper');
+        for (const width of widths) {
+            frame.style.width = `${width}px`;
+            await frames();
+            wrapper.setAttribute('tabindex', '-1');
+            wrapper.focus({ preventScroll: true });
+            await walk(wrapper, 'checkbox', rows.length, columns.length, width);
+            wrapper.removeAttribute('tabindex');
+            document.activeElement.blur();
+        }
+    },
+});
+
+/** A row label of the caller's own that is as wide as the grid. */
+export const WideRowLabelLeavesRoom = noRoomBesideLabels(
+    [{ id: 'row-1', label: <div style={{ width: '340px' /* wider than the frame leaves room for */ }}>{LONG_TOPIC}</div> }],
+    [343],
+);
+
+/** A grid narrower than its labels, both fades and a choice, as a phone's is at 200% zoom, and each width on the way there. */
+export const NarrowGridLeavesRoom = noRoomBesideLabels(longRows.slice(0, 1), [156, 188, 200, 204, 208, 212, 216]);
+
 /** Scrolled: the row labels stay, the choices fade out beside them, and a press beside a label reaches the choice. */
 export const RowLabelsStayWhileChoicesScroll = {
     parameters: { docs: { disable: true } },
@@ -679,7 +719,7 @@ export const RowLabelsStayWhileChoicesScroll = {
             // It lies over the choices that went under it, the header row included.
             await expect(document.elementFromPoint(box.right - 2, box.top + box.height / 2).closest('th, td')).toBe(cell);
         }
-        await expect(getComputedStyle(wrapper).borderTopLeftRadius, 'the corners stay round').toBe('12px');
+        await expect(getComputedStyle(wrapper).borderTopLeftRadius, 'the corners stay round').toBe(`${tokenLength(wrapper, '--table-radius')}px`);
         wrapper.scrollLeft = 0;
         await frames();
         await expect(getComputedStyle(cells[1], '::after').content, 'nothing lies under it yet').toBe('none');
@@ -735,7 +775,7 @@ export const DisabledKeepsRowLabels = {
         const wrapper = canvasElement.querySelector('.plus-choice-grid-wrapper');
         await frames();
         wrapper.focus({ focusVisible: true });
-        await pressKey('ArrowRight');
+        if (!await pressKey('ArrowRight')) return;
         await waitFor(() => expect(wrapper.scrollLeft).toBeGreaterThan(0));
         const label = wrapper.querySelector('.plus-choice-grid-row-label');
         const area = wrapper.getBoundingClientRect();
@@ -746,5 +786,25 @@ export const DisabledKeepsRowLabels = {
         for (const [x, y] of [[area.left + 1, corner.top + corner.height / 2], [area.left + 20, area.top + 1], [area.left + 20, last.bottom - 1]]) {
             await expect(cells, `nothing covers the ring at ${x}, ${y}`).not.toContain(document.elementFromPoint(x, y).closest('td, th'));
         }
+    },
+};
+
+/** Scrolled to the end, where no fade contains them: the labels stay under what a page draws over the grid. */
+export const RowLabelsStayUnderThePage = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ position: 'relative', width: '343px' /* demo frame */ }}>
+            <ChoiceGrid id="cg-under-page" type="radio" rows={interactiveRows} columns={columns} value={{}} onValueChange={() => {}} />
+            <div data-cover style={{ position: 'absolute', inset: 0 }} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const wrapper = canvasElement.querySelector('.plus-choice-grid-wrapper');
+        wrapper.scrollLeft = wrapper.scrollWidth;
+        await waitFor(() => expect(wrapper).not.toHaveAttribute('data-overflow-end'));
+        const label = wrapper.querySelector('.plus-choice-grid-row-label');
+        await expect(getComputedStyle(label).position).toBe('sticky');
+        const box = label.getBoundingClientRect();
+        await expect(document.elementFromPoint(box.left + 4, box.top + box.height / 2)).toHaveAttribute('data-cover');
     },
 };

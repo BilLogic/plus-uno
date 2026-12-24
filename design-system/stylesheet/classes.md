@@ -43,7 +43,7 @@ and markup come from the component's source and docs
 | `ChangeTag` | `.plus-change-tag` | `--danger` `--neutral` `--success` | `__comparison` `__tag` `__value` `__value--entering` `__visual` |
 | `Checkbox` | `.plus-form-checkbox` |  | `-indicator` `-invalid` `-label` `-row` `-wrapper` |
 | `CheckboxGroup` | `.plus-checkbox-group-item` |  |  |
-| `ChoiceGrid` | `.plus-choice-grid-row` |  | `-header` `-label` `-text` |
+| `ChoiceGrid` | `.plus-choice-grid-cell` |  |  |
 | `CloseButton` | `.plus-close-btn` | `--inverse` |  |
 | `Code` | `.plus-code` |  |  |
 | `CodeBlock` | `.plus-code-block` | `--wrap` | `__line` `__marker` `__number` `__text` |
