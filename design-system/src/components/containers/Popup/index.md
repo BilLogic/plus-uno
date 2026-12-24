@@ -82,6 +82,8 @@ Popup reads these motion tokens and no literal duration or curve.
 
 A trigger at the start of a bar, such as the view picker under page tabs, gets a layer aligned to its start edge; a trigger at the end, such as Filter or More, gets one aligned to its end edge. So it grows into the page and stays on it. It flips above when there is no room below and stays `--popup-gap-screen` from the screen edge.
 
+A layer is never taller than the room beside its trigger. On a short screen, such as at 200% zoom or on a phone on its side, it scrolls instead.
+
 Do: More sits at the end of the bar, so its menu aligns to its end edge and grows into the page.
 Don't: An end trigger with a start-aligned menu: it runs off the edge of the page.
 
@@ -333,7 +335,7 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | `--popup-min-width`, `--popup-max-width` | 160, 320 | The auto range. |
 | `--popup-offset`, `--popup-gap-screen` | 4, 8 | Below the trigger; from the screen edge. |
 | `--popup-pad`, `--popup-radius` | 16, 12 | The layer's pad and its corner radius (12, `--popup-radius`). |
-| `--dropdown-menu-max-height` | 320 | A menu's rows scroll past this height. |
+| `--dropdown-menu-max-height` | 320 | A menu's rows scroll past this height, or sooner when the screen has less room. |
 | `--ds-surface-overlay`, `--ds-shadow-overlay` | pair | The layer's fill and its one edge, the shadow's ring. |
 
 ## Content guidelines

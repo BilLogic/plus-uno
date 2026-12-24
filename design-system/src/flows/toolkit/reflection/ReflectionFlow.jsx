@@ -13,6 +13,8 @@ import {
     useBlockedSubmit,
 } from '@/components';
 
+import { isTypedIn } from '@/lib/personBusy.js';
+
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
@@ -36,6 +38,17 @@ const startAnswers = (session, given = {}) => Object.fromEntries(
 
 const indexOfStep = (id) => REFLECTION_STEPS.findIndex((step) => step.id === id);
 
+/** What Submit sends: every step's answers without the ones that no longer show. */
+const sentAnswers = (answers, session) => Object.fromEntries(REFLECTION_STEPS.map((step) => [
+    step.id,
+    step.sent?.(answers[step.id], { session, flowAnswers: answers }) ?? answers[step.id],
+]));
+
+/** Holds back an agent's change of step while the tutor is typing: the field would go, and their words with it. */
+const refuseWhileTyping = () => {
+    if (isTypedIn(document.activeElement)) throw new Error('The person is typing on this step. Change step once they have finished.');
+};
+
 /**
  * The body of the Reflection flow (everything inside the Frame):
  * session information, students, wrap-up and escalations steps, with the
@@ -48,6 +61,7 @@ export const ReflectionFlowBody = ({
     initialTried = [],
     from = 'sessions',
     readOnly = false,
+    initialEditing = false,
     onLeave,
     onSubmit,
     onDraftChange,
@@ -64,9 +78,9 @@ export const ReflectionFlowBody = ({
     const [focusTarget, setFocusTarget] = useState(null);
     const [submitTried, setSubmitTried] = useState(false);
     // A submitted reflection opened again, on a step that draws a View. It stays a submitted one after Edit reflection.
-    const [reopened] = useState(() => readOnly && initialScreen !== SUBMITTED && Boolean(REFLECTION_STEPS[startAt].View));
+    const [reopened] = useState(() => readOnly && initialScreen !== SUBMITTED && (initialEditing || Boolean(REFLECTION_STEPS[startAt].View)));
     // Its step shows read-only until Edit reflection makes the same step editable.
-    const [inView, setInView] = useState(reopened);
+    const [inView, setInView] = useState(reopened && !initialEditing);
     const root = useRef(null);
     const submitButton = useRef(null);
     const { showFirstField } = useBlockedSubmit(root);
@@ -108,7 +122,7 @@ export const ReflectionFlowBody = ({
         if (!gaps.length) {
             if (isLast) {
                 setSubmitted(true);
-                onSubmit?.(answers);
+                onSubmit?.(sentAnswers(answers, session));
             } else setAt(at + 1);
             return;
         }
@@ -140,7 +154,13 @@ export const ReflectionFlowBody = ({
             id: s.id,
             label: s.label,
             status: doneHere ? 'visited-current' : done ? 'visited' : i === at ? 'current' : 'unvisited',
-            ...(done && !submitted && !viewing ? { onClick: () => setAt(i) } : {}),
+            ...(done && !submitted && !viewing ? {
+                onClick: (event) => {
+                    // An agent's change comes with no event.
+                    if (!event) refuseWhileTyping();
+                    setAt(i);
+                },
+            } : {}),
         };
     });
 
@@ -289,9 +309,11 @@ ReflectionFlowBody.propTypes = {
      * opens this way; on any other step it does nothing.
      */
     readOnly: PropTypes.bool,
+    /** With `readOnly`: opens on `initialScreen` as Edit reflection leaves it, for edits the tutor has not sent yet. */
+    initialEditing: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
     onLeave: PropTypes.func,
-    /** Called with the answers when Submit sends the reflection, as the confirmation opens. */
+    /** Called with the answers when Submit sends the reflection, as the confirmation opens. An answer that no longer shows, such as a description under No, is left out. */
     onSubmit: PropTypes.func,
     /**
      * Optional: called with `{ screen, answers }` each time the tutor moves or
@@ -314,8 +336,9 @@ ReflectionFlowBody.propTypes = {
  *
  * It owns where the tutor is, every answer and which steps show their gaps,
  * all in memory; each step's page body is the step's own (`steps.js` holds
- * the contract). Nothing changes the URL and nothing is kept, so a reload
- * starts over.
+ * the contract). A host that passes `onDraftChange` keeps them while the flow
+ * is closed. Nothing changes the URL, so a reload starts over. Submit sends
+ * only the answers that show.
  */
 const ReflectionFlow = (props) => (
     <ReflectionFlowBody {...props} hasOwnFrame={true} />
@@ -338,6 +361,8 @@ ReflectionFlow.propTypes = {
      * opens this way; on any other step it does nothing.
      */
     readOnly: PropTypes.bool,
+    /** With `readOnly`: opens on `initialScreen` as Edit reflection leaves it, for edits the tutor has not sent yet. */
+    initialEditing: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
     onLeave: PropTypes.func,
 };

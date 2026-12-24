@@ -6,21 +6,21 @@ A Screen in Training: what one page in the app shows across all its states.
 
 ## Purpose
 
-Training › Onboarding: the ten modules a new tutor takes in strict order and the five lessons open beside them, behind one progress gate. Once all 15 steps are done the certificate takes the gate's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.
+Training › Onboarding: the ten modules a new tutor takes in strict order and the five lessons open beside them, under one card with the next step and how far along the tutor is. Once all 15 steps are done the certificate takes the card's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.
 
-**Summary:** main container `Frame`; 6 states; 3 parts.
+**Summary:** main container `Frame`; 9 states; 3 parts.
 
 **Source:** `design-system/src/flows/training/onboarding/`
 
 ## States
 
-Onboarding, Loading, Done, DoneModulesOpen, LeadTutor, FinishedModule
+Onboarding, NotStarted, LessonsLeft, OneStepLeft, Loading, Done, DoneModulesOpen, LeadTutor, FinishedModule
 
 ## Parts
 
-- **Onboarding steps table:** Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens; a later one is locked, and its title says which module unlocks it.
-- **Certificate card:** Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the progress gate's place with one next step, and the finished modules and lessons fold away under it.
-- **Onboarding module card (Lead tutor):** Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no lock line or count.
+- **Onboarding steps table:** Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens from its title; a later one is locked, and its title says which module unlocks it. The step the page's card starts has no button of its own here.
+- **Certificate card:** Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the next-step card's place with one next step, and the finished modules and lessons fold away under it.
+- **Onboarding module card (Lead tutor):** Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no count and nothing to unlock.
 
 ## Flows
 

@@ -20,9 +20,9 @@ export const SAVE_FAILED = 'Couldn’t save. Try again.';
  */
 export function createSaveQueue({ done }) {
     let sending = null;
-    let waiting = null;
+    let waiting = [];
     return {
-        /** The value being saved, as `{ value, send, reason }`, or `null`. */
+        /** The value being saved, as `{ value, send, reason, key }`, or `null`. */
         get sending() { return sending; },
         /**
          * @param {any} value
@@ -30,26 +30,41 @@ export function createSaveQueue({ done }) {
          * @param {(value: any) => Promise<string|null|undefined|void>} how.send saves
          *   the value. Resolve with a message to refuse it; throw or reject when it fails
          * @param {any} [how.reason]
+         * @param {any} [how.key]
          */
-        async save(value, { send, reason }) {
+        async save(value, { send, reason, key } = {}) {
+            const target = key ?? send;
+            const entry = { value, send, reason, ...(key !== undefined ? { key } : {}) };
             if (sending) {
-                if (Object.is(value, sending.value)) waiting = null;
-                else if (!waiting || !Object.is(value, waiting.value)) waiting = { value, send, reason };
+                const sendingTarget = sending.key ?? sending.send;
+                if (target === sendingTarget && Object.is(value, sending.value)) {
+                    waiting = waiting.filter((item) => (item.key ?? item.send) !== target);
+                    return;
+                }
+                const index = waiting.findIndex((item) => (item.key ?? item.send) === target);
+                if (index !== -1) {
+                    if (!Object.is(value, waiting[index].value)) {
+                        waiting[index] = entry;
+                    }
+                    return;
+                }
+                if (!waiting.some((item) => Object.is(value, item.value))) {
+                    waiting.push(entry);
+                }
                 return;
             }
-            let next = { value, send, reason };
+            let next = entry;
             let last;
             let error;
             while (next) {
                 last = next;
                 sending = next;
-                waiting = null;
                 try {
                     error = (await next.send(next.value)) || null;
                 } catch (failure) {
                     error = failure?.message || SAVE_FAILED;
                 }
-                next = waiting;
+                next = waiting.shift() || null;
             }
             sending = null;
             done({ value: last.value, reason: last.reason, error });

@@ -1,0 +1,30 @@
+// A popup is never taller than the room it has, and what doesn't fit scrolls.
+//
+// ui-sdk measures the room beside what a popup opens from and writes it on the
+// popup itself as `--available-height`.
+//
+// - `popup-fit($limit)` goes on the surface. `$limit` is the most it takes
+//   where there is room; leave it out for a popup as tall as its content. Make
+//   the surface a flex column and a list inside shrinks to it and scrolls.
+// - `popup-fit-list` goes on the part that scrolls while a search box or a
+//   footer beside it stays put. It keeps `$least` in view, one row unless you
+//   say otherwise: with less room than that, the whole popup scrolls instead.
+@mixin popup-fit($limit: null) {
+    // The value before ui-sdk has measured. It writes its own on the element, which wins.
+    --available-height: 100vh;
+
+    @if $limit {
+        max-height: min(#{$limit}, var(--available-height));
+    } @else {
+        max-height: var(--available-height);
+    }
+}
+
+@mixin popup-fit-list($least: var(--control-md)) {
+    // A browser without `calc-size` lets it shrink to nothing.
+    min-height: 0;
+    min-height: calc-size(min-content, min(size, #{$least}));
+}
+
+// The widest a popup may be: `--popup-gap-screen` from either side of the screen.
+$popup-fit-width: calc(100vw - 2 * var(--popup-gap-screen));

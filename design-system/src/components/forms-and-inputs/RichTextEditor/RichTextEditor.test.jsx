@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import Fieldset from '../Fieldset';
 import RichTextEditor from './RichTextEditor';
 
 describe('RichTextEditor spacing', () => {
@@ -42,5 +43,20 @@ describe('RichTextEditor with a page that stores late', () => {
         rerender(draw('abc'));
         rerender(draw(null));
         expect(editor.innerHTML).toBe('');
+    });
+});
+
+describe('RichTextEditor in a Fieldset', () => {
+    it('is disabled with the group around it, and takes typing again when the group is on', () => {
+        const group = (disabled) => <Fieldset legend="Session" disabled={disabled}><RichTextEditor label="Notes" /></Fieldset>;
+        const { container, rerender } = render(group(true));
+        const area = screen.getByRole('textbox', { name: 'Notes' });
+        expect(area).toHaveAttribute('contenteditable', 'false');
+        expect(area).toHaveAttribute('aria-disabled', 'true');
+        expect(container.querySelector('.plus-rich-text-editor')).toHaveClass('plus-rich-text-editor-disabled');
+
+        rerender(group(false));
+        expect(area).toHaveAttribute('contenteditable', 'true');
+        expect(area).not.toHaveAttribute('aria-disabled');
     });
 });

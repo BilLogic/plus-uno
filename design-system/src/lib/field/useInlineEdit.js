@@ -94,6 +94,7 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
         }
         const { controlled: isHeld, onSave: saveHere } = latest.current;
         queue.save(text, {
+            key: saveHere,
             send: async () => {
                 sent.current.push(text);
                 await saveHere?.(text);

@@ -274,6 +274,36 @@ describe('InlineEdit on ui-sdk', () => {
         await waitFor(() => expect(name('Grace')).toHaveFocus());
         expect(onConfirm.mock.calls).toEqual([['Grace']]);
     });
+
+    it('never replaces a confirmed value for one record with another record’s during a slow save with no key', async () => {
+        const user = userEvent.setup();
+        const finishA = [];
+        const finishB = [];
+        const onConfirmA = vi.fn(() => new Promise((resolve) => { finishA.push(resolve); }));
+        const onConfirmB = vi.fn(() => new Promise((resolve) => { finishB.push(resolve); }));
+        const MultiRecord = ({ currentRecord }) => (
+            <Field
+                defaultValue={currentRecord.name}
+                onConfirm={currentRecord.id === 'A' ? onConfirmA : onConfirmB}
+            />
+        );
+        const { rerender } = render(<MultiRecord currentRecord={{ id: 'A', name: 'Ada' }} />);
+        await user.click(name('Ada'));
+        await user.keyboard('1{Enter}');
+        expect(onConfirmA).toHaveBeenCalledWith('1');
+
+        await user.keyboard('2{Enter}');
+        rerender(<MultiRecord currentRecord={{ id: 'B', name: 'Bob' }} />);
+        await user.keyboard('3{Enter}');
+
+        finishA.shift()();
+        await waitFor(() => expect(onConfirmA).toHaveBeenCalledTimes(2));
+        finishA.shift()();
+        await waitFor(() => expect(onConfirmB).toHaveBeenCalledTimes(1));
+        finishB.shift()();
+        expect(onConfirmA.mock.calls).toEqual([['1'], ['12']]);
+        expect(onConfirmB.mock.calls).toEqual([['123']]);
+    });
 });
 
 describe('InlineEdit for an agent', () => {

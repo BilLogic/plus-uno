@@ -145,6 +145,40 @@ describe('useInlineEdit during and after a save', () => {
         hook.rerender({ enabled: true, value: 'ab' });
         expect(hook.result.current).toMatchObject({ draft: 'ab', editing: false });
     });
+
+    it('never replaces a confirmed value for one record with another record’s during a slow save with no key', async () => {
+        const savesA = [];
+        const onSaveA = vi.fn(() => new Promise((resolve) => { savesA.push(resolve); }));
+        const savesB = [];
+        const onSaveB = vi.fn(() => new Promise((resolve) => { savesB.push(resolve); }));
+
+        const hook = renderHook((props) => useInlineEdit({ enabled: true, multiline: true, ...props }), {
+            initialProps: { value: 'A', onSave: onSaveA },
+        });
+
+        act(() => hook.result.current.setDraft('A1'));
+        await act(async () => { hook.result.current.save(); });
+        expect(onSaveA).toHaveBeenCalledWith('A1');
+
+        act(() => hook.result.current.setDraft('A2'));
+        await act(async () => { hook.result.current.save(); });
+        act(() => hook.result.current.setDraft('A3'));
+        await act(async () => { hook.result.current.save(); });
+
+        hook.rerender({ value: 'B', onSave: onSaveB });
+
+        act(() => hook.result.current.setDraft('B1'));
+        await act(async () => { hook.result.current.save(); });
+        act(() => hook.result.current.setDraft('B2'));
+        await act(async () => { hook.result.current.save(); });
+
+        await act(async () => savesA.shift()());
+        await act(async () => savesA.shift()());
+        await act(async () => savesB.shift()());
+
+        expect(onSaveA.mock.calls).toEqual([['A1'], ['A3']]);
+        expect(onSaveB.mock.calls).toEqual([['B2']]);
+    });
 });
 
 describe('useInlineEdit while an input method is composing', () => {
