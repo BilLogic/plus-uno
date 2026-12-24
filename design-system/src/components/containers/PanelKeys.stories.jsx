@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { Button, Frame, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Sidebar, usePanelControl } from '@/components';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { inTestRunner, pressAt, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -93,6 +94,7 @@ const parts = (canvasElement) => {
 };
 
 const byKey = async (control) => {
+    await newPress();
     control.focus();
     await pressKey('Enter');
 };

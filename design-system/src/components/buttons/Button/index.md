@@ -14,7 +14,7 @@ Also asked as: cta, submit.
 
 **Source:** `design-system/src/components/buttons/Button/Button.jsx`
 
-**Stories:** `design-system/src/components/buttons/Button/Button.stories.jsx` — Overview, Appearances, Spacing, Icons, WithCount, States, Default, Primary, Subtle, Warning, Danger, Link, DangerLink, Discovery, Ai, Compact, Spacious, Selected, Disabled, SelectedDisabled, Loading, ExplainsOnPress, FitContainer, Truncation, Interactive, StateSteps, LinkStates, KeyboardFocus, AnchorKeyboard, AnchorHref, Anatomy, FooterLayouts, Overflow
+**Stories:** `design-system/src/components/buttons/Button/Button.stories.jsx` — Overview, Appearances, Spacing, Icons, WithCount, States, Default, Primary, Subtle, Warning, Danger, Link, DangerLink, Discovery, Ai, Compact, Spacious, Selected, Disabled, SelectedDisabled, SelectedLoading, Loading, ExplainsOnPress, FitContainer, Truncation, Interactive, StateSteps, LinkStates, KeyboardFocus, AnchorKeyboard, AnchorHref, Anatomy, FooterLayouts, Overflow
 
 **Storybook page:** `design-system/src/components/buttons/Button/Button.mdx`
 
@@ -92,7 +92,8 @@ The button keeps its height, its icons stay at their ends and it never leaves it
 - **Disabled state.** A disabled button leaves the tab order, receives no events and never takes a tooltip. A disabled link does the same through `aria-disabled`. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 - **Icon-only buttons.** A button with no visible label is an `IconButton`, which requires a `label`.
 - **Focus.** The focus ring is 2px in `--ds-border-focused`. Never remove it.
-- **Loading and selected.** `isLoading` blocks interaction, sets `aria-busy` and `aria-disabled`, keeps keyboard focus on the button, and keeps the label in the accessibility tree. `isSelected` sets `aria-pressed`.
+- **Loading and selected.** `isLoading` blocks interaction, sets `aria-busy` and `aria-disabled`, keeps keyboard focus on the button, and keeps the label in the accessibility tree. `isSelected` sets `aria-pressed`. An `onClick` that returns a promise does the same as `isLoading` until it settles, on a button with `isSelected` too.
+- **One press, one action.** A key held down presses once. A quick second press on the same button counts, so stepping and undo keep up with the person. A save returns its promise, and the button takes no press until it settles.
 
 ## Related
 
@@ -168,7 +169,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | `disabled` | bool | `false` | Prevents interaction. Avoid it; see Usage. |
 | `focusableWhenDisabled` | bool | — | Keeps a disabled button in the tab order, so keyboard and screen reader users can still find it. It takes no press either way. |
 | `isSelected` | bool | — | Marks the button selected and sets `aria-pressed`. |
-| `isLoading` | bool | `false` | Shows a spinner in place of the label and blocks interaction. |
+| `isLoading` | bool | — | Shows a spinner in place of the label and blocks interaction. |
 | `type` | string | `'button'` | The native button `type`: `button` (default), `submit` or `reset`. Used only when the button renders as a `button` element. |
 | `as` | elementType | — | Renders the button as this element or component instead, such as a router link. Without it the button is an anchor when `href`, `target` or `rel` is set, otherwise a `button`. |
 | `href` | string | — | Renders as an anchor when set (and no `as` overrides it). |
