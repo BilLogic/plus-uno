@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
@@ -347,6 +348,7 @@ export const Decided = {
 export const ExportCsv = {
     name: 'Test: export as CSV',
     tags: TEST,
+    parameters: WITHOUT_CHROME,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'More actions' }));
@@ -354,6 +356,7 @@ export const ExportCsv = {
         await expect(args.onExport).toHaveBeenCalled();
         await expect(await canvas.findByText('CSV exported')).toBeInTheDocument();
         await expect(canvas.getByText('Your scope, last 4 weeks.')).toBeInTheDocument();
+        await expectFlagInWindow(() => canvas.getByText('CSV exported'));
     },
 };
 
