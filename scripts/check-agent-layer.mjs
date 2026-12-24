@@ -18,9 +18,10 @@
  *     what the agent asked for.
  * These pass, because the agent isn't misled:
  *   - an `if` that ends in a `throw`;
- *   - anything after a call the action already made on every path, its answer
- *     kept or not (`const saved = await save()`), one named `refuse…`, `check…`,
- *     `assert…`, `ensure…` or `require…` aside;
+ *   - anything after a call the action already made on every path, one named
+ *     `refuse…`, `check…`, `assert…`, `ensure…` or `require…` aside. Where the
+ *     answer is kept, the name has to say it acts: `const saved = await save()`
+ *     does, `const item = await find(name)` only looks;
  *   - a guard on the value the layer's state gives as `disabled` or `readOnly`,
  *     since that state already took the actions away, or on an empty ref;
  *   - a check of whether it is already so: `next === open`; `open` or `isOpen`
@@ -28,13 +29,14 @@
  *   - a `return` with a value, null included: the agent hears that value.
  * It follows an action to a function of the same file, and through one that only
  * calls another. An `actions` it can't read whole, such as an imported or a
- * spread one, fails as `unread-actions` rather than passing unread; one a component is handed is
- * read where it is written.
+ * spread one, fails as `unread-actions` rather than passing unread; one a
+ * component is handed is read where it is written.
  * WHAT IT CAN'T SEE: `ready && act()`, `ready ? act() : undefined`, `onPick?.()`,
  * a `switch` with no default, a handler in another file, and a refusal that
  * reads like "already so" (`if (locked.has(id)) return`).
  * Known faults are counted in `scripts/baselines/agent-layer.json`, each with
- * its ticket (or `not a fault:` and why), and only fall: `npm run regenerate` takes a fixed one off.
+ * its ticket (or `not a fault:` and why), and only fall: `npm run regenerate`
+ * takes a fixed one off.
  *
  * Run: `npm run check:agent-layer`.
  */
@@ -295,14 +297,14 @@ function pressesWhatItMayNotFind(call, asked, fn) {
 /** A call that settles whether the action may run, and does none of its work. */
 const ASKS_FIRST = /^(?:refuse|check|assert|ensure|require)/;
 /** A name that does something, so `const moved = tryMove(id)` is work where `const item = find(id)` only looks. */
-const DOES = /^(?:try|set|on|save|send|move|add|remove|update|submit|create|delete)(?=[A-Z]|$)/;
+const DOES = /^(?:try|set|on|save|send|post|move|add|remove|update|submit|create|delete)(?=[A-Z]|$)/;
 
 /** Whether a statement does some of the action's work: a call, or an answer taken from one that acts. */
 function isWork(statement) {
   const taken = statement.type === 'VariableDeclaration' ? statement.declarations[0].init : statement.expression?.type === 'AssignmentExpression' ? statement.expression.right : null;
   const call = taken ? (taken.type === 'AwaitExpression' ? taken.argument : taken) : callOf(statement);
   if (call?.type !== 'CallExpression' || call.callee.object?.name === 'console' || ASKS_FIRST.test(calleeOf(call) ?? '')) return false;
-  return statement.type !== 'VariableDeclaration' || taken.type === 'AwaitExpression' || DOES.test(calleeOf(call) ?? '');
+  return !taken || DOES.test(calleeOf(call) ?? '');
 }
 
 const throws = (statement) => (statement.type === 'BlockStatement' ? statement.body.at(-1) : statement)?.type === 'ThrowStatement';

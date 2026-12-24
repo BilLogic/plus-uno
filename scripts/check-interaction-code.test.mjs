@@ -184,7 +184,7 @@ test('refilled-form: a question asked with && or ?:, or by the updater, passes; 
   for (const kept of ['!dirty && setValues(tutor.name);', 'dirty ? stay() : setValues(tutor.name);', 'setValues((was) => (dirty.current ? was : tutor.name));', 'setValues((was) => was || tutor.name);', 'setValues((was) => ({ ...tutor, ...was }));']) {
     assert.deepEqual(effect(kept), [], kept);
   }
-  for (const lost of ['tutor && setValues(tutor.name);', "setValues(tutor ? tutor.name : '');", 'setValues((was) => ({ ...was, name: tutor.name }));']) {
+  for (const lost of ['tutor && setValues(tutor.name);', 'tutor?.name && setValues(tutor.name);', 'setValues(tutor.name || DEFAULT);', 'setValues(tutor.name ?? defaults.name);', 'setValues(tutor ? tutor.name : EMPTY);', 'setValues({ ...tutor, ...extras });', 'setValues({ ...EMPTY, name: tutor.name, ...overrides });', 'setValues((was) => ({ ...tutor, ...extras }));', "setValues(tutor ? tutor.name : '');", 'setValues((was) => ({ ...was, name: tutor.name }));']) {
     assert.deepEqual(effect(lost), ['refilled-form:3'], lost);
   }
 });

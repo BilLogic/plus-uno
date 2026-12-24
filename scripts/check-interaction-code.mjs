@@ -74,7 +74,7 @@
 import { REPO_ROOT } from './lib/corpus.mjs';
 import { CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT } from './lib/ds-facts.mjs';
 import { byRoot, main } from './lib/findings.mjs';
-import { attributeOf, bindingsOf, calleeOf, childrenOf, followed, functionsIn, isFunction, isNothing, nodesOf, ownNodesOf, parseSource, returnsOf } from './lib/js-ast.mjs';
+import { attributeOf, bindingsOf, calleeOf, childrenOf, followed, functionsIn, isFunction, isNothing, namesIn, nodesOf, ownNodesOf, parseSource, returnsOf } from './lib/js-ast.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
 import { countedFindings, recordFall } from './lib/ratcheted-rules.mjs';
 import { trackedSources } from './lib/tracked-sources.mjs';
@@ -286,17 +286,17 @@ const readsElse = (node, record) =>
 const WRITES_A_VALUE = /^(?:String|Number|Boolean|parse\w*|format\w*)$/;
 
 /** Whether an argument copies `record`, whole or by a field other than its id. */
-function copiesRecord(argument, record) {
+function copiesRecord(argument, record, was = []) {
   const isRecord = (node) => node?.type === 'Identifier' && node.name === record;
   const isField = (node) => /MemberExpression$/.test(node?.type ?? '') && isRecord(node.object) && node.property.name !== 'id';
   if (isField(argument)) return true;
-  if (isFunction(argument)) return returnsOf(argument).some((value) => copiesRecord(value, record));
-  // `was || tutor.name` and `dirty ? was : tutor.name` ask before they copy; `tutor.name ?? ''` doesn't.
-  if (/^(?:Logical|Conditional)Expression$/.test(argument.type)) return !readsElse(argument, record) && childrenOf(argument).some((side) => copiesRecord(side, record));
+  if (isFunction(argument)) return returnsOf(argument).some((value) => copiesRecord(value, record, argument.params.flatMap(namesIn)));
+  // `was || tutor.name` and `dirty ? was : tutor.name` ask before they copy; `tutor.name || ''` doesn't.
+  if (/^(?:Logical|Conditional)Expression$/.test(argument.type)) return !readsElse(argument.test ?? argument.left, record) && childrenOf(argument).some((side) => copiesRecord(side, record, was));
   if (isCall(argument)) return !WRITES_A_VALUE.test(calleeOf(argument) ?? '') && argument.arguments.some(isRecord);
   if (argument.type !== 'ObjectExpression') return false;
-  // What is spread after the record wins, so `{ ...tutor, ...was }` keeps what was typed.
-  const kept = argument.properties.findLastIndex((p) => p.type === 'SpreadElement' && !isRecord(p.argument));
+  // The updater's own value spread last wins, so `{ ...tutor, ...was }` keeps what was typed.
+  const kept = argument.properties.findLastIndex((p) => p.type === 'SpreadElement' && was.includes(p.argument.name));
   return argument.properties.slice(kept + 1).some((p) => (p.type === 'SpreadElement' ? isRecord(p.argument) : isField(p.value)));
 }
 
@@ -315,7 +315,7 @@ function refilledForms(node, setters, functions) {
     if (dep?.type !== 'Identifier') return false;
     // Any question but "is there a record?" may be the one that keeps what was typed.
     if (own.some((inner) => inner.type === 'IfStatement' && !readsOnly(inner.test, dep.name))) return false;
-    const isAskedFirst = (call) => own.some((inner) => /^(?:Logical|Conditional)Expression$/.test(inner.type) && inner.start <= call.start && call.end <= inner.end && !readsOnly(inner.test ?? inner.left, dep.name));
+    const isAskedFirst = (call) => own.some((inner) => /^(?:Logical|Conditional)Expression$/.test(inner.type) && inner.start <= call.start && call.end <= inner.end && readsElse(inner.test ?? inner.left, dep.name));
     return own.some((call) => isCall(call) && isSetter(call.callee) && call.arguments[0] && copiesRecord(call.arguments[0], dep.name) && isChangedElsewhere(call.callee.name, inside, mine) && !isAskedFirst(call));
   });
   return record ? [at('refilled-form', node, `this effect copies \`${record.name}\` into state again whenever a new copy arrives, over what was typed: fill once per record id`)] : [];

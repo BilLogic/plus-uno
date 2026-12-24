@@ -325,7 +325,9 @@ export function builtStyleObjectsOf(text) {
   const isParameter = (word, from, use) => {
     const names = new RegExp(`(?<![\\w$])${word}(?![\\w$])`);
     for (const m of text.slice(from, use).matchAll(/(?:\(([^()]*)\)|([\w$]+))\s*=>\s*|\bfunction\b[^(]*\(([^()]*)\)\s*/g)) {
-      if (!names.test(m[1] ?? m[2] ?? m[3])) continue;
+      // `{ card: c }` gives `c`, and `on = card` only reads it.
+      const given = (m[1] ?? m[2] ?? m[3]).replace(/=\s*[^,{}]+/g, '').replace(/\{[^{}]*\}/g, (inner) => inner.replace(/[\w$]+\s*:/g, ''));
+      if (!names.test(given)) continue;
       const body = from + m.index + m[0].length;
       if (use < (text[body] === '{' ? closeOf(text, body) : endOfExpression(text, body))) return true;
     }
@@ -406,10 +408,13 @@ export function builtStyleObjectsOf(text) {
     if (here[0] === '{') readObject(start);
     else if (here[0] === '(' && closeOf(text, start) === start + here.length) readValue(start + 1, start + here.length - 1);
     else {
-      const called = here.match(/^([A-Za-z_$][\w$]*)\s*(\(|\[|\.|$)/);
+      const called = here.match(/^(?:React\.)?([A-Za-z_$][\w$]*)\s*(\(|\[|\.|$)/);
       if (!called) return;
       const [, name, next] = called;
-if (next === '(' || next === '') {
+      if (name === 'useMemo' && next === '(') {
+        const inner = start + here.indexOf('(') + 1;
+        readValue(inner, endOfExpression(text, inner));
+      } else if (next === '(' || next === '') {
         for (const value of valuesOf(name, start)) readValue(value, text.startsWith('function', value) ? closeOf(text, text.indexOf('{', closeOf(text, text.indexOf('(', value)))) : endOfExpression(text, value));
       } else {
         // `MARKS[status]` can be any entry of the map; `MARKS.missed` is that one.

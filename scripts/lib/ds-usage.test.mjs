@@ -207,7 +207,7 @@ test('ds/no-raw-literal: a style the file builds beside the tag is held like one
   assert.deepEqual(raw("export const A = ({ style }) => <i style={{ gap: 8 }}><b style={style} /></i>;"), ['gap'], 'a style in the tag is said once');
 });
 
-test('ds/no-raw-literal: a built style is found behind a condition, in a map and in a spread', () => {
+test('ds/no-raw-literal: a built style is found behind a condition, in a map, in useMemo and in a spread', () => {
   const raw = (text) => escapesIn({ path: 'p/App.jsx', text }, ctx).filter((f) => f.rule === 'ds/no-raw-literal').map((f) => f.message.match(/^`(\w+)/)[1]);
   const two = 'const a = { gap: 8 };\nconst b = { width: 9 };\n';
   assert.deepEqual(raw(`${two}export const A = ({ on }) => <i style={on ? a : b} />;`), ['gap', 'width']);
@@ -217,6 +217,9 @@ test('ds/no-raw-literal: a built style is found behind a condition, in a map and
   assert.deepEqual(raw(`${two}export const A = ({ on }) => <i style={{ ...(on ? a : {}) }} />;`), ['gap']);
   assert.deepEqual(raw('const MARKS = { missed: { gap: 8 }, ok: { width: 9 } };\nexport const A = ({ s }) => <i style={MARKS[s]} />;'), ['gap', 'width']);
   assert.deepEqual(raw('const MARKS = { missed: { gap: 8 }, ok: { width: 9 } };\nexport const A = () => <i style={MARKS.ok} />;'), ['width']);
+  for (const memo of ['useMemo', 'React.useMemo']) assert.deepEqual(raw(`export const A = () => { const s = ${memo}(() => ({ gap: 8 }), []); return <i style={s} />; };`), ['gap'], memo);
+  assert.deepEqual(raw('const card = { gap: 8 };\nexport const A = ({ card: c }) => <i data-c={c} style={card} />;'), ['gap'], 'a renamed prop hides nothing');
+  assert.deepEqual(raw('const card = { gap: 8 };\nexport const A = ({ on = card }) => <i data-on={on} style={card} />;'), ['gap'], 'nor does a default');
   assert.deepEqual(raw('const a = { gap: 8 };\nexport const A = ({ on }) => <i style={on?.wide ? a : null} />;'), ['gap']);
   assert.deepEqual(raw('const a = on\n  ? { gap: 8 }\n  : { width: 9 };\nexport const A = () => <i style={a} />;'), ['gap', 'width'], 'a value runs on past its line');
 });

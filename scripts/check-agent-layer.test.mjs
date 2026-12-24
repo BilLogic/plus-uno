@@ -268,6 +268,12 @@ test('an answer kept from a call that acts is work done; one from a lookup, a ch
   assert.deepEqual(quiet('go(n) { const moved = tryMove(n); if (!moved) return; close(); }'), []);
   assert.deepEqual(quiet('go(n) { let ok; ok = move(n); if (!ok) return; close(); }'), []);
   assert.deepEqual(quiet('go(n) { const item = find(n); if (!item) return; item.press(); }'), ['go']);
+  assert.deepEqual(quiet('go: async (n) => { const saved = await save(n); if (!saved.ok) return; close(); }'), []);
+  for (const look of ['find', 'getItem', 'fetchItem', 'loadItem', 'filterItems']) {
+    assert.deepEqual(quiet(`go: async (n) => { const item = await ${look}(n); if (!item) return; item.press(); }`), ['go'], look);
+    assert.deepEqual(quiet(`go(n) { let item; item = ${look}(n); if (!item) return; item.press(); }`), ['go'], look);
+    assert.deepEqual(quiet(`go: async (n) => { let item; item = await ${look}(n); if (!item) return; item.press(); }`), ['go'], look);
+  }
   assert.deepEqual(quiet('go: async (n) => { const ok = await checkRoom(n); if (!ok) return; close(); }'), ['go']);
   assert.deepEqual(quiet('go(n) { console.log(n); if (!items.has(n)) return; press(n); }'), ['go']);
   for (const name of ['refuseMove', 'checkMove', 'assertMove', 'ensureMove', 'requireMove']) assert.deepEqual(quiet(`go(n) { ${name}(); if (items.has(n)) press(n); }`), ['go'], name);
