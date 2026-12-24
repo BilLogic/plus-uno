@@ -67,6 +67,7 @@ The name keeps its start and its extension, and the full name opens in a Tooltip
 - **Full file name stays accessible.** Visually truncated names expose a single unbroken accessible text node for screen readers and Links, and reveal the full name in a `Tooltip` on hover or focus.
 - **Determinate upload progress.** While `status="uploading"`, `ProgressRing` announces `role="progressbar"` with `aria-label="Uploading <name>"` and `aria-valuenow`.
 - **Named per-file actions.** Cancel, Remove, and Delete `IconButton` controls include the file name in their accessible label (`"Remove zoom_0.mp4"`, `"Delete signed_consent.pdf"`) so screen-reader users can distinguish rows in a batch.
+- **A double press removes one file.** The second half does nothing on the file that takes its place, and a key held down removes one.
 - **Keyboard-accessible delete confirmation.** `removal="delete"` opens a `Popup` dialog with focus on Cancel. Cancel, Escape or a press outside closes it, deletes nothing and returns focus to the trash button.
 - **Delete is a person's press.** An AI assistant can open the confirmation, and only a person can press Delete in it.
 
