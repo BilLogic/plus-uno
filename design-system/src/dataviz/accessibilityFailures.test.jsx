@@ -119,7 +119,7 @@ describe('Chart accessibility and keyboard navigation', () => {
         it('preserves angle brackets like <A> in ColumnRange, Heatmap, Radar and Lollipop axis labels', () => {
             const { container: crContainer } = render(
                 h(ColumnRangeChart, {
-                    categories: ['<A>', '<B>'],
+                    categories: ['<A>', '<Fractions>'],
                     data: [{ low: 10, high: 20 }, { low: 20, high: 30 }],
                 })
             );
@@ -139,7 +139,7 @@ describe('Chart accessibility and keyboard navigation', () => {
 
             const { container: rcContainer } = render(
                 h(RadarChart, {
-                    categories: ['<A>', '<B>'],
+                    categories: ['<A>', '<Fractions>'],
                     series: [{ name: 'Scores', data: [10, 20] }],
                 })
             );
@@ -148,7 +148,7 @@ describe('Chart accessibility and keyboard navigation', () => {
 
             const { container: lpContainer } = render(
                 h(LollipopChart, {
-                    categories: ['<A>', '<B>'],
+                    categories: ['<A>', '<Fractions>'],
                     data: [10, 20],
                 })
             );

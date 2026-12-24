@@ -60,7 +60,11 @@ const Sparkline = ({
             spacing: [CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO],
             margin: [CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO]
         },
-        title: { text: label, style: { display: 'none' } },
+        title: {
+            ...chartTheme.title,
+            text: label,
+            style: { ...chartTheme.title.style, display: 'none' },
+        },
         xAxis: {
             visible: false,
             categories
