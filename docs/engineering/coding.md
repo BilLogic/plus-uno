@@ -56,7 +56,7 @@ query (`stubColorSchemeQuery`). `reduceMotionFor` and `colorPreferencesFor`
 fail unless a rule written for the element under test applies (the stubs and
 the decorator have no rule to check); `colorPreferencesFor(…, { expectRule: false })`
 asserts the opposite, for an OS that leaves the element on the base rules. What
-the two share, selector matching included, is `storybook-docs/lib/media-rules.js`.
+they share, selector matching included, is `storybook-docs/lib/media-rules.js`.
 Forced colors has no helper; the Focus visibility
 stories read its rules from the stylesheet.
 `design-system/tests/story-media-emulation.test.js` bans the page-wide route.
