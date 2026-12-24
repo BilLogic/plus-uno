@@ -2543,7 +2543,9 @@ THE standing-automation registry. An automation absent from the table below is u
 | `@plus-uno/cli` publish | a published release, `workflow_dispatch` with a tag, or the production deploy run with a `tag`; pull requests touching the package run the dry run only. Trusted publishing over OIDC: Bill links the publisher to this file name on npmjs.com | Bill | [`publish-cli.yml`](../../.github/workflows/publish-cli.yml) |
 | Harness gate | every `pull_request` + on demand | Bill | [`check-harness.yml`](../../.github/workflows/check-harness.yml) → [`scripts/check-harness.mjs`](../../scripts/check-harness.mjs) |
 | uno-bot Worker checks | every `pull_request` + on demand | Bill | [`uno-bot-checks.yml`](../../.github/workflows/uno-bot-checks.yml) |
-| Storybook gate | every `pull_request` + on demand | Bill | [`storybook-gate.yml`](../../.github/workflows/storybook-gate.yml) |
+| Design system tests | every `pull_request` + on demand | Bill | [`design-system-tests.yml`](../../.github/workflows/design-system-tests.yml) |
+| Storybook gate | every push to a batch branch (`ci/**`) + on demand | Bill | [`storybook-gate.yml`](../../.github/workflows/storybook-gate.yml) |
+| Redline over every story | nightly cron (08:20 UTC) + on demand | Bill | [`redline-stories.yml`](../../.github/workflows/redline-stories.yml) |
 | Design QA trigger (planned, unbuilt) | Roadmap card → `Dev Status: Ready for QA (RTT)`; needs a daily status poll and a `Design QA` status column first | — | [`agents/reviewers/design-qa.md`](../../agents/reviewers/design-qa.md) |
 | Notion comment sweep (planned, unbuilt) | each flow run touching a page + monthly | — | [`skills/uno-maintain/SKILL.md`](../../skills/uno-maintain/SKILL.md) |
 
