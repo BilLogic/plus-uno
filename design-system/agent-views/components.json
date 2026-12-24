@@ -4865,6 +4865,7 @@
         "Unavailable",
         "Shortcuts",
         "LongList",
+        "TypedListFocus",
         "Narrow",
         "Interactive"
       ],
@@ -4876,8 +4877,10 @@
         "--dropdown-menu-pad",
         "--ds-border",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-2xl",
         "--inline-sm",
+        "--modal-radius",
         "--pad-x-lg",
         "--pad-x-sm",
         "--pad-y-lg",
@@ -14059,7 +14062,8 @@
       ],
       "tokens": [
         "--dropdown-menu-max-height",
-        "--dropdown-menu-pad"
+        "--dropdown-menu-pad",
+        "--popup-radius"
       ],
       "behavior": {
         "parts": [
@@ -14907,6 +14911,8 @@
         "--border-width-default",
         "--control-md",
         "--ds-background-disabled",
+        "--ds-background-input",
+        "--ds-border-focused",
         "--ds-icon-disabled",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
@@ -14914,6 +14920,7 @@
         "--ds-motion-spatial-fast-duration",
         "--ds-text-danger",
         "--ds-text-disabled",
+        "--focus-ring-width",
         "--inline-sm",
         "--pad-x-xs",
         "--pad-y-md",
@@ -16417,6 +16424,8 @@
       "tokens": [
         "--ds-border",
         "--ds-border-bold",
+        "--focus-ring-width",
+        "--plus-scrollbar-ring-offset",
         "--radius-md",
         "--scroll-bar-size"
       ],
@@ -23727,6 +23736,7 @@
         "MotionReduced",
         "SayWhatControlDoes",
         "Toggletip",
+        "ToggletipFocus",
         "KeepToOneLine",
         "InteractiveContentInPopup"
       ],

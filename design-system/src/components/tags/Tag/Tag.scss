@@ -472,9 +472,21 @@ $tag-colors: (
     border-radius: var(--radius-full);
 }
 
-/* Focus: a 2px Focus Ring 2px outside the ×, and no fill. */
+/*
+ * Focus on a clipped label: the ring takes the tag's own height, so a field
+ * around the tag never cuts it. It reaches 2 past the text on each side, and
+ * the margin gives that room back, so nothing moves.
+ */
+.plus-tag__label:focus-visible {
+    margin-inline: calc(-1 * var(--focus-ring-width));
+    padding-inline: var(--focus-ring-width);
+
+    @include plus-ring-hug;
+}
+
+/* Focus: a 2px Focus Ring that hugs the ×, clear of the name beside it, and no fill. */
 .plus-tag__remove:focus-visible {
-    @include plus-ring();
+    @include plus-ring-hug;
 }
 
 /* ---------------------------------------------------------------- saving */
@@ -679,17 +691,6 @@ $tag-elevated: (
     box-shadow:
         0 0 0 var(--focus-ring-width) var(--ds-surface-overlay),
         var(--ds-shadow-overlay);
-}
-
-/*
- * The × of an elevated link takes the same gap on focus: 2px of the surface
- * color between the × and its ring, so the ring reads on a dark picture. The
- * ring is restated for check:focus-ring, as above.
- */
-.plus-tag--elevated .plus-tag__remove:focus-visible {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-surface-overlay);
 }
 
 /* -------------------------------------------------------- colored material */

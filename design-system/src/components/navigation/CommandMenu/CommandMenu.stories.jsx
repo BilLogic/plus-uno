@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { Button } from '@/components';
@@ -368,6 +369,24 @@ export const LongList = {
         const lastRect = last.getBoundingClientRect();
         await expect(lastRect.top).toBeGreaterThanOrEqual(listRect.top - 1);
         await expect(lastRect.bottom).toBeLessThanOrEqual(listRect.bottom + 1);
+
+        list.focus({ focusVisible: true });
+        await expectWholeRing(canvasElement, list, 'the list', { offset: -2, radius: 4 });
+    },
+};
+
+/** While someone types, the hints go and the list ends on the Modal's round corners. Its focus ring turns with them. */
+export const TypedListFocus = {
+    parameters: { docs: { disable: true } },
+    render: LongList.render,
+    play: async ({ canvasElement }) => {
+        await userEvent.type(within(canvasElement).getByRole('combobox', { name: 'Search actions and pages' }), 'action');
+        await waitFor(() => expect(canvasElement.querySelector('.plus-command-menu__hints')).toBeNull());
+        const list = canvasElement.querySelector('.plus-command-menu__list');
+        list.focus({ focusVisible: true });
+        const modal = getComputedStyle(list.closest('.plus-modal'));
+        await expect(getComputedStyle(list).borderBottomLeftRadius, 'the ring turns with the Modal').toBe(modal.borderBottomLeftRadius);
+        list.blur();
     },
 };
 
