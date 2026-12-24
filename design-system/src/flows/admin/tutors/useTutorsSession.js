@@ -376,8 +376,9 @@ export function useTutorsSession({
         setPage(1);
     };
 
-    const handleSort = (key, order) => {
-        setSort({ key, order });
+    // The list reports the column and its order in one object.
+    const handleSort = ({ key, sortOrder }) => {
+        setSort({ key, order: sortOrder });
     };
 
     const handleRetryList = () => {

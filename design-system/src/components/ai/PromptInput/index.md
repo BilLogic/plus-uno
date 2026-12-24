@@ -12,7 +12,7 @@ Also asked as: ask the assistant, prompt box, chat input.
 
 **Source:** `design-system/src/components/ai/PromptInput/PromptInput.jsx`
 
-**Stories:** `design-system/src/components/ai/PromptInput/PromptInput.stories.jsx` — Default, ButtonInside, ButtonStaysBottom, RingFollowsField, EnterSends, ShiftEnterStartsALine, CannotSendWhenEmpty, Loading, WithSlots, SendsAttachment, UploadingHoldsSend, DragRejected, AddsFiles, Skills, Mentions, NoSkills, ComposingDoesNotSend, Focused, Disabled, Interactive, Overflow
+**Stories:** `design-system/src/components/ai/PromptInput/PromptInput.stories.jsx` — Default, ButtonInside, ButtonStaysBottom, RingFollowsField, EnterSends, ShiftEnterStartsALine, CannotSendWhenEmpty, Loading, WithSlots, SendsAttachment, UploadingHoldsSend, DragRejected, AddsFiles, Skills, Mentions, ListShrinksWhileOpen, ListEmptiesWhileOpen, ListGrowsWhileOpen, ListShrinksThenPressed, SkillsArriveLate, NewListsEveryRender, EscapeKeepsItShut, TwoFilesOneName, NoSkills, ComposingDoesNotSend, Focused, Disabled, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/ai/PromptInput/PromptInput.mdx`
 
@@ -61,6 +61,10 @@ Focus tells the user the field accepts input. The field draws its own focus ring
 
 Do: The placeholder hints at what can be asked.
 Don't: The placeholder describes the control.
+
+### Give each file its own `id`. {#give-each-file-its-own-id}
+
+Two pasted pictures are often both "image.png". Without an `id` they are told apart by their order.
 
 ### Leave the PromptInput enabled when idle. {#leave-the-promptinput-enabled-when-idle}
 

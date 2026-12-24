@@ -101,7 +101,12 @@ const stepRow = (step, { onOpen, onAction, hasCovers }) => {
             {
                 key: 'action',
                 content: step.action ? (
-                    <Button spacing="compact" text={step.action} onClick={() => onAction?.(step)} />
+                    <Button
+                        spacing="compact"
+                        text={step.action}
+                        aria-label={step.action === 'Start' ? `Start: ${step.title}` : undefined}
+                        onClick={() => onAction?.(step)}
+                    />
                 ) : null,
             },
         ],

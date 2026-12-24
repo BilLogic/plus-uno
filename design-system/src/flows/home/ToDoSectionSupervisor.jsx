@@ -23,6 +23,9 @@ import {
 
 export const PART_PATTERNS = ['Filtering', 'Common actions'];
 
+const personOf = (item) => item.avatar?.name || (item.title?.includes(' · ') ? item.title.split(' · ')[0] : item.title) || '';
+const sessionOf = (item) => (item.title?.includes(' · ') ? item.title.split(' · ').slice(1).join(' · ') : '');
+
 /** What a row action does when it decides a request or messages tutors: an agent needs a person for these. */
 const actionConfirm = (value, { avatar, tutorCount }) => {
     const whose = avatar?.name ? `${avatar.name}’s` : 'the';
@@ -122,16 +125,33 @@ const ToDoSectionSupervisor = ({
         return null;
     };
 
+    const personCounts = items.reduce((acc, it) => {
+        const p = personOf(it);
+        if (p) acc[p] = (acc[p] || 0) + 1;
+        return acc;
+    }, {});
+
     const renderActions = (item) => {
         if (item.actions && item.actions.length > 0) {
             return (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                     {item.actions.map((act) => {
+                        const isExcuseAction = act.value === 'excuse' || act.value === 'unexcused' || act.label === 'Excuse' || act.label === 'Unexcused';
+                        let actionAriaLabel;
+                        if (isExcuseAction) {
+                            const person = personOf(item);
+                            const session = sessionOf(item);
+                            const repeats = (personCounts[person] ?? 0) > 1;
+                            if (person) {
+                                actionAriaLabel = repeats && session ? `${act.label}: ${person}, ${session}` : `${act.label}: ${person}`;
+                            }
+                        }
                         // Menu waits on its drawn items.
                         return (
                             <Button
                                 key={act.value}
                                 appearance={act.appearance || 'default'}
+                                aria-label={actionAriaLabel}
                                 onClick={() => onAction?.(act.value, item)}
                                 data-agent-confirm={actionConfirm(act.value, item)}
                             >
