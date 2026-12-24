@@ -2125,7 +2125,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows a spinner in place of the label and blocks interaction.",
           "deprecated": null
@@ -2242,6 +2242,7 @@
         "Selected",
         "Disabled",
         "SelectedDisabled",
+        "SelectedLoading",
         "Loading",
         "ExplainsOnPress",
         "FitContainer",
