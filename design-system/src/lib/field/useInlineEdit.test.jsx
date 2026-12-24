@@ -146,7 +146,7 @@ describe('useInlineEdit during and after a save', () => {
         expect(hook.result.current).toMatchObject({ draft: 'ab', editing: false });
     });
 
-    it('never replaces a confirmed value for one record with another record’s during a slow save with no key', async () => {
+    it('queues saves one at a time, in order, keeping the handler captured when confirmed', async () => {
         const savesA = [];
         const onSaveA = vi.fn(() => new Promise((resolve) => { savesA.push(resolve); }));
         const savesB = [];
@@ -158,157 +158,129 @@ describe('useInlineEdit during and after a save', () => {
 
         act(() => hook.result.current.setDraft('A1'));
         await act(async () => { hook.result.current.save(); });
-        expect(onSaveA).toHaveBeenCalledWith('A1');
+        expect(onSaveA.mock.calls).toEqual([['A1']]);
 
         act(() => hook.result.current.setDraft('A2'));
         await act(async () => { hook.result.current.save(); });
+        expect(onSaveA).toHaveBeenCalledTimes(1);
+
+        hook.rerender({ value: 'A', onSave: onSaveB });
         act(() => hook.result.current.setDraft('A3'));
         await act(async () => { hook.result.current.save(); });
-
-        hook.rerender({ value: 'B', onSave: onSaveB });
-
-        act(() => hook.result.current.setDraft('B1'));
-        await act(async () => { hook.result.current.save(); });
-        act(() => hook.result.current.setDraft('B2'));
-        await act(async () => { hook.result.current.save(); });
+        expect(onSaveB).not.toHaveBeenCalled();
 
         await act(async () => savesA.shift()());
+        expect(onSaveA.mock.calls).toEqual([['A1'], ['A2']]);
+        expect(onSaveB).not.toHaveBeenCalled();
+
         await act(async () => savesA.shift()());
-        await act(async () => savesA.shift()());
+        expect(onSaveB.mock.calls).toEqual([['A3']]);
+
         await act(async () => savesB.shift()());
-        await act(async () => savesB.shift()());
-
-        expect(onSaveA.mock.calls).toEqual([['A1'], ['A2'], ['A3']]);
-        expect(onSaveB.mock.calls).toEqual([['B1'], ['B2']]);
+        expect(hook.result.current.saving).toBe(false);
     });
 
-    it('keeps equal waiting values and distinct id slots separate with one stable onSave handler', async () => {
+    it('never sends the same confirmed text twice across save "ab", type "abc", backspace, save', async () => {
         const saves = [];
         const onSave = vi.fn(() => new Promise((resolve) => { saves.push(resolve); }));
-
         const hook = renderHook((props) => useInlineEdit({ enabled: true, multiline: true, onSave, ...props }), {
-            initialProps: { id: 'record-1', value: 'Open' },
+            initialProps: { value: 'a' },
         });
 
-        act(() => hook.result.current.setDraft('Draft'));
+        // While "ab" is in flight
+        act(() => hook.result.current.setDraft('ab'));
         await act(async () => { hook.result.current.save(); });
-
-        act(() => hook.result.current.setDraft('Absent'));
+        act(() => hook.result.current.setDraft('abc'));
+        act(() => hook.result.current.setDraft('ab'));
         await act(async () => { hook.result.current.save(); });
+        expect(onSave.mock.calls).toEqual([['ab']]);
 
-        hook.rerender({ id: 'record-2', value: 'Published' });
-
-        act(() => hook.result.current.setDraft('Absent'));
+        // After "ab" finishes (even before host updates value prop)
+        await act(async () => saves.shift()());
+        act(() => hook.result.current.setDraft('abc'));
+        act(() => hook.result.current.setDraft('ab'));
         await act(async () => { hook.result.current.save(); });
+        expect(onSave.mock.calls).toEqual([['ab']]);
 
+        // Confirming a different text in between allows saving "ab" again later
+        act(() => hook.result.current.setDraft('abc'));
+        await act(async () => { hook.result.current.save(); });
         await act(async () => saves.shift()());
+        act(() => hook.result.current.setDraft('ab'));
+        await act(async () => { hook.result.current.save(); });
         await act(async () => saves.shift()());
-        await act(async () => saves.shift()());
-
-        expect(onSave.mock.calls).toEqual([['Draft'], ['Absent'], ['Absent']]);
+        expect(onSave.mock.calls).toEqual([['ab'], ['abc'], ['ab']]);
     });
 
-    it('calls onSave at confirm time across record switches under one id and one stable handler', async () => {
-        const saves = [];
-        const calls = [];
-        let record = 'A';
-        const onSave = vi.fn((next) => new Promise((resolve, reject) => {
-            calls.push([record, next]);
-            saves.push({ resolve, reject });
-        }));
+    it('reports a failed save even when a newer one is waiting', async () => {
+        const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const saves = [];
+            const onSave = vi.fn(() => new Promise((resolve, reject) => { saves.push({ resolve, reject }); }));
+            const hook = renderHook(() => useInlineEdit({ enabled: true, multiline: true, defaultValue: 'a', onSave }));
 
-        const hook = renderHook((props) => useInlineEdit({ enabled: true, multiline: true, id: 'status', onSave, ...props }), {
-            initialProps: { value: 'Open' },
-        });
+            act(() => hook.result.current.setDraft('ab'));
+            await act(async () => { hook.result.current.save(); });
+            act(() => hook.result.current.setDraft('abc'));
+            await act(async () => { hook.result.current.save(); });
 
-        act(() => hook.result.current.setDraft('Draft'));
-        await act(async () => { hook.result.current.save(); });
-        expect(calls).toEqual([['A', 'Draft']]);
+            await act(async () => saves.shift().reject(new Error('Offline')));
+            expect(hook.result.current.error).toBe('Offline');
+            expect(hook.result.current.saving).toBe(true);
+            expect(errorSpy).toHaveBeenCalledWith('Offline');
+            expect(onSave.mock.calls).toEqual([['ab'], ['abc']]);
 
-        // Confirm "Absent" on A while "Draft" is in flight — must hit A immediately, not wait until B.
-        act(() => hook.result.current.setDraft('Absent'));
-        await act(async () => { hook.result.current.save(); });
-        expect(calls).toEqual([['A', 'Draft'], ['A', 'Absent']]);
-
-        // Switch to B under the same id and same stable handler, then confirm "Closed".
-        record = 'B';
-        hook.rerender({ value: 'Published' });
-        expect(hook.result.current.draft).toBe('Published');
-
-        act(() => hook.result.current.setDraft('Closed'));
-        await act(async () => { hook.result.current.save(); });
-        expect(calls).toEqual([['A', 'Draft'], ['A', 'Absent'], ['B', 'Closed']]);
-
-        // Stale failures from A must not override B's newest save status.
-        await act(async () => saves.shift().reject(new Error('Stale A1')));
-        await act(async () => saves.shift().reject(new Error('Stale A2')));
-        expect(hook.result.current.saving).toBe(true);
-        expect(hook.result.current.error).toBeNull();
-
-        await act(async () => saves.shift().resolve());
-        expect(hook.result.current.saving).toBe(false);
-        expect(hook.result.current.error).toBeNull();
+            await act(async () => saves.shift().resolve());
+            expect(hook.result.current.error).toBeNull();
+            expect(hook.result.current.saving).toBe(false);
+        } finally {
+            errorSpy.mockRestore();
+        }
     });
 
-    it('sends B confirming the same text A has in flight under one id and stable handler', async () => {
-        const saves = [];
-        const calls = [];
-        let record = 'A';
-        const onSave = vi.fn((next) => new Promise((resolve, reject) => {
-            calls.push([record, next]);
-            saves.push({ resolve, reject });
-        }));
+    it('remounts on record switch with React key, while waiting saves on the unmounted field still go out', async () => {
+        const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const savesA = [];
+            const savesB = [];
+            const onSaveA = vi.fn(() => new Promise((resolve, reject) => { savesA.push({ resolve, reject }); }));
+            const onSaveB = vi.fn(() => new Promise((resolve, reject) => { savesB.push({ resolve, reject }); }));
 
-        const hook = renderHook((props) => useInlineEdit({ enabled: true, multiline: true, id: 'status', onSave, ...props }), {
-            initialProps: { value: 'Open' },
-        });
+            const hook = renderHook(
+                ({ record, value, onSave }) => useInlineEdit({ enabled: true, multiline: true, value, onSave }),
+                { initialProps: { record: 'A', value: 'Open', onSave: onSaveA } },
+            );
 
-        act(() => hook.result.current.setDraft('Absent'));
-        await act(async () => { hook.result.current.save(); });
-        expect(calls).toEqual([['A', 'Absent']]);
+            act(() => hook.result.current.setDraft('Draft'));
+            await act(async () => { hook.result.current.save(); });
+            act(() => hook.result.current.setDraft('Absent'));
+            await act(async () => { hook.result.current.save(); });
+            expect(onSaveA.mock.calls).toEqual([['Draft']]);
 
-        record = 'B';
-        hook.rerender({ value: 'Published' });
+            // Unmount A (switching to B via React key means a new hook instance for B)
+            hook.unmount();
 
-        act(() => hook.result.current.setDraft('Absent'));
-        await act(async () => { hook.result.current.save(); });
-        expect(calls).toEqual([['A', 'Absent'], ['B', 'Absent']]);
+            const hookB = renderHook(
+                ({ value, onSave }) => useInlineEdit({ enabled: true, multiline: true, value, onSave }),
+                { initialProps: { value: 'Published', onSave: onSaveB } },
+            );
+            act(() => hookB.result.current.setDraft('Absent'));
+            await act(async () => { hookB.result.current.save(); });
+            expect(onSaveB.mock.calls).toEqual([['Absent']]);
 
-        await act(async () => saves.shift().reject(new Error('A failed')));
-        expect(hook.result.current.saving).toBe(true);
-        expect(hook.result.current.error).toBeNull();
+            // A's first save fails after unmount; error is reported and A's waiting save still goes out
+            await act(async () => savesA.shift().reject(new Error('A1 failed')));
+            expect(errorSpy).toHaveBeenCalledWith('A1 failed');
+            expect(onSaveA.mock.calls).toEqual([['Draft'], ['Absent']]);
+            expect(hookB.result.current.error).toBeNull();
+            expect(hookB.result.current.saving).toBe(true);
 
-        await act(async () => saves.shift().resolve());
-        expect(hook.result.current.saving).toBe(false);
-        expect(hook.result.current.error).toBeNull();
-    });
-
-    it('calls a stable handler at confirm time even when id changes between records', async () => {
-        const saves = [];
-        const calls = [];
-        let record = 'A';
-        const onSave = vi.fn((next) => new Promise((resolve) => {
-            calls.push([record, next]);
-            saves.push(resolve);
-        }));
-
-        const hook = renderHook((props) => useInlineEdit({ enabled: true, multiline: true, onSave, ...props }), {
-            initialProps: { id: 'record-1', value: 'Open' },
-        });
-
-        act(() => hook.result.current.setDraft('Draft'));
-        await act(async () => { hook.result.current.save(); });
-
-        act(() => hook.result.current.setDraft('Absent'));
-        await act(async () => { hook.result.current.save(); });
-
-        record = 'B';
-        hook.rerender({ id: 'record-2', value: 'Published' });
-
-        await act(async () => saves.shift()());
-        await act(async () => saves.shift()());
-
-        expect(calls).toEqual([['A', 'Draft'], ['A', 'Absent']]);
+            await act(async () => savesA.shift().resolve());
+            await act(async () => savesB.shift().resolve());
+            expect(hookB.result.current.saving).toBe(false);
+        } finally {
+            errorSpy.mockRestore();
+        }
     });
 });
 

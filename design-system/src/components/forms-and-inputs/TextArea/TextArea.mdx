@@ -247,14 +247,14 @@ A page that holds the text can take it from `onValueChange` or from `onChange`. 
 
 `appearance="subtle"` shows Save and Cancel while editing and does not save when focus leaves the field, so a click elsewhere in the middle of a paragraph does not publish half a thought.
 
-Return the promise from `onSave`, so the field knows when the save is done. Until then typing goes on, and if more was typed, the field stays open with it. The same text is never sent twice; confirming newer text sends it right away, and only the newest save decides the field's status. Escape and Cancel do nothing until the save is done.
+Return the promise from `onSave`, so the field knows when the save is done. Until then typing goes on, and if more was typed, the field stays open with it. The same text is never sent twice; confirming newer text queues it to go out one at a time, in order, with the handler captured when confirmed, and a failed save is reported even when a newer one is waiting. Escape and Cancel do nothing until the save is done.
 
-Give the field a `key` for its record, such as `key={student.id}`, when one field shows one record after another. The field can't tell a new record from a new value of the same record. Without a `key`:
+Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
 
 - **Unsaved text stays** when the record changes, and saving then writes it to the new record.
 - **A save that fails late** shows its message, and the text it was for, on the new record.
 
-With a `key`, unsaved text goes with its record, so save it or ask before moving on. A save already on its way still reaches the record it was made on, and the page says so if it fails.
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report.
 
 ### Let a warning accept the value.
 

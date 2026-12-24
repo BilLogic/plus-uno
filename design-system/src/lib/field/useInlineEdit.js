@@ -1,6 +1,6 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { isComposing } from '@ui-sdk/core';
-import { createLatestSave } from './latestSave';
+import { createSaveQueue } from './saveQueue';
 
 /**
  * Editing in place, for a subtle field.
@@ -12,15 +12,17 @@ import { createLatestSave } from './latestSave';
  *     when it loses focus — Atlassian's InlineEdit, because a click elsewhere
  *     mid-paragraph should not publish half a thought. Esc cancels there too.
  *
- * Confirming calls `onSave` right away, never later. While the newest save
- * runs, `saving` is true and the host shows "saving…" in Trailing. Only the
- * newest save decides `saving` and `error`: if it throws or rejects, the field
- * stays open in `invalid` with the error as its caption until someone types,
- * and what was typed is kept.
+ * Saves from one field instance go out one at a time, in order (`createSaveQueue`,
+ * which InlineEdit shares), keeping the `onSave` handler captured when each
+ * was confirmed. While saving, `saving` is true and the host shows "saving…"
+ * in Trailing. If a save fails, the error is reported even when a newer save is
+ * waiting; if the final save throws or rejects, the field stays open in
+ * `invalid` with the error as its caption until someone types, and what was
+ * typed is kept.
  *
  * During a save, typing goes on, and newer text keeps the field open when the
- * save is done. Escape and Cancel do nothing while the newest save is in
- * flight.
+ * save is done. Escape and Cancel do nothing while saving. A host that shows a
+ * different record in the field must remount it with a React `key` per record.
  *
  * `enabled` false makes this a pass-through, so a host can call it
  * unconditionally and only a subtle field edits in place.
@@ -44,14 +46,20 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
     const [focused, setFocused] = useState(false);
     const canceling = useRef(false);
     const controlRef = useRef(null);
+    const mounted = useRef(true);
     const latest = useRef({});
     latest.current = { saved, controlled, onSave };
 
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
+
     // Someone typed text that has not been confirmed yet (or failed to save).
     const typed = useRef(false);
-    // The last text confirmed on this record while saving or before `value` catches up.
+    // The last text confirmed on this field while saving, waiting, or before `value` catches up.
     const confirmed = useRef(null);
-    // What saves on this record sent. The page may hand these back one behind the other.
+    // What saves on this field sent. The page may hand these back one behind the other.
     const sent = useRef([]);
     // The saved value this field last followed.
     const savedShown = useRef(saved);
@@ -61,12 +69,21 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
         setDraftState(next);
     }, []);
 
-    const [tracker] = useState(() => createLatestSave({
+    const [queue] = useState(() => createSaveQueue({
+        onError: ({ error: message }) => {
+            if (mounted.current) setError(message);
+            console.error(message);
+        },
         done: ({ value: text, error: message }) => {
-            if (!message && !latest.current.controlled) setSavedInternal(text);
+            if (!mounted.current) {
+                if (message) console.error(message);
+                return;
+            }
             if (message) {
                 typed.current = true;
                 confirmed.current = null;
+            } else {
+                typed.current = draftRef.current !== text;
             }
             setError(message);
             setSaving(false);
@@ -74,8 +91,8 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
     }));
 
     const setDraft = useCallback((next) => {
-        typed.current = next !== latest.current.saved
-            || (confirmed.current !== null && next !== confirmed.current.value);
+        const base = confirmed.current !== null ? confirmed.current.value : latest.current.saved;
+        typed.current = next !== base;
         drawDraft(next);
         setError(null);
     }, [drawDraft]);
@@ -86,34 +103,37 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
     useLayoutEffect(() => {
         if (!enabled) return;
         const isAnswer = sent.current.includes(saved);
-        if (!tracker.current) sent.current = [];
-        if (draftRef.current === saved) typed.current = false;
+        if (!queue.sending) sent.current = [];
         if (!isAnswer && savedShown.current !== saved) {
             confirmed.current = null;
             sent.current = [];
             if (!typed.current) drawDraft(saved);
         }
+        const base = confirmed.current !== null ? confirmed.current.value : saved;
+        if (draftRef.current === base) typed.current = false;
         savedShown.current = saved;
-    }, [saved, enabled, saving, drawDraft, tracker]);
+    }, [saved, enabled, saving, drawDraft, queue]);
 
     const save = useCallback(() => {
         const text = draftRef.current;
         if (!typed.current) return;
-        const { onSave: saveHere } = latest.current;
+        if (confirmed.current !== null && Object.is(text, confirmed.current.value)) return;
+        const { controlled: isHeld, onSave: saveHere } = latest.current;
         typed.current = false;
         confirmed.current = { value: text };
         sent.current.push(text);
         setError(null);
         setSaving(true);
-        tracker.save(text, {
+        queue.save(text, {
             send: async () => {
                 await saveHere?.(text);
+                if (!isHeld && mounted.current) setSavedInternal(text);
             },
         });
-    }, [tracker]);
+    }, [queue]);
 
     const cancel = useCallback(() => {
-        if (tracker.current) return;
+        if (queue.sending) return;
         canceling.current = true;
         typed.current = false;
         confirmed.current = null;
@@ -121,7 +141,7 @@ export default function useInlineEdit({ enabled, multiline = false, value, defau
         setError(null);
         if (controlRef.current) controlRef.current.blur();
         canceling.current = false;
-    }, [drawDraft, tracker]);
+    }, [drawDraft, queue]);
 
     if (!enabled) {
         return { enabled: false };

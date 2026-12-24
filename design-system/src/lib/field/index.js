@@ -11,6 +11,6 @@ export {
     FieldsetDisabledProvider,
     useFieldsetDisabled,
 } from './FieldFrame';
-export { createLatestSave, SAVE_FAILED } from './latestSave';
+export { createSaveQueue, SAVE_FAILED } from './saveQueue';
 export { default as useInlineEdit } from './useInlineEdit';
 export { default as useMissing } from './useMissing';

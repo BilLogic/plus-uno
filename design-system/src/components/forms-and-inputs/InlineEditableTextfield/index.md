@@ -2,7 +2,7 @@
 
 # InlineEditableTextfield
 
-InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed.
+InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed. Confirmed saves go out one at a time, in order, keeping the captured handler; waiting saves still go out after unmount, and failed saves report even when a newer one is waiting. Remount with a React `key` per record (`key={student.id}`) to switch records — that is the only supported way (not guessed from `id`, handler, or value).
 
 **Import:** `import { InlineEditableTextfield } from '@/components';`
 

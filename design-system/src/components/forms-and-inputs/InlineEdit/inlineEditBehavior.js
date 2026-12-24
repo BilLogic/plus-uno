@@ -1,5 +1,5 @@
 import { createInlineEdit, definePrimitive, isComposing } from '@ui-sdk/core';
-import { createLatestSave } from '@/lib/field';
+import { createSaveQueue } from '@/lib/field';
 import { hasPopupOpenInside } from '@/lib/overlay';
 
 /** What the edit view's control is, to put the caret in it when the view opens. */
@@ -36,10 +36,13 @@ const fromOptions = (options) => ({ label: options.label ?? null, value: options
  *   any field, and a Select's input shows a label, not its value.
  * - **Saving can take time.** ui-sdk asks for a yes or no at once, so the edit
  *   answers no, stays open while `validate` and `onConfirm` run, and ends when
- *   the newest save is done. Meanwhile typing goes on, and newer text keeps the
- *   edit open. Confirming calls the host handler right away, never later, and
- *   only the newest save decides `saving` and `error` (`createLatestSave`, which
- *   the subtle fields share). Escape and Cancel do nothing while saving.
+ *   the queue is done. Meanwhile typing goes on, and newer text keeps the edit
+ *   open. Saves go out one at a time, in order, keeping the `validate` and
+ *   `onConfirm` captured when each was confirmed (`createSaveQueue`, which the
+ *   subtle fields share). Waiting saves still go out after unmount, and a
+ *   failed save is reported even when a newer one is waiting. Escape and Cancel
+ *   do nothing while saving. A host switching records must remount with a
+ *   React `key` per record.
  * - **Tab moves to the confirm and cancel buttons.** ui-sdk saves on Tab, which
  *   would put the two buttons out of a keyboard's reach.
  */
@@ -61,11 +64,16 @@ export const inlineEdit = definePrimitive({
         let saved = false;
         // The edit ended from inside the editor, so the read view takes focus.
         let returnsFocus = false;
-        // The last confirmed draft on this edit, cleared on failure, record switch or edit start.
+        // The last confirmed draft on this edit, cleared on failure, external value change, cancel, or edit start.
         let confirmed = null;
         // Values sent during the active save, so an earlier echo doesn't reset `confirmed`.
         let sent = [];
         let lastValue = store.get().value;
+        let destroyed = false;
+
+        context.onDestroy(() => {
+            destroyed = true;
+        });
 
         const inline = createInlineEdit(
             {
@@ -85,15 +93,25 @@ export const inlineEdit = definePrimitive({
                 key: 'editing',
                 value: () => store.get().value,
                 commit: (_, draft, { reason }) => {
-                    if (!saved) save(draft, reason);
+                    if (saved) return true;
+                    if (confirmed && Object.is(draft, confirmed.value)) return true;
+                    save(draft, reason);
                     return saved;
                 },
             },
         );
 
-        const tracker = createLatestSave({
+        const queue = createSaveQueue({
+            onError: ({ error }) => {
+                if (!destroyed) store.set({ error });
+                console.error(error);
+            },
             done: ({ value, reason, error }) => {
                 if (error) confirmed = null;
+                if (destroyed) {
+                    if (error) console.error(error);
+                    return;
+                }
                 store.set({ saving: false, error });
                 if (error || !Object.is(store.get().draft, value)) return;
                 saved = true;
@@ -107,7 +125,7 @@ export const inlineEdit = definePrimitive({
             if (Object.is(currentValue, lastValue)) return;
             const isAnswer = sent.includes(currentValue);
             lastValue = currentValue;
-            if (!tracker.current) sent = [];
+            if (!queue.sending) sent = [];
             if (!isAnswer) {
                 confirmed = null;
                 sent = [];
@@ -120,7 +138,7 @@ export const inlineEdit = definePrimitive({
             sent.push(draft);
             store.set({ saving: true, error: null });
             const { validate, onConfirm } = options();
-            tracker.save(draft, {
+            queue.save(draft, {
                 reason,
                 send: async () => {
                     const refusal = await validate?.(draft);
@@ -152,7 +170,6 @@ export const inlineEdit = definePrimitive({
         /** What the edit view's field holds now. */
         const write = (next) => {
             if (!store.get().editing) return;
-            if (confirmed && !Object.is(next, confirmed.value)) confirmed = null;
             store.set({ draft: next, error: null });
         };
 
