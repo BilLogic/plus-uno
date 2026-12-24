@@ -43,18 +43,20 @@
  * chromium download, and the run itself is ~130s against ~14s for the whole of
  * `check:harness` — 34–38s for that gate's job, including the one `npm ci` it
  * scopes to `agents/uno-bot`. That gate's own header says that number is what
- * keeps it switched on. This one runs as its own `pull_request` job
- * (`.github/workflows/storybook-gate.yml`), concurrently — so a PR still waits
- * one Storybook run, not a Storybook run *after* the fast gate. The decision is
+ * keeps it switched on. This one runs in parts, once per batch
+ * (`.github/workflows/storybook-gate.yml`). The decision is
  * recorded in `EXCLUDED` in `scripts/check-harness.mjs`, which is where
  * composition decisions live.
  *
  * Usage:
  *   npm run check:storybook              run the suite; block on play, ratchet a11y
  *   npm run check:storybook -- --update  re-record the a11y baseline from this run
- *   npm run check:storybook -- --json <f> read an existing vitest JSON report instead
- *                                         of running the suite (for triage; CI runs
- *                                         the suite itself)
+ *   npm run check:storybook -- --json <f…> read vitest JSON reports instead of running
+ *                                         the suite: one for triage, or every part's
+ *   npm run check:storybook -- --shard=1/3 --report=<f>
+ *                                         run one part and keep its report. A part is
+ *                                         short by design, so the size floor waits for
+ *                                         `--json` over all of them
  */
 
 import { spawnSync } from 'node:child_process';
@@ -73,7 +75,12 @@ const BASELINE = 'scripts/baselines/a11y-baseline.json';
 
 const argv = process.argv.slice(2);
 const UPDATE = argv.includes('--update');
-const JSON_ARG = argv.includes('--json') ? argv[argv.indexOf('--json') + 1] : null;
+const valueOf = (flag) => argv.find((arg) => arg.startsWith(`${flag}=`))?.slice(flag.length + 1) ?? null;
+const SHARD = valueOf('--shard');
+const REPORT = valueOf('--report');
+const JSON_ARGS = argv.includes('--json')
+  ? argv.slice(argv.indexOf('--json') + 1).filter((arg) => !arg.startsWith('--'))
+  : null;
 
 /**
  * The a11y matcher's message, from `@storybook/addon-a11y`'s vitest matcher.
@@ -117,6 +124,7 @@ function runSuite() {
     // (scripts/lib/storybook-report-size.mjs). The gate reads none of it.
     '--reporter=./scripts/lib/storybook-report-size.mjs',
     `--outputFile=${out}`,
+    ...(SHARD ? [`--shard=${SHARD}`] : []),
   ];
   console.log(`[storybook] npx ${args.join(' ')}\n`);
   const started = Date.now();
@@ -149,6 +157,11 @@ function runSuite() {
         '  -> This is a harness failure, not a story failure. Read the vitest output above.',
     );
     process.exit(1);
+  }
+  if (REPORT) {
+    const kept = path.resolve(REPO_ROOT, REPORT);
+    fs.mkdirSync(path.dirname(kept), { recursive: true });
+    fs.copyFileSync(out, kept);
   }
   // Left on disk deliberately: the report carries every violation's HTML, which
   // is what you want when triaging one story out of a hundred-odd. It lives in
@@ -369,10 +382,10 @@ export function compare(a11y, stories) {
  *
  * @param {object} report a vitest `--reporter=json` report
  * @param {{stories: object, suite: object}} baseline the committed record, opened over the shared ratchet (`openBaseline`)
- * @param {{root?: string, update?: boolean, seconds?: number|null}} options
+ * @param {{root?: string, update?: boolean, seconds?: number|null, part?: boolean}} options
  * @returns {{status: 0|1, lines: {stream: 'out'|'err', text: string}[], recorded?: {a11y: object, totals: object}}}
  */
-export function verdict(report, baseline, { root = REPO_ROOT, update = false, seconds = null } = {}) {
+export function verdict(report, baseline, { root = REPO_ROOT, update = false, seconds = null, part = false } = {}) {
   const lines = [];
   const out = (text) => lines.push({ stream: 'out', text });
   const err = (text) => lines.push({ stream: 'err', text });
@@ -467,9 +480,9 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
   // still clears the ratchet. The baseline already carries the size it was
   // measured at, so the floor is free.
   // The record's `suite` set is a floor, so the ratchet says FELL where the run is short.
+  // One part of a split suite is short by design; the parts are measured together.
   const shorter = new Map(
-    baseline.suite
-      .failures({ storyFiles: totals.files, tests: totals.tests })
+    (part ? [] : baseline.suite.failures({ storyFiles: totals.files, tests: totals.tests }))
       .filter((f) => f.kind === 'fell')
       .map((f) => [f.key, f.recorded]),
   );
@@ -542,13 +555,40 @@ export function verdict(report, baseline, { root = REPO_ROOT, update = false, se
   return { status: 0, lines };
 }
 
+/**
+ * The parts of a split suite as one report. A story file in two parts would count
+ * twice toward the size floor, so it is refused.
+ *
+ * @param {object[]} reports vitest `--reporter=json` reports
+ */
+export function combine(reports) {
+  const testResults = reports.flatMap((report) => report.testResults ?? []);
+  const names = testResults.map((file) => file.name);
+  const twice = names.find((name, i) => names.indexOf(name) !== i);
+  if (twice) throw new Error(`[storybook] ${twice} is in two of the reports; pass each part once.`);
+  const sum = (key) => reports.reduce((total, report) => total + (report[key] ?? 0), 0);
+  return {
+    testResults,
+    numTotalTests: sum('numTotalTests'),
+    numPassedTests: sum('numPassedTests'),
+    numFailedTests: sum('numFailedTests'),
+  };
+}
+
 function main() {
-  const { report, seconds } = JSON_ARG
-    ? { report: JSON.parse(fs.readFileSync(path.resolve(JSON_ARG), 'utf8')), seconds: null }
+  if (UPDATE && SHARD) {
+    console.error('[storybook] --update records the whole suite; run it without --shard.');
+    return 1;
+  }
+  const { report, seconds } = JSON_ARGS
+    ? {
+        report: combine(JSON_ARGS.map((file) => JSON.parse(fs.readFileSync(path.resolve(file), 'utf8')))),
+        seconds: null,
+      }
     : runSuite();
 
   const baseline = openBaseline();
-  const { status, lines, recorded } = verdict(report, baseline, { update: UPDATE, seconds });
+  const { status, lines, recorded } = verdict(report, baseline, { update: UPDATE, seconds, part: Boolean(SHARD) });
 
   // The record is written before the lines are printed because one of those lines
   // announces the write; printing first would announce something that had not

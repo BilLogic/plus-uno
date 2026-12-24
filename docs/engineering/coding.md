@@ -15,6 +15,8 @@ summary: How to write code in this repo — barrel imports, tokens over literals
 
 ## Stories and tests
 
+What a test has to prove, and what runs when: [`testing.md`](testing.md).
+
 Stories declare args and render examples. Interaction assertions belong in
 co-located `*.test.*` files, or in `play` functions using `storybook/test`.
 Keep runner-only Vitest imports in test files: the built Storybook loads stories

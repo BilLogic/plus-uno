@@ -32,9 +32,9 @@
  *   trigger   where the check actually runs: 'pull_request' (on every pull
  *             request — composed into `check:harness`, reached through it as a
  *             step of `check:agent`, or standing as its own named job in
- *             `.github/workflows/uno-bot-checks.yml`, which is where an
- *             EXCLUDED row can still carry this trigger), 'storybook-gate' (a
- *             job of storybook-gate.yml),
+ *             `.github/workflows/uno-bot-checks.yml` or `design-system-tests.yml`,
+ *             which is where an EXCLUDED row can still carry this trigger),
+ *             'storybook-gate' (a job of storybook-gate.yml, once per batch),
  *             'deploy' (a gate of the `deploy` chain in agents/uno-bot —
  *             `DEPLOY_CHAIN`, below). A string, or an array when a check
  *             genuinely runs in more than one place. ALL THREE ARE ASSERTED, in
@@ -1108,10 +1108,21 @@ export const EXCLUDED = [
     name: 'test:design-system',
     script: 'npm --prefix design-system test --',
     pkg: 'root',
-    trigger: 'storybook-gate',
+    trigger: 'pull_request',
+    workflow: '.github/workflows/design-system-tests.yml',
     kind: 'spawn',
     spawnReason: '`vitest run` in design-system/, for the same reason as test:scripts.',
-    reason: 'it needs the root `npm ci`, which this gate skips, so it is the `design-system` job of storybook-gate, run in parts.',
+    reason: 'it needs the root `npm ci`, which this gate skips, so it is the `design-system` job of design-system-tests, run in parts.',
+  },
+  {
+    name: 'test:changed-stories',
+    script: 'node scripts/changed-stories.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    workflow: '.github/workflows/design-system-tests.yml',
+    kind: 'spawn',
+    spawnReason: 'it drives a real Chromium over the stories beside the changed files; the result is that run\'s exit code.',
+    reason: 'it needs `npm ci` and Playwright Chromium, so it is a job of design-system-tests. The batch runs every story.',
   },
   {
     name: 'check:fetch',
@@ -1177,8 +1188,10 @@ export const WORKFLOW_STEPS = [
       "One command, one exit code. A `play` failure or a render error fails the",
       "job outright; an accessibility violation fails it only if the story did",
       "not already carry that rule in `scripts/baselines/a11y-baseline.json`.",
+      "The total is the matrix's length, so adding a part cannot leave files out.",
     ],
     runs: ["check:storybook"],
+    args: "--shard=${{ matrix.part }}/${{ strategy.job-total }} --report=dist/storybook-report.json",
   },
   {
     workflow: ".github/workflows/storybook-gate.yml",
@@ -1226,19 +1239,6 @@ export const WORKFLOW_STEPS = [
     ],
     runs: ["check:storybook-links"],
   },
-  {
-    workflow: ".github/workflows/storybook-gate.yml",
-    region: "design-system-checks",
-    name: "npm run test:design-system",
-    note: [
-      "The design system's unit and contract tests: vitest on jsdom, over",
-      "design-system/src/**/*.test.* and design-system/tests/. No browser.",
-      "Vitest's own sharding gives each part its share of the files; the total is",
-      "the matrix's length, so adding a part cannot leave files out.",
-    ],
-    runs: ["test:design-system"],
-    args: "--shard=${{ matrix.part }}/${{ strategy.job-total }}",
-  },
 ];
 
 /**
@@ -1267,6 +1267,7 @@ export const CI_FLAG = '--ci';
  */
 export const PULL_REQUEST_WORKFLOWS = [
   '.github/workflows/check-harness.yml',
+  '.github/workflows/design-system-tests.yml',
   '.github/workflows/uno-bot-checks.yml',
 ];
 
