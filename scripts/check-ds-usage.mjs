@@ -351,7 +351,7 @@ function record(repoRoot) {
   ratchet.update(counts, {
     seed: {
       why:
-        'Escapes already in the code when a rule landed or widened, as `<rule> <path>` -> count of fail-level findings, each with the ticket that fixes it. ' +
+        'Escapes already in the code when a rule landed or widened, as `<rule> <path>` -> count of fail-level findings, each with the ticket that fixes it, or that it has none yet. ' +
         'The record only falls; a file a change touches is held to zero when the check runs on changed files or named paths. ' +
         '`npm run regenerate` takes a fixed one off; only a person adds one, with its ticket, in the pull request that widens the rule.',
     },

@@ -256,3 +256,47 @@ test('a guard the state already answers passes, and the same guard without that 
   assert.deepEqual(quiet(action), ['set']);
   assert.deepEqual(quiet('set(next) { if (disabled || !next) return; setOpen(next); }', { state: '{ disabled }' }), ['set'], 'half of the guard can still be met');
 });
+
+test('an action that ends by throwing passes, with the throw alone or last in its branch', () => {
+  assert.deepEqual(quiet("submit: async () => { const r = await save(); if (!r.ok) throw new Error(r.reason); }"), []);
+  assert.deepEqual(quiet("pick(n) { const found = find(n); if (!found) throw new Error('No'); }"), []);
+  assert.deepEqual(quiet('submit() { const missing = find(1); if (missing) { log(missing); throw new Error(missing); } }'), []);
+});
+
+test('an answer kept from a call that acts is work done; one from a lookup, a check or the console is not', () => {
+  assert.deepEqual(quiet('go: async (n) => { const saved = await post(n); if (!saved.ok) return; close(); }'), []);
+  assert.deepEqual(quiet('go(n) { const moved = tryMove(n); if (!moved) return; close(); }'), []);
+  assert.deepEqual(quiet('go(n) { let ok; ok = move(n); if (!ok) return; close(); }'), []);
+  assert.deepEqual(quiet('go(n) { const item = find(n); if (!item) return; item.press(); }'), ['go']);
+  assert.deepEqual(quiet('go: async (n) => { const ok = await checkRoom(n); if (!ok) return; close(); }'), ['go']);
+  assert.deepEqual(quiet('go(n) { console.log(n); if (!items.has(n)) return; press(n); }'), ['go']);
+  for (const name of ['refuseMove', 'checkMove', 'assertMove', 'ensureMove', 'requireMove']) assert.deepEqual(quiet(`go(n) { ${name}(); if (items.has(n)) press(n); }`), ['go'], name);
+});
+
+test('what was asked is known when destructured, given a default, or worked out first', () => {
+  assert.deepEqual(quiet('set(n) { const next = clamp(n); if (next === open) return; setIt(next); }'), []);
+  assert.deepEqual(quiet('set({ id }) { if (id === open) return; setIt(id); }'), []);
+  assert.deepEqual(quiet('set(n = 1) { if (n === open) return; setIt(n); }'), []);
+  assert.deepEqual(quiet('set({ id }) { if (!id) return; setIt(id); }'), ['set']);
+});
+
+test('isOpen answers for setOpen, and a list that already holds what was asked passes; one that lacks it does not', () => {
+  assert.deepEqual(quiet('open() { if (isOpen) return; setOpen(true); }'), []);
+  assert.deepEqual(quiet('open() { if (isBold) return; setOpen(true); }'), ['open']);
+  assert.deepEqual(quiet('pick(id) { if (items.includes(id)) return; onPick([...items, id]); }'), []);
+  assert.deepEqual(quiet('pick(id) { if (!items.has(id)) onPick(id); }'), []);
+  assert.deepEqual(quiet('pick(id) { if (!items.includes(id)) return; onPick(id); }'), ['pick']);
+  assert.deepEqual(quiet('pick(id) { if (items.has(id)) onPick(id); }'), ['pick']);
+});
+
+test('actions spread in are read where this file holds them, and fail as unread where it does not', () => {
+  const rules = (actions, top = '') => quietActionsIn(makeFixture({ 'design-system/src/components/inputs/Widget/Widget.jsx': `import { useAgentLayer } from '@/lib/agentLayer';\n${top}\nexport const Widget = ({ open }) => useAgentLayer({ name: 'w', actions: ${actions} }, <i />);\n` })).map(({ rule }) => rule);
+  const go = '{ go(id) { if (!id) return; press(id); } }';
+  assert.deepEqual(rules('{ ...shared }', `const shared = ${go};`), ['quiet-action']);
+  assert.deepEqual(rules(`{ ...(open ? ${go} : {}) }`), ['quiet-action']);
+  assert.deepEqual(rules(`{ ...(open && ${go}) }`), ['quiet-action']);
+  assert.deepEqual(rules('{ ...shared }', "import { shared } from './shared';"), ['unread-actions']);
+  assert.deepEqual(rules('{ go() { press(); }, ...shared }', "import { shared } from './shared';"), ['unread-actions'], 'part of it read is not all of it');
+  assert.deepEqual(rules('open ? shared : {}', "import { shared } from './shared';"), ['unread-actions']);
+  assert.deepEqual(rules('open ? { go() { press(); } } : undefined'), []);
+});

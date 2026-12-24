@@ -806,15 +806,15 @@ function withoutVars(value) {
   return out;
 }
 
+/** A blend paints a mix no token holds, and `multiply` turns black in dark mode. `plus-lighter` only evens a cross-fade. */
+const BLEND = /^mix-?blend-?mode$/i;
+const BLENDS = /^['"]?(?:multiply|screen|overlay|darken|lighten|color(?:-dodge|-burn)?|hard-light|soft-light|difference|exclusion|hue|saturation|luminosity|plus-darker)\b/;
+
 /**
  * Whether a CSS value types a fixed color: hex, a color function, or one of
  * CSS's named colors where the property can paint one. `transparent` and
  * `currentColor` follow something else, so they are not fixed.
  */
-/** A blend paints a mix no token holds, and `multiply` turns black in dark mode. `plus-lighter` only evens a cross-fade. */
-const BLEND = /^mix-?blend-?mode$/i;
-const BLENDS = /^['"]?(?:multiply|screen|overlay|darken|lighten|color(?:-dodge|-burn)?|hard-light|soft-light|difference|exclusion|hue|saturation|luminosity|plus-darker)\b/;
-
 function rawColor(property, value) {
   // A mask reads only opacity: its black or white never paints.
   if (MASK.test(property)) return false;

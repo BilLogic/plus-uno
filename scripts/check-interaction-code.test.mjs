@@ -50,6 +50,7 @@ test('dead-class: a class set whole, by a template, by a story or by a docs page
   assert.deepEqual(found(open, set('export const Row = () => <div className="plus-row--open" />;\n')), [], 'a lookup cut short finds any class it starts');
   assert.deepEqual(found(open, set('export const Row = ({ s }) => <div className={`plus-row--is-${s}`} />;\n')), []);
   assert.deepEqual(found(open, set('export const Row = () => <div className="plus-row" />;\n')), ['dead-class:1']);
+  assert.deepEqual(found("export const site = 'https://x.plus-tutors.org';\n"), [], 'a web address is no selector');
   assert.deepEqual(found(look('highcharts-point')), [], "another library's class is not ours to judge");
 });
 
@@ -72,10 +73,19 @@ test('held-click: a handler made per row, passed through, or in useCallback is f
 test('held-click: a link that prevents only when blocked, a skip link, a named key check and another function of the same name pass', () => {
   assert.deepEqual(found(link('(e) => { if (locked) { e.preventDefault(); return; } track(); }')), []);
   assert.deepEqual(found(link("(e) => { e.preventDefault(); document.getElementById('main').focus(); }", 'a', 'href="#main"')), []);
+  for (const stay of ['scrollIntoView', 'scrollTo']) assert.deepEqual(found(link(`(e) => { e.preventDefault(); target.${stay}({ block: 'start' }); }`)), [], stay);
   assert.deepEqual(found(link('(e) => { if (isModifiedClick(e)) return; e.preventDefault(); onOpen(); }')), []);
   assert.deepEqual(found(link('(e) => { e.preventDefault(); explainPlainly(); }')), ['held-click:1'], 'a name that only sounds like a key check is not one');
   assert.deepEqual(found('const Form = () => { const go = (e) => { e.preventDefault(); save(); }; return <form onSubmit={go} />; };\nconst Row = () => { const go = () => track(); return <a href="/x" onClick={go}>Open</a>; };\n'), []);
   assert.deepEqual(found('const go = (e) => { e.preventDefault(); save(); };\nconst Row = ({ go }) => <a href="/x" onClick={go}>Open</a>;\n'), [], 'a prop hides the function outside');
+});
+
+test('held-click and half-word: a helper of this file that asks is followed, and one that does not is no excuse', () => {
+  const keeps = 'const keepsBrowser = (e) => e.metaKey || e.ctrlKey || e.shiftKey;\n';
+  assert.deepEqual(found(`${keeps}${link('(e) => { if (keepsBrowser(e)) return; e.preventDefault(); onOpen(); }')}`), []);
+  assert.deepEqual(found(`const isLocked = (e) => e.locked;\n${link('(e) => { if (isLocked(e)) return; e.preventDefault(); onOpen(); }')}`), ['held-click:2']);
+  assert.deepEqual(found(`const typing = (e) => isComposing(e);\n${field('', "(e) => { if (typing(e)) return; if (e.key === 'Enter') save(); }")}`), []);
+  assert.deepEqual(found(`const typing = (e) => e.busy;\n${field('', "(e) => { if (typing(e)) return; if (e.key === 'Enter') save(); }")}`), ['half-word:3']);
 });
 
 test('held-click: a placeholder, a handler that asks about held keys and anything with no href pass', () => {
@@ -105,6 +115,9 @@ test('silent-failure: a promise whose failure is dropped as a statement fails, a
   assert.deepEqual(found('export const flush = async (call) => { await call().catch(() => {}); };\n'), ['silent-failure:1']);
   assert.deepEqual(found('export const flush = (call) => { call().catch(() => setFailed(true)); };\n'), []);
   assert.deepEqual(found('export const move = (el) => { el.animate([]).finished.catch(() => {}); animation.finished.catch(() => {}); };\n'), []);
+  assert.deepEqual(found('export const move = async () => { try { await animation.finished; } catch {} };\n'), []);
+  assert.deepEqual(found('export const start = async (audio) => { try { await audio.play(); } catch {} };\n'), []);
+  assert.deepEqual(found('export const start = async (audio) => { try { await audio.play(); await save(); } catch {} };\n'), ['silent-failure:1'], 'something else was awaited too');
   assert.deepEqual(found('export const start = (video, audio) => { video.play().catch(() => {}); audio.resume().catch(() => {}); };\n'), []);
   assert.deepEqual(found('export const read = async (call) => { const value = await call().catch(() => {}); return value ?? fail(); };\n'), [], 'what it hands on is taken');
   assert.deepEqual(found('export const keep = (saving) => { saving.catch(() => {}); return saving; };\n'), [], 'a promise with a name can be heard elsewhere');
@@ -166,6 +179,23 @@ test('refilled-form: an effect that asks first whether to fill passes', () => {
   assert.deepEqual(found(form('useEffect(() => { if (!dirty) setValues(tutor.name); }, [tutor]);')), []);
 });
 
+test('refilled-form: a question asked with && or ?:, or by the updater, passes; one about the record alone does not', () => {
+  const effect = (body) => found(form(`useEffect(() => { ${body} }, [tutor]);`));
+  for (const kept of ['!dirty && setValues(tutor.name);', 'dirty ? stay() : setValues(tutor.name);', 'setValues((was) => (dirty.current ? was : tutor.name));', 'setValues((was) => was || tutor.name);', 'setValues((was) => ({ ...tutor, ...was }));']) {
+    assert.deepEqual(effect(kept), [], kept);
+  }
+  for (const lost of ['tutor && setValues(tutor.name);', "setValues(tutor ? tutor.name : '');", 'setValues((was) => ({ ...was, name: tutor.name }));']) {
+    assert.deepEqual(effect(lost), ['refilled-form:3'], lost);
+  }
+});
+
+test('refilled-form: a record a hook loads counts, and a setter of the same name in another component does not', () => {
+  assert.deepEqual(found("export const Form = ({ id }) => {\n  const tutor = useTutor(id);\n  const [name, setName] = useState('');\n  useEffect(() => { if (tutor) setName(tutor.name); }, [tutor]);\n  return <input onChange={(e) => setName(e.target.value)} />;\n};\n"), ['refilled-form:4']);
+  const shown = 'const List = ({ rows }) => {\n  const [values, setValues] = useState([]);\n  useEffect(() => { setValues(applyFilters(rows)); }, [rows]);\n  return <Rows rows={values} />;\n};\n';
+  const other = "const Other = () => {\n  const [values, setValues] = useState('');\n  return <input onChange={(e) => setValues(e.target.value)} />;\n};\n";
+  assert.deepEqual(found(shown + other), []);
+});
+
 test('refilled-form: state only the effect sets, an id, a plain value, a flag, a timer and a component pass', () => {
   assert.deepEqual(found(form('useEffect(() => { setValues(applyFilters(rows)); }, [rows]);', '<List rows={values} />')), []);
   assert.deepEqual(found(form('useEffect(() => { setValues(valuesOf(tutor)); }, [tutor.id]);')), []);
@@ -182,7 +212,7 @@ test('flag-off-screen: Flags placed in a Flow page fail; on the screen, in a Mod
   assert.deepEqual(found(flags('containerPosition="absolute"')), ['flag-off-screen:1']);
   assert.deepEqual(found(flags("containerPosition={'absolute'}")), ['flag-off-screen:1']);
   assert.deepEqual(found(flags('')), []);
-  assert.deepEqual(found(flags('containerPosition="absolute"', 'Modal')), []);
+  for (const stage of ['Modal', 'ConfirmModal']) assert.deepEqual(found(flags('containerPosition="absolute"', stage)), [], stage);
   assert.deepEqual(found(flags('containerPosition="absolute"'), {}, 'design-system/src/flows/home/AddModal.jsx'), []);
   assert.deepEqual(found(flags('containerPosition="absolute"'), {}, 'design-system/src/storybook-docs/patterns/Stage.jsx'), []);
 });

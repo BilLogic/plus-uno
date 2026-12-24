@@ -5,8 +5,8 @@
  *
  * WHY NOT A PARSER. The packaged `ds check` and the hosted `ds_check` run this
  * where no JavaScript parser is installed (`lib/js-ast.mjs` is for the checks
- * that stay in this repo). The checker needs four shapes, not a syntax tree, so this reads those four and
- * rejects anything that does not fit them: a `<` only becomes a tag when the
+ * that stay in this repo). The checker needs four shapes, not a syntax tree, so
+ * this reads those four and rejects anything that does not fit them: a `<` only becomes a tag when the
  * text after it parses as a tag, which is what keeps `a < b && c > d` and
  * `useState<Item>()` out.
  *
@@ -297,7 +297,7 @@ function branchesOf(text, start, end) {
     if ('{(['.includes(ch)) i = closeOf(text, i) - 1 || end;
     else if (/["']/.test(ch)) i = (endOfString(text, i) - 1) || i;
     else if (ch === '`') i = endOfTemplate(text, i) - 1;
-    else if ('?:&|'.includes(ch) && !(ch === '?' && text[i + 1] === '.')) {
+    else if ('?:&|'.includes(ch)) {
       const isTest = ch === '&' || (ch === '?' && text[i + 1] !== '?');
       if (!isTest) out.push([from, i]);
       if (text[i + 1] === ch) i += 1;
@@ -321,25 +321,35 @@ export function builtStyleObjectsOf(text) {
   const followed = new Set();
   const ends = new Map();
 
+  /** Whether a function between the declaration and `use` takes a parameter of this name, which hides it. */
+  const isParameter = (word, from, use) => {
+    const names = new RegExp(`(?<![\\w$])${word}(?![\\w$])`);
+    for (const m of text.slice(from, use).matchAll(/(?:\(([^()]*)\)|([\w$]+))\s*=>\s*|\bfunction\b[^(]*\(([^()]*)\)\s*/g)) {
+      if (!names.test(m[1] ?? m[2] ?? m[3])) continue;
+      const body = from + m.index + m[0].length;
+      if (use < (text[body] === '{' ? closeOf(text, body) : endOfExpression(text, body))) return true;
+    }
+    return false;
+  };
+
   /** Where the values a name stands for start, as seen from `use`: its declaration, and what it is set to beside it. */
   const valuesOf = (name, use) => {
     const word = name.replace(/\$/g, '\\$&');
     const declared = [];
     for (const m of text.matchAll(new RegExp(`\\b(?:const|let|var)\\s+${word}\\s*=\\s*`, 'g'))) declared.push({ at: m.index, start: m.index + m[0].length });
-    for (const m of text.matchAll(new RegExp(`\\b(?:let|var)\\s+${word}\\s*;`, 'g'))) declared.push({ at: m.index, start: null });
     for (const m of text.matchAll(new RegExp(`\\bfunction\\s+${word}\\s*\\(`, 'g'))) declared.push({ at: m.index, start: m.index });
     const inReach = declared
       .map((entry) => ({ ...entry, block: blockAround(text, entry.at, ends) }))
       .filter(({ block }) => block === -1 || (block < use && use < ends.get(block)))
       .sort((one, other) => other.block - one.block);
-    if (!inReach.length) return [];
+    if (!inReach.length || isParameter(word, inReach[0].at, use)) return [];
     const [{ block, start, at }] = inReach;
     const until = block === -1 ? text.length : ends.get(block);
     const set = [];
     if (/^(?:let|var)\b/.test(text.slice(at))) {
       for (const m of text.slice(0, until).matchAll(new RegExp(`(?<![\\w$.]|(?:const|let|var)\\s+)${word}\\s*=(?![=>])\\s*(?=[^\\s{]|\\{[^{])`, 'g'))) if (m.index > at) set.push(m.index + m[0].length);
     }
-    return [start, ...set].filter((value) => value !== null);
+    return [start, ...set];
   };
 
   const readObject = (open) => {
@@ -396,13 +406,10 @@ export function builtStyleObjectsOf(text) {
     if (here[0] === '{') readObject(start);
     else if (here[0] === '(' && closeOf(text, start) === start + here.length) readValue(start + 1, start + here.length - 1);
     else {
-      const called = here.match(/^(?:React\.)?([A-Za-z_$][\w$]*)\s*(\(|\[|\.|$)/);
+      const called = here.match(/^([A-Za-z_$][\w$]*)\s*(\(|\[|\.|$)/);
       if (!called) return;
       const [, name, next] = called;
-      if (name === 'useMemo' && next === '(') {
-        const inner = start + here.indexOf('(') + 1;
-        readValue(inner, endOfExpression(text, inner));
-      } else if (next === '(' || next === '') {
+if (next === '(' || next === '') {
         for (const value of valuesOf(name, start)) readValue(value, text.startsWith('function', value) ? closeOf(text, text.indexOf('{', closeOf(text, text.indexOf('(', value)))) : endOfExpression(text, value));
       } else {
         // `MARKS[status]` can be any entry of the map; `MARKS.missed` is that one.

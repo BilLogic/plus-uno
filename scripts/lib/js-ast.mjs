@@ -125,18 +125,31 @@ export function followed(fn, bindings) {
   return called.length ? called : [fn];
 }
 
-/** The object literals an expression can be: written in place, behind a condition, in `useMemo`, or named in this file. */
-export function objectsIn(node, bindings, seen = new Set()) {
+/**
+ * What an expression can be, followed behind a condition, through `useMemo` and
+ * through names of this file. A value it can't follow, such as an import, comes
+ * back as it stands, so a caller can tell it from nothing.
+ */
+export function valuesIn(node, bindings, seen = new Set()) {
   if (!node || seen.has(node)) return [];
   seen.add(node);
-  const go = (next) => objectsIn(next, bindings, seen);
-  if (node.type === 'ObjectExpression') return [node];
+  const go = (next) => valuesIn(next, bindings, seen);
   if (node.type === 'JSXExpressionContainer') return go(node.expression);
   if (node.type === 'ConditionalExpression') return [...go(node.consequent), ...go(node.alternate)];
-  if (node.type === 'LogicalExpression') return [...go(node.left), ...go(node.right)];
-  if (node.type === 'Identifier') return bindings.get(node).flatMap(go);
+  if (node.type === 'LogicalExpression') return node.operator === '&&' ? go(node.right) : [...go(node.left), ...go(node.right)];
   if (calleeOf(node) === 'useMemo' && isFunction(node.arguments[0])) return returnsOf(node.arguments[0]).flatMap(go);
-  return [];
+  const named = node.type === 'Identifier' ? bindings.get(node) : [];
+  return named.length ? named.flatMap(go) : [node];
+}
+
+/** Every name a parameter gives, destructured or with a default. */
+export function namesIn(pattern) {
+  if (!pattern) return [];
+  if (pattern.type === 'Identifier') return [pattern.name];
+  if (pattern.type === 'AssignmentPattern') return namesIn(pattern.left);
+  if (pattern.type === 'RestElement') return namesIn(pattern.argument);
+  if (pattern.type === 'ObjectPattern') return pattern.properties.flatMap((property) => namesIn(property.value ?? property));
+  return pattern.type === 'ArrayPattern' ? pattern.elements.flatMap(namesIn) : [];
 }
 
 /** No value at all: nothing written, `undefined` or `void 0`. */
