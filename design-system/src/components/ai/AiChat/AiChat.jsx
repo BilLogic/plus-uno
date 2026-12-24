@@ -8,6 +8,7 @@ import {
     ScrollArea, ScrollAreaContent, ScrollAreaScrollToEnd, ScrollAreaViewport, createScrollAreaController,
 } from '@ui-sdk/react/scroll-area';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { DOUBLE_PRESS_MS, isByKey } from '@/lib/onePress';
 import { getOverlayPortalRoot, useHeldOpen, useOpenSurface, useSurfaceLayer } from '@/lib/overlay';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import {
@@ -116,28 +117,31 @@ const PageNotice = () => {
     );
 };
 
-/** Moves focus from the arrow to the message box wrapper: a second Enter or Space does nothing there, and the next Tab reaches the text box. */
-const focusComposer = (from) => from.closest('.plus-ai-chat')?.querySelector('.plus-ai-chat__compose')?.focus({ preventScroll: true });
-
-/** Holding Enter in the prompt input does not repeat-submit the draft. */
-const ignoreHeldEnter = (event) => { if (event.key === 'Enter' && event.repeat && !event.shiftKey) event.preventDefault(); };
+/** Moves focus to the prompt input without scrolling the conversation back down. */
+const focusPrompt = (from) => from.closest('.plus-ai-chat')?.querySelector('textarea')?.focus({ preventScroll: true });
 
 /**
  * The way back to the newest message, over the conversation while the person is
  * scrolled up from it. ui-sdk shows it, scrolls and makes it inert again. When
- * it goes while it has focus, pressed or scrolled past, focus goes to the
- * message box wrapper next to it: a second Enter or Space does nothing there,
- * and the next Tab reaches the prompt input. A mouse or a finger leaves focus
- * where it is, so no on-screen keyboard opens.
+ * it goes while it has focus, pressed or scrolled past, focus moves to the
+ * prompt input. A press made from the keyboard records its time so a second
+ * Enter right after it does not send the draft. A mouse or a finger leaves
+ * focus where it is, so no on-screen keyboard opens.
  */
-const ToNewest = () => (
+const ToNewest = ({ onKeyPress }) => (
     <ScrollAreaScrollToEnd
         render={<IconButton icon="arrow-down" label="Go to newest message" shape="circle" className="plus-ai-chat__to-end" />}
         onMouseDown={pressKeepsFocus}
-        onClick={({ currentTarget }) => { if (document.activeElement === currentTarget) focusComposer(currentTarget); }}
-        onBlur={({ currentTarget }) => { if (currentTarget.inert) focusComposer(currentTarget); }}
+        onClick={(event) => {
+            const { currentTarget, timeStamp } = event;
+            if (isByKey(event)) onKeyPress(timeStamp);
+            if (document.activeElement === currentTarget) focusPrompt(currentTarget);
+        }}
+        onBlur={({ currentTarget }) => { if (currentTarget.inert) focusPrompt(currentTarget); }}
     />
 );
+
+ToNewest.propTypes = { onKeyPress: PropTypes.func.isRequired };
 
 /**
  * In place of a reply that failed: what happened, and Try again on the newest
@@ -185,7 +189,14 @@ const ChatSurface = ({ presentation }) => {
     // A question whose reply failed is news again each time it fails.
     const newsId = last ? `${last.id}:${last.failed ?? 0}` : null;
     const seenId = useRef(newsId);
+    const arrowPressedAt = useRef(-Infinity);
     const [said, setSaid] = useState(null);
+
+    // Holding Enter, or a second Enter right after activating Go to newest message from the keyboard, does not send the draft.
+    const ignoreArrowEnter = (event) => {
+        if (event.key !== 'Enter' || event.shiftKey) return;
+        if (event.repeat || event.timeStamp - arrowPressedAt.current < DOUBLE_PRESS_MS) event.preventDefault();
+    };
 
     // A message that arrives after mount: the reader's own goes into view; an answer is announced once.
     // A restored conversation and a change of mode are present at mount, so they say nothing.
@@ -310,11 +321,11 @@ const ChatSurface = ({ presentation }) => {
                             {!inPanel && pageNotice ? <PageNotice /> : null}
                         </ScrollAreaContent>
                     </ScrollAreaViewport>
-                    <ToNewest />
+                    <ToNewest onKeyPress={(at) => { arrowPressedAt.current = at; }} />
                 </ScrollArea>
             </PanelBody>
             <PanelFooter className="plus-ai-chat__footer">
-                <div className="plus-ai-chat__compose" tabIndex={-1} role="group" aria-label="Message box">
+                <div className="plus-ai-chat__compose">
                     <PromptInput
                         label={`Message to ${title}`}
                         placeholder={placeholder}
@@ -327,7 +338,7 @@ const ChatSurface = ({ presentation }) => {
                         onSubmit={(text, extra) => { setDraft(''); setSkill(null); send(text, extra?.skill); }}
                         isLoading={loading}
                         onStop={stop}
-                        onKeyDown={ignoreHeldEnter}
+                        onKeyDown={ignoreArrowEnter}
                         // In the Panel the prompt takes focus when the Panel opens.
                         data-autofocus={inPanel ? '' : undefined}
                     />

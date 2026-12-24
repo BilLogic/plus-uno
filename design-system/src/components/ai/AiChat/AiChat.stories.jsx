@@ -332,12 +332,11 @@ const boxParts = () => {
     const chat = document.querySelector('.plus-ai-chat');
     const log = within(chat).getByRole('log', { name: 'Conversation' });
     const field = within(chat).getByRole('textbox', { name: 'Message to AI chat' });
-    const compose = chat.querySelector('.plus-ai-chat__compose');
     const box = field.closest('.plus-field');
     const arrow = () => within(chat).queryByRole('button', { name: 'Go to newest message' });
     const rect = (node) => node.getBoundingClientRect();
     return {
-        chat, log, field, compose, box, arrow, rect,
+        chat, log, field, box, arrow, rect,
         newest: () => [...log.querySelectorAll('.plus-ai-chat__message')].at(-1),
         atEnd: () => log.scrollHeight - log.clientHeight - log.scrollTop < 2,
         /** What a person sees at a point: null when it is under something else. */
@@ -460,10 +459,9 @@ export const LongPromptOverAChatThatFits = {
 
 /**
  * The arrow from the keyboard: Tab reaches it between the conversation and the
- * prompt, and when it goes, focus lands on the message box wrapper so a second
- * Enter or Space does nothing; the next Tab reaches the prompt. Holding Enter
- * on it does not send what is written there. A mouse press leaves focus where
- * it was.
+ * prompt, and when it goes, focus moves to the prompt. Holding Enter on it does
+ * not send what is written there, and Shift+Enter still makes a new line. A
+ * mouse press leaves focus where it was.
  */
 export const ArrowFromTheKeyboard = {
     ...longChat,
@@ -484,14 +482,15 @@ export const ArrowFromTheKeyboard = {
         await expect(p.shown(), 'and still there').toBe(true);
 
         await userEvent.keyboard('{Enter>4/}');
-        await expect(p.compose, 'focus lands on the message box wrapper').toHaveFocus();
-        await expect(p.field, 'not inside the prompt').not.toHaveFocus();
+        await expect(p.field, 'focus moves to the prompt').toHaveFocus();
         await expect(p.atEnd(), 'reduced motion: there at once').toBe(true);
         await expectNothingCovered(p);
         await expect(p.field, 'the draft is still there').toHaveValue('A draft');
         await expect(args.respond, 'and was not sent').not.toHaveBeenCalled();
-        await userEvent.tab();
-        await expect(p.field, 'the next Tab reaches the prompt').toHaveFocus();
+
+        await userEvent.keyboard('{Shift>}{Enter}{/Shift}more');
+        await expect(p.field, 'Shift+Enter makes a new line and typing works').toHaveValue('A draft\nmore');
+        await expect(args.respond, 'and still was not sent').not.toHaveBeenCalled();
 
         // It goes because the reader scrolled to the end while it had focus.
         p.scrollUp();
@@ -500,16 +499,14 @@ export const ArrowFromTheKeyboard = {
         const { left, top } = p.rect(p.log);
         await wheelAt(left + 40, top + 40, 0, 2000);
         await expectNothingCovered(p);
-        await waitFor(() => expect(p.compose, 'focus is not lost with it').toHaveFocus());
-        await expect(p.field).not.toHaveFocus();
+        await waitFor(() => expect(p.field, 'focus is not lost with it').toHaveFocus());
 
         // A mouse press takes no focus, so it opens no on-screen keyboard.
-        p.compose.blur();
+        p.field.blur();
         p.scrollUp();
         await waitFor(() => expect(p.shown()).toBe(true));
         await userEvent.click(p.arrow());
         await expectNothingCovered(p);
-        await expect(p.compose).not.toHaveFocus();
         await expect(p.field).not.toHaveFocus();
     }),
 };
@@ -534,18 +531,20 @@ const arrowDoubleEnterNeverSends = (defaultMode) => ({
             const box = p.rect(p.arrow());
             await pressTwice('key', 120, box.left + box.width / 2, box.top + box.height / 2);
             await new Promise((resolve) => { setTimeout(resolve, 200); });
-            await expect(p.compose, 'focus lands on the message box wrapper').toHaveFocus();
-            await expect(p.field, 'not inside the prompt').not.toHaveFocus();
+            await expect(p.field, 'focus moves to the prompt').toHaveFocus();
             await expect(p.field, 'the draft is still there').toHaveValue('A draft');
             await expect(args.respond, 'and was not sent').not.toHaveBeenCalled();
 
-            await newPress();
-            await pressKey('Space');
-            await expect(p.field, 'Space leaves the draft').toHaveValue('A draft');
-            await expect(args.respond, 'Space sends nothing').not.toHaveBeenCalled();
+            // Focus is on the text box: typing reaches it, and Enter after the window sends.
+            await pressKey('.');
+            await expect(p.field, 'typing reaches the box').toHaveValue('A draft.');
+            await expect(args.respond, 'and sends nothing').not.toHaveBeenCalled();
 
-            await pressKey('Tab');
-            await expect(p.field, 'the next Tab reaches the prompt').toHaveFocus();
+            await newPress();
+            await pressKey('Enter');
+            await waitFor(() => expect(args.respond, 'Enter after the window sends').toHaveBeenCalledTimes(1));
+            await expect(args.respond.mock.calls[0][0]).toBe('A draft.');
+            await expect(p.field).toHaveValue('');
         });
     },
 });
