@@ -97,6 +97,8 @@ The name and the count keep their places, and the Tooltip is on only while the v
   `Button`'s own contract.
 - **The angle is decorative.** It signals that a menu opens, but the
   accessible name comes from `label` when set, `text` and the applied count.
+- **A Filter button that opens a menu** reports `aria-expanded` only. It keeps
+  the selected fill while a filter is on and never carries `aria-pressed`.
 
 ## Related
 
@@ -122,7 +124,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Foo
 | Hovered | The container takes the hovered fill of its appearance. |
 | Pressed | The container takes the pressed fill of its appearance. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the edge, for keyboard focus only. |
-| Selected | The selected role fill and a 1px `--ds-border-selected` edge; the metric takes the label color. Sets `aria-pressed`. |
+| Selected | The selected role fill and a 1px `--ds-border-selected` edge; the metric takes the label color. Sets `aria-pressed`, except when it opens a menu. |
 | Disabled | The disabled fill, label and icon: a change of color, not of opacity. |
 | Loading | A spinner replaces the label. Blocks interaction and sets `aria-busy`. |
 
