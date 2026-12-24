@@ -2,9 +2,9 @@ import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
 import chartTheme, { CHART_SPACING_COMPACT } from '@/dataviz/chartTheme';
-import { CHART_VALUE_CLASS, valueSpan } from '@/dataviz/chartFormat';
+import { dataLabelFormat, valueSpan } from '@/dataviz/chartFormat';
 import { HUES, divergingRamp, rampStops, sequentialRamp } from '@/dataviz/palette';
-import { inkFor, resolveColor, textInks, useColorModeKey } from '@/dataviz/colorMode';
+import { resolveColor, useColorModeKey } from '@/dataviz/colorMode';
 
 export const HEATMAP_CHART_SPACINGS = ['default', 'compact'];
 
@@ -45,7 +45,6 @@ const HeatmapChart = ({
     const isCompact = spacing === 'compact';
     const options = useMemo(() => {
         const ramp = diverging ? divergingRamp(...diverging) : sequentialRamp(hue);
-        const inks = textInks();
         const defaultInset = chartTheme.chart.spacing[0];
         const verticalInset = isCompact ? CHART_SPACING_COMPACT : defaultInset;
         // Highcharts defaults a vertical colorAxis bar to a fixed length that overflows short plots;
@@ -111,11 +110,7 @@ const HeatmapChart = ({
             data: data,
             dataLabels: {
                 enabled: showDataLabels,
-                // A label sits on its cell, so it takes whichever text ink reads on that cell.
-                formatter: function () {
-                    const ink = inkFor(this.point.color, inks);
-                    return `<span class="${CHART_VALUE_CLASS}" style="color: ${ink}">${this.point.value}</span>`;
-                }
+                format: dataLabelFormat('{point.value}')
             }
         }]
     };
