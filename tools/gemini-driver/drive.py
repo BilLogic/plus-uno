@@ -561,8 +561,11 @@ def ticket_text(n):
 
 
 def pr_text(n):
-    d = json.loads(gh("pr", "view", str(n), "--json",
-                      "title,body,state,headRefName,isCrossRepository,statusCheckRollup,closingIssuesReferences"))
+    # REST, not `gh pr view`: that one uses GraphQL. Check results and linked issues are not read.
+    r = json.loads(gh("api", f"repos/{{owner}}/{{repo}}/pulls/{n}"))
+    d = {"title": r["title"], "body": r["body"] or "", "state": r["state"].upper(), "headRefName": r["head"]["ref"],
+         "isCrossRepository": r["head"]["repo"]["full_name"] != r["base"]["repo"]["full_name"],
+         "statusCheckRollup": [], "closingIssuesReferences": []}
     text = f"=== Pull request\n{d['title']}\n\n{d['body']}\n"
     for i in d["closingIssuesReferences"][:2]:
         text += "\n" + ticket_text(i["number"])[1]
@@ -776,7 +779,7 @@ def stages(a, job, state, save):
                   + "Report only real problems, each as `- file:line problem, fix`. "
                   "End with exactly one line: `VERDICT: CLEAN` or `VERDICT: FINDINGS`.")
         head = git(wt, "status", "--porcelain")
-        response, limit = gemini(job, "review", wt, prompt + "\n\nTICKET AND CONTEXT\n" + ask, min(a.turns, 80), False,
+        response, limit = gemini(job, "review", wt, prompt + "\n\nTICKET AND CONTEXT\n" + ask, min(a.turns, 250 if removal else 80), False,
                                  "DIFF\n" + diff[:400_000], minutes=a.minutes)
         limit = limit or len(diff) > 400_000  # a cut diff is not a full review
         if git(wt, "status", "--porcelain") != head:
@@ -859,11 +862,12 @@ def stages(a, job, state, save):
                     + f"\n\n{FOOTER}\n")
             body = body.replace(str(wt) + "/", "").replace(str(Path.home()), "~")
             (job / "pr-body.md").write_text(body)
-            url = gh("pr", "create", "--head", state["branch"], "--base", "main", "--title", state["title"],
-                     "--body-file", str(job / "pr-body.md"), *(["--draft"] if unready else [])).strip()
-            state["url"] = url.splitlines()[-1]
+            # REST, not `gh pr create`: that one uses GraphQL, which some proxies refuse.
+            state["url"] = gh("api", "repos/{owner}/{repo}/pulls", "-f", f"head={state['branch']}", "-f", "base=main",
+                              "-f", f"title={state['title']}", "-F", f"body=@{job / 'pr-body.md'}",
+                              "-F", f"draft={'true' if unready else 'false'}", "--jq", ".html_url").strip()
         else:
-            state["url"] = json.loads(gh("pr", "view", a.number, "--json", "url"))["url"]
+            state["url"] = gh("api", f"repos/{{owner}}/{{repo}}/pulls/{a.number}", "--jq", ".html_url").strip()
         finish("pr")
 
 
