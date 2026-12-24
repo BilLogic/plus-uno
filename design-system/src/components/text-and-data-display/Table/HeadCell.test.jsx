@@ -1,7 +1,9 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
 import { describe, expect, it, vi } from 'vitest';
+import { Fieldset } from '@/components';
 import { HeadCell } from '.';
 
 const inHead = (cell) => render(<table><thead><tr>{cell}</tr></thead></table>);
@@ -147,5 +149,49 @@ describe('HeadCell sorting', () => {
     it('marks the active sort so its arrow stays visible', () => {
         inHead(<HeadCell label="Student" isSortable sort="descending" />);
         expect(screen.getByRole('button')).toHaveClass('plus-table-head-cell-button--sorted');
+    });
+
+    it('drops the sort tooltip and ignores presses when disabled or in a disabled group', () => {
+        const agent = createAgent();
+        const onSort = vi.fn();
+        const table = <table key="t"><thead><tr><HeadCell label="Student" isSortable onSort={onSort} /></tr></thead></table>;
+        const { unmount } = render(<Fieldset legend="Group" disabled>{table}</Fieldset>);
+        expect(screen.getByRole('button')).toBeDisabled();
+        expect(agent.snapshot().filter((entry) => entry.component === 'tooltip')).toEqual([]);
+        fireEvent.click(screen.getByRole('button'));
+        unmount();
+
+        const { unmount: unmountPlain } = render(<fieldset disabled>{table}</fieldset>);
+        expect(screen.getByRole('button')).toBeDisabled();
+        expect(agent.snapshot().filter((entry) => entry.component === 'tooltip')).toEqual([]);
+        unmountPlain();
+
+        inHead(<HeadCell label="Student" isSortable disabled onSort={onSort} />);
+        expect(screen.getByRole('button')).toBeDisabled();
+        expect(agent.snapshot().filter((entry) => entry.component === 'tooltip')).toEqual([]);
+        fireEvent.click(screen.getByRole('button'));
+        expect(onSort).not.toHaveBeenCalled();
+    });
+
+    it('drops and restores the sort tooltip when a plain fieldset toggles disabled, and keeps a legend header on', async () => {
+        const agent = createAgent();
+        const { container } = render(
+            <fieldset>
+                <legend><table><thead><tr><HeadCell label="In legend" isSortable /></tr></thead></table></legend>
+                <table><thead><tr><HeadCell label="Student" isSortable /></tr></thead></table>
+            </fieldset>,
+        );
+        const fieldset = container.querySelector('fieldset');
+        const tooltips = () => agent.snapshot().filter((entry) => entry.component === 'tooltip' && !entry.offPage);
+        expect(tooltips()).toHaveLength(2);
+
+        await act(async () => { fieldset.disabled = true; });
+        expect(screen.getByRole('button', { name: /Student/ })).toBeDisabled();
+        expect(screen.getByRole('button', { name: /In legend/ })).toBeEnabled();
+        expect(tooltips()).toHaveLength(1);
+
+        await act(async () => { fieldset.disabled = false; });
+        expect(screen.getByRole('button', { name: /Student/ })).toBeEnabled();
+        expect(tooltips()).toHaveLength(2);
     });
 });

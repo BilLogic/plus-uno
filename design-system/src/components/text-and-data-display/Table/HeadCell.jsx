@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useCallback, useLayoutEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
+import { useDisabled } from '@/lib/disabled';
 import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import { alignName } from './TableParts';
 import Icon from '../../images-and-icons/Icon';
@@ -56,11 +57,24 @@ const HeadCell = ({
     align = 'text',
     width,
     isIconOnlyHeader = false,
+    disabled = false,
     resizeHandle,
     className = '',
     style,
     ...props
 }) => {
+    const [isDisabled, groupRef] = useDisabled(disabled);
+    // Under a plain `<fieldset disabled>`, `useDisabled` reads the DOM on commit;
+    // wait for that layout check before binding a sort button's tooltip trigger.
+    const [mounted, setMounted] = useState(false);
+    useLayoutEffect(() => { setMounted(true); }, []);
+    const { ref: forwardedRef, ...thProps } = props;
+    const setThRef = useCallback((el) => {
+        groupRef(el);
+        if (typeof forwardedRef === 'function') forwardedRef(el);
+        else if (forwardedRef) forwardedRef.current = el;
+    }, [groupRef, forwardedRef]);
+
     const sortState = SORTS[sort] ? sort : 'none';
     const showLabel = !isIconOnlyHeader;
     const truncate = shouldTruncate && showLabel;
@@ -92,12 +106,13 @@ const HeadCell = ({
     // A short label always has more to say; a full one that fits leaves the sort button its action.
     const actionText = isSortable ? action : undefined;
     const textWhenFits = hasShortLabel ? fullText : actionText;
+    const tooltipOn = !isDisabled && (!isSortable || mounted);
 
     const inner = (
         <ClippedTooltip
-            text={truncate || hasShortLabel ? fullText : ''}
-            textWhenFits={textWhenFits}
-            deps={[truncate]}
+            text={tooltipOn && (truncate || hasShortLabel) ? fullText : ''}
+            textWhenFits={tooltipOn ? textWhenFits : undefined}
+            deps={[truncate, tooltipOn]}
             plainText={!isSortable}
         >
             {({ measureRef }) => {
@@ -130,11 +145,12 @@ const HeadCell = ({
                     return (
                         <button
                             type="button"
+                            disabled={isDisabled || undefined}
                             className={classes(
                                 'plus-table-head-cell-button',
                                 sortState !== 'none' && 'plus-table-head-cell-button--sorted'
                             )}
-                            onClick={() => onSort && onSort(NEXT_SORT[sortState])}
+                            onClick={() => !isDisabled && onSort && onSort(NEXT_SORT[sortState])}
                         >
                             {body}
                         </button>
@@ -151,11 +167,12 @@ const HeadCell = ({
 
     return (
         <th
+            ref={setThRef}
             scope="col"
             className={cellClass}
             style={cellStyle}
             aria-sort={isSortable ? sortState : undefined}
-            {...props}
+            {...thProps}
         >
             {inner}
             {resizeHandle}
@@ -184,6 +201,8 @@ HeadCell.propTypes = {
     width: PropTypes.string,
     /** Draw the icon alone and keep the label for screen readers. */
     isIconOnlyHeader: PropTypes.bool,
+    /** Disables the header control and drops its tooltip. */
+    disabled: PropTypes.bool,
     /** A node drawn after the content, on the column's end edge: the handle that resizes the column. */
     resizeHandle: PropTypes.node,
     className: PropTypes.string,

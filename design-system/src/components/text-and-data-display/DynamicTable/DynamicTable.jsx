@@ -420,6 +420,7 @@ const DynamicTable = ({
                 shouldTruncate={Boolean(cell.shouldTruncate) || isFixedSize || resized}
                 // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
                 isIconOnlyHeader={Boolean(cell.isLabelHidden)}
+                disabled={disabled}
                 className={classes(columnClass(index))}
                 resizeHandle={withHandles && cell.isResizable && index < lastColumn
                     ? <ResizeHandle handle={handle} id={columns[index].key} label={columns[index].label} />
