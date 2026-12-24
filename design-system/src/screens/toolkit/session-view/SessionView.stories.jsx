@@ -17,7 +17,7 @@ import {
 } from '@/flows/toolkit/fixtures.js';
 import { alpha, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
-import { pressTwice, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { pressKey, pressTwice, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import SessionFlow from '@/flows/toolkit/session/SessionFlow.jsx';
 import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flows/toolkit/session/studentRowsTesting.js';
 
@@ -483,6 +483,10 @@ export const TestReflectCarriesRecorded = {
 
 /* ---------- The student pop-up ---------- */
 
+/** Test stories: run by the test runners, kept out of the sidebar. */
+const TEST = ['!dev'];
+/** A story that needs a real browser: jsdom lays nothing out and has no real mouse. */
+const MEASURES = { tags: [...TEST, 'measures-layout'] };
 const POPUP_ARGS = { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED };
 
 /** Presses a row's Notes and goals on Work with students; resolves to the pop-up it opens. */
@@ -910,8 +914,7 @@ export const TestCheckinBack = {
 /** Test: a double press on Back at the second step goes back one step, and the check-in stays open. */
 export const TestCheckinDoubleBack = {
     name: 'Test: a double press on Back stays in the goal check-in',
-    // The browser runner only: it presses with a real mouse.
-    tags: ['!dev', 'measures-layout'],
+    ...MEASURES,
     args: POPUP_ARGS,
     play: async ({ canvasElement }) => {
         const dialog = await startCheckin(canvasElement, 'Iris Calloway');
@@ -921,6 +924,8 @@ export const TestCheckinDoubleBack = {
         const { left, top, width, height } = within(dialog).getByRole('button', { name: 'Back' }).getBoundingClientRect();
         // Plain Storybook has no real mouse to press with.
         if (!(await pressTwice('mouse', 150, left + width / 2, top + height / 2))) return;
+        // A key after it: the browser then draws focus rings again, which later stories here measure.
+        await pressKey('Tab');
         await newPress();
         await expect(currentStep(dialog)).toBe(stepsOf(dialog)[0]);
         await expect(within(dialog).getByRole('button', { name: 'Close check-in' })).toBeInTheDocument();
@@ -1066,12 +1071,6 @@ const pageFaults = (canvasElement, canvas) => {
     const learnFaults = learn && (learn.scrollWidth > learn.clientWidth || linesOf(learn) > 1) ? ['Learn more clipped'] : [];
     return [...clipped, ...row, ...wide, ...rows, ...learnFaults, ...(linesOf(title) > 1 ? ['title on more than one line'] : [])];
 };
-
-/** Test stories: run by the test runners, kept out of the sidebar. */
-const TEST = ['!dev'];
-
-/** A story that measures the layout: it runs in the browser only, since jsdom lays nothing out. */
-const MEASURES = { tags: [...TEST, 'measures-layout'] };
 
 /** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
 const AT_1280 = {
