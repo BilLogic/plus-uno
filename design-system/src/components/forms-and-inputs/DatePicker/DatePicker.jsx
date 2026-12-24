@@ -10,6 +10,7 @@ import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import Calendar, { CALENDAR_OPTIONS, PickerCalendar } from '../_internal/Calendar';
 import { useDisabled } from '@/lib/disabled';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
+import useHeldValue, { notSaved, savedLate, useAnswer } from '../_internal/useHeldValue';
 import OptionRow from '@/lib/menu/OptionRow';
 import clearLabel from '../_internal/clearLabel';
 import { formatDisplay, parseDate, readTyped, toIso } from '../_internal/dates';
@@ -159,11 +160,14 @@ style,
 
     const interactive = !disabled && !readOnly;
 
-    const initialValue = value !== undefined ? value : defaultValue;
-    const [picked, setPicked] = useState(() => fromValue(initialValue, effectiveRange));
+    const [picked, keep] = useHeldValue(
+        value === undefined ? undefined : fromValue(value, effectiveRange),
+        fromValue(defaultValue, effectiveRange),
+    );
     // What a person typed that is not picked yet: `{ text, invalid }`, or null.
     const [typed, setTyped] = useState(null);
     const text = typed?.text ?? display(picked);
+    const listenFor = useAnswer(display(picked));
     const hasPicked = Array.isArray(picked) ? picked.some(Boolean) : Boolean(picked);
     const [open, setOpen] = useState(false);
 
@@ -178,6 +182,20 @@ style,
         setDraft((current) => ({ ...current, ...next }));
     };
 
+    // Clear and an agent change the value at once, with the popup still open. Its draft then follows what
+    // the page holds, which may be the old days or a late answer, until the person picks something else.
+    const followed = useRef(null);
+    const followValue = (days, next = draftOf(days)) => {
+        followed.current = days;
+        replaceDraft(next);
+    };
+    const cleared = { days: EMPTY, preset: null };
+    useEffect(() => {
+        if (!followed.current || !open || draft.days !== followed.current) followed.current = null;
+        else if (!samePair(draft.days, picked)) followValue(...(picked.some(Boolean) ? [picked] : [EMPTY, cleared]));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [open, draft, picked]);
+
     const fieldRef = useRef(null);
     const setField = useCallback((node) => {
         fieldRef.current = node;
@@ -188,12 +206,10 @@ style,
     // Whether ui-sdk has reported a person's pick since the calendar opened.
     const changed = useRef(false);
 
-    const valueKey = Array.isArray(value) ? value.join('|') : value;
+    // A new value answers the text in the field, unless the person is still typing it: a page may answer late.
     useEffect(() => {
-        if (value === undefined) return;
-        setPicked(fromValue(value, effectiveRange));
-        setTyped(null);
-    }, [valueKey, effectiveRange]); // eslint-disable-line react-hooks/exhaustive-deps
+        setTyped((current) => (current && !current.invalid && document.activeElement === inputRef.current ? current : null));
+    }, [picked]);
 
     const isOpen = interactive && open;
     // A first day picked alone goes with the calendar. Clearing drops it whatever
@@ -224,7 +240,7 @@ style,
     /** Records a pick and tells the caller. */
     const commit = (next) => {
         if (!interactive) return;
-        setPicked(next);
+        keep(next);
         setTyped(null);
         const out = Array.isArray(next) ? [...next] : next ?? '';
         onValueChange?.(out);
@@ -233,20 +249,26 @@ style,
     /** Reads the typed text: picks a valid date, marks anything else invalid. */
     const commitText = () => {
         if (!interactive || text === display(picked)) return;
+        /** Hands a typed value to the page. */
+        const take = (next) => {
+            const wanted = display(next);
+            commit(next);
+            listenFor({ isKept: (now) => now === wanted, late: savedLate(wanted), refused: (now) => notSaved(wanted, now) });
+        };
         if (!text.trim()) {
-            commit(effectiveRange ? EMPTY : null);
+            take(effectiveRange ? EMPTY : null);
             return;
         }
         if (!effectiveRange) {
             const day = readTyped(text);
-            if (allowed(day)) commit(day); else setTyped({ text, invalid: true });
+            if (allowed(day)) take(day); else setTyped({ text, invalid: true });
             return;
         }
         const [first, second = ''] = splitRange(text);
         const start = readTyped(first);
         const end = readTyped(second);
         const ok = second.trim() ? allowedPair([start, end]) : allowed(start);
-        if (ok) commit([start, end]); else setTyped({ text, invalid: true });
+        if (ok) take([start, end]); else setTyped({ text, invalid: true });
     };
 
     const clear = () => {
@@ -290,7 +312,7 @@ style,
             changed.current = details.source !== 'agent';
             const taken = effectiveRange ? next ?? EMPTY : next;
             commit(taken);
-            if (rows.length) replaceDraft(draftOf(taken));
+            if (rows.length) followValue(taken);
             // A pick closes the calendar, an agent's too. The presets popup stays, on the dates it set.
             else if (details.source === 'agent') setOpen(false);
         },
@@ -416,7 +438,7 @@ style,
                             appearance="subtle"
                             spacing="compact"
                             onClick={() => {
-                                replaceDraft({ days: EMPTY, preset: null });
+                                followValue(EMPTY, cleared);
                                 commit(EMPTY);
                             }}
                         >
@@ -617,7 +639,7 @@ DatePicker.propTypes = {
     name: PropTypes.string,
     /** Defaults to MM/DD/YYYY, or two of them for a range. */
     placeholder: PropTypes.string,
-    /** ISO `YYYY-MM-DD`; with `range`, `[start, end]`, either end may be null. */
+    /** ISO `YYYY-MM-DD`; with `range`, `[start, end]`, either end may be null. The field shows this value, whatever was typed or picked: set it in `onValueChange`. */
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.arrayOf(PropTypes.string)]),
     /** Initial value when uncontrolled. */
     defaultValue: PropTypes.oneOfType([PropTypes.string, PropTypes.arrayOf(PropTypes.string)]),

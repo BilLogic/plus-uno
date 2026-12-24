@@ -225,9 +225,9 @@ The field says how to type the date before anyone types it. Without a hint peopl
 The field shows MM/DD/YYYY. In text, write the month out, so the date reads the same in every locale.
 
 <DoDontPair
-    doExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Session date" value="2026-10-21" /><span>Your session is on October 21, 2026.</span></FigureStack>}
+    doExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Session date" defaultValue="2026-10-21" /><span>Your session is on October 21, 2026.</span></FigureStack>}
     doCaption="The date is written in full in the message."
-    dontExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Session date" value="2026-10-21" /><span>Your session is on 10/21/2026.</span></FigureStack>}
+    dontExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Session date" defaultValue="2026-10-21" /><span>Your session is on 10/21/2026.</span></FigureStack>}
     dontCaption="An all-numeric date in the message reads differently by locale."
 />
 
@@ -236,9 +236,9 @@ The field shows MM/DD/YYYY. In text, write the month out, so the date reads the 
 A range picks start and end in one field and one calendar. Two separate fields split one decision in two.
 
 <DoDontPair
-    doExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Billing period" range value={['2026-10-05', '2026-10-23']} /></FigureStack>}
+    doExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Billing period" range defaultValue={['2026-10-05', '2026-10-23']} /></FigureStack>}
     doCaption="One range field."
-    dontExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Billing period start" value="2026-10-05" /><DatePicker aria-label="Billing period end" value="2026-10-23" /></FigureStack>}
+    dontExample={<FigureStack gap="sm" align="start"><DatePicker aria-label="Billing period start" defaultValue="2026-10-05" /><DatePicker aria-label="Billing period end" defaultValue="2026-10-23" /></FigureStack>}
     dontCaption="Two separate fields."
 />
 
@@ -287,6 +287,7 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 - **Tab goes into the open calendar.** From the field it reaches the calendar's first control, and past its last one, whatever follows the field (in a Modal, its first control if nothing does); the calendar then closes. After typing in the field with the calendar open, Tab finishes the date instead: it goes to the next field and the calendar closes. Shift+Tab goes back to the field. A pick, Escape or a mouse press outside any control returns focus from the calendar to the field; dragging across the page selects its text instead.
 - **The popup is a labeled dialog.** It opens as `role="dialog"` with `aria-label` "Choose a date" or "Choose dates".
 - **Clearing by keyboard and screen reader.** When a live field holds a value or typed text, the field's plain ✕ `IconButton` (`xmark` at `--icon-sm`) is named `"Clear <noun>"` in lowercase (such as `"Clear start date"`, `"Clear date"` or `"Clear dates"`) and sets `tabIndex={-1}` so `Tab` moves past the field in one stop, while the popup footer's subtle "Clear" `Button` stays in the tab order. Keyboard users clear the text and press `Enter`, or `Tab` through the open calendar dialog to the footer "Clear" button; pointer and screen-reader users can activate either button. Both empty the field, call `onValueChange` with `''` (or `[null, null]` with `range`) when a pick was set, and return focus to the input.
+- **The field shows what the page holds.** With `value`, a date the page turns down or moves goes from the field, whether it was typed or picked, and the field reads the page's date. For a typed date a screen reader hears so: "10/30/2026 is not saved. The value is 10/21/2026." A page that answers late changes the field when it answers, and never takes away what is being typed. To start on a date and let the field keep its own, pass `defaultValue`.
 - **Invalid input stays editable.** An invalid typed date keeps the typed text and sets `aria-invalid` so the person can correct it.
 
 </div>

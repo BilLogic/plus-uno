@@ -150,7 +150,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `id` | string | — | The `id` of the combobox input. |
 | `name` | string | — | Submitted with a form, as the 12-hour value. |
 | `placeholder` | string | `'__ : __'` | Defaults to `__ : __`. |
-| `value` | string | — | A 12-hour string ("02:30 PM") or a 24-hour one ("14:30"). |
+| `value` | string | — | The time the page holds, a 12-hour string ("02:30 PM") or a 24-hour one ("14:30"). The field shows it until the page passes another. |
+| `defaultValue` | string | — | The time the field starts with when the page does not hold it. |
 | `times` | arrayOf | `DEFAULT_TIMES` | The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. |
 | `timeIsEditable` | bool | `true` | Lets a typed time that is not in the list be saved. On by default. |
 | `spacing` | enum | `'default'` | `default` is 40; `compact` is 32. |
@@ -172,7 +173,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk component of its own. Composes: `Select`.
+ui-sdk: `core`. Composes: `Select`.
 States: `disabled`, `readOnly`, `invalid`, `isValid`.
 Events: `onValueChange`, `onFocus`, `onBlur`.
 

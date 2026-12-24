@@ -1,9 +1,10 @@
 import { createInlineEdit, definePrimitive, isComposing } from '@ui-sdk/core';
 import { createSaveQueue } from '@/lib/field';
-import { hasPopupOpenInside } from '@/lib/overlay';
+import { hasPopupOpenInside, isInPopupsOf } from '@/lib/overlay';
 
-/** What the edit view's control is, to put the caret in it when the view opens. */
-const CONTROL = 'input, textarea, select, [contenteditable="true"]';
+/** What the edit view's control is, to put focus in it when the view opens: a field, or a button that opens a list.
+ * ui-sdk adds a hidden one of its own for a form. */
+const CONTROL = ':is(input, textarea, select, [contenteditable="true"], button[aria-expanded]):not([aria-hidden="true"])';
 
 /** ui-sdk edits one value at a time by its id; an InlineEdit holds one. */
 const VALUE = 'value';
@@ -74,6 +75,9 @@ export const inlineEdit = definePrimitive({
         context.onDestroy(() => {
             destroyed = true;
         });
+        // Stops listening for focus leaving a popup that the edit view opened.
+        let stopWatching;
+        context.onDestroy(() => stopWatching?.());
 
         const inline = createInlineEdit(
             {
@@ -217,10 +221,23 @@ export const inlineEdit = definePrimitive({
                 if (key === 'Escape') options().onCancel?.();
             },
 
-            // Moving between the field and its buttons is not leaving it.
+            // Moving between the field, its buttons and a popup it opened is not leaving it.
             leave: (event, root) => {
+                const isInside = (node) => root.contains(node) || isInPopupsOf(root, node);
                 if (options().keepOpenOnBlur || root.contains(event.relatedTarget)) return;
-                end('focus-out', event);
+                if (!isInPopupsOf(root, event.relatedTarget)) {
+                    end('focus-out', event);
+                    return;
+                }
+                // The popup is not in `root`, so leaving from there is heard on the page.
+                stopWatching?.();
+                const watch = ({ target }) => {
+                    if (isInside(target)) return;
+                    stopWatching();
+                    if (store.get().editing) end('focus-out', event);
+                };
+                document.addEventListener('focusin', watch);
+                stopWatching = () => document.removeEventListener('focusin', watch);
             },
 
             /** Hands ui-sdk the edit view's control, which it focuses. Returns its cleanup. */

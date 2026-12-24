@@ -146,7 +146,7 @@ authored half, counted rather than assumed.
 | [ColorPicker](ColorPicker/index.md) | 23 | ✅ | ✕ | ✅ |
 | [Comment](Comment/index.md) | 14 | ✅ | ✅ | ✅ |
 | [DatePicker](DatePicker/index.md) | 26 | ✅ | ✅ | ✅ |
-| [DateTimePicker](DateTimePicker/index.md) | 31 | ✅ | ✅ | ✅ |
+| [DateTimePicker](DateTimePicker/index.md) | 33 | ✅ | ✅ | ✅ |
 | [Fieldset](Fieldset.md) | 9 | ✅ | ✅ | ✅ |
 | [FileItem](FileItem/index.md) | 15 | ✅ | ✅ | ✅ |
 | [FileUpload](FileUpload/index.md) | 28 | ✅ | ✅ | ✅ |
@@ -168,7 +168,7 @@ authored half, counted rather than assumed.
 | [TagInput](TagInput/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextArea](TextArea/index.md) | 29 | ✅ | ✅ | ✅ |
 | [TextField](TextField/index.md) | 37 | ✅ | ✅ | ✅ |
-| [TimePicker](TimePicker/index.md) | 16 | ✅ | ✅ | ✅ |
+| [TimePicker](TimePicker/index.md) | 17 | ✅ | ✅ | ✅ |
 | [TreeSelect](TreeSelect/index.md) | 18 | ✅ | ✅ | ✅ |
 
 **Authored coverage:** When to use 31/32 (97%) · Correct/incorrect 27/32 (84%) · Accessibility 31/32 (97%)
