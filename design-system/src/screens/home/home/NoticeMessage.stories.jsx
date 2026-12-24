@@ -17,6 +17,7 @@ export const ANATOMY = [
 
 export const RULES = [
     'The warning after a cancellation shows at the next login.',
+    'While Take fill-in is sending, another press does nothing.',
 ];
 
 const renderPage = () => (

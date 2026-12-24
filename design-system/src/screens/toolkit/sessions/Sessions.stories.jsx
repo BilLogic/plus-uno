@@ -24,7 +24,7 @@ import { expectFitsPhone } from '../../expectFitsPhone.js';
  * the tutor. Which row is today is read from `now`, which the stories fix at
  * Thu, Nov 19, 1:52 PM. Take session goes straight through: the fill-in
  * leaves Open to you for Mine, tagged Fill-in, and its own Flag offers Undo
- * on a countdown (`onUndoTake` hears it); when another tutor took it first, a
+ * and, while it is the newest, stays until it is dismissed (`onUndoTake` hears Undo); when another tutor took it first, a
  * warning Flag says so. Sign up opens one Modal for the weekly slot; its
  * primary Button signs the tutor up (`onSignUp` hears it, with the table),
  * the slot leaves Open to you, its sessions land in Mine tagged New, and a
@@ -119,6 +119,9 @@ const rowFor = (canvas, name, text) => {
     if (!row) throw new Error(`No row with ${text}`);
     return row;
 };
+
+/** The cell that names a row, where focus lands after a take or an Undo. */
+const dateCell = (canvas, name, date) => within(table(canvas, name)).getByRole('cell', { name: date });
 
 /** The first cell of each row, a row header (a week's band, the Earlier band) or a cell: the dates, top to bottom. */
 const dates = (canvas, name) => bodyRows(canvas, name).map((row) => row.cells[0].textContent);
@@ -249,8 +252,8 @@ const flagOf = async (canvas, title) => (await canvas.findByText(title)).closest
 /**
  * Taken: the tutor pressed Take session on the Lincoln Middle fill-in, Fri,
  * Nov 20, and it went straight through. A Flag says they are on it and offers
- * Undo on a countdown, with focus on Undo, which holds the countdown; the row
- * has left Open to you (6 now), and Mine lists it tagged Fill-in.
+ * Undo until it is dismissed or a newer take passes it; the row has left Open to you (6 now), focus is on the
+ * next one, and Mine lists it tagged Fill-in.
  */
 export const Taken = {
     name: 'Sessions: taken',
@@ -262,9 +265,9 @@ export const Taken = {
 
         const flag = await flagOf(canvas, TAKEN);
         await expect(flag).toHaveTextContent('Added to your schedule.');
-        await expect(flag.querySelector('.plus-flag-timer'), 'Undo with a timer').not.toBeNull();
-        // Focus on Undo holds the countdown, so the Flag stays while the tutor is on it.
-        await waitFor(() => expect(within(flag).getByRole('button', { name: 'Undo' })).toHaveFocus());
+        await expect(flag.querySelector('.plus-flag-timer'), 'Undo does not time out, so nothing counts').toBeNull();
+        await expect(within(flag).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+        await waitFor(() => expect(dateCell(canvas, 'Open to you', 'Wed, Nov 25')).toHaveFocus());
 
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
         await expect(dates(canvas, 'Open to you')).toEqual(['Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2', 'Mon, Dec 7']);
@@ -282,7 +285,7 @@ export const Taken = {
  * Taken by someone else: another tutor took the Lincoln Middle fill-in while
  * the page was open. Take session finds it gone: a warning Flag says so and
  * sends the tutor back to Open to you, where the row has left and focus is on
- * the next fill-in. Nothing lands in the Schedule.
+ * the next row. Nothing lands in the Schedule.
  */
 export const TakenBySomeoneElse = {
     name: 'Sessions: taken by someone else',
@@ -297,7 +300,7 @@ export const TakenBySomeoneElse = {
 
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
         await expect(dates(canvas, 'Open to you')).toEqual(['Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2', 'Mon, Dec 7']);
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus());
+        await waitFor(() => expect(dateCell(canvas, 'Open to you', 'Wed, Nov 25')).toHaveFocus());
         await expectMineThisWeek(canvas);
     },
 };
@@ -440,7 +443,7 @@ export const ViewInSchedule = {
 
 /**
  * See other slots on a filled slot closes the Modal for Open to you: the slot
- * has left it, focus is on the next row's Sign up, and All sessions reads
+ * has left it, focus is on the next row, and All sessions reads
  * "Weekly · Full" with every spot taken.
  */
 export const SeeOtherSlots = {
@@ -455,7 +458,7 @@ export const SeeOtherSlots = {
 
         await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('alertdialog')).toBeNull());
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
-        await waitFor(() => expect(canvas.getByRole('button', { name: /^Sign up, Roosevelt Middle/ })).toHaveFocus());
+        await waitFor(() => expect(dateCell(canvas, 'Open to you', 'Wed from Dec 2')).toHaveFocus());
 
         await userEvent.click(pill(canvas, 'All sessions'));
         const westview = rowFor(canvas, 'All sessions', 'Ms. Adeyemi, period 6');
@@ -468,7 +471,7 @@ export const SeeOtherSlots = {
 /**
  * Take a fill-in, then Undo: the row comes back to Open to you (7 again),
  * leaves Mine, reads "Fill-in, one session" with Take session in All
- * sessions, and focus returns to its Take session.
+ * sessions, and focus is on it.
  */
 export const TakeThenUndo = {
     name: 'Test: take a fill-in, then Undo',
@@ -481,7 +484,7 @@ export const TakeThenUndo = {
         await userEvent.click(within(flag).getByRole('button', { name: 'Undo' }));
         await expect(args.onUndoTake).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }), { from: 'open' });
         await waitFor(() => expect(canvas.queryByText(TAKEN)).toBeNull());
-        await waitFor(() => expect(canvas.getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus());
+        await waitFor(() => expect(dateCell(canvas, 'Open to you', 'Fri, Nov 20')).toHaveFocus());
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('7');
         await expect(dates(canvas, 'Open to you')).toEqual(['Fri, Nov 20', 'Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2']);
         await expectMineThisWeek(canvas);
@@ -1408,9 +1411,9 @@ export const CalendarWalk = calendarStory({
         await userEvent.click(within(calendarOf(canvas)).getByRole('button', { name: TAKE_LINCOLN }));
         await expect(args.onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle' }), { from: 'calendar' });
         const flag = await flagOf(canvas, 'You\'re on Lincoln Middle, Fri Nov 20');
-        await waitFor(() => expect(within(flag).getByRole('button', { name: 'Undo' })).toHaveFocus());
+        await waitFor(() => expect(within(calendarOf(canvas)).getByText('Ms. Park').closest('li')).toHaveFocus());
         await userEvent.click(within(flag).getByRole('button', { name: 'Undo' }));
-        await waitFor(() => expect(within(calendarOf(canvas)).getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus());
+        await waitFor(() => expect(within(calendarOf(canvas)).getByRole('button', { name: TAKE_LINCOLN }).closest('li')).toHaveFocus());
     },
 });
 

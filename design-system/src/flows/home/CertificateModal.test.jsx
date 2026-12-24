@@ -157,7 +157,7 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
             await user.click(screen.getByRole('button', { name: 'Claim certificate' }));
 
             const dialog = await screen.findByRole('dialog', { name: 'You earned your certificate' });
-            await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Add to LinkedIn' })).toHaveFocus());
+            await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus());
 
             const inertAncestor = sidebarHome.closest('[inert]');
             expect(inertAncestor).not.toBeNull();

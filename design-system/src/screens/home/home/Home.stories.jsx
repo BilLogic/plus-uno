@@ -923,7 +923,7 @@ export const TutorInbox = {
  * Certificate earned: every Certified Tutor lesson is done, so the To do row
  * reads 27 of 27 with Claim certificate as the To do list's one primary. Claiming
  * opens the certificate Modal over Home, with Copy link, Download and
- * Add to LinkedIn (the one primary). The story ends once the Modal has settled.
+ * Add to LinkedIn (the one primary), and focus on Close. The story ends once the Modal has settled.
  */
 export const CertificateEarned = {
     name: 'Certificate earned',
@@ -971,7 +971,7 @@ export const CertificateEarned = {
         await expect(within(dialog).getByRole('button', { name: 'Download' })).toBeInTheDocument();
         const linkedIn = within(dialog).getByRole('button', { name: 'Add to LinkedIn' });
         await expect(linkedIn).toHaveClass('plus-btn--primary');
-        await expect(linkedIn).toHaveFocus();
+        await expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus();
         await expect(dialog.querySelectorAll('.plus-btn--primary')).toHaveLength(1);
     },
 };

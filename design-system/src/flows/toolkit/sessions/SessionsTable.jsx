@@ -205,7 +205,8 @@ const openRow = (row, handlers, from) => {
     return {
         key: row.id,
         cells: [
-            { key: row.sortDate, content: <span style={medium}>{row.date}</span> },
+            // What names the row, where the page puts focus after a take or an Undo, and F6 brings it back from a Flag.
+            { key: row.sortDate, 'data-row-id': row.id, tabIndex: -1, content: <span style={medium}>{row.date}</span> },
             { key: row.sortTime, content: time },
             { key: row.school, content: row.school },
             { key: row.period, content: row.period },
