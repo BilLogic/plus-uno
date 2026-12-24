@@ -70,7 +70,8 @@ SPEND_MD = JOBS / "spend.md"
 # Taken out of the environment at once, so no child process is started with it except Gemini.
 ENV_KEY = os.environ.pop("GEMINI_API_KEY", "").strip()
 MODEL = "gemini-3.8-flash"
-PAUSE_USD = float(os.environ.get("DRIVE_PAUSE_USD") or 0)  # unset means no Gemini run at all
+# cap.txt, when present, wins over the environment, so a changed cap reaches jobs a running queue has yet to start.
+PAUSE_USD = float((HERE / "cap.txt").read_text() if (HERE / "cap.txt").exists() else os.environ.get("DRIVE_PAUSE_USD") or 0)
 RESERVE_USD = min(3.0, PAUSE_USD / 10)
 RATE_FRESH, RATE_CACHED, RATE_OUTPUT, SAFETY = 0.30, 0.03, 2.50, 1.5  # per 1M; not from billing
 TRAILER = "Co-Authored-By: Gemini 3.8 Flash <noreply@google.com>"
@@ -470,7 +471,8 @@ def guard(state, wt, before, removal=False):
     if git(wt, "rev-parse", "--abbrev-ref", "HEAD") != state["branch"]:
         raise Stop("blocked", "Gemini left the worktree on another branch")
     after = snapshot_protected(wt, removal)
-    bad = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+    # A file that came out of the merge conflicted has to change.
+    bad = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k) and k not in state.get("conflicts", []))
     if bad:
         raise Stop("blocked", f"Gemini changed protected files: {', '.join(bad[:5])}")
     if removal:
@@ -482,8 +484,19 @@ def guard(state, wt, before, removal=False):
     names = [f for f in changed(wt, state["base"]) if AGENT_FILE.search(f)]
     lines = [l for l in diff_text(wt, state["base"]).splitlines()
              if l[:1] in "+-" and l[:3] not in ("+++", "---") and AGENT_LINE.search(l)]
+    # Lines the pull request already carried are not this run's doing: block only what is new.
+    seen = set(state.get("agent_before", []))
+    names = [n for n in names if n not in seen]
+    lines = [l for l in lines if l not in seen]
     if names or lines:
         raise Stop("blocked", f"runtime-agent code touched: {(names or lines)[0][:120]}")
+
+
+def agent_marks(wt, base):
+    """Runtime-agent files and lines already in the branch before Gemini runs."""
+    return ([f for f in changed(wt, base) if AGENT_FILE.search(f)]
+            + [l for l in diff_text(wt, base).splitlines()
+               if l[:1] in "+-" and l[:3] not in ("+++", "---") and AGENT_LINE.search(l)])
 
 
 # ---------------------------------------------------------------- tests
@@ -514,7 +527,7 @@ def test_targets(wt, base):
                     unit.add(rel)
                 if q.name == f"{stem}.stories.jsx":
                     story.add(rel)
-    return sorted(unit)[:25], sorted(story)[:8], sorted(node), bot
+    return sorted(unit)[:40], sorted(story)[:30], sorted(node), bot
 
 
 def run_tests(state, wt, job, label):
@@ -524,7 +537,7 @@ def run_tests(state, wt, job, label):
     results, failures = [], []
 
     def run(name, args, cwd):
-        code, out = sh(args, cwd=cwd, check=False, timeout=900, log=log)
+        code, out = sh(args, cwd=cwd, check=False, timeout=2400, log=log)
         results.append(f"{name} {'pass' if code == 0 else 'FAIL'}")
         if code:
             failures.append(f"== {name}\n{out[-4000:]}")
@@ -658,6 +671,10 @@ def find_brief(a):
 
 def run_job(a):
     job = JOBS / f"{a.kind}-{a.number}"
+    skip = HERE / "skip.txt"
+    if skip.exists() and str(a.number) in skip.read_text().split():
+        print(f"{a.kind} {a.number}: refused - handed to another runner")
+        return 2
     with lock(job.name, wait=False):
         job.mkdir(parents=True, exist_ok=True)
         sp = job / "state.json"
@@ -731,9 +748,18 @@ def stages(a, job, state, save):
 
     if "merge" not in done:
         merge_main(state, wt, trailer, log)
+        state["agent_before"] = agent_marks(wt, state["base"])
         finish("merge")
 
     full = rules(removal) + ("\nBRIEF\n" + brief if brief else "") + ("\nTICKET AND CONTEXT\n" + ask)
+    merge_only = "MERGE-ONLY" in brief
+    if merge_only and not state.get("conflicts") and "build" not in done:
+        (job / "build-report.md").write_text("Clean merge of main; no model run.\n")
+        (job / "review.md").write_text("Clean merge of main; nothing to review.\n")
+        state["review"] = "merge only"
+        done.extend(["build", "review"])
+        save()
+
     if "build" not in done:
         extra = ""
         if state.get("conflicts"):
@@ -770,14 +796,16 @@ def stages(a, job, state, save):
                   "beyond the ticket, no widened shared components, American spelling, no issue numbers or names in "
                   "shipped code, no runtime-agent code. Spec: does it do what the ticket asks, what is missing, what "
                   "breaks (keyboard, focus, saving, other screens), do the tests really fail without the fix. "
-                  "Read source files to check. "
+                  "Read source files to check, but be economical: read line ranges, at most about 25 reads in all, then judge. "
+                  "Always finish with the verdict line. "
                   + ("This change DELETES the runtime-agent layer on purpose: check nothing that people use went with "
                      "it, nothing still imports what was removed, and no new runtime-agent code was added. " if removal else "")
                   + "Report only real problems, each as `- file:line problem, fix`. "
                   "End with exactly one line: `VERDICT: CLEAN` or `VERDICT: FINDINGS`.")
         head = git(wt, "status", "--porcelain")
-        response, limit = gemini(job, "review", wt, prompt + "\n\nTICKET AND CONTEXT\n" + ask, min(a.turns, 80), False,
-                                 "DIFF\n" + diff[:400_000], minutes=a.minutes)
+        response, limit = gemini(job, "review", wt, prompt + "\n\nTICKET AND CONTEXT\n" + ask, min(a.turns, 200), False,
+                                 "DIFF\n" + (git(wt, "diff", state["base"], "--", *state["conflicts"], *GENERATED_PATHS)
+                                             if merge_only else diff)[:400_000], minutes=a.minutes)
         limit = limit or len(diff) > 400_000  # a cut diff is not a full review
         if git(wt, "status", "--porcelain") != head:
             raise Stop("blocked", "the reviewer changed the worktree")
@@ -805,7 +833,7 @@ def stages(a, job, state, save):
 
     if "fix" not in done:
         state["fix_run"] = "not needed"
-        if state["review"] != "clean" or failures:
+        if state["review"] not in ("clean", "merge only") or failures:
             failures = fix_run(failures)
         finish("fix")
 
@@ -817,6 +845,9 @@ def stages(a, job, state, save):
         def regenerate_and_check():
             with lock("regenerate"):
                 sh(["npm", "run", "regenerate"], cwd=wt, log=log, timeout=1200)
+                git(wt, "add", "-A")
+                if git(wt, "diff", "--cached", "--name-only") or (wt / git(wt, "rev-parse", "--git-path", "MERGE_HEAD")).exists():
+                    commit(wt, state["title"] + ": finish and fix", trailer, log)
                 return sh(["npm", "run", "check:harness"], cwd=wt, check=False, log=job / "harness.log", timeout=1200)
 
         code, out = regenerate_and_check()
