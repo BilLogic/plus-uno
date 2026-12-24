@@ -91,7 +91,7 @@ Remount with a React `key` per record (`key={student.id}`) when one field shows 
 - **Unsaved text stays** when the record changes, and saving then writes it to the new record.
 - **A save that fails late** shows its message, and the text it was for, on the new record.
 
-With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report.
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
 
 ### Leave the InlineEdit editor open where a stray click would do harm. {#leave-the-inlineedit-editor-open-where-a-stray-click-would-do-harm}
 

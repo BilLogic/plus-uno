@@ -15,7 +15,11 @@ import InlineEdit, { INLINE_EDIT_SPACINGS } from '@/components/forms-and-inputs/
  * the captured handler; waiting saves still go out after unmount, and failed
  * saves report even when a newer one is waiting. Remount with a React `key`
  * per record (`key={student.id}`) to switch records — that is the only
- * supported way (not guessed from `id`, handler, or value).
+ * supported way (not guessed from `id`, handler, or value). A save handler
+ * must say which record it saves when created; reading a ref or store inside
+ * it writes waiting text to the wrong record. A save that never settles holds
+ * later saves and keeps Escape and Cancel waiting, so give its request a
+ * timeout.
  */
 const InlineEditableTextfield = ({
     id,
