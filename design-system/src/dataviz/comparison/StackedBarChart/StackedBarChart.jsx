@@ -181,16 +181,16 @@ const StackedBarChart = ({
             itemStyle: { ...chartTheme.legend.itemStyle, cursor: 'default' },
             accessibility: { enabled: false },
             useHTML: true,
-            symbolWidth: LEGEND_SWATCH,
-            symbolHeight: LEGEND_SWATCH,
-            symbolPadding: LEGEND_SWATCH_GAP,
+            symbolWidth: 0,
+            symbolHeight: 0,
+            symbolPadding: 0,
             symbolRadius: CHART_BAR_RADIUS.radius,
             labelFormatter: function () {
                 // The count is the segments' values, not their heights, which may be shares.
                 const total = this.options.data.reduce((sum, point) => sum + (parseFloat(point?.customValue) || 0), 0);
                 const [, spacingRight, , spacingLeft] = this.chart.options.chart.spacing;
-                const width = this.chart.chartWidth - spacingLeft - spacingRight - LEGEND_SWATCH - LEGEND_SWATCH_GAP;
-                return `<span class="${CHART_LEGEND_ROW_CLASS}" style="inline-size: ${width}px"><span>${escapeHtml(this.name)}</span><span>${total}</span></span>`;
+                const width = this.chart.chartWidth - spacingLeft - spacingRight;
+                return `<span class="${CHART_LEGEND_ROW_CLASS}" style="inline-size: ${width}px"><span class="plus-chart-legend-swatch" style="display: inline-block; inline-size: ${LEGEND_SWATCH}px; block-size: ${LEGEND_SWATCH}px; border-radius: ${CHART_BAR_RADIUS.radius}px; background: ${this.color}; flex-shrink: 0"></span><span>${escapeHtml(this.name)}</span><span>${total}</span></span>`;
             }
         },
         credits: { enabled: false },

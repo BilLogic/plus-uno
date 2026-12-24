@@ -65,6 +65,22 @@ export const Overview = {
         await waitFor(() => {
             expect(canvasElement.querySelectorAll('.highcharts-container').length).toBe(1);
         });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const Highcharts = (await import('@/dataviz/highchartsModules')).default;
+        const chart = Highcharts.charts.find((c) => c && c.container === container);
+        const series = chart.series[0];
+        expect(series.options.borderColor).toBe('var(--ds-border-inverse)');
+        expect(series.options.borderWidth).toBe(2);
+        const root = series.points.find((p) => p.id === '0');
+        expect(root.color).toBe('transparent');
+        const cmu = series.points.find((p) => p.id === '1');
+        const pitt = series.points.find((p) => p.id === '2');
+        const duquesne = series.points.find((p) => p.id === '3');
+        expect(cmu.color).toBe('var(--chart-categorical-1)');
+        expect(pitt.color).toBe('var(--chart-categorical-2)');
+        expect(duquesne.color).toBe('var(--chart-categorical-3)');
+        const lincoln = series.points.find((p) => p.id === '1.1');
+        expect(lincoln.color).toBe(cmu.color);
         for (const label of canvasElement.querySelectorAll('.highcharts-data-label text')) {
             if (!label.textContent?.trim()) continue;
             const style = getComputedStyle(label);

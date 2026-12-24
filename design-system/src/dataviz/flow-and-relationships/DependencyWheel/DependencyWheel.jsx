@@ -17,7 +17,20 @@ const DependencyWheel = ({
         chart: {
             ...chartTheme.chart,
             type: 'dependencywheel',
-            height: height
+            height: height,
+            events: {
+                render() {
+                    const series = this.series?.[0];
+                    if (!series?.nodes) return;
+                    for (const node of series.nodes) {
+                        const textPath = node.dataLabel?.element?.querySelector('textPath');
+                        if (textPath) {
+                            const isUpper = node.angle < 0 || node.angle > Math.PI;
+                            textPath.setAttribute('dy', isUpper ? -5 : 5);
+                        }
+                    }
+                }
+            }
         },
         title: { text: null },
         series: [{
@@ -25,6 +38,7 @@ const DependencyWheel = ({
             keys: ['from', 'to', 'weight'],
             colorByPoint: true,
             data: data,
+            size: '90%',
             dataLabels: {
                 textPath: {
                     enabled: true,

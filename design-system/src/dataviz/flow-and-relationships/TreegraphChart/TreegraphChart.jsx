@@ -45,13 +45,13 @@ const TreegraphChart = ({
                 enabled: true
             },
             levels: [{
-                level: 0,
+                level: 1,
                 color: chartTheme.colors[0]
             }, {
-                level: 1,
+                level: 2,
                 color: chartTheme.colors[1]
             }, {
-                level: 2,
+                level: 3,
                 color: chartTheme.colors[2]
             }]
         }]

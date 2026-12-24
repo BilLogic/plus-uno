@@ -1,7 +1,7 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import chartTheme, { CHART_TRACK_RADIUS } from '@/dataviz/chartTheme';
+import chartTheme, { CHART_LINE_WIDTH_NUMBER, CHART_TRACK_RADIUS } from '@/dataviz/chartTheme';
 import { CHART_VALUE_CLASS } from '@/dataviz/chartFormat';
 import { BRAND, CATEGORICAL, CHROME, STATUS, sequentialRamp } from '@/dataviz/palette';
 import DonutChart from './DonutChart/DonutChart.jsx';
@@ -221,6 +221,12 @@ describe('SunburstChart', () => {
         render(React.createElement(SunburstChart, { data }));
         const options = capturedOptions.at(-1);
         expect(options.series[0].data.map((d) => d.id)).toEqual(['all', 'big', 'b2', 'b1', 'small', 's1']);
+        expect(options.series[0].borderColor).toBe(CHROME.separator);
+        expect(options.series[0].borderWidth).toBe(CHART_LINE_WIDTH_NUMBER);
+        expect(options.series[0].data.find((d) => d.id === 'all').color).toBe('transparent');
+        expect(options.series[0].data.find((d) => d.id === 'big').color).toBe(chartTheme.colors[0]);
+        expect(options.series[0].data.find((d) => d.id === 'small').color).toBe(chartTheme.colors[1]);
+        expect(options.series[0].data.find((d) => d.id === 'b1').color).toBeUndefined();
         expect(options.tooltip.pointFormat).toContain(CHART_VALUE_CLASS);
         expect(options.tooltip.pointFormat).not.toMatch(/<b\b/i);
 

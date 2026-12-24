@@ -86,6 +86,41 @@ export const Overview = {
     },
 };
 
+export const Phone = {
+    render: () => (
+        <div style={{ width: 375 }}>
+            <RadarChart {...sessionMinutesData} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => {
+            expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
+        });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const chartBox = container.getBoundingClientRect();
+        expect(chartBox.width).toBe(375);
+
+        const plotBox = container.querySelector('.highcharts-plot-background').getBoundingClientRect();
+        const legendBox = container.querySelector('.highcharts-legend').getBoundingClientRect();
+
+        // The legend sits below the plot
+        expect(legendBox.top).toBeGreaterThanOrEqual(plotBox.bottom);
+
+        // Every axis name is fully inside the chart
+        for (const name of sessionMinutesData.categories) {
+            const labelEl = [...container.querySelectorAll('.highcharts-xaxis-labels text')].find(
+                (el) => el.textContent?.trim() === name,
+            );
+            expect(labelEl, `axis label for ${name} should exist`).toBeDefined();
+            const box = labelEl.getBoundingClientRect();
+            expect(box.left, `${name} left inside chart`).toBeGreaterThanOrEqual(chartBox.left);
+            expect(box.right, `${name} right inside chart`).toBeLessThanOrEqual(chartBox.right);
+            expect(box.top, `${name} top inside chart`).toBeGreaterThanOrEqual(chartBox.top);
+            expect(box.bottom, `${name} bottom inside chart`).toBeLessThanOrEqual(chartBox.bottom);
+        }
+    },
+};
+
 export const Interactive = {
     args: {
         categories: ['Problem solving', 'Concept clarity', 'Session engagement', 'Attendance rate', 'Homework completion'],

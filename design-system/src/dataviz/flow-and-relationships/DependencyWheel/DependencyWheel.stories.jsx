@@ -56,8 +56,21 @@ export const Overview = {
     ),
     play: async ({ canvasElement }) => {
         await waitFor(() => {
-            expect(canvasElement.querySelectorAll('.highcharts-container .highcharts-series').length).toBeGreaterThanOrEqual(1);
+            expect(canvasElement.querySelectorAll('.highcharts-container .highcharts-series').length).toBe(1);
         });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const Highcharts = (await import('@/dataviz/highchartsModules')).default;
+        const chart = Highcharts.charts.find((c) => c && c.container === container);
+        const series = chart.series[0];
+        expect(series.options.size).toBe('90%');
+        const upperNodes = series.nodes.filter((n) => n.angle < 0 || n.angle > Math.PI);
+        expect(upperNodes.length).toBeGreaterThan(0);
+        for (const node of series.nodes) {
+            const textPath = node.dataLabel?.element?.querySelector('textPath');
+            expect(textPath).not.toBeNull();
+            const isUpper = node.angle < 0 || node.angle > Math.PI;
+            expect(textPath.getAttribute('dy')).toBe(isUpper ? '-5' : '5');
+        }
         for (const node of canvasElement.querySelectorAll('.highcharts-container text, .highcharts-container tspan')) {
             if (!node.textContent?.trim()) continue;
             const style = getComputedStyle(node);

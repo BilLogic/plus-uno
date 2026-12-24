@@ -206,7 +206,24 @@ const RadarChart = ({
                 }
             }
         },
-        series: seriesWithTheme
+        series: seriesWithTheme,
+        responsive: {
+            rules: [{
+                condition: {
+                    maxWidth: 500
+                },
+                chartOptions: {
+                    legend: {
+                        align: 'center',
+                        verticalAlign: 'bottom',
+                        layout: 'horizontal'
+                    },
+                    pane: {
+                        size: '62%'
+                    }
+                }
+            }]
+        }
     };
 
     const wrapperStyle = {

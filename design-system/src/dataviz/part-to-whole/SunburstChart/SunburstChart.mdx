@@ -49,7 +49,7 @@ with many parts, use `TreemapChart`. For a hierarchy without sizes, use
 <RefTable
     head={['Part', 'What it does']}
     rows={[
-        ['Center', 'Root node holding the whole being split.'],
+        ['Center', 'Clear center hole; clicking an arc makes it the center and shows only its descendants.'],
         ['Rings', 'Concentric levels around the root, each taking a third of the radius; arc length tracks share of its parent.'],
         ['Labels', 'Labels each arc with its name.'],
         ['Drill-down', 'Clicking an arc makes it the center and shows only its descendants.'],
@@ -90,7 +90,7 @@ Keep depth to the root plus two rings.
 
 ## Color and accessibility
 
-- **Theme categorical color.** Arcs draw from the theme's [categorical order](?path=/docs/data-visualizations-color--docs); position under each parent, arc length and labels carry the structure without hue.
+- **Theme categorical color.** First-ring branches draw from the theme's [categorical order](?path=/docs/data-visualizations-color--docs), inherited by their children, separated by a divider border around a clear center; position under each parent, arc length and labels carry the structure without hue.
 - **Keep branches few.** Many parts per level make outer arcs too thin to label or click; rely on the tooltip for exact values on narrow arcs.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
 - **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
