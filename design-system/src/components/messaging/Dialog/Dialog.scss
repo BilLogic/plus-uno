@@ -3,6 +3,7 @@
  * Used by the Dialog component (components/messaging/Dialog/Dialog.jsx).
  * Import via main.scss so any app using the design system gets correct dialog appearance.
  */
+@use '../../../styles/first-line' as *;
 @use '../../../styles/screen-grid' as *;
 @use '../../../styles/state' as *;
 
@@ -71,10 +72,15 @@
 }
 
 .plus-dialog-header {
-    display: flex;
-    align-items: center;
+    // The first line of the heading: the title, or the description when there is no title.
+    --_first-line: var(--heading-md);
+    @include first-line-row;
     gap: var(--modal-inline-sm);
     flex-shrink: 0;
+
+    &:not(:has(.plus-dialog-title)) {
+        --_first-line: var(--body-default);
+    }
 }
 
 .plus-dialog-header-custom {
@@ -110,13 +116,13 @@
 }
 
 .plus-dialog-header-actions {
-    display: flex;
-    align-items: center;
+    @include first-line-control(var(--_first-line), var(--modal-inline-sm));
     gap: var(--modal-inline-sm);
     flex-shrink: 0;
 }
 
 .plus-dialog-close-btn {
+    @include first-line-control(var(--_first-line), var(--inline-sm));
     flex-shrink: 0;
 }
 

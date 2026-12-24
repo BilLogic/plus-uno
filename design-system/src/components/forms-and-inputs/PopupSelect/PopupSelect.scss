@@ -8,6 +8,21 @@
  */
 .plus-popup.plus-popup-select {
     padding: var(--dropdown-menu-pad);
+    // At the list's end the wheel scrolls the popup, if it has to, and stops there.
+    overscroll-behavior: contain;
+
+    .plus-listbox-body,
+    .plus-listbox-options {
+        overscroll-behavior: auto;
+    }
+
+    // The list gives up height first, so the search box stays in view.
+    .plus-popup-body,
+    .plus-popup-body > * {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
 
     // The list takes focus as the menu opens. Its ring fills the menu's inset, so it runs along the popup's inner edge.
     .plus-popup-select__list {

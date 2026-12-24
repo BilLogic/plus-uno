@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Label } from '@ui-sdk/react/label';
 import { Rating as SdkRating, RatingItem } from '@ui-sdk/react/rating';
 import { STAGGER } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import useFieldId from '../useFieldId';
-import { LabelMarker } from '@/lib/field';
+import { FieldLabel, useFieldsetDisabled } from '@/lib/field';
 import Icon from '../../images-and-icons/Icon';
 import './Rating.scss';
 
@@ -54,6 +53,8 @@ const Rating = ({
     const numericValue = Number.isFinite(value) ? value : 0;
     const checkedValue = RATING_VALUES.includes(numericValue) ? numericValue : null;
     const reduced = useMotionReduced();
+    const fieldsetDisabled = useFieldsetDisabled();
+    const isDisabled = disabled || fieldsetDisabled;
 
     const prevValueRef = useRef(numericValue);
     const [staggerFrom, setStaggerFrom] = useState(numericValue);
@@ -95,17 +96,15 @@ const Rating = ({
 
     const wrapperClasses = [
         'plus-rating-wrapper',
-        disabled ? 'plus-rating-disabled' : '',
+        isDisabled ? 'plus-rating-disabled' : '',
         className
     ].filter(Boolean).join(' ');
 
     return (
         <div className={wrapperClasses} style={style} {...props}>
-            {hasLabel && (
-                <Label id={labelId} htmlFor={fieldId} className="plus-rating-label">
-                    {label}<LabelMarker marker={labelMarker} required={required} />
-                </Label>
-            )}
+            <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} disabled={disabled} className="plus-rating-label">
+                {label}
+            </FieldLabel>
             <SdkRating
                 className="plus-rating-container"
                 id={fieldId}
@@ -125,7 +124,7 @@ const Rating = ({
                 </RatingItem>
             </SdkRating>
             {type === 'comments' && showCommentsLabel && (
-                <div className="plus-rating-comments-label">
+                <div className="plus-rating-comments-label" aria-disabled={isDisabled || undefined}>
                     {commentsLabel}
                 </div>
             )}

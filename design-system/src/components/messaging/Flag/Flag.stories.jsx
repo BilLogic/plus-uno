@@ -15,6 +15,7 @@ import { SoundProvider, useSound } from '@/sound';
 import { Illustration } from '@/storybook-docs/illustrations/Illustration.jsx';
 import { Screen, Section } from '@/storybook-docs/illustrations/primitives.jsx';
 import { LONG_TUTOR, LONG_TOPIC, LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { expectOnTextEdge } from '../../_internal/linePlays';
 
 export default {
     title: 'Components/Messaging/Flag',
@@ -760,4 +761,32 @@ Overflow.play = async ({ canvasElement }) => {
     }
     await expectInsideWell(within(flag).getByRole('button', { name: 'Dismiss flag' }), flag);
     await expectNoSilentClip(flag);
+};
+
+/** A bold flag's actions start on the message's edge, on every row they take and right to left. Their hover fill hangs outside, still 8 past the words. */
+export const TestBoldActionEdge = {
+    name: 'Test: a bold flag\'s actions start on the text\'s edge',
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', width: '280px' /* demo frame */ }}>
+            {['information', 'success', 'warning', 'error'].map((appearance) => (
+                <Flag key={appearance} appearance={appearance} defaultExpanded title="Upload failed" autohide={false} actions={[{ text: 'Try again' }]}>The file was too large.</Flag>
+            ))}
+            <div dir="rtl">
+                <Flag appearance="error" defaultExpanded title="Upload failed" autohide={false} actions={[{ text: 'Try again' }]}>The file was too large.</Flag>
+            </div>
+            <Flag appearance="error" defaultExpanded title="Upload failed" autohide={false} actions={[{ text: 'Try the upload again now' }, { text: 'Choose a smaller file instead' }]}>The file was too large.</Flag>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => expect(canvasElement.querySelectorAll('.plus-flag-action')).toHaveLength(7));
+        for (const flag of canvasElement.querySelectorAll('.plus-flag')) {
+            const text = flag.querySelector('.plus-flag-body');
+            const actions = [...flag.querySelectorAll('.plus-flag-action')];
+            for (const action of actions) {
+                await expectOnTextEdge(action, text, `${flag.className}, ${action.textContent}`);
+                await expect(getComputedStyle(action).paddingInlineStart, 'the hover fill keeps its shape').toBe('8px');
+            }
+            if (actions.length > 1) await expect(actions[1].getBoundingClientRect().top, 'the second action wrapped').toBeGreaterThan(actions[0].getBoundingClientRect().bottom);
+        }
+    },
 };

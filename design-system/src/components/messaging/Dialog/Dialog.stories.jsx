@@ -8,6 +8,7 @@ import { FigureScreen } from '@/storybook-docs/ds-docs-layout.jsx';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { expectOnFirstLine } from '../../_internal/linePlays';
 
 export default {
     title: 'Components/Containers/Modal/Dialog',
@@ -574,7 +575,7 @@ export const Focused = {
     },
 };
 
-/** Wrap: a title longer than the dialog takes more lines and never ends in an ellipsis; the close button keeps its place. */
+/** Wrap: a title longer than the dialog takes more lines and never ends in an ellipsis; the close button stays on the title's first line. */
 export const Overflow = {
     render: () => (
         <div style={{ '--plus-overlay-screen': '1024px' /* token gap: 1024px */, width: '100%' }}>
@@ -658,6 +659,38 @@ export const TestBodyScrollbar = {
         body.focus({ focusVisible: true });
         await expectWholeRing(canvasElement, body, 'the body', { radius: 4 });
         body.blur();
+    },
+};
+
+/** Header actions and the close button sit on the title's first line. A one-line header keeps its 32. */
+export const TestFirstLine = {
+    name: 'Test: the close button sits on the title\'s first line',
+    render: () => {
+        const actions = <IconButton appearance="subtle" spacing="compact" icon="link" label="Copy link" />;
+        const long = `Move ${LONG_TUTOR}'s session from ${LONG_TOPIC}`;
+        return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', width: '320px' /* demo frame */ }}>
+                <Dialog width="100%" title="Share report" body="One line" onClose={() => {}} />
+                <Dialog width="100%" title="Share report" headerActions={actions} body="One line, with an action" onClose={() => {}} />
+                <Dialog width="100%" description="People with the link can view it." body="One line, no title" onClose={() => {}} />
+                <Dialog width="100%" title="Share report" description="People with the link can view it." headerActions={actions} body="With a description" onClose={() => {}} />
+                <Dialog width="100%" title={long} headerActions={actions} body="Long title" onClose={() => {}} />
+                <Dialog width="100%" title={long} description="People with the link can view it." body="Long title with a description" onClose={() => {}} />
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        for (const panel of canvasElement.querySelectorAll('.plus-dialog')) {
+            const kind = panel.querySelector('.plus-dialog-body').textContent;
+            const header = panel.querySelector('.plus-dialog-header');
+            const heading = panel.querySelector('.plus-dialog-heading');
+            for (const button of header.querySelectorAll('button')) await expectOnFirstLine(button, heading, `${kind}, ${button.getAttribute('aria-label')}`);
+            if (kind.startsWith('One line')) {
+                await expect(header.getBoundingClientRect().height, `${kind}: the header is 32`).toBe(32);
+                const line = heading.firstElementChild.getBoundingClientRect();
+                await expect(Math.abs(line.top - header.getBoundingClientRect().top - (32 - line.height) / 2), `${kind}: the text is centered in it`).toBeLessThanOrEqual(0.5);
+            }
+        }
     },
 };
 

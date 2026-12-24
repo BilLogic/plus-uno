@@ -48,38 +48,30 @@ export const formatMinutes = (n) => {
 const sumMinutes = (steps) => steps.reduce((total, step) => total + step.minutes, 0);
 
 /**
- * The Progress block for a tutor partway through: steps done of 15, the time
- * left, the bar, and the line saying what opens after the last step.
+ * The progress line of a tutor partway through: steps done of 15, the time
+ * left and what it unlocks, and the bar.
  */
 export const progressOf = (modulesDone, lessonsDone) => {
     const done = modulesDone + lessonsDone;
-    const left = TOTAL_STEPS - done;
     const minutesLeft = sumMinutes(MODULES.slice(modulesDone)) + sumMinutes(LESSONS.slice(lessonsDone));
-    let lockLine = '';
-    if (left === 1) lockLine = 'Sessions, Students, Reflections and Feedback open after this last step.';
-    else if (left > 1) lockLine = `Sessions, Students, Reflections and Feedback open after all ${TOTAL_STEPS} steps.`;
     return {
-        done: `${done} of ${TOTAL_STEPS}`,
-        label: left ? `done · about ${formatMinutes(minutesLeft)} left` : 'done',
-        lockLine,
+        done: `${done} of ${TOTAL_STEPS} steps done`,
+        left: `About ${formatMinutes(minutesLeft)} left to unlock the Toolkit`,
         percent: Math.round((done / TOTAL_STEPS) * 100),
         barLabel: `${modulesDone} of ${MODULES.length} modules and ${lessonsDone} of ${LESSONS.length} lessons done`,
     };
 };
 
 /**
- * The module rows: done ones open, the next one in progress with its one
- * action, and every later one locked until the one before it is done.
+ * The module rows: done ones open, the next one in progress, and every later
+ * one locked until the one before it is done. None has an action of its own:
+ * the card above the tables starts or continues the next step.
  */
 export const moduleRowsOf = (modulesDone) => MODULES.map((module, index) => {
     const position = index + 1;
     const base = { ...module, number: position, time: formatMinutes(module.minutes), cover: moduleCover(module.id) };
     if (index < modulesDone) return { ...base, status: 'done' };
-    if (index === modulesDone) {
-        return modulesDone
-            ? { ...base, status: 'in-progress', action: 'Continue module' }
-            : { ...base, status: 'not-started', action: 'Start module' };
-    }
+    if (index === modulesDone) return { ...base, status: modulesDone ? 'in-progress' : 'not-started' };
     return { ...base, status: 'locked', lockTip: `Unlocks after ${MODULES[index - 1].title}` };
 });
 
@@ -89,6 +81,24 @@ export const lessonRowsOf = (lessonsDone) => LESSONS.map((lesson, index) => {
     if (index < lessonsDone) return { ...base, status: 'done' };
     return { ...base, status: 'not-started', action: 'Start' };
 });
+
+/**
+ * The next step, which the card at the top of the page names and opens: the
+ * current module, then, once every module is done, the next lesson. None is
+ * left once all 15 steps are done.
+ */
+export const nextStepOf = (modulesDone, lessonsDone) => {
+    const isLesson = modulesDone >= MODULES.length;
+    const step = isLesson ? lessonRowsOf(lessonsDone)[lessonsDone] : moduleRowsOf(modulesDone)[modulesDone];
+    if (!step) return null;
+    const place = isLesson ? `Lesson ${step.number} of ${LESSONS.length}` : `Module ${step.number} of ${MODULES.length}`;
+    return {
+        kind: isLesson ? 'lesson' : 'module',
+        detail: `${place} · ${step.time}`,
+        action: step.status === 'in-progress' ? 'Continue' : 'Start',
+        step,
+    };
+};
 
 /** "Also before your first session": the profile still missing, and the tutor Slack. */
 export const ALSO_BEFORE = [
@@ -111,15 +121,21 @@ const sidebarCountsOf = (modulesDone, lessonsDone) => ({
     modulesLeft: MODULES.length - modulesDone,
 });
 
-/** The in-progress page for a tutor with `modulesDone` modules done: the progress gate, both step tables and the Sidebar's counts. */
-export const modulesPageOf = (modulesDone, lessonsDone = LESSONS_DONE) => ({
-    account: ANA_SOTO,
-    ...sidebarCountsOf(modulesDone, lessonsDone),
-    progress: progressOf(modulesDone, lessonsDone),
-    modules: { meta: `${modulesDone} of ${MODULES.length} done`, rows: moduleRowsOf(modulesDone) },
-    lessons: { meta: `${lessonsDone} of ${LESSONS.length} done`, rows: lessonRowsOf(lessonsDone) },
-    also: ALSO_BEFORE,
-});
+/** The in-progress page for a tutor with `modulesDone` modules done: the next step, how far along they are, both step tables and the Sidebar's counts. */
+export const modulesPageOf = (modulesDone, lessonsDone = LESSONS_DONE) => {
+    const next = nextStepOf(modulesDone, lessonsDone);
+    // The step on the card has its action there, so its row draws none.
+    const lessonRows = lessonRowsOf(lessonsDone).map((row) => (row.id === next?.step.id ? { ...row, action: undefined } : row));
+    return {
+        account: ANA_SOTO,
+        ...sidebarCountsOf(modulesDone, lessonsDone),
+        next,
+        progress: progressOf(modulesDone, lessonsDone),
+        modules: { meta: `${modulesDone} of ${MODULES.length} done`, rows: moduleRowsOf(modulesDone) },
+        lessons: { meta: `${lessonsDone} of ${LESSONS.length} done`, rows: lessonRows },
+        also: ALSO_BEFORE,
+    };
+};
 
 /**
  * The drawn states of the page, by name.

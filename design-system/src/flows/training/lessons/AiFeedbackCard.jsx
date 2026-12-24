@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -7,6 +7,7 @@ import {
     Icon,
     Skeleton,
 } from '@/components';
+import { FieldCaption } from '@/lib/field';
 
 const RATING_LABELS = {
     helpful: 'Helpful',
@@ -33,7 +34,11 @@ const AiFeedbackCard = ({
     onSubmitRating,
     headingRef,
     readingStatusRef,
+    ratingRef,
+    isRatingMissing = false,
 }) => {
+    const missingId = useId();
+
     if (status === 'reading') {
         return (
             <article
@@ -105,6 +110,7 @@ const AiFeedbackCard = ({
     return (
         <article
             aria-label="AI feedback"
+            aria-describedby={isRatingMissing ? missingId : undefined}
             style={{
                 padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                 borderRadius: 'var(--radius-lg)',
@@ -252,12 +258,21 @@ const AiFeedbackCard = ({
             ) : null}
 
             {!readOnly ? (
-                <FeedbackRating
-                    label="Rate this feedback"
-                    value={ratingValue}
-                    onFeedback={handleFeedback}
-                />
+                <div ref={ratingRef}>
+                    <FeedbackRating
+                        label="Rate this feedback"
+                        value={ratingValue}
+                        onFeedback={handleFeedback}
+                    />
+                </div>
             ) : null}
+
+            <FieldCaption
+                tone="warning"
+                message={isRatingMissing
+                    ? <span id={missingId} data-group-message="">Rate this feedback to go on.</span>
+                    : undefined}
+            />
         </article>
     );
 };
@@ -291,6 +306,13 @@ AiFeedbackCard.propTypes = {
         PropTypes.func,
         PropTypes.shape({ current: PropTypes.any }),
     ]),
+    /** Optional ref attached to the rating and its follow-up, for going to it when it is missing. */
+    ratingRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+    /** The tutor chose Next before rating: a warning under the rating says so. */
+    isRatingMissing: PropTypes.bool,
 };
 
 export default AiFeedbackCard;

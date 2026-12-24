@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { askPerson, Button, ButtonItem, DatePicker, DropdownMenu, Flag, FlagGroup, Frame, Modal, PanelContainer, PanelBody, PanelOverlay, Popup, Select, Spotlight, SpotlightAction, Tooltip } from '@/components';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { inTestRunner, pressAt, pressKey, dragTo, tapAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -210,6 +211,7 @@ const table = (rows, press) => ({
 const escape = () => pressKey('Escape');
 /** The page's bottom corner, the in-place Modal's own Blanket, or the title of the Modal it names. ui-sdk ignores a press on a Blanket that is still fading, so that goes first. */
 const pressOutside = (press) => async (at) => {
+    await newPress();
     await waitFor(() => expect(document.querySelector('.plus-modal-blanket[data-ending-style]')).toBeNull());
     const title = at && within(surfaceOf(at)).getByRole('heading').getBoundingClientRect();
     const own = document.querySelector('.plus-modal-blanket-in-place')?.getBoundingClientRect();

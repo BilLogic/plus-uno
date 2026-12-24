@@ -61,7 +61,7 @@ const answerQuiz = async (canvas) => {
  * text, numbered steps, a note and a status glossary, and a block that depends
  * on the tutor's profile shows only the version that fits, with a line saying
  * why. The quiz follows the reading, one question to a step: a pick is judged
- * at once, a wrong pick can be changed, Next waits for a right answer, and the
+ * at once, a wrong pick can be changed, Next goes back to it until it is right, and the
  * summary lists each question's first-try result with no score. Reflect asks
  * today's reflection question as a plain written answer for the supervisor to
  * read, and Finish module completes the module. Module done shows the cover,
@@ -360,8 +360,8 @@ export const TestHandlers = {
 
 /**
  * Board 4, Quiz question, wrong pick: the tutor picked "When their turn comes
- * on the dashboard"; the page says Not quite and why, the pick can be changed,
- * and Next waits.
+ * on the dashboard"; the page says Not quite and why, and the pick can be
+ * changed. Next goes back to it until it is right.
  */
 export const QuizNotQuite = {
     name: 'Quiz question, not quite',
@@ -371,13 +371,18 @@ export const QuizNotQuite = {
         saved: true,
         initialAnswers: { 'help-request': { picks: ['dashboard-turn'], selected: 'dashboard-turn' } },
     },
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByText('Quiz · question 1 of 3')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 3, name: /^You are halfway through your rotation/ })).toBeInTheDocument();
         await expect(canvas.getByRole('radio', { name: 'When their turn comes on the dashboard' })).toBeChecked();
         await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent('Not quite. Help requests come first, even mid-rotation. Pick again.');
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        // Next goes to the pick, which reads the line under the choices
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await expect(args.onNext).not.toHaveBeenCalled();
+        const pick = canvas.getByRole('radio', { name: 'When their turn comes on the dashboard' });
+        await waitFor(() => expect(pick).toHaveFocus());
+        await expect(pick).toHaveAccessibleDescription('Not quite. Help requests come first, even mid-rotation. Pick again.');
     },
 };
 
@@ -430,25 +435,32 @@ export const QuizDone = {
 };
 
 /**
- * Test walk: a wrong pick is flagged at once and can be changed, Next waits
- * for a right answer, and only the first pick goes to onAnswer.
+ * Test walk: a wrong pick is flagged at once and can be changed, Next stays on
+ * the question until it is right, and only the first pick goes to onAnswer.
  */
 export const TestQuizWrongPickThenFix = {
-    name: 'Test: a wrong pick can be changed, Next waits and the first pick is handed over',
+    name: 'Test: a wrong pick can be changed, Next stays until it is right and the first pick is handed over',
     tags: TEST,
     args: { currentStepId: 'quiz-1', doneIds: DONE_BEFORE.quiz },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByText('Quiz · question 1 of 3')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        const next = canvas.getByRole('button', { name: 'Next' });
+        await userEvent.click(next);
+        const first = canvas.getAllByRole('radio')[0];
+        await waitFor(() => expect(first).toHaveFocus());
+        await expect(first).toHaveAccessibleDescription('Choose one');
         await userEvent.click(canvas.getByText('After every student has had one visit'));
         await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Not quite\./);
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        await expect(canvas.queryByText('Choose one')).toBeNull();
+        await userEvent.click(next);
+        await expect(args.onNext).not.toHaveBeenCalled();
         await userEvent.click(canvas.getByText('Right away'));
         await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Right\./);
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
         await expect(args.onAnswer).toHaveBeenCalledTimes(1);
         await expect(args.onAnswer).toHaveBeenCalledWith('help-request', 'after-everyone');
+        await userEvent.click(next);
+        await expect(args.onNext).toHaveBeenCalledWith('quiz-2');
     },
 };
 
@@ -459,11 +471,19 @@ export const TestQuizSelectAll = {
     args: { currentStepId: 'quiz-2', doneIds: DONE_BEFORE.quiz, onAnswer: fn() },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(await canvas.findByText('Working'));
+        const next = await canvas.findByRole('button', { name: 'Next' });
+        await userEvent.click(next);
+        await expect(await canvas.findByText('Select at least one option.')).toBeInTheDocument();
+        await waitFor(() => expect(canvas.getAllByRole('checkbox')[0]).toHaveFocus());
+        await userEvent.click(canvas.getByText('Working'));
         await expect(canvas.getByRole('status', { name: 'Your answer' })).toBeEmptyDOMElement();
+        // One of two: still short, and the message says that instead
+        await expect(await canvas.findByText('Select all that apply.')).toBeInTheDocument();
         await userEvent.click(canvas.getByText('Needs motivation'));
         await expect(canvas.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Not quite\./);
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        await expect(canvas.queryByText('Select all that apply.')).toBeNull();
+        await userEvent.click(next);
+        await expect(args.onNext).not.toHaveBeenCalled();
         await userEvent.click(canvas.getByText('Working'));
         await expect(canvas.getByRole('status', { name: 'Your answer' })).toBeEmptyDOMElement();
         await userEvent.click(canvas.getByText('Needs content help'));
@@ -498,7 +518,7 @@ export const TestQuizThrough = {
     },
 };
 
-/** Test walk: left alone, the view reads through every section in order and goes on into the quiz, where Next waits for an answer. */
+/** Test walk: left alone, the view reads through every section in order and goes on into the quiz, where Next asks for an answer. */
 export const TestReadThrough = {
     name: 'Test: Next reads through the sections into the quiz',
     tags: TEST,
@@ -509,9 +529,11 @@ export const TestReadThrough = {
             await expect(await canvas.findByRole('heading', { level: 2, name: title })).toBeInTheDocument();
             await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
         }
-        // The quiz opens: Next waits for an answer, and the rows before it are ticked
+        // The quiz opens: Next stays on the question until it is answered, and the rows before it are ticked
         await expect(await canvas.findByText('Quiz · question 1 of 3')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Next' })).toBeDisabled();
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await expect(await canvas.findByText('Choose one')).toBeInTheDocument();
+        await expect(canvas.getByText('Quiz · question 1 of 3')).toBeInTheDocument();
         await expect(canvas.getAllByText('Done').length).toBe(5);
     },
 };
@@ -554,7 +576,7 @@ const FLOW_ARGS = {
 
 /**
  * Whole journey for hand use: the Onboarding page and the module wired
- * together in memory. Continue module opens Helping Students; Back to
+ * together in memory. Continue opens Helping Students; Back to
  * Onboarding returns.
  */
 export const WholeFlow = {
@@ -585,8 +607,8 @@ export const TestOpenFromStepsTable = {
         await expect(args.onModuleUnavailable).toHaveBeenCalledWith('tutoring-session-overview');
         await expect(canvas.getByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
 
-        // Continue module opens Helping Students on Before you start
-        await userEvent.click(canvas.getByRole('button', { name: 'Continue module' }));
+        // Continue opens Helping Students on Before you start
+        await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Helping Students' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Before you start' })).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Start module' }));
@@ -656,7 +678,8 @@ export const TestFinishThenReopen = {
         await expect(canvas.getByText('5 of 10 done')).toBeInTheDocument();
         const modules = canvas.getByRole('table', { name: 'Onboarding modules' });
         await expect(within(within(modules).getByText('Helping Students').closest('tr')).getByText('Done')).toBeInTheDocument();
-        await expect(within(within(modules).getByText('Tutoring Tools').closest('tr')).getByRole('button', { name: 'Continue module' })).toBeInTheDocument();
+        await expect(within(within(modules).getByText('Tutoring Tools').closest('tr')).getByText('In progress')).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: /Module 6 of 10 · 15 min\s*Tutoring Tools/ })).toBeInTheDocument();
 
         // Reopen Module 5: read-only, answers kept
         await userEvent.click(within(modules).getByText('Helping Students'));

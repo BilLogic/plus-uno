@@ -520,9 +520,11 @@ button.plus-container-sidebar__title {
 /* ------------------------------------------------------------- open tabs */
 
 // The thread, as in the Claude desktop app: one line on the icon column
-// (x 32) through each tab's empty slot and on through the gaps, so it hangs
-// from the row above. Only the last tab turns, radius 8, into the label
-// column (ending on x 44, 4 before the label), so the thread visibly ends.
+// (x 32) through the gap above each tab and the tab's empty slot, so it hangs
+// from the row above. The line is see-through, so each tab's piece ends at the
+// tab's own edge, where the next one starts: no overlap, no gap. Only the last
+// tab turns, radius 8, into the label column (ending on x 44, 4 before the
+// label), so the thread visibly ends.
 .plus-container-sidebar__tab .plus-container-sidebar__slot {
     position: relative;
 
@@ -530,7 +532,7 @@ button.plus-container-sidebar__title {
         content: '';
         position: absolute;
         top: calc(-1 * (#{$inset-24} + var(--frame-sidebar-row-gap)));
-        bottom: calc(-1 * (#{$inset-24} + var(--frame-sidebar-row-gap)));
+        bottom: calc(-1 * #{$inset-24});
         inset-inline-start: calc(var(--icon-lg) / 2 - var(--border-width-default) / 2);
         width: var(--border-width-default);
         background-color: var(--ds-border);

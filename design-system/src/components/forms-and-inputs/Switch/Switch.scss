@@ -1,5 +1,5 @@
 /**
- * Switch — a track and a thumb, in a 24 row with the label. Built on
+ * Switch — a track and a thumb, in a 24 row with the label, on its first line. Built on
  * ui-sdk's Switch: the track is the `role="switch"` button (`.plus-switch`), and
  * the thumb is its own span (`.plus-switch-thumb`), not a pseudo-element.
  * 16: track 32×16, thumb 12. 20: track 40×20, thumb 16. Pad 2 on both.
@@ -7,6 +7,7 @@
  * Keyboard focus is the state mixin's 2px ring on `border.focused`, 2px off
  * the track.
  */
+@use '../../../styles/first-line' as *;
 @use '../../../styles/state' as *;
 @use '../../../styles/reduced-motion' as *;
 
@@ -16,11 +17,10 @@
     --_switch-pad: var(--toggle-pad);
     --_switch-thumb: calc(var(--_switch-track-h) - 2 * var(--_switch-pad));
 
-    display: flex;
+    @include first-line-row;
     // The row's text style, which the label and the line box both take.
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
-    align-items: center;
     width: 100%;
     gap: var(--stack-md);
 
@@ -28,6 +28,7 @@
     // keeps its own, smaller height.
     &.plus-switch-row {
         min-height: var(--control-sm);
+        padding-block: calc((var(--control-sm) - 1lh) / 2);
     }
 }
 
@@ -50,7 +51,7 @@
     cursor: pointer;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
     position: relative;
-    display: inline-block;
+    @include first-line-control(var(--body-default));
     box-sizing: border-box;
     background-color: var(--ds-background-neutral-bold);
 
@@ -135,5 +136,6 @@
 
 // Loading: the spinner sits between the track and the label and does not shrink.
 .plus-switch-spinner {
+    @include first-line-control(var(--body-default));
     flex-shrink: 0;
 }
