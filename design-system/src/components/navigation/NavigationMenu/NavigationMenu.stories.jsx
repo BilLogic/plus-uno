@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { LinkButton, Logo } from '@/components';
+import { Button, LinkButton, Logo } from '@/components';
 import NavigationMenu from './NavigationMenu';
 
 const LOGO = (
@@ -481,13 +481,12 @@ const CollapseFocusDemo = () => {
     const [width, setWidth] = useState('1000px');
     return (
         <div style={{ width }}>
-            <button
-                type="button"
+            <Button
                 data-testid="toggle-width"
                 onClick={() => setWidth((prev) => (prev === '1000px' ? '300px' : '1000px'))}
             >
                 Toggle width
-            </button>
+            </Button>
             <NavigationMenu
                 label="Main"
                 elemBefore={LOGO}

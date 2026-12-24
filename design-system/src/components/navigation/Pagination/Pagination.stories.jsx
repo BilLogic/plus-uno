@@ -4,6 +4,7 @@ import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { expectInk, expectInsetRing } from '@/storybook-docs/lib/navigation-states.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { Button } from '@/components';
 import Pagination from './Pagination';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 
@@ -426,9 +427,9 @@ const FocusRecoveryDemo = () => {
     const [page, setPage] = useState(10);
     return (
         <div>
-            <button type="button" onClick={() => { setPageCount(5); setPage(5); }}>
+            <Button onClick={() => { setPageCount(5); setPage(5); }}>
                 Reduce pages
-            </button>
+            </Button>
             <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
         </div>
     );

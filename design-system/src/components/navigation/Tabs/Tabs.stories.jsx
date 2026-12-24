@@ -6,7 +6,7 @@ import { expectInk } from '@/storybook-docs/lib/navigation-states.js';
 
 import { alpha, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
-import { CountTag } from '@/components';
+import { Button, CountTag } from '@/components';
 import { PageWidthContext } from '@/lib/pageWidth';
 import Tabs from './Tabs';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
@@ -541,20 +541,18 @@ const TabsFocusRecoveryDemo = () => {
     return (
         <div style={{ width }}>
             <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
-                <button
-                    type="button"
+                <Button
                     data-testid="toggle-width"
                     onClick={() => setWidth((prev) => (prev === '800px' ? '280px' : '800px'))}
                 >
                     Toggle width
-                </button>
-                <button
-                    type="button"
+                </Button>
+                <Button
                     data-testid="remove-tab"
                     onClick={() => setTabList((prev) => prev.filter((name) => name !== 'Sessions'))}
                 >
                     Remove tab
-                </button>
+                </Button>
             </div>
             <Tabs aria-label="Student pages" defaultValue={tabList[0]}>
                 {tabList.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
@@ -611,13 +609,12 @@ const MoreMenuResizeDemo = () => {
     const [width, setWidth] = useState('320px');
     return (
         <div style={{ width }}>
-            <button
-                type="button"
+            <Button
                 data-testid="toggle-width"
                 onClick={() => setWidth((prev) => (prev === '320px' ? '800px' : '320px'))}
             >
                 Toggle width
-            </button>
+            </Button>
             <Tabs aria-label="Student pages" defaultValue={TOPICS[0]}>
                 {TOPICS.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
                 {TOPICS.map((name) => <Tabs.Panel key={name} value={name}>{name} view</Tabs.Panel>)}
