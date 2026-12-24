@@ -24,6 +24,26 @@ export function renderPartsJson(data) {
   return JSON.stringify(data, null, 2) + '\n';
 }
 
+/** Finds any flow-local part prop missing a description. */
+export function checkPartPropDescriptions(data) {
+  const findings = [];
+  for (const [area, areaParts] of Object.entries(data)) {
+    for (const [partName, part] of Object.entries(areaParts)) {
+      for (const p of part.props || []) {
+        if (!p.description || !p.description.trim()) {
+          findings.push({
+            part: `${area}.${partName}`,
+            prop: p.name,
+            source: part.source,
+            message: `${area}.${partName} prop \`${p.name}\` has no description`,
+          });
+        }
+      }
+    }
+  }
+  return findings;
+}
+
 /** The drift check. Reports and never writes. */
 export function run({ repoRoot = REPO_ROOT } = {}) {
   const abs = path.join(repoRoot, FLOW_PARTS_FILE);

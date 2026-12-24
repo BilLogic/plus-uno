@@ -35,9 +35,9 @@ export default {
     argTypes: {
         name: { control: 'text', table: { category: 'Content' } },
         label: { control: 'text', table: { category: 'Content' } },
-        iconStyle: { control: 'inline-radio', options: [undefined, ...ICON_STYLES], table: { category: 'Design' } },
-        size: { control: 'inline-radio', options: [undefined, ...ICON_SIZES], table: { category: 'Design' } },
-        color: { control: 'select', options: [undefined, ...ICON_COLORS], table: { category: 'Design' } },
+        iconStyle: { control: 'inline-radio', options: ICON_STYLES, table: { category: 'Design' } },
+        size: { control: 'inline-radio', options: ICON_SIZES, table: { category: 'Design' } },
+        color: { control: 'select', options: ICON_COLORS, table: { category: 'Design' } },
         className: { control: false },
         style: { control: false },
     },

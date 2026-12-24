@@ -506,23 +506,26 @@ export const COMPONENT_SUBJECTS = Object.freeze({
     ),
 
     Link: () => (
-        <Link href="#session-notes">
+        <Link href="?path=/docs/components-navigation-link--docs">
             View session summary
         </Link>
     ),
 
     LinkButton: () => (
-        <LinkButton href="#session-plan" appearance="primary" spacing="compact" onClick={(e) => e.preventDefault()}>
+        <LinkButton
+            href="?path=/docs/components-buttons-link-button--docs"
+            appearance="primary"
+            spacing="compact"
+        >
             Open lesson plan
         </LinkButton>
     ),
 
     LinkIconButton: () => (
         <LinkIconButton
-            href="#open-new"
+            href="?path=/docs/components-buttons-link-icon-button--docs"
             icon="arrow-up-right-from-square"
             label="Open in new tab"
-            onClick={(e) => e.preventDefault()}
         />
     ),
 

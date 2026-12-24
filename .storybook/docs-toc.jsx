@@ -214,9 +214,39 @@ function useResolvedColorMode() {
  */
 export function TocDocsContainer({ children, ...props }) {
   const mode = useResolvedColorMode();
+  const [activeTab, setActiveTab] = useState(null);
+
+  useEffect(() => {
+    const handleTabChange = (e) => {
+      setActiveTab(e.detail);
+    };
+    window.addEventListener('plus-docs-tab-change', handleTabChange);
+    return () => window.removeEventListener('plus-docs-tab-change', handleTabChange);
+  }, []);
+
+  const context = React.useMemo(() => {
+    if (!props.context?.parameters?.docs?.toc) return props.context;
+    return {
+      ...props.context,
+      parameters: {
+        ...props.context.parameters,
+        docs: {
+          ...props.context.parameters.docs,
+          toc: {
+            ...props.context.parameters.docs.toc,
+            unsafeTocbotOptions: {
+              ...props.context.parameters.docs.toc.unsafeTocbotOptions,
+              _tab: activeTab,
+            },
+          },
+        },
+      },
+    };
+  }, [props.context, activeTab]);
+
   return (
     <CacheProvider value={docsEmotionCache}>
-      <DocsContainer {...props} theme={mode === 'dark' ? docsThemes.dark : docsThemes.light}>
+      <DocsContainer {...props} context={context} theme={mode === 'dark' ? docsThemes.dark : docsThemes.light}>
         <TocEnhancer />
         {children}
       </DocsContainer>

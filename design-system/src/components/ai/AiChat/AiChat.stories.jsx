@@ -132,9 +132,15 @@ export const Overview = {
     args: { height: '240px' /* demo frame */ },
 };
 
-/** Docs: the popup, open, in an inline frame. Nothing is remembered. */
+/** Docs: the popup, open, in an inline frame on desktop. On narrow screens it stays closed so it does not cover the page. */
 export const Popup = {
-    args: { defaultOpen: true, storageKey: null, height: DOCS_HEIGHT },
+    args: {
+        get defaultOpen() {
+            return typeof window !== 'undefined' ? window.innerWidth >= 768 : true;
+        },
+        storageKey: null,
+        height: DOCS_HEIGHT,
+    },
     parameters: { layout: 'padded' },
 };
 

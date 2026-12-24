@@ -593,7 +593,7 @@ export const Interactive = {
     },
     argTypes: {
         shape: { control: 'inline-radio', options: SKELETON_SHAPES },
-        preset: { control: 'select', options: [undefined, ...SKELETON_PRESETS] },
+        preset: { control: 'select', options: SKELETON_PRESETS },
         radius: { control: 'select', options: Object.keys(SKELETON_RADII) },
         lines: { control: 'number' },
     },
