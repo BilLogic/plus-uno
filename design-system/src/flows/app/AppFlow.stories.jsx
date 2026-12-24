@@ -1375,7 +1375,7 @@ export const TestClaimCertificateFromHome = {
             const running = (canvasElement.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
             expect(running).toHaveLength(0);
         }, { timeout: 4000 });
-        await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Add to LinkedIn' })).toHaveFocus());
+        await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus());
         const nav = canvas.getByRole('navigation', { name: 'Main', hidden: true });
         await expect(nav.closest('[inert]')).toHaveAttribute('aria-hidden', 'true');
     },

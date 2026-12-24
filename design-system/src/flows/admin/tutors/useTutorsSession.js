@@ -331,7 +331,7 @@ export function useTutorsSession({
             status: isFailed ? 'failed' : 'sent',
             tutorIds: [tutorId],
         });
-        onRemind?.(tutorId);
+        return onRemind?.(tutorId);
     };
 
     const handleRemindSelected = (keys) => {
@@ -344,7 +344,7 @@ export function useTutorsSession({
             status: isFailed ? 'failed' : 'sent',
             tutorIds: keys,
         });
-        onRemindSelected?.(keys);
+        return onRemindSelected?.(keys);
     };
 
     const handleDismissRemindResult = () => {

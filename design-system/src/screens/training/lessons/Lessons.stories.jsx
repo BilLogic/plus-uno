@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { expectFillsWindow } from '../expectFillsWindow.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 import LessonsPage from '@/flows/training/lessons/LessonsPage.jsx';
 import LessonsFlow from '@/flows/training/lessons/LessonsFlow.jsx';
 import {
@@ -51,6 +52,7 @@ export default {
     parameters: {
         layout: 'fullscreen',
         fullPage: true,
+        redline: { phone: true },
     },
     args: {
         groups: SKILL_GROUPS,
@@ -746,6 +748,17 @@ export const TestSaveFailure = {
 
         // Typed answer is kept
         await expect(textbox).toHaveValue('This answer should remain after save failure.');
+    },
+};
+
+/** On a phone, nothing scrolls sideways and Resume is in view. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    args: Lessons.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [canvas.getByRole('button', { name: /^Resume/ })]);
     },
 };
 

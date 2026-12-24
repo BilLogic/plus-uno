@@ -4,7 +4,7 @@ import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { Avatar, Button, ButtonItem, Calendar, Checkbox, DatePicker, DropdownMenu, IconButton, Image, LinkButton, Modal, Popup, Range, SearchField, Select, Skeleton, StatusTag, Switch, TagInput, TextField, Tile } from '@/components';
-import { centerOf, dragTo, inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
+import { centerOf, dragTo, inTestRunner, pressAt, pressKey, tapAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import Card from './';
 import { CardJobs } from './CardCases.jsx';
@@ -768,6 +768,28 @@ export const Overflow = {
         await expectInsideWell(within(card).getByRole('button', { name: 'More actions' }), card);
         await expectInsideWell(card, canvasElement.firstElementChild);
         await expectNoSilentClip(card);
+    },
+};
+
+/** On a phone, an action that leaves the title less than its room drops under it, still at the end; from 768 up it stays beside it. */
+export const TestActionsDropOnAPhone = {
+    tags: ['!dev', '!autodocs'],
+    render: () => (
+        <div style={{ maxWidth: 'var(--card-min-width-md)' }}>
+            <Card title="Lead Tutor Onboarding" actions={<Button text="Pick your first session" />}>{bodyCopy}</Card>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const card = canvasElement.querySelector('.plus-container-card');
+        const box = (role) => within(card).getByRole(role).getBoundingClientRect();
+        await withTestViewport(320, 640, async () => {
+            await waitFor(() => expect(box('button').top, 'the action sits under the title').toBeGreaterThanOrEqual(box('heading').bottom));
+            await expectInsideWell(within(card).getByRole('button'), card);
+        });
+        await withTestViewport(768, 640, async () => {
+            await waitFor(() => expect(box('button').top, 'the action sits beside the title').toBeLessThan(box('heading').bottom));
+        });
     },
 };
 

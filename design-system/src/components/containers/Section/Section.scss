@@ -102,7 +102,10 @@
 
 .plus-container-section-actions {
     display: flex;
+    // Wider than the whole header, they wrap among themselves too.
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--inline-md);
     flex-shrink: 0;
     margin-inline-start: auto;

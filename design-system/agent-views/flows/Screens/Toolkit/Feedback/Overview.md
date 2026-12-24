@@ -6,7 +6,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 ## Purpose
 
-Toolkit › Feedback: the tutor's two-week wrap.
+Toolkit › Feedback: the tutor's two-week wrap. The streak names on-time reflections and says "ended with" for an earlier period; Doing well has words, no bar, and the Sidebar's Feedback count goes down as AI items are rated.
 
 **Summary:** main container `Frame`; 6 states; 2 parts.
 
@@ -19,7 +19,7 @@ Current, Earlier, NewTutor, NoRecordings, Loading, LoadError
 ## Parts
 
 - **Feedback item:** Feedback item: one Doing well or Try next item. Closed, it is one line: the sentence, the meter on an AI item, who wrote it and whether the supervisor approved it. Open, it says why it matters, then the excerpt behind an AI item and its rating, or the supervisor's note and a Reply, and Learn more when the item has a lesson or a clip. The rating is Core `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds the item to a "Rated …" tag and puts focus on its row. Each item is its own Accordion container; the page opens one at a time through `open` and `onOpenChange`. What the tutor did in it (`work`) stays when it folds. The page holds it, so it stays when the item leaves the page too, and an item rated once is not rated again.
-- **Feedback streak:** Feedback streak: the first block under the Feedback page title, with no card around it. A flame and the headline count the sessions in a row with a reflection on time (within 24 hours); a dot per session in the period marks each one on time or late; the summary gives the sessions, the reflections on time and, when it happened, that the tutor tried last period's tip.
+- **Feedback streak:** Feedback streak: the first block under the Feedback page title, with no card around it. A flame and the headline count the on-time reflections in a row, or what an earlier period ended with; a dot per session in the period marks each one on time or late; the summary gives the sessions, the reflections on time and, when it happened, that the tutor tried last period's tip.
 
 ## Flows
 

@@ -205,7 +205,8 @@ const openRow = (row, handlers, from) => {
     return {
         key: row.id,
         cells: [
-            { key: row.sortDate, content: <span style={medium}>{row.date}</span> },
+            // What names the row, where the page puts focus after a take or an Undo, and F6 brings it back from a Flag.
+            { key: row.sortDate, 'data-row-id': row.id, tabIndex: -1, content: <span style={medium}>{row.date}</span> },
             { key: row.sortTime, content: time },
             { key: row.school, content: row.school },
             { key: row.period, content: row.period },
@@ -636,6 +637,7 @@ const SessionsTable = ({
             <Table data-testid="sessions-open" title={<OpenTitle count={open.length} />}>
                 <DynamicTable
                     isFrozen
+                    isEndFrozen
                     label="Open to you"
                     head={OPEN_HEAD}
                     rows={open.map((row) => openRow(row, handlers, 'open'))}
@@ -691,6 +693,7 @@ const SessionsTable = ({
                     <DynamicTable
                         key="all"
                         isFrozen
+                        isEndFrozen
                         label="All sessions"
                         head={ALL_HEAD}
                         rows={all.map((row) => openRow(row, handlers, 'all'))}
@@ -704,6 +707,7 @@ const SessionsTable = ({
                     <DynamicTable
                         key="mine"
                         isFrozen
+                        isEndFrozen
                         label="Your sessions"
                         head={MINE_HEAD}
                         rows={mineRows}

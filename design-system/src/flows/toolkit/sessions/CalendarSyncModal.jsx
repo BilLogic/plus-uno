@@ -13,6 +13,7 @@ import {
     Card,
     Modal,
 } from '@/components';
+import { isSecondHalf } from '@/lib/onePress';
 
 import googleCalendarMark from '@/assets/images/icons/google-calendar.png';
 import appleCalendarMark from '@/assets/images/icons/apple-calendar.png';
@@ -129,7 +130,9 @@ CalendarTile.propTypes = {
 /**
  * Calendar sync: subscribe a calendar to all of the tutor's sessions. Two choices and nothing per session: Google
  * takes a copied link, Apple takes the link from the system. Opens the same from every entry point. What follows an
- * action shows as a message at the top of the body and stays until it is dismissed or the Modal closes.
+ * action shows as a message at the top of the body and stays until it is dismissed or the Modal closes. One press
+ * hands the link over once: a calendar already taking it takes no second press. When both are under way, only the one
+ * chosen last says anything.
  */
 const CalendarSyncModal = ({
     show = false,
@@ -144,36 +147,47 @@ const CalendarSyncModal = ({
     const googleTile = useRef(null);
     const appleTile = useRef(null);
     const raisedBy = useRef(null);
-    // Which opening this is: a copy or a hand-over that settles after the Modal closed belongs to an opening that is gone.
-    const opening = useRef(0);
+    // This opening: the calendar chosen last, and those whose copy or hand-over has not settled. One that settles
+    // after the Modal closed belongs to an opening that is gone.
+    const opening = useRef(null);
+    opening.current ??= { last: null, underWay: new Set() };
 
     useEffect(() => {
-        opening.current += 1;
+        opening.current = { last: null, underWay: new Set() };
         if (!show) setMessage(initialMessage);
     }, [show, initialMessage]);
 
-    const copyLink = async (names) => {
+    /** Runs what a calendar's press does, once per press. `isLast` says whether its answer is still wanted. */
+    const choose = (calendar, tile, run) => async (event) => {
+        if (isSecondHalf(event)) return;
         const mine = opening.current;
+        raisedBy.current = tile;
+        mine.last = calendar;
+        if (mine.underWay.has(calendar)) return;
+        mine.underWay.add(calendar);
+        try {
+            await run(() => mine === opening.current && mine.last === calendar);
+        } finally {
+            mine.underWay.delete(calendar);
+        }
+    };
+
+    const copyLink = async (names, isLast) => {
         let copied = true;
         try {
             await copy(feedHref);
         } catch {
             copied = false;
         }
-        if (mine === opening.current) setMessage(copied ? names.copied : names.byHand);
+        if (isLast()) setMessage(copied ? names.copied : names.byHand);
     };
 
-    const onCopyLink = () => {
-        raisedBy.current = googleTile;
-        return copyLink({ copied: 'copied', byHand: 'copyByHand' });
-    };
+    const onCopyLink = choose('google', googleTile, (isLast) => copyLink({ copied: 'copied', byHand: 'copyByHand' }, isLast));
 
-    const onOpenApple = async () => {
-        raisedBy.current = appleTile;
-        const mine = opening.current;
+    const onOpenApple = choose('apple', appleTile, async (isLast) => {
         const taken = await openApple(webcalOf(feedHref));
-        if (!taken && mine === opening.current) await copyLink({ copied: 'appleCopied', byHand: 'appleCopyByHand' });
-    };
+        if (!taken && isLast()) await copyLink({ copied: 'appleCopied', byHand: 'appleCopyByHand' }, isLast);
+    });
 
     // The message leaves with its Dismiss under focus: focus goes back to the action that raised it.
     const dismiss = () => {

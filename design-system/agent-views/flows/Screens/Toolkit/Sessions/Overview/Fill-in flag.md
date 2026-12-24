@@ -11,7 +11,7 @@ What a tutor sees when taking a fill-in: it goes straight through, then the resu
 ## Built from
 
 - **Containers:** none
-- **Components:** `FlagGroup`, `Icon`
+- **Components:** `FlagGroup`, `Icon`, `VisuallyHidden`
 - **Patterns:** `Notifications`
 
 ## Where used

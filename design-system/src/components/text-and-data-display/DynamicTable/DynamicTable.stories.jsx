@@ -812,6 +812,40 @@ export const StickyHeaderAndFrozenColumn = {
     }
 };
 
+/** On a phone the last column, each row's action, stays put while the rest scrolls under it; the first column scrolls. From 768 up the first one stays. */
+export const LastColumnStaysOnAPhone = {
+    args: {
+        head: { cells: [...head.cells, { key: 'school', content: 'School' }, { key: 'action', content: 'Action' }] },
+        rows: ROSTER.map((r) => {
+            const row = toRow(r);
+            return { ...row, cells: [...row.cells, { content: 'Lincoln Middle School' }, { key: 'action', content: <Button spacing="compact" text="Open" /> }] };
+        }),
+        label: 'Students',
+        isFrozen: true,
+        isEndFrozen: true,
+    },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        const scroll = canvasElement.querySelector('.plus-table-shell-scroll');
+        const cell = (at) => canvasElement.querySelector(`tbody tr td:${at}-child`);
+        await withTestViewport(375, 812, async () => {
+            await waitFor(() => expect(getComputedStyle(cell('last')).position).toBe('sticky'));
+            await expect(getComputedStyle(cell('first')).position, 'the first column scrolls').not.toBe('sticky');
+            const end = () => Math.round(cell('last').getBoundingClientRect().right - scroll.getBoundingClientRect().right);
+            await expect(end(), 'in view before a scroll').toBe(0);
+            await waitFor(() => expect(getComputedStyle(cell('last')).boxShadow, 'its edge shows while more lies under it').not.toBe('none'));
+            scroll.scrollLeft = 80;
+            await expect(end(), 'and it does not move').toBe(0);
+            scroll.scrollLeft = scroll.scrollWidth;
+            await waitFor(() => expect(getComputedStyle(cell('last')).boxShadow, 'no edge at the end').toBe('none'));
+        });
+        await withTestViewport(768, 812, async () => {
+            await waitFor(() => expect(getComputedStyle(cell('first')).position, 'from 768 up the first column stays').toBe('sticky'));
+            await expect(getComputedStyle(cell('last')).position).not.toBe('sticky');
+        });
+    },
+};
+
 const HeadRow = ({ children }) => (
     <table className="plus-table plus-table-40" style={{ tableLayout: 'fixed' }}>
         <thead><tr>{children}</tr></thead>

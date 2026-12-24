@@ -92,13 +92,13 @@ const neighborOf = (rows, row) => {
  *
  * - `take(row, { from })`: a fill-in goes straight through. It leaves Open to
  *   you, lands in Mine and reads "You took this" in All sessions, and its own
- *   Flag, with a countdown and Undo, goes on top of the stack. One another
+ *   Flag, with Undo, goes on top of the stack, where it stays until dismissed or passed by a newer one. One another
  *   tutor took first leaves Open to you and All sessions, with a warning Flag.
  *   Returns the Flag's id and the row now in the taken one's place.
  * - `undo(flagId)`: gives that Flag's fill-in back and takes its Flag away. A
  *   call-off on it goes too, with its Flag, and `onWithdrawCallOff` hears it
  *   unless it was decided, so taking it again starts fresh.
- * - `dismiss(flagId)`: the Flag's ×, or its countdown ending; a take stays.
+ * - `dismiss(flagId)`: the Flag's ×, or a signed-up or call-off Flag leaving on its own; a take stays.
  * - `signUp(row, { from })`: signs the tutor up for a weekly slot, unless it
  *   filled meanwhile (`full`, or `alreadyFull`). Signed up, the slot leaves Open to you,
  *   reads "You signed up" with one more tutor in All sessions, adds its
