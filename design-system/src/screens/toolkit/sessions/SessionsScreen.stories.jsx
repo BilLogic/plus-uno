@@ -29,7 +29,9 @@ const renderScreenDocs = () => (
  * Toolkit › Sessions: what is open to the tutor and their own schedule on one
  * page. Open to you lists the fill-ins and weekly slots that fit the tutor's
  * week, with a count, a pager and one action per row: Take session on a
- * fill-in, Sign up on a weekly slot.
+ * fill-in, Sign up on a weekly slot. The page and its open Modals follow the
+ * lists as they change: a slot that fills says so, and a session the school
+ * cancels can no longer be called off.
  */
 export default {
     title: 'Screens/Toolkit/Sessions/Overview',
