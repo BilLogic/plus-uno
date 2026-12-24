@@ -2248,7 +2248,7 @@ A PLUS-only pattern: the same question asked of several rows, as a table: one **
 _Avoid_: "matrix question"
 
 **Linear scale**:
-A PLUS pattern on **Radio group**: an inline row of options with a label at either end, used for a reflection form's five-point scale.
+A PLUS pattern on **Radio group**: an inline row of options with a label at either end, used for a reflection form's five-point scale. The answers stay on one row and the words at the ends wrap.
 _Avoid_: "scale", bare "slider" for this pattern
 
 **appearance**:

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
-import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import CheckboxGroup from '../CheckboxGroup';
 import RadioGroup from './RadioGroup';
@@ -139,6 +139,16 @@ export const Orientation = () => (
         <RadioGroup name="rg-inline" legend="Inline" orientation="inline" options={subjects} />
     </div>
 );
+Orientation.play = async ({ canvasElement }) => {
+    const inline = within(canvasElement).getByRole('radiogroup', { name: 'Inline' });
+    const options = inline.querySelector('.plus-radio-group-options');
+    const gap = px(getComputedStyle(options).columnGap);
+    await expect(gap).toBe(tokenLength(canvasElement, '--radio-group-inline-gap'));
+    await expect(gap).toBe(tokenLength(canvasElement, '--inline-xl'));
+    await expect(gap).toBe(tokenLength(canvasElement, '--inline-md') * 2);
+    // A row that is not a scale still wraps.
+    await expect(getComputedStyle(options).flexWrap).toBe('wrap');
+};
 
 /** An inline Radio group with end labels — the reflection form's five-point scale. */
 export const LinearScale = () => (
@@ -166,6 +176,25 @@ LinearScale.play = async ({ canvasElement }) => {
     // A number answer comes back as the number it was given.
     await userEvent.click(canvas.getByRole('radio', { name: '4' }));
     await expect(canvas.getByRole('radio', { name: '4' }).nextElementSibling.checked).toBe(true);
+
+    const options = group.querySelector('.plus-radio-group-options');
+    const scale = group.querySelector('.plus-radio-group-scale');
+    const gap = px(getComputedStyle(scale).columnGap);
+    await expect(gap).toBe(tokenLength(canvasElement, '--radio-group-inline-gap'));
+    await expect(gap).toBe(tokenLength(canvasElement, '--inline-xl'));
+    await expect(px(getComputedStyle(options).columnGap)).toBe(gap);
+    await expect(getComputedStyle(options).flexWrap).toBe('nowrap');
+    for (const end of scale.querySelectorAll('.plus-radio-group-scale-end')) {
+        const style = getComputedStyle(end);
+        await expect(px(style.minWidth)).toBe(0);
+        await expect(style.overflowWrap).toBe('break-word');
+    }
+
+    // At a phone width the five answers stay on one row and the end words wrap.
+    const frame = group.closest('fieldset').parentElement;
+    frame.style.width = '375px';
+    const tops = within(group).getAllByRole('radio').map((radio) => Math.round(radio.getBoundingClientRect().top));
+    await expect(new Set(tops).size).toBe(1);
 };
 
 const described = [

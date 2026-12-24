@@ -57,7 +57,7 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Content
 
-<ComponentExample of={RadioGroupStories.LinearScale} title="Linear scale" description={<><code>leadingText</code> and <code>trailingText</code> label the scale's ends, for a Likert-style question.</>} />
+<ComponentExample of={RadioGroupStories.LinearScale} title="Linear scale" description={<><code>leadingText</code> and <code>trailingText</code> label the scale's ends, for a Likert-style question. The answers stay on one row, including on a phone, and the words at the ends wrap.</>} />
 
 <ComponentExample of={RadioGroupStories.Descriptions} title="Descriptions" description={<>Each option can carry a <code>description</code> under its label.</>} />
 
@@ -209,7 +209,7 @@ Use `RadioGroup` for one question with mutually exclusive answers visible all at
 
 1. **Legend.** The question. It names the group and carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text.
 2. **Options.** Radios in a stacked or inline set (`plain`, bordered `card`, `soft` without a visible dot, or pictured `tile`). Each has a label and an optional description.
-3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options.
+3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options. The answers stay on one row and the words at the ends wrap.
 4. **Reveal.** Optional content under an option, shown only while that option is chosen.
 5. **Error.** One message under the group, words alone with no sign, tied to it with `aria-describedby`.
 
@@ -238,11 +238,11 @@ Use `RadioGroup` for one question with mutually exclusive answers visible all at
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Options gap</td><td>Stacked <code>--stack-md</code>; inline column gap <code>--radio-group-inline-gap</code>; tile gap <code>--inline-lg</code>.</td></tr>
+<tr><td>Options gap</td><td>Stacked <code>--stack-md</code>; inline column gap <code>--radio-group-inline-gap</code> (<code>--inline-xl</code>, twice the label gap <code>--inline-md</code>); tile gap <code>--inline-lg</code>.</td></tr>
 <tr><td>Soft row</td><td><code>--ds-background-neutral</code> fill at rest; selected <code>--ds-background-selected</code> fill, <code>--border-width-default</code> <code>--ds-border-selected</code> edge, and <code>--icon-md</code> trailing check in <code>--ds-icon-selected</code>.</td></tr>
 <tr><td>Choice tile width</td><td><code>--choice-tile-width</code> (224px), inline and wrapping.</td></tr>
 <tr><td>Radio size</td><td><code>--radio-control-size</code>.</td></tr>
-<tr><td>Scale ends</td><td><code>--ds-text</code>, body default; gap <code>--radio-group-inline-gap</code>.</td></tr>
+<tr><td>Scale ends</td><td><code>--ds-text</code>, body default; gap <code>--radio-group-inline-gap</code> (<code>--inline-xl</code>). The answers stay on one row and the end words wrap.</td></tr>
 <tr><td>Reveal indent</td><td>The radio width plus <code>--stack-md</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -354,6 +354,10 @@ for short labels or a scale.
     dontExample={<RadioGroup name="dont-stack" legend="How often should we send reminders?" options={['Weekly', 'Every two weeks', 'Monthly', 'Never']} orientation="inline" />}
     dontCaption="A long row of options."
 />
+
+### Keep a scale on one row.
+
+A scale (`leadingText` and `trailingText`) keeps its answers on one line. The words at the ends wrap when the row is narrow, such as on a phone. A scale past about seven answers needs a different plan on a phone.
 
 ### Explain an error under the group.
 

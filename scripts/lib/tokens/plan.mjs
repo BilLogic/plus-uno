@@ -381,7 +381,7 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Field', new: '--field-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between slots inside a field.' },
 
   // ─── Components / Forms and inputs / Radio group ───
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio group', new: '--radio-group-inline-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between inline options and between scale ends in a RadioGroup.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio group', new: '--radio-group-inline-gap', old: null, ref: 'var(--inline-xl)', use: 'Horizontal gap between inline options and between scale ends in a RadioGroup, twice the gap between a choice and its label (--inline-xl).' },
 
   // ─── Components / Forms and inputs / Rating ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Rating', new: '--rating-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between rating items in a Rating.' },

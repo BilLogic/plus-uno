@@ -21,10 +21,18 @@
     gap: var(--radio-group-inline-gap);
 }
 
+// Answers in a scale stay on one row. The end words give up width and wrap.
+.plus-radio-group-scale .plus-radio-group-options {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+}
+
 .plus-radio-group-scale-end {
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
     color: var(--_fieldset-text);
+    min-width: 0;
+    overflow-wrap: break-word;
 }
 
 .plus-radio-group-item {

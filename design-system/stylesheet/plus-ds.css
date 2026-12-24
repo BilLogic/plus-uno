@@ -5532,7 +5532,7 @@
     /* Forms and inputs / Field */
     --field-gap: var(--space-0625);
     /* Forms and inputs / Radio group */
-    --radio-group-inline-gap: var(--space-0625);
+    --radio-group-inline-gap: var(--inline-xl);
     /* Forms and inputs / Rating */
     --rating-gap: var(--space-0625);
     /* Forms and inputs / Rich text editor */
@@ -13591,7 +13591,7 @@
   .plus-checkbox-group-inline .plus-checkbox-group-options {
     flex-direction: row;
     flex-wrap: wrap;
-    column-gap: var(--inline-lg);
+    column-gap: var(--inline-xl);
   }
   .plus-checkbox-group-item {
     display: flex;
@@ -14387,7 +14387,7 @@
   }
   .plus-filter-menu__categories {
     display: grid;
-    gap: var(--stack-lg) var(--inline-lg);
+    gap: var(--stack-lg) var(--inline-xl);
     max-height: var(--dropdown-menu-max-height);
     overflow-y: auto;
     min-height: 0;
@@ -15025,10 +15025,16 @@
     align-items: center;
     gap: var(--radio-group-inline-gap);
   }
+  .plus-radio-group-scale .plus-radio-group-options {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
   .plus-radio-group-scale-end {
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
     color: var(--_fieldset-text);
+    min-width: 0;
+    overflow-wrap: break-word;
   }
   .plus-radio-group-item {
     display: flex;
