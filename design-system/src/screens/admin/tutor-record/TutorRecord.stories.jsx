@@ -705,8 +705,9 @@ const fieldRingAt = (width, height) => ({
             stage.style.removeProperty('overflow');
 
             // While a view slides, nothing shows past the edge.
-            // Measured in the page, which itself scrolls sideways at 375 when the tab takes focus.
-            const spot = () => [stage.offsetLeft, stage.offsetTop, stage.offsetWidth];
+            // Measured in the page, with the width taken from the surface's own: a shorter view drops the scrollbar.
+            const surface = canvasElement.querySelector('.plus-frame__surface');
+            const spot = () => [stage.offsetLeft, stage.offsetTop, stage.offsetWidth - surface.clientWidth];
             const before = spot();
             const phases = [];
             const watch = new MutationObserver(() => {

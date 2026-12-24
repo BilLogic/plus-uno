@@ -256,7 +256,7 @@ export const TestFitsPhone = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expectFitsPhone(canvasElement, () => [
-            canvas.getByRole('button', { name: 'Continue module' }),
+            canvas.getByRole('button', { name: 'Continue' }),
             ...canvas.getAllByRole('button', { name: 'Start' }),
         ]);
     },

@@ -1,5 +1,7 @@
 import React from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
+
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import SessionInfoCard from '@/flows/toolkit/reflection/SessionInfoCard.jsx';
@@ -101,4 +103,33 @@ export const MissingValues = {
         showErrors: true,
     },
     render: (args) => <SessionInfoCard {...args} />,
+};
+
+/** On a phone, each name has its own line with its two fields under it, so no field covers a name or is cut. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: ['!dev', '!autodocs'],
+    args: CarriedOver.args,
+    render: (args) => <SessionInfoCard {...args} />,
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        for (const width of [375, 320]) {
+            await withTestViewport(width, 812, async () => {
+                const card = canvasElement.querySelector('[data-testid="session-info-section"]');
+                await waitFor(() => {
+                    const edge = card.getBoundingClientRect().right;
+                    for (const name of card.querySelectorAll('[data-testid="session-info-student"]')) {
+                        const row = name.parentElement;
+                        const fields = [...row.querySelectorAll('.plus-field')];
+                        expect(fields).toHaveLength(2);
+                        for (const field of fields) {
+                            const box = field.getBoundingClientRect();
+                            expect(box.top, `a field sits under the name at ${width}`).toBeGreaterThanOrEqual(name.getBoundingClientRect().bottom);
+                            expect(box.right, `a field ends inside the card at ${width}`).toBeLessThanOrEqual(edge);
+                        }
+                    }
+                });
+            });
+        }
+    },
 };
