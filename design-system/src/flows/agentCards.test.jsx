@@ -13,8 +13,8 @@ const competency = { title: 'Build Relationships', subject: 'relationship', colo
 const clip = (title) => ({ id: title, title, by: 'Ana', level: 'Level 1', length: '3:00' });
 const lesson = (title) => ({ id: title, title, length: '5 min' });
 
-/** The cards on the page, by the name an agent asks for each by. ui-sdk marks one that has left as `offPage`. */
-const cardNames = (agent) => agent.snapshot().filter((entry) => entry.component === 'card' && !entry.offPage).map((entry) => entry.label);
+/** The cards an agent sees, by the name it asks for each by. */
+const cardNames = (agent) => agent.snapshot().filter((entry) => entry.component === 'card').map((entry) => entry.label);
 
 it('an agent opens the clip and the lesson it names', async () => {
     const agent = createAgent();
