@@ -104,7 +104,7 @@ import '@/styles/globals.scss';
 
 **Entry point:** `design-system/src/components/index.js`
 
-**One exception:** `AiChat` (a component) imports `Frame` by relative path (`../../containers/Frame`), not from the `@/components` barrel. It loads while the barrel does, and importing the barrel from inside it would be circular. For the same reason a file inside `components/containers/` imports its siblings by relative path and a component by its folder, and the barrel stays out of it. AiChat is the only component outside the containers folder that reaches into it.
+**One exception:** `AiChat` (a component) imports `Frame` by relative path (`../../containers/Frame`), not from the `@/components` barrel. It loads while the barrel does, and importing the barrel from inside it would be circular. For the same reason a file inside `components/containers/` imports its siblings by relative path and a component by its folder, and the barrel stays out of it. AiChat is the only component outside the containers folder that reaches into it. A chart in `dataviz/`, which the barrel also exports, imports a component by its folder too (`DotRows` takes `@/components/messaging/Tooltip`).
 
 **Out of new files:** file-level and category-folder paths
 (`@/components/buttons/Button/Button`), `_internal/` paths, and the `@plus-ds`

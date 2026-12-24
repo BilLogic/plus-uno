@@ -808,7 +808,7 @@ export const Selected = {
     play: async ({ canvasElement }) => {
         const el = groupRadio(canvasElement, 'Math');
         await expect(el).toHaveAttribute('aria-checked', 'true');
-        await expect(getComputedStyle(el).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected-bold'));
+        await expect(getComputedStyle(el).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-selected'));
     },
 };
 

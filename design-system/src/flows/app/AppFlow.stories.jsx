@@ -23,9 +23,9 @@ import {
     DRAWN_FEEDBACK_1,
     JOURNEY_LESSON_CONTENT,
 } from '../training/lessons/lessonFixtures.js';
-import { CERTIFICATE_EARNED_TODO_ITEMS } from '../home/fixtures.js';
+import { CERTIFICATE_EARNED_TODO_ITEMS, HOME_SESSION_TWO_SESSIONS } from '../home/fixtures.js';
 import { DAY_TILE_REDLINE_ACCEPT } from '@/screens/home/home/dayTileRedline.js';
-import { expectSidebarInView, logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
+import { expectSidebarInView, goHome, homeDays, logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
@@ -239,6 +239,98 @@ export const TestCloseSessionTabs = {
         await userEvent.click(await within(nav).findByRole('button', { name: 'Close all 2 sessions tabs' }));
         await waitFor(() => expect(within(nav).queryByRole('list', { name: 'Open Sessions' })).toBeNull(), { timeout: 5000 });
         expect(canvas.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+    },
+};
+
+const HOME_WALK = {
+    tags: TEST,
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
+};
+const HOME_ARGS = { hasAccepted: true, initialSignedIn: true, initialArea: 'home' };
+const GREETING = { greeting: 'Good afternoon, Jordan' };
+
+/** Sessions, with its Schedule turned to List. */
+const openSessionsList = async (canvasElement) => {
+    await openSessions(canvasElement);
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('radio', { name: 'List' }));
+    await waitFor(() => expect(canvas.getByRole('radio', { name: 'List' })).toHaveAttribute('aria-checked', 'true'));
+    return canvas;
+};
+
+/** Test walk: with two sessions at one school today, Open session on Home opens the one the card shows. */
+export const TestOpenTheSessionHomeShows = {
+    ...HOME_WALK,
+    name: 'Test: Home opens the session it shows',
+    args: { ...HOME_ARGS, homeSession: HOME_SESSION_TWO_SESSIONS },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const nav = within(canvas.getByRole('navigation', { name: 'Main' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Alvarez' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Get ready' });
+        await waitFor(() => expect(nav.getByRole('button', { name: /^Switch session/ })).toHaveAccessibleName('Switch session: Alvarez · 1:40 PM'));
+
+        await openSessions(canvasElement);
+        await goHome(canvasElement, GREETING);
+        await userEvent.click(canvas.getByRole('button', { name: 'Whitaker' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Get ready' });
+        await waitFor(() => expect(nav.getByRole('button', { name: /^Switch session/ })).toHaveAccessibleName('Switch session: Ms. Whitaker · 3:30 PM'));
+    },
+};
+
+/** Test walk: a fill-in taken, then undone, in Sessions shows on Home each time. */
+export const TestHomeFollowsATake = {
+    ...HOME_WALK,
+    name: 'Test: Home follows a fill-in taken and undone in Sessions',
+    args: HOME_ARGS,
+    play: async ({ canvasElement }) => {
+        await expect(homeDays(canvasElement)['Wed 25']).toBe('— · Free');
+        let canvas = await openSessionsList(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
+        await goHome(canvasElement, GREETING);
+        await expect(homeDays(canvasElement)['Wed 25']).toBe('10:00 AM · Haddad');
+
+        await openSessions(canvasElement);
+        canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Undo' }));
+        await goHome(canvasElement, GREETING);
+        await expect(homeDays(canvasElement)['Wed 25']).toBe('— · Free');
+    },
+};
+
+/** Test walk: a session called off, then withdrawn, in Sessions shows on Home each time. */
+export const TestHomeFollowsACallOff = {
+    ...HOME_WALK,
+    name: 'Test: Home follows a session called off and withdrawn in Sessions',
+    args: HOME_ARGS,
+    play: async ({ canvasElement }) => {
+        const body = within(document.body);
+        const more = 'More actions, Westview K-8, Mon, Nov 23';
+        await expect(homeDays(canvasElement)['Mon 23']).toBe('1:45 PM · Okafor');
+        const canvas = await openSessionsList(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: /^Show: / }));
+        await userEvent.click((await body.findAllByRole('option', { name: 'Next week' })).at(-1));
+        await userEvent.click(await canvas.findByRole('button', { name: more }));
+        await userEvent.click(await body.findByRole('menuitem', { name: 'Call off this session' }));
+        const dialog = within(await body.findByRole('dialog'));
+        await userEvent.click(await dialog.findByRole('combobox', { name: /Reason/ }));
+        await userEvent.click((await body.findAllByRole('option', { name: 'Illness' })).at(-1));
+        await userEvent.click(dialog.getByRole('button', { name: 'Call off session' }));
+        await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+        await goHome(canvasElement, GREETING);
+        await expect(homeDays(canvasElement)['Mon 23']).toBe('1:45 PM · Called off');
+
+        await openSessions(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: more }));
+        await userEvent.click(await body.findByRole('menuitem', { name: 'Withdraw call-off' }));
+        await goHome(canvasElement, GREETING);
+        await expect(homeDays(canvasElement)['Mon 23']).toBe('1:45 PM · Okafor');
     },
 };
 

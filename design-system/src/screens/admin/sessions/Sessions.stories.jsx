@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { AreaStage } from '@/components';
 import SessionsPage from '@/flows/admin/sessions/SessionsPage.jsx';
+import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
-import { EXCUSED_FLAGS } from '@/flows/admin/sessions/ApprovalsTable.jsx';
+import { DECISION_FLAGS } from '@/flows/admin/sessions/ApprovalsTable.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED } from '@/flows/admin/sessions/fixtures.js';
 
 const TEST = ['!dev'];
@@ -18,9 +20,9 @@ const panelOf = (canvasElement) => within(canvasElement.ownerDocument.body)
 /**
  * Admin › Sessions: where a supervisor tracks session schedules and decides
  * late call-offs. This slice builds Approvals: the call-offs and weekly
- * changes to decide, Excused or Unexcused, in a floating Panel. An excused
- * call-off lands as its own Flag with a countdown and Undo, and is reported
- * when the Flag's time ends or it is dismissed. Selected rows are decided
+ * changes to decide, Excused or Unexcused, in a floating Panel. Each decision
+ * lands as its own Flag with a countdown and Undo, and is reported once: when
+ * the Flag's time ends, it is dismissed or the page is left. Selected rows are decided
  * together from the bulk bar, Unexcused after one confirming Modal, and the
  * View select switches to this week's Decided and Automated call-offs. The
  * page's other tabs
@@ -84,7 +86,8 @@ export const DecideInThePanel = {
     play: async ({ canvasElement }) => {
         const panel = within(await panelOf(canvasElement));
         await expect(panel.getByRole('heading', { name: 'Amelia Blue · call-off' })).toBeInTheDocument();
-        await expect(panel.getByText('5 of 5 without her · no lead')).toBeInTheDocument();
+        await expect(panel.getByText('5 of 5 without her')).toBeInTheDocument();
+        await expect(panel.getAllByText(/lead\b/i).map((el) => el.textContent).filter((text) => /no lead|needs a lead/i.test(text))).toEqual(['Starts in 18 minutes with no lead.']);
         await expect(panel.getByRole('button', { name: 'Make Kofi lead' })).toBeInTheDocument();
         await expect(panel.getByRole('button', { name: 'Unexcused' })).toBeInTheDocument();
         await expect(panel.getByRole('button', { name: 'Excuse, next' })).toBeInTheDocument();
@@ -174,7 +177,7 @@ export const TestBulkExcuse = {
         const table = within(await canvas.findByRole('table', { name: 'Call-offs to decide' }));
         await userEvent.click(table.getByRole('button', { name: 'Excused, 2' }));
         await waitFor(() => expect(namesIn(canvas)).toEqual(['Diego Alvarez']));
-        const flags = within(await body.findByTestId(EXCUSED_FLAGS));
+        const flags = within(await body.findByTestId(DECISION_FLAGS));
         await expect(flags.getByText('Excused Amelia Blue')).toBeInTheDocument();
         await expect(flags.getByText('Excused Nina Becker')).toBeInTheDocument();
         await expect(args.onDecide).not.toHaveBeenCalled();
@@ -196,6 +199,13 @@ export const TestBulkUnexcused = {
         await userEvent.click(modal.getByRole('button', { name: 'Unexcused, 2' }));
         await waitFor(() => expect(canvas.queryByRole('alertdialog')).toBeNull());
         await expect(args.onDecide).toHaveBeenCalledTimes(2);
+        // Each lands as one person's does, without Undo: the Modal asked first.
+        const flags = within(await within(canvasElement.ownerDocument.body).findByTestId(DECISION_FLAGS));
+        await expect(flags.getByText('Unexcused Amelia Blue')).toBeInTheDocument();
+        await expect(flags.getByText('Unexcused Nina Becker')).toBeInTheDocument();
+        await expect(flags.getByText('Makes 2 this term.')).toBeInTheDocument();
+        await expect(flags.getByRole('button', { name: 'Make Kofi lead' })).toBeInTheDocument();
+        await expect(flags.queryByRole('button', { name: 'Undo' })).toBeNull();
         await expect(namesIn(canvas)).toEqual(['Diego Alvarez']);
         await waitFor(() => expect(canvas.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
     },
@@ -250,7 +260,7 @@ export const TestExcuseAndUndo = {
         await userEvent.click(panel.getByRole('button', { name: 'Excuse, next' }));
         await waitFor(() => expect(body.getByRole('heading', { name: 'Nina Becker · call-off' })).toBeInTheDocument());
         await expect(namesIn(canvas)).toEqual(['Nina Becker', 'Diego Alvarez']);
-        const flags = within(await body.findByTestId(EXCUSED_FLAGS));
+        const flags = within(await body.findByTestId(DECISION_FLAGS));
         await expect(flags.getByText('Excused Amelia Blue')).toBeInTheDocument();
         await expect(flags.getByText('Garfield 2:10 PM still needs a lead.')).toBeInTheDocument();
         // The excuse is reported when the Flag's time ends or it is dismissed, not while Undo is offered.
@@ -259,6 +269,138 @@ export const TestExcuseAndUndo = {
         await waitFor(() => expect(namesIn(canvas)).toEqual(['Amelia Blue', 'Nina Becker', 'Diego Alvarez']));
         await expect(args.onUndo).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
         await expect(args.onDecide).not.toHaveBeenCalled();
+    },
+};
+
+/** What each decision's Flag says, by the button that makes it. */
+const DECISIONS = [
+    { name: 'Nina Becker', press: 'Unexcused', outcome: 'unexcused', title: 'Unexcused Nina Becker', body: 'Makes 2 this term.' },
+    { name: 'Diego Alvarez', press: 'Approve and next', outcome: 'approved', title: 'Approved Diego Alvarez', body: 'Diego leaves Carver Fridays from Nov 27.' },
+    { name: 'Diego Alvarez', press: 'Decline', outcome: 'declined', title: 'Declined Diego Alvarez', body: 'Diego stays on Carver Fridays.' },
+];
+
+const decideInPanel = async (canvasElement, name, press) => {
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: `Decide ${name}` }));
+    const panel = within(await panelOf(canvasElement));
+    await panel.findByRole('heading', { name: new RegExp(`^${name} ·`) });
+    await userEvent.click(panel.getByRole('button', { name: press }));
+};
+
+/** Unexcused, Approve and Decline each say what happened; Undo takes each one back, and nothing is reported meanwhile. */
+export const TestEveryDecisionSaysSo = {
+    name: 'Test: every decision says so, with Undo',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByRole('table', { name: 'Call-offs to decide' });
+        for (const { name, press, title, body } of DECISIONS) {
+            await decideInPanel(canvasElement, name, press);
+            const flag = within((await canvas.findByText(title)).closest('.plus-flag'));
+            await expect(flag.getByText(body)).toBeInTheDocument();
+            await waitFor(() => expect(namesIn(canvas)).toHaveLength(2));
+            await expect(args.onDecide).not.toHaveBeenCalled();
+            await userEvent.click(flag.getByRole('button', { name: 'Undo' }));
+            await waitFor(() => expect(namesIn(canvas)).toEqual(['Amelia Blue', 'Nina Becker', 'Diego Alvarez']));
+            await waitFor(() => expect(canvas.queryByText(title)).toBeNull());
+        }
+        await expect(args.onUndo).toHaveBeenCalledTimes(3);
+        await expect(args.onDecide).not.toHaveBeenCalled();
+    },
+};
+
+/** Moves the story to another area, as the app does when a Sidebar row or Log out is pressed. */
+let goToAnotherArea;
+const AreaHost = (args) => {
+    const [area, setArea] = useState('sessions');
+    useEffect(() => {
+        goToAnotherArea = () => setArea('home');
+    }, []);
+    return (
+        <AreaStage areaKey={area} style={{ blockSize: '100%' }}>
+            {area === 'sessions' ? <SessionsPage {...args} /> : <h1>Home</h1>}
+        </AreaStage>
+    );
+};
+
+/** Excuse someone and go to another area before the Flag's time ends: the excuse is still reported, once. */
+export const TestLeavingReportsAnExcuse = {
+    name: 'Test: leaving the page reports an excuse',
+    tags: TEST,
+    render: (args) => <AreaHost {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await decideInPanel(canvasElement, 'Amelia Blue', 'Excuse, next');
+        await canvas.findByText('Excused Amelia Blue');
+        await expect(args.onDecide).not.toHaveBeenCalled();
+        goToAnotherArea();
+        await canvas.findByRole('heading', { level: 1, name: 'Home' });
+        await expect(args.onDecide).toHaveBeenCalledTimes(1);
+        await expect(args.onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }), 'excused');
+    },
+};
+
+/** Three decisions, the middle one undone, then another area before any Flag's time ends: the other two are reported, once each. */
+export const TestLeavingReportsDecisions = {
+    name: 'Test: leaving the page reports what was decided',
+    tags: TEST,
+    render: (args) => <AreaHost {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await decideInPanel(canvasElement, 'Amelia Blue', 'Excuse, next');
+        const panel = within(await panelOf(canvasElement));
+        await panel.findByRole('heading', { name: 'Nina Becker · call-off' });
+        await userEvent.click(panel.getByRole('button', { name: 'Unexcused' }));
+        await canvas.findByText('Unexcused Nina Becker');
+        await decideInPanel(canvasElement, 'Diego Alvarez', 'Approve and next');
+        const flag = within((await canvas.findByText('Unexcused Nina Becker')).closest('.plus-flag'));
+        await userEvent.click(flag.getByRole('button', { name: 'Undo' }));
+        await waitFor(() => expect(namesIn(canvas)).toEqual(['Nina Becker']));
+        await expect(args.onDecide).not.toHaveBeenCalled();
+
+        goToAnotherArea();
+        await canvas.findByRole('heading', { level: 1, name: 'Home' });
+        await expect(args.onDecide.mock.calls.map(([request, outcome]) => `${request.id} ${outcome}`))
+            .toEqual(['amelia-blue excused', 'diego-alvarez approved']);
+    },
+};
+
+/** On a phone, and beside the Panel on the narrowest page that is wide, the whole Flag is in the window with Undo in reach. */
+export const TestFlagStaysInTheWindow = {
+    name: 'Test: the Flag and Undo stay in the window',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await decideInPanel(canvasElement, 'Amelia Blue', 'Excuse, next');
+        await canvas.findByText('Excused Amelia Blue');
+        await expectFlagInWindow(() => canvas.getByText('Excused Amelia Blue'), [[375, 740], [768, 1024]]);
+        await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
+        await waitFor(() => expect(namesIn(canvas)).toEqual(['Amelia Blue', 'Nina Becker', 'Diego Alvarez']));
+        await expect(args.onDecide).not.toHaveBeenCalled();
+    },
+};
+
+/** Each fact is said once in the Panel's body: who fills in, and that a weekly change opens a seat. */
+export const TestPanelSaysEachFactOnce = {
+    name: 'Test: the Panel says each fact once',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Decide Nina Becker' }));
+        const panel = within(await panelOf(canvasElement));
+        await panel.findByRole('heading', { name: 'Nina Becker · call-off' });
+        await expect(panel.getAllByText(/Leah Park/).map((el) => el.textContent)).toEqual(['4 of 4 · Leah Park fills in']);
+        await expect(panel.queryByText('Staffing is the same either way')).toBeNull();
+        await userEvent.click(panel.getByRole('button', { name: 'Next request' }));
+        await panel.findByRole('heading', { name: 'Diego Alvarez · weekly change' });
+        await expect(panel.getAllByText('The open seat goes to fill-ins')).toHaveLength(1);
+        await expect(panel.getByText('0 unexcused this term')).toBeInTheDocument();
+        await expect(panel.getByText('Diego stays on Carver Fridays.')).toBeInTheDocument();
+        await userEvent.click(panel.getByRole('button', { name: 'Previous request' }));
+        await userEvent.click(panel.getByRole('button', { name: 'Previous request' }));
+        await panel.findByRole('heading', { name: 'Amelia Blue · call-off' });
+        await expect(panel.queryByText(/still needs a lead/)).toBeNull();
+        await expect(panel.getByRole('heading', { name: 'Starts in 18 minutes with no lead.' })).toBeInTheDocument();
     },
 };
 
@@ -274,6 +416,8 @@ export const TestMakeLeadThenUnexcused = {
         await expect(args.onMakeLead).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
         await expect(panel.getByText('Kofi Mensah leads this session. Now decide the call-off.')).toBeInTheDocument();
         await userEvent.click(panel.getByRole('button', { name: 'Unexcused' }));
+        await expect(await canvas.findByText('Kofi Mensah leads Garfield 2:10 PM.')).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Dismiss flag' }));
         await expect(args.onDecide).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }), 'unexcused');
         await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull(), { timeout: 3000 });
         await expect(namesIn(canvas)).toEqual(['Nina Becker', 'Diego Alvarez']);

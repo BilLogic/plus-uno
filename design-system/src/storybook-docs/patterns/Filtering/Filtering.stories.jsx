@@ -109,8 +109,8 @@ export const TierQuickFilters = {
         const buttons = [['Grade', 'Grade 7'], ['School', 'All'], ['Subject', 'All']].map(([field, value]) => p.canvas.getByRole('button', { name: `${field}: ${value}` }));
         await expect(p.filterIcon(), 'one tier per bar: no Filter button beside quick filters').toBeNull();
         await expectInRow3(canvasElement, buttons);
-        await expect(buttons[0], 'what is on takes the selected state').toHaveAttribute('aria-pressed', 'true');
-        await expect(buttons[1], 'what is off does not').not.toHaveAttribute('aria-pressed', 'true');
+        await expect(buttons[0], 'what is on takes the selected look').toHaveClass('plus-btn--selected');
+        await expect(buttons[1], 'what is off does not').not.toHaveClass('plus-btn--selected');
         await expectHungFrom(canvasElement, buttons[0], 'end');
         await expect(within(p.popup()).queryByRole('button', { name: /Apply|Clear/ }), 'one list applies as you pick: no footer').toBeNull();
         await userEvent.click(within(p.popup()).getByRole('option', { name: 'Grade 8' }));

@@ -17,7 +17,7 @@ As a supervisor, I want to remind tutors who owe reflections, recordings, or les
    - **State:** `Missing`
    - **Parts:** none
 
-2. Click Remind on one row, or select multiple rows and click Remind in the bulk bar.
+2. Click Remind on one row, or select multiple rows and click Remind in the bulk bar. It counts and messages only the selected tutors who owe work, and is not there when none does.
    - **Screen:** Admin/Tutors/Overview
    - **State:** `BulkSelection`
    - **Parts:** none

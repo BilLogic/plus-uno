@@ -32,7 +32,7 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
         },
         {
             number: 2,
-            text: 'Review the Past week charts (Session ratings, Goal progress, and Students who need support) built from submitted reflections.',
+            text: 'Review the Past week charts (Session ratings, Goal progress, and Needs support) built from submitted reflections.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflection charts card'],
