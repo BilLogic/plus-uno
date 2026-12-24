@@ -91,7 +91,14 @@ A page that holds the text can take it from `onValueChange` or from `onChange`. 
 
 ### Use subtle for editing in place. {#use-subtle-for-editing-in-place}
 
-`appearance="subtle"` is for record and profile pages, never in a form someone fills from top to bottom. Pass `onSave`.
+`appearance="subtle"` is for record and profile pages, never in a form someone fills from top to bottom. Pass `onSave`, and return its promise so the field knows when the save is done. Until then typing goes on, and text typed meanwhile stays. The same text is never sent twice; confirming newer text queues it to go out one at a time, in order, with the handler captured when confirmed, and a failed save is reported even when a newer one is waiting. Escape does nothing until then.
+
+Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
+
+- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
+- **A save that fails late** shows its message, and the text it was for, on the new record.
+
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
 
 ### Pick the spacing by the row it sits in. {#pick-the-spacing-by-the-row-it-sits-in}
 
