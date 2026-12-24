@@ -19,6 +19,9 @@ import { useAgentLayer } from '../../../lib/agentLayer';
 import { COLOR_PRESETS, colorName, isSolidColor, needsDarkCheck } from './colorPresets';
 import './ColorPicker.scss';
 
+/** What a picker shows before anyone has picked. */
+const START_COLOR = '#000000';
+
 // The colors the styles paint with: the one picked, and its hue at full strength.
 const paint = (color, hue) => ({ '--picked-color': color, '--picked-hue': hue });
 
@@ -62,7 +65,7 @@ function ColorPicker({
     const isOpen = open !== undefined ? open : uncontrolledOpen;
 
     const [isCustom, setIsCustom] = useState(false);
-    const [rememberedValue, setRememberedValue] = useState(defaultValue ?? '#000000');
+    const [rememberedValue, setRememberedValue] = useState(defaultValue === undefined ? START_COLOR : defaultValue);
 
     const tone = invalid ? 'invalid' : 'help';
     const message = invalid ? (errorMessage || caption) : caption;
@@ -84,7 +87,8 @@ function ColorPicker({
         }
         onValueChange?.(next, details);
         if (details?.canceled) return;
-        setRememberedValue(next);
+        // Reset goes back to empty when that is where it started.
+        setRememberedValue(details?.reason === 'reset' && defaultValue === null ? null : next);
     };
 
     const handleOpenChange = (next, details) => {
@@ -102,8 +106,12 @@ function ColorPicker({
         node?.focus({ preventScroll: true });
     }, []);
 
-    const shown = value ?? rememberedValue;
-    const resolvedDefaultValue = value === undefined ? (defaultValue ?? '#000000') : undefined;
+    // `null` is an empty value, as it is in every field. A picker is always on some color, so it
+    // shows the one it starts at, and a form gets nothing until a color is picked.
+    const current = value === undefined ? rememberedValue : value;
+    const isEmpty = current === null;
+    const shown = current ?? START_COLOR;
+    const resolvedDefaultValue = value === undefined ? (defaultValue ?? START_COLOR) : undefined;
 
     const picker = useAgentLayer(
         {
@@ -120,8 +128,8 @@ function ColorPicker({
         },
         <Sdk.ColorPicker
             id={`${fieldId}-group`}
-            name={name}
-            value={value}
+            name={isEmpty ? undefined : name}
+            value={value === undefined ? undefined : shown}
             defaultValue={resolvedDefaultValue}
             disabled={isDisabled}
             onValueChange={handleValueChange}
@@ -336,9 +344,9 @@ ColorPicker.propTypes = {
     id: PropTypes.string,
     /** Form key used when submitting the selected hex color. */
     name: PropTypes.string,
-    /** Controlled hex color value. */
+    /** Controlled hex color value. `null` shows black and submits nothing. */
     value: PropTypes.string,
-    /** Starting hex color for an uncontrolled picker; defaults to `#000000`. */
+    /** Starting hex color for an uncontrolled picker; defaults to `#000000`. `null` shows black and submits nothing until a color is picked. */
     defaultValue: PropTypes.string,
     /** Called with `(value, details)` on every step of a drag, key press, or preset pick. */
     onValueChange: PropTypes.func,
