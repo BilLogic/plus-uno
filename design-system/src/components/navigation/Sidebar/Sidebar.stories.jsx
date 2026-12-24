@@ -95,6 +95,12 @@ const TAB_SETS = {
             { id: 't-c3', label: 'Wed 4:30 PM · Mr. Alexander-Montgomery' },
         ],
     },
+    withCount: {
+        sessions: [
+            { id: 't-c1', label: 'Finish your profile', progress: '2 of 3' },
+            { id: 't-c2', label: '5:30 PM · Mr. Patel', tooltip: 'Roosevelt · Mr. Patel' },
+        ],
+    },
 };
 
 /** The 240 Sidebar on the sunken fill, full height of its box, as the Frame docks it. */
@@ -221,7 +227,7 @@ const nav = (canvasElement) => within(canvasElement).getByRole('navigation', { n
 const rowNamed = (canvasElement, name) => within(nav(canvasElement)).getAllByRole('button', { name })[0];
 const tabNamed = (canvasElement, label) => within(nav(canvasElement)).getAllByRole('button', { name: label })[0];
 const selectedRows = (canvasElement) => nav(canvasElement).querySelectorAll('[aria-current="page"]');
-const visible = (el) => Boolean(el) && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+const visible = (el) => Boolean(el) && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).opacity !== '0';
 
 /** Every row's parts sit on the grid: icon center 32, label 48, trailing center 208. */
 const expectGrid = async (canvasElement) => {
@@ -729,7 +735,7 @@ export const TabRest = {
     },
 };
 
-/** Tab on hover: the hover fill, and Close in place of the live dot on x 208. */
+/** Tab on hover: the hover fill, and Close in place of the live dot on x 212. */
 export const TabHover = {
     args: { activeId: 'home' },
     play: async ({ canvasElement }) => {
@@ -738,7 +744,7 @@ export const TabHover = {
         const state = withForcedPseudo(tab, ':hover', () => ({ close: visible(close), dot: visible(tab.querySelector('.plus-container-sidebar__end')), x: centerX(canvasElement, close) }));
         await expect(state.close, 'Close on hover').toBe(true);
         await expect(state.dot, 'the dot gives way').toBe(false);
-        await expect(state.x, 'Close on the trailing column').toBeCloseTo(208, 0);
+        await expect(state.x, 'Close 4 from the row end').toBeCloseTo(212, 0);
     },
 };
 
@@ -755,7 +761,7 @@ export const TabFocus = {
     },
 };
 
-/** Tab selected: it takes the fill, Close shows, and its row goes to ink without fill. */
+/** Tab selected: it takes the fill, an open tab at rest shows its live dot, and its row goes to ink without fill. */
 export const TabSelected = {
     args: { activeId: 't-s1' },
     play: async ({ canvasElement }) => {
@@ -763,10 +769,58 @@ export const TabSelected = {
         await expect(tab).toHaveAttribute('aria-current', 'page');
         await expect(selectedRows(canvasElement), 'exactly one selected row').toHaveLength(1);
         await expect(getComputedStyle(tab).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
-        await expect(visible(tab.closest('li').querySelector('.plus-container-sidebar__tab-close')), 'Close while selected').toBe(true);
+        await expect(visible(tab.closest('li').querySelector('.plus-container-sidebar__tab-close')), 'no Close at rest while selected').toBe(false);
+        await expect(visible(tab.closest('li').querySelector('.plus-count--dot')), 'the live dot').toBe(true);
         const sessions = rowNamed(canvasElement, 'Sessions');
         await expect(getComputedStyle(sessions).color, 'the row in ink').toBe(tokenColor(canvasElement, '--ds-text-selected'));
         await expect(getComputedStyle(sessions).backgroundColor, 'without fill').toBe('rgba(0, 0, 0, 0)');
+    },
+};
+
+/** Tab with count: count shows at rest, hides while x shows on hover and focus, and returns at rest. */
+export const TabCount = {
+    args: {
+        tabSet: 'withCount',
+        activeId: 'home',
+    },
+    play: async ({ canvasElement }) => {
+        const tab = tabNamed(canvasElement, /^Finish your profile/).closest('li');
+        const row = tab.querySelector('.plus-container-sidebar__row');
+        const close = tab.querySelector('.plus-container-sidebar__tab-close');
+        const count = tab.querySelector('.plus-container-sidebar__count');
+        const label = tab.querySelector('.plus-container-sidebar__label');
+
+        await expect(visible(close), 'no x at rest').toBe(false);
+        await expect(visible(count), 'count visible at rest').toBe(true);
+
+        const restLeft = leftX(canvasElement, label);
+
+        const onHover = withForcedPseudo(tab, ':hover', () => ({
+            close: visible(close),
+            count: visible(count),
+            left: leftX(canvasElement, label),
+            closeHeight: close.getBoundingClientRect().height,
+            closeWidth: close.getBoundingClientRect().width,
+            iconFont: px(getComputedStyle(close.querySelector('i')).fontSize),
+            iconWidth: close.querySelector('i').getBoundingClientRect().width,
+        }));
+        await expect(onHover.close, 'x shows on hover').toBe(true);
+        await expect(onHover.count, 'count hidden while x shows on hover').toBe(false);
+        await expect(onHover.left, 'left edge identical on hover').toBe(restLeft);
+        await expect(onHover.closeHeight, '24 button height').toBe(tokenLength(canvasElement, '--control-sm'));
+        await expect(onHover.closeWidth, '24 button width').toBe(tokenLength(canvasElement, '--control-sm'));
+        await expect(onHover.iconFont, '12 font size').toBe(tokenLength(canvasElement, '--icon-sm'));
+        await expect(onHover.iconWidth, '12 wide icon').toBe(tokenLength(canvasElement, '--icon-sm'));
+
+        row.focus();
+        await expect(visible(close), 'x shows on focus').toBe(true);
+        await expect(visible(count), 'count hidden while x shows on focus').toBe(false);
+        await expect(leftX(canvasElement, label), 'left edge identical on focus').toBe(restLeft);
+
+        row.blur();
+        await expect(visible(close), 'no x at rest after blur').toBe(false);
+        await expect(visible(count), 'count returns at rest').toBe(true);
+        await expect(leftX(canvasElement, label), 'left edge identical at rest').toBe(restLeft);
     },
 };
 
@@ -797,6 +851,7 @@ export const TabsCollapsedWithSelection = {
 export const ClosingTabs = {
     args: { activeId: 't-s1', onCloseTab: fn(), onCloseAllTabs: fn() },
     play: async ({ canvasElement, args }) => {
+        tabNamed(canvasElement, /4:00 PM · Ms. Ortiz/).focus();
         await userEvent.click(within(nav(canvasElement)).getByRole('button', { name: 'Close 4:00 PM · Ms. Ortiz' }));
         await expect(args.onCloseTab).toHaveBeenCalledTimes(1);
         await expect(rowNamed(canvasElement, 'Sessions')).toHaveAttribute('aria-current', 'page');

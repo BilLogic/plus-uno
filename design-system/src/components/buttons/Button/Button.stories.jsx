@@ -260,12 +260,17 @@ export const Icons = {
             <Button text="Icon before" iconBefore="star" />
             <Button text="Icon after" iconAfter="arrow-right" />
             <Button text="Both" iconBefore="user" iconAfter={<Icon name="chevron-right" size={12} />} />
+            <Button text="Explicit small" iconBefore={<Icon name="xmark" size={12} />} />
         </div>
     ),
     play: async ({ canvas, canvasElement }) => {
         const both = canvas.getByRole('button', { name: 'Both' });
         await expect(px(getComputedStyle(both.querySelector('.plus-btn-visual--before')).fontSize), 'leading icon is --icon-md').toBe(tokenLength(canvasElement, '--icon-md'));
         await expect(px(getComputedStyle(both.querySelector('.plus-btn-visual--after')).fontSize), 'chevron is --icon-sm').toBe(tokenLength(canvasElement, '--icon-sm'));
+        const small = canvas.getByRole('button', { name: 'Explicit small' });
+        const smallIcon = small.querySelector('.plus-btn-visual--before i');
+        await expect(px(getComputedStyle(smallIcon).fontSize), 'explicit size 12 icon font-size is --icon-sm').toBe(tokenLength(canvasElement, '--icon-sm'));
+        await expect(smallIcon.getBoundingClientRect().width, 'explicit size 12 icon width is --icon-sm').toBe(tokenLength(canvasElement, '--icon-sm'));
     },
 };
 

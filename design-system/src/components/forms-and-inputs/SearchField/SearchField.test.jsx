@@ -45,6 +45,7 @@ describe('SearchField, naming', () => {
         expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
         await user.type(search(), 'a');
         expect(clear()).toBeInTheDocument();
+        expect(clear().querySelector('i')).toHaveClass('plus-icon--size-12');
     });
 
     it('takes a page\'s own words for the clear button', () => {

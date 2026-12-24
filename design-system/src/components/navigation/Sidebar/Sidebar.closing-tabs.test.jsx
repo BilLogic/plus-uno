@@ -78,4 +78,40 @@ describe('closing Sidebar tabs', () => {
         await focused('Two');
         expect(button('Three')).toBeInTheDocument();
     });
+
+    it('tab with progress puts count in end slot, keeps count in accessible name, and uses size 12 xmark icons', () => {
+        const groupsWithTask = [{
+            id: 'home',
+            items: [{ id: 'home', text: 'Home', icon: 'house' }],
+        }];
+        const tabsWithTask = {
+            home: [{ id: 'task-onboarding', label: 'Finish your profile', progress: '2 of 3' }],
+        };
+        const { container } = render(
+            <Sidebar
+                storageKey={null}
+                groups={groupsWithTask}
+                activeId="task-onboarding"
+                tabs={tabsWithTask}
+                onSelect={() => {}}
+                onSelectTab={() => {}}
+                onCloseTab={() => {}}
+                onCloseAllTabs={() => {}}
+                onToggle={() => {}}
+                account={{ id: 'a1', name: 'Mara Lindqvist', role: 'Tutor' }}
+            />
+        );
+        const tabRow = screen.getByRole('button', { name: /^Finish your profile/ });
+        expect(tabRow).toHaveAccessibleName('Finish your profile, 2 of 3');
+        const endSlot = tabRow.querySelector('.plus-container-sidebar__end');
+        expect(endSlot).not.toBeNull();
+        const count = endSlot.querySelector('.plus-container-sidebar__count');
+        expect(count).toHaveTextContent('2 of 3');
+
+        const closeButton = screen.getByRole('button', { name: 'Close Finish your profile' });
+        expect(closeButton.querySelector('i')).toHaveClass('fa-xmark', 'plus-icon--size-12');
+
+        const closeAllButton = container.querySelector('.plus-container-sidebar__close-all');
+        expect(closeAllButton.querySelector('i')).toHaveClass('fa-xmark', 'plus-icon--size-12');
+    });
 });

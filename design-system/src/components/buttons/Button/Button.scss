@@ -162,7 +162,7 @@ $btn-link-pressed: (
 
         // `fa-angle` matches angle and angles; `fa-chevron` matches chevron
         // and chevrons. A size class on the glyph does not keep those at 16.
-        &:has(> .plus-icon--size-12),
+        &:has(.plus-icon--size-12),
         &:has(> [class*='fa-angle']),
         &:has(> [class*='fa-chevron']) {
             font-size: var(--icon-sm);
@@ -177,6 +177,7 @@ $btn-link-pressed: (
             line-height: inherit;
         }
 
+        .plus-icon--size-12,
         > .plus-icon[class*='fa-angle'],
         > .plus-icon[class*='fa-chevron'] {
             width: var(--icon-sm);

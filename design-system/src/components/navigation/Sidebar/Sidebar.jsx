@@ -167,9 +167,10 @@ MoreTabs.propTypes = {
  * - **Open tabs** (`useOpenTabs()` or `tabs[item.id]`): records a person
  *   opened (a session, a student) list under their row on a thread, one line
  *   on the icon column whose last row turns into the label column. Each tab
- *   shows a live dot at rest and Close on hover, focus and while selected;
- *   Delete or Backspace closes the focused tab. Three show, then "Show n more".
- *   On hover the row's icon slot turns into a collapse angle and its trailing
+ *   shows its count or live dot at rest; the x shows on hover and keyboard
+ *   focus; on touch the open tab keeps its x; Delete or Backspace closes
+ *   the focused tab. Three show, then "Show n more". On hover the row's icon
+ *   slot turns into a collapse angle and its trailing
  *   slot into Close all. Exactly one row is selected: a selected tab takes the
  *   fill and its row goes to ink; collapsed, the row takes the fill and shows
  *   the tab count.
@@ -370,7 +371,7 @@ const Sidebar = ({
             const target = mode === 'inner'
                 ? el.querySelector('.plus-container-sidebar__back')
                 : (el.querySelector('[aria-current="page"]') ?? el.querySelector('.plus-container-sidebar__row'));
-            target?.focus({ preventScroll: true });
+            target?.focus({ preventScroll: true, focusVisible: false });
         }
         const fade = animate(0, 1, {
             ...SPRINGS['appearance.fast'].productive,
@@ -501,7 +502,7 @@ const Sidebar = ({
 
     // Spoken after the row's own label, so "Lessons" is heard as
     // "Lessons, 2 assigned lessons left" rather than one run-on word.
-    const afterLabel = () => <span className="visually-hidden">, </span>;
+    const afterLabel = () => <span className="visually-hidden">{', '}</span>;
     const trailing = (item, extra) => {
         const training = trainingCount(item.training, {
             lessonsLeft: effectiveLessonsLeft,
@@ -646,16 +647,21 @@ const Sidebar = ({
                 {({ measureRef }) => renderRow({
                     item: {
                         id: tab.id,
-                        // A task's progress rides on its label, so Close never hides it.
-                        text: tab.progress
-                            ? <>{tab.label}<span className="plus-container-sidebar__progress">{tab.progress}</span></>
-                            : tab.label,
+                        // A tab's count sits in the end slot, shown at rest and hidden while Close shows.
+                        text: tab.label,
                         href: tab.href,
                     },
                     rowClass: ['plus-container-sidebar__row', selected && 'plus-container-sidebar__row--selected'].filter(Boolean).join(' '),
                     current: selected,
                     onPress: () => handleSelectTab(tab, item),
-                    extra: tab.live ? <CountTag isDot appearance="success" label="Live" /> : undefined,
+                    extra: tab.progress ? (
+                        <>
+                            {afterLabel()}{' '}
+                            <span className="plus-container-sidebar__count">
+                                {tab.progress}
+                            </span>
+                        </>
+                    ) : (tab.live ? <CountTag isDot appearance="success" label="Live" /> : undefined),
                     labelRef: measureRef,
                 })}
             </ClippedTooltip>
@@ -671,7 +677,7 @@ const Sidebar = ({
                     className="plus-container-sidebar__tab-close"
                     appearance="subtle"
                     spacing="compact"
-                    icon="xmark"
+                    icon={<Icon name="xmark" size={12} />}
                     label={`Close ${tab.label}`}
                     tooltip="Close tab"
                     data-redline="sidebar.trailing"
@@ -765,7 +771,7 @@ const Sidebar = ({
                                 className="plus-container-sidebar__close-all"
                                 appearance="subtle"
                                 spacing="compact"
-                                icon="xmark"
+                                icon={<Icon name="xmark" size={12} />}
                                 label={`Close all ${own.length} ${item.text.toLowerCase()} tabs`}
                                 tooltip={`Close all ${own.length} tabs`}
                                 data-redline="sidebar.trailing"
@@ -1008,7 +1014,7 @@ const tabShape = PropTypes.shape({
     href: PropTypes.string,
     /** A session happening now: the live dot at rest */
     live: PropTypes.bool,
-    /** A task's progress ("2 of 5"), after its label */
+    /** A task's progress ("2 of 5"): an open tab at rest shows its count or live dot; the x shows on hover and keyboard focus; on touch the open tab keeps its x */
     progress: PropTypes.string,
 });
 
