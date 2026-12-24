@@ -11,6 +11,7 @@ import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useLayer } from '@/lib/overlay';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { given, listed, noSuch } from '@/lib/agentRefusal';
 import { dropLine, useSortable } from '@/lib/sortable';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import ListboxMessage from '../_internal/ListboxMessage';
@@ -814,15 +815,23 @@ const TagInput = ({
         maxTags: maxTags ?? null,
     }), [currentTags, options, listOpen, disabled, readOnly, invalid, required, maxTags]);
 
+    /** The option an agent names by its value. */
+    const optionFor = (value) => {
+        const option = options.find((each) => String(valueOf(each)) === String(value));
+        if (!option) throw noSuch('option', value, options.map((each) => String(valueOf(each))));
+        return option;
+    };
+
     const agentAnchor = useAgentLayer(
         {
             name: 'tag-input',
             state: agentState,
             actions: {
                 addTag(text) {
-                    if (!editable || typeof text !== 'string') return false;
-                    const trimmed = (maxLength !== undefined ? text.trim().slice(0, maxLength) : text.trim());
-                    if (!trimmed || hasTag(trimmed) || atLimit) return false;
+                    const trimmed = (maxLength !== undefined ? String(text ?? '').trim().slice(0, maxLength) : String(text ?? '').trim());
+                    if (typeof text !== 'string' || !trimmed) throw new Error(`addTag takes a tag's words, not ${given(text)}. Nothing changed.`);
+                    if (hasTag(trimmed)) throw new Error(`"${trimmed}" is already picked, so nothing changed.`);
+                    if (atLimit) throw new Error(`Only ${maxTags} can be picked, and there are ${maxTags}. Remove one first: ${listed(currentTags.map(textOf))}.`);
                     const existing = options.find((option) => same(textOf(option), trimmed));
                     if (existing) return pickOption(existing, { reason: 'imperative' });
                     const created = create(trimmed, nextColor);
@@ -830,31 +839,31 @@ const TagInput = ({
                     return created;
                 },
                 removeTag(text) {
-                    if (!canRemove || typeof text !== 'string') return false;
+                    if (!canRemove) throw new Error("These tags can't be removed here.");
                     const index = latestTags.current.findIndex(
                         (tag) => same(textOf(tag), text) || String(valueOf(tag)) === text,
                     );
-                    if (index === -1) return false;
+                    if (index === -1) throw noSuch('tag', text, latestTags.current.map(textOf));
                     return removeAt(index, { reason: 'imperative' });
                 },
                 renameOption(value, nextName) {
-                    if (!editable || !onRename || typeof nextName !== 'string') return false;
-                    const option = options.find((opt) => String(valueOf(opt)) === String(value));
-                    if (!option) return false;
-                    const next = (maxLength !== undefined ? nextName.slice(0, maxLength) : nextName).trim();
+                    if (!onRename) throw new Error("Options can't be renamed here.");
+                    const option = optionFor(value);
+                    const next = (maxLength !== undefined ? String(nextName ?? '').slice(0, maxLength) : String(nextName ?? '')).trim();
+                    if (!next || next === textOf(option)) throw new Error(`renameOption takes a new name for "${textOf(option)}", not ${given(nextName)}. Nothing changed.`);
                     return renameOptionValue(option, next);
                 },
                 changeOptionColor(value, color) {
-                    if (!editable || !onColorChange || !TAG_COLORS.includes(color)) return false;
-                    const option = options.find((opt) => String(valueOf(opt)) === String(value));
-                    if (!option) return false;
-                    return recolorOptionValue(option, color);
+                    if (!onColorChange) throw new Error("Options can't change color here.");
+                    if (!TAG_COLORS.includes(color)) throw noSuch('color', color, TAG_COLORS);
+                    return recolorOptionValue(optionFor(value), color);
                 },
                 moveOption(value, position) {
-                    if (!editable || !onReorder) return false;
-                    const from = options.findIndex((opt) => String(valueOf(opt)) === String(value));
-                    if (from === -1) return false;
-                    if (!Number.isInteger(position) || position < 1 || position > options.length) return false;
+                    if (!onReorder) throw new Error("Options can't be moved here.");
+                    const from = options.indexOf(optionFor(value));
+                    if (!Number.isInteger(position) || position < 1 || position > options.length) {
+                        throw new Error(`There is no place ${given(position)}, so nothing moved. Give a number from 1 to ${options.length}.`);
+                    }
                     const to = position - 1;
                     if (from !== to) onReorder(from, to);
                     return true;

@@ -1423,6 +1423,8 @@ describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])(
     it('an agent can neither press it nor move the chat to get past it', async () => {
         const { agent } = await ask();
         await says('Review 4 changes');
+        // Out of the message box, whose half-written words would refuse every step here first.
+        act(() => document.activeElement.blur());
         expect(JSON.stringify(agent.snapshot())).not.toMatch(/Review \d/);
         const tried = [];
         expect(agent.snapshot().map(({ label }) => label)).not.toEqual(expect.arrayContaining(['Close chat']));

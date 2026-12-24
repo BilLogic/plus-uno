@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { given } from '@/lib/agentRefusal';
 import './ProgressIndicator.scss';
 
 export const PROGRESS_INDICATOR_APPEARANCES = ['default', 'primary', 'help', 'inverted'];
@@ -106,9 +107,10 @@ const ProgressIndicator = ({
             }}
             actions={{
                 select: (index) => {
-                    if (Number.isInteger(index) && index >= 0 && index < values.length) {
-                        onSelect({ index });
+                    if (!Number.isInteger(index) || index < 0 || index >= values.length) {
+                        throw new Error(`There is no step ${given(index)}, so nothing changed. Steps count from 0: give a number from 0 to ${values.length - 1}.`);
                     }
+                    onSelect({ index });
                 },
             }}
         >

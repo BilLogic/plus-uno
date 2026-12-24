@@ -4,6 +4,7 @@ import { clsx } from 'clsx';
 import { Label } from '@ui-sdk/react/label';
 import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { noSuch } from '@/lib/agentRefusal';
 import useFieldId from '@/components/forms-and-inputs/useFieldId';
 import DropdownMenu from '@/components/buttons/DropdownMenu/DropdownMenu';
 import { ButtonItem } from '@/lib/menu';
@@ -300,7 +301,9 @@ const RichTextEditor = ({
                 },
                 format: (formatName) => {
                     if (disabled || readOnly) return;
-                    if (formatName === 'link' || formatName === 'image') return;
+                    if (formatName === 'link' || formatName === 'image') {
+                        throw new Error(`A person adds a ${formatName}: the toolbar asks them for its address. Nothing changed.`);
+                    }
                     if (BLOCK_OPTIONS.some((o) => o.value === formatName)) {
                         selectAllIfUnselected();
                         execCommand('formatBlock', formatName);
@@ -309,7 +312,10 @@ const RichTextEditor = ({
                     const def = Object.prototype.hasOwnProperty.call(BUTTON_DEFS, formatName)
                         ? BUTTON_DEFS[formatName]
                         : null;
-                    if (!def) return;
+                    if (!def) {
+                        const buttons = Object.keys(BUTTON_DEFS).filter((key) => key !== 'link' && key !== 'image');
+                        throw noSuch('format', formatName, [...BLOCK_OPTIONS.map(({ value: block }) => block), ...buttons]);
+                    }
                     selectAllIfUnselected();
                     execCommand(def.command, def.value);
                 },

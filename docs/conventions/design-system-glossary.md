@@ -233,6 +233,12 @@ _Avoid_: "variant" for a behavioral state
 **Event**:
 What changes a **State** (a press, Escape or an agent action).
 
+**Typing**:
+Pressing keys in a field, until a 2-second pause. An agent may not interrupt it.
+
+**Draft in hand**:
+Words a person wrote, in the field that has focus. An agent may not change it.
+
 **PLUS component**:
 A component or container `@/components` exports, with the PLUS look and names.
 

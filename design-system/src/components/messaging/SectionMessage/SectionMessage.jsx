@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { AgentControl, AgentLabel, useAgentLayer } from '@/lib/agentLayer';
+import { listed, noSuch } from '@/lib/agentRefusal';
 import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import CloseButton from '@/components/buttons/CloseButton';
@@ -84,23 +85,24 @@ const SectionMessage = ({
     // Free name, drawn regular where Free has a regular; a node renders as given.
     const visual = icon === true ? (SECTION_MESSAGE_ICONS[sectionMessageAppearance] ?? SECTION_MESSAGE_ICONS.primary) : icon;
 
-    const actionElement = (text) => {
-        const index = (actions ?? []).findIndex((action) => action.text === text);
-        return actionsRef.current?.querySelectorAll('.plus-section-message-action')[index];
-    };
+    const choices = (actions ?? []).map((action) => action.text);
 
     const alertElement = useAgentLayer(
         {
             name: 'section-message',
             state: {
                 appearance: sectionMessageAppearance,
-                choices: (actions ?? []).map((a) => a.text),
+                choices,
                 dismissible,
             },
             actions: {
-                choose: (text) => actionElement(text)?.click(),
+                choose: (text) => {
+                    if (!choices.includes(text)) throw noSuch('action', text, choices);
+                    actionsRef.current.querySelectorAll('.plus-section-message-action')[choices.indexOf(text)].click();
+                },
                 dismiss: () => {
-                    if (dismissible) handleClose();
+                    if (!dismissible) throw new Error(`This message can't be dismissed. It stays until what it says is resolved. Its actions: ${listed(choices)}.`);
+                    handleClose();
                 },
             },
         },

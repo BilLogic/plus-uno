@@ -4,6 +4,7 @@ import { Listbox, ListboxItem, createListboxController } from '@ui-sdk/react/lis
 import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { given, listed, noSuch } from '@/lib/agentRefusal';
 import useFieldId from '../useFieldId';
 import OptionRow from '@/lib/menu/OptionRow';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
@@ -369,20 +370,22 @@ const Cascader = ({
         // Not `open` and `close`: with a list as the value, ui-sdk reads those as "open which item?".
         setOpen: (next) => (next ? openMenu() : dismiss()),
         setValue: (next) => {
-            if (disabled || !Array.isArray(next) || next.length === 0) return;
+            if (disabled) return;
+            if (!Array.isArray(next) || next.length === 0) throw new Error(`setValue takes a list with the option of each level, first level first, not ${given(next)}. Nothing changed.`);
             let levelOptions = options;
             const resolved = [];
             for (let i = 0; i < next.length; i++) {
                 const wanted = String(next[i]);
                 const found = levelOptions.find((opt) => String(getOptionValue(opt)) === wanted);
-                if (!found || isOptionDisabled(found)) return;
+                const open = levelOptions.filter((opt) => !isOptionDisabled(opt)).map((opt) => String(getOptionValue(opt)));
+                if (!found || isOptionDisabled(found)) throw noSuch(i ? `option under ${given(resolved.join(' > '))}` : 'option', wanted, open);
                 resolved.push(getOptionValue(found));
                 const children = getOptionChildren(found);
                 if (i < next.length - 1) {
-                    if (children.length === 0) return;
+                    if (children.length === 0) throw new Error(`${given(wanted)} is the last level, so nothing goes under it. Nothing changed.`);
                     levelOptions = children;
                 } else if (children.length > 0) {
-                    return;
+                    throw new Error(`${given(wanted)} has levels under it, so it can't be the last. Nothing changed. Add one of: ${listed(children.map((opt) => String(getOptionValue(opt))))}.`);
                 }
             }
             commit(resolved, { reason: 'agent', event: null });

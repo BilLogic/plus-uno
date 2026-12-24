@@ -7,7 +7,8 @@ import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
 import {
     ScrollArea, ScrollAreaContent, ScrollAreaViewport, createScrollAreaController,
 } from '@ui-sdk/react/scroll-area';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
+import { noSuch } from '@/lib/agentRefusal';
 import { getOverlayPortalRoot, useHeldOpen, useOpenSurface, useSurfaceLayer } from '@/lib/overlay';
 import {
     AiIcon,
@@ -197,11 +198,14 @@ const ChatSurface = ({ presentation }) => {
             actions: {
                 setMode: (mode) => {
                     refuseAgentMove();
-                    if (AI_CHAT_MODES.includes(mode)) dispatch({ type: 'setMode', mode });
+                    if (!AI_CHAT_MODES.includes(mode)) throw noSuch('mode', mode, AI_CHAT_MODES);
+                    dispatch({ type: 'setMode', mode });
                 },
             },
         },
         <PanelContainer className={`plus-ai-chat plus-ai-chat--${presentation}`} data-ai-chat-presentation={presentation} data-agent-keeps-open={pageNotice ? WAITS_ON_PAGE : undefined}>
+            {/* The title again, hidden, so an agent finds the chat by the name it reads. */}
+            <AgentLabel render={<span hidden>{title}</span>} />
             <PanelHeader titleIcon={<AiIcon name="ask" className="plus-ai-chat__title-icon" />} title={title} actions={actions} />
             <PanelBody className="plus-ai-chat__body">
                 <ScrollArea stickToEnd controller={scroller} className="plus-ai-chat__scroll">

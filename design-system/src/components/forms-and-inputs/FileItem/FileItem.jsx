@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import Button from '@/components/buttons/Button';
 import IconButton from '@/components/buttons/IconButton';
 import Icon from '@/components/images-and-icons/Icon';
@@ -311,14 +311,15 @@ const FileItem = ({
                 remove: () => {
                     if (resolvedRemoval === 'delete') {
                         setConfirmOpen(true);
-                    } else {
-                        onRemove?.();
+                        return;
                     }
+                    if (!onRemove) throw new Error(`"${name}" can't be removed here.`);
+                    onRemove();
                 },
                 retry: () => {
-                    if (resolvedStatus === 'error') {
-                        onRetry?.();
-                    }
+                    if (resolvedStatus !== 'error') throw new Error(`"${name}" did not fail, so there is nothing to try again. Its status is "${resolvedStatus}".`);
+                    if (!onRetry) throw new Error(`"${name}" can't be sent again from here. Remove it and ask the person to choose the file again.`);
+                    onRetry();
                 },
             },
         },
@@ -339,6 +340,8 @@ const FileItem = ({
             {...props}
             data-agent-confirm={agentConfirm === false ? undefined : agentConfirm}
         >
+            {/* The file's name again, hidden, so an agent finds the row by the name it reads. */}
+            <AgentLabel render={<span hidden>{name}</span>} />
             <span className="plus-file-item__start">
                 {leadNode}
             </span>

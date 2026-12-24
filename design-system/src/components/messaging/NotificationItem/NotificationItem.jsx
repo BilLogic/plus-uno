@@ -51,7 +51,9 @@ const NotificationItem = ({
             actions: {
                 open: () => linkRef.current?.click(),
                 markRead: () => {
-                    if (actionable) onMarkRead();
+                    if (!unread) throw new Error('This update is already read, so nothing changed.');
+                    if (!onMarkRead) throw new Error("This update can't be marked as read here. Opening it is the only action.");
+                    onMarkRead();
                 },
             },
         },

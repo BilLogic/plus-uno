@@ -1,5 +1,6 @@
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { listed } from '@/lib/agentRefusal';
 import { reportFailure } from '@/lib/reportFailure';
 import { FlagStackContext, useFlagGroupCoordinator, useFlagQueue, useFlagStack } from '@/lib/flagStackMotion';
 import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -8,6 +9,7 @@ import PropTypes from 'prop-types';
 import { LayoutGroup, animate, motion } from 'motion/react';
 import { createToaster, toastRegion } from '@ui-sdk/core/toast';
 import { toastProgress } from '@ui-sdk/core/renderer';
+import { Button as SdkButton } from '@ui-sdk/react/button';
 import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import CloseButton from '@/components/buttons/CloseButton';
@@ -140,16 +142,17 @@ const FlagCountdown = ({ counts }) => {
 const FlagAction = ({ action, bold }) => {
     const { region } = useContext(FlagRegionContext);
     const toast = useContext(FlagIdContext);
-    const Tag = action.href ? 'a' : 'button';
     return usePart(region, 'action', { id: useId(), toast, onAction: reportFailure(action.onClick), dismiss: false }, {
         className: 'plus-flag-action',
         href: action.href,
         target: action.target,
         'data-agent-confirm': action['data-agent-confirm'],
-        ...(bold
-            ? { render: (part, { pending }) => <Button {...part} appearance="subtle" spacing="compact" text={action.text} isLoading={pending} /> }
-            : { type: action.href ? undefined : 'button', children: action.text }),
-    }, Tag);
+        // ui-sdk's own button under both, so an agent finds the action by its words. A plain one it can't see, and it
+        // presses the × of the flag that holds those words instead. PLUS's Button would draw a default flag's link as a button.
+        render: (part, { pending }) => (bold
+            ? <Button {...part} appearance="subtle" spacing="compact" text={action.text} isLoading={pending} />
+            : <SdkButton {...part} render={action.href ? <a /> : undefined}>{action.text}</SdkButton>),
+    }, action.href ? 'a' : 'button');
 };
 
 /**
@@ -368,13 +371,21 @@ const FlagSurface = ({
         actions: {
             // A bold flag has no × for a person either: its own action ends it.
             dismiss: () => {
-                if (bold) return;
+                if (bold) throw new Error(`This flag can't be dismissed: one of its actions ends it. Its actions: ${listed((actions ?? []).map(({ text }) => text))}.${actions?.length && !expanded ? ' Expand it to press one.' : ''}`);
                 asked.current = true;
                 toaster.dismiss(toastId);
                 asked.current = false;
+                // The caller closes it, and may take its time.
+                return toaster.toasts().some((toast) => toast.id === toastId) ? 'The page was asked to close this flag, and it is still open.' : undefined;
             },
-            expand: () => { if (bold && hasDetails) setExpanded(true); },
-            collapse: () => { if (bold) setExpanded(false); },
+            expand: () => {
+                if (!bold || !hasDetails) throw new Error('This flag has nothing to expand: it shows all it holds.');
+                setExpanded(true);
+            },
+            collapse: () => {
+                if (!bold || !hasDetails) throw new Error("This flag doesn't collapse.");
+                setExpanded(false);
+            },
         },
     };
     const flag = (

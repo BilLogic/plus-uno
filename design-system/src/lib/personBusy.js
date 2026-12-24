@@ -10,26 +10,73 @@ export const isTypedIn = (el) => {
     return el.localName === 'textarea' || Boolean(el.closest('[contenteditable]:not([contenteditable="false"])'));
 };
 
-const hasText = (field) => Boolean((field.value ?? field.textContent).trim());
+const textIn = (field) => field.value ?? field.textContent;
+const hasText = (field) => Boolean(textIn(field).trim());
 
 /** A pause this long after the last key ends typing. */
 const PAUSE = 2000;
 
+/** Focus that moves this soon after a press or a key such as Tab was moved by the person. */
+const MOVE_LASTS = 1000;
+
 let lastKeyAt = -Infinity;
 let composedIn = null;
+/** When the person last emptied a field by hand. A sent message empties without a key, so it doesn't count. */
+let emptiedAt = -Infinity;
+/** When the person last did something that can move focus: a press, or a key that types nothing. */
+let movedAt = -Infinity;
+/** What the person last left in each field they typed in, and whether an agent wrote there since. */
+const written = new WeakMap();
+/** The field an agent's step took focus from, until the person does something else. */
+let takenFrom = null;
+let isAgentsTurn = false;
+
+/** The keys that write or change text, a phone's and an input method's included. Shift comes before a capital. */
+const TYPES = /^(Backspace|Delete|Shift|Dead|Process|Unidentified|.?)$/u;
+const typesNothing = ({ key = '', ctrlKey, metaKey }) => ctrlKey || metaKey || !TYPES.test(key);
 const onKey = () => { lastKeyAt = Date.now(); };
+const onKeyDown = (event) => {
+    onKey();
+    takenFrom = null;
+    if (typesNothing(event)) movedAt = Date.now();
+};
+const onPress = () => {
+    takenFrom = null;
+    movedAt = Date.now();
+};
+const onInput = ({ target }) => {
+    if (isAgentsTurn) return;
+    onKey();
+    if (!isTypedIn(target)) return;
+    if (hasText(target)) written.set(target, { text: textIn(target), isAgentsToo: false });
+    else {
+        written.delete(target);
+        emptiedAt = Date.now();
+    }
+};
 const onCompose = (event) => { composedIn = event.type === 'compositionstart' ? event.target : null; };
-const HEARD = { keydown: onKey, input: onKey, compositionstart: onCompose, compositionend: onCompose };
+/** Whether a field holds words the person wrote. An agent's text in their place is not theirs; theirs with more added still is. */
+const isDraft = (field) => {
+    if (!isTypedIn(field)) return false;
+    if (field === composedIn) return true;
+    const last = written.get(field);
+    return hasText(field) && Boolean(last) && (!last.isAgentsToo || textIn(field).includes(last.text));
+};
+const onLeave = ({ target, relatedTarget }) => {
+    if (relatedTarget && isDraft(target) && Date.now() - movedAt > MOVE_LASTS) takenFrom = target;
+};
+const HEARD = { keydown: onKeyDown, input: onInput, pointerdown: onPress, focusout: onLeave, compositionstart: onCompose, compositionend: onCompose };
 let watchers = 0;
 
 /**
  * Notes when a person last pressed a key, which `isPersonBusy` reads. What is
  * in a field before anyone watched counts as just typed.
+ * @param {{ isFromStart?: boolean }} [options] `isFromStart` says nobody can have typed yet
  * @returns {() => void} stops watching
  */
-export const watchTyping = () => {
+export const watchTyping = ({ isFromStart = false } = {}) => {
     if (watchers === 0) {
-        onKey();
+        if (!isFromStart) onKey();
         Object.entries(HEARD).forEach(([type, listen]) => document.addEventListener(type, listen, true));
     }
     watchers += 1;
@@ -37,6 +84,28 @@ export const watchTyping = () => {
         watchers -= 1;
         if (watchers === 0) Object.entries(HEARD).forEach(([type, listen]) => document.removeEventListener(type, listen, true));
     };
+};
+
+/** The field that holds a draft in hand: words the person wrote, in the field that has focus, however long they pause. A field an agent's own step took focus from still counts. */
+export const draftInHand = () => [document.activeElement, takenFrom].find((field) => field?.isConnected && isDraft(field)) ?? null;
+
+/** The field a person is typing in now, until a 2-second pause. */
+export const typingIn = () => {
+    const field = document.activeElement;
+    if (!isTypedIn(field)) return null;
+    const now = Date.now();
+    return field === composedIn || now - emptiedAt < PAUSE || (hasText(field) && now - lastKeyAt < PAUSE) ? field : null;
+};
+
+/**
+ * Says an agent's step runs next, in this same task, so what it changes is not
+ * taken for typing.
+ * @param {Element[]} fields the fields it writes to
+ */
+export const letAgentRun = (fields = []) => {
+    fields.forEach((field) => { if (written.has(field)) written.get(field).isAgentsToo = true; });
+    isAgentsTurn = true;
+    setTimeout(() => { isAgentsTurn = false; });
 };
 
 const never = () => false;

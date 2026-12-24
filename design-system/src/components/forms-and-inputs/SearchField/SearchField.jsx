@@ -21,6 +21,7 @@ import OptionRow from '@/lib/menu/OptionRow';
 import useFieldId from '../useFieldId';
 import SearchBox from './SearchBox';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { noSuch } from '@/lib/agentRefusal';
 import { POPUP_OFFSET } from '@/lib/overlay';
 import './SearchField.scss';
 
@@ -55,7 +56,8 @@ const PanelAgent = ({ rows, onChoose, children }) => useAgentLayer({
     actions: {
         choose: (text) => {
             const match = rows.find((row) => row.text === text);
-            if (match) onChoose(match);
+            if (!match) throw noSuch('row', text, rows.map((row) => row.text));
+            onChoose(match);
         },
     },
 }, children);

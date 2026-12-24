@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { listed, noSuch } from '@/lib/agentRefusal';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import DropdownMenu, { ButtonItem, LinkItem } from '../../buttons/DropdownMenu';
 import IconButton from '../../buttons/IconButton';
@@ -54,13 +55,21 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
                 current: items.length > 0 ? items[items.length - 1].text : null,
             },
             actions: {
-                open(text) {
-                    const item = items.find((entry) => entry.text === text);
-                    if (!item) return;
+                // By its text, or by its place counted from 1, which tells two levels of one name apart.
+                open(level) {
+                    const matches = items.filter((item, index) => item.text === level || index + 1 === level);
+                    if (matches.length > 1) {
+                        const places = matches.map((item) => items.indexOf(item) + 1);
+                        throw new Error(`"${level}" is the name of levels ${places.join(' and ')}, so nothing opened. Give the number of the one you mean, such as ${places.at(-1)}.`);
+                    }
+                    const [item] = matches;
+                    if (!item) throw noSuch('level', level, items.map(({ text }) => text));
                     if (item.onClick) {
                         item.onClick(new Event('click', { cancelable: true }));
                     } else if (item.href) {
                         window.location.assign(item.href);
+                    } else {
+                        throw new Error(`"${item.text}" is plain text, not a link, so nothing opened. These open: ${listed(items.filter(({ href, onClick }) => href || onClick).map(({ text }) => text))}.`);
                     }
                 },
             },

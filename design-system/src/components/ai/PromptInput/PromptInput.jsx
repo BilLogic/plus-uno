@@ -9,7 +9,8 @@ import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
 import { announceFiles, describeRejection } from '@/lib/files';
-import { useAgentLayer } from '@/lib/agentLayer';
+import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
+import { given, noSuch } from '@/lib/agentRefusal';
 import { changeDetails } from '@/lib/overlay';
 import useWrongFileDrop from '@/lib/useWrongFileDrop';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
@@ -280,7 +281,8 @@ const PromptInput = ({
     const agentActions = {
         setValue: (next) => {
             const control = controlRef.current;
-            if (typeof next !== 'string' || !control) return;
+            if (typeof next !== 'string') throw new Error(`setValue takes text, not ${given(next)}. Nothing changed.`);
+            if (!control) return;
             writeText(control, next, next.length);
         },
         setSkill: (next) => {
@@ -289,7 +291,8 @@ const PromptInput = ({
                 return;
             }
             const known = skills.find((item) => item.value === next);
-            if (known) chooseSkill(known);
+            if (!known) throw noSuch('skill', next, skills.map((item) => item.value));
+            chooseSkill(known);
         },
     };
 
@@ -297,6 +300,8 @@ const PromptInput = ({
     // turn away. Only looks: focus and the draft stay.
     const composer = ({ on = false, off = false } = {}) => (
         <>
+            {/* The text area's name, hidden, so an agent finds the whole input by the name it reads. */}
+            <AgentLabel render={<span hidden>{label}</span>} />
             {hasLists && editor && (
                 <TriggerList
                     editor={editor}

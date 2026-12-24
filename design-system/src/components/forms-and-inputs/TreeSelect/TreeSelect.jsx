@@ -4,6 +4,7 @@ import { Tree as SdkTree, toggleTreeChecked, visibleTreeRows } from '@ui-sdk/rea
 import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { given, noSuch } from '@/lib/agentRefusal';
 import useFieldId from '../useFieldId';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import TreeRows, { useTreeChecks } from '@/lib/menu/TreeRows';
@@ -222,23 +223,20 @@ const TreeSelect = ({
         setOpen: (next) => (next ? openTree() : setIsOpen(false)),
         setValue: (next) => {
             if (disabled) return;
+            const refuseMissing = (asked) => {
+                const option = byKey.get(String(asked));
+                if (!option || isOptionDisabled(option)) throw noSuch('option', asked, [...byKey].filter(([, each]) => !isOptionDisabled(each)).map(([key]) => key));
+            };
             if (!multiple) {
-                if (next === null || next === undefined || next === '') return;
+                refuseMissing(next);
                 const option = byKey.get(String(next));
-                if (!option || isOptionDisabled(option)) return;
                 emitChange(getOptionValue(option), { reason: 'agent', event: null });
                 return;
             }
-            if (!Array.isArray(next)) return;
-            const wantedKeys = next
-                .map(String)
-                .filter((key) => {
-                    const option = byKey.get(key);
-                    return option !== undefined && !isOptionDisabled(option);
-                });
-            if (next.length > 0 && wantedKeys.length === 0) return;
+            if (!Array.isArray(next)) throw new Error(`setValue takes a list of options, not ${given(next)}. Nothing changed.`);
+            next.forEach(refuseMissing);
             // A parent brings its own children, so a child named beside it is not toggled again.
-            const wanted = new Set(wantedKeys);
+            const wanted = new Set(next.map(String));
             const checkedKeys = [...wanted]
                 .filter((key) => !collection.ancestors(key).some((ancestor) => wanted.has(ancestor)))
                 .reduce((checked, key) => toggleTreeChecked(collection, checked, key, {

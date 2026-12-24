@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogTitle } from '@ui-sdk/react/dialog';
 import { ariaKeyshortcuts, registerShortcut } from '@ui-sdk/core/shortcuts';
 import { openOverlayCount, useHeldOpen, isPressSpent, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
+import { given } from '@/lib/agentRefusal';
 import { useOverlayPresence } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { AreaStage } from '@/lib/navigationMotion';
@@ -784,7 +785,8 @@ const Frame = ({
     if (panelPeekShown) panelMode = 'peeking';
     else if (hasPanel) panelMode = panelShown ? panelState : 'closed';
     const agentSetPanelOpen = (next) => {
-        if (!hasPanel || typeof next !== 'boolean') return;
+        if (!hasPanel) throw new Error('This page has no Panel to open or close.');
+        if (typeof next !== 'boolean') throw new Error(`setPanelOpen takes true or false, not ${given(next)}. Nothing changed.`);
         if (!next) refuseAgentClose();
         if (next !== panelOpen) {
             // The page may refuse it, by a throw.
@@ -794,7 +796,8 @@ const Frame = ({
     };
 
     const agentSetSidebarOpen = (next) => {
-        if (!hasSidebar) return;
+        if (!hasSidebar) throw new Error('This page has no Sidebar to open or close.');
+        if (typeof next !== 'boolean') throw new Error(`setSidebarOpen takes true or false, not ${given(next)}. Nothing changed.`);
         // Under 1024 an opening Sidebar takes a floating Panel's place.
         if (next === true && narrow && panelState === 'overlay') refuseAgentClose();
         setSidebarOpen(next);

@@ -207,6 +207,8 @@ describe('Modal in place', () => {
             body: <><TextField label="Note" /><Button text="Remove tutor" onClick={onRemove} data-agent-confirm="Removes Ben from PLUS" /></>,
         });
         await user.type(screen.getByRole('textbox', { name: 'Note' }), 'Left in May');
+        // An agent is refused while they are still in the field.
+        await user.tab();
         const agent = startAgentBridge({ ask: askPerson, isPersonThere: () => true });
         const ask = () => agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] });
         const question = () => screen.findByRole('alertdialog', { name: 'Let the AI assistant remove this tutor?' });

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { bindDrag } from '@ui-sdk/core';
 import { dampedStretch, springBack } from '@/lib/damping';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { given } from '@/lib/agentRefusal';
 import { useSurfaceLayer } from '@/lib/overlay';
 import { clamp } from './frameLayout';
 
@@ -131,7 +132,7 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
         state: { width, min, max },
         actions: {
             setWidth: (next) => {
-                if (typeof next !== 'number' || !Number.isFinite(next)) return;
+                if (!Number.isFinite(next)) throw new Error(`The width is a number of pixels from ${min} to ${max}, not ${given(next)}. Nothing changed.`);
                 setKeysFrom(null);
                 onCommit(clamp(next, min, max));
             },

@@ -377,6 +377,11 @@ export const Tag = ({
         onAfterRemoveAction?.(typeof label === 'string' ? label : undefined, e);
     };
 
+    const agentRemove = () => {
+        if (isLoading) throw new Error(`${typeof label === 'string' ? `"${label}"` : 'This tag'} is still saving, so it was not removed. Try again once that is done.`);
+        triggerRemove();
+    };
+
     const removeButton = hasRemove ? (
         <button
             type="button"
@@ -468,7 +473,7 @@ export const Tag = ({
                     <span {...shared} className={`${classes} plus-tag--split`}>
                         {withTooltip(
                             // One entry for an agent: ui-sdk answers `press` with a click on the link.
-                            <TagAgent state={agentState} actions={{ press: () => {}, remove: () => triggerRemove() }}>
+                            <TagAgent state={agentState} actions={{ press: () => {}, remove: agentRemove }}>
                                 <Link className="plus-tag__link" {...linkProps}>
                                     {lead}
                                     {labelNode}
@@ -519,7 +524,7 @@ export const Tag = ({
             {isRemovable || isLink ? (
                 <TagAgent
                     state={agentState}
-                    actions={{ remove: () => triggerRemove() }}
+                    actions={{ remove: agentRemove }}
                 >
                     {plainSpan}
                 </TagAgent>
