@@ -487,7 +487,7 @@ const StudentModal = ({
     saving = NO_SAVES,
     failedSaves = NO_SAVES,
     onRetrySave,
-    onCheckinChange,
+    otherSaveFailed = false,
     initialNameEdit = false,
     initialMoreOpen = false,
     onSavePreferredName,
@@ -513,14 +513,6 @@ const StudentModal = ({
         initialStatus: initialSaveStatus,
         outside: failedSaves.note ? 'failed' : undefined,
     });
-
-    // The host is told while the check-in is up, which the student may be looking at.
-    const checkinUp = show && view === 'checkin';
-    useEffect(() => {
-        if (!checkinUp) return undefined;
-        onCheckinChange?.(true);
-        return () => onCheckinChange?.(false);
-    }, [checkinUp]);
 
     const first = student.firstName ?? student.name.split(' ')[0];
     const shortName = `${first} ${student.name.split(' ').at(-1)[0]}.`;
@@ -764,6 +756,18 @@ const StudentModal = ({
         );
     }
 
+    // Someone else's failed save, or one of this student's that the check-in would hide, is said with no name:
+    // the student may be looking.
+    const unnamed = otherSaveFailed || (view === 'checkin' && Boolean(status === 'failed' || failedSaves.report || failedSaves.preferredName));
+    useEffect(() => {
+        if (show && unnamed) announce('A save failed');
+    }, [show, unnamed]);
+    const unnamedNotice = unnamed ? (
+        <SectionMessage appearance="danger" title="A save failed" dismissible={false}>
+            Close this pop-up to see which, and try again.
+        </SectionMessage>
+    ) : null;
+
     // A save that failed is said wherever the pop-up is, outside the check-in the student can see. The note's
     // own field says it on Tips and notes, so there only the others do.
     const unsaved = (kinds) => kinds.map((kind) => (
@@ -782,6 +786,7 @@ const StudentModal = ({
 
     const tipsAndNotes = (
         <div ref={tipsPanel} style={PANEL} data-panel="tips-and-notes">
+            {unnamedNotice}
             {unsaved(failedElsewhere)}
             <Section
                 data-testid="student-popup-tips"
@@ -841,6 +846,7 @@ const StudentModal = ({
 
     const goalsPanel = (
         <div style={STACK}>
+            {unnamedNotice}
             {unsaved([...noteFailed, ...failedElsewhere])}
             <GoalsTab goals={goals} firstName={first} />
         </div>
@@ -851,6 +857,7 @@ const StudentModal = ({
             <div>
                 <Button text="Back" iconBefore="arrow-left" appearance="subtle" spacing="compact" onClick={back} />
             </div>
+            {unnamedNotice}
             {unsaved([...noteFailed, ...failedElsewhere])}
             <Section title="All notes" description={`All notes about ${first} from every tutor, newest first.`}>
                 <div style={NOTES}>
@@ -943,6 +950,7 @@ const StudentModal = ({
             {view === 'notes' ? allNotes : null}
             {inReport ? (
                 <div ref={reportBody} style={STACK}>
+                    {unnamedNotice}
                     {reportFailed ? (
                         <SectionMessage
                             appearance="danger"
@@ -955,6 +963,7 @@ const StudentModal = ({
                     <RosterChangesSection report={report} records={records} errors={errors} onChange={setReport} />
                 </div>
             ) : null}
+            {inCheckin ? unnamedNotice : null}
             {inCheckin ? (
                 <GoalCheckInSection
                     {...checkin.props}
@@ -1033,8 +1042,8 @@ StudentModal.propTypes = {
     failedSaves: PropTypes.shape({ note: PropTypes.bool, report: PropTypes.bool, goal: PropTypes.bool, preferredName: PropTypes.bool }),
     /** Try again on a failed save's message, called with its name from `failedSaves`. */
     onRetrySave: PropTypes.func,
-    /** Called with true as the goal check-in takes over the pop-up, and false as it leaves. */
-    onCheckinChange: PropTypes.func,
+    /** Another student's save failed: the pop-up says that a save failed, without saying whose. */
+    otherSaveFailed: PropTypes.bool,
     /** Whether it opens with the preferred-name editor open: a drawn state's story. */
     initialNameEdit: PropTypes.bool,
     /** Whether it opens with the header's More menu open: a drawn state's story. */

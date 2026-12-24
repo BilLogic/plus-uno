@@ -2040,12 +2040,13 @@ export const TestOverAnotherStudentsPopupAFailedSaveSaysOnlyThatASaveFailedAndNa
     await close(user, await sendLeft(user, 'Lena Duarte'));
     const next = await open(user, 'Iris Calloway');
     await host.fail(0);
-    expect(await flag('A save failed')).toBeInTheDocument();
+    // Looked for inside the pop-up: the screen reader's announcement carries the same words.
+    expect(await within(next).findByText('A save failed')).toBeInTheDocument();
     expect(all().queryByText(/Lena’s/)).toBeNull();
     await close(user, next);
     expect(await flag('Lena’s report wasn’t sent')).toBeInTheDocument();
     // The unnamed notice may still be leaving.
-    await waitFor(() => expect(all().queryByText('A save failed')).toBeNull());
+    await waitFor(() => expect(all().queryByRole('dialog')).toBeNull());
     },
 };
 
@@ -2057,9 +2058,9 @@ export const TestAFailureTheOpenPopupAlreadySaysRaisesNoSecondNotice = {
     play: async ({ args }) => {
     const host = gate(args.onSendReport);
     const user = await start();
-    await sendLeft(user, 'Lena Duarte');
+    const report = await sendLeft(user, 'Lena Duarte');
     await host.fail(0);
-    expect(await flag('Report wasn’t sent')).toBeInTheDocument();
-    expect(all().queryByText('A save failed')).toBeNull();
+    expect(await within(report).findByText('Report wasn’t sent')).toBeInTheDocument();
+    expect(within(report).queryByText('A save failed')).toBeNull();
     },
 };

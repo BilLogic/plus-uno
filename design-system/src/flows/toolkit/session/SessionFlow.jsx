@@ -228,9 +228,6 @@ export const SessionFlowBody = ({
     }), [checkedGoals, editingGoal, isOpened, names, reports, roster, shown, shownWalkIns, supervisor]);
     const [flags, setFlags] = useState([]);
     const [dismissedOutcomes, setDismissedOutcomes] = useState([]);
-    // Whether the pop-up is on its goal check-in, and the failures whose unnamed notice was dismissed over one.
-    const [inCheckin, setInCheckin] = useState(false);
-    const [hushed, setHushed] = useState([]);
     // Read by focus moves that run after a change has drawn, when the students' names may have changed.
     const studentsNow = useRef(students);
     studentsNow.current = students;
@@ -598,40 +595,25 @@ export const SessionFlowBody = ({
         [kind, store.saves.entries[saveKey(shown.id, popupStudent?.id, kind)]?.status === status]
     )));
 
-    // A save that failed is a danger Flag that stays. With no pop-up open it names the student and has
-    // Try again. Over a pop-up it says only that a save failed, so a student is never named over another, or
-    // on a screen shared with one; the named Flag follows once the pop-up closes.
+    // A save that failed with its pop-up gone is a danger Flag that stays, with Try again. It is drawn only
+    // with no pop-up open, so it never names a student over another's, or on a screen shared with one.
     const failures = Object.entries(store.saves.entries).filter(([, entry]) => entry.status === 'failed');
-    const failedFlag = (id, flag) => ({
-        id,
+    const failedFlags = failures.filter(([, entry]) => !entry.dismissed).map(([key, entry]) => ({
+        id: `failed-${key}`,
         appearance: 'error',
         icon: <Icon name="triangle-exclamation" color="danger" />,
-        // Open, so what to do shows without a press.
+        // Open, so Try again shows without a press.
         defaultExpanded: true,
         sound: false,
-        ...flag,
-    });
-    // The open student's own failures are already said inside the pop-up, except those a check-in hides.
-    const unsaid = popup?.open ? failures.filter(([, entry]) => !hushed.includes(entry) && (
-        entry.sessionId !== shown.id || entry.studentId !== popup.student.id || (inCheckin && entry.kind !== 'goal')
-    )) : NONE;
-    let failedFlags = NONE;
-    if (!popup?.open) {
-        failedFlags = failures.filter(([, entry]) => !entry.dismissed).map(([key, entry]) => failedFlag(`failed-${key}`, {
-            title: `${entry.first}’s ${SAVE_TITLES[entry.kind]}`,
-            children: 'Your entries are kept. Check your connection, then Try again.',
-            actions: [{ text: 'Try again', onClick: () => retrySave(key) }],
-            onDismiss: () => store.saves.dismiss(key),
-        }));
-    } else if (unsaid.length) {
-        failedFlags = [failedFlag('failed-unnamed', {
-            title: 'A save failed',
-            children: 'Close this pop-up to see which, and try again.',
-            onDismiss: () => setHushed((all) => [...all, ...unsaid.map(([, entry]) => entry)]),
-        })];
-    }
-    // Confirmations wait for the pop-up to close: one landing late would sit over whoever is open now.
-    const shownFlags = popup?.open ? failedFlags : [...failedFlags, ...flags];
+        title: `${entry.first}’s ${SAVE_TITLES[entry.kind]}`,
+        children: 'Your entries are kept. Check your connection, then Try again.',
+        actions: [{ text: 'Try again', onClick: () => retrySave(key) }],
+        onDismiss: () => store.saves.dismiss(key),
+    }));
+    // Over a pop-up, someone else's failure is said inside it, without their name.
+    const failedElsewhere = failures.some(([, entry]) => entry.sessionId !== shown.id || entry.studentId !== popup?.student.id);
+    // Confirmations wait for the pop-up to close too: one landing late would sit over whoever is open now.
+    const shownFlags = popup?.open ? NONE : [...failedFlags, ...flags];
 
     const studentPopup = popupStudent ? (
         <StudentModal
@@ -650,7 +632,7 @@ export const SessionFlowBody = ({
             note={state.notes[popupStudent.id] ?? ''}
             onNoteChange={(text) => store.saveNote(shown.id, popupStudent.id, text)}
             onSaveNote={handleSaveNote}
-            onCheckinChange={setInCheckin}
+            otherSaveFailed={failedElsewhere}
             saving={saveStates('saving')}
             failedSaves={saveStates('failed')}
             onRetrySave={(kind) => retrySave(saveKey(shown.id, popupStudent.id, kind))}
