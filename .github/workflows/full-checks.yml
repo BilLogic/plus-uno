@@ -1,0 +1,49 @@
+name: full checks on one pull request
+
+# `storybook`, `docs-chrome` and `docs-fit-links` run once per batch
+# (`storybook-gate.yml`), so a single pull request shows them as waiting. This is the
+# way to land one without a batch: add the label `full-checks`, and they run on its
+# branch now and after every later push. A line beside the waiting checks says so.
+#
+# IT STARTS THE GATE, IT DOES NOT REPEAT IT. The run belongs to the branch's newest
+# commit, so its results are the ones the merge rule waits for.
+#
+# A branch in a fork can't be started from here; it goes into a batch.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+
+permissions: {}
+
+jobs:
+  explain-waiting-checks:
+    if: github.event.action != 'labeled' && !startsWith(github.head_ref, 'ci/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      statuses: write
+    steps:
+      - name: Say how to run them, beside the checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" --silent \
+            -f state=success \
+            -f context='Waiting on storybook or docs?' \
+            -f description='Those three run in a batch. To run them here, add the label full-checks.' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/docs/engineering/testing.md#what-runs-when"
+
+  start-full-checks:
+    if: contains(github.event.pull_request.labels.*.name, 'full-checks') && (github.event.action != 'labeled' || github.event.label.name == 'full-checks') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Start the browser checks on this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: gh workflow run storybook-gate.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"

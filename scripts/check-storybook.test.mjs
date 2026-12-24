@@ -24,6 +24,7 @@ import path from 'node:path';
 import {
   UNIDENTIFIED_RULE,
   classify,
+  combine,
   compare,
   openBaseline,
   recordFrom,
@@ -449,4 +450,32 @@ test('a missing baseline is a failure with the one-off remedy, not a silent pass
   const { status, lines } = decide(rep, baseline(null));
   assert.equal(status, 1);
   assert.match(printed(lines, 'err'), /no a11y baseline at scripts\/baselines\/a11y-baseline\.json/);
+});
+
+test('one part of a split suite skips the size floor; the parts together do not', () => {
+  const root = tree({}, { storyFiles: 2, tests: 2 });
+  const a = report([file('a.stories.jsx', [story('Default', 'passed')])]);
+  const b = report([file('b.stories.jsx', [story('Default', 'passed')])]);
+  try {
+    assert.equal(verdict(a, openBaseline(root), { root: ROOT, part: true }).status, 0);
+    assert.equal(verdict(combine([a]), openBaseline(root), { root: ROOT }).status, 1, 'a missing part is a short run');
+    assert.equal(verdict(combine([a, b]), openBaseline(root), { root: ROOT }).status, 0);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a part still fails on a broken play', () => {
+  const root = tree({}, { storyFiles: 2, tests: 2 });
+  const broken = report([file('a.stories.jsx', [story('Default', 'failed', [playMessage])])]);
+  try {
+    assert.equal(verdict(broken, openBaseline(root), { root: ROOT, part: true }).status, 1);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the same part passed twice is refused, since it would count toward the floor twice', () => {
+  const a = report([file('a.stories.jsx', [story('Default', 'passed')])]);
+  assert.throws(() => combine([a, a]), /in two of the reports/);
 });
