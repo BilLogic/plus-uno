@@ -148,7 +148,7 @@ The default type at 1440 with the AI panel docked.
 
 ## Width behavior
 
-The Frame lays itself out from its own width, so the content never drops under 720. The Sidebar docks from 1024 (in Figma, the `Sidebar docked` variable); in code the Frame measures its own width through the layout resolver and has no token for it. Drag the width to see the Sidebar and the AI panel dock, close and float. The panel's widths: Panel › What docks and what floats.
+The Frame lays itself out from its own width, so from 768 up the content never drops under 720. The Sidebar docks from 1024 (in Figma, the `Sidebar docked` variable); in code the Frame measures its own width through the layout resolver and has no token for it. Drag the width to see the Sidebar and the AI panel dock, close and float. The panel's widths: Panel › What docks and what floats.
 
 ## Key states
 

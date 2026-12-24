@@ -46,7 +46,7 @@ Both grids have 12 columns and a 16 gutter. They never show together: the conten
 
 ### Content grid: the Page
 
-Sits inside the Page, after the Sidebar, a docked Panel and the Page pad. Cards, tables, forms and text align to it. Its width is what the frame leaves, never under 720.
+Sits inside the Page, after the Sidebar, a docked Panel and the Page pad. Cards, tables, forms and text align to it. Its width is what the frame leaves, never under 720 from 768 up.
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
