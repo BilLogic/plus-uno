@@ -23,8 +23,8 @@ import {
 
 export const PART_PATTERNS = ['Filtering', 'Common actions'];
 
-const personOf = (item) => item.avatar?.name || item.person || (item.title?.includes(' · ') ? item.title.split(' · ')[0] : item.title) || '';
-const sessionOf = (item) => item.session || (item.title?.includes(' · ') ? item.title.split(' · ').slice(1).join(' · ') : '');
+const personOf = (item) => item.avatar?.name || (item.title?.includes(' · ') ? item.title.split(' · ')[0] : item.title) || '';
+const sessionOf = (item) => (item.title?.includes(' · ') ? item.title.split(' · ').slice(1).join(' · ') : '');
 
 /** What a row action does when it decides a request or messages tutors: an agent needs a person for these. */
 const actionConfirm = (value, { avatar, tutorCount }) => {

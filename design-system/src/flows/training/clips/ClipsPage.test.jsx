@@ -233,11 +233,12 @@ describe('Training › ClipsPage', () => {
             expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
         });
 
-        it('announces the search result count, and nothing on mount', async () => {
-            const { unmount } = render(<ClipsPage state="filtered" />);
-            expect(heard()).toBe('');
-            unmount();
+        it('announces the search result count on mount when filtered', async () => {
+            render(<ClipsPage state="filtered" />);
+            await waitFor(() => expect(heard()).toBe('0 of 12 clips'));
+        });
 
+        it('announces the search result count when searching, and nothing on an unfiltered mount', async () => {
             render(<ClipsPage />);
             expect(heard()).toBe('');
             await userEvent.type(screen.getByRole('searchbox', { name: 'Search clips' }), 'silence');

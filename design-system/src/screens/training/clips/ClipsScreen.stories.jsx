@@ -29,7 +29,7 @@ const renderScreenDocs = () => (
  * Training › Clips: the view-only library of session clips, grouped by the
  * eight tutoring competencies. A tutor browses by competency, opens one
  * competency with See all, searches and filters into one grid, and keeps the
- * clips they saved under Saved. Searching clips announces the result count once settled.
+ * clips they saved under Saved. Searching clips announces the result count.
  */
 export default {
     title: 'Screens/Training/Clips/Overview',

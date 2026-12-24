@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -75,16 +75,20 @@ LessonsSidebar.propTypes = {
     }),
 };
 
-/** What the status beside the list says: loading, then loaded once it has been loading; nothing for a list that opens loaded. */
-const useLoadStatus = (isLoading) => {
-    const [hasLoaded, setHasLoaded] = useState(false);
-    const [wasLoading, setWasLoading] = useState(isLoading);
-    if (isLoading !== wasLoading) {
-        setWasLoading(isLoading);
-        if (!isLoading) setHasLoaded(true);
-    }
-    if (isLoading) return 'Loading lessons…';
-    return hasLoaded ? 'Lessons loaded' : '';
+/** The load's hidden status, always mounted, its text set after mount: "Loading lessons…", then "Lessons loaded". */
+const useLoadStatus = (status) => {
+    const [loadStatus, setLoadStatus] = useState('');
+    const wasLoading = useRef(false);
+    useEffect(() => {
+        if (status === 'loading') {
+            wasLoading.current = true;
+            setLoadStatus('Loading lessons…');
+        } else if (wasLoading.current) {
+            wasLoading.current = false;
+            setLoadStatus(status === 'ready' ? 'Lessons loaded' : '');
+        }
+    }, [status]);
+    return loadStatus;
 };
 
 /**
@@ -105,8 +109,7 @@ export const LessonsPageBody = ({
     onRetry,
     onFilterChange,
 }) => {
-    const isLoading = status === 'loading';
-    const loadStatus = useLoadStatus(isLoading);
+    const loadStatus = useLoadStatus(status);
     const [localFilter, setLocalFilter] = useState('all');
     const [flagVisible, setFlagVisible] = useState(true);
 
