@@ -34,7 +34,7 @@ Every text style binds to a typography variable (family, weight, size, line heig
 
 - **Body/large (16/24):** long-form reading such as lessons, help articles and quotes (quotes use the body family; never add a decorative face).
 - **Body/default (14/20):** default interface text and control labels (sets the 24 and 32 control heights). A label inside a control (button, tab, field) is Body/default at the medium weight, never a heading style.
-- **Body/small (12/16):** secondary meta text, tags, statuses, counts and tooltips.
+- **Body/small (12/16):** field labels and captions, secondary meta text, tags, statuses, counts and tooltips.
 - **Metric (large, medium, small):** featured numbers such as session counts or scores.
 - **Label/eyebrow (12/16, medium, uppercase, +4%):** the label that names a group of rows or a stat. Use it for a menu group title, a select-list group row, a Sidebar section title, and the stat label above a metric. Type the text in sentence case; the style sets the capitals.
 - **Code/small (12/16, regular, Google Sans Code, tabular figures):** machine values the reader scans or compares: a position in a recording ("22:48"), a range in a recording ("0:30 – 5:10", with an en dash, never "to" or "at"), and a model, prompt or rule-set version ("v14", "gemini-2.5-pro"). A clock time stays in sans with am or pm ("4:05 pm").

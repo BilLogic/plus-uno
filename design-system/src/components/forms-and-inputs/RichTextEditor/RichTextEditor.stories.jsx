@@ -252,7 +252,7 @@ export const DisabledState = {
         // Disabled is a change of color, not a fade, in every color mode.
         const box = area.closest('.plus-rich-text-editor-box');
         const toolbar = canvasElement.querySelector('.plus-rich-text-editor-toolbar');
-        const label = canvasElement.querySelector('.plus-rich-text-editor-label');
+        const label = canvasElement.querySelector('.plus-field-label');
         await expect(getComputedStyle(toolbar).opacity, 'the toolbar does not fade').toBe('1');
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
             await expect(getComputedStyle(box).backgroundColor, `${mode}: fill`).toBe(token('--ds-background-disabled'));

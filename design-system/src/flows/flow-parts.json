@@ -58,9 +58,12 @@
         "DecisionPanelNoLead",
         "DecisionPanelFilled",
         "WeeklyChangeRequest",
+        "NoLongerNeedsADecision",
         "NothingToDecide",
         "RowsSelected",
         "CountSeveralAsUnexcused",
+        "OneWentWhileAsking",
+        "NoneLeftToDecide",
         "Decided",
         "Automated"
       ]
@@ -628,7 +631,7 @@
       "name": "Feedback item",
       "componentName": "FeedbackItem",
       "flow": "Toolkit",
-      "description": "Feedback item: one Doing well or Try next item. Closed, it is one line: the sentence, the meter on an AI item, who wrote it and whether the supervisor approved it. Open, it says why it matters, then the excerpt behind an AI item and its rating, or the supervisor's note and a Reply, and Learn more when the item has a lesson or a clip. The rating is Core `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds the item to a \"Rated …\" tag and puts focus on its row. Each item is its own Accordion container; the page opens one at a time through `open` and `onOpenChange`.",
+      "description": "Feedback item: one Doing well or Try next item. Closed, it is one line: the sentence, the meter on an AI item, who wrote it and whether the supervisor approved it. Open, it says why it matters, then the excerpt behind an AI item and its rating, or the supervisor's note and a Reply, and Learn more when the item has a lesson or a clip. The rating is Core `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds the item to a \"Rated …\" tag and puts focus on its row. Each item is its own Accordion container; the page opens one at a time through `open` and `onOpenChange`. What the tutor did in it (`work`) stays when it folds. The page holds it, so it stays when the item leaves the page too, and an item rated once is not rated again.",
       "source": "design-system/src/flows/toolkit/feedback/FeedbackItem.jsx",
       "storyFile": "design-system/src/screens/toolkit/feedback/FeedbackItem.stories.jsx",
       "builtFrom": {
@@ -1397,7 +1400,7 @@
       "name": "Certificate card",
       "componentName": "CertificateCard",
       "flow": "Training",
-      "description": "Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the progress gate's place with one next step, and the finished modules and lessons fold away under it.",
+      "description": "Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the next-step card's place with one next step, and the finished modules and lessons fold away under it.",
       "source": "design-system/src/flows/training/onboarding/CertificateCard.jsx",
       "storyFile": "design-system/src/screens/training/onboarding/CertificateCard.stories.jsx",
       "builtFrom": {
@@ -1478,7 +1481,7 @@
       "name": "Onboarding module card (Lead tutor)",
       "componentName": "OnboardingModuleCard",
       "flow": "Training",
-      "description": "Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no lock line or count.",
+      "description": "Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no count and nothing to unlock.",
       "source": "design-system/src/flows/training/onboarding/OnboardingModuleCard.jsx",
       "storyFile": "design-system/src/screens/training/onboarding/OnboardingModuleCard.stories.jsx",
       "builtFrom": {
@@ -1504,7 +1507,7 @@
       "name": "Onboarding steps table",
       "componentName": "OnboardingStepsTable",
       "flow": "Training",
-      "description": "Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens; a later one is locked, and its title says which module unlocks it.",
+      "description": "Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens from its title; a later one is locked, and its title says which module unlocks it. The step the page's card starts has no button of its own here.",
       "source": "design-system/src/flows/training/onboarding/OnboardingStepsTable.jsx",
       "storyFile": "design-system/src/screens/training/onboarding/OnboardingStepsTable.stories.jsx",
       "builtFrom": {

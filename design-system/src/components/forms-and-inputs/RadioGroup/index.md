@@ -124,7 +124,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 2. **Options.** Radios in a stacked or inline set (`plain`, bordered `card`, `soft` without a visible dot, or pictured `tile`). Each has a label and an optional description.
 3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options.
 4. **Reveal.** Optional content under an option, shown only while that option is chosen.
-5. **Error.** One message under the group, tied to it with `aria-describedby`.
+5. **Error.** One message under the group, words alone with no sign, tied to it with `aria-describedby`.
 
 ### States
 
@@ -137,7 +137,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Focused | A 2px ring in `--ds-border-focused` on the one tab stop (around the row in `soft` and `tile`). |
 | Invalid | Unselected options take `--ds-border-danger` (and in `soft`, selected options do too), with one message for the group. |
 | Read-only | Full contrast, focusable, no hover, `aria-readonly` on the group; radios take the `--ds-background-neutral` fill and the answer does not change. In `soft`, the selected row keeps `--ds-background-selected`, its `--ds-border-selected` edge and the trailing check in `--ds-icon-selected`; unselected rows stay `--ds-background-neutral`, with no hover or pressed step and a default cursor. |
-| Disabled | Every option takes the disabled fill and edge and leaves the tab order. In `soft`, every row takes `--ds-background-disabled` and a `--ds-border-disabled` edge; a selected row keeps its trailing check, in `--ds-icon-disabled`. |
+| Disabled | Every option takes the disabled fill and edge and leaves the tab order, and the legend and scale ends take `--ds-text-disabled`. Disabling each option does the same; with one still on, the legend keeps `--ds-text`. In `soft`, every row takes `--ds-background-disabled` and a `--ds-border-disabled` edge; a selected row keeps its trailing check, in `--ds-icon-disabled`. |
 
 ### Tokens
 
@@ -203,7 +203,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--ds-text` · `--inline-lg` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md`
+`--body-default` · `--body-default-tracking` · `--inline-lg` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md`
 
 From `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.scss`. Override these through the token layer, never with a literal.
 

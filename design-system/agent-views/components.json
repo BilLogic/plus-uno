@@ -4649,7 +4649,6 @@
       ],
       "tokens": [
         "--anchor-width",
-        "--available-height",
         "--border-width-default",
         "--border-width-selected",
         "--control-sm",
@@ -4672,7 +4671,6 @@
         "--picker-chip-radius",
         "--picker-thumb-size",
         "--picker-track-height",
-        "--popup-gap-screen",
         "--radius-control-md",
         "--radius-control-sm",
         "--radius-full",
@@ -6407,16 +6405,12 @@
         "Overflow"
       ],
       "tokens": [
-        "--body-default",
-        "--body-default-tracking",
         "--body-sm",
         "--body-sm-tracking",
-        "--ds-text",
         "--ds-text-subtle",
         "--stack-md",
         "--stack-sm",
-        "--stack-xl",
-        "--type-weight-medium"
+        "--stack-xl"
       ],
       "behavior": {
         "parts": [
@@ -6945,6 +6939,7 @@
         "Menubar"
       ],
       "tokens": [
+        "--available-height",
         "--body-default",
         "--body-default-tracking",
         "--border-width-default",
@@ -6956,6 +6951,7 @@
         "--ds-text-subtle",
         "--pad-x-md",
         "--pad-y-md",
+        "--plus-dropdown-menu-room",
         "--popup-radius",
         "--stack-md"
       ],
@@ -7780,7 +7776,7 @@
       "import": "import { FeedbackRating } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/FeedbackRating/FeedbackRating.jsx",
-      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it.",
+      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.",
       "props": [
         {
           "name": "value",
@@ -7815,6 +7811,24 @@
           "default": null,
           "values": null,
           "description": "Called with `{ rating }` on every press (null when cleared), and with `{ rating, comment }` when Send is pressed.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultComment",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "The comment to start with, for one the page kept before it was sent.",
+          "deprecated": null
+        },
+        {
+          "name": "onCommentChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the comment as it is typed, so a page can keep it until Send.",
           "deprecated": null
         },
         {
@@ -7861,7 +7875,8 @@
         "agent": [],
         "states": [],
         "events": [
-          "onFeedback"
+          "onFeedback",
+          "onCommentChange"
         ]
       }
     },
@@ -7974,6 +7989,7 @@
         "--body-sm-tracking",
         "--ds-text",
         "--ds-text-danger",
+        "--ds-text-disabled",
         "--stack-md"
       ],
       "behavior": {
@@ -8539,18 +8555,13 @@
         "--ds-border-disabled",
         "--ds-border-focused",
         "--ds-border-success",
-        "--ds-icon-danger",
-        "--ds-icon-success",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-text",
         "--ds-text-brand",
-        "--ds-text-danger",
         "--ds-text-disabled",
         "--ds-text-subtle",
-        "--ds-text-success",
         "--focus-ring-width",
-        "--icon-sm",
         "--inline-md",
         "--stack-md",
         "--stack-sm",
@@ -8563,8 +8574,7 @@
           "react/label"
         ],
         "uses": [
-          "Button",
-          "Icon"
+          "Button"
         ],
         "agent": [
           {
@@ -8931,6 +8941,8 @@
         "Overflow"
       ],
       "tokens": [
+        "--control-md",
+        "--control-sm",
         "--dropdown-menu-max-height",
         "--grid-gutter",
         "--heading-xs",
@@ -15619,7 +15631,6 @@
       "tokens": [
         "--body-default",
         "--body-default-tracking",
-        "--ds-text",
         "--inline-lg",
         "--radio-control-size",
         "--radio-group-inline-gap",
@@ -15787,8 +15798,6 @@
         "DisabledState"
       ],
       "tokens": [
-        "--body-default",
-        "--body-default-tracking",
         "--control-md",
         "--ds-background-disabled",
         "--ds-background-neutral",
@@ -15796,8 +15805,6 @@
         "--ds-background-selected-bold-hovered",
         "--ds-icon-disabled",
         "--ds-shadow-raised",
-        "--ds-text",
-        "--ds-text-disabled",
         "--radius-full",
         "--range-dot-size-default",
         "--range-track-height-4",
@@ -15992,6 +15999,8 @@
       "tokens": [
         "--body-default",
         "--body-default-tracking",
+        "--body-sm",
+        "--body-sm-tracking",
         "--control-md",
         "--ds-background-disabled",
         "--ds-background-neutral",
@@ -16006,14 +16015,14 @@
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-text",
+        "--ds-text-disabled",
         "--icon-lg",
         "--icon-md",
         "--plus-rating-stagger",
         "--radius-full",
         "--rating-gap",
         "--stack-md",
-        "--stack-sm",
-        "--type-weight-regular"
+        "--stack-sm"
       ],
       "behavior": {
         "parts": [
@@ -16247,6 +16256,7 @@
       "behavior": {
         "parts": [
           "core",
+          "react/field",
           "react/label",
           "react/menu",
           "react/primitive",
@@ -17577,7 +17587,7 @@
       "import": "import { Select } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Select/Select.jsx",
-      "summary": "Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not. - **`multiple`** shows Tags in a TagGroup (`displayMode=\"tags\"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into \"+n\" without focus. `displayMode=\"text\"` shows them as one line of text; in a field you type in, typing hides it until a pick, Escape, leaving the field or clearing the typed word. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle \"Clear\" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).",
+      "summary": "Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **`readTyped`** makes the typed text an answer, not only a search: Enter and leaving the field pick what it means, and a text it cannot read stays in the field with the reason under it. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not. - **`multiple`** shows Tags in a TagGroup (`displayMode=\"tags\"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into \"+n\" without focus. `displayMode=\"text\"` shows them as one line of text; in a field you type in, typing hides it until a pick, Escape, leaving the field or clearing the typed word. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle \"Clear\" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).",
       "props": [
         {
           "name": "id",
@@ -17684,16 +17694,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the text of a created option, which is then picked.",
+          "description": "Called with the text of a created option, which is then picked. Not called with `readTyped`, which decides what a typed text becomes.",
           "deprecated": null
         },
         {
-          "name": "createOption",
+          "name": "readTyped",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(text)` → the option a typed text creates, `{ value, label }`, or null to create nothing. Defaults to the text itself.",
+          "description": "`(text)` → what a typed text means: the option to pick, `{ value }`, or `{ error }`, the message that says how to fix it. For a single value people type as an answer, such as a time. Enter and leaving the field then pick what the text means instead of the first row containing it. A row picked, or reached with the arrow keys, still wins. A value that is not in `options` is the parent's to add, and `onCreate` is not called. Ignored with `multiple`.",
           "deprecated": null
         },
         {
@@ -18295,16 +18305,12 @@
         "Overflow"
       ],
       "tokens": [
-        "--body-sm",
-        "--body-sm-tracking",
         "--border-width-default",
         "--ds-border",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-text",
-        "--ds-text-danger",
         "--ds-text-disabled",
-        "--icon-sm",
         "--inline-lg",
         "--inline-md",
         "--listbox-max-width",
@@ -18315,10 +18321,11 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
-        "uses": [
-          "Icon"
+        "parts": [
+          "react/field",
+          "react/label"
         ],
+        "uses": [],
         "agent": [],
         "states": [
           "disabled",
@@ -22928,7 +22935,7 @@
       "import": "import { TimePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TimePicker/TimePicker.jsx",
-      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list, so it is not used here. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the \"Create\" row reads it — \"9:05\", \"905a\", \"21:05\" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
+      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list, so it is not used here. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
       "props": [
         {
           "name": "id",
@@ -22981,7 +22988,7 @@
           "required": false,
           "default": "true",
           "values": null,
-          "description": "Lets a typed time that is not in the list be picked. On by default.",
+          "description": "Lets a typed time that is not in the list be saved. On by default.",
           "deprecated": null
         },
         {
@@ -23020,7 +23027,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Draws the field invalid; a typed text that is not a time does too.",
+          "description": "Draws the field invalid; a typed text that is not a time does too, and says why.",
           "deprecated": null
         },
         {
@@ -23083,6 +23090,11 @@
         "Spacing",
         "InteractionStates",
         "PickTime",
+        "EnterSavesTheTypedTime",
+        "TabSavesTheTypedTime",
+        "PressingAwaySavesTheTypedTime",
+        "ChosenRowWinsOverTheText",
+        "TextThatIsNotATime",
         "TwentyFourHourValueIsSplit",
         "Default",
         "WithValue",

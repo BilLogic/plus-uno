@@ -148,7 +148,7 @@ const submit = async () => {
 
 - `showFirstField()` focuses the first marked field in the order the page draws them, then scrolls it, its label and its message clear of a pinned header or footer. It works in a page, a Modal, a Panel and a full-screen task, and for a group it focuses the first choice. A group taller than the space shows its label and its top.
 - `showMessage()` scrolls the danger message at the top of the form into view. Focus stays on the button.
-- `showField(element)` is for one field the form names itself, such as an answer held back by a warning.
+- `showField(element)` is for one field the form names itself, such as an answer held back by a warning. A warning on a group describes the group and carries `data-group-message`, so the choice that takes focus reads it.
 
 It scrolls on `spatial.slow`, or at once with reduced motion, and stops when the person scrolls or moves on. A field that already shows stays where it is. A choice's tip stays shut until the person moves, so it covers no question. When fields sit in sections that fold, open the first section with a gap in the same update. A field marks itself with `invalid`; a group, a choice grid or a rich text field takes the message from its `Fieldset` as `error`.
 

@@ -15,19 +15,8 @@
 .plus-form-range-row {
     display: flex;
     flex-direction: column;
+    gap: var(--stack-sm);
     width: 100%;
-}
-
-.plus-form-range-label {
-    margin-bottom: var(--stack-sm);
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-
-    // Disabled is a change of color, not a fade.
-    .plus-field-stack--disabled & {
-        color: var(--ds-text-disabled);
-    }
 }
 
 .plus-form-range {

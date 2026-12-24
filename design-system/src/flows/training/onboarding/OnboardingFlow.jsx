@@ -14,10 +14,13 @@ export const FLOW_PATTERNS = ['Common actions', 'Navigation'];
  * The Onboarding journey: the page and a module wired together with in-memory
  * state.
  *
- * - A module row's title or its Continue module opens the module on Before you
+ * - The top card's Continue or a module row's title opens the module on Before you
  *   start, or where the tutor left off. A module with no content yet does not
  *   open and calls `onModuleUnavailable`.
- * - Start module, Next and Back move through the steps; the Sidebar ticks each
+ * - A lesson's Start, on the card or in its row, calls `onStartLesson`; the
+ *   journey has no lesson view of its own.
+ * - Start module, Next and Back move through the steps, and Next stays on a quiz
+ *   question until its answer is right; the Sidebar ticks each
  *   one passed. Steps past the tutor's answers are off; one done before stays
  *   open.
  * - Reflect is a written answer; Finish module completes the module. Onboarding
@@ -38,6 +41,7 @@ const OnboardingFlow = ({
     initialModulesDone = MODULES_DONE,
     onExit,
     onModuleUnavailable,
+    onStartLesson,
 }) => {
     const firstModuleId = initialModuleId ?? Object.keys(moduleContent)[0] ?? null;
     const [screen, setScreen] = useState(initialScreen);
@@ -140,7 +144,7 @@ const OnboardingFlow = ({
                     onExitToOnboarding={exitToOnboarding}
                 />
             ) : (
-                <OnboardingPage state={state} modulesDone={state === 'modules' ? modulesDone : undefined} onOpenModule={open} onContinueModule={open} />
+                <OnboardingPage state={state} modulesDone={state === 'modules' ? modulesDone : undefined} onOpenModule={open} onContinueModule={open} onStartLesson={(row) => onStartLesson?.(row.id)} />
             )}
         </div>
     );
@@ -165,6 +169,8 @@ OnboardingFlow.propTypes = {
     onExit: PropTypes.func,
     /** Called with a module id that has no content yet. */
     onModuleUnavailable: PropTypes.func,
+    /** A lesson's Start: called with the lesson id. */
+    onStartLesson: PropTypes.func,
 };
 
 export default OnboardingFlow;

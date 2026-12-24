@@ -73,12 +73,17 @@ import WrapUpStep from './WrapUpStep.jsx';
  *   continue") from the shown step's own gaps that do not carry
  *   `summary: false`.
  *
+ * - `sent(answers, { session, flowAnswers })` — optional: this step's answers
+ *   as Submit sends them. An answer that a later one hides, such as the files
+ *   behind "I did not record this session", stays in `answers` so it can come
+ *   back, and is left out here. Without it the step sends its answers as they are.
+ *
  * Answers other steps may read (keep these shapes):
  *
  * - `session-information`.`attendance`: `{ [studentId]: { attendance, engagement } }`,
  *   seeded from the session; Students shows the present and late students.
  * - `session-information`.`recording`: `{ state }`, starting at the session's
- *   `recording.state`.
+ *   `recording.state`. While it is `not-recorded`, `kept` holds the upload it hides.
  * - `students`.`concerns`: `{ [studentId]: … }`, the supervisor concern answer
  *   per student, which `escalationsOf` reads.
  * - `wrap-up`.`concern`: the whole-session supervisor answer, which
