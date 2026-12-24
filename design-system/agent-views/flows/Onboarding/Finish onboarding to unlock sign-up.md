@@ -17,7 +17,7 @@ As a new tutor, I want to finish my onboarding steps so that I can sign up for w
    - **State:** `LockedToolkitRow`
    - **Parts:** To do section
 
-2. Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).
+2. Once onboarding is done, select Sign up for sessions (or Take session to start with a fill-in, or Start lesson toward Certified Tutor).
    - **Screen:** Home/Overview
    - **State:** `Onboarded`
    - **Parts:** To do section

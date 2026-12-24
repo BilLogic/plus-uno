@@ -310,7 +310,7 @@ export const HomePageBody = ({
                     className="plus-home-columns"
                 >
                     {/* Left column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                         <Section title="To do">
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                 <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
@@ -388,7 +388,7 @@ export const HomePageBody = ({
                     </div>
 
                     {/* Right column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', alignSelf: 'start' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)', alignSelf: 'start' }}>
                         <Card surface="sunken" title={newOptional.title} gap="md">
                             <div style={{ display: 'flex', flexDirection: 'column' }}>
                                 <HomeStageRow
@@ -425,7 +425,7 @@ export const HomePageBody = ({
                     className="plus-home-columns"
                 >
                     {/* Left column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                         <Section title="To do">
                             <Card surface="sunken" gap="md">
                                 <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -465,7 +465,7 @@ export const HomePageBody = ({
                     </div>
 
                     {/* Right column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', alignSelf: 'start' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)', alignSelf: 'start' }}>
                         <Card surface="sunken" title={onboardedFillIn.title} gap="md">
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
@@ -495,7 +495,7 @@ export const HomePageBody = ({
                     className="plus-home-columns"
                 >
                     {/* Left column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                         <Card
                             surface="raised"
                             header={(
@@ -520,7 +520,7 @@ export const HomePageBody = ({
                     </div>
 
                     {/* Right column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', alignSelf: 'start' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)', alignSelf: 'start' }}>
                         <Card surface="sunken" title={waitingFillIn.title} gap="md">
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
@@ -647,7 +647,7 @@ export const HomePageBody = ({
                     style={{
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 'var(--stack-lg)',
+                        gap: 'var(--page-stack-md)',
                     }}
                 >
                     {nextSession}
@@ -661,7 +661,7 @@ export const HomePageBody = ({
                     style={{
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: 'var(--stack-lg)',
+                        gap: 'var(--page-stack-md)',
                         alignSelf: 'start',
                     }}
                 >
@@ -681,7 +681,7 @@ export const HomePageBody = ({
                         {isPageLoading ? 'Loading Home…' : ''}
                     </VisuallyHidden>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                        <h1 className="plus-container-page-title">{greeting}</h1>
+                        <h1 className="plus-container-page-title" style={{ margin: 0 }}>{greeting}</h1>
                         <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
                             {dateLine}
                         </p>
@@ -788,7 +788,7 @@ HomePageBody.propTypes = {
     onOpenSlack: PropTypes.func,
     /** Called when Sign up for sessions is clicked. */
     onSignUpSessions: PropTypes.func,
-    /** Called when Take fill-in is clicked. */
+    /** Called when Take session is clicked. */
     onTakeFillIn: PropTypes.func,
     /** Called when See it in Sessions is clicked. */
     onSeeInSessions: PropTypes.func,

@@ -178,6 +178,7 @@ const AppFlow = ({
     const sessionsSession = useSessionsSession(SESSIONS_PAGE[sessionsState]);
     // Home's day is read from Sessions on every render, never kept beside it.
     const homeDay = homeSession ?? homeSessionOf(sessionsSession, now);
+    // Joined into a string so `useMemo` tracks the ids themselves, not the new array each render builds.
     const todaysIds = (homeDay.sessions ?? []).map((s) => s.id).join(' ');
     const todaysSessions = useMemo(() => todaysSessionsWith(todaysIds.split(' ').map((id) => ({ id }))), [todaysIds]);
     const sessionView = useSessionView();

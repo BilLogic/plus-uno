@@ -20,6 +20,7 @@ import {
     toDate,
 } from './fixtures.js';
 import { isOver, sessionToShow } from './homeSession.js';
+import { stripHonorific } from '../shared/teacher.js';
 import { useWindowNarrow } from '@/lib/pageWidth';
 import { formatHour } from '../shared/sessionTimes.js';
 import './TodayCard.scss';
@@ -381,7 +382,7 @@ const TodayCard = ({
         }
 
         case 'free-day':
-            label = session.dateLabel || '';
+            label = session.dateLabel ? `Next session · ${session.dateLabel}` : 'Next session';
             iconName = 'calendar-days';
             countdown = session.countdown || 'in 4 days';
             actions = [
@@ -391,7 +392,7 @@ const TodayCard = ({
             break;
 
         case 'today-canceled':
-            label = session.dateLabel || '';
+            label = session.dateLabel ? `Next session · ${session.dateLabel}` : 'Next session';
             iconName = 'calendar-days';
             countdown = session.countdown || 'tomorrow';
             actions = [
@@ -488,9 +489,11 @@ const TodayCard = ({
 
                     {/* Place and time */}
                     {state === 'semester-over' ? (
-                        <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
-                            {session.subtext}
-                        </p>
+                        session.subtext ? (
+                            <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
+                                {session.subtext}
+                            </p>
+                        ) : null
                     ) : (
                         <div
                             style={{
@@ -569,7 +572,7 @@ const TodayCard = ({
                                             const sStartPct = Math.max(0, Math.min(100, ((sStart - 8) / 9) * 100));
                                             const sDurPct = Math.max(0, Math.min(100 - sStartPct, ((sEnd - sStart) / 9) * 100));
                                             const isSel = sess.id === activeSelectedId;
-                                            const pillName = sess.pillLabel || sess.teacher?.replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.)\s*/, '') || sess.teacher;
+                                            const pillName = sess.pillLabel || stripHonorific(sess.teacher) || sess.teacher;
 
                                             return (
                                                 <Tooltip key={sess.id} text={`${sess.teacher}: ${sess.time}`}>
@@ -616,7 +619,7 @@ const TodayCard = ({
                                                     bottom: 0,
                                                     borderRadius: 'var(--radius-full)',
                                                     backgroundColor: state === 'ended'
-                                                        ? 'var(--ds-background-neutral-subtle)'
+                                                        ? 'var(--ds-background-accent-gray-subtler)'
                                                         : 'var(--ds-background-brand-bold)',
                                                 }}
                                             />
@@ -749,20 +752,37 @@ export const Next5DaysCard = ({
 
                     <div
                         style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(5, 1fr)',
+                            ...(isNarrow
+                                ? { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }
+                                : { display: 'flex', flexWrap: 'wrap' }),
                             gap: 'var(--inline-sm)',
-                            alignItems: 'start',
+                            alignItems: 'flex-start',
                         }}
                     >
                         {[0, 1, 2, 3, 4].map((i) => (
-                            <Skeleton
+                            <div
                                 key={i}
-                                shape="rect"
-                                width="100%"
-                                height="var(--height-500)"
-                                radius="element-radius-md"
-                            />
+                                data-testid={`day-tile-skeleton-${i}`}
+                                style={{
+                                    flex: '1 1 0',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    gap: 'var(--stack-sm)',
+                                }}
+                            >
+                                <Skeleton
+                                    shape="text"
+                                    width="var(--control-xl)"
+                                    height="var(--height-100)"
+                                />
+                                <Skeleton
+                                    shape="rect"
+                                    width="100%"
+                                    height={isNarrow ? 'var(--height-500)' : 'var(--height-750)'}
+                                    radius="element-radius-md"
+                                />
+                            </div>
                         ))}
                     </div>
                 </div>
