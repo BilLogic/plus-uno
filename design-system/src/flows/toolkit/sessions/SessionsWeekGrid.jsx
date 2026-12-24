@@ -1,11 +1,12 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, IconButton, StatusTag, Tooltip } from '@/components';
+import { Button, IconButton, ScrollBar, StatusTag, Tooltip } from '@/components';
 
 import { JOIN_OPENS_MINUTES_BEFORE, SUPERVISOR } from '../fixtures.js';
 import { TipTag } from '@/flows/shared/describedControls.jsx';
 import { callOffShape, callOffTag } from './callOff.js';
+import { usePageNarrow, useWindowNarrow } from '@/lib/pageWidth';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { weekLabel } from './slotDates.js';
@@ -241,6 +242,8 @@ WeekNav.propTypes = {
  * status), an open fill-in (dashed) and a weekly slot with a spot left
  * (dashed). A line marks now on today, named for the time. Mine shows the
  * tutor's sessions; All sessions adds the fill-ins and weekly slots.
+ * On a screen under 768 the week keeps its columns and
+ * scrolls sideways in its own box, as a wide table does, and opens with today in view.
  */
 const SessionsWeekGrid = ({
     schedule, monday, view = 'mine', today, now, onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection,
@@ -252,12 +255,22 @@ const SessionsWeekGrid = ({
     const nowAt = hoursOfNow(now);
     const showNow = nowAt >= range.from && nowAt <= range.to;
     const bodyHeight = `calc(${HOUR} * ${range.to - range.from})`;
-    return (
-        <div role="group" aria-label={`Calendar, ${weekLabel(monday)}`} style={{ '--week-hour': HOUR_HEIGHT, borderBlockStart: LINE }}>
+    // A phone's window, or a Frame under 768 in a wider one.
+    const isPageNarrow = usePageNarrow();
+    const isNarrow = useWindowNarrow() || isPageNarrow;
+    const boxRef = useRef(null);
+    const todayRef = useRef(null);
+    useLayoutEffect(() => {
+        const box = boxRef.current;
+        const past = todayRef.current?.getBoundingClientRect().right - box?.getBoundingClientRect().right;
+        if (past > 0) box.scrollLeft += past;
+    }, [monday, isNarrow]);
+    const week = (
+        <div style={{ minInlineSize: 'var(--content-min-width)', '--week-hour': HOUR_HEIGHT, borderBlockStart: LINE }}>
             <div style={{ ...columns, borderBlockEnd: LINE }}>
                 <span />
                 {days.map((d) => (
-                    <span key={d.day} className="body-sm" style={{ ...inline, ...tabular, flexWrap: 'wrap', paddingBlock: 'var(--stack-md)', paddingInline: TEXT_EDGE }}>
+                    <span key={d.day} ref={d.day === today ? todayRef : undefined} className="body-sm" style={{ ...inline, ...tabular, flexWrap: 'wrap', paddingBlock: 'var(--stack-md)', paddingInline: TEXT_EDGE }}>
                         <span style={{ whiteSpace: 'nowrap', ...(d.day === today ? { color: 'var(--ds-text)', fontWeight: 'var(--type-weight-semibold)' } : subtle) }}>{d.label}</span>
                         {d.day === today ? <StatusTag appearance="info">Today</StatusTag> : null}
                     </span>
@@ -324,6 +337,8 @@ const SessionsWeekGrid = ({
             </div>
         </div>
     );
+    const box = { ref: boxRef, role: 'group', 'aria-label': `Calendar, ${weekLabel(monday)}` };
+    return isNarrow ? <ScrollBar horizontal {...box}>{week}</ScrollBar> : <div {...box}>{week}</div>;
 };
 
 SessionsWeekGrid.propTypes = {

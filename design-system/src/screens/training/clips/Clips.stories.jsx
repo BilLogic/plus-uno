@@ -4,6 +4,7 @@ import ClipsPage from '@/flows/training/clips/ClipsPage.jsx';
 import { MALIK_REED } from '@/flows/training/clips/fixtures.js';
 
 import { expectFillsWindow } from '../expectFillsWindow.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 
 const TEST = ['!dev'];
 
@@ -22,6 +23,7 @@ export default {
     parameters: {
         layout: 'fullscreen',
         fullPage: true,
+        redline: { phone: true },
     },
     args: {
         account: MALIK_REED,
@@ -175,5 +177,19 @@ export const LoadError = {
         await expect(await canvas.findByRole('heading', { name: 'Could not load clips' })).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
         await expect(args.onRetry).toHaveBeenCalled();
+    },
+};
+
+/** On a phone, nothing scrolls sideways, and Suggest a clip and See all are in view. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    args: { state: 'library' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByRole('button', { name: 'Suggest a clip' }),
+            canvas.getByRole('button', { name: /^See all/ }),
+        ]);
     },
 };

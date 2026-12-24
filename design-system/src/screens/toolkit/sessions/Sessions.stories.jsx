@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { findEscapes } from '@/storybook-docs/lib/contained-demos.js';
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE } from '@/flows/toolkit/fixtures.js';
 import SessionsPage, { useSessionsSession } from '@/flows/toolkit/sessions/SessionsPage.jsx';
 import { sessionsOfSlot } from '@/flows/toolkit/sessions/useSessionsSession.js';
 import { actionsIn } from '@/flows/shared/describedControls.jsx';
+
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 
 /**
  * Toolkit › Sessions: what is open to the tutor and their own schedule on one
@@ -62,7 +65,7 @@ export default {
     title: 'Screens/Toolkit/Sessions/Overview',
     component: SessionsPage,
     tags: ['!dev', '!autodocs'],
-    parameters: { layout: 'fullscreen', fullPage: true },
+    parameters: { layout: 'fullscreen', fullPage: true, redline: { phone: true } },
     args: {
         state: 'open',
         now: SESSIONS_DEFAULT_NOW,
@@ -93,6 +96,18 @@ export default {
 
 /** Walks beyond a drawn board: run as tests, left out of the Storybook sidebar. */
 const TEST = ['!dev'];
+
+/** A phone shows two days of the Calendar at once, so an open slot on another day waits a sideways scroll in its own box. The same slot is in Open to you, whole. */
+const OTHER_DAY_ON_A_PHONE = {
+    redline: {
+        accept: [{
+            rule: 'page-fits',
+            label: 'Take session, Lincoln Middle, Fri, Nov 20',
+            widths: [375, 320],
+            reason: 'The Calendar scrolls sideways in its own box on a phone. The same Take session is whole on screen in Open to you, above it.',
+        }],
+    },
+};
 
 const table = (canvas, name) => canvas.getByRole('table', { name });
 
@@ -1375,6 +1390,7 @@ export const ScheduleCalendarMax = calendarStory({
  */
 export const CalendarWalk = calendarStory({
     name: 'Test: the Calendar, a week at a time, and a fill-in taken from it',
+    parameters: OTHER_DAY_ON_A_PHONE,
     tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
@@ -1607,6 +1623,7 @@ export const TestCalledOffFollowsItsRoom = {
  */
 export const TestBlockIsOneTarget = calendarStory({
     name: 'Test: a click anywhere on a block does its action',
+    parameters: OTHER_DAY_ON_A_PHONE,
     tags: [...TEST, 'measures-layout'],
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
@@ -1673,6 +1690,43 @@ export const TestCalendarSyncCloses = {
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull());
         await waitFor(() => expect(headerBtn).toHaveFocus());
+    },
+};
+
+/** On a phone, nothing scrolls sideways and every row's action stays in view while its table scrolls. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByRole('button', { name: 'Calendar sync' }),
+            ...canvas.getAllByRole('button', { name: /^(Take session|Sign up|Open session)/ }),
+        ]);
+    },
+};
+
+/** On a phone, the Calendar keeps its columns in its own box, and opens with today's session in view. */
+export const TestCalendarFitsPhone = {
+    name: 'Test: the Calendar fits a phone',
+    tags: TEST,
+    args: { defaultFormat: 'calendar' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        if (!window.__vitest_browser__) return;
+        for (const width of [375, 320]) {
+            await withTestViewport(width, 812, async () => {
+                // The week opens on today, so each width opens it afresh.
+                await userEvent.click(canvas.getByRole('radio', { name: 'List' }));
+                await userEvent.click(canvas.getByRole('radio', { name: 'Calendar' }));
+                const page = canvasElement.querySelector('.plus-frame__surface');
+                await waitFor(() => expect(page.scrollWidth, `the page scrolls sideways at ${width}`).toBeLessThanOrEqual(page.clientWidth));
+                const open = canvas.getByRole('button', { name: /^Open session/ });
+                const box = open.closest('.plus-scrollbar').getBoundingClientRect();
+                await expect(open.getBoundingClientRect().left, `Open session starts in view at ${width}`).toBeGreaterThanOrEqual(box.left);
+                await expect(open.getBoundingClientRect().right, `Open session ends in view at ${width}`).toBeLessThanOrEqual(box.right);
+            });
+        }
     },
 };
 
@@ -1907,6 +1961,16 @@ export const TestRetakenFillInIsOn = liveStory({
 export const TestCallOffShowsInTheCalendar = liveStory({
     name: 'Test: a session called off in the list is called off in the Calendar',
     args: CALL_OFF_ARGS,
+    parameters: {
+        redline: {
+            accept: [{
+                rule: 'page-fits',
+                label: 'Take session, Roosevelt Middle, Wed, Nov 25',
+                widths: [375, 320],
+                reason: 'The Calendar scrolls sideways in its own box on a phone. The same Take session is whole on screen in Open to you.',
+            }],
+        },
+    },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await callOffMonday(canvasElement);

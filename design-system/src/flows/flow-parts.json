@@ -1078,6 +1078,7 @@
           "IconButton",
           "Illustration",
           "PopupSelect",
+          "ScrollBar",
           "SearchField",
           "SegmentedControl",
           "StatusTag",

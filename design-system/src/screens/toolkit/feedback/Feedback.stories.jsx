@@ -1,5 +1,6 @@
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 import FeedbackPage from '@/flows/toolkit/feedback/FeedbackPage.jsx';
 
 /**
@@ -26,7 +27,7 @@ export default {
     title: 'Screens/Toolkit/Feedback/Overview',
     component: FeedbackPage,
     tags: ['!dev', '!autodocs'],
-    parameters: { layout: 'fullscreen', fullPage: true },
+    parameters: { layout: 'fullscreen', fullPage: true, redline: { phone: true } },
     args: {
         state: 'current',
         onPeriodChange: fn(),
@@ -82,6 +83,20 @@ export const Current = {
         for (const row of [...rows(canvas, 'Doing well'), ...rows(canvas, 'Try next')]) await expect(row).toHaveAttribute('aria-expanded', 'false');
         await expect(canvas.getByRole('button', { name: SELF_TALK })).toHaveTextContent('3 of 8 sessions');
         await expect(canvas.getByRole('button', { name: FIRST_STEP })).toHaveTextContent('Sam R.');
+    },
+};
+
+/** On a phone, nothing scrolls sideways, and the period and every item can be opened. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByRole('button', { name: /^Period: / }),
+            ...rows(canvas, 'Doing well'),
+            ...rows(canvas, 'Try next'),
+        ]);
     },
 };
 

@@ -183,8 +183,8 @@
     margin-inline-start: calc(var(--frame-sidebar-pad) + var(--pad-x-xs) - var(--page-pad));
 }
 
-// The 12-column content grid, capped and centered; never narrower than 720,
-// so a narrow page scrolls sideways instead.
+// The 12-column content grid, capped and centered. It holds 720 from 768 up;
+// a Frame under 768 lets it go, so the content wraps to the page it has.
 .plus-frame__content {
     display: grid;
     grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
@@ -202,6 +202,10 @@
         grid-column: 1 / -1;
         min-width: 0;
     }
+}
+
+.plus-frame--narrow :is(.plus-frame__content, .plus-frame__head--reading) {
+    min-width: 0;
 }
 
 .plus-frame__content--reading {
