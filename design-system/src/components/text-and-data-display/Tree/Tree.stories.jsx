@@ -337,3 +337,72 @@ Interactive.args = {
     disabled: false,
     loadingLabel: 'Loading items',
 };
+
+export const BranchClosingFocusRecovery = () => {
+    const [expanded, setExpanded] = React.useState(['a']);
+    const items = [
+        {
+            value: 'a',
+            label: 'Algebra',
+            children: [{ value: 's', label: 'Slope' }],
+        },
+        { value: 'b', label: 'Biology' },
+    ];
+    return (
+        <div>
+            {/* raw-button: a plain control for the focus test */}
+            <button type="button" data-testid="open-button" onClick={() => setExpanded(['a'])}>
+                Open branch
+            </button>
+            {/* raw-button: a plain control for the focus test */}
+            <button type="button" data-testid="outside-button">
+                Outside
+            </button>
+            <Tree
+                label="Lessons"
+                items={items}
+                expanded={expanded}
+                onExpandedChange={setExpanded}
+            />
+            {/* raw-button: a plain control for the focus test */}
+            <button type="button" data-testid="close-button" onClick={() => setExpanded([])}>
+                Close branch
+            </button>
+        </div>
+    );
+};
+
+BranchClosingFocusRecovery.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const outside = canvas.getByTestId('outside-button');
+    const closeBtn = canvas.getByTestId('close-button');
+    const slope = canvas.getByRole('treeitem', { name: /Slope/ });
+    const algebra = canvas.getByRole('treeitem', { name: /Algebra/ });
+
+    // Focus starts in the child row
+    slope.focus();
+    await expect(slope).toHaveFocus();
+
+    // Close the branch
+    closeBtn.click();
+
+    // Focus must move to the parent row (its trigger) as soon as it closes
+    await waitFor(async () => {
+        await expect(algebra).toHaveFocus();
+    });
+
+    // Test keyboard navigation on the recovered parent row
+    await userEvent.keyboard('{ArrowDown}');
+    const biology = canvas.getByRole('treeitem', { name: /Biology/ });
+    await expect(biology).toHaveFocus();
+
+    // Someone who has moved on keeps their place when the branch closes under them
+    canvas.getByTestId('open-button').click();
+    const child = await canvas.findByRole('treeitem', { name: /Slope/ });
+    child.focus();
+    outside.focus();
+    canvas.getByTestId('close-button').click();
+    await waitFor(() => expect(canvas.queryByRole('treeitem', { name: /Slope/ })).toBeNull());
+    await expect(outside).toHaveFocus();
+};
+

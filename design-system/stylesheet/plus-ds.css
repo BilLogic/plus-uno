@@ -6585,6 +6585,13 @@
     transform: perspective(calc(var(--carousel-slide-width) * var(--carousel-depth))) rotateY(calc(-1 * var(--carousel-side) * var(--carousel-neighbor-turn))) scale(calc(1 - (1 - var(--carousel-neighbor-scale)) * var(--carousel-distance)));
     transform-origin: 50% 50%;
     cursor: pointer;
+    border-radius: var(--card-radius);
+  }
+  .plus-carousel-slide:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-carousel-slide {
     transition: opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
   }
   .plus-carousel-slide--active {
