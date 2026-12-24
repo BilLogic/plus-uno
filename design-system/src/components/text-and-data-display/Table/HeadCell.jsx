@@ -106,7 +106,8 @@ const HeadCell = ({
     // A short label always has more to say; a full one that fits leaves the sort button its action.
     const actionText = isSortable ? action : undefined;
     const textWhenFits = hasShortLabel ? fullText : actionText;
-    const tooltipOn = !isDisabled && (!isSortable || mounted);
+    // Only a disabled sort button drops its tooltip; a non-sortable header has no button and keeps its toggletip.
+    const tooltipOn = !isSortable || (!isDisabled && mounted);
 
     const inner = (
         <ClippedTooltip

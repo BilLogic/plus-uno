@@ -81,6 +81,51 @@ describe('HeadCell', () => {
             expect(screen.getByRole('columnheader', { name: 'Unexcused this term' })).toBeInTheDocument();
             expect(document.querySelector('.plus-table-head-cell-label')).toBeNull();
         });
+
+        it('keeps its full-text toggletip inside a disabled group or when disabled', async () => {
+            const user = userEvent.setup();
+            const cell = <HeadCell label="Unexcused this term" shortLabel="Unexcused" />;
+            const table = <table><thead><tr>{cell}</tr></thead></table>;
+
+            const { unmount } = render(<Fieldset legend="Group" disabled>{table}</Fieldset>);
+            const inner = document.querySelector('.plus-table-head-cell-inner');
+            expect(inner).toHaveAttribute('tabindex', '0');
+            expect(inner).toHaveAttribute('role', 'button');
+            await user.hover(inner);
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+            unmount();
+
+            const { unmount: unmountPlain } = render(<fieldset disabled>{table}</fieldset>);
+            await user.hover(document.querySelector('.plus-table-head-cell-inner'));
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+            unmountPlain();
+
+            inHead(<HeadCell label="Unexcused this term" shortLabel="Unexcused" disabled />);
+            await user.hover(document.querySelector('.plus-table-head-cell-inner'));
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+        });
+    });
+
+    it('keeps the full-text toggletip on a truncated non-sortable header inside a disabled group or when disabled', async () => {
+        const user = userEvent.setup();
+        vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(240);
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(80);
+        try {
+            const table = <table><thead><tr><HeadCell label="Unexcused this term" shouldTruncate width="80px" /></tr></thead></table>;
+            const { unmount } = render(<Fieldset legend="Group" disabled>{table}</Fieldset>);
+            const inner = document.querySelector('.plus-table-head-cell-inner');
+            expect(inner).toHaveAttribute('tabindex', '0');
+            expect(inner).toHaveAttribute('role', 'button');
+            await user.hover(inner);
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+            unmount();
+
+            inHead(<HeadCell label="Unexcused this term" shouldTruncate width="80px" disabled />);
+            await user.hover(document.querySelector('.plus-table-head-cell-inner'));
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+        } finally {
+            vi.restoreAllMocks();
+        }
     });
 
     it('draws the type icon, hidden from assistive technology', () => {
@@ -166,11 +211,16 @@ describe('HeadCell sorting', () => {
         expect(agent.snapshot().filter((entry) => entry.component === 'tooltip')).toEqual([]);
         unmountPlain();
 
-        inHead(<HeadCell label="Student" isSortable disabled onSort={onSort} />);
+        const { unmount: unmountOwn } = inHead(<HeadCell label="Student" isSortable disabled onSort={onSort} />);
         expect(screen.getByRole('button')).toBeDisabled();
         expect(agent.snapshot().filter((entry) => entry.component === 'tooltip')).toEqual([]);
         fireEvent.click(screen.getByRole('button'));
         expect(onSort).not.toHaveBeenCalled();
+        unmountOwn();
+
+        inHead(<HeadCell label="Unexcused this term" shortLabel="Unexcused" isSortable disabled />);
+        expect(screen.getByRole('button')).toBeDisabled();
+        expect(agent.snapshot().filter((entry) => entry.component === 'tooltip')).toEqual([]);
     });
 
     it('drops and restores the sort tooltip when a plain fieldset toggles disabled, and keeps a legend header on', async () => {
