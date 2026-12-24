@@ -18,6 +18,7 @@ import Heading from '@/components/text-and-data-display/Heading';
 import ProgressIndicator from '@/components/progress-and-loading/ProgressIndicator';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
 import { useMotionReduced } from '@/lib/motionPreference';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import './Carousel.scss';
 
 const IMAGE_PATH = /\.(jpg|jpeg|png|gif|webp|svg)$/i;
@@ -145,6 +146,13 @@ const Carousel = ({
     // Flips on each step so the reduced-motion fade restarts, a wrap included.
     const [fade, setFade] = useState(undefined);
 
+    const stageRef = useRef(null);
+    useFocusRecovery(stageRef, {
+        items: '.plus-carousel-slide--active',
+        // A new slide with no control takes focus itself.
+        empty: (stage) => stage.querySelector('.plus-carousel-slide--active') ?? stage,
+    });
+
     useEffect(() => {
         if (!reduced) setFade(undefined);
     }, [reduced]);
@@ -190,7 +198,7 @@ const Carousel = ({
 
                 return (
                     <>
-                        <div className="plus-carousel-stage">
+                        <div ref={stageRef} className="plus-carousel-stage">
                             <CarouselViewport className="plus-carousel-viewport">
                                 <CarouselContent
                                     className="plus-carousel-track"

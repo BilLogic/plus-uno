@@ -3,6 +3,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
+import { applyColorModes } from '@/storybook-docs/lib/color-modes.js';
 import { px } from '@/storybook-docs/lib/style-probes.js';
 import { inTestRunner, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import TutorRecordPage from '@/flows/admin/tutors/TutorRecordPage.jsx';
@@ -541,6 +542,79 @@ export const TestSidebarClose = {
     },
 };
 
+const PendingSaveHost = (props) => {
+    const [profileStatus, setProfileStatus] = useState('editing');
+    const [tutor, setTutor] = useState(BEN_CARTER_RECORD);
+    return (
+        <TutorRecordPage
+            {...props}
+            tutor={tutor}
+            profileStatus={profileStatus}
+            onSaveProfile={(values) => {
+                props.onSaveProfile?.(values);
+                setProfileStatus('saving');
+                setTimeout(() => {
+                    setTutor((prev) => ({ ...prev, ...values }));
+                    setProfileStatus('saved');
+                }, 300);
+            }}
+        />
+    );
+};
+
+/** Walk: Typing while a save is pending keeps the text and keeps the form open. */
+export const TestTypingWhileSavePending = {
+    name: 'Test: typing while a save is pending keeps the text',
+    tags: TEST,
+    args: {
+        onSaveProfile: fn(),
+    },
+    render: (args) => <PendingSaveHost {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const preferredNameInput = await canvas.findByLabelText('Preferred name');
+        await userEvent.clear(preferredNameInput);
+        await userEvent.type(preferredNameInput, 'Ben C.');
+
+        const saveBtn = canvas.getByRole('button', { name: 'Save and update' });
+        await userEvent.click(saveBtn);
+
+        // While save is pending, user types additional text
+        await userEvent.type(preferredNameInput, ' Jr.');
+
+        // Wait for save to land (300ms in host)
+        await new Promise((r) => setTimeout(r, 400));
+
+        // The form stays open, unsaved, keeping the typed text
+        await expect(canvas.getByLabelText('Preferred name')).toHaveValue('Ben C. Jr.');
+        await expect(canvas.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: 'Edit' })).toBeNull();
+    },
+};
+
+/** Walk: A blocked save moves focus to First name. */
+export const TestBlockedSaveMovesFocusToFirstName = {
+    name: 'Test: a blocked save moves focus to First name',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const editBtn = await canvas.findByRole('button', { name: 'Edit' });
+        await userEvent.click(editBtn);
+
+        const firstNameInput = await canvas.findByLabelText('First name');
+        await userEvent.clear(firstNameInput);
+
+        const saveBtn = canvas.getByRole('button', { name: 'Save and update' });
+        await userEvent.click(saveBtn);
+
+        // First name gets error message and focus moves to it
+        await expect(canvas.getByText('Enter a first name')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(firstNameInput).toHaveFocus();
+        });
+    },
+};
+
 /**
  * Every side of `element`'s focus ring that a box around it cuts off, with the box that cuts it.
  * In a box that scrolls, a side counts as cut when no amount of scrolling shows it: at 375 the
@@ -642,4 +716,47 @@ export const TestFieldRingIsWhole = {
 export const TestFieldRingIsWholeNarrow = {
     name: 'Test: a focused field keeps its whole ring at 375',
     ...fieldRingAt(375, 812),
+};
+
+const errorFieldRingAt = (width, height) => ({
+    tags: TEST,
+    args: { profileStatus: 'editing' },
+    parameters: { browserFrame: 'none' },
+    play: async ({ canvasElement }) => {
+        if (navigator.userAgent.includes('jsdom') || !inTestRunner()) return;
+        await withTestViewport(width, height, async () => {
+            const canvas = within(canvasElement);
+            const firstName = await canvas.findByLabelText('First name');
+            await userEvent.clear(firstName);
+            const saveBtn = canvas.getByRole('button', { name: 'Save and update' });
+            await userEvent.click(saveBtn);
+            await expect(canvas.getByText('Enter a first name')).toBeInTheDocument();
+            await waitFor(() => {
+                expect(firstName).toHaveFocus();
+            });
+            const field = firstName.closest('.plus-field');
+            await waitFor(() => {
+                const ring = getComputedStyle(field);
+                expect(ring.outlineStyle, 'First name shows its error ring').toBe('solid');
+                expect(px(ring.outlineOffset) + px(ring.outlineWidth), 'the ring reaches 4 past the field').toBe(4);
+            });
+            for (const mode of ['light', 'dark']) {
+                applyColorModes(mode, 'no-preference');
+                await expect(cutSides(field), `no box cuts the error ring in ${mode}`).toEqual([]);
+            }
+            applyColorModes('light', 'no-preference');
+        });
+    },
+});
+
+/** Walk: a field with an error keeps all four sides of its focus ring at 1440. */
+export const TestErrorFieldRingIsWhole = {
+    name: 'Test: a focused error field keeps its whole ring at 1440',
+    ...errorFieldRingAt(1440, 900),
+};
+
+/** Walk: the same at 375 wide. */
+export const TestErrorFieldRingIsWholeNarrow = {
+    name: 'Test: a focused error field keeps its whole ring at 375',
+    ...errorFieldRingAt(375, 812),
 };

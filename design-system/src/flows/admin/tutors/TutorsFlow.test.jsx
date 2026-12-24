@@ -369,6 +369,88 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             // Calls onBackToList
             expect(onBackToList).toHaveBeenCalledTimes(1);
         });
+
+        it('takes an email a save gave a tutor, and frees the old one', async () => {
+            const user = userEvent.setup();
+            render(<TutorsFlow tutors={MY_TUTORS} account={SUPERVISOR_ACCOUNT} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const open = async (name) => {
+                await user.click(within(screen.getByRole('main')).getByRole('button', { name }));
+                await screen.findByRole('heading', { level: 1, name });
+            };
+            const saveEmail = async (email) => {
+                await user.click(screen.getByRole('button', { name: 'Edit' }));
+                await user.clear(screen.getByLabelText('PLUS email'));
+                await user.type(screen.getByLabelText('PLUS email'), email);
+                await user.click(screen.getByRole('button', { name: 'Save and update' }));
+            };
+            const back = async () => {
+                await user.click(screen.getByRole('link', { name: 'Tutors' }));
+                await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            };
+
+            await open('Ben Carter');
+            await saveEmail('new.address@example.edu');
+            await back();
+            await open('Caleb Fox');
+            await saveEmail('new.address@example.edu');
+            expect(screen.getByText('Use a different email')).toBeInTheDocument();
+
+            // The old email was freed when Ben saved the new one; Caleb can now take it
+            await user.clear(screen.getByLabelText('PLUS email'));
+            await user.type(screen.getByLabelText('PLUS email'), 'ben.carter@example.edu');
+            await user.click(screen.getByRole('button', { name: 'Save and update' }));
+            expect(screen.queryByText('Use a different email')).toBeNull();
+            expect(screen.getByText('Profile saved')).toBeInTheDocument();
+        });
+
+        it('switching to another tutor tab resets edit mode and profile saved', async () => {
+            const user = userEvent.setup();
+
+            render(
+                <TutorsFlow
+                    tutors={MY_TUTORS}
+                    account={SUPERVISOR_ACCOUNT}
+                />,
+            );
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const main = screen.getByRole('main');
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // 1. Open Ben Carter, climb back
+            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+            await user.click(screen.getByRole('link', { name: 'Tutors' }));
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // 2. Open Caleb Fox
+            await user.click(within(main).getByRole('button', { name: 'Caleb Fox' }));
+            await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
+
+            // Start editing Caleb Fox
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+
+            // Switch to Ben Carter via tab
+            await user.click(within(nav).getByRole('button', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            // Ben Carter is in view mode, not edit mode
+            expect(screen.queryByRole('button', { name: 'Save and update' })).toBeNull();
+            expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+
+            // Start editing Ben Carter, type something
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredInput = screen.getByLabelText('Preferred name');
+            await user.clear(preferredInput);
+            await user.type(preferredInput, 'Benny');
+
+            // Clicking Ben Carter tab again does not reset or discard edit
+            await user.click(within(nav).getByRole('button', { name: 'Ben Carter' }));
+            expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+        });
     });
 
     describe('Remind and remove failure handling', () => {

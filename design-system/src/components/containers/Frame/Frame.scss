@@ -143,6 +143,8 @@
 // The row clips anything outside, so the ring is drawn inside.
 .plus-frame__surface:focus-visible {
     @include plus-ring(calc(var(--focus-ring-width) * -1), --ds-border-focused, false, var(--focus-ring-width));
+    // It fills its row, so it stays square.
+    border-radius: 0;
 }
 
 // The Frame owns the one page pad. A Page inside it keeps its surface and

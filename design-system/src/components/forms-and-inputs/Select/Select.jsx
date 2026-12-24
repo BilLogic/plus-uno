@@ -3,10 +3,11 @@ import PropTypes from 'prop-types';
 import { announce, isComposing } from '@ui-sdk/core';
 import { Combobox, ComboboxClear, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
 import { Select as SdkSelect, SelectClear, SelectTrigger } from '@ui-sdk/react/select';
-import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
+import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useFieldsetDisabled } from '@/lib/field';
 import { useLayer } from '@/lib/overlay';
 import clearLabel from '../_internal/clearLabel';
 import ListboxMessage from '../_internal/ListboxMessage';
+import { stopHeldRemoval } from '../_internal/stopHeldRemoval';
 import OptionList, { OptionListSurface, comboboxParts, selectParts, toListItems } from '../_internal/OptionList';
 import { normalizeOption } from '../_internal/optionShape';
 import SelectTags from '../_internal/SelectTags';
@@ -120,6 +121,7 @@ const Select = ({
     /* ---------- dependent field ---------- */
     const waiting = Boolean(dependsOn) && isEmpty(dependsOn.value);
     const disabled = disabledProp || waiting;
+    const fieldsetDisabled = useFieldsetDisabled();
     const live = !disabled && !readOnly;
 
     /* ---------- value, staged for `commitOnClose` ---------- */
@@ -560,6 +562,13 @@ const Select = ({
         />
     ) : null;
 
+    // One row of tags scrolls. Disabled, it holds nothing to Tab to, so the row itself is the tab stop and needs the field's name.
+    const isRow = multi && !lineWrap && !readOnly;
+    const rowName = disabled || fieldsetDisabled
+        ? { role: 'group', 'aria-labelledby': props['aria-labelledby'] || labelId, 'aria-label': props['aria-label'] || comboName }
+        : {};
+    const scrollingProps = isRow ? rowName : undefined;
+
     const Clear = typeable ? ComboboxClear : SelectClear;
     const trailing = (
         <>
@@ -719,6 +728,7 @@ const Select = ({
                     ref={setFieldEl}
                     spacing={spacing}
                     grow={(multi && lineWrap) || readOnly}
+                    scrollingProps={scrollingProps}
                     disabled={disabled}
                     readOnly={readOnly}
                     {...tones.field}
@@ -727,6 +737,7 @@ const Select = ({
                     // A press on the box's own padding must not pull focus off the control.
                     onMouseDown={(event) => { if (!event.target.closest('input, button, [role="combobox"]')) event.preventDefault(); }}
                     onClick={handleFieldClick}
+                    onKeyDownCapture={(event) => stopHeldRemoval(event, filter)}
                 >
                     {tags}
                     {control}

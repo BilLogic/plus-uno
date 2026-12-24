@@ -706,6 +706,27 @@ describe('Tabs — narrow', () => {
                 expect(screen.getByRole('tab', { name: 'Students' })).toBeInTheDocument();
             });
 
+            it("a Dialog with its own header names its tabs, as it names itself, by `ariaLabel`", () => {
+                atWidth(1280, <Dialog header={<p>Ana, Grade 7</p>} ariaLabel="Student" tabs={dialogTabs} defaultActiveTab="details" />);
+                expect(screen.getByRole('tablist', { name: 'Student' })).toBeInTheDocument();
+            });
+
+            it('an agent lists the tabs of a view menu by a name of their own, and still picks a view by the menu\'s name', async () => {
+                const agent = createAgent();
+                atWidth(600, (
+                    <Tabs appearance="pill" defaultValue="Active" aria-label="Views">
+                        {VIEWS.map((k) => <Tabs.Tab key={k} value={k}>{k}</Tabs.Tab>)}
+                    </Tabs>
+                ));
+                const entry = agent.snapshot().find((item) => item.component === 'tabs');
+                expect(entry.label).toBe('Tabs');
+                expect(entry.items.map((item) => item.label)).toEqual(VIEWS);
+                expect(screen.queryByRole('tablist')).toBeNull();
+                const pick = await agent.act({ steps: [{ ref: 'Views', action: 'press', args: [VIEWS.at(-1)] }] });
+                expect(pick).toMatchObject({ ok: true });
+                await waitFor(() => expect(screen.getByRole('button', { name: `Views: ${VIEWS.at(-1)}` })).toBeInTheDocument());
+            });
+
             it('a pill strip becomes the view menu inside a Frame under 768', () => {
                 atWidth(600, (
                     <Tabs appearance="pill" defaultValue="Active">

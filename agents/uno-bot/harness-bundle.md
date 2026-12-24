@@ -2639,7 +2639,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `progress` | `ProgressBar` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
-| `scroll-area` | `AiChat` | `ChoiceGrid`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `ScrollBar`, `StaticTable`, `Table`, `TreeTable` |
+| `scroll-area` | `AiChat` | `Cascader`, `ChoiceGrid`, `ColorPicker`, `CommandMenu`, `DatePicker`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `PopupSelect`, `PromptInput`, `ScrollBar`, `SearchField`, `Select`, `StaticTable`, `Table`, `TagInput`, `TextArea`, `TextField`, `TreeSelect`, `TreeTable` |
 | `segmented-control` | `SegmentedControl` | |
 | `select` | `Select` | `PopupSelect`, `TagInput` |
 | `separator` | `Separator` | |

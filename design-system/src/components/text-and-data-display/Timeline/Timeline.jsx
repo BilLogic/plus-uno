@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import {
     Timeline as SdkTimeline,
@@ -10,6 +10,7 @@ import {
     TimelineTitle,
 } from '@ui-sdk/react/timeline';
 import { useAgentLayer } from '../../../lib/agentLayer';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import Spinner from '../../progress-and-loading/Spinner';
 import './Timeline.scss';
 
@@ -27,6 +28,12 @@ function Timeline({
     className,
     ...rest
 }) {
+    const listRef = useRef(null);
+    useFocusRecovery(listRef, {
+        items: '.plus-timeline__item',
+        onto: (item) => item,
+    });
+
     const events = useMemo(
         () =>
             items.map(({ id, title, date, dateTime, status }) => ({
@@ -42,6 +49,7 @@ function Timeline({
     const list = useAgentLayer(
         { name: 'timeline-events', state: { events, isLoading } },
         <SdkTimeline
+            ref={listRef}
             className="plus-timeline__list"
             {...rest}
             aria-label={label}

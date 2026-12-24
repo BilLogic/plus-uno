@@ -64,6 +64,18 @@ export const useTreeChecks = ({ nodes, checkable = false }) => {
     return { controller, checkProps, collection, enabled };
 };
 
+const buildParentMap = (nodes) => {
+    const map = new Map();
+    const walk = (list, parentVal = null) => {
+        list.forEach((node) => {
+            if (parentVal != null) map.set(node.value, parentVal);
+            if (node.children?.length) walk(node.children, node.value);
+        });
+    };
+    walk(nodes);
+    return map;
+};
+
 /**
  * The visible rows of a ui-sdk tree, drawn flat with OptionRow.
  * Rendered inside `@ui-sdk/react/tree`'s `Tree`.
@@ -81,38 +93,56 @@ const TreeRows = ({
     spacing = 'default',
     loadingLabel = 'Loading items',
     onRetry,
-}) => (
-    <AnimatePresence initial={false}>
-        {visibleTreeRows(nodes, expanded).map(({ item, level }) => (
-            <HeightSurface key={item.value} role="presentation">
-                <TreeItem
-                    value={item.value}
-                    render={(p, state) => {
-                        const { label, elemAfter } = draw(item.value) ?? { label: item.label };
-                        const open = state.expanded || state.loading || state.failed;
-                        const showMessage = state.loading || state.failed;
-                        const hasAfter = elemAfter !== undefined
-                            && elemAfter !== null
-                            && elemAfter !== false
-                            && elemAfter !== '';
-                        const afterId = hasAfter ? `${p.id}-after` : undefined;
-                        const messageId = showMessage ? `${p.id}-message` : undefined;
-                        // The end item is text on the row, so it is in the row's name too.
-                        const labelledBy = [p['aria-labelledby'], afterId].filter(Boolean).join(' ');
+}) => {
+    const parentMap = useMemo(() => buildParentMap(nodes), [nodes]);
 
-                        const elemBefore = [
-                            <OptionRow.Indent key="indent" level={level - 1} />,
-                            state.branch ? (
-                                <TreeItemIndicator
-                                    key="toggle"
-                                    render={(t) => (
-                                        <OptionRow.Toggle
-                                            {...t}
-                                            state={open ? 'expanded' : 'collapsed'}
-                                        />
-                                    )}
-                                />
-                            ) : (
+    const findParentRow = (parentVal, el) => {
+        const container = el?.closest('.plus-tree, .plus-tree-select, [role="tree"]') ?? document;
+        let current = parentVal;
+        while (current) {
+            const row = container.querySelector(`[role="treeitem"][data-value="${CSS.escape(current)}"]:not([inert])`);
+            if (row) return row;
+            current = parentMap.get(current);
+        }
+        return null;
+    };
+
+    return (
+        <AnimatePresence initial={false}>
+            {visibleTreeRows(nodes, expanded).map(({ item, level, parent }) => (
+                <HeightSurface
+                    key={item.value}
+                    role="presentation"
+                    onExitFocus={(el) => findParentRow(parent, el)}
+                >
+                    <TreeItem
+                        value={item.value}
+                        render={(p, state) => {
+                            const { label, elemAfter } = draw(item.value) ?? { label: item.label };
+                            const open = state.expanded || state.loading || state.failed;
+                            const showMessage = state.loading || state.failed;
+                            const hasAfter = elemAfter !== undefined
+                                && elemAfter !== null
+                                && elemAfter !== false
+                                && elemAfter !== '';
+                            const afterId = hasAfter ? `${p.id}-after` : undefined;
+                            const messageId = showMessage ? `${p.id}-message` : undefined;
+                            // The end item is text on the row, so it is in the row's name too.
+                            const labelledBy = [p['aria-labelledby'], afterId].filter(Boolean).join(' ');
+
+                            const elemBefore = [
+                                <OptionRow.Indent key="indent" level={level - 1} />,
+                                state.branch ? (
+                                    <TreeItemIndicator
+                                        key="toggle"
+                                        render={(t) => (
+                                            <OptionRow.Toggle
+                                                {...t}
+                                                state={open ? 'expanded' : 'collapsed'}
+                                            />
+                                        )}
+                                    />
+                                ) : (
                                 <OptionRow.Toggle key="toggle" state="leaf" />
                             ),
                             checkable && (
@@ -128,6 +158,7 @@ const TreeRows = ({
                             <>
                                 <OptionRow
                                     {...p}
+                                    data-value={item.value}
                                     labelId={p['aria-labelledby']}
                                     label={label}
                                     value={item.value}
@@ -179,7 +210,8 @@ const TreeRows = ({
             </HeightSurface>
         ))}
     </AnimatePresence>
-);
+    );
+};
 
 TreeRows.propTypes = {
     /** Tree items in ui-sdk node shape. */

@@ -2,6 +2,7 @@ import React from 'react';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { PageWidthContext } from '@/lib/pageWidth';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { Button, Card, EmptyState, PANEL_STORAGE_KEY, SearchField, Switch } from '@/components';
 import Section, { SECTION_DETAIL_FLOOR } from './';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
@@ -624,6 +625,7 @@ export const Detail = {
         await userEvent.keyboard('{Escape}');
         await expect(trigger).toHaveAttribute('aria-expanded', 'false');
         await expect(trigger, 'Escape inside the detail returns focus to the trigger').toHaveFocus();
+        await expectWholeRing(canvasElement, trigger, 'the detail row', { radius: 4 });
         await waitFor(() => expect(canvas.queryByRole('region', { name: 'Ava Thompson' })).toBeNull());
 
         await userEvent.keyboard('{Enter}');

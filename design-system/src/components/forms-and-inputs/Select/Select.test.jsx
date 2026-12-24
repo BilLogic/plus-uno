@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import { Fieldset } from '@/components';
 import Select from './Select';
 
 /**
@@ -606,6 +607,50 @@ describe('Select while an input method is composing', () => {
         expect(options()).toHaveLength(0);
         fireEvent.keyDown(field(), { key: 'Enter' });
         expect(options()).toHaveLength(SCHOOLS.length);
+    });
+});
+
+describe('Select, one row of tags that scrolls', () => {
+    let observers;
+    beforeEach(() => {
+        observers = [];
+        // Only the row is wider than its box: a clipped tag would draw a Tooltip.
+        vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function width() {
+            return this.classList.contains('plus-field__content') ? 400 : 100;
+        });
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+        vi.stubGlobal('ResizeObserver', class {
+            constructor(callback) { observers.push(() => callback([])); }
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+        });
+    });
+    afterEach(() => {
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+    const report = () => act(() => observers.forEach((run) => run()));
+    const row = () => screen.queryByRole('group', { name: 'Sites' });
+    const picks = { label: 'Sites', multiple: true, lineWrap: false, options: ['Lincoln', 'Roosevelt'].map((value) => ({ value, label: value })), defaultValue: ['Lincoln', 'Roosevelt'] };
+
+    it.each([
+        ['its own `disabled`', <Select key="s" {...picks} disabled />],
+        ['a disabled Fieldset', <Fieldset key="f" legend="Visit" disabled><Select {...picks} /></Fieldset>],
+    ])('is a tab stop with the field name when disabled by %s', async (_, field) => {
+        render(field);
+        report();
+        await waitFor(() => expect(row()).toHaveAttribute('tabindex', '0'));
+    });
+
+    it('has no name of its own while the field takes focus, and stays the same element when that changes', async () => {
+        const { container, rerender } = render(<Select {...picks} />);
+        report();
+        const content = container.querySelector('.plus-field__content');
+        expect(row()).toBeNull();
+        rerender(<Select {...picks} disabled />);
+        report();
+        await waitFor(() => expect(row()).toBe(content));
     });
 });
 

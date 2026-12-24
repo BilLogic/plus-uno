@@ -62,7 +62,6 @@ const AiFeedbackCard = ({
                         display: 'flex',
                         alignItems: 'center',
                         gap: 'var(--inline-sm)',
-                        outline: 'none',
                     }}
                 >
                     <AiIcon name="generate" size={16} />
@@ -129,7 +128,6 @@ const AiFeedbackCard = ({
                     display: 'flex',
                     alignItems: 'center',
                     gap: 'var(--inline-sm)',
-                    outline: 'none',
                 }}
             >
                 <AiIcon name="generate" size={16} />

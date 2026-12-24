@@ -148,6 +148,8 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
   change of lightness alone. A selectable tag given `aria-expanded` is a button
   that opens something, such as `TagGroup`'s `+n`: it publishes the expanded
   state and no `aria-pressed`.
+- **A double press on a × removes one tag.** The second half does nothing on
+  the tag that takes its place.
 - **A link with a × is two tab stops**, link then ×, and pressing the × never
   follows the link.
 - **Saving is announced once.** The spinner is hidden; a status region beside
@@ -156,8 +158,8 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
 - **A × needs a name.** When the label is not text, pass `removeButtonLabel`, or the
   × is named only "Remove" and development warns.
 - **An elevated tag's focus ring has a surface gap.** The gap between the tag
-  (or a link's ×) and the ring is filled in the surface color, so the ring
-  reads on a dark picture.
+  and the ring is filled in the surface color, so the ring reads on a dark
+  picture. A link's × needs none: its ring stays on the tag.
 - **Disabled tags take no focus, and say they are disabled.** They come from
   `disabled` or a disabled field. A selectable tag is a native disabled button, announced as
   disabled. Every other tag is a span, which has no disabled state a screen
@@ -195,7 +197,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Status
 | Rest | Outlined, clear ground, the hue on the border. A person, an agent or a team keeps a gray border; the color is in its avatar. |
 | Hovered, pressed | A link or a selectable tag takes the accent's subtlest and subtlest pressed steps; a link's words underline. On a removable tag only the × reacts. |
 | Selected | The subtler ground with a full-hue border, held under hover and press. |
-| Focused | Shows the focus ring on the tag or on the ×; see Border. |
+| Focused | Shows the focus ring around the tag, or on the edge of the ×; see Border. |
 | Disabled | Disabled ground and words, no ×, no link, no focus; a selected tag keeps a bold edge. |
 
 ### Tokens
