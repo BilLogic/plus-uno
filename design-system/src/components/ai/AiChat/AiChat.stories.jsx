@@ -516,7 +516,8 @@ export const DocsAgent = {
         await press(within(popup()), 'Move to Panel');
         await waitFor(() => expect(panel(), 'the Panel opens').not.toBeNull());
         await expect(Math.round(panel().getBoundingClientRect().right), 'at the right edge').toBe(window.innerWidth);
-        await expect(popup(), 'the popup is gone').toBeNull();
+        // The popup plays its closing animation before it leaves the page.
+        await waitFor(() => expect(popup(), 'the popup is gone').toBeNull());
         await expect(JSON.parse(window.sessionStorage.getItem(DOCS_STORAGE_KEY))).toEqual({ mode: 'panel', open: true });
 
         await press(within(panel()), 'Move to popup');
