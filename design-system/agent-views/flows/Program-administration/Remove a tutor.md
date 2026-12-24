@@ -17,11 +17,11 @@ As a supervisor, I want to remove a tutor from PLUS when they leave so that thei
    - **State:** `Record`
    - **Parts:** none
 
-2. In the confirmation Modal, review which sessions go to fill-ins and click Remove tutor (or Try again if removal fails).
+2. In the confirmation Modal, review which sessions go to fill-ins and click Remove tutor (or Try again if removal fails). Back on the Tutors list, a Flag says who was removed and how many weekly seats go to fill-ins; it has no Undo, because the Modal asked first.
    - **Screen:** Admin/Tutors/Detail
    - **State:** `RemoveTutor`
    - **Parts:** none
 
 ## Done when
 
-Done when the tutor is removed and focus returns to the Tutors list.
+Done when the Removed Flag appears and focus returns to the Tutors list.

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 
 import { Button } from '@/components';
 import { inTestRunner, pressTwice } from '@/storybook-docs/lib/test-viewport.js';
@@ -106,6 +107,11 @@ Review.play = async ({ canvasElement }) => {
     await waitFor(() => expect(canvas.getByText('4 changes')).toBeVisible());
     await userEvent.click(canvas.getByRole('button', { name: 'Keep all' }));
     await waitFor(() => expect(canvas.getByText('0 changes')).toBeVisible());
+    // With every change decided and no field to go to, the note itself holds focus.
+    const note = canvas.getByRole('group', { name: 'Session note, suggested changes' });
+    note.focus({ focusVisible: true });
+    await expectWholeRing(canvasElement, note, 'the tidied note', { radius: 10 });
+    note.blur();
 };
 
 /** Nothing written yet: marked optional, with no Tidy up. */

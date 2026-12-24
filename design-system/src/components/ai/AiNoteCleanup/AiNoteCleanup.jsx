@@ -63,14 +63,15 @@ const AiNoteCleanup = ({
     rows = 2,
     className = '',
 }) => {
-    const [ownValue, setOwnValue] = useState(defaultValue);
+    const [ownValue, setOwnValue] = useState(defaultValue ?? '');
     const [decisions, setDecisions] = useState({});
     const [finished, setFinished] = useState(false);
     const fieldId = useId();
     const rootRef = useRef(null);
     const reviewRef = useRef(null);
     const controlled = value !== undefined;
-    const text = controlled ? value : ownValue;
+    // `null` is an empty value, as it is in every field.
+    const text = controlled ? value ?? '' : ownValue;
 
     // A new review starts with nothing decided: other changes, or the same ones once `status` has left the review.
     // By their words, since a page may write the list where it uses it, a new array each time it draws.

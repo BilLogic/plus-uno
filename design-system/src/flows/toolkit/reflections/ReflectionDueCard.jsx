@@ -1,7 +1,7 @@
-import React, { useId } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Card } from '@/components';
+import { Button, Card, ProgressBar } from '@/components';
 
 export const BANNER = 'banner';
 
@@ -14,45 +14,26 @@ const tabular = { fontVariantNumeric: 'tabular-nums' };
  * ending, of all. A meter, not progress: it measures a share, nothing is
  * loading toward it.
  */
-const OnTimeMeter = ({ written, of }) => {
-    const labelId = useId();
-    const percent = of ? (written / of) * 100 : 0;
-    return (
-        <div style={{ ...column('--stack-sm'), inlineSize: 'var(--width-1500)', maxInlineSize: '100%' }}>
-            <div
-                data-testid="due-banner-meter-label"
-                style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--inline-md)' }}
-            >
-                <span id={labelId} className="body-sm" style={subtle}>Written within 24 hours</span>
-                <span className="body-sm" style={tabular}>{`${written} of ${of}`}</span>
-            </div>
-            <div
-                role="meter"
-                aria-labelledby={labelId}
-                aria-valuemin={0}
-                aria-valuemax={of}
-                aria-valuenow={written}
-                aria-valuetext={`${written} of ${of}`}
-                style={{
-                    blockSize: 'var(--progress-bar-height)',
-                    borderRadius: 'var(--radius-full)',
-                    background: 'var(--ds-background-neutral)',
-                    printColorAdjust: 'exact',
-                    overflow: 'hidden',
-                }}
-            >
-                <div
-                    style={{
-                        blockSize: '100%',
-                        inlineSize: `${percent}%`,
-                        borderRadius: 'var(--radius-full)',
-                        background: 'var(--ds-background-brand-bold)',
-                    }}
-                />
-            </div>
+const OnTimeMeter = ({ written, of }) => (
+    <div style={{ ...column('--stack-sm'), inlineSize: 'var(--width-1500)', maxInlineSize: '100%' }}>
+        <div
+            data-testid="due-banner-meter-label"
+            style={{ display: 'flex', justifyContent: 'space-between', gap: 'var(--inline-md)' }}
+        >
+            <span className="body-sm" style={subtle}>Written within 24 hours</span>
+            <span className="body-sm" style={tabular}>{`${written} of ${of}`}</span>
         </div>
-    );
-};
+        <ProgressBar
+            type="measurement"
+            value={written}
+            min={0}
+            // With no sessions yet the range would be empty, and an empty range draws full.
+            max={of || 1}
+            ariaLabel="Written within 24 hours"
+            getValueLabel={(val) => `${val ?? 0} of ${of}`}
+        />
+    </div>
+);
 
 OnTimeMeter.propTypes = {
     written: PropTypes.number.isRequired,

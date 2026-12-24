@@ -10,6 +10,7 @@ import useFieldId from '../../forms-and-inputs/useFieldId';
 import { FieldBox, FieldFrame } from '@/lib/field';
 import { announceFiles, describeRejection } from '@/lib/files';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled, useOpenUnlessDisabled } from '@/lib/disabled';
 import { changeDetails } from '@/lib/overlay';
 import useWrongFileDrop from '@/lib/useWrongFileDrop';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
@@ -98,7 +99,7 @@ const PromptInput = ({
     isLoading = false,
     onStop,
     placeholder,
-    disabled = false,
+    disabled: disabledProp = false,
     startSlot,
     attachments = NO_ITEMS,
     onAddFiles,
@@ -116,9 +117,14 @@ const PromptInput = ({
     onFocus,
     ...props
 }) => {
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const fieldId = useFieldId(id);
     const controlRef = useRef(null);
     const rootRef = useRef(null);
+    const setRoot = useCallback((node) => {
+        rootRef.current = node;
+        groupRef(node);
+    }, [groupRef]);
     // The event that closed the list, and whether the press now on the Skills button did. Such a press must not open it again.
     const closedBy = useRef(null);
     const pressClosed = useRef(false);
@@ -132,9 +138,10 @@ const PromptInput = ({
     const [controller] = useState(() => createTriggerMenuController());
     const [listOpen, setListOpen] = useState(false);
     const [trigger, setTrigger] = useState(null);
-    const [typed, setTyped] = useState(defaultValue);
+    const [typed, setTyped] = useState(defaultValue ?? '');
     const isControlled = value !== undefined;
-    const text = isControlled ? value : typed;
+    // `null` is an empty value, as it is in every field.
+    const text = isControlled ? value ?? '' : typed;
 
     const [pickedSkill, setPickedSkill] = useState(defaultSkill);
     const isSkillControlled = skillProp !== undefined;
@@ -152,11 +159,12 @@ const PromptInput = ({
         if (attachments.length < seenCount) setRefusal(null);
     }
     // The lists are ui-sdk's trigger menu; open and trigger are mirrored here for the Skills button.
+    const listStays = useOpenUnlessDisabled({ disabled, open: listOpen, onClose: () => setListOpen(false), control: () => controlRef.current });
     const hasLists = (skills.length > 0 || mentions.length > 0) && !disabled;
-    const menuOpen = hasLists && listOpen;
+    const menuOpen = hasLists && listStays;
     const skillsOpen = menuOpen && trigger === '/';
 
-    // With nothing to list, or disabled, the list is gone. It must not come back by itself.
+    // With nothing to list, the list is gone. It must not come back by itself.
     useEffect(() => {
         if (!hasLists) setListOpen(false);
     }, [hasLists]);
@@ -433,11 +441,11 @@ const PromptInput = ({
     );
 
     const rootClass = `plus-prompt-input ${className}`.trim();
-    if (!takesFiles) return <div ref={rootRef} className={rootClass}>{zone}</div>;
+    if (!takesFiles) return <div ref={setRoot} className={rootClass}>{zone}</div>;
 
     return (
         <FileInput
-            ref={rootRef}
+            ref={setRoot}
             className={rootClass}
             value={NO_FILES}
             multiple

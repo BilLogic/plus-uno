@@ -91,6 +91,8 @@ measurement in a known range (`type="measurement"`).
 
 <ComponentExample of={ProgressBarStories.Measurement} title="Measurement" description={<><code>type="measurement"</code> shows a reading in a known range — here 35 of 60 minutes tutored — with <code>getValueLabel</code> formatting the spoken value.</>} />
 
+<ComponentExample of={ProgressBarStories.Segments} title="Segments" description="A bar drawn as equal pieces for a few countable steps, such as modules or lessons." />
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -149,6 +151,9 @@ for a measurement and is ignored. Set `min` and `max` (defaulting to `0` and
 `100`) to match the real scale, and pass `getValueLabel(value, details)` to
 announce the value in words, such as `"35 of 60 minutes"`, instead of a percent.
 
+Set `segments` to divide the bar into equal pieces for a few countable steps,
+such as modules, up to about 8.
+
 ### Appearance guidance
 
 <DocsTable>
@@ -172,6 +177,7 @@ announce the value in words, such as `"35 of 60 minutes"`, instead of a percent.
 - For a compact determinate ring beside a title or a file row, use `ProgressRing`.
 - For the outcome when a task finishes, use `Flag` or `SectionMessage`.
 - For position in a hierarchy rather than progress through a task, use `Breadcrumb`.
+- Rating segments in Feedback and the Range slider are not progress and are drawn by their own parts.
 
 </div>
 

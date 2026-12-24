@@ -98,6 +98,7 @@ export const TabSelection = () => {
     return (
         <div style={stack}>
             <Tabs
+                aria-label="Student"
                 value={active}
                 onValueChange={(key) => {
                     setLog((prev) => [...prev, key]);

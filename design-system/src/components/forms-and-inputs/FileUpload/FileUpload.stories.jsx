@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { relativePath } from '@ui-sdk/react/file-input';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { FileItem, Modal } from '@/components';
 import FileUpload from './FileUpload';
@@ -513,7 +514,7 @@ export const WrongFile = {
         const canvas = within(canvasElement);
         dropOn(container(canvasElement), { files: [new File(['x'], 'roster.numbers')] });
         const message = await canvas.findByText("roster.numbers wasn't added. Choose a .csv file.");
-        await expect(getComputedStyle(message.closest('.plus-file-upload-validation')).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
+        await expect(getComputedStyle(message).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
         await expect(canvas.getByRole('button')).toHaveAttribute('aria-invalid', 'true');
         await expect(container(canvasElement)).not.toHaveAttribute('data-dragging');
     },
@@ -542,6 +543,10 @@ export const ReadOnly = {
         const canvas = within(canvasElement);
         await expect(canvas.queryAllByRole('button')).toHaveLength(0);
         await expect(container(canvasElement)).toHaveClass('plus-file-upload-readonly');
+        container(canvasElement).focus({ focusVisible: true });
+        await expectWholeRing(canvasElement, container(canvasElement), 'the read-only field', { radius: 16 });
+        await waitFor(() => expect(getComputedStyle(container(canvasElement)).boxShadow, 'one ring, not two').toBe('none'));
+        container(canvasElement).blur();
     },
 };
 
@@ -574,7 +579,7 @@ export const Invalid = {
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByRole('button')).toHaveAttribute('aria-invalid', 'true');
         const message = within(canvasElement).getByText('That file is too large. Choose one under 10 MB.');
-        await expect(getComputedStyle(message.closest('.plus-file-upload-validation')).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
+        await expect(getComputedStyle(message).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
     },
 };
 
@@ -593,7 +598,7 @@ export const Valid = {
     ),
     play: async ({ canvasElement }) => {
         const message = within(canvasElement).getByText('File added.');
-        await expect(getComputedStyle(message.closest('.plus-file-upload-validation')).color).toBe(tokenColor(canvasElement, '--ds-text-success'));
+        await expect(getComputedStyle(message).color).toBe(tokenColor(canvasElement, '--ds-text-success'));
     },
 };
 

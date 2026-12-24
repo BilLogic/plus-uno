@@ -47,7 +47,8 @@ const Toggle = ({
     ...props
 }) => (
     <SdkToggle
-        pressed={pressed}
+        // `null` is not pressed; ui-sdk would leave it neither.
+        pressed={pressed === null ? false : pressed}
         defaultPressed={defaultPressed}
         onPressedChange={onPressedChange}
         value={value}

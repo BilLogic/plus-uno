@@ -7,7 +7,7 @@ import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
-import ReportCard, { EMPTY_ANSWERS, questionsLeft, recordingMissing } from './ReportCard.jsx';
+import ReportCard, { EMPTY_ANSWERS, REPORT_ID, questionsLeft, recordingMissing, sentAnswers } from './ReportCard.jsx';
 import ReportSent from './ReportSent.jsx';
 
 /** The screens: the form, then the Report sent Modal over it. */
@@ -36,6 +36,8 @@ export const ReportFlowBody = ({
     initialScreen = 'report',
     initialAnswers,
     onLeave,
+    onSubmit,
+    onDraftChange,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
@@ -64,6 +66,12 @@ export const ReportFlowBody = ({
             return;
         }
         setSent(true);
+        onSubmit?.(sentAnswers(answers));
+    };
+
+    const change = (next) => {
+        setAnswers(next);
+        onDraftChange?.({ screen: 'report', answers: next });
     };
 
     // The switcher lists today's sessions, as the board does, and this session where it falls if it is not among them; this session is selected.
@@ -139,9 +147,10 @@ export const ReportFlowBody = ({
                 </SectionMessage>
             ) : null}
             <ReportCard
+                id={REPORT_ID}
                 session={session}
                 answers={answers}
-                onAnswersChange={setAnswers}
+                onAnswersChange={change}
                 showErrors={tried}
                 showRecordingError={recordingTried}
             />
@@ -158,6 +167,10 @@ ReportFlowBody.propTypes = {
     initialAnswers: PropTypes.object,
     /** Called by every way out: the Sidebar's Back to Reflections, Save and exit, and the Modal's Back to reflections. */
     onLeave: PropTypes.func,
+    /** Called with the answers when Submit sends them, as the confirmation opens. An answer that no longer shows is left out. */
+    onSubmit: PropTypes.func,
+    /** Called with `{ screen, answers }` each time the tutor changes an answer, so a host can keep the draft and hand it back through `initialAnswers`. */
+    onDraftChange: PropTypes.func,
     /** Optional: called with `{ inner }`, the inner Sidebar config, when hosted in an outer Frame (null on leaving). */
     onSidebarChange: PropTypes.func,
     /** Whether the flow renders its own Frame (default false for body). */
@@ -172,8 +185,9 @@ ReportFlowBody.propTypes = {
  * Reflections. Submit with questions left marks each in place under a
  * summary; a complete Submit opens the Report sent Modal.
  *
- * Every answer lives in memory: nothing changes the URL and nothing is kept,
- * so a reload starts over.
+ * Every answer lives in memory, and a host that passes `onDraftChange` keeps
+ * them while the report is closed. Nothing changes the URL, so a reload starts
+ * over.
  */
 const ReportFlow = (props) => (
     <ReportFlowBody {...props} hasOwnFrame={true} />
@@ -188,6 +202,10 @@ ReportFlow.propTypes = {
     initialAnswers: PropTypes.object,
     /** Called by every way out: the Sidebar's Back to Reflections, Save and exit, and the Modal's Back to reflections. */
     onLeave: PropTypes.func,
+    /** Called with the answers when Submit sends them, as the confirmation opens. An answer that no longer shows is left out. */
+    onSubmit: PropTypes.func,
+    /** Called with `{ screen, answers }` each time the tutor changes an answer, so a host can keep the draft and hand it back through `initialAnswers`. */
+    onDraftChange: PropTypes.func,
 };
 
 export default ReportFlow;

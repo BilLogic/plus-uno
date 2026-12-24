@@ -238,7 +238,7 @@ Use `Select` for a form field with six or more options, where typing to filter h
 <tr><td>Rest</td><td>The input fill with a <code>--border-width-default</code> input edge; the placeholder until a value is picked.</td></tr>
 <tr><td>Hovered</td><td>The edge turns <code>--ds-border-focused</code>.</td></tr>
 <tr><td>Pressed</td><td>No step of its own. The hovered edge holds while the pointer is down, and the press opens the list.</td></tr>
-<tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box. No fill changes. While a tag or button inside has keyboard focus, only it shows a ring.</td></tr>
+<tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box. No fill changes. While a tag or button inside has keyboard focus, only it shows a ring, and the ring hugs it.</td></tr>
 <tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and leaves the tab order.</td></tr>
 <tr><td>Invalid</td><td>The edge takes <code>--ds-border-danger</code>, a danger icon (<code>--ds-icon-danger</code>) leads Trailing, and the message takes <code>--ds-text-danger</code>.</td></tr>
 <tr><td>Valid</td><td>With <code>isValid</code>, the edge takes <code>--ds-border-success</code> and <code>successMessage</code> shows under the field.</td></tr>
@@ -255,13 +255,14 @@ Use `Select` for a form field with six or more options, where typing to filter h
 <tbody>
 <tr><td>Box</td><td><code>--ds-background-input</code> fill, <code>--border-width-default</code> edge in <code>--ds-border-input</code>.</td></tr>
 <tr><td>Height</td><td>40: <code>--control-lg</code>. Compact 32: <code>--control-md</code>.</td></tr>
+<tr><td>Height of the list</td><td>Scrolls past 320: <code>--dropdown-menu-max-height</code>. Sooner when the screen has less room.</td></tr>
 <tr><td>Radius</td><td>10: <code>--radius-control-lg</code>. Compact 8: <code>--radius-control-md</code>.</td></tr>
 <tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
 <tr><td>Caret and clear</td><td>Caret <code>--ds-icon-subtle</code> at <code>--icon-sm</code>; field clear icon <code>--icon-sm</code> on a subtle <code>IconButton</code>; footer Clear compact subtle <code>Button</code> in <code>--dropdown-menu-pad</code> under a <code>--ds-border</code> top edge.</td></tr>
 <tr><td>Label and caption</td><td><code>--body-sm</code>; label <code>--ds-text</code>, caption <code>--ds-text-subtle</code>, error <code>--ds-text-danger</code>.</td></tr>
 <tr><td>List</td><td><code>--ds-surface-overlay</code>, <code>--popup-radius</code> and <code>--ds-shadow-overlay</code>. No visible edge.</td></tr>
 <tr><td>Option</td><td><code>--pad-y-md</code> <code>--pad-x-md</code>, <code>--body-default</code>; hovered <code>--ds-background-neutral-subtle-hovered</code>, picked <code>--ds-background-selected</code>.</td></tr>
-<tr><td>Select all mark</td><td><code>--ds-background-input</code> with a <code>--ds-border-input</code> edge and <code>--radius-md</code>; checked <code>--ds-background-selected-bold</code>, <code>--ds-border-selected</code>, <code>--ds-icon-inverse</code>.</td></tr>
+<tr><td>Checkbox or radio in a row, Select all included</td><td>The mark <code>Checkbox</code> or <code>Radio</code> draws, at the same size.</td></tr>
 <tr><td>Search hint</td><td>"Type to search" above a long list: <code>--body-sm</code> in <code>--ds-text-subtle</code>, <code>--pad-x-xs</code> top and bottom, <code>--pad-x-md</code> either side.</td></tr>
 </tbody>
 </DocsTable>
@@ -307,7 +308,7 @@ Mark the field with `invalid` so the message reads as an error; the same words a
 
 ### Pick the mode by the answer.
 
-`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on, except for a required single select.
+`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `onCreate` hears the text of a created option. To turn typed text into a value of another shape, as `TimePicker` reads `1430` as `02:30 PM`, pass `readTyped`. `clearable` defaults to on, except for a required single select.
 
 ### Mark a single pick with a check or a radio.
 
@@ -334,7 +335,7 @@ Pass the parent's `{ value, label }` as `dependsOn` on the child. The child disa
 
 ### Use `commitOnClose` for a filter bar, not a form field.
 
-A form's multi-select should fire `onValueChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel.
+A form's multi-select should fire `onValueChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel. A list closed because the Select is disabled saves nothing.
 
 ### Reach for `loadOptions` once a list is genuinely large or server-backed.
 
@@ -351,6 +352,10 @@ A form's multi-select should fire `onValueChange` on every pick. `commitOnClose`
 ```
 
 While a page is loading, the list shows one "Loading options" row rather than skeleton rows. If the request fails it shows "Couldn't load options" with a Retry button, and Enter in the field retries too. A later page that fails keeps the rows already loaded and puts the same message in the footer. Options fade in one after another, `STAGGER.gap` apart up to a total of `STAGGER.cap`; reduced motion shows them at once.
+
+### Pass `readTyped` when the typed text is the answer.
+
+Typing in a `Select` is a search, so Enter picks the first match and leaving the field drops the text. When people type the answer itself, as in a `TimePicker`, pass `readTyped`: `(text)` returns the option the text means, `{ value }`, or `{ error }` with the message to show. Enter and leaving the field then pick that option. A row that was clicked, or reached with the arrow keys, still wins. Text with an `error` stays in the field with the message under it until the person types again or picks. A value that is not in `options` is yours to add: `onCreate` is not called. `readTyped` is for a single value, so `multiple` ignores it.
 
 ### Turn typing off for a short set of choices.
 
@@ -403,12 +408,13 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 - **Keyboard parity with a native select.** Arrow keys, Enter and Escape
   open, move through and close the list (Escape puts the picked text back, and
   Tab closes the list and moves on); Backspace removes the last Tag in a
-  multi-select with an empty filter; Delete clears the field when
+  multi-select with an empty filter, one for each press; Delete clears the field when
   `clearable`.
 - **Tags have their own keys.** In a multi-select you type in, Left from an
   empty input moves to the last Tag, and Left and Right move between the Tags
   and the input. Delete or Backspace removes the focused Tag and moves focus to
-  its neighbor. Pressing a Tag's × puts focus back in the field.
+  its neighbor. Pressing a Tag's × puts focus back in the field, and
+  a double press on it removes one Tag.
 - **Pressing the label focuses the field** and leaves the list closed.
 - **A form reset** puts back `defaultValue`. A parent that passes `value` answers a reset itself.
 - **`required` holds the form to a pick.** The combobox sets `aria-required`, and an empty required `Select` (a multi-select needs at least one pick) fails the form's own check: submit is blocked, focus returns to the field and it draws itself invalid until something is picked.

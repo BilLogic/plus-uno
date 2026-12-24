@@ -7,6 +7,7 @@ import { keys, type } from '@/lib/trustedInput';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 /**
@@ -532,6 +533,8 @@ ListShrinksThenPressed.play = async ({ canvasElement }) => {
     const p = changingParts(canvasElement);
     for (const pressOn of [pressAt, tapAt]) {
         await p.openAndChange('@', 2);
+        // Each round's option is a new control on the same spot, which the one-press guard would read as a double press.
+        await newPress();
         await pressOn(...middleOf(p.option('Person 1')));
         await waitFor(() => expect(p.field).toHaveValue('@Person 1 '));
     }

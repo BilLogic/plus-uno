@@ -11,6 +11,7 @@ import {
     PANEL_STORAGE_KEY,
 } from '@/components';
 import { inTestRunner, pressKey, pressTwice, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { stubReducedMotionQuery } from '@/storybook-docs/lib/reduced-motion.js';
 import { slotContent } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import DocsAiAgent from '@/storybook-docs/chrome/DocsAiAgent';
@@ -695,6 +696,7 @@ export const TryAgainPressedTwice = {
         let asked = 1;
         for (const how of ['mouse', 'tap', 'key', 'space']) {
             await waitFor(() => expect(p.again()).not.toBeNull());
+            await newPress();
             const button = p.again();
             const box = button.getBoundingClientRect();
             if (how === 'key' || how === 'space') button.focus();

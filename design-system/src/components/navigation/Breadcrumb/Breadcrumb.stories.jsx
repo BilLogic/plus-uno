@@ -1,9 +1,11 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { decorationUnder, expectInk } from '@/storybook-docs/lib/navigation-states.js';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
+import { Button, PageHeader } from '@/components';
 import Breadcrumb from './Breadcrumb';
 import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
@@ -173,6 +175,9 @@ export const Focused = {
     play: async ({ canvasElement }) => {
         const { ancestor } = trailOf(canvasElement);
         await expectFocusRing(canvasElement, ancestor, 'ancestor link');
+        ancestor.focus({ focusVisible: true });
+        await expectWholeRing(canvasElement, ancestor, 'an ancestor link', { radius: 4 });
+        ancestor.blur();
     },
 };
 
@@ -200,6 +205,62 @@ export const Overflow = {
         const last = canvas.getByRole('link', { name: LONG_TOPIC });
         await expect(last.scrollWidth).toBeGreaterThan(last.clientWidth);
         await expectFullTextReachable(canvasElement, last, LONG_TOPIC);
+    },
+};
+
+const wholeText = (link) => link.scrollWidth <= link.clientWidth;
+
+/** One level: the parent reads in full, and may take the whole row; one longer than the row ends in an ellipsis inside it. */
+export const OneLevel = {
+    render: () => (
+        <div style={breadcrumbCol}>
+            <div data-testid="short" style={{ maxWidth: '327px' /* demo frame: a phone's page, inside its padding */ }}>
+                <PageHeader title="Maya Rodriguez" breadcrumbs={<Breadcrumb items={[{ text: 'Students', href: '#' }]} />} />
+            </div>
+            <div data-testid="long" style={{ display: 'flex', maxWidth: '327px' /* demo frame */ }}>
+                <Breadcrumb label="Breadcrumb, long parent" items={[{ text: LONG_TOPIC, href: '#' }]} />
+            </div>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(wholeText(canvas.getByRole('link', { name: 'Students' })), '"Students" reads in full').toBe(true);
+        const row = canvas.getByTestId('long').getBoundingClientRect();
+        const long = canvas.getByRole('link', { name: LONG_TOPIC });
+        await expect(wholeText(long), 'a level longer than the row is clipped').toBe(false);
+        await expect(Math.round(long.getBoundingClientRect().width), 'only once it fills the row').toBe(Math.round(row.width));
+        await expectFullTextReachable(canvasElement, long, LONG_TOPIC);
+    },
+};
+
+/** Test: on a phone a trail beside a button, or above a title and its actions, gives way before them. */
+export const GivesWay = {
+    name: 'Test: The trail gives way to what sits beside it',
+    tags: ['!dev'],
+    render: () => (
+        <div style={{ ...breadcrumbCol, width: '327px' /* demo frame */ }}>
+            <div data-testid="row" style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                <Breadcrumb label="Breadcrumb, beside a button" items={DEEP_TRAIL.slice(2)} />
+                <Button text="Chat" />
+            </div>
+            <PageHeader data-testid="header" title="Maya" breadcrumbs={<Breadcrumb items={DEEP_TRAIL.slice(2)} />} actions={<Button text="Schedule" />} />
+            <div data-testid="column" style={{ display: 'flex', flexDirection: 'column', height: '120px' /* demo frame, taller than its content */ }}>
+                <Breadcrumb label="Breadcrumb, in a column" items={DEEP_TRAIL.slice(0, 1)} />
+                <span>Below</span>
+            </div>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        for (const id of ['row', 'header']) {
+            const box = canvas.getByTestId(id);
+            const button = within(box).getAllByRole('button').at(-1);
+            await expect(button.scrollWidth, `${id}: the button keeps its room`).toBeLessThanOrEqual(button.offsetWidth);
+            await expectInsideWell(button, box);
+            await expectInsideWell(within(box).getByRole('navigation'), box);
+        }
+        const column = canvas.getByTestId('column');
+        await expect(Math.round(within(column).getByRole('navigation').getBoundingClientRect().height), 'in a column the trail stays one row tall').toBe(32);
     },
 };
 

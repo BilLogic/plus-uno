@@ -39,7 +39,7 @@ const ROLES = {
   frameSunken: ['--ds-surface-sunken', 'Frame.scss'],
   frameDivider: ['--ds-border', 'Frame.scss'],
   // Sidebar
-  sidebarOverlaySurface: ['--ds-surface-material-overlay', 'Frame.scss'],
+  sidebarOverlaySurface: ['--ds-surface-overlay', 'Frame.scss'],
   sidebarOverlayShadow: ['--ds-shadow-overlay', 'Frame.scss'],
   sidebarSelected: ['--ds-background-selected', 'Sidebar.scss'],
   sidebarIcon: ['--ds-icon-subtle', 'Sidebar.scss'],
@@ -58,15 +58,15 @@ const ROLES = {
   panelEdge: ['--ds-border', 'Panel.scss'],
   // A floating Panel (peek or overlay) takes Frame's overlay shadow; a docked one has none.
   panelFloatingShadow: ['--ds-shadow-overlay', 'Frame.scss'],
-  modalSurface: ['--ds-surface-material-overlay', 'Dialog.scss'],
+  modalSurface: ['--ds-surface-overlay', 'Dialog.scss'],
   modalShadow: ['--ds-shadow-blocking', '_components.scss'],
   modalDivider: ['--ds-border', 'Dialog.scss'],
   blanket: ['--ds-blanket', 'Modal.scss'],
-  // Material: the overlay fill is `modalSurface`/`sidebarOverlaySurface`; media and control have no
-  // component yet, so they are drawn from the token alone.
+  // Material: the overlay fill is a subtle Tag's; media and control have no component yet, so they
+  // are drawn from the token alone.
   materialMedia: ['--ds-surface-material-media', null],
   materialControl: ['--ds-surface-material-control', null],
-  materialOverlay: ['--ds-surface-material-overlay', 'Dialog.scss'],
+  materialOverlay: ['--ds-surface-material-overlay', '_colored-material.scss'],
   materialEdge: ['--ds-border-material', 'Dialog.scss'],
   // Placeholder text: the Skeleton component's own bar
   placeholderText: ['--ds-skeleton', 'Skeleton.scss'],

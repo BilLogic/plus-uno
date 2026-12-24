@@ -645,7 +645,7 @@ AiChat.propTypes = {
     emptyText: PropTypes.string,
     /** Overrides the Panel landmark's name; defaults to `title`. */
     panelLabel: PropTypes.string,
-    /** What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, announcement, onClick }`. While chat is over the page, as a popup or full screen, a button named `text` ends the conversation. It closes chat, then calls `onClick`. `announcement` is read out each time the button comes, such as when chat opens, but not when its number changes. Until it is null an agent can't open, move or close chat. */
+    /** What waits for the person on the page, such as a notice: `{ text, announcement, onClick }`. While chat is over the page, as a popup or full screen, a button named `text` ends the conversation. It closes chat, then calls `onClick`. `announcement` is read out each time the button comes, such as when chat opens, but not when its number changes. Until it is null an agent can't open, move or close chat. */
     pageNotice: PropTypes.shape({
         text: PropTypes.string.isRequired,
         announcement: PropTypes.string.isRequired,

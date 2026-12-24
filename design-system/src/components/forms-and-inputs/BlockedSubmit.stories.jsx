@@ -13,6 +13,7 @@ import { SUBMITTED_REFLECTION_ANSWERS } from '@/flows/toolkit/reflection/Reflect
 import ReportFlow from '@/flows/toolkit/report/ReportFlow.jsx';
 import NoShowFlow from '@/flows/toolkit/no-show/NoShowFlow.jsx';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { inTestRunner, pressKey, readFocused, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -163,6 +164,7 @@ const expectSeen = async (el, what) => {
 };
 
 const press = async (button, key = 'Enter') => {
+    await newPress();
     button.focus({ preventScroll: true });
     await pressKey(key);
 };
@@ -433,7 +435,8 @@ export const TwoCopies = {
             const [tried, setTried] = useState(false);
             return (
                 <section ref={form} aria-label={name} style={{ ...stack, padding: 'var(--page-pad)' }}>
-                    <TextField id="same-id" label="Reason" invalid={tried} errorMessage={tried ? MESSAGE : undefined} />
+                    {/* With one id on both, each label names the first field, so the second needs a name of its own. */}
+                    <TextField id="same-id" label="Reason" aria-label="Reason" invalid={tried} errorMessage={tried ? MESSAGE : undefined} />
                     <Button text={`Send ${name}`} onClick={() => { setTried(true); showFirstField(); }} />
                 </section>
             );

@@ -164,7 +164,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
         ]);
         // Biggest value ('Re-engaged', 650) gets the darkest tone (--chart-blue-boldest).
         expect(tonedOptions.series[0].data[1].color).toBe('var(--chart-blue-boldest)');
-        expect(tonedOptions.series[0].data[2].color).toBe('var(--ds-background-accent-blue-subtler)');
+        expect(tonedOptions.series[0].data[2].color).toBe('var(--ds-background-accent-blue-subtle)');
     });
 
     it('NetworkGraph uses --chart-brand for its single series and drops tooltip-style override on dataLabels', () => {
@@ -185,7 +185,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
         expect(options.tooltip.pointFormat).toBe('{point.name}');
     });
 
-    it('OrganizationChart uses --ds-text-inverse on level 0, --ds-border-bold on links, and inherits outside: true from chartTheme.tooltip', () => {
+    it('OrganizationChart leaves the ink of its names to the chart base, uses --ds-border-bold on links, and inherits outside: true from chartTheme.tooltip', () => {
         render(
             React.createElement(OrganizationChart, {
                 data: [
@@ -197,7 +197,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
 
         const options = capturedOptions.at(-1);
         expect(options.chart.type).toBe('organization');
-        expect(options.series[0].levels[0].dataLabels.color).toBe('var(--ds-text-inverse)');
+        expect(options.series[0].levels.every((level) => level.dataLabels === undefined)).toBe(true);
         expect(options.series[0].link.color).toBe('var(--ds-border-bold)');
         expect(options.tooltip.outside).toBe(true);
         expect(options.tooltip.nodeFormat).toBe('{point.name}');

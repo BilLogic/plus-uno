@@ -56,6 +56,7 @@ export const ANATOMY = [
 
 export const RULES = [
     'One Modal, 8 columns wide: See all notes turns it into All notes, and Back returns; it never opens a second Modal.',
+    'One press on Notes and goals only opens it: the second half of a double press doesn’t close it, and Enter held down types nothing in the note.',
     'Tutors and supervisors see tips and notes; the info button beside Tips says so.',
     'Tips are an AI summary of every tutor’s notes, grouped Try, Watch and Avoid. Confidence is High at 3 or more tutors and 5 or more sessions, Medium at 2 and 3, Low below.',
     'Today’s note saves 800 ms after typing stops, and "Saved" shows for 2 seconds. A failed save keeps the text and offers Try again; a note over 500 characters does not save until shortened.',
@@ -63,6 +64,7 @@ export const RULES = [
     'Your past notes shows only the tutor’s own earlier notes, newest first, and blank ones do not count. It opens to the latest 3, and Show all opens the rest in place.',
     'Goals shows Effort and Progress, each with this week’s goal and a bullet chart of the weeks so far (the same history as a table for screen readers), and, for a student prompted for one, the strategy or "No strategy set yet". Before the first goal check-in it shows its empty state.',
     'Start goal check-in, or Edit goals once the student is Checked, switches this Modal to the goal check-in (its own Part).',
+    'While the goal check-in is open the Blanket is opaque and covers the page, because the tutor shares that view with the student. It comes with the check-in’s first step and goes with the check-in. Every other view keeps the usual Blanket.',
 ];
 
 const DEFAULT_PROPS = {

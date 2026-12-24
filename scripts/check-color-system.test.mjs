@@ -21,7 +21,7 @@ function fixture(edit = () => {}) {
 }
 
 test('the green line says what was checked', () => {
-  assert.match(summary(), /2 plans x 562 tokens x 4 modes/);
+  assert.match(summary(), /2 plans x 564 tokens x 4 modes/);
 });
 
 test('a plan whose body text loses contrast fails, naming the check, plan and mode', () => {
