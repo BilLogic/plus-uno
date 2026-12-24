@@ -99,8 +99,16 @@ const dismiss = (how) => story(how, session({ outcomes: ROSTER_OUTCOMES }), asyn
     const [first] = await page().findAllByRole('button', { name: 'Dismiss' });
     // The messages are still moving into place when the button appears: press once nothing is moving.
     await waitFor(() => expect(document.getAnimations().filter((a) => a.playState === 'running'), 'the messages have arrived').toHaveLength(0), { timeout: 5000 });
+    // On a busy runner the browser can drop a press sent before the page has drawn: nothing at all reaches it.
+    // Only then is the press sent again, and a failure says what did arrive.
+    const seen = [];
+    const note = (event) => seen.push(`${event.type}:${event.target.closest?.('button')?.textContent.trim() || event.target.tagName}`);
+    const types = ['pointerdown', 'click'];
+    types.forEach((type) => window.addEventListener(type, note, true));
     await twice(how, first);
-    expect(page().getAllByRole('button', { name: 'Dismiss' }), 'the other decision is still there to read').toHaveLength(ROSTER_OUTCOMES.length - 1);
+    if (seen.length === 0) await twice(how, first);
+    types.forEach((type) => window.removeEventListener(type, note, true));
+    expect(page().getAllByRole('button', { name: 'Dismiss' }), `the other decision is still there to read (the page got: ${seen.join(', ') || 'nothing'})`).toHaveLength(ROSTER_OUTCOMES.length - 1);
 });
 export const DismissByMouse = dismiss('mouse');
 export const DismissByTouch = dismiss('tap');
