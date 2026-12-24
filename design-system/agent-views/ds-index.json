@@ -57374,7 +57374,7 @@
 					"   - **State:** `StudentPopupNoteEmpty`\n",
 					"   - **Parts:** Student modal\n",
 					"\n",
-					"3. Type your note about the student during the session; the \"Notes save as you type\" caption gives way as you type.\n",
+					"3. Type your note about the student during the session; the \"Notes save as you type\" caption stays until \"Saved\" takes its place.\n",
 					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `StudentPopupTyping`\n",
 					"   - **Parts:** Student modal\n",
