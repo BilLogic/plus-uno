@@ -117,7 +117,7 @@ const DropdownMenu = ({
                             <span>Loading options</span>
                         </div>
                     ) : (
-                        <MenuGroup spacing={spacing} maxHeight={maxHeight} minWidth={minWidth}>
+                        <MenuGroup spacing={spacing} maxHeight={maxHeight && `min(${maxHeight}, var(--plus-dropdown-menu-room))`} minWidth={minWidth}>
                             {children}
                         </MenuGroup>
                     )}

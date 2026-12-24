@@ -513,7 +513,7 @@ export const WrongFile = {
         const canvas = within(canvasElement);
         dropOn(container(canvasElement), { files: [new File(['x'], 'roster.numbers')] });
         const message = await canvas.findByText("roster.numbers wasn't added. Choose a .csv file.");
-        await expect(getComputedStyle(message.closest('.plus-file-upload-validation')).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
+        await expect(getComputedStyle(message).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
         await expect(canvas.getByRole('button')).toHaveAttribute('aria-invalid', 'true');
         await expect(container(canvasElement)).not.toHaveAttribute('data-dragging');
     },
@@ -574,7 +574,7 @@ export const Invalid = {
     play: async ({ canvasElement }) => {
         await expect(within(canvasElement).getByRole('button')).toHaveAttribute('aria-invalid', 'true');
         const message = within(canvasElement).getByText('That file is too large. Choose one under 10 MB.');
-        await expect(getComputedStyle(message.closest('.plus-file-upload-validation')).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
+        await expect(getComputedStyle(message).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
     },
 };
 
@@ -593,7 +593,7 @@ export const Valid = {
     ),
     play: async ({ canvasElement }) => {
         const message = within(canvasElement).getByText('File added.');
-        await expect(getComputedStyle(message.closest('.plus-file-upload-validation')).color).toBe(tokenColor(canvasElement, '--ds-text-success'));
+        await expect(getComputedStyle(message).color).toBe(tokenColor(canvasElement, '--ds-text-success'));
     },
 };
 

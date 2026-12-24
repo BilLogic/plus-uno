@@ -137,7 +137,8 @@ No blank line is drawn under the last row, and past its maximum height the field
 - **The tags are a named list.** `TagGroup` is a list named "Selected:" and the
   label, and each × is named `Remove <tag>`.
 - **Removing a tag keeps focus in the field.** After a key, focus goes to the
-  tag beside it. After a pointer press on a ×, it goes to the entry.
+  tag beside it. After a pointer press on a ×, it goes to the entry. A double press
+  removes one tag.
 - **Changes are announced.** Adding or removing a tag says so once, through
   ui-sdk's announcer, such as "Music added".
 - **Invalid is announced.** The message under the field has `role="alert"`,
@@ -279,7 +280,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/popover`, `react/primitive`, `react/select`. Composes: `Icon`, `IconButton`, `Tag`, `TagGroup`, `TextField`.
+ui-sdk: `core`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/popover`, `react/primitive`, `react/scroll-area`, `react/select`. Composes: `Icon`, `IconButton`, `Tag`, `TagGroup`, `TextField`.
 Agent layer `tag-input`: state `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`; actions `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, `moveOption`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onAdd`, `onCreate`, `onRemove`, `onValueChange`, `onRename`, `onDelete`, `onColorChange`, `onReorder`.

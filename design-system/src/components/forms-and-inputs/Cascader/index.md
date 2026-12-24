@@ -167,7 +167,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/label`, `react/listbox`, `react/popover`. Composes: `Icon`.
+ui-sdk: `core`, `react/field`, `react/label`, `react/listbox`, `react/popover`, `react/scroll-area`. Composes: `Icon`.
 Agent layer `cascader`.
 States: `disabled`, `required`, `invalid`.
 Events: `onValueChange`.

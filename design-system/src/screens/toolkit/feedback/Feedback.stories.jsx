@@ -1,4 +1,5 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 import FeedbackPage from '@/flows/toolkit/feedback/FeedbackPage.jsx';
 
@@ -284,5 +285,131 @@ export const SkeletonRowsAsWideAsList = {
                 await expect(skeleton.style.getPropertyValue('--plus-skeleton-width')).toBe('100%');
             }
         }
+    },
+};
+
+/** Picks a period from the page header, and waits for its streak. */
+const pickPeriod = async (canvasElement, period, streak) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: /^Period: / }));
+    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole('option', { name: period }));
+    const heading = period === 'Nov 2 to 13'
+        ? `You have ${streak} on-time reflections in a row`
+        : `You ended with ${streak} on-time reflections in a row`;
+    await expect(await canvas.findByRole('heading', { level: 2, name: heading })).toBeInTheDocument();
+};
+const lookAtAnotherPeriod = async (canvasElement) => {
+    await pickPeriod(canvasElement, 'Oct 19 to 30', 4);
+    await pickPeriod(canvasElement, 'Nov 2 to 13', 6);
+};
+const press = async (canvas, name, isOpen) => {
+    const row = canvas.getByRole('button', { name });
+    await userEvent.click(row);
+    await waitFor(() => expect(row).toHaveAttribute('aria-expanded', String(isOpen)));
+    await expect(row, 'focus stays on the row that was pressed').toHaveFocus();
+};
+
+/** A sent reply and a half-written one stay when the item folds and when the tutor looks at another period. */
+export const KeepsReplies = {
+    name: 'Test: replies stay when an item folds or the period changes',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const field = () => canvas.findByRole('textbox', { name: 'Reply to Sam R.' });
+        const thread = () => canvas.getAllByRole('article').map((note) => note.textContent);
+        args.onReply.mockClear();
+        await canvas.findByRole('heading', { level: 1, name: 'Feedback' });
+        await press(canvas, FIRST_STEP, true);
+        await userEvent.click(canvas.getByRole('button', { name: 'Reply' }));
+        await userEvent.type(await field(), 'I will try it on Thursday.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Send reply' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Reply' }));
+        await userEvent.type(await field(), 'Kiera asked');
+
+        const written = await field();
+        await press(canvas, FIRST_STEP, false);
+        await waitFor(() => expect(written, 'the folded item has left the page').not.toBeInTheDocument());
+        await press(canvas, FIRST_STEP, true);
+        await expect(await field()).toHaveValue('Kiera asked');
+        await expect(thread()[1]).toContain('I will try it on Thursday.');
+
+        await lookAtAnotherPeriod(canvasElement);
+        await expect(canvas.getByRole('button', { name: FIRST_STEP }), 'a period opens with its items folded').toHaveAttribute('aria-expanded', 'false');
+        await press(canvas, FIRST_STEP, true);
+        await expect(thread()).toHaveLength(2);
+        await userEvent.type(await field(), ' for help first.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Send reply' }));
+        await expect(thread()[2]).toContain('Kiera asked for help first.');
+        await expect(args.onReply).toHaveBeenCalledTimes(2);
+
+        await userEvent.click(await canvas.findByRole('button', { name: 'Reply' }));
+        await userEvent.type(await field(), 'Never mind');
+        await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
+        await press(canvas, FIRST_STEP, false);
+        await press(canvas, FIRST_STEP, true);
+        await expect(canvas.queryByRole('textbox'), 'Cancel is the one press that drops a reply').toBeNull();
+    },
+};
+
+/** A rating and its half-written comment stay, and a rating sent once is not asked for again. */
+export const KeepsRatings = {
+    name: 'Test: a rating stays when an item folds or the period changes',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const comment = () => canvas.findByRole('textbox', { name: /^What would have helped\?/ });
+        args.onRate.mockClear();
+        await canvas.findByRole('heading', { level: 1, name: 'Feedback' });
+        await press(canvas, SELF_TALK, true);
+        await userEvent.click(canvas.getByRole('button', { name: 'Not helpful' }));
+        await userEvent.type(await comment(), 'Show me');
+
+        // Another item opens, which folds this one.
+        const written = await comment();
+        await press(canvas, FIRST_STEP, true);
+        await waitFor(() => expect(written, 'the folded item has left the page').not.toBeInTheDocument());
+        await press(canvas, SELF_TALK, true);
+        await expect(await comment()).toHaveValue('Show me');
+        await lookAtAnotherPeriod(canvasElement);
+        await press(canvas, SELF_TALK, true);
+        await expect(canvas.getByRole('button', { name: 'Not helpful' })).toHaveAttribute('aria-pressed', 'true');
+        await userEvent.type(await comment(), ' the words.');
+        await expect(args.onRate, 'nothing is rated before Send').not.toHaveBeenCalled();
+        await userEvent.dblClick(canvas.getByRole('button', { name: 'Send' }));
+        await expect(args.onRate).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'self-talk' }), { rating: 'not-helpful', comment: 'Show me the words.' });
+
+        await lookAtAnotherPeriod(canvasElement);
+        await expect(canvas.getByRole('button', { name: /^Period: / }), 'focus stays on the select').toHaveFocus();
+        await expect(canvas.getByRole('button', { name: SELF_TALK })).toHaveTextContent('Rated Not helpful');
+        await press(canvas, SELF_TALK, true);
+        await expect(canvas.queryByRole('group', { name: 'Rate this item' })).toBeNull();
+        await expect(args.onRate).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** At 375 wide, the streak heading wraps and is whole on screen while Frame keeps the content min-width. */
+export const StreakHeadingWholeAt375 = {
+    name: 'Test: streak heading is whole at 375',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(375, 812, async () => {
+            const canvas = within(canvasElement);
+            await waitFor(() => {
+                const surface = canvasElement.querySelector('.plus-frame__surface');
+                expect(surface?.getBoundingClientRect().left).toBeLessThanOrEqual(24);
+            }, { timeout: 3000 });
+
+            const heading = await canvas.findByRole('heading', { level: 2, name: 'You have 6 on-time reflections in a row' });
+
+            // The content container in Frame forces min-width: var(--content-min-width) (720px)
+            const content = canvasElement.querySelector('.plus-frame__content');
+            await expect(content.scrollWidth).toBeGreaterThanOrEqual(720);
+
+            // The heading wraps so it is whole on screen within the 375 viewport
+            const headingRect = heading.getBoundingClientRect();
+            await expect(headingRect.right).toBeLessThanOrEqual(375);
+            await expect(headingRect.height).toBeGreaterThan(28);
+        });
     },
 };

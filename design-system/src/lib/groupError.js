@@ -1,5 +1,5 @@
-/** An error message a field draws: a group's, or one field's own. */
-export const ERROR = '.plus-fieldset-error, .plus-field-caption__message--invalid';
+/** A message a control reads as it takes focus: a group's error, one field's own, or one a page draws itself, marked `data-group-message`. */
+export const ERROR = '.plus-fieldset-error, .plus-field-caption__message--invalid, [data-group-message]';
 
 const ATTRIBUTE = 'aria-describedby';
 const idsOf = (el) => (el.getAttribute(ATTRIBUTE) ?? '').split(/\s+/).filter(Boolean);

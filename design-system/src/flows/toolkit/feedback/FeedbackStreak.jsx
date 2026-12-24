@@ -58,7 +58,16 @@ const streakHeadline = (count, isEarlier) => {
 const FeedbackStreak = ({ count, sessions, triedTip, isEarlier = false }) => {
     const onTime = sessions.filter(Boolean).length;
     return (
-        <section aria-label="This period" data-testid="feedback-streak" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+        <section
+            aria-label="This period"
+            data-testid="feedback-streak"
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 'var(--stack-md)',
+                maxInlineSize: 'calc(100vw - var(--page-pad) * 2)',
+            }}
+        >
             <Icon name="fire" iconStyle="solid" size={16} style={{ color: 'var(--ds-icon-accent-orange)' }} />
             <Heading size="lg" as="h2">{streakHeadline(count, isEarlier)}</Heading>
             <span role="img" aria-label={`${onTime} of ${sessions.length} sessions had a reflection on time`} style={{ display: 'flex', gap: 'var(--inline-sm)', alignSelf: 'flex-start' }}>

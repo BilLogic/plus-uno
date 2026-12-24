@@ -127,7 +127,7 @@ export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
         },
         {
             number: 2,
-            text: 'Work partway through the reflection (with Save and exit in the footer or the Sidebar back arrow to Reflections available at any step) and pick back up on Students.',
+            text: 'Work partway through the reflection, then leave with Save and exit in the footer or the Sidebar back arrow to Reflections. Open the same row again: it is on the step you had reached, with your answers.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'StudentsFromReflection',
             parts: ['Student questions section'],
@@ -141,7 +141,7 @@ export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
         },
     ],
     doneWhen: 'Done when the tutor returns to the saved reflection, clicks Submit, and sees the Reflection submitted modal with Back to reflections.',
-    walk: { screen: 'Toolkit/Reflections/Overview', state: 'JourneyWrite' },
+    walk: { screen: 'Toolkit/Reflections/Overview', state: 'KeepsReflections' },
 };
 
 export const UPLOAD_MY_SESSION_RECORDING = {
@@ -488,7 +488,7 @@ export const RATE_AN_AI_FEEDBACK_ITEM = {
     steps: [
         {
             number: 1,
-            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag and the Sidebar Feedback count goes down.',
+            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag and the Sidebar Feedback count goes down. A rating or comment you have not sent stays if you fold the item or look at another period.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'Current',
             parts: ['Feedback item'],
@@ -518,7 +518,7 @@ export const REPLY_TO_MY_SUPERVISOR_S_FEEDBACK = {
         },
         {
             number: 2,
-            text: 'Read the supervisor\'s note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note.',
+            text: 'Read the supervisor\'s note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note. A reply you have not sent stays if you fold the item or look at another period.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'NoRecordings',
             parts: ['Feedback item'],
@@ -668,7 +668,7 @@ export const TAKE_A_LESSON = {
         },
         {
             number: 2,
-            text: 'Read the section\'s reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.',
+            text: 'Read the section\'s reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). Next, chosen before there is an answer, goes to the answer and says there what is missing. In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.',
             screen: 'Training/Lessons/Detail',
             state: 'Lesson',
             parts: [],
@@ -682,14 +682,14 @@ export const TAKE_A_LESSON = {
         },
         {
             number: 4,
-            text: 'When AI feedback arrives (What you did well, Try next time, and For example), pick a rating to unlock Next.',
+            text: 'When AI feedback arrives (What you did well, Try next time, and For example), pick a rating. Next, chosen before that, goes to the rating and asks for it there.',
             screen: 'Training/Lessons/Detail',
             state: 'FeedbackToRate',
             parts: [],
         },
         {
             number: 5,
-            text: 'Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed.',
+            text: 'Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on.',
             screen: 'Training/Lessons/Detail',
             state: 'RatingSubmitted',
             parts: [],
@@ -885,7 +885,7 @@ export const REVIEW_FLAGGED_RECORDINGS = {
         },
         {
             number: 2,
-            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. The full recording review screen is not built yet.',
+            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. If another supervisor decides the open recording first, the Panel says so and leads back to the list. The full recording review screen is not built yet.',
             screen: 'Admin/Coaching/Overview',
             state: 'RecordingOpen',
             parts: ['Flags table'],

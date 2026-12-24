@@ -123,7 +123,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Gap between scope and field | `--inline-sm`. |
 | Width open | `--field-width-md`. |
 | Collapsed width and height | `--control-md`. |
-| Panel maximum height | `--dropdown-menu-max-height`. |
+| Panel maximum height | `--dropdown-menu-max-height`, or the room it has when that is less. |
 
 ## Content guidelines
 
@@ -182,7 +182,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/autocomplete`, `react/field`, `react/input`, `react/label`. Composes: `Icon`, `IconButton`, `Select`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/autocomplete`, `react/field`, `react/input`, `react/label`, `react/scroll-area`. Composes: `Icon`, `IconButton`, `Select`.
 Agent layer `search-panel`: state `open`, `rows`; actions `choose`.
 States: `isLoading`, `defaultOpen`, `disabled`.
 Events: `onValueChange`, `onResults`, `onSearch`, `onSelect`, `onScopeChange`.
