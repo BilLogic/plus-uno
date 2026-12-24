@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import {
-    Avatar, AvatarGroup, DatePicker, RichTextEditor, Select, Tag, TagGroup, TimePicker, TreeSelect,
+    Avatar, AvatarGroup, Button, DatePicker, RichTextEditor, Select, Tag, TagGroup, TimePicker, TreeSelect,
 } from '@/components';
 
 /**
@@ -56,7 +56,7 @@ export const ResetGoesBack = {
             <DatePicker aria-label="Date" today="2026-10-21" defaultValue="2026-10-21" />
             <TimePicker aria-label="Start" defaultValue="14:30" />
             <RichTextEditor label="Notes" defaultValue="start" />
-            <button type="reset">Reset</button>
+            <Button type="reset" text="Reset" />
         </form>
     ),
     play: async ({ canvasElement }) => {
