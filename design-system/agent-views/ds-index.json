@@ -69668,7 +69668,7 @@
 					"   - **State:** `Record`\n",
 					"   - **Parts:** none\n",
 					"\n",
-					"2. Update the profile fields and click Save and update.\n",
+					"2. Update the profile fields and click Save and update. A blank name, or a bad or taken email, stops the save; anything typed while it saves stays in the open form.\n",
 					"   - **Screen:** Admin/Tutors/Detail\n",
 					"   - **State:** `EditProfile`\n",
 					"   - **Parts:** none\n",
