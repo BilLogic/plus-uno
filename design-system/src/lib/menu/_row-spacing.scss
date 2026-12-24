@@ -30,6 +30,7 @@
     padding-block: var(--pad-y-#{$step});
 
     &:has(.plus-option-row-description, .plus-menu-item-description) {
+        align-items: flex-start;
         height: auto;
     }
 }

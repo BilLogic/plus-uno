@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { compileString } from 'sass';
+import { compile, compileString } from 'sass';
 import { fileURLToPath } from 'node:url';
 
 const loadPaths = [fileURLToPath(new URL('.', import.meta.url))];
@@ -14,6 +14,7 @@ describe('row spacing interface', () => {
         expect(css).toContain(`min-height: var(--control-${step})`);
         expect(css).toContain(`padding-block: var(--pad-y-${step})`);
         expect(css).toContain('height: auto');
+        expect(css).toContain('align-items: flex-start');
         expect(css).toContain(':has(.plus-option-row-description, .plus-menu-item-description)');
         expect(css).not.toMatch(/(?:^|[;{])\s*(?:max-height|padding-inline):/);
     });
@@ -23,6 +24,12 @@ describe('row spacing interface', () => {
         expect(css).toContain('padding-inline: var(--pad-x-md)');
         expect(css).toContain('border-radius: var(--radius-control-md)');
         expect(css).toContain('font: var(--body-default)');
+    });
+    it('lines up leading controls with the first line in OptionRow with description', () => {
+        const optionRowCss = compile(fileURLToPath(new URL('OptionRow.scss', import.meta.url)), {
+            loadPaths: [fileURLToPath(new URL('../../', import.meta.url))],
+        }).css;
+        expect(optionRowCss).toContain('margin-block-start: var(--pad-y-sm)');
     });
     it('rejects an unknown spacing at compilation', () => {
         expect(() => row('cozy')).toThrow(/Unknown row spacing/);

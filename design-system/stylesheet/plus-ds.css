@@ -18091,6 +18091,7 @@
     padding-block: var(--pad-y-md);
   }
   .plus-navigation-menu__link:has(.plus-option-row-description, .plus-menu-item-description) {
+    align-items: flex-start;
     height: auto;
   }
   .plus-navigation-menu__link {
@@ -22067,6 +22068,7 @@
     padding-block: var(--pad-y-md);
   }
   .plus-waterfall__row:has(.plus-option-row-description, .plus-menu-item-description) {
+    align-items: flex-start;
     height: auto;
   }
   .plus-waterfall__row {
@@ -22740,6 +22742,7 @@
     padding-block: var(--pad-y-sm);
   }
   .plus-menu-group--compact .plus-menu-item:has(.plus-option-row-description, .plus-menu-item-description) {
+    align-items: flex-start;
     height: auto;
   }
   .plus-menu-group--spacious .plus-menu-item {
@@ -22748,6 +22751,7 @@
     padding-block: var(--pad-y-lg);
   }
   .plus-menu-group--spacious .plus-menu-item:has(.plus-option-row-description, .plus-menu-item-description) {
+    align-items: flex-start;
     height: auto;
   }
   .plus-menu-section--separated {
@@ -22781,6 +22785,7 @@
     padding-block: var(--pad-y-md);
   }
   .plus-menu-item:has(.plus-option-row-description, .plus-menu-item-description) {
+    align-items: flex-start;
     height: auto;
   }
   .plus-menu-item {
@@ -22860,6 +22865,7 @@
     padding-block: var(--pad-y-md);
   }
   .plus-option-row:has(.plus-option-row-description, .plus-menu-item-description) {
+    align-items: flex-start;
     height: auto;
   }
   .plus-option-row {
@@ -22915,6 +22921,7 @@
     padding-block: var(--pad-y-sm);
   }
   .plus-option-row--compact:has(.plus-option-row-description, .plus-menu-item-description) {
+    align-items: flex-start;
     height: auto;
   }
   /*
@@ -22974,6 +22981,10 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
+  }
+  .plus-option-row:has(.plus-option-row-description) > .plus-option-row-leading,
+  .plus-option-row:has(.plus-option-row-description) > .plus-option-row-elem-after {
+    margin-block-start: var(--pad-y-sm);
   }
   /* The tree's indent and caret sit flush, so depth is exactly level x step. */
   .plus-option-row-leading {

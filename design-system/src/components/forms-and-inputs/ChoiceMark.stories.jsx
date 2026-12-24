@@ -151,6 +151,7 @@ export const LevelWithItsLabel = () => (
             <Radio id="level-no-label-ring" name="mark-level-single-no" aria-label="Standalone ring" />
             <div role="listbox" aria-label="Marks">
                 <OptionRow label="Row box" elemBefore={<OptionRow.Checkbox checked />} />
+                <OptionRow label="Row box with description" description="A second line" elemBefore={<OptionRow.Checkbox checked />} />
                 <OptionRow label="Row ring" elemBefore={<OptionRow.Radio checked />} />
                 <OptionRow label="Small row ring" spacing="compact" elemBefore={<OptionRow.Radio checked />} />
             </div>
@@ -256,7 +257,7 @@ LevelWithItsLabel.play = async ({ canvasElement }) => {
 
     // Menu option rows share middle with their label
     const optionRows = singleSection.querySelectorAll('.plus-option-row');
-    await expect(optionRows).toHaveLength(3);
+    await expect(optionRows).toHaveLength(4);
     for (const row of optionRows) {
         const mark = row.querySelector('.plus-option-row-check');
         const label = row.querySelector('.plus-option-row-label');

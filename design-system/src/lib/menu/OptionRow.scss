@@ -147,6 +147,13 @@
     align-items: center;
 }
 
+.plus-option-row:has(.plus-option-row-description) {
+    > .plus-option-row-leading,
+    > .plus-option-row-elem-after {
+        margin-block-start: var(--pad-y-sm);
+    }
+}
+
 /* The tree's indent and caret sit flush, so depth is exactly level x step. */
 .plus-option-row-leading {
     gap: 0;
