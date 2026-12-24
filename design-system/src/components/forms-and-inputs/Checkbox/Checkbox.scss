@@ -1,10 +1,10 @@
 /**
  * Checkbox — a 16px box (`.plus-form-checkbox`, a `role="checkbox"`
- * button) and a mark span (`.plus-form-checkbox-indicator`) scaled in on
+ * button) and its check (`.plus-form-checkbox-indicator`), scaled in on
  * `[data-checked]`/`[data-indeterminate]`, in a 24 row with the label.
- * `isInvalid` marks the unselected box only: a checked or mixed box keeps its
- * Lagoon fill, so the red edge never competes with the mark.
+ * `choice-mark` draws both, in every state.
  */
+@use '../../../styles/choice-mark' as *;
 @use '../../../styles/state' as *;
 @use '../../../styles/reduced-motion' as *;
 @use '../_internal/choice-soft';
@@ -27,91 +27,13 @@
 }
 
 .plus-form-checkbox {
-    print-color-adjust: exact;
-    appearance: none;
-    display: flex;
-    align-content: center;
-    justify-content: center;
-    width: var(--checkbox-control-size);
-    height: var(--checkbox-control-size);
-    min-width: var(--checkbox-control-size);
-    min-height: var(--checkbox-control-size);
-    padding: 0;
-    margin: 0;
-    border: var(--border-width-selected) solid var(--ds-border-input);
-    border-radius: var(--radius-md);
-    background-color: var(--ds-background-input);
-    cursor: pointer;
-    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-    position: relative;
-    flex-shrink: 0;
-    box-sizing: border-box;
-
-    // Checked: Lagoon, the checked-control fill, edged in `border.selected`,
-    // the same color, so the box reads as one shape. Indeterminate matches.
-    &[data-checked],
-    &[data-indeterminate] {
-        background-color: var(--ds-background-selected-bold);
-        border-color: var(--ds-border-selected);
-    }
-
-    // Hover state: the input's hovered fill, edged in the brand border.
-    // Focus state: the state mixin's ring, 2px wide and 2px off the box, as
-    // Switch and Radio draw it. A pointer focus draws nothing. Disabled
-    // state: the disabled colors, under the disabled fade.
-    @include plus-state(
-        $states: (
-            hovered: (border-color: var(--ds-border-brand), background-color: var(--ds-background-input-hovered)),
-            disabled: (cursor: not-allowed, border-color: var(--ds-border-disabled), background-color: var(--ds-background-disabled)),
-        ),
-        $hovered-selector: '&:hover:not([data-disabled]):not([data-readonly]):not([data-checked]):not([data-indeterminate])',
-        $disabled-selector: '&[data-disabled]'
-    );
-
-    // A checked or mixed box keeps its mark on hover, and its fill steps to
-    // the named hovered step, opaque. The edge takes the same step: there is
-    // no hovered border role, and `check:intent-roles` bars only the resting
-    // `.bold` fill from an edge.
-    @include plus-state(
-        $states: (
-            hovered: (background-color: var(--ds-background-selected-bold-hovered), border-color: var(--ds-background-selected-bold-hovered)),
-        ),
-        $ring: false,
-        $hovered-selector: '&[data-checked]:hover:not([data-disabled]):not([data-readonly]), &[data-indeterminate]:hover:not([data-disabled]):not([data-readonly])'
-    );
-
-    // A disabled checked or mixed box keeps the disabled fill and edge; its
-    // mark is `icon.disabled`.
-    &[data-disabled][data-checked],
-    &[data-disabled][data-indeterminate] {
-        background-color: var(--ds-background-disabled);
-        border-color: var(--ds-border-disabled);
-
-        .plus-form-checkbox-indicator {
-            background-color: var(--ds-icon-disabled);
-        }
-    }
+    @include choice-mark-control(box, $ink: ' .plus-form-checkbox-indicator', $mixed: '[data-indeterminate]');
+    display: block;
 }
 
 .plus-form-checkbox-indicator {
-    position: absolute;
-    inset: 0;
-    background-color: var(--ds-icon-inverse);
-    transform: scale(0);
     transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
     @include scale-reveal-as-fade('.plus-form-checkbox[data-checked]', '.plus-form-checkbox[data-indeterminate]');
-    // The checkmark, drawn with a clip-path so no icon font or SVG asset is
-    // needed; the dash below replaces it while indeterminate.
-    clip-path: polygon(26% 43%, 14% 57%, 49% 85%, 90% 26%, 75% 16%, 46% 59%);
-
-    .plus-form-checkbox[data-checked] & {
-        transform: scale(1);
-    }
-
-    .plus-form-checkbox[data-indeterminate] & {
-        clip-path: inset(calc(50% - var(--border-width-default)) 20% calc(50% - var(--border-width-default)) 20%);
-        transform: scale(1);
-    }
 }
 
 .plus-form-checkbox-label {
@@ -133,20 +55,6 @@
 
 .plus-form-checkbox-wrapper .plus-field-caption {
     padding-left: var(--plus-choice-indent);
-}
-
-// Invalid marks the unselected box only.
-.plus-form-checkbox-invalid .plus-form-checkbox {
-    &[aria-invalid='true']:not([data-checked]):not([data-indeterminate]):not([data-disabled]) {
-        border-color: var(--ds-border-danger);
-
-        @include plus-state(
-            $states: (
-                hovered: (border-color: var(--ds-border-danger)),
-            ),
-            $ring: false
-        );
-    }
 }
 
 // Read-only keeps full contrast (it is an answer to read, not a control
@@ -171,15 +79,6 @@
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--radius-control-md);
     background-color: var(--ds-surface);
-
-    .plus-form-checkbox[data-checked],
-    .plus-form-checkbox[data-indeterminate] {
-        border-color: var(--ds-border-selected);
-    }
-
-    .plus-form-checkbox:focus-visible {
-        border-color: var(--ds-border-brand);
-    }
 }
 
 // Soft option row (majority choice type in a flow): neutral fill at rest with
@@ -187,11 +86,6 @@
 // selected border, and trailing check icon.
 .plus-form-checkbox-wrapper.plus-choice-soft {
     @include choice-soft.choice-soft('.plus-form-checkbox');
-}
-
-// Read-only, unchecked: the neutral fill. A checked box keeps its Lagoon fill.
-.plus-form-checkbox[data-readonly]:not([data-checked]):not([data-indeterminate]) {
-    background-color: var(--ds-background-neutral);
 }
 
 // Choice tile (pick many): centered illustration, label, description in a 224px

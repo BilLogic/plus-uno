@@ -71,7 +71,7 @@ test('a docs file reads no size, stroke, height or type-size primitive either', 
 });
 
 test('the role tokens that replaced those reads are not primitives', () => {
-  for (const name of ['--field-width-sm', '--body-lg', '--control-lg', '--page-border-width', '--select-check-size']) {
+  for (const name of ['--field-width-sm', '--body-lg', '--control-lg', '--page-border-width', '--radio-dot-size']) {
     assert.ok(!isPrimitive(name), name);
   }
 });

@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
 import chartTheme from '@/dataviz/chartTheme';
+import { tooltipNoteFormat } from '@/dataviz/chartFormat';
 import { seriesColor, sortCategories } from '@/dataviz/palette';
 
 /**
@@ -19,6 +20,7 @@ const LineChart = ({
     sort = false,
     showLegend = true,
     xAxisLabelsAtEnds = false,
+    note,
 }) => {
     const rawCategories = categories ?? data[0]?.categories;
     const { categories: orderedCategories, series: orderedData } = useMemo(
@@ -80,6 +82,8 @@ const LineChart = ({
             }
         },
         legend: { enabled: showLegend },
+        ...(note && { accessibility: { ...chartTheme.accessibility, description: note } }),
+        ...(note && { tooltip: { ...chartTheme.tooltip, footerFormat: tooltipNoteFormat(note) } }),
         series: seriesWithTheme
     };
 
@@ -112,6 +116,8 @@ LineChart.propTypes = {
     showLegend: PropTypes.bool,
     /** Label only the first and last points on the X axis, level; the rest stay unlabeled. */
     xAxisLabelsAtEnds: PropTypes.bool,
+    /** Words about the whole chart that its card does not print, such as "1 is Rough, 5 is Great.": they close every tooltip, and the screen-reader summary reads them. */
+    note: PropTypes.string,
 };
 
 export default LineChart;

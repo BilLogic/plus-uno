@@ -12,7 +12,7 @@ Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 
 **Source:** `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.jsx`
 
-**Stories:** `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.stories.jsx` — Default, Interactive, Vertical, Spacing, RightToLeft, Clickable, Links, Keyboard, Completed, DoneAndCurrent, Rest, Hovered, Pressed, Focused, Disabled
+**Stories:** `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.stories.jsx` — Default, Interactive, Vertical, Spacing, RightToLeft, Clickable, Links, LinkStepKeys, Keyboard, Completed, DoneAndCurrent, Rest, Hovered, Pressed, Focused, Disabled
 
 **Storybook page:** `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.mdx`
 

@@ -37,4 +37,4 @@ Owed, Submitted, NewTutor, Loading, LoadError, WholeFlow
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Components:** `BarChart`, `Button`, `DynamicTable`, `EmptyState`, `Illustration`, `LineChart`, `Link`, `PageHeader`, `Sidebar`, `Skeleton`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Button`, `DotRows`, `DynamicTable`, `EmptyState`, `Illustration`, `LineChart`, `Link`, `PageHeader`, `Sidebar`, `Skeleton`, `StackedBarChart`, `StatusTag`, `Tabs`, `Tooltip`, `VisuallyHidden`
