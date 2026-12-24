@@ -178,7 +178,7 @@ Don't: A shaded band and a value beside the bar; the band hides the bar's own en
 
 ## Disabled
 
-Disabled is a dedicated color token (`color/text/disabled`, `color/background/disabled`, `color/border/disabled`), not an opacity fade. `--ds-opacity-disabled` is reserved for dimmed images and de-emphasized chart series. A control that is on keeps a mark while disabled, so its state does not rest on color alone: the check, the thumb, or a `color/border/bold` edge on a tag or button. State the reason a control is disabled in nearby text (see Accessibility).
+Disabled is a dedicated color token (`color/text/disabled`, `color/background/disabled`, `color/border/disabled`), not an opacity fade. `--ds-opacity-disabled` is reserved for dimmed images and de-emphasized chart series. The disabled fill is the same as the neutral one, in light and dark, so a control nobody can use never stands out more than one they can. A control that is on keeps a mark while disabled, so its state does not rest on color alone: the check, the thumb, or a `color/border/bold` edge on a tag or button. State the reason a control is disabled in nearby text (see Accessibility).
 
 ### Disable with color tokens
 
