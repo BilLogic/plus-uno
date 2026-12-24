@@ -243,6 +243,58 @@ describe('Flows › Admin › Tutor record', () => {
             expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
         });
 
+        it('keeps the edit form open when typing during a slow save and deleting back to saved text', async () => {
+            const user = userEvent.setup();
+            const onSaveProfile = vi.fn();
+            const { rerender } = render(
+                <TutorRecordPage
+                    tutor={BEN_CARTER_RECORD}
+                    profileStatus="editing"
+                    onSaveProfile={onSaveProfile}
+                />
+            );
+
+            const preferredInput = screen.getByLabelText('Preferred name');
+            await user.clear(preferredInput);
+            await user.type(preferredInput, 'Ben C.');
+
+            // Press save
+            await user.click(screen.getByRole('button', { name: 'Save and update' }));
+            expect(onSaveProfile).toHaveBeenCalledTimes(1);
+
+            // Host controls slow save
+            rerender(
+                <TutorRecordPage
+                    tutor={BEN_CARTER_RECORD}
+                    profileStatus="saving"
+                    onSaveProfile={onSaveProfile}
+                />
+            );
+
+            // While save is pending, user types after pressing Save and deletes back to saved text
+            await user.type(preferredInput, ' Jr.');
+            expect(preferredInput).toHaveValue('Ben C. Jr.');
+            expect(preferredInput).toHaveFocus();
+
+            await user.keyboard('{Backspace}{Backspace}{Backspace}{Backspace}');
+            expect(preferredInput).toHaveValue('Ben C.');
+            expect(preferredInput).toHaveFocus();
+
+            // Save lands
+            rerender(
+                <TutorRecordPage
+                    tutor={{ ...BEN_CARTER_RECORD, preferredName: 'Ben C.' }}
+                    profileStatus="saved"
+                    onSaveProfile={onSaveProfile}
+                />
+            );
+
+            // The form remains open in editing mode, focus is not lost, and Profile saved does not show
+            expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+            expect(screen.getByLabelText('Preferred name')).toHaveFocus();
+            expect(screen.queryByText('Profile saved')).toBeNull();
+        });
+
         it('opening another tutor starts clean with its initial values in view mode', () => {
             const { rerender } = render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
 

@@ -395,6 +395,13 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             await open('Caleb Fox');
             await saveEmail('new.address@example.edu');
             expect(screen.getByText('Use a different email')).toBeInTheDocument();
+
+            // The old email was freed when Ben saved the new one; Caleb can now take it
+            await user.clear(screen.getByLabelText('PLUS email'));
+            await user.type(screen.getByLabelText('PLUS email'), 'ben.carter@example.edu');
+            await user.click(screen.getByRole('button', { name: 'Save and update' }));
+            expect(screen.queryByText('Use a different email')).toBeNull();
+            expect(screen.getByText('Profile saved')).toBeInTheDocument();
         });
 
         it('switching to another tutor tab resets edit mode and profile saved', async () => {
