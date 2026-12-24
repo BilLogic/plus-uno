@@ -67,13 +67,15 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
 
     const pickAttendance = (student, value) => {
         const row = attendance[student.id] ?? {};
-        if (value === 'Absent') {
-            setRow(student.id, { attendance: value, engagement: null });
+        const wasOff = row.attendance === 'Absent' || !row.attendance;
+        const kept = wasOff ? row.kept : row.engagement;
+        if (value === 'Absent' || !value) {
+            setRow(student.id, { attendance: value || null, engagement: null, kept });
             return;
         }
-        // Back from Absent, engagement starts again from what the session recorded; a first mark leaves it blank.
-        const engagement = row.attendance === 'Absent' ? (student.engagement ?? null) : row.engagement;
-        setRow(student.id, { attendance: value || null, engagement: value ? engagement : null });
+        // Turned on again, engagement is the tutor's own pick. With none, a student back from Absent starts from what the session recorded; a first mark leaves it blank.
+        const fallback = row.attendance === 'Absent' ? (student.engagement ?? null) : null;
+        setRow(student.id, { attendance: value, engagement: wasOff ? (kept ?? fallback) : row.engagement });
     };
 
     return (
