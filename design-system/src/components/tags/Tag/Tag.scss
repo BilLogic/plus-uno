@@ -12,7 +12,7 @@
  * it, so a tag never reads as a status. Per name, in order:
  *
  *   1 the border at rest        border.accent.{hue}.subtle (decorative)
- *   2 the mark                  icon.accent.{hue}: the swatch and the spinner
+ *   2 the mark                  icon.accent.{hue}: the swatch, the icon and the spinner
  *   3 the selected border       border.accent.{hue}
  *   4 hovered                   background.accent.{hue}.subtlest
  *   5 pressed                   background.accent.{hue}.subtlest.pressed
@@ -140,6 +140,8 @@ $tag-colors: (
     print-color-adjust: exact;
     --plus-tag-height: #{label.$tag-height};
     --plus-tag-radius: var(--radius-md);
+    --plus-tag-icon-size: var(--icon-sm);
+    --plus-tag-avatar-inset: calc((var(--plus-tag-height) - var(--image-xxs)) / 2 - var(--border-width-default));
 
     position: relative;
     display: inline-flex;
@@ -209,8 +211,6 @@ $tag-colors: (
  */
 .plus-tag--avatar {
     @include tag-color-vars(map-get($tag-colors, 'gray'), $with-avatar: false);
-
-    --plus-tag-avatar-inset: calc((var(--plus-tag-height) - var(--image-xxs)) / 2 - var(--border-width-default));
 
     padding-inline: var(--plus-tag-avatar-inset) var(--tag-pad-x-end);
 
@@ -318,11 +318,44 @@ $tag-colors: (
     box-shadow: inset 0 0 0 var(--border-width-default) var(--ds-border);
 }
 
+/*
+ * The icon, opt-in through `elemBefore`: 12 in the tag's own color, in the middle
+ * of a 16 square, where a person's avatar would be. The square holds 2 of air on
+ * each side, so it moves out by that much: 2 from the border, or from a swatch.
+ * The words then start where an avatar tag's do, which leaves 3 before them. No
+ * token is 3, so the gap is the usual one less what the square stands further in.
+ */
 .plus-tag__elem-before {
+    --plus-tag-icon-air: var(--tag-pad-x-end-compact);
+
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     flex: none;
-    @include icon-fit;
+    width: var(--image-xxs);
+    height: var(--image-xxs);
+    margin-inline: calc(var(--plus-tag-icon-air) - var(--pad-x-xs)) calc(var(--plus-tag-avatar-inset) - var(--plus-tag-icon-air));
+    color: var(--plus-tag-hue);
+    @include avatar-glyph(var(--plus-tag-icon-size));
+
+    > * {
+        flex: none;
+    }
+
+    > .plus-icon {
+        font-size: var(--plus-tag-icon-size);
+        line-height: 1;
+    }
+
+    > svg {
+        width: var(--plus-tag-icon-size);
+        height: var(--plus-tag-icon-size);
+    }
+}
+
+/* As on an avatar tag, the words get more room at the end. A × brings its own. */
+.plus-tag:where(:has(.plus-tag__elem-before):not(:has(.plus-tag__remove))) {
+    padding-inline-end: var(--tag-pad-x-end);
 }
 
 .plus-tag__avatar {
@@ -557,6 +590,10 @@ $tag-disabled: (
     background-color: var(--ds-icon-disabled);
 }
 
+.plus-tag--disabled .plus-tag__elem-before {
+    color: var(--ds-icon-disabled);
+}
+
 .plus-tag--disabled.plus-tag--selected {
     border-color: var(--ds-border-bold);
 }
@@ -665,3 +702,8 @@ $tag-elevated: (
  */
 
 @include cm.colored-material('plus-tag', 'border-color');
+
+/* The ground is the color here, so an icon takes the words' ink. */
+:is(.plus-tag--material-bold, .plus-tag--material-subtle) .plus-tag__elem-before {
+    color: inherit;
+}

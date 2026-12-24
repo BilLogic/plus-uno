@@ -259,7 +259,7 @@
 @include plus-state(
     (
         hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
-        pressed: (background-color: var(--ds-background-neutral-subtle-pressed)),
+        pressed: (background-color: var(--ds-background-neutral-subtle-pressed), --plus-choice-mark-edge: var(--ds-border-brand)),
     ),
     $ring: false,
     $hovered-selector: '.plus-table-hover tbody tr:hover, .plus-table tbody tr.plus-table-row--clickable:hover',
