@@ -9,7 +9,9 @@ import { reportFailure } from '@/lib/reportFailure';
  * `add` puts one in the queue. It is sent once, through `onCommit`: when its
  * Flag's time ends or the Flag is dismissed (`commit`), or when the person
  * leaves first, by moving to another area, logging out, closing the tab or
- * reloading. `undo` takes one back, and is the only thing that does.
+ * reloading. `undo` takes one back for the person. `drop` removes the ones that
+ * are no longer theirs to make: neither sent nor undone. `note` puts a Flag of
+ * news in the same stack, with nothing to send.
  *
  * Each decision stands on its own: undoing or sending one leaves the others
  * waiting, in the order they were made. While `isHeld` (a Modal covers the
@@ -27,8 +29,8 @@ import { reportFailure } from '@/lib/reportFailure';
  * `keepalive: true`.
  *
  * @param {{ onCommit?: (decision: object) => void, onUndo?: (decision: object) => void, isHeld?: boolean }} options
- * @returns {{ waiting: { id: string, decision: object, isSent: boolean }[], add: (decision: object) => string, sendNow: (decision: object) => void, commit: (id: string) => void, undo: (id: string) => void }}
- *   `waiting` holds the ones whose Flag shows, newest first.
+ * @returns {{ waiting: ({ id: string, decision: object, isSent: boolean } | { id: string, news: object })[], add: (decision: object) => string, sendNow: (decision: object) => void, commit: (id: string) => void, undo: (id: string) => void, drop: (isStale: (decision: object) => boolean) => object[], note: (news: object) => void }}
+ *   `waiting` holds the ones whose Flag shows, newest first. `commit` also closes a Flag of news.
  */
 export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
     const { visible, push, dismiss } = useFlagQueue();
@@ -48,9 +50,9 @@ export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
             // Reported already. One that fails must not keep the rest from being sent.
         }
     };
-    const show = (decision, isSent) => {
+    const show = (flag) => {
         added.current += 1;
-        return push({ id: `${queueId}-${added.current}`, decision, isSent });
+        return push({ id: `${queueId}-${added.current}`, ...flag });
     };
     const take = (id) => {
         const decision = pending.current.get(id);
@@ -66,12 +68,12 @@ export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
     };
 
     const add = (decision) => {
-        const id = show(decision, false);
+        const id = show({ decision, isSent: false });
         pending.current.set(id, decision);
         return id;
     };
     const sendNow = (decision) => {
-        show(decision, true);
+        show({ decision, isSent: true });
         deliver(decision);
     };
     const commit = (id) => {
@@ -83,6 +85,11 @@ export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
         const decision = take(id);
         if (decision) latest.current.onUndo?.(decision);
     };
+
+    const drop = (isStale) => [...pending.current]
+        .filter(([, decision]) => isStale(decision))
+        .map(([id]) => take(id));
+    const note = (news) => { show({ news }); };
 
     useEffect(() => {
         if (!isHeld) [...held.current].forEach(send);
@@ -99,7 +106,7 @@ export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
         // eslint-disable-next-line react-hooks/exhaustive-deps -- leaving is the unmount alone; `send` reads refs
     }, []);
 
-    return { waiting: visible, add, sendNow, commit, undo };
+    return { waiting: visible, add, sendNow, commit, undo, drop, note };
 }
 
 export default usePendingDecisions;

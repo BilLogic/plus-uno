@@ -885,7 +885,7 @@ export const REVIEW_FLAGGED_RECORDINGS = {
         },
         {
             number: 2,
-            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. The full recording review screen is not built yet.',
+            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. If another supervisor decides the open recording first, the Panel says so and leads back to the list. The full recording review screen is not built yet.',
             screen: 'Admin/Coaching/Overview',
             state: 'RecordingOpen',
             parts: ['Flags table'],
