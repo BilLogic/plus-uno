@@ -13039,7 +13039,7 @@
     justify-content: start;
   }
   .plus-form-checkbox-wrapper:where(:not(.plus-choice-soft, .plus-choice-tile)) > .plus-form-checkbox-row:has(> .plus-form-checkbox-label) > .plus-form-checkbox {
-    margin-block-start: calc((var(--type-line-height-125) - var(--checkbox-control-size)) / 2);
+    margin-block-start: var(--pad-y-sm);
   }
   .plus-form-checkbox {
     position: relative;
@@ -14526,7 +14526,7 @@
     justify-content: start;
   }
   .plus-form-radio-wrapper:where(:not(.plus-choice-soft, .plus-choice-tile)) > .plus-form-radio-row:has(> .plus-form-radio-label) > .plus-form-radio {
-    margin-block-start: calc((var(--type-line-height-125) - var(--radio-control-size)) / 2);
+    margin-block-start: var(--pad-y-sm);
   }
   .plus-form-radio {
     position: relative;
