@@ -11919,8 +11919,10 @@
   }
   [data-slide-views] {
     position: relative;
-    overflow: hidden;
     min-width: 0;
+  }
+  [data-slide-views][data-view-phase=sliding] {
+    overflow: clip;
   }
   [data-view-role=previous] {
     position: absolute;
@@ -12345,8 +12347,10 @@
   }
   [data-slide-views] {
     position: relative;
-    overflow: hidden;
     min-width: 0;
+  }
+  [data-slide-views][data-view-phase=sliding] {
+    overflow: clip;
   }
   [data-view-role=previous] {
     position: absolute;
@@ -16099,7 +16103,6 @@
   }
   .plus-calendar [data-slide-views] {
     display: grid;
-    overflow: clip;
     overflow-clip-margin: var(--stack-sm);
   }
   .plus-calendar [data-slide-views] > [data-view-role=previous],
