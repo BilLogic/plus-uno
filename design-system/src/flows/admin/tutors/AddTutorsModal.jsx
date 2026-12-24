@@ -4,7 +4,6 @@ import PropTypes from 'prop-types';
 import {
     Button,
     FileUpload,
-    FlagGroup,
     FooterActions,
     Heading,
     Icon,
@@ -29,7 +28,14 @@ import {
     DUPLICATE_EMAIL,
     SAMPLE_DUPLICATE_TUTOR,
     getAssignedSupervisor,
+    toIdSlug,
 } from './fixtures.js';
+
+const isValidEmail = (val) => {
+    if (!val) return false;
+    const trimmed = val.trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+};
 
 const UNIVERSITY_SELECT_OPTIONS = [
     { label: 'Carnegie Mellon', value: 'Carnegie Mellon' },
@@ -63,6 +69,11 @@ export default function AddTutorsModal({
     onImport,
     onOpenTutor,
     onDownloadTemplate,
+    onFlag,
+    flagSlot,
+    takenEmails = [],
+    existingTutors = [],
+    onDraftChange,
 }) {
     const id = useId();
 
@@ -83,6 +94,17 @@ export default function AddTutorsModal({
     const individualForm = useRef(null);
     const { showFirstField } = useBlockedSubmit(individualForm);
 
+    // Initial focus on First name field when modal opens on individual tab
+    useEffect(() => {
+        if (show && activeTab === 'individual') {
+            const timer = setTimeout(() => {
+                const input = individualForm.current?.querySelector('input');
+                input?.focus();
+            }, 0);
+            return () => clearTimeout(timer);
+        }
+    }, [show, activeTab]);
+
     // Multiple tutors review state (driven from fixtures)
     const [attentionRows, setAttentionRows] = useState(CSV_INITIAL_ATTENTION_ROWS);
     const [readyCount, setReadyCount] = useState(CSV_INITIAL_SUMMARY.readyCount);
@@ -96,9 +118,6 @@ export default function AddTutorsModal({
         }
         return initial;
     });
-
-    // In-modal flags stack (e.g. for downloading template or bad rows)
-    const [flags, setFlags] = useState([]);
 
     // Simulated parsing timer: only active when transitioned during interaction
     useEffect(() => {
@@ -117,10 +136,19 @@ export default function AddTutorsModal({
     }, [university, lastName]);
 
     // Validation checks
-    const isDuplicateEmail = email.trim().toLowerCase() === DUPLICATE_EMAIL.toLowerCase();
+    const trimmedEmail = email.trim();
+    const isEmailBad = tried && Boolean(trimmedEmail) && !isValidEmail(trimmedEmail);
+    const matchedTutor = useMemo(() => {
+        if (!trimmedEmail) return null;
+        if (trimmedEmail.toLowerCase() === DUPLICATE_EMAIL.toLowerCase()) return SAMPLE_DUPLICATE_TUTOR;
+        return existingTutors.find((t) => (t.plusEmail || t.email)?.trim().toLowerCase() === trimmedEmail.toLowerCase()) || null;
+    }, [trimmedEmail, existingTutors]);
+    const isDuplicateEmail = Boolean(trimmedEmail) && (
+        Boolean(matchedTutor) || takenEmails.some((e) => e && e.trim().toLowerCase() === trimmedEmail.toLowerCase())
+    );
     const isFirstNameEmpty = tried && !firstName.trim();
     const isLastNameEmpty = tried && !lastName.trim();
-    const isEmailEmpty = tried && !email.trim();
+    const isEmailEmpty = tried && !trimmedEmail;
 
     // Handlers for multiple tutors flow
     const handleFileChosen = () => {
@@ -135,25 +163,19 @@ export default function AddTutorsModal({
 
     const handleDownloadTemplateClick = () => {
         onDownloadTemplate?.();
-        setFlags((prev) => [
-            ...prev,
-            {
-                id: `template-${Date.now()}`,
-                title: 'Downloaded CSV template',
-                description: 'plus-tutors-template.csv',
-            },
-        ]);
+        onFlag?.({
+            id: `template-${Date.now()}`,
+            title: 'Downloaded CSV template',
+            description: 'plus-tutors-template.csv',
+        });
     };
 
     const handleDownloadAttentionRows = () => {
-        setFlags((prev) => [
-            ...prev,
-            {
-                id: `errors-${Date.now()}`,
-                title: `Downloaded ${attentionRows.length} ${attentionRows.length === 1 ? 'row that needs' : 'rows that need'} attention`,
-                description: 'fall-2026-tutors-errors.csv',
-            },
-        ]);
+        onFlag?.({
+            id: `errors-${Date.now()}`,
+            title: `Downloaded ${attentionRows.length} ${attentionRows.length === 1 ? 'row that needs' : 'rows that need'} attention`,
+            description: 'fall-2026-tutors-errors.csv',
+        });
     };
 
     const handleSkipRow = (rowId) => {
@@ -191,13 +213,18 @@ export default function AddTutorsModal({
     };
 
     // Primary button submission
+    const handleClose = (event) => {
+        onDraftChange?.({ firstName, lastName, university, email });
+        onClose?.(event, { firstName, lastName, university, email });
+    };
+
     const handlePrimaryClick = () => {
         if (activeTab === 'individual') {
             if (isFailed) {
                 setIsFailed(false);
             }
             setTried(true);
-            if (!firstName.trim() || !lastName.trim() || !email.trim() || isDuplicateEmail) {
+            if (!firstName.trim() || !lastName.trim() || !trimmedEmail || !isValidEmail(trimmedEmail) || isDuplicateEmail) {
                 showFirstField();
                 return;
             }
@@ -205,7 +232,7 @@ export default function AddTutorsModal({
                 firstName: firstName.trim(),
                 lastName: lastName.trim(),
                 university,
-                email: email.trim(),
+                email: trimmedEmail,
                 supervisor,
             });
             onClose?.();
@@ -231,15 +258,6 @@ export default function AddTutorsModal({
     // Individual Tab Content
     const renderIndividualTab = () => (
         <div ref={individualForm} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
-            {flags.length > 0 && (
-                <FlagGroup
-                    position="top-end"
-                    containerPosition="absolute"
-                    flags={flags}
-                    onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
-                />
-            )}
-
             {isFailed && (
                 <SectionMessage appearance="danger" title="Tutor wasn’t added" dismissible={false}>
                     Your entries are kept. Check your connection, then Try again.
@@ -257,6 +275,7 @@ export default function AddTutorsModal({
                     <TextField
                         id={`${id}-first-name`}
                         label="First name"
+                        data-autofocus
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         invalid={isFirstNameEmpty}
@@ -290,28 +309,34 @@ export default function AddTutorsModal({
                             placeholder="name@example.edu"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            invalid={isEmailEmpty || isDuplicateEmail}
+                            invalid={isEmailEmpty || isEmailBad || isDuplicateEmail}
                             errorMessage={
                                 isDuplicateEmail ? (
-                                    <span>
-                                        Use a different email, or{' '}
-                                        <Link
-                                            href="#tutor-marcus-chen"
-                                            onClick={(event) => {
-                                                event.preventDefault();
-                                                onOpenTutor?.(SAMPLE_DUPLICATE_TUTOR);
-                                            }}
-                                        >
-                                            open Marcus Chen’s profile
-                                        </Link>
-                                        .
-                                    </span>
+                                    matchedTutor ? (
+                                        <span>
+                                            Use a different email, or{' '}
+                                            <Link
+                                                href={`#tutor-${matchedTutor.id || toIdSlug(matchedTutor.name || `${matchedTutor.firstName} ${matchedTutor.lastName}`)}`}
+                                                onClick={(event) => {
+                                                    event.preventDefault();
+                                                    onOpenTutor?.(matchedTutor);
+                                                }}
+                                            >
+                                                open {matchedTutor.name || `${matchedTutor.firstName} ${matchedTutor.lastName}`}’s profile
+                                            </Link>
+                                            .
+                                        </span>
+                                    ) : (
+                                        'Use a different email'
+                                    )
+                                ) : isEmailBad ? (
+                                    'Add the domain, like @example.edu'
                                 ) : isEmailEmpty ? (
                                     'Enter an email'
                                 ) : undefined
                             }
                             caption={
-                                !isDuplicateEmail && !isEmailEmpty
+                                !isDuplicateEmail && !isEmailEmpty && !isEmailBad
                                     ? "They'll get an email invite to log in with Google."
                                     : undefined
                             }
@@ -334,15 +359,6 @@ export default function AddTutorsModal({
     // Multiple Tab Content
     const renderMultipleTab = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
-            {flags.length > 0 && (
-                <FlagGroup
-                    position="top-end"
-                    containerPosition="absolute"
-                    flags={flags}
-                    onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
-                />
-            )}
-
             {step === 'upload' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
@@ -568,13 +584,13 @@ export default function AddTutorsModal({
             inline={inline}
             width="8-col"
             title="Add a new tutor"
-            onOpenChange={(open, details) => !open && onClose?.(details.event)}
+            onOpenChange={(open, details) => !open && handleClose(details.event)}
             footer={(
                 <FooterActions>
                     <Button
                         text="Not now"
                         appearance="default"
-                        onClick={onClose}
+                        onClick={handleClose}
                         className="plus-dialog-button plus-dialog-button-secondary"
                     />
                     <Button
@@ -604,6 +620,8 @@ export default function AddTutorsModal({
                     {renderMultipleTab()}
                 </Tabs.Panel>
             </Tabs>
+            {/* The page's Flags move here while the pop-up is open, so Tab reaches them and focus comes back here. */}
+            <div ref={flagSlot} />
         </Modal>
     );
 }
@@ -630,4 +648,8 @@ AddTutorsModal.propTypes = {
     onImport: PropTypes.func,
     onOpenTutor: PropTypes.func,
     onDownloadTemplate: PropTypes.func,
+    /** Called with a Flag to show, `{ id, title, description }`, when a download starts. */
+    onFlag: PropTypes.func,
+    /** The ref of the element the page's Flags move into while the pop-up is open. */
+    flagSlot: PropTypes.func,
 };

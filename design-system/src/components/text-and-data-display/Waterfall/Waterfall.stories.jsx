@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { Card } from '@/components';
+import { Card, StaticTable } from '@/components';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import Waterfall from './Waterfall';
@@ -455,6 +455,26 @@ Narrow.play = async ({ canvasElement }) => {
     await expect(bar.getBoundingClientRect().left, 'bar left is not left of 0 tick').toBeGreaterThanOrEqual(
         zeroTick.getBoundingClientRect().left - 1,
     );
+};
+
+export const InStaticTableCell = () => (
+    <StaticTable
+        headers={['Task', { text: 'Trace', width: '379px' }]}
+        rows={[
+            ['Answer a question', <Waterfall label="Answer trace" items={answerItems} />],
+        ]}
+    />
+);
+
+/** Waterfall fills a Static table cell instead of collapsing to 0px. */
+InStaticTableCell.play = async ({ canvasElement }) => {
+    const waterfall = canvasElement.querySelector('.plus-waterfall');
+    const cell = canvasElement.querySelectorAll('.plus-table td')[1];
+    const inner = cell.querySelector('.plus-table-cell-inner');
+    await expect(
+        waterfall.getBoundingClientRect().width,
+        "Waterfall's width is close to the cell's inner width",
+    ).toBeCloseTo(inner.getBoundingClientRect().width, 0);
 };
 
 export const Interactive = (args) => (

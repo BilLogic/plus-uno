@@ -39,7 +39,8 @@ SVG box fully transparent (`backgroundColor: 'transparent'`, `borderWidth: 0`,
 `shadow: false`) so the container's CSS surface (`chartTheme.css`) is the only
 thing a reader sees. Every chart that sets its own `tooltip` block spreads
 `chartTheme.tooltip` so it inherits this; `foundations.test.js` fails a chart
-that doesn't.
+that doesn't. A chart drawn without Highcharts (`DotRows`) takes the same surface:
+the Tooltip component with `CHART_TOOLTIP_CLASS`.
 
 ## Sorting
 

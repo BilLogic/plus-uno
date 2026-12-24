@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useDrillStack } from '@/components';
+import { useDrillStack, useOpenTabs } from '@/components';
 
 import {
     ALL_FILTERS,
@@ -8,6 +8,7 @@ import {
     ATTENDANCE_STRIP_EXCUSED,
     ATTENDANCE_STRIP_MISSED,
     ATTENDANCE_STRIP_NO_SESSIONS,
+    createImportedTutors,
     DRAWN_TUTOR_RECORDS,
     getAssignedSupervisor,
     MY_TUTORS,
@@ -15,6 +16,13 @@ import {
     SUPERVISOR_ACCOUNT,
     toIdSlug,
 } from './fixtures.js';
+
+/** The same strip with `count` of its missed weeks unexcused, the latest ones, and the rest excused. */
+const withUnexcused = (strip, count) => {
+    const isMissed = (week) => week === 'excused' || week === 'unexcused';
+    let excused = strip.weeks.filter(isMissed).length - count;
+    return { ...strip, weeks: strip.weeks.map((week) => (isMissed(week) ? (excused-- > 0 ? 'excused' : 'unexcused') : week)) };
+};
 
 export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
     if (!tutorItem) return null;
@@ -28,15 +36,16 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
         || getAssignedSupervisor(university, lastName)
         || (account?.name ? `${account.name} · last names A to K` : '');
 
+    const unexcusedCount = tutorItem.unexcused ?? 0;
     let attendance = ATTENDANCE_STRIP_ALL_ATTENDED;
     if (tutorItem.attendance && typeof tutorItem.attendance === 'object') {
         attendance = tutorItem.attendance;
     } else if (tutorItem.attendance === null || tutorItem.attendance === undefined) {
         attendance = ATTENDANCE_STRIP_NO_SESSIONS;
     } else if (tutorItem.attendance <= 70) {
-        attendance = ATTENDANCE_STRIP_BEN_CARTER;
+        attendance = withUnexcused(ATTENDANCE_STRIP_BEN_CARTER, unexcusedCount);
     } else if (tutorItem.attendance < 100) {
-        attendance = tutorItem.unexcused ? ATTENDANCE_STRIP_MISSED : ATTENDANCE_STRIP_EXCUSED;
+        attendance = withUnexcused(unexcusedCount ? ATTENDANCE_STRIP_MISSED : ATTENDANCE_STRIP_EXCUSED, unexcusedCount);
     }
 
     let schedule = tutorItem.schedule || [];
@@ -68,7 +77,6 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
         removeImpact = `${name} leaves ${sessionsText}; ${seatsText}. ${recordsSentence}`;
     }
 
-    const unexcusedCount = tutorItem.unexcused ?? 0;
     const owesReflection = Boolean(tutorItem.missing && tutorItem.missing.includes('reflection'));
 
     return {
@@ -100,7 +108,6 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
         unexcusedThisTerm: tutorItem.unexcusedThisTerm || {
             count: unexcusedCount,
             text: unexcusedCount === 0 ? 'None' : `${unexcusedCount} unexcused`,
-            tooltip: `Attendance, last 10 weeks: ${unexcusedCount} unexcused`,
         },
         nextSession: tutorItem.nextSession && tutorItem.nextSession !== 'None booked'
             ? {
@@ -206,25 +213,43 @@ export function useTutorsSession({
     const [selectedRowKeys, setSelectedRowKeys] = useState(defaultSelectedRowKeys);
     const [listStatus, setListStatus] = useState(initialListStatus);
     const [remindResult, setRemindResult] = useState(null);
+    // The tutor just removed, for the list's Flag.
+    const [removeResult, setRemoveResult] = useState(null);
 
     const [recordTab, setRecordTab] = useState(initialRecordTab);
     const [profileStatus, setProfileStatus] = useState(initialProfileStatus);
     const [removeStatus, setRemoveStatus] = useState(initialRemoveStatus);
     const [recordLoadStatus, setRecordLoadStatus] = useState(initialRecordLoadStatus);
 
-    const [openedTutorIds, setOpenedTutorIds] = useState(() => {
+    const openTabs = useOpenTabs();
+    const tutorTabs = openTabs.byParent['tutors'] || [];
+    const openedTutorIds = useMemo(
+        () => tutorTabs.map((t) => t.recordId),
+        [tutorTabs]
+    );
+
+    useEffect(() => {
         if (initialScreen === 'record' && initialActiveTutorId) {
-            return [initialActiveTutorId];
+            const alreadyOpen = (openTabs.byParent['tutors'] || []).some((t) => t.recordId === initialActiveTutorId);
+            if (!alreadyOpen) {
+                const record = getRecord(initialActiveTutorId);
+                const name = record?.name || initialActiveTutorId;
+                const role = record?.role || 'Tutor';
+                openTabs.open('tutors', { id: initialActiveTutorId, title: name, tooltip: `${name}, ${role}` });
+            }
         }
-        return [];
-    });
+    }, [initialScreen, initialActiveTutorId]);
 
     const handleOpenTutor = (tutorOrId) => {
-        let tutorId = typeof tutorOrId === 'string' ? tutorOrId : null;
+        let tutorId = typeof tutorOrId === 'string' ? tutorOrId : tutorOrId?.id;
         if (!tutorId && tutorOrId && typeof tutorOrId === 'object') {
-            tutorId = tutorOrId.id || toIdSlug(`${tutorOrId.firstName} ${tutorOrId.lastName}`);
+            const match = tutorsList.find(
+                (t) => t === tutorOrId || (t.firstName === tutorOrId.firstName && t.lastName === tutorOrId.lastName && (!tutorOrId.university || t.university === tutorOrId.university))
+            );
+            tutorId = match?.id || toIdSlug(`${tutorOrId.firstName} ${tutorOrId.lastName}`);
         }
         setRemindResult(null);
+        setRemoveResult(null);
         setRecordTab('profile');
         setProfileStatus('view');
         setRemoveStatus('idle');
@@ -233,7 +258,10 @@ export function useTutorsSession({
         removeAttemptsRef.current = 0;
 
         if (tutorId) {
-            setOpenedTutorIds((prev) => (prev.includes(tutorId) ? prev : [...prev, tutorId]));
+            const record = getRecord(tutorId);
+            const name = record?.name || (tutorOrId?.name || (tutorOrId?.firstName ? `${tutorOrId.firstName} ${tutorOrId.lastName}` : tutorId));
+            const role = record?.role || tutorOrId?.role || 'Tutor';
+            openTabs.open('tutors', { id: tutorId, title: name, tooltip: `${name}, ${role}` });
         }
 
         const fromElement = drillController.stageRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(tutorId))}"]`);
@@ -303,8 +331,13 @@ export function useTutorsSession({
             return;
         }
 
+        const removed = getRecord(tutorId);
         setRemoveStatus('idle');
-        setOpenedTutorIds((prev) => prev.filter((id) => id !== tutorId));
+        if (removed) setRemoveResult({ name: removed.name, seats: removed.schedule?.length ?? 0 });
+        const tab = openTabs.tabs.find((t) => t.id === tutorId || (t.parentId === 'tutors' && t.recordId === tutorId));
+        if (tab) {
+            openTabs.close(tab.id);
+        }
         setTutorsList((prev) => prev.filter((t) => t.id !== tutorId));
         drillController.climb();
         onRemoveTutor?.(tutorId);
@@ -338,6 +371,10 @@ export function useTutorsSession({
 
     const handleDismissRemindResult = () => {
         setRemindResult(null);
+    };
+
+    const handleDismissRemoveResult = () => {
+        setRemoveResult(null);
     };
 
     const handleViewChange = (v) => {
@@ -374,7 +411,14 @@ export function useTutorsSession({
     };
 
     const handleAddTutorSuccess = (data) => {
-        const id = toIdSlug(`${data.firstName} ${data.lastName}`);
+        let id = data.id || toIdSlug(`${data.firstName} ${data.lastName}`);
+        if (tutorsList.some((t) => t.id === id)) {
+            let count = 2;
+            while (tutorsList.some((t) => t.id === `${id}-${count}`)) {
+                count++;
+            }
+            id = `${id}-${count}`;
+        }
         const newTutor = {
             id,
             name: `${data.firstName} ${data.lastName}`,
@@ -405,6 +449,13 @@ export function useTutorsSession({
         onAddTutorsSuccess?.(data);
     };
 
+    const handleImportTutorsSuccess = (data) => {
+        const count = data?.addedCount ?? 21;
+        const imported = data?.tutors || createImportedTutors(count);
+        setTutorsList((prev) => [...imported, ...prev]);
+        onImportTutorsSuccess?.(data);
+    };
+
     const handleSelectionChange = (keys) => {
         setSelectedRowKeys(keys);
     };
@@ -419,44 +470,97 @@ export function useTutorsSession({
         setPage(1);
     };
 
-    const handleBackToList = () => {
-        if (drillController.depth > 0) {
-            drillController.climbTo(0);
-            onBackToList?.();
+    const [isRecordDirty, setIsRecordDirty] = useState(false);
+    const [pendingDiscardAction, setPendingDiscardAction] = useState(null);
+
+    const confirmLeave = (action) => {
+        if (isRecordDirty) {
+            setPendingDiscardAction(() => action);
+        } else {
+            action();
         }
+    };
+
+    const handleConfirmDiscard = () => {
+        const action = pendingDiscardAction;
+        setPendingDiscardAction(null);
+        setIsRecordDirty(false);
+        setProfileStatus('view');
+        action?.();
+    };
+
+    const handleCancelDiscard = () => {
+        setPendingDiscardAction(null);
+    };
+
+    const activeRecord = drillController.depth > 0 && drillController.current?.tutorId
+        ? getRecord(drillController.current.tutorId)
+        : null;
+    const activeRecordName = activeRecord?.name || 'this tutor';
+
+    const handleBackToList = () => {
+        confirmLeave(() => {
+            // Coming back to the list later, from another area too, never says it again.
+            setRemoveResult(null);
+            if (drillController.depth > 0) {
+                drillController.climbTo(0);
+                onBackToList?.();
+            }
+        });
     };
 
     const handleCloseTab = (tabOrId) => {
-        const id = typeof tabOrId === 'string' ? tabOrId : (tabOrId?.id || drillController.current?.tutorId);
-        if (id) {
-            setOpenedTutorIds((prev) => prev.filter((tutorId) => tutorId !== id));
-        }
-        if (drillController.current?.key === 'record' && (!id || drillController.current?.tutorId === id)) {
-            handleBackToList();
-        } else if (!id && drillController.depth > 0) {
-            handleBackToList();
-        }
+        const rawId = typeof tabOrId === 'string' ? tabOrId : (tabOrId?.recordId || tabOrId?.id || drillController.current?.tutorId);
+        const id = rawId && rawId.startsWith('tutors:') ? rawId.slice('tutors:'.length) : rawId;
+        const closingCurrent = drillController.current?.key === 'record' && (!id || drillController.current?.tutorId === id);
+        confirmLeave(() => {
+            if (id) {
+                const tab = openTabs.tabs.find((t) => t.id === rawId || (t.parentId === 'tutors' && t.recordId === id));
+                if (tab) {
+                    openTabs.close(tab.id);
+                }
+            }
+            if (closingCurrent) {
+                setRemoveResult(null);
+                if (drillController.depth > 0) {
+                    drillController.climbTo(0);
+                    onBackToList?.();
+                }
+            } else if (!id && drillController.depth > 0) {
+                setRemoveResult(null);
+                drillController.climbTo(0);
+                onBackToList?.();
+            }
+        });
     };
 
     const handleSelectTab = (tabOrId) => {
-        const id = typeof tabOrId === 'string' ? tabOrId : tabOrId?.id;
-        if (!id) return;
-        if (drillController.current?.key === 'record' && drillController.current?.tutorId === id) {
-            return;
-        }
-        setRemindResult(null);
-        setRecordTab('profile');
-        setProfileStatus('view');
-        setRemoveStatus('idle');
-        setRecordLoadStatus('ready');
-        saveAttemptsRef.current = 0;
-        removeAttemptsRef.current = 0;
-        if (drillController.depth > 0) {
-            drillController.climbTo(0);
-            drillController.drill({ key: 'record', tutorId: id, originId: id });
-        } else {
-            drillController.drill({ key: 'record', tutorId: id, originId: id });
-        }
+        confirmLeave(() => {
+            const rawId = typeof tabOrId === 'string' ? tabOrId : (tabOrId?.recordId || tabOrId?.id);
+            const id = rawId && rawId.startsWith('tutors:') ? rawId.slice('tutors:'.length) : rawId;
+            if (!id) return;
+            const tab = openTabs.tabs.find((t) => t.id === rawId || (t.parentId === 'tutors' && t.recordId === id));
+            if (tab) {
+                openTabs.select(tab.id);
+            }
+            if (drillController.current?.key === 'record' && drillController.current?.tutorId === id) {
+                return;
+            }
+            setRemindResult(null);
+            setRemoveResult(null);
+            setRecordTab('profile');
+            setProfileStatus('view');
+            setRemoveStatus('idle');
+            setRecordLoadStatus('ready');
+            saveAttemptsRef.current = 0;
+            removeAttemptsRef.current = 0;
+            if (drillController.depth > 0) {
+                drillController.climbTo(0);
+                drillController.drill({ key: 'record', tutorId: id, originId: id });
+            } else {
+                drillController.drill({ key: 'record', tutorId: id, originId: id });
+            }
+        });
     };
 
     const resetSession = () => {
@@ -467,7 +571,7 @@ export function useTutorsSession({
         bulkRemindAttemptsRef.current = 0;
         saveAttemptsRef.current = 0;
         removeAttemptsRef.current = 0;
-        setOpenedTutorIds([]);
+        openTabs.closeAll('tutors');
         setSearch(defaultSearch);
         setView(initialView);
         setFilters({ ...ALL_FILTERS, ...defaultFilters });
@@ -479,6 +583,7 @@ export function useTutorsSession({
         setPage(1);
         setListStatus(initialListStatus);
         setRemindResult(null);
+        setRemoveResult(null);
         setRecordTab(initialRecordTab);
         setProfileStatus(initialProfileStatus);
         setRemoveStatus(initialRemoveStatus);
@@ -488,18 +593,17 @@ export function useTutorsSession({
         }
     };
 
-    const sidebarTabs = useMemo(() => (openedTutorIds.length ? {
-        tutors: openedTutorIds.map((id) => {
-            const record = getRecord(id);
-            const name = record?.name || id;
-            const role = record?.role || 'Tutor';
-            return {
-                id,
-                label: name,
-                tooltip: `${name}, ${role}`,
-            };
-        }),
-    } : undefined), [openedTutorIds, tutorsList, recordsMap]);
+    const sidebarTabs = useMemo(() => {
+        const tutorTabs = openTabs.byParent['tutors'] || [];
+        if (!tutorTabs.length) return undefined;
+        return {
+            tutors: tutorTabs.map((tab) => ({
+                id: tab.recordId || tab.id,
+                label: tab.title,
+                tooltip: tab.tooltip,
+            })),
+        };
+    }, [openTabs.byParent]);
 
     const sidebarActiveId = drillController.depth > 0 && drillController.current?.tutorId
         ? drillController.current.tutorId
@@ -538,6 +642,8 @@ export function useTutorsSession({
         handleRemind,
         handleRemindSelected,
         handleDismissRemindResult,
+        removeResult,
+        handleDismissRemoveResult,
         recordTab,
         setRecordTab,
         profileStatus,
@@ -554,6 +660,7 @@ export function useTutorsSession({
         setRecordLoadStatus,
         handleRetryRecord,
         handleAddTutorSuccess,
+        handleImportTutorsSuccess,
         handleOpenTutor,
         openedTutorIds,
         sidebarTabs,
@@ -562,6 +669,13 @@ export function useTutorsSession({
         handleSelectTab,
         handleBackToList,
         resetSession,
+        isRecordDirty,
+        setIsRecordDirty,
+        confirmLeave,
+        pendingDiscardAction,
+        handleConfirmDiscard,
+        handleCancelDiscard,
+        activeRecordName,
     };
 }
 

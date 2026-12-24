@@ -308,14 +308,14 @@ export const TestRemindTutors = {
         await userEvent.click(within(evanRow).getByRole('checkbox'));
 
         // First bulk attempt fails
-        const bulkRemindBtn = canvas.getByRole('button', { name: 'Remind' });
+        const bulkRemindBtn = canvas.getByRole('button', { name: 'Remind, 2' });
         await userEvent.click(bulkRemindBtn);
         await expect(args.onRemindSelected).toHaveBeenCalled();
         await expect(await canvas.findByText('Reminder didn’t send')).toBeInTheDocument();
         await expect(canvas.getByText(/Nothing was sent to the 2 tutors/)).toBeInTheDocument();
 
         // Choose Remind again (succeeds)
-        await userEvent.click(canvas.getByRole('button', { name: 'Remind' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Remind, 2' }));
         await expect(await canvas.findByText('Reminder sent')).toBeInTheDocument();
         await expect(canvas.getByText('To 2 tutors in Slack')).toBeInTheDocument();
     },
@@ -343,7 +343,8 @@ export const TestTutorRecord = {
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
 
         // Open Ben Carter
-        const benBtn = canvas.getByRole('button', { name: 'Ben Carter' });
+        const main = canvas.getByRole('main');
+        const benBtn = within(main).getByRole('button', { name: 'Ben Carter' });
         await userEvent.click(benBtn);
 
         const recordH1 = await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
@@ -411,6 +412,13 @@ export const TestTutorRecord = {
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
         await expect(canvas.queryByRole('button', { name: 'Ben Carter' })).not.toBeInTheDocument();
         await expect(args.onRemoveTutor).toHaveBeenCalledWith('ben-carter');
+
+        // A Flag says so, with no Undo: the Modal asked first.
+        const removedFlag = within((await canvas.findByText('Removed Ben Carter')).closest('.plus-flag'));
+        await expect(removedFlag.getByText('2 weekly seats go to fill-ins.')).toBeInTheDocument();
+        await expect(removedFlag.queryByRole('button', { name: 'Undo' })).toBeNull();
+        await userEvent.click(removedFlag.getByRole('button', { name: 'Dismiss flag' }));
+        await waitFor(() => expect(canvas.queryByText('Removed Ben Carter')).toBeNull());
     },
 };
 

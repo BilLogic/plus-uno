@@ -26,8 +26,9 @@ import './Tag.scss';
  * TWO OPT-IN LEADS. A plain tag leads with nothing. `swatchBefore` adds a 10
  * color square for a tag that uses color to find its way around, such as a chart
  * legend entry: `true` takes the tag's own color, and a background color token
- * names another. `elemBefore` adds any element in front of the text, for when it
- * carries meaning. Both can sit on one tag, the swatch first.
+ * names another. `elemBefore` adds an icon, only when it means something: a skill
+ * area, a date, AI. It is 12, in the tag's own color. Both can sit on one tag, the
+ * swatch first.
  *
  * FOUR TYPES. A plain tag is the default. A person, an agent or a team leads
  * with a 16 avatar in the shape and color `Avatar` gives that type
@@ -310,14 +311,16 @@ export const Tag = ({
         ? { '--plus-tag-max': typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth, ...styleProp }
         : styleProp;
 
-    // Saving swaps the swatch, icon or avatar for a spinner in the same box, so
-    // a tag that leads with something keeps its width. The overflow `+n` is a
-    // count of hidden tags, not a category, so it carries no swatch.
+    // Saving swaps the avatar, the icon, or a swatch with no icon beside it, for a
+    // spinner in the same box, so a tag that leads with something keeps its width.
+    // The overflow `+n` is a count of hidden tags, not a category, so it carries
+    // no swatch.
+    const spinner = <span className="plus-tag__spinner" aria-hidden="true" />;
     let lead = null;
     if (hasAvatar) {
         lead = <TagAvatar type={type} avatar={avatar} label={label} isLoading={isLoading} />;
-    } else if (isLoading) {
-        lead = <span className="plus-tag__spinner" aria-hidden="true" />;
+    } else if (isLoading && !elemBefore) {
+        lead = spinner;
     } else if (swatchBefore || elemBefore) {
         lead = (
             <>
@@ -329,7 +332,7 @@ export const Tag = ({
                         aria-hidden="true"
                     />
                 )}
-                {elemBefore && <span className="plus-tag__elem-before">{elemBefore}</span>}
+                {elemBefore && <span className="plus-tag__elem-before">{isLoading ? spinner : elemBefore}</span>}
             </>
         );
     }
@@ -542,7 +545,7 @@ Tag.propTypes = {
     avatar: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
     /** Selectable tags only: a neutral Count tag after the label, such as a filter's result count. Ignored with a warning elsewhere. */
     trailingMetric: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    /** The leading icon slot, empty by default: an icon in front of the text, for when the icon carries meaning. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. */
+    /** The leading icon slot, empty by default: an icon in front of the text, only when it means something, such as a skill area, a date or AI. Drawn at 12 in the tag's own color, whatever size it is given. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. */
     elemBefore: PropTypes.node,
     /** A 10 color square in front of the text, off by default, for a tag that uses color for wayfinding such as a chart legend entry. `true` draws it in the tag's own color; a background color token (`background-accent-blue-bolder`, or `--ds-background-accent-blue-bolder`) draws a custom one. Never a raw CSS color. Plain tags only. */
     swatchBefore: PropTypes.oneOfType([PropTypes.bool, PropTypes.string]),
@@ -558,7 +561,7 @@ Tag.propTypes = {
     isRemovable: PropTypes.bool,
     /** Disables this tag. A field disables all of its tags through `TagContext`. */
     disabled: PropTypes.bool,
-    /** Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. */
+    /** Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done. */
     isLoading: PropTypes.bool,
     /** For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. */
     isElevated: PropTypes.bool,

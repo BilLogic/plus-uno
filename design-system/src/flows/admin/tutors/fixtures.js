@@ -117,7 +117,7 @@ const RAW_MINE_TUTORS = [
     ['Caleb Fox', 'Carnegie Mellon', 'Tutor', 'Onboarding', 0, 11, null, 'None booked'],
     ['Evan Brooks', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Fri 10:20 AM · Madison'],
     ['Hugo Baker', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 8:10 AM · Garfield'],
-    ['Diego Alvarez', 'Carnegie Mellon', 'Tutor', 'Active', 1, ONBOARDING_STEPS_TOTAL, 90, 'Fri 1:40 PM · Carver'],
+    ['Diego Alvarez', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 90, 'Fri 1:40 PM · Carver'],
     ['Aisha Bello', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 12:50 PM · Carver'],
     ['Leo Adair', 'Carnegie Mellon', 'Tutor', 'Active', 0, ONBOARDING_STEPS_TOTAL, 90, 'Fri 8:10 AM · Garfield'],
     ['Daniel Ahn', 'Carnegie Mellon', 'Lead', 'Active', 0, ONBOARDING_STEPS_TOTAL, 100, 'Thu 9:10 AM · Kennedy'],
@@ -316,6 +316,7 @@ export const ALL_TUTORS = buildAllTutors();
 
 /**
  * Attendance strip fixtures representing each drawn state in A-Part-AttendanceStrip.
+ * A missed week is `excused` or `unexcused`; `no-session` is a week with none booked, so not missed.
  */
 export const ATTENDANCE_STRIP_BEN_CARTER = {
     attendedCount: 13,
@@ -327,19 +328,17 @@ export const ATTENDANCE_STRIP_BEN_CARTER = {
         'attended',
         'excused',
         'attended',
-        'missed',
+        'unexcused',
         'attended',
-        'missed',
+        'unexcused',
         'attended',
     ],
-    tooltipText: 'Attendance, last 10 weeks: 2 missed, 1 excused',
 };
 
 export const ATTENDANCE_STRIP_ALL_ATTENDED = {
     attendedCount: 16,
     totalCount: 16,
     weeks: Array(10).fill('attended'),
-    tooltipText: 'Attendance, last 10 weeks: all 10 attended',
 };
 
 export const ATTENDANCE_STRIP_MISSED = {
@@ -349,15 +348,14 @@ export const ATTENDANCE_STRIP_MISSED = {
         'attended',
         'attended',
         'attended',
-        'missed',
+        'unexcused',
         'attended',
         'attended',
-        'missed',
+        'unexcused',
         'attended',
         'attended',
         'attended',
     ],
-    tooltipText: 'Attendance, last 10 weeks: 2 missed',
 };
 
 export const ATTENDANCE_STRIP_EXCUSED = {
@@ -371,18 +369,16 @@ export const ATTENDANCE_STRIP_EXCUSED = {
         'excused',
         'attended',
         'attended',
-        'missed',
+        'attended',
         'attended',
         'attended',
     ],
-    tooltipText: 'Attendance, last 10 weeks: 1 missed, 1 excused',
 };
 
 export const ATTENDANCE_STRIP_NO_SESSIONS = {
     attendedCount: 0,
     totalCount: 0,
     weeks: Array(10).fill('no-session'),
-    tooltipText: 'Attendance, last 10 weeks: no sessions yet',
 };
 
 /**
@@ -417,7 +413,6 @@ export const BEN_CARTER_RECORD = {
     unexcusedThisTerm: {
         count: 2,
         text: '2 unexcused, 1 excused',
-        tooltip: 'Attendance, last 10 weeks: 2 missed, 1 excused',
     },
     nextSession: {
         time: 'Fri 9:10 AM',
@@ -554,4 +549,66 @@ export function getAssignedSupervisor(university, lastName) {
     }
     return '';
 }
+
+export const createImportedTutors = (count = 21) => {
+    const list = [
+        // 7 CMU for Sam Rivera (surnames A-K)
+        ['Aria Hernandez', 'Carnegie Mellon', true],
+        ['Lucas Hill', 'Carnegie Mellon', true],
+        ['Elena Hoffman', 'Carnegie Mellon', true],
+        ['Miles Holmes', 'Carnegie Mellon', true],
+        ['Nora Hughes', 'Carnegie Mellon', true],
+        ['Julian Hunt', 'Carnegie Mellon', true],
+        ['Hannah Keller', 'Carnegie Mellon', true],
+        // 5 CMU other surnames
+        ['Chloe Johnson', 'Carnegie Mellon', false],
+        ['Gabriel Jones', 'Carnegie Mellon', false],
+        ['Leo Kelly', 'Carnegie Mellon', false],
+        ['Stella King', 'Carnegie Mellon', false],
+        ['Oliver Klein', 'Carnegie Mellon', false],
+        // 6 Pitt
+        ['Zoe Lang', 'Pitt', false],
+        ['Ethan Lee', 'Pitt', false],
+        ['Hazel Lewis', 'Pitt', false],
+        ['Asher Long', 'Pitt', false],
+        ['Ruby Lopez', 'Pitt', false],
+        ['Liam Mason', 'Pitt', false],
+        // 3 Duquesne
+        ['Emma Miller', 'Duquesne', false],
+        ['Noah Moore', 'Duquesne', false],
+        ['Ava Nelson', 'Duquesne', false],
+    ];
+
+    return list.slice(0, count).map(([name, university, isMine]) => {
+        const id = toIdSlug(name);
+        const firstName = name.split(' ')[0];
+        const surname = name.split(' ').pop();
+        return {
+            id,
+            name,
+            surname,
+            firstName,
+            lastName: surname,
+            preferredName: firstName,
+            pronouns: 'they/them',
+            plusEmail: `${id}@example.edu`,
+            slackEmail: `${firstName[0].toLowerCase()}${surname.toLowerCase()}@example.edu`,
+            graduates: 'Spring 2027',
+            languages: 'English',
+            year: 'Junior',
+            initials: `${firstName[0]}${surname[0]}`,
+            university,
+            role: 'Tutor',
+            status: 'Pending',
+            missing: '—',
+            unexcused: 0,
+            attendance: null,
+            onboardingSteps: ONBOARDING_STEPS_TOTAL,
+            nextSession: 'None booked',
+            tutoringSince: 'Sep 14',
+            clearances: 'All on file',
+            isMine,
+        };
+    });
+};
 

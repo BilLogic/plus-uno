@@ -21,6 +21,7 @@ export const RULES = [
     '"Is there a recording?" is asked for every reason.',
     'After Submit the same confirmation Modal as Reflection opens.',
     'Canceled or called-off sessions appear as read-only rows on the schedule and do not owe a reflection or use this form.',
+    'Save and exit and the Sidebar back arrow keep every answer until the report is sent. A recording added under Yes is hidden by No, comes back with Yes, and is not sent while it is hidden.',
     'The footer holds Save and exit and Submit only. There is no Back: the Sidebar back arrow returns to Reflections.',
 ];
 

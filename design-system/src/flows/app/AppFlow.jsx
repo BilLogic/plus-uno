@@ -14,9 +14,10 @@ import { FrameOverlay } from '../shared/FrameOverlay.jsx';
 import { ReflectionFlowBody } from '../toolkit/reflection/ReflectionFlow.jsx';
 import { SessionFlowBody } from '../toolkit/session/SessionFlow.jsx';
 import useSessionView from '../toolkit/session/useSessionView.js';
-import { SUBMITTED_REFLECTION_ANSWERS } from '../toolkit/reflection/ReflectionFlow.fixtures.js';
 import { NoShowFlowBody } from '../toolkit/no-show/NoShowFlow.jsx';
 import { ReportFlowBody } from '../toolkit/report/ReportFlow.jsx';
+import useReflectionsList from '../toolkit/reflections/useReflectionsList.js';
+import useSessionForms from '../toolkit/useSessionForms.js';
 import { deriveLessonsCount, LessonsPageBody } from '../training/lessons/LessonsPage.jsx';
 import { TOP_CARD } from '../training/lessons/LessonsTopCard.jsx';
 import { LessonViewBody } from '../training/lessons/LessonView.jsx';
@@ -67,7 +68,8 @@ export const FLOW_PATTERNS = ['Navigation'];
  * card and a tutor's session tab all open the session view in Sessions, each
  * on the session it names;
  * Back and Save and exit return to Sessions. What the tutor did in each
- * session is kept here until Log out.
+ * session is kept here until Log out, and so is what they wrote in a
+ * reflection, a report or an explained absence they left before sending.
  */
 const AppFlow = ({
     role = 'tutor',
@@ -131,7 +133,9 @@ const AppFlow = ({
     const [area, setArea] = useState(initialArea ?? defaultInitialArea);
     const [hasLoggedOut, setHasLoggedOut] = useState(false);
     const [formSidebar, setFormSidebar] = useState(null);
-    const [reflectionsView, setReflectionsView] = useState('all');
+    const reflectionsList = useReflectionsList();
+    // What the tutor wrote about a session, in whichever area they opened the form.
+    const sessionForms = useSessionForms();
     const [lessonsFilter, setLessonsFilter] = useState('all');
     const [completionFlag, setCompletionFlag] = useState(false);
     const [sessionsView, setSessionsView] = useState(VIEWS[0].key);
@@ -361,7 +365,7 @@ const AppFlow = ({
         onDone?.(dest);
     };
 
-    const handleSignOut = () => {
+    const doSignOut = () => {
         homeDrillController.climbTo(0);
         reflectionsDrillController.climbTo(0);
         lessonsDrillController.climbTo(0);
@@ -381,12 +385,32 @@ const AppFlow = ({
         setHasLoggedOut(true);
         setSignedIn(false);
         handleInboxClose();
-        setReflectionsView('all');
+        reflectionsList.reset();
+        sessionForms.reset();
         onSignOut?.();
+    };
+
+    const handleSignOut = () => {
+        if (currentRole === 'supervisor' && tutorsSession.isRecordDirty && area === 'tutors') {
+            tutorsSession.confirmLeave(doSignOut);
+            return;
+        }
+        doSignOut();
     };
 
     const handleSelect = (rowId) => {
         if (currentRole === 'supervisor') {
+            if (tutorsSession.isRecordDirty && area === 'tutors') {
+                tutorsSession.confirmLeave(() => {
+                    if (rowId === 'home') {
+                        setArea('home');
+                    } else if (rowId === 'tutors') {
+                        tutorsSession.handleBackToList();
+                        setArea('tutors');
+                    }
+                });
+                return;
+            }
             if (rowId === 'home') {
                 setArea('home');
             } else if (rowId === 'tutors') {
@@ -689,6 +713,7 @@ const AppFlow = ({
                                                     <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
                                                         <ReflectionFlowBody
                                                             from="home"
+                                                            {...sessionForms.propsOf('write', row.session?.id ?? row.id)}
                                                             session={row.session}
                                                             onLeave={() => controller.climb()}
                                                             onSidebarChange={setFormSidebar}
@@ -774,25 +799,15 @@ const AppFlow = ({
 
                                             if (entry.key === 'form') {
                                                 const { form, row, session: reflectionSession } = entry;
-                                                const shared = {
-                                                    from: 'sessions',
-                                                    session: reflectionSession,
-                                                    onSubmit: () => sessionsSession.reflect(row),
-                                                    onLeave: () => controller.climb(),
-                                                    onSidebarChange: setFormSidebar,
-                                                };
                                                 return (
                                                     <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
-                                                        {form === 'view' ? (
-                                                            <ReflectionFlowBody
-                                                                readOnly
-                                                                initialScreen="students"
-                                                                initialAnswers={SUBMITTED_REFLECTION_ANSWERS}
-                                                                {...shared}
-                                                            />
-                                                        ) : (
-                                                            <ReflectionFlowBody {...shared} />
-                                                        )}
+                                                        <ReflectionFlowBody
+                                                            from="sessions"
+                                                            {...sessionForms.propsOf(form, reflectionSession.id, () => sessionsSession.reflect(row))}
+                                                            session={reflectionSession}
+                                                            onLeave={() => controller.climb()}
+                                                            onSidebarChange={setFormSidebar}
+                                                        />
                                                     </div>
                                                 );
                                             }
@@ -827,12 +842,13 @@ const AppFlow = ({
                                         if (entry.key === 'form') {
                                             const { form, row } = entry;
                                             const shared = {
+                                                ...sessionForms.propsOf(form, row.session?.id ?? row.id),
                                                 session: row.session,
                                                 onLeave: () => controller.climb(),
                                                 onSidebarChange: setFormSidebar,
                                             };
                                             const formView = (() => {
-                                                if (form === 'write') {
+                                                if (form === 'write' || form === 'view') {
                                                     return <ReflectionFlowBody from="reflections" {...shared} />;
                                                 }
                                                 if (form === 'explain-absence') {
@@ -840,17 +856,6 @@ const AppFlow = ({
                                                 }
                                                 if (form === 'report') {
                                                     return <ReportFlowBody {...shared} />;
-                                                }
-                                                if (form === 'view') {
-                                                    return (
-                                                        <ReflectionFlowBody
-                                                            from="reflections"
-                                                            readOnly
-                                                            initialScreen="students"
-                                                            initialAnswers={SUBMITTED_REFLECTION_ANSWERS}
-                                                            {...shared}
-                                                        />
-                                                    );
                                                 }
                                                 return null;
                                             })();
@@ -865,8 +870,7 @@ const AppFlow = ({
                                         return (
                                             <ReflectionsPageBody
                                                 state={reflectionsState}
-                                                view={reflectionsView}
-                                                onViewChange={setReflectionsView}
+                                                {...reflectionsList.listProps}
                                                 onOpen={(row, action) => {
                                                     const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(row.id))}"]`);
                                                     controller.drill(

@@ -8,6 +8,7 @@ import {
     ButtonItem,
     Cascader,
     DateTag,
+    Fieldset,
     FileItem,
     FileUpload,
     FilterMenu,
@@ -374,6 +375,18 @@ describe('agent layer across PLUS components', () => {
         rerender(<FileUpload label="Attachments" disabled />);
         expect(find('file-upload').disabled).toBe(true);
         expect(find('file-input').actions).toEqual([]);
+    });
+
+    it('FileUpload and RichTextEditor say they are disabled inside a disabled Fieldset', () => {
+        const agent = createAgent();
+        const { rerender } = render(<Fieldset legend="Session" disabled><FileUpload label="Recording" /><RichTextEditor label="Notes" /></Fieldset>);
+        // By name: the agent remembers a File upload an earlier test removed.
+        const find = (component, label) => agent.snapshot().find((item) => item.component === component && item.label === label).disabled;
+        const states = () => [find('file-upload', 'Recording'), find('rich-text-editor', 'Notes')];
+        expect(states()).toEqual([true, true]);
+
+        rerender(<Fieldset legend="Session"><FileUpload label="Recording" /><RichTextEditor label="Notes" /></Fieldset>);
+        expect(states()).toEqual([false, false]);
     });
 
     it('InlineEdit exposes state and drives edit, change, confirm, and cancel', async () => {

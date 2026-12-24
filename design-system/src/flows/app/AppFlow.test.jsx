@@ -1,6 +1,6 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -1071,6 +1071,49 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
         });
 
+        it('supervisor log out or navigating to Home with unsaved tutor record edits asks in confirm Modal', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const main = screen.getByRole('main');
+            const benBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            await user.click(benBtn);
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            // Start editing and type
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredInput = screen.getByLabelText('Preferred name');
+            await user.clear(preferredInput);
+            await user.type(preferredInput, 'Benny');
+
+            // 1. Try to navigate to Home via sidebar
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(nav).getByRole('button', { name: 'Home' }));
+
+            // Confirm modal appears
+            const dialog = await screen.findByRole('alertdialog', { name: 'Discard edits?' });
+            expect(dialog).toBeInTheDocument();
+
+            // Click Back stays on record with edits
+            await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+
+            // 2. Try to log out
+            await user.click(screen.getByRole('button', { name: /Sam Rivera.*account menu/i }));
+            const logoutItem = await screen.findByRole('menuitem', { name: 'Log out' });
+            await user.click(logoutItem);
+
+            // Confirm modal appears
+            const logoutDialog = await screen.findByRole('alertdialog', { name: 'Discard edits?' });
+            expect(logoutDialog).toBeInTheDocument();
+
+            // Click Discard logs out
+            await user.click(within(logoutDialog).getByRole('button', { name: 'Discard' }));
+            expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
+        });
+
         it('under reduced motion nothing travels during drill, tab switch and climb back', async () => {
             const user = userEvent.setup();
             render(
@@ -1949,8 +1992,109 @@ describe('Flows › App › App journey (AppFlow)', () => {
         });
     });
 
+    describe('What a tutor wrote about a session', { timeout: 30_000 }, () => {
+        const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
+        const title = (name) => screen.findByRole('heading', { level: 1, name });
+        // A view that is leaving stays mounted until its motion ends.
+        const settled = () => waitFor(() => expect(document.querySelector('[data-drill-record]')).toBeNull(), { timeout: 4000 });
+        const saveAndExit = async (user, list) => {
+            await user.click(screen.getByRole('link', { name: 'Save and exit' }));
+            await title(list);
+            await settled();
+        };
+        const noRecording = () => screen.getByRole('switch', { name: 'I did not record this session' });
+        const rowIn = (id) => document.querySelector(`[data-drill-row="${id}"]`).querySelector('a[href], button');
+
+        it('stays when a reflection opened from Home is left, and Log out takes it away', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} hasAccepted={true} />);
+            const open = async () => {
+                await user.click(screen.getByRole('button', { name: /^Write reflection/ }));
+                await title('Session information');
+            };
+            await open();
+            await user.click(noRecording());
+            await saveAndExit(user, 'Good afternoon, Jordan');
+            await open();
+            expect(noRecording()).toBeChecked();
+            await saveAndExit(user, 'Good afternoon, Jordan');
+
+            await user.click(screen.getByRole('button', { name: /account menu/i }));
+            await user.click(await screen.findByRole('menuitem', { name: 'Log out' }));
+            await title('Log in to PLUS');
+            await user.click(screen.getByRole('button', { name: 'Continue with Google' }));
+            await title('Good afternoon, Jordan');
+            await open();
+            expect(noRecording()).not.toBeChecked();
+        });
+
+        it('stays when a reflection opened from Sessions is left, and the row reads what was sent', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionsState="earlier" />);
+            const showList = async () => {
+                const list = () => within(screen.getByTestId('sessions-schedule')).getByRole('radio', { name: 'List' });
+                if (list().getAttribute('aria-checked') !== 'true') await user.click(list());
+                await waitFor(() => expect(list()).toHaveAttribute('aria-checked', 'true'));
+            };
+            await showList();
+            const start = { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' };
+            await user.click(screen.getByRole('button', start));
+            await title('Session information');
+            await user.click(noRecording());
+            await user.click(screen.getByRole('button', { name: 'Next: Students' }));
+            await title('How did each student do?');
+            await saveAndExit(user, 'Sessions');
+
+            await user.click(screen.getByRole('button', start));
+            await title('How did each student do?');
+            const canvas = within(document.body);
+            await answerStudents(canvas);
+            await user.click(screen.getByRole('button', { name: 'Next: Wrap-up' }));
+            await title('Wrap-up');
+            await answerWrapUp(canvas);
+            await user.click(screen.getByRole('button', { name: 'Submit' }));
+            const sent = within(await screen.findByRole('dialog', { name: 'Reflection submitted' }));
+            await user.click(sent.getByRole('button', { name: 'Back to sessions' }));
+            await title('Sessions');
+            await settled();
+
+            await user.click(await screen.findByRole('button', { name: 'Open the Tue, Nov 17 reflection' }));
+            await title('How did each student do?');
+            const iris = await screen.findByRole('region', { name: /^Iris Calloway/ });
+            expect(iris, 'the answer that was sent, not the sample').toHaveTextContent('On track');
+            expect(screen.getByRole('button', { name: 'Edit reflection' })).toBeInTheDocument();
+        });
+
+        it('stays in Reflections through another area, with the list as it was left', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" />);
+            const dateHead = () => screen.getByRole('columnheader', { name: /^Date/ });
+            await title('Reflections');
+            await user.click(screen.getByRole('tab', { name: 'To write' }));
+            await user.click(within(dateHead()).getByRole('button'));
+            await user.click(rowIn('westview-k-8-2026-11-09'));
+            await title('Report what happened');
+            // The play helpers above type with Storybook's copy of user-event, and a field takes typing from one copy only.
+            fireEvent.change(screen.getByRole('textbox', { name: 'What happened?' }), { target: { value: 'No one came.' } });
+            await saveAndExit(user, 'Reflections');
+            expect(screen.getByRole('tab', { name: 'To write' })).toHaveAttribute('aria-selected', 'true');
+            expect(dateHead()).toHaveAttribute('aria-sort', 'ascending');
+
+            await user.click(nav().getByRole('button', { name: 'Home' }));
+            await title('Good afternoon, Jordan');
+            await user.click(nav().getByRole('button', { name: /^Reflections/ }));
+            await title('Reflections');
+            expect(dateHead()).toHaveAttribute('aria-sort', 'ascending');
+            await user.click(rowIn('westview-k-8-2026-11-09'));
+            await title('Report what happened');
+            expect(screen.getByRole('textbox', { name: 'What happened?' })).toHaveValue('No one came.');
+        });
+    });
+
     describe('Story play loop', () => {
         for (const [key, Story] of Object.entries(composed)) {
+            // These resize the window and press real keys, which only the browser run of the stories can.
+            if (/ThroughAResize$/.test(key)) continue;
             if (Story.play) {
                 const isWalk = /walk/i.test(Story.storyName ?? key);
                 it(Story.storyName ?? key, async () => {

@@ -56,7 +56,7 @@ describe('FileUpload', () => {
             <FileUpload label="Recording" validation="valid" validationMessage="Looks good" />
         );
         expect(container.querySelector('.plus-file-upload-container')).toHaveClass('plus-file-upload-valid');
-        expect(screen.getByText('Looks good').parentElement).toHaveClass('plus-file-upload-validation-valid');
+        expect(screen.getByText('Looks good').parentElement).toHaveClass('plus-field-caption__message--success');
         expect(screen.getByRole('button', { name: /Choose a file$/ })).toBeEnabled();
     });
 
@@ -298,6 +298,16 @@ describe('FileUpload', () => {
             expect(onValueChange).toHaveBeenCalledTimes(1);
             expect(onValueChange.mock.calls[0][0]).toEqual([good]);
             expect(screen.getByText("recording.conf wasn't added. Choose a .mp4 file.")).toBeInTheDocument();
+        });
+
+        it('says an error once: a refusal with its files, a passed-in one as an alert', () => {
+            const { container, rerender } = render(<FileUpload label="Roster" accept=".csv" />);
+            fireEvent.drop(zoneOf(container), drag(file('a.pdf')));
+            expect(screen.getByText("a.pdf wasn't added. Choose a .csv file.", { selector: '.plus-field-caption__message *' })).toBeInTheDocument();
+            expect(screen.queryByRole('alert')).toBeNull();
+
+            rerender(<FileUpload label="Roster" accept=".csv" validation="invalid" validationMessage="Add a roster to continue." />);
+            expect(screen.getByRole('alert')).toHaveTextContent('Add a roster to continue.');
         });
 
         it('drops the refusal once the field moves on', () => {

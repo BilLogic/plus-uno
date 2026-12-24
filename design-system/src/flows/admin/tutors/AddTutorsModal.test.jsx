@@ -184,6 +184,64 @@ describe('AddTutorsModal', () => {
             expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
         });
 
+        it('starts focus on First name field when opened', async () => {
+            render(<AddTutorsModal show onClose={vi.fn()} />);
+            await waitFor(() => {
+                expect(screen.getByRole('textbox', { name: 'First name' })).toHaveFocus();
+            });
+        });
+
+        it('blocks submit and shows error when email lacks a domain or is invalid', () => {
+            const onSuccess = vi.fn();
+            render(
+                <AddTutorsModal
+                    show
+                    onClose={vi.fn()}
+                    onSuccess={onSuccess}
+                    initialValues={{
+                        firstName: 'Jane',
+                        lastName: 'Doe',
+                        email: 'janedoe',
+                    }}
+                />
+            );
+
+            const addButton = screen.getByRole('button', { name: 'Add tutor' });
+            fireEvent.click(addButton);
+
+            expect(screen.getByText('Add the domain, like @example.edu')).toBeInTheDocument();
+            const emailInput = screen.getByRole('textbox', { name: 'PLUS account email' });
+            expect(emailInput).toHaveAttribute('aria-invalid', 'true');
+            expect(emailInput).toHaveFocus();
+            expect(onSuccess).not.toHaveBeenCalled();
+        });
+
+        it('blocks submit and shows error when email is in takenEmails', () => {
+            const onSuccess = vi.fn();
+            render(
+                <AddTutorsModal
+                    show
+                    onClose={vi.fn()}
+                    onSuccess={onSuccess}
+                    takenEmails={['other.tutor@example.edu']}
+                    initialValues={{
+                        firstName: 'Jane',
+                        lastName: 'Doe',
+                        email: 'other.tutor@example.edu',
+                    }}
+                />
+            );
+
+            const addButton = screen.getByRole('button', { name: 'Add tutor' });
+            fireEvent.click(addButton);
+
+            expect(screen.getByText(/Use a different email/)).toBeInTheDocument();
+            const emailInput = screen.getByRole('textbox', { name: 'PLUS account email' });
+            expect(emailInput).toHaveAttribute('aria-invalid', 'true');
+            expect(emailInput).toHaveFocus();
+            expect(onSuccess).not.toHaveBeenCalled();
+        });
+
         it('calls onSuccess when adding a valid tutor', () => {
             const onSuccess = vi.fn();
             render(<AddTutorsModal show onClose={vi.fn()} onSuccess={onSuccess} />);
@@ -265,14 +323,16 @@ describe('AddTutorsModal', () => {
             expect(screen.getByRole('button', { name: 'Import 21 tutors' })).toBeEnabled();
         });
 
-        it('shows Flag when clicking "Download template"', () => {
+        it('raises a Flag when clicking "Download template"', () => {
             const onDownloadTemplate = vi.fn();
+            const onFlag = vi.fn();
             render(
                 <AddTutorsModal
                     show
                     onClose={vi.fn()}
                     defaultActiveTab="multiple"
                     onDownloadTemplate={onDownloadTemplate}
+                    onFlag={onFlag}
                 />
             );
 
@@ -280,8 +340,7 @@ describe('AddTutorsModal', () => {
             fireEvent.click(downloadBtn);
 
             expect(onDownloadTemplate).toHaveBeenCalledTimes(1);
-            expect(screen.getByText('Downloaded CSV template')).toBeInTheDocument();
-            expect(screen.getByText('plus-tutors-template.csv')).toBeInTheDocument();
+            expect(onFlag).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: 'Downloaded CSV template', description: 'plus-tutors-template.csv' }));
         });
 
         it('renders reading the file (parsing) state with progress bar and percent', () => {
@@ -368,14 +427,14 @@ describe('AddTutorsModal', () => {
             expect(importBtn).toBeEnabled();
         });
 
-        it('shows flag when downloading attention rows', () => {
-            render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
+        it('raises a Flag when downloading attention rows', () => {
+            const onFlag = vi.fn();
+            render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" onFlag={onFlag} />);
 
             const downloadBtn = screen.getByRole('button', { name: 'Download 3 rows' });
             fireEvent.click(downloadBtn);
 
-            expect(screen.getByText('Downloaded 3 rows that need attention')).toBeInTheDocument();
-            expect(screen.getByText('fall-2026-tutors-errors.csv')).toBeInTheDocument();
+            expect(onFlag).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: 'Downloaded 3 rows that need attention', description: 'fall-2026-tutors-errors.csv' }));
         });
 
         it('updates counts when skipping duplicate row', () => {

@@ -17,12 +17,12 @@ As a supervisor, I want to decide call-offs under 12 hours as Excused or Unexcus
    - **State:** `CallOffsToDecide`
    - **Parts:** Approvals table
 
-2. Click Decide on a row to open the floating Panel, then choose Excuse, next (landing as a Flag with Undo) or Unexcused.
+2. Click Decide on a row to open the floating Panel, then choose Excuse, next or Unexcused. Either one lands as a Flag with Undo, and is recorded when the Flag's time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.
    - **Screen:** Admin/Sessions/Overview
    - **State:** `DecideInThePanel`
    - **Parts:** Approvals table
 
-3. Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal.
+3. Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal. Each call-off lands as its own Flag. An Unexcused one has no Undo, because the Modal asked first. One that no longer needs a decision by then leaves the Modal, which says so, and only the rest are recorded.
    - **Screen:** Admin/Sessions/Overview
    - **State:** `CountSeveralAsUnexcused`
    - **Parts:** Approvals table
