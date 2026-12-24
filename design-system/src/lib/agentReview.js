@@ -173,6 +173,8 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
         if (!onlyIfLost || isLost()) find()?.focus({ preventScroll: isPanelOpening });
         else settling.current = setTimeout(() => { if (isLost()) find()?.focus(); }, FOCUS_SETTLES);
     });
+    /** Where a person picks the review up again: the first change left, or the result. */
+    const placeToGo = useCallback(() => nodes.current.get(drawn.current?.changes.find(isOpen)?.id ?? 'result'), []);
     const refFor = useCallback((id) => (node) => { if (node) nodes.current.set(id, node); else nodes.current.delete(id); }, []);
 
     // What waits for the person: a plan that arrived, and a drawing that is behind.
@@ -440,7 +442,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 if (waiting.current) return;
                 going.current?.();
                 going.current = oncePersonIsFree(
-                    () => { if (isAsked()) nodes.current.get(drawn.current?.changes.find(isOpen)?.id ?? 'result')?.focus(); },
+                    () => { if (isAsked()) placeToGo()?.focus(); },
                     () => isAsked() && isBusyFor(drawn.current?.view),
                 );
             },
@@ -474,7 +476,7 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
                 return `The person is reviewing ${plural(next.changes.length)}. Nothing is saved until they keep it.`;
             },
         };
-    }, [draw, catchUp, show, viewNow, isTurning, isBusyFor, remind, timeout]);
+    }, [draw, catchUp, show, viewNow, isTurning, isBusyFor, remind, placeToGo, timeout]);
 
     // The table may stop fitting at any time, such as when a tablet is turned.
     const isTableOpen = plan?.view === 'table' && plan.changes.some(isOpen);
@@ -596,6 +598,8 @@ export const useAgentReview = ({ fields, subjects, records, onSave, tableIds, in
             ].filter(Boolean).join('. ');
         },
         refFor,
+        /** The first change left, the result, or the page's table once neither is there. */
+        placeToGo: () => placeToGo() ?? nodes.current.get('page') ?? null,
         panelRef,
     };
 };

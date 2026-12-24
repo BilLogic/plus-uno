@@ -458,3 +458,109 @@ export const ChatButtonLeavesScroll = {
         await expect(Math.abs(go.getBoundingClientRect().left - reply.getBoundingClientRect().left)).toBeLessThan(1);
     },
 };
+
+/** Saves that never answer, until a test answers them, with the 30 seconds the page gives them cut short. */
+const answers = {};
+const stuckSaves = {
+    beforeEach: () => {
+        const original = window.setTimeout;
+        window.setTimeout = (run, ms, ...rest) => original(run, ms === 30000 ? 400 : ms, ...rest);
+        return () => { window.setTimeout = original; };
+    },
+};
+const answerTo = (id) => (['ben', 'cleo'].includes(id) ? new Promise((done) => { answers[id] = done; }) : undefined);
+const focusName = () => document.activeElement?.closest('.plus-flag, [role="group"], button, .plus-agent-review-name')?.textContent;
+const pressByKey = async (page, name) => { (await page.findByRole('button', { name })).focus(); await userEvent.keyboard('{Enter}'); };
+/** From the review to a Flag's "Got it": F6, then Tab. */
+const reachGotIt = async (page) => {
+    const got = await page.findByRole('button', { name: 'Got it' });
+    await waitFor(() => expect(got.closest('.plus-flag')).toHaveAttribute('tabindex', '0'));
+    await userEvent.keyboard('{F6}');
+    for (let i = 0; i < 6 && document.activeElement !== got; i += 1) await userEvent.tab();
+    await expect(got).toHaveFocus();
+};
+const flagIsGone = (page) => waitFor(() => expect(page.queryByRole('button', { name: 'Got it' })).toBeNull());
+const afterGotIt = (isAcross, width) => ({
+    ...InAFramePhone,
+    ...stuckSaves,
+    render: () => <BesideThePage isAcross={isAcross} initialChanges={null} proposeRef={handOver} answerTo={answerTo} />,
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        const back = async (text, what) => {
+            await flagIsGone(page);
+            await waitFor(() => expect(focusName(), what).toMatch(text));
+        };
+        await withTestViewport(width, 900, async () => {
+            await wait(300);
+            handOver.current(CHANGES);
+            await pressByKey(page, 'Keep Absent for Ben Okafor');
+            await reachGotIt(page);
+            await userEvent.keyboard('{Enter}');
+            await back(/^Cleo Tran$/, 'open: back to the name they were on');
+
+            // The person was on Keep, which a second Enter would press.
+            await pressByKey(page, 'Keep Late for Cleo Tran');
+            await page.findByRole('button', { name: 'Got it' });
+            page.getByRole('button', { name: 'Keep Present for Dev Patel' }).focus();
+            await reachGotIt(page);
+            await userEvent.keyboard('{Enter}{Enter}');
+            await back(/^Dev Patel$/, 'open: to the name, not to Keep');
+            await expect(page.getByRole('button', { name: 'Keep Present for Dev Patel' })).toBeInTheDocument();
+
+            await pressByKey(page, 'Undo the other 6');
+            await waitFor(() => expect(focusName()).toMatch(/2 changes saved/));
+            await pressByKey(page, 'Undo');
+            await reachGotIt(page);
+            await userEvent.keyboard('{Enter}{Enter}');
+            await back(/Undoing 2 changes/, 'finished: to the result');
+        });
+    },
+});
+export const GotItTableWide = { ...afterGotIt(false, 1440), name: 'A stuck save: after Got it, in the table' };
+export const GotItListWide = { ...afterGotIt(true, 1440), name: 'A stuck save: after Got it, in the list' };
+export const GotItListPhone = { ...afterGotIt(false, 390), name: 'A stuck save: after Got it, on a phone' };
+
+/** The save answers while the person is on its Flag, so the Flag goes by itself; and with the mouse, focus goes back to what had it. */
+export const FlagLeavesByItself = {
+    ...GotItTableWide,
+    name: 'A stuck save: its Flag leaves by itself, and by mouse',
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        await withTestViewport(1440, 900, async () => {
+            await wait(300);
+            handOver.current(CHANGES);
+            await pressByKey(page, 'Keep Absent for Ben Okafor');
+            await pressByKey(page, 'Keep Late for Cleo Tran');
+            await waitFor(() => expect(page.getByText(/^Changes for .* may not have saved$/)).toHaveTextContent('Ben Okafor, Cleo Tran'));
+            page.getByRole('button', { name: 'Undo Present for Ana Reyes' }).focus();
+            await reachGotIt(page);
+            // One of the two answers: the Flag stays, and so does focus.
+            answers.ben();
+            await waitFor(() => expect(page.getByText(/^Changes for .* may not have saved$/)).toHaveTextContent('Changes for Cleo Tran'));
+            await expect(page.getByRole('button', { name: 'Got it' })).toHaveFocus();
+            answers.cleo();
+            await flagIsGone(page);
+            await waitFor(() => expect(focusName()).toBe('Ana Reyes'));
+        });
+    },
+};
+
+export const GotItByMouse = {
+    ...GotItTableWide,
+    name: 'A stuck save: after Got it by mouse',
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        await withTestViewport(1440, 900, async () => {
+            await wait(300);
+            handOver.current(CHANGES);
+            await pressByKey(page, 'Keep Absent for Ben Okafor');
+            const got = await page.findByRole('button', { name: 'Got it' });
+            const keep = page.getByRole('button', { name: 'Keep Late for Cleo Tran' });
+            keep.focus();
+            await userEvent.click(got);
+            await flagIsGone(page);
+            await wait(300);
+            await expect(keep).toHaveFocus();
+        });
+    },
+};

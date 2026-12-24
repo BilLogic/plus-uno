@@ -12,7 +12,7 @@ Also asked as: notification, snackbar, success message, undo, temporary message,
 
 **Source:** `design-system/src/components/messaging/Flag/Flag.jsx`
 
-**Stories:** `design-system/src/components/messaging/Flag/Flag.stories.jsx` — Overview, Normal, Information, Success, Warning, ErrorAppearance, BackgroundFailure, Bold, Interactive, Dismiss, UndoTimer, FlagContent, UnknownAppearance, ActionKinds, Rest, Hovered, Pressed, Focused, LandsWithNotify, StackClosesUp, StackClosesUpReduced, MotionOpenClose, MotionReduced, MotionExitCompletes, MotionQueueStack, MotionQueueStackReduced, Overflow
+**Stories:** `design-system/src/components/messaging/Flag/Flag.stories.jsx` — Overview, Normal, Information, Success, Warning, ErrorAppearance, BackgroundFailure, Bold, Interactive, Dismiss, UndoTimer, FlagContent, UnknownAppearance, ActionKinds, Rest, Hovered, Pressed, Focused, LandsWithNotify, StackClosesUp, StackClosesUpReduced, MotionOpenClose, MotionReduced, MotionExitCompletes, MotionQueueStack, MotionQueueStackReduced, Overflow, FocusBackFromGroup, FocusBackFromGroupStrict, FocusBackFromGroupReduced, FocusBackInPlace, FocusBackKeptGroup, FocusBackByMouse, FocusBackTwoFlags, FocusBackPlaceGone
 
 **Storybook page:** `design-system/src/components/messaging/Flag/Flag.mdx`
 
@@ -132,7 +132,9 @@ The × is on default flags only, so a stack is all default flags or all bold.
   appearance waits for the screen reader to finish what it is saying. A flag's title and
   description are read once, as one message, and flags that arrive together are read together.
 - **The keyboard reaches a flag.** F6 moves focus to the newest flag, and F6 again goes back.
-  Escape closes a focused default flag; focus then moves to the next flag, or back.
+  Escape closes a focused default flag; focus then moves to the next flag, or back. It goes back
+  when the whole group leaves the page too. If the place it came from is gone, or isn't the right
+  one, `FlagGroup`'s `finalFocus` says where, as the group leaves.
 - **A group over the page is a landmark.** It is named "Notifications" while it holds a flag. Give
   each group its own `aria-label` when a page has two. A `static` group is a named group instead.
 - **The timeout is a timing limit.** Content that disappears on its own has to

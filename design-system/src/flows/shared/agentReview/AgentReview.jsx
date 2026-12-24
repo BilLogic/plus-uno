@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
@@ -33,6 +33,15 @@ const whatNext = ({ isUndoHeld, heldBecause }) => {
     return heldBecause ? 'Finish this review, then reload the page.' : 'Reload the page to see what’s saved.';
 };
 
+/** The review's own buttons, which a second Enter would press. */
+const REVIEW_BUTTONS = '.plus-agent-review-actions button, .plus-agent-review-group-head button, .plus-agent-review-result button';
+
+/** Where focus goes from the last Flag: back, but to a change's name and not its buttons, or to the review if the old place is gone. */
+const afterFlag = (before, review) => {
+    if (before && !before.matches(REVIEW_BUTTONS)) return null;
+    return before?.closest('tr, li')?.querySelector('.plus-agent-review-name') ?? review.placeToGo();
+};
+
 /**
  * Takes the agent's plan, and shows a save that failed after its review had
  * closed, or that has had no answer. Draw it once, in the Page of the Frame whose Panel has the list, for
@@ -61,13 +70,20 @@ export const AgentReviewStatus = ({ review }) => {
         },
         <span role="group" aria-label="Changes to review" className="visually-hidden" data-agent-confirm="Opens changes for a person to review" />,
     );
+    // A press with the pointer has no second Enter behind it.
+    const isByPointer = useRef(false);
     const root = getOverlayPortalRoot();
     return root && createPortal(
         <>
             {entry}
             <div data-agent-hidden="">
                 {(lost || unsure) && (
-                    <FlagGroup aria-label="Changes that did not save">
+                    <FlagGroup
+                        aria-label="Changes that did not save"
+                        onPointerDownCapture={() => { isByPointer.current = true; }}
+                        onKeyDownCapture={() => { isByPointer.current = false; }}
+                        finalFocus={(before) => (before && isByPointer.current ? null : afterFlag(before, review))}
+                    >
                         {lost && (
                             <Flag appearance="error" title={lost} defaultExpanded actions={[{ text: 'Got it', onClick: review.dismissLost }]} onOpenChange={(open) => !open && review.dismissLost()}>
                                 The page shows what is saved. Make the change there.

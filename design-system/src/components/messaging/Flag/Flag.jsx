@@ -66,7 +66,7 @@ const FlagIdContext = createContext(null);
  * and swipe for all of them. The caller draws the Flags and holds which are open, so each Flag
  * draws its own toast in place and the region never leaves one out.
  */
-const FlagRegion = ({ position = 'top-end', label = 'Notifications', role, overPage = false, children, ...props }) => {
+const FlagRegion = ({ position = 'top-end', label = 'Notifications', role, overPage = false, finalFocus, children, ...props }) => {
     const [toaster] = useState(() => createToaster());
     const [side, align] = position.split('-');
     const region = usePrimitive(toastRegion, {
@@ -84,6 +84,31 @@ const FlagRegion = ({ position = 'top-end', label = 'Notifications', role, overP
     // held to a parent stay in the page. Stopping the popover from opening is not enough: the browser hides a closed one.
     const regionRef = useRef(null);
     useLayoutEffect(() => { if (!overPage) regionRef.current?.removeAttribute('popover'); }, [overPage]);
+    // Leaving with focus inside: ui-sdk still knows the way back, and once its region is off the page it doesn't take it.
+    const { instance } = region;
+    const finalFocusRef = useRef(finalFocus);
+    useLayoutEffect(() => { finalFocusRef.current = finalFocus; });
+    const left = useRef(null);
+    useLayoutEffect(() => {
+        // StrictMode only pretended to take it away.
+        left.current?.focus({ preventScroll: true });
+        left.current = null;
+        const node = regionRef.current;
+        return () => {
+            const page = node?.ownerDocument;
+            const inside = page?.activeElement;
+            if (!inside || !node.contains(inside)) return;
+            instance.api.focus();
+            left.current = inside;
+            const back = page.activeElement;
+            // After the commit, when everything else on the page is in place.
+            queueMicrotask(() => {
+                left.current = null;
+                if (node.isConnected || page.activeElement !== back) return;
+                finalFocusRef.current?.(back === page.body ? null : back)?.focus({ preventScroll: true });
+            });
+        };
+    }, [instance]);
     const list = usePart(region, 'list', {}, { className: 'plus-flag-list', children }, 'ol');
     const element = usePart(region, 'region', {}, {
         ...mergeProps({ ref: regionRef }, props),
@@ -519,6 +544,7 @@ export const FlagGroup = ({
     reducedMotion,
     flags,
     onDismiss,
+    finalFocus,
     children,
     'aria-label': label,
     ...props
@@ -587,6 +613,7 @@ export const FlagGroup = ({
                     // In the page's flow it is part of the page; over the page it is a landmark.
                     role={containerPosition === 'static' ? 'group' : undefined}
                     overPage={containerPosition === 'fixed'}
+                    finalFocus={finalFocus}
                     data-position={position}
                     data-container-position={containerPosition}
                     className={`plus-flag-container ${className}`}
@@ -613,6 +640,8 @@ FlagGroup.propTypes = {
     })),
     /** Called with `flag.id` and the flag's own `onOpenChange` details when an item in `flags` is dismissed or times out. */
     onDismiss: PropTypes.func,
+    /** Where focus goes when the group leaves the page with focus inside it. By itself it goes back to where it was before. Called with that element, or null if it is gone; return an element to send focus there instead, or nothing to leave it. */
+    finalFocus: PropTypes.func,
     /** Names the group for assistive tech. `Notifications` by default; give each its own when a page has two. */
     'aria-label': PropTypes.string,
     className: PropTypes.string,

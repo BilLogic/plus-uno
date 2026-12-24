@@ -39,9 +39,9 @@ export const CHANGES = [
     ['hana', 'Present', 'Joined 2 minutes in'],
 ].map(([record, to, why]) => ({ record, field: 'attendance', to, why }));
 
-const useDemo = (options) => {
+const useDemo = ({ answerTo, ...options }) => {
     const [records, setRecords] = useState(BEFORE);
-    const save = (id, record) => setRecords((all) => ({ ...all, [id]: record }));
+    const save = (id, record) => { setRecords((all) => ({ ...all, [id]: record })); return answerTo?.(id); };
     const review = useAgentReview({ fields: ATTENDANCE_REVIEW, subjects: STUDENTS, records, onSave: save, initialChanges: CHANGES, ...options });
     return { records, save, review };
 };
@@ -62,10 +62,10 @@ export const InTheTable = () => {
 const PERIOD_3 = STUDENTS.slice(0, 4);
 const ACROSS = STUDENTS.map((each) => ({ ...each, where: PERIOD_3.includes(each) ? 'Period 3' : 'Period 5' }));
 
-/** The changes reach a second session, so they sit in a list beside the page. A test hands the plan over itself, through `proposeRef`, and may keep a `chat` in the Panel until then. With `isAcross` off, every change is a row of the one table here, as in an app: that table while it fits, and the list on a phone. */
-export const BesideThePage = ({ initialChanges = CHANGES, proposeRef, chat, isAcross = true }) => {
+/** The changes reach a second session, so they sit in a list beside the page. A test hands the plan over itself, through `proposeRef`, and may keep a `chat` in the Panel until then. `answerTo` gives the server's answer to a save, for one that hangs. With `isAcross` off, every change is a row of the one table here, as in an app: that table while it fits, and the list on a phone. */
+export const BesideThePage = ({ initialChanges = CHANGES, proposeRef, chat, answerTo, isAcross = true }) => {
     const students = isAcross ? PERIOD_3 : STUDENTS;
-    const { records, save, review } = useDemo({ subjects: isAcross ? ACROSS : STUDENTS, tableIds: students.map(({ id }) => id), initialChanges });
+    const { records, save, review } = useDemo({ subjects: isAcross ? ACROSS : STUDENTS, tableIds: students.map(({ id }) => id), initialChanges, answerTo });
     if (proposeRef) proposeRef.current = review.propose;
     return (
         <InAppFrame
