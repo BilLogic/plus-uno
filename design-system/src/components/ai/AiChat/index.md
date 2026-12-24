@@ -31,6 +31,10 @@ Call the chat "AI chat". Return `{ text, sources }` from `respond` for answers
 based on records; `linkTarget` controls where source links open. `onFeedback`
 receives the reply and its rating, which persists across modes.
 
+When something on the page waits for the person, such as a notice, pass it as
+`pageNotice`. The popup and full screen end the conversation with a button that
+closes chat and goes there.
+
 ### In the Storybook docs
 
 The docs' floating button has an AI chat action that opens chat; the docs' chat keeps its mode under its own `storageKey`.
@@ -96,7 +100,7 @@ Don't: An answer from records with nothing to check it against.
 - The thumbs are a group named "Rate this answer". A rated thumb is pressed, and a status line confirms the rating.
 - The popup without the button (`launcher={false}`) takes focus in its prompt input on open, and Escape closes it.
 - Full screen is a dialog named by `title`, and focus moves into it.
-- **The person has the last word.** When an agent tries to send a message, rate a reply or clear the chat, a question asks the person first.
+- **The person has the last word.** When an agent tries to send a message, rate a reply or clear the chat, a question asks the person first. While a page notice shows, an agent can't open, move or close chat.
 
 ## Related
 
@@ -113,8 +117,9 @@ Same group: `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `
 2. **Header.** The AI icon, the title and the controls: clear chat, switch mode (popup and Panel trade places), full screen, more and close.
 3. **Conversation.** The person's messages on the sunken fill, and each reply as an AI message with its sources and thumbs.
 4. **Prompt starters** (optional). Offered while the conversation is empty, from `starters`.
-5. **Prompt input.** Where the person writes. While a reply is coming, its send button becomes Stop.
-6. **Fallibility line.** One line under the prompt input.
+5. **Page notice** (optional). A Button under the newest message, for what waits on the page the chat is over. The Panel doesn't show it, because the page is in view.
+6. **Prompt input.** Where the person writes. While a reply is coming, its send button becomes Stop.
+7. **Fallibility line.** One line under the prompt input.
 
 The same surface fills every mode; the mode only changes which header controls show and where the surface sits.
 
@@ -173,6 +178,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | `placeholder` | string | `'Ask anything'` | The prompt input's placeholder: what this chat can be asked about. Keep it to one line. |
 | `emptyText` | string | `'Ask about what you are working on.'` | The line an empty conversation opens with, above the starters. |
 | `panelLabel` | string | — | Overrides the Panel landmark's name; defaults to `title`. |
+| `pageNotice` | shape | `null` | What waits for the person on the page, such as a notice: `{ text, announcement, onClick }`. While chat is over the page, as a popup or full screen, a button named `text` ends the conversation. It closes chat, then calls `onClick`. `announcement` is read out each time the button comes, such as when chat opens, but not when its number changes. Until it is null an agent can't open, move or close chat. |
 | `children` | node | — | The Page content. |
 
 It also passes these on to `Frame`, whose page describes them: `id` · `areaKey` · `header` · `sidebar` · `sidebarDocked` · `panel` · `panelKind` · `panelOpen` · `defaultPanelOpen` · `onPanelOpenChange` · `panelDefaultWidth` · `panelPeek` · `panelTakesFocus` · `panelStorageKey` · `width` · `contentAs` · `contentClassName` · `surfaceDirect` · `toggleInPage` · `className` · `style`
@@ -185,14 +191,14 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/dialog`, `react/scroll-area`. Composes: `AiIcon`, `AiMessage`, `DropdownMenu`, `Frame`, `IconButton`, `Popup`, `PromptInput`, `PromptStarters`, `Tag`, `VisuallyHidden`.
+ui-sdk: `core`, `react/dialog`, `react/scroll-area`. Composes: `AiIcon`, `AiMessage`, `Button`, `DropdownMenu`, `Frame`, `IconButton`, `Popup`, `PromptInput`, `PromptStarters`, `Tag`, `VisuallyHidden`.
 Agent layer `ai-chat`: state `label`, `mode`, `loading`, `messages`; actions `setMode`.
 States: `defaultOpen`.
 Events: `onModeChange`, `onFeedback`.
 
 ## Tokens touched
 
-`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--ds-icon` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--popup-radius` · `--radius-md` · `--stack-lg` · `--stack-md` · `--stack-sm`
+`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--ds-icon` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--icon-md` · `--inline-md` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--popup-radius` · `--radius-md` · `--stack-lg` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/ai/AiChat/AiChat.scss`. Override these through the token layer, never with a literal.
 

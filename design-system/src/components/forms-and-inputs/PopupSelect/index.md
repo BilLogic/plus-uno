@@ -69,7 +69,8 @@ The Tooltip is on only while the value is clipped; the angle keeps its place. Se
 - **The popup is named** by `label`, and so is the list inside it.
 - **The search field is the list's combobox.** Focus stays in it while the
   arrow keys move the highlighted row (`aria-activedescendant`). Without
-  search, focus goes to the list itself.
+  search, focus goes to the list itself, which shows the focus ring along the
+  popup's inner edge.
 - **Focus returns to the trigger** after a pick or Escape.
 
 ## Related
@@ -110,7 +111,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Surface | Those of `Popup`: `--ds-surface-overlay`, `--ds-shadow-overlay`, `--popup-radius`. |
 | Inset of the rows | 4: `--dropdown-menu-pad`. |
 | Width | `--popup-min-width` to `--popup-max-width`, and at least the trigger. |
-| Height of the list | Scrolls past 320: `--dropdown-menu-max-height`. |
+| Height of the list | Scrolls past 320: `--dropdown-menu-max-height`. Sooner when the screen has less room; the search box stays in view. |
 | Gap to the trigger | 4: `--popup-offset`. |
 
 ## Content guidelines
@@ -155,13 +156,13 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/scroll-area`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
 States: `open`, `defaultOpen`.
 Events: `onValueChange`, `onOpenChange`.
 
 ## Tokens touched
 
-`--dropdown-menu-max-height` · `--dropdown-menu-pad`
+`--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--popup-radius`
 
 From `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.scss`. Override these through the token layer, never with a literal.
 

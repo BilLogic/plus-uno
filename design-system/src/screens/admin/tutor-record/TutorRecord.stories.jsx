@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
+import { applyColorModes } from '@/storybook-docs/lib/color-modes.js';
+import { px } from '@/storybook-docs/lib/style-probes.js';
+import { inTestRunner, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import TutorRecordPage from '@/flows/admin/tutors/TutorRecordPage.jsx';
 import { BEN_CARTER_RECORD, BEN_CARTER_SAVED_RECORD } from '@/flows/admin/tutors/fixtures.js';
 
@@ -112,6 +116,19 @@ export const Saved = {
         await expect(within(flag).getByText('Preferred name is now “Ben C.”')).toBeInTheDocument();
         // Resting the pointer on the Flag holds its countdown, so the story stays on it.
         await userEvent.hover(flag);
+    },
+};
+
+/** On a phone, where the page is wider than the screen, Profile saved is whole in the window. */
+export const TestSavedOnAPhone = {
+    name: 'Test: Profile saved is in the window on a phone',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: Saved.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByText('Profile saved');
+        await expectFlagInWindow(() => canvas.getByText('Profile saved'));
     },
 };
 
@@ -523,4 +540,223 @@ export const TestSidebarClose = {
 
         await expect(args.onClose).toHaveBeenCalledTimes(1);
     },
+};
+
+const PendingSaveHost = (props) => {
+    const [profileStatus, setProfileStatus] = useState('editing');
+    const [tutor, setTutor] = useState(BEN_CARTER_RECORD);
+    return (
+        <TutorRecordPage
+            {...props}
+            tutor={tutor}
+            profileStatus={profileStatus}
+            onSaveProfile={(values) => {
+                props.onSaveProfile?.(values);
+                setProfileStatus('saving');
+                setTimeout(() => {
+                    setTutor((prev) => ({ ...prev, ...values }));
+                    setProfileStatus('saved');
+                }, 300);
+            }}
+        />
+    );
+};
+
+/** Walk: Typing while a save is pending keeps the text and keeps the form open. */
+export const TestTypingWhileSavePending = {
+    name: 'Test: typing while a save is pending keeps the text',
+    tags: TEST,
+    args: {
+        onSaveProfile: fn(),
+    },
+    render: (args) => <PendingSaveHost {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const preferredNameInput = await canvas.findByLabelText('Preferred name');
+        await userEvent.clear(preferredNameInput);
+        await userEvent.type(preferredNameInput, 'Ben C.');
+
+        const saveBtn = canvas.getByRole('button', { name: 'Save and update' });
+        await userEvent.click(saveBtn);
+
+        // While save is pending, user types additional text
+        await userEvent.type(preferredNameInput, ' Jr.');
+
+        // Wait for save to land (300ms in host)
+        await new Promise((r) => setTimeout(r, 400));
+
+        // The form stays open, unsaved, keeping the typed text
+        await expect(canvas.getByLabelText('Preferred name')).toHaveValue('Ben C. Jr.');
+        await expect(canvas.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: 'Edit' })).toBeNull();
+    },
+};
+
+/** Walk: A blocked save moves focus to First name. */
+export const TestBlockedSaveMovesFocusToFirstName = {
+    name: 'Test: a blocked save moves focus to First name',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const editBtn = await canvas.findByRole('button', { name: 'Edit' });
+        await userEvent.click(editBtn);
+
+        const firstNameInput = await canvas.findByLabelText('First name');
+        await userEvent.clear(firstNameInput);
+
+        const saveBtn = canvas.getByRole('button', { name: 'Save and update' });
+        await userEvent.click(saveBtn);
+
+        // First name gets error message and focus moves to it
+        await expect(canvas.getByText('Enter a first name')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(firstNameInput).toHaveFocus();
+        });
+    },
+};
+
+/**
+ * Every side of `element`'s focus ring that a box around it cuts off, with the box that cuts it.
+ * In a box that scrolls, a side counts as cut when no amount of scrolling shows it: at 375 the
+ * page keeps its own width and scrolls sideways, so a field is wider than the window.
+ */
+const cutSides = (element) => {
+    const { outlineOffset, outlineWidth } = getComputedStyle(element);
+    const reach = px(outlineOffset) + px(outlineWidth);
+    const at = element.getBoundingClientRect();
+    const slack = 0.5;
+    const cuts = [];
+    for (let box = element.parentElement; box && box !== document.body; box = box.parentElement) {
+        const { overflowX, overflowY } = getComputedStyle(box);
+        const scrolls = [overflowX, overflowY].some((value) => value === 'auto' || value === 'scroll');
+        const outer = box.getBoundingClientRect();
+        const left = outer.left + box.clientLeft - (scrolls ? box.scrollLeft : 0);
+        const top = outer.top + box.clientTop - (scrolls ? box.scrollTop : 0);
+        const right = left + (scrolls ? box.scrollWidth : box.clientWidth);
+        const bottom = top + (scrolls ? box.scrollHeight : box.clientHeight);
+        const name = box.className || Object.keys(box.dataset)[0];
+        if (overflowX !== 'visible') {
+            if (at.left - reach < left - slack) cuts.push(`left by ${name}`);
+            if (at.right + reach > right + slack) cuts.push(`right by ${name}`);
+        }
+        if (overflowY !== 'visible') {
+            if (at.top - reach < top - slack) cuts.push(`top by ${name}`);
+            if (at.bottom + reach > bottom + slack) cuts.push(`bottom by ${name}`);
+        }
+        // Past a box that scrolls, only that box's own edge matters.
+        if (scrolls) break;
+    }
+    return cuts;
+};
+
+/** Where the views and every field and button in them sit. */
+const places = (stage) => [stage, ...stage.querySelectorAll('input, button, h2')].map((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return [x, y, width, height].map(Math.round).join(' ');
+});
+
+const fieldRingAt = (width, height) => ({
+    tags: TEST,
+    args: { profileStatus: 'editing' },
+    // The page on its own, so it's as wide as the window.
+    parameters: { browserFrame: 'none' },
+    play: async ({ canvasElement }) => {
+        // jsdom lays nothing out, and plain Storybook has no runner to set the width or press a key.
+        if (navigator.userAgent.includes('jsdom') || !inTestRunner()) return;
+        await withTestViewport(width, height, async () => {
+            const canvas = within(canvasElement);
+            const firstName = await canvas.findByLabelText('First name');
+            const field = firstName.closest('.plus-field'); // the box that draws the ring
+            const stage = canvasElement.querySelector('[data-slide-views]');
+
+            // By keyboard: from the field after it, back to First name.
+            canvas.getByLabelText('Last name').focus();
+            await pressKey('Shift+Tab');
+            await expect(firstName).toHaveFocus();
+            await expect(firstName.matches(':focus-visible'), 'First name is keyboard-focused').toBe(true);
+            await waitFor(() => {
+                const ring = getComputedStyle(field);
+                expect(ring.outlineStyle, 'First name shows its ring').toBe('solid');
+                expect(px(ring.outlineOffset) + px(ring.outlineWidth), 'the ring reaches 4 past the field').toBe(4);
+            });
+            await expect(cutSides(field), 'no box cuts the ring').toEqual([]);
+
+            // Open or clipped, the views and the fields sit in the same place.
+            const open = places(stage);
+            stage.style.overflow = 'hidden';
+            await expect(places(stage), 'leaving the ring room moves nothing').toEqual(open);
+            stage.style.removeProperty('overflow');
+
+            // While a view slides, nothing shows past the edge.
+            // Measured in the page, which itself scrolls sideways at 375 when the tab takes focus.
+            const spot = () => [stage.offsetLeft, stage.offsetTop, stage.offsetWidth];
+            const before = spot();
+            const phases = [];
+            const watch = new MutationObserver(() => {
+                const { overflowX, overflowY } = getComputedStyle(stage);
+                phases.push(`${stage.dataset.viewPhase} ${overflowX} ${overflowY}`);
+            });
+            watch.observe(stage, { attributes: true, attributeFilter: ['data-view-phase'] });
+            await userEvent.click(canvas.getByRole('tab', { name: 'Status' }));
+            await waitFor(() => expect(phases.length, 'the view slid, then settled').toBe(2), { timeout: 5000 });
+            watch.disconnect();
+            await expect(phases, 'clipped while it slides, open once it settles').toEqual(['sliding clip clip', 'settled visible visible']);
+            await expect(spot(), 'the views stay in place').toEqual(before);
+        });
+    },
+});
+
+/** Walk: a field focused by keyboard keeps all four sides of its ring, and a sliding view still stops at the edge. */
+export const TestFieldRingIsWhole = {
+    name: 'Test: a focused field keeps its whole ring at 1440',
+    ...fieldRingAt(1440, 900),
+};
+
+/** Walk: the same at 375 wide. */
+export const TestFieldRingIsWholeNarrow = {
+    name: 'Test: a focused field keeps its whole ring at 375',
+    ...fieldRingAt(375, 812),
+};
+
+const errorFieldRingAt = (width, height) => ({
+    tags: TEST,
+    args: { profileStatus: 'editing' },
+    parameters: { browserFrame: 'none' },
+    play: async ({ canvasElement }) => {
+        if (navigator.userAgent.includes('jsdom') || !inTestRunner()) return;
+        await withTestViewport(width, height, async () => {
+            const canvas = within(canvasElement);
+            const firstName = await canvas.findByLabelText('First name');
+            await userEvent.clear(firstName);
+            const saveBtn = canvas.getByRole('button', { name: 'Save and update' });
+            await userEvent.click(saveBtn);
+            await expect(canvas.getByText('Enter a first name')).toBeInTheDocument();
+            await waitFor(() => {
+                expect(firstName).toHaveFocus();
+            });
+            const field = firstName.closest('.plus-field');
+            await waitFor(() => {
+                const ring = getComputedStyle(field);
+                expect(ring.outlineStyle, 'First name shows its error ring').toBe('solid');
+                expect(px(ring.outlineOffset) + px(ring.outlineWidth), 'the ring reaches 4 past the field').toBe(4);
+            });
+            for (const mode of ['light', 'dark']) {
+                applyColorModes(mode, 'no-preference');
+                await expect(cutSides(field), `no box cuts the error ring in ${mode}`).toEqual([]);
+            }
+            applyColorModes('light', 'no-preference');
+        });
+    },
+});
+
+/** Walk: a field with an error keeps all four sides of its focus ring at 1440. */
+export const TestErrorFieldRingIsWhole = {
+    name: 'Test: a focused error field keeps its whole ring at 1440',
+    ...errorFieldRingAt(1440, 900),
+};
+
+/** Walk: the same at 375 wide. */
+export const TestErrorFieldRingIsWholeNarrow = {
+    name: 'Test: a focused error field keeps its whole ring at 375',
+    ...errorFieldRingAt(375, 812),
 };

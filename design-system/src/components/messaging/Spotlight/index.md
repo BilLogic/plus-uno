@@ -10,7 +10,7 @@ Also asked as: onboarding, feature tour, coach mark, new feature highlight, walk
 
 **Source:** `design-system/src/components/messaging/Spotlight/Spotlight.jsx`
 
-**Stories:** `design-system/src/components/messaging/Spotlight/Spotlight.stories.jsx` — Basic, WithMedia, LinkAction, PrimaryAction, SecondaryAction, Interactive, Rest, Hovered, Pressed, Focused, TextOnlyFocus, BestPracticesLive, MotionOpenAndClose, MotionReduced
+**Stories:** `design-system/src/components/messaging/Spotlight/Spotlight.stories.jsx` — Basic, WithMedia, LinkAction, FooterParts, PrimaryAction, SecondaryAction, Interactive, Rest, Hovered, Pressed, Focused, TextOnlyFocus, BestPracticesLive, MotionOpenAndClose, MotionReduced
 
 **Storybook page:** `design-system/src/components/messaging/Spotlight/Spotlight.mdx`
 
@@ -112,6 +112,8 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 6. **Step count.** A short label like "1 of 3".
 7. **Actions.** A secondary and a primary `SpotlightAction`, the secondary first. Each takes `onClick`, or `href` to render a link.
 
+The step count and the actions share a footer. With neither, there is no footer and the spotlight ends at the pad under the body.
+
 ### States
 
 | State | What changes |
@@ -128,13 +130,14 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Part | Token |
 | --- | --- |
 | Surface | `--ds-background-brand-bold`, `--ds-shadow-overlay`, `--spotlight-width`, `--popup-radius`, `--spotlight-pad`, `--spotlight-gap`, `--spotlight-screen-pad` (minimum clearance to the viewport edges; caps the width at the viewport minus twice this) |
+| Height | As tall as its content. On a short screen it scrolls. |
 | Text | `--ds-text-inverse`, `--heading-sm`, `--body-default`; step count `--body-sm` |
 | Dismiss | `CloseButton` |
 | Primary action | `--ds-surface-overlay`, `--ds-text` |
 | Secondary action | `--ds-text-inverse` text and `--border-width-default` edge; `--ds-interaction-inverse-hovered` and `-pressed` under the pointer |
 | Actions | `--inline-lg` between |
 | Media | `--radius-lg`, `--spotlight-media-height` (fixed height of the media area) |
-| Footer | `--spotlight-footer-stack` (vertical gap above the footer) |
+| Footer | `--spotlight-footer-stack` (vertical gap above the footer, which is drawn only with a step count or an action) |
 | Focus ring | `--ds-border-focused-inverse` |
 
 ## Content guidelines

@@ -13,7 +13,9 @@ import {
 import { formatRowTime } from '../../shared/sessionTimes.js';
 import { OWED_KINDS } from '../fixtures.js';
 
-import { TipTag } from '@/flows/shared/describedControls.jsx';
+import { DescribedText } from '@/flows/shared/describedControls.jsx';
+import { closedEscalationTip } from '../reflection/escalations.js';
+
 // The pills over the table, and which rows each keeps.
 export const VIEWS = [
     { key: 'all', label: 'All', keep: () => true },
@@ -52,6 +54,11 @@ export const HEAD = {
     ],
 };
 
+// A row's one tag: how long is left, Overdue, or Submitted. A closed escalation adds no second tag; it is in this one's tooltip.
+const statusTag = (row) => (row.owed
+    ? <StatusTag appearance={row.due === 'Overdue' ? 'danger' : 'warning'}>{row.due}</StatusTag>
+    : <StatusTag appearance="success">Submitted</StatusTag>);
+
 // One table row: date, time, school, teacher, students, status, and the one Button.
 const tableRow = (row, onOpen) => {
     const action = row.owed ? OWED_ACTIONS[row.owed] : VIEW_ACTION;
@@ -67,18 +74,9 @@ const tableRow = (row, onOpen) => {
             { key: row.students, content: <span style={subtle}>{row.students}</span> },
             {
                 key: statusRank(row),
-                content: (
-                    <span style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                        {row.owed ? (
-                            <StatusTag appearance={row.due === 'Overdue' ? 'danger' : 'warning'}>{row.due}</StatusTag>
-                        ) : (
-                            <StatusTag appearance="success">Submitted</StatusTag>
-                        )}
-                        {row.escalation ? (
-                            <TipTag id={`${row.id}-escalation`} tip={row.escalation}>Escalation · Closed</TipTag>
-                        ) : null}
-                    </span>
-                ),
+                content: row.escalation
+                    ? <DescribedText id={`${row.id}-escalation`} tip={closedEscalationTip(row.escalation)}>{statusTag(row)}</DescribedText>
+                    : statusTag(row),
             },
             {
                 key: 'action',
@@ -99,7 +97,7 @@ const tableRow = (row, onOpen) => {
 /**
  * The All reflections section: view pills over a table with one row per session, owed first.
  */
-const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onViewChange }) => {
+const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onViewChange, sort, onSortChange, page, onPageChange }) => {
     const [uncontrolledView, setUncontrolledView] = useState('all');
     const isControlled = controlledView !== undefined;
     const view = isControlled ? controlledView : uncontrolledView;
@@ -124,7 +122,12 @@ const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onVi
                 rows={shown.map((row) => tableRow(row, onOpen))}
                 defaultSortKey="status"
                 defaultSortOrder="ascending"
+                sortKey={sort && (sort.key ?? null)}
+                sortOrder={sort?.sortOrder}
+                onSort={onSortChange}
                 rowsPerPage={25}
+                page={page}
+                onPageChange={onPageChange}
                 emptyView={<EmptyState spacing="compact" header="All done" description="No reflections to write right now." />}
             />
         </Table>
@@ -146,6 +149,14 @@ ReflectionsTable.propTypes = {
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
     /** Called when the selected view changes. */
     onViewChange: PropTypes.func,
+    /** The sorted column and its order, when the page owns them. Left out, the list starts owed first and holds its own. */
+    sort: PropTypes.shape({ key: PropTypes.string, sortOrder: PropTypes.oneOf(['ascending', 'descending', 'none']) }),
+    /** Called with `{ key, sortOrder }` when a column head is pressed. */
+    onSortChange: PropTypes.func,
+    /** The page the list is on, when the page owns it. */
+    page: PropTypes.number,
+    /** Called with the page the pager asks for. */
+    onPageChange: PropTypes.func,
 };
 
 export { ReflectionsTable };

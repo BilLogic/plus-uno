@@ -92,7 +92,7 @@ Pick the role for the intention, then the emphasis. Never pick a role by how the
         [<C>success</C>, <C>--ds-background-success-bold</C>, <C>--ds-text-success</C>, 'A completed or favorable outcome, such as a booked session.'],
         [<C>warning</C>, <C>--ds-background-warning-bold</C>, <C>--ds-text-warning</C>, 'Caution before a mistake happens. Bold warning uses --ds-text-warning-inverse.'],
         [<C>danger</C>, <C>--ds-background-danger-bold</C>, <C>--ds-text-danger</C>, 'Errors or destructive actions, such as a failed payment.'],
-        [<C>discovery</C>, <C>--ds-background-discovery-bold</C>, <C>--ds-text-discovery</C>, 'New features, onboarding or a Suggestion.'],
+        [<C>discovery</C>, <C>--ds-background-discovery-bold</C>, <C>--ds-text-discovery</C>, 'New features, onboarding, a Suggestion, or an agent’s changes waiting for a person’s decision.'],
         [<C>accent</C>, <C>--ds-background-accent-teal-subtle</C>, <C>--ds-text-accent-teal</C>, 'Categorization without status meaning.'],
         [<C>inverse</C>, '—', <C>--ds-text-inverse</C>, 'Text, icons and borders on bold backgrounds.'],
         [<C>input</C>, <C>--ds-background-input</C>, <C>--ds-text</C>, 'Form fields.'],
@@ -206,7 +206,7 @@ Charts use `--chart-*` tokens (`chartPalette` from `@/components`). Never reach 
     rows={[
         ['One series', 'Single measure', <><C>--chart-brand</C>; reference line takes <C>--chart-neutral</C></>],
         ['Categorical', 'Distinct series', <><C>--chart-categorical-1</C> to <C>-8</C>, in order</>],
-        ['Sequential', 'Magnitude', <>One hue from <C>subtler</C> to <C>bold</C>, <C>bolder</C>, <C>boldest</C> (darkest = largest)</>],
+        ['Sequential', 'Magnitude', <>One hue from <C>subtler</C> to <C>bold</C>, <C>bolder</C>, <C>boldest</C> (darkest = largest); bars toned by rank start at <C>subtle</C></>],
         ['Diverging', 'Direction from a baseline', <>Two hues around <C>--ds-background-accent-gray-subtler</C> (orange and blue by default; never red and green)</>],
         ['Status', 'On track, at risk, off track', <><C>--chart-success</C>, <C>-warning</C>, <C>-danger</C>, <C>-information</C>, <C>-discovery</C> (plus <C>-bold</C> for the more extreme level)</>],
         ['SMART subject', 'SMART area', <C>--chart-smart-&lt;subject&gt;</C>],
@@ -249,7 +249,7 @@ Three rules govern this sequence:
 <FoundationSubsection title="Separators, ramps, SMART subjects and hover">
 
 - **Separators:** keep a gap or `--ds-border-inverse` line where marks touch (stacked bars, histogram bins, waterfall steps). Lightness alternation identifies the series; the separator marks the boundary.
-- **Sequential and diverging ramps:** sequential runs `--ds-background-accent-<hue>-subtler` through `--chart-<hue>-bold`, `-bolder` and `-boldest` (strongest tone = largest value). Diverging runs two hues around `--ds-background-accent-gray-subtler` (orange and blue by default; never red and green).
+- **Sequential and diverging ramps:** sequential runs `--ds-background-accent-<hue>-subtler` through `--chart-<hue>-bold`, `-bolder` and `-boldest` (strongest tone = largest value). Bars toned by rank start at `-subtle` instead of `-subtler`, which is easier to see on a card except in dark with increased contrast. Diverging runs two hues around `--ds-background-accent-gray-subtler` (orange and blue by default; never red and green).
 - **SMART subjects:** each subject uses the emphasis that keeps S-M-A-R-T neighbors apart: social-emotional orange (`bold`), mastering content teal (`boldest`), advocacy lime (`bold`), relationship magenta (`boldest`), technology tools brown (`bold`). Label directly or keep the legend beside the chart.
 - **Labels and hover:** place labels beside marks; when a label must sit on a fill (heatmap cell, stacked segment), use `--ds-text` or `--ds-text-inverse`. Hovered marks take their `-hovered` token, and unselected series fade with `--ds-opacity-disabled`.
 
@@ -287,7 +287,7 @@ Attendance for one class against a 90% target.
 
 <FoundationSection title="Disabled">
 
-Disabled is a dedicated color token (`color/text/disabled`, `color/background/disabled`, `color/border/disabled`), not an opacity fade. `--ds-opacity-disabled` is reserved for dimmed images and de-emphasized chart series. A control that is on keeps a mark while disabled, so its state does not rest on color alone: the check, the thumb, or a `color/border/bold` edge on a tag or button. State the reason a control is disabled in nearby text (see <DocsLink id="foundations-accessibility">Accessibility</DocsLink>).
+Disabled is a dedicated color token (`color/text/disabled`, `color/background/disabled`, `color/border/disabled`), not an opacity fade. `--ds-opacity-disabled` is reserved for dimmed images and de-emphasized chart series. The disabled fill is the same as the neutral one, in light and dark, so a control nobody can use never stands out more than one they can. A control that is on keeps a mark while disabled, so its state does not rest on color alone: the check, the thumb, or a `color/border/bold` edge on a tag or button. State the reason a control is disabled in nearby text (see <DocsLink id="foundations-accessibility">Accessibility</DocsLink>).
 
 <FoundationSubsection title="Disable with color tokens">
 
@@ -431,7 +431,7 @@ A single series is drawn in the brand chart color. Reaching for the categorical 
 export const BiggestAtTheDoFigure = () => (
     <>
     <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-        {[['Grade 9', 48, '--chart-blue-boldest'], ['Grade 10', 36, '--chart-blue-bolder'], ['Grade 11', 27, '--chart-blue-bold'], ['Grade 12', 15, '--ds-background-accent-blue-subtler']].map(([label, n, tone]) => (
+        {[['Grade 9', 48, '--chart-blue-boldest'], ['Grade 10', 36, '--chart-blue-bolder'], ['Grade 11', 27, '--chart-blue-bold'], ['Grade 12', 15, '--ds-background-accent-blue-subtle']].map(([label, n, tone]) => (
             <li key={label} style={{ display: 'grid', gridTemplateColumns: 'var(--card-min-width-sm) 1fr', alignItems: 'center', gap: 'var(--inline-md)', ...typeStyle('body-sm') }}>
                 <span>{label}</span>
                 <span style={{ display: 'block', height: 'var(--icon-md)', width: `${n * 2}%`, borderRadius: 'var(--radius-sm)', background: `var(${tone})` }} />

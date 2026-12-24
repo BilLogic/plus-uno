@@ -116,6 +116,18 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* An organization chart names each box in an `h4` of its own: it wears the label's ink, not the page's heading color. */
+.highcharts-data-label h4 {
+    color: inherit;
+}
+
+/* A number is as big as the words beside it, and as closely set, in a label or a legend. A tooltip is one size throughout already. */
+.highcharts-data-label text .plus-chart-value,
+.highcharts-legend-item .plus-chart-value {
+    font-size: inherit;
+    letter-spacing: inherit;
+}
+
 /*
  * The tooltip is a floating layer, so it takes the Popup container's surface,
  * overlay shadow, radius and padding (`design-system/src/components/
@@ -132,15 +144,30 @@
  * 'transparent'`, `borderWidth: 0`, `shadow: false`) so this div's surface is
  * the only thing a reader sees.
  */
-.highcharts-tooltip-container {
+.highcharts-tooltip-container,
+.plus-tooltip.plus-chart-tooltip {
     z-index: var(--layer-popup);
     background: var(--ds-surface-overlay);
     border-radius: var(--popup-radius);
     box-shadow: var(--ds-shadow-overlay);
+}
+
+.highcharts-tooltip-container {
     /* The Popup padding is drawn inside the tooltip's own box (`tooltip.padding` in
        chartTheme.js), not around it: Highcharts keeps an outside tooltip inside the
        window by its own width, which padding on this div would not be part of. */
     padding: 0;
+}
+
+/*
+ * The same tooltip on a chart drawn without Highcharts (DotRows): the Tooltip
+ * component on the chart tooltip's surface. Its note sets the width.
+ */
+.plus-tooltip.plus-chart-tooltip {
+    max-width: none;
+    padding: var(--popup-pad);
+    font: var(--body-default);
+    color: var(--ds-text);
 }
 
 /*
@@ -152,4 +179,18 @@
     display: flex;
     justify-content: space-between;
     gap: var(--inline-md);
+}
+
+/*
+ * Words about the whole chart, set apart under the point's own lines in the
+ * tooltip (`CHART_NOTE_CLASS`). `max-content` keeps Highcharts from squeezing
+ * them to the width of the lines above: they run to the Tooltip component's
+ * width, then wrap, and the box stays inside a narrow window.
+ */
+.plus-chart-note {
+    display: block;
+    inline-size: max-content;
+    max-inline-size: min(var(--tooltip-max-width), calc(100vw - 4 * var(--popup-pad)));
+    margin-block-start: var(--stack-md);
+    white-space: normal;
 }

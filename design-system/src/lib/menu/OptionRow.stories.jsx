@@ -226,7 +226,7 @@ Colors.play = async ({ canvasElement }) => {
         const mark = row('Physics').querySelector('.plus-option-row-check');
         await expect(style(mark).backgroundColor, `${mode}: checked mark`).toBe(token('--ds-background-selected-bold'));
         await expect(style(mark).borderTopColor, `${mode}: checked mark edge`).toBe(token('--ds-border-selected'));
-        await expect(style(mark.querySelector('i')).color, `${mode}: checked mark's check`).toBe(token('--ds-icon-inverse'));
+        await expect(style(mark, '::before').backgroundColor, `${mode}: checked mark's check`).toBe(token('--ds-icon-inverse'));
         await expect(style(row('Roosevelt K-8')).backgroundColor, `${mode}: lifted row`).toBe(token('--ds-surface-overlay'));
         await expect(style(row('History'), '::before').backgroundColor, `${mode}: drop line`).toBe(token('--ds-border-selected'));
     });

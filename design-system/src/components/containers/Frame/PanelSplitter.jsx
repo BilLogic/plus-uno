@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { bindDrag } from '@ui-sdk/core';
 import { dampedStretch, springBack } from '@/lib/damping';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import { useSurfaceLayer } from '@/lib/overlay';
 import { clamp } from './frameLayout';
 
@@ -46,6 +47,11 @@ const dampedWidth = (raw, min, max) => {
  */
 const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
     const [handle, setHandle] = useState(null);
+    const [disabled, groupRef] = useDisabled();
+    const setNode = useCallback((node) => {
+        setHandle(node);
+        groupRef(node);
+    }, [groupRef]);
     // The width before a held key changed it, while Escape can still bring it back.
     const [keysFrom, setKeysFrom] = useState(null);
     const stopDrag = useRef(null);
@@ -69,7 +75,7 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
         else if (e.key === 'End') next = max;
         else return;
         e.preventDefault();
-        if (stopDrag.current) return;
+        if (disabled || stopDrag.current) return;
         if (keysFrom === null) setKeysFrom(width);
         onCommit(clamp(next, min, max));
     };
@@ -98,7 +104,7 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
     const onPointerDown = (e) => {
         if (e.button !== 0) return;
         e.preventDefault();
-        if (stopDrag.current) return;
+        if (disabled || stopDrag.current) return;
         cancelSpring.current();
         setKeysFrom(null);
         e.currentTarget.focus();
@@ -138,7 +144,7 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
         },
     }, (
         <div
-            ref={setHandle}
+            ref={setNode}
             className="plus-frame__splitter"
             role="separator"
             aria-orientation="vertical"
@@ -148,7 +154,8 @@ const PanelSplitter = ({ width, min, max, controls, onCommit, onPreview }) => {
             aria-valuemin={min}
             aria-valuemax={max}
             aria-valuetext={`${width} pixels`}
-            tabIndex={0}
+            tabIndex={disabled ? -1 : 0}
+            aria-disabled={disabled || undefined}
             onKeyDown={onKeyDown}
             onKeyUp={(e) => { if (RESIZE_KEYS.includes(e.key)) setKeysFrom(null); }}
             onBlur={() => setKeysFrom(null)}

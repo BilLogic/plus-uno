@@ -64,7 +64,8 @@ $icon-classes: '.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab';
 //   - across, the glyph starts at the middle and moves back by half its width;
 //   - down, it is set at twice its size and drawn at half, since at 12 the
 //     font's baseline falls between two pixels and at 24 it does not.
-// Font Awesome draws the robot, an agent's icon, a sixteenth of its size high.
+// Font Awesome draws the robot, an agent's icon, a sixteenth of its size high, and
+// a team's two people a sixty-fourth low.
 // `$size` is the icon's own size.
 //
 //     .plus-x__icon {
@@ -86,6 +87,10 @@ $icon-classes: '.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab';
 
         &.fa-robot::before {
             translate: -50% calc(1em / 32 * var(--plus-icon-fit, 1));
+        }
+
+        &.fa-user-group::before {
+            translate: -50% calc(-1em / 128 * var(--plus-icon-fit, 1));
         }
     }
 }

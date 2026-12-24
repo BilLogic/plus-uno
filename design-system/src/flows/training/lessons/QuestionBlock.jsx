@@ -37,7 +37,7 @@ const QuestionBlock = ({
     question,
     answer = '',
     onChange,
-    showError = false,
+    heldBy = null,
     feedbackStatus = 'idle',
     feedback,
     feedbackUsed = 0,
@@ -50,6 +50,7 @@ const QuestionBlock = ({
     headingRef,
     readingStatusRef,
     textareaRef,
+    ratingRef,
     children,
 }) => {
     const id = useId();
@@ -135,6 +136,7 @@ const QuestionBlock = ({
                     options={options}
                     value={answer || null}
                     onValueChange={onChange}
+                    error={heldBy ? 'Choose one' : undefined}
                 />
 
                 {/* A wrong pick shows no line; the wrong-pick state is not drawn on any board. */}
@@ -252,6 +254,8 @@ const QuestionBlock = ({
                         onSubmitRating={onSubmitRating}
                         headingRef={headingRef}
                         readingStatusRef={readingStatusRef}
+                        ratingRef={ratingRef}
+                        isRatingMissing={Boolean(heldBy)}
                     />
                 )}
 
@@ -264,11 +268,14 @@ const QuestionBlock = ({
         ? `Write it the way you would say it to ${studentName}`
         : undefined;
 
-    const warningMessage = showError && studentName
-        ? `Write what you would say to ${studentName} in a full sentence. Nothing was used.`
-        : undefined;
+    // Get feedback also says that the press cost no turn; Next asked for none.
+    const isFeedbackHeld = heldBy === 'feedback';
+    const writeMore = studentName
+        ? `Write what you would say to ${studentName} in a full sentence.`
+        : 'Write your answer in a full sentence.';
+    const warningMessage = heldBy ? `${writeMore}${isFeedbackHeld ? ' Nothing was used.' : ''}` : undefined;
 
-    const countText = showError || isFailed
+    const countText = isFeedbackHeld || isFailed
         ? `${feedbackLeft} of ${feedbackMax} feedback left · nothing used`
         : `${feedbackLeft} of ${feedbackMax} feedback left`;
 
@@ -372,8 +379,8 @@ QuestionBlock.propTypes = {
     answer: PropTypes.string,
     /** Called when the text area value or selected choice changes. */
     onChange: PropTypes.func,
-    /** Whether validation failed and the short answer error should show. */
-    showError: PropTypes.bool,
+    /** The button that found this question unfinished, `next` or `feedback`: what is missing is said in place. */
+    heldBy: PropTypes.oneOf(['next', 'feedback']),
     /** The AI feedback status. */
     feedbackStatus: PropTypes.oneOf(['idle', 'reading', 'shown', 'rated', 'failed']),
     /** The feedback data object. */
@@ -408,6 +415,11 @@ QuestionBlock.propTypes = {
     ]),
     /** Optional ref attached to the answer textarea for focus management. */
     textareaRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+    /** Optional ref attached to the feedback rating, for going to it when it is missing. */
+    ratingRef: PropTypes.oneOfType([
         PropTypes.func,
         PropTypes.shape({ current: PropTypes.any }),
     ]),

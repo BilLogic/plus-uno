@@ -18,7 +18,7 @@ Also asked as: summary card, object card.
 
 **Source:** `design-system/src/components/containers/Card/Card.jsx`
 
-**Stories:** `design-system/src/components/containers/Card/Card.stories.jsx` — Overview, Interactive, Elevation, Anatomy, Jobs, MinWidth224, MinWidth304, MinWidth480, ImageWide, ImageStandard, ImageSquare, ImageDarkVariant, ImageRatioGrid, ImageRatioDefault, ImageTop, ImageTopHovered, ImageTopPressed, ImageTopDragging, ImageStart, ImageStartHovered, ImageStartPressed, ImageStartDragging, ImageEnd, ImageEndHovered, ImageEndPressed, ImageEndDragging, ImageStartHalf, ImageEndHalf, ImageTopIgnoresSplit, BodyOnly, WithFooter, CustomHeader, SurfaceSunken, SurfaceDefault, SurfaceRaised, Static, Clickable, ClickableFocus, ClickableText, Dragging, ForcedColors, LoadingCard, Rows, PlacementBoundary, Overflow
+**Stories:** `design-system/src/components/containers/Card/Card.stories.jsx` — Overview, Interactive, Elevation, Anatomy, Jobs, MinWidth224, MinWidth304, MinWidth480, ImageWide, ImageStandard, ImageSquare, ImageDarkVariant, ImageRatioGrid, ImageRatioDefault, ImageTop, ImageTopHovered, ImageTopPressed, ImageTopDragging, ImageStart, ImageStartHovered, ImageStartPressed, ImageStartDragging, ImageEnd, ImageEndHovered, ImageEndPressed, ImageEndDragging, ImageStartHalf, ImageEndHalf, ImageTopIgnoresSplit, BodyOnly, WithFooter, CustomHeader, SurfaceSunken, SurfaceDefault, SurfaceRaised, Static, Clickable, ClickableFocus, ClickableText, Dragging, ForcedColors, LoadingCard, Rows, PlacementBoundary, Overflow, TestActionsOnFirstLine, TestFooterLinkEdge
 
 **Storybook page:** `design-system/src/components/containers/Card/Card.mdx`
 
@@ -84,7 +84,7 @@ Don't: The same number at `--card-min-width-lg` leaves most of the card empty; n
 
 ### Let a title longer than the card wrap. {#let-a-title-longer-than-the-card-wrap}
 
-A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Never put a card inside a card. {#never-put-a-card-inside-a-card}
 
@@ -124,9 +124,9 @@ Same group: `Frame` · `Modal` · `Page` · `Panel` · `Popup` · `Section`
 ## Parts
 
 1. **Image** (optional). A slot above everything else, or beside the content in a side layout. It runs edge to edge, outside the pad, and the card radius clips its corners. On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width, rounded to a multiple of 4, and the picture crops to cover; beside the content it fills the full height at one third or one half of the width and crops to cover.
-2. **Header.** The title, an optional description and an optional actions slot. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.
+2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the first line of a title that wraps. With a description, or an element in the title such as an Avatar beside the name, they center on the whole heading. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.
 3. **Body.** A slot for text, a list or media.
-4. **Footer** (optional). A start-aligned slot for the card's actions: one link, or a compact pair with no Primary.
+4. **Footer** (optional). A start-aligned slot for the card's actions: one link, whose words start on the text's edge, or a compact pair with no Primary.
 
 The image sits above (or, in a side layout, beside) a padded frame, and the header, body and footer sit inside it.
 
@@ -135,7 +135,7 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 | State | What changes |
 | --- | --- |
 | Rest | `sunken` (default): `--ds-surface-sunken`, flat. `default`: `--ds-surface` with a 1px `--ds-border`, flat. `raised`: `--ds-surface-raised` with `--ds-shadow-raised`. Every surface keeps a 1px border (transparent on sunken and raised) for forced colors. |
-| Hovered | A clickable card only: `sunken` and `default` lift in place to `--ds-surface-raised` with `--ds-shadow-raised`; `raised` lifts to `--ds-surface-raised-hovered` with `--ds-shadow-overlay`. A card with no `onClick` does not change. |
+| Hovered | A clickable card only: `sunken` and `default` lift in place to `--ds-surface-raised` with `--ds-shadow-raised`; `raised` lifts to `--ds-surface-raised-hovered` with `--ds-shadow-overlay`. A card with no `onClick` does not change, except the Card around a Section's detail, which lifts from its row. |
 | Pressed | A clickable card only: settles to `--ds-surface-raised-pressed` with `--ds-shadow-raised`. |
 | Focused | A card made clickable as a whole draws the focus ring when the keyboard reaches it; a pointer click does not. `role="button"` with `onClick` makes it one. |
 | Disabled | A card is never disabled. Disable the controls inside it. |

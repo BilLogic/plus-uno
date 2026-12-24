@@ -2,7 +2,7 @@
 
 # Onboarding module card (Lead tutor)
 
-Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no lock line or count.
+Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no count and nothing to unlock.
 
 - **Screen:** Onboarding/Overview
 - **Story file:** `design-system/src/screens/training/onboarding/OnboardingModuleCard.stories.jsx`

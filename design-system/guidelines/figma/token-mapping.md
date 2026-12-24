@@ -111,7 +111,7 @@ The `spacing / primitives`, `spacing / semantics` and `spacing / components` col
 | Semantics `Size/Control/{sm\|md\|xl}`, `Control/lg` | `var(--control-md)` | 24 · 32 · 48, and 40 |
 | Semantics `Size/Row/height-{sm\|md\|lg}` | `var(--row-height-md)` | 32 · 40 · 48 |
 | Semantics `Size/Label/*`, `Size/Field/*` | `var(--label-height-md)`, `var(--field-width-md)` | Label 16 · 20, max 160; Field widths 80 … 480, min heights 80 · 120 |
-| Semantics `Size/Icon/*`, `Size/Image/*` | `var(--icon-md)`, `var(--image-sm)` | Icon 12 · 16 plain, 24 inside Tile and Avatar; Image 16 … 48 |
+| Semantics `Size/Icon/*`, `Size/Image/*` | `var(--icon-md)`, `var(--image-sm)` | Icon 12 · 16 plain, 24 inside Tile and Avatar (Image xl inside Avatar 96, half of `--avatar-size-128` inside 128); Image 16 … 48 |
 | Semantics `Border/width-{default\|selected\|focused}` | `var(--border-width-default)` | 1 · 2 · 2 |
 | Semantics `Focus/ring-width`, `Focus/ring-offset` | `var(--focus-ring-width)` | The focus ring |
 | Components `<Container>/<job>-<size>` | `var(--card-stack-md)`, `var(--page-pad)` | One group per container or component, such as `Card`, `Modal`, `Timeline`, `Picker`, `Cropper` and `Waterfall` |
@@ -123,7 +123,8 @@ The `spacing / primitives`, `spacing / semantics` and `spacing / components` col
 | Raised surface (cards) | `var(--ds-surface-raised)` |
 | Raised shadow (cards; a clickable card lifts to the overlay shadow on hover or drag) | `var(--ds-shadow-raised)` |
 | Overlay surface (Popups, menus, listboxes, Flags, the floating Sidebar and Panel; the Modal too) | `var(--ds-surface-overlay)` |
-| Overlay material (the floating Sidebar, the floating Panel and the Modal: translucent, no blur, solid under reduced transparency and increased contrast) | `var(--ds-surface-material-overlay)` with `var(--ds-border-material)` |
+| Overlay material (a subtle Tag or Status tag on media: translucent, no blur, solid under reduced transparency and increased contrast) | `var(--ds-surface-material-overlay)` with `var(--ds-border-material)` |
+| Overlay edge (the Frame's floating Sidebar and Panel, and the Modal, on the solid Overlay surface) | `var(--ds-border-material)` |
 | Overlay shadow (Popups, menus, listboxes, Flags, the floating Sidebar and Panel; the Tooltip takes none) | `var(--ds-shadow-overlay)` |
 | Blocking shadow (the Modal on its Blanket, only) | `var(--ds-shadow-blocking)` |
 
@@ -138,7 +139,6 @@ The `spacing / primitives`, `spacing / semantics` and `spacing / components` col
 | `Checkbox/control-size` · `Radio/control-size` | `var(--checkbox-control-size)` · `var(--radio-control-size)` | 16 and 16, the checkbox box and the radio; a description or reveal under the label indents by one plus the label gap |
 | `Calendar/day-{sm\|md\|lg}` | `var(--calendar-day-sm)` · `var(--calendar-day-md)` · `var(--calendar-day-lg)` | 24 / 32 / 40 calendar days by size |
 | `Join/row-width` | `var(--join-row-width)` | 520, the Home Join button with the session Select beside it |
-| `Select/check-size` | `var(--select-check-size)` | 14, the check box in a Select option, drawn as OptionRow draws its mark |
 | `Timeline/dot-size` · `Timeline/gap` · `Timeline/event-radius` | `var(--timeline-dot-size)` · `var(--timeline-gap)` · `var(--timeline-event-radius)` | 10 · 20 · 2, the Timeline dot, the space between events and the event card's corner |
 | `Picker/area-height` · `Picker/track-height` · `Picker/thumb-size` · `Picker/chip-radius` | `var(--picker-area-height)` · `var(--picker-track-height)` · `var(--picker-thumb-size)` · `var(--picker-chip-radius)` | 128 · 12 · 16 · 2, the Color picker's color area, hue track, drag thumb and swatch chip |
 | `Cropper/max-height` · `Cropper/frame-pad` · `Cropper/edge` · `Cropper/handle-size` · `Cropper/handle-radius` · `Cropper/radius` | `var(--cropper-max-height)` · `var(--cropper-frame-pad)` · `var(--cropper-edge)` · `var(--cropper-handle-size)` · `var(--cropper-handle-radius)` · `var(--cropper-radius)` | 400 · 20 · 12 · 16 · 4 · 8, the Image cropper's stage, the space around the image, the crop edge, the corner handles and the stage's corner |

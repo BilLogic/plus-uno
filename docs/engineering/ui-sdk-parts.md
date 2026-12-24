@@ -119,6 +119,7 @@ piece adds its row.
 | Right and Left between columns | `Cascader` | ui-sdk has no part for a list that opens beside a list |
 | Picks held until the list closes, and the pick limit | `Select` | ui-sdk reports each pick at once, and only its combobox has a limit |
 | Home and End in an empty field, Delete to clear, Enter to open | `Select` | People had these keys before the move; ui-sdk's combobox has none of the three, and its select has no Delete |
+| Typed text saved as what it means, or kept with the reason it can't be | `Select`, `TimePicker` | `Select` takes `readTyped`. ui-sdk's `allowCustomValue` saves the text itself, so `1430` stays `1430` and `99:99` is saved too, and Enter still takes the highlighted first match, 12:30 for `2:30` |
 | Up and Down from the rename field into the choices under it | `TagInput` | ui-sdk's menu holds no text field, and the popover its docs suggest has no arrow keys |
 | Tab from the field to the highlighted row's handle and "…", and back | `TagInput` | In ui-sdk's combobox, Tab closes the list and moves on |
 | One field for a range, a year checked for four digits, typing while the calendar is open, and Apply | `DatePicker` | ui-sdk uses two fields, reads `10/21/202` as the year 202, moves focus into the days, and has no Apply |
@@ -144,8 +145,8 @@ piece adds its row.
 | Delete to close an open tab | `Sidebar` | The rows are links in ui-sdk's `collapsible`, which has no part to remove |
 | A name for the whole set | `Accordion` | ui-sdk's accordion has no label slot, so PLUS's takes a `label` and becomes a named group |
 | Scrolling to a spot with focus on it, and going back to the row and the scroll position a page was opened from | `@/lib/navigationMotion` | ui-sdk has no page navigation, and its focus recovery answers for a part that goes away |
+| Showing the first missing field after a blocked submit: clear of pinned bars, its message read once, its tip kept shut | `@/lib/blockedSubmit`, `@/lib/groupError`, `Tooltip` | ui-sdk only focuses the first invalid control: it takes no account of pinned bars, opens the control's tip, and has no error for a group, so a group's message would describe the group and not the control with focus |
 | Springs, the clean fade and their reduced forms | `@/lib/overlayMotion`, `@/lib/swapMotion`, `@/lib/heightMotion`, `@/lib/listMotion` | ui-sdk waits for an exit to end and draws no motion |
 | A press beside a field that leaves focus in it | `@/lib/pressKeepsFocus` | ui-sdk does this for its own parts and doesn't export it |
 | The same control in the next row, after a row goes | `@/lib/useFocusRecovery` | ui-sdk's `createFocusRecovery` says when focus was lost and asks where it goes |
-| Reviewing and undoing an agent's changes | `@/lib/agentReview` | `docs/engineering/ui-sdk.md` § What PLUS does differently |
 <!-- /ide-only -->

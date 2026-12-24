@@ -15,6 +15,7 @@ import {
     WALK_IN,
     WORKING_RECORDED,
 } from '@/flows/toolkit/fixtures.js';
+import { alpha, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import SessionFlow from '@/flows/toolkit/session/SessionFlow.jsx';
 import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flows/toolkit/session/studentRowsTesting.js';
@@ -698,7 +699,8 @@ export const GoalCheckinReview = {
 /**
  * Goal check-in, update: Start goal check-in switches Iris's pop-up to the
  * check-in in the same Modal, named "Iris C.": the share message, the steps
- * Progress, Effort and Strategy, and her progress goal with last week.
+ * Progress, Effort and Strategy, and her progress goal with last week. The
+ * page behind is covered, so no classmate's name shows on a shared screen.
  */
 export const GoalCheckinUpdate = {
     name: 'Goal check-in: update',
@@ -808,6 +810,88 @@ export const TestGoalCheckinSaveRetry = {
     },
 };
 
+/** The Blanket behind the pop-up: how far it has faded in, how opaque its fill is, whether that is the page's own Blanket fill, and whether it covers the whole session view. */
+const blanketOf = (canvasElement, dialog, pageFill) => {
+    const blanket = dialog.closest('.plus-modal-blanket');
+    const { backgroundColor, opacity } = getComputedStyle(blanket);
+    const box = blanket.getBoundingClientRect();
+    const view = canvasElement.querySelector('.plus-frame').getBoundingClientRect();
+    const isWhole = box.left <= view.left && box.top <= view.top && box.right >= view.right && box.bottom >= view.bottom;
+    return {
+        opacity: Number(opacity),
+        alpha: alpha(backgroundColor),
+        isPageFill: backgroundColor === pageFill,
+        isWhole,
+    };
+};
+// Both wait for the fade in to end: on its way in, any fill is see-through.
+const COVERED = { opacity: 1, alpha: 1, isWhole: true };
+const SEEN_THROUGH = { opacity: 1, isPageFill: true, isWhole: true };
+
+/**
+ * Test: the page and every classmate's name stay covered at each step of a
+ * check-in, whichever way it opens, and the Blanket is see-through again
+ * however the tutor leaves it.
+ */
+export const TestCheckinCoversPage = {
+    name: 'Test: a goal check-in covers the page',
+    tags: ['!dev'],
+    args: { ...POPUP_ARGS, fails: ['goal'] },
+    play: async ({ canvasElement }) => {
+        const named = (name) => page(canvasElement).findByRole('dialog', { name });
+        // Read once, outside `waitFor`: the probe changes the page, which would set `waitFor` off again.
+        const pageFill = tokenColor(canvasElement, '--ds-blanket');
+        const expectBlanket = async (name, expected, when) => {
+            const dialog = await named(name);
+            // Read where there is layout (the browser run); jsdom draws nothing.
+            if (dialog.getBoundingClientRect().width) {
+                await waitFor(() => expect(blanketOf(canvasElement, dialog, pageFill), when).toMatchObject(expected));
+            }
+            return dialog;
+        };
+        const start = async (name, text = 'Start goal check-in') => {
+            await press(await named(name), text);
+            const [first, last] = name.split(' ');
+            return expectBlanket(`${first} ${last[0]}.`, COVERED, `${text}: the first step`);
+        };
+
+        await openPopup(canvasElement, 'Iris Calloway');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'the pop-up before a check-in');
+        let checkin = await start('Iris Calloway');
+        await press(checkin, 'Next');
+        await expectBlanket('Iris C.', COVERED, 'the Effort step');
+        await press(checkin, 'Next');
+        await expect(currentStep(checkin)).toBe('Strategy');
+        await expectBlanket('Iris C.', COVERED, 'the Strategy step');
+        for (const step of ['Effort', 'Progress']) {
+            await press(checkin, 'Back');
+            await expect(currentStep(checkin)).toBe(step);
+        }
+        await press(checkin, 'Back');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Back on the first step');
+
+        await start('Iris Calloway');
+        await userEvent.keyboard('{Escape}');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Escape');
+
+        checkin = await start('Iris Calloway');
+        await press(checkin, 'Close check-in');
+        const popup = await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Close');
+        await press(popup, 'Close');
+        await waitFor(() => expect(page(canvasElement).queryByRole('dialog')).toBeNull());
+
+        await openPopup(canvasElement, 'Tobias Kerr');
+        checkin = await start('Tobias Kerr');
+        await press(checkin, 'Next');
+        await press(checkin, 'Finish goal check-in');
+        await within(checkin).findByText('Goal check-in didn’t save');
+        await expectBlanket('Tobias K.', COVERED, 'the save failed');
+        await press(checkin, 'Try again');
+        await expectBlanket('Tobias Kerr', SEEN_THROUGH, 'after Finish');
+        await start('Tobias Kerr', 'Edit goals');
+    },
+};
+
 /** Test: Back on the first step returns to the pop-up, focus on Start goal check-in. */
 export const TestCheckinBack = {
     name: 'Test: Back leaves the goal check-in',
@@ -832,12 +916,9 @@ export const TestStrategyMissing = {
         await press(dialog, 'Next');
         await press(dialog, 'Next');
         await press(dialog, 'Finish goal check-in');
-        // Wait for the field alert; a live region / info message may also use role=alert.
-        await waitFor(() => {
-            expect(
-                within(dialog).getAllByText('Pick one for each to finish').some((el) => el.closest('[role="alert"]')),
-            ).toBe(true);
-        });
+        const first = within(dialog).getByRole('combobox', { name: 'If I…' });
+        await waitFor(() => expect(first, 'focus goes to the first choice missing').toHaveFocus());
+        await waitFor(() => expect(first, 'which reads the error').toHaveAccessibleDescription('Pick one for each to finish'));
         await expect(within(dialog).getByRole('combobox', { name: 'If I…' })).toHaveAttribute('aria-invalid', 'true');
         await expect(within(dialog).getByRole('combobox', { name: 'Then I will…' })).toHaveAttribute('aria-invalid', 'true');
         await expect(currentStep(dialog), 'it stays on Strategy').toBe('Strategy');

@@ -76,7 +76,7 @@ A fieldset groups related controls under one legend and one validation message.
 
 <ComponentExample of={FieldsetStories.Invalid} title="Invalid" description="One error message for the whole group, announced when it appears." />
 
-<ComponentExample of={FieldsetStories.Disabled} title="Disabled" description="Disables every field inside the group at once." />
+<ComponentExample of={FieldsetStories.Disabled} title="Disabled" description="Disables the fields, menus, tables and lists inside the group at once. Links, linked Tags and Breadcrumb levels still work for a person." />
 
 </div>
 
@@ -123,7 +123,7 @@ Use `Fieldset` when a set of mixed controls shares one legend and one validation
 
 1. **Legend.** Names the group, in body default. An optional `"(optional)"` or `"(required)"` minority marker follows it in the same type style.
 2. **Fields.** The grouped fields, stacked with `--stack-md` between them.
-3. **Error.** One message under the fields, in body small.
+3. **Error.** One message under the fields, in body small: words alone, with no sign.
 
 ### States
 
@@ -134,7 +134,7 @@ Use `Fieldset` when a set of mixed controls shares one legend and one validation
 <tbody>
 <tr><td>Required</td><td><code>required</code> adds a visually hidden <code>"(required)"</code> to the legend's accessible name when no visible <code>labelMarker="required"</code> is shown; pass <code>labelMarker="required"</code> only when required fields are the minority in the form.</td></tr>
 <tr><td>Invalid</td><td>The error shows in <code>--ds-text-danger</code>, announced with <code>role="alert"</code> and linked with <code>aria-describedby</code>.</td></tr>
-<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables every field inside.</td></tr>
+<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables every field inside, and the legend takes <code>--ds-text-disabled</code>. Links, linked Tags and Breadcrumb levels still work for a person. An open list or menu closes and stays closed when the group is enabled again. It does the same when every field inside is disabled one by one; one that is still on keeps it <code>--ds-text</code>. A button is not a field, so a disabled button, or a filter button such as a Date picker with a <code>label</code>, never turns the legend pale by itself.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -147,7 +147,7 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Legend and minority marker</td><td><code>--ds-text</code>, body default.</td></tr>
+<tr><td>Legend and minority marker</td><td><code>--ds-text</code>, body default; the marker in <code>--ds-text-subtle</code>.</td></tr>
 <tr><td>Error</td><td><code>--ds-text-danger</code>, body small.</td></tr>
 <tr><td>Gap</td><td><code>--stack-md</code>.</td></tr>
 </tbody>
@@ -239,8 +239,9 @@ The legend says what the fields are. The button says what to do with them.
 ## Accessibility
 
 - **A real `fieldset`, named by its legend.** The legend text is tied to the group with `aria-labelledby`, so a screen reader says the question on the way in.
-- **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there.
+- **The error is announced once.** `role="alert"` on the error message means assistive technology hears it as soon as it appears, without needing focus to move there. A blocked submit moves focus to a control in the group instead. While that control has focus the message describes it rather than the group, so it is read once and not announced as well: [Forms](?path=/docs/patterns-forms--docs).
 - **`required` is spoken even when unmarked.** When most fields in the form are required and `labelMarker` is omitted, a visually hidden `"(required)"` is added to the legend's accessible name; when `labelMarker="required"` is set, the visible `"(required)"` text already names it.
+- **A disabled group keeps your place.** If focus was in a list or menu that closes because the group is disabled, it stays beside that field, so Tab goes on from there.
 
 </div>
 

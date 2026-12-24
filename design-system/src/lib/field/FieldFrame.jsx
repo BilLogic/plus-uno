@@ -1,9 +1,11 @@
-import React, { createContext, useContext, useEffect, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Field } from '@ui-sdk/react/field';
 import { Label } from '@ui-sdk/react/label';
+import { FieldsetDisabledProvider, useDisabled, useGroupDisabled } from '@/lib/disabled';
 import { PresenceSlot } from '@/lib/listMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
+import { useErrorRole } from '@/lib/errorRole';
 // Folder paths, not the `@/components` barrel: the barrel loads TextField, PromptInput and the rest,
 // which import this file, so a barrel import here is a cycle that reads a component before it exists.
 import Tooltip from '@/components/messaging/Tooltip';
@@ -78,6 +80,19 @@ LabelMarker.propTypes = {
     required: PropTypes.bool,
 };
 
+/** What the group around the field says, for the rows that are not its control. */
+const AroundFieldContext = createContext(null);
+
+export const useFieldsetDisabled = useGroupDisabled;
+
+/** A label or caption: the field's own `disabled` stops at its control, so what is linked or pressed here stays on. */
+const OutsideControl = ({ children }) => {
+    const around = useContext(AroundFieldContext);
+    return around === null ? children : <FieldsetDisabledProvider value={around}>{children}</FieldsetDisabledProvider>;
+};
+
+OutsideControl.propTypes = { children: PropTypes.node };
+
 /**
  * The label row above a field: the label, an optional `(required)` or
  * `(optional)` marker for the form's minority case, and an optional info
@@ -89,6 +104,9 @@ LabelMarker.propTypes = {
  *
  * It is ui-sdk's `Label`: `htmlFor` can name any control, not only an input or a
  * button, and a press on the label puts focus there.
+ *
+ * A `FieldFrame` or a `Fieldset` around it turns it the disabled color. A field
+ * that has neither passes `disabled` itself.
  */
 export const FieldLabel = ({
     id,
@@ -98,29 +116,39 @@ export const FieldLabel = ({
     required = false,
     info,
     hidden = false,
+    disabled = false,
     name,
     className = '',
 }) => {
+    const fieldsetDisabled = useFieldsetDisabled();
     if (!children) return null;
+    const classes = [
+        'plus-field-label',
+        hidden ? 'plus-field-label--hidden' : '',
+        disabled || fieldsetDisabled ? 'plus-field-label--disabled' : '',
+        className,
+    ].filter(Boolean).join(' ');
     const label = (
-        <Label id={id} htmlFor={htmlFor} className={`plus-field-label${hidden ? ' plus-field-label--hidden' : ''} ${className}`.trim()}>
+        <Label id={id} htmlFor={htmlFor} className={classes}>
             {children}<LabelMarker marker={labelMarker} required={required} />
         </Label>
     );
-    if (!info || hidden) return label;
+    if (!info || hidden) return <OutsideControl>{label}</OutsideControl>;
     return (
-        <div className="plus-field-label-row">
-            {label}
-            <Tooltip text={info} placement="top">
-                <button
-                    type="button"
-                    className="plus-field-info"
-                    aria-label={`About ${name ?? (typeof children === 'string' ? children : 'this field')}`}
-                >
-                    <Icon name="circle-info" size={12} />
-                </button>
-            </Tooltip>
-        </div>
+        <OutsideControl>
+            <div className="plus-field-label-row">
+                {label}
+                <Tooltip text={info} placement="top">
+                    <button
+                        type="button"
+                        className="plus-field-info"
+                        aria-label={`About ${name ?? (typeof children === 'string' ? children : 'this field')}`}
+                    >
+                        <Icon name="circle-info" size={12} />
+                    </button>
+                </Tooltip>
+            </div>
+        </OutsideControl>
     );
 };
 
@@ -137,6 +165,8 @@ FieldLabel.propTypes = {
     info: PropTypes.node,
     /** Clips the label out of sight. It is still rendered and still names the field. */
     hidden: PropTypes.bool,
+    /** Draws the label in the disabled color, for a field with no `FieldFrame` around it. */
+    disabled: PropTypes.bool,
     /** The field's name for the info button, when `children` is not plain text. */
     name: PropTypes.string,
     className: PropTypes.string,
@@ -152,7 +182,8 @@ const CAPTION_ICON = {
  * The caption under a field: a message on the left and a character count on
  * the right, together, so neither replaces the other.
  *
- * An error renders with `role="alert"`, so it is announced when it appears.
+ * An error renders with `role="alert"`, so it is announced when it appears,
+ * unless a blocked submit drew it: `useErrorRole` says why.
  * A confirmation and standing help are only described.
  */
 export const FieldCaption = ({
@@ -162,10 +193,12 @@ export const FieldCaption = ({
     countId,
     count,
     maxLength,
+    announced = true,
 }) => {
     const counted = Boolean(countId && maxLength !== undefined);
     const hasContent = Boolean(message) || counted;
     const over = counted && count > maxLength;
+    const errorRole = useErrorRole(tone === 'invalid' ? message : undefined);
     const mountedOnceRef = useRef(false);
     const lastActiveToneRef = useRef(hasContent ? tone : 'help');
     useEffect(() => {
@@ -186,59 +219,60 @@ export const FieldCaption = ({
         : 'static-help';
 
     return (
-        <PresenceSlot
-            show={hasContent}
-            animateOnMount={mountedOnceRef.current && tone !== 'help'}
-            onExited={() => { lastActiveToneRef.current = 'help'; }}
-            data-field-caption-slot=""
-            className="plus-field-caption-slot"
-        >
-            <div className="plus-field-caption">
-                {message ? (
-                    <SwapInPlace swapKey={swapKey} className="plus-field-caption__swap">
+        <OutsideControl>
+            <PresenceSlot
+                show={hasContent}
+                animateOnMount={mountedOnceRef.current && tone !== 'help'}
+                onExited={() => { lastActiveToneRef.current = 'help'; }}
+                data-field-caption-slot=""
+                className="plus-field-caption-slot"
+            >
+                <div className="plus-field-caption">
+                    {message ? (
+                        <SwapInPlace swapKey={swapKey} className="plus-field-caption__swap">
+                            <div
+                                id={messageId}
+                                className={`plus-field-caption__message plus-field-caption__message--${tone}`}
+                                role={announced ? errorRole : undefined}
+                            >
+                                {CAPTION_ICON[tone] && <Icon name={CAPTION_ICON[tone]} />}
+                                <span>{message}</span>
+                            </div>
+                        </SwapInPlace>
+                    ) : <span />}
+                    {counted && (
                         <div
-                            id={messageId}
-                            className={`plus-field-caption__message plus-field-caption__message--${tone}`}
-                            role={tone === 'invalid' ? 'alert' : undefined}
+                            id={countId}
+                            className={`plus-field-caption__count${over ? ' plus-field-caption__count--over' : ''}`}
                         >
-                            {CAPTION_ICON[tone] && <Icon name={CAPTION_ICON[tone]} />}
-                            <span>{message}</span>
+                            {count} / {maxLength}
                         </div>
-                    </SwapInPlace>
-                ) : <span />}
-                {counted && (
-                    <div
-                        id={countId}
-                        className={`plus-field-caption__count${over ? ' plus-field-caption__count--over' : ''}`}
-                    >
-                        {count} / {maxLength}
-                    </div>
-                )}
-            </div>
-        </PresenceSlot>
+                    )}
+                </div>
+            </PresenceSlot>
+        </OutsideControl>
     );
 };
 
 FieldCaption.propTypes = {
     messageId: PropTypes.string,
     message: PropTypes.node,
-    /** `invalid` is announced; `warning`, `success` and `help` are described. */
+    /** `invalid` is announced, or read with the field a blocked submit focuses; `warning`, `success` and `help` are described. */
     tone: PropTypes.oneOf(['help', 'invalid', 'warning', 'success']),
     countId: PropTypes.string,
     count: PropTypes.number,
     maxLength: PropTypes.number,
+    /** Pass `false` when the field has already said the error itself, so it is heard once. */
+    announced: PropTypes.bool,
 };
-
-// Whether a Fieldset around this field is disabled, so the field can draw its
-// label in the disabled color. The controls themselves hear it from ui-sdk.
-const FieldsetDisabledContext = createContext(false);
-export const FieldsetDisabledProvider = FieldsetDisabledContext.Provider;
-export const useFieldsetDisabled = () => useContext(FieldsetDisabledContext);
 
 /**
  * FieldFrame — label, field and caption stacked. Disabled is a change of
  * color, not a fade: the box takes its own disabled colors, and the stack turns
- * the label around it `text.disabled`; the caption keeps full contrast.
+ * the label around it `text.disabled`; the caption keeps full contrast. It is
+ * disabled by its own prop or by the group around it, and tells its control, a
+ * tag or a popup's content, through the same answer (`useDisabled`). Its label
+ * row and caption hear only the group.
  *
  * The non-chrome half of the field split (A7): it wraps ui-sdk's `Field`
  * for `data-invalid`/`data-disabled` and control wiring (`useFieldControl`).
@@ -256,11 +290,17 @@ export const FieldFrame = ({
     onClick,
     className = '',
     style,
+    ref,
     children,
     ...layer
 }) => {
-    const fieldsetDisabled = useFieldsetDisabled();
-    const isDisabled = disabled || fieldsetDisabled;
+    const around = useGroupDisabled();
+    const [isDisabled, groupRef] = useDisabled(disabled);
+    const setRoot = useCallback((node) => {
+        groupRef(node);
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+    }, [groupRef, ref]);
 
     return (
         <Field
@@ -269,6 +309,7 @@ export const FieldFrame = ({
             render={(
                 <div
                     {...layer}
+                    ref={setRoot}
                     className={`plus-field-stack${isDisabled ? ' plus-field-stack--disabled' : ''} ${className}`.trim()}
                     style={style}
                     onClick={onClick}
@@ -277,7 +318,9 @@ export const FieldFrame = ({
                 />
             )}
         >
-            {children}
+            <AroundFieldContext.Provider value={around}>
+                <FieldsetDisabledProvider value={isDisabled}>{children}</FieldsetDisabledProvider>
+            </AroundFieldContext.Provider>
         </Field>
     );
 };
@@ -293,6 +336,8 @@ FieldFrame.propTypes = {
     onClick: PropTypes.func,
     className: PropTypes.string,
     style: PropTypes.object,
+    /** A host that reads `useDisabled` itself passes the ref it returns. */
+    ref: PropTypes.func,
     children: PropTypes.node,
 };
 

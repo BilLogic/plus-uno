@@ -392,6 +392,15 @@
           "deprecated": null
         },
         {
+          "name": "pageNotice",
+          "type": "shape",
+          "required": false,
+          "default": "null",
+          "values": null,
+          "description": "What waits for the person on the page, such as a notice: `{ text, announcement, onClick }`. While chat is over the page, as a popup or full screen, a button named `text` ends the conversation. It closes chat, then calls `onClick`. `announcement` is read out each time the button comes, such as when chat opens, but not when its number changes. Until it is null an agent can't open, move or close chat.",
+          "deprecated": null
+        },
+        {
           "name": "children",
           "type": "node",
           "required": false,
@@ -416,7 +425,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`.",
+          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. Pass it from the first render or never: adding or removing it starts the page again.",
           "deprecated": null,
           "from": "Frame"
         },
@@ -499,7 +508,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next open state whenever the Panel opens or closes.",
+          "description": "Called with the next open state whenever the Panel opens or closes. When an agent does it, `{ source: 'agent' }` comes second, and a throw refuses it with those words.",
           "deprecated": null,
           "from": "Frame"
         },
@@ -656,6 +665,8 @@
         "--ds-surface-sunken",
         "--ds-text",
         "--ds-text-subtle",
+        "--icon-md",
+        "--inline-md",
         "--layer-navigation",
         "--pad-x-md",
         "--pad-y-sm",
@@ -675,6 +686,7 @@
         "uses": [
           "AiIcon",
           "AiMessage",
+          "Button",
           "DropdownMenu",
           "Frame",
           "IconButton",
@@ -1611,15 +1623,17 @@
         "Disabled"
       ],
       "tokens": [
+        "--avatar-drop",
         "--avatar-font",
         "--avatar-glyph",
+        "--avatar-overlap",
+        "--avatar-ring",
         "--avatar-size",
         "--avatar-size-128",
         "--avatar-size-96",
         "--avatar-tracking",
         "--border-width-default",
         "--ds-background-accent-blue-subtler",
-        "--ds-background-accent-gray-subtle",
         "--ds-background-accent-gray-subtler",
         "--ds-background-accent-green-subtler",
         "--ds-background-accent-magenta-subtler",
@@ -1630,6 +1644,7 @@
         "--ds-background-neutral-bold",
         "--ds-background-success-bold",
         "--ds-background-warning-bold",
+        "--ds-interaction-hovered",
         "--ds-surface",
         "--ds-text-accent-blue",
         "--ds-text-accent-gray",
@@ -1649,6 +1664,7 @@
         "--image-lg",
         "--image-md",
         "--image-sm",
+        "--image-xl",
         "--image-xxs",
         "--radius-full",
         "--radius-xxl"
@@ -1751,6 +1767,7 @@
         "Group",
         "GroupFits",
         "Sizes",
+        "CoveredInitials",
         "GroupSizeAndShape",
         "GroupTypes",
         "Interactive",
@@ -1946,6 +1963,8 @@
         "Pressed",
         "Focused",
         "Overflow",
+        "OneLevel",
+        "GivesWay",
         "FoldedLevels",
         "FoldedAtFive",
         "NotFolded"
@@ -2106,7 +2125,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows a spinner in place of the label and blocks interaction.",
           "deprecated": null
@@ -2223,6 +2242,7 @@
         "Selected",
         "Disabled",
         "SelectedDisabled",
+        "SelectedLoading",
         "Loading",
         "ExplainsOnPress",
         "FitContainer",
@@ -2798,7 +2818,9 @@
         "LoadingCard",
         "Rows",
         "PlacementBoundary",
-        "Overflow"
+        "Overflow",
+        "TestActionsOnFirstLine",
+        "TestFooterLinkEdge"
       ],
       "tokens": [
         "--body-default-tracking",
@@ -2992,7 +3014,9 @@
         "DotFills",
         "DotFillsRightToLeft",
         "StaticBarFull",
-        "DotTargets"
+        "DotTargets",
+        "FocusRecovery",
+        "FocusRecoveryUncontrolled"
       ],
       "tokens": [
         "--body-default",
@@ -3036,6 +3060,7 @@
         "--ds-surface-raised",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-md",
         "--progress-indicator-fill-empty",
         "--stack-2xl",
@@ -3044,6 +3069,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/carousel"
         ],
         "uses": [
@@ -3164,7 +3190,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
@@ -3254,7 +3280,8 @@
           "react/field",
           "react/label",
           "react/listbox",
-          "react/popover"
+          "react/popover",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon"
@@ -3377,7 +3404,7 @@
         "--ds-background-danger",
         "--ds-background-danger-pressed",
         "--ds-background-neutral",
-        "--ds-background-neutral-pressed",
+        "--ds-background-neutral-hovered",
         "--ds-background-success",
         "--ds-background-success-pressed",
         "--ds-motion-appearance-default",
@@ -3676,21 +3703,14 @@
         "--choice-tile-width",
         "--control-sm",
         "--ds-background-disabled",
-        "--ds-background-input",
-        "--ds-background-input-hovered",
         "--ds-background-neutral",
         "--ds-background-selected",
-        "--ds-background-selected-bold",
-        "--ds-background-selected-bold-hovered",
         "--ds-background-selected-hovered",
         "--ds-border",
         "--ds-border-brand",
         "--ds-border-danger",
         "--ds-border-disabled",
-        "--ds-border-input",
         "--ds-border-selected",
-        "--ds-icon-disabled",
-        "--ds-icon-inverse",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-motion-spatial-fast",
@@ -3705,7 +3725,6 @@
         "--pad-y-md",
         "--plus-choice-indent",
         "--radius-control-md",
-        "--radius-md",
         "--stack-lg",
         "--stack-sm",
         "--type-weight-medium"
@@ -4121,9 +4140,10 @@
         "--body-lg-tracking",
         "--body-sm",
         "--body-sm-tracking",
-        "--checkbox-control-size",
         "--choice-grid-control-size-10",
         "--choice-grid-control-size-12",
+        "--choice-grid-dot-size-10",
+        "--choice-grid-dot-size-12",
         "--ds-surface-sunken",
         "--ds-text",
         "--ds-text-subtle",
@@ -4515,7 +4535,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controlled hex color value.",
+          "description": "Controlled hex color value. `null` shows black and submits nothing.",
           "deprecated": null
         },
         {
@@ -4524,7 +4544,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Starting hex color for an uncontrolled picker; defaults to `#000000`.",
+          "description": "Starting hex color for an uncontrolled picker; defaults to `#000000`. `null` shows black and submits nothing until a color is picked.",
           "deprecated": null
         },
         {
@@ -4641,7 +4661,6 @@
       ],
       "tokens": [
         "--anchor-width",
-        "--available-height",
         "--border-width-default",
         "--border-width-selected",
         "--control-sm",
@@ -4664,7 +4683,6 @@
         "--picker-chip-radius",
         "--picker-thumb-size",
         "--picker-track-height",
-        "--popup-gap-screen",
         "--radius-control-md",
         "--radius-control-sm",
         "--radius-full",
@@ -4677,7 +4695,8 @@
           "react/color",
           "react/color-picker",
           "react/field",
-          "react/label"
+          "react/label",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -4848,6 +4867,7 @@
         "Unavailable",
         "Shortcuts",
         "LongList",
+        "TypedListFocus",
         "Narrow",
         "Interactive"
       ],
@@ -4859,8 +4879,10 @@
         "--dropdown-menu-pad",
         "--ds-border",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-2xl",
         "--inline-sm",
+        "--modal-radius",
         "--pad-x-lg",
         "--pad-x-sm",
         "--pad-y-lg",
@@ -4871,6 +4893,7 @@
           "react/command",
           "react/field",
           "react/label",
+          "react/scroll-area",
           "react/shortcuts"
         ],
         "uses": [
@@ -5251,7 +5274,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
+          "description": "Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done.",
           "deprecated": null,
           "from": "Tag"
         },
@@ -5362,7 +5385,6 @@
       "tokens": [
         "--body-default",
         "--icon-md",
-        "--icon-sm",
         "--pad-x-md",
         "--radius-control-md",
         "--tag-gap"
@@ -5691,7 +5713,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disable the picker",
           "deprecated": null
@@ -5858,10 +5880,9 @@
           "react/calendar",
           "react/date",
           "react/date-picker",
-          "react/field",
-          "react/label",
           "react/popover",
-          "react/radio"
+          "react/radio",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -6400,16 +6421,12 @@
         "Overflow"
       ],
       "tokens": [
-        "--body-default",
-        "--body-default-tracking",
         "--body-sm",
         "--body-sm-tracking",
-        "--ds-text",
         "--ds-text-subtle",
         "--stack-md",
         "--stack-sm",
-        "--stack-xl",
-        "--type-weight-medium"
+        "--stack-xl"
       ],
       "behavior": {
         "parts": [
@@ -6687,7 +6704,8 @@
         "Focused",
         "Overflow",
         "TestBodyFieldFocusRing",
-        "TestBodyScrollbar"
+        "TestBodyScrollbar",
+        "TestFirstLine"
       ],
       "tokens": [
         "--body-default",
@@ -6695,13 +6713,14 @@
         "--border-width-default",
         "--ds-border",
         "--ds-border-material",
-        "--ds-surface-material-overlay",
+        "--ds-surface-overlay",
         "--ds-text",
         "--ds-text-subtle",
         "--focus-ring-offset",
         "--focus-ring-width",
         "--heading-md",
         "--heading-md-tracking",
+        "--inline-sm",
         "--modal-body-min-height",
         "--modal-body-ring-room",
         "--modal-inline-sm",
@@ -6740,7 +6759,7 @@
       "import": "import { DropdownMenu } from '@/components';",
       "group": "buttons",
       "source": "design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx",
-      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.",
+      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). A trigger that is disabled or saving, or in a disabled group, does not open it, and closes it when it is open. The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.",
       "props": [
         {
           "name": "trigger",
@@ -6926,6 +6945,7 @@
         "Open",
         "OpensWithAFade",
         "CompactRows",
+        "FilterTrigger",
         "DisabledRow",
         "DisabledRowWithReason",
         "HoveredState",
@@ -6937,6 +6957,7 @@
         "Menubar"
       ],
       "tokens": [
+        "--available-height",
         "--body-default",
         "--body-default-tracking",
         "--border-width-default",
@@ -6948,6 +6969,7 @@
         "--ds-text-subtle",
         "--pad-x-md",
         "--pad-y-md",
+        "--plus-dropdown-menu-room",
         "--popup-radius",
         "--stack-md"
       ],
@@ -7677,7 +7699,8 @@
         "RecordingLink",
         "Chart",
         "Interactive",
-        "Rest"
+        "Rest",
+        "TestLinkEdge"
       ],
       "tokens": [
         "--body-default",
@@ -7694,6 +7717,7 @@
         "--heading-xs",
         "--heading-xs-tracking",
         "--inline-md",
+        "--pad-x-md",
         "--stack-md",
         "--stack-sm"
       ],
@@ -7772,7 +7796,7 @@
       "import": "import { FeedbackRating } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/FeedbackRating/FeedbackRating.jsx",
-      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it.",
+      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.",
       "props": [
         {
           "name": "value",
@@ -7807,6 +7831,24 @@
           "default": null,
           "values": null,
           "description": "Called with `{ rating }` on every press (null when cleared), and with `{ rating, comment }` when Send is pressed.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultComment",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "The comment to start with, for one the page kept before it was sent.",
+          "deprecated": null
+        },
+        {
+          "name": "onCommentChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the comment as it is typed, so a page can keep it until Send.",
           "deprecated": null
         },
         {
@@ -7853,7 +7895,8 @@
         "agent": [],
         "states": [],
         "events": [
-          "onFeedback"
+          "onFeedback",
+          "onCommentChange"
         ]
       }
     },
@@ -7863,7 +7906,7 @@
       "import": "import { Fieldset } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Fieldset.jsx",
-      "summary": "Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this.",
+      "summary": "Fieldset — a legend plus the fields it groups. A thin, token-styled wrap around ui-sdk's FieldSet: `FieldSet` renders the `<fieldset>`, `FieldLegend` (`render={<div />}`) renders a `<div>` wired to `aria-labelledby` on the fieldset. `RadioGroup` and `CheckboxGroup` build on this. With `role=\"presentation\"`, which `RadioGroup` passes, the fieldset draws and disables but is no group of its own: the legend and the error go to the group inside it, so each is read once.",
       "props": [
         {
           "name": "id",
@@ -7919,7 +7962,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "One error for the group, announced when it appears.",
+          "description": "One error for the group, announced when it appears, or read with the focused control when a blocked submit focuses the group.",
           "deprecated": null
         },
         {
@@ -7966,6 +8009,7 @@
         "--body-sm-tracking",
         "--ds-text",
         "--ds-text-danger",
+        "--ds-text-disabled",
         "--stack-md"
       ],
       "behavior": {
@@ -8371,7 +8415,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables the picker controls and file input and dims the field and its FileItem rows.",
           "deprecated": null
@@ -8531,18 +8575,13 @@
         "--ds-border-disabled",
         "--ds-border-focused",
         "--ds-border-success",
-        "--ds-icon-danger",
-        "--ds-icon-success",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-text",
         "--ds-text-brand",
-        "--ds-text-danger",
         "--ds-text-disabled",
         "--ds-text-subtle",
-        "--ds-text-success",
         "--focus-ring-width",
-        "--icon-sm",
         "--inline-md",
         "--stack-md",
         "--stack-sm",
@@ -8555,8 +8594,7 @@
           "react/label"
         ],
         "uses": [
-          "Button",
-          "Icon"
+          "Button"
         ],
         "agent": [
           {
@@ -8923,6 +8961,8 @@
         "Overflow"
       ],
       "tokens": [
+        "--control-md",
+        "--control-sm",
         "--dropdown-menu-max-height",
         "--grid-gutter",
         "--heading-xs",
@@ -9186,7 +9226,8 @@
         "MotionExitCompletes",
         "MotionQueueStack",
         "MotionQueueStackReduced",
-        "Overflow"
+        "Overflow",
+        "TestBoldActionEdge"
       ],
       "tokens": [
         "--body-default",
@@ -9236,6 +9277,7 @@
         "--inline-sm",
         "--label-height-md",
         "--layer-flag",
+        "--pad-x-sm",
         "--popup-gap-screen",
         "--popup-pad",
         "--popup-radius",
@@ -9352,7 +9394,7 @@
       "import": "import { Frame } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Frame/Frame.jsx",
-      "summary": "The Page runs the full height, and meets a docked Sidebar at its 1px edge. - The Frame owns the Sidebar state and hands it to the Sidebar through `SidebarControlContext`. Open, the toggle (`angles-left`) ends the Sidebar's logo row; closed, the Frame draws it (`bars`) at the Page's top left, centered on x 32, and the Page's header row (`header`, the breadcrumb) follows it on the same center line from x 56. A full-bleed page with a top band of its own takes the toggle into that band instead (`toggleInPage`, then `FrameToggle` in the band), so it is never alone on a row. - What docks is decided by the layout resolver (`./frameLayout`) from the Frame's own width: from 1024 the Sidebar docks (240, in flow); under 1024 it never docks. - Docked, the Sidebar sits on the sunken fill with a 1px `--ds-border` on its Page-facing edge. Floating (a peek, or opened by hand under 1024) it lies over the Page on `--ds-surface-material-overlay` with `--ds-shadow-overlay` and no Blanket. - Hovering the left edge peeks a closed Sidebar. An outside press, Escape, or the pointer leaving closes the peek. Floating, the Sidebar is a non-modal ui-sdk `Dialog`: its dismissal runs there, and the Frame hands focus to the toggle that is left. - Either toggle, or Ctrl+[ (Cmd+[ on a Mac), closes a showing Sidebar and opens a closed one; focus follows to the toggle that is left. - Opening a modal closes a floating Sidebar and leaves a docked one alone, and while one is open the Sidebar does not peek. The frame hears it from the shared overlay module (`@/lib/overlay`), so a page does not wire its modals to the frame. A modal opened from inside the floating Sidebar hands focus to the toggle when it closes, since its trigger left with the Sidebar. - The Panel area (`panel`) is the Frame's right-hand area. A Details Panel (`panelKind=\"details\"`, the default) always floats as an overlay at every width with no Blanket, so the Page and Sidebar keep their full width. Only the AI chat panel (`panelKind=\"ai\"`) docks beside the Page at a hairline when the content keeps 720, collapsing a default Sidebar first (and restoring it when the Panel closes). As an overlay, either Panel floats over the Page on the overlay material and shadow, with no Blanket, and a press outside or Escape closes it (a press on a trigger with `aria-controls` leaves it open to swap or toggle). Under 1024 it is capped at 320, and only one overlay is open at a time; under 768 it is full width. From 768 up a floating Details Panel is not modal so the Page and Sidebar stay usable; focus moves into an overlay Panel when it opens and returns to the opener when it closes. An overlay AI panel (and a full-width Details Panel under 768) is modal with the Page and Sidebar inert. Docked or peeking it is not modal. Docked, a Panel takes focus when it opens and closes on Escape from inside it (the Page's own Escape leaves it alone); a peek, a Panel open when the Frame mounts, or a docked one with `panelTakesFocus` off leaves focus where it is. Its open state, dismissal and focus run on a ui-sdk `Dialog` written inline in the Frame's row, so a dock or overlay switch never remounts the Panel's content. Its splitter resizes it from 320 to 640 (when docked, never past what keeps 720 beside a docked Sidebar) by drag or keys, and Escape cancels the resize before it closes the Panel. Width and open state are kept in sessionStorage. A modal leaves it open. Anything inside the Frame opens it through `usePanelControl`. - A multi-step task runs in the Sidebar's inner mode: its steps are the rows, and the Page's footer holds the task's actions. - Landmarks: the Page is `main`; the Sidebar's `nav` is the navigation; the Panel is a complementary landmark named by `panelLabel`. - The Page pads `--page-pad` (24 at every width) and caps its content at `--content-max-width` (1232), centered (`width=\"full\"` lifts the cap, `width=\"reading\"` caps it at 864), on a 12-column grid with a 16 gutter. Children span all 12 columns unless they set `grid-column`. - The Page scrolls, not the document, so the Frame gives back what a browser does for a document: with nothing focused, the scroll keys move the Page (`usePageKeys`), and printing prints all of it, without the Sidebar and Panel.",
+      "summary": "The Page runs the full height, and meets a docked Sidebar at its 1px edge. - The Frame owns the Sidebar state and hands it to the Sidebar through `SidebarControlContext`. Open, the toggle (`angles-left`) ends the Sidebar's logo row; closed, the Frame draws it (`bars`) at the Page's top left, centered on x 32, and the Page's header row (`header`, the breadcrumb) follows it on the same center line from x 56. A full-bleed page with a top band of its own takes the toggle into that band instead (`toggleInPage`, then `FrameToggle` in the band), so it is never alone on a row. - What docks is decided by the layout resolver (`./frameLayout`) from the Frame's own width: from 1024 the Sidebar docks (240, in flow); under 1024 it never docks. - Docked, the Sidebar sits on the sunken fill with a 1px `--ds-border` on its Page-facing edge. Floating (a peek, or opened by hand under 1024) it lies over the Page on `--ds-surface-overlay` with `--ds-shadow-overlay` and no Blanket. - Hovering the left edge peeks a closed Sidebar. An outside press, Escape, or the pointer leaving closes the peek. Floating, the Sidebar is a non-modal ui-sdk `Dialog`: its dismissal runs there, and the Frame hands focus to the toggle that is left. - Either toggle, or Ctrl+[ (Cmd+[ on a Mac), closes a showing Sidebar and opens a closed one; focus follows to the toggle that is left. - Opening a modal closes a floating Sidebar and leaves a docked one alone, and while one is open the Sidebar does not peek. The frame hears it from the shared overlay module (`@/lib/overlay`), so a page does not wire its modals to the frame. A modal opened from inside the floating Sidebar hands focus to the toggle when it closes, since its trigger left with the Sidebar. - The Panel area (`panel`) is the Frame's right-hand area. A Details Panel (`panelKind=\"details\"`, the default) always floats as an overlay at every width with no Blanket, so the Page and Sidebar keep their full width. Only the AI chat panel (`panelKind=\"ai\"`) docks beside the Page at a hairline when the content keeps 720, collapsing a default Sidebar first (and restoring it when the Panel closes). As an overlay, either Panel floats over the Page on the overlay surface and shadow, with no Blanket, and a press outside or Escape closes it (a press on a trigger with `aria-controls` leaves it open to swap or toggle). Under 1024 it is capped at 320, and only one overlay is open at a time; under 768 it is full width. From 768 up a floating Details Panel is not modal so the Page and Sidebar stay usable; focus moves into an overlay Panel when it opens and returns to the opener when it closes. An overlay AI panel (and a full-width Details Panel under 768) is modal with the Page and Sidebar inert. Docked or peeking it is not modal. Docked, a Panel takes focus when it opens and closes on Escape from inside it (the Page's own Escape leaves it alone); a peek, a Panel open when the Frame mounts, or a docked one with `panelTakesFocus` off leaves focus where it is. Its open state, dismissal and focus run on a ui-sdk `Dialog` written inline in the Frame's row, so a dock or overlay switch never remounts the Panel's content. Its splitter resizes it from 320 to 640 (when docked, never past what keeps 720 beside a docked Sidebar) by drag or keys, and Escape cancels the resize before it closes the Panel. Width and open state are kept in sessionStorage. A modal leaves it open. Anything inside the Frame opens it through `usePanelControl`. - A multi-step task runs in the Sidebar's inner mode: its steps are the rows, and the Page's footer holds the task's actions. - Landmarks: the Page is `main`; the Sidebar's `nav` is the navigation; the Panel is a complementary landmark named by `panelLabel`. - The Page pads `--page-pad` (24 at every width) and caps its content at `--content-max-width` (1232), centered (`width=\"full\"` lifts the cap, `width=\"reading\"` caps it at 864), on a 12-column grid with a 16 gutter. Children span all 12 columns unless they set `grid-column`. - The Page scrolls, not the document, so the Frame gives back what a browser does for a document: with nothing focused, the scroll keys move the Page (`usePageKeys`), and printing prints all of it, without the Sidebar and Panel.",
       "props": [
         {
           "name": "id",
@@ -9369,7 +9411,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`.",
+          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. Pass it from the first render or never: adding or removing it starts the page again.",
           "deprecated": null
         },
         {
@@ -9453,7 +9495,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the next open state whenever the Panel opens or closes.",
+          "description": "Called with the next open state whenever the Panel opens or closes. When an agent does it, `{ source: 'agent' }` comes second, and a throw refuses it with those words.",
           "deprecated": null
         },
         {
@@ -9692,7 +9734,10 @@
         "PageWithoutControlsScrollsByKeyboard",
         "ScrollKeysReachThePage",
         "ScrollKeysStayWithWhatUsesThem",
-        "PrintsTheWholePage"
+        "PrintsTheWholePage",
+        "ResizeKeepsThePage",
+        "ResizeKeepsThePageInMotion",
+        "AreaStartsFreshAfterAResize"
       ],
       "tokens": [
         "--border-width-default",
@@ -9711,7 +9756,7 @@
         "--ds-motion-spatial-slow-duration",
         "--ds-shadow-overlay",
         "--ds-surface",
-        "--ds-surface-material-overlay",
+        "--ds-surface-overlay",
         "--ds-surface-sunken",
         "--ds-text",
         "--focus-ring-width",
@@ -10660,7 +10705,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables dragging, resizing, zooming, rotating, and resetting.",
           "deprecated": null
@@ -10733,6 +10778,7 @@
         "--cropper-handle-size",
         "--cropper-max-height",
         "--cropper-radius",
+        "--ds-background-disabled",
         "--ds-blanket",
         "--ds-border-disabled",
         "--ds-border-selected",
@@ -10951,6 +10997,7 @@
         "KeepOpenOnBlur",
         "Validation",
         "FailedConfirm",
+        "TypingDuringASave",
         "WithoutButtons",
         "StartsOpen",
         "SameHeight",
@@ -10958,6 +11005,9 @@
         "SpacingCompact",
         "ButtonsDoNotMoveThePage",
         "WithAnotherEditView",
+        "EscapeWithAListOpen",
+        "EscapeWithSuggestionsOpen",
+        "EscapeWithATypedListOpen",
         "Placeholder",
         "Interactive",
         "Overflow",
@@ -11006,7 +11056,7 @@
       "import": "import { InlineEditableTextfield } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/InlineEditableTextfield/InlineEditableTextfield.jsx",
-      "summary": "InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed.",
+      "summary": "InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed. Save queueing, record switching (`key` per record), handler record-binding, and save timeouts follow `InlineEdit` — see the `InlineEdit` docs.",
       "props": [
         {
           "name": "id",
@@ -12252,7 +12302,6 @@
         "WidthStrip",
         "ResponsiveWidth",
         "ConfirmKeys",
-        "QuestionOnAPhone",
         "ConfirmSwapped",
         "TierActive",
         "TierDanger",
@@ -13562,6 +13611,7 @@
         "--ds-border",
         "--ds-shadow-overlay",
         "--ds-surface",
+        "--ds-surface-overlay",
         "--ds-text-subtle",
         "--frame-sidebar-width",
         "--inbox-width",
@@ -14016,7 +14066,8 @@
       ],
       "tokens": [
         "--dropdown-menu-max-height",
-        "--dropdown-menu-pad"
+        "--dropdown-menu-pad",
+        "--popup-radius"
       ],
       "behavior": {
         "parts": [
@@ -14027,6 +14078,7 @@
           "react/field",
           "react/label",
           "react/listbox",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
@@ -14115,6 +14167,15 @@
           "deprecated": null
         },
         {
+          "name": "segments",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Countable equal pieces (2 or more)",
+          "deprecated": null
+        },
+        {
           "name": "getValueLabel",
           "type": "func",
           "required": false,
@@ -14161,6 +14222,7 @@
         "Indeterminate",
         "JustStarted",
         "Measurement",
+        "Segments",
         "Interactive",
         "Rest",
         "Hovered",
@@ -14177,7 +14239,9 @@
         "--ds-motion-loop",
         "--ds-motion-loop-duration",
         "--ds-motion-spatial-fast-duration",
+        "--inline-sm",
         "--plus-progressbar-fill-color",
+        "--plus-progressbar-track-color",
         "--progress-bar-height",
         "--radius-full"
       ],
@@ -14537,6 +14601,7 @@
         "RightToLeft",
         "Clickable",
         "Links",
+        "LinkStepKeys",
         "Keyboard",
         "Completed",
         "DoneAndCurrent",
@@ -14687,7 +14752,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables the field, its buttons and the lists.",
           "deprecated": null
@@ -14850,6 +14915,8 @@
         "--border-width-default",
         "--control-md",
         "--ds-background-disabled",
+        "--ds-background-input",
+        "--ds-border-focused",
         "--ds-icon-disabled",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
@@ -14857,6 +14924,7 @@
         "--ds-motion-spatial-fast-duration",
         "--ds-text-danger",
         "--ds-text-disabled",
+        "--focus-ring-width",
         "--inline-sm",
         "--pad-x-xs",
         "--pad-y-md",
@@ -14871,6 +14939,7 @@
           "react/field",
           "react/file-input",
           "react/label",
+          "react/scroll-area",
           "react/trigger-menu"
         ],
         "uses": [
@@ -15311,21 +15380,14 @@
         "--choice-tile-width",
         "--control-sm",
         "--ds-background-disabled",
-        "--ds-background-input",
-        "--ds-background-input-hovered",
         "--ds-background-neutral",
         "--ds-background-selected",
-        "--ds-background-selected-bold",
-        "--ds-background-selected-bold-hovered",
         "--ds-background-selected-hovered",
         "--ds-border",
         "--ds-border-brand",
         "--ds-border-danger",
         "--ds-border-disabled",
-        "--ds-border-input",
         "--ds-border-selected",
-        "--ds-icon-disabled",
-        "--ds-icon-inverse",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-motion-spatial-fast",
@@ -15341,7 +15403,6 @@
         "--plus-choice-indent",
         "--radio-control-size",
         "--radius-control-md",
-        "--radius-full",
         "--stack-sm",
         "--type-weight-medium"
       ],
@@ -15378,7 +15439,7 @@
       "import": "import { RadioGroup } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.jsx",
-      "summary": "RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role=\"radiogroup\"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset stays plain grouping and the legend, which the group inherits as its own accessible name. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText` — see the \"Linear scale\" story), and shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.",
+      "summary": "RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role=\"radiogroup\"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset only draws the legend and the error, which name and describe the group: it is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText`: see the \"Linear scale\" story), and shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.",
       "props": [
         {
           "name": "id",
@@ -15617,7 +15678,6 @@
       "tokens": [
         "--body-default",
         "--body-default-tracking",
-        "--ds-text",
         "--inline-lg",
         "--radio-control-size",
         "--radio-group-inline-gap",
@@ -15785,8 +15845,6 @@
         "DisabledState"
       ],
       "tokens": [
-        "--body-default",
-        "--body-default-tracking",
         "--control-md",
         "--ds-background-disabled",
         "--ds-background-neutral",
@@ -15794,8 +15852,6 @@
         "--ds-background-selected-bold-hovered",
         "--ds-icon-disabled",
         "--ds-shadow-raised",
-        "--ds-text",
-        "--ds-text-disabled",
         "--radius-full",
         "--range-dot-size-default",
         "--range-track-height-4",
@@ -15990,6 +16046,8 @@
       "tokens": [
         "--body-default",
         "--body-default-tracking",
+        "--body-sm",
+        "--body-sm-tracking",
         "--control-md",
         "--ds-background-disabled",
         "--ds-background-neutral",
@@ -16004,14 +16062,14 @@
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-text",
+        "--ds-text-disabled",
         "--icon-lg",
         "--icon-md",
         "--plus-rating-stagger",
         "--radius-full",
         "--rating-gap",
         "--stack-md",
-        "--stack-sm",
-        "--type-weight-regular"
+        "--stack-sm"
       ],
       "behavior": {
         "parts": [
@@ -16082,7 +16140,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The content as HTML, when the page holds it. A new value replaces the text, also while someone is writing. `null` is empty.",
           "deprecated": null
         },
         {
@@ -16091,7 +16149,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": null,
+          "description": "The starting content as HTML, when the editor holds it itself.",
           "deprecated": null
         },
         {
@@ -16119,7 +16177,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Prevents interaction, disables the toolbar and dims the editor.",
           "deprecated": null
@@ -16214,6 +16272,8 @@
         "FullToolbar",
         "ToolbarButtonHovered",
         "ToolbarButtonPressed",
+        "TwoEditors",
+        "NewValueWhileWriting",
         "Overflow"
       ],
       "tokens": [
@@ -16245,6 +16305,7 @@
       "behavior": {
         "parts": [
           "core",
+          "react/field",
           "react/label",
           "react/menu",
           "react/primitive",
@@ -16369,6 +16430,8 @@
       "tokens": [
         "--ds-border",
         "--ds-border-bold",
+        "--focus-ring-width",
+        "--plus-scrollbar-ring-offset",
         "--radius-md",
         "--scroll-bar-size"
       ],
@@ -16608,7 +16671,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Dims the field and blocks typing.",
           "deprecated": null
@@ -16760,7 +16823,8 @@
           "react/autocomplete",
           "react/field",
           "react/input",
-          "react/label"
+          "react/label",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon",
@@ -17121,6 +17185,7 @@
         "LayoutSubsections",
         "SunkenCard",
         "DetailIsSunkenCard",
+        "DetailLifts",
         "CardNesting",
         "NoSurfaceNoPad",
         "Footer",
@@ -17171,8 +17236,6 @@
         "--card-stack-md",
         "--control-md",
         "--ds-icon-subtle",
-        "--ds-motion-appearance-fast",
-        "--ds-motion-appearance-fast-duration",
         "--ds-motion-spatial-fast",
         "--ds-motion-spatial-fast-duration",
         "--ds-text",
@@ -17293,7 +17356,7 @@
           "required": false,
           "default": "true",
           "values": null,
-          "description": "Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative.",
+          "description": "Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative.",
           "deprecated": null
         },
         {
@@ -17359,7 +17422,7 @@
         "--body-default",
         "--body-default-tracking",
         "--border-width-default",
-        "--card-inline-sm",
+        "--card-inline-md",
         "--card-pad",
         "--card-radius",
         "--control-md",
@@ -17513,6 +17576,7 @@
         "ReducedMotion",
         "IndicatorFollowsResize",
         "IndicatorFollowsOptions",
+        "HiddenWithParent",
         "Overflow",
         "Interactive"
       ],
@@ -17575,7 +17639,7 @@
       "import": "import { Select } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/Select/Select.jsx",
-      "summary": "Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not. - **`multiple`** shows Tags in a TagGroup (`displayMode=\"tags\"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into \"+n\" without focus. `displayMode=\"text\"` shows them as one line of text; in a field you type in, typing hides it until a pick, Escape, leaving the field or clearing the typed word. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle \"Clear\" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).",
+      "summary": "Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **`readTyped`** makes the typed text an answer, not only a search: Enter and leaving the field pick what it means, and a text it cannot read stays in the field with the reason under it. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not. - **`multiple`** shows Tags in a TagGroup (`displayMode=\"tags\"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into \"+n\" without focus. `displayMode=\"text\"` shows them as one line of text; in a field you type in, typing hides it until a pick, Escape, leaving the field or clearing the typed word. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle \"Clear\" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).",
       "props": [
         {
           "name": "id",
@@ -17682,16 +17746,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with the text of a created option, which is then picked.",
+          "description": "Called with the text of a created option, which is then picked. Not called with `readTyped`, which decides what a typed text becomes.",
           "deprecated": null
         },
         {
-          "name": "createOption",
+          "name": "readTyped",
           "type": "func",
           "required": false,
           "default": null,
           "values": null,
-          "description": "`(text)` → the option a typed text creates, `{ value, label }`, or null to create nothing. Defaults to the text itself.",
+          "description": "`(text)` → what a typed text means: the option to pick, `{ value }`, or `{ error }`, the message that says how to fix it. For a single value people type as an answer, such as a time. Enter and leaving the field then pick what the text means instead of the first row containing it. A row picked, or reached with the arrow keys, still wins. A value that is not in `options` is the parent's to add, and `onCreate` is not called. Ignored with `multiple`.",
           "deprecated": null
         },
         {
@@ -18002,6 +18066,7 @@
         "MultiRows",
         "OverflowWrap",
         "OverflowNowrap",
+        "OverflowNowrapDisabled",
         "OverflowTruncate",
         "Searchable",
         "Marker",
@@ -18035,7 +18100,8 @@
         "MotionKeyboardOpen",
         "RequiredBlocksSubmit",
         "Overflow",
-        "OverflowNotSearchable"
+        "OverflowNotSearchable",
+        "HeldBackspaceKeepsThePicks"
       ],
       "tokens": [
         "--body-default",
@@ -18044,14 +18110,9 @@
         "--body-sm-tracking",
         "--border-width-default",
         "--dropdown-menu-pad",
-        "--ds-background-input",
         "--ds-background-neutral-subtle-hovered",
-        "--ds-background-selected-bold",
         "--ds-border",
-        "--ds-border-input",
-        "--ds-border-selected",
         "--ds-icon-disabled",
-        "--ds-icon-inverse",
         "--ds-icon-subtle",
         "--ds-surface-overlay",
         "--ds-text",
@@ -18062,8 +18123,6 @@
         "--pad-x-md",
         "--pad-x-xs",
         "--pad-y-md",
-        "--radius-md",
-        "--select-check-size",
         "--stack-md",
         "--stack-sm"
       ],
@@ -18076,6 +18135,7 @@
           "react/field",
           "react/label",
           "react/listbox",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
@@ -18300,16 +18360,12 @@
         "Overflow"
       ],
       "tokens": [
-        "--body-sm",
-        "--body-sm-tracking",
         "--border-width-default",
         "--ds-border",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-text",
-        "--ds-text-danger",
         "--ds-text-disabled",
-        "--icon-sm",
         "--inline-lg",
         "--inline-md",
         "--listbox-max-width",
@@ -18320,10 +18376,11 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
-        "uses": [
-          "Icon"
+        "parts": [
+          "react/field",
+          "react/label"
         ],
+        "uses": [],
         "agent": [],
         "states": [
           "disabled",
@@ -18666,6 +18723,7 @@
         "TabsNone",
         "TabsFew",
         "TabsMany",
+        "ThreadOneShade",
         "TabsManyHeard",
         "Overflow",
         "TabRest",
@@ -18714,6 +18772,7 @@
         "--ds-motion-spatial-fast",
         "--ds-motion-spatial-fast-duration",
         "--ds-text",
+        "--ds-text-disabled",
         "--ds-text-selected",
         "--ds-text-subtle",
         "--ds-text-subtlest",
@@ -19048,7 +19107,8 @@
         "DragDrops",
         "RemoveMovesFocus",
         "LongText",
-        "Interactive"
+        "Interactive",
+        "TestFirstLine"
       ],
       "tokens": [
         "--body-default",
@@ -19073,8 +19133,8 @@
         "--focus-ring-width",
         "--icon-sm",
         "--inline-md",
+        "--inline-sm",
         "--pad-x-md",
-        "--pad-x-xs",
         "--radius-control-md",
         "--radius-control-sm"
       ],
@@ -19377,6 +19437,7 @@
         "Basic",
         "WithMedia",
         "LinkAction",
+        "FooterParts",
         "PrimaryAction",
         "SecondaryAction",
         "Interactive",
@@ -19864,6 +19925,7 @@
         "--plus-status-hovered",
         "--plus-status-icon-box",
         "--plus-status-max",
+        "--plus-status-pressed",
         "--plus-status-pressed-text",
         "--radius-control-md",
         "--radius-md",
@@ -20250,7 +20312,8 @@
         "Focused",
         "Disabled",
         "DisabledWithReason",
-        "Overflow"
+        "Overflow",
+        "TestFirstLine"
       ],
       "tokens": [
         "--body-default",
@@ -20714,6 +20777,7 @@
         "--ds-background-warning-bold",
         "--ds-border",
         "--ds-border-bold",
+        "--ds-border-brand",
         "--ds-border-focused",
         "--ds-text",
         "--ds-text-danger",
@@ -20879,6 +20943,7 @@
         "Selected",
         "SelectedPill",
         "Disabled",
+        "OneBaseline",
         "Overflow",
         "OverflowMore",
         "NarrowScroll",
@@ -20918,6 +20983,7 @@
         "--stack-md",
         "--tab-radius",
         "--tabs-edge-fade",
+        "--tabs-row",
         "--type-weight-medium"
       ],
       "subComponents": [
@@ -21088,7 +21154,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The leading icon slot, empty by default: an icon in front of the text, for when the icon carries meaning. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set.",
+          "description": "The leading icon slot, empty by default: an icon in front of the text, only when it means something, such as a skill area, a date or AI. Drawn at 12 in the tag's own color, whatever size it is given. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set.",
           "deprecated": null
         },
         {
@@ -21160,7 +21226,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
+          "description": "Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done.",
           "deprecated": null
         },
         {
@@ -21258,6 +21324,7 @@
       "stories": [
         "Colors",
         "LeadingSwatchAndIcon",
+        "LeadingIcon",
         "SwatchRefusesRawColor",
         "NewColorsContrast",
         "Behaviors",
@@ -21394,6 +21461,8 @@
         "--plus-tag-height",
         "--plus-tag-hovered",
         "--plus-tag-hue",
+        "--plus-tag-icon-air",
+        "--plus-tag-icon-size",
         "--plus-tag-max",
         "--plus-tag-pressed",
         "--plus-tag-radius",
@@ -21405,6 +21474,7 @@
         "--stack-sm",
         "--tag-dot-size",
         "--tag-pad-x-end",
+        "--tag-pad-x-end-compact",
         "--type-family-heading",
         "--type-weight-medium"
       ],
@@ -21714,7 +21784,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every tag and the entry.",
           "deprecated": null
@@ -21761,7 +21831,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The most tags the field holds. At the limit, Create hides and the list says so.",
+          "description": "The most tags the field holds. A tag that did not save counts too. At the limit, Create hides and the list says so.",
           "deprecated": null
         },
         {
@@ -21779,7 +21849,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves; a rejection removes the tag and puts the text back.",
+          "description": "`({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves. After a rejection the tag is no longer in the value: the field shows it as not added, with a way to try again.",
           "deprecated": null
         },
         {
@@ -21891,6 +21961,19 @@
         "DragHandlePressStartsDrag",
         "DragDropsWherePointerIs",
         "DragHandleRemovedMidDrag",
+        "TabLeavesAnOpenList",
+        "PressOutsideCloses",
+        "ComingBackOpensTheList",
+        "HeldBackspaceKeepsTheTags",
+        "FailedSave",
+        "NotAdded",
+        "FailedSavesDroppedOrTypedAgain",
+        "LeavingKeepsThePress",
+        "EachFailureIsHeard",
+        "SameTextTwice",
+        "CreatedAgainWithPlainText",
+        "CreatedAgainAfterARename",
+        "EscapeInAModal",
         "NoTidyingWithoutHandlers",
         "OptionMenu",
         "Reordering",
@@ -21931,9 +22014,11 @@
           "react/listbox",
           "react/popover",
           "react/primitive",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
+          "Button",
           "Icon",
           "IconButton",
           "Tag",
@@ -21950,6 +22035,7 @@
               "disabled",
               "readOnly",
               "invalid",
+              "unsaved",
               "required",
               "maxTags"
             ],
@@ -22292,6 +22378,7 @@
           "core",
           "react/field",
           "react/label",
+          "react/scroll-area",
           "react/textarea"
         ],
         "uses": [
@@ -22708,7 +22795,8 @@
           "react/input",
           "react/label",
           "react/number-input",
-          "react/password-input"
+          "react/password-input",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -22925,7 +23013,7 @@
       "import": "import { TimePicker } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TimePicker/TimePicker.jsx",
-      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list, so it is not used here. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the \"Create\" row reads it — \"9:05\", \"905a\", \"21:05\" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
+      "summary": "TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list, so it is not used here. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing \"2:30p\" or \"1430\" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as \"2:30 PM\". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, \"2:30\" as 2:30 AM and never 12:30, whether or not it is in the list (\"9:05\", \"905a\", \"21:05\"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, \"02:30 PM\", or null once cleared. A 24-hour `value` (\"14:30\") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.",
       "props": [
         {
           "name": "id",
@@ -22978,7 +23066,7 @@
           "required": false,
           "default": "true",
           "values": null,
-          "description": "Lets a typed time that is not in the list be picked. On by default.",
+          "description": "Lets a typed time that is not in the list be saved. On by default.",
           "deprecated": null
         },
         {
@@ -23017,7 +23105,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Draws the field invalid; a typed text that is not a time does too.",
+          "description": "Draws the field invalid; a typed text that is not a time does too, and says why.",
           "deprecated": null
         },
         {
@@ -23080,6 +23168,11 @@
         "Spacing",
         "InteractionStates",
         "PickTime",
+        "EnterSavesTheTypedTime",
+        "TabSavesTheTypedTime",
+        "PressingAwaySavesTheTypedTime",
+        "ChosenRowWinsOverTheText",
+        "TextThatIsNotATime",
         "TwentyFourHourValueIsSplit",
         "Default",
         "WithValue",
@@ -23182,7 +23275,9 @@
         "Focused",
         "LoadingMore",
         "LongText",
-        "Interactive"
+        "TitleLinks",
+        "Interactive",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -23209,6 +23304,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/timeline"
         ],
         "uses": [
@@ -23662,6 +23758,7 @@
         "MotionReduced",
         "SayWhatControlDoes",
         "Toggletip",
+        "ToggletipFocus",
         "KeepToOneLine",
         "InteractiveContentInPopup"
       ],
@@ -23829,7 +23926,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every item in the tree.",
           "deprecated": null
@@ -23864,7 +23961,8 @@
         "WithCheckboxes",
         "Nested",
         "LongText",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery"
       ],
       "behavior": {
         "parts": [
@@ -24008,7 +24106,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
@@ -24100,6 +24198,7 @@
           "react/field",
           "react/label",
           "react/popover",
+          "react/scroll-area",
           "react/tree"
         ],
         "uses": [
@@ -24488,7 +24587,10 @@
         "LongTrace",
         "Minutes",
         "Narrow",
-        "Interactive"
+        "InStaticTableCell",
+        "Interactive",
+        "BranchClosingFocusRecovery",
+        "StepRemovalFocusRecovery"
       ],
       "tokens": [
         "--body-default",

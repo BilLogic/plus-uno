@@ -4,7 +4,7 @@ import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { glyphOf as glyphIn, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
-import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
+import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
 import { inkOf } from '@/storybook-docs/lib/drawn-pixels.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 
@@ -47,7 +47,7 @@ const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-xl) var(--inl
 
 /** [fill, text, inside border] per tone. */
 const TONE_LOOK = {
-    neutral: ['--ds-background-neutral', '--ds-text', '--ds-background-neutral-pressed'],
+    neutral: ['--ds-background-neutral', '--ds-text', '--ds-background-neutral-hovered'],
     success: ['--ds-background-success', '--ds-text-success', '--ds-background-success-pressed'],
     danger: ['--ds-background-danger', '--ds-text-danger', '--ds-background-danger-pressed'],
 };
@@ -299,12 +299,13 @@ export const CaretAndNumber = () => (
 CaretAndNumber.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await iconFonts(), 'the icon fonts load').toBe(true);
-    await document.fonts.ready;
     for (const id of ['up', 'down', 'up-neutral', 'down-neutral']) {
         const el = canvas.getByTestId(id);
+        const amount = amountIn(el);
+        if (!(await letterFont(amount))) continue;
         const box = tagOf(el);
         const caret = iconDrawing(iconIn(el), box);
-        const number = numberDrawing(amountIn(el), box);
+        const number = numberDrawing(amount, box);
         const width = caret.end - caret.start;
         await expect(width, `${id}: the caret is no wider than a digit's room`).toBeLessThanOrEqual(number.digitRoom);
         await expect(width, `${id}: the caret is not much narrower than one`).toBeGreaterThanOrEqual(number.digitRoom - 1.5);

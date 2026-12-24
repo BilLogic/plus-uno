@@ -37,16 +37,19 @@ styling `.highcharts-tooltip` (that path's `<g>`) never painted anything.
 tooltip into `.highcharts-tooltip-container` — a real `<div>` — and turns the
 SVG box fully transparent (`backgroundColor: 'transparent'`, `borderWidth: 0`,
 `shadow: false`) so the container's CSS surface (`chartTheme.css`) is the only
-thing a reader sees. Every chart that sets its own `tooltip` block spreads
+thing a reader sees. The padding is one `--popup-pad` a side, set as
+`tooltip.padding` with `tooltip.distance: 0`: Highcharts otherwise widens the
+container by its own distance. Every chart that sets its own `tooltip` block spreads
 `chartTheme.tooltip` so it inherits this; `foundations.test.js` fails a chart
-that doesn't.
+that doesn't. A chart drawn without Highcharts (`DotRows`) takes the same surface:
+the Tooltip component with `CHART_TOOLTIP_CLASS`.
 
 ## Sorting
 
 Category charts with no inherent axis order sort categories from most to least by default (`sort = true`), with `sort={false}` as the opt-out for ordinal, temporal or profile axes (such as grades A–E, weekdays or radar spokes). Sorting and sequential toning are two separate, explicit steps in `design-system/src/dataviz/palette.js`:
 
 - **Step 1 — sort:** `mostToLeast(items, value = (d) => d.y)` returns a new, stable array ordered from biggest to smallest. When categories and series live in separate arrays, `sortCategories({ categories, series, value = (d) => d.y })` reorders both (pass `value: (d) => d` for plain numeric data) and returns `{ categories, series, order }` so callers can reorder parallel arrays (such as icons or colors) with `order`.
-- **Step 2 — optionally tone by rank:** `toneByRank(items, hue, value = (d) => d.y)` ranks items by `value` while keeping their input order and sets `color` on each item from `sequentialTone(rank, items.length, hue)`, placing the darkest ramp step (`--chart-<hue>-boldest`) on the largest value (rank `0`) and spreading `items.length` items across the ramp down to `subtler`.
+- **Step 2 — optionally tone by rank:** `toneByRank(items, hue, value = (d) => d.y)` ranks items by `value` while keeping their input order and sets `color` on each item from `sequentialTone(rank, items.length, hue)`, placing the darkest ramp step (`--chart-<hue>-boldest`) on the largest value (rank `0`) and spreading `items.length` items across the ramp down to `--ds-background-accent-<hue>-subtle`. That low end is one step past `sequentialRamp`'s `subtler`, which stays the ground of heatmap and treemap cells: a bar stands alone on the page or a card, where `subtler` is hard to see. `subtle` has limits, so give every toned bar a printed value or label: it is still under 3:1 at standard contrast in every hue except gray in light; in dark with increased contrast it is no clearer than `subtler`, and gray is fainter; and gray in light has the same value as gray `bold`, so its two smallest of four bars match.
 
 A single series uses one color, `--chart-brand` (`BRAND`), so the chart never implies multiple categories where there is only one measure.
 
@@ -96,6 +99,14 @@ and live readouts align digit for digit. Inside a tooltip, text stays in
 `--ds-text` while only the leading dot swatch (`●`) takes the series color. A
 chart's title comes from the surrounding Section or Card header, not from Highcharts'
 own `title` option (every chart sets `title: { text: null }`).
+
+A number in a data label takes the size of the words beside it. A name printed
+on a mark is `--ds-text-chart-light` or `--ds-text-chart-dark`, whichever reads
+better on the fill as painted, see-through marks included: `chartLabelInk.js`
+decides for every chart, so a chart sets no label color. A value axis under
+sideways bars prints a number about every 150px (`lyingValueAxis` in
+`chartTheme.js`). A chart drawn before its font arrives measures its text again
+and is laid out again once it does.
 
 ## States
 

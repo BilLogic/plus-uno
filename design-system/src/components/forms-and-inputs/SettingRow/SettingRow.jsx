@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import useFieldId from '../useFieldId';
-import Icon from '../../images-and-icons/Icon';
+import { FieldCaption } from '@/lib/field';
 import './SettingRow.scss';
 
 /**
@@ -122,12 +122,7 @@ const SettingRow = ({
                         {description}
                     </div>
                 )}
-                {error && (
-                    <div id={errorId} className="plus-setting-row__error" role="alert">
-                        <Icon name="circle-exclamation" />
-                        <span>{error}</span>
-                    </div>
-                )}
+                {error && <FieldCaption messageId={errorId} message={error} tone="invalid" />}
             </div>
             {renderedControl != null && (
                 <div className="plus-setting-row__end">

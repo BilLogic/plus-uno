@@ -773,6 +773,13 @@
           }
         },
         {
+          "name": "Radio/dot-size",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--radio-dot-size)"
+          }
+        },
+        {
           "name": "Radio/control-size-10",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -798,6 +805,20 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--choice-grid-control-size-12)"
+          }
+        },
+        {
+          "name": "Choice/grid-dot-size-10",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--choice-grid-dot-size-10)"
+          }
+        },
+        {
+          "name": "Choice/grid-dot-size-12",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--choice-grid-dot-size-12)"
           }
         },
         {

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, PageHeader, Select, Sidebar, TextArea } from '@/components';
+import { Button, Heading, PageHeader, Select, Sidebar, TextArea, useBlockedSubmit } from '@/components';
 
 import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
@@ -16,6 +16,7 @@ import NoShowModal, {
     OTHER,
     REASON_ID,
     WHAT_HAPPENED_ID,
+    sentAnswers,
 } from './NoShowModal.jsx';
 
 /** The screens: the form, then the sent confirmation over it. */
@@ -39,6 +40,8 @@ export const NoShowFlowBody = ({
     initialAnswers,
     initialTried = false,
     onLeave,
+    onSubmit,
+    onDraftChange,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
@@ -47,24 +50,28 @@ export const NoShowFlowBody = ({
     // a mark clears once its field is filled, and Other opened blank is marked at once.
     const [tried, setTried] = useState(initialTried);
     const [sent, setSent] = useState(initialScreen === 'sent');
-    const [focusId, setFocusId] = useState(null);
     const root = useRef(null);
+    const { showFirstField } = useBlockedSubmit(root);
 
     const supervisor = session.supervisor?.name ?? 'your supervisor';
     const leave = useCallback(() => onLeave?.(), [onLeave]);
-    const set = (change) => setAnswers((all) => ({ ...all, ...change }));
+    const set = (change) => {
+        const next = { ...answers, ...change };
+        setAnswers(next);
+        onDraftChange?.({ screen: 'form', answers: next });
+    };
 
     const gaps = tried ? gapsOf(answers) : [];
     const isOther = answers.reason === OTHER;
 
     const submit = () => {
-        const blank = gapsOf(answers);
-        if (blank.length) {
+        if (gapsOf(answers).length) {
             setTried(true);
-            setFocusId(blank[0]);
+            showFirstField();
             return;
         }
         setSent(true);
+        onSubmit?.(sentAnswers(answers));
     };
 
     const pageHeader = (
@@ -131,9 +138,6 @@ export const NoShowFlowBody = ({
                 onAnswersChange={set}
                 gaps={gaps}
                 showHeader={false}
-                // Focus follows Submit to the first blank field, once it is marked.
-                focus={focusId}
-                onFocused={() => setFocusId(null)}
             />
         </FlowShell>
     );
@@ -154,6 +158,10 @@ NoShowFlowBody.propTypes = {
     initialTried: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
     onLeave: PropTypes.func,
+    /** Called with the answers when Submit sends them, as the confirmation opens. An answer that no longer shows is left out. */
+    onSubmit: PropTypes.func,
+    /** Called with `{ screen, answers }` each time the tutor changes an answer, so a host can keep the draft and hand it back through `initialAnswers`. */
+    onDraftChange: PropTypes.func,
     /** Optional: called with `{ inner }`, the inner Sidebar config, when hosted in an outer Frame (null on leaving). */
     onSidebarChange: PropTypes.func,
     /** Whether the flow renders its own Frame (default false for body). */
@@ -169,8 +177,9 @@ NoShowFlowBody.propTypes = {
  * confirmation, which names the supervisor as the one who decides whether the
  * absence is excused and goes back to Reflections.
  *
- * Everything is in memory: nothing changes the URL and nothing is kept, so a
- * reload starts over.
+ * Everything is in memory, and a host that passes `onDraftChange` keeps the
+ * answers while the form is closed. Nothing changes the URL, so a reload starts
+ * over.
  */
 const NoShowFlow = (props) => (
     <NoShowFlowBody {...props} hasOwnFrame={true} />
@@ -191,6 +200,10 @@ NoShowFlow.propTypes = {
     initialTried: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
     onLeave: PropTypes.func,
+    /** Called with the answers when Submit sends them, as the confirmation opens. An answer that no longer shows is left out. */
+    onSubmit: PropTypes.func,
+    /** Called with `{ screen, answers }` each time the tutor changes an answer, so a host can keep the draft and hand it back through `initialAnswers`. */
+    onDraftChange: PropTypes.func,
 };
 
 export default NoShowFlow;

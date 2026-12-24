@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { Button, Icon } from '@/components';
+import { Button, FilterButton, Icon } from '@/components';
 import { ButtonItem, CheckboxItem, LinkItem, RadioItem, Section } from '@/lib/menu';
 import MenubarRow from './Menubar';
 import { DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
@@ -295,6 +295,32 @@ export const CompactRows = {
     play: async ({ canvasElement }) => {
         const row = await body(canvasElement).findByRole('menuitem', { name: 'Edit note' });
         await expect(Math.round(row.getBoundingClientRect().height)).toBe(24);
+    },
+};
+
+/** A Filter button keeps its selected look while its menu is closed, and says only that it opens a menu. */
+export const FilterTrigger = {
+    render: () => (
+        <div style={{ display: 'flex', gap: 'var(--inline-md)', padding: 'var(--stack-2xl) var(--inline-2xl)' }}>
+            <DropdownMenu trigger={<FilterButton label="School" text="Lincoln Middle" isSelected />}>
+                <ButtonItem onClick={noop}>All</ButtonItem>
+                <ButtonItem onClick={noop}>Lincoln Middle</ButtonItem>
+            </DropdownMenu>
+            <DropdownMenu trigger={<FilterButton label="Grade" text="All" />}>
+                <ButtonItem onClick={noop}>All</ButtonItem>
+            </DropdownMenu>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const on = canvas.getByRole('button', { name: 'School: Lincoln Middle' });
+        const off = canvas.getByRole('button', { name: 'Grade: All' });
+        await expect(on, 'a filter that is on keeps the selected look').toHaveClass('plus-btn--selected');
+        await expect(off, 'a filter that is off does not').not.toHaveClass('plus-btn--selected');
+        for (const trigger of [on, off]) {
+            await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+            await expect(trigger, 'a menu trigger is not a toggle').not.toHaveAttribute('aria-pressed');
+        }
     },
 };
 

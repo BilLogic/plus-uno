@@ -10,6 +10,8 @@ import {
     IconButton,
 } from '@/components';
 
+import { isPersonBusy } from '@/lib/personBusy.js';
+
 import StudentQuestionsSection, {
     blank,
     engagementLine,
@@ -21,7 +23,7 @@ import StudentQuestionsSection, {
     studentSummary,
     tippedOption,
 } from './StudentQuestionsSection.jsx';
-import { reflectedStudents } from './escalations.js';
+import { raisesConcern, reflectedStudents } from './escalations.js';
 import {
     CONCERN_OPTIONS,
     EFFORT_OPTIONS,
@@ -55,6 +57,24 @@ export const sectionId = (studentId) => `${SECTION_PREFIX}${studentId}`;
 /** Keys that move a radio group's choice without choosing to move on. */
 const ARROW_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
 
+/** A student's follow-up once it asks `question`: the answer they gave it before, or none. Answers to its other questions wait in `earlier`. */
+const followUpAbout = (question, kept) => {
+    if (!kept || kept.held || kept.question === question) return kept;
+    const { earlier = {}, ...now } = kept;
+    const waiting = now.question ? { ...earlier, [now.question]: now } : earlier;
+    return { ...waiting[question], earlier: waiting };
+};
+
+/** An answer as it is sent: no note under a choice that is not Other, no description under No, no follow-up that is not asked. */
+const sentChoice = (answer) => (answer.choice === 'Other' ? answer : { ...answer, other: '' });
+const sentConcern = (answer) => (raisesConcern(answer) ? answer : { ...answer, description: '' });
+const sentFollowUp = (kept, student, answers) => {
+    const progress = answers.progress?.[student.id]?.choice;
+    const isAsked = progress && answers.effort?.[student.id]?.choice && kept.question === followUpFor(student, progress).question;
+    return isAsked ? { question: kept.question, answer: kept.answer ?? '', asked: kept.asked } : undefined;
+};
+const SENT_AS = { notes: (note) => note, progress: sentChoice, effort: sentChoice, concerns: sentConcern, followUps: sentFollowUp };
+
 /** One answer set for one student, the rest kept. */
 const withAnswer = (answers, key, studentId, value) => ({ ...answers, [key]: { ...answers[key], [studentId]: value } });
 
@@ -65,16 +85,19 @@ const withAnswer = (answers, key, studentId, value) => ({ ...answers, [key]: { .
  * Effort, the AI follow-up question once both are answered, and the
  * supervisor concern question. Finishing a section by its last pick (a click,
  * Space or Enter, not an arrow key moving through a radio group) opens the
- * next and moves focus to its header. The step contract is in `steps.js`.
+ * next and moves focus to its header. A concern is not a last pick, since more
+ * than one can apply. An agent's last pick waits while the tutor is typing.
+ * The step contract is in `steps.js`.
  *
  * The AI's work is canned (`StudentsStep.fixtures.js`): Tidy up offers its
  * wording fixes for a note that still reads as written, and the first
  * student's follow-up question reads its sources one at a time before it
  * asks; every other student's arrives written. Both are optional and neither
  * blocks Next. A follow-up answer belongs to its question: a new Goal progress
- * that changes the question clears the answer.
+ * that changes the question starts a blank answer, and the first one comes
+ * back with its question.
  */
-export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers, showErrors }) => {
+export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers, showErrors, blocked = 0 }) => {
     // Timers and async updates write to the answers as they are now, not as they were.
     const latest = useRef(answers);
     useLayoutEffect(() => { latest.current = answers; });
@@ -88,6 +111,12 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
     const students = reflectedStudents(flowAnswers, session);
     const firstOpen = () => students.find((student) => questionsLeft(answers, student.id) > 0)?.id ?? students[0]?.id ?? null;
     const [open, setOpen] = useState(firstOpen);
+    // A press that found questions left opens the first student who has one, where the marks are.
+    const [seenBlocked, setSeenBlocked] = useState(blocked);
+    if (seenBlocked !== blocked) {
+        setSeenBlocked(blocked);
+        setOpen(firstOpen());
+    }
     // Per student: Tidy up's status and step, and how many sources the follow-up has read.
     const [tidy, setTidy] = useState({});
     const [read, setRead] = useState({});
@@ -105,18 +134,18 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
     const lastKey = useRef(null);
 
     // A pick that finishes a section opens the next one, or closes the last.
-    const pick = (key, studentId, value) => {
+    const pick = (key, studentId, value, details) => {
         const now = latest.current;
         let next = withAnswer(now, key, studentId, value);
         if (key === 'progress') {
-            const kept = now.followUps?.[studentId];
-            const student = students.find((s) => s.id === studentId);
-            if (kept?.question && kept.question !== followUpFor(student, value.choice).question) {
-                next = withAnswer(next, 'followUps', studentId, undefined);
-            }
+            const { question } = followUpFor(students.find((s) => s.id === studentId), value.choice);
+            next = withAnswer(next, 'followUps', studentId, followUpAbout(question, now.followUps?.[studentId]));
         }
         commit(next);
         if (ARROW_KEYS.includes(lastKey.current)) return;
+        // More than one concern can apply, so only No, which stands alone, ends that question.
+        if (key === 'concerns' && !value.choices.includes('No')) return;
+        if (details?.source === 'agent' && isPersonBusy({ removes: () => true })) return;
         if (questionsLeft(now, studentId) > 0 && questionsLeft(next, studentId) === 0) {
             const following = students[students.findIndex((student) => student.id === studentId) + 1]?.id;
             setOpen(following ?? null);
@@ -186,7 +215,7 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
                 const count = (read[studentId] ?? 0) + 1;
                 const { sources, question } = followUpFor(student, latest.current.progress?.[studentId]?.choice);
                 if (count > sources.length) {
-                    update('followUps', studentId, { asked: true, question, answer: '' });
+                    update('followUps', studentId, { ...latest.current.followUps?.[studentId], asked: true, question, answer: '' });
                     nextRead[studentId] = 0;
                 } else nextRead[studentId] = count;
             });
@@ -262,16 +291,12 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
                             onNoteChange={(text) => update('notes', id, text)}
                             onTidy={() => startTidy(student)}
                             onResolveTidy={() => setTidy((all) => ({ ...all, [id]: { status: 'idle', step: 0 } }))}
-                            onProgressChoose={(choice) => pick('progress', id, { ...progress, choice })}
+                            onProgressChoose={(choice, details) => pick('progress', id, { ...progress, choice }, details)}
                             onProgressOther={(other) => update('progress', id, { ...latest.current.progress?.[id], other })}
-                            onEffortChoose={(choice) => pick('effort', id, { ...effort, choice })}
+                            onEffortChoose={(choice, details) => pick('effort', id, { ...effort, choice }, details)}
                             onEffortOther={(other) => update('effort', id, { ...latest.current.effort?.[id], other })}
-                            onFollowUpAnswer={(text) => update('followUps', id, { asked: true, question: followUp.question, answer: text })}
-                            onConcernChoose={(choices) => pick('concerns', id, {
-                                ...concern,
-                                choices,
-                                description: choices.length && !choices.includes('No') ? concern.description : '',
-                            })}
+                            onFollowUpAnswer={(text) => update('followUps', id, { ...latest.current.followUps?.[id], asked: true, question: followUp.question, answer: text })}
+                            onConcernChoose={(choices, details) => pick('concerns', id, { ...concern, choices }, details)}
                             onConcernDescribe={(description) => update('concerns', id, { ...latest.current.concerns?.[id], choices: concern.choices, description })}
                             inAccordion
                         />
@@ -288,6 +313,7 @@ StudentsScreen.propTypes = {
     onAnswersChange: PropTypes.func.isRequired,
     flowAnswers: PropTypes.object.isRequired,
     showErrors: PropTypes.bool,
+    blocked: PropTypes.number,
 };
 
 /**
@@ -359,6 +385,13 @@ const StudentsStep = {
     help: '',
     Screen: StudentsScreen,
     View: StudentsView,
+    /** Only the students who were there, and for each only what shows. */
+    sent: (answers, { session, flowAnswers }) => Object.fromEntries(Object.entries(SENT_AS)
+        .filter(([key]) => answers[key])
+        .map(([key, sentAs]) => [key, Object.fromEntries(reflectedStudents(flowAnswers, session)
+            .filter(({ id }) => answers[key][id] !== undefined)
+            .map((student) => [student.id, sentAs(answers[key][student.id], student, answers)])
+            .filter(([, answer]) => answer !== undefined))])),
     /** One gap per student with questions left, naming how many. */
     validate: (answers, { session, flowAnswers }) => reflectedStudents(flowAnswers, session)
         .map((student) => ({ student, left: questionsLeft(answers, student.id) }))

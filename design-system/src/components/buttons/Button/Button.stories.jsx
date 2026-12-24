@@ -439,6 +439,29 @@ export const SelectedDisabled = {
     },
 };
 
+/** A selected button that is saving keeps its darker selected fill, with the spinner in place of the label. */
+export const SelectedLoading = {
+    render: () => (
+        <div style={row}>
+            <Button text="Month" isSelected isLoading />
+            <Button appearance="subtle" text="Goals" isSelected isLoading />
+        </div>
+    ),
+    play: async ({ canvas, canvasElement }) => {
+        for (const name of ['Month', 'Goals']) {
+            const button = canvas.getByRole('button', { name });
+            settled(button);
+            await expect(button).toHaveAttribute('aria-pressed', 'true');
+            await expect(button).toHaveAttribute('aria-busy', 'true');
+            await expect(getComputedStyle(button).backgroundColor, `${name} selected ground`).toBe(tokenColor(canvasElement, '--ds-background-selected'));
+            await expect(getComputedStyle(button).borderTopColor, `${name} selected edge`).toBe(tokenColor(canvasElement, '--ds-border-selected'));
+            const spinner = button.querySelector('.plus-spinner');
+            await expect(spinner, `${name}: renders the Spinner`).not.toBeNull();
+            await expect(getComputedStyle(spinner).borderTopColor, `${name}: spinner in the label color`).toBe(tokenColor(canvasElement, '--ds-text-selected'));
+        }
+    },
+};
+
 /** Loading swaps the label for a 16 Spinner, across all spacings, and blocks interaction. */
 export const Loading = {
     parameters: { redline: { gallery: true } },

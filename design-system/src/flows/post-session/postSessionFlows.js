@@ -25,28 +25,28 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Reflections and read the top card for the owed count, oldest owed date, 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button.',
+            text: 'Open Toolkit › Reflections and read the top card for the owed count, the reflection to write next and when it is due (then the oldest owed), 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button. Before a first session there is no card: the page says "No reflections yet", when the first one is due, and links to the Help Center.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflection due card'],
         },
         {
             number: 2,
-            text: 'Review the Past week charts (Session ratings, Goal progress, and Students who need support) built from submitted reflections.',
+            text: 'Review the Past week charts (Session ratings, Goal progress, and Needs support) built from submitted reflections.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflection charts card'],
         },
         {
             number: 3,
-            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row.',
+            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row. Each row has one status tag; a closed escalation is in its Submitted tag\'s tooltip.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
         },
         {
             number: 4,
-            text: 'Once all owed reflections are submitted, the top card reads "You\'re caught up" with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.',
+            text: 'Once all owed reflections are submitted, the top card reads "You\'re caught up" alone, with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Submitted',
             parts: ['Reflection due card', 'Reflection charts card', 'Reflections table'],
@@ -127,7 +127,7 @@ export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
         },
         {
             number: 2,
-            text: 'Work partway through the reflection (with Save and exit in the footer or the Sidebar back arrow to Reflections available at any step) and pick back up on Students.',
+            text: 'Work partway through the reflection, then leave with Save and exit in the footer or the Sidebar back arrow to Reflections. Open the same row again: it is on the step you had reached, with your answers.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'StudentsFromReflection',
             parts: ['Student questions section'],
@@ -141,7 +141,7 @@ export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
         },
     ],
     doneWhen: 'Done when the tutor returns to the saved reflection, clicks Submit, and sees the Reflection submitted modal with Back to reflections.',
-    walk: { screen: 'Toolkit/Reflections/Overview', state: 'JourneyWrite' },
+    walk: { screen: 'Toolkit/Reflections/Overview', state: 'KeepsReflections' },
 };
 
 export const UPLOAD_MY_SESSION_RECORDING = {
@@ -488,7 +488,7 @@ export const RATE_AN_AI_FEEDBACK_ITEM = {
     steps: [
         {
             number: 1,
-            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag.',
+            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag. A rating or comment you have not sent stays if you fold the item or look at another period.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'Current',
             parts: ['Feedback item'],
@@ -518,7 +518,7 @@ export const REPLY_TO_MY_SUPERVISOR_S_FEEDBACK = {
         },
         {
             number: 2,
-            text: 'Read the supervisor\'s note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note.',
+            text: 'Read the supervisor\'s note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note. A reply you have not sent stays if you fold the item or look at another period.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'NoRecordings',
             parts: ['Feedback item'],
@@ -661,35 +661,35 @@ export const TAKE_A_LESSON = {
     steps: [
         {
             number: 1,
-            text: 'Choose Resume or Start on Lessons to open the lesson.',
+            text: 'Choose Resume or Start on Lessons to open the lesson. A lesson left partway opens where you left it, with your answers, feedback and finished sections kept.',
             screen: 'Training/Lessons/Overview',
             state: 'Lessons',
             parts: [],
         },
         {
             number: 2,
-            text: 'Read the section\'s reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question).',
+            text: 'Read the section\'s reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). Next, chosen before there is an answer, goes to the answer and says there what is missing. In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.',
             screen: 'Training/Lessons/Detail',
             state: 'Lesson',
             parts: [],
         },
         {
             number: 3,
-            text: 'While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled.',
+            text: 'While AI feedback is generated, the answer locks under Your answer and Reading your answer… shows with Next disabled. You can go to another section: the feedback is there when you come back. If you leave the lesson and open it again before the feedback comes, your answer is ready to edit and nothing was used.',
             screen: 'Training/Lessons/Detail',
             state: 'ReadingTheAnswer',
             parts: [],
         },
         {
             number: 4,
-            text: 'When AI feedback arrives (What you did well, Try next time, and For example), pick a rating to unlock Next.',
+            text: 'When AI feedback arrives (What you did well, Try next time, and For example), pick a rating. Next, chosen before that, goes to the rating and asks for it there.',
             screen: 'Training/Lessons/Detail',
             state: 'FeedbackToRate',
             parts: [],
         },
         {
             number: 5,
-            text: 'Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed.',
+            text: 'Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on.',
             screen: 'Training/Lessons/Detail',
             state: 'RatingSubmitted',
             parts: [],
@@ -756,7 +756,7 @@ export const TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE = {
         },
         {
             number: 2,
-            text: 'When saving fails, a warning SectionMessage says Couldn\'t save your answer, Saved status is hidden, the typed answer is kept, and the tutor stays on the lesson to choose Save and exit again.',
+            text: 'When saving fails, a warning SectionMessage says Couldn\'t save your answer, Saved status is hidden, the typed answer is kept, and the tutor stays on the lesson to choose Save and exit again. If it fails again, the message is announced again.',
             screen: 'Training/Lessons/Detail',
             state: 'SaveAndExitDidntSave',
             parts: [],
@@ -786,7 +786,7 @@ export const REVIEW_A_LESSON_I_FINISHED = {
         },
         {
             number: 2,
-            text: 'Read sections, scenario, locked answer as text, and AI feedback with its submitted rating in read-only mode; no edit or revise actions exist, and the footer has only Back and Next (no Save and exit, no Saved).',
+            text: 'Read sections, scenario, your own answer as text, and the AI feedback you got on that answer, with its rating if you sent one, in read-only mode; no edit or revise actions exist, and the footer has only Back and Next (no Save and exit, no Saved).',
             screen: 'Training/Lessons/Detail',
             state: 'DoneLessonReopened',
             parts: [],
@@ -885,7 +885,7 @@ export const REVIEW_FLAGGED_RECORDINGS = {
         },
         {
             number: 2,
-            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. The full recording review screen is not built yet.',
+            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. If another supervisor decides the open recording first, the Panel says so and leads back to the list. The full recording review screen is not built yet.',
             screen: 'Admin/Coaching/Overview',
             state: 'RecordingOpen',
             parts: ['Flags table'],

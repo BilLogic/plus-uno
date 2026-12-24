@@ -8,11 +8,11 @@ import { REPORT_SESSION } from '@/flows/toolkit/fixtures.js';
 import * as stories from './ReportCard.stories.jsx';
 
 export const ANATOMY = [
-    { label: 'Reason question', selector: '#report-reasons .plus-fieldset-legend', component: 'Page-specific', description: 'Group legend "Why didn\'t it happen?" with "Select all that apply."', side: 'start', at: 'middle' },
-    { label: 'Reason options', selector: '#report-reasons', component: 'CheckboxGroup, inline', description: 'Multi-select reasons; each option shows an example in its Tooltip', side: 'start', at: 'end', holds: true },
-    { label: 'What happened?', selector: '#report-what-happened', component: 'TextArea', description: 'Required explanation with placeholder "Say what happened"', side: 'end', at: 'middle' },
-    { label: 'Anything to add?', selector: '#report-anything-to-add', component: 'TextArea', description: 'Optional follow-up note marked "(optional)"', side: 'end', at: 'middle' },
-    { label: 'Is there a recording?', selector: '#report-has-recording', component: 'RadioGroup, soft, inline', description: 'Single-select question asking whether a Zoom recording exists: Yes or No', side: 'end', at: 'end' },
+    { label: 'Reason question', selector: '[id$="-reasons"] .plus-fieldset-legend', component: 'Page-specific', description: 'Group legend "Why didn\'t it happen?" with "Select all that apply."', side: 'start', at: 'middle' },
+    { label: 'Reason options', selector: '[id$="-reasons"]', component: 'CheckboxGroup, inline', description: 'Multi-select reasons; each option shows an example in its Tooltip', side: 'start', at: 'end', holds: true },
+    { label: 'What happened?', selector: '[id$="-what-happened"]', component: 'TextArea', description: 'Required explanation with placeholder "Say what happened"', side: 'end', at: 'middle' },
+    { label: 'Anything to add?', selector: '[id$="-anything-to-add"]', component: 'TextArea', description: 'Optional follow-up note marked "(optional)"', side: 'end', at: 'middle' },
+    { label: 'Is there a recording?', selector: '[id$="-has-recording"]', component: 'RadioGroup, soft, inline', description: 'Single-select question asking whether a Zoom recording exists: Yes or No', side: 'end', at: 'end' },
 ];
 
 export const RULES = [
@@ -21,6 +21,7 @@ export const RULES = [
     '"Is there a recording?" is asked for every reason.',
     'After Submit the same confirmation Modal as Reflection opens.',
     'Canceled or called-off sessions appear as read-only rows on the schedule and do not owe a reflection or use this form.',
+    'Save and exit and the Sidebar back arrow keep every answer until the report is sent. A recording added under Yes is hidden by No, comes back with Yes, and is not sent while it is hidden.',
     'The footer holds Save and exit and Submit only. There is no Back: the Sidebar back arrow returns to Reflections.',
 ];
 

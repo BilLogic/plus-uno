@@ -11,7 +11,7 @@ const detail = { font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVar
 /**
  * Lead tutor onboarding: Module 11, for leads only, as a raised card with its
  * one action, above the flat record of the onboarding the lead finished
- * first. The module gates nothing, so it carries no lock line or count.
+ * first. The module gates nothing, so it carries no count and nothing to unlock.
  */
 const OnboardingModuleCard = ({ leadModule, record, onStartLeadModule }) => (
     <HeadingContextProvider>
