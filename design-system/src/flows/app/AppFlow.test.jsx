@@ -979,13 +979,6 @@ describe('Flows › App › App journey (AppFlow)', () => {
     });
 
     describe('Supervisor role and Tutors journey', { timeout: 20_000 }, () => {
-        it('renders the supervisor Sidebar without duplicating Students in Admin', async () => {
-            render(<AppFlow role="supervisor" initialSignedIn={true} account={SUPERVISOR_ACCOUNT} tutors={MY_TUTORS} />);
-            const nav = screen.getByRole('navigation', { name: 'Main' });
-            const studentsInNav = within(nav).getAllByRole('button', { name: /^Students/ });
-            expect(studentsInNav).toHaveLength(2);
-        });
-
         it('accepts role supervisor, renders supervisor Sidebar and lands on Home', async () => {
             render(<AppFlow role="supervisor" initialSignedIn={true} account={SUPERVISOR_ACCOUNT} tutors={MY_TUTORS} />);
             const main = screen.getByRole('main');

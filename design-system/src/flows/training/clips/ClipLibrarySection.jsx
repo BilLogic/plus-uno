@@ -213,19 +213,11 @@ export const ClipLibrarySection = ({
         }
     }, [status]);
     // The bar's count mounts with its text, so a filter's first count is announced here; the bar says each change after it.
-    const wasPicked = useRef(Boolean(picked));
+    const wasCounting = useRef(false);
     useEffect(() => {
-        if (picked && !wasPicked.current && count) announce(count);
-        wasPicked.current = Boolean(picked);
-    }, [picked, count]);
-
-    // The search result count is announced once per settled change, nothing on mount.
-    const lastQuery = useRef(query);
-    useEffect(() => {
-        if (lastQuery.current === query) return;
-        lastQuery.current = query;
-        if (query && count) announce(count);
-    }, [query, count]);
+        if (count && !wasCounting.current) announce(count);
+        wasCounting.current = Boolean(count);
+    }, [count]);
 
     // Only the drawn sentence is built: a search inside a competency.
     const noMatchText = query && picked ? `Nothing for “${search.trim()}” in ${picked.title}. Try another word or reset the filters.` : undefined;

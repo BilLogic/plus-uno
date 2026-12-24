@@ -182,7 +182,7 @@ export const LessonsPageBody = ({
 
     return (
         <Page title="Lessons">
-            <VisuallyHidden role="status">{loadStatus}</VisuallyHidden>
+            <VisuallyHidden role="status">{status === 'error' ? '' : loadStatus}</VisuallyHidden>
             {justCompleted && flagVisible ? (
                 <FlagGroup position="top-end" containerPosition="absolute">
                     <Flag

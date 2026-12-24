@@ -233,7 +233,7 @@ describe('Training › ClipsPage', () => {
             expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
         });
 
-        it('announces the search result count once settled, and nothing on mount', async () => {
+        it('announces the search result count, and nothing on mount', async () => {
             const { unmount } = render(<ClipsPage state="filtered" />);
             expect(heard()).toBe('');
             unmount();
@@ -241,7 +241,9 @@ describe('Training › ClipsPage', () => {
             render(<ClipsPage />);
             expect(heard()).toBe('');
             await userEvent.type(screen.getByRole('searchbox', { name: 'Search clips' }), 'silence');
-            await waitFor(() => expect(heard()).toBe('1 of 12 clips'));
+            // The first count is announced; the bar's own status says each change after it.
+            await waitFor(() => expect(heard()).toMatch(/ of 12 clips$/));
+            expect(screen.getByText('1 of 12 clips').closest('[role="status"]')).not.toBeNull();
         });
     });
 
