@@ -15,7 +15,7 @@ import { inTestRunner, pressTwice } from '@/storybook-docs/lib/test-viewport.js'
  * reminder. The presses are real ones, because the browser decides what a second half is.
  */
 export default {
-    title: 'Components/Containers/Send once',
+    title: 'Components/Containers/One press on supervisor sends',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen' },
 };
