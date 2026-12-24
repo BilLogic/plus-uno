@@ -166,7 +166,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         expect(inSecond.getByRole('button', { name: /^Mateo Brandt/ })).toHaveAttribute('aria-expanded', 'true');
     });
 
-    it('clears what happened once no concern is raised', async () => {
+    it('hides what happened while no concern is raised, and brings it back with the concern', async () => {
         const user = userEvent.setup();
         render(<composed.StudentsErrorsConcernDescription />);
         const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
@@ -174,7 +174,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         await user.click(iris.getByRole('checkbox', { name: 'No' }));
         expect(iris.queryByRole('textbox', { name: 'What happened?' })).toBeNull();
         await user.click(iris.getByRole('checkbox', { name: 'Well-being concern' }));
-        expect(iris.getByRole('textbox', { name: 'What happened?' })).toHaveValue('');
+        expect(iris.getByRole('textbox', { name: 'What happened?' })).toHaveValue('Said it is loud at home.');
     });
 
     it('returns to the note when Tidy up has nothing to fix', async () => {
@@ -190,7 +190,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         expect(mateo.queryByRole('group', { name: 'Session note, suggested changes' })).toBeNull();
     });
 
-    it('clears a follow-up answer when a new Goal progress changes the question', async () => {
+    it('starts a blank follow-up answer when a new Goal progress changes the question, and brings each answer back with its question', async () => {
         const user = userEvent.setup();
         render(<composed.StudentsMiddle />);
         const mateo = within(await screen.findByRole('region', { name: /^Mateo Brandt/ }));
@@ -201,8 +201,11 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         await user.click(mateo.getByRole('radio', { name: 'Needs support' }));
         const answer = block().getByRole('textbox', { name: /Where did Mateo first get stuck/ });
         expect(answer).toHaveValue('');
+        await user.type(answer, 'Setting up the ratio.');
         await user.click(mateo.getByRole('radio', { name: 'Ahead of goal' }));
-        expect(block().getByRole('textbox', { name: /What helped Mateo pull ahead this week\?/ })).toHaveValue('');
+        expect(block().getByRole('textbox', { name: /What helped Mateo pull ahead this week\?/ })).toHaveValue('A head start on ratios.');
+        await user.click(mateo.getByRole('radio', { name: 'Needs support' }));
+        expect(block().getByRole('textbox', { name: /Where did Mateo first get stuck/ })).toHaveValue('Setting up the ratio.');
     });
 
     it('commits note changes only once when resolving Tidy up', async () => {

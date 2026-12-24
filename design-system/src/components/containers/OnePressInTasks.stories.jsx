@@ -14,6 +14,7 @@ import { DRAWN_ANSWER, JOURNEY_LESSON_CONTENT } from '@/flows/training/lessons/l
 import { HELPING_STUDENTS, PROFILE_LIVE } from '@/flows/training/onboarding/moduleFixtures.js';
 import { stepsOf } from '@/flows/training/onboarding/moduleSteps.js';
 import OnboardingModuleView from '@/flows/training/onboarding/OnboardingModuleView.jsx';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { inTestRunner, pressAt, pressKey, pressTwice, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -29,9 +30,6 @@ export default {
 };
 
 const page = () => within(document.body);
-const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
-/** Longer than a double press, so what comes next is a new one. */
-const over = () => wait(600);
 const center = (el) => {
     const { left, top, width, height } = el.getBoundingClientRect();
     return [left + width / 2, top + height / 2];
@@ -43,7 +41,7 @@ const step = (name) => page().findByRole('heading', { level: 2, name });
 /** One press, on its own. */
 const press = async (how, el) => {
     el.scrollIntoView({ block: 'nearest' });
-    await over();
+    await newPress();
     if (how === 'key') {
         el.focus();
         await pressKey('Enter');
@@ -52,10 +50,10 @@ const press = async (how, el) => {
 /** Two presses 150 ms apart where `el` is, then time for anything they started. */
 const twice = async (how, el) => {
     el.scrollIntoView({ block: 'nearest' });
-    await over();
+    await newPress();
     if (how === 'key') el.focus();
     await pressTwice(how, 150, ...center(el));
-    await over();
+    await newPress();
 };
 
 /** One story for each hand. */
@@ -201,6 +199,16 @@ export const LastStepByMouse = lastStep('mouse');
 export const LastStepByTouch = lastStep('tap');
 export const LastStepByEnter = lastStep('key');
 
+/** Students has a Back too, so the second half would leave it for Session information. */
+const backAStep = (how) => story(how, answered({ initialScreen: 'wrap-up' }), async () => {
+    await twice(how, await button('Back'));
+    await expect(await title('How did each student do?'), 'one step back').toBeVisible();
+    await expect(await button('Back'), 'focus stays on Back').toHaveFocus();
+});
+export const BackAStepByMouse = backAStep('mouse');
+export const BackAStepByTouch = backAStep('tap');
+export const BackAStepByEnter = backAStep('key');
+
 const editReflection = (how) => story(how, answered({ readOnly: true, initialScreen: 'students' }), async () => {
     await twice(how, await button('Edit reflection'));
     await expect(await button('Next: Wrap-up'), 'the same step, now editable').toBeVisible();
@@ -241,6 +249,16 @@ export const NextSectionByMouse = lesson('mouse');
 export const NextSectionByTouch = lesson('tap');
 export const NextSectionByEnter = lesson('key');
 
+/** The lesson opens on Try it, and the section before has a Back too. */
+const backASection = (how) => story(how, <LessonsFlow lessons={JOURNEY_LESSONS} groups={SKILL_GROUPS} lessonContent={JOURNEY_LESSON_CONTENT} defaultAnswer={DRAWN_ANSWER} />, async () => {
+    await press(how, await button('Resume'));
+    await twice(how, await button('Back'));
+    await expect(await step('Value and expectancy'), 'one section back').toBeVisible();
+});
+export const BackASectionByMouse = backASection('mouse');
+export const BackASectionByTouch = backASection('tap');
+export const BackASectionByEnter = backASection('key');
+
 const moduleStep = (how) => story(how, <OnboardingModuleView module={HELPING_STUDENTS} profile={PROFILE_LIVE} />, async () => {
     await press(how, await button('Start module'));
     await twice(how, await button('Next'));
@@ -249,6 +267,17 @@ const moduleStep = (how) => story(how, <OnboardingModuleView module={HELPING_STU
 export const NextModuleStepByMouse = moduleStep('mouse');
 export const NextModuleStepByTouch = moduleStep('tap');
 export const NextModuleStepByEnter = moduleStep('key');
+
+/** Getting started and the section before it both have Back. */
+const backAModuleStep = (how) => story(how, <OnboardingModuleView module={HELPING_STUDENTS} profile={PROFILE_LIVE} />, async () => {
+    await press(how, await button('Start module'));
+    await press(how, await button('Next'));
+    await twice(how, await button('Back'));
+    await expect(await step('Before students join'), 'one section back').toBeVisible();
+});
+export const BackAModuleStepByMouse = backAModuleStep('mouse');
+export const BackAModuleStepByTouch = backAModuleStep('tap');
+export const BackAModuleStepByEnter = backAModuleStep('key');
 
 const onStartNextModule = fn();
 /** Every step was done before, so Reflect is open. */

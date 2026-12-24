@@ -85,7 +85,9 @@ describe('DateTag with a menu', () => {
         const { container, rerender } = render(<Tag isLoading />);
         const trigger = screen.getByRole('button', { name: NAME });
         expect(trigger).toHaveAttribute('aria-busy', 'true');
-        expect(trigger).toBeDisabled();
+        // Not `disabled`, which would drop focus from the tag.
+        expect(trigger).toBeEnabled();
+        expect(trigger).toHaveAttribute('aria-disabled', 'true');
         expect(container.querySelectorAll('.plus-spinner')).toHaveLength(1);
         expect(container.querySelector('.plus-spinner')).toHaveAttribute('data-size', '12');
         rerender(<Tag isLoading spacing="spacious" />);

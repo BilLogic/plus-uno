@@ -193,6 +193,7 @@
 
     // Inset, like the sort button's ring.
     &:focus-visible {
+        border-radius: 0;
         @include plus-ring(calc(-1 * var(--focus-ring-width)), $ring-width: var(--focus-ring-width));
     }
 }

@@ -79,7 +79,7 @@ A list people put in order by dragging or from the keyboard.
 
 ## Long text
 
-<ComponentExample of={SortableListStories.LongText} title="Wrapping in a narrow column" description="Long labels wrap inside the row and grow the row height without horizontal overflow." />
+<ComponentExample of={SortableListStories.LongText} title="Wrapping in a narrow column" description="Long labels wrap inside the row and grow the row height without horizontal overflow. The handle, number and remove button stay on the first line." />
 
 </div>
 
@@ -126,7 +126,7 @@ No PLUS screen uses `SortableList` yet. It fits a short sequence that people arr
 1. **List.** Unordered list with an accessible name.
 2. **Handle.** Always visible 24px button that starts pointer drag and keyboard reordering.
 3. **Number** (optional). Position number shown when `numbered` is true, hidden from screen readers.
-4. **Label.** Primary text for the row.
+4. **Label.** Primary text for the row. When it wraps, the handle, number and remove button stay on its first line.
 5. **Remove button** (optional). Compact subtle icon button shown only when `onRemove` is passed.
 
 ### States
@@ -136,7 +136,7 @@ No PLUS screen uses `SortableList` yet. It fits a short sequence that people arr
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Rest</td><td>40px min-height row with visible handle and no border or fill.</td></tr>
+<tr><td>Rest</td><td>40px row with visible handle and no border or fill; a wrapped label makes it taller, with the same 8px above the handle and below the last line.</td></tr>
 <tr><td>Hovered</td><td>Subtle neutral hover fill across the row.</td></tr>
 <tr><td>Focused</td><td>2px focus ring inset inside the 24px handle box.</td></tr>
 <tr><td>Pointer dragging</td><td>Original row order stays; held row lifts on overlay surface and a selected-border line shows where it lands.</td></tr>

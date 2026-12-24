@@ -35,6 +35,10 @@ ColorPicker reads these motion tokens and no literal duration or curve.
 
 ## Best practices
 
+### Pass `null` when no color is set. {#pass-null-when-no-color-is-set}
+
+A picker is always on some color, so with `null` it shows black, where it starts, and the form gets nothing until a color is picked.
+
 ### Show presets first. {#show-presets-first}
 
 Start on the preset swatches so most people can pick a balanced color in one click without opening sliders.
@@ -134,8 +138,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `disabled` | bool | — | Disables the field and stops the popup from opening. |
 | `id` | string | — | Id of the field button, which the label points at. A generated id is used when omitted. |
 | `name` | string | — | Form key used when submitting the selected hex color. |
-| `value` | string | — | Controlled hex color value. |
-| `defaultValue` | string | — | Starting hex color for an uncontrolled picker; defaults to `#000000`. |
+| `value` | string | — | Controlled hex color value. `null` shows black and submits nothing. |
+| `defaultValue` | string | — | Starting hex color for an uncontrolled picker; defaults to `#000000`. `null` shows black and submits nothing until a color is picked. |
 | `onValueChange` | func | — | Called with `(value, details)` on every step of a drag, key press, or preset pick. |
 | `onValueCommit` | func | — | Called with `(value, details)` once a drag, key press, or typed color finishes. |
 | `presets` | arrayOf | — | List of `{ value, label }` preset swatches shown at the top of the popup. |
@@ -156,14 +160,14 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/color`, `react/color-picker`, `react/field`, `react/label`. Composes: `Button`, `Icon`, `Popup`, `Separator`.
+ui-sdk: `core`, `react/color`, `react/color-picker`, `react/field`, `react/label`, `react/scroll-area`. Composes: `Button`, `Icon`, `Popup`, `Separator`.
 Agent layer `color-field`: state `field`, `value`, `color`, `presets`, `open`, `disabled`, `invalid`.
 States: `invalid`, `disabled`, `open`, `defaultOpen`.
 Events: `onValueChange`, `onValueCommit`, `onOpenChange`.
 
 ## Tokens touched
 
-`--anchor-width` · `--available-height` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-icon` · `--ds-icon-inverse` · `--ds-shadow-raised` · `--field-gap` · `--field-width-md` · `--field-width-xl` · `--focus-ring-width` · `--icon-md` · `--picked-color` · `--picked-edge` · `--picked-hue` · `--picker-area-height` · `--picker-chip-radius` · `--picker-thumb-size` · `--picker-track-height` · `--popup-gap-screen` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-lg` · `--thumb-edge`
+`--anchor-width` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--ds-background-disabled` · `--ds-border` · `--ds-border-disabled` · `--ds-border-input` · `--ds-icon` · `--ds-icon-inverse` · `--ds-shadow-raised` · `--field-gap` · `--field-width-md` · `--field-width-xl` · `--focus-ring-width` · `--icon-md` · `--picked-color` · `--picked-edge` · `--picked-hue` · `--picker-area-height` · `--picker-chip-radius` · `--picker-thumb-size` · `--picker-track-height` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-lg` · `--thumb-edge`
 
 From `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.scss`. Override these through the token layer, never with a literal.
 

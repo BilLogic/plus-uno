@@ -302,10 +302,10 @@ export default defineConfig({
                 });
               },
               // Holds a key down, repeating as a keyboard does.
-              holdKey: async (context, key, ms) => {
+              holdKey: async (context, key, ms, repeats = 0) => {
                 const { keyboard } = context.page;
                 const end = Date.now() + ms;
-                while (Date.now() < end) {
+                for (let sent = 0; Date.now() < end || sent <= repeats; sent += 1) {
                   await keyboard.down(key);
                   await new Promise((resolve) => { setTimeout(resolve, 40); });
                 }
@@ -320,6 +320,11 @@ export default defineConfig({
                 await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
                 await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
                 await session.detach();
+              },
+              // A picture of the story frame, as a base64 PNG: what is really drawn, which no computed style says.
+              pictureOfFrame: async (context) => {
+                const frame = await (await context.frame()).frameElement();
+                return (await context.page.screenshot({ clip: await frame.boundingBox(), scale: 'css' })).toString('base64');
               },
               // A real wheel, which scrolls what the browser finds under the mouse.
               wheelAt: async (context, x, y, deltaX, deltaY) => {

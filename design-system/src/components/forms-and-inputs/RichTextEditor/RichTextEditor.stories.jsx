@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { Button } from '@/components';
 import RichTextEditor from './RichTextEditor';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
@@ -252,7 +253,7 @@ export const DisabledState = {
         // Disabled is a change of color, not a fade, in every color mode.
         const box = area.closest('.plus-rich-text-editor-box');
         const toolbar = canvasElement.querySelector('.plus-rich-text-editor-toolbar');
-        const label = canvasElement.querySelector('.plus-rich-text-editor-label');
+        const label = canvasElement.querySelector('.plus-field-label');
         await expect(getComputedStyle(toolbar).opacity, 'the toolbar does not fade').toBe('1');
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
             await expect(getComputedStyle(box).backgroundColor, `${mode}: fill`).toBe(token('--ds-background-disabled'));
@@ -297,6 +298,114 @@ export const ToolbarButtonPressed = {
         button.style.transition = 'none';
         const fill = withForcedPseudo(button, ':active', () => getComputedStyle(button).backgroundColor);
         await expect(fill).toBe(tokenColor(canvasElement, '--ds-background-neutral-subtle-pressed'));
+    },
+};
+
+/** Types as the browser does, so its own undo knows about it. */
+const typeText = (text) => document.execCommand('insertText', false, text);
+const selectAllOf = (editor) => {
+    editor.focus();
+    document.getSelection().selectAllChildren(editor);
+};
+
+/** Each toolbar works on its own editor, whatever is selected on the page. */
+export const TwoEditors = {
+    args: { onFirst: fn(), onSecond: fn() },
+    render: ({ onFirst, onSecond }) => (
+        <div style={{ display: 'grid', gap: 'var(--stack-lg)' }}>
+            <RichTextEditor label="Notes for the tutor" toolbarButtons={['bold', 'list-ul', 'undo', 'redo']} defaultValue="<p>Bring rulers.</p>" minHeight={96} onValueChange={onFirst} />
+            <RichTextEditor label="Notes for the school" toolbarButtons={['bold', 'list-ul', 'undo', 'redo']} defaultValue="<p>Room is locked.</p>" minHeight={96} onValueChange={onSecond} />
+        </div>
+    ),
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const [first, second] = canvas.getAllByRole('textbox');
+        const press = (name, index) => userEvent.click(canvas.getAllByRole('button', { name })[index]);
+
+        // Nothing was ever selected in the second editor, so Bold starts at the end of its text.
+        selectAllOf(first);
+        await press('Bold', 1);
+        await expect(first.innerHTML).toBe('<p>Bring rulers.</p>');
+        await expect(args.onFirst).not.toHaveBeenCalled();
+        await expect(second).toHaveFocus();
+        typeText(' Ask the office.');
+        await expect(second.innerHTML).toMatch(/^<p>Room is locked\.<b>.Ask the office\.<\/b><\/p>$/);
+
+        // It remembers its own selection while the other one has focus.
+        const selected = new Promise((resolve) => { document.addEventListener('selectionchange', resolve, { once: true }); });
+        selectAllOf(second);
+        await selected;
+        selectAllOf(first);
+        await press('Bullet List', 1);
+        await expect(within(second).getAllByRole('listitem')).toHaveLength(1);
+        await expect(first.innerHTML).toBe('<p>Bring rulers.</p>');
+        await press('Undo', 1);
+        await expect(within(second).queryByRole('listitem')).toBeNull();
+
+        // Undo in one never takes back what was written in the other.
+        const written = second.innerHTML;
+        args.onSecond.mockClear();
+        first.focus();
+        typeText('Please: ');
+        await press('Undo', 1);
+        await expect(first).toHaveTextContent('Please: Bring rulers.');
+        await expect(second.innerHTML).toBe(written);
+        await press('Undo', 0);
+        await expect(first.innerHTML).toBe('<p>Bring rulers.</p>');
+        first.blur();
+    },
+};
+
+/** A new value from the page shows while someone is writing. Text that is the same keeps the caret where it was. */
+export const NewValueWhileWriting = {
+    args: { onSend: fn() },
+    render: function Note({ onSend }) {
+        const [note, setNote] = useState('');
+        const send = () => { onSend(note); setNote(''); };
+        return (
+            <div style={{ display: 'grid', gap: 'var(--stack-md)', justifyItems: 'start' }} onKeyDown={(event) => { if (event.key === 'Enter' && event.ctrlKey) send(); }}>
+                <RichTextEditor label="Note" placeholder="What did you cover?" value={note} minHeight={96} onValueChange={setNote} />
+                <div style={{ display: 'flex', gap: 'var(--stack-sm)' }}>
+                    <Button text="Send" onClick={send} />
+                    <Button text="Make a list" onClick={() => setNote('<ul><li>one</li><li>two</li></ul>')} />
+                    <Button text="Tidy" onClick={() => setNote((html) => html.replaceAll('<b>', '<strong>').replaceAll('</b>', '</strong>'))} />
+                </div>
+            </div>
+        );
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const editor = canvas.getByRole('textbox');
+        const press = (name) => canvas.getByRole('button', { name }).click();
+
+        editor.focus();
+        typeText('Well done');
+        await userEvent.keyboard('{Control>}{Enter}{/Control}');
+        await expect(args.onSend.mock.calls).toHaveLength(1);
+        await waitFor(() => expect(editor.textContent, 'the sent note is gone').toBe(''));
+        await expect(editor).toHaveFocus();
+        typeText('Next');
+        await expect(editor).toHaveTextContent('Next');
+
+        // The page rewrites the markup: the words are the same, so the caret stays between them.
+        document.execCommand('selectAll');
+        document.execCommand('bold');
+        document.getSelection().setPosition(document.getSelection().anchorNode, 2);
+        press('Tidy');
+        await waitFor(() => expect(editor.querySelector('strong')).not.toBeNull());
+        typeText('-');
+        await expect(editor).toHaveTextContent('Ne-xt');
+
+        // At the start of a line, the caret stays on that line.
+        document.execCommand('selectAll');
+        document.execCommand('insertHTML', false, '<p>one</p><p>two</p>');
+        const [, line] = editor.querySelectorAll('p');
+        document.getSelection().setPosition(line.firstChild, 0);
+        press('Make a list');
+        await waitFor(() => expect(within(editor).getAllByRole('listitem')).toHaveLength(2));
+        typeText('-');
+        await expect(within(editor).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['one', '-two']);
+        editor.blur();
     },
 };
 

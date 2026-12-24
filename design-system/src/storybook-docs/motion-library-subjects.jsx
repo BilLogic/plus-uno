@@ -930,7 +930,7 @@ export const COMPONENT_SUBJECTS = Object.freeze({
 
     Tabs: ({ step }) => (
         <div style={{ width: '100%' }}>
-            <Tabs value={step === 'landing' ? 'notes' : 'goals'} onValueChange={NOOP}>
+            <Tabs aria-label="Session" value={step === 'landing' ? 'notes' : 'goals'} onValueChange={NOOP}>
                 <Tabs.Tab value="goals">Goals</Tabs.Tab>
                 <Tabs.Tab value="notes">Notes</Tabs.Tab>
                 <Tabs.Panel value="goals">Compare fractions on a number line.</Tabs.Panel>

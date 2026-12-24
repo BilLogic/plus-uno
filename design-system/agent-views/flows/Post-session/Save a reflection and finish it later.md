@@ -17,7 +17,7 @@ As a tutor, I want to leave an in-progress reflection with Save and exit or the 
    - **State:** `Owed`
    - **Parts:** Reflections table
 
-2. Work partway through the reflection (with Save and exit in the footer or the Sidebar back arrow to Reflections available at any step) and pick back up on Students.
+2. Work partway through the reflection, then leave with Save and exit in the footer or the Sidebar back arrow to Reflections. Open the same row again: it is on the step you had reached, with your answers.
    - **Screen:** Toolkit/Reflections/Detail
    - **State:** `StudentsFromReflection`
    - **Parts:** Student questions section
@@ -34,4 +34,4 @@ Done when the tutor returns to the saved reflection, clicks Submit, and sees the
 ## Walk
 
 - **Screen:** Toolkit/Reflections/Overview
-- **State:** `JourneyWrite`
+- **State:** `KeepsReflections`

@@ -5,6 +5,7 @@
  * calendar is the shared Calendar on the `_Listbox` surface (Calendar.scss,
  * Listbox.scss). This file only places the input and the calendar icon.
  */
+@use '../../../styles/popup-fit' as *;
 @use '../../../styles/state' as *;
 
 // The input is `.plus-field__control` (FieldBox.scss): it fills the content
@@ -29,7 +30,7 @@
     // and the calendar column each carry theirs.
     width: max-content;
     min-width: 0;
-    max-width: none;
+    max-width: $popup-fit-width;
     padding: 0;
 }
 

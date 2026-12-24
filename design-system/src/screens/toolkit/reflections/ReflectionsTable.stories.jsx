@@ -20,6 +20,7 @@ export const RULES = [
     "Each row has one tag. A closed escalation adds no second one: its Submitted tag takes focus, and its tooltip gives the supervisor's note.",
     'A reflection is due 24 hours after the session ends: the nearest shows how long is left, the rest read Overdue.',
     "An owed row's Button names what the tutor owes: Write for a session that happened, Explain absence where the tutor was not marked present, Report what happened where no attendance was recorded. A submitted row's Button is View.",
+    'Back from a form, the list has the view, the sort and the page the tutor left it on, with focus on the row they opened. The row opens on the same step with the same answers until they are sent.',
 ];
 
 const renderPage = () => (

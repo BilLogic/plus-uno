@@ -1,6 +1,7 @@
 // Comparison Charts
 export { default as BarChart } from './comparison/BarChart/BarChart';
 export { default as BulletChart } from './comparison/BulletChart/BulletChart';
+export { default as DotRows } from './comparison/DotRows/DotRows';
 export { default as LollipopChart } from './comparison/LollipopChart/LollipopChart';
 export { default as RadarChart } from './comparison/RadarChart/RadarChart';
 export { default as SmartBarChart } from './comparison/SmartBarChart/SmartBarChart';

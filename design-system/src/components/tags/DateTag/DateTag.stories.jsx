@@ -3,6 +3,8 @@ import { Button, Calendar } from '@/components';
 import { expect, spyOn, userEvent, waitFor, within } from 'storybook/test';
 
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
 import { alpha, px, restingLabelFont, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 
 import DateTag, { DATE_TAG_APPEARANCES, DATE_TAG_SPACINGS } from './DateTag';
@@ -106,6 +108,7 @@ Styles.play = async ({ canvasElement }) => {
         }
     });
 
+    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
     for (const size of DATE_TAG_SPACINGS) {
         for (const [style, [edge, ink, icon]] of Object.entries(DATE_LOOK)) {
             const name = `${style}-${size}`;
@@ -122,7 +125,11 @@ Styles.play = async ({ canvasElement }) => {
             await expect(getComputedStyle(glyph, '::before').content, `${name} icon is ${icon}`).toBe(glyphOf(canvasElement, icon));
             await expect(glyph).toHaveAttribute('aria-hidden', 'true');
             await expect(getComputedStyle(glyph).color, `${name} icon color`).toBe(token(ink));
-            await expect(px(getComputedStyle(glyph).fontSize), `${name} icon size`).toBe(size === 'spacious' ? 16 : 12);
+            const drawn = size === 'spacious' ? 16 : 12;
+            await expect(px(getComputedStyle(glyph).fontSize), `${name} icon size`).toBe(drawn);
+            // The font draws the calendar and the triangle a thirty-second of their size high.
+            const drawnHigh = style === 'warning' ? 0 : drawn / 32;
+            await expect(inkInBox(glyph, el).y, `${name} icon is centered down`).toBeCloseTo(-drawnHigh, 1);
 
             const box = el.getBoundingClientRect();
             const label = el.querySelector('.plus-date-tag__label').getBoundingClientRect();

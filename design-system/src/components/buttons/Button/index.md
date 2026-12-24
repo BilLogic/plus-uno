@@ -14,7 +14,7 @@ Also asked as: cta, submit.
 
 **Source:** `design-system/src/components/buttons/Button/Button.jsx`
 
-**Stories:** `design-system/src/components/buttons/Button/Button.stories.jsx` — Overview, Appearances, Spacing, Icons, WithCount, States, Default, Primary, Subtle, Warning, Danger, Link, DangerLink, Discovery, Ai, Compact, Spacious, Selected, Disabled, SelectedDisabled, Loading, ExplainsOnPress, FitContainer, Truncation, Interactive, StateSteps, LinkStates, KeyboardFocus, AnchorKeyboard, AnchorHref, Anatomy, FooterLayouts, Overflow
+**Stories:** `design-system/src/components/buttons/Button/Button.stories.jsx` — Overview, Appearances, Spacing, Icons, WithCount, States, Default, Primary, Subtle, Warning, Danger, Link, DangerLink, Discovery, Ai, Compact, Spacious, Selected, Disabled, SelectedDisabled, SelectedLoading, Loading, ExplainsOnPress, FitContainer, Truncation, Interactive, StateSteps, LinkStates, KeyboardFocus, AnchorKeyboard, AnchorHref, Anatomy, FooterLayouts, Overflow
 
 **Storybook page:** `design-system/src/components/buttons/Button/Button.mdx`
 

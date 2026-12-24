@@ -1,13 +1,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Icon, Link, Section } from '@/components';
+import { Section } from '@/components';
 
 import LessonCard from './LessonCard';
 
 /**
- * One skill group in the catalog: heading with "N of M done", tagline,
- * "Clips of this skill" link, and the grid of lesson cards.
+ * One skill group in the catalog: heading with "N of M done", tagline and the
+ * grid of lesson cards.
  *
  * @param {object} props
  * @param {object} props.group
@@ -44,23 +44,11 @@ export const SkillGroup = ({
         </span>
     );
 
-    const clipsAction = (
-        <Link
-            href={group.clipHref || '#clips'}
-            className="body-sm"
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}
-        >
-            <Icon name="circle-play" />
-            Clips of this skill
-        </Link>
-    );
-
     return (
         <Section
             id={`skill-${group.id}`}
             title={titleNode}
             description={group.tagline}
-            actions={clipsAction}
         >
             <div
                 style={{
@@ -88,7 +76,6 @@ SkillGroup.propTypes = {
         title: PropTypes.string.isRequired,
         tagline: PropTypes.string,
         color: PropTypes.string,
-        clipHref: PropTypes.string,
     }).isRequired,
     lessons: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,

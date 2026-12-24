@@ -29,6 +29,19 @@ describe('FilterButton', () => {
         expect(button).toHaveAttribute('aria-pressed', 'true');
     });
 
+    it('reports no aria-pressed and keeps the selected class on a menu trigger', () => {
+        const { rerender } = render(<FilterButton text="Status" isSelected aria-expanded="false" aria-haspopup="menu" />);
+        const trigger = screen.getByRole('button', { name: 'Status' });
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(trigger).not.toHaveAttribute('aria-pressed');
+        expect(trigger).toHaveClass('plus-btn--selected');
+
+        rerender(<FilterButton text="Status" isSelected />);
+        const toggle = screen.getByRole('button', { name: 'Status' });
+        expect(toggle).toHaveAttribute('aria-pressed', 'true');
+        expect(toggle).toHaveClass('plus-btn--selected');
+    });
+
     it('reads "label: text" with the label quiet and the value in ink', () => {
         const { container } = render(<FilterButton label="Status" text="Upcoming" />);
         expect(screen.getByRole('button', { name: 'Status: Upcoming' })).toBeInTheDocument();

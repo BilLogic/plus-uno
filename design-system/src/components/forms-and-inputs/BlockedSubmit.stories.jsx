@@ -435,7 +435,8 @@ export const TwoCopies = {
             const [tried, setTried] = useState(false);
             return (
                 <section ref={form} aria-label={name} style={{ ...stack, padding: 'var(--page-pad)' }}>
-                    <TextField id="same-id" label="Reason" invalid={tried} errorMessage={tried ? MESSAGE : undefined} />
+                    {/* With one id on both, each label names the first field, so the second needs a name of its own. */}
+                    <TextField id="same-id" label="Reason" aria-label="Reason" invalid={tried} errorMessage={tried ? MESSAGE : undefined} />
                     <Button text={`Send ${name}`} onClick={() => { setTried(true); showFirstField(); }} />
                 </section>
             );

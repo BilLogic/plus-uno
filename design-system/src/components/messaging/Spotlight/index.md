@@ -130,6 +130,7 @@ The step count and the actions share a footer. With neither, there is no footer 
 | Part | Token |
 | --- | --- |
 | Surface | `--ds-background-brand-bold`, `--ds-shadow-overlay`, `--spotlight-width`, `--popup-radius`, `--spotlight-pad`, `--spotlight-gap`, `--spotlight-screen-pad` (minimum clearance to the viewport edges; caps the width at the viewport minus twice this) |
+| Height | As tall as its content. On a short screen it scrolls. |
 | Text | `--ds-text-inverse`, `--heading-sm`, `--body-default`; step count `--body-sm` |
 | Dismiss | `CloseButton` |
 | Primary action | `--ds-surface-overlay`, `--ds-text` |
