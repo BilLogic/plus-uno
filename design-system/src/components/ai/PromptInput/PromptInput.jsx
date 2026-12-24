@@ -26,20 +26,12 @@ const NO_ITEMS = [];
 const NO_FILES = [];
 const SOURCES = { drop: 'drop', paste: 'paste', picker: 'pick' };
 
-/** Sets the text without an event. The browser forgets what Undo could bring back. */
-const setText = (control, next) => {
-    Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set.call(control, next);
-};
-
-/**
- * Types over the whole text as the browser's own editing does, so Undo brings
- * the old text back. Only a field with focus takes it. No other API writes to
- * the undo history. Whether it worked.
- */
-const typeOver = (control, next) => {
-    if (document.activeElement !== control || control.value === next) return control.value === next;
-    control.select();
-    return Boolean(next ? document.execCommand?.('insertText', false, next) : document.execCommand?.('delete'));
+// Types into the field the way a person would, so a controlled owner hears it.
+const writeText = (control, next, caret) => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+    setter.call(control, next);
+    control.dispatchEvent(new Event('input', { bubbles: true }));
+    control.setSelectionRange(caret, caret);
 };
 
 /** A "/" or "@" just before the caret with no list yet, as ui-sdk's trigger menu matches it. */
@@ -327,34 +319,6 @@ const PromptInput = ({
         </span>
     ) : null;
 
-    // An agent's text in place of the person's: `{ before, after }`, until they come back to the field and can undo it.
-    const replaced = useRef(null);
-    const writeText = (next) => {
-        const control = controlRef.current;
-        const before = control.value;
-        if (!typeOver(control, next)) {
-            // Nobody is in the field. Written this way, so its owner hears it.
-            const first = replaced.current?.after === before ? replaced.current.before : before;
-            replaced.current = { before: first, after: next };
-            setText(control, next);
-            control.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-        control.setSelectionRange(next.length, next.length);
-        // A "/" or "@" in it is words, not the person asking for a list.
-        if (controller.getMatch?.()) controller.close();
-    };
-    const handleFocus = (event) => {
-        const { before, after } = replaced.current ?? {};
-        replaced.current = null;
-        const control = event.currentTarget;
-        // Puts the replacement in the browser's undo history. The text ends as it was, so nothing changes hands.
-        if (before && control.value === after) {
-            setText(control, before);
-            if (!typeOver(control, after)) setText(control, after);
-        }
-        onFocus?.(event);
-    };
-
     const agentState = {
         label,
         value: text,
@@ -368,7 +332,9 @@ const PromptInput = ({
     // There is no send action, and no attach action: both stay with the person.
     const agentActions = {
         setValue: (next) => {
-            if (typeof next === 'string' && controlRef.current) writeText(next);
+            const control = controlRef.current;
+            if (typeof next !== 'string' || !control) return;
+            writeText(control, next, next.length);
         },
         setSkill: (next) => {
             if (next === null || next === undefined) {
@@ -440,7 +406,7 @@ const PromptInput = ({
                                 className="plus-field__control plus-prompt-input__control"
                                 onChange={handleChange}
                                 onKeyDown={handleKeyDown}
-                                onFocus={handleFocus}
+                                onFocus={onFocus}
                             />
                             <div className="plus-prompt-input__toolbar">
                                 {tools}

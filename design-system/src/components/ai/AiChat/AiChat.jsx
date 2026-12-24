@@ -155,7 +155,6 @@ const FailedReply = ({ onRetry }) => (
                     if (document.activeElement === currentTarget) currentTarget.closest('.plus-ai-chat__failed').previousElementSibling.focus({ preventScroll: true });
                     onRetry();
                 }}
-                data-agent-confirm={'Sends the question again\nAsks for an answer from the AI'}
             />
         ) : null}
     </div>

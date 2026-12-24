@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { createAgent } from '@ui-sdk/react/agent';
 import { expect, fireEvent, fn, spyOn, userEvent, within, waitFor } from 'storybook/test';
 import { Button, Icon } from '@/components';
 import PromptInput from './PromptInput';
@@ -638,94 +637,6 @@ EscapeKeepsItShut.play = async ({ canvasElement }) => {
     await expect(p.field).toHaveValue('');
     await type('@');
     await waitFor(() => expect(p.listed(), 'and so does one typed again in its place').toHaveLength(1));
-};
-
-/* ------------------------------------------------ undo of an agent's words */
-
-const DRAFT = 'Maya did well on slope today';
-const undoKeys = () => pressKey('ControlOrMeta+z');
-
-const Drafting = () => {
-    const [text, setText] = useState('');
-    return (
-        <div style={wrap}>
-            <PromptInput label="Message to AI chat" value={text} onValueChange={setText} />
-            <Button text="Elsewhere" />
-        </div>
-    );
-};
-
-const replaceDraft = async (next) => {
-    const agent = createAgent();
-    const { ref } = agent.snapshot().find((entry) => entry.component === 'prompt-input');
-    const { ok } = await agent.act({ steps: [{ ref, action: 'setValue', args: [next] }] });
-    await expect(ok).toBe(true);
-};
-
-const typeDraft = async (field) => {
-    field.focus();
-    for (const letter of DRAFT) await pressKey(letter === ' ' ? 'Space' : letter);
-    await expect(field).toHaveValue(DRAFT);
-};
-
-/** An agent replaces the words while the person is in the field: Undo brings them back, and Redo the agent's. */
-export const UndoBringsTheDraftBack = () => <Drafting />;
-UndoBringsTheDraftBack.play = async ({ canvasElement }) => {
-    if (!inTestRunner()) return;
-    const field = within(canvasElement).getByRole('textbox', { name: 'Message to AI chat' });
-    await typeDraft(field);
-    await replaceDraft('Summarize my week');
-    await expect(field).toHaveValue('Summarize my week');
-    await expect(field.selectionStart, 'the caret is after it').toBe('Summarize my week'.length);
-    await undoKeys();
-    await expect(field, 'one Undo').toHaveValue(DRAFT);
-    await pressKey('ControlOrMeta+Shift+z');
-    await expect(field).toHaveValue('Summarize my week');
-    await undoKeys();
-    await expect(within(canvasElement).getByRole('button', { name: 'Send' }), 'and the draft can be sent').toBeEnabled();
-
-    await replaceDraft('Line one\nLine two');
-    await expect(field, 'more than one line').toHaveValue('Line one\nLine two');
-    await undoKeys();
-    await expect(field).toHaveValue(DRAFT);
-
-    await replaceDraft('');
-    await expect(field, 'an agent can empty it too').toHaveValue('');
-    await undoKeys();
-    await expect(field).toHaveValue(DRAFT);
-};
-
-/** The person had left the field: focus stays where they are, and Undo works once they come back by keyboard, mouse or finger. */
-export const UndoAfterComingBack = () => <Drafting />;
-UndoAfterComingBack.play = async ({ canvasElement }) => {
-    if (!inTestRunner()) return;
-    const canvas = within(canvasElement);
-    const field = canvas.getByRole('textbox', { name: 'Message to AI chat' });
-    const elsewhere = canvas.getByRole('button', { name: 'Elsewhere' });
-    await typeDraft(field);
-    for (const comeBack of [() => pressKey('Shift+Tab'), () => pressAt(...middleOf(field)), () => tapAt(...middleOf(field))]) {
-        elsewhere.focus();
-        await replaceDraft('Line one\nLine two');
-        await replaceDraft('Summarize my week');
-        await expect(elsewhere, 'an agent does not take focus').toHaveFocus();
-        await comeBack();
-        if (document.activeElement !== field) await pressKey('Shift+Tab');
-        await waitFor(() => expect(field).toHaveFocus());
-        await expect(field).toHaveValue('Summarize my week');
-        await undoKeys();
-        await expect(field).toHaveValue(DRAFT);
-    }
-};
-
-/** An agent's "/" or "@" is words, not a person asking for the list. */
-export const AgentTextOpensNoList = () => <div style={wrap}><PromptInput label="Message to AI chat" mentions={PEOPLE} /></div>;
-AgentTextOpensNoList.play = async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole('textbox', { name: 'Message to AI chat' });
-    field.focus();
-    await replaceDraft('Ask @ma');
-    await new Promise((resolve) => { setTimeout(resolve, 100); });
-    await expect(field).toHaveValue('Ask @ma');
-    await expect(within(document.body).queryByRole('listbox')).toBeNull();
 };
 
 /* --------------------------------------------------------- files, one name */
