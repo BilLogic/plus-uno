@@ -17588,7 +17588,7 @@
     flex-shrink: 0;
     transition: opacity var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
-  .plus-notification-item--actionable:hover .plus-notification-item__dot, .plus-notification-item--actionable[data-hovered] .plus-notification-item__dot, .plus-notification-item--actionable:focus-within .plus-notification-item__dot {
+  .plus-notification-item--actionable:hover:not([data-touched]) .plus-notification-item__dot, .plus-notification-item--actionable[data-hovered] .plus-notification-item__dot, .plus-notification-item--actionable:focus-within:not([data-touched]) .plus-notification-item__dot, .plus-notification-item--actionable:has(:focus-visible) .plus-notification-item__dot, .plus-notification-item--actionable[data-touched=shown] .plus-notification-item__dot {
     opacity: 0;
   }
   .plus-notification-item__actions {
@@ -17602,7 +17602,7 @@
     pointer-events: none;
     transition: opacity var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
-  .plus-notification-item--actionable:hover .plus-notification-item__actions, .plus-notification-item--actionable[data-hovered] .plus-notification-item__actions, .plus-notification-item--actionable:focus-within .plus-notification-item__actions {
+  .plus-notification-item--actionable:hover:not([data-touched]) .plus-notification-item__actions, .plus-notification-item--actionable[data-hovered] .plus-notification-item__actions, .plus-notification-item--actionable:focus-within:not([data-touched]) .plus-notification-item__actions, .plus-notification-item--actionable:has(:focus-visible) .plus-notification-item__actions, .plus-notification-item--actionable[data-touched=shown] .plus-notification-item__actions {
     opacity: 1;
     pointer-events: auto;
   }

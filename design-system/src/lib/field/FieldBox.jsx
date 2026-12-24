@@ -90,6 +90,7 @@ const FieldBox = ({
 
     return (
         <div
+            data-slot="field-box"
             className={classes}
             style={style}
             data-spacing={spacing}

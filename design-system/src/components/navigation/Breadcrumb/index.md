@@ -14,7 +14,7 @@ Also asked as: path, navigation trail.
 
 **Source:** `design-system/src/components/navigation/Breadcrumb/Breadcrumb.jsx`
 
-**Stories:** `design-system/src/components/navigation/Breadcrumb/Breadcrumb.stories.jsx` — Standard, Short, Overview, Interactive, Rest, Hovered, Pressed, Focused, Overflow, OneLevel, GivesWay, FoldedLevels, FoldedAtFive, NotFolded
+**Stories:** `design-system/src/components/navigation/Breadcrumb/Breadcrumb.stories.jsx` — Standard, Short, Overview, Interactive, Rest, Hovered, Pressed, Focused, Overflow, OneLevel, GivesWay, FoldedLevels, FoldedAtFive, NotFolded, HeldClicksFollowTheBrowser
 
 **Storybook page:** `design-system/src/components/navigation/Breadcrumb/Breadcrumb.mdx`
 
@@ -75,13 +75,18 @@ Breadcrumb reads these motion tokens and no literal duration or curve.
     { text: 'Fall 2026', href: '/cohorts/f26' },
 ]} />
 
-// Correct — the href makes it a real, focusable link; onClick intercepts it
-// for the router. The component calls preventDefault for you.
+// Correct — the href makes it a real, focusable link; onClick takes a plain
+// click for the router. The component calls preventDefault for you.
 <Breadcrumb items={[
     { text: 'Cohorts', href: '/cohorts', onClick: goToCohorts },
     { text: 'Fall 2026', href: '/cohorts/f26' },
 ]} />
 ```
+
+`onClick` runs on a plain click, a tap and Enter. With Cmd, Ctrl, Shift or
+Alt held, or on a middle click, the browser does what it does with any link: a new
+tab, a new window or a download of `href`. This page stays. The levels in the "…"
+menu do the same, by click and by Enter.
 
 ### Pass a string to `separator`, not a node. {#pass-a-string-to-separator-not-a-node}
 
@@ -140,7 +145,7 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 ## Parts
 
 1. **Landmark and list.** A `nav` named by `label` around an ordered list, one item per level, root first. In a row it takes the free width and gives way before the controls beside it.
-2. **Parent link.** Every item, in the link color; an `onClick` intercepts it for a router.
+2. **Parent link.** Every item, in the link color; an `onClick` takes a plain click for a router.
 3. **Separator.** A slash drawn between items; `separator` swaps the character.
 4. **Fold.** On a trail of five or more levels, the middle levels fold into a "…" icon button named "Show hidden levels", which opens them as a menu; the root and the last two parents stay visible.
 
@@ -177,7 +182,7 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `items` | arrayOf (required) | `[]` | The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation with a handler. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". |
+| `items` | arrayOf (required) | `[]` | The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation on a plain click; a click or Enter with Cmd, Ctrl, Shift or Alt held, or a middle click, follows `href` as the browser does. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". |
 | `id` | string | — | The `id` attribute of the last item. |
 | `separator` | node | `'/'` | What is drawn between items. A string is used as is; the default is `/`. |
 | `label` | string | `'breadcrumb'` | Accessible label for the nav region that wraps the breadcrumbs. |

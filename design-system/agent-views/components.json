@@ -1904,7 +1904,7 @@
           "required": true,
           "default": "[]",
           "values": null,
-          "description": "The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation with a handler. Five or more items fold all but the first and last two behind a \"…\" menu named \"Show hidden levels\".",
+          "description": "The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation on a plain click; a click or Enter with Cmd, Ctrl, Shift or Alt held, or a middle click, follows `href` as the browser does. Five or more items fold all but the first and last two behind a \"…\" menu named \"Show hidden levels\".",
           "deprecated": null
         },
         {
@@ -1967,7 +1967,8 @@
         "GivesWay",
         "FoldedLevels",
         "FoldedAtFive",
-        "NotFolded"
+        "NotFolded",
+        "HeldClicksFollowTheBrowser"
       ],
       "tokens": [
         "--body-default",
@@ -2571,7 +2572,7 @@
       "import": "import { Card } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Card/Card.jsx",
-      "summary": "PLUS card: an optional image, content and footer on a `sunken`, `default`, or `raised` surface. - **Surface**: `sunken` (default, flat), `default` (page surface with a 1px border, flat), or `raised` (raised surface and shadow). Every card carries a 1px border (transparent on sunken and raised) so forced colors draw its edge. - **Image placement**: `top` (default), `start` or `end`. Side images apply at the 480 minimum width and fill the height. `imageSplit` chooses one third (default) or one half; half uses Heading md on a side card. Below the 480 minimum width, the image returns to the top with its own ratio. - **Image ratio**: `imageRatio` is `16:9` (default), `4:3` or `1:1`. A top image's height is the card width times the ratio, rounded to a multiple of 4 so the card stays on the 4 px grid; the picture crops to cover and the text sets the rest of the height. - **Header** (`_Card header`): `title` (the card title type, shared with Card in `styles/_card-title.scss`, one heading level below its section) over an optional `description` (Body/default 14), with `actions` at the end of the row. `header` replaces that block with custom content, like the header's `custom` type, for tabs or a toolbar. - **Spacing** comes from the Card tokens: padding uses `--card-pad` and radius uses `--card-radius` at every size, the header sits Card/stack-md above the body (`gap` picks the stack step), and the footer sits Card/stack-lg below. The footer hugs the start: one action that goes somewhere is a link (`appearance=\"link\"`), two are a compact pair with no Primary, and a card that is all one action is clickable with no buttons. - **Pressed as a whole**: `role=\"button\"` with `onClick` draws the card as a native button, so it takes focus and answers Enter and Space by itself. It holds no other control. - The card hugs its content; in a row it stretches to the tallest card. - **Elevation**: a clickable `sunken` or `default` card lifts to Raised on hover in place and settles to the raised shadow while pressed; a clickable `raised` card lifts to the raised hovered step under the overlay shadow and settles back onto the raised shadow while pressed; `dragging` puts any card on the overlay pair while it moves. The card also sets the current surface, so a sticky table cell inside it matches the card.",
+      "summary": "PLUS card: an optional image, content and footer on a `sunken`, `default`, or `raised` surface. - **Surface**: `sunken` (default, flat), `default` (page surface with a 1px border, flat), or `raised` (raised surface and shadow). Every card carries a 1px border (transparent on sunken and raised) so forced colors draw its edge. - **Image placement**: `top` (default), `start` or `end`. Side images apply at the 480 minimum width and fill the height. `imageSplit` chooses one third (default) or one half; half uses Heading md on a side card. Below the 480 minimum width, the image returns to the top with its own ratio. - **Image ratio**: `imageRatio` is `16:9` (default), `4:3` or `1:1`. A top image's height is the card width times the ratio, rounded to a multiple of 4 so the card stays on the 4 px grid; the picture crops to cover and the text sets the rest of the height. - **Header** (`_Card header`): `title` (the card title type, shared with Card in `styles/_card-title.scss`, one heading level below its section) over an optional `description` (Body/default 14), with `actions` at the end of the row. `header` replaces that block with custom content, like the header's `custom` type, for tabs or a toolbar. - **Spacing** comes from the Card tokens: padding uses `--card-pad` and radius uses `--card-radius` at every size, the header sits Card/stack-md above the body (`gap` picks the stack step), and the footer sits Card/stack-lg below. The footer hugs the start: one action that goes somewhere is a link (`appearance=\"link\"`), two are a compact pair with no Primary, and a card that is all one action is clickable with no buttons. - **Pressed as a whole**: `role=\"button\"` with `onClick` draws the card as a native button, so it takes focus and answers Enter and Space by itself. It holds no other control. - **A larger press area**: `onClick` with no role, around a Button or link of the card's own. A press on a control inside the card, or on any part of the component around it, or in a menu, Popup or Modal opened from it, never runs the card's `onClick`. - The card hugs its content; in a row it stretches to the tallest card. - **Elevation**: a clickable `sunken` or `default` card lifts to Raised on hover in place and settles to the raised shadow while pressed; a clickable `raised` card lifts to the raised hovered step under the overlay shadow and settles back onto the raised shadow while pressed; `dragging` puts any card on the overlay pair while it moves. The card also sets the current surface, so a sticky table cell inside it matches the card.",
       "props": [
         {
           "name": "id",
@@ -2715,7 +2716,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Click handler, passed to the card's root element. Its presence adds the clickable class: a pointer cursor and the hover lift. On its own it adds no way in by keyboard; pass `role=\"button\"` for a card pressed as a whole.",
+          "description": "Runs on a press on the card itself, never on one on a component inside it that holds a control, or in a layer opened from it. Its presence adds the clickable class: a pointer cursor and the hover lift. On its own it adds no way in by keyboard; pass `role=\"button\"` for a card pressed as a whole.",
           "deprecated": null
         },
         {
@@ -2819,6 +2820,11 @@
         "Rows",
         "PlacementBoundary",
         "Overflow",
+        "PressInsideByMouse",
+        "PressInsideByTouch",
+        "PressInsideByKeyboard",
+        "PressOnPartsByMouse",
+        "PressOnPartsByTouch",
         "TestActionsOnFirstLine",
         "TestFooterLinkEdge"
       ],
@@ -6952,7 +6958,8 @@
         "BestPracticesLive",
         "Overflow",
         "CheckboxAndRadioRows",
-        "Menubar"
+        "Menubar",
+        "CheckboxRowsAreSeparate"
       ],
       "tokens": [
         "--available-height",
@@ -9225,6 +9232,20 @@
         "MotionQueueStack",
         "MotionQueueStackReduced",
         "Overflow",
+        "FocusBackFromGroup",
+        "FocusBackFromGroupStrict",
+        "FocusBackFromGroupReduced",
+        "FocusBackInPlace",
+        "FocusBackKeptGroup",
+        "FocusBackByMouse",
+        "FocusBackTwoFlags",
+        "FocusBackPlaceGone",
+        "FocusBackPlaceDisabled",
+        "FocusBackPlaceHidden",
+        "FocusBackPlaceInert",
+        "FocusBackPlaceGoneDeep",
+        "FocusBackPageGone",
+        "FocusBackDoubleEnter",
         "TestBoldActionEdge"
       ],
       "tokens": [
@@ -12567,7 +12588,7 @@
       "import": "import { NotificationItem } from '@/components';",
       "group": "messaging",
       "source": "design-system/src/components/messaging/NotificationItem/NotificationItem.jsx",
-      "summary": "`NotificationItem` — one row for an update that arrived over time, shared by the Inbox, a Home card and a full notifications page. The whole row is a single link (`href`). When `unread` is true, the row shows the selected fill and an unread dot paired with the visually hidden word \"Unread\" so assistive technology announces it. When `onMarkRead` is also passed, a compact \"Mark as read\" `IconButton` sits as a sibling of the link over the trailing slot and appears on hover and keyboard focus. Anatomy (`__start`, `__body` [`__label`, `__description`], `__end`) matches `FileItem` and `SettingRow` so all three can lift onto a shared row base.",
+      "summary": "`NotificationItem` — one row for an update that arrived over time, shared by the Inbox, a Home card and a full notifications page. The whole row is a single link (`href`). When `unread` is true, the row shows the selected fill and an unread dot paired with the visually hidden word \"Unread\" so assistive technology announces it. When `onMarkRead` is also passed, a compact \"Mark as read\" `IconButton` sits as a sibling of the link over the trailing slot. It takes the dot's place on hover and keyboard focus. A touch doesn't bring it up: a touched row keeps its dot. While it isn't showing it takes no press, so a press there opens the update. Anatomy (`__start`, `__body` [`__label`, `__description`], `__end`) matches `FileItem` and `SettingRow` so all three can lift onto a shared row base.",
       "props": [
         {
           "name": "actor",
@@ -12620,7 +12641,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called when the user activates the `\"Mark as read\"` button on an unread item.",
+          "description": "Called when the user activates the `\"Mark as read\"` button on an unread item. The button shows on mouse hover and keyboard focus; a touch doesn't bring it up.",
           "deprecated": null
         },
         {
@@ -12696,7 +12717,9 @@
         "Focused",
         "Pressed",
         "Motion",
-        "Interactive"
+        "Interactive",
+        "TouchScreen",
+        "MouseAndTouch"
       ],
       "tokens": [
         "--control-sm",
@@ -21631,7 +21654,8 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "DisabledSet"
+        "DisabledSet",
+        "ArrowsReachEveryHiddenTag"
       ],
       "tokens": [
         "--stack-md"

@@ -101,7 +101,7 @@ const Rating = ({
     ].filter(Boolean).join(' ');
 
     return (
-        <div className={wrapperClasses} style={style} {...props}>
+        <div data-slot="rating-field" className={wrapperClasses} style={style} {...props}>
             <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} disabled={disabled} className="plus-rating-label">
                 {label}
             </FieldLabel>
