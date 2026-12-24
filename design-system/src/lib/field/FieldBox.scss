@@ -261,6 +261,11 @@ textarea.plus-field__control {
     outline-style: none;
 }
 
+// A row that scrolls is a tab stop with no ring of its own: the box rings for it.
+.plus-field__content:focus-visible {
+    @include plus-ring-reset();
+}
+
 .plus-field--invalid {
     border-color: var(--ds-border-danger);
 

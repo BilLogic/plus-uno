@@ -22440,6 +22440,10 @@
   .plus-field:has(:is(button, a, .plus-tag, .plus-tag__label):not(.plus-field__control):focus-visible) {
     outline-style: none;
   }
+  .plus-field__content:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
   .plus-field--invalid {
     border-color: var(--ds-border-danger);
   }

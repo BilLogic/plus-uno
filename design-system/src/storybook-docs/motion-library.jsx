@@ -344,6 +344,7 @@ export const MotionLibraryCard = ({
                 <Tabs
                     appearance="pill"
                     spacing="compact"
+                    aria-label="Event"
                     value={activeEvent.event}
                     onValueChange={handleSelectEvent}
                 >

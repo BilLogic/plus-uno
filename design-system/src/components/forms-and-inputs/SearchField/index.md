@@ -182,7 +182,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/autocomplete`, `react/field`, `react/input`, `react/label`. Composes: `Icon`, `IconButton`, `Select`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/autocomplete`, `react/field`, `react/input`, `react/label`, `react/scroll-area`. Composes: `Icon`, `IconButton`, `Select`.
 Agent layer `search-panel`: state `open`, `rows`; actions `choose`.
 States: `isLoading`, `defaultOpen`, `disabled`.
 Events: `onValueChange`, `onResults`, `onSearch`, `onSelect`, `onScopeChange`.
