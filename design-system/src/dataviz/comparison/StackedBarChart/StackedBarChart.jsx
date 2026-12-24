@@ -11,9 +11,8 @@ import chartTheme, {
     CHART_LEGEND_LINE_GAP,
     CHART_LIST_GAP,
 } from '@/dataviz/chartTheme';
-import { CHART_LEGEND_ROW_CLASS, CHART_VALUE_CLASS, escapeHtml } from '@/dataviz/chartFormat';
+import { CHART_LEGEND_ROW_CLASS, CHART_VALUE_CLASS, escapeHtml, tooltipNoteFormat } from '@/dataviz/chartFormat';
 import { BRAND, CATEGORICAL, CHROME, sortCategories } from '@/dataviz/palette';
-import { inkFor, resolveColor, textInks, useColorModeKey } from '@/dataviz/colorMode';
 
 /**
  * StackedBarChart Component
@@ -29,11 +28,8 @@ const StackedBarChart = ({
     horizontal = false,
     showAxes = true,
     showLegend = false,
+    note,
 }) => {
-    // Labels sit on their segment, so their ink is resolved per mode: re-render when it changes.
-    useColorModeKey();
-    const inks = textInks();
-
     const { categories: orderedDates, series: [{ data: orderedData }] } = useMemo(
         () =>
             sort
@@ -144,8 +140,8 @@ const StackedBarChart = ({
                     enabled: !showLegend,
                     formatter: function () {
                         if (this.point.y < 1) return null;
-                        const ink = this.point.textColor || inkFor(resolveColor(this.point.color), inks);
-                        return `<span class="${CHART_VALUE_CLASS}" style="color: ${ink}">${this.point.customValue}</span>`;
+                        const { textColor, customValue } = this.point;
+                        return `<span class="${CHART_VALUE_CLASS}"${textColor ? ` style="color: ${textColor}"` : ''}>${customValue}</span>`;
                     },
                 },
                 // A line-width inverse-border gap separates adjacent stacked segments so touching
@@ -157,8 +153,10 @@ const StackedBarChart = ({
         },
         tooltip: {
             ...chartTheme.tooltip,
-            enabled: true
+            enabled: true,
+            ...(note && { footerFormat: tooltipNoteFormat(note) })
         },
+        ...(note && { accessibility: { ...chartTheme.accessibility, description: note } }),
         legend: {
             ...chartTheme.legend,
             enabled: showLegend,
@@ -229,6 +227,8 @@ StackedBarChart.propTypes = {
     showAxes: PropTypes.bool,
     /** Name each segment with its count in a static legend, one line each; the segments then print no labels, and the chart grows by the legend, so `height` is the bars' area. */
     showLegend: PropTypes.bool,
+    /** Words about the whole chart that its card does not print, such as "1 is Rough, 5 is Great.": they close every tooltip, and the screen-reader summary reads them. */
+    note: PropTypes.string,
 };
 
 export default StackedBarChart;

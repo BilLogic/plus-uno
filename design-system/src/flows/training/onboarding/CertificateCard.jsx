@@ -23,7 +23,7 @@ const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)'
 
 /**
  * Certificate and completed steps: what a tutor sees once all 15 onboarding
- * steps are done. The certificate takes the progress gate's place with one
+ * steps are done. The certificate takes the next-step card's place with one
  * next step, and the finished modules and lessons fold away under it.
  */
 const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, onOpenModule, onOpenLesson }) => (

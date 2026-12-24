@@ -6,7 +6,8 @@
  * - identity (which series): `CATEGORICAL`, in order, never cycled, at most
  *   `CATEGORICAL_LIMIT` before the rest fold into "Other"; `SMART` for the
  *   five subjects;
- * - magnitude (how much): `sequentialRamp(hue)`, light to strong;
+ * - magnitude (how much): `sequentialRamp(hue)` for cells and
+ *   `sequentialTone(rank, count, hue)` for bars, light to strong;
  * - polarity (which side of a baseline): `divergingRamp(low, high)`, two hues
  *   around a neutral midpoint;
  * - state (on track, at risk): `STATUS`, always with an icon or a label.
@@ -78,6 +79,9 @@ export const CHROME = {
     surface: v('surface'),
 };
 
+/** The inks of a name printed on a mark, the same pair in every mode; `chartLabelInk.js` picks the one that reads better. */
+export const LABEL_INKS = { light: v('text-chart-light'), dark: v('text-chart-dark') };
+
 /** The hues with a chart ramp. */
 export const HUES = ['blue', 'teal', 'green', 'lime', 'yellow', 'orange', 'red', 'magenta', 'purple', 'gray', 'brown'];
 
@@ -96,6 +100,13 @@ export const sequentialRamp = (hue = 'blue') => {
     if (!HUES.includes(hue)) throw new Error(`sequentialRamp: no chart ramp for "${hue}"`);
     return [`--ds-background-accent-${hue}-subtler`, ...EMPHASES.map((e) => `--chart-${hue}-${e}`)];
 };
+
+/**
+ * The same ramp for bars. A bar stands alone on the page or a card, where the
+ * cell ground at the low end fades away, so its low end is the next accent
+ * fill, `subtle`; the three chart emphases are the same.
+ */
+const barRamp = (hue) => [`--ds-background-accent-${hue}-subtle`, ...sequentialRamp(hue).slice(1)];
 
 /** The neutral midpoint of every diverging ramp. */
 export const DIVERGING_MIDPOINT = '--ds-background-accent-gray-subtler';
@@ -128,10 +139,10 @@ export const rampStops = (tokens, resolve) =>
     tokens.map((token, i) => [tokens.length === 1 ? 0 : i / (tokens.length - 1), resolve(token)]);
 
 /**
- * Returns the CSS variable (`var(--chart-<hue>-*)`) for a 0-based rank from
+ * Returns a bar's color as a CSS variable for a 0-based rank from
  * biggest value (`0`) to smallest value (`count - 1`), spreading across the
- * whole ramp by `count` so the darkest tone (`boldest`) lands on rank `0` and
- * `subtler` lands on `count - 1`.
+ * whole bar ramp by `count` so the darkest tone (`boldest`) lands on rank `0` and
+ * `subtle` lands on `count - 1`.
  *
  * @param {number} rank
  * @param {number} [count=4]
@@ -139,7 +150,7 @@ export const rampStops = (tokens, resolve) =>
  * @returns {string}
  */
 export const sequentialTone = (rank, count = 4, hue = 'blue') => {
-    const ramp = sequentialRamp(hue);
+    const ramp = barRamp(hue);
     const last = ramp.length - 1;
     if (count <= 1) return `var(${ramp[last]})`;
     const step = Math.round(((count - 1 - rank) / (count - 1)) * last);

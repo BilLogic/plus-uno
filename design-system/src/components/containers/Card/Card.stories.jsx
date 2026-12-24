@@ -3,7 +3,7 @@ import { expect, within, waitFor, userEvent } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { Button, IconButton, Image, LinkButton, Skeleton } from '@/components';
+import { Avatar, Button, IconButton, Image, LinkButton, Skeleton, StatusTag, Tile } from '@/components';
 import Card from './';
 import { CardJobs } from './CardCases.jsx';
 import { ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
@@ -12,6 +12,7 @@ import sessionSummaryLight from '@/assets/images/kit/session-summary-light.svg';
 import sessionSummaryDark from '@/assets/images/kit/session-summary-dark.svg';
 import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { expectOnFirstLine, expectOnTextEdge } from '../../_internal/linePlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 const bodyCopy = (
@@ -788,5 +789,101 @@ export const TestActionsDropOnAPhone = {
         await withTestViewport(768, 640, async () => {
             await waitFor(() => expect(box('button').top, 'the action sits beside the title').toBeLessThan(box('heading').bottom));
         });
+    },
+};
+
+const headerActionKinds = {
+    tag: [<StatusTag key="tag">Done</StatusTag>, 20],
+    compact: [<IconButton key="compact" appearance="default" spacing="compact" icon="ellipsis" label="More actions" />, 24],
+    default: [<Button key="default" text="Open" />, 32],
+};
+
+/** Pictures and marks that can lead a title, as an element beside the words. */
+const titleLeads = {
+    tile: <Tile size={48} icon="book" label="Lesson" />,
+    photo: <Avatar src={sessionSummaryLight} name="Ana Ruiz" size={40} />,
+    image: <img src={sessionSummaryLight} alt="" style={{ width: 'var(--image-lg)', height: 'var(--image-lg)' }} />,
+    checkbox: <input type="checkbox" aria-label="Pick" style={{ margin: 0 }} />,
+    skeleton: <Skeleton shape="rect" width={24} height={24} />,
+    tag: <StatusTag>New</StatusTag>,
+};
+const ledTitle = (lead) => (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)' }}>{lead}<span>Start next<br />Reacting to Errors</span></span>
+);
+
+/** Actions of any height sit on the first line of a title that wraps. With a description, or an element in the title, they center on the whole heading, which keeps its height. */
+export const TestActionsOnFirstLine = {
+    name: 'Test: actions sit on the title\'s first line',
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', width: 'var(--card-min-width-md)' }}>
+            {Object.entries(headerActionKinds).map(([kind, [actions]]) => (
+                <React.Fragment key={kind}>
+                    <Card data-kind={kind} data-lines="one" title="Ana Ruiz" actions={actions} />
+                    <Card data-kind={kind} data-lines="one" description="Thu 4:00 PM" actions={actions} />
+                    <Card data-kind={kind} data-lines="centered" title="Ana Ruiz" description="Thu 4:00 PM" actions={actions} />
+                    <Card data-kind={kind} data-lines="centered" title={`${LONG_TUTOR}: ${LONG_TOPIC}`} description="Thu 4:00 PM" actions={actions} />
+                    <Card data-kind={kind} data-lines="long" title={`${LONG_TUTOR}: ${LONG_TOPIC}`} actions={actions} />
+                </React.Fragment>
+            ))}
+            {Object.entries(titleLeads).map(([kind, lead]) => (
+                <Card key={kind} data-kind={kind} data-lines="centered" title={ledTitle(lead)} actions={headerActionKinds.default[0]} />
+            ))}
+            <div style={{ width: 'var(--card-min-width-lg)' }}>
+                <Card data-kind="compact" data-lines="half" title={`${LONG_TUTOR}: ${LONG_TOPIC}`} image={imagePlaceholder('16:9')} imagePlacement="start" imageSplit="1/2" actions={headerActionKinds.compact[0]} />
+                <Card data-kind="half, tile" data-lines="centered" title={ledTitle(titleLeads.tile)} image={imagePlaceholder('16:9')} imagePlacement="start" imageSplit="1/2" actions={headerActionKinds.default[0]} />
+                <Card data-kind="half, tag" data-lines="centered" description="Thu 4:00 PM" image={imagePlaceholder('16:9')} imagePlacement="start" imageSplit="1/2" actions={headerActionKinds.tag[0]} />
+            </div>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        for (const card of canvasElement.querySelectorAll('.plus-container-card')) {
+            const { kind, lines } = card.dataset;
+            const header = card.querySelector('.plus-container-card-header').getBoundingClientRect();
+            const heading = card.querySelector('.plus-container-card-heading');
+            const control = card.querySelector('.plus-container-card-actions').firstElementChild;
+            if (lines === 'centered') {
+                const [text, button] = [heading, control].map((el) => el.getBoundingClientRect());
+                await expect(Math.abs(text.top + text.height / 2 - button.top - button.height / 2), `${kind}: the actions center on the heading`).toBeLessThanOrEqual(0.5);
+                await expect(header.height, `${kind}: the header adds no height`).toBe(Math.max(text.height, button.height));
+                continue;
+            }
+            await expectOnFirstLine(control, heading, `${kind}, ${lines}`);
+            if (lines !== 'one') continue;
+            const height = headerActionKinds[kind][1];
+            await expect(header.height, `${kind}: the header is as tall as its actions`).toBe(height);
+            const line = heading.firstElementChild.getBoundingClientRect();
+            await expect(line.top - header.top, `${kind}: the text is centered in it`).toBe((height - 20) / 2);
+        }
+    },
+};
+
+/** A link that starts the footer starts on the text's edge, at both spacings and right to left. A pair of Buttons keeps its place. */
+export const TestFooterLinkEdge = {
+    name: 'Test: a footer link starts on the text\'s edge',
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', width: 'var(--card-min-width-md)' }}>
+            {['ltr', 'rtl'].map((dir) => (
+                <div key={dir} dir={dir} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                    {['compact', 'default'].map((spacing) => (
+                        <Card key={spacing} title="Ana Ruiz" footer={<LinkButton text="View session" href="#view-session" appearance="link" spacing={spacing} />}>{sessionBody}</Card>
+                    ))}
+                    <Card title="Ana Ruiz" footer={<><LinkButton text="View session" href="#view-session" appearance="link" spacing="compact" /><Button text="Reschedule" spacing="compact" /></>}>{sessionBody}</Card>
+                    <Card data-pair="" title="Ana Ruiz" footer={<><Button text="Reschedule" spacing="compact" /><Button text="Add notes" spacing="compact" /></>}>{sessionBody}</Card>
+                </div>
+            ))}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        for (const card of canvasElement.querySelectorAll('.plus-container-card')) {
+            const dir = getComputedStyle(card).direction;
+            const text = card.querySelector('.plus-container-card-body p');
+            const first = card.querySelector('.plus-container-card-footer').firstElementChild;
+            if (card.dataset.pair !== undefined) {
+                const side = dir === 'rtl' ? 'right' : 'left';
+                await expect(first.getBoundingClientRect()[side], `${dir}: a Button's box is on the edge`).toBe(card.querySelector('.plus-container-card-body').getBoundingClientRect()[side]);
+                continue;
+            }
+            await expectOnTextEdge(first, text, `${dir}, ${first.offsetHeight}`);
+        }
     },
 };

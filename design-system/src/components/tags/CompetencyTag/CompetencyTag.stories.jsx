@@ -84,6 +84,7 @@ Overview.play = async ({ canvasElement }) => {
         await expect(getComputedStyle(glyph, '::before').content, `${subject} icon`)
             .toBe(glyphOf(canvasElement, SUBJECT_ICON[subject]));
         await expect(glyph).toHaveAttribute('aria-hidden', 'true');
+        await expect(getComputedStyle(glyph).color, `${subject} icon takes the area's color`).toBe(token(`--ds-icon-accent-${color}`));
     }
 };
 
@@ -182,6 +183,9 @@ BesideHeading.play = async ({ canvasElement }) => {
     await expect(px(s.borderTopLeftRadius), 'spacious uses control-md radius 8').toBe(8);
     await expect(px(s.fontSize), 'spacious text is 14').toBe(14);
     await expect(px(getComputedStyle(iconIn(el)).fontSize), 'spacious icon is 16').toBe(16);
+    const [box, icon, words] = [el, iconIn(el), within(el).getByText('Mastering content')].map((node) => node.getBoundingClientRect());
+    await expect([icon.left - box.left - 1, words.left - icon.right, box.right - words.right - 1], 'spacious padding and gap')
+        .toEqual([12, 6, 12].map((space) => expect.closeTo(space, 1)));
     await expect(el.getBoundingClientRect().left, 'sits beside the heading').toBeGreaterThanOrEqual(
         heading.getBoundingClientRect().right,
     );

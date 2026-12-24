@@ -10,7 +10,7 @@ Also asked as: activity log, event history, audit trail, changelog.
 
 **Source:** `design-system/src/components/text-and-data-display/Timeline/Timeline.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Timeline/Timeline.stories.jsx` — InUse, ComingUp, Latest, Past, Focused, LoadingMore, LongText, Interactive
+**Stories:** `design-system/src/components/text-and-data-display/Timeline/Timeline.stories.jsx` — InUse, ComingUp, Latest, Past, Focused, LoadingMore, LongText, TitleLinks, Interactive, FocusRecovery
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Timeline/Timeline.mdx`
 
@@ -55,7 +55,7 @@ Pass events newest first (`Timeline` renders items in the order given and never 
 
 ## Accessibility
 
-- **One tab stop with keyboard navigation.** `Tab` enters the list on the `current` event (or the first event if none is current). `Up Arrow` and `Down Arrow` move between events and wrap at the ends. `Home` and `End` jump to the first and last events. `Tab` moves from an event to links inside its description, and arrow keys on a link stay on that link.
+- **One tab stop with keyboard navigation.** `Tab` enters the list on the `current` event (or the first event if none is current). Links stay in the tab order, so when an earlier event's title or description holds one, `Tab` lands on that link first. `Up Arrow` and `Down Arrow` move between events and wrap at the ends. `Home` and `End` jump to the first and last events. `Tab` moves from an event to links inside its description, and arrow keys on a link stay on that link. When an event with focus is removed, focus moves to the next event, or the one before it at the end.
 - **Current event announcement.** Setting `status` to `current` adds `aria-current="step"` so screen readers announce which event is latest.
 - **Feed mode.** Set `feed` when older events load on scroll. The list becomes a `feed` of `article` items with position in set, adds `Page Up` and `Page Down` navigation, and sets `aria-busy` while `isLoading` is true. The loading row sits outside the list as a `status` region.
 
@@ -118,7 +118,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 
 ## Behavior
 
-ui-sdk: `react/timeline`. Composes: `Spinner`.
+ui-sdk: `core`, `react/timeline`. Composes: `Spinner`.
 Agent layer `timeline-events`: state `events`, `isLoading`.
 States: `isLoading`.
 

@@ -80,7 +80,7 @@ const TOOLBAR_ROW = { display: 'flex', alignItems: 'center', justifyContent: 'sp
  */
 export const CountRepeatedInToolbar = () => (
     <div className="redline-fixture-repeat" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
-        <Tabs defaultValue="unexcused">
+        <Tabs aria-label="Absences" defaultValue="unexcused">
             <Tabs.Tab value="unexcused">Unexcused <CountTag value={12} /></Tabs.Tab>
             <Tabs.Tab value="excused">Excused</Tabs.Tab>
         </Tabs>
@@ -94,7 +94,7 @@ export const CountRepeatedInToolbar = () => (
 /** The same screen with the count in its one home: the tab. The toolbar keeps the action. */
 export const CountOnce = () => (
     <div className="redline-fixture-repeat" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
-        <Tabs defaultValue="unexcused">
+        <Tabs aria-label="Absences" defaultValue="unexcused">
             <Tabs.Tab value="unexcused">Unexcused <CountTag value={12} /></Tabs.Tab>
             <Tabs.Tab value="excused">Excused</Tabs.Tab>
         </Tabs>

@@ -2,7 +2,7 @@
 
 # InlineEditableTextfield
 
-InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed.
+InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed. Save queueing, record switching (`key` per record), handler record-binding, and save timeouts follow `InlineEdit` — see the `InlineEdit` docs.
 
 **Import:** `import { InlineEditableTextfield } from '@/components';`
 

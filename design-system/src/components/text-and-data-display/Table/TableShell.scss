@@ -37,6 +37,7 @@
     // An overflowing scroll region takes keyboard focus: the focus ring,
     // 2px offset 2px onto the surface.
     &:focus-visible {
+        border-radius: 0;
         outline: var(--focus-ring-width) solid var(--ds-border-focused);
         outline-offset: var(--focus-ring-width);
     }
@@ -82,7 +83,7 @@
     @include plus-state(
         (
             hovered: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-hovered)),
-            pressed: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed)),
+            pressed: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed), --plus-choice-mark-edge: var(--ds-border-brand)),
         ),
         $ring: false,
         $hovered-selector: 'tbody tr:hover',

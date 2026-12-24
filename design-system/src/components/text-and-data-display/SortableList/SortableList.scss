@@ -1,3 +1,4 @@
+@use '../../../styles/first-line' as *;
 @use '../../../styles/state' as *;
 
 .plus-sortable-list {
@@ -14,12 +15,12 @@
 
 .plus-sortable-list__row {
   position: relative;
+  @include first-line-row;
   min-height: var(--control-lg);
   padding-inline: var(--pad-x-md);
-  padding-block: var(--pad-x-xs);
+  // One line with its 24 controls fills the row.
+  padding-block: calc((var(--control-lg) - var(--control-sm)) / 2);
   border-radius: var(--radius-control-md);
-  display: flex;
-  align-items: center;
   gap: var(--inline-md);
   font: var(--body-default);
   letter-spacing: var(--body-default-tracking);
@@ -97,8 +98,7 @@
   border: 0;
   background: transparent;
   border-radius: var(--radius-control-sm);
-  display: inline-flex;
-  align-items: center;
+  @include first-line-control(var(--body-default));
   justify-content: center;
   color: var(--ds-icon-subtle);
   cursor: grab;
@@ -126,6 +126,7 @@
 }
 
 .plus-sortable-list__remove {
+  @include first-line-control(var(--body-default), var(--inline-sm));
   flex: 0 0 auto;
 }
 

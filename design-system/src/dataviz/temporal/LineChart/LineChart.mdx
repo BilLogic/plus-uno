@@ -55,7 +55,7 @@ chart, use `ComboChart`. For a compact trend beside a number with no axes, use
         ['Time axis', <>Labels each period from the first series' <C>categories</C>; titled by <C>xAxisLabel</C>. <C>xAxisLabelsAtEnds</C> labels only the first and last points, level.</>],
         ['Value axis', <>Titled by <C>yAxisLabel</C>. <C>yDomain</C> fixes <C>[min, max]</C> and <C>yTicks</C> sets tick values; otherwise it fits the data.</>],
         ['Legend', <>Names each series. Shown by default; hide with <C>showLegend</C> when one line is already named by its card or Section title.</>],
-        ['Tooltip', 'Shows the hovered point’s value.'],
+        ['Tooltip', <>Shows the hovered point’s value, then the chart’s <C>note</C> when it has one.</>],
     ]}
 />
 
@@ -92,7 +92,9 @@ Omit `color` to assign one automatically.
 A chart in a card stays quiet. With one line, set `showLegend={false}` and let
 the card title name it. When the dates would crowd or tilt, set
 `xAxisLabelsAtEnds` to label only the first and last points; every point keeps
-its tooltip and its screen-reader label.
+its tooltip and its screen-reader label. Words the card leaves out, such as
+what the ends of a scale mean, go in `note`: they close every tooltip, and the
+screen-reader summary reads them.
 
 <DocsCanvasShell attachSourceBelow description={<>One line, no legend.</>}>
     <Canvas of={LineChartStories.WithoutLegend} story={{ inline: true }} layout="padded" sourceState="hidden" />
@@ -100,6 +102,10 @@ its tooltip and its screen-reader label.
 
 <DocsCanvasShell attachSourceBelow description={<>Only the first and last dates on the axis.</>}>
     <Canvas of={LineChartStories.LabelsAtEnds} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+<DocsCanvasShell attachSourceBelow description={<>Hover a point: the note explains the scale.</>}>
+    <Canvas of={LineChartStories.WithNote} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
 </div>

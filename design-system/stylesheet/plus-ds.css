@@ -30,6 +30,10 @@
   *::after {
     box-sizing: border-box;
   }
+  [data-borrowed-focus]:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
   body {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -113,6 +117,19 @@
   }
   button:focus:not(:focus-visible) {
     outline: 0;
+  }
+  /* Keyboard focus is always the PLUS ring. A component that draws its own wins
+     over this; whatever draws none gets this one, never the browser's black or white ring.
+     The ring follows its element's corner, and text, a heading or a region has none, so
+     one is set here. A part that has to stay square says so. */
+  :focus-visible {
+    border-radius: var(--radius-md);
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  /* A cell or row fills its place in the table, so rounding it would show what is behind. */
+  :is(td, th, tr):focus-visible {
+    border-radius: 0;
   }
   input,
   button,
@@ -1272,6 +1289,8 @@
     --ds-surface-material-control: var(--palette-white-alpha-74);
     --ds-surface-material-overlay: var(--palette-white-alpha-94);
     --ds-border-material: var(--palette-neutral-0);
+    --ds-text-chart-light: var(--palette-neutral-0);
+    --ds-text-chart-dark: var(--palette-dark-neutral-0);
     --ds-interaction-dragged: var(--palette-neutral-alpha-700);
     --ds-interaction-inverse-hovered: var(--palette-dark-neutral-alpha-200);
     --ds-interaction-inverse-pressed: var(--palette-dark-neutral-alpha-500);
@@ -1496,7 +1515,7 @@
       --ds-background-code-highlight: var(--palette-dark-neutral-200);
       --ds-background-code-removed-highlight: var(--palette-red-1000);
       --ds-background-code-removed-line: var(--palette-red-900-a70);
-      --ds-background-disabled: var(--palette-dark-neutral-alpha-700);
+      --ds-background-disabled: var(--palette-dark-neutral-alpha-200);
       --ds-background-input: var(--palette-dark-neutral-200);
       --ds-background-input-hovered: var(--palette-dark-neutral-250);
       --ds-background-input-pressed: var(--palette-dark-neutral-300);
@@ -1838,6 +1857,8 @@
       --ds-surface-material-control: var(--palette-overlay-alpha-72);
       --ds-surface-material-overlay: var(--palette-overlay-alpha-94);
       --ds-border-material: var(--palette-white-alpha-14);
+      --ds-text-chart-light: var(--palette-neutral-0);
+      --ds-text-chart-dark: var(--palette-dark-neutral-0);
       --ds-interaction-dragged: var(--palette-dark-neutral-alpha-700);
       --ds-interaction-inverse-hovered: var(--palette-neutral-alpha-250);
       --ds-interaction-inverse-pressed: var(--palette-neutral-alpha-500);
@@ -2063,7 +2084,7 @@
       --ds-background-code-highlight: var(--palette-dark-neutral-200);
       --ds-background-code-removed-highlight: var(--palette-red-1000);
       --ds-background-code-removed-line: var(--palette-red-900-a70);
-      --ds-background-disabled: var(--palette-dark-neutral-alpha-700);
+      --ds-background-disabled: var(--palette-dark-neutral-alpha-200);
       --ds-background-input: var(--palette-dark-neutral-200);
       --ds-background-input-hovered: var(--palette-dark-neutral-250);
       --ds-background-input-pressed: var(--palette-dark-neutral-300);
@@ -2405,6 +2426,8 @@
       --ds-surface-material-control: var(--palette-overlay-alpha-72);
       --ds-surface-material-overlay: var(--palette-overlay-alpha-94);
       --ds-border-material: var(--palette-white-alpha-14);
+      --ds-text-chart-light: var(--palette-neutral-0);
+      --ds-text-chart-dark: var(--palette-dark-neutral-0);
       --ds-interaction-dragged: var(--palette-dark-neutral-alpha-700);
       --ds-interaction-inverse-hovered: var(--palette-neutral-alpha-250);
       --ds-interaction-inverse-pressed: var(--palette-neutral-alpha-500);
@@ -5470,11 +5493,14 @@
     --file-item-height: calc(var(--space-300) + var(--space-050));
     /* Forms and inputs / Radio */
     --radio-control-size: var(--choice-control-size);
+    --radio-dot-size: 8px;
     --radio-control-size-10: 10px; /* RadioGroup size 10 */
     --radio-control-size-14: 14px; /* RadioGroup size 14 */
     /* Forms and inputs / Choice grid */
     --choice-grid-control-size-10: 10px; /* ChoiceGrid size 12 */
     --choice-grid-control-size-12: 12px; /* ChoiceGrid size 14 and 16 */
+    --choice-grid-dot-size-10: 4px; /* in the 10 circle */
+    --choice-grid-dot-size-12: 6px; /* in the 12 circle */
     /* Forms and inputs / Range */
     --range-dot-size-8: 8px; /* Range size 8 */
     --range-dot-size-12: 12px; /* Range size 12 */
@@ -5502,7 +5528,7 @@
     /* Forms and inputs / Option row */
     --option-row-indent-step: var(--space-125);
     --option-row-control-gap: var(--space-0625);
-    --option-row-dot-size: var(--space-050);
+    --option-row-dot-size: var(--radio-dot-size); /* kept while Figma still names it */
     /* Forms and inputs / Field */
     --field-gap: var(--space-0625);
     /* Forms and inputs / Radio group */
@@ -5522,7 +5548,7 @@
     --picker-chip-radius: var(--radius-sm);
     --picker-thumb-size: var(--space-100);
     /* Forms and inputs / Select */
-    --select-check-size: 14px; /* the OptionRow check mark (14), as Radio keeps its own 14 */
+    --select-check-size: var(--choice-control-size); /* kept while Figma still names it */
     /* Images and icons / Image cropper */
     --cropper-edge: var(--space-075);
     --cropper-frame-pad: var(--space-125);
@@ -5990,6 +6016,9 @@
   }
   /* breadcrumb trail */
   .plus-breadcrumb {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-height: max-content;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
   }
@@ -6012,6 +6041,9 @@
   .plus-breadcrumb .plus-breadcrumb-item:first-child {
     flex: none;
     max-width: 40%;
+  }
+  .plus-breadcrumb .plus-breadcrumb-item:only-child {
+    max-width: 100%;
   }
   .plus-breadcrumb .plus-breadcrumb-item .plus-breadcrumb-text {
     display: block;
@@ -6107,7 +6139,7 @@
     flex-shrink: 0;
     box-sizing: border-box;
     --plus-overlay-span: 6;
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     outline: var(--border-width-default) solid var(--ds-border-material);
     outline-offset: calc(-1 * var(--border-width-default));
     color: var(--ds-text);
@@ -6140,7 +6172,6 @@
     height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
   }
   .plus-dialog.plus-dialog-body-only {
-    background-color: transparent;
     box-shadow: none;
     border-radius: 0;
     padding: 0;
@@ -6157,10 +6188,14 @@
     flex-shrink: 0;
   }
   .plus-dialog-header {
+    --_first-line: var(--heading-md);
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--modal-inline-sm);
     flex-shrink: 0;
+  }
+  .plus-dialog-header:not(:has(.plus-dialog-title)) {
+    --_first-line: var(--body-default);
   }
   .plus-dialog-header-custom {
     display: block;
@@ -6190,10 +6225,30 @@
     color: var(--ds-text-subtle);
   }
   .plus-dialog-header-actions {
-    display: flex;
+    display: inline-flex;
     align-items: center;
+  }
+  .plus-dialog-header-actions::before {
+    content: " ";
+    white-space: pre;
+    width: 0;
+    margin-inline-end: calc(-1 * var(--modal-inline-sm));
+    font: var(--_first-line);
+  }
+  .plus-dialog-header-actions {
     gap: var(--modal-inline-sm);
     flex-shrink: 0;
+  }
+  .plus-dialog-close-btn {
+    display: inline-flex;
+    align-items: center;
+  }
+  .plus-dialog-close-btn::before {
+    content: " ";
+    white-space: pre;
+    width: 0;
+    margin-inline-end: calc(-1 * var(--inline-sm));
+    font: var(--_first-line);
   }
   .plus-dialog-close-btn {
     flex-shrink: 0;
@@ -6554,6 +6609,13 @@
     transform: perspective(calc(var(--carousel-slide-width) * var(--carousel-depth))) rotateY(calc(-1 * var(--carousel-side) * var(--carousel-neighbor-turn))) scale(calc(1 - (1 - var(--carousel-neighbor-scale)) * var(--carousel-distance)));
     transform-origin: 50% 50%;
     cursor: pointer;
+    border-radius: var(--card-radius);
+  }
+  .plus-carousel-slide:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-carousel-slide {
     transition: opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
   }
   .plus-carousel-slide--active {
@@ -6720,13 +6782,14 @@
     display: flex;
     height: var(--progress-bar-height);
     width: 100%;
-    background-color: var(--ds-background-neutral-hovered);
-    border-radius: var(--radius-full);
-    overflow: hidden;
+    --plus-progressbar-track-color: var(--ds-background-neutral-hovered);
     /* Component-scoped override: a caller drawing several same-appearance
      * bars in different hues (a breakdown chart's per-segment color, for
      * example) can redeclare this on an ancestor. */
     --plus-progressbar-fill-color: var(--ds-background-brand-bold);
+    background-color: var(--plus-progressbar-track-color);
+    border-radius: var(--radius-full);
+    overflow: hidden;
   }
   .plus-progressbar-fill {
     height: 100%;
@@ -6738,14 +6801,28 @@
   .plus-progressbar--empty .plus-progressbar-fill {
     min-width: 0;
   }
-  .plus-progressbar--success .plus-progressbar-fill {
-    background-color: var(--ds-background-success-bold);
+  .plus-progressbar--success {
+    --plus-progressbar-fill-color: var(--ds-background-success-bold);
   }
   .plus-progressbar--inverse {
-    background-color: var(--ds-background-inverse-subtle);
+    --plus-progressbar-track-color: var(--ds-background-inverse-subtle);
+    --plus-progressbar-fill-color: var(--ds-icon-inverse);
   }
-  .plus-progressbar--inverse .plus-progressbar-fill {
-    background-color: var(--ds-icon-inverse);
+  /* ----------------------------------------------------------------- segments */
+  .plus-progressbar--segmented {
+    background-color: transparent;
+    border-radius: 0;
+    overflow: visible;
+    gap: var(--inline-sm);
+  }
+  .plus-progressbar-segment {
+    flex: 1;
+    height: 100%;
+    background-color: var(--plus-progressbar-track-color);
+    border-radius: var(--radius-full);
+  }
+  .plus-progressbar-segment--filled {
+    background-color: var(--plus-progressbar-fill-color);
   }
   /* ------------------------------------------------------------ indeterminate */
   .plus-progressbar--indeterminate .plus-progressbar-fill {
@@ -6902,10 +6979,13 @@
     flex-direction: column;
     gap: var(--stack-md);
     width: max-content;
-    min-width: max(var(--popup-min-width), var(--anchor-width, 0px));
-    max-width: max(var(--popup-max-width), var(--anchor-width, 0px));
+    min-width: min(max(var(--popup-min-width), var(--anchor-width, 0px)), calc(100vw - 2 * var(--popup-gap-screen)));
+    max-width: min(max(var(--popup-max-width), var(--anchor-width, 0px)), calc(100vw - 2 * var(--popup-gap-screen)));
     padding: var(--popup-pad);
     box-sizing: border-box;
+    overflow: auto;
+    --available-height: 100vh;
+    max-height: var(--available-height);
     background-color: var(--ds-surface-overlay);
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
@@ -6928,7 +7008,7 @@
     flex-shrink: 0;
     box-sizing: border-box;
     min-width: 0;
-    max-width: none;
+    max-width: calc(100vw - 2 * var(--popup-gap-screen));
   }
   .plus-popup.plus-popup--3-col {
     --plus-overlay-span: 3;
@@ -7608,6 +7688,9 @@
   .plus-flag.plus-flag--bold .plus-flag-timestamp {
     color: var(--ds-text-inverse);
   }
+  .plus-flag.plus-flag--bold .plus-flag-actions {
+    margin-inline-start: calc(-1 * (var(--pad-x-sm) + var(--border-width-default)));
+  }
   .plus-flag.plus-flag--bold .plus-flag-action.plus-btn {
     --_button-fg: var(--ds-text-inverse);
     --_button-icon: var(--ds-icon-inverse);
@@ -7799,6 +7882,7 @@
     overflow-x: auto;
   }
   .plus-table-scroll:focus-visible {
+    border-radius: 0;
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
@@ -7977,6 +8061,7 @@
   }
   .plus-table-hover tbody tr:active, .plus-table tbody tr.plus-table-row--clickable:active {
     background-color: var(--ds-background-neutral-subtle-pressed);
+    --plus-choice-mark-edge: var(--ds-border-brand);
   }
   .plus-table tbody tr.plus-table-row--clickable {
     cursor: pointer;
@@ -8173,6 +8258,7 @@
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
   .plus-table-head-cell-button:focus-visible {
+    border-radius: 0;
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
@@ -8286,6 +8372,7 @@
   }
   .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list {
     border-bottom: none;
+    background: none;
     box-shadow: inset 0 calc(-1 * var(--border-width-default)) 0 var(--ds-border);
   }
   .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list .plus-tab, .plus-tabs--scroll.plus-tabs--appearance-default > .plus-tabs-list .plus-tab-ghost,
@@ -8342,7 +8429,9 @@
     min-width: 0;
   }
   .plus-tabs--appearance-default > .plus-tabs-list {
+    --tabs-row: calc(var(--control-md) - var(--border-width-default));
     border-bottom: var(--border-width-default) solid var(--ds-border);
+    background: repeating-linear-gradient(var(--ds-border) 0 var(--border-width-default), transparent var(--border-width-default) var(--tabs-row)) 0 var(--tabs-row) no-repeat padding-box;
     width: fit-content;
     max-width: 100%;
   }
@@ -8406,15 +8495,9 @@
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab,
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab-ghost {
     margin-bottom: calc(-1 * var(--border-width-default));
-    border-bottom: var(--border-width-default) solid var(--ds-border);
+    border-bottom: var(--border-width-default) solid transparent;
+    background-clip: padding-box;
     border-radius: var(--tab-radius) var(--tab-radius) 0 0;
-  }
-  .plus-tabs--appearance-default > .plus-tab:disabled, .plus-tabs--appearance-default > .plus-tab-ghost:disabled, .plus-tabs--appearance-default > .plus-tab[data-disabled], .plus-tabs--appearance-default > [data-disabled].plus-tab-ghost,
-  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab:disabled,
-  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab-ghost:disabled,
-  .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-disabled],
-  .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-disabled].plus-tab-ghost {
-    border-bottom-color: transparent;
   }
   .plus-tabs--appearance-default > .plus-tab:hover, .plus-tabs--appearance-default > .plus-tab-ghost:hover, .plus-tabs--appearance-default > .plus-tab[data-hovered], .plus-tabs--appearance-default > [data-hovered].plus-tab-ghost,
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab:hover,
@@ -8422,7 +8505,6 @@
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-hovered],
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-hovered].plus-tab-ghost {
     background-color: var(--ds-background-neutral-subtle-hovered);
-    border-bottom-color: var(--ds-border);
   }
   .plus-tabs--appearance-default > .plus-tab:active, .plus-tabs--appearance-default > .plus-tab-ghost:active, .plus-tabs--appearance-default > .plus-tab[data-pressed]:where(:not([aria-pressed])), .plus-tabs--appearance-default > [data-pressed].plus-tab-ghost:where(:not([aria-pressed])),
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab:active,
@@ -8430,7 +8512,6 @@
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-pressed]:where(:not([aria-pressed])),
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) [data-pressed].plus-tab-ghost:where(:not([aria-pressed])) {
     background-color: var(--ds-background-neutral-subtle-pressed);
-    border-bottom-color: var(--ds-border);
   }
   .plus-tabs--appearance-default > .plus-tab.active, .plus-tabs--appearance-default > .active.plus-tab-ghost, .plus-tabs--appearance-default > .plus-tab[aria-selected=true], .plus-tabs--appearance-default > [aria-selected=true].plus-tab-ghost, .plus-tabs--appearance-default > .plus-tab[aria-current=true], .plus-tabs--appearance-default > [aria-current=true].plus-tab-ghost, .plus-tabs--appearance-default > .plus-tab[data-selected], .plus-tabs--appearance-default > [data-selected].plus-tab-ghost,
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab.active,
@@ -8444,7 +8525,7 @@
     color: var(--ds-text-selected);
     border-bottom-color: var(--ds-border-selected);
     border-bottom-width: var(--border-width-selected);
-    margin-bottom: calc(var(--border-width-default) - var(--border-width-selected));
+    padding-top: calc(var(--border-width-selected) - var(--border-width-default));
   }
   .plus-tabs--appearance-default > .plus-tab[data-selected]:hover, .plus-tabs--appearance-default > [data-selected].plus-tab-ghost:hover,
   .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab[data-selected]:hover,
@@ -8769,6 +8850,7 @@
     font: var(--heading-sm);
     letter-spacing: var(--heading-sm-tracking);
     border: none;
+    border-radius: 0;
     text-align: left;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
     display: flex;
@@ -10482,7 +10564,6 @@
     display: flex;
     align-items: center;
     gap: var(--inline-sm);
-    white-space: nowrap;
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
     color: var(--ds-text-subtle);
@@ -10964,6 +11045,7 @@
     color: inherit;
   }
   .plus-evidence__actions {
+    margin-inline-start: calc(-1 * (var(--pad-x-md) + var(--border-width-default)));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -11120,6 +11202,16 @@
     align-items: center;
     gap: var(--inline-sm);
   }
+  .plus-prompt-input__toolbar .plus-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
+  }
+  .plus-prompt-input__toolbar .plus-btn--primary:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 calc(var(--focus-ring-width) - var(--border-width-default)) var(--ds-background-input);
+  }
   .plus-prompt-input__tools,
   .plus-prompt-input__trailing-group {
     display: inline-flex;
@@ -11165,7 +11257,10 @@
     border: 0;
     box-sizing: border-box;
     width: var(--anchor-width, auto);
-    display: block;
+    display: flex;
+    flex-direction: column;
+    --available-height: 100vh;
+    max-height: var(--available-height);
     border-radius: var(--radius-control-lg);
     background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
@@ -11381,7 +11476,7 @@
    * opens it. Same floating-layer treatment as Listbox and Popup:
    * `elevation.surface.overlay`, its shadow (whose ring is the edge) and
    * Popup/radius-menu-md, capped at Popup/max-height-menu and
-   * Popup/max-width-menu.
+   * Popup/max-width-menu, and at the room beside its trigger (`popup-fit`).
    *
    * MOTION. A fade in place on appearance.fast, in and out, the same as every
    * menu; a keyboard open is instant, the in-app Reduced setting shows it with no
@@ -11391,8 +11486,10 @@
     display: block;
     padding: 0;
     box-sizing: border-box;
-    max-height: var(--dropdown-menu-max-height);
-    max-width: var(--dropdown-menu-max-width);
+    --plus-dropdown-menu-room: calc(var(--available-height) - 2 * var(--border-width-default));
+    --available-height: 100vh;
+    max-height: min(var(--dropdown-menu-max-height), var(--available-height));
+    max-width: min(var(--dropdown-menu-max-width), calc(100vw - 2 * var(--popup-gap-screen)));
     overflow: hidden;
     background-color: var(--ds-surface-overlay);
     color: var(--ds-text);
@@ -11431,7 +11528,7 @@
     display: none;
   }
   .plus-dropdown-menu .plus-menu-group {
-    max-height: var(--dropdown-menu-max-height);
+    max-height: min(var(--dropdown-menu-max-height), var(--plus-dropdown-menu-room));
   }
   .plus-dropdown-menu-loading {
     display: flex;
@@ -11749,23 +11846,34 @@
     .plus-container-card--image-end.plus-container-card--image-half > .plus-container-card-image {
       flex-basis: 50%;
     }
+    .plus-container-card--image-start.plus-container-card--image-half .plus-container-card-header--default,
+    .plus-container-card--image-end.plus-container-card--image-half .plus-container-card-header--default {
+      --_first-line: var(--card-title-font-lg);
+    }
     .plus-container-card--image-start.plus-container-card--image-half .plus-container-card-title,
     .plus-container-card--image-end.plus-container-card--image-half .plus-container-card-title {
-      font: var(--card-title-font-lg);
+      font: var(--_first-line);
       letter-spacing: var(--heading-md-tracking);
     }
     .plus-container-card--image-end > .plus-container-card-image {
       order: 1;
     }
   }
-  /* `_Card header`: the title block and the actions on one center line */
+  /* `_Card header`: the actions on the first line of a title that wraps */
   .plus-container-card-header {
     min-width: 0;
   }
   .plus-container-card-header--default {
+    --_first-line: var(--heading-xs);
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--card-inline-md);
+  }
+  .plus-container-card-header--default:has(> .plus-container-card-heading > .plus-container-card-description), .plus-container-card-header--default:has(> .plus-container-card-heading > .plus-container-card-title > *) {
+    align-items: center;
+  }
+  .plus-container-card-header--default:has(> .plus-container-card-heading > .plus-container-card-description) > .plus-container-card-actions::before, .plus-container-card-header--default:has(> .plus-container-card-heading > .plus-container-card-title > *) > .plus-container-card-actions::before {
+    content: none;
   }
   .plus-container-card-heading {
     display: flex;
@@ -11787,8 +11895,17 @@
     color: var(--card-text-subtle);
   }
   .plus-container-card-actions {
-    display: flex;
+    display: inline-flex;
     align-items: center;
+  }
+  .plus-container-card-actions::before {
+    content: " ";
+    white-space: pre;
+    width: 0;
+    margin-inline-end: calc(-1 * var(--card-inline-md));
+    font: var(--_first-line);
+  }
+  .plus-container-card-actions {
     flex-shrink: 0;
     gap: var(--card-inline-md);
   }
@@ -11816,6 +11933,11 @@
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: var(--card-inline-md);
+  }
+  .plus-container-card-footer > .plus-btn--link:first-child,
+  .plus-container-card-footer > .plus-btn--danger-link:first-child {
+    margin-inline-start: calc(-1 * (0px + var(--border-width-default)));
+    padding-inline-start: 0;
   }
   /**
    * Frame container (Components/Containers/Frame): the app frame, holding the Sidebar, the
@@ -11868,6 +11990,15 @@
     flex-direction: column;
     flex: 1 0 auto;
     min-width: 0;
+  }
+  [data-area-head] {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  [data-area-head=stays] {
+    opacity: 1 !important;
   }
   [data-area-view] {
     display: flex;
@@ -11923,8 +12054,10 @@
   }
   [data-slide-views] {
     position: relative;
-    overflow: hidden;
     min-width: 0;
+  }
+  [data-slide-views][data-view-phase=sliding] {
+    overflow: clip;
   }
   [data-view-role=previous] {
     position: absolute;
@@ -11999,7 +12132,7 @@
     bottom: 0;
     left: 0;
     z-index: var(--layer-frame-sidebar);
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     outline: var(--border-width-default) solid var(--ds-border-material);
     outline-offset: calc(-1 * var(--border-width-default));
     box-shadow: var(--ds-shadow-overlay);
@@ -12075,6 +12208,7 @@
   .plus-frame__surface:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(var(--focus-ring-width) * -1);
+    border-radius: 0;
   }
   .plus-frame__surface .plus-container-page {
     padding: 0;
@@ -12228,7 +12362,7 @@
     right: 0;
     bottom: 0;
     z-index: var(--layer-frame-panel-peek);
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     border-inline-start-color: var(--ds-border-material);
     box-shadow: var(--ds-shadow-overlay);
   }
@@ -12262,6 +12396,9 @@
   .plus-frame__splitter:focus-visible, .plus-frame__splitter[data-focus-visible] {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
+  }
+  .plus-frame__splitter[aria-disabled=true] {
+    cursor: default;
   }
   .plus-frame__sidebar-host {
     display: contents;
@@ -12297,6 +12434,15 @@
     flex-direction: column;
     flex: 1 0 auto;
     min-width: 0;
+  }
+  [data-area-head] {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  [data-area-head=stays] {
+    opacity: 1 !important;
   }
   [data-area-view] {
     display: flex;
@@ -12352,8 +12498,10 @@
   }
   [data-slide-views] {
     position: relative;
-    overflow: hidden;
     min-width: 0;
+  }
+  [data-slide-views][data-view-phase=sliding] {
+    overflow: clip;
   }
   [data-view-role=previous] {
     position: absolute;
@@ -12555,7 +12703,7 @@
     display: flex;
     flex-direction: column;
     max-width: 100%;
-    background-color: var(--ds-surface);
+    background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
     animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
@@ -13002,7 +13150,7 @@
     display: flex;
     flex-direction: row;
     align-items: stretch;
-    overflow: hidden;
+    overflow: auto hidden;
   }
   .plus-listbox-options.plus-cascader-column {
     flex: 1 0 auto;
@@ -13030,10 +13178,9 @@
   }
   /**
    * Checkbox — a 16px box (`.plus-form-checkbox`, a `role="checkbox"`
-   * button) and a mark span (`.plus-form-checkbox-indicator`) scaled in on
+   * button) and its check (`.plus-form-checkbox-indicator`), scaled in on
    * `[data-checked]`/`[data-indeterminate]`, in a 24 row with the label.
-   * `isInvalid` marks the unselected box only: a checked or mixed box keeps its
-   * Lagoon fill, so the red edge never competes with the mark.
+   * `choice-mark` draws both, in every state.
    */
   .plus-form-checkbox-wrapper {
     --plus-choice-indent: calc(var(--checkbox-control-size) + var(--inline-md));
@@ -13049,38 +13196,67 @@
     min-height: var(--control-sm);
   }
   .plus-form-checkbox {
-    print-color-adjust: exact;
-    appearance: none;
-    display: flex;
-    align-content: center;
-    justify-content: center;
-    width: var(--checkbox-control-size);
-    height: var(--checkbox-control-size);
-    min-width: var(--checkbox-control-size);
-    min-height: var(--checkbox-control-size);
-    padding: 0;
-    margin: 0;
-    border: var(--border-width-selected) solid var(--ds-border-input);
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
     border-radius: var(--radius-md);
     background-color: var(--ds-background-input);
-    cursor: pointer;
+    print-color-adjust: exact;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-    position: relative;
-    flex-shrink: 0;
-    box-sizing: border-box;
   }
-  .plus-form-checkbox[data-checked], .plus-form-checkbox[data-indeterminate] {
-    background-color: var(--ds-background-selected-bold);
+  :where(.plus-form-checkbox) .plus-form-checkbox-indicator {
+    position: absolute;
+    transform: scale(0);
+    inset: calc(-1 * var(--border-width-default));
+    background-color: var(--ds-icon-inverse);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.3l2.8 2.8 5.2-6.1'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  }
+  .plus-form-checkbox:is([data-checked], [data-indeterminate]) {
     border-color: var(--ds-border-selected);
+    background-color: var(--ds-background-selected-bold);
   }
-  .plus-form-checkbox:hover:not([data-disabled]):not([data-readonly]):not([data-checked]):not([data-indeterminate]) {
-    border-color: var(--ds-border-brand);
-    background-color: var(--ds-background-input-hovered);
+  .plus-form-checkbox:is([data-checked], [data-indeterminate]) .plus-form-checkbox-indicator {
+    transform: none;
+  }
+  .plus-form-checkbox[data-indeterminate] .plus-form-checkbox-indicator {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+  }
+  .plus-form-checkbox[data-disabled] {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-form-checkbox[data-disabled] .plus-form-checkbox-indicator {
+    background-color: var(--ds-icon-disabled);
+  }
+  @media (forced-colors: active) {
+    .plus-form-checkbox:is([data-checked], [data-indeterminate]) {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+    .plus-form-checkbox .plus-form-checkbox-indicator {
+      background-color: HighlightText;
+    }
+    .plus-form-checkbox[data-disabled] {
+      border-color: GrayText;
+      background-color: Canvas;
+    }
+    .plus-form-checkbox[data-disabled] .plus-form-checkbox-indicator {
+      background-color: GrayText;
+    }
+  }
+  .plus-form-checkbox {
+    padding: 0;
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
   }
   .plus-form-checkbox[data-disabled] {
     cursor: not-allowed;
-    border-color: var(--ds-border-disabled);
-    background-color: var(--ds-background-disabled);
     pointer-events: none;
     cursor: not-allowed;
   }
@@ -13092,22 +13268,29 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
-  .plus-form-checkbox[data-checked]:hover:not([data-disabled]):not([data-readonly]), .plus-form-checkbox[data-indeterminate]:hover:not([data-disabled]):not([data-readonly]) {
-    background-color: var(--ds-background-selected-bold-hovered);
-    border-color: var(--ds-background-selected-bold-hovered);
+  .plus-form-checkbox[data-readonly]:not([data-disabled]):not(:is([data-checked], [data-indeterminate])) {
+    background-color: var(--ds-background-neutral);
   }
-  .plus-form-checkbox[data-disabled][data-checked], .plus-form-checkbox[data-disabled][data-indeterminate] {
-    background-color: var(--ds-background-disabled);
-    border-color: var(--ds-border-disabled);
+  .plus-form-checkbox[aria-invalid=true]:not(:is([data-checked], [data-indeterminate])):not([data-disabled]) {
+    border-color: var(--ds-border-danger);
   }
-  .plus-form-checkbox[data-disabled][data-checked] .plus-form-checkbox-indicator, .plus-form-checkbox[data-disabled][data-indeterminate] .plus-form-checkbox-indicator {
-    background-color: var(--ds-icon-disabled);
+  @media not (forced-colors: active) {
+    .plus-form-checkbox:hover:not(:is([data-checked], [data-indeterminate])):not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-border-brand);
+      background-color: var(--ds-background-input-hovered);
+    }
+    .plus-form-checkbox[aria-invalid=true]:hover:not(:is([data-checked], [data-indeterminate])):not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-border-danger);
+    }
+    .plus-form-checkbox:is([data-checked], [data-indeterminate]):hover:not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-background-selected-bold-hovered);
+      background-color: var(--ds-background-selected-bold-hovered);
+    }
+  }
+  .plus-form-checkbox {
+    display: block;
   }
   .plus-form-checkbox-indicator {
-    position: absolute;
-    inset: 0;
-    background-color: var(--ds-icon-inverse);
-    transform: scale(0);
     transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
   }
   @media (prefers-reduced-motion: reduce) {
@@ -13122,16 +13305,6 @@
     .plus-form-checkbox[data-indeterminate] .plus-form-checkbox-indicator {
       opacity: 1;
     }
-  }
-  .plus-form-checkbox-indicator {
-    clip-path: polygon(26% 43%, 14% 57%, 49% 85%, 90% 26%, 75% 16%, 46% 59%);
-  }
-  .plus-form-checkbox[data-checked] .plus-form-checkbox-indicator {
-    transform: scale(1);
-  }
-  .plus-form-checkbox[data-indeterminate] .plus-form-checkbox-indicator {
-    clip-path: inset(calc(50% - var(--border-width-default)) 20% calc(50% - var(--border-width-default)) 20%);
-    transform: scale(1);
   }
   .plus-form-checkbox-label {
     font: var(--body-default);
@@ -13148,12 +13321,6 @@
   .plus-form-checkbox-wrapper .plus-field-caption {
     padding-left: var(--plus-choice-indent);
   }
-  .plus-form-checkbox-invalid .plus-form-checkbox[aria-invalid=true]:not([data-checked]):not([data-indeterminate]):not([data-disabled]) {
-    border-color: var(--ds-border-danger);
-  }
-  .plus-form-checkbox-invalid .plus-form-checkbox[aria-invalid=true]:not([data-checked]):not([data-indeterminate]):not([data-disabled]):hover, .plus-form-checkbox-invalid .plus-form-checkbox[aria-invalid=true]:not([data-checked]):not([data-indeterminate]):not([data-disabled])[data-hovered] {
-    border-color: var(--ds-border-danger);
-  }
   .plus-choice-readonly .plus-form-checkbox,
   .plus-choice-readonly .plus-form-checkbox-label {
     cursor: default;
@@ -13169,13 +13336,6 @@
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--radius-control-md);
     background-color: var(--ds-surface);
-  }
-  .plus-choice-card .plus-form-checkbox[data-checked],
-  .plus-choice-card .plus-form-checkbox[data-indeterminate] {
-    border-color: var(--ds-border-selected);
-  }
-  .plus-choice-card .plus-form-checkbox:focus-visible {
-    border-color: var(--ds-border-brand);
   }
   .plus-form-checkbox-wrapper.plus-choice-soft {
     padding: var(--pad-y-md) var(--pad-x-md);
@@ -13270,9 +13430,6 @@
       forced-color-adjust: none;
       color: Highlight;
     }
-  }
-  .plus-form-checkbox[data-readonly]:not([data-checked]):not([data-indeterminate]) {
-    background-color: var(--ds-background-neutral);
   }
   .plus-form-checkbox-wrapper.plus-choice-tile {
     width: var(--choice-tile-width);
@@ -13430,17 +13587,20 @@
   .plus-choice-grid-wrapper[data-size="12"] {
     --_choice-grid-label-font: var(--body-sm);
     --_choice-grid-label-tracking: var(--body-sm-tracking);
-    --_choice-grid-control-size: var(--choice-grid-control-size-10);
+    --plus-choice-mark-size: var(--choice-grid-control-size-10);
+    --plus-choice-mark-dot: var(--choice-grid-dot-size-10);
   }
   .plus-choice-grid-wrapper[data-size="14"] {
     --_choice-grid-label-font: var(--body-default);
     --_choice-grid-label-tracking: var(--body-default-tracking);
-    --_choice-grid-control-size: var(--choice-grid-control-size-12);
+    --plus-choice-mark-size: var(--choice-grid-control-size-12);
+    --plus-choice-mark-dot: var(--choice-grid-dot-size-12);
   }
   .plus-choice-grid-wrapper[data-size="16"] {
     --_choice-grid-label-font: var(--body-lg);
     --_choice-grid-label-tracking: var(--body-lg-tracking);
-    --_choice-grid-control-size: var(--choice-grid-control-size-12);
+    --plus-choice-mark-size: var(--choice-grid-control-size-12);
+    --plus-choice-mark-dot: var(--choice-grid-dot-size-12);
   }
   .plus-choice-grid-visually-hidden {
     position: absolute;
@@ -13501,13 +13661,6 @@
   .plus-choice-grid-control .plus-form-radio-row {
     justify-content: center;
   }
-  .plus-choice-grid-control .plus-form-checkbox,
-  .plus-choice-grid-control .plus-form-radio {
-    width: var(--_choice-grid-control-size, var(--checkbox-control-size));
-    height: var(--_choice-grid-control-size, var(--checkbox-control-size));
-    min-width: var(--_choice-grid-control-size, var(--checkbox-control-size));
-    min-height: var(--_choice-grid-control-size, var(--checkbox-control-size));
-  }
   .plus-choice-grid-disabled {
     cursor: default;
   }
@@ -13557,9 +13710,6 @@
     inline-size: clamp(var(--field-width-md), var(--anchor-width, 0px), var(--field-width-xl));
     min-width: 0;
     max-width: calc(100vw - 2 * var(--popup-gap-screen));
-    --available-height: 100vh;
-    max-height: var(--available-height);
-    overflow-y: auto;
   }
   .plus-color-picker__panel {
     container-type: inline-size;
@@ -13785,7 +13935,7 @@
   .plus-listbox.plus-date-range-popup {
     width: max-content;
     min-width: 0;
-    max-width: none;
+    max-width: calc(100vw - 2 * var(--popup-gap-screen));
     padding: 0;
   }
   .plus-date-range-popup__layout {
@@ -13824,8 +13974,9 @@
   }
   /**
    * Date and Time Picker — only what is its own. The date and time halves are
-   * the real DatePicker and TimePicker; this file lays out the wrapper, the
-   * group label, the section labels and the time-zone caption around them.
+   * the real DatePicker and TimePicker, and every label is the shared
+   * FieldLabel; this file lays out the wrapper, the sections and the time-zone
+   * caption around them.
    */
   .plus-datetime-wrapper {
     display: flex;
@@ -13833,31 +13984,11 @@
     width: 100%;
     gap: var(--stack-md);
   }
-  .plus-datetime-label {
-    margin-bottom: 0;
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-  }
-  /* `showLabel={false}` hides the label, it does not delete it (#225, after #213).
-     Absolute positioning takes it out of flow, so `.plus-datetime-wrapper`'s flex
-     gap does not count it and the field lays out exactly as it did when the label
-     was not rendered at all. */
-  .plus-datetime-label-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
   /* ============================================
      SECTIONS
      ============================================ */
-  /* The Date and Time sections sit further apart than the gap inside either one. */
+  /* Each section is spaced as a field is: its label, box and caption sit `--stack-sm`
+     apart. The Date and Time sections sit further apart than that. */
   .plus-datetime-sections {
     display: flex;
     flex-direction: column;
@@ -13866,22 +13997,8 @@
   .plus-datetime-section {
     display: flex;
     flex-direction: column;
-    gap: var(--stack-md);
+    gap: var(--stack-sm);
     width: 100%;
-  }
-  .plus-datetime-section-label {
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    font-weight: var(--type-weight-medium);
-    margin-bottom: var(--stack-sm);
-  }
-  /* ============================================
-     DISABLED
-     ============================================ */
-  .plus-datetime-wrapper:has(.plus-datetime-date-field .plus-date-picker__input:disabled) .plus-datetime-label,
-  .plus-datetime-wrapper:has(.plus-datetime-time-field .plus-field__control:disabled) .plus-datetime-label {
-    color: var(--ds-text-subtle);
   }
   /* Time zone caption — Figma `_Form Caption` under the time: the viewer's zone,
      and the other person's time when theirs differs. */
@@ -13898,11 +14015,18 @@
     margin: 0;
     padding: 0;
     border: 0;
+    --_fieldset-text: var(--ds-text);
+  }
+  .plus-fieldset:disabled, .plus-fieldset:has(:is(input, select, textarea):disabled, [role=textbox][aria-disabled=true]):not(:has(:enabled:not(fieldset, .plus-field-info, [aria-disabled=true]), [role=textbox]:not([aria-disabled=true]))) {
+    --_fieldset-text: var(--ds-text-disabled);
+  }
+  .plus-fieldset:disabled > .plus-fieldset-legend .plus-field-marker, .plus-fieldset:has(:is(input, select, textarea):disabled, [role=textbox][aria-disabled=true]):not(:has(:enabled:not(fieldset, .plus-field-info, [aria-disabled=true]), [role=textbox]:not([aria-disabled=true]))) > .plus-fieldset-legend .plus-field-marker {
+    color: inherit;
   }
   .plus-fieldset-legend {
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
-    color: var(--ds-text);
+    color: var(--_fieldset-text);
     margin: 0;
     padding: 0;
   }
@@ -14134,14 +14258,8 @@
     background-color: var(--ds-background-neutral);
     cursor: default;
   }
-  .plus-file-upload-label {
-    margin-bottom: 0;
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-  }
-  .plus-file-upload-label-disabled {
-    color: var(--ds-text-subtle);
+  .plus-file-upload-container.plus-file-upload-readonly.plus-file-upload-focused:not([data-drag-reject]) {
+    box-shadow: none;
   }
   .plus-file-upload-description {
     margin: 0;
@@ -14196,32 +14314,6 @@
     flex-direction: column;
     width: 100%;
   }
-  .plus-file-upload-validation {
-    display: flex;
-    align-items: center;
-    gap: var(--stack-sm);
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-  }
-  .plus-file-upload-validation i {
-    font-size: var(--icon-sm);
-    flex-shrink: 0;
-  }
-  .plus-file-upload-validation-invalid {
-    color: var(--ds-text-danger);
-  }
-  .plus-file-upload-validation-invalid i {
-    color: var(--ds-icon-danger);
-  }
-  .plus-file-upload-validation-valid {
-    color: var(--ds-text-success);
-  }
-  .plus-file-upload-validation-valid i {
-    color: var(--ds-icon-success);
-  }
-  .plus-file-upload-validation-message {
-    flex: 1;
-  }
   /*
    * Filter menu: filter categories in a Popup, with compact Clear and Apply at
    * the end of the bottom row. The Popup draws the surface, the column-step width and
@@ -14236,23 +14328,24 @@
    *         │     └── .plus-filter-menu__category (Fieldset of Checkboxes)
    *         └── .plus-filter-menu__footer (Clear · Apply, compact, at the end)
    */
-  .plus-popup.plus-filter-menu {
-    overflow: hidden;
-  }
   .plus-popup.plus-filter-menu .plus-popup-body {
     display: flex;
     flex-direction: column;
     gap: var(--popup-pad);
+    min-height: 0;
+    min-height: calc-size(min-content, min(size, calc(2 * var(--control-md) + var(--popup-pad) + var(--control-sm))));
   }
   .plus-filter-menu__categories {
     display: grid;
     gap: var(--stack-lg) var(--inline-lg);
     max-height: var(--dropdown-menu-max-height);
     overflow-y: auto;
+    min-height: 0;
+    min-height: calc-size(min-content, min(size, calc(2 * var(--control-md))));
   }
   .plus-popup.plus-popup--3-col.plus-filter-menu--side-by-side {
     min-width: calc(var(--plus-overlay-span) * var(--plus-overlay-column) + (var(--plus-overlay-span) - 1) * var(--grid-gutter) + 2 * var(--popup-pad));
-    max-width: calc(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad));
+    max-width: min(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad), calc(100vw - 2 * var(--popup-gap-screen)));
     width: max-content;
   }
   .plus-filter-menu--side-by-side .plus-filter-menu__categories {
@@ -14266,6 +14359,7 @@
     letter-spacing: var(--heading-xs-tracking);
   }
   .plus-filter-menu__footer {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -14474,6 +14568,20 @@
    */
   .plus-popup.plus-popup-select {
     padding: var(--dropdown-menu-pad);
+    overscroll-behavior: contain;
+  }
+  .plus-popup.plus-popup-select .plus-listbox-body,
+  .plus-popup.plus-popup-select .plus-listbox-options {
+    overscroll-behavior: auto;
+  }
+  .plus-popup.plus-popup-select .plus-popup-body,
+  .plus-popup.plus-popup-select .plus-popup-body > * {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .plus-popup.plus-popup-select .plus-popup-select__list {
+    border-radius: calc(var(--popup-radius) - var(--dropdown-menu-pad));
   }
   .plus-popup.plus-popup-select .plus-listbox-header {
     padding-bottom: var(--dropdown-menu-pad);
@@ -14500,8 +14608,8 @@
   }
   /**
    * Radio — a round control (`.plus-form-radio`, a `role="radio"` button)
-   * and a dot span (`.plus-form-radio-indicator`) scaled in on `[data-checked]`,
-   * in a 24 row with the label. `isInvalid` marks the unselected radio only.
+   * and its dot (`.plus-form-radio-indicator`), scaled in on `[data-checked]`,
+   * in a 24 row with the label. `choice-mark` draws both, in every state.
    */
   .plus-form-radio-alone {
     display: contents;
@@ -14520,36 +14628,67 @@
     min-height: var(--control-sm);
   }
   .plus-form-radio {
-    print-color-adjust: exact;
-    appearance: none;
-    display: inline-block;
-    width: var(--radio-control-size);
-    height: var(--radio-control-size);
-    min-width: var(--radio-control-size);
-    min-height: var(--radio-control-size);
-    padding: 0;
-    margin: 0;
-    border: var(--border-width-selected) solid var(--ds-border-input);
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: var(--plus-choice-mark-size, var(--radio-control-size));
+    height: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-width: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-height: var(--plus-choice-mark-size, var(--radio-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
     border-radius: var(--radius-full);
     background-color: var(--ds-background-input);
-    cursor: pointer;
+    print-color-adjust: exact;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-    position: relative;
-    flex-shrink: 0;
-    box-sizing: border-box;
+  }
+  :where(.plus-form-radio) .plus-form-radio-indicator {
+    position: absolute;
+    transform: scale(0);
+    inset: 0;
+    margin: auto;
+    width: var(--plus-choice-mark-dot, var(--radio-dot-size));
+    height: var(--plus-choice-mark-dot, var(--radio-dot-size));
+    border-radius: var(--radius-full);
+    background-color: var(--ds-background-selected-bold);
   }
   .plus-form-radio[data-checked] {
-    background-color: var(--ds-background-selected-bold);
     border-color: var(--ds-border-selected);
+    background-color: transparent;
   }
-  .plus-form-radio:hover:not([data-disabled]):not([data-readonly]):not([data-checked]) {
-    border-color: var(--ds-border-brand);
-    background-color: var(--ds-background-input-hovered);
+  .plus-form-radio[data-checked] .plus-form-radio-indicator {
+    transform: none;
+  }
+  .plus-form-radio[data-disabled] {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-form-radio[data-disabled] .plus-form-radio-indicator {
+    background-color: var(--ds-icon-disabled);
+  }
+  @media (forced-colors: active) {
+    .plus-form-radio[data-checked] {
+      border-color: Highlight;
+      background-color: Canvas;
+    }
+    .plus-form-radio .plus-form-radio-indicator {
+      background-color: Highlight;
+    }
+    .plus-form-radio[data-disabled] {
+      border-color: GrayText;
+      background-color: Canvas;
+    }
+    .plus-form-radio[data-disabled] .plus-form-radio-indicator {
+      background-color: GrayText;
+    }
+  }
+  .plus-form-radio {
+    padding: 0;
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
   }
   .plus-form-radio[data-disabled] {
     cursor: not-allowed;
-    border-color: var(--ds-border-disabled);
-    background-color: var(--ds-background-disabled);
     pointer-events: none;
     cursor: not-allowed;
   }
@@ -14561,29 +14700,31 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
-  .plus-form-radio:focus-visible {
-    border-color: var(--ds-border-brand);
+  .plus-form-radio[data-readonly]:not([data-disabled]) {
+    background-color: var(--ds-background-neutral);
   }
-  .plus-form-radio[data-checked]:hover:not([data-disabled]):not([data-readonly]) {
-    background-color: var(--ds-background-selected-bold-hovered);
-    border-color: var(--ds-background-selected-bold-hovered);
+  .plus-form-radio[aria-invalid=true]:not([data-checked]):not([data-disabled]) {
+    border-color: var(--ds-border-danger);
   }
-  .plus-form-radio[data-disabled][data-checked] {
-    background-color: var(--ds-background-disabled);
-    border-color: var(--ds-border-disabled);
+  @media not (forced-colors: active) {
+    .plus-form-radio:hover:not([data-checked]):not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-border-brand);
+      background-color: var(--ds-background-input-hovered);
+    }
+    .plus-form-radio[aria-invalid=true]:hover:not([data-checked]):not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-border-danger);
+    }
+    .plus-form-radio[data-checked]:hover:not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-background-selected-bold-hovered);
+    }
+    .plus-form-radio[data-checked]:hover:not([data-disabled]):not([data-readonly]) .plus-form-radio-indicator {
+      background-color: var(--ds-background-selected-bold-hovered);
+    }
   }
-  .plus-form-radio[data-disabled][data-checked] .plus-form-radio-indicator {
-    background-color: var(--ds-icon-disabled);
+  .plus-form-radio {
+    display: block;
   }
   .plus-form-radio-indicator {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 42%;
-    height: 42%;
-    border-radius: var(--radius-full);
-    background-color: var(--ds-icon-inverse);
-    transform: scale(0);
     transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
   }
   @media (prefers-reduced-motion: reduce) {
@@ -14595,9 +14736,6 @@
     .plus-form-radio[data-checked] .plus-form-radio-indicator {
       opacity: 1;
     }
-  }
-  .plus-form-radio[data-checked] .plus-form-radio-indicator {
-    transform: scale(1);
   }
   .plus-form-radio-label {
     font: var(--body-default);
@@ -14614,9 +14752,6 @@
   .plus-form-radio-wrapper .plus-field-caption {
     padding-left: var(--plus-choice-indent);
   }
-  .plus-form-radio-invalid .plus-form-radio[aria-invalid=true]:not([data-checked]):not([data-disabled]) {
-    border-color: var(--ds-border-danger);
-  }
   .plus-choice-readonly .plus-form-radio,
   .plus-choice-readonly .plus-form-radio-label {
     cursor: default;
@@ -14626,12 +14761,6 @@
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--radius-control-md);
     background-color: var(--ds-surface);
-  }
-  .plus-choice-card .plus-form-radio[data-checked] {
-    border-color: var(--ds-border-selected);
-  }
-  .plus-choice-card .plus-form-radio:focus-visible {
-    border-color: var(--ds-border-brand);
   }
   .plus-form-radio-wrapper.plus-choice-soft {
     padding: var(--pad-y-md) var(--pad-x-md);
@@ -14726,9 +14855,6 @@
       forced-color-adjust: none;
       color: Highlight;
     }
-  }
-  .plus-form-radio[data-readonly]:not([data-checked]) {
-    background-color: var(--ds-background-neutral);
   }
   .plus-form-radio-wrapper.plus-choice-tile {
     width: var(--choice-tile-width);
@@ -14852,7 +14978,7 @@
   .plus-radio-group-scale-end {
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
-    color: var(--ds-text);
+    color: var(--_fieldset-text);
   }
   .plus-radio-group-item {
     display: flex;
@@ -14899,16 +15025,8 @@
   .plus-form-range-row {
     display: flex;
     flex-direction: column;
+    gap: var(--stack-sm);
     width: 100%;
-  }
-  .plus-form-range-label {
-    margin-bottom: var(--stack-sm);
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-  }
-  .plus-field-stack--disabled .plus-form-range-label {
-    color: var(--ds-text-disabled);
   }
   .plus-form-range {
     width: 100%;
@@ -14991,10 +15109,8 @@
     width: 100%;
     gap: var(--stack-md);
   }
-  .plus-rating-label {
+  .plus-rating-wrapper > .plus-rating-label {
     margin-bottom: var(--stack-sm);
-    color: var(--ds-text);
-    font-weight: var(--type-weight-regular);
   }
   .plus-rating-container {
     display: flex;
@@ -15008,8 +15124,8 @@
     gap: var(--stack-sm);
   }
   .plus-rating-comments-label {
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
     color: var(--ds-text);
     text-align: left;
   }
@@ -15086,6 +15202,10 @@
   .plus-rating-item-disabled i {
     color: var(--ds-icon-disabled);
   }
+  .plus-rating-disabled .plus-rating-comments-label,
+  .plus-rating-disabled .plus-rating-item-label {
+    color: var(--ds-text-disabled);
+  }
   .plus-rating-disabled .plus-rating-item {
     background-color: var(--ds-background-disabled);
     cursor: not-allowed;
@@ -15109,7 +15229,7 @@
    * every command.
    *
    * FOCUS. The writing area is the control; the ring wraps the whole box, as
-   * a Field's does. Toolbar buttons draw their own.
+   * a Field's does. Toolbar buttons draw their own, on the button's edge.
    */
   .plus-rich-text-editor {
     --rte-content-pad-x: var(--pad-x-md);
@@ -15127,12 +15247,6 @@
   }
   .plus-rich-text-editor.plus-rich-text-editor--full {
     max-width: none;
-  }
-  /* The field's label: Body/default 14/20, above the box. */
-  .plus-rich-text-editor-label {
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    color: var(--ds-text);
   }
   .plus-rich-text-editor-box {
     display: flex;
@@ -15155,6 +15269,10 @@
     gap: var(--stack-lg);
     padding: var(--pad-x-xs);
     border-bottom: var(--border-width-default) solid var(--ds-border);
+  }
+  .plus-rich-text-editor-toolbar .plus-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
   }
   .plus-rich-text-editor-biu-cluster,
   .plus-rich-text-editor-ghost-tools,
@@ -15195,9 +15313,6 @@
   .plus-rich-text-editor-disabled .plus-rich-text-editor-box {
     border-color: var(--ds-border-disabled);
     background-color: var(--ds-background-disabled);
-  }
-  .plus-rich-text-editor-disabled .plus-rich-text-editor-label {
-    color: var(--ds-text-disabled);
   }
   .plus-rich-text-editor-readonly .plus-rich-text-editor-content,
   .plus-rich-text-editor-disabled .plus-rich-text-editor-content {
@@ -15639,26 +15754,6 @@
   .plus-select-all:hover, .plus-select-all.is-highlighted {
     background-image: linear-gradient(var(--ds-background-neutral-subtle-hovered), var(--ds-background-neutral-subtle-hovered));
   }
-  .plus-select-all-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--select-check-size);
-    height: var(--select-check-size);
-    border: var(--border-width-default) solid var(--ds-border-input);
-    background-color: var(--ds-background-input);
-    border-radius: var(--radius-md);
-    font-size: var(--icon-sm);
-  }
-  .plus-select-all-mark :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
-    scale: var(--plus-icon-fit, none);
-    letter-spacing: 0;
-  }
-  .plus-select-all-mark.is-checked {
-    border-color: var(--ds-border-selected);
-    background-color: var(--ds-background-selected-bold);
-    color: var(--ds-icon-inverse);
-  }
   .plus-select-hint {
     display: block;
     padding: var(--pad-x-xs) var(--pad-x-md);
@@ -15674,13 +15769,6 @@
   }
   .plus-select-truncate .plus-field__content {
     overflow: hidden;
-  }
-  @media (forced-colors: active) {
-    .plus-select-all-mark.is-checked {
-      forced-color-adjust: none;
-      background-color: Highlight;
-      color: HighlightText;
-    }
   }
   /**
    * The five-slot item-row anatomy (`__start`, `__body`, `__label`,
@@ -15753,18 +15841,6 @@
     color: var(--ds-text-subtle);
     margin: 0;
   }
-  .plus-setting-row__error {
-    display: flex;
-    align-items: center;
-    gap: var(--stack-sm);
-    font: var(--body-sm);
-    letter-spacing: var(--body-sm-tracking);
-    color: var(--ds-text-danger);
-  }
-  .plus-setting-row__error i {
-    flex-shrink: 0;
-    font-size: var(--icon-sm);
-  }
   .plus-setting-row__end {
     display: inline-flex;
     align-items: center;
@@ -15798,7 +15874,7 @@
     }
   }
   /**
-   * Switch — a track and a thumb, in a 24 row with the label. Built on
+   * Switch — a track and a thumb, in a 24 row with the label, on its first line. Built on
    * ui-sdk's Switch: the track is the `role="switch"` button (`.plus-switch`), and
    * the thumb is its own span (`.plus-switch-thumb`), not a pseudo-element.
    * 16: track 32×16, thumb 12. 20: track 40×20, thumb 16. Pad 2 on both.
@@ -15812,14 +15888,15 @@
     --_switch-pad: var(--toggle-pad);
     --_switch-thumb: calc(var(--_switch-track-h) - 2 * var(--_switch-pad));
     display: flex;
+    align-items: baseline;
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
-    align-items: center;
     width: 100%;
     gap: var(--stack-md);
   }
   .plus-switch-wrapper.plus-switch-row {
     min-height: var(--control-sm);
+    padding-block: calc((var(--control-sm) - 1lh) / 2);
   }
   .plus-switch-20 {
     --_switch-track-h: var(--toggle-track-height-20);
@@ -15839,7 +15916,17 @@
     cursor: pointer;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+  }
+  .plus-switch::before {
+    content: " ";
+    white-space: pre;
+    width: 0;
+    margin-inline-end: calc(-1 * 0px);
+    font: var(--body-default);
+  }
+  .plus-switch {
     box-sizing: border-box;
     background-color: var(--ds-background-neutral-bold);
   }
@@ -15912,6 +15999,17 @@
   .plus-choice-readonly .plus-switch,
   .plus-choice-readonly .plus-switch-label {
     cursor: default;
+  }
+  .plus-switch-spinner {
+    display: inline-flex;
+    align-items: center;
+  }
+  .plus-switch-spinner::before {
+    content: " ";
+    white-space: pre;
+    width: 0;
+    margin-inline-end: calc(-1 * 0px);
+    font: var(--body-default);
   }
   .plus-switch-spinner {
     flex-shrink: 0;
@@ -16005,8 +16103,12 @@
    * Delete and the ten colors fit without the list's scroll.
    */
   .plus-listbox.plus-tag-input__menu {
-    --plus-listbox-max-height: none;
+    --plus-listbox-max-height: 100vh;
     width: var(--option-menu-width);
+  }
+  .plus-listbox.plus-tag-input__menu .plus-listbox-body,
+  .plus-listbox.plus-tag-input__menu .plus-listbox-options {
+    overscroll-behavior: auto;
   }
   .plus-listbox.plus-tag-input__menu .plus-listbox-options {
     padding: var(--dropdown-menu-pad);
@@ -16085,12 +16187,13 @@
    *
    * It sits in the _Listbox surface (`.plus-listbox`), which draws the panel.
    * A calendar is a month grid of at most six weeks, so its popup lifts the
-   * listbox's height limits rather than scrolling, and hugs the grid's width.
+   * listbox's 320 limit and hugs the grid's width. With less room than the
+   * month needs, it scrolls.
    */
   .plus-date-popup.plus-listbox {
-    min-height: 0;
-    max-height: none;
-    overflow: visible;
+    overflow: auto;
+    --available-height: 100vh;
+    max-height: var(--available-height);
   }
   .plus-calendar {
     --plus-calendar-day: var(--calendar-day-md);
@@ -16185,7 +16288,6 @@
   }
   .plus-calendar [data-slide-views] {
     display: grid;
-    overflow: clip;
     overflow-clip-margin: var(--stack-sm);
   }
   .plus-calendar [data-slide-views] > [data-view-role=previous],
@@ -16292,7 +16394,8 @@
     /*
      * Popup/max-height-menu 320: nine rows and the cut tenth that says the
      * list scrolls. There is no floor: a short list is as tall as its rows, so
-     * two options leave no empty band under them.
+     * two options leave no empty band under them. With less room than that
+     * beside its field it is as tall as the room (`popup-fit`).
      */
     --plus-listbox-max-height: var(--dropdown-menu-max-height);
     /*
@@ -16307,8 +16410,9 @@
     flex-direction: column;
     box-sizing: border-box;
     width: 100%;
-    max-height: var(--plus-listbox-max-height);
-    overflow: hidden;
+    overflow: hidden auto;
+    --available-height: 100vh;
+    max-height: min(var(--plus-listbox-max-height), var(--available-height));
     background-color: var(--ds-surface-overlay);
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
@@ -16322,7 +16426,7 @@
     padding: 0;
     color: var(--ds-text);
     position: fixed;
-    min-width: var(--anchor-width, 0);
+    min-width: min(var(--anchor-width, 0px), var(--plus-listbox-viewport-width));
     width: max-content;
     width: calc-size(max-content, round(up, size, 1px));
     max-width: min(var(--plus-listbox-max-width), var(--plus-listbox-viewport-width));
@@ -16363,9 +16467,10 @@
   .plus-listbox-body {
     position: relative;
     flex: 1;
-    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    min-height: 0;
+    min-height: calc-size(min-content, min(size, var(--control-md)));
   }
   /* The list scrolls inside its body, and a message above it stays in view. */
   .plus-listbox-body--list {
@@ -16534,6 +16639,7 @@
     --avatar-font: var(--heading-xxs);
     --avatar-tracking: var(--heading-xxs-tracking);
     --avatar-glyph: var(--icon-sm);
+    --avatar-drop: 0.026em;
   }
   .plus-avatar--24,
   .plus-avatar-group--24 {
@@ -16541,6 +16647,7 @@
     --avatar-font: var(--heading-xxs);
     --avatar-tracking: var(--heading-xxs-tracking);
     --avatar-glyph: var(--icon-md);
+    --avatar-drop: 0.026em;
   }
   .plus-avatar--32,
   .plus-avatar-group--32 {
@@ -16548,6 +16655,7 @@
     --avatar-font: var(--heading-xs);
     --avatar-tracking: var(--heading-xs-tracking);
     --avatar-glyph: var(--icon-md);
+    --avatar-drop: 0;
   }
   .plus-avatar--40,
   .plus-avatar-group--40 {
@@ -16555,20 +16663,27 @@
     --avatar-font: var(--heading-sm);
     --avatar-tracking: var(--heading-sm-tracking);
     --avatar-glyph: var(--icon-lg);
+    --avatar-drop: 0.046em;
   }
   .plus-avatar--96,
   .plus-avatar-group--96 {
     --avatar-size: var(--avatar-size-96);
     --avatar-font: var(--heading-xxl);
     --avatar-tracking: var(--heading-xxl-tracking);
-    --avatar-glyph: var(--icon-lg);
+    --avatar-glyph: var(--image-xl);
+    --avatar-drop: 0.011em;
   }
   .plus-avatar--128,
   .plus-avatar-group--128 {
     --avatar-size: var(--avatar-size-128);
     --avatar-font: var(--heading-xxl);
     --avatar-tracking: var(--heading-xxl-tracking);
-    --avatar-glyph: var(--icon-lg);
+    --avatar-glyph: calc(var(--avatar-size-128) / 2);
+    --avatar-drop: 0.03em;
+  }
+  .plus-avatar--128 {
+    font-size: calc(var(--avatar-size-128) / 3);
+    line-height: 1.125;
   }
   .plus-avatar--blue {
     background-color: var(--ds-background-accent-blue-subtler);
@@ -16607,7 +16722,9 @@
   }
   .plus-avatar__initials {
     max-inline-size: 100%;
+    margin-inline-end: calc(-1 * var(--avatar-tracking, var(--heading-xs-tracking)));
     overflow: hidden;
+    translate: 0 var(--avatar-drop, 0);
   }
   .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
@@ -16625,6 +16742,9 @@
   }
   .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
     translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
   }
   .plus-avatar .plus-avatar__icon > * {
     font-size: var(--avatar-glyph);
@@ -16672,7 +16792,7 @@
     cursor: pointer;
   }
   button.plus-avatar--overflow:hover, button.plus-avatar--overflow[data-hovered] {
-    background-color: var(--ds-background-accent-gray-subtle);
+    background-image: linear-gradient(var(--ds-interaction-hovered), var(--ds-interaction-hovered));
   }
   button.plus-avatar--overflow:focus {
     outline: none;
@@ -16684,16 +16804,22 @@
   }
   /* ------------------------------------------------------------------ group */
   .plus-avatar-group {
+    --avatar-overlap: calc(var(--avatar-size, var(--image-md)) / 8);
+    --avatar-ring: calc(var(--border-width-default) * 2);
     display: inline-flex;
     align-items: center;
-    padding-inline-start: calc(var(--avatar-size, var(--image-md)) / 4);
+    padding-inline-start: var(--avatar-overlap);
   }
   .plus-avatar-group__item {
     display: inline-flex;
-    margin-inline-start: calc(var(--avatar-size, var(--image-md)) / -4);
+    margin-inline-start: calc(-1 * var(--avatar-overlap));
+  }
+  .plus-avatar-group__item:not(:last-child) .plus-avatar__initials {
+    position: relative;
+    inset-inline-end: var(--avatar-ring);
   }
   .plus-avatar-group .plus-avatar {
-    box-shadow: 0 0 0 calc(var(--border-width-default) * 2) var(--ds-surface);
+    box-shadow: 0 0 0 var(--avatar-ring) var(--ds-surface);
   }
   .plus-icon--size-12 {
     display: inline-flex;
@@ -16857,6 +16983,7 @@
   .plus-image-cropper__selection {
     box-sizing: border-box;
     border: var(--border-width-selected) solid var(--ds-icon-inverse);
+    border-radius: 0;
   }
   .plus-image-cropper__selection[data-shape=circle] {
     border-radius: var(--radius-full);
@@ -16924,6 +17051,7 @@
   .plus-image-cropper__handle[data-disabled] {
     cursor: not-allowed;
     border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
   }
   .plus-image-cropper__status {
     position: absolute;
@@ -17562,6 +17690,9 @@
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
     width: var(--spotlight-width);
     max-width: calc(100vw - var(--spotlight-screen-pad) * 2);
+    overflow: auto;
+    --available-height: 100vh;
+    max-height: var(--available-height);
     background: var(--ds-background-brand-bold);
     color: var(--ds-text-inverse);
     border-radius: var(--popup-radius);
@@ -17668,7 +17799,7 @@
     display: flex;
     flex-direction: column;
     --modal-body-ring-room: 0px;
-    overflow: hidden;
+    overflow: hidden auto;
   }
   .plus-modal-blanket > .plus-modal.plus-command-menu {
     margin-block: 0 auto;
@@ -17688,11 +17819,19 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    min-height: 0;
     max-height: var(--dropdown-menu-max-height);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--dropdown-menu-pad);
+    --plus-scrollbar-ring-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-command-menu__list:last-child:focus-visible {
+    border-end-start-radius: var(--modal-radius);
+    border-end-end-radius: var(--modal-radius);
+  }
+  .plus-command-menu__list {
+    min-height: 0;
+    min-height: calc-size(min-content, min(size, var(--control-md)));
   }
   .plus-command-menu__list:empty {
     padding: 0;
@@ -18251,6 +18390,17 @@
     width: 100%;
     border-radius: var(--frame-sidebar-row-radius);
   }
+  .plus-container-sidebar__back:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-container-sidebar__back:focus-visible, .plus-container-sidebar__back[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-container-sidebar__back:focus-visible, .plus-container-sidebar__back[data-focus-visible] {
+    outline-width: var(--focus-ring-width);
+  }
   .plus-container-sidebar__back .plus-btn-visual--before {
     position: absolute;
     inset-inline-start: calc(2 * var(--pad-x-xs) - var(--border-width-default));
@@ -18279,6 +18429,17 @@
     width: 100%;
     justify-content: space-between;
     border-radius: var(--frame-sidebar-row-radius);
+  }
+  .plus-container-sidebar__switcher-trigger:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-container-sidebar__switcher-trigger:focus-visible, .plus-container-sidebar__switcher-trigger[data-focus-visible] {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .plus-container-sidebar__switcher-trigger:focus-visible, .plus-container-sidebar__switcher-trigger[data-focus-visible] {
+    outline-width: var(--focus-ring-width);
   }
   .plus-container-sidebar__row.plus-container-sidebar__row--text {
     padding-inline-start: calc(2 * var(--pad-x-xs));
@@ -18552,7 +18713,7 @@
     content: "";
     position: absolute;
     top: calc(-1 * (calc((var(--control-md) - var(--icon-lg)) / 2) + var(--frame-sidebar-row-gap)));
-    bottom: calc(-1 * (calc((var(--control-md) - var(--icon-lg)) / 2) + var(--frame-sidebar-row-gap)));
+    bottom: calc(-1 * calc((var(--control-md) - var(--icon-lg)) / 2));
     inset-inline-start: calc(var(--icon-lg) / 2 - var(--border-width-default) / 2);
     width: var(--border-width-default);
     background-color: var(--ds-border);
@@ -19387,7 +19548,7 @@
   .plus-change-tag--neutral {
     --plus-change-tag-fill: var(--ds-background-neutral);
     --plus-change-tag-ink: var(--ds-text);
-    --plus-change-tag-edge: var(--ds-background-neutral-pressed);
+    --plus-change-tag-edge: var(--ds-background-neutral-hovered);
   }
   .plus-change-tag--success {
     --plus-change-tag-fill: var(--ds-background-success);
@@ -19418,24 +19579,20 @@
   /*
    * Competency tag — a thin wrapper on Tag: 20 tall by default, and 32 when
    * `spacing="spacious"`, matching StatusTag and DateTag (`_label-heights.scss`).
-   * `elemBefore` carries no size of its own (Tag leaves that to the caller), and
-   * a competency area's icon reads at the same size as the label it sits beside:
-   * `--icon-sm` (12) at default, `--icon-md` (16) when spacious.
+   * Tag draws the icon, 12 in a 16 square. When spacious it is 16 and fills that
+   * square, so the padding and gap go back to being the space around it.
    */
-  .plus-competency-tag__icon {
-    font-size: var(--icon-sm);
-    line-height: 1;
-  }
   .plus-tag.plus-competency-tag--spacious {
     --plus-tag-height: var(--control-md);
+    --plus-tag-icon-size: var(--icon-md);
     padding: 0 var(--pad-x-md);
     gap: var(--tag-gap);
     border-radius: var(--radius-control-md);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
   }
-  .plus-tag.plus-competency-tag--spacious .plus-competency-tag__icon {
-    font-size: var(--icon-md);
+  .plus-tag.plus-competency-tag--spacious .plus-tag__elem-before {
+    margin-inline: 0;
   }
   .plus-tag.plus-competency-tag--spacious .plus-tag__link {
     gap: var(--tag-gap);
@@ -19677,9 +19834,49 @@
     flex: none;
     height: var(--plus-date-tag-icon-box);
   }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    scale: var(--plus-icon-fit, none);
+    letter-spacing: 0;
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--icon-sm) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
+  }
   .plus-date-tag__visual > i {
     font-size: var(--icon-sm);
     line-height: 1;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    scale: var(--plus-icon-fit, none);
+    letter-spacing: 0;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--icon-md) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
   }
   .plus-date-tag--spacious .plus-date-tag__visual > i {
     font-size: var(--icon-md);
@@ -19782,7 +19979,7 @@
   .plus-date-tag--menu[aria-expanded=true] {
     background-color: var(--ds-background-neutral-subtle-pressed);
   }
-  .plus-date-tag--menu:disabled:not(.plus-date-tag--loading), .plus-date-tag--menu[aria-disabled=true] {
+  .plus-date-tag--menu:is(:disabled, [aria-disabled=true]):not(.plus-date-tag--loading) {
     color: var(--ds-text-disabled);
     --plus-date-tag-edge: var(--ds-border-disabled);
     pointer-events: none;
@@ -19924,20 +20121,22 @@
     white-space: nowrap;
   }
   /*
-   * The color map: [fill, text, inside border] per appearance.
+   * The color map: [fill, text, inside border, hovered, pressed text, pressed] per appearance.
    *
    * fill    the appearance's tinted background token.
    * text    the appearance's (Text) color.
-   * border  the appearance's pressed background token.
-   * pressed the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
+   * border  the appearance's pressed background token. Gray's is its hovered one: its steps are see-through, so on its own fill the pressed one is the darkest edge of all.
+   * pressed text the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
    * hovered the appearance's hovered background token, for a tag with a `menu`.
+   * pressed the appearance's pressed background token, for a tag with a `menu`.
    * Info is Tertiary and discovery is the curriculum palette's purple, the same
    * mapping Count tag and Tag use.
    */
   .plus-status--neutral {
-    --plus-status-edge: var(--ds-background-neutral-pressed);
+    --plus-status-edge: var(--ds-background-neutral-hovered);
     --plus-status-hovered: var(--ds-background-neutral-hovered);
     --plus-status-pressed-text: var(--ds-text);
+    --plus-status-pressed: var(--ds-background-neutral-pressed);
     background-color: var(--ds-background-neutral);
     color: var(--ds-text);
   }
@@ -19945,6 +20144,7 @@
     --plus-status-edge: var(--ds-background-success-pressed);
     --plus-status-hovered: var(--ds-background-success-hovered);
     --plus-status-pressed-text: var(--ds-text-success-bolder);
+    --plus-status-pressed: var(--ds-background-success-pressed);
     background-color: var(--ds-background-success);
     color: var(--ds-text-success);
   }
@@ -19952,6 +20152,7 @@
     --plus-status-edge: var(--ds-background-warning-pressed);
     --plus-status-hovered: var(--ds-background-warning-hovered);
     --plus-status-pressed-text: var(--ds-text-warning-bolder);
+    --plus-status-pressed: var(--ds-background-warning-pressed);
     background-color: var(--ds-background-warning);
     color: var(--ds-text-warning);
   }
@@ -19959,6 +20160,7 @@
     --plus-status-edge: var(--ds-background-danger-pressed);
     --plus-status-hovered: var(--ds-background-danger-hovered);
     --plus-status-pressed-text: var(--ds-text-danger-bolder);
+    --plus-status-pressed: var(--ds-background-danger-pressed);
     background-color: var(--ds-background-danger);
     color: var(--ds-text-danger);
   }
@@ -19966,6 +20168,7 @@
     --plus-status-edge: var(--ds-background-information-pressed);
     --plus-status-hovered: var(--ds-background-information-hovered);
     --plus-status-pressed-text: var(--ds-text-information-bolder);
+    --plus-status-pressed: var(--ds-background-information-pressed);
     background-color: var(--ds-background-information);
     color: var(--ds-text-information);
   }
@@ -19973,6 +20176,7 @@
     --plus-status-edge: var(--ds-background-discovery-pressed);
     --plus-status-hovered: var(--ds-background-discovery-hovered);
     --plus-status-pressed-text: var(--ds-text-discovery-bolder);
+    --plus-status-pressed: var(--ds-background-discovery-pressed);
     background-color: var(--ds-background-discovery);
     color: var(--ds-text-discovery);
   }
@@ -19986,7 +20190,7 @@
    *
    * STATES. Hovered takes the tone's hovered background, pressed and open (the
    * tag is selected while its menu shows) the tone's pressed background and its label the bolder text token; the
-   * edge stays the pressed background throughout. Disabled uses the disabled
+   * edge does not change. Disabled uses the disabled
    * tokens with no opacity. Loading hides the content at `opacity: 0`, keeping
    * its width, and centers one Spinner over the tag.
    */
@@ -20043,14 +20247,14 @@
     background-color: var(--plus-status-hovered);
   }
   .plus-status--menu:active, .plus-status--menu[data-pressed]:where(:not([aria-pressed])) {
-    background-color: var(--plus-status-edge);
+    background-color: var(--plus-status-pressed);
     color: var(--plus-status-pressed-text);
   }
   .plus-status--menu[aria-expanded=true] {
-    background-color: var(--plus-status-edge);
+    background-color: var(--plus-status-pressed);
     color: var(--plus-status-pressed-text);
   }
-  .plus-status--menu:disabled:not(.plus-status--loading), .plus-status--menu[aria-disabled=true] {
+  .plus-status--menu:is(:disabled, [aria-disabled=true]):not(.plus-status--loading) {
     background-color: var(--ds-background-disabled);
     color: var(--ds-text-disabled);
     pointer-events: none;
@@ -20179,7 +20383,7 @@
    * it, so a tag never reads as a status. Per name, in order:
    *
    *   1 the border at rest        border.accent.{hue}.subtle (decorative)
-   *   2 the mark                  icon.accent.{hue}: the swatch and the spinner
+   *   2 the mark                  icon.accent.{hue}: the swatch, the icon and the spinner
    *   3 the selected border       border.accent.{hue}
    *   4 hovered                   background.accent.{hue}.subtlest
    *   5 pressed                   background.accent.{hue}.subtlest.pressed
@@ -20199,6 +20403,8 @@
     print-color-adjust: exact;
     --plus-tag-height: var(--label-height-md);
     --plus-tag-radius: var(--radius-md);
+    --plus-tag-icon-size: var(--icon-sm);
+    --plus-tag-avatar-inset: calc((var(--plus-tag-height) - var(--image-xxs)) / 2 - var(--border-width-default));
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -20349,7 +20555,6 @@
     --plus-tag-hovered: var(--ds-background-accent-gray-subtlest);
     --plus-tag-pressed: var(--ds-background-accent-gray-subtlest-pressed);
     --plus-tag-selected: var(--ds-background-accent-gray-subtler);
-    --plus-tag-avatar-inset: calc((var(--plus-tag-height) - var(--image-xxs)) / 2 - var(--border-width-default));
     padding-inline: var(--plus-tag-avatar-inset) var(--tag-pad-x-end);
   }
   .plus-tag--avatar.plus-tag--circle {
@@ -20440,14 +20645,58 @@
   .plus-tag__swatch--custom {
     box-shadow: inset 0 0 0 var(--border-width-default) var(--ds-border);
   }
+  /*
+   * The icon, opt-in through `elemBefore`: 12 in the tag's own color, in the middle
+   * of a 16 square, where a person's avatar would be. The square holds 2 of air on
+   * each side, so it moves out by that much: 2 from the border, or from a swatch.
+   * The words then start where an avatar tag's do, which leaves 3 before them. No
+   * token is 3, so the gap is the usual one less what the square stands further in.
+   */
   .plus-tag__elem-before {
+    --plus-tag-icon-air: var(--tag-pad-x-end-compact);
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     flex: none;
+    width: var(--image-xxs);
+    height: var(--image-xxs);
+    margin-inline: calc(var(--plus-tag-icon-air) - var(--pad-x-xs)) calc(var(--plus-tag-avatar-inset) - var(--plus-tag-icon-air));
+    color: var(--plus-tag-hue);
   }
   .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
     letter-spacing: 0;
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--plus-tag-icon-size) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
+  }
+  .plus-tag__elem-before > * {
+    flex: none;
+  }
+  .plus-tag__elem-before > .plus-icon {
+    font-size: var(--plus-tag-icon-size);
+    line-height: 1;
+  }
+  .plus-tag__elem-before > svg {
+    width: var(--plus-tag-icon-size);
+    height: var(--plus-tag-icon-size);
+  }
+  /* As on an avatar tag, the words get more room at the end. A × brings its own. */
+  .plus-tag:where(:has(.plus-tag__elem-before):not(:has(.plus-tag__remove))) {
+    padding-inline-end: var(--tag-pad-x-end);
   }
   .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
@@ -20465,6 +20714,9 @@
   }
   .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
     translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
   }
   /* ------------------------------------------------------------ interactive */
   /* Selectable tag: the tag is the button. */
@@ -20562,10 +20814,21 @@
   .plus-tag--circle .plus-tag__remove {
     border-radius: var(--radius-full);
   }
-  /* Focus: a 2px Focus Ring 2px outside the ×, and no fill. */
+  /*
+   * Focus on a clipped label: the ring takes the tag's own height, so a field
+   * around the tag never cuts it. It reaches 2 past the text on each side, and
+   * the margin gives that room back, so nothing moves.
+   */
+  .plus-tag__label:focus-visible {
+    margin-inline: calc(-1 * var(--focus-ring-width));
+    padding-inline: var(--focus-ring-width);
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
+  }
+  /* Focus: a 2px Focus Ring that hugs the ×, clear of the name beside it, and no fill. */
   .plus-tag__remove:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
+    outline-offset: 0;
   }
   /* ---------------------------------------------------------------- saving */
   .plus-tag--loading,
@@ -20661,6 +20924,9 @@
   .plus-tag--disabled .plus-tag__swatch {
     background-color: var(--ds-icon-disabled);
   }
+  .plus-tag--disabled .plus-tag__elem-before {
+    color: var(--ds-icon-disabled);
+  }
   .plus-tag--disabled.plus-tag--selected {
     border-color: var(--ds-border-bold);
   }
@@ -20736,16 +21002,6 @@
     outline-offset: var(--focus-ring-width);
     box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-surface-overlay), var(--ds-shadow-overlay);
   }
-  /*
-   * The × of an elevated link takes the same gap on focus: 2px of the surface
-   * color between the × and its ring, so the ring reads on a dark picture. The
-   * ring is restated for check:focus-ring, as above.
-   */
-  .plus-tag--elevated .plus-tag__remove:focus-visible {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-surface-overlay);
-  }
   /* -------------------------------------------------------- colored material */
   /*
    * Colored material, for a tag over media or a material surface. Read-only only,
@@ -20811,6 +21067,10 @@
     border-color: var(--ds-border-material);
     background-color: var(--ds-surface-material-overlay);
     color: var(--ds-text-discovery);
+  }
+  /* The ground is the color here, so an icon takes the words' ink. */
+  :is(.plus-tag--material-bold, .plus-tag--material-subtle) .plus-tag__elem-before {
+    color: inherit;
   }
   /*
    * TagGroup — the gaps, the wrapping and the alignment.
@@ -20903,12 +21163,15 @@
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--card-radius);
     tab-size: 4;
+    isolation: isolate;
   }
   .plus-code-block:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
   .plus-code-block code {
+    position: relative;
+    z-index: -1;
     display: block;
     min-width: 100%;
     width: max-content;
@@ -21042,12 +21305,12 @@
   }
   .plus-sortable-list__row {
     position: relative;
+    display: flex;
+    align-items: baseline;
     min-height: var(--control-lg);
     padding-inline: var(--pad-x-md);
-    padding-block: var(--pad-x-xs);
+    padding-block: calc((var(--control-lg) - var(--control-sm)) / 2);
     border-radius: var(--radius-control-md);
-    display: flex;
-    align-items: center;
     gap: var(--inline-md);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
@@ -21109,6 +21372,15 @@
     border-radius: var(--radius-control-sm);
     display: inline-flex;
     align-items: center;
+  }
+  .plus-sortable-list__handle::before {
+    content: " ";
+    white-space: pre;
+    width: 0;
+    margin-inline-end: calc(-1 * 0px);
+    font: var(--body-default);
+  }
+  .plus-sortable-list__handle {
     justify-content: center;
     color: var(--ds-icon-subtle);
     cursor: grab;
@@ -21128,6 +21400,17 @@
     flex: 1 1 auto;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+  .plus-sortable-list__remove {
+    display: inline-flex;
+    align-items: center;
+  }
+  .plus-sortable-list__remove::before {
+    content: " ";
+    white-space: pre;
+    width: 0;
+    margin-inline-end: calc(-1 * var(--inline-sm));
+    font: var(--body-default);
   }
   .plus-sortable-list__remove {
     flex: 0 0 auto;
@@ -21274,6 +21557,7 @@
     --plus-table-resize-line: var(--ds-border-bold);
   }
   .plus-table-head-cell-resize:focus-visible {
+    border-radius: 0;
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
@@ -21404,6 +21688,7 @@
     isolation: isolate;
   }
   .plus-table-shell-scroll:focus-visible {
+    border-radius: 0;
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
@@ -21436,6 +21721,7 @@
   }
   .plus-table-shell-table tbody tr:active {
     --plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed);
+    --plus-choice-mark-edge: var(--ds-border-brand);
   }
   .plus-table-shell-table {
     /*
@@ -21728,6 +22014,10 @@
     inline-size: 100%;
     min-inline-size: 0;
   }
+  /* Inside a table cell, the body flex item shrinks to content by default; grow so Waterfall fills the cell. */
+  :is(td, .plus-table-cell) .plus-table-cell-body:has(> * > .plus-waterfall, > .plus-waterfall) {
+    flex-grow: 1;
+  }
   .plus-waterfall__grid {
     display: flex;
     flex-direction: column;
@@ -21979,6 +22269,9 @@
   .plus-scrollbar::-webkit-scrollbar-corner {
     background: transparent;
   }
+  .plus-scrollbar:focus-visible {
+    outline-offset: var(--plus-scrollbar-ring-offset, var(--focus-ring-width));
+  }
   .plus-scrollbar-vertical {
     overflow-y: auto;
     overflow-x: hidden;
@@ -22213,6 +22506,10 @@
   .plus-field:has(:is(button, a, .plus-tag, .plus-tag__label):not(.plus-field__control):focus-visible) {
     outline-style: none;
   }
+  .plus-field__content:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
   .plus-field--invalid {
     border-color: var(--ds-border-danger);
   }
@@ -22311,6 +22608,10 @@
     color: var(--ds-text-subtle);
     font-style: italic;
   }
+  .plus-field :is(.plus-field__leading, .plus-field__trailing) .plus-btn:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: 0;
+  }
   @media (forced-colors: active) {
     .plus-field:focus-within {
       outline: var(--focus-ring-width) solid Highlight;
@@ -22365,6 +22666,10 @@
   .plus-field-marker {
     color: var(--ds-text-subtle);
   }
+  .plus-field-label--disabled,
+  .plus-field-label--disabled .plus-field-marker {
+    color: var(--ds-text-disabled);
+  }
   .plus-field-label--hidden {
     position: absolute;
     width: 1px;
@@ -22402,13 +22707,14 @@
   }
   .plus-field-caption__message {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--stack-sm);
     min-width: 0;
   }
   .plus-field-caption__message i {
     flex-shrink: 0;
     font-size: var(--icon-sm);
+    line-height: inherit;
   }
   .plus-field-caption__message--help {
     color: var(--ds-text-subtle);
@@ -22585,6 +22891,7 @@
   }
   .plus-option-row:active:not(.is-disabled) {
     background-color: var(--ds-background-neutral-subtle-pressed);
+    --plus-choice-mark-edge: var(--ds-border-brand);
   }
   .plus-option-row {
     /* Selection is neutral ink; the check in Trailing is its non-color cue. */
@@ -22616,16 +22923,6 @@
   .plus-option-row.is-disabled .plus-option-row-toggle,
   .plus-option-row.is-disabled .plus-option-row-chevron {
     color: var(--ds-icon-disabled);
-  }
-  .plus-option-row.is-disabled .plus-option-row-check {
-    border-color: var(--ds-border-disabled);
-    background-color: var(--ds-background-disabled);
-  }
-  .plus-option-row.is-disabled .plus-option-row-check.plus-option-row-check--checkbox i {
-    color: var(--ds-icon-disabled);
-  }
-  .plus-option-row.is-disabled .plus-option-row-check.plus-option-row-check--radio.is-checked::before {
-    background-color: var(--ds-icon-disabled);
   }
   /* Matches a compact field (32): Menu row Item 24 rather than Item 32. */
   .plus-option-row--compact {
@@ -22748,48 +23045,120 @@
     color: var(--ds-icon-subtle);
     font-size: var(--icon-sm);
   }
-  /* A drawn mark, not a form control; sized to match Checkbox and Radio. */
-  .plus-option-row-check {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--icon-md);
-    height: var(--icon-md);
+  /* A drawn mark, not a form control: the same drawing as Checkbox and Radio. */
+  .plus-option-row-check--checkbox {
+    position: relative;
     box-sizing: border-box;
-    border: var(--border-width-default) solid var(--ds-border-input);
+    flex-shrink: 0;
+    width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
+    border-radius: var(--radius-md);
     background-color: var(--ds-background-input);
+    print-color-adjust: exact;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
-  .plus-option-row-check :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
-    scale: var(--plus-icon-fit, none);
-    letter-spacing: 0;
-  }
-  .plus-option-row-check--checkbox {
-    border-radius: var(--radius-md);
-  }
-  .plus-option-row-check--checkbox i {
-    color: var(--ds-icon-inverse);
-    font-size: var(--icon-sm);
-  }
-  .plus-option-row-check--radio {
-    border-radius: var(--radius-full);
-  }
-  .plus-option-row-check--radio.is-checked::before {
+  :where(.plus-option-row-check--checkbox)::before {
     content: "";
-    width: var(--option-row-dot-size);
-    height: var(--option-row-dot-size);
-    border-radius: var(--radius-full);
+    position: absolute;
+    transform: scale(0);
+    inset: calc(-1 * var(--border-width-default));
     background-color: var(--ds-icon-inverse);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.3l2.8 2.8 5.2-6.1'/%3E%3C/svg%3E") center/100% 100% no-repeat;
   }
-  .plus-option-row-check.is-checked, .plus-option-row-check.is-indeterminate {
+  .plus-option-row-check--checkbox:is(.is-checked, .is-indeterminate) {
     border-color: var(--ds-border-selected);
     background-color: var(--ds-background-selected-bold);
   }
+  .plus-option-row-check--checkbox:is(.is-checked, .is-indeterminate)::before {
+    transform: none;
+  }
+  .plus-option-row-check--checkbox.is-indeterminate::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+  }
+  .is-disabled .plus-option-row-check--checkbox {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .is-disabled .plus-option-row-check--checkbox::before {
+    background-color: var(--ds-icon-disabled);
+  }
+  @media (forced-colors: active) {
+    .plus-option-row-check--checkbox:is(.is-checked, .is-indeterminate) {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+    .plus-option-row-check--checkbox::before {
+      background-color: HighlightText;
+    }
+    .is-disabled .plus-option-row-check--checkbox {
+      border-color: GrayText;
+      background-color: Canvas;
+    }
+    .is-disabled .plus-option-row-check--checkbox::before {
+      background-color: GrayText;
+    }
+  }
+  .plus-option-row-check--radio {
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: var(--plus-choice-mark-size, var(--radio-control-size));
+    height: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-width: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-height: var(--plus-choice-mark-size, var(--radio-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
+    border-radius: var(--radius-full);
+    background-color: var(--ds-background-input);
+    print-color-adjust: exact;
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  :where(.plus-option-row-check--radio)::before {
+    content: "";
+    position: absolute;
+    transform: scale(0);
+    inset: 0;
+    margin: auto;
+    width: var(--plus-choice-mark-dot, var(--radio-dot-size));
+    height: var(--plus-choice-mark-dot, var(--radio-dot-size));
+    border-radius: var(--radius-full);
+    background-color: var(--ds-background-selected-bold);
+  }
+  .plus-option-row-check--radio.is-checked {
+    border-color: var(--ds-border-selected);
+    background-color: transparent;
+  }
+  .plus-option-row-check--radio.is-checked::before {
+    transform: none;
+  }
+  .is-disabled .plus-option-row-check--radio {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .is-disabled .plus-option-row-check--radio::before {
+    background-color: var(--ds-icon-disabled);
+  }
+  @media (forced-colors: active) {
+    .plus-option-row-check--radio.is-checked {
+      border-color: Highlight;
+      background-color: Canvas;
+    }
+    .plus-option-row-check--radio::before {
+      background-color: Highlight;
+    }
+    .is-disabled .plus-option-row-check--radio {
+      border-color: GrayText;
+      background-color: Canvas;
+    }
+    .is-disabled .plus-option-row-check--radio::before {
+      background-color: GrayText;
+    }
+  }
   /*
    * Forced colors repaint every fill from the system palette, so a highlighted
-   * or selected row would look like a resting one. The cursor becomes an outline
-   * and the selected mark is painted in Highlight.
+   * row would look like a resting one. The cursor becomes an outline.
    */
   @media (forced-colors: active) {
     .plus-option-row.is-highlighted,
@@ -22799,20 +23168,6 @@
     }
     .plus-option-row.is-selected .plus-option-row-label {
       text-decoration: underline;
-    }
-    .plus-option-row-check.is-checked,
-    .plus-option-row-check.is-indeterminate {
-      forced-color-adjust: none;
-      border-color: Highlight;
-      background-color: Highlight;
-    }
-    .plus-option-row-check.is-checked i,
-    .plus-option-row-check.is-indeterminate i {
-      color: HighlightText;
-    }
-    .plus-option-row-check.is-checked::before,
-    .plus-option-row-check.is-indeterminate::before {
-      background-color: HighlightText;
     }
   }
   .plus-tree-message {

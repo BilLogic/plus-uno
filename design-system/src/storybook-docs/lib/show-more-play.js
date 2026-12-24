@@ -19,6 +19,8 @@ const middleOf = (el) => {
  * @param {{ open: string, close: string }} words what is said after each
  */
 export const expectShowMoreHeard = async (button, words) => {
+    // Stories share one announcer, and a story that ends on a press leaves its message on the way: let it be said before listening.
+    await quiet();
     const { said, stop } = listen();
     try {
         button.scrollIntoView({ block: 'center' });

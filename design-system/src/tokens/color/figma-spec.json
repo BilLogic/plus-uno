@@ -6271,7 +6271,7 @@
       "SHAPE_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "Backgrounds of elements in a disabled state",
+     "description": "Backgrounds of elements in a disabled state PLUS: In dark, the same fill as neutral, so a control you can't use is never the brightest. Atlassian's is stronger than its neutral (about 12% against 7%, which land on our 16% and 8% steps); in light the two already match. Increased contrast takes this value from dark.",
      "values": {
       "Light": {
        "alias": "color / primitives",
@@ -6279,7 +6279,7 @@
       },
       "Dark": {
        "alias": "color / primitives",
-       "name": "darkNeutralAlpha/700"
+       "name": "darkNeutralAlpha/200"
       },
       "Light IC": {
        "alias": "color / primitives",
@@ -6287,7 +6287,7 @@
       },
       "Dark IC": {
        "alias": "color / primitives",
-       "name": "darkNeutralAlpha/700"
+       "name": "darkNeutralAlpha/200"
       }
      }
     },
@@ -16520,7 +16520,7 @@
       "SHAPE_FILL"
      ],
      "hiddenFromPublishing": false,
-     "description": "The ground of a floating Sidebar, a floating Panel and the Modal. Transparency only, no blur; solid under reduced transparency and increased contrast. PLUS: PLUS addition: floating material, named for the layer it paints (Panel is a container). Increased contrast and reduced transparency fall back to the solid surface.overlay.",
+     "description": "The fill of a subtle Tag or Status tag over an image or video. Transparency only, no blur; solid under reduced transparency and increased contrast. PLUS: PLUS addition: floating material, the least see-through of the three. Increased contrast and reduced transparency fall back to the solid surface.overlay.",
      "values": {
       "Light": {
        "alias": "color / primitives",
@@ -16549,7 +16549,7 @@
       "STROKE_COLOR"
      ],
      "hiddenFromPublishing": false,
-     "description": "The 1px edge of a floating surface that wears material. Forced colors keep it. PLUS: PLUS addition: paired with elevation.surface.material.*.",
+     "description": "The 1px edge of material, and of the solid Modal, floating Panel and floating Sidebar. Forced colors keep it. PLUS: PLUS addition: paired with elevation.surface.material.*, and with elevation.surface.overlay on a Modal, a floating Panel and the floating Sidebar.",
      "values": {
       "Light": {
        "alias": "color / primitives",
@@ -16566,6 +16566,64 @@
       "Dark IC": {
        "alias": "color / primitives",
        "name": "darkNeutralAlpha/900"
+      }
+     }
+    },
+    {
+     "name": "color/text/chart/light",
+     "codeSyntax": {
+      "WEB": "var(--ds-text-chart-light)"
+     },
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "hiddenFromPublishing": false,
+     "description": "A name printed on a chart mark whose color is dark. The chart base picks this or color.text.chart.dark, whichever reads better on the painted color. PLUS: PLUS addition: pure white in every mode, because the 500 steps charts draw with sit between the two text inks.",
+     "values": {
+      "Light": {
+       "alias": "color / primitives",
+       "name": "neutral/0"
+      },
+      "Dark": {
+       "alias": "color / primitives",
+       "name": "neutral/0"
+      },
+      "Light IC": {
+       "alias": "color / primitives",
+       "name": "neutral/0"
+      },
+      "Dark IC": {
+       "alias": "color / primitives",
+       "name": "neutral/0"
+      }
+     }
+    },
+    {
+     "name": "color/text/chart/dark",
+     "codeSyntax": {
+      "WEB": "var(--ds-text-chart-dark)"
+     },
+     "scopes": [
+      "TEXT_FILL"
+     ],
+     "hiddenFromPublishing": false,
+     "description": "A name printed on a chart mark whose color is light. The chart base picks this or color.text.chart.light, whichever reads better on the painted color. PLUS: PLUS addition: near-black in every mode, because the 500 steps charts draw with sit between the two text inks.",
+     "values": {
+      "Light": {
+       "alias": "color / primitives",
+       "name": "darkNeutral/0"
+      },
+      "Dark": {
+       "alias": "color / primitives",
+       "name": "darkNeutral/0"
+      },
+      "Light IC": {
+       "alias": "color / primitives",
+       "name": "darkNeutral/0"
+      },
+      "Dark IC": {
+       "alias": "color / primitives",
+       "name": "darkNeutral/0"
       }
      }
     },

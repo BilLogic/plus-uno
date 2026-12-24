@@ -108,7 +108,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Radio.** A 16 circle in `plain` and `card` appearances; visually hidden in `soft` and `tile` while keeping native radio semantics, keyboard navigation, and form submission.
+1. **Radio.** A 16 circle with a 1px edge in `plain` and `card` appearances. Selected, it is open: a ring and an 8 dot with the surface between them. It is visually hidden in `soft` and `tile`, keeping native radio semantics, keyboard navigation, and form submission.
 2. **Label.** 14/20 text beside the radio in a 24 row. It names the option. An optional minority marker (`"(optional)"` or `"(required)"`) follows a standalone radio's label in plain text.
 3. **Description.** Optional 12/16 text under the label that describes the option. It does not name it.
 4. **Appearances.** `plain` draws the circle and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a radio dot (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card.
@@ -117,20 +117,21 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | State | What changes |
 | --- | --- |
-| Hovered | Unselected: `--ds-background-input-hovered` with a `--ds-border-brand` edge (or `--ds-background-neutral-hovered` in `soft`). Selected: the hovered step of the selected bold fill (or `--ds-background-selected-hovered` in `soft`). |
+| Hovered | Unselected: `--ds-background-input-hovered` with a `--ds-border-brand` edge (or `--ds-background-neutral-hovered` in `soft`). Selected: the ring and the dot take the hovered step of the selected bold fill (or `--ds-background-selected-hovered` in `soft`). |
 | Pressed | No step of its own in plain/card. In `soft`, an unselected row takes `--ds-background-neutral-pressed` and a selected row takes `--ds-background-selected-pressed`. |
-| Focused | A 2px ring in `--ds-border-focused`, 2px off the radio (or around the row in `soft` and `tile`), for keyboard focus only. |
-| Selected | `--ds-background-selected-bold` fill and `--ds-border-selected` edge; the dot is `--ds-icon-inverse`. In `soft`, `--ds-background-selected` fill, 1px `--ds-border-selected` edge, and a trailing check in `--ds-icon-selected`. |
+| Focused | A 2px ring in `--ds-border-focused`, 2px off the radio (or around the row in `soft` and `tile`), for keyboard focus only. The circle inside it does not change. |
+| Selected | A `--ds-border-selected` ring and a `--ds-background-selected-bold` dot, with no fill between them. In `soft`, `--ds-background-selected` fill, 1px `--ds-border-selected` edge, and a trailing check in `--ds-icon-selected`. |
 | Invalid | The unselected radio or tile takes `--ds-border-danger` (in `soft`, both unselected and selected rows take `--ds-border-danger`). |
-| Read-only | Full contrast, in the tab order, no hover; an unchecked radio takes the `--ds-background-neutral` fill. Not changeable. In `soft`, the selected row keeps its selected fill, edge and trailing check. |
+| Read-only | Full contrast, in the tab order, no hover; a radio takes the `--ds-background-neutral` fill, and a selected one keeps its ring and dot. Not changeable. In `soft`, the selected row keeps its selected fill, edge and trailing check. |
 | Disabled | `--ds-background-disabled` fill, `--ds-border-disabled` edge, `--ds-icon-disabled` dot or check. Out of the tab order. In `soft`, the row takes the disabled fill and edge, with the check in `--ds-icon-disabled`. |
 
 ### Tokens
 
 | Part | Token |
 | --- | --- |
-| Circle fill and edge | `--ds-background-input` and `--ds-border-input`; selected `--ds-background-selected-bold` and `--ds-border-selected`. |
-| Circle size, edge width | `--radio-control-size` (16, from `--choice-control-size`); `--border-width-selected`. |
+| Circle fill and edge | `--ds-background-input` and `--ds-border-input`; selected no fill and `--ds-border-selected`; invalid `--ds-border-danger`. |
+| Dot | `--radio-dot-size` (8), `--ds-background-selected-bold`. |
+| Circle size, edge width | `--radio-control-size` (16, from `--choice-control-size`); `--border-width-default`. |
 | Row | `--control-sm` (24); gap `--inline-md`. |
 | Label | `--ds-text`, body default. |
 | Card | `--radius-control-md`, `--border-width-default` edge in `--ds-border`, `--ds-surface` fill. |
@@ -191,7 +192,7 @@ Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-input` · `--ds-background-input-hovered` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-input` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-inverse` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--plus-choice-indent` · `--radio-control-size` · `--radius-control-md` · `--radius-full` · `--stack-sm` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--plus-choice-indent` · `--radio-control-size` · `--radius-control-md` · `--stack-sm` · `--type-weight-medium`
 
 From `design-system/src/components/forms-and-inputs/Radio/Radio.scss`. Override these through the token layer, never with a literal.
 

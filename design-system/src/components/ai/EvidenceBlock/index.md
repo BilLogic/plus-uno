@@ -10,7 +10,7 @@
 
 **Source:** `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.jsx`
 
-**Stories:** `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.stories.jsx` — Excerpt, AroundIt, Controlled, RecordingLink, Chart, Interactive, Rest
+**Stories:** `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.stories.jsx` — Excerpt, AroundIt, Controlled, RecordingLink, Chart, Interactive, Rest, TestLinkEdge
 
 **Storybook page:** `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.mdx`
 
@@ -67,6 +67,8 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 3. **Conversation toggle.** A link button that opens and closes the surrounding lines.
 4. **Recording link.** "Open recording at 4:09", or "Open recording" for a chart.
 
+The toggle and the link start on the left edge of the lines above them, on every row they take.
+
 ### States
 
 | State | What changes |
@@ -120,7 +122,7 @@ Events: `onOpenChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--card-border-width` · `--card-pad` · `--card-radius` · `--card-stack-md` · `--card-surface-sunken` · `--card-text` · `--ds-background-accent-yellow-subtlest` · `--ds-text` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--stack-md` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--card-border-width` · `--card-pad` · `--card-radius` · `--card-stack-md` · `--card-surface-sunken` · `--card-text` · `--ds-background-accent-yellow-subtlest` · `--ds-text` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--pad-x-md` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/ai/EvidenceBlock/EvidenceBlock.scss`. Override these through the token layer, never with a literal.
 

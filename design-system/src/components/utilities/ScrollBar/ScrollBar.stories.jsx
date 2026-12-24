@@ -1,5 +1,6 @@
 import React from 'react';
 import { expect, userEvent, waitFor } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 import { ScrollBar } from '@/components';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
@@ -230,13 +231,13 @@ export const Pressed = {
     },
 };
 
-/** Focused: the region takes focus from Tab so the keyboard can scroll it. */
+/** Focused: the region takes focus from Tab so the keyboard can scroll it, and shows the focus ring around it. */
 export const Focused = {
     render: () => <Subject />,
     play: async ({ canvasElement }) => {
         await waitFor(() => expect(root(canvasElement).tabIndex).toBe(0));
         await userEvent.tab();
-        await expect(root(canvasElement)).toHaveFocus();
+        await expectWholeRing(canvasElement, root(canvasElement), 'the region', { radius: 4 });
     },
 };
 

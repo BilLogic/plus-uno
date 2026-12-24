@@ -597,7 +597,7 @@ export function measure(parts = {}) {
    */
   const textContextOf = (el) => ({
     besideIcon: Boolean(el.querySelector(ICON) || el.parentElement?.querySelector(ICON)),
-    inLabel: Boolean(el.closest('label, legend, .plus-field-label, .plus-fieldset-legend, .plus-datetime-section-label, .plus-option-row--group, .plus-setting-row__label, .plus-section-message-action, .plus-section-message-text a')),
+    inLabel: Boolean(el.closest('label, legend, .plus-field-label, .plus-fieldset-legend, .plus-option-row--group, .plus-setting-row__label, .plus-section-message-action, .plus-section-message-text a')),
     boundStyle: boundStyleOf(el),
     inChart: Boolean(el.closest('.highcharts-container, .highcharts-tooltip-container, .plus-chart-value')),
     linkButton: Boolean(el.closest('.plus-btn--link')),
