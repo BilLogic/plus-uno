@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createFocusRecovery } from '@ui-sdk/core';
-import { FOCUSABLE, canFocus, isShown } from './focusable';
+import { FOCUSABLE, borrowFocus, canFocus, isShown } from './focusable';
 import { lists, successors, waiting } from './focusSuccessor';
 import { isFocusNowhere } from './personBusy';
 
@@ -33,20 +33,6 @@ const sameControl = (item, path) => {
         if (control) return control;
     }
     return canFocus(item) ? item : null;
-};
-
-/** Lets a box that is no tab stop take focus once, until focus leaves it. */
-export const borrowFocus = (el) => {
-    if (!el || canFocus(el)) return el;
-    el.setAttribute('tabindex', '-1');
-    const onBlur = () => {
-        // The browser window went away, not focus: it comes back to this element.
-        if (document.activeElement === el) return;
-        el.removeEventListener('blur', onBlur);
-        if (el.getAttribute('tabindex') === '-1') el.removeAttribute('tabindex');
-    };
-    el.addEventListener('blur', onBlur);
-    return el;
 };
 
 /** What takes focus in an item it moves to: the item when it is a control, else its first control, else the item itself, once and as no tab stop. */

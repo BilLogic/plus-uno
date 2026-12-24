@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Tree as SdkTree } from '@ui-sdk/react/tree';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import TreeRows, { useTreeChecks } from '@/lib/menu/TreeRows';
 import './Tree.scss';
 
@@ -66,11 +67,12 @@ const Tree = ({
     onCheckedChange,
     loadChildren,
     loadingLabel = 'Loading items',
-    disabled = false,
+    disabled: disabledProp = false,
     className = '',
     ref,
     ...props
 }) => {
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const nodes = useMemo(() => toSdkNodes(items), [items]);
     const byValue = useMemo(() => buildByValue(items), [items]);
     const agentItems = useMemo(() => flattenAgentItems(items), [items]);
@@ -193,6 +195,7 @@ const Tree = ({
                 }}
             />
         </SdkTree>,
+        { ref: groupRef },
     );
 };
 

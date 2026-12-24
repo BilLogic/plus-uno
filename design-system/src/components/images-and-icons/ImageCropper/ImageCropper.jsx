@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import * as Sdk from '@ui-sdk/react/image-cropper';
+import { useDisabled } from '@/lib/disabled';
 import Button from '../../buttons/Button';
 import IconButton from '../../buttons/IconButton';
 import Range from '../../forms-and-inputs/Range';
@@ -56,13 +57,14 @@ const ImageCropper = ({
     maxZoom = 5,
     showReset = false,
     controller,
-    disabled = false,
+    disabled: disabledProp = false,
     className = '',
     style,
     testId,
     ref,
     ...props
 }) => {
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const resolvedMode = mode ?? (shape === 'circle' ? 'frame' : 'box');
     const resolvedAspectRatio = aspectRatio ?? (shape === 'circle' ? 1 : undefined);
 
@@ -81,13 +83,14 @@ const ImageCropper = ({
     const setRootRef = useCallback(
         (node) => {
             rootRef.current = node;
+            groupRef(node);
             if (typeof ref === 'function') {
                 ref(node);
             } else if (ref) {
                 ref.current = node;
             }
         },
-        [ref],
+        [ref, groupRef],
     );
 
     useEffect(() => {

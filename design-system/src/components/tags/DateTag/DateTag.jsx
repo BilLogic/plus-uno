@@ -118,7 +118,9 @@ export const DateTag = ({
                 className={classes}
                 style={{ '--plus-date-tag-max': typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth }}
                 aria-busy={isLoading || undefined}
-                disabled={disabled || isLoading}
+                disabled={disabled}
+                // Saving keeps focus on the tag, which `disabled` would drop.
+                aria-disabled={isLoading || undefined}
                 {...rest}
                 aria-label={nameContainingVisibleText(rest['aria-label'], children)}
             >

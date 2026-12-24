@@ -1360,12 +1360,12 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`command\` | \`CommandMenu\` | |
 | \`date-picker\` | \`DatePicker\` | |
 | \`dialog\` | \`AiChat\`, \`Frame\`, \`Modal\`, \`Panel\` | |
-| \`field\` | \`Fieldset\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DatePicker\`, \`DateTimePicker\`, \`FileUpload\`, \`InlineEdit\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TreeSelect\` |
+| \`field\` | \`Fieldset\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateTimePicker\`, \`FileUpload\`, \`InlineEdit\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TreeSelect\` |
 | \`file-input\` | \`FileUpload\`, \`PromptInput\` | |
 | \`hover-card\` | \`Popup\` | |
 | \`image-cropper\` | \`ImageCropper\` | |
 | \`input\` | \`SearchField\`, \`TextField\` | |
-| \`label\` | \`AiNoteCleanup\`, \`Switch\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DatePicker\`, \`DateTimePicker\`, \`Fieldset\`, \`FileUpload\`, \`InlineEdit\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TreeSelect\` |
+| \`label\` | \`AiNoteCleanup\`, \`Switch\` | \`Cascader\`, \`Checkbox\`, \`ColorPicker\`, \`CommandMenu\`, \`DateTimePicker\`, \`Fieldset\`, \`FileUpload\`, \`InlineEdit\`, \`OneTimeCode\`, \`PopupSelect\`, \`PromptInput\`, \`Radio\`, \`Range\`, \`Rating\`, \`RichTextEditor\`, \`SearchField\`, \`Select\`, \`SettingRow\`, \`TagInput\`, \`TextArea\`, \`TextField\`, \`TreeSelect\` |
 | \`listbox\` | \`Cascader\`, \`PopupSelect\`, \`TagInput\` | \`Select\` |
 | \`menu\` | \`DropdownMenu\` | \`AvatarGroup\`, \`DynamicTable\`, \`RichTextEditor\`, \`TableBulkActions\`, \`Tabs\`, \`TagGroup\` |
 | \`menubar\` | \`Menubar\` | |
