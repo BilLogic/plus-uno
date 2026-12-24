@@ -1963,6 +1963,8 @@
         "Pressed",
         "Focused",
         "Overflow",
+        "OneLevel",
+        "GivesWay",
         "FoldedLevels",
         "FoldedAtFive",
         "NotFolded"
@@ -18668,6 +18670,7 @@
         "TabsNone",
         "TabsFew",
         "TabsMany",
+        "ThreadOneShade",
         "TabsManyHeard",
         "Overflow",
         "TabRest",
@@ -20885,6 +20888,7 @@
         "Selected",
         "SelectedPill",
         "Disabled",
+        "OneBaseline",
         "Overflow",
         "OverflowMore",
         "NarrowScroll",
@@ -20924,6 +20928,7 @@
         "--stack-md",
         "--tab-radius",
         "--tabs-edge-fade",
+        "--tabs-row",
         "--type-weight-medium"
       ],
       "subComponents": [

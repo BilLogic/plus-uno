@@ -4,11 +4,12 @@ import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { expectInk } from '@/storybook-docs/lib/navigation-states.js';
 
-import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { alpha, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { CountTag } from '@/components';
 import { PageWidthContext } from '@/lib/pageWidth';
 import Tabs from './Tabs';
+import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
@@ -85,8 +86,8 @@ Overview.parameters = {
 
 /**
  * The selected tab is `text.selected` over the `border.selected` bar, the
- * Lagoon indicator; an unselected tab is `text.subtle` on the 1px
- * `color.border` baseline. Selection rests on the bar and the ink, never on a
+ * Lagoon indicator; an unselected tab is `text.subtle` over the strip's 1px
+ * `color.border` baseline, which the strip alone draws. Selection rests on the bar and the ink, never on a
  * fill. Held in every color mode; the tabs' color transition is switched off
  * first, so each mode is read settled rather than mid-fade.
  */
@@ -104,8 +105,10 @@ Overview.play = async ({ canvasElement }) => {
 
         const o = getComputedStyle(other);
         await expect(o.color, 'an unselected tab is subtle').toBe(tokenColor(canvasElement, '--ds-text-subtle'));
-        await expect(o.borderBottomColor, 'on the baseline').toBe(tokenColor(canvasElement, '--ds-border'));
-        await expect(px(o.borderBottomWidth)).toBe(1);
+        await expect(alpha(o.borderBottomColor), 'and draws no line of its own').toBe(0);
+        const strip = getComputedStyle(canvas.getByRole('tablist'));
+        await expect(strip.borderBottomColor, 'the strip draws the baseline').toBe(tokenColor(canvasElement, '--ds-border'));
+        await expect(px(strip.borderBottomWidth)).toBe(1);
     });
 };
 
@@ -413,6 +416,44 @@ export const Disabled = {
         disabled.focus();
         await userEvent.keyboard('{Enter}');
         await expect(disabled).toHaveAttribute('aria-selected', 'false');
+    },
+};
+
+/**
+ * The baseline is one see-through line, so it keeps one shade only while it is
+ * drawn once: no unselected tab, disabled or not, paints on its row of pixels,
+ * at rest, hovered or pressed. Every label sits on one line across the strip.
+ */
+export const OneBaseline = {
+    name: 'Test: The baseline is one shade and labels sit level',
+    tags: ['!dev'],
+    render: () => (
+        <div style={col}>
+            {['auto', 'scroll', 'wrap'].map((overflow) => <StateTabs key={overflow} overflow={overflow} />)}
+            <StateTabs alignment="justified" />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        for (const strip of within(canvasElement).getAllByRole('tablist')) {
+            const tabs = within(strip).getAllByRole('tab');
+            for (const tab of tabs) tab.style.transition = 'none';
+            const level = (tab) => {
+                const text = document.createRange();
+                text.selectNodeContents(tab.querySelector('.plus-tab-label'));
+                return text.getBoundingClientRect().top;
+            };
+            const tops = tabs.map(level);
+            await expect(Math.max(...tops) - Math.min(...tops), `labels sit level: ${tops.join(', ')}`).toBeLessThan(0.1);
+            for (const tab of tabs.slice(1)) {
+                const read = () => {
+                    const { borderBottomColor, backgroundClip, borderBottomWidth } = getComputedStyle(tab);
+                    return { line: alpha(borderBottomColor), backgroundClip, width: px(borderBottomWidth) };
+                };
+                for (const [state, paint] of [['at rest', read()], ...[':hover', ':active'].map((pseudo) => [pseudo, withForcedPseudo(tab, pseudo, read)])]) {
+                    await expect(paint, `${tab.textContent} ${state} leaves the baseline alone`).toEqual({ line: 0, backgroundClip: 'padding-box', width: 1 });
+                }
+            }
+        }
     },
 };
 
