@@ -7,7 +7,10 @@
  * call, and this is the list of what to show him. A pull request that says it changes
  * nothing on screen can be held to it, which no other check does.
  *
- * There is no folder of approved pictures to keep up to date. "Before" is `main`, live.
+ * There is no folder of approved pictures to keep up to date. In a batch, "before" is built
+ * from the commit on `main` it started from. On your own machine it is the published
+ * Storybook, unless `--before` says otherwise; that one leaves out the test stories, so they
+ * are listed as new.
  *
  * A picture is kept once two in a row are identical, so a story still loading is waited
  * for. A story that differs is taken twice more on each side, freshly loaded, and counts as

@@ -298,6 +298,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
         with:
           persist-credentials: false
+          # Finds the commit on `main` this branch started from, to build it too.
+          fetch-depth: 0
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -310,8 +312,17 @@ jobs:
       - name: Build Storybook
         run: npm run build-storybook
 
+      # Built here, not read from the published site: that one leaves out the test stories, and
+      # loading it over the network took longer than the job may.
+      - name: Build Storybook as it was before
+        run: |
+          git worktree add "$RUNNER_TEMP/before" "$(git merge-base origin/main HEAD)"
+          cd "$RUNNER_TEMP/before"
+          npm ci
+          npm run build-storybook
+
       - name: What changed on screen
-        run: npm run compare:pictures -- --shard ${{ matrix.part }}/${{ strategy.job-total }}
+        run: npm run compare:pictures -- --before "$RUNNER_TEMP/before/dist/storybook" --shard ${{ matrix.part }}/${{ strategy.job-total }}
 
       - name: Keep the pictures
         if: ${{ !cancelled() }}
