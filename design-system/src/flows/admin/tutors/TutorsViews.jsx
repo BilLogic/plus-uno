@@ -60,6 +60,7 @@ export const TutorsViews = ({
                             onBackToList?.();
                         }}
                         onInbox={onInbox}
+                        takenEmails={session.tutorsList?.map((t) => t.plusEmail || t.email).filter(Boolean)}
                     />
                 );
 

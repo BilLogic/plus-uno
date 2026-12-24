@@ -176,6 +176,196 @@ describe('Flows › Admin › Tutor record', () => {
             );
         });
 
+        it('keeps changed fields when the same tutor record updates while editing, and updates untouched fields', () => {
+            const { rerender } = render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredInput = screen.getByLabelText('Preferred name');
+            fireEvent.change(preferredInput, { target: { value: 'Benny' } });
+
+            // Record updates elsewhere with a new object for the same tutor
+            const updatedTutor = {
+                ...BEN_CARTER_RECORD,
+                university: 'University of Pittsburgh',
+            };
+            rerender(<TutorRecordPage tutor={updatedTutor} />);
+
+            // Changed field is not wiped
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+            // Untouched field receives the new value
+            expect(screen.getByLabelText('University')).toHaveValue('University of Pittsburgh');
+        });
+
+        it('shows a change made elsewhere once a save has landed', () => {
+            const { rerender } = render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+            fireEvent.change(screen.getByLabelText('Preferred name'), { target: { value: 'Benny' } });
+            fireEvent.click(screen.getByRole('button', { name: 'Save and update' }));
+            rerender(<TutorRecordPage tutor={{ ...BEN_CARTER_RECORD, preferredName: 'Benny' }} />);
+            rerender(<TutorRecordPage tutor={{ ...BEN_CARTER_RECORD, preferredName: 'Benji' }} />);
+
+            expect(screen.getByText('Benji')).toBeInTheDocument();
+            expect(screen.queryByText('Benny')).toBeNull();
+        });
+
+        it('typing while a save is pending survives the save landing and the form stays open', () => {
+            const onSaveProfile = vi.fn();
+            const { rerender } = render(
+                <TutorRecordPage
+                    tutor={BEN_CARTER_RECORD}
+                    profileStatus="editing"
+                    onSaveProfile={onSaveProfile}
+                />
+            );
+
+            const preferredInput = screen.getByLabelText('Preferred name');
+            fireEvent.change(preferredInput, { target: { value: 'Ben C.' } });
+
+            // Press save
+            fireEvent.click(screen.getByRole('button', { name: 'Save and update' }));
+            expect(onSaveProfile).toHaveBeenCalledTimes(1);
+
+            // While save is pending, user types something new
+            fireEvent.change(preferredInput, { target: { value: 'Ben C. Jr.' } });
+
+            // Save lands
+            rerender(
+                <TutorRecordPage
+                    tutor={{ ...BEN_CARTER_RECORD, preferredName: 'Ben C.' }}
+                    profileStatus="saved"
+                    onSaveProfile={onSaveProfile}
+                />
+            );
+
+            // The newly typed text is preserved and the form remains open
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Ben C. Jr.');
+            expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+        });
+
+        it('opening another tutor starts clean with its initial values in view mode', () => {
+            const { rerender } = render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+
+            fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredInput = screen.getByLabelText('Preferred name');
+            fireEvent.change(preferredInput, { target: { value: 'Benny' } });
+            expect(preferredInput).toHaveValue('Benny');
+
+            // Switch to a different tutor
+            const OTHER_TUTOR = {
+                ...BEN_CARTER_RECORD,
+                id: 'caleb-fox',
+                name: 'Caleb Fox',
+                firstName: 'Caleb',
+                lastName: 'Fox',
+                preferredName: '',
+                plusEmail: 'caleb.fox@example.edu',
+            };
+            rerender(<TutorRecordPage tutor={OTHER_TUTOR} />);
+
+            // Starts clean in view mode with Caleb's info
+            expect(screen.queryByRole('button', { name: 'Save and update' })).toBeNull();
+            expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+
+            // When editing starts for Caleb, fields are Caleb's initial values, not leftover edits from Ben
+            fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+            expect(screen.getByLabelText('First name')).toHaveValue('Caleb');
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('');
+        });
+
+        it('blocks save when first or last name is blank, keeping save enabled and clearing message on fix', () => {
+            const onSaveProfile = vi.fn();
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} onSaveProfile={onSaveProfile} />);
+
+            fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+
+            const firstNameInput = screen.getByLabelText('First name');
+            const lastNameInput = screen.getByLabelText('Last name');
+
+            fireEvent.change(firstNameInput, { target: { value: '   ' } });
+            fireEvent.change(lastNameInput, { target: { value: '' } });
+
+            const saveBtn = screen.getByRole('button', { name: 'Save and update' });
+            expect(saveBtn).toBeEnabled();
+
+            fireEvent.click(saveBtn);
+
+            expect(onSaveProfile).not.toHaveBeenCalled();
+            expect(saveBtn).toBeEnabled();
+            expect(screen.getByText('Enter a first name')).toBeInTheDocument();
+            expect(screen.getByText('Enter a last name')).toBeInTheDocument();
+            expect(firstNameInput).toHaveAttribute('aria-invalid', 'true');
+            expect(lastNameInput).toHaveAttribute('aria-invalid', 'true');
+
+            // Fixing first name removes its error message
+            fireEvent.change(firstNameInput, { target: { value: 'Ben' } });
+            expect(screen.queryByText('Enter a first name')).toBeNull();
+            expect(firstNameInput).not.toHaveAttribute('aria-invalid', 'true');
+            // Last name error still remains
+            expect(screen.getByText('Enter a last name')).toBeInTheDocument();
+        });
+
+        it('blocks save when email is badly formed or taken, but allows own email', () => {
+            const onSaveProfile = vi.fn();
+            render(
+                <TutorRecordPage
+                    tutor={BEN_CARTER_RECORD}
+                    takenEmails={['other.tutor@example.edu']}
+                    onSaveProfile={onSaveProfile}
+                />
+            );
+
+            fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+
+            const emailInput = screen.getByLabelText('PLUS email');
+
+            // Badly formed email
+            fireEvent.change(emailInput, { target: { value: 'ben.carter@example' } });
+            fireEvent.click(screen.getByRole('button', { name: 'Save and update' }));
+
+            expect(onSaveProfile).not.toHaveBeenCalled();
+            expect(screen.getByText('Add the domain, like @example.edu')).toBeInTheDocument();
+            expect(emailInput).toHaveAttribute('aria-invalid', 'true');
+
+            // Taken email
+            fireEvent.change(emailInput, { target: { value: 'OTHER.TUTOR@example.edu' } });
+            expect(screen.getByText('Use a different email')).toBeInTheDocument();
+
+            // Own email is never taken (case-insensitive and trimmed)
+            fireEvent.change(emailInput, { target: { value: '  BEN.carter@example.edu  ' } });
+            expect(screen.queryByText('Use a different email')).toBeNull();
+            expect(screen.queryByText('Add the domain, like @example.edu')).toBeNull();
+
+            // Save succeeds with own email
+            fireEvent.click(screen.getByRole('button', { name: 'Save and update' }));
+            expect(onSaveProfile).toHaveBeenCalledTimes(1);
+        });
+
+        it('allows a blank Slack email, but blocks a badly formed one', () => {
+            const onSaveProfile = vi.fn();
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} onSaveProfile={onSaveProfile} />);
+
+            fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+
+            const slackInput = screen.getByLabelText('Slack email');
+
+            // Badly formed Slack email
+            fireEvent.change(slackInput, { target: { value: 'not-an-email' } });
+            fireEvent.click(screen.getByRole('button', { name: 'Save and update' }));
+
+            expect(onSaveProfile).not.toHaveBeenCalled();
+            expect(screen.getByText('Add the domain, like @example.edu')).toBeInTheDocument();
+            expect(slackInput).toHaveAttribute('aria-invalid', 'true');
+
+            // Blank Slack email is allowed
+            fireEvent.change(slackInput, { target: { value: '   ' } });
+            expect(screen.queryByText('Add the domain, like @example.edu')).toBeNull();
+            expect(slackInput).not.toHaveAttribute('aria-invalid', 'true');
+
+            fireEvent.click(screen.getByRole('button', { name: 'Save and update' }));
+            expect(onSaveProfile).toHaveBeenCalledTimes(1);
+        });
+
         it('cancels profile edit and restores read-only view', async () => {
             render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
 

@@ -524,3 +524,76 @@ export const TestSidebarClose = {
         await expect(args.onClose).toHaveBeenCalledTimes(1);
     },
 };
+
+const PendingSaveHost = (props) => {
+    const [profileStatus, setProfileStatus] = useState('editing');
+    const [tutor, setTutor] = useState(BEN_CARTER_RECORD);
+    return (
+        <TutorRecordPage
+            {...props}
+            tutor={tutor}
+            profileStatus={profileStatus}
+            onSaveProfile={(values) => {
+                props.onSaveProfile?.(values);
+                setProfileStatus('saving');
+                setTimeout(() => {
+                    setTutor((prev) => ({ ...prev, ...values }));
+                    setProfileStatus('saved');
+                }, 300);
+            }}
+        />
+    );
+};
+
+/** Walk: Typing while a save is pending keeps the text and keeps the form open. */
+export const TestTypingWhileSavePending = {
+    name: 'Test: typing while a save is pending keeps the text',
+    tags: TEST,
+    args: {
+        onSaveProfile: fn(),
+    },
+    render: (args) => <PendingSaveHost {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const preferredNameInput = await canvas.findByLabelText('Preferred name');
+        await userEvent.clear(preferredNameInput);
+        await userEvent.type(preferredNameInput, 'Ben C.');
+
+        const saveBtn = canvas.getByRole('button', { name: 'Save and update' });
+        await userEvent.click(saveBtn);
+
+        // While save is pending, user types additional text
+        await userEvent.type(preferredNameInput, ' Jr.');
+
+        // Wait for save to land (300ms in host)
+        await new Promise((r) => setTimeout(r, 400));
+
+        // The form stays open, unsaved, keeping the typed text
+        await expect(canvas.getByLabelText('Preferred name')).toHaveValue('Ben C. Jr.');
+        await expect(canvas.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: 'Edit' })).toBeNull();
+    },
+};
+
+/** Walk: A blocked save moves focus to First name. */
+export const TestBlockedSaveMovesFocusToFirstName = {
+    name: 'Test: a blocked save moves focus to First name',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const editBtn = await canvas.findByRole('button', { name: 'Edit' });
+        await userEvent.click(editBtn);
+
+        const firstNameInput = await canvas.findByLabelText('First name');
+        await userEvent.clear(firstNameInput);
+
+        const saveBtn = canvas.getByRole('button', { name: 'Save and update' });
+        await userEvent.click(saveBtn);
+
+        // First name gets error message and focus moves to it
+        await expect(canvas.getByText('Enter a first name')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(firstNameInput).toHaveFocus();
+        });
+    },
+};

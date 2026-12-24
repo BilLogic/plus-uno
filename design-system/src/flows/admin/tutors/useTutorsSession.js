@@ -278,6 +278,7 @@ export function useTutorsSession({
                     ...t,
                     name: updatedName || t.name,
                     surname: formValues.lastName || t.surname,
+                    plusEmail: formValues.plusEmail || t.plusEmail,
                     university: formValues.university || t.university,
                 };
             }
@@ -443,6 +444,13 @@ export function useTutorsSession({
         if (drillController.current?.key === 'record' && drillController.current?.tutorId === id) {
             return;
         }
+        setRemindResult(null);
+        setRecordTab('profile');
+        setProfileStatus('view');
+        setRemoveStatus('idle');
+        setRecordLoadStatus('ready');
+        saveAttemptsRef.current = 0;
+        removeAttemptsRef.current = 0;
         if (drillController.depth > 0) {
             drillController.climbTo(0);
             drillController.drill({ key: 'record', tutorId: id, originId: id });
