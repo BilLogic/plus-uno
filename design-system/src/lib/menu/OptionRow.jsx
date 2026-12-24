@@ -28,10 +28,7 @@ const Mark = ({ type, checked, indeterminate = false }) => (
             checked ? 'is-checked' : '',
             indeterminate && !checked ? 'is-indeterminate' : '',
         ].filter(Boolean).join(' ')}
-    >
-        {type === 'checkbox' && checked && <Icon name="check" />}
-        {type === 'checkbox' && indeterminate && !checked && <Icon name="minus" />}
-    </span>
+    />
 );
 
 Mark.propTypes = {
