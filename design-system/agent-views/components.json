@@ -425,7 +425,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`.",
+          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. Pass it from the first render or never: adding or removing it starts the page again.",
           "deprecated": null,
           "from": "Frame"
         },
@@ -9391,7 +9391,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`.",
+          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. Pass it from the first render or never: adding or removing it starts the page again.",
           "deprecated": null
         },
         {
@@ -9714,7 +9714,10 @@
         "PageWithoutControlsScrollsByKeyboard",
         "ScrollKeysReachThePage",
         "ScrollKeysStayWithWhatUsesThem",
-        "PrintsTheWholePage"
+        "PrintsTheWholePage",
+        "ResizeKeepsThePage",
+        "ResizeKeepsThePageInMotion",
+        "AreaStartsFreshAfterAResize"
       ],
       "tokens": [
         "--border-width-default",

@@ -11866,6 +11866,15 @@
     flex: 1 0 auto;
     min-width: 0;
   }
+  [data-area-head] {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  [data-area-head=stays] {
+    opacity: 1 !important;
+  }
   [data-area-view] {
     display: flex;
     flex-direction: column;
@@ -12293,6 +12302,15 @@
     flex-direction: column;
     flex: 1 0 auto;
     min-width: 0;
+  }
+  [data-area-head] {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  [data-area-head=stays] {
+    opacity: 1 !important;
   }
   [data-area-view] {
     display: flex;
