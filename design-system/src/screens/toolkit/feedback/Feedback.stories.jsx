@@ -402,7 +402,7 @@ export const KeepsRatings = {
     },
 };
 
-/** At 375 wide, the streak heading wraps and is whole on screen while Frame keeps the content min-width. */
+/** At 375 wide, the streak heading wraps and is whole on screen, and the content takes the page's width. */
 export const StreakHeadingWholeAt375 = {
     name: 'Test: streak heading is whole at 375',
     tags: TEST,
@@ -417,9 +417,9 @@ export const StreakHeadingWholeAt375 = {
 
             const heading = await canvas.findByRole('heading', { level: 2, name: 'You have 6 on-time reflections in a row' });
 
-            // The content container in Frame forces min-width: var(--content-min-width) (720px)
+            // Under 768 the Frame's content takes the page's width, so nothing scrolls sideways
             const content = canvasElement.querySelector('.plus-frame__content');
-            await expect(content.scrollWidth).toBeGreaterThanOrEqual(720);
+            await expect(content.scrollWidth).toBeLessThanOrEqual(375);
 
             // The heading wraps so it is whole on screen within the 375 viewport
             const headingRect = heading.getBoundingClientRect();
