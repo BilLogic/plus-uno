@@ -68,6 +68,30 @@
           "count": 1,
           "reason": "#4313: the docs copy of Save and exit becomes a Button with it."
         },
+        "lost-warning design-system/src/flows/toolkit/sessions/CallOffModal.jsx": {
+          "count": 1,
+          "reason": "#4315: the warning stays while it applies."
+        },
+        "lost-warning design-system/src/flows/toolkit/sessions/SignUpModal.jsx": {
+          "count": 1,
+          "reason": "#4315: the warning stays while it applies."
+        },
+        "lost-warning design-system/src/storybook-docs/patterns/Forms/formHosts.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: the Forms page's Discard question can lose the line that says what goes."
+        },
+        "one-item-menu design-system/src/flows/admin/coaching/FlagsTable.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: Export as CSV is the only item, so it becomes a button in words."
+        },
+        "one-item-menu design-system/src/flows/admin/tutors/TutorsPage.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: Export this list is the only item, so it becomes a button in words."
+        },
+        "one-item-menu design-system/src/flows/toolkit/session/SessionHeader.jsx": {
+          "count": 1,
+          "reason": "#4314: a \"Need help?\" button takes the menu's place."
+        },
         "refilled-form design-system/src/flows/admin/tutors/TutorRecordPage.jsx": {
           "count": 1,
           "reason": "#4309: the form fills once per tutor."
@@ -83,6 +107,34 @@
         "silent-failure design-system/src/flows/toolkit/session/StudentModal.jsx": {
           "count": 1,
           "reason": "#4287: a note sent as the pop-up closes says when it didn't save."
+        },
+        "unsaid-save design-system/src/flows/toolkit/no-show/NoShowFlow.jsx": {
+          "count": 1,
+          "reason": "#4318: Missed session says Saved, as its two sister forms do."
+        },
+        "unsaid-save design-system/src/flows/toolkit/session/SessionFlow.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: the live session's way out never says what it kept."
+        },
+        "unsorted-table design-system/src/flows/admin/sessions/ApprovalsTable.jsx": {
+          "count": 2,
+          "reason": "No ticket yet, found by #4324: the Decided and Automated views open in no order."
+        },
+        "unsorted-table design-system/src/flows/admin/tutors/TutorsPage.jsx": {
+          "count": 1,
+          "reason": "#4317: My tutors opens in the order All tutors does."
+        },
+        "unsorted-table design-system/src/flows/toolkit/students/StudentsTable.jsx": {
+          "count": 1,
+          "reason": "#4321: the list opens with who needs support first."
+        },
+        "unsorted-table design-system/src/flows/training/lessons/AlsoAssignedTable.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: assigned lessons open in no order."
+        },
+        "worded-dismiss design-system/src/flows/toolkit/session/RosterChangesSection.jsx": {
+          "count": 1,
+          "reason": "#4314: each decision closes with the corner ×."
         }
       }
     }

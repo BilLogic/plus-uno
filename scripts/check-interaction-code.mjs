@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
- * `npm run check:interaction-code` — six mistakes in handlers and effects that a
- * person meets as a broken press, each held to the form source alone can prove.
- * Where a form can't be told from good code it passes, and is listed as missed.
+ * `npm run check:interaction-code` — mistakes a person meets as a broken press,
+ * each held to the form source alone can prove. Six are in handlers and
+ * effects, here; five are in how one PLUS part is written, in
+ * `lib/part-faults.mjs`. Where a form can't be told from good code it passes,
+ * and is listed as missed.
  *
  *   dead-class       A `.plus-*` class looked up in code that nothing sets, so
  *                    what depended on finding it never runs.
@@ -56,6 +58,32 @@
  *     passes         One inside a Modal, or in a `*Modal.jsx`: the Modal is its
  *                    stage.
  *
+ *   one-item-menu    A DropdownMenu on a screen that always holds one action: two
+ *                    presses for a thing one button in words does in one.
+ *     passes         A table row's menu, told by a label built for its row
+ *                    ("Actions for Ana"); items that may come or go, or that
+ *                    are not plain actions.
+ *     misses         A menu whose trigger or items come from elsewhere.
+ *
+ *   worded-dismiss   A SectionMessage action called Dismiss, in place of its own
+ *                    corner ×.
+ *     misses         Actions from another file, and the word built or renamed.
+ *
+ *   lost-warning     A warning or danger SectionMessage in a Modal that can be
+ *                    dismissed: one press hides why, and the choice stays.
+ *     passes         One on a page; a `dismissible` or an `appearance` that is
+ *                    worked out.
+ *     misses         A Modal's content written as a part of its own.
+ *
+ *   unsorted-table   A DynamicTable on a screen with sortable heads and no order
+ *                    to open in, always or in one of its views.
+ *     passes         One whose page holds `sortKey`; a head that can't be followed.
+ *     misses         A page whose own sort starts empty.
+ *
+ *   unsaid-save      A SaveAndExit on a screen with no `saved`, so nobody hears it
+ *                    was kept.
+ *     misses         A way out drawn by hand, and a `saved` that is never true.
+ *
  * WHERE. `design-system/src` and `prototypes`, without tests, stories and the
  * docs site's own chrome.
  *
@@ -70,6 +98,7 @@ import { CONSUMER_ROOTS, FLOWS_ROOT, SCREENS_ROOT } from './lib/ds-facts.mjs';
 import { byRoot, main } from './lib/findings.mjs';
 import { attributeOf, bindingsOf, calleeOf, childrenOf, followed, functionsIn, isFunction, isNothing, nodesOf, ownNodesOf, parseSource, returnsOf } from './lib/js-ast.mjs';
 import { openRatchet } from './lib/ratchet.mjs';
+import { partFaults } from './lib/part-faults.mjs';
 import { countedFindings, recordFall } from './lib/ratcheted-rules.mjs';
 import { trackedSources } from './lib/tracked-sources.mjs';
 
@@ -346,7 +375,7 @@ function handlerFaults(file, program) {
     }
     return [...silentCatch(node), ...(isScreen ? refilledForms(node, given, setters) : [])];
   });
-  return [...faults, ...(file.startsWith(`${FLOWS_ROOT}/`) && !file.endsWith('Modal.jsx') ? flagsOffScreen(program) : [])];
+  return [...faults, ...partFaults(nodes, { bindings, isScreen }), ...(file.startsWith(`${FLOWS_ROOT}/`) && !file.endsWith('Modal.jsx') ? flagsOffScreen(program) : [])];
 }
 
 /** @returns {{rule: string, file: string, line: number, message: string}[]} every fault, baseline aside */

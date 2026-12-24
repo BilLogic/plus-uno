@@ -16,6 +16,7 @@ export default function App() {
       <DynamicTable label="Queue" head={[{ key: 'name', content: 'Name' }]} rows={[]} />
       <Frame>Queue</Frame>
       <ul role="listbox" />
+      <hr style={{ background: 'var(--ds-text)' }} />
     </div>
   );
 }

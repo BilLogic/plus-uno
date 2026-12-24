@@ -187,6 +187,94 @@ test('flag-off-screen: Flags placed in a Flow page fail; on the screen, in a Mod
   assert.deepEqual(found(flags('containerPosition="absolute"'), {}, 'design-system/src/storybook-docs/patterns/Stage.jsx'), []);
 });
 
+const DOCS = 'design-system/src/storybook-docs/patterns/Example.jsx';
+const menu = (items, trigger = '<IconButton icon="ellipsis" label="More actions" />') => `const MORE = 'More';\nexport const A = ({ row, can, items, name }) => <DropdownMenu trigger={${trigger}}>${items}</DropdownMenu>;\n`;
+const EXPORT = '<ButtonItem onClick={save}>Export</ButtonItem>';
+
+test('one-item-menu: a page menu that always holds one action fails, whatever wraps the action or names the trigger', () => {
+  for (const items of [EXPORT, '<LinkItem href="/x">Open</LinkItem>', `\n  {/* only one */}\n  ${EXPORT}\n`, `<>${EXPORT}</>`, `<Fragment>${EXPORT}</Fragment>`, `<DropdownItemGroup title="File">${EXPORT}</DropdownItemGroup>`]) {
+    assert.deepEqual(found(menu(items)), ['one-item-menu:2'], items);
+  }
+  assert.deepEqual(found(menu(EXPORT, '<IconButton label={MORE} />')), ['one-item-menu:2']);
+  assert.deepEqual(found(menu(EXPORT, '<Button text="More" />')), ['one-item-menu:2']);
+});
+
+test('one-item-menu: two actions, one that may come or go, a row menu, a list to pick from and a docs example pass', () => {
+  for (const items of ['', `${EXPORT}${EXPORT}`, `<>${EXPORT}${EXPORT}</>`, `${EXPORT}{can ? <ButtonItem>Edit</ButtonItem> : null}`, `<>${EXPORT}{can && <ButtonItem />}</>`, '{items.map((i) => <ButtonItem key={i} />)}', '<CheckboxItem>Mine</CheckboxItem>', `${EXPORT}<>{can && <ButtonItem />}</>`, '<ExportItems />']) {
+    assert.deepEqual(found(menu(items)), [], items);
+  }
+  assert.deepEqual(found(menu(EXPORT, '<IconButton label={`Actions for ${name}`} />')), [], 'a row keeps its one action in More');
+  assert.deepEqual(found(menu(EXPORT, '<IconButton label={moreLabel(row)} />')), []);
+  assert.deepEqual(found(menu(EXPORT, 'row.trigger')), []);
+  assert.deepEqual(found(menu(EXPORT), {}, DOCS), []);
+  assert.deepEqual(found(menu(EXPORT).replaceAll('DropdownMenu', 'Listbox')), []);
+});
+
+test('worded-dismiss: a message action called Dismiss fails, written in place or named; other actions and other parts pass', () => {
+  const message = (actions, tag = 'SectionMessage', before = '') => `${before}export const A = () => <${tag} dismissible={false} actions={${actions}} />;\n`;
+  assert.deepEqual(found(message("[{ text: 'Dismiss', onClick: go }]")), ['worded-dismiss:1']);
+  assert.deepEqual(found(message("[{ text: 'Dismiss', onClick: go }]"), {}, DOCS), ['worded-dismiss:1'], 'docs are copied from');
+  assert.deepEqual(found(message('ACTIONS', undefined, "const ACTIONS = [{ text: 'Try again' }, { text: 'Dismiss' }];\n")), ['worded-dismiss:1']);
+  assert.deepEqual(found(message("[{ text: 'Try again', onClick: go }]")), []);
+  assert.deepEqual(found(message('actions')), []);
+  assert.deepEqual(found(message("[{ text: 'Dismiss', onClick: go }]", 'SuggestionCard')), []);
+});
+
+const warned = (props, around = 'Modal') => `export const A = ({ can, tone, rest }) => <${around} title="Call off"><div><SectionMessage ${props}>Soon</SectionMessage></div></${around}>;\n`;
+
+test('lost-warning: a warning or danger message a Modal lets go fails, by default or on purpose', () => {
+  for (const props of ['appearance="warning"', 'appearance="danger"', "appearance={'warning'}", 'appearance="warning" dismissible', 'appearance="warning" dismissible={true}']) {
+    assert.deepEqual(found(warned(props)), ['lost-warning:1'], props);
+  }
+  assert.deepEqual(found(warned('appearance="warning"'), {}, DOCS), ['lost-warning:1'], 'docs are copied from');
+});
+
+test('lost-warning: one that stays, a quiet one, one worked out, a spread, and one on a page pass', () => {
+  for (const props of ['appearance="warning" dismissible={false}', 'appearance="warning" dismissible={can}', 'appearance="info"', 'appearance={tone}', '', 'appearance="warning" {...rest}']) {
+    assert.deepEqual(found(warned(props)), [], props);
+  }
+  assert.deepEqual(found(warned('appearance="warning"', 'Page')), []);
+  assert.deepEqual(found(warned('appearance="warning"').replaceAll('SectionMessage', 'Banner')), []);
+});
+
+const HEAD = "{ cells: [{ key: 'name', content: 'Name', isSortable: true }, { key: 'go', content: 'Go' }] }";
+const table = (props, head = `const HEAD = ${HEAD};`) => `${head}\nexport const A = ({ all, sort, rest }) => <DynamicTable ${props} />;\n`;
+
+test('unsorted-table: sortable heads with no order to open in fail, wherever the head is built', () => {
+  assert.deepEqual(found(table('head={HEAD}')), ['unsorted-table:2']);
+  assert.deepEqual(found(table(`head={${HEAD}}`, '')), ['unsorted-table:2']);
+  assert.deepEqual(found(table('head={useMemo(() => HEAD, [])}')), ['unsorted-table:2']);
+  assert.deepEqual(found(table('head={headOf(!all)}', "const headOf = (isSortable) => ({ cells: [{ key: 'name', isSortable }] });")), ['unsorted-table:2']);
+  assert.deepEqual(found(table('head={head}', `const headOf = () => (${HEAD}); const head = headOf();`)), ['unsorted-table:2']);
+});
+
+test('unsorted-table: an order only some views have fails, even beside `sortKey`', () => {
+  for (const key of ["all ? 'name' : undefined", "all ? null : 'name'", "all ? 'name' : sort ? 'date' : undefined", 'SORTS[all]?.key']) {
+    assert.deepEqual(found(table(`head={HEAD} sortKey={sort} defaultSortKey={${key}}`)), ['unsorted-table:2'], key);
+  }
+});
+
+test('unsorted-table: a starting order, a page that holds the sort, heads nobody can sort and a docs example pass', () => {
+  assert.deepEqual(found(table('head={HEAD} defaultSortKey="name"')), []);
+  assert.deepEqual(found(table("head={HEAD} defaultSortKey={all ? 'name' : 'date'}")), []);
+  assert.deepEqual(found(table('head={HEAD} sortKey={sort.key} sortOrder={sort.order}')), []);
+  assert.deepEqual(found(table('head={HEAD} {...rest}')), []);
+  assert.deepEqual(found(table('head={rest.head}')), []);
+  assert.deepEqual(found(table('head={HEAD}', "const HEAD = { cells: [{ key: 'name', isSortable: false }, { key: 'go' }] };")), []);
+  assert.deepEqual(found(table('head={HEAD}', 'const HEAD = { cells: OTHER.map(plain) };')), []);
+  assert.deepEqual(found(table('head={HEAD}'), {}, DOCS), []);
+  assert.deepEqual(found(table('head={HEAD}').replace('DynamicTable', 'TreeMap')), []);
+});
+
+test('unsaid-save: a SaveAndExit that never says Saved fails; one that can, a spread and one outside a screen pass', () => {
+  const leave = (props) => `export const A = ({ answered, rest }) => <FlowShell leadingAction={<SaveAndExit onExit={go} ${props} />} />;\n`;
+  assert.deepEqual(found(leave('')), ['unsaid-save:1']);
+  assert.deepEqual(found(leave('saved={answered}')), []);
+  assert.deepEqual(found(leave('{...rest}')), []);
+  assert.deepEqual(found(leave(''), {}, DOCS), []);
+  assert.deepEqual(found(leave('').replace('SaveAndExit', 'Leave')), []);
+});
+
 test('tests, stories and the docs chrome are not judged, and a file that does not parse stops the check', () => {
   const body = link('(e) => { e.preventDefault(); onOpen(); }');
   for (const file of ['design-system/src/flows/home/Example.test.jsx', 'design-system/src/flows/home/Example.stories.jsx', 'design-system/src/storybook-docs/chrome/Bar.jsx']) {

@@ -19,6 +19,22 @@
         "ds/no-raw-literal design-system/src/flows/home/SupervisorHomePage.jsx": {
           "count": 3,
           "reason": "No ticket yet: the session bars in the schedule set their height and edge by hand (found by #4324)."
+        },
+        "ds/token-job design-system/src/flows/admin/tutors/AttendanceStrip.jsx": {
+          "count": 1,
+          "reason": "#4275: an attended week takes a fill, not the color of words."
+        },
+        "ds/token-job design-system/src/flows/home/Clips.jsx": {
+          "count": 1,
+          "reason": "#4321: the clip pictures take a gray that stays quiet in dark."
+        },
+        "ds/token-job design-system/src/flows/home/SupervisorHomePage.jsx": {
+          "count": 3,
+          "reason": "No ticket yet: the Now marker and the goal line are filled with the color of words (found by #4324)."
+        },
+        "ds/token-job design-system/src/flows/home/TodayCard.jsx": {
+          "count": 3,
+          "reason": "#4321: a finished session's bar shows again. No ticket yet for the two parts of the Now marker, filled with the color of words (found by #4324)."
         }
       }
     }

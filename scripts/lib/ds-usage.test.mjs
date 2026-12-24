@@ -247,6 +247,47 @@ test('ds/no-raw-literal: a built style on tokens, and an object no style takes, 
   assert.deepEqual(rulesOf('p/App.jsx', "import { card } from './card';\nexport const A = () => <i style={card} />;"), []);
 });
 
+const jobs = (text, path = 'p/App.jsx') => escapesIn({ path, text }, ctx).filter((f) => f.rule === 'ds/token-job').map((f) => f.message.match(/--ds-[\w-]+/)[0]);
+const box = (style, rest = ' />') => `export const A = ({ on }) => <div style={{ ${style} }}${rest};`;
+
+test('ds/token-job: a text token as a ground fails, in a tag, built beside it, behind a condition and in a stylesheet', () => {
+  assert.deepEqual(jobs(box("backgroundColor: 'var(--ds-text)'")), ['--ds-text']);
+  assert.deepEqual(jobs(box("background: 'var(--ds-text-subtle)'")), ['--ds-text-subtle']);
+  assert.deepEqual(jobs(box("background: 'var(--ds-text, black)'")), ['--ds-text']);
+  assert.deepEqual(jobs(box("background: on ? 'var(--ds-surface)' : 'var(--ds-text)'")), ['--ds-text']);
+  assert.deepEqual(jobs("const mark = () => ({ backgroundColor: 'var(--ds-text)' });\nexport const A = () => <Tile style={mark()} />;"), ['--ds-text']);
+  assert.deepEqual(jobs('.a { background-color: var(--ds-text); }', 'p/app.scss'), ['--ds-text']);
+});
+
+test('ds/token-job: a text token on words, a ground token, a border for a hairline and a gradient pass', () => {
+  assert.deepEqual(jobs(box("color: 'var(--ds-text)', background: 'var(--ds-surface)'")), []);
+  assert.deepEqual(jobs(box("background: 'var(--ds-border)'")), []);
+  assert.deepEqual(jobs(box("background: 'linear-gradient(var(--ds-text), var(--ds-surface))'")), []);
+  assert.deepEqual(jobs('.a { color: var(--ds-text); background: var(--ds-surface); }', 'p/app.scss'), []);
+  assert.deepEqual(jobs('.a { background: linear-gradient(var(--ds-text), var(--ds-surface)); }', 'p/app.scss'), []);
+});
+
+test('ds/token-job: an empty element filled with neutral subtle fails; one with an edge, with content or in a part, and its hovered step pass', () => {
+  const SUBTLE = "background: 'var(--ds-background-neutral-subtle)'";
+  assert.deepEqual(jobs(box(SUBTLE)), ['--ds-background-neutral-subtle']);
+  assert.deepEqual(jobs(box(`${SUBTLE}, borderRadius: 'var(--radius-full)'`)), ['--ds-background-neutral-subtle'], 'a radius draws no edge');
+  for (const edge of ['border', 'borderBlockEnd', 'outline', 'boxShadow']) assert.deepEqual(jobs(box(`${SUBTLE}, ${edge}: EDGE`)), [], edge);
+  assert.deepEqual(jobs(box(SUBTLE, '>Row</div>')), []);
+  assert.deepEqual(jobs(box(SUBTLE).replace('<div', '<Card')), []);
+  assert.deepEqual(jobs(box("background: 'var(--ds-background-neutral-subtle-hovered)'")), []);
+});
+
+test('ds/token-job: a hidden picture filled with neutral bold fails; one with words of its own, one people hear and a part pass', () => {
+  const BOLD = "background: 'var(--ds-background-neutral-bold)'";
+  const hidden = (style, value = 'aria-hidden="true"', tag = 'div') => `export const A = () => <${tag} ${value} style={{ ${style} }} />;`;
+  assert.deepEqual(jobs(hidden(BOLD)), ['--ds-background-neutral-bold']);
+  assert.deepEqual(jobs(hidden(BOLD, 'aria-hidden')), ['--ds-background-neutral-bold']);
+  assert.deepEqual(jobs(hidden(`${BOLD}, color: 'var(--ds-text-inverse)'`)), []);
+  assert.deepEqual(jobs(hidden(BOLD, 'aria-hidden="false"')), []);
+  assert.deepEqual(jobs(hidden(BOLD, '')), []);
+  assert.deepEqual(jobs(hidden(BOLD, undefined, 'Card')), []);
+});
+
 test('ds/no-raw-literal: a var() fallback is not a raw literal', () => {
   assert.deepEqual(rulesOf('p/a.scss', '.a { padding: var(--space-200, 16px); }'), []);
 });

@@ -44,6 +44,7 @@ export const RULES = {
   'ds/frame-sidebar': { level: 'fail' },
   'ds/use-plus-twin': { level: 'fail' },
   'ds/no-hand-made-behavior': { level: 'fail' },
+  'ds/token-job': { level: 'fail' },
 };
 
 /** The rule's section in the rules doc, as a link a terminal can open. */
@@ -473,10 +474,47 @@ function scriptEscapes(text, ctx, add, fragment, path) {
   twinEscapes(text, path, imports, elements, ctx, add);
   handMadeEscapes(text, path, elements, imports.some(buildsOnUiSdk), add);
 
-  for (const obj of [...styleObjectsOf(text), ...builtStyleObjectsOf(text)]) {
+  const styles = [...styleObjectsOf(text), ...builtStyleObjectsOf(text)];
+  for (const obj of styles) {
     for (const { key, value, index } of obj.properties) {
       const reason = rawInJsxStyle(key, value);
       if (reason) add('ds/no-raw-literal', index, `\`${key}: ${value}\` is a raw ${reason}`, rawFix(reason, key, literalOf(value).text, ctx));
+    }
+  }
+  tokenJobEscapes(styles, elements, add);
+}
+
+const FILL = /^background(?:-?color)?$/i;
+/** A string that is one `var()` and nothing more, wherever it stands in a value: `on ? 'var(--a)' : 'var(--b)'` holds two. */
+const ONLY_A_TOKEN = new RegExp(`(['"\`])var\\(\\s*(${TOKEN_NAME})\\s*(?:,[^'"\`]*)?\\)\\1`, 'g');
+const tokensIn = (value) => [...value.matchAll(ONLY_A_TOKEN)].map((m) => m[2]);
+const PAINTS_TEXT = /^--ds-text(?:-|$)/;
+const textFill = (key, token) => [`\`${key}\` paints a ground with \`${token}\`, a color for words`, 'a ground takes --ds-background-*, a mark drawn by hand --chart-*, a hairline --ds-border*'];
+
+/**
+ * A color token that exists, doing another token's job. Words can't be a
+ * ground, wherever the style is built. The other two need the element: an empty
+ * one filled with neutral subtle is invisible, and an \`aria-hidden\` one, so no
+ * control, turns light in dark mode with neutral bold.
+ */
+function tokenJobEscapes(styles, elements, add) {
+  const elementAt = new Map(elements.flatMap((el) => el.attributes.filter((a) => a.name === 'style').map((a) => [a.index, el])));
+  for (const obj of styles) {
+    const el = elementAt.get(obj.index);
+    const isRaw = el && /^[a-z]/.test(el.name);
+    // A hidden badge sets the color of its words beside its ground; a picture has none.
+    const isPicture = isRaw && el.attributes.some((a) => a.name === 'aria-hidden' && a.value?.text !== 'false') && !obj.properties.some(({ key }) => key === 'color');
+    const hasEdge = obj.properties.some(({ key }) => /^(?:border(?!Radius)|outline|boxShadow)/.test(key));
+    for (const { key, value, index } of obj.properties) {
+      if (!FILL.test(key)) continue;
+      for (const token of tokensIn(value)) {
+        if (PAINTS_TEXT.test(token)) add('ds/token-job', index, ...textFill(key, token));
+        else if (token === '--ds-background-neutral-subtle' && isRaw && el.selfClosing && !hasEdge) {
+          add('ds/token-job', index, `\`${token}\` is transparent at rest, so this empty \`<${el.name}>\` can't be seen`, 'use an accent or neutral fill, such as var(--ds-background-accent-gray-subtler)');
+        } else if (token === '--ds-background-neutral-bold' && isPicture) {
+          add('ds/token-job', index, `\`${token}\` turns light in dark mode and is for controls, and this \`<${el.name}>\` is a picture or a mark`, 'use var(--ds-background-accent-gray-bolder) for a picture, or --chart-* for a mark');
+        }
+      }
     }
   }
 }
@@ -882,6 +920,8 @@ function styleEscapes(path, text, ctx, add) {
     const reason = rawInCss(property, value);
     if (reason === 'color') colorEscape(path, m.index + lead.length, property, value, ctx, add);
     else if (reason) add('ds/no-raw-literal', m.index + lead.length, `\`${property}: ${flat(value)}\` is a raw ${reason}`, rawFix(reason, property, value, ctx));
+    const token = FILL.test(property) && tokensIn(`'${flat(value)}'`).find((name) => PAINTS_TEXT.test(name));
+    if (token) add('ds/token-job', m.index + lead.length, ...textFill(property, token));
   }
 }
 

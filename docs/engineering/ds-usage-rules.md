@@ -163,3 +163,15 @@ It leaves the rest in place, and the finding says what to change by hand:
 - the browser's own drag attributes on a raw element: `draggable`, `onDragStart`, `onDrag`, `onDragEnd`, `onDragEnter`, `onDragOver`, `onDragLeave` and `onDrop`. Turning a drag off passes (`draggable={false}`, or an `onDragStart` that only prevents the default), as does `draggable` on a link or a picture, which the browser drags anyway.
 
 Use `Select`, `PopupSelect` or `SearchField` for a list of options, `SortableList` to put a list in order, and `FileUpload` to take files. For anything else, build on ui-sdk by `docs/engineering/ui-sdk.md`: `listbox` for a list that stays open, `bindDrag` for a drag. A native drag has no keyboard way to do it, and a typed `listbox` role promises arrow keys nobody wrote.
+
+## ds/token-job
+
+**fail.** A color token that exists, doing another token's job:
+
+- a text token (`--ds-text`, `--ds-text-subtle` and the rest) as a `background`, in a `style` or a stylesheet;
+- `--ds-background-neutral-subtle` on an empty raw element with no edge: the token is transparent at rest, so nothing shows;
+- `--ds-background-neutral-bold` on an `aria-hidden` raw element that sets no `color`: it turns light in dark mode, so it is for controls, not for a picture or a mark.
+
+A value counts where it is one token, or a condition between tokens. A name, a gradient and an element inside another component are not judged.
+
+Give a ground `--ds-background-*`, a picture `--ds-background-accent-gray-bolder`, a mark drawn by hand `--chart-*` and a hairline `--ds-border*`.
