@@ -857,7 +857,7 @@ export const ReadingTheFile = {
     },
 };
 
-/** Board: Rows need attention (Review table with Leah, Jae Min, Sofia fixes and summary). */
+/** Board: Rows need attention (Review table with Leah, Jae Min, Sofia fixes and summary). On a phone, each problem row opens to its fix, one at a time. */
 export const RowsNeedAttention = {
     name: 'Rows need attention',
     args: {
@@ -1008,6 +1008,76 @@ export const TestFixAttentionRows = {
         await expect(within(dialog).queryByText(/rows? need attention/)).toBeNull();
         await expect(within(dialog).getByText('23 tutors ready to import')).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Import 23 tutors' })).toBeInTheDocument();
+    },
+};
+
+/** Walk: on a phone, fix all three rows by keyboard. */
+export const TestFixAttentionRowsPhone = {
+    name: 'Test: on a phone, fix all three rows by keyboard',
+    tags: TEST,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            open: true,
+            defaultActiveTab: 'multiple',
+            defaultStep: 'rows',
+        },
+    },
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(375, 667, async () => {
+            const body = within(canvasElement.ownerDocument.body);
+            const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+            await expect(dialog).toBeInTheDocument();
+
+            // Check initial phone state: 3 of 24 tutors need a fix
+            await expect(within(dialog).getByRole('heading', { level: 2, name: '3 of 24 tutors need a fix' })).toBeInTheDocument();
+
+            // 1. Fix Leah: open accordion by Enter, Tab to "Skip duplicate", press Enter
+            const leahTrigger = within(dialog).getByRole('button', { name: /Leah Park/ });
+            leahTrigger.focus();
+            await userEvent.keyboard('{Enter}');
+            const skipBtn = await within(dialog).findByRole('button', { name: 'Skip duplicate' });
+            await userEvent.tab();
+            await expect(skipBtn).toHaveFocus();
+            await userEvent.keyboard('{Enter}');
+
+            // Focus recovered to next row (Jae Min Cho)
+            await waitFor(() => {
+                expect(within(dialog).getByRole('button', { name: /Jae Min Cho/ })).toHaveFocus();
+            });
+            await expect(within(dialog).getByRole('heading', { level: 2, name: '2 of 24 tutors need a fix' })).toBeInTheDocument();
+
+            // 2. Fix Jae Min: Jae Min trigger already focused! Press Enter to open
+            await userEvent.keyboard('{Enter}');
+            const jaeMinInput = await within(dialog).findByRole('textbox', { name: 'Email for Jae Min Cho' });
+            await userEvent.tab();
+            await expect(jaeMinInput).toHaveFocus();
+            await userEvent.clear(jaeMinInput);
+            await userEvent.type(jaeMinInput, 'jae.cho@example.edu');
+            await userEvent.keyboard('{Enter}');
+
+            // Focus recovered to Sofia Reyes
+            const sofiaTrigger = within(dialog).getByRole('button', { name: /Sofia Reyes/ });
+            await waitFor(() => {
+                expect(sofiaTrigger).toHaveFocus();
+            });
+            await expect(within(dialog).getByRole('heading', { level: 2, name: '1 of 24 tutors needs a fix' })).toBeInTheDocument();
+
+            // 3. Fix Sofia: open accordion by Enter, press Use Carnegie Mellon
+            await userEvent.keyboard('{Enter}');
+            const useCmuBtn = await within(dialog).findByRole('button', { name: 'Use Carnegie Mellon' });
+            await userEvent.tab();
+            await expect(useCmuBtn).toHaveFocus();
+            await userEvent.keyboard('{Enter}');
+
+            // When none are left: "23 tutors are ready"
+            await expect(within(dialog).getByRole('heading', { level: 2, name: '23 tutors are ready' })).toBeInTheDocument();
+            const importBtn = within(dialog).getByRole('button', { name: 'Import 23 tutors' });
+            await expect(importBtn).toBeEnabled();
+        });
     },
 };
 

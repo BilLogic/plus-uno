@@ -1,6 +1,7 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AddTutorsModal from './AddTutorsModal.jsx';
 import {
@@ -463,6 +464,302 @@ describe('AddTutorsModal', () => {
                 type: 'multiple',
                 addedCount: 21,
                 skippedCount: 3,
+            });
+        });
+
+        describe('Under 768 (phone)', () => {
+            beforeEach(() => {
+                const query = {
+                    matches: true,
+                    addEventListener: () => {},
+                    removeEventListener: () => {},
+                };
+                vi.stubGlobal('matchMedia', (media) => (media === '(max-width: 767.98px)' ? query : { ...query, matches: false }));
+            });
+            afterEach(() => {
+                vi.unstubAllGlobals();
+            });
+
+            it('narrow with three problems renders heading, accordion items closed at first, link buttons, unchanged footer, and hides desktop elements', () => {
+                render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
+
+                // Hidden desktop elements
+                expect(screen.queryByRole('tablist')).toBeNull();
+                expect(screen.queryByText(/fall-2026-new-tutors.csv/)).toBeNull();
+                expect(screen.queryByText('3 rows need attention')).toBeNull();
+                expect(screen.queryByRole('table')).toBeNull();
+                expect(screen.queryByText(/21 tutors ready to import/)).toBeNull();
+                expect(screen.queryByText(/New tutors go to the supervisor/)).toBeNull();
+
+                // Heading size="sm"
+                expect(screen.getByRole('heading', { level: 2, name: '3 of 24 tutors need a fix' })).toBeInTheDocument();
+
+                // Accordion items, one per row that still needs a fix, all closed at first
+                const leahTrigger = screen.getByRole('button', { name: /Leah Park/ });
+                const jaeMinTrigger = screen.getByRole('button', { name: /Jae Min Cho/ });
+                const sofiaTrigger = screen.getByRole('button', { name: /Sofia Reyes/ });
+
+                expect(leahTrigger).toHaveAttribute('aria-expanded', 'false');
+                expect(jaeMinTrigger).toHaveAttribute('aria-expanded', 'false');
+                expect(sofiaTrigger).toHaveAttribute('aria-expanded', 'false');
+
+                // Summaries
+                expect(screen.getByText('Already a tutor since Sep 14')).toBeInTheDocument();
+                expect(screen.getByText('Add the domain, like @example.edu')).toBeInTheDocument();
+                expect(screen.getByText('We don’t know “Carnegie Melon”')).toBeInTheDocument();
+
+                // Link buttons row outdented with LINK_OUTDENT
+                const downloadBtn = screen.getByRole('button', { name: 'Download 3 rows' });
+                expect(downloadBtn).toBeInTheDocument();
+                const differentFileBtn = screen.getByRole('button', { name: 'Use a different file' });
+                expect(differentFileBtn).toBeInTheDocument();
+
+                // Footer unchanged
+                expect(screen.getByRole('button', { name: 'Not now' })).toBeInTheDocument();
+                expect(screen.getByRole('button', { name: 'Import 21 tutors' })).toBeEnabled();
+            });
+
+            it('narrow with one problem renders singular heading "1 of 24 tutors needs a fix", accordion with one item, and "Download 1 row"', () => {
+                render(
+                    <AddTutorsModal
+                        show
+                        onClose={vi.fn()}
+                        defaultActiveTab="multiple"
+                        defaultStep="rows"
+                        defaultAttentionRows={[CSV_INITIAL_ATTENTION_ROWS[0]]}
+                    />
+                );
+
+                expect(screen.getByRole('heading', { level: 2, name: '1 of 24 tutors needs a fix' })).toBeInTheDocument();
+                expect(screen.getByRole('button', { name: /Leah Park/ })).toBeInTheDocument();
+                expect(screen.queryByRole('button', { name: /Jae Min Cho/ })).toBeNull();
+                expect(screen.getByRole('button', { name: 'Download 1 row' })).toBeInTheDocument();
+            });
+
+            it('narrow with no problems renders ready heading, no list, no Download link, and keeps "Use a different file"', () => {
+                render(
+                    <AddTutorsModal
+                        show
+                        onClose={vi.fn()}
+                        defaultActiveTab="multiple"
+                        defaultStep="rows"
+                        defaultAttentionRows={[]}
+                    />
+                );
+
+                expect(screen.getByRole('heading', { level: 2, name: '21 tutors are ready' })).toBeInTheDocument();
+                expect(screen.queryByRole('button', { name: /Leah Park/ })).toBeNull();
+                expect(screen.queryByRole('button', { name: /Download/ })).toBeNull();
+                expect(screen.getByRole('button', { name: 'Use a different file' })).toBeInTheDocument();
+            });
+
+            it('each of the three fixes works on phone and email typing does not vanish mid-typing', async () => {
+                render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
+
+                // 1. Fix Leah: Skip duplicate
+                const leahTrigger = screen.getByRole('button', { name: /Leah Park/ });
+                fireEvent.click(leahTrigger);
+                const skipBtn = await screen.findByRole('button', { name: 'Skip duplicate' });
+                fireEvent.click(skipBtn);
+
+                expect(screen.queryByRole('button', { name: /Leah Park/ })).toBeNull();
+                expect(screen.getByRole('heading', { level: 2, name: '2 of 24 tutors need a fix' })).toBeInTheDocument();
+                expect(screen.getByRole('button', { name: 'Download 2 rows' })).toBeInTheDocument();
+                expect(screen.getByRole('button', { name: 'Import 21 tutors' })).toBeInTheDocument();
+
+                // 2. Fix Jae Min: Email typing must not make row vanish mid-typing, commits on Enter
+                const jaeMinTrigger = screen.getByRole('button', { name: /Jae Min Cho/ });
+                fireEvent.click(jaeMinTrigger);
+                // On phone, has a visible "Email" label above the field
+                expect(await screen.findByText('Email')).toBeInTheDocument();
+                const jaeMinInput = await screen.findByRole('textbox', { name: 'Email for Jae Min Cho' });
+                fireEvent.change(jaeMinInput, { target: { value: 'typing-invalid-email' } });
+                // Jae Min must NOT vanish mid-typing
+                expect(screen.getByRole('button', { name: /Jae Min Cho/ })).toBeInTheDocument();
+                expect(jaeMinInput).toHaveValue('typing-invalid-email');
+
+                fireEvent.change(jaeMinInput, { target: { value: 'jae.cho@example.edu' } });
+                expect(screen.getByRole('button', { name: /Jae Min Cho/ })).toBeInTheDocument();
+
+                // Commit on Enter
+                fireEvent.keyDown(jaeMinInput, { key: 'Enter', code: 'Enter' });
+                expect(screen.queryByRole('button', { name: /Jae Min Cho/ })).toBeNull();
+                expect(screen.getByRole('heading', { level: 2, name: '1 of 24 tutors needs a fix' })).toBeInTheDocument();
+                expect(screen.getByRole('button', { name: 'Download 1 row' })).toBeInTheDocument();
+                expect(screen.getByRole('button', { name: 'Import 22 tutors' })).toBeInTheDocument();
+
+                // 3. Fix Sofia: Use Carnegie Mellon
+                const sofiaTrigger = screen.getByRole('button', { name: /Sofia Reyes/ });
+                fireEvent.click(sofiaTrigger);
+                const useCmuBtn = await screen.findByRole('button', { name: 'Use Carnegie Mellon' });
+                fireEvent.click(useCmuBtn);
+
+                expect(screen.queryByRole('button', { name: /Sofia Reyes/ })).toBeNull();
+                // When none are left: "23 tutors are ready" (total 24 less 1 skipped)
+                expect(screen.getByRole('heading', { level: 2, name: '23 tutors are ready' })).toBeInTheDocument();
+                expect(screen.queryByRole('button', { name: /Download/ })).toBeNull();
+                expect(screen.getByRole('button', { name: 'Use a different file' })).toBeInTheDocument();
+                expect(screen.getByRole('button', { name: 'Import 23 tutors' })).toBeInTheDocument();
+            });
+
+            it('shows row.issue when university issue has no quoted name', () => {
+                const unquotedRow = {
+                    id: 'custom-row',
+                    name: 'Alex Morgan',
+                    issue: 'Unrecognized university name',
+                    fixType: 'replace-university',
+                    fixLabel: 'Use Pitt',
+                    suggestedValue: 'Pitt',
+                    university: 'Pitt',
+                };
+                render(
+                    <AddTutorsModal
+                        show
+                        onClose={vi.fn()}
+                        defaultActiveTab="multiple"
+                        defaultStep="rows"
+                        defaultAttentionRows={[unquotedRow]}
+                    />
+                );
+
+                expect(screen.getByText('Unrecognized university name')).toBeInTheDocument();
+            });
+
+            it('leaves focus in place if active element was not inside the removed row', async () => {
+                const user = userEvent.setup();
+                render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
+
+                // Focus on "Not now" button outside the list
+                const notNowBtn = screen.getByRole('button', { name: 'Not now' });
+                notNowBtn.focus();
+                expect(notNowBtn).toHaveFocus();
+
+                // Click Leah's skip button programmatically (simulating external update or click without focus inside row)
+                const leahTrigger = screen.getByRole('button', { name: /Leah Park/ });
+                fireEvent.click(leahTrigger);
+                const skipBtn = await screen.findByRole('button', { name: 'Skip duplicate' });
+                // Make sure Not now is focused before skipping
+                notNowBtn.focus();
+                expect(notNowBtn).toHaveFocus();
+
+                // Trigger skip while Not now is focused
+                fireEvent.click(skipBtn);
+
+                // Focus must stay on Not now, NOT jump into the accordion
+                expect(notNowBtn).toHaveFocus();
+            });
+
+            it('does not pull focus back when a blur commits the email', async () => {
+                const user = userEvent.setup();
+                render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
+
+                await user.click(screen.getByRole('button', { name: /Jae Min Cho/ }));
+                const input = await screen.findByRole('textbox', { name: 'Email for Jae Min Cho' });
+                await user.clear(input);
+                await user.type(input, 'jae.cho@example.edu');
+                const notNow = screen.getByRole('button', { name: 'Not now' });
+                await user.click(notNow);
+
+                expect(screen.queryByRole('button', { name: /Jae Min Cho/ })).toBeNull();
+                expect(notNow).toHaveFocus();
+            });
+
+            it('recovers focus to next row header, previous row header, and heading on fix', async () => {
+                const user = userEvent.setup();
+                render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
+
+                // Open Leah and skip
+                const leahTrigger = screen.getByRole('button', { name: /Leah Park/ });
+                await user.click(leahTrigger);
+                const skipBtn = await screen.findByRole('button', { name: 'Skip duplicate' });
+                await user.click(skipBtn);
+
+                // Focus moves to next row's header (Jae Min Cho)
+                await waitFor(() => {
+                    expect(screen.getByRole('button', { name: /Jae Min Cho/ })).toHaveFocus();
+                });
+
+                // Open Sofia (row 3) and fix while Jae Min is still present
+                const sofiaTrigger = screen.getByRole('button', { name: /Sofia Reyes/ });
+                await user.click(sofiaTrigger);
+                const useCmuBtn = await screen.findByRole('button', { name: 'Use Carnegie Mellon' });
+                await user.click(useCmuBtn);
+
+                // Sofia was the last item, focus moves to previous row's header (Jae Min Cho)
+                await waitFor(() => {
+                    expect(screen.getByRole('button', { name: /Jae Min Cho/ })).toHaveFocus();
+                });
+
+                // Now fix the last remaining row (Jae Min Cho)
+                await user.click(screen.getByRole('button', { name: /Jae Min Cho/ }));
+                const jaeMinInput = await screen.findByRole('textbox', { name: 'Email for Jae Min Cho' });
+                await user.clear(jaeMinInput);
+                await user.type(jaeMinInput, 'jae.cho@example.edu{Enter}');
+
+                // When no rows left, focus lands on the heading (or its wrapper) or Import button
+                await waitFor(() => {
+                    const heading = screen.getByRole('heading', { level: 2, name: '23 tutors are ready' });
+                    const importBtn = screen.getByRole('button', { name: 'Import 23 tutors' });
+                    const isHeadingOrImportFocused = document.activeElement === heading
+                        || document.activeElement === heading.parentElement
+                        || heading.contains(document.activeElement)
+                        || document.activeElement === importBtn;
+                    expect(isHeadingOrImportFocused).toBe(true);
+                });
+            });
+
+            it('long lists with 20 problems render inside modal body scroll area', () => {
+                const twentyProblems = Array.from({ length: 20 }, (_, i) => ({
+                    id: `problem-${i}`,
+                    name: `Tutor ${i + 1}`,
+                    issue: 'Already a tutor since Sep 14',
+                    fixType: 'skip',
+                    fixLabel: 'Skip duplicate',
+                    university: 'Carnegie Mellon',
+                }));
+
+                render(
+                    <AddTutorsModal
+                        show
+                        onClose={vi.fn()}
+                        defaultActiveTab="multiple"
+                        defaultStep="rows"
+                        defaultAttentionRows={twentyProblems}
+                    />
+                );
+
+                expect(screen.getByRole('heading', { level: 2, name: '20 of 24 tutors need a fix' })).toBeInTheDocument();
+                const triggers = screen.getAllByRole('button', { name: /Tutor \d+/ });
+                expect(triggers).toHaveLength(20);
+
+                // Scroller is inside .plus-dialog-body
+                const dialog = screen.getByRole('dialog', { name: 'Add a new tutor' });
+                const dialogBody = dialog.querySelector('.plus-dialog-body');
+                expect(dialogBody).toBeInTheDocument();
+                expect(dialogBody.contains(triggers[0])).toBe(true);
+
+                // Footer remains in dialog footer outside body
+                const footer = dialog.querySelector('.plus-dialog-footer');
+                expect(footer).toBeInTheDocument();
+                expect(footer.contains(screen.getByRole('button', { name: 'Import 21 tutors' }))).toBe(true);
+            });
+
+            it('wide unchanged: at 768 and wider, renders table, tabs, and messages', () => {
+                const query = {
+                    matches: false,
+                    addEventListener: () => {},
+                    removeEventListener: () => {},
+                };
+                vi.stubGlobal('matchMedia', () => query);
+
+                render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
+
+                expect(screen.getByRole('tablist')).toBeInTheDocument();
+                expect(screen.getByText(/fall-2026-new-tutors.csv/)).toBeInTheDocument();
+                expect(screen.getByText('3 rows need attention')).toBeInTheDocument();
+                expect(screen.getByRole('table')).toBeInTheDocument();
+                expect(screen.getByText(/21 tutors ready to import/)).toBeInTheDocument();
+                expect(screen.getByText(CSV_INITIAL_SUMMARY.supervisorNotice)).toBeInTheDocument();
             });
         });
     });

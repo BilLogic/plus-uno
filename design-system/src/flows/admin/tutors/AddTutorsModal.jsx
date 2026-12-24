@@ -1,7 +1,8 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
+    Accordion,
     Button,
     FileUpload,
     FlagGroup,
@@ -19,6 +20,9 @@ import {
     Modal,
     useBlockedSubmit,
 } from '@/components';
+
+import { usePageNarrow, useWindowNarrow } from '@/lib/pageWidth';
+import { LINK_OUTDENT } from '@/flows/shared/linkOutdent.js';
 
 import {
     CSV_INITIAL_ATTENTION_ROWS,
@@ -58,6 +62,7 @@ export default function AddTutorsModal({
     failed = false,
     defaultTried,
     tried: initialTried = false,
+    defaultAttentionRows,
     initialValues,
     onSuccess,
     onImport,
@@ -65,6 +70,9 @@ export default function AddTutorsModal({
     onDownloadTemplate,
 }) {
     const id = useId();
+    const windowNarrow = useWindowNarrow();
+    const pageNarrow = usePageNarrow();
+    const isNarrow = windowNarrow || pageNarrow;
 
     // Tab state (uncontrolled with initial default, driven via Modal tabs)
     const [activeTab, setActiveTab] = useState(defaultActiveTab ?? initialTab);
@@ -84,17 +92,38 @@ export default function AddTutorsModal({
     const { showFirstField } = useBlockedSubmit(individualForm);
 
     // Multiple tutors review state (driven from fixtures)
-    const [attentionRows, setAttentionRows] = useState(CSV_INITIAL_ATTENTION_ROWS);
+    const totalRows = CSV_INITIAL_SUMMARY.totalRows;
+    const [attentionRows, setAttentionRows] = useState(() => defaultAttentionRows ?? CSV_INITIAL_ATTENTION_ROWS);
     const [readyCount, setReadyCount] = useState(CSV_INITIAL_SUMMARY.readyCount);
     const [breakdown, setBreakdown] = useState(CSV_INITIAL_SUMMARY.breakdown);
     const [emailFixes, setEmailFixes] = useState(() => {
         const initial = {};
-        for (const row of CSV_INITIAL_ATTENTION_ROWS) {
+        for (const row of defaultAttentionRows ?? CSV_INITIAL_ATTENTION_ROWS) {
             if (row.fixType === 'email') {
                 initial[row.id] = row.initialValue ?? '';
             }
         }
         return initial;
+    });
+    const [openRow, setOpenRow] = useState(null);
+
+    const listRef = useRef(null);
+    const headingRef = useRef(null);
+    const pendingFocusRef = useRef(null);
+
+    // Move focus to next/prev row header or heading when a row is removed on a phone.
+    useLayoutEffect(() => {
+        if (!pendingFocusRef.current) return;
+        const pending = pendingFocusRef.current;
+        pendingFocusRef.current = null;
+
+        if (pending.empty) {
+            headingRef.current?.focus({ preventScroll: true });
+        } else if (pending.targetId && listRef.current) {
+            const targetRow = listRef.current.querySelector(`[data-row-id="${pending.targetId}"]`);
+            const trigger = targetRow?.querySelector('.plus-accordion-trigger') || targetRow?.querySelector('button');
+            trigger?.focus({ preventScroll: true });
+        }
     });
 
     // In-modal flags stack (e.g. for downloading template or bad rows)
@@ -131,6 +160,7 @@ export default function AddTutorsModal({
     const handleResetFile = () => {
         setStep('upload');
         setIsSimulatedParsing(false);
+        setOpenRow(null);
     };
 
     const handleDownloadTemplateClick = () => {
@@ -156,7 +186,24 @@ export default function AddTutorsModal({
         ]);
     };
 
-    const handleSkipRow = (rowId) => {
+    const removeAttentionRow = (rowId) => {
+        setOpenRow(null);
+        if (isNarrow) {
+            const active = document.activeElement;
+            const rowElement = listRef.current?.querySelector(`[data-row-id="${rowId}"]`);
+            // A blur has already left the row, so focus goes where the person sends it.
+            const shouldRecover = rowElement?.contains(active);
+            if (shouldRecover) {
+                const idx = attentionRows.findIndex((r) => r.id === rowId);
+                const remaining = attentionRows.filter((r) => r.id !== rowId);
+                if (remaining.length === 0) {
+                    pendingFocusRef.current = { empty: true };
+                } else {
+                    const targetIdx = Math.min(idx, remaining.length - 1);
+                    pendingFocusRef.current = { targetId: remaining[targetIdx].id };
+                }
+            }
+        }
         setAttentionRows((prev) => prev.filter((r) => r.id !== rowId));
     };
 
@@ -167,7 +214,7 @@ export default function AddTutorsModal({
     const handleEmailFixSubmit = (row) => {
         const currentVal = emailFixes[row.id] ?? '';
         if (currentVal.trim().includes('@') && currentVal.trim().includes('.')) {
-            setAttentionRows((prev) => prev.filter((r) => r.id !== row.id));
+            removeAttentionRow(row.id);
             setReadyCount((prev) => prev + 1);
             if (row.university) {
                 setBreakdown((prev) => ({
@@ -179,7 +226,7 @@ export default function AddTutorsModal({
     };
 
     const handleFixUniversity = (rowId, suggestedUniversity, targetUniv) => {
-        setAttentionRows((prev) => prev.filter((r) => r.id !== rowId));
+        removeAttentionRow(rowId);
         setReadyCount((prev) => prev + 1);
         const univKey = suggestedUniversity ?? targetUniv;
         if (univKey) {
@@ -327,6 +374,127 @@ export default function AddTutorsModal({
                         caption="Set by the supervisor rule for the tutor’s university and last name."
                     />
                 </div>
+            </div>
+        </div>
+    );
+
+    const getRowSummary = (row) => {
+        if (row.fixType === 'replace-university') {
+            const match = row.issue?.match(/[“"]([^”"]+)[”"]/);
+            if (match) return `We don’t know “${match[1]}”`;
+        }
+        return row.issue;
+    };
+
+    const renderFixControl = (row, isPhone = false) => {
+        if (row.fixType === 'skip') {
+            return (
+                <Button
+                    appearance="default"
+                    spacing="compact"
+                    text={row.fixLabel ?? 'Skip duplicate'}
+                    onClick={() => removeAttentionRow(row.id)}
+                />
+            );
+        }
+        if (row.fixType === 'email') {
+            const currentVal = emailFixes[row.id] ?? '';
+            const isEmailValid = currentVal.includes('@') && currentVal.includes('.');
+            return (
+                <TextField
+                    label={isPhone ? 'Email' : undefined}
+                    spacing="compact"
+                    invalid={Boolean(currentVal && !isEmailValid)}
+                    value={currentVal}
+                    onChange={(e) => handleEmailFixChange(row.id, e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleEmailFixSubmit(row);
+                        }
+                    }}
+                    onBlur={() => handleEmailFixSubmit(row)}
+                    aria-label={`Email for ${row.name}`}
+                    placeholder="name@example.edu"
+                />
+            );
+        }
+        if (row.fixType === 'replace-university' || row.fixType === 'button') {
+            return (
+                <Button
+                    appearance="default"
+                    spacing="compact"
+                    text={row.fixLabel ?? `Use ${row.suggestedValue}`}
+                    onClick={() => handleFixUniversity(row.id, row.suggestedValue, row.university)}
+                />
+            );
+        }
+        return null;
+    };
+
+    const narrowHeadingText = attentionRows.length > 0
+        ? `${attentionRows.length} of ${totalRows} tutors ${attentionRows.length === 1 ? 'needs' : 'need'} a fix`
+        : `${readyCount} ${readyCount === 1 ? 'tutor is' : 'tutors are'} ready`;
+
+    const renderNarrowRows = () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
+            {flags.length > 0 && (
+                <FlagGroup
+                    position="top-end"
+                    containerPosition="absolute"
+                    flags={flags}
+                    onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
+                />
+            )}
+            <div ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>
+                <Heading id={`${id}-narrow-heading`} as="h2" size="sm">
+                    {narrowHeadingText}
+                </Heading>
+            </div>
+            <div ref={listRef}>
+                {attentionRows.length > 0 && (
+                    <Accordion
+                        appearance="grouped"
+                        value={openRow ? [openRow] : []}
+                        onValueChange={(key) => setOpenRow(key)}
+                        aria-labelledby={`${id}-narrow-heading`}
+                    >
+                        {attentionRows.map((row) => (
+                            <Accordion.Item
+                                key={row.id}
+                                value={row.id}
+                                data-row-id={row.id}
+                                header={row.name}
+                                summary={getRowSummary(row)}
+                            >
+                                {renderFixControl(row, true)}
+                            </Accordion.Item>
+                        ))}
+                    </Accordion>
+                )}
+            </div>
+            <div
+                style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 'var(--inline-md)',
+                    marginInlineStart: LINK_OUTDENT,
+                }}
+            >
+                {attentionRows.length > 0 && (
+                    <Button
+                        appearance="link"
+                        spacing="compact"
+                        text={`Download ${attentionRows.length} ${attentionRows.length === 1 ? 'row' : 'rows'}`}
+                        onClick={handleDownloadAttentionRows}
+                    />
+                )}
+                <Button
+                    appearance="link"
+                    spacing="compact"
+                    text="Use a different file"
+                    onClick={handleResetFile}
+                />
             </div>
         </div>
     );
@@ -487,43 +655,7 @@ export default function AddTutorsModal({
                                     { text: <VisuallyHidden>Fix</VisuallyHidden>, align: 'right', width: 'calc(var(--width-500) * 2.5)' },
                                 ]}
                                 rows={attentionRows.map((row) => {
-                                    let fixControl = null;
-                                    if (row.fixType === 'skip') {
-                                        fixControl = (
-                                            <Button
-                                                appearance="default"
-                                                spacing="compact"
-                                                text={row.fixLabel ?? 'Skip duplicate'}
-                                                onClick={() => handleSkipRow(row.id)}
-                                            />
-                                        );
-                                    } else if (row.fixType === 'email') {
-                                        const currentVal = emailFixes[row.id] ?? '';
-                                        const isEmailValid = currentVal.includes('@') && currentVal.includes('.');
-                                        fixControl = (
-                                            <TextField
-                                                spacing="compact"
-                                                invalid={Boolean(currentVal && !isEmailValid)}
-                                                value={currentVal}
-                                                onChange={(e) => handleEmailFixChange(row.id, e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter') handleEmailFixSubmit(row);
-                                                }}
-                                                onBlur={() => handleEmailFixSubmit(row)}
-                                                aria-label={`Email for ${row.name}`}
-                                                placeholder="name@example.edu"
-                                            />
-                                        );
-                                    } else if (row.fixType === 'replace-university' || row.fixType === 'button') {
-                                        fixControl = (
-                                            <Button
-                                                appearance="default"
-                                                spacing="compact"
-                                                text={row.fixLabel ?? `Use ${row.suggestedValue}`}
-                                                onClick={() => handleFixUniversity(row.id, row.suggestedValue, row.university)}
-                                            />
-                                        );
-                                    }
+                                    const fixControl = renderFixControl(row);
 
                                     return [
                                         {
@@ -588,22 +720,26 @@ export default function AddTutorsModal({
                 </FooterActions>
             )}
         >
-            <Tabs
-                appearance="pill"
-                aria-label="Add method"
-                value={activeTab}
-                onValueChange={(key) => setActiveTab(key)}
-                style={{ width: '100%' }}
-            >
-                <Tabs.Tab value="individual">Individual tutor</Tabs.Tab>
-                <Tabs.Tab value="multiple">Multiple tutors</Tabs.Tab>
-                <Tabs.Panel value="individual" style={{ width: '100%' }}>
-                    {renderIndividualTab()}
-                </Tabs.Panel>
-                <Tabs.Panel value="multiple" style={{ width: '100%' }}>
-                    {renderMultipleTab()}
-                </Tabs.Panel>
-            </Tabs>
+            {isNarrow && activeTab === 'multiple' && step === 'rows' ? (
+                renderNarrowRows()
+            ) : (
+                <Tabs
+                    appearance="pill"
+                    aria-label="Add method"
+                    value={activeTab}
+                    onValueChange={(key) => setActiveTab(key)}
+                    style={{ width: '100%' }}
+                >
+                    <Tabs.Tab value="individual">Individual tutor</Tabs.Tab>
+                    <Tabs.Tab value="multiple">Multiple tutors</Tabs.Tab>
+                    <Tabs.Panel value="individual" style={{ width: '100%' }}>
+                        {renderIndividualTab()}
+                    </Tabs.Panel>
+                    <Tabs.Panel value="multiple" style={{ width: '100%' }}>
+                        {renderMultipleTab()}
+                    </Tabs.Panel>
+                </Tabs>
+            )}
         </Modal>
     );
 }
@@ -620,6 +756,8 @@ AddTutorsModal.propTypes = {
     failed: PropTypes.bool,
     defaultTried: PropTypes.bool,
     tried: PropTypes.bool,
+    /** Attention rows to start with in the multiple tutors review step. */
+    defaultAttentionRows: PropTypes.arrayOf(PropTypes.object),
     initialValues: PropTypes.shape({
         firstName: PropTypes.string,
         lastName: PropTypes.string,
