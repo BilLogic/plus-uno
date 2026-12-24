@@ -1623,15 +1623,17 @@
         "Disabled"
       ],
       "tokens": [
+        "--avatar-drop",
         "--avatar-font",
         "--avatar-glyph",
+        "--avatar-overlap",
+        "--avatar-ring",
         "--avatar-size",
         "--avatar-size-128",
         "--avatar-size-96",
         "--avatar-tracking",
         "--border-width-default",
         "--ds-background-accent-blue-subtler",
-        "--ds-background-accent-gray-subtle",
         "--ds-background-accent-gray-subtler",
         "--ds-background-accent-green-subtler",
         "--ds-background-accent-magenta-subtler",
@@ -1642,6 +1644,7 @@
         "--ds-background-neutral-bold",
         "--ds-background-success-bold",
         "--ds-background-warning-bold",
+        "--ds-interaction-hovered",
         "--ds-surface",
         "--ds-text-accent-blue",
         "--ds-text-accent-gray",
@@ -1661,6 +1664,7 @@
         "--image-lg",
         "--image-md",
         "--image-sm",
+        "--image-xl",
         "--image-xxs",
         "--radius-full",
         "--radius-xxl"
@@ -1763,6 +1767,7 @@
         "Group",
         "GroupFits",
         "Sizes",
+        "CoveredInitials",
         "GroupSizeAndShape",
         "GroupTypes",
         "Interactive",
@@ -3387,7 +3392,7 @@
         "--ds-background-danger",
         "--ds-background-danger-pressed",
         "--ds-background-neutral",
-        "--ds-background-neutral-pressed",
+        "--ds-background-neutral-hovered",
         "--ds-background-success",
         "--ds-background-success-pressed",
         "--ds-motion-appearance-default",
@@ -5254,7 +5259,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
+          "description": "Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done.",
           "deprecated": null,
           "from": "Tag"
         },
@@ -5365,7 +5370,6 @@
       "tokens": [
         "--body-default",
         "--icon-md",
-        "--icon-sm",
         "--pad-x-md",
         "--radius-control-md",
         "--tag-gap"
@@ -19855,6 +19859,7 @@
         "--plus-status-hovered",
         "--plus-status-icon-box",
         "--plus-status-max",
+        "--plus-status-pressed",
         "--plus-status-pressed-text",
         "--radius-control-md",
         "--radius-md",
@@ -21080,7 +21085,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The leading icon slot, empty by default: an icon in front of the text, for when the icon carries meaning. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set.",
+          "description": "The leading icon slot, empty by default: an icon in front of the text, only when it means something, such as a skill area, a date or AI. Drawn at 12 in the tag's own color, whatever size it is given. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set.",
           "deprecated": null
         },
         {
@@ -21152,7 +21157,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done.",
+          "description": "Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done.",
           "deprecated": null
         },
         {
@@ -21250,6 +21255,7 @@
       "stories": [
         "Colors",
         "LeadingSwatchAndIcon",
+        "LeadingIcon",
         "SwatchRefusesRawColor",
         "NewColorsContrast",
         "Behaviors",
@@ -21386,6 +21392,8 @@
         "--plus-tag-height",
         "--plus-tag-hovered",
         "--plus-tag-hue",
+        "--plus-tag-icon-air",
+        "--plus-tag-icon-size",
         "--plus-tag-max",
         "--plus-tag-pressed",
         "--plus-tag-radius",
@@ -21397,6 +21405,7 @@
         "--stack-sm",
         "--tag-dot-size",
         "--tag-pad-x-end",
+        "--tag-pad-x-end-compact",
         "--type-family-heading",
         "--type-weight-medium"
       ],
