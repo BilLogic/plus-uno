@@ -180,9 +180,8 @@ LinearScale.play = async ({ canvasElement }) => {
     const options = group.querySelector('.plus-radio-group-options');
     const scale = group.querySelector('.plus-radio-group-scale');
     const gap = px(getComputedStyle(scale).columnGap);
-    await expect(gap).toBe(tokenLength(canvasElement, '--radio-group-inline-gap'));
-    await expect(gap).toBe(tokenLength(canvasElement, '--inline-xl'));
-    await expect(px(getComputedStyle(options).columnGap)).toBe(gap);
+    await expect(gap, 'an end word sits by its end answer').toBe(tokenLength(canvasElement, '--inline-md'));
+    await expect(px(getComputedStyle(options).columnGap)).toBe(tokenLength(canvasElement, '--inline-xl'));
     await expect(getComputedStyle(options).flexWrap).toBe('nowrap');
     for (const end of scale.querySelectorAll('.plus-radio-group-scale-end')) {
         const style = getComputedStyle(end);
@@ -190,9 +189,11 @@ LinearScale.play = async ({ canvasElement }) => {
         await expect(style.overflowWrap).toBe('break-word');
     }
 
-    // At a phone width the five answers stay on one row and the end words wrap.
+    // On a 375 phone, less the page's padding, the five answers stay on one row and nothing is cut off.
     const frame = group.closest('fieldset').parentElement;
-    frame.style.width = '375px';
+    frame.style.width = '343px';
+    await expect(scale.scrollWidth, 'both end words are inside').toBeLessThanOrEqual(scale.clientWidth);
+    await expect(scale.getBoundingClientRect().right).toBeLessThanOrEqual(frame.getBoundingClientRect().right + 0.5);
     const tops = within(group).getAllByRole('radio').map((radio) => Math.round(radio.getBoundingClientRect().top));
     await expect(new Set(tops).size).toBe(1);
 };

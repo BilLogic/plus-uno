@@ -18,7 +18,9 @@
 .plus-radio-group-scale {
     display: flex;
     align-items: center;
-    gap: var(--radio-group-inline-gap);
+    // An end word belongs to its end answer, so it sits closer than the answers do to each other.
+    // It is also what lets five answers and both words fit on a phone.
+    gap: var(--inline-md);
 }
 
 // Answers in a scale stay on one row. The end words give up width and wrap.

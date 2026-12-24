@@ -15023,7 +15023,7 @@
   .plus-radio-group-scale {
     display: flex;
     align-items: center;
-    gap: var(--radio-group-inline-gap);
+    gap: var(--inline-md);
   }
   .plus-radio-group-scale .plus-radio-group-options {
     flex-wrap: nowrap;
