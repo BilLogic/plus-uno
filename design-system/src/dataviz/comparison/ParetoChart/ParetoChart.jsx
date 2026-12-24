@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme, { CHART_BAR_RADIUS } from '@/dataviz/chartTheme';
-import { CATEGORICAL, sortCategories } from '@/dataviz/palette';
+import chartTheme, { CHART_BAR_RADIUS, CHART_LINE_WIDTH_NUMBER } from '@/dataviz/chartTheme';
+import { CATEGORICAL, CHROME, sortCategories } from '@/dataviz/palette';
 
 /**
  * ParetoChart Component
@@ -57,7 +57,11 @@ const ParetoChart = ({
             yAxis: 1,
             zIndex: 10,
             baseSeries: 1,
-            color: CATEGORICAL[1]
+            color: CATEGORICAL[1],
+            marker: {
+                lineColor: CHROME.separator,
+                lineWidth: CHART_LINE_WIDTH_NUMBER,
+            },
         }, {
             type: 'column',
             name: 'Values',

@@ -27,6 +27,7 @@
     --chart-bar-radius: var(--radius-sm);
     --chart-line-width: var(--border-width-selected);
     --chart-grid-width: var(--border-width-default);
+    --chart-link-opacity: 0.5;
 }
 
 .highcharts-container {

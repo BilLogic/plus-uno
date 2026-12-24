@@ -6,14 +6,20 @@ import { MotionPreferenceContext } from '@/lib/motionPreference';
 import PlusChart from './PlusChart';
 import chartTheme, {
     CHART_FILL_OPACITY,
+    CHART_INACTIVE_OPACITY,
     CHART_LINE_WIDTH_NUMBER,
+    CHART_LINK_OPACITY,
     CHART_LYING_AXIS_TICK_INTERVAL,
     CHART_OVERLAP_OPACITY,
 } from './chartTheme';
-import { BRAND, CATEGORICAL, CHROME, STATUS, hoveredColor } from './palette';
+import { BRAND, CATEGORICAL, CHROME, NEUTRAL, STATUS, hoveredColor } from './palette';
 import WaterfallChart from './temporal/WaterfallChart/WaterfallChart';
 import OrganizationChart from './flow-and-relationships/OrganizationChart/OrganizationChart';
+import SankeyDiagram from './flow-and-relationships/SankeyDiagram/SankeyDiagram';
+import ArcDiagram from './flow-and-relationships/ArcDiagram/ArcDiagram';
+import DependencyWheel from './flow-and-relationships/DependencyWheel/DependencyWheel';
 import BulletChart from './comparison/BulletChart/BulletChart';
+import DumbbellChart from './comparison/DumbbellChart/DumbbellChart';
 import HistogramChart from './distribution/HistogramChart/HistogramChart';
 import PackedBubbleChart from './correlation/PackedBubbleChart/PackedBubbleChart';
 import VennDiagram from './correlation/VennDiagram/VennDiagram';
@@ -246,8 +252,43 @@ describe('OrganizationChart links and WaterfallChart step lines', () => {
         const borderWidth = Number(node.getAttribute('stroke-width') ?? 0);
         expect(borderWidth).toBe(0);
 
-        const link = chart.series[0].points[0].graphic.element;
-        expect(Number(link.getAttribute('opacity') ?? 1)).toBe(1);
+        const link = chart.series[0].points[0];
+        expect(Number(link.graphic.element.getAttribute('opacity') ?? 1)).toBe(1);
+        link.setState('inactive');
+        expect(Number(link.graphic.element.getAttribute('opacity'))).toBe(CHART_INACTIVE_OPACITY);
+    });
+
+    it('paints SankeyDiagram links at CHART_LINK_OPACITY and inactive links at CHART_INACTIVE_OPACITY', () => {
+        render(withReducedMotion(h(SankeyDiagram, {
+            data: [
+                ['A', 'X', 5],
+                ['B', 'Y', 5],
+            ],
+        })));
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        chart.setSize(400, 400, false);
+        const link = chart.series[0].points[0];
+        const linkElem = link.graphic.element;
+        const restOpacity = Number(linkElem.getAttribute('fill-opacity') ?? linkElem.getAttribute('opacity'));
+        expect(restOpacity).toBe(CHART_LINK_OPACITY);
+
+        link.setState('inactive');
+        const inactiveOpacity = Number(linkElem.getAttribute('fill-opacity') ?? linkElem.getAttribute('opacity'));
+        expect(inactiveOpacity).toBe(CHART_INACTIVE_OPACITY);
+
+        render(withReducedMotion(h(ArcDiagram, {
+            data: [
+                ['A', 'B', 5],
+                ['C', 'D', 5],
+            ],
+        })));
+        const arcChart = Highcharts.charts.filter(Boolean).at(-1);
+        arcChart.setSize(400, 400, false);
+        const arcLink = arcChart.series[0].points[0];
+        const arcLinkElem = arcLink.graphic.element;
+        expect(Number(arcLinkElem.getAttribute('fill-opacity') ?? arcLinkElem.getAttribute('opacity'))).toBe(CHART_LINK_OPACITY);
+        arcLink.setState('inactive');
+        expect(Number(arcLinkElem.getAttribute('fill-opacity') ?? arcLinkElem.getAttribute('opacity'))).toBe(CHART_INACTIVE_OPACITY);
     });
 
     it('paints WaterfallChart step lines in CHROME.link', () => {
@@ -259,5 +300,43 @@ describe('OrganizationChart links and WaterfallChart step lines', () => {
         chart.setSize(400, 400, false);
         const stepLines = chart.series[0].graph.element;
         expect(stepLines.getAttribute('stroke')).toBe(CHROME.link);
+    });
+});
+
+describe('BulletChart target mark', () => {
+    it('paints target mark with STATUS.success fill and 2px CHROME.surface border', () => {
+        render(withReducedMotion(h(BulletChart, {
+            categories: ['Math'],
+            data: [{ y: 80, target: 100 }],
+        })));
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        chart.setSize(400, 400, false);
+        const target = chart.series[0].points[0].targetGraphic.element;
+        expect(target.getAttribute('fill')).toBe(STATUS.success);
+        expect(target.getAttribute('stroke')).toBe(CHROME.surface);
+        expect(Number(target.getAttribute('stroke-width'))).toBe(CHART_LINE_WIDTH_NUMBER);
+    });
+});
+
+describe('DumbbellChart colors and legend entries', () => {
+    it('paints low end with NEUTRAL, high end with BRAND, and renders one legend entry per end', () => {
+        render(withReducedMotion(h(DumbbellChart, {
+            categories: ['Math'],
+            data: [{ low: 50, high: 90 }],
+            lowLabel: 'Pre-test',
+            highLabel: 'Post-test',
+        })));
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        chart.setSize(400, 400, false);
+
+        expect(chart.series[0].color).toBe(BRAND);
+        expect(chart.series[0].options.lowColor).toBe(NEUTRAL);
+
+        const legendItems = chart.legend.allItems;
+        expect(legendItems.length).toBe(2);
+        expect(legendItems[0].name).toBe('Pre-test');
+        expect(legendItems[0].color).toBe(NEUTRAL);
+        expect(legendItems[1].name).toBe('Post-test');
+        expect(legendItems[1].color).toBe(BRAND);
     });
 });

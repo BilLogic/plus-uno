@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
 import chartTheme, { CHART_LINE_WIDTH_NUMBER } from '@/dataviz/chartTheme';
-import { CATEGORICAL, sortCategories } from '@/dataviz/palette';
+import { BRAND, NEUTRAL, sortCategories } from '@/dataviz/palette';
 
 /**
  * DumbbellChart Component
@@ -57,15 +57,21 @@ const DumbbellChart = ({
             verticalAlign: 'top'
         },
         series: [{
-            name: `${lowLabel} → ${highLabel}`,
+            name: highLabel,
             data: orderedData.map((item, index) => ({
                 low: item.low,
                 high: item.high,
                 name: orderedCategories[index] || `Item ${index + 1}`
             })),
-            color: CATEGORICAL[0],
-            lowColor: CATEGORICAL[1],
-            connectorWidth: CHART_LINE_WIDTH_NUMBER
+            color: BRAND,
+            lowColor: NEUTRAL,
+            connectorWidth: CHART_LINE_WIDTH_NUMBER,
+            legendIndex: 1,
+        }, {
+            name: lowLabel,
+            color: NEUTRAL,
+            data: [],
+            legendIndex: 0,
         }]
     };
 

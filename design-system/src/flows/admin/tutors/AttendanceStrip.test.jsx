@@ -109,4 +109,12 @@ describe('AttendanceStrip', () => {
         });
         expect(screen.getByRole('group', { name: 'Attendance, last 10 weeks: no sessions yet' })).toBeInTheDocument();
     });
+
+    it('uses a chart fill token for attended and a token for the stripes', () => {
+        render(<AttendanceStrip weeks={['attended', 'unexcused']} />);
+        const marks = screen.getAllByRole('img');
+        expect(marks[0].style.backgroundColor).toBe('var(--chart-neutral)');
+        expect(marks[1].style.backgroundImage).toContain('var(--ds-background-inverse-subtle)');
+        expect(marks[1].style.backgroundImage).not.toContain('rgba');
+    });
 });

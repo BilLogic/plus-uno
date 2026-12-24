@@ -224,7 +224,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
         expect(options.tooltip.pointFormat).not.toContain('<b>');
     });
 
-    it('WordCloud defaults to single-series --chart-brand (colorByPoint: false), sorts words most to least by weight, and formats tooltips without <b>', () => {
+    it('WordCloud defaults to single-series --ds-text-brand (colorByPoint: false), sorts words most to least by weight, and formats tooltips without <b>', () => {
         const words = [
             { name: 'Clear', weight: 12 },
             { name: 'Helpful', weight: 30 },
@@ -234,7 +234,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
 
         const sortedOptions = capturedOptions.at(-1);
         expect(sortedOptions.chart.type).toBe('wordcloud');
-        expect(sortedOptions.series[0].color).toBe('var(--chart-brand)');
+        expect(sortedOptions.series[0].color).toBe('var(--ds-text-brand)');
         expect(sortedOptions.series[0].colorByPoint).toBe(false);
         expect(sortedOptions.series[0].data.map((d) => d.name)).toEqual(['Helpful', 'Clear', 'Fun']);
         expect(sortedOptions.tooltip.pointFormat).toContain('class="plus-chart-value"');

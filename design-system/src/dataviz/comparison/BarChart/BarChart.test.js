@@ -201,6 +201,8 @@ describe('Comparison family charts on the shared foundation', () => {
         expect(ParetoChart.propTypes.sort).toBeUndefined();
         expect(options.xAxis.categories).toEqual(['Major', 'Minor']);
         expect(options.series[1].data).toEqual([65, 15]);
+        expect(options.series[0].marker.lineColor).toBe(CHROME.separator);
+        expect(options.series[0].marker.lineWidth).toBe(CHART_LINE_WIDTH_NUMBER);
         expect(options.plotOptions.column.borderRadius).toEqual(CHART_BAR_RADIUS);
         expect(options.yAxis[1].labels.style.fontVariantNumeric).toBe('tabular-nums');
     });

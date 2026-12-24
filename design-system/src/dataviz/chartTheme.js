@@ -111,6 +111,7 @@ export const CHART_INACTIVE_OPACITY = tokenNumber('--ds-opacity-chart-inactive',
  */
 export const CHART_FILL_OPACITY = tokenNumber('--ds-opacity-chart-fill', 0.3);
 export const CHART_OVERLAP_OPACITY = tokenNumber('--ds-opacity-chart-overlap', 0.7);
+export const CHART_LINK_OPACITY = tokenNumber('--chart-link-opacity', 0.5);
 export const CHART_RANGE_FILL_OPACITY = CHART_FILL_OPACITY;
 export const CHART_RADAR_FILL_OPACITY = CHART_FILL_OPACITY;
 
@@ -295,6 +296,7 @@ const chartTheme = {
                 inactive: {
                     enabled: true,
                     opacity: CHART_INACTIVE_OPACITY,
+                    linkOpacity: CHART_INACTIVE_OPACITY,
                     animation: CHART_STATE_ANIMATION,
                 },
                 select: {

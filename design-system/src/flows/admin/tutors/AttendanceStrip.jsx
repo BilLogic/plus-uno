@@ -5,7 +5,7 @@ import { Tooltip } from '@/components';
 
 /**
  * Weekly attendance mark types:
- * - attended: A filled box (--ds-text-subtle)
+ * - attended: A filled box (--chart-neutral)
  * - unexcused: A hatched box with a warning outline (--ds-background-warning-bold)
  * - excused: A dashed outline, no fill (--ds-border-bold)
  * - no-session: A pale box for a week with nothing booked (--ds-background-neutral)
@@ -25,7 +25,7 @@ const getMarkStyle = (status) => {
             return {
                 backgroundColor: 'var(--ds-background-warning-bold)',
                 border: 'var(--border-width-default) solid var(--ds-border-warning)',
-                backgroundImage: 'repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.4) 0, rgba(255, 255, 255, 0.4) var(--border-width-default), transparent var(--border-width-default), transparent var(--inline-sm))',
+                backgroundImage: 'repeating-linear-gradient(-45deg, var(--ds-background-inverse-subtle) 0, var(--ds-background-inverse-subtle) var(--border-width-default), transparent var(--border-width-default), transparent var(--inline-sm))',
             };
         case 'excused':
             return {
@@ -40,7 +40,7 @@ const getMarkStyle = (status) => {
         case 'attended':
         default:
             return {
-                backgroundColor: 'var(--ds-text-subtle)',
+                backgroundColor: 'var(--chart-neutral)',
                 border: 'var(--border-width-default) solid transparent',
             };
     }

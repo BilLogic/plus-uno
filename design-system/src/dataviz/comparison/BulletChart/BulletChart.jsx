@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme, { CHART_BAR_RADIUS } from '@/dataviz/chartTheme';
+import chartTheme, { CHART_BAR_RADIUS, CHART_LINE_WIDTH_NUMBER } from '@/dataviz/chartTheme';
 import { valueSpan } from '@/dataviz/chartFormat';
-import { BRAND, sortCategories } from '@/dataviz/palette';
+import { BRAND, CHROME, STATUS, sortCategories } from '@/dataviz/palette';
 
 /** The quality ranges behind the bars on a 0 to 100 scale. */
 const QUALITY_BANDS = [
@@ -69,8 +69,9 @@ const BulletChart = ({
                 color: BRAND,
                 targetOptions: {
                     width: '140%',
-                    // The target is a reference mark: the strongest gray, which reads on every band.
-                    color: 'var(--chart-gray-boldest)'
+                    color: STATUS.success,
+                    borderColor: CHROME.surface,
+                    borderWidth: CHART_LINE_WIDTH_NUMBER,
                 }
             }
         },

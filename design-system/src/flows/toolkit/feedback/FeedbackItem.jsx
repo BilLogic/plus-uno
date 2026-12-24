@@ -33,7 +33,7 @@ const subtle = { color: 'var(--ds-text-subtle)', margin: 0 };
 
 /** One segment per session, filled for the sessions the item was seen in, with the count beside it. */
 const Meter = ({ meter, kind }) => {
-    const fill = (meter.tone ?? kind) === 'well' ? 'var(--ds-background-brand-bold)' : 'var(--ds-background-warning-bold)';
+    const fill = (meter.tone ?? kind) === 'well' ? 'var(--ds-background-brand-bold)' : 'var(--chart-warning)';
     return (
         <span role="img" aria-label={meter.label} data-testid="feedback-item-meter" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flex: 'none' }}>
             <span aria-hidden="true" style={{ display: 'inline-flex', gap: 'var(--border-width-selected)' }}>
@@ -44,7 +44,7 @@ const Meter = ({ meter, kind }) => {
                             inlineSize: 'var(--inline-sm)',
                             blockSize: 'var(--stack-lg)',
                             borderRadius: 'var(--radius-full)',
-                            background: index < meter.filled ? fill : 'var(--ds-background-neutral)',
+                            background: index < meter.filled ? fill : 'var(--ds-background-neutral-hovered)',
                             printColorAdjust: 'exact',
                         }}
                     />

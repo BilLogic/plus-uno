@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme from '@/dataviz/chartTheme';
+import chartTheme, { CHART_LINK_OPACITY } from '@/dataviz/chartTheme';
 import { dataLabelFormat } from '@/dataviz/chartFormat';
 
 /**
@@ -21,6 +21,11 @@ const SankeyDiagram = ({
             height: height
         },
         title: { text: null },
+        plotOptions: {
+            sankey: {
+                linkOpacity: CHART_LINK_OPACITY,
+            },
+        },
         tooltip: {
             ...chartTheme.tooltip,
             headerFormat: '',

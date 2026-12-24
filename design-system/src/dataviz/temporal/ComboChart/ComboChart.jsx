@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme, { CHART_BAR_RADIUS } from '@/dataviz/chartTheme';
-import { seriesColor, sortCategories } from '@/dataviz/palette';
+import chartTheme, { CHART_BAR_RADIUS, CHART_LINE_WIDTH_NUMBER } from '@/dataviz/chartTheme';
+import { CHROME, seriesColor, sortCategories } from '@/dataviz/palette';
 
 /**
  * ComboChart Component
@@ -56,6 +56,8 @@ const ComboChart = ({
         color: s.color || seriesColor(i + barSeriesData.length, totalSeries),
         marker: {
             symbol: 'circle',
+            lineColor: CHROME.separator,
+            lineWidth: CHART_LINE_WIDTH_NUMBER,
         }
     }));
 
