@@ -748,6 +748,8 @@ const Frame = ({
     // The Page's toggle, drawn while the Sidebar is closed (or only peeking): it opens it.
     const toggleProps = useMemo(() => ({
         ref: toggleRef,
+        // Each press swaps this button for the other, and a quick second one still counts.
+        'data-press-as': 'sidebar-toggle',
         'aria-controls': raised ? sidebarId : undefined,
         'aria-keyshortcuts': ariaKeyshortcuts(SIDEBAR_SHORTCUT),
         onClick: toggle,
@@ -756,6 +758,7 @@ const Frame = ({
     // The Sidebar's own toggle, at the end of its logo row: it closes it.
     const closeProps = useMemo(() => ({
         ref: closeRef,
+        'data-press-as': 'sidebar-toggle',
         'aria-controls': sidebarId,
         'aria-keyshortcuts': ariaKeyshortcuts(SIDEBAR_SHORTCUT),
         onClick: toggle,

@@ -108,7 +108,7 @@ export const EDIT_A_TUTORS_PROFILE = {
         },
         {
             number: 2,
-            text: 'Update the profile fields and click Save and update.',
+            text: 'Update the profile fields and click Save and update. A blank name, or a bad or taken email, stops the save; anything typed while it saves stays in the open form.',
             screen: 'Admin/Tutors/Detail',
             state: 'EditProfile',
             parts: [],

@@ -14,6 +14,7 @@ authored half, counted rather than assumed.
   - For a compact determinate ring beside a title or a file row, use `ProgressRing`.
   - For the outcome when a task finishes, use `Flag` or `SectionMessage`.
   - For position in a hierarchy rather than progress through a task, use `Breadcrumb`.
+  - Rating segments in Feedback and the Range slider are not progress and are drawn by their own parts.
 - **[ProgressIndicator](ProgressIndicator/index.md)** — Use `ProgressIndicator` for a short sequence where position matters more than the name of each step — a carousel, an onboarding flight, a slide deck.
   - For steps with their own visible labels, use `ProgressTracker`.
   - For a single bar showing percent complete, use `ProgressBar`.
@@ -34,7 +35,7 @@ authored half, counted rather than assumed.
 
 | Component | Props | When to use | Correct/incorrect | Accessibility |
 |-----------|------:|:---:|:---:|:---:|
-| [ProgressBar](ProgressBar/index.md) | 10 | ✅ | ✅ | ✅ |
+| [ProgressBar](ProgressBar/index.md) | 11 | ✅ | ✅ | ✅ |
 | [ProgressIndicator](ProgressIndicator/index.md) | 9 | ✅ | ✅ | ✅ |
 | [ProgressRing](ProgressRing/index.md) | 6 | ✅ | ✅ | ✅ |
 | [ProgressTracker](ProgressTracker/index.md) | 5 | ✅ | ✅ | ✅ |

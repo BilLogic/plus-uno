@@ -2125,7 +2125,7 @@
           "name": "isLoading",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Shows a spinner in place of the label and blocks interaction.",
           "deprecated": null
@@ -2242,6 +2242,7 @@
         "Selected",
         "Disabled",
         "SelectedDisabled",
+        "SelectedLoading",
         "Loading",
         "ExplainsOnPress",
         "FitContainer",
@@ -3013,7 +3014,9 @@
         "DotFills",
         "DotFillsRightToLeft",
         "StaticBarFull",
-        "DotTargets"
+        "DotTargets",
+        "FocusRecovery",
+        "FocusRecoveryUncontrolled"
       ],
       "tokens": [
         "--body-default",
@@ -3057,6 +3060,7 @@
         "--ds-surface-raised",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-md",
         "--progress-indicator-fill-empty",
         "--stack-2xl",
@@ -3065,6 +3069,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/carousel"
         ],
         "uses": [
@@ -3275,7 +3280,8 @@
           "react/field",
           "react/label",
           "react/listbox",
-          "react/popover"
+          "react/popover",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon"
@@ -4687,7 +4693,8 @@
           "react/color",
           "react/color-picker",
           "react/field",
-          "react/label"
+          "react/label",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -4881,6 +4888,7 @@
           "react/command",
           "react/field",
           "react/label",
+          "react/scroll-area",
           "react/shortcuts"
         ],
         "uses": [
@@ -5870,7 +5878,8 @@
           "react/field",
           "react/label",
           "react/popover",
-          "react/radio"
+          "react/radio",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -14061,6 +14070,7 @@
           "react/field",
           "react/label",
           "react/listbox",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
@@ -14149,6 +14159,15 @@
           "deprecated": null
         },
         {
+          "name": "segments",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Countable equal pieces (2 or more)",
+          "deprecated": null
+        },
+        {
           "name": "getValueLabel",
           "type": "func",
           "required": false,
@@ -14195,6 +14214,7 @@
         "Indeterminate",
         "JustStarted",
         "Measurement",
+        "Segments",
         "Interactive",
         "Rest",
         "Hovered",
@@ -14211,7 +14231,9 @@
         "--ds-motion-loop",
         "--ds-motion-loop-duration",
         "--ds-motion-spatial-fast-duration",
+        "--inline-sm",
         "--plus-progressbar-fill-color",
+        "--plus-progressbar-track-color",
         "--progress-bar-height",
         "--radius-full"
       ],
@@ -14906,6 +14928,7 @@
           "react/field",
           "react/file-input",
           "react/label",
+          "react/scroll-area",
           "react/trigger-menu"
         ],
         "uses": [
@@ -16785,7 +16808,8 @@
           "react/autocomplete",
           "react/field",
           "react/input",
-          "react/label"
+          "react/label",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon",
@@ -18027,6 +18051,7 @@
         "MultiRows",
         "OverflowWrap",
         "OverflowNowrap",
+        "OverflowNowrapDisabled",
         "OverflowTruncate",
         "Searchable",
         "Marker",
@@ -18094,6 +18119,7 @@
           "react/field",
           "react/label",
           "react/listbox",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
@@ -21959,6 +21985,7 @@
           "react/listbox",
           "react/popover",
           "react/primitive",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
@@ -22320,6 +22347,7 @@
           "core",
           "react/field",
           "react/label",
+          "react/scroll-area",
           "react/textarea"
         ],
         "uses": [
@@ -22736,7 +22764,8 @@
           "react/input",
           "react/label",
           "react/number-input",
-          "react/password-input"
+          "react/password-input",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -23216,7 +23245,8 @@
         "LoadingMore",
         "LongText",
         "TitleLinks",
-        "Interactive"
+        "Interactive",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -23243,6 +23273,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/timeline"
         ],
         "uses": [
@@ -23898,7 +23929,8 @@
         "WithCheckboxes",
         "Nested",
         "LongText",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery"
       ],
       "behavior": {
         "parts": [
@@ -24134,6 +24166,7 @@
           "react/field",
           "react/label",
           "react/popover",
+          "react/scroll-area",
           "react/tree"
         ],
         "uses": [
@@ -24523,7 +24556,9 @@
         "Minutes",
         "Narrow",
         "InStaticTableCell",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery",
+        "StepRemovalFocusRecovery"
       ],
       "tokens": [
         "--body-default",
