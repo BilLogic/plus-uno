@@ -104,7 +104,7 @@ import '@/styles/globals.scss';
 
 **Entry point:** `design-system/src/components/index.js`
 
-**One exception:** `AiChat` (a component) imports `Frame` by relative path (`../../containers/Frame`), not from the `@/components` barrel. It loads while the barrel does, and importing the barrel from inside it would be circular. For the same reason a file inside `components/containers/` imports its siblings by relative path and a component by its folder, and the barrel stays out of it. AiChat is the only component outside the containers folder that reaches into it.
+**One exception:** `AiChat` (a component) imports `Frame` by relative path (`../../containers/Frame`), not from the `@/components` barrel. It loads while the barrel does, and importing the barrel from inside it would be circular. For the same reason a file inside `components/containers/` imports its siblings by relative path and a component by its folder, and the barrel stays out of it. AiChat is the only component outside the containers folder that reaches into it. A chart in `dataviz/`, which the barrel also exports, imports a component by its folder too (`DotRows` takes `@/components/messaging/Tooltip`).
 
 **Out of new files:** file-level and category-folder paths
 (`@/components/buttons/Button/Button`), `_internal/` paths, and the `@plus-ds`
@@ -132,9 +132,10 @@ A component names a before or after slot by what the slot accepts, so the right 
 
 Boolean state props use ui-sdk's bare names (`disabled`, `readOnly`, `required`, `open`, `checked`, `invalid`), and a component's look or kind is `appearance` or `type`; `variant` and `tone` are retired. Old `is…` names are gone, and so are `show`, `defaultShow` and `onToggle` on `Modal`, `Popup` and `Tooltip`: they take `open`, `defaultOpen` and `onOpenChange` only, and `npm run check:ds-usage` fails on the old ones. `isLoading` and `isSelected` stay because ui-sdk takes no such prop.
 
-A prop that does a job ui-sdk names takes ui-sdk's name and its arguments: `value`, `defaultValue` and `onValueChange(value, details)`; `checked`, `defaultChecked` and `onCheckedChange(checked, details)`; `open`, `defaultOpen` and `onOpenChange(open, details)`; `expanded`, `page` and `onPageChange` the same way. Two cases keep their own name:
+A prop that does a job ui-sdk names takes ui-sdk's name and its arguments: `value`, `defaultValue` and `onValueChange(value, details)`; `checked`, `defaultChecked` and `onCheckedChange(checked, details)`; `open`, `defaultOpen` and `onOpenChange(open, details)`; `expanded`, `page` and `onPageChange` the same way. Three things to know:
 
-- `TextField` and `TextArea` take the native `onChange` beside `onValueChange(text, details)`, because they pass native input props through, as ui-sdk's `Input` and `Textarea` do.
+- `TextField` and `TextArea` take the native `onChange` beside `onValueChange(text, details)`, because they pass native input props through, as ui-sdk's `Input` and `Textarea` do. State set in `onValueChange` is drawn before `onChange` runs, so a field whose text is held through `onChange` can lose the letter; set such state in `onChange`.
+- `null` is an empty value that the page holds, in every field; only `undefined` leaves the field uncontrolled. Turn it into the field's own empty (`''`, `[]`, `false`) where the prop is read, and add the field to `EmptyValues.stories.jsx`.
 - A component with a second value says which part it is: `defaultPanelOpen`, `onSelectionChange`, `activeTab`.
 
 An old name has no alias. A leftover is ignored or, for a DOM event name such as `onChange`, may receive the browser's event instead of the value, because `Select`, `TagInput` and `Range` hand unknown props to a DOM element. `npm run check:prop-names` fails on it and gives the new name, in components, stories, tests, prototypes, docs, skills and code kept as strings. It follows a spread to an object literal in the same file or imported from another, and a wrapper or a story's `args` to the component they are spread onto. Two things are out of its reach, so check them by hand: an object a function or a hook returns, and a wrapper imported from another file. Its rules are in `scripts/lib/prop-names.mjs` and `scripts/lib/renamed-prop-table.mjs`; a rename adds its row there.

@@ -55,7 +55,7 @@ time, use `AreaChart`.
         ['Segment labels', <>Prints each segment's <C>value</C> inside it; segments with <C>height</C> under 1 are unlabeled. With the legend on, the legend carries the counts and the segments print none.</>],
         ['Axes', <>The value axis starts at zero up to <C>yAxisMax</C> (or the tallest column rounded up to the next 10), with six evenly spaced ticks. <C>showAxes={'{false}'}</C> drops both axes, their labels, ticks and grid lines, and the chart's inset; the scale then ends at the longest bar.</>],
         ['Legend', <>Off by default. <C>showLegend</C> lists each segment under the bars, one per line in stacking order: its name at the start, the total of its <C>value</C>s at the end. The legend is static, a key rather than a filter, and the chart grows to hold it, so <C>height</C> is the bars' area.</>],
-        ['Tooltip', <>Shows the hovered segment, named by its segment <C>name</C>, or <C>Segment 1</C>, <C>Segment 2</C> and so on in stacking order.</>],
+        ['Tooltip', <>Shows the hovered segment, named by its segment <C>name</C>, or <C>Segment 1</C>, <C>Segment 2</C> and so on in stacking order, then the chart’s <C>note</C> when it has one.</>],
     ]}
 />
 
@@ -106,7 +106,8 @@ under the bar names each segment with its count. Set `height` to the bar's
 thickness, such as `CHART_BAR_HEIGHT`: the chart adds a line for each segment
 under it. Give each segment a `name`. Every segment keeps its
 tooltip, its keyboard stop and its screen-reader label, which names the bar by
-its date.
+its date. Words the card leaves out, such as what one count stands for, go in
+`note`: they close every tooltip, and the screen-reader summary reads them.
 
 <DocsCanvasShell attachSourceBelow description={<>The stack on its side: the date at the start of the bar.</>}>
     <Canvas of={StackedBarChartStories.Horizontal} story={{ inline: true }} layout="padded" sourceState="hidden" />
@@ -120,6 +121,10 @@ its date.
     <Canvas of={StackedBarChartStories.WithLegend} story={{ inline: true }} layout="padded" sourceState="hidden" />
 </DocsCanvasShell>
 
+<DocsCanvasShell attachSourceBelow description={<>Hover a segment: the note says what is counted.</>}>
+    <Canvas of={StackedBarChartStories.WithNote} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -127,7 +132,7 @@ its date.
 ## Color and accessibility
 
 - **Color by stack position.** Segments without `color` take the [categorical order](?path=/docs/data-visualizations-color--docs) by index (bottom segment slot 1, next slot 2). Keep segment colors consistent across columns.
-- **Automatic label ink.** Segment labels automatically pick the contrasting text token for their fill in the active color mode unless overridden by `textColor`.
+- **Automatic label ink.** Segment labels are white or near-black, whichever reads better on their fill in the active color mode, unless overridden by `textColor`.
 - **Name the segments.** Without a segment `name`, series announce as `"Segment 1"`, `"Segment 2"`. Name them, and either turn on `showLegend` or name each segment in the surrounding header or caption, since color alone distinguishes them.
 - **Upper segments are hard to compare.** When comparing parts matters more than the total, use a grouped `BarChart`.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.

@@ -37,9 +37,12 @@ styling `.highcharts-tooltip` (that path's `<g>`) never painted anything.
 tooltip into `.highcharts-tooltip-container` — a real `<div>` — and turns the
 SVG box fully transparent (`backgroundColor: 'transparent'`, `borderWidth: 0`,
 `shadow: false`) so the container's CSS surface (`chartTheme.css`) is the only
-thing a reader sees. Every chart that sets its own `tooltip` block spreads
+thing a reader sees. The padding is one `--popup-pad` a side, set as
+`tooltip.padding` with `tooltip.distance: 0`: Highcharts otherwise widens the
+container by its own distance. Every chart that sets its own `tooltip` block spreads
 `chartTheme.tooltip` so it inherits this; `foundations.test.js` fails a chart
-that doesn't.
+that doesn't. A chart drawn without Highcharts (`DotRows`) takes the same surface:
+the Tooltip component with `CHART_TOOLTIP_CLASS`.
 
 ## Sorting
 
@@ -96,6 +99,14 @@ and live readouts align digit for digit. Inside a tooltip, text stays in
 `--ds-text` while only the leading dot swatch (`●`) takes the series color. A
 chart's title comes from the surrounding Section or Card header, not from Highcharts'
 own `title` option (every chart sets `title: { text: null }`).
+
+A number in a data label takes the size of the words beside it. A name printed
+on a mark is `--ds-text-chart-light` or `--ds-text-chart-dark`, whichever reads
+better on the fill as painted, see-through marks included: `chartLabelInk.js`
+decides for every chart, so a chart sets no label color. A value axis under
+sideways bars prints a number about every 150px (`lyingValueAxis` in
+`chartTheme.js`). A chart drawn before its font arrives measures its text again
+and is laid out again once it does.
 
 ## States
 

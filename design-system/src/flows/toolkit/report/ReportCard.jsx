@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -31,14 +31,21 @@ export const EMPTY_ANSWERS = {
     recording: { state: 'none', percent: 0 },
 };
 
-/** The DOM ids a gap's link moves focus to: a group's first option, or the field. */
-export const FIELD_IDS = {
-    reasons: 'report-reasons',
-    whatHappened: 'report-what-happened',
-    hasRecording: 'report-has-recording',
-    recording: 'report-recording',
-};
+const fieldIds = (id) => ({
+    reasons: `${id}-reasons`,
+    whatHappened: `${id}-what-happened`,
+    anythingToAdd: `${id}-anything-to-add`,
+    hasRecording: `${id}-has-recording`,
+    recording: `${id}-recording`,
+});
+
+/** The `id` a Report page gives its card, and the DOM ids it makes, which name the questions left. */
+export const REPORT_ID = 'report';
+const FIELD_IDS = fieldIds(REPORT_ID);
 const firstOption = (groupId) => `${groupId}-option-0`;
+
+/** What Submit sends: a recording added under Yes stays out once the answer is No. */
+export const sentAnswers = (a) => (a.hasRecording === 'yes' ? a : { ...a, recording: EMPTY_ANSWERS.recording });
 
 const blank = (text) => !(text ?? '').trim();
 
@@ -80,9 +87,11 @@ const RECORDING_OPTIONS = [{ value: 'yes', label: 'Yes' }, { value: 'no', label:
  * The form opened when no attendance was recorded and the session did not happen:
  * why it missed, what happened, and whether there is a recording to upload.
  */
-const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordingError }) => {
+const ReportCard = ({ id, session, answers, onAnswersChange, showErrors, showRecordingError }) => {
     const change = (patch) => onAnswersChange({ ...answers, ...patch });
     const a = answers;
+    const ownId = useId();
+    const ids = fieldIds(id ?? ownId);
 
     return (
         <Card
@@ -99,7 +108,7 @@ const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordi
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
                 <CheckboxGroup
-                    id={FIELD_IDS.reasons}
+                    id={ids.reasons}
                     legend={reasonsLegend}
                     orientation="inline"
                     options={REPORT_FIXTURES.reasons.map(reasonOption)}
@@ -108,7 +117,7 @@ const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordi
                     error={showErrors && !a.reasons.length ? 'Select at least one option.' : undefined}
                 />
                 <TextArea
-                    id={FIELD_IDS.whatHappened}
+                    id={ids.whatHappened}
                     label="What happened?"
                     rows={3}
                     placeholder="Say what happened"
@@ -118,7 +127,7 @@ const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordi
                     errorMessage="Say what happened"
                 />
                 <TextArea
-                    id="report-anything-to-add"
+                    id={ids.anythingToAdd}
                     label="Anything to add?"
                     labelMarker="optional"
                     rows={3}
@@ -126,7 +135,7 @@ const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordi
                     onChange={(event) => change({ anythingToAdd: event.target.value })}
                 />
                 <RadioGroup
-                    id={FIELD_IDS.hasRecording}
+                    id={ids.hasRecording}
                     legend="Is there a recording?"
                     appearance="soft"
                     orientation="inline"
@@ -137,7 +146,7 @@ const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordi
                 />
                 {a.hasRecording === 'yes' ? (
                     <RecordingUploadSection
-                        id={FIELD_IDS.recording}
+                        id={ids.recording}
                         aria-label="Zoom recording"
                         files={session.recording.files}
                         recording={a.recording}
@@ -152,6 +161,8 @@ const ReportCard = ({ session, answers, onAnswersChange, showErrors, showRecordi
 };
 
 ReportCard.propTypes = {
+    /** What its fields' ids are built from. Generated when omitted. */
+    id: PropTypes.string,
     /** The session reported on: its date and the recording's files. */
     session: PropTypes.object.isRequired,
     /** The report's answers, with every field present. */

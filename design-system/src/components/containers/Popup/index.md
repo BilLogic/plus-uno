@@ -12,7 +12,7 @@ Also asked as: popover, flyout, dropdown panel, inline dialog.
 
 **Used in:** Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Loading (`ds guide loading`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/containers/Popup/Popup.jsx`
 
@@ -81,6 +81,8 @@ Popup reads these motion tokens and no literal duration or curve.
 **Checked:** Automatic
 
 A trigger at the start of a bar, such as the view picker under page tabs, gets a layer aligned to its start edge; a trigger at the end, such as Filter or More, gets one aligned to its end edge. So it grows into the page and stays on it. It flips above when there is no room below and stays `--popup-gap-screen` from the screen edge.
+
+A layer is never taller than the room beside its trigger. On a short screen, such as at 200% zoom or on a phone on its side, it scrolls instead.
 
 Do: More sits at the end of the bar, so its menu aligns to its end edge and grows into the page.
 Don't: An end trigger with a start-aligned menu: it runs off the edge of the page.
@@ -288,7 +290,7 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 | Open | The surface sits offset from the trigger and stays inside the screen edge. |
 | Hovered, pressed | The popup does not react; the trigger keeps its own states. |
 | Focused | The trigger shows the focus ring. Opened by a click or a key, the popup takes focus: its first focusable element, or the popup itself, which shows no ring because it is not a control. |
-| Disabled | A popup has no disabled state. |
+| Disabled | A popup has no disabled state of its own. It closes when its trigger, or the group around it, is disabled, and stays closed after. |
 | Dismissed | A click away or Escape closes it, except with the manual trigger type. |
 
 #### Tokens
@@ -333,7 +335,7 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | `--popup-min-width`, `--popup-max-width` | 160, 320 | The auto range. |
 | `--popup-offset`, `--popup-gap-screen` | 4, 8 | Below the trigger; from the screen edge. |
 | `--popup-pad`, `--popup-radius` | 16, 12 | The layer's pad and its corner radius (12, `--popup-radius`). |
-| `--dropdown-menu-max-height` | 320 | A menu's rows scroll past this height. |
+| `--dropdown-menu-max-height` | 320 | A menu's rows scroll past this height, or sooner when the screen has less room. |
 | `--ds-surface-overlay`, `--ds-shadow-overlay` | pair | The layer's fill and its one edge, the shadow's ring. |
 
 ## Content guidelines

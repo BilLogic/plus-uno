@@ -253,8 +253,6 @@ export const TagGroup = ({
         };
     }, [collapses, measure, itemKeys, widestLabel]);
 
-    const menuIsOpen = menuOpen && !disabled;
-
     /*
      * The `+n` is the Figma set's: a gray selectable tag with no swatch
      * (a tag has none unless `swatchBefore` asks). It opens something rather than
@@ -283,7 +281,8 @@ export const TagGroup = ({
             'aria-label': overflowLabel ? `${visible}, ${count}` : `+${count}`,
             // With `onOverflowClick` the caller opens its own picker, which
             // holds its own state, so `+n` stays collapsed.
-            'aria-expanded': onOverflowClick ? false : menuIsOpen,
+            'aria-expanded': onOverflowClick ? false : menuOpen,
+            disabled,
             onClick: onOverflowClick,
         });
         overflowItem = onOverflowClick ? tag : (
@@ -292,8 +291,8 @@ export const TagGroup = ({
             // Escape closes it with focus back on `+n`.
             <DropdownMenu
                 trigger={tag}
-                open={menuIsOpen}
-                onOpenChange={(next) => setMenuOpen(next && !disabled)}
+                open={menuOpen}
+                onOpenChange={setMenuOpen}
             >
                 {items.slice(shown).map(menuRowOf)}
             </DropdownMenu>

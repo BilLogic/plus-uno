@@ -5,15 +5,19 @@ import { Combobox, ComboboxChip, ComboboxInput, createComboboxController } from 
 import { Listbox as SdkListbox } from '@ui-sdk/react/listbox';
 import Tag, { TAG_COLORS } from '@/components/tags/Tag';
 import TagGroup from '@/components/tags/TagGroup';
+import Button from '@/components/buttons/Button';
 import IconButton from '@/components/buttons/IconButton';
 import TextField from '../TextField/TextField';
 import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useLayer } from '@/lib/overlay';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import { dropLine, useSortable } from '@/lib/sortable';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import ListboxMessage from '../_internal/ListboxMessage';
+import useAfterPress from '../_internal/useAfterPress';
+import { stopHeldRemoval } from '../_internal/stopHeldRemoval';
 import OptionList, { OptionListSurface, comboboxParts, listboxParts, toListItems } from '../_internal/OptionList';
 import Icon from '../../images-and-icons/Icon';
 import './TagInput.scss';
@@ -37,6 +41,7 @@ const COLOR_NAMES = {
 
 /** The options when none are given: one list for every render, since a new one reads as changed options. */
 const NO_OPTIONS = [];
+const NO_TAGS = [];
 
 /** The option menu's Delete row; no Tag color has this name. */
 const DELETE = '__delete';
@@ -80,6 +85,54 @@ const textOf = (item) => {
 const valueOf = (item) => (typeof item === 'object' && item !== null ? item.value ?? textOf(item) : item);
 
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+const idOf = (item) => String(valueOf(item));
+
+/** Whether two are the same tag. A renamed option can keep the value a new one is then created with. */
+const isSameTag = (a, b) => idOf(a) === idOf(b) && same(textOf(a), textOf(b));
+
+/** `key`, or with a number after it when that one is taken. */
+const uniqueKey = (key, isTaken) => {
+    let unique = key;
+    for (let n = 1; isTaken(unique); n += 1) unique = `${key}-${n}`;
+    return unique;
+};
+
+/**
+ * The list's rows and the row each tag is. A tag is the option with its value
+ * and text, else its value, else its text, that no other tag is, so options
+ * that share one of them stay apart. A tag among no options gets a row of its own.
+ */
+function matchRows(tags, optionEntries) {
+    const rows = optionEntries.map((entry) => ({
+        key: entry.key, source: entry.option, text: entry.text, color: entry.option.color, entry,
+    }));
+    const keys = [];
+    const takenBy = new Map();
+    const match = (isMatch) => tags.forEach((tag, index) => {
+        if (keys[index] !== undefined) return;
+        const row = rows.find((other) => isMatch(other.source, tag) && !takenBy.has(other.key));
+        if (!row) return;
+        keys[index] = row.key;
+        takenBy.set(row.key, tag);
+    });
+    match(isSameTag);
+    // A plain-text option is only its text, so a renamed tag that kept it as its value is not it.
+    match((option, tag) => typeof option === 'object' && idOf(option) === idOf(tag));
+    match((option, tag) => same(textOf(option), textOf(tag)));
+    tags.forEach((tag, index) => {
+        if (keys[index] !== undefined) return;
+        // The same tag given twice is one row.
+        let row = rows.find((other) => takenBy.has(other.key) && isSameTag(takenBy.get(other.key), tag));
+        if (!row) {
+            row = { key: uniqueKey(idOf(tag), (key) => rows.some((other) => other.key === key)), source: tag, text: textOf(tag), color: tag.color };
+            rows.push(row);
+            takenBy.set(row.key, tag);
+        }
+        keys[index] = row.key;
+    });
+    return { rows, keys };
+}
 
 function moveIndices(prevOrder, nextOrder) {
     let first = -1;
@@ -125,7 +178,7 @@ const TagInput = ({
     value: tags,
     defaultValue: defaultTags = [],
     spacing = 'default',
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     invalid = false,
     errorMessage,
@@ -144,16 +197,28 @@ const TagInput = ({
     'data-agent-confirm': agentConfirmProp,
     ...props
 }) => {
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const options = givenOptions ?? NO_OPTIONS;
     const agentConfirm = agentConfirmProp === false ? undefined : agentConfirmProp;
 
-    const [startingTags] = useState(defaultTags);
-    const [internalTags, setInternalTags] = useState(defaultTags);
-    const isControlled = Array.isArray(tags);
-    const currentTags = isControlled ? tags : internalTags;
+    const [startingTags] = useState(defaultTags ?? NO_TAGS);
+    const [internalTags, setInternalTags] = useState(startingTags);
+    // `null` is an empty value that the page holds, as it is in every field.
+    const isControlled = tags === null || Array.isArray(tags);
+    const currentTags = isControlled ? tags ?? NO_TAGS : internalTags;
     /** The latest list, for a create that settles after a re-render. */
     const latestTags = useRef(currentTags);
     latestTags.current = currentTags;
+    /** Created tags that did not save. The field keeps them here, apart from the picked tags the caller has. */
+    const [unsavedTags, setUnsavedTags] = useState([]);
+    const latestUnsaved = useRef(unsavedTags);
+    const keepUnsaved = (next) => {
+        latestUnsaved.current = next;
+        setUnsavedTags(next);
+    };
+    /** Every tag in the field by its place: the picked ones, then the unsaved ones. */
+    const latestShown = () => [...latestTags.current, ...latestUnsaved.current];
+    const shownTags = useMemo(() => [...currentTags, ...unsavedTags], [currentTags, unsavedTags]);
 
     const fieldId = useFieldId(id);
     const listId = `${fieldId}-listbox`;
@@ -174,10 +239,19 @@ const TagInput = ({
 
     const editable = !disabled && !readOnly;
     const canRemove = editable && (!isControlled || Boolean(onRemove || onValueChange));
-    const atLimit = maxTags !== undefined && currentTags.length >= maxTags;
+    const atLimit = maxTags !== undefined && shownTags.length >= maxTags;
+    const limitMessage = `You can pick up to ${maxTags}`;
     const listOpen = open && editable;
 
+    /** Tags whose save is on: their text by temporary id, and whether the caller's list has shown that id. */
+    const saves = useRef(new Map());
+
     const commit = (next, details = { reason: 'imperative' }) => {
+        // A tag that goes from here was removed by the person, so its save no longer matters.
+        saves.current.forEach(({ text }, id) => {
+            const isIn = (list) => list.some((tag) => idOf(tag) === id || same(textOf(tag), text));
+            if (isIn(latestTags.current) && !isIn(next)) saves.current.delete(id);
+        });
         latestTags.current = next;
         if (!isControlled) setInternalTags(next);
         if (onValueChange) onValueChange(next, details);
@@ -194,20 +268,15 @@ const TagInput = ({
     const returnFocusTo = useRef(null);
 
     const optionEntries = useMemo(() => {
-        const counts = new Map();
-        for (const option of options) {
-            const base = String(valueOf(option));
-            counts.set(base, (counts.get(base) ?? 0) + 1);
-        }
+        const ids = options.map(idOf);
+        const taken = new Set();
+        const repeated = new Set(ids.filter((id) => taken.size === taken.add(id).size));
         return options.map((option, index) => {
-            const base = String(valueOf(option));
-            const key = counts.get(base) > 1 ? `${base}-${index}` : base;
-            return {
-                key,
-                index,
-                option,
-                text: textOf(option),
-            };
+            const text = textOf(option);
+            // Options that share a value are told apart by their text too.
+            const key = repeated.has(ids[index]) ? uniqueKey(`${ids[index]}-${text}`, (other) => taken.has(other)) : ids[index];
+            taken.add(key);
+            return { key, index, option, text };
         });
     }, [options]);
 
@@ -216,14 +285,13 @@ const TagInput = ({
     const renamedTo = useRef(undefined);
     if (knownEntries !== optionEntries) {
         setKnownEntries(optionEntries);
-        const was = knownEntries.find((entry) => entry.text === highlightedValue);
-        if (was && !optionEntries.some((entry) => entry.text === was.text)) {
-            const inPlace = optionEntries.length === knownEntries.length ? optionEntries[was.index] : undefined;
-            const now = optionEntries.find((entry) => entry.key === was.key)
-                ?? (inPlace && !knownEntries.some((entry) => entry.text === inPlace.text) ? inPlace : undefined);
-            if (now) {
-                renamedTo.current = now.text;
-                setHighlightedValue(now.text);
+        const was = knownEntries.find((entry) => entry.key === highlightedValue);
+        if (was && !optionEntries.some((entry) => entry.key === was.key)) {
+            // An option whose value is its text gets a new value with its new name.
+            const now = optionEntries.length === knownEntries.length ? optionEntries[was.index] : undefined;
+            if (now && !knownEntries.some((entry) => entry.key === now.key)) {
+                renamedTo.current = now.key;
+                setHighlightedValue(now.key);
             }
         }
     }
@@ -248,14 +316,14 @@ const TagInput = ({
         onValueChange: (nextKeys, details) => {
             const moved = moveIndices(optionKeys, nextKeys);
             if (moved && onReorder) {
-                const movedText = optionEntries[moved.from]?.text;
+                const movedKey = optionEntries[moved.from]?.key;
                 onReorder(moved.from, moved.to);
                 if (details?.reason === 'drag') {
                     requestAnimationFrame(() => inputRef.current?.focus());
-                } else if (details?.reason === 'move-key' && movedText) {
-                    setHighlightedValue(movedText);
+                } else if (details?.reason === 'move-key' && movedKey) {
+                    setHighlightedValue(movedKey);
                     requestAnimationFrame(() => {
-                        controller.highlight(movedText);
+                        controller.highlight(movedKey);
                         gripRef.current?.focus();
                     });
                 }
@@ -281,29 +349,19 @@ const TagInput = ({
     }, [menu, sortable.heldKey, optionEntries]);
 
     const actionsValue = hasMenu || canReorder
-        ? (pinnedOption ? pinnedOption.text : highlightedValue)
+        ? (pinnedOption ? pinnedOption.key : highlightedValue)
         : undefined;
 
     const actionsEntry = useMemo(
-        () => (actionsValue !== undefined ? optionEntries.find((entry) => entry.text === actionsValue) : undefined),
+        () => (actionsValue !== undefined ? optionEntries.find((entry) => entry.key === actionsValue) : undefined),
         [actionsValue, optionEntries],
     );
 
     /* ---------- the list: the caller's options, and any tag not among them ---------- */
-    const knownOptions = useMemo(() => {
-        const known = optionEntries.map((entry) => ({
-            source: entry.option,
-            text: entry.text,
-            color: entry.option.color,
-            entry,
-        }));
-        currentTags.forEach((tag) => {
-            if (!known.some((option) => same(option.text, textOf(tag)))) {
-                known.push({ source: tag, text: textOf(tag), color: tag.color });
-            }
-        });
-        return known;
-    }, [optionEntries, currentTags]);
+    const { rows: knownOptions, keys: comboboxValue } = useMemo(
+        () => matchRows(shownTags, optionEntries),
+        [shownTags, optionEntries],
+    );
 
     const listOptions = useMemo(() => {
         const query = filter.trim();
@@ -315,7 +373,8 @@ const TagInput = ({
         if (exact > 0) filtered.unshift(...filtered.splice(exact, 1));
 
         return filtered.map((option) => ({
-            value: option.text,
+            value: option.key,
+            text: option.text,
             label: (
                 <Tag color={tagColorOf(typeof option.source === 'object' ? option.color : undefined)}>
                     {option.text}
@@ -327,7 +386,7 @@ const TagInput = ({
                     <Icon
                         name="grip-vertical"
                         size={12}
-                        className={`plus-tag-input__grip-mark${actionsValue === option.text ? ' is-covered' : ''}`}
+                        className={`plus-tag-input__grip-mark${actionsValue === option.key ? ' is-covered' : ''}`}
                     />
                 )
                 : undefined,
@@ -338,20 +397,26 @@ const TagInput = ({
         }));
     }, [knownOptions, filter, canReorder, actionsValue, sortable.heldKey, drop]);
 
-    /** Each tag's value in the Combobox: the text of its option, whether or not the typed text hides it. */
-    const comboboxValue = useMemo(
-        () => currentTags.map((tag) => knownOptions.find((option) => same(option.text, textOf(tag))).text),
-        [currentTags, knownOptions],
-    );
-    /** Keys that stay with a tag when one before it goes, so the tag keeps focus. */
-    const tagKeys = comboboxValue.map((text, index) => (
-        comboboxValue.indexOf(text) === index ? text : `${text}-${index}`
-    ));
+    /** The temporary id of each saved tag, by the id and text it got. */
+    const temporaryIdOf = useRef(new Map());
+    const savedKeyOf = (tag) => `${idOf(tag)}\n${textOf(tag)}`;
+    /** Keys that stay with a tag when one before it goes, or when it saves, so the tag keeps focus. */
+    const tagIds = shownTags.map((tag) => temporaryIdOf.current.get(savedKeyOf(tag)) ?? idOf(tag));
+    // The text is part of every key, so a tag never takes the key of one that shares its id and goes.
+    const tagKeys = tagIds.reduce((keys, id, index) => [
+        ...keys,
+        uniqueKey(`${id}-${textOf(shownTags[index])}`, (key) => keys.includes(key)),
+    ], []);
 
     /* ---------- adding ---------- */
+    /** Whether there is no room for this text. An unsaved tag keeps its place, for when it is tried again. */
+    const isFull = (text) => maxTags !== undefined
+        && latestTags.current.length + latestUnsaved.current.filter((tag) => !same(tag.text, text)).length >= maxTags;
+
     const add = (tag, details = { reason: 'item-press' }) => {
         const text = textOf(tag);
-        if (hasTag(text) || (maxTags !== undefined && latestTags.current.length >= maxTags)) return false;
+        if (latestTags.current.some((other) => isSameTag(other, tag)) || isFull(text)) return false;
+        keepUnsaved(latestUnsaved.current.filter((other) => !same(other.text, text)));
         commit([...latestTags.current, tag], details);
         if (onAdd) onAdd(tag);
         announce(`${text} added`);
@@ -365,13 +430,22 @@ const TagInput = ({
         return add(tag, details);
     };
 
+    /** Says which tags failed. The announcer keeps only the last words it gets within a moment, so tags that fail together are said together. */
+    const failedNow = useRef({ names: [], timer: 0 });
+    const announceFailure = (text) => {
+        const failed = failedNow.current;
+        failed.names.push(text);
+        announce(`Couldn't add ${failed.names.join(', ')}`, { priority: 'assertive' });
+        clearTimeout(failed.timer);
+        failed.timer = setTimeout(() => { failed.names = []; }, 100);
+    };
+
     const create = (raw, color = randomColor()) => {
         const text = maxLength !== undefined ? raw.trim().slice(0, maxLength) : raw.trim();
-        if (!text) return false;
+        if (!text || hasTag(text)) return false;
         const existing = options.find((option) => same(textOf(option), text));
         if (existing) return pickOption(existing, { reason: 'item-press' });
-        if (hasTag(text)) return false;
-        if (maxTags !== undefined && latestTags.current.length >= maxTags) return false;
+        if (isFull(text)) return false;
 
         temporaryIds += 1;
         const temporaryId = `new-${temporaryIds}`;
@@ -379,20 +453,29 @@ const TagInput = ({
 
         if (result && typeof result.then === 'function') {
             if (!add({ value: temporaryId, text, color, pending: true }, { reason: 'create' })) return false;
+            saves.current.set(temporaryId, { text, isShown: false });
             result.then(
-                (confirmed) => commit(
-                    latestTags.current.map((tag) => (
-                        tag.value === temporaryId ? { value: confirmed ?? text, text, color } : tag
-                    )),
-                    { reason: 'create' },
-                ),
-                () => {
+                (confirmed) => {
+                    saves.current.delete(temporaryId);
+                    temporaryIdOf.current.set(savedKeyOf({ value: confirmed ?? text, text }), temporaryId);
                     commit(
-                        latestTags.current.filter((tag) => tag.value !== temporaryId),
+                        latestTags.current.map((tag) => (
+                            tag.value === temporaryId ? { value: confirmed ?? text, text, color } : tag
+                        )),
                         { reason: 'create' },
                     );
-                    setFilter(text);
-                    announce(`Could not add ${text}`);
+                },
+                () => {
+                    const save = saves.current.get(temporaryId);
+                    // Removed while it saved: there is nothing left to keep.
+                    if (!save) return;
+                    saves.current.delete(temporaryId);
+                    announceFailure(text);
+                    let rest = latestTags.current.filter((tag) => tag.value !== temporaryId);
+                    // A caller that keeps tags its own way, as text alone, never showed the temporary id.
+                    if (rest.length === latestTags.current.length && !save.isShown) rest = rest.filter((tag) => !same(textOf(tag), text));
+                    if (!rest.some((tag) => same(textOf(tag), text))) keepUnsaved([...latestUnsaved.current, { value: temporaryId, text, color }]);
+                    if (rest.length < latestTags.current.length) commit(rest, { reason: 'create' });
                 },
             );
             return true;
@@ -400,12 +483,34 @@ const TagInput = ({
         return add({ value: result ?? text, text, color }, { reason: 'create' });
     };
 
+    /** Tries an unsaved tag again. */
+    const retry = (tag) => {
+        if (isFull(tag.text)) announce(limitMessage);
+        else create(tag.text, tag.color);
+    };
+
+    useLayoutEffect(() => {
+        currentTags.forEach((tag) => {
+            const save = saves.current.get(idOf(tag));
+            if (save) save.isShown = true;
+        });
+        // The caller has the tag after all, so there is nothing left to try.
+        if (unsavedTags.some((tag) => hasTag(tag.text))) keepUnsaved(unsavedTags.filter((tag) => !hasTag(tag.text)));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currentTags, unsavedTags]);
+
+    /** Removes the tag at this place in the field, where the unsaved ones come last. */
     const removeAt = (index, details = { reason: 'remove-press' }) => {
         if (!canRemove) return false;
-        const removed = latestTags.current[index];
+        const removed = latestShown()[index];
         if (removed === undefined) return false;
-        commit(latestTags.current.filter((_, i) => i !== index), details);
-        if (onRemove) onRemove(index, removed);
+        if (latestUnsaved.current.includes(removed)) {
+            // The caller never had it.
+            keepUnsaved(latestUnsaved.current.filter((tag) => tag !== removed));
+        } else {
+            commit(latestTags.current.filter((_, i) => i !== index), details);
+            if (onRemove) onRemove(index, removed);
+        }
         // ui-sdk announces what its own keys remove.
         if (!details.event) announce(`${textOf(removed)} removed`);
         return true;
@@ -459,14 +564,19 @@ const TagInput = ({
         return () => cancelAnimationFrame(frame);
     }, [menu]);
 
-    /** Applies a change to every picked tag made from the option with this value or text. */
+    /** The picked tags made from this option, as a test of a tag's place. */
+    const isMadeFrom = (option) => {
+        const { key } = optionEntries.find((entry) => entry.option === option);
+        const { keys } = matchRows(latestTags.current, optionEntries);
+        return (index) => keys[index] === key;
+    };
+
+    /** Applies a change to every picked tag made from this option. */
     const updatePicked = (option, change) => {
-        const value = valueOf(option);
-        const text = textOf(option);
-        const matches = (tag) => valueOf(tag) === value || same(textOf(tag), text);
-        if (!latestTags.current.some(matches)) return;
+        const matches = isMadeFrom(option);
+        if (!latestTags.current.some((_, index) => matches(index))) return;
         commit(
-            latestTags.current.flatMap((tag) => (matches(tag) ? change(tag) : [tag])),
+            latestTags.current.map((tag, index) => (matches(index) ? change(tag) : tag)),
             { reason: 'option-update' },
         );
     };
@@ -476,8 +586,8 @@ const TagInput = ({
         if (!next || next === old) return false;
         onRename(valueOf(option), next);
         updatePicked(option, (tag) => {
-            if (typeof tag !== 'object') return [next];
-            return [tag.label !== undefined ? { ...tag, label: next } : { ...tag, text: next }];
+            if (typeof tag !== 'object') return next;
+            return tag.label !== undefined ? { ...tag, label: next } : { ...tag, text: next };
         });
         announce(`${old} renamed to ${next}`);
         return true;
@@ -486,10 +596,11 @@ const TagInput = ({
     const deleteOptionValue = (option) => {
         const value = valueOf(option);
         const text = textOf(option);
+        const matches = isMadeFrom(option);
         onDelete(value);
         const removed = latestTags.current
             .map((tag, index) => ({ tag, index }))
-            .filter(({ tag }) => valueOf(tag) === value || same(textOf(tag), text));
+            .filter(({ index }) => matches(index));
         if (removed.length) {
             commit(
                 latestTags.current.filter((_, index) => !removed.some((r) => r.index === index)),
@@ -503,7 +614,7 @@ const TagInput = ({
 
     const recolorOptionValue = (option, color) => {
         onColorChange(valueOf(option), color);
-        updatePicked(option, (tag) => [typeof tag === 'object' ? { ...tag, color } : { value: tag, text: tag, color }]);
+        updatePicked(option, (tag) => (typeof tag === 'object' ? { ...tag, color } : { value: tag, text: tag, color }));
         announce(`${textOf(option)} is now ${COLOR_NAMES[color]}`);
         return true;
     };
@@ -591,23 +702,36 @@ const TagInput = ({
         ),
     );
 
+    /** Focus is coming back to the entry from a button on a row, on the way out, so the list stays as it is. */
+    const isFocusReturning = useRef(false);
+
+    // At rest the tags take one line, so a field that is left can move what is below it.
+    const collapse = useAfterPress(() => setFocused(false));
+
     const handleFocus = () => {
+        collapse.cancel();
         setFocused(true);
-        if (editable) setOpen(true);
+        if (editable && !isFocusReturning.current) setOpen(true);
+        isFocusReturning.current = false;
     };
 
     const handleBlur = (event) => {
         if (inside(event.relatedTarget)) return;
-        setFocused(false);
+        if (event.relatedTarget) isFocusReturning.current = false;
+        collapse.run();
+        // ui-sdk takes focus back when only `open` changes, and the entry would open the list again.
+        controller.close();
+        // Focus that came and went at once asked to open, and there is no open list to close yet.
         setOpen(false);
     };
 
     const layer = useLayer({
         placement: 'bottom-start',
         anchor: anchorEl,
-        open: listOpen,
+        disabled: !editable,
+        open,
         onOpenChange: (next, details) => {
-            if (!editable) return;
+            if (next && !editable) return;
             // Focus shared by the field, the list and an option's menu is `handleBlur`'s to judge.
             if (!next && (details?.reason === 'focus-out'
                 || (details?.reason === 'outside-press' && inside(details.event?.target)))) {
@@ -615,13 +739,13 @@ const TagInput = ({
                 return;
             }
             if (!next && details?.reason === 'escape-key') setFilter('');
+            if (!next && details?.reason === 'outside-press') {
+                isFocusReturning.current = Boolean(layer.surfaceNode?.contains(document.activeElement));
+            }
             setOpen(next);
         },
     });
 
-    useEffect(() => {
-        if (!editable) setOpen(false);
-    }, [editable]);
 
     useEffect(() => {
         if (open && editable) return;
@@ -633,6 +757,8 @@ const TagInput = ({
     /* ---------- Combobox value & query handlers ---------- */
     const handleComboboxValueChange = (next, details) => {
         if (details.reason === 'reset') {
+            keepUnsaved([]);
+            saves.current.clear();
             if (!isControlled) commit(startingTags, { reason: 'reset' });
             return;
         }
@@ -644,12 +770,18 @@ const TagInput = ({
         const mayRemove = canRemove && (byKey || details?.source === 'agent');
         if (removed.length > 0 && added.length === 0 && !mayRemove) {
             details.cancel?.();
+            // Picking a tag that did not save tries it again.
+            const unsaved = unsavedTags.find((tag) => removed.includes(comboboxValue[shownTags.indexOf(tag)]));
+            if (unsaved && editable) {
+                retry(unsaved);
+                setFilter('');
+            }
             return;
         }
         if (mayRemove) {
-            removed.forEach((text) => {
+            removed.forEach((key) => {
                 removeAt(
-                    latestTags.current.findIndex((tag) => same(textOf(tag), text)),
+                    latestShown().indexOf(shownTags[comboboxValue.indexOf(key)]),
                     byKey ? { reason: 'remove-press', event: details.event } : { reason: 'imperative' },
                 );
             });
@@ -659,8 +791,8 @@ const TagInput = ({
                 details.cancel?.();
                 return;
             }
-            for (const text of added) {
-                const option = listOptions.find((opt) => opt.value === text);
+            for (const key of added) {
+                const option = listOptions.find((opt) => opt.value === key);
                 if (option) pickOption(option.source, { reason: details?.reason ?? 'item-press', event: details?.event });
             }
             setFilter('');
@@ -670,12 +802,36 @@ const TagInput = ({
     const handleQueryChange = (text, details) => {
         if (details?.reason === 'input-change' || details?.reason === 'reset') {
             setFilter(text);
+        } else if (details?.reason === 'imperative') {
+            // Closing the list asks for an empty entry. What the person typed stays, and ui-sdk warns unless it is told so.
+            details.cancel?.();
         }
     };
 
     /* ---------- row actions band ---------- */
+    /** Escape on a row's button closes the list, or the row's menu first, and the entry gets focus. */
+    const closeFromRow = (event) => {
+        event.preventDefault();
+        if (menu) {
+            closeMenu('more');
+            return;
+        }
+        inputRef.current?.focus();
+        setFilter('');
+        setOpen(false);
+    };
+
+    /**
+     * Tab from the row's last button goes on to what follows the field. The list is at the end of
+     * the page, so focus goes back to the entry first, and the browser moves on from there.
+     */
+    const tabOut = () => {
+        isFocusReturning.current = true;
+        inputRef.current?.focus();
+    };
+
     const rowActions = (hasMenu || canReorder) ? (val) => {
-        const entry = optionEntries.find((item) => item.text === val);
+        const entry = optionEntries.find((item) => item.key === val);
         if (!entry) return null;
         const grip = canReorder ? sortable.gripProps(entry.key) : undefined;
         return (
@@ -703,10 +859,13 @@ const TagInput = ({
                         onKeyDown={(event) => {
                             const wasHeld = Boolean(sortable.heldKey);
                             grip.onKeyDown(event);
-                            if (!wasHeld && (event.key === 'Escape' || (event.key === 'Tab' && event.shiftKey))) {
+                            if (wasHeld) return;
+                            if (event.key === 'Escape') closeFromRow(event);
+                            if (event.key === 'Tab' && event.shiftKey) {
                                 event.preventDefault();
                                 inputRef.current?.focus();
                             }
+                            if (event.key === 'Tab' && !event.shiftKey && !hasMenu) tabOut();
                         }}
                         onBlur={handleBlur}
                     />
@@ -724,6 +883,8 @@ const TagInput = ({
                         className="plus-tag-input__row-action plus-tag-input__more"
                         onClick={() => (menu ? closeMenu('more') : openMenu(entry))}
                         onKeyDown={(event) => {
+                            if (event.key === 'Escape') closeFromRow(event);
+                            if (event.key === 'Tab' && !event.shiftKey) tabOut();
                             if (event.key === 'Tab' && event.shiftKey && !canReorder) {
                                 event.preventDefault();
                                 inputRef.current?.focus();
@@ -738,7 +899,7 @@ const TagInput = ({
 
     const rowRef = canReorder
         ? (val) => {
-                const entry = optionEntries.find((item) => item.text === val);
+                const entry = optionEntries.find((item) => item.key === val);
                 if (!entry || (actionsEntry && entry.key === actionsEntry.key)) return undefined;
                 return sortable.itemRef(entry.key);
             }
@@ -770,24 +931,28 @@ const TagInput = ({
     };
 
     /* ---------- validation and description ---------- */
+    const isUnsaved = unsavedTags.length > 0;
+    const unsavedNames = unsavedTags.map((tag) => tag.text).join(', ');
     const tone = invalid ? 'invalid' : 'help';
+    const boxTone = invalid || isUnsaved ? 'invalid' : 'help';
     const message = (invalid && errorMessage) || caption;
+    const unsavedId = `${fieldId}-unsaved`;
     const { messageId, describedBy } = fieldDescription({
         fieldId,
         message,
-        describedBy: props['aria-describedby'],
+        describedBy: [props['aria-describedby'], isUnsaved && unsavedId].filter(Boolean).join(' ') || undefined,
     });
 
     const expanded = focused;
     const contentClasses = [
         'plus-tag-input__content',
         expanded ? 'plus-tag-input__content--expanded' : 'plus-tag-input__content--collapsed',
-        currentTags.length > 0 ? 'plus-tag-input__content--has-tags' : '',
+        shownTags.length > 0 ? 'plus-tag-input__content--has-tags' : '',
     ].filter(Boolean).join(' ');
 
     const canShowCreate = !atLimit
         && filter.trim().length > 0
-        && !listOptions.some((option) => same(option.value, filter.trim()));
+        && !listOptions.some((option) => same(option.text, filter.trim()));
 
     const setAnchorRef = useCallback((node) => {
         anchorRef.current = node;
@@ -810,9 +975,10 @@ const TagInput = ({
         disabled: Boolean(disabled),
         readOnly: Boolean(readOnly),
         invalid: Boolean(invalid),
+        unsaved: unsavedTags.map((tag) => tag.text),
         required: Boolean(required),
         maxTags: maxTags ?? null,
-    }), [currentTags, options, listOpen, disabled, readOnly, invalid, required, maxTags]);
+    }), [currentTags, options, listOpen, disabled, readOnly, invalid, unsavedTags, required, maxTags]);
 
     const agentAnchor = useAgentLayer(
         {
@@ -822,7 +988,7 @@ const TagInput = ({
                 addTag(text) {
                     if (!editable || typeof text !== 'string') return false;
                     const trimmed = (maxLength !== undefined ? text.trim().slice(0, maxLength) : text.trim());
-                    if (!trimmed || hasTag(trimmed) || atLimit) return false;
+                    if (!trimmed || hasTag(trimmed) || isFull(trimmed)) return false;
                     const existing = options.find((option) => same(textOf(option), trimmed));
                     if (existing) return pickOption(existing, { reason: 'imperative' });
                     const created = create(trimmed, nextColor);
@@ -831,7 +997,7 @@ const TagInput = ({
                 },
                 removeTag(text) {
                     if (!canRemove || typeof text !== 'string') return false;
-                    const index = latestTags.current.findIndex(
+                    const index = latestShown().findIndex(
                         (tag) => same(textOf(tag), text) || String(valueOf(tag)) === text,
                     );
                     if (index === -1) return false;
@@ -870,13 +1036,14 @@ const TagInput = ({
             className="plus-tag-input__anchor"
             onFocus={handleFocus}
             onBlur={handleBlur}
+            onKeyDownCapture={(event) => stopHeldRemoval(event, filter)}
         >
             <FieldBox
                 spacing={spacing}
                 grow
                 disabled={disabled}
                 readOnly={readOnly}
-                {...toneProps(tone).field}
+                {...toneProps(boxTone).field}
                 invalidIcon
                 className="plus-tag-input__field"
             >
@@ -891,7 +1058,7 @@ const TagInput = ({
                         if (editable) setOpen(true);
                     }}
                 >
-                    {currentTags.length > 0 && (
+                    {shownTags.length > 0 && (
                         <TagGroup
                             label={`Selected: ${labelText}`}
                             disabled={disabled}
@@ -899,13 +1066,16 @@ const TagInput = ({
                             onOverflowClick={() => inputRef.current?.focus()}
                             className="plus-tag-input__tags"
                         >
-                            {currentTags.map((tag, index) => {
+                            {shownTags.map((tag, index) => {
                                 const chip = (chipProps) => (
                                     <Tag
                                         {...chipProps}
                                         className="plus-tag-input__tag"
                                         color={tagColorOf(typeof tag === 'object' ? tag.color : undefined)}
                                         isRemovable={canRemove}
+                                        elemBefore={index >= currentTags.length
+                                            ? <Icon name="circle-exclamation" color="danger" label="Couldn't add" />
+                                            : undefined}
                                         isLoading={typeof tag === 'object' && Boolean(tag.pending)}
                                         onAfterRemoveAction={canRemove ? (_, event) => removeByButton(index, event) : undefined}
                                     >
@@ -925,11 +1095,11 @@ const TagInput = ({
                         type="text"
                         className="plus-field__control plus-tag-input__entry"
                         aria-required={required || undefined}
-                        {...toneProps(tone).control}
+                        {...toneProps(boxTone).control}
                         aria-describedby={describedBy}
                         autoComplete="off"
                         spellCheck={false}
-                        placeholder={currentTags.length === 0 ? placeholder : undefined}
+                        placeholder={shownTags.length === 0 ? placeholder : undefined}
                         maxLength={maxLength}
                         disabled={disabled}
                         readOnly={readOnly}
@@ -944,7 +1114,7 @@ const TagInput = ({
     );
 
     return (
-        <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={`plus-tag-input ${className}`.trim()} style={style}>
+        <FieldFrame ref={groupRef} disabled={disabled} invalid={boxTone === 'invalid'} className={`plus-tag-input ${className}`.trim()} style={style}>
             <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info}>
                 {label}
             </FieldLabel>
@@ -959,7 +1129,7 @@ const TagInput = ({
                 onQueryChange={handleQueryChange}
                 value={comboboxValue}
                 // What a form reset goes back to; a parent that controls the tags answers a reset itself.
-                defaultValue={isControlled ? undefined : startingTags.map(textOf)}
+                defaultValue={isControlled ? undefined : matchRows(startingTags, optionEntries).keys}
                 items={toListItems(listOptions)}
                 open={layer.open}
                 onOpenChange={layer.onOpenChange}
@@ -988,7 +1158,7 @@ const TagInput = ({
                                 {sortable.heldKey ? REORDER_HINT : 'Select an option or create one'}
                             </div>
                         )}
-                        footer={atLimit ? <ListboxMessage kind="limit">{`You can pick up to ${maxTags}`}</ListboxMessage> : undefined}
+                        footer={atLimit ? <ListboxMessage kind="limit">{limitMessage}</ListboxMessage> : undefined}
                         onCreate={canShowCreate ? (text) => {
                             create(text, nextColor);
                             setNextColor(randomColor());
@@ -1006,6 +1176,31 @@ const TagInput = ({
                 <input key={tagKeys[index]} type="hidden" name={name} value={valueOf(tag)} disabled={disabled} />
             ))}
             <FieldCaption messageId={messageId} message={message} tone={tone} />
+            <FieldCaption
+                messageId={unsavedId}
+                tone="invalid"
+                // Each failure is announced as it comes, a retry's too, with the same words.
+                announced={false}
+                message={isUnsaved && (
+                    <>
+                        {`Couldn't add ${unsavedNames} `}
+                        {editable && (
+                            <Button
+                                appearance="link"
+                                spacing="compact"
+                                aria-label={`Retry adding ${unsavedNames}`}
+                                onClick={() => {
+                                    // The button goes with the message.
+                                    inputRef.current?.focus();
+                                    unsavedTags.forEach(retry);
+                                }}
+                            >
+                                Retry
+                            </Button>
+                        )}
+                    </>
+                )}
+            />
             {menuOption && listOpen && (
                 <AnchoredListboxSurface
                     agentName={`Options for ${textOf(menuOption)}`}
@@ -1129,15 +1324,15 @@ TagInput.propTypes = {
     errorMessage: PropTypes.node,
     /** The longest a new value can be. */
     maxLength: PropTypes.number,
-    /** The most tags the field holds. At the limit, Create hides and the list says so. */
+    /** The most tags the field holds. A tag that did not save counts too. At the limit, Create hides and the list says so. */
     maxTags: PropTypes.number,
     /** `(tag)`: a tag was added, picked or created. */
     onAdd: PropTypes.func,
     /**
      * `({ value, color })`: a new value was created, with the color it was
      * given. Store both on the option. Return a promise of the stored id to
-     * hold the tag on a temporary id, saving, until it resolves; a rejection
-     * removes the tag and puts the text back.
+     * hold the tag on a temporary id, saving, until it resolves. After a rejection the
+     * tag is no longer in the value: the field shows it as not added, with a way to try again.
      */
     onCreate: PropTypes.func,
     /** `(index, tag)`: a tag was removed. */

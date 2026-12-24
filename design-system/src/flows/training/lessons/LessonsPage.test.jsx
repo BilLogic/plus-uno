@@ -353,15 +353,14 @@ describe('Training › LessonsPage', () => {
             expect(screen.getByText('Supporting a Growth Mindset')).toBeInTheDocument();
         });
 
-        it('renders skill groups with Section, tagline and Clips link, giving cards h4 headings', () => {
+        it('renders skill groups with Section, tagline and no link to clips, giving cards h4 headings', () => {
             render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} />);
 
             expect(screen.getByRole('heading', { level: 3, name: /Motivation to Learn/ })).toBeInTheDocument();
             expect(screen.getByText('5 of 6 done')).toBeInTheDocument();
             expect(screen.getByText('Students who want to learn keep going after a mistake.')).toBeInTheDocument();
 
-            const clipsLinks = screen.getAllByRole('link', { name: /Clips of this skill/ });
-            expect(clipsLinks.length).toBeGreaterThan(0);
+            expect(screen.queryByRole('link', { name: /clips/i })).toBeNull();
 
             // Card titles get heading level 4 from nested Section
             const cardHeading = screen.getByRole('heading', { level: 4, name: 'Supporting a Growth Mindset' });

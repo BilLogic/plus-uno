@@ -59,7 +59,7 @@
 }
 
 // Floating (a peek, or an overlay under 1024): over the Page, full height, on
-// the overlay material with the overlay shadow and no Blanket, like the floating
+// the solid overlay surface with the overlay shadow and no Blanket, like the floating
 // Panels. The shadow is what tells it from the docked, sunken Sidebar. It is on the navigation layer (200), under
 // popups (400) and a modal's Blanket (500); the hover edge sits one below it.
 .plus-frame__sidebar--raised {
@@ -68,7 +68,7 @@
     bottom: 0;
     left: 0;
     z-index: var(--layer-frame-sidebar);
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     // An inset outline, not a border: it adds no width and forced colors keep it.
     outline: var(--border-width-default) solid var(--ds-border-material);
     outline-offset: calc(-1 * var(--border-width-default));
@@ -143,6 +143,8 @@
 // The row clips anything outside, so the ring is drawn inside.
 .plus-frame__surface:focus-visible {
     @include plus-ring(calc(var(--focus-ring-width) * -1), --ds-border-focused, false, var(--focus-ring-width));
+    // It fills its row, so it stays square.
+    border-radius: 0;
 }
 
 // The Frame owns the one page pad. A Page inside it keeps its surface and
@@ -289,8 +291,8 @@
     background-color: var(--ds-surface);
 }
 
-// Overlay and peek: over the Page, full height, with the overlay
-// material and shadow. Neither has a Blanket.
+// Overlay and peek: over the Page, full height, with the solid overlay
+// surface and shadow. Neither has a Blanket.
 .plus-frame__panel--overlay,
 .plus-frame__panel--peek {
     position: absolute;
@@ -298,7 +300,7 @@
     right: 0;
     bottom: 0;
     z-index: var(--layer-frame-panel-peek);
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     border-inline-start-color: var(--ds-border-material);
     box-shadow: var(--ds-shadow-overlay);
 
@@ -332,6 +334,10 @@
     cursor: col-resize;
     touch-action: none;
     @include plus-state(());
+
+    &[aria-disabled="true"] {
+        cursor: default;
+    }
 }
 
 // The floating Sidebar's place: it draws no box, so it floats over the Frame as before.

@@ -18,10 +18,13 @@ export const FilterButton = ({
     trailingMetric,
     hasChevronDown = true,
     appearance = 'default',
+    isSelected,
     className,
     ...props
 }) => {
     const hasMetric = trailingMetric !== undefined && trailingMetric !== null;
+    // A menu trigger reports aria-expanded only; the selected fill stays, aria-pressed goes.
+    const isMenuTrigger = props['aria-expanded'] !== undefined || props['aria-haspopup'] !== undefined;
     // A value longer than the button ends in an ellipsis; the name and the count keep
     // their places, and the full text opens in a Tooltip on hover and focus.
     return (
@@ -30,7 +33,10 @@ export const FilterButton = ({
                 <Button
                     appearance={appearance}
                     iconAfter={hasChevronDown ? <Icon name="angle-down" size={12} /> : undefined}
-                    className={clsx('plus-filter-btn', className)}
+                    className={clsx('plus-filter-btn', {
+                        'plus-btn--selected': Boolean(isSelected) && isMenuTrigger,
+                    }, className)}
+                    isSelected={isMenuTrigger ? undefined : isSelected}
                     {...props}
                 >
                     {label ? <span className="plus-filter-btn__label">{`${label}:`}</span> : null}

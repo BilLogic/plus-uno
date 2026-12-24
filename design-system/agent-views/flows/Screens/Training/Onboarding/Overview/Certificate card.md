@@ -2,7 +2,7 @@
 
 # Certificate card
 
-Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the progress gate's place with one next step, and the finished modules and lessons fold away under it.
+Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the next-step card's place with one next step, and the finished modules and lessons fold away under it.
 
 - **Screen:** Onboarding/Overview
 - **Story file:** `design-system/src/screens/training/onboarding/CertificateCard.stories.jsx`

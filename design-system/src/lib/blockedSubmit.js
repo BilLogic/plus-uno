@@ -287,7 +287,9 @@ const show = (root, { kind, target, speakErrors }, reduced) => {
  *   group's message describes the focused choice until focus leaves it, and a
  *   choice's tip stays shut on this focus, because it would cover the question.
  * - `showField(element)` does the same for a field the form names, such as one
- *   held by a warning, which marks nothing as invalid.
+ *   held by a warning, which marks nothing as invalid. A warning on a group is
+ *   read with the choice, as a group's error is, once it carries
+ *   `data-group-message` and describes the group.
  * - `showMessage()` once the server refused: the danger SectionMessage at the
  *   top of the form comes into view. Focus stays put, because the message
  *   announces itself.

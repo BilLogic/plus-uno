@@ -131,4 +131,113 @@ describe('ProgressBar', () => {
         expect(meterEntry).toBeDefined();
         expect(meterEntry).toMatchObject({ label: 'Minutes tutored', value: 35, min: 0, max: 60 });
     });
+
+    describe('segments', () => {
+        it('renders segmented progress with equal aria-hidden pieces and keeps ARIA on the root', () => {
+            render(
+                <ProgressBar
+                    value={3}
+                    min={0}
+                    max={5}
+                    segments={5}
+                    ariaLabel="Modules"
+                    getValueLabel={(val, details) => `${val} of ${details.max} modules`}
+                />,
+            );
+            const bar = screen.getByRole('progressbar', { name: 'Modules' });
+            expect(bar).toHaveAttribute('aria-valuenow', '3');
+            expect(bar).toHaveAttribute('aria-valuemin', '0');
+            expect(bar).toHaveAttribute('aria-valuemax', '5');
+            expect(bar).toHaveAttribute('aria-valuetext', '3 of 5 modules');
+            expect(bar).toHaveClass('plus-progressbar--segmented');
+            expect(bar.querySelector('.plus-progressbar-fill')).toBeNull();
+
+            const pieces = bar.querySelectorAll('.plus-progressbar-segment');
+            expect(pieces).toHaveLength(5);
+            pieces.forEach((piece) => {
+                expect(piece).toHaveAttribute('aria-hidden', 'true');
+            });
+
+            const filled = bar.querySelectorAll('.plus-progressbar-segment--filled');
+            expect(filled).toHaveLength(3);
+        });
+
+        it('calculates filled pieces with at least 1 when value > min and never all unless value >= max', () => {
+            const { rerender } = render(
+                <ProgressBar value={0} min={0} max={100} segments={5} ariaLabel="Test" />,
+            );
+            let bar = screen.getByRole('progressbar', { name: 'Test' });
+            expect(bar.querySelectorAll('.plus-progressbar-segment--filled')).toHaveLength(0);
+
+            // value > min but round gives 0: must fill at least 1
+            rerender(<ProgressBar value={1} min={0} max={100} segments={5} ariaLabel="Test" />);
+            bar = screen.getByRole('progressbar', { name: 'Test' });
+            expect(bar.querySelectorAll('.plus-progressbar-segment--filled')).toHaveLength(1);
+
+            // regular round: 40/100 * 5 = 2
+            rerender(<ProgressBar value={40} min={0} max={100} segments={5} ariaLabel="Test" />);
+            bar = screen.getByRole('progressbar', { name: 'Test' });
+            expect(bar.querySelectorAll('.plus-progressbar-segment--filled')).toHaveLength(2);
+
+            // value < max but round gives 5: must never be all unless value >= max
+            rerender(<ProgressBar value={99} min={0} max={100} segments={5} ariaLabel="Test" />);
+            bar = screen.getByRole('progressbar', { name: 'Test' });
+            expect(bar.querySelectorAll('.plus-progressbar-segment--filled')).toHaveLength(4);
+
+            // value >= max fills all pieces
+            rerender(<ProgressBar value={100} min={0} max={100} segments={5} ariaLabel="Test" />);
+            bar = screen.getByRole('progressbar', { name: 'Test' });
+            expect(bar.querySelectorAll('.plus-progressbar-segment--filled')).toHaveLength(5);
+        });
+
+        it('works for type="measurement" with segments', () => {
+            render(
+                <ProgressBar
+                    type="measurement"
+                    value={2}
+                    min={0}
+                    max={4}
+                    segments={4}
+                    ariaLabel="Quota"
+                />,
+            );
+            const meter = screen.getByRole('meter', { name: 'Quota' });
+            expect(meter).toHaveAttribute('aria-valuenow', '2');
+            expect(meter).toHaveClass('plus-progressbar--segmented');
+            expect(meter.querySelectorAll('.plus-progressbar-segment')).toHaveLength(4);
+            expect(meter.querySelectorAll('.plus-progressbar-segment--filled')).toHaveLength(2);
+        });
+
+        it('ignores segments when isIndeterminate is true', () => {
+            render(
+                <ProgressBar
+                    isIndeterminate
+                    value={3}
+                    segments={5}
+                    ariaLabel="Loading segments"
+                />,
+            );
+            const bar = screen.getByRole('progressbar', { name: 'Loading segments' });
+            expect(bar).toHaveClass('plus-progressbar--indeterminate');
+            expect(bar).not.toHaveClass('plus-progressbar--segmented');
+            expect(bar.querySelectorAll('.plus-progressbar-segment')).toHaveLength(0);
+            expect(bar.querySelector('.plus-progressbar-fill')).not.toBeNull();
+        });
+
+        it('does not render segments when segments < 2 or undefined', () => {
+            const { rerender } = render(
+                <ProgressBar value={1} max={1} segments={1} ariaLabel="Single total" />,
+            );
+            let bar = screen.getByRole('progressbar', { name: 'Single total' });
+            expect(bar).not.toHaveClass('plus-progressbar--segmented');
+            expect(bar.querySelectorAll('.plus-progressbar-segment')).toHaveLength(0);
+            expect(bar.querySelector('.plus-progressbar-fill')).not.toBeNull();
+
+            rerender(<ProgressBar value={50} ariaLabel="No segments" />);
+            bar = screen.getByRole('progressbar', { name: 'No segments' });
+            expect(bar).not.toHaveClass('plus-progressbar--segmented');
+            expect(bar.querySelectorAll('.plus-progressbar-segment')).toHaveLength(0);
+            expect(bar.querySelector('.plus-progressbar-fill')).not.toBeNull();
+        });
+    });
 });

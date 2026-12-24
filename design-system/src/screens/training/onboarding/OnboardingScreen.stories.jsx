@@ -27,9 +27,9 @@ const renderScreenDocs = () => (
 
 /**
  * Training › Onboarding: the ten modules a new tutor takes in strict order and
- * the five lessons open beside them, behind one progress gate. Once all 15
- * steps are done the certificate takes the gate's place; a lead tutor sees
- * Lead Tutor Onboarding above their onboarding record.
+ * the five lessons open beside them, under one card with the next step and how
+ * far along the tutor is. Once all 15 steps are done the certificate takes the
+ * card's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.
  */
 export default {
     title: 'Screens/Training/Onboarding/Overview',

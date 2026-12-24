@@ -16,8 +16,10 @@ import IconButton from '@/components/buttons/IconButton';
 import Icon from '@/components/images-and-icons/Icon';
 import Heading from '@/components/text-and-data-display/Heading';
 import ProgressIndicator from '@/components/progress-and-loading/ProgressIndicator';
+import { unlessDisabled, useDisabled } from '@/lib/disabled';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
 import { useMotionReduced } from '@/lib/motionPreference';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import './Carousel.scss';
 
 const IMAGE_PATH = /\.(jpg|jpeg|png|gif|webp|svg)$/i;
@@ -132,6 +134,7 @@ const Carousel = ({
     const count = slides.length;
     const reduced = useMotionReduced();
     const [controller] = useState(createCarouselController);
+    const [disabled, groupRef] = useDisabled();
 
     const autoplays = autoplay && !reduced && count > 1 && interval > 0;
     const isStatic = !autoplays;
@@ -144,6 +147,13 @@ const Carousel = ({
     const [wantsToPlay, setWantsToPlay] = useState(true);
     // Flips on each step so the reduced-motion fade restarts, a wrap included.
     const [fade, setFade] = useState(undefined);
+
+    const stageRef = useRef(null);
+    useFocusRecovery(stageRef, {
+        items: '.plus-carousel-slide--active',
+        // A new slide with no control takes focus itself.
+        empty: (stage) => stage.querySelector('.plus-carousel-slide--active') ?? stage,
+    });
 
     useEffect(() => {
         if (!reduced) setFade(undefined);
@@ -159,6 +169,7 @@ const Carousel = ({
 
     return (
         <SdkCarousel
+            ref={groupRef}
             controller={controller}
             align="center"
             slidesPerPage={1}
@@ -166,10 +177,10 @@ const Carousel = ({
             interval={interval}
             page={controlledPage}
             defaultPage={controlledPage === undefined ? defaultPage : undefined}
-            onPageChange={handlePageChange}
+            onPageChange={unlessDisabled(disabled, handlePageChange)}
             onPageChangeComplete={setRestedPage}
             playing={playing}
-            onPlayingChange={(nextPlaying) => setWantsToPlay(nextPlaying)}
+            onPlayingChange={unlessDisabled(disabled, setWantsToPlay)}
             style={style}
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
@@ -190,7 +201,7 @@ const Carousel = ({
 
                 return (
                     <>
-                        <div className="plus-carousel-stage">
+                        <div ref={stageRef} className="plus-carousel-stage">
                             <CarouselViewport className="plus-carousel-viewport">
                                 <CarouselContent
                                     className="plus-carousel-track"

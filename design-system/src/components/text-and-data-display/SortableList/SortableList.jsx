@@ -2,6 +2,7 @@ import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 import { usePart } from '@ui-sdk/react/primitive';
+import { useDisabled } from '@/lib/disabled';
 import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import { SortableRow, dropLine, useSortable } from '@/lib/sortable';
 import Icon from '../../images-and-icons/Icon';
@@ -41,12 +42,12 @@ function SortableList({
   label,
   numbered = false,
   onRemove,
-  disabled = false,
+  disabled: disabledProp = false,
   className,
   ref,
   ...rest
 }) {
-
+  const [disabled, groupRef] = useDisabled(disabledProp);
   const keysId = useId();
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = useState(() =>
@@ -112,20 +113,23 @@ function SortableList({
   const setListRef = useCallback(
     (node) => {
       listRef.current = node;
+      groupRef(node);
       if (typeof ref === 'function') {
         const cleanup = ref(node);
         return () => {
           listRef.current = null;
+          groupRef(null);
           if (typeof cleanup === 'function') cleanup();
         };
       }
       if (ref) ref.current = node;
       return () => {
         listRef.current = null;
+        groupRef(null);
         if (ref) ref.current = null;
       };
     },
-    [ref],
+    [ref, groupRef],
   );
 
   const rootClassName = className ? `plus-sortable-list ${className}` : 'plus-sortable-list';

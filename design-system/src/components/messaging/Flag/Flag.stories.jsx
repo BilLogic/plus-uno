@@ -1,10 +1,13 @@
 import { expectOverlayExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
+import { pressTwice } from '@/storybook-docs/lib/test-viewport.js';
 import { useFlagQueue } from '@/lib/flagStackMotion';
 import React, { StrictMode, useState } from 'react';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
@@ -14,6 +17,7 @@ import { SoundProvider, useSound } from '@/sound';
 import { Illustration } from '@/storybook-docs/illustrations/Illustration.jsx';
 import { Screen, Section } from '@/storybook-docs/illustrations/primitives.jsx';
 import { LONG_TUTOR, LONG_TOPIC, LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { expectOnTextEdge } from '../../_internal/linePlays';
 
 export default {
     title: 'Components/Messaging/Flag',
@@ -476,9 +480,7 @@ export const Focused = {
         await expectFocusRing(canvasElement, dismissOf(canvasElement), 'flag dismiss');
         const action = within(canvasElement).getByRole('button', { name: 'View plan' });
         action.focus({ focusVisible: true });
-        const style = getComputedStyle(action);
-        await expect(style.outlineStyle).toBe('solid');
-        await expect(style.outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await expectWholeRing(canvasElement, action, 'an action', { radius: 4 });
         action.blur();
     },
 };
@@ -785,13 +787,13 @@ const FocusBack = ({ keeps = false, two = false, isPlaceGone = false, isDeep = f
     );
 };
 const at = () => document.activeElement;
-/** From `Before`, F6 and Tab to an action, as a person does. */
-const reach = async (page, text) => {
+/** From `from`, F6 and Tab to a button inside a flag, as a person does. */
+const reach = async (page, text, from = 'Before') => {
     const action = await page.findByRole('button', { name: text });
     // The region takes its toasts one render after it draws.
     await waitFor(() => expect(action.closest('.plus-flag')).toHaveAttribute('tabindex', '0'));
     if (!at().closest('.plus-flag')) {
-        page.getByRole('button', { name: 'Before' }).focus();
+        page.getByRole('button', { name: from }).focus();
         await userEvent.keyboard('{F6}');
     }
     for (let i = 0; i < 6 && at() !== action; i += 1) await userEvent.tab();
@@ -901,5 +903,72 @@ export const FocusBackPageGone = {
         await settled();
         await expect(document.body).toHaveFocus();
         await expect(asked.count).toBe(0);
+    },
+};
+
+/** A normal flag opened by a button: pressing Enter twice quickly on Dismiss flag returns focus without running the button again. */
+const DoubleEnterDismiss = () => {
+    const [open, setOpen] = useState(false);
+    const [runs, setRuns] = useState(0);
+    return (
+        <div>
+            <Button text="Remind" onClick={() => { setRuns((count) => count + 1); setOpen(true); }} />
+            <span className="body-default" data-testid="remind-runs">{runs}</span>
+            {open && (
+                <FlagGroup>
+                    <Flag title="Reminder set" autohide={false} sound={false} onOpenChange={(next) => !next && setOpen(false)}>
+                        We will remind you tomorrow.
+                    </Flag>
+                </FlagGroup>
+            )}
+        </div>
+    );
+};
+
+export const FocusBackDoubleEnter = {
+    name: 'Double Enter on Dismiss does not repeat the action behind it',
+    tags: ['test'],
+    render: () => <DoubleEnterDismiss />,
+    play: async ({ canvasElement }) => {
+        const page = pageOf(canvasElement);
+        const remind = page.getByRole('button', { name: 'Remind' });
+        await userEvent.click(remind);
+        await expect(page.getByTestId('remind-runs')).toHaveTextContent('1');
+        await reach(page, 'Dismiss flag', 'Remind');
+        await newPress();
+        if (!(await pressTwice('key', 100, 0, 0))) return;
+        await waitFor(() => expect(page.queryByRole('button', { name: 'Dismiss flag' })).toBeNull());
+        await expect(remind).toHaveFocus();
+        await settled();
+        await expect(remind).toHaveFocus();
+        await expect(page.getByTestId('remind-runs')).toHaveTextContent('1');
+    },
+};
+
+/** A bold flag's actions start on the message's edge, on every row they take and right to left. Their hover fill hangs outside, still 8 past the words. */
+export const TestBoldActionEdge = {
+    name: 'Test: a bold flag\'s actions start on the text\'s edge',
+    render: () => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', width: '280px' /* demo frame */ }}>
+            {['information', 'success', 'warning', 'error'].map((appearance) => (
+                <Flag key={appearance} appearance={appearance} defaultExpanded title="Upload failed" autohide={false} actions={[{ text: 'Try again' }]}>The file was too large.</Flag>
+            ))}
+            <div dir="rtl">
+                <Flag appearance="error" defaultExpanded title="Upload failed" autohide={false} actions={[{ text: 'Try again' }]}>The file was too large.</Flag>
+            </div>
+            <Flag appearance="error" defaultExpanded title="Upload failed" autohide={false} actions={[{ text: 'Try the upload again now' }, { text: 'Choose a smaller file instead' }]}>The file was too large.</Flag>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => expect(canvasElement.querySelectorAll('.plus-flag-action')).toHaveLength(7));
+        for (const flag of canvasElement.querySelectorAll('.plus-flag')) {
+            const text = flag.querySelector('.plus-flag-body');
+            const actions = [...flag.querySelectorAll('.plus-flag-action')];
+            for (const action of actions) {
+                await expectOnTextEdge(action, text, `${flag.className}, ${action.textContent}`);
+                await expect(getComputedStyle(action).paddingInlineStart, 'the hover fill keeps its shape').toBe('8px');
+            }
+            if (actions.length > 1) await expect(actions[1].getBoundingClientRect().top, 'the second action wrapped').toBeGreaterThan(actions[0].getBoundingClientRect().bottom);
+        }
     },
 };
