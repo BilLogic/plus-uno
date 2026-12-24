@@ -7,7 +7,7 @@ import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
-import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
+import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
 import Avatar, { AVATAR_SIZES, AVATAR_STATUSES, AVATAR_TYPES, initialsOf } from './Avatar';
 
 /**
@@ -110,12 +110,14 @@ DefaultSize.play = async ({ canvasElement }) => {
 /* ---------------------------------------------------------------- types */
 
 const NAMES = { person: 'Jane Park', agent: 'Study coach', team: 'Math team' };
+const ICONS = { person: 'user', agent: 'robot', team: 'user-group' };
 
 export const Types = () => (
     <div style={{ display: 'grid', gap: 'var(--stack-lg)' }}>
         {AVATAR_TYPES.map((type) => (
             <div key={type} style={row}>
                 {AVATAR_SIZES.map((size) => <Avatar key={size} type={type} size={size} name={NAMES[type]} data-testid={`${type}-${size}`} />)}
+                {AVATAR_SIZES.map((size) => <Avatar key={size} type={type} size={size} label={NAMES[type]} icon={ICONS[type]} initials="" data-testid={`${type}-icon-${size}`} />)}
                 <Avatar type={type} size={40} data-testid={`${type}-bare`} />
                 <Avatar type={type} size={40} src={PHOTO} name={NAMES[type]} data-testid={`${type}-photo`} />
             </div>
@@ -148,13 +150,26 @@ Types.play = async ({ canvasElement }) => {
         const agent = canvas.getByTestId(`agent-${size}`);
         await expect(agent, 'the robot is decoration, the name is said').toHaveAccessibleName('Study coach');
         await expect(agent.textContent, 'no letters').toBe('');
-        const robot = inkInBox(agent.querySelector('.fa-robot'), agent);
-        await expect(Math.abs(robot.x), `the robot is centered across at ${size}`).toBeLessThanOrEqual(0.1);
-        await expect(Math.abs(robot.y), `the robot is centered down at ${size}`).toBeLessThanOrEqual(0.1);
+        for (const [type, icon] of Object.entries(ICONS)) {
+            const avatar = canvas.getByTestId(`${type}-icon-${size}`);
+            const mark = inkInBox(avatar.querySelector(`.fa-${icon}`), avatar);
+            await expect(Math.abs(mark.x), `the ${icon} is centered across at ${size}`).toBeLessThanOrEqual(0.1);
+            await expect(Math.abs(mark.y), `the ${icon} is centered down at ${size}`).toBeLessThanOrEqual(0.1);
+        }
+        if (size >= 96) {
+            const letter = getComputedStyle(canvas.getByTestId(`person-${size}`));
+            await expect(px(letter.fontSize), `letters are a third of ${size}`).toBeCloseTo(size / 3, 1);
+            await expect(letter.fontWeight, `letters are regular at ${size}`).toBe('400');
+        }
+        for (const type of ['person', 'team']) {
+            const avatar = canvas.getByTestId(`${type}-${size}`);
+            if (!(await letterFont(avatar.firstElementChild))) continue;
+            await expect(Math.abs(inkInBox(avatar.firstElementChild, avatar).y), `${type} letters are centered down at ${size}`).toBeLessThanOrEqual(0.25);
+        }
         await expect(canvas.getByTestId(`person-${size}`).textContent).toBe(size === 16 ? 'J' : 'JP');
         await expect(canvas.getByTestId(`team-${size}`).textContent).toBe(size === 16 ? 'M' : 'MT');
     }
-    for (const [type, icon] of [['person', 'user'], ['agent', 'robot'], ['team', 'user-group']]) {
+    for (const [type, icon] of Object.entries(ICONS)) {
         await expect(canvas.getByTestId(`${type}-bare`).querySelector(`.fa-${icon}`), `a ${type} with no name`).not.toBeNull();
         await waitFor(() => expect(canvas.getByTestId(`${type}-photo`).querySelector('img'), `a ${type}'s picture`).toBeVisible());
     }
@@ -232,7 +247,7 @@ Fallbacks.play = async ({ canvasElement }) => {
 
 /** From wide to narrow: how Font Awesome draws each, on a grid 512 high. */
 const ICON_WIDTHS = { robot: 640, 'chalkboard-user': 640, 'user-group': 576, 'circle-check': 512, bolt: 448, info: 192 };
-const GLYPH = { 16: 12, 24: 16, 32: 16, 40: 24, 96: 24, 128: 24 };
+const GLYPH = { 16: 12, 24: 16, 32: 16, 40: 24, 96: 48, 128: 64 };
 
 export const IconWidths = () => (
     <div style={{ display: 'grid', gap: 'var(--stack-lg)' }}>

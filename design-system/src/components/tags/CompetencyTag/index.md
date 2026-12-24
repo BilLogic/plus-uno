@@ -106,7 +106,7 @@ Same group: `ChangeTag` · `CountTag` · `DateTag` · `StatusTag` · `Tag` · `T
 | Hovered, pressed | `--ds-background-accent-orange-subtlest` and `--ds-background-accent-orange-subtlest-pressed`. |
 | Selected | `--ds-background-accent-orange-subtler` with a `--ds-border-accent-orange` edge. |
 | Disabled | `--ds-background-disabled` with `--ds-text-disabled`. |
-| Subject icon | `--icon-sm` (12) at default, matching Tag's 12 text; `--icon-md` (16) when spacious. |
+| Subject icon | `--icon-sm` (12) at default, matching Tag's 12 text; `--icon-md` (16) when spacious. In the subject's own hue, `--ds-icon-accent-orange` for social-emotional. |
 | Height | `--label-height-md` (20), or `--control-md` (32) when spacious. |
 
 ## Content guidelines
@@ -143,7 +143,7 @@ No ui-sdk component of its own. Composes: `Icon`, `Tag`.
 
 ## Tokens touched
 
-`--body-default` · `--icon-md` · `--icon-sm` · `--pad-x-md` · `--radius-control-md` · `--tag-gap`
+`--body-default` · `--icon-md` · `--pad-x-md` · `--radius-control-md` · `--tag-gap`
 
 From `design-system/src/components/tags/CompetencyTag/CompetencyTag.scss`. Override these through the token layer, never with a literal.
 

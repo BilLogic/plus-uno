@@ -326,7 +326,8 @@ const CAUGHT_UP_REFLECTIONS = [
  * - `pastWeek`: the charts' data, from the tutor's own submitted answers only:
  *   `ratings` (the 1 to 5 answer to "How did it go?" per session), `goals`
  *   (one "Goal progress this week" answer per student) and `needsSupport`
- *   (each student's sessions answered "Needs support", of their sessions).
+ *   (each student's sessions, oldest first: true when the answer was
+ *   "Needs support").
  * - `reflections`: the rows, owed first, then submitted newest first.
  *
  * `new` holds only `isNew`, and `loading` and `error` only their `status`.
@@ -347,8 +348,8 @@ export const REFLECTIONS_PAGE = {
             ],
             goals: { ahead: 3, onTrack: 4, needsSupport: 4 },
             needsSupport: [
-                { name: 'Iris Calloway', sessions: 3, of: 3 },
-                { name: 'Wren Haddad', sessions: 1, of: 3 },
+                { name: 'Iris Calloway', sessions: [true, true, true] },
+                { name: 'Wren Haddad', sessions: [false, true, false] },
             ],
         },
         reflections: [...OWED_REFLECTIONS, ...SUBMITTED_REFLECTIONS],
@@ -369,8 +370,8 @@ export const REFLECTIONS_PAGE = {
             ],
             goals: { ahead: 3, onTrack: 5, needsSupport: 4 },
             needsSupport: [
-                { name: 'Iris Calloway', sessions: 3, of: 3 },
-                { name: 'Wren Haddad', sessions: 1, of: 3 },
+                { name: 'Iris Calloway', sessions: [true, true, true] },
+                { name: 'Wren Haddad', sessions: [false, true, false] },
             ],
         },
         reflections: CAUGHT_UP_REFLECTIONS,

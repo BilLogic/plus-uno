@@ -43,7 +43,7 @@ const row = { display: 'flex', flexWrap: 'wrap', gap: 'var(--stack-xl) var(--inl
 
 /** [fill, text, inside border] per tone. */
 const TONE_LOOK = {
-    neutral: ['--ds-background-neutral', '--ds-text', '--ds-background-neutral-pressed'],
+    neutral: ['--ds-background-neutral', '--ds-text', '--ds-background-neutral-hovered'],
     success: ['--ds-background-success', '--ds-text-success', '--ds-background-success-pressed'],
     danger: ['--ds-background-danger', '--ds-text-danger', '--ds-background-danger-pressed'],
 };
