@@ -105,6 +105,39 @@ export const Overview = {
     },
 };
 
+export const MultipleRoots = {
+    name: 'Multiple roots',
+    render: () => (
+        <SunburstChart
+            data={[
+                { id: 'math', parent: '', name: 'Math' },
+                { id: 'reading', parent: '', name: 'Reading' },
+                { id: 'algebra', parent: 'math', name: 'Algebra', value: 12 },
+                { id: 'geometry', parent: 'math', name: 'Geometry', value: 8 },
+                { id: 'phonics', parent: 'reading', name: 'Phonics', value: 10 },
+                { id: 'fluency', parent: 'reading', name: 'Fluency', value: 6 },
+            ]}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => {
+            expect(canvasElement.querySelectorAll('.highcharts-container').length).toBe(1);
+        });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const Highcharts = (await import('@/dataviz/highchartsModules')).default;
+        const chart = Highcharts.charts.find((c) => c && c.container === container);
+        const series = chart.series[0];
+        const math = series.points.find((p) => p.id === 'math');
+        const reading = series.points.find((p) => p.id === 'reading');
+        expect(math.color).toBe('var(--chart-categorical-1)');
+        expect(reading.color).toBe('var(--chart-categorical-2)');
+        const algebra = series.points.find((p) => p.id === 'algebra');
+        const phonics = series.points.find((p) => p.id === 'phonics');
+        expect(algebra.color).toBe(math.color);
+        expect(phonics.color).toBe(reading.color);
+    },
+};
+
 export const Interactive = {
     args: {
         height: 400,

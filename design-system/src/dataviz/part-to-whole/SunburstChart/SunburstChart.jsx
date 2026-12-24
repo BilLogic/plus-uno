@@ -49,14 +49,17 @@ const sortHierarchy = (nodes) => {
 const assignBranchColors = (nodes, colors) => {
     if (!nodes?.length) return nodes;
     const ids = new Set(nodes.map((n) => n.id).filter((id) => id != null));
-    const roots = new Set(nodes.filter((n) => !n.parent || !ids.has(n.parent)).map((n) => n.id));
+    const isRoot = (n) => !n.parent || !ids.has(n.parent);
+    const rootNodes = nodes.filter(isRoot);
+    const loneRoot = rootNodes.length === 1 && rootNodes[0].id != null ? rootNodes[0].id : null;
 
     let branchIndex = 0;
     return nodes.map((node) => {
-        if (node.id != null && roots.has(node.id)) {
+        if (loneRoot != null && node.id === loneRoot) {
             return { ...node, color: node.color || 'transparent' };
         }
-        if (node.parent && roots.has(node.parent)) {
+        const isBranch = loneRoot != null ? node.parent === loneRoot : isRoot(node);
+        if (isBranch) {
             const color = node.color || colors[branchIndex % colors.length];
             branchIndex += 1;
             return { ...node, color };
