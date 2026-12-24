@@ -53,7 +53,7 @@ const TextField = ({
     info,
     caption,
     placeholder,
-    value,
+    value: valueProp,
     defaultValue,
     inputRef,
     spacing = 'default',
@@ -86,6 +86,8 @@ const TextField = ({
 
     /** One id for the label and the input — see `useFieldId`. */
     const fieldId = useFieldId(id);
+    // `null` is an empty value, as it is in every field. React would let go of the field and leave the old text in it.
+    const value = valueProp === null ? '' : valueProp;
     const isNumber = type === 'number';
     const isPassword = type === 'password';
     const isSubtle = appearance === 'subtle';

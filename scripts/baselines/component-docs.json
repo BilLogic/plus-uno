@@ -366,9 +366,6 @@
         "RichTextEditor className": {
           "count": 1
         },
-        "RichTextEditor defaultValue": {
-          "count": 1
-        },
         "RichTextEditor id": {
           "count": 1
         },
@@ -385,9 +382,6 @@
           "count": 1
         },
         "RichTextEditor toolbarButtons": {
-          "count": 1
-        },
-        "RichTextEditor value": {
           "count": 1
         },
         "ScrollBar children": {

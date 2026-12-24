@@ -68,6 +68,13 @@ export function stripComponentStyles(file, text) {
   return file === `${LIBRARY}/styles/main.scss` ? text.replace(/^[ \t]*@include meta\.load-css\(\s*["']\.\.\/(?:components|assets|templates)\/[^\n]*\n/gm, '') : text;
 }
 
+const ONE_PRESS = `${LIBRARY}/lib/onePress.js`;
+/** The barrel loads the one-press rule for every component; a copied component has no barrel, so its own entry loads it. */
+const loadOnePress = (root, file, text) => (/\/components\/.+\/index\.js$/.test(file) && isFile(root, ONE_PRESS) ? `import '@/lib/onePress';\n${text}` : text);
+
+/** A file as it ships, before its imports are rewritten. */
+const shipped = (root, file) => loadOnePress(root, file, stripComponentStyles(file, expandBarrelImports(root, read(root, file))));
+
 export class Refusal extends Error {}
 
 const read = (root, rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -138,7 +145,6 @@ const underFoundation = (file) => FOUNDATION_DIRS.some((d) => file.startsWith(`$
  * `edges` maps each file to the files it imports, so ownership can split them afterwards.
  */
 export function closure(root, entries) {
-  const source = (f) => stripComponentStyles(f, expandBarrelImports(root, read(root, f)));
   const files = new Set();
   const edges = new Map();
   const packages = new Set();
@@ -148,7 +154,7 @@ export function closure(root, entries) {
     const file = queue.pop();
     if (files.has(file)) continue;
     files.add(file);
-    const text = source(file);
+    const text = shipped(root, file);
     if (DEPRECATED_TAG.test(text)) refusals.push(`${file}: marked @deprecated`);
     const deps = [];
     for (const { spec } of importsOf(file, text)) {
@@ -200,7 +206,7 @@ const target = (file) => `${TARGET}/${file.slice(LIBRARY.length + 1)}`;
 const FILE_TYPES = [['components/', 'registry:ui'], ['pages/', 'registry:page'], ['dataviz/', 'registry:component']];
 
 function fileEntry(root, file) {
-  const content = rewriteImports(file, stripComponentStyles(file, expandBarrelImports(root, read(root, file))));
+  const content = rewriteImports(file, shipped(root, file));
   const type = file.endsWith('.scss') || file.endsWith('.css') ? 'registry:file' : FILE_TYPES.find(([d]) => file.startsWith(`${LIBRARY}/${d}`))?.[1] ?? 'registry:lib';
   return { path: file, type, content, target: target(file) };
 }

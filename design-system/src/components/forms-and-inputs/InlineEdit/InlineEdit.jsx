@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import IconButton from '@/components/buttons/IconButton/IconButton';
 import { FieldLabel } from '@/lib/field';
+import { useDisabled } from '@/lib/disabled';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import { inlineEdit } from './inlineEditBehavior';
@@ -67,7 +68,9 @@ const InlineEdit = ({
     const textId = `${baseId}-text`;
     const hintId = `${baseId}-hint`;
 
+    const [disabled, groupRef] = useDisabled();
     const handle = usePrimitive(inlineEdit, {
+        disabled,
         label: typeof label === 'string' ? label : null,
         value: defaultValue ?? null,
         startOpen: startWithEditViewOpen,
@@ -143,6 +146,7 @@ const InlineEdit = ({
     );
 
     return usePart(handle, 'root', {}, {
+        ref: groupRef,
         className: ({ editing }) => [
             'plus-inline-edit',
             spacing === 'compact' && 'plus-inline-edit--compact',

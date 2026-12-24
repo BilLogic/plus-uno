@@ -89,6 +89,8 @@ reach the tooltip holding the full date.
   name contains the date on the tag. A label that leaves the date out is led by it.
 - **Keyboard.** Enter and Space open the popup, and Escape closes it and returns
   focus to the tag.
+- **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
+  `aria-disabled`, so picking a date by keyboard leaves focus on the tag.
 - **Truncated text stays reachable.** When the label is clipped, the tag
   takes a tab stop and its full text is available as a tooltip on hover or
   focus.
@@ -117,7 +119,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `StatusTag` · `Tag`
 | --- | --- |
 | Rest | Without a menu, the only state. The appearance (neutral, warning, danger) is chosen from the date and the due-soon window. |
 | Hovered, pressed | Without a menu, none: it is a label. With a menu, the neutral subtle hovered and pressed backgrounds. |
-| Focused | Without a menu, none: it is not in the tab order, and a truncated label takes focus only so a keyboard user can reach the tooltip with its full text. With a menu, the standard focus ring. |
+| Focused | Without a menu, it is not in the tab order. A truncated label is, so a keyboard user can reach the tooltip with its full text, and the standard focus ring shows around the tag. With a menu, the same ring. |
 | Open | With a menu only: drawn selected, on the pressed background, with the angle up. |
 | Loading | With a menu only: the content is hidden at `opacity: 0`, keeping its width, with one spinner centered over it. |
 | Disabled | Without a menu, none: a label is never dimmed. With a menu, the disabled text and edge, with no opacity. |

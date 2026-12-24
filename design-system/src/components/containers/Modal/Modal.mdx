@@ -523,7 +523,7 @@ touched in the Harness tab.
 <tr><td>Rest</td><td>Drawn inline with the title naming the dialog.</td></tr>
 <tr><td>Hovered</td><td>The close button takes the subtle hovered step.</td></tr>
 <tr><td>Pressed</td><td>The close button takes the subtle pressed step.</td></tr>
-<tr><td>Focused</td><td>The close button shows the focus ring.</td></tr>
+<tr><td>Focused</td><td>The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content.</td></tr>
 <tr><td>Disabled</td><td>The dialog has no disabled state; disable a footer button instead.</td></tr>
 <tr><td>Loading</td><td>The body shows a skeleton and sets <code>aria-busy</code>.</td></tr>
 </tbody>
@@ -682,6 +682,7 @@ objects and the component renders the `FooterActions` pair.
 
 - The Modal is a dialog named by its title, which is its h1; a Section inside opens at h2. A Modal with a custom header needs its own name.
 - Focus moves into the Dialog on open, to its first control, which is Close when the header has one, and stays trapped until it closes, while the page behind stops scrolling. Escape, Close and the Blanket close it, and focus returns to what opened it. A confirm (`type="confirm"`) is an `alertdialog`: a screen reader reads its title, then its description and body, as it opens. Its focus starts on `secondaryButton`, or in a custom footer on the one button that isn't drawn or marked as the action. When more than one is left, or none, it starts on Close. Enter then never presses the button drawn as the action, but it does press the secondary: draw a secondary that loses something, such as "Leave without saving", in Danger, and focus starts on Close. Escape and Close cancel it; a press on the Blanket does nothing. When an open Modal turns into a confirm, its title is announced and focus moves to the safe choice. Where a Modal holds a step-by-step view of its own, Close and Escape leave that view first, and Close names it ("Close check-in").
+- One press opens or closes it. The second half of a double press never closes the Modal the first half opened, nor lands on the page behind one it closed, and a key held down types nothing in it.
 - Set `type="confirm"` on every Modal whose buttons answer the question in its title.
 - A body that scrolls and holds no control is a tab stop; otherwise Tab goes to its controls. With tabs, Left and Right move between tabs and the panel is named by its tab.
 - A blocked submit moves focus to the first missing field, which reads its label and message once, and the body scrolls to show both.
