@@ -423,3 +423,9 @@ test(
     }
   },
 );
+
+test('--shard takes one part of the stories, and a part that does not exist is refused', () => {
+  assert.equal(parseArgs([]).shard, '1/1');
+  assert.equal(parseArgs(['--shard', '2/3']).shard, '2/3');
+  assert.throws(() => parseArgs(['--shard', '4/3']), /--shard/);
+});

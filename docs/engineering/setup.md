@@ -400,7 +400,9 @@ corpus:
   avatar and flag labels, and `control-height` skips only its one-height-per-row
   check there. Part pages (`PartPageStory`) and the size and
   appearance galleries set it.
-- **CI job (`.github/workflows/redline-stories.yml`):** runs
+- **On a batch, or with the label `full-checks`:** the `layout` jobs in
+  `storybook-gate.yml` run it in three parts (`--shard 1/3`) and go red on a gating rule.
+- **Nightly report (`.github/workflows/redline-stories.yml`):** runs
   `npm run redline:stories` on `main` every night, and on any branch by
   `gh workflow run redline-stories.yml --ref <branch>`. It writes elapsed time and
   the formatted summary to `$GITHUB_STEP_SUMMARY` and uploads `summary.json` and

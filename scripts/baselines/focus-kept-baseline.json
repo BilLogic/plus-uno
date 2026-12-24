@@ -1,0 +1,129 @@
+{
+  "why": "Buttons that drop keyboard focus onto the page when pressed, as `component page|kind of button`. An entry leaves when the component hands focus on; a new one is fixed.",
+  "sets": {
+    "main": {
+      "entries": {
+        "AI UI/Components/AI chat|Close … (plus-btn)": {
+          "count": 1
+        },
+        "AI UI/Components/AI chat|Move … (plus-btn)": {
+          "count": 1
+        },
+        "AI UI/Components/Suggestion|Add … (plus-suggestion)": {
+          "count": 1
+        },
+        "Components/Buttons/Button|Dismiss … (plus-btn)": {
+          "count": 1
+        },
+        "Components/Containers/Frame|Back (plus-btn)": {
+          "count": 1
+        },
+        "Components/Containers/Modal|Student (plus-progress-tracker__item)": {
+          "count": 1
+        },
+        "Components/Containers/One press|1 (plus-btn)": {
+          "count": 1
+        },
+        "Components/Containers/One press|Remove … (plus-btn)": {
+          "count": 1
+        },
+        "Components/Containers/One press|Remove … (plus-tag__remove)": {
+          "count": 1
+        },
+        "Components/Containers/Page/Checklist|Connect (plus-btn)": {
+          "count": 1
+        },
+        "Components/Containers/Page/Checklist|Dismiss … (plus-btn)": {
+          "count": 1
+        },
+        "Components/Containers/Page/Checklist|Start … (plus-btn)": {
+          "count": 1
+        },
+        "Components/Containers/Page/Checklist|Upload … (plus-btn)": {
+          "count": 1
+        },
+        "Components/Forms and inputs/Blocked submit|Back (plus-btn)": {
+          "count": 1
+        },
+        "Components/Forms and inputs/Blocked submit|Session … (plus-progress-tracker__item)": {
+          "count": 1
+        },
+        "Components/Forms and inputs/File upload/File upload|Remove … (plus-btn)": {
+          "count": 1
+        },
+        "Components/Forms and inputs/Select commit|+4 … (plus-tag)": {
+          "count": 1
+        },
+        "Components/Forms and inputs/Tag input|+2 … (plus-tag)": {
+          "count": 1
+        },
+        "Components/Forms and inputs/Tag input|+5 … (plus-tag)": {
+          "count": 1
+        },
+        "Components/Forms and inputs/Tag input|+6 … (plus-tag)": {
+          "count": 1
+        },
+        "Components/Forms and inputs/Text area|Cancel (plus-btn)": {
+          "count": 1
+        },
+        "Components/Forms and inputs/Text area|Save (plus-btn)": {
+          "count": 1
+        },
+        "Components/Forms and inputs/Text field|Increase … (plus-btn)": {
+          "count": 1
+        },
+        "Components/Messaging/Flag|Undo (plus-flag-action)": {
+          "count": 1
+        },
+        "Components/Messaging/Notification item|Mark … (plus-btn)": {
+          "count": 1
+        },
+        "Components/Messaging/Section message|Dismiss … (plus-btn)": {
+          "count": 1
+        },
+        "Components/Messaging/Spotlight|Learn … (plus-btn)": {
+          "count": 1
+        },
+        "Components/Tags/Tag group|Remove … (plus-tag__remove)": {
+          "count": 1
+        },
+        "Components/Tags/Tag/Tag|Remove … (plus-tag__remove)": {
+          "count": 1
+        },
+        "Patterns/Common actions/Examples|Back (plus-btn)": {
+          "count": 1
+        },
+        "Patterns/Filtering/Examples|Reset … (plus-btn)": {
+          "count": 1
+        },
+        "Patterns/Forms/Examples|Dismiss … (plus-btn)": {
+          "count": 1
+        },
+        "Patterns/Navigation/Examples|Back (plus-btn)": {
+          "count": 1
+        },
+        "Patterns/Notifications/Examples|Dismiss … (plus-btn)": {
+          "count": 1
+        },
+        "Patterns/Search/Examples|Reset … (plus-btn)": {
+          "count": 1
+        },
+        "Patterns/States/Disabled/Examples|Add … (plus-section-message-action)": {
+          "count": 1
+        },
+        "Patterns/States/Disabled/Examples|Back (plus-btn)": {
+          "count": 1
+        },
+        "Patterns/States/Empty/Examples|Reset … (plus-btn)": {
+          "count": 1
+        },
+        "Patterns/States/Empty/Examples|Try … (plus-btn)": {
+          "count": 1
+        },
+        "Patterns/States/Errors/Examples|Try … (plus-btn)": {
+          "count": 1
+        }
+      }
+    }
+  }
+}

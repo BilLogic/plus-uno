@@ -507,3 +507,13 @@ export const formatSummary = (summary, { elapsedSeconds = null, outDir = null, w
   }
   return lines.join('\n');
 };
+
+/**
+ * Whether a story is in one part of the run. By its id, not its place in the list: two
+ * Storybooks list different stories when a change adds one, and both must split alike.
+ */
+export function shardOf(spec) {
+  const [part, total] = spec.split('/').map(Number);
+  if (!(part >= 1 && part <= total)) throw new Error(`--shard must look like 1/3 (got ${spec})`);
+  return ({ id }) => [...id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 1_000_003, 7) % total === part - 1;
+}
