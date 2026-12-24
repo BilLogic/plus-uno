@@ -47,6 +47,7 @@ const VennDiagram = ({
         chart: {
             ...chartTheme.chart,
             type: 'venn',
+            className: 'plus-venn-diagram',
             height: height
         },
         title: { text: null },
