@@ -39,6 +39,7 @@ import { formatTime } from '../../shared/sessionTimes.js';
 import GonePanel from '../../shared/GonePanel.jsx';
 import { useGoneWhileOpen } from '../../shared/useGoneWhileOpen.js';
 import { usePendingDecisions } from '../../shared/usePendingDecisions.js';
+import { isSecondHalf } from '@/lib/onePress';
 import { usePageNarrow } from '@/lib/pageWidth';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -751,7 +752,11 @@ const ApprovalsTable = ({
         leaveQueue(requests, outcome, options);
     };
 
-    const handleYes = () => decide([selected], selected.type === 'weekly' ? 'approved' : 'excused', { advance: true });
+    // The Panel moves on under the pointer, so the second half of a double press would decide someone unread.
+    const handleYes = (event) => {
+        if (isSecondHalf(event)) return;
+        decide([selected], selected.type === 'weekly' ? 'approved' : 'excused', { advance: true });
+    };
     const handleNo = () => decide([selected], selected.type === 'weekly' ? 'declined' : 'unexcused');
 
     // Bulk Excused: each call-off lands as its own Flag with Undo, reported as a single excuse is.

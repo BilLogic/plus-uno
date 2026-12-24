@@ -149,8 +149,13 @@ export const strategySentence = (firstName, strategy) => {
  * goal. `start` begins again from the student's goals. `initial`
  * (`{ step, draft, tried, listOpen }`) is where it first opens, as a drawn
  * state's story shows it.
+ *
+ * A check-in not finished is kept: `onKeep` is told what has been chosen
+ * and the step reached on every change the tutor makes, and `start` picks up
+ * `kept` again. `saving` and `saveFailedBefore` are a save the host knows of
+ * from before this pop-up opened.
  */
-export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, onFinish }) => {
+export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, kept: resume, saving = false, saveFailedBefore = false, onKeep, onBack, onFinish }) => {
     const steps = checkinSteps(goals, cycle);
     const opening = Math.max(0, steps.indexOf(initial.step));
     const [at, setAt] = useState(opening);
@@ -158,8 +163,12 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     const [draft, setDraft] = useState(() => ({ ...draftOf(goals), ...initial.draft }));
     const [held, setHeld] = useState(() => heldOf({ ...draftOf(goals), ...initial.draft }));
     const [tried, setTried] = useState(Boolean(initial.tried));
-    const [saveFailed, setSaveFailed] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
+    const [saveFailedHere, setSaveFailed] = useState(false);
+    const [isSavingHere, setIsSaving] = useState(false);
+    const saveFailed = saveFailedHere || saveFailedBefore;
+    const isSaving = isSavingHere || saving;
+    // Set once the tutor changes or moves, so opening alone keeps nothing.
+    const touched = useRef(false);
     const step = steps[Math.min(at, steps.length - 1)];
     const isLast = at >= steps.length - 1;
     const form = useRef(null);
@@ -167,17 +176,31 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     // A check keeps the student's goals; any other cycle saves the ones chosen here.
     const kept = cycle === 'check' ? goals : held;
 
+    const keep = useRef(onKeep);
+    keep.current = onKeep;
+    useEffect(() => {
+        if (!touched.current) return;
+        const strategy = steps.includes('strategy') ? strategyOf(draft) : goals.strategy;
+        // `result` is what Finish would save now, or null while the strategy is missing a side.
+        const result = steps.includes('strategy') && !isComplete(strategy)
+            ? null
+            : { effort: (cycle === 'check' ? goals : held).effort, progress: (cycle === 'check' ? goals : held).progress, strategy };
+        keep.current?.({ at, furthest, draft, held, result });
+    }, [at, furthest, draft, held]);
+
     const start = () => {
-        const fresh = draftOf(goals);
-        setAt(0);
-        setFurthest(0);
+        const fresh = resume?.draft ?? draftOf(goals);
+        touched.current = false;
+        setAt(resume?.at ?? 0);
+        setFurthest(resume?.furthest ?? 0);
         setDraft(fresh);
-        setHeld(heldOf(fresh));
+        setHeld(resume?.held ?? heldOf(fresh));
         setTried(false);
         setSaveFailed(false);
     };
 
     const goTo = (index) => {
+        touched.current = true;
         setAt(index);
         setFurthest((was) => Math.max(was, index));
     };
@@ -185,7 +208,10 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     const back = () => {
         setTried(false);
         if (at === 0) onBack?.();
-        else setAt(at - 1);
+        else {
+            touched.current = true;
+            setAt(at - 1);
+        }
     };
 
     const finish = async () => {
@@ -213,6 +239,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     };
 
     const changeDraft = (patch) => {
+        touched.current = true;
         setDraft((was) => ({ ...was, ...patch }));
         const typed = Object.fromEntries(['effort', 'progress']
             .filter((key) => key in patch && numberOf(key, patch[key]) != null)

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * `npm run redline:stories` — runs the redline check across every Storybook
- * story in a built Storybook (`index.json`) at 1440, 1280, 1024, and 768.
+ * story in a built Storybook (`index.json`) at 1440, 1280, 1024, and 768. A
+ * story that sets `parameters.redline.phone` is measured at 375 and 320 too, by
+ * the rules marked `phone`, unless `--widths` names the widths.
  *
  * Reuses `scripts/redline.mjs` for measurement, judgment, and overlay drawing,
  * and `scripts/lib/redline/runner.mjs` for story selection, exception matching,
@@ -75,6 +77,7 @@ import { RULES } from './lib/redline/rules/index.mjs';
 import {
   DEFAULT_HEIGHT,
   DEFAULT_WIDTHS,
+  PHONE_WIDTHS,
   PROMOTED_FAIL_RULES,
   applyExceptions,
   auditExceptions,
@@ -174,6 +177,7 @@ export const prepareOutputDirs = (outDir) => {
  *   url: string | null,
  *   out: string,
  *   widths: number[],
+ *   phoneWidths: number[],
  *   concurrency: number,
  *   filter: string | null,
  *   failRules: string[],
@@ -228,7 +232,7 @@ export const parseArgs = (argv) => {
   if (!LOAD_MODES.has(load)) throw new Error(`--load must be "switch" or "fresh" (got ${load})`);
   const shard = flag('--shard') ?? WHOLE;
   shardOf(shard);
-  return { dir, url, out, widths, concurrency, filter, failRules, overlays, quiet, load, shard };
+  return { dir, url, out, widths, phoneWidths: widthsArg ? [] : [...PHONE_WIDTHS], concurrency, filter, failRules, overlays, quiet, load, shard };
 };
 
 /**
@@ -443,9 +447,9 @@ export const loadStory = async (page, story, storyUrl, { mode, freshLoad }) => {
  * }} ctx
  * @returns {Promise<object>}
  */
-const evaluateStory = async (page, story, { base, widths, values, rules, outDir, overlays, loading }) => {
+const evaluateStory = async (page, story, { base, widths: baseWidths, phoneWidths, values, rules, outDir, overlays, loading }) => {
   const storyUrl = `${base}/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`;
-  const firstWidth = widths[0];
+  const firstWidth = baseWidths[0];
 
   // Motion is emulated off, so the product's own transitions are short and the settle wait is brief.
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -460,6 +464,9 @@ const evaluateStory = async (page, story, { base, widths, values, rules, outDir,
   const redlineParam = await readRedlineParameters(page);
   const acceptList = normalizeExceptions(redlineParam);
   const storyValues = valuesForStory(values, redlineParam);
+  const phone = new Set(redlineParam?.phone ? phoneWidths : []);
+  const widths = [...baseWidths, ...phone];
+  const phoneRules = rules.filter((rule) => rule.phone);
 
   const allFindings = [];
   const findingsByWidth = new Map();
@@ -475,7 +482,7 @@ const evaluateStory = async (page, story, { base, widths, values, rules, outDir,
       width,
       height: DEFAULT_HEIGHT,
       values: storyValues,
-      rules,
+      rules: phone.has(width) ? phoneRules : rules,
     });
     const resolved = applyExceptions(findings, acceptList);
     allFindings.push(...resolved);
@@ -572,6 +579,7 @@ export const loadCounts = (results) =>
  *   url?: string | null,
  *   out?: string,
  *   widths?: number[],
+ *   phoneWidths?: number[],
  *   concurrency?: number,
  *   filter?: string | RegExp | null,
  *   failRules?: string[],
@@ -588,6 +596,7 @@ export const runStories = async ({
   url = null,
   out = 'dist/redline',
   widths = DEFAULT_WIDTHS,
+  phoneWidths = [],
   concurrency = defaultConcurrency(),
   filter = null,
   failRules = [],
@@ -657,7 +666,7 @@ export const runStories = async ({
           if (processedByPage >= RECYCLE_EVERY) await recycle();
 
           try {
-            results[idx] = await evaluateStory(page, story, { base, widths, values, rules, outDir, overlays, loading });
+            results[idx] = await evaluateStory(page, story, { base, widths, phoneWidths, values, rules, outDir, overlays, loading });
             processedByPage += 1;
           } catch (error) {
             const message = String(error?.message ?? error);

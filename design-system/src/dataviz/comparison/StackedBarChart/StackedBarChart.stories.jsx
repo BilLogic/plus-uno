@@ -188,10 +188,20 @@ export const WithLegend = {
         const last = items.at(-1).getBoundingClientRect();
         if (last.height) await expect(last.bottom, 'the legend fits the chart').toBeLessThanOrEqual(box.bottom);
         await expect(canvasElement.querySelector('.highcharts-data-label')).toBeNull();
-        const swatches = [...canvasElement.querySelectorAll('.highcharts-legend-item .highcharts-point')];
-        await expect(swatches.map((swatch) => swatch.getAttribute('fill'))).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);
-        // Swatches carry no outline: the segments' hairline is theirs alone.
-        for (const swatch of swatches) await expect(Number(swatch.getAttribute('stroke-width') ?? 0)).toBe(0);
+        const swatches = [...canvasElement.querySelectorAll('.highcharts-legend-item .plus-chart-legend-swatch')];
+        await expect(swatches.map((swatch) => swatch.style.background)).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);
+
+        for (let i = 0; i < items.length; i++) {
+            const swatch = swatches[i];
+            const nameEl = within(items[i]).getByText(['Ahead of goal', 'On track', 'Needs support'][i]);
+            const sBox = swatch.getBoundingClientRect();
+            const nBox = nameEl.getBoundingClientRect();
+            if (sBox.height) {
+                const swatchCenter = (sBox.top + sBox.bottom) / 2;
+                const nameCenter = (nBox.top + nBox.bottom) / 2;
+                expect(Math.abs(swatchCenter - nameCenter)).toBeLessThanOrEqual(1);
+            }
+        }
     },
 };
 

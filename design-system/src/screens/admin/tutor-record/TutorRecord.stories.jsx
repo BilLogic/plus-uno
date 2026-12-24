@@ -3,6 +3,8 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays.js';
 import { applyColorModes } from '@/storybook-docs/lib/color-modes.js';
 import { px } from '@/storybook-docs/lib/style-probes.js';
 import { inTestRunner, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
@@ -60,6 +62,22 @@ export const Record = {
         await expect(canvas.getByText('13 of 16')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
         await expect(canvas.getByText('ben.carter@example.edu')).toBeInTheDocument();
+    },
+};
+
+/** On a phone, the summary card and the profile stack, so no fact is cut. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    args: Record.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [canvas.getByRole('button', { name: 'Edit' })]);
+        if (!window.__vitest_browser__) return;
+        await withTestViewport(320, 812, async () => {
+            const summary = canvas.getByText('Attended this term').closest('.plus-container-card');
+            await waitFor(() => expect(summary.scrollWidth, 'the summary card shows its numbers whole').toBeLessThanOrEqual(summary.clientWidth + 1));
+        });
     },
 };
 
@@ -668,6 +686,8 @@ const fieldRingAt = (width, height) => ({
             const firstName = await canvas.findByLabelText('First name');
             const field = firstName.closest('.plus-field'); // the box that draws the ring
             const stage = canvasElement.querySelector('[data-slide-views]');
+            // A docked Sidebar slides away at the new width, and the page widens as it goes.
+            await settleAnimations(stage.closest('.plus-frame'));
 
             // By keyboard: from the field after it, back to First name.
             canvas.getByLabelText('Last name').focus();
@@ -688,7 +708,10 @@ const fieldRingAt = (width, height) => ({
             stage.style.removeProperty('overflow');
 
             // While a view slides, nothing shows past the edge.
-            // Measured in the page, which itself scrolls sideways at 375 when the tab takes focus.
+            // Measured in the page, with the scrollbar's room held: a shorter view would otherwise
+            // drop the scrollbar, widen the page and rewrap the lines above the views.
+            const surface = canvasElement.querySelector('.plus-frame__surface');
+            surface.style.scrollbarGutter = 'stable';
             const spot = () => [stage.offsetLeft, stage.offsetTop, stage.offsetWidth];
             const before = spot();
             const phases = [];
@@ -702,6 +725,7 @@ const fieldRingAt = (width, height) => ({
             watch.disconnect();
             await expect(phases, 'clipped while it slides, open once it settles').toEqual(['sliding clip clip', 'settled visible visible']);
             await expect(spot(), 'the views stay in place').toEqual(before);
+            surface.style.removeProperty('scrollbar-gutter');
         });
     },
 });

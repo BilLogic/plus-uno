@@ -2613,7 +2613,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `accordion` | `Accordion` | |
 | `autocomplete` | `SearchField` | |
 | `avatar` | `Avatar`, `Tag` | |
-| `button` | `Button` | |
+| `button` | `Button`, `SectionMessage` | |
 | `calendar` | `Calendar`, `DatePicker` | |
 | `carousel` | `Carousel` | |
 | `checkbox` | `Checkbox`, `CheckboxGroup` | |

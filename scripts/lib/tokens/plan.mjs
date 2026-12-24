@@ -244,6 +244,7 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Containers', subgroup: 'Card', new: '--card-min-width-sm', old: '--card-min-width-sm', use: 'Narrowest a small Card may shrink in a grid.' },
   { tier: 'components', group: 'Containers', subgroup: 'Card', new: '--card-min-width-md', old: '--card-min-width-md', use: 'Narrowest a default Card may shrink in a grid.' },
   { tier: 'components', group: 'Containers', subgroup: 'Card', new: '--card-min-width-lg', old: '--card-min-width-lg', use: 'Narrowest a large Card may shrink in a grid.' },
+  { tier: 'components', group: 'Containers', subgroup: 'Card', new: '--card-heading-min-width', old: null, ref: 'var(--width-1000)', codeOnly: true, use: 'Least room a Card\'s title keeps beside its actions on a screen under 768; with less, the actions drop under it.' },
   { tier: 'components', group: 'Containers', subgroup: 'Card', new: '--card-radius', old: null, ref: 'var(--radius-xxl)', use: 'Corner rounding of a Card.' },
   { tier: 'components', group: 'Containers', subgroup: 'Card', new: '--card-surface-sunken', old: null, ref: 'var(--ds-surface-sunken)', codeOnly: true, use: 'Surface fill of a sunken Card (the default).' },
   { tier: 'components', group: 'Containers', subgroup: 'Card', new: '--card-surface-default', old: null, ref: 'var(--ds-surface)', codeOnly: true, use: 'Surface fill of a default Card.' },

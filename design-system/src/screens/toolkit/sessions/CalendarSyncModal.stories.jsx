@@ -19,6 +19,7 @@ export const RULES = [
     'A message claims a copy only when the link was copied; when the clipboard is refused the link shows in a field to copy by hand.',
     'When Apple Calendar does not take the link, the link is copied instead.',
     'A message stays until it is dismissed or the Modal closes.',
+    'One press hands the link over once. With both calendars under way, the message is about the one chosen last.',
 ];
 
 /** Each calendar's button, by the name its mark, label and action line give it. */

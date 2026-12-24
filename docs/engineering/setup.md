@@ -400,6 +400,10 @@ corpus:
   avatar and flag labels, and `control-height` skips only its one-height-per-row
   check there. Part pages (`PartPageStory`) and the size and
   appearance galleries set it.
+- **Phones (`parameters.redline.phone`):** a story of a page that keeps its
+  basics on a phone (the Grid page, Below 768) sets `phone: true`, and is also
+  measured at 375 and 320, by the rules marked `phone` (`page-fits`) alone.
+  `--widths` leaves those two out unless it names them.
 - **On a batch, or with the label `full-checks`:** the `layout` jobs in
   `storybook-gate.yml` run it in three parts (`--shard 1/3`) and go red on a gating rule.
 - **Nightly report (`.github/workflows/redline-stories.yml`):** runs

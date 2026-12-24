@@ -206,7 +206,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         expect(items.map((item) => item.textContent)).toEqual(['Edit preferred name']);
     });
 
-    it('Not now keeps the draft while the pop-up stays open; closing the pop-up clears it', async () => {
+    it('Not now keeps the draft, and so does closing the pop-up', async () => {
         const user = userEvent.setup();
         renderWorking();
         await title('Work with students');
@@ -223,8 +223,8 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
 
         await user.click(within(report).getByRole('button', { name: 'Close' }));
         report = await openReport(user, 'Lena Duarte');
-        expect(within(report).getByRole('radio', { name: 'Moved to another class' })).toHaveAttribute('aria-checked', 'false');
-        expect(within(report).queryByRole('textbox', { name: 'Which class now?' })).toBeNull();
+        expect(within(report).getByRole('radio', { name: 'Moved to another class' })).toHaveAttribute('aria-checked', 'true');
+        expect(within(report).getByRole('textbox', { name: 'Which class now?' })).toHaveValue("Mr. Osei's class");
     });
 
     it('sends only the answers that belong to the change picked', async () => {

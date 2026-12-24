@@ -282,6 +282,23 @@ $-dragging: (
     gap: var(--card-inline-md);
 }
 
+// On a screen under 768, actions that leave the title less than 160 drop under it, still at the end.
+@media (max-width: 767.98px) {
+    .plus-container-card-header--default {
+        flex-wrap: wrap;
+    }
+
+    .plus-container-card-header--default > .plus-container-card-heading {
+        flex-basis: 0;
+        min-width: min(100%, var(--card-heading-min-width));
+    }
+
+    .plus-container-card-actions {
+        max-width: 100%;
+        margin-inline-start: auto;
+    }
+}
+
 .plus-container-card-body {
     flex: 1 1 auto;
     min-width: 0;

@@ -178,7 +178,12 @@
 .plus-chart-legend-row {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: var(--inline-md);
+}
+
+.plus-chart-legend-row > :last-child {
+    margin-inline-start: auto;
 }
 
 /*
