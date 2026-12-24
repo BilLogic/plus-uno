@@ -10,7 +10,6 @@ import { ListboxGroup, ListboxGroupLabel, ListboxItem } from '@ui-sdk/react/list
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { STAGGER } from '@/lib/listMotion';
-import Icon from '../../images-and-icons/Icon';
 import OptionRow from '@/lib/menu/OptionRow';
 import ListboxMessage from './ListboxMessage';
 import { normalizeOption } from './optionShape';
@@ -330,12 +329,7 @@ const OptionList = ({
                                     {...sdkProps}
                                     className={[sdkProps.className, 'plus-select-all', state.highlighted ? 'is-highlighted' : ''].filter(Boolean).join(' ')}
                                 >
-                                    <span
-                                        aria-hidden="true"
-                                        className={['plus-select-all-mark', state.checked ? 'is-checked' : ''].filter(Boolean).join(' ')}
-                                    >
-                                        {state.checked && <Icon name="check" size={12} />}
-                                    </span>
+                                    <OptionRow.Checkbox checked={Boolean(state.checked)} />
                                     {selectAll === true ? 'Select all' : selectAll}
                                 </div>
                             )}
