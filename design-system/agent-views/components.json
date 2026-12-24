@@ -3014,7 +3014,9 @@
         "DotFills",
         "DotFillsRightToLeft",
         "StaticBarFull",
-        "DotTargets"
+        "DotTargets",
+        "FocusRecovery",
+        "FocusRecoveryUncontrolled"
       ],
       "tokens": [
         "--body-default",
@@ -3058,6 +3060,7 @@
         "--ds-surface-raised",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-md",
         "--progress-indicator-fill-empty",
         "--stack-2xl",
@@ -3066,6 +3069,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/carousel"
         ],
         "uses": [
@@ -14155,6 +14159,15 @@
           "deprecated": null
         },
         {
+          "name": "segments",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Countable equal pieces (2 or more)",
+          "deprecated": null
+        },
+        {
           "name": "getValueLabel",
           "type": "func",
           "required": false,
@@ -14201,6 +14214,7 @@
         "Indeterminate",
         "JustStarted",
         "Measurement",
+        "Segments",
         "Interactive",
         "Rest",
         "Hovered",
@@ -14217,7 +14231,9 @@
         "--ds-motion-loop",
         "--ds-motion-loop-duration",
         "--ds-motion-spatial-fast-duration",
+        "--inline-sm",
         "--plus-progressbar-fill-color",
+        "--plus-progressbar-track-color",
         "--progress-bar-height",
         "--radius-full"
       ],
@@ -23229,7 +23245,8 @@
         "LoadingMore",
         "LongText",
         "TitleLinks",
-        "Interactive"
+        "Interactive",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -23256,6 +23273,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/timeline"
         ],
         "uses": [
@@ -23911,7 +23929,8 @@
         "WithCheckboxes",
         "Nested",
         "LongText",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery"
       ],
       "behavior": {
         "parts": [
@@ -24537,7 +24556,9 @@
         "Minutes",
         "Narrow",
         "InStaticTableCell",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery",
+        "StepRemovalFocusRecovery"
       ],
       "tokens": [
         "--body-default",

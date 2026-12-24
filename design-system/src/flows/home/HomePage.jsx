@@ -6,6 +6,7 @@ import {
     Heading,
     Icon,
     Illustration,
+    ProgressBar,
     ProgressRing,
     Sidebar,
     Tile,
@@ -66,45 +67,6 @@ import './HomeColumns.scss';
 export const FLOW_PATTERNS = ['Indicators', 'Navigation', 'Filtering', 'Common actions', 'Notifications', 'Loading', 'Errors'];
 
 export { HOME_SIDEBAR_GROUPS, STAGE_SIDEBAR_GROUPS };
-
-// Core ProgressBar draws one continuous track; Home needs discrete segments per module or lesson.
-const HomeSegmentedMeter = ({ total, completed, label }) => (
-    <div
-        role="progressbar"
-        aria-valuenow={completed}
-        aria-valuemin={0}
-        aria-valuemax={total}
-        aria-label={`${label}: ${completed} of ${total} done`}
-        style={{
-            display: 'flex',
-            gap: 'var(--inline-sm)',
-            inlineSize: '100%',
-        }}
-    >
-        {Array.from({ length: total }, (_, i) => {
-            const isFilled = i < completed;
-            return (
-                <div
-                    key={i}
-                    aria-hidden="true"
-                    style={{
-                        flex: 1,
-                        blockSize: 'var(--progress-bar-height)',
-                        borderRadius: 'var(--radius-full)',
-                        backgroundColor: isFilled ? 'var(--ds-background-brand-bold)' : 'var(--ds-background-neutral)',
-                        printColorAdjust: 'exact',
-                    }}
-                />
-            );
-        })}
-    </div>
-);
-
-HomeSegmentedMeter.propTypes = {
-    completed: PropTypes.number.isRequired,
-    label: PropTypes.string.isRequired,
-    total: PropTypes.number.isRequired,
-};
 
 /**
  * A repeated row in new-tutor stages: a leading Tile (or custom element),
@@ -364,10 +326,12 @@ export const HomePageBody = ({
                                             {newTodo.modules.statusLabel}
                                         </span>
                                     </div>
-                                    <HomeSegmentedMeter
-                                        total={newTodo.modules.total}
-                                        completed={newTodo.modules.completed}
-                                        label={newTodo.modules.title}
+                                    <ProgressBar
+                                        value={newTodo.modules.completed}
+                                        max={newTodo.modules.total}
+                                        segments={newTodo.modules.total > 1 ? newTodo.modules.total : undefined}
+                                        ariaLabel={newTodo.modules.title}
+                                        getValueLabel={(value, details) => `${value} of ${details.max} done`}
                                     />
                                     <Card surface="sunken" gap="md">
                                         <HomeStageRow
@@ -391,10 +355,12 @@ export const HomePageBody = ({
                                             {newTodo.lessons.statusLabel}
                                         </span>
                                     </div>
-                                    <HomeSegmentedMeter
-                                        total={newTodo.lessons.total}
-                                        completed={newTodo.lessons.completed}
-                                        label={newTodo.lessons.title}
+                                    <ProgressBar
+                                        value={newTodo.lessons.completed}
+                                        max={newTodo.lessons.total}
+                                        segments={newTodo.lessons.total > 1 ? newTodo.lessons.total : undefined}
+                                        ariaLabel={newTodo.lessons.title}
+                                        getValueLabel={(value, details) => `${value} of ${details.max} done`}
                                     />
                                     <Card surface="sunken" gap="md">
                                         <HomeStageRow

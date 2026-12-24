@@ -132,6 +132,13 @@
         scale(calc(1 - (1 - var(--carousel-neighbor-scale)) * var(--carousel-distance)));
     transform-origin: 50% 50%;
     cursor: pointer;
+    border-radius: var(--card-radius);
+
+    // A slide with no control takes focus itself, and the stage clips a ring drawn outside it.
+    &:focus-visible {
+        @include plus-ring($ring-offset: calc(-1 * var(--focus-ring-width)), $ring-width: var(--focus-ring-width));
+    }
+
     transition: opacity var(--ds-motion-appearance-slow-duration) var(--ds-motion-appearance-slow);
 
     &--active {
