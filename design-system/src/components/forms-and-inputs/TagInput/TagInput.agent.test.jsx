@@ -167,4 +167,22 @@ describe('TagInput - agent layer', () => {
       'Decision recall',
     ]);
   });
+
+  it('tells an agent which tags did not save, and lets it try one again', async () => {
+    const agent = createAgent();
+    const onCreate = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce('topic-42');
+    render(<TagInput label="Topics" options={TOPICS} onCreate={onCreate} />);
+    const entry = () => agent.snapshot().find((e) => e.component === 'tag-input');
+    expect(entry().unsaved).toEqual([]);
+
+    const add = () => act(() => agent.act({ steps: [{ ref: entry().ref, action: 'addTag', args: ['Ratios'] }] }));
+    await add();
+    expect(entry().unsaved).toEqual(['Ratios']);
+    expect(entry().value).toEqual([]);
+    expect(agent.snapshot().some((e) => e.label === 'Retry adding Ratios')).toBe(true);
+
+    await add();
+    expect(entry().unsaved).toEqual([]);
+    expect(entry().value).toEqual([expect.objectContaining({ value: 'topic-42', text: 'Ratios' })]);
+  });
 });
