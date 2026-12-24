@@ -51,6 +51,7 @@ const fromOptions = (options) => ({
     sortableKeys: options.sortableKeys ?? [],
     bodyState: options.bodyState ?? 'default',
     selectable: Boolean(options.selectable),
+    disabled: Boolean(options.disabled),
 });
 
 /**
@@ -62,13 +63,15 @@ export const dynamicTable = definePrimitive({
     name: 'DynamicTable',
     controlled: [
         'selected', 'sort', 'page', 'columnWidths',
-        'pages', 'rowKeys', 'sortableKeys', 'bodyState', 'selectable',
+        'pages', 'rowKeys', 'sortableKeys', 'bodyState', 'selectable', 'disabled',
     ],
     live: ['draft'],
     state: (options) => ({ ...fromOptions(options), focused: null, draft: null, measured: null, floors: {} }),
     sync: fromOptions,
     api: (context) => {
-        const change = createChange(context);
+        // Nothing changes in a disabled group, whoever asks: a person's drag or key, or an agent.
+        const commit = createChange(context);
+        const change = (...args) => !context.store.get().disabled && commit(...args);
         const columns = () => context.options().columns ?? [];
         let tableEl = null;
 
@@ -156,10 +159,12 @@ export const dynamicTable = definePrimitive({
             },
 
             resizeDown(event, key, el) {
+                if (context.store.get().disabled) return;
                 measure();
                 resize.pointerdown(event, key, 'e', el);
             },
             resizeKey(event, key) {
+                if (context.store.get().disabled) return;
                 resize.keydown(event, key, 'e');
             },
 

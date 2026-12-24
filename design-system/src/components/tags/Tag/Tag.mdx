@@ -130,7 +130,7 @@ category.
 
 <ComponentExample of={TagStories.StateLayers} title="State layers" description="States use the accent's own steps: hovered the subtlest, pressed the subtlest pressed, selected the subtler; on a removable tag only the × reacts." />
 
-<ComponentExample of={TagStories.FocusRing} title="Focus ring" description="The focus ring sits outside the tag, or outside the ×." />
+<ComponentExample of={TagStories.FocusRing} title="Focus ring" description="The focus ring sits 2 outside the tag. On the × it hugs the button, clear of the name." />
 
 <ComponentExample of={TagStories.PersonFocusRing} title="Person focus ring" description="On a person tag the ring follows the round shape, and a focused × is round too." />
 
@@ -217,7 +217,7 @@ category from a workflow state without reading the words.
 <tr><td>Rest</td><td>Outlined, clear ground, the hue on the border. A person, an agent or a team keeps a gray border; the color is in its avatar.</td></tr>
 <tr><td>Hovered, pressed</td><td>A link or a selectable tag takes the accent's subtlest and subtlest pressed steps; a link's words underline. On a removable tag only the × reacts.</td></tr>
 <tr><td>Selected</td><td>The subtler ground with a full-hue border, held under hover and press.</td></tr>
-<tr><td>Focused</td><td>Shows the focus ring on the tag or on the ×; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
+<tr><td>Focused</td><td>Shows the focus ring around the tag, or on the edge of the ×; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
 <tr><td>Disabled</td><td>Disabled ground and words, no ×, no link, no focus; a selected tag keeps a bold edge.</td></tr>
 </tbody>
 </DocsTable>
@@ -405,8 +405,8 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
 - **A × needs a name.** When the label is not text, pass `removeButtonLabel`, or the
   × is named only "Remove" and development warns.
 - **An elevated tag's focus ring has a surface gap.** The gap between the tag
-  (or a link's ×) and the ring is filled in the surface color, so the ring
-  reads on a dark picture.
+  and the ring is filled in the surface color, so the ring reads on a dark
+  picture. A link's × needs none: its ring stays on the tag.
 - **Disabled tags take no focus, and say they are disabled.** They come from
   `disabled` or a disabled field. A selectable tag is a native disabled button, announced as
   disabled. Every other tag is a span, which has no disabled state a screen

@@ -78,18 +78,23 @@ export const expectNoEdge = async (element, name = 'button') => {
     await expect(getComputedStyle(element).borderTopColor, `${name} has no edge`).toBe('rgba(0, 0, 0, 0)');
 };
 
+/** The element, already in keyboard focus, draws the PLUS ring: 2px solid in the focus color, `offset` from its edge. */
+export const expectRingDrawn = async (host, element, name, offset = 2) => {
+    await expect(element.matches(':focus-visible'), `${name} is keyboard-focused`).toBe(true);
+    const style = getComputedStyle(element);
+    await waitFor(() => expect(style.outlineStyle, `${name}: the ring is ours, not the browser's`).toBe('solid'));
+    await expect(px(style.outlineWidth), `${name} ring width`).toBe(2);
+    await expect(px(style.outlineOffset), `${name} ring gap`).toBe(offset);
+    await expect(style.outlineColor, `${name} ring color`).toBe(tokenColor(host, '--ds-border-focused'));
+};
+
 /** Keyboard focus draws the 2px ring 2px off the edge (`offset` -2 for a ring inside it) and leaves the fill alone. */
 export const expectFocusRing = async (host, element, name = 'button', offset = 2) => {
     element.style.transition = 'none';
     const rest = getComputedStyle(element).backgroundColor;
     element.focus({ focusVisible: true });
-    await expect(element.matches(':focus-visible'), `${name} is keyboard-focused`).toBe(true);
-    const style = getComputedStyle(element);
-    await waitFor(() => expect(style.outlineStyle).toBe('solid'));
-    await expect(px(style.outlineWidth), `${name} ring width`).toBe(2);
-    await expect(px(style.outlineOffset), `${name} ring gap`).toBe(offset);
-    await expect(style.outlineColor, `${name} ring color`).toBe(tokenColor(host, '--ds-border-focused'));
-    await expect(style.backgroundColor, `${name} no focus fill`).toBe(rest);
+    await expectRingDrawn(host, element, name, offset);
+    await expect(getComputedStyle(element).backgroundColor, `${name} no focus fill`).toBe(rest);
     element.blur();
 };
 

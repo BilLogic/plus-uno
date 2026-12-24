@@ -47,6 +47,14 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--dropdown-menu-pad);
+    // The Modal clips at the list's own edge.
+    --plus-scrollbar-ring-offset: calc(-1 * var(--focus-ring-width));
+
+    // With no hints under it, the list ends on the Modal's round corners, so its ring turns with them.
+    &:last-child:focus-visible {
+        border-end-start-radius: var(--modal-radius);
+        border-end-end-radius: var(--modal-radius);
+    }
 
     @include popup-fit-list;
 

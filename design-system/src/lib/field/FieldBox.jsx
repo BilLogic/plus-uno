@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import Icon from '@/components/images-and-icons/Icon';
 import { ScrollRegion } from '@/lib/ScrollRegion';
-import { useFieldsetDisabled } from './FieldFrame';
+import { useDisabled } from '@/lib/disabled';
 import './FieldBox.scss';
 
 /**
@@ -56,8 +56,7 @@ const FieldBox = ({
     ...props
 }) => {
     // Inside a disabled Fieldset the control is off, so its box looks off too.
-    const fieldsetDisabled = useFieldsetDisabled();
-    const disabled = disabledProp || fieldsetDisabled;
+    const [disabled] = useDisabled(disabledProp);
     const classes = [
         'plus-field',
         `plus-field--${spacing}`,
@@ -91,6 +90,7 @@ const FieldBox = ({
 
     return (
         <div
+            data-slot="field-box"
             className={classes}
             style={style}
             data-spacing={spacing}

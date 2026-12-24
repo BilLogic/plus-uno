@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import Fieldset from '../Fieldset';
 import RichTextEditor from './RichTextEditor';
 
@@ -14,6 +14,35 @@ describe('RichTextEditor spacing', () => {
     it('no longer draws a size class', () => {
         const { container } = render(<RichTextEditor label="Notes" />);
         expect(container.querySelector('[class*="plus-rich-text-editor-medium"]')).toBeNull();
+    });
+});
+
+describe('RichTextEditor with a page that stores late', () => {
+    // jsdom has no editing commands to ask.
+    beforeEach(() => {
+        document.queryCommandValue = () => '';
+        document.queryCommandState = () => false;
+    });
+    afterEach(() => {
+        delete document.queryCommandValue;
+        delete document.queryCommandState;
+    });
+
+    it('keeps newer text when the page hands back older text, and still follows a new value', () => {
+        const onValueChange = vi.fn();
+        const draw = (value) => <RichTextEditor label="Notes" value={value} onValueChange={onValueChange} />;
+        const { rerender } = render(draw(''));
+        const editor = screen.getByRole('textbox');
+        editor.focus();
+        for (const text of ['a', 'ab', 'abc']) {
+            editor.innerHTML = text;
+            fireEvent.input(editor);
+        }
+        rerender(draw('a'));
+        expect(editor.innerHTML).toBe('abc');
+        rerender(draw('abc'));
+        rerender(draw(null));
+        expect(editor.innerHTML).toBe('');
     });
 });
 

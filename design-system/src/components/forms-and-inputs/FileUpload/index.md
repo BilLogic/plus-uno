@@ -109,7 +109,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Rest | 1px `--ds-border` edge around the drop zone at `--card-radius`. |
 | Drag-over | The resting fill, with the edge and ring in `--ds-border-focused`, while files the field takes are over the drop zone. |
 | Drag-over, wrong type | `--ds-background-disabled` fill, `--ds-border-disabled` edge and `--ds-text-disabled` text, with the buttons in their disabled look, while files the field doesn't take are over it. No focus ring shows meanwhile; focus stays where it was. Dropping them there does nothing and says nothing. |
-| Focused | `--ds-border-focused` edge and a `--focus-ring-width` ring in the same color when a picker button holds focus. |
+| Focused | `--ds-border-focused` edge and a `--focus-ring-width` ring in the same color when a picker button holds focus. A read-only box takes focus itself and shows the ring 2px outside it. |
 | Invalid | `--ds-border-danger` edge and a `--ds-background-danger-subtler` ring; the message and its circle take `--ds-text-danger`, and the button sets `aria-invalid`. |
 | Valid | `--ds-border-success` edge and a `--ds-background-success-subtler` ring; the message and its check take `--ds-text-success`. |
 | Read-only | `--ds-background-neutral` fill, picker controls omitted, and child `FileItem` rows hide their end actions. |
@@ -154,7 +154,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `validate` | func | — | Your own check on each file. Return a full sentence saying what to do and the file is turned away with it. |
 | `value` | array | — | The files, when you hold them. |
 | `defaultValue` | array | — | The files at first. A form reset returns to them. |
-| `disabled` | bool | `false` | Disables the picker controls and file input and dims the field and its FileItem rows. |
+| `disabled` | bool | — | Disables the picker controls and file input and dims the field and its FileItem rows. |
 | `readOnly` | bool | `false` | Shows the field and its files without a way to choose or remove files. |
 | `validation` | enum | `'none'` | `none` (default) shows no state, `invalid` draws the error state and `valid` the success state. Pair `invalid` or `valid` with `validationMessage`. |
 | `validationMessage` | string | — | Message shown under the field for the `invalid` or `valid` state. Not shown when `validation` is `none`. |

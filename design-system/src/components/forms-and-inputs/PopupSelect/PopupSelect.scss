@@ -24,6 +24,11 @@
         min-height: 0;
     }
 
+    // The list takes focus as the menu opens. Its ring fills the menu's inset, so it runs along the popup's inner edge.
+    .plus-popup-select__list {
+        border-radius: calc(var(--popup-radius) - var(--dropdown-menu-pad));
+    }
+
     .plus-listbox-header {
         padding-bottom: var(--dropdown-menu-pad);
         margin-bottom: var(--dropdown-menu-pad);

@@ -63,14 +63,15 @@ const AiNoteCleanup = ({
     rows = 2,
     className = '',
 }) => {
-    const [ownValue, setOwnValue] = useState(defaultValue);
+    const [ownValue, setOwnValue] = useState(defaultValue ?? '');
     const [decisions, setDecisions] = useState({});
     const [finished, setFinished] = useState(false);
     const fieldId = useId();
     const rootRef = useRef(null);
     const reviewRef = useRef(null);
     const controlled = value !== undefined;
-    const text = controlled ? value : ownValue;
+    // `null` is an empty value, as it is in every field.
+    const text = controlled ? value ?? '' : ownValue;
 
     // A new review starts with nothing decided.
     useEffect(() => { setDecisions({}); }, [segments]);

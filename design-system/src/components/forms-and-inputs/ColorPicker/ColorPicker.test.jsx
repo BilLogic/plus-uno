@@ -248,6 +248,25 @@ describe('ColorPicker', () => {
         );
     });
 
+    it('submits nothing for a `null` starting value until a color is picked, and again after a reset', async () => {
+        const user = userEvent.setup();
+        render(
+            <form data-testid="school-form">
+                <ColorPicker label="School color" name="schoolColor" defaultValue={null} />
+                <button type="reset">Reset</button>
+            </form>,
+        );
+        const submitted = () => new FormData(screen.getByTestId('school-form')).get('schoolColor');
+        expect(submitted()).toBeNull();
+
+        await user.click(screen.getByRole('button', { name: /School color/ }));
+        await user.click(within(await screen.findByRole('dialog', { name: 'School color' })).getByRole('option', { name: 'Teal' }));
+        expect(submitted().toLowerCase()).toBe('#147d6a');
+
+        await user.click(screen.getByRole('button', { name: 'Reset' }));
+        await waitFor(() => expect(submitted()).toBeNull());
+    });
+
     it('disables the field and omits form submission when disabled or inside a disabled Fieldset', async () => {
         const user = userEvent.setup();
         render(

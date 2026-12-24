@@ -195,7 +195,7 @@ $date-look: (
         pressed: (background-color: var(--ds-background-neutral-subtle-pressed)),
         selected: (background-color: var(--ds-background-neutral-subtle-pressed)),
         disabled: (color: var(--ds-text-disabled), --plus-date-tag-edge: var(--ds-border-disabled)),
-    ), $selected-selector: '&[aria-expanded="true"]', $disabled-selector: '&:disabled:not(.plus-date-tag--loading), &[aria-disabled="true"]');
+    ), $selected-selector: '&[aria-expanded="true"]', $disabled-selector: '&:is(:disabled, [aria-disabled="true"]):not(.plus-date-tag--loading)');
 }
 
 /* Focusable only while truncated, as the tooltip's trigger. */

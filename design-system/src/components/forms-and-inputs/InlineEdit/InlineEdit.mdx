@@ -81,6 +81,8 @@ holds any one-line edit view; `InlineEditableTextfield` is the one built on `Tex
 
 <ComponentExample of={InlineEditStories.WithAnotherEditView} title="Another edit view" description="InlineEdit takes any edit view as a function, given the value, an onChange and the validation to show." />
 
+<ComponentExample of={InlineEditStories.EscapeWithAListOpen} title="Escape with a list open" description="One Escape closes the list. The next one cancels the edit." />
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -161,7 +163,7 @@ profile page.
 <tr><td>Hovered</td><td>The read view takes <code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
 <tr><td>Pressed</td><td>Pressing the read view opens the edit view in the same box, with its text selected.</td></tr>
 <tr><td>Focused</td><td>The read view draws the focus ring; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
-<tr><td>Disabled</td><td>None. An inline edit has no disabled state.</td></tr>
+<tr><td>Disabled</td><td>An inline edit has no disabled state of its own. In a disabled <code>Fieldset</code> it can't be opened, saved or canceled.</td></tr>
 <tr><td>Editing</td><td>The field's fill and <code>--border-width-default</code> input edge appear; nothing else moves.</td></tr>
 <tr><td>Invalid</td><td>The field stays open with the danger edge and the message in its caption.</td></tr>
 <tr><td>Placeholder</td><td>An empty read view shows the placeholder in <code>--ds-text-subtlest</code>.</td></tr>
@@ -240,6 +242,25 @@ value leaves the editor open, so the person can fix it without retyping.
 
 The Tooltip is on only while the text is clipped, and the read view keeps its height. The edit view follows the field it holds. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
+### Let people keep typing while an InlineEdit saves.
+
+Return the save's promise from `onConfirm`, so the inline edit knows when it is done. Until then:
+
+- **Typing goes on.** If more was typed when the save is done, the edit stays open with it.
+- **One edit is sent once.** Confirming the same text again does nothing. Confirming newer text, with Enter or by leaving, queues it to go out one at a time, in order, with the handler captured when confirmed; a failed save is reported even when a newer one is waiting.
+- **Escape and the cross do nothing.** The save is already on its way, so there is nothing to stop. Once it is done, Escape cancels what was typed since.
+
+A subtle `TextField`, `TextArea`, and `InlineEditableTextfield` follow the same rules.
+
+### Give an InlineEdit or InlineEditableTextfield a `key` for its record.
+
+Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
+
+- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
+- **A save that fails late** shows its message, and the text it was for, on the new record.
+
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
+
 ### Leave the InlineEdit editor open where a stray click would do harm.
 
 Set `keepEditViewOpenOnBlur` where saving a half-typed value would reach someone
@@ -273,7 +294,7 @@ else, and keep the buttons so there is a clear way out.
 - **The keyboard opens it.** Enter, Space or F2 on the read view opens the field with its text selected, so typing replaces it and an arrow key keeps it.
 - **Focus follows the editor.** Enter, the check or Escape returns focus to the
   read view. Leaving the field confirms and leaves focus where the person sent it.
-- **Enter confirms and Escape cancels.** Escape stays inside the editor, so a Modal around it stays open. Tab moves to the check and the cross, then out, which confirms.
+- **Enter confirms and Escape cancels.** Escape stays inside the editor, so a Modal around it stays open. With a list open in the editor, Escape closes the list first. During a save, Escape does nothing. Tab moves to the check and the cross, then out, which confirms.
 - **Refusals are announced.** The message is in the field's caption with
   `role="alert"`, and the field is `aria-invalid`.
 - **The buttons are named.** The check and the cross are icon-only, named by

@@ -12,7 +12,7 @@ Also asked as: tag list.
 
 **Source:** `design-system/src/components/tags/TagGroup/TagGroup.jsx`
 
-**Stories:** `design-system/src/components/tags/TagGroup/TagGroup.stories.jsx` — Wrapping, Collapse, CollapseMenu, CollapseWithSuggestions, MenuKeepsActions, MaxVisible, OneMoreTag, CapNeverSqueezes, WrappedSuggestionsAreNotCounted, NoOverflowWhenItFits, ConditionalChildrenAreNotCounted, OverflowTag, DigitBoundary, StableOnParentRender, SqueezedFirstReplaced, AlignmentRight, Disabled, RemovableSet, CustomOverflowAction, Interactive, Rest, Hovered, Pressed, Focused, DisabledSet
+**Stories:** `design-system/src/components/tags/TagGroup/TagGroup.stories.jsx` — Wrapping, Collapse, CollapseMenu, CollapseWithSuggestions, MenuKeepsActions, MaxVisible, OneMoreTag, CapNeverSqueezes, WrappedSuggestionsAreNotCounted, NoOverflowWhenItFits, ConditionalChildrenAreNotCounted, OverflowTag, DigitBoundary, StableOnParentRender, SqueezedFirstReplaced, AlignmentRight, Disabled, RemovableSet, CustomOverflowAction, Interactive, Rest, Hovered, Pressed, Focused, DisabledSet, ArrowsReachEveryHiddenTag
 
 **Storybook page:** `design-system/src/components/tags/TagGroup/TagGroup.mdx`
 
@@ -58,7 +58,7 @@ Don't: The same tags disabled: faded, and hard to read.
 
 ### Disable the whole group, never one tag. {#disable-the-whole-group-never-one-tag}
 
-`disabled` on the group reaches every `Tag` and `Suggestion` inside, so a group that waits for something else on the screen waits as one. When to disable is on Disabled.
+`disabled` on the group reaches every `Tag` and `Suggestion` inside, so a group that waits for something else on the screen waits as one. A disabled `Fieldset` around it does the same, and closes the `+n` menu. When to disable is on Disabled.
 
 ### Let the group own the gap. {#let-the-group-own-the-gap}
 
@@ -70,7 +70,7 @@ Don't: The same tags disabled: faded, and hard to read.
 - **Hidden tags leave the list.** Collapsed tags stay out of the tab order and list count until the `+n` menu opens.
 - **Suggestions stay reachable.** They are never behind `+n`, so a keyboard user reaches them on the row after `+n`.
 - **Disabled is announced per tag.** A selectable tag, a Suggestion and `+n` are native disabled buttons; every other tag is a plain span that carries visually hidden text and reads as "Science, disabled". Nothing in a disabled group takes focus.
-- **`+n` announces its count and menu state.** Its name starts with what it shows ("+3 more tags", "+1 more tag"). Enter or Space opens the menu, the arrow keys move between its rows, and Escape returns focus to `+n`; Tab closes the menu and moves on. Selectable tags toggle in place as checkbox rows (`aria-checked`), links keep their `href`, and remove stays on the row.
+- **`+n` announces its count and menu state.** Its name starts with what it shows ("+3 more tags", "+1 more tag"). Enter or Space opens the menu, the arrow keys stop on every row, and Escape returns focus to `+n`; Tab closes the menu and moves on. Selectable tags toggle in place as checkbox rows (`aria-checked`), links keep their `href`, and remove stays on the row.
 
 ## Related
 

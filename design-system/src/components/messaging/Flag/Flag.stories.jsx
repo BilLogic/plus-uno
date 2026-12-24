@@ -1,10 +1,13 @@
 import { expectOverlayExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
+import { pressTwice } from '@/storybook-docs/lib/test-viewport.js';
 import { useFlagQueue } from '@/lib/flagStackMotion';
-import React, { useState } from 'react';
+import React, { StrictMode, useState } from 'react';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
@@ -477,9 +480,7 @@ export const Focused = {
         await expectFocusRing(canvasElement, dismissOf(canvasElement), 'flag dismiss');
         const action = within(canvasElement).getByRole('button', { name: 'View plan' });
         action.focus({ focusVisible: true });
-        const style = getComputedStyle(action);
-        await expect(style.outlineStyle).toBe('solid');
-        await expect(style.outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await expectWholeRing(canvasElement, action, 'an action', { radius: 4 });
         action.blur();
     },
 };
@@ -762,6 +763,186 @@ Overflow.play = async ({ canvasElement }) => {
     }
     await expectInsideWell(within(flag).getByRole('button', { name: 'Dismiss flag' }), flag);
     await expectNoSilentClip(flag);
+};
+
+/** Where focus goes when the group leaves the page with its last flag. `keeps` leaves the group on the page, where ui-sdk alone decides. */
+const FocusBack = ({ keeps = false, two = false, isPlaceGone = false, isDeep = false, isPageGone = false, finalFocus, ...props }) => {
+    const [open, setOpen] = useState([true, two]);
+    const close = (at) => () => setOpen((all) => all.map((each, index) => each && index !== at));
+    const isAny = open.some(Boolean);
+    if (isPageGone && !isAny) return <main><h2 tabIndex={-1}>The next page</h2></main>;
+    return (
+        <div>
+            {(isAny || !isPlaceGone) && !isDeep && <Button text="Before" />}
+            {isDeep && <section><div>{isAny && <p><Button text="Before" /></p>}</div></section>}
+            <h2 tabIndex={-1}>The page</h2>
+            <Button text="End it" onClick={() => setOpen([false, false])} />
+            {(keeps || isAny) && (
+                <FlagGroup finalFocus={finalFocus} {...props}>
+                    {open[0] && <Flag appearance="warning" title="First" defaultExpanded actions={[{ text: 'Got it', onClick: close(0) }]}>It may not have saved.</Flag>}
+                    {open[1] && <Flag appearance="error" title="Second" defaultExpanded actions={[{ text: 'Close second', onClick: close(1) }]}>It did not save.</Flag>}
+                </FlagGroup>
+            )}
+        </div>
+    );
+};
+const at = () => document.activeElement;
+/** From `from`, F6 and Tab to a button inside a flag, as a person does. */
+const reach = async (page, text, from = 'Before') => {
+    const action = await page.findByRole('button', { name: text });
+    // The region takes its toasts one render after it draws.
+    await waitFor(() => expect(action.closest('.plus-flag')).toHaveAttribute('tabindex', '0'));
+    if (!at().closest('.plus-flag')) {
+        page.getByRole('button', { name: from }).focus();
+        await userEvent.keyboard('{F6}');
+    }
+    for (let i = 0; i < 6 && at() !== action; i += 1) await userEvent.tab();
+    await expect(action).toHaveFocus();
+};
+const settled = () => new Promise((done) => { setTimeout(done, 500); });
+const pageOf = (canvasElement) => within(canvasElement.ownerDocument.body);
+
+/** The group leaves in the same render as its last flag, and focus still goes back to where it was. */
+export const FocusBackFromGroup = {
+    name: 'Focus goes back when the whole group leaves',
+    tags: ['test'],
+    render: () => <FocusBack />,
+    play: async ({ canvasElement }) => {
+        const page = pageOf(canvasElement);
+        await reach(page, 'Got it');
+        await userEvent.keyboard('{Enter}');
+        await expect(page.getByRole('button', { name: 'Before' })).toHaveFocus();
+        await settled();
+        await expect(page.getByRole('button', { name: 'Before' })).toHaveFocus();
+    },
+};
+export const FocusBackFromGroupStrict = { ...FocusBackFromGroup, name: 'Focus goes back when the whole group leaves, in StrictMode', render: () => <StrictMode><FocusBack /></StrictMode> };
+export const FocusBackFromGroupReduced = { ...FocusBackFromGroup, name: 'Focus goes back when the whole group leaves, reduced motion', decorators: [withReducedMotion] };
+export const FocusBackInPlace = { ...FocusBackFromGroup, name: 'Focus goes back from a group in the page', render: () => <FocusBack containerPosition="static" /> };
+export const FocusBackKeptGroup = { ...FocusBackFromGroup, name: 'Focus goes back the same when the group stays', render: () => <FocusBack keeps /> };
+
+/** By mouse too, and a flag that leaves by itself while focus is elsewhere moves nothing. */
+export const FocusBackByMouse = {
+    ...FocusBackFromGroup,
+    name: 'Focus goes back by mouse, and stays put from elsewhere',
+    render: () => <FocusBack two />,
+    play: async ({ canvasElement }) => {
+        const page = pageOf(canvasElement);
+        const first = await page.findByRole('button', { name: 'Got it' });
+        await waitFor(() => expect(first.closest('.plus-flag')).toHaveAttribute('tabindex', '0'));
+        page.getByRole('button', { name: 'Before' }).focus();
+        await userEvent.click(first);
+        // To the flag that is left, which is where ui-sdk sends it.
+        await waitFor(() => expect(at()).toBe(page.getByText('Second').closest('.plus-flag')));
+        const end = page.getByRole('button', { name: 'End it' });
+        end.focus();
+        end.click();
+        await settled();
+        await expect(end).toHaveFocus();
+    },
+};
+
+/** Closing one goes to the other; closing that one goes back. */
+export const FocusBackTwoFlags = {
+    ...FocusBackFromGroup,
+    name: 'Focus goes to the other flag, then back',
+    render: () => <FocusBack two />,
+    play: async ({ canvasElement }) => {
+        const page = pageOf(canvasElement);
+        await reach(page, 'Got it');
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(at()).toBe(page.getByText('Second').closest('.plus-flag')));
+        await reach(page, 'Close second');
+        await userEvent.keyboard('{Enter}');
+        await expect(page.getByRole('button', { name: 'Before' })).toHaveFocus();
+    },
+};
+
+/** Where it was has gone, so the page says where. */
+export const FocusBackPlaceGone = {
+    ...FocusBackFromGroup,
+    name: 'Focus goes where the page says when the old place is gone',
+    render: () => <FocusBack isPlaceGone finalFocus={(before) => before ?? document.querySelector('h2')} />,
+    play: async ({ canvasElement }) => {
+        const page = pageOf(canvasElement);
+        await reach(page, 'Got it');
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(page.getByRole('heading', { name: 'The page' })).toHaveFocus());
+    },
+};
+
+/** The same for a place that can't take focus any more, or that goes from deeper in the page. */
+const placeCannotTakeFocus = (block, props) => ({
+    ...FocusBackPlaceGone,
+    render: () => <FocusBack finalFocus={(before) => before ?? document.querySelector('h2')} {...props} />,
+    play: async ({ canvasElement }) => {
+        const page = pageOf(canvasElement);
+        await reach(page, 'Got it');
+        block(page.getByRole('button', { name: 'Before' }));
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(page.getByRole('heading', { name: 'The page' })).toHaveFocus());
+    },
+});
+export const FocusBackPlaceDisabled = { ...placeCannotTakeFocus((place) => { place.disabled = true; }), name: 'Focus goes where the page says when the old place is disabled' };
+export const FocusBackPlaceHidden = { ...placeCannotTakeFocus((place) => { place.style.display = 'none'; }), name: 'Focus goes where the page says when the old place is hidden' };
+export const FocusBackPlaceInert = { ...placeCannotTakeFocus((place) => { place.inert = true; }), name: 'Focus goes where the page says when the old place is inert' };
+export const FocusBackPlaceGoneDeep = { ...placeCannotTakeFocus(() => {}, { isDeep: true }), name: 'Focus goes where the page says when the old place goes from deeper in the page' };
+
+/** The whole page leaves with the group, so what comes next keeps its own focus. */
+const asked = { count: 0 };
+export const FocusBackPageGone = {
+    ...FocusBackFromGroup,
+    name: 'Focus is left alone when the whole page leaves',
+    beforeEach: () => { asked.count = 0; },
+    render: () => <FocusBack isPageGone finalFocus={() => { asked.count += 1; return document.querySelector('h2'); }} />,
+    play: async ({ canvasElement }) => {
+        const page = pageOf(canvasElement);
+        await reach(page, 'Got it');
+        await userEvent.keyboard('{Enter}');
+        await expect(await page.findByRole('heading', { name: 'The next page' })).toBeInTheDocument();
+        await settled();
+        await expect(document.body).toHaveFocus();
+        await expect(asked.count).toBe(0);
+    },
+};
+
+/** A normal flag opened by a button: pressing Enter twice quickly on Dismiss flag returns focus without running the button again. */
+const DoubleEnterDismiss = () => {
+    const [open, setOpen] = useState(false);
+    const [runs, setRuns] = useState(0);
+    return (
+        <div>
+            <Button text="Remind" onClick={() => { setRuns((count) => count + 1); setOpen(true); }} />
+            <span className="body-default" data-testid="remind-runs">{runs}</span>
+            {open && (
+                <FlagGroup>
+                    <Flag title="Reminder set" autohide={false} sound={false} onOpenChange={(next) => !next && setOpen(false)}>
+                        We will remind you tomorrow.
+                    </Flag>
+                </FlagGroup>
+            )}
+        </div>
+    );
+};
+
+export const FocusBackDoubleEnter = {
+    name: 'Double Enter on Dismiss does not repeat the action behind it',
+    tags: ['test'],
+    render: () => <DoubleEnterDismiss />,
+    play: async ({ canvasElement }) => {
+        const page = pageOf(canvasElement);
+        const remind = page.getByRole('button', { name: 'Remind' });
+        await userEvent.click(remind);
+        await expect(page.getByTestId('remind-runs')).toHaveTextContent('1');
+        await reach(page, 'Dismiss flag', 'Remind');
+        await newPress();
+        if (!(await pressTwice('key', 100, 0, 0))) return;
+        await waitFor(() => expect(page.queryByRole('button', { name: 'Dismiss flag' })).toBeNull());
+        await expect(remind).toHaveFocus();
+        await settled();
+        await expect(remind).toHaveFocus();
+        await expect(page.getByTestId('remind-runs')).toHaveTextContent('1');
+    },
 };
 
 /** A bold flag's actions start on the message's edge, on every row they take and right to left. Their hover fill hangs outside, still 8 past the words. */

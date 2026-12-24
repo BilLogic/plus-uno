@@ -1,5 +1,6 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 
 import { Button, Popup, Modal } from '@/components';
 /**
@@ -138,7 +139,8 @@ TriggerSemantics.play = async ({ canvasElement }) => {
 
     // Enter, not a click — implicit activation is a property of the `button`
     // element, and it is exactly what the old `tabIndex` span did not have.
-    trigger.focus();
+    trigger.focus({ focusVisible: true });
+    await expectWholeRing(canvasElement, trigger, 'a text trigger', { radius: 4 });
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(doc.getByText('Sessions are scored on the rubric agreed at intake.')).toBeTruthy());
 

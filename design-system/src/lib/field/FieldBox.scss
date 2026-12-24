@@ -417,6 +417,11 @@ textarea.plus-field__control {
     font-style: italic;
 }
 
+// A button in a slot is 4 from the box's edge, so its ring hugs it and stays clear of the border.
+.plus-field :is(.plus-field__leading, .plus-field__trailing) .plus-btn:focus-visible {
+    @include plus-ring-hug;
+}
+
 // Forced colors (Windows High Contrast) repaint the ring's color to match
 // the border at rest, so the ring is named in the system Highlight color.
 @media (forced-colors: active) {
