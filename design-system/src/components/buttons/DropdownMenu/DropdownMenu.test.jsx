@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
-import { Button, DropdownMenu, Modal } from '@/components';
+import { Button, DropdownMenu, FilterButton, Modal } from '@/components';
 import { ButtonItem, CheckboxItem, CustomItem, LinkItem, RadioItem, Section } from '@/lib/menu';
 import { OverlayContainer } from '@/lib/overlay';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
@@ -161,6 +161,18 @@ describe('DropdownMenu rows', () => {
         await user.click(trigger);
         expect(trigger).toHaveAttribute('data-pressed');
         expect(trigger).not.toHaveAttribute('aria-pressed');
+    });
+
+    it('keeps the selected class on a selected FilterButton trigger while closed, with no aria-pressed', () => {
+        render(
+            <DropdownMenu trigger={<FilterButton isSelected text="Filter" />}>
+                <ButtonItem>Choice</ButtonItem>
+            </DropdownMenu>,
+        );
+        const trigger = screen.getByRole('button', { name: 'Filter' });
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(trigger).not.toHaveAttribute('aria-pressed');
+        expect(trigger).toHaveClass('plus-btn--selected');
     });
 
     it('gives focus back to its own trigger when Escape closes one of two open menus', async () => {

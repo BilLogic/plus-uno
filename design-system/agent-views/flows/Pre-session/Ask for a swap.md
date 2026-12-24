@@ -22,7 +22,7 @@ As a tutor, I want to ask for a swap on a session I cannot attend so that anothe
    - **State:** `CallOffForm`
    - **Parts:** Call-off modal
 
-3. Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.
+3. Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu. The Calendar shows the same status, with the time struck out; a narrow column shows only the last word of a decision, or Pending.
    - **Screen:** Toolkit/Sessions/Overview
    - **State:** `CallOffSent`
    - **Parts:** Call-off modal

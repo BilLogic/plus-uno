@@ -332,12 +332,15 @@ export const TOKEN_LADDER = [
   // The `size` prop's px values (Radio group, Choice grid, Range, Switch) are rows too, so the
   // components read a named token and never a literal. Each name ends in the `size` step it serves.
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size', old: '--layout-control-radio', ref: 'var(--choice-control-size)', use: 'Size of the Radio circle.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-dot-size', old: null, ref: '8px', use: 'Size of the dot in a selected radio, in a form or a menu: half of the circle.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size-10', old: null, ref: '10px', note: 'RadioGroup size 10', use: 'Size of the circle in a RadioGroup with size 10.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio', new: '--radio-control-size-14', old: null, ref: '14px', note: 'RadioGroup size 14', use: 'Size of the circle in a RadioGroup with size 14.' },
 
   // ─── Components / Forms and inputs / Choice grid ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Choice grid', new: '--choice-grid-control-size-10', old: null, ref: '10px', note: 'ChoiceGrid size 12', use: 'Size of the control in a ChoiceGrid with size 12.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Choice grid', new: '--choice-grid-control-size-12', old: null, ref: '12px', note: 'ChoiceGrid size 14 and 16', use: 'Size of the control in a ChoiceGrid with size 14 or 16.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Choice grid', new: '--choice-grid-dot-size-10', old: null, ref: '4px', note: 'in the 10 circle', use: 'Size of the dot in a selected radio of a ChoiceGrid with size 12.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Choice grid', new: '--choice-grid-dot-size-12', old: null, ref: '6px', note: 'in the 12 circle', use: 'Size of the dot in a selected radio of a ChoiceGrid with size 14 or 16.' },
 
   // ─── Components / Forms and inputs / Range ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Range', new: '--range-dot-size-8', old: null, ref: '8px', note: 'Range size 8', use: 'Thumb size of a Range with size 8.' },
@@ -371,7 +374,7 @@ export const TOKEN_LADDER = [
   // ─── Components / sizes once written with primitives ─────────────────
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-indent-step', old: null, ref: 'var(--space-125)', use: 'Indent added for each level of a nested option row.' },
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-control-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between an option row\'s control and its label.' },
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-dot-size', old: null, ref: 'var(--space-050)', use: 'Size of the dot in an option row, such as a radio\'s selected mark.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Option row', new: '--option-row-dot-size', old: null, ref: 'var(--radio-dot-size)', note: 'kept while Figma still names it', use: 'Do not use. The dot of a radio in a row is --radio-dot-size.' },
 
   // ─── Components / Forms and inputs / Field ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Field', new: '--field-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between slots inside a field.' },
@@ -398,7 +401,7 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Color picker', new: '--picker-thumb-size', old: null, ref: 'var(--space-100)', use: 'Diameter of the dot that marks the color in a Color picker\'s area and hue slider.' },
 
   // ─── Components / Forms and inputs / Select ───
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Select', new: '--select-check-size', old: null, codeOnly: true, ref: '14px', note: 'the OptionRow check mark (14), as Radio keeps its own 14', use: 'Size of the check box in a Select option.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Select', new: '--select-check-size', old: null, codeOnly: true, ref: 'var(--choice-control-size)', note: 'kept while Figma still names it', use: 'Do not use. The box in a Select option is --choice-control-size.' },
 
   // ─── Components / Images and icons / Image cropper ───
   { tier: 'components', group: 'Images and icons', subgroup: 'Image cropper', new: '--cropper-edge', old: null, ref: 'var(--space-075)', use: 'Room around the picture in an Image cropper, so a handle at its edge shows whole.' },
