@@ -202,10 +202,10 @@ export const AnAgentIsRefused = {
 };
 
 /** Opens each example by one kind of press, disables its group, then enables it again. */
-const openThenDisable = (by) => async ({ canvasElement }) => {
+const openThenDisable = (by, groups = Object.keys(GROUPS)) => async ({ canvasElement }) => {
     if (!inTestRunner()) return;
     const bench = benchIn(canvasElement);
-    for (const group of Object.keys(GROUPS)) {
+    for (const group of groups) {
         for (const [name, { opens, key = 'Enter', ticks }] of Object.entries(FIELDS)) {
             const at = `${name} in a ${group}, by ${by}`;
             await bench.put({ name, group, disabled: false });
@@ -254,8 +254,11 @@ export const OpenedByMouse = { render: () => <Bench />, play: openThenDisable('m
 /** The same, opened by touch. */
 export const OpenedByTouch = { render: () => <Bench />, play: openThenDisable('finger') };
 
-/** The same, opened by keyboard. */
-export const OpenedByKeyboard = { render: () => <Bench />, play: openThenDisable('key') };
+/** The same, opened by keyboard, in a Fieldset. */
+export const OpenedByKeyboardInFieldset = { render: () => <Bench />, play: openThenDisable('key', ['Fieldset']) };
+
+/** The same, opened by keyboard, in a plain fieldset. */
+export const OpenedByKeyboardInPlainFieldset = { render: () => <Bench />, play: openThenDisable('key', ['plain fieldset']) };
 
 /** A menu whose own button is disabled, or starts saving, closes before a pick can land. */
 export const TriggerTurnsOff = {
