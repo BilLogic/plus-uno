@@ -51,3 +51,23 @@ describe('Tutors: pressing a column heading sorts the rows', () => {
         }
     });
 });
+
+describe('Tutors: Next session sorts by time, not by the weekday’s spelling', () => {
+    const sessions = () => rowTexts().map((text) => /(Thu|Fri|Mon) \d{1,2}:\d{2} (AM|PM)|None booked/.exec(text)[0]);
+    const days = () => [...new Set(sessions().map((session) => (session === 'None booked' ? session : session.slice(0, 3))))];
+
+    it('runs from the soonest, with none booked at the far end', async () => {
+        const Story = Object.values(composed)[0];
+        const user = userEvent.setup();
+        render(<Story />);
+
+        await user.click(sortButton(/^Next session/));
+        expect(header(/^Next session/).getAttribute('aria-sort')).toBe('ascending');
+        expect(sessions().slice(0, 3)).toEqual(['Thu 8:10 AM', 'Thu 9:10 AM', 'Thu 9:10 AM']);
+        const ascending = days();
+
+        await user.click(sortButton(/^Next session/));
+        expect(sessions()[0]).toBe('None booked');
+        expect(['Thu', 'Fri', 'Mon', 'None booked'].filter((day) => ascending.includes(day))).toEqual(ascending);
+    });
+});
