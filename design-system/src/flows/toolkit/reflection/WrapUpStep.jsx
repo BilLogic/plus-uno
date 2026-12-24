@@ -235,6 +235,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors, bl
             </Accordion>
             {session.formFeedbackDue ? (
                 <FormFeedbackSection
+                    id={FORM_FEEDBACK_ID}
                     formFeedback={a.formFeedback}
                     onAnswersChange={change}
                     isMissing={showErrors && formFeedbackLeft(a, session) > 0}

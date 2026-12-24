@@ -422,7 +422,7 @@ export const DisabledOpen = {
     render: () => (
         <div style={{ maxWidth: '520px' /* demo frame */ }}>
             {[['separated', 'Session notes'], ['grouped', 'Parent summary']].map(([appearance, header]) => (
-                <Accordion key={appearance} appearance={appearance} defaultValue="0" style={{ marginBottom: 'var(--stack-lg)' }}>
+                <Accordion key={appearance} label={header} appearance={appearance} defaultValue="0" style={{ marginBottom: 'var(--stack-lg)' }}>
                     <Accordion.Item value="0" header={header} summary="Submitted" elemBefore={<Icon name="lock" size={16} />} disabled>
                         <p>Notes from the last session.</p>
                     </Accordion.Item>

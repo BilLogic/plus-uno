@@ -3673,7 +3673,7 @@ const LongPage = (args) => {
     return (
         <InAppFrame {...args}>
             <TextField label="Notes" />
-            <RadioGroup label="Mood" options={[{ value: 'good', label: 'Good' }, { value: 'rough', label: 'Rough' }]} />
+            <RadioGroup legend="Mood" options={[{ value: 'good', label: 'Good' }, { value: 'rough', label: 'Rough' }]} />
             <DropdownMenu trigger={<Button>Actions</Button>}>
                 <ButtonItem>Rename</ButtonItem>
                 <ButtonItem>Archive</ButtonItem>
