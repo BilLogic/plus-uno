@@ -195,7 +195,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/calendar`, `react/date`, `react/date-picker`, `react/popover`, `react/radio`. Composes: `Button`, `Calendar`, `FilterButton`, `Icon`, `IconButton`, `Popup`.
+ui-sdk: `core`, `react/calendar`, `react/date`, `react/date-picker`, `react/popover`, `react/radio`, `react/scroll-area`. Composes: `Button`, `Calendar`, `FilterButton`, `Icon`, `IconButton`, `Popup`.
 States: `disabled`, `readOnly`, `invalid`, `isValid`.
 Events: `onValueChange`, `onFocus`, `onBlur`.
 

@@ -51,8 +51,10 @@ The focus ring shows keyboard users where they are. It is a ring, never a fill: 
 | --- | --- |
 | Width | 2 px, `--border-width-focused` |
 | Distance | 2 px away from the control (`--focus-ring-width`) |
+| In a small space | On the control’s own edge, with no gap: a button inside a field, the × on a tag, and a tag’s cut-off name. The ring then stays off the field’s border and the tag’s name |
+| Where a parent clips | 2 px inside the edge, so the ring shows whole: a row in the Sidebar, the list in the Command menu |
 | Color | `color/border/focused` (`--ds-border-focused`); `color/border/focused/inverse` on a dark surface; `color/border/danger` on an invalid field |
-| Radius | The control’s radius plus 2 px. Radius owns the pairs. |
+| Radius | The control’s radius plus 2 px. Text, a heading or a region with no corner of its own takes `--radius-md`, 4 px, while it has focus; a table’s cells, rows and scroll area stay square. Radius owns the pairs. |
 | Containers | A clickable Card draws the ring. A Modal, Popup or Panel draws none of its own |
 
 Do: The field keeps its fill and gains the ring.

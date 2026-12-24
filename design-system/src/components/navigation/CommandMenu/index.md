@@ -8,7 +8,7 @@ Search for an action and run it from the keyboard. Opens inside `Modal` with a s
 
 **Source:** `design-system/src/components/navigation/CommandMenu/CommandMenu.jsx`
 
-**Stories:** `design-system/src/components/navigation/CommandMenu/CommandMenu.stories.jsx` — InUse, Suggested, Typing, NoMatches, Loading, Running, Unavailable, Shortcuts, LongList, Narrow, Interactive
+**Stories:** `design-system/src/components/navigation/CommandMenu/CommandMenu.stories.jsx` — InUse, Suggested, Typing, NoMatches, Loading, Running, Unavailable, Shortcuts, LongList, TypedListFocus, Narrow, Interactive
 
 **Storybook page:** `design-system/src/components/navigation/CommandMenu/CommandMenu.mdx`
 
@@ -72,7 +72,7 @@ const [open, setOpen] = useState(false);
 ## Accessibility
 
 - **One combobox.** The search input acts as a single combobox tied to the listbox of matching actions.
-- **Keyboard highlight.** Up and down arrows move the active highlight through the list while focus stays in the search field.
+- **Keyboard highlight.** Up and down arrows move the active highlight through the list while focus stays in the search field. Tab can move focus to a list that scrolls, which then shows the focus ring inside its edge.
 - **Skips unavailable actions.** Disabled rows remain discoverable but are skipped when moving with arrow keys.
 - **Two-step Escape.** Pressing Esc clears typed text first; pressing Esc again on an empty field closes the menu.
 - **Focus restoration.** Closing the menu returns focus to the button or element that opened it.
@@ -145,14 +145,14 @@ Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sideb
 
 ## Behavior
 
-ui-sdk: `react/command`, `react/field`, `react/label`, `react/shortcuts`. Composes: `Icon`, `Modal`, `Spinner`.
+ui-sdk: `react/command`, `react/field`, `react/label`, `react/scroll-area`, `react/shortcuts`. Composes: `Icon`, `Modal`, `Spinner`.
 Agent layer `command-menu`.
 States: `open`, `loading`.
 Events: `onOpenChange`, `onAction`, `onQueryChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--ds-border` · `--ds-text-subtle` · `--inline-2xl` · `--inline-sm` · `--pad-x-lg` · `--pad-x-sm` · `--pad-y-lg` · `--type-weight-semibold`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--ds-border` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-2xl` · `--inline-sm` · `--modal-radius` · `--pad-x-lg` · `--pad-x-sm` · `--pad-y-lg` · `--type-weight-semibold`
 
 From `design-system/src/components/navigation/CommandMenu/CommandMenu.scss`. Override these through the token layer, never with a literal.
 

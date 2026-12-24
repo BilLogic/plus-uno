@@ -10,7 +10,7 @@ Also asked as: slideshow, gallery.
 
 **Source:** `design-system/src/components/text-and-data-display/Carousel/Carousel.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, ThreeSlidesWrap, DotFills, DotFillsRightToLeft, StaticBarFull, DotTargets
+**Stories:** `design-system/src/components/text-and-data-display/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, ThreeSlidesWrap, DotFills, DotFillsRightToLeft, StaticBarFull, DotTargets, FocusRecovery, FocusRecoveryUncontrolled
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Carousel/Carousel.mdx`
 
@@ -81,6 +81,7 @@ Autoplay moves on whether or not a person finished. Turn it off with `autoplay={
   the current one carries `aria-current="step"`.
 - **Only the active slide is read.** Each slide is a group; the content of
   the others is `aria-hidden` and inert, so focus never lands behind the front card.
+  When the carousel moves on, focus inside the slide that left moves to the now active slide's matching control or the slide itself.
 - **Keyboard focus stops rotation.** Tabbing into the carousel stops
   autoplay so nothing moves under a keyboard user; pressing Play starts it
   again.
@@ -160,12 +161,12 @@ Same group: `Accordion` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` ·
 
 ## Behavior
 
-ui-sdk: `react/carousel`. Composes: `Heading`, `Icon`, `IconButton`, `ProgressIndicator`.
+ui-sdk: `core`, `react/carousel`. Composes: `Heading`, `Icon`, `IconButton`, `ProgressIndicator`.
 Events: `onPageChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-selected` · `--card-radius` · `--carousel-aspect` · `--carousel-depth` · `--carousel-distance` · `--carousel-edge-fade` · `--carousel-interval` · `--carousel-item-progress` · `--carousel-neighbor-dim` · `--carousel-neighbor-saturation` · `--carousel-neighbor-scale` · `--carousel-neighbor-turn` · `--carousel-offset` · `--carousel-ring-size` · `--carousel-ring-stroke` · `--carousel-side` · `--carousel-slide-max` · `--carousel-slide-max-width` · `--carousel-slide-share` · `--carousel-slide-share-md` · `--carousel-slide-share-sm` · `--carousel-slide-width` · `--carousel-step` · `--carousel-step-share` · `--content-max-width-reading` · `--control-lg` · `--ds-background-brand-bold` · `--ds-border` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-appearance-slow` · `--ds-motion-appearance-slow-duration` · `--ds-shadow-raised` · `--ds-surface` · `--ds-surface-raised` · `--ds-text` · `--ds-text-subtle` · `--inline-md` · `--progress-indicator-fill-empty` · `--stack-2xl` · `--stack-sm` · `--stack-xl`
+`--body-default` · `--body-default-tracking` · `--border-width-selected` · `--card-radius` · `--carousel-aspect` · `--carousel-depth` · `--carousel-distance` · `--carousel-edge-fade` · `--carousel-interval` · `--carousel-item-progress` · `--carousel-neighbor-dim` · `--carousel-neighbor-saturation` · `--carousel-neighbor-scale` · `--carousel-neighbor-turn` · `--carousel-offset` · `--carousel-ring-size` · `--carousel-ring-stroke` · `--carousel-side` · `--carousel-slide-max` · `--carousel-slide-max-width` · `--carousel-slide-share` · `--carousel-slide-share-md` · `--carousel-slide-share-sm` · `--carousel-slide-width` · `--carousel-step` · `--carousel-step-share` · `--content-max-width-reading` · `--control-lg` · `--ds-background-brand-bold` · `--ds-border` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-appearance-slow` · `--ds-motion-appearance-slow-duration` · `--ds-shadow-raised` · `--ds-surface` · `--ds-surface-raised` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-md` · `--progress-indicator-fill-empty` · `--stack-2xl` · `--stack-sm` · `--stack-xl`
 
 From `design-system/src/components/text-and-data-display/Carousel/Carousel.scss`. Override these through the token layer, never with a literal.
 

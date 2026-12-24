@@ -233,6 +233,7 @@ const PopupSelect = ({
         >
             <Listbox
                 id={listboxId}
+                className="plus-popup-select__list"
                 aria-label={listboxLabel}
                 virtualFocus
                 activation="manual"

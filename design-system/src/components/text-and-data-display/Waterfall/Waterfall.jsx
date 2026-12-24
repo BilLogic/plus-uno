@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import {
@@ -189,6 +189,41 @@ const WaterfallTrace = ({
     ...props
 }) => {
     const { unitIndex, end, ticks } = useMemo(() => axis(latestEnd(steps)), [steps]);
+    const parentMap = useMemo(() => {
+        const map = new Map();
+        const walk = (list, parentVal = null) => {
+            list.forEach((step) => {
+                if (parentVal != null) map.set(step.value, parentVal);
+                if (step.children?.length) walk(step.children, step.value);
+            });
+        };
+        walk(steps);
+        return map;
+    }, [steps]);
+
+    // A leaving row keeps the props it had, so ask a ref whether its step is still in the trace.
+    const stepsRef = useRef(steps);
+    stepsRef.current = steps;
+    const has = (list, value) => list.some((step) => step.value === value || has(step.children ?? [], value));
+
+    const shownRow = (node) => (node.matches('[role="row"]') ? node : node.querySelector('[role="row"]'));
+    const staying = (node, step) => {
+        for (let next = node[step]; next; next = next[step]) {
+            if (!next.inert && shownRow(next)) return shownRow(next);
+        }
+        return null;
+    };
+
+    // A closed group hands focus to its parent's row. A removed step hands it to the one after, else before.
+    const findRecoveryTarget = (value, parentValue, el) => {
+        if (has(stepsRef.current, value)) {
+            for (let current = parentValue; current; current = parentMap.get(current)) {
+                const row = el.parentElement.querySelector(`[role="row"][data-value="${CSS.escape(current)}"]`);
+                if (row && !row.closest('[inert]')) return row;
+            }
+        }
+        return staying(el, 'nextElementSibling') ?? staying(el, 'previousElementSibling');
+    };
 
     return (
         <SdkWaterfall
@@ -223,13 +258,18 @@ const WaterfallTrace = ({
                 </WaterfallColumnHeader>
             </WaterfallHeaderRow>
             <AnimatePresence initial={false}>
-                {visibleWaterfallRows(steps, expanded).map(({ item, level }) => {
+                {visibleWaterfallRows(steps, expanded).map(({ item, level, parent }) => {
                     const failed = item.status === 'failed';
                     const running = item.status === 'running';
                     return (
-                        <HeightSurface key={item.value} role="presentation">
+                        <HeightSurface
+                            key={item.value}
+                            role="presentation"
+                            onExitFocus={(el) => findRecoveryTarget(item.value, parent, el)}
+                        >
                             <WaterfallRow
                                 value={item.value}
+                                data-value={item.value}
                                 className="plus-waterfall__row"
                                 data-status={item.status}
                             >

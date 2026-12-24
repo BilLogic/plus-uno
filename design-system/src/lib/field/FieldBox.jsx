@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import Icon from '@/components/images-and-icons/Icon';
+import { ScrollRegion } from '@/lib/ScrollRegion';
 import { useDisabled } from '@/lib/disabled';
 import './FieldBox.scss';
 
@@ -46,6 +47,7 @@ const FieldBox = ({
     multiline = false,
     grow = false,
     state,
+    scrollingProps,
     elemBefore,
     elemAfter,
     children,
@@ -98,7 +100,9 @@ const FieldBox = ({
             {...props}
         >
             {elemBefore && <span className="plus-field__leading">{elemBefore}</span>}
-            <span className="plus-field__content">{children}</span>
+            {scrollingProps
+                ? <ScrollRegion as="span" className="plus-field__content" scrollingProps={scrollingProps}>{children}</ScrollRegion>
+                : <span className="plus-field__content">{children}</span>}
             {(elemAfter || showInvalidIcon) && (
                 <span className="plus-field__trailing">
                     {showInvalidIcon && <Icon name="circle-exclamation" iconStyle="solid" size={16} color="danger" className="plus-field__invalid-icon" />}
@@ -129,6 +133,8 @@ FieldBox.propTypes = {
     grow: PropTypes.bool,
     /** Draws a live state still, for documentation. Live hover and focus need nothing. */
     state: PropTypes.oneOf(['default', 'hover', 'focus']),
+    /** Pass it, `{}` included, when the content scrolls sideways: what the content also gets while it scrolls. With nothing in it to Tab to it is a tab stop then, so give it a role and a name. */
+    scrollingProps: PropTypes.object,
     elemBefore: PropTypes.node,
     elemAfter: PropTypes.node,
     children: PropTypes.node,

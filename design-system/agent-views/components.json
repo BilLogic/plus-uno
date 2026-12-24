@@ -3014,7 +3014,9 @@
         "DotFills",
         "DotFillsRightToLeft",
         "StaticBarFull",
-        "DotTargets"
+        "DotTargets",
+        "FocusRecovery",
+        "FocusRecoveryUncontrolled"
       ],
       "tokens": [
         "--body-default",
@@ -3058,6 +3060,7 @@
         "--ds-surface-raised",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-md",
         "--progress-indicator-fill-empty",
         "--stack-2xl",
@@ -3066,6 +3069,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/carousel"
         ],
         "uses": [
@@ -3276,7 +3280,8 @@
           "react/field",
           "react/label",
           "react/listbox",
-          "react/popover"
+          "react/popover",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon"
@@ -4688,7 +4693,8 @@
           "react/color",
           "react/color-picker",
           "react/field",
-          "react/label"
+          "react/label",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -4859,6 +4865,7 @@
         "Unavailable",
         "Shortcuts",
         "LongList",
+        "TypedListFocus",
         "Narrow",
         "Interactive"
       ],
@@ -4870,8 +4877,10 @@
         "--dropdown-menu-pad",
         "--ds-border",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-2xl",
         "--inline-sm",
+        "--modal-radius",
         "--pad-x-lg",
         "--pad-x-sm",
         "--pad-y-lg",
@@ -4882,6 +4891,7 @@
           "react/command",
           "react/field",
           "react/label",
+          "react/scroll-area",
           "react/shortcuts"
         ],
         "uses": [
@@ -5869,7 +5879,8 @@
           "react/date",
           "react/date-picker",
           "react/popover",
-          "react/radio"
+          "react/radio",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -14050,7 +14061,8 @@
       ],
       "tokens": [
         "--dropdown-menu-max-height",
-        "--dropdown-menu-pad"
+        "--dropdown-menu-pad",
+        "--popup-radius"
       ],
       "behavior": {
         "parts": [
@@ -14061,6 +14073,7 @@
           "react/field",
           "react/label",
           "react/listbox",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
@@ -14149,6 +14162,15 @@
           "deprecated": null
         },
         {
+          "name": "segments",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Countable equal pieces (2 or more)",
+          "deprecated": null
+        },
+        {
           "name": "getValueLabel",
           "type": "func",
           "required": false,
@@ -14195,6 +14217,7 @@
         "Indeterminate",
         "JustStarted",
         "Measurement",
+        "Segments",
         "Interactive",
         "Rest",
         "Hovered",
@@ -14211,7 +14234,9 @@
         "--ds-motion-loop",
         "--ds-motion-loop-duration",
         "--ds-motion-spatial-fast-duration",
+        "--inline-sm",
         "--plus-progressbar-fill-color",
+        "--plus-progressbar-track-color",
         "--progress-bar-height",
         "--radius-full"
       ],
@@ -14885,6 +14910,8 @@
         "--border-width-default",
         "--control-md",
         "--ds-background-disabled",
+        "--ds-background-input",
+        "--ds-border-focused",
         "--ds-icon-disabled",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
@@ -14892,6 +14919,7 @@
         "--ds-motion-spatial-fast-duration",
         "--ds-text-danger",
         "--ds-text-disabled",
+        "--focus-ring-width",
         "--inline-sm",
         "--pad-x-xs",
         "--pad-y-md",
@@ -14906,6 +14934,7 @@
           "react/field",
           "react/file-input",
           "react/label",
+          "react/scroll-area",
           "react/trigger-menu"
         ],
         "uses": [
@@ -16394,6 +16423,8 @@
       "tokens": [
         "--ds-border",
         "--ds-border-bold",
+        "--focus-ring-width",
+        "--plus-scrollbar-ring-offset",
         "--radius-md",
         "--scroll-bar-size"
       ],
@@ -16785,7 +16816,8 @@
           "react/autocomplete",
           "react/field",
           "react/input",
-          "react/label"
+          "react/label",
+          "react/scroll-area"
         ],
         "uses": [
           "Icon",
@@ -18027,6 +18059,7 @@
         "MultiRows",
         "OverflowWrap",
         "OverflowNowrap",
+        "OverflowNowrapDisabled",
         "OverflowTruncate",
         "Searchable",
         "Marker",
@@ -18060,7 +18093,8 @@
         "MotionKeyboardOpen",
         "RequiredBlocksSubmit",
         "Overflow",
-        "OverflowNotSearchable"
+        "OverflowNotSearchable",
+        "HeldBackspaceKeepsThePicks"
       ],
       "tokens": [
         "--body-default",
@@ -18094,6 +18128,7 @@
           "react/field",
           "react/label",
           "react/listbox",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
@@ -21789,7 +21824,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The most tags the field holds. At the limit, Create hides and the list says so.",
+          "description": "The most tags the field holds. A tag that did not save counts too. At the limit, Create hides and the list says so.",
           "deprecated": null
         },
         {
@@ -21807,7 +21842,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves; a rejection removes the tag and puts the text back.",
+          "description": "`({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves. After a rejection the tag is no longer in the value: the field shows it as not added, with a way to try again.",
           "deprecated": null
         },
         {
@@ -21919,6 +21954,19 @@
         "DragHandlePressStartsDrag",
         "DragDropsWherePointerIs",
         "DragHandleRemovedMidDrag",
+        "TabLeavesAnOpenList",
+        "PressOutsideCloses",
+        "ComingBackOpensTheList",
+        "HeldBackspaceKeepsTheTags",
+        "FailedSave",
+        "NotAdded",
+        "FailedSavesDroppedOrTypedAgain",
+        "LeavingKeepsThePress",
+        "EachFailureIsHeard",
+        "SameTextTwice",
+        "CreatedAgainWithPlainText",
+        "CreatedAgainAfterARename",
+        "EscapeInAModal",
         "NoTidyingWithoutHandlers",
         "OptionMenu",
         "Reordering",
@@ -21959,9 +22007,11 @@
           "react/listbox",
           "react/popover",
           "react/primitive",
+          "react/scroll-area",
           "react/select"
         ],
         "uses": [
+          "Button",
           "Icon",
           "IconButton",
           "Tag",
@@ -21978,6 +22028,7 @@
               "disabled",
               "readOnly",
               "invalid",
+              "unsaved",
               "required",
               "maxTags"
             ],
@@ -22320,6 +22371,7 @@
           "core",
           "react/field",
           "react/label",
+          "react/scroll-area",
           "react/textarea"
         ],
         "uses": [
@@ -22736,7 +22788,8 @@
           "react/input",
           "react/label",
           "react/number-input",
-          "react/password-input"
+          "react/password-input",
+          "react/scroll-area"
         ],
         "uses": [
           "Button",
@@ -23216,7 +23269,8 @@
         "LoadingMore",
         "LongText",
         "TitleLinks",
-        "Interactive"
+        "Interactive",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -23243,6 +23297,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/timeline"
         ],
         "uses": [
@@ -23696,6 +23751,7 @@
         "MotionReduced",
         "SayWhatControlDoes",
         "Toggletip",
+        "ToggletipFocus",
         "KeepToOneLine",
         "InteractiveContentInPopup"
       ],
@@ -23898,7 +23954,8 @@
         "WithCheckboxes",
         "Nested",
         "LongText",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery"
       ],
       "behavior": {
         "parts": [
@@ -24134,6 +24191,7 @@
           "react/field",
           "react/label",
           "react/popover",
+          "react/scroll-area",
           "react/tree"
         ],
         "uses": [
@@ -24523,7 +24581,9 @@
         "Minutes",
         "Narrow",
         "InStaticTableCell",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery",
+        "StepRemovalFocusRecovery"
       ],
       "tokens": [
         "--body-default",

@@ -100,7 +100,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Collapsed | An icon button named by the placeholder, with a tooltip. Only with `isCollapsible`. |
 | Rest | The placeholder shows. |
-| Focused | A 2px ring in `--ds-border-focused`, 2px off the box, on a click as well as from the keyboard. |
+| Focused | A 2px ring in `--ds-border-focused`, 2px off the box, on a click as well as from the keyboard. On the clear button the ring hugs the button. |
 | Filled | The clear button appears after the text. |
 | Loading | A spinner replaces the search icon. |
 | Panel open | A panel under the field, only in `focused` mode. Recent searches while empty; grouped matches, See all and the optional action row once text is typed. |
@@ -182,7 +182,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/autocomplete`, `react/field`, `react/input`, `react/label`. Composes: `Icon`, `IconButton`, `Select`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/autocomplete`, `react/field`, `react/input`, `react/label`, `react/scroll-area`. Composes: `Icon`, `IconButton`, `Select`.
 Agent layer `search-panel`: state `open`, `rows`; actions `choose`.
 States: `isLoading`, `defaultOpen`, `disabled`.
 Events: `onValueChange`, `onResults`, `onSearch`, `onSelect`, `onScopeChange`.
