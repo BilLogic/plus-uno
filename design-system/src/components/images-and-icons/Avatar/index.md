@@ -8,6 +8,8 @@ Also asked as: user photo, initials, profile image, user picture, tutor photo, s
 
 **Import:** `import { Avatar } from '@/components';`
 
+**Used in:** Card (`ds guide card`)
+
 **Governed by:** Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/images-and-icons/Avatar/Avatar.jsx`
