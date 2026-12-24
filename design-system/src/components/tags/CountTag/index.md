@@ -26,7 +26,7 @@ and selectable `Tag` (`trailingMetric`).
 ## Alternatives
 
 - For the condition something is in, use `StatusTag`.
-- For a change over time such as "+3 vs last week", use `ChangeTag`.
+- For a change over time such as "▲ 3 vs last week", use `ChangeTag`.
 - For a due or event date, use `DateTag`.
 - For a category or subject or person, use `Tag`.
 - For progress toward a total, use `ProgressBar`.

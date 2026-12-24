@@ -7,20 +7,22 @@ import Icon from '../../images-and-icons/Icon';
 import './ChangeTag.scss';
 
 /**
- * `ChangeTag` — change over time, such as "▲ +3 vs last week".
+ * `ChangeTag` — change over time, such as "▲ 3 vs last week".
  *
- * THE SIGN IS THE DIRECTION. `value` is a signed number: above zero draws an
- * up arrow and a plus, below zero a down arrow and a minus, zero a flat arrow.
- * `null` means there is nothing to compare, and draws an em dash.
+ * THE CARET IS THE DIRECTION. `value` is a signed number: above zero draws a
+ * caret up, below zero a caret down, and the amount has no plus or minus. Zero
+ * is a dash in the box. `null` means there is nothing to compare: it says "No
+ * data" with no box, so it can't be read as no change.
  *
  * THE TONE IS A SEPARATE CALL. `goodDirection` says which way is good: `up`
  * for sessions held, `down` for no-shows, `none` for a change with no value
  * judgment (hours tutored). Success and danger come from that, never from the
- * arrow, so "up is bad" needs no hand-flipped color.
+ * caret, so "up is bad" needs no hand-flipped color.
  *
- * COLOR NEVER CARRIES IT ALONE. The arrow and the sign say the direction, and
- * a screen reader hears it in words ("Up 3 vs last week"); the visible tag is
- * `aria-hidden` so nothing is read twice.
+ * COLOR NEVER CARRIES IT ALONE. The caret's shape says the direction, and a
+ * screen reader hears it in words ("Up 3 vs last week"); the visible tag is
+ * `aria-hidden` so nothing is read twice. An icon in the caret's place may not
+ * say up or down, so `iconBefore` brings the plus or minus back.
  *
  * A CHANGE TAG IS NEVER A BUTTON. It is a `span` with no role, no click
  * handler and no tab stop.
@@ -29,16 +31,16 @@ import './ChangeTag.scss';
 export const CHANGE_TAG_FORMATS = ['number', 'percent', 'points'];
 export const CHANGE_TAG_GOOD_DIRECTIONS = ['up', 'down', 'none'];
 
-/** The arrow each direction draws. */
+/** The mark each direction draws. */
 export const CHANGE_TAG_ICONS = {
-    up: 'arrow-up',
-    down: 'arrow-down',
-    flat: 'arrow-right',
+    up: 'caret-up',
+    down: 'caret-down',
+    flat: 'minus',
 };
 
-/** A true minus sign, not a hyphen, so "−12%" lines up with "+12%". */
-const MINUS = '−';
-const EM_DASH = '—';
+/** The sign beside a replaced caret. A true minus, not a hyphen, so "−12%" lines up with "+12%". */
+const SIGNS = { up: '+', down: '−' };
+const NO_DATA = 'No data';
 
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
 
@@ -46,24 +48,23 @@ const warn = devWarn('ChangeTag');
 
 /**
  * What the tag shows and says for a value. `direction` is `up`, `down`,
- * `flat`, or `null` when there is no number to compare.
+ * `flat`, or `null` when there is no number to compare. No change has no
+ * `text`: its dash is an icon.
  */
 export const describeChange = (value, format = 'number') => {
     const n = value === null || value === undefined || value === '' ? NaN : Number(value);
     if (!Number.isFinite(n)) {
-        return { direction: null, text: EM_DASH, spoken: 'No change data' };
+        return { direction: null, text: NO_DATA, spoken: 'No change data' };
     }
     const amount = numberFormat.format(Math.abs(n));
     const direction = n > 0 ? 'up' : n < 0 ? 'down' : 'flat';
-    const sign = direction === 'up' ? '+' : direction === 'down' ? MINUS : '';
-    const shown = format === 'percent' ? `${amount}%` : format === 'points' ? `${amount} pts` : amount;
     if (direction === 'flat') {
-        return { direction, text: shown, spoken: 'No change' };
+        return { direction, text: '', spoken: 'No change' };
     }
     const unit = format === 'percent' ? '%' : format === 'points' ? (Math.abs(n) === 1 ? ' point' : ' points') : '';
     return {
         direction,
-        text: `${sign}${shown}`,
+        text: format === 'percent' ? `${amount}%` : format === 'points' ? `${amount} pts` : amount,
         spoken: `${direction === 'up' ? 'Up' : 'Down'} ${amount}${unit}`,
     };
 };
@@ -74,7 +75,7 @@ export const changeTone = (direction, goodDirection = 'none') => {
     return direction === goodDirection ? 'success' : 'danger';
 };
 
-/** A small label for change over time, such as "+3 vs last week". The sign sets the arrow, `goodDirection` sets the tone, and the change is spoken in words. It is never a button. */
+/** A small label for change over time, such as "▲ 3 vs last week". The caret says up or down, `goodDirection` sets the tone, and the change is spoken in words. It is never a button. */
 export const ChangeTag = ({
     value,
     format = 'number',
@@ -108,20 +109,24 @@ export const ChangeTag = ({
 
     const { direction, text, spoken } = describeChange(value, effectiveFormat);
     const tone = changeTone(direction, effectiveGood);
-    const icon = iconBefore ?? (direction ? CHANGE_TAG_ICONS[direction] : null);
+    const moved = direction === 'up' || direction === 'down';
+    const shown = moved && iconBefore ? `${SIGNS[direction]}${text}` : text;
 
     /*
-     * A new value fades in. The value is keyed on how many times it has
-     * changed, so a re-render with the same value keeps its element, and the
-     * first render does not animate at all: only a change does. The tag's
-     * color change is a plain transition on the element that stays.
+     * A new value fades in. The value, or its dash, is keyed on how many times
+     * it has changed (a 3 that turns from up to down has the same text), so a
+     * re-render with the same value keeps its element, and the first render
+     * does not animate at all: only a change does. The tag's color change is a
+     * plain transition on the element that stays.
      */
-    const lastText = useRef(text);
+    const change = `${direction} ${shown}`;
+    const lastChange = useRef(change);
     const changes = useRef(0);
-    if (lastText.current !== text) {
-        lastText.current = text;
+    if (lastChange.current !== change) {
+        lastChange.current = change;
         changes.current += 1;
     }
+    const entering = changes.current > 0 && 'plus-change-tag__entering';
 
     const classes = [
         'plus-change-tag',
@@ -131,18 +136,19 @@ export const ChangeTag = ({
 
     return (
         <span id={id} className={classes} {...rest}>
-            <span className="plus-change-tag__tag" aria-hidden="true">
-                {icon && (
+            <span className={direction ? 'plus-change-tag__tag' : 'plus-change-tag__no-data'} aria-hidden="true">
+                {moved && (
                     <span className="plus-change-tag__visual">
-                        <Icon name={icon} />
+                        <Icon name={iconBefore || CHANGE_TAG_ICONS[direction]} />
                     </span>
                 )}
-                <span
-                    key={changes.current}
-                    className={`plus-change-tag__value${changes.current > 0 ? ' plus-change-tag__value--entering' : ''}`}
-                >
-                    {text}
-                </span>
+                {direction === 'flat' ? (
+                    <span key={changes.current} className={['plus-change-tag__visual', entering].filter(Boolean).join(' ')}>
+                        <Icon name={CHANGE_TAG_ICONS.flat} />
+                    </span>
+                ) : (
+                    <span key={changes.current} className={[direction && 'plus-change-tag__value', entering].filter(Boolean).join(' ') || undefined}>{shown}</span>
+                )}
             </span>
             {comparison !== undefined && comparison !== null && comparison !== '' && (
                 <span className="plus-change-tag__comparison" aria-hidden="true">{comparison}</span>
@@ -156,15 +162,15 @@ export const ChangeTag = ({
 };
 
 ChangeTag.propTypes = {
-    /** The signed change. Above zero is up, below is down, zero is flat; `null` shows an em dash and reads "No change data". */
+    /** The signed change. Above zero is up, below is down, zero is a dash; `null` shows "No data" with no box and reads "No change data". */
     value: PropTypes.number,
-    /** `number` (+3), `percent` (+12%) or `points` (+3 pts). Always signed. */
+    /** `number` (3), `percent` (12%) or `points` (3 pts). The caret says the direction, so there is no plus or minus. */
     format: PropTypes.oneOf(CHANGE_TAG_FORMATS),
     /** Which way is good: `up` or `down` turn the tag success or danger; `none` keeps it neutral for a change with no value judgment. */
     goodDirection: PropTypes.oneOf(CHANGE_TAG_GOOD_DIRECTIONS),
     /** What the change is measured against, such as "vs last week", in subtle text after the tag. */
     comparison: PropTypes.node,
-    /** Replaces the direction arrow: a Font Awesome Free name (`arrow-trend-up`). Decorative; the words carry the direction. */
+    /** Replaces the caret: a Font Awesome Free name (`arrow-trend-up`). The value then shows its plus or minus, so the direction never rests on color alone. No change keeps its dash. */
     iconBefore: PropTypes.string,
     /** Extra class names added to the tag element beside the component's own. */
     className: PropTypes.string,

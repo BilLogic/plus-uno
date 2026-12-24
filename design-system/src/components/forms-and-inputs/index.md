@@ -158,7 +158,7 @@ authored half, counted rather than assumed.
 | [Radio](Radio/index.md) | 23 | ✅ | ✅ | ✅ |
 | [RadioGroup](RadioGroup/index.md) | 20 | ✅ | ✅ | ✅ |
 | [Range](Range/index.md) | 13 | ✅ | ✅ | ✅ |
-| [Rating](Rating/index.md) | 14 | ✅ | ✅ | ✅ |
+| [Rating](Rating/index.md) | 16 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |
 | [SearchField](SearchField/index.md) | 35 | ✅ | ✅ | ✅ |
 | [SegmentedControl](SegmentedControl/index.md) | 10 | ✅ | ✅ | ✅ |
