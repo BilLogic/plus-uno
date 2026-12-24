@@ -1412,7 +1412,7 @@
       "name": "Certificate card",
       "componentName": "CertificateCard",
       "flow": "Training",
-      "description": "Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the progress gate's place with one next step, and the finished modules and lessons fold away under it.",
+      "description": "Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the next-step card's place with one next step, and the finished modules and lessons fold away under it.",
       "source": "design-system/src/flows/training/onboarding/CertificateCard.jsx",
       "storyFile": "design-system/src/screens/training/onboarding/CertificateCard.stories.jsx",
       "builtFrom": {
@@ -1493,7 +1493,7 @@
       "name": "Onboarding module card (Lead tutor)",
       "componentName": "OnboardingModuleCard",
       "flow": "Training",
-      "description": "Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no lock line or count.",
+      "description": "Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no count and nothing to unlock.",
       "source": "design-system/src/flows/training/onboarding/OnboardingModuleCard.jsx",
       "storyFile": "design-system/src/screens/training/onboarding/OnboardingModuleCard.stories.jsx",
       "builtFrom": {
@@ -1519,7 +1519,7 @@
       "name": "Onboarding steps table",
       "componentName": "OnboardingStepsTable",
       "flow": "Training",
-      "description": "Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens; a later one is locked, and its title says which module unlocks it.",
+      "description": "Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens from its title; a later one is locked, and its title says which module unlocks it. The step the page's card starts has no button of its own here.",
       "source": "design-system/src/flows/training/onboarding/OnboardingStepsTable.jsx",
       "storyFile": "design-system/src/screens/training/onboarding/OnboardingStepsTable.stories.jsx",
       "builtFrom": {

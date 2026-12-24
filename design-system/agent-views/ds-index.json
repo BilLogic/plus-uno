@@ -53355,7 +53355,7 @@
 					"\n",
 					"- `showFirstField()` focuses the first marked field in the order the page draws them, then scrolls it, its label and its message clear of a pinned header or footer. It works in a page, a Modal, a Panel and a full-screen task, and for a group it focuses the first choice. A group taller than the space shows its label and its top.\n",
 					"- `showMessage()` scrolls the danger message at the top of the form into view. Focus stays on the button.\n",
-					"- `showField(element)` is for one field the form names itself, such as an answer held back by a warning.\n",
+					"- `showField(element)` is for one field the form names itself, such as an answer held back by a warning. A warning on a group describes the group and carries `data-group-message`, so the choice that takes focus reads it.\n",
 					"\n",
 					"It scrolls on `spatial.slow`, or at once with reduced motion, and stops when the person scrolls or moves on. A field that already shows stays where it is. A choice's tip stays shut until the person moves, so it covers no question. When fields sit in sections that fold, open the first section with a gap in the same update. A field marks itself with `invalid`; a group, a choice grid or a rich text field takes the message from its `Fieldset` as `error`.\n",
 					"\n",
@@ -60318,7 +60318,7 @@
 			"story": "As a tutor, I want to finish my onboarding modules so that all 15 onboarding steps are done and the Toolkit unlocks.",
 			"kind": "Happy path",
 			"role": "Tutor",
-			"doneWhen": "Done when the certificate of onboarding replaces the progress gate with Pick your first session.",
+			"doneWhen": "Done when the certificate of onboarding replaces the next-step card with Pick your first session.",
 			"walk": null,
 			"purpose": "As a tutor, I want to finish my onboarding modules so that all 15 onboarding steps are done and the Toolkit unlocks.",
 			"view": "design-system/agent-views/flows/Onboarding/Finish my onboarding modules.md",
@@ -60371,6 +60371,7 @@
 				"Loading",
 				"Disabled",
 				"Navigation",
+				"Forms",
 				"Errors",
 				"Notifications",
 				"Common actions"
@@ -60410,6 +60411,7 @@
 						"Page"
 					],
 					"patterns": [
+						"Forms",
 						"Errors",
 						"Loading",
 						"Notifications",
@@ -60430,6 +60432,7 @@
 						"Page"
 					],
 					"patterns": [
+						"Forms",
 						"Errors",
 						"Loading",
 						"Notifications",
@@ -60450,6 +60453,7 @@
 						"Page"
 					],
 					"patterns": [
+						"Forms",
 						"Errors",
 						"Loading",
 						"Notifications",
@@ -60470,6 +60474,7 @@
 						"Page"
 					],
 					"patterns": [
+						"Forms",
 						"Errors",
 						"Loading",
 						"Notifications",
@@ -60490,6 +60495,7 @@
 						"Page"
 					],
 					"patterns": [
+						"Forms",
 						"Errors",
 						"Loading",
 						"Notifications",
@@ -60510,6 +60516,7 @@
 						"Page"
 					],
 					"patterns": [
+						"Forms",
 						"Errors",
 						"Loading",
 						"Notifications",
@@ -60596,6 +60603,7 @@
 						"Page"
 					],
 					"patterns": [
+						"Forms",
 						"Errors",
 						"Loading",
 						"Notifications",
@@ -60621,7 +60629,7 @@
 					"\n",
 					"## Steps\n",
 					"\n",
-					"1. Take the ten modules in strict order and the five lessons open beside them, behind one progress gate: choose Continue module on the current module or Start on a lesson not started; later modules stay locked until the module before them is done.\n",
+					"1. See your next step on the card at the top, with how many of the 15 steps are done and the time left to unlock the Toolkit. Choose Continue (Start on a step not started) to open it. Modules go in strict order, so later ones stay locked until the one before is done; the five lessons are open beside them, each with its own Start. Once every module is done, the card shows the next lesson.\n",
 					"   - **Screen:** Training/Onboarding/Overview\n",
 					"   - **State:** `Onboarding`\n",
 					"   - **Parts:** Onboarding steps table\n",
@@ -60636,7 +60644,7 @@
 					"   - **State:** `BeforeStudentsJoin`\n",
 					"   - **Parts:** none\n",
 					"\n",
-					"4. Answer each quiz question; a pick is judged at once, a wrong pick can be changed, and Next waits for a right answer.\n",
+					"4. Answer each quiz question; a pick is judged at once, and a wrong pick can be changed. Next goes on once the answer is right; chosen before that, it goes to the question's answers and says what is missing there.\n",
 					"   - **Screen:** Training/Onboarding/Detail\n",
 					"   - **State:** `QuizNotQuite`\n",
 					"   - **Parts:** none\n",
@@ -60656,12 +60664,12 @@
 					"   - **State:** `ModuleDone`\n",
 					"   - **Parts:** none\n",
 					"\n",
-					"8. Onboarding now shows the module done and the next module open; the progress gate counts it.\n",
+					"8. Onboarding now shows the module done and counts it, and the card moves on to the next module.\n",
 					"   - **Screen:** Training/Onboarding/Overview\n",
 					"   - **State:** `FinishedModule`\n",
 					"   - **Parts:** Onboarding steps table\n",
 					"\n",
-					"9. Once all 15 steps are done, the certificate of onboarding takes the progress gate's place with one next step, Pick your first session, and the finished modules and lessons fold away under it.\n",
+					"9. Once all 15 steps are done, the certificate of onboarding takes the card's place with one next step, Pick your first session, and the finished modules and lessons fold away under it.\n",
 					"   - **Screen:** Training/Onboarding/Overview\n",
 					"   - **State:** `Done`\n",
 					"   - **Parts:** Certificate card\n",
@@ -60678,7 +60686,7 @@
 					"\n",
 					"## Done when\n",
 					"\n",
-					"Done when the certificate of onboarding replaces the progress gate with Pick your first session.\n"
+					"Done when the certificate of onboarding replaces the next-step card with Pick your first session.\n"
 				]
 			}
 		},
@@ -64003,10 +64011,8 @@
 				"Flag",
 				"FlagGroup",
 				"Frame",
-				"Icon",
 				"Illustration",
 				"Image",
-				"Link",
 				"Page",
 				"ProgressBar",
 				"Section",
@@ -64144,7 +64150,6 @@
 				"Frame",
 				"FrameToggle",
 				"Page",
-				"Popup",
 				"Section",
 				"Table"
 			],
@@ -64166,11 +64171,9 @@
 				"IconButton",
 				"Illustration",
 				"Image",
-				"Link",
 				"LinkButton",
 				"Page",
 				"PageHeader",
-				"Popup",
 				"ProgressBar",
 				"RadioGroup",
 				"Section",
@@ -64227,8 +64230,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -64249,8 +64251,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -64271,8 +64272,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -64293,8 +64293,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -64347,7 +64346,7 @@
 					"   - **State:** `Lessons`\n",
 					"   - **Parts:** none\n",
 					"\n",
-					"2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.\n",
+					"2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). Next, chosen before there is an answer, goes to the answer and says there what is missing. In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.\n",
 					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `Lesson`\n",
 					"   - **Parts:** none\n",
@@ -64357,12 +64356,12 @@
 					"   - **State:** `ReadingTheAnswer`\n",
 					"   - **Parts:** none\n",
 					"\n",
-					"4. When AI feedback arrives (What you did well, Try next time, and For example), pick a rating to unlock Next.\n",
+					"4. When AI feedback arrives (What you did well, Try next time, and For example), pick a rating. Next, chosen before that, goes to the rating and asks for it there.\n",
 					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `FeedbackToRate`\n",
 					"   - **Parts:** none\n",
 					"\n",
-					"5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed.\n",
+					"5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on.\n",
 					"   - **Screen:** Training/Lessons/Detail\n",
 					"   - **State:** `RatingSubmitted`\n",
 					"   - **Parts:** none\n",
@@ -64401,8 +64400,7 @@
 			"containers": [
 				"Frame",
 				"FrameToggle",
-				"Page",
-				"Popup"
+				"Page"
 			],
 			"parts": [
 				"AiIcon",
@@ -64420,7 +64418,6 @@
 				"LinkButton",
 				"Page",
 				"PageHeader",
-				"Popup",
 				"RadioGroup",
 				"SectionMessage",
 				"Sidebar",
@@ -64448,8 +64445,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -64470,8 +64466,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -64533,8 +64528,7 @@
 			"containers": [
 				"Frame",
 				"FrameToggle",
-				"Page",
-				"Popup"
+				"Page"
 			],
 			"parts": [
 				"AiIcon",
@@ -64552,7 +64546,6 @@
 				"LinkButton",
 				"Page",
 				"PageHeader",
-				"Popup",
 				"RadioGroup",
 				"SectionMessage",
 				"Sidebar",
@@ -64580,8 +64573,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -64602,8 +64594,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -64667,7 +64658,6 @@
 				"Frame",
 				"FrameToggle",
 				"Page",
-				"Popup",
 				"Section",
 				"Table"
 			],
@@ -64689,11 +64679,9 @@
 				"IconButton",
 				"Illustration",
 				"Image",
-				"Link",
 				"LinkButton",
 				"Page",
 				"PageHeader",
-				"Popup",
 				"ProgressBar",
 				"RadioGroup",
 				"Section",
@@ -64750,8 +64738,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -70629,7 +70616,6 @@
 				"PanelContainer",
 				"PanelHeader",
 				"PanelOverlay",
-				"Popup",
 				"Section",
 				"Table"
 			],
@@ -70679,7 +70665,6 @@
 				"PanelContainer",
 				"PanelHeader",
 				"PanelOverlay",
-				"Popup",
 				"Profile menu",
 				"ProgressBar",
 				"ProgressRing",
@@ -70902,8 +70887,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -70924,8 +70908,7 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page",
-						"Popup"
+						"Page"
 					],
 					"patterns": [
 						"Forms",
@@ -73462,8 +73445,7 @@
 			"containers": [
 				"Frame",
 				"FrameToggle",
-				"Page",
-				"Popup"
+				"Page"
 			],
 			"components": [
 				"AiIcon",
@@ -73574,7 +73556,7 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Container:** `Frame`, `FrameToggle`, `Page`, `Popup`\n",
+					"- **Container:** `Frame`, `FrameToggle`, `Page`\n",
 					"- **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`\n"
 				]
 			}
@@ -73601,10 +73583,8 @@
 				"EmptyState",
 				"Flag",
 				"FlagGroup",
-				"Icon",
 				"Illustration",
 				"Image",
-				"Link",
 				"ProgressBar",
 				"Sidebar",
 				"Skeleton",
@@ -73688,7 +73668,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Icon`, `Illustration`, `Image`, `Link`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`\n"
+					"- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Illustration`, `Image`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`\n"
 				]
 			}
 		},
@@ -73724,6 +73704,7 @@
 				"VisuallyHidden"
 			],
 			"patterns": [
+				"Forms",
 				"Errors",
 				"Loading",
 				"Notifications",
@@ -73797,7 +73778,7 @@
 			"name": "Onboarding/Overview",
 			"area": "Training",
 			"title": "Screens/Training/Onboarding/Overview",
-			"purpose": "Training › Onboarding: the ten modules a new tutor takes in strict order and the five lessons open beside them, behind one progress gate. Once all 15 steps are done the certificate takes the gate's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.",
+			"purpose": "Training › Onboarding: the ten modules a new tutor takes in strict order and the five lessons open beside them, under one card with the next step and how far along the tutor is. Once all 15 steps are done the certificate takes the card's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.",
 			"view": "design-system/agent-views/flows/Screens/Training/Onboarding/Overview.md",
 			"source": "design-system/src/flows/training/onboarding",
 			"containers": [
@@ -73832,6 +73813,9 @@
 			],
 			"states": [
 				"Onboarding",
+				"NotStarted",
+				"LessonsLeft",
+				"OneStepLeft",
 				"Loading",
 				"Done",
 				"DoneModulesOpen",
@@ -73865,21 +73849,21 @@
 					"\n",
 					"## Purpose\n",
 					"\n",
-					"Training › Onboarding: the ten modules a new tutor takes in strict order and the five lessons open beside them, behind one progress gate. Once all 15 steps are done the certificate takes the gate's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.\n",
+					"Training › Onboarding: the ten modules a new tutor takes in strict order and the five lessons open beside them, under one card with the next step and how far along the tutor is. Once all 15 steps are done the certificate takes the card's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.\n",
 					"\n",
-					"**Summary:** main container `Frame`; 6 states; 3 parts.\n",
+					"**Summary:** main container `Frame`; 9 states; 3 parts.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/training/onboarding/`\n",
 					"\n",
 					"## States\n",
 					"\n",
-					"Onboarding, Loading, Done, DoneModulesOpen, LeadTutor, FinishedModule\n",
+					"Onboarding, NotStarted, LessonsLeft, OneStepLeft, Loading, Done, DoneModulesOpen, LeadTutor, FinishedModule\n",
 					"\n",
 					"## Parts\n",
 					"\n",
-					"- **Onboarding steps table:** Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens; a later one is locked, and its title says which module unlocks it.\n",
-					"- **Certificate card:** Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the progress gate's place with one next step, and the finished modules and lessons fold away under it.\n",
-					"- **Onboarding module card (Lead tutor):** Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no lock line or count.\n",
+					"- **Onboarding steps table:** Onboarding steps: the ten modules in strict order, then the five lessons open alongside them. A done or current module opens from its title; a later one is locked, and its title says which module unlocks it. The step the page's card starts has no button of its own here.\n",
+					"- **Certificate card:** Certificate and completed steps: what a tutor sees once all 15 onboarding steps are done. The certificate takes the next-step card's place with one next step, and the finished modules and lessons fold away under it.\n",
+					"- **Onboarding module card (Lead tutor):** Lead tutor onboarding: Module 11, for leads only, as a raised card with its one action, above the flat record of the onboarding the lead finished first. The module gates nothing, so it carries no count and nothing to unlock.\n",
 					"\n",
 					"## Flows\n",
 					"\n",
@@ -89413,7 +89397,7 @@
 				"\n",
 				"- `showFirstField()` focuses the first marked field in the order the page draws them, then scrolls it, its label and its message clear of a pinned header or footer. It works in a page, a Modal, a Panel and a full-screen task, and for a group it focuses the first choice. A group taller than the space shows its label and its top.\n",
 				"- `showMessage()` scrolls the danger message at the top of the form into view. Focus stays on the button.\n",
-				"- `showField(element)` is for one field the form names itself, such as an answer held back by a warning.\n",
+				"- `showField(element)` is for one field the form names itself, such as an answer held back by a warning. A warning on a group describes the group and carries `data-group-message`, so the choice that takes focus reads it.\n",
 				"\n",
 				"It scrolls on `spatial.slow`, or at once with reduced motion, and stops when the person scrolls or moves on. A field that already shows stays where it is. A choice's tip stays shut until the person moves, so it covers no question. When fields sit in sections that fold, open the first section with a gap in the same update. A field marks itself with `invalid`; a group, a choice grid or a rich text field takes the message from its `Fieldset` as `error`.\n",
 				"\n",
