@@ -119,7 +119,7 @@ touched in the Harness tab.
 | `showBottomButtons` | bool | — | Show the footer: `footer`, or the secondary and primary buttons. |
 | `footer` | node | — | Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. |
 | `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it. |
-| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`. |
+| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. |
 | `dividers` | bool | — | A rule under the header and over the footer. |
 | `loading` | bool | — | Skeleton bars in place of the body while its content loads. |
 | `onClose` | func | — | Called when the close button is clicked. |

@@ -6661,7 +6661,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
           "deprecated": null
         },
         {
@@ -12218,7 +12218,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
           "deprecated": null
         },
         {

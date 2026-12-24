@@ -203,6 +203,7 @@ const Dialog = React.forwardRef(({
                     appearance={secondaryButton.appearance || 'default'}
                     spacing={secondaryButton.spacing}
                     onClick={secondaryButton.onClick}
+                    disabled={secondaryButton.disabled}
                     iconBefore={secondaryButton.icon}
                     data-agent-confirm={secondaryButton['data-agent-confirm']}
                     className="plus-dialog-button plus-dialog-button-secondary"
@@ -360,7 +361,7 @@ Dialog.propTypes = {
     footer: PropTypes.node,
     /** The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it. */
     primaryButton: buttonShape,
-    /** The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`. */
+    /** The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. */
     secondaryButton: buttonShape,
     /** A rule under the header and over the footer. */
     dividers: PropTypes.bool,
