@@ -20,7 +20,7 @@ import * as FoundationsStories from './Foundations.stories.jsx';
 
 <FoundationSection title="Chart container and tooltip">
 
-A chart sits in a Card: <C>--card-pad</C> sets the chart inset, and the chart adds no outer padding of its own. The tooltip uses the Popup container's surface, shadow, radius, padding and layer tokens rather than built-in SVG shadow or corner options.
+A chart sits in a Card: <C>--card-pad</C> sets the chart inset, and the chart adds no outer padding of its own. Every chart card is a title and the chart, plus a few words only if the chart can't be understood without them; details go in hover and focus text and in what screen readers hear (see [Data visualization](../../guidelines/foundations/data-visualization.md#chart-cards)). The tooltip uses the Popup container's surface, shadow, radius, padding and layer tokens rather than built-in SVG shadow or corner options.
 
 <Canvas of={FoundationsStories.TooltipSurface} />
 

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import React from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -544,5 +544,36 @@ describe('data-viz foundations', () => {
         for (const line of highlightLines) {
             expect(line).not.toContain('--chart-brand');
         }
+    });
+});
+
+describe('chart card words rule', () => {
+    const guidelinesPath = resolve(ROOT, '../../guidelines/foundations/data-visualization.md');
+    const guidelines = readFileSync(guidelinesPath, 'utf8');
+
+    it('documents the chart card rule with Past week cards as the example in data-visualization.md', () => {
+        expect(guidelines).toContain('## Chart cards');
+        expect(guidelines).toContain('Every chart card is a title and the chart');
+        expect(guidelines).toContain("can't be understood without them");
+        expect(guidelines).toContain('Details go in hover and focus text');
+        expect(guidelines).toContain('screen readers hear.');
+        expect(guidelines).toContain('ReflectionChartsCard');
+        expect(guidelines).toContain('Session ratings');
+        expect(guidelines).toContain('Goal progress');
+        expect(guidelines).toContain('Needs support');
+    });
+
+    it('points to the chart card rule from chart docs (Foundations.mdx and Overview.mdx)', () => {
+        const foundationsMdx = readFileSync(resolve(ROOT, 'Foundations.mdx'), 'utf8');
+        const overviewMdx = readFileSync(resolve(ROOT, 'Overview.mdx'), 'utf8');
+        expect(foundationsMdx).toMatch(/data-visualization\.md#chart-cards/);
+        expect(overviewMdx).toMatch(/data-visualization\.md#chart-cards/);
+    });
+
+    it('does not teach captions or footnotes by default in chart doc pages', () => {
+        const stackedBarMdx = readFileSync(resolve(ROOT, 'comparison/StackedBarChart/StackedBarChart.mdx'), 'utf8');
+        const areaRangeMdx = readFileSync(resolve(ROOT, 'temporal/AreaRangeChart/AreaRangeChart.mdx'), 'utf8');
+        expect(stackedBarMdx).not.toContain('header or caption');
+        expect(areaRangeMdx).not.toContain('header or caption');
     });
 });
