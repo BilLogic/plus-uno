@@ -5,6 +5,7 @@ import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
+import { centerOf, inTestRunner, pressAt, pressKey } from '@/storybook-docs/lib/test-viewport.js';
 import TagGroup from './TagGroup';
 import { expectGroundUnder, expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 
@@ -1027,5 +1028,42 @@ export const DisabledSet = {
         await expectGroundUnder(canvasElement, tag, undefined, '--ds-background-disabled', 'tag in disabled group');
         await userEvent.tab();
         await expect(tag).not.toHaveFocus();
+    },
+};
+
+/** The arrow keys stop on every selectable tag behind `+n`, and a press picks the one under it. */
+export const ArrowsReachEveryHiddenTag = {
+    render: function Render() {
+        const [picked, setPicked] = useState([]);
+        return (
+            <div style={{ paddingBottom: '240px' /* demo frame */ }}>
+                <TagGroup label="Filters" overflow="collapse" maxVisible={1}>
+                    {SUBJECTS.slice(0, 5).map((subject) => (
+                        <Tag key={subject} color="blue" isSelected={picked.includes(subject)} onClick={() => setPicked((all) => (all.includes(subject) ? all.filter((s) => s !== subject) : [...all, subject]))}>
+                            {subject}
+                        </Tag>
+                    ))}
+                </TagGroup>
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const body = within(canvasElement.ownerDocument.body);
+        const more = await within(canvasElement).findByRole('button', { name: '+4 more tags' });
+        const ticked = () => body.queryAllByRole('menuitemcheckbox', { checked: true }).map((row) => row.textContent);
+        more.focus();
+        await pressKey('Enter');
+        for (const subject of SUBJECTS.slice(1, 5)) {
+            await waitFor(() => expect(body.getByRole('menuitemcheckbox', { name: subject })).toHaveFocus());
+            await pressKey('ArrowDown');
+        }
+        await pressKey('Space');
+        await waitFor(() => expect(ticked()).toEqual(['Mathematics']));
+        await waitFor(() => expect(body.getByRole('menu').getAnimations({ subtree: true })).toHaveLength(0));
+        await pressAt(...centerOf(body.getByRole('menuitemcheckbox', { name: 'Geography' })));
+        await waitFor(() => expect(ticked()).toEqual(['Mathematics', 'Geography']));
+        await pressKey('Escape');
+        await waitFor(() => expect(body.queryByRole('menu')).toBeNull());
     },
 };

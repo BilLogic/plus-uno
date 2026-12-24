@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
+import { onPlainClick } from '@/lib/plainClick';
 import DropdownMenu, { ButtonItem, LinkItem } from '../../buttons/DropdownMenu';
 import IconButton from '../../buttons/IconButton';
 import './Breadcrumb.scss';
@@ -85,7 +86,7 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
                                             <LinkItem
                                                 key={i}
                                                 href={level.href}
-                                                onClick={level.onClick ? (e) => { e.preventDefault(); level.onClick(e); } : undefined}
+                                                onClick={level.onClick && onPlainClick(level.onClick)}
                                             >
                                                 {level.text}
                                             </LinkItem>
@@ -117,12 +118,7 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
                                         ref={measureRef}
                                         className="plus-breadcrumb-text"
                                         href={item.href}
-                                        onClick={(e) => {
-                                            if (item.onClick) {
-                                                e.preventDefault();
-                                                item.onClick(e);
-                                            }
-                                        }}
+                                        onClick={item.onClick && onPlainClick(item.onClick)}
                                     >
                                         {item.text}
                                     </a>
@@ -137,7 +133,7 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
 };
 
 Breadcrumb.propTypes = {
-    /** The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation with a handler. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". */
+    /** The parents, root first, as `{ text, href, onClick }`. List parents only: the current record is not a crumb, the page title names it. An item without `href` is plain text, not a link. `onClick` replaces the navigation on a plain click; a click or Enter with Cmd, Ctrl, Shift or Alt held, or a middle click, follows `href` as the browser does. Five or more items fold all but the first and last two behind a "…" menu named "Show hidden levels". */
     items: PropTypes.arrayOf(
         PropTypes.shape({
             text: PropTypes.string.isRequired,

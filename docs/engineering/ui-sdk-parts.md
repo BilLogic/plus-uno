@@ -150,5 +150,4 @@ piece adds its row.
 | Springs, the clean fade and their reduced forms | `@/lib/overlayMotion`, `@/lib/swapMotion`, `@/lib/heightMotion`, `@/lib/listMotion` | ui-sdk waits for an exit to end and draws no motion |
 | A press beside a field that leaves focus in it | `@/lib/pressKeepsFocus` | ui-sdk does this for its own parts and doesn't export it |
 | The same control in the next row, after a row goes | `@/lib/useFocusRecovery` | ui-sdk's `createFocusRecovery` says when focus was lost and asks where it goes |
-| Reviewing and undoing an agent's changes | `@/lib/agentReview` | `docs/engineering/ui-sdk.md` § What PLUS does differently |
 <!-- /ide-only -->
