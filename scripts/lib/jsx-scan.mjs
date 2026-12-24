@@ -28,7 +28,7 @@
  * is what keeps `https://` inside a string from swallowing the rest of its line.
  */
 export function blankComments(text) {
-  const blank = (m) => m.replace(/[^\n]/g, ' ');
+  const blank = (m) => m.split('\n').map((line) => ' '.repeat(line.length)).join('\n');
   return text
     .replace(/\/\*[\s\S]*?\*\//g, blank)
     .replace(/(^|\s)\/\/[^\n]*/g, (m, lead) => lead + blank(m.slice(lead.length)));

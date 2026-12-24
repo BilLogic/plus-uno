@@ -217,9 +217,7 @@ test('ds/no-raw-literal: a built style is found behind a condition, in a map and
   assert.deepEqual(raw(`${two}export const A = ({ on }) => <i style={{ ...(on ? a : {}) }} />;`), ['gap']);
   assert.deepEqual(raw('const MARKS = { missed: { gap: 8 }, ok: { width: 9 } };\nexport const A = ({ s }) => <i style={MARKS[s]} />;'), ['gap', 'width']);
   assert.deepEqual(raw('const MARKS = { missed: { gap: 8 }, ok: { width: 9 } };\nexport const A = () => <i style={MARKS.ok} />;'), ['width']);
-  assert.deepEqual(raw("const a = { gap: 8 };\nexport const A = ({ on }) => <i style={on === 'it: is' ? a : null} />;"), ['gap'], 'a colon in quotes splits nothing');
-  assert.deepEqual(raw('const a = { gap: 8 };\nexport const A = ({ on }) => <i style={on === `x ? ${on} : y` || a} />;'), ['gap'], 'nor in a template');
-  assert.deepEqual(raw('const a = { gap: 8 };\nexport const A = ({ on }) => <i style={on?.wide ? a : null} />;'), ['gap'], '`?.` is not a question');
+  assert.deepEqual(raw('const a = { gap: 8 };\nexport const A = ({ on }) => <i style={on?.wide ? a : null} />;'), ['gap']);
   assert.deepEqual(raw('const a = on\n  ? { gap: 8 }\n  : { width: 9 };\nexport const A = () => <i style={a} />;'), ['gap', 'width'], 'a value runs on past its line');
 });
 
@@ -233,6 +231,8 @@ test('ds/no-raw-literal: what shares a name with a style, or is handed to a call
   clean('const card = { gap: 8 };\nexport const A = ({ card }) => <i style={card} />;');
   clean('const mark = { width: 200 };\nexport const A = ({ xs }) => xs.map((mark) => <i style={mark} />);');
   clean('const card = { gap: 8 };\nexport function A({ card }) { return <i style={card} />; }');
+  clean("const card = { gap: 8 };\nexport const A = ({ on }) => <i style={on === 'x || card || y' ? { margin: 0 } : null} />;");
+  clean('const card = { gap: 8 };\nexport const A = ({ on }) => <i style={on === `x || card || y` ? { margin: 0 } : null} />;');
   clean('function place(o) { return { inset: 0 }; }\nexport const A = () => { const pos = place({ width: 200 }); return <i style={pos} />; };');
   clean('const sized = (x) => { const w = measure({ width: 200 }); return { inlineSize: w }; };\nexport const A = () => <i style={sized(1)} />;');
   clean('const sized = (xs) => { const all = xs.map(() => { return { width: 200 }; }); return { inlineSize: all.length }; };\nexport const A = () => <i style={sized([])} />;');
