@@ -737,7 +737,7 @@ export const TestSaveFailsTwice = {
     render: (args) => <OnboardingFlow {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const save = await canvas.findByRole('link', { name: 'Save and exit' });
+        const save = await canvas.findByRole('button', { name: 'Save and exit' });
         await userEvent.click(save);
         const first = await canvas.findByRole('alert');
         await userEvent.click(save);

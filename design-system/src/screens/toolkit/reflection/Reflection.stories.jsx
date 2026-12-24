@@ -603,6 +603,51 @@ export const StudentsView = {
     },
 };
 
+/** When everyone was absent, Students shows an EmptyState and Next leads to Wrap-up. */
+export const StudentsAllAbsent = {
+    name: 'Test: everyone absent shows an empty state',
+    tags: TEST,
+    args: {
+        initialScreen: 'students',
+        initialAnswers: {
+            'session-information': {
+                attendance: Object.fromEntries(
+                    REFLECTION_SESSION.students.map((student) => [student.id, { attendance: 'Absent', engagement: null }]),
+                ),
+            },
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'How did each student do?');
+
+        // Shows the EmptyState saying everyone was absent
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Everyone was absent' })).toBeInTheDocument();
+        await expect(canvas.getByText('No students attended this session.')).toBeInTheDocument();
+
+        // Next goes on to Wrap-up by mouse click
+        const next = canvas.getByRole('button', { name: 'Next: Wrap-up' });
+        await expect(next).toBeEnabled();
+        await userEvent.click(next);
+        await pageTitle(canvas, 'Wrap-up');
+
+        // Can go back to Students and go on by keyboard
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await pageTitle(canvas, 'How did each student do?');
+        const nextKey = canvas.getByRole('button', { name: 'Next: Wrap-up' });
+        nextKey.focus();
+        await userEvent.keyboard(' ');
+        await pageTitle(canvas, 'Wrap-up');
+
+        // Can go back to Students and go on by touch
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await pageTitle(canvas, 'How did each student do?');
+        const nextTouch = canvas.getByRole('button', { name: 'Next: Wrap-up' });
+        await userEvent.pointer([{ keys: '[TouchA]', target: nextTouch }]);
+        await pageTitle(canvas, 'Wrap-up');
+    },
+};
+
 /** Asks Tidy up to fix Iris's note, through its two named steps to the review. */
 const tidyIrisNote = async (canvas) => {
     const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));

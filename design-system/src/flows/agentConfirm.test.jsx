@@ -143,7 +143,7 @@ describe('An agent acting on the person\'s own work is free', () => {
     it('saves a draft and leaves', async () => {
         const onLeave = vi.fn();
         render(<ReflectionFlow onLeave={onLeave} />);
-        expect(screen.getByRole('button', { name: 'Save and exit' }).closest('[data-agent-confirm]')).toBeNull();
+        expect(screen.getByRole('link', { name: 'Save and exit' }).closest('[data-agent-confirm]')).toBeNull();
         const result = await press('Save and exit');
         expect(result.ok, JSON.stringify(result)).toBe(true);
         expect(onLeave).toHaveBeenCalledTimes(1);
