@@ -2,7 +2,7 @@
 
 # NotificationItem
 
-`NotificationItem` — one row for an update that arrived over time, shared by the Inbox, a Home card and a full notifications page. The whole row is a single link (`href`). When `unread` is true, the row shows the selected fill and an unread dot paired with the visually hidden word "Unread" so assistive technology announces it. When `onMarkRead` is also passed, a compact "Mark as read" `IconButton` sits as a sibling of the link over the trailing slot. It takes the dot's place on hover and keyboard focus, and all the time on a screen that can't hover. While it isn't showing it takes no press, so a press there opens the update. Anatomy (`__start`, `__body` [`__label`, `__description`], `__end`) matches `FileItem` and `SettingRow` so all three can lift onto a shared row base.
+`NotificationItem` — one row for an update that arrived over time, shared by the Inbox, a Home card and a full notifications page. The whole row is a single link (`href`). When `unread` is true, the row shows the selected fill and an unread dot paired with the visually hidden word "Unread" so assistive technology announces it. When `onMarkRead` is also passed, a compact "Mark as read" `IconButton` sits as a sibling of the link over the trailing slot. It takes the dot's place on hover and keyboard focus. A touch doesn't bring it up: a touched row keeps its dot. While it isn't showing it takes no press, so a press there opens the update. Anatomy (`__start`, `__body` [`__label`, `__description`], `__end`) matches `FileItem` and `SettingRow` so all three can lift onto a shared row base.
 
 **Import:** `import { NotificationItem } from '@/components';`
 
@@ -56,7 +56,7 @@ Don't: Person Avatar initials on an automated system reminder.
 - **Unread state announced in words.** The unread dot is `aria-hidden="true"` and paired with visually hidden `"Unread"` inside the link, so assistive technology announces unread status without relying on color or shape.
 - **No duplicate actor announcement.** `actor` sits in an `aria-hidden="true"` start slot because `title` names who acted.
 - **Keyboard-reachable Mark as read.** Keyboard focus on the row link reveals `"Mark as read"` as the next Tab stop.
-- **A press lands on what shows.** While `"Mark as read"` isn't showing it takes no press. On a device with both a mouse and a touch screen it waits for the mouse or the keyboard: until then a tap anywhere on the row opens the update, and once it shows, a tap on it marks the update as read.
+- **A press lands on what shows.** While `"Mark as read"` isn't showing it takes no press. On a touch screen it waits for the mouse or the keyboard: until then a tap anywhere on the row opens the update, and once it shows, a tap on it marks the update as read.
 
 ## Related
 
@@ -72,7 +72,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 1. **Actor (`actor` at `start`).** A `32px` (`--image-md`) `Avatar` for a person or `Tile` for the system. Hidden from the link's accessible name because `title` already says who acted.
 2. **Title (`title` at `label`).** Who and what on `--body-default` in `--ds-text`, promoted to `--type-weight-medium` while `unread` is true.
 3. **Meta (`meta` at `description`).** Context and relative time separated by a middle dot (`"Sessions · 2m"`) on `--body-sm` in `--ds-text-subtle`.
-4. **Unread indicator and action (`end`).** An `8px` (`--count-tag-dot-size`) dot in `--ds-background-brand-bold` paired with visually hidden `"Unread"`, replaced on hover and keyboard focus by a compact `"Mark as read"` `IconButton` when `onMarkRead` is provided. On a screen that can't hover, the button is there all the time and the dot never shows.
+4. **Unread indicator and action (`end`).** An `8px` (`--count-tag-dot-size`) dot in `--ds-background-brand-bold` paired with visually hidden `"Unread"`, replaced on hover and keyboard focus by a compact `"Mark as read"` `IconButton` when `onMarkRead` is provided. A touch doesn't bring the button up: the dot stays.
 
 ### States
 
@@ -81,7 +81,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | Unread | `--ds-background-selected` fill, `--type-weight-medium` title, `--ds-background-brand-bold` dot, and `Unread` announced in the link name. |
 | Read | `--ds-background-neutral-subtle` fill, regular title weight, no dot and no `Mark as read` button. |
 | Hovered | `--ds-background-selected-hovered` (unread) or `--ds-background-neutral-subtle-hovered` (read); on actionable unread rows the dot hides and `Mark as read` appears. |
-| On a screen that can't hover | On actionable unread rows `Mark as read` shows in place of the dot. A tap on it marks the update as read; a tap anywhere else on the row opens the update. |
+| Touched | The dot stays and `Mark as read` doesn't show. A tap anywhere on the row opens the update. |
 | Focused | 2px `--ds-border-focused` ring on the row link, with `Mark as read` visible and reachable on the next Tab press. |
 | Pressed | `--ds-background-selected-pressed` (unread) or `--ds-background-neutral-subtle-pressed` (read). |
 
@@ -110,7 +110,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | `meta` | node | — | Context and relative time on one line, such as `"Sessions · 2m"`. |
 | `unread` | bool | `false` | Marks the row unread with the selected fill, an unread dot and an announced `"Unread"` state. |
 | `href` | string | `'#'` | Destination URL for the notification row. |
-| `onMarkRead` | func | — | Called when the user activates the `"Mark as read"` button on an unread item. The button shows on hover and keyboard focus, and all the time on a screen that can't hover. |
+| `onMarkRead` | func | — | Called when the user activates the `"Mark as read"` button on an unread item. The button shows on mouse hover and keyboard focus; a touch doesn't bring it up. |
 | `onClick` | func | — | Click handler forwarded to the row link. |
 | `onPointerEnter` | func | — | Pointer-enter handler on the row container. |
 | `onPointerLeave` | func | — | Pointer-leave handler on the row container. |

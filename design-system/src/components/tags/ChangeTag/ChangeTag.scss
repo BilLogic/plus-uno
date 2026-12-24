@@ -84,7 +84,7 @@
  * Status tag uses for neutral, success and danger.
  */
 $change-tone: (
-    'neutral': (var(--ds-background-neutral), var(--ds-text), var(--ds-background-neutral-pressed)),
+    'neutral': (var(--ds-background-neutral), var(--ds-text), var(--ds-background-neutral-hovered)),
     'success': (var(--ds-background-success), var(--ds-text-success), var(--ds-background-success-pressed)),
     'danger': (var(--ds-background-danger), var(--ds-text-danger), var(--ds-background-danger-pressed)),
 );

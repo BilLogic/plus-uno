@@ -234,8 +234,10 @@ describe('ChoiceGrid, wider than its place', () => {
         expect(screen.getByRole(type, { name: 'Clarity Low' })).toHaveAttribute('aria-checked', 'true');
 
         // The same agent step does change an enabled grid.
+        onValueChange.mockImplementation((next) => update({ disabled: false, value: next }));
         update({ disabled: false });
         await agent.act({ steps: [step] });
         expect(onValueChange).toHaveBeenCalledOnce();
+        await waitFor(() => expect(high).toHaveAttribute('aria-checked', 'true'));
     });
 });

@@ -12,7 +12,7 @@ const irisFollowUp = followUpFor(iris, 'Needs support');
 
 export const ANATOMY = [
     { label: 'Section', selector: '[data-testid="student-questions-item"]', component: 'Accordion', description: 'One item per student; open or closed', side: 'top', at: 'start', holds: true },
-    { label: 'Student avatar', selector: '[data-testid="student-questions-item"] .plus-avatar', component: 'Avatar', description: "Initials on the student's tint, 32", side: 'start', at: 'middle' },
+    { label: 'Student avatar', selector: '[data-testid="student-questions-item"] .plus-avatar', component: 'Avatar', description: "Initials, in the color every person has, 32", side: 'start', at: 'middle' },
     { label: 'Name and status line', selector: '[data-testid="student-questions-header"]', component: 'Heading and Page-specific', description: 'Name as Heading (h4); Page-specific status line in small subtle text: goals when open, "3 questions" or the summary when closed', side: 'top', at: 'middle' },
     { label: 'Chevron', selector: '[data-testid="student-questions-item"] .plus-accordion-chevron', component: 'Icon', description: 'Points up when open, down when closed', side: 'end', at: 'middle' },
     { label: 'Session record', selector: '[data-testid="student-questions-item"] .plus-facts', component: 'Page-specific', description: 'Tinted read-only block showing Attendance and Engagement as label and value', side: 'start', at: 'middle' },
@@ -25,6 +25,8 @@ export const ANATOMY = [
 
 export const RULES = [
     'One section is open at a time. Finishing one opens the next. (Bill 16 Nov)',
+    'More than one concern can apply, so picking one leaves the section open. An agent that answers while the tutor is typing leaves it open too.',
+    'What happened is hidden while the answer is No, comes back with the concern, and is not sent while it is hidden. A follow-up answer does the same with its question.',
     'Single-select questions use soft RadioGroup rows. (Bill 19 Nov)',
     'The "session did not happen" report never appears in a student section. (Bill 16 Nov)',
 ];

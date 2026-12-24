@@ -22,7 +22,7 @@ As a tutor, I want to call off a session under 12 hours before it starts so that
    - **State:** `CallOffLate`
    - **Parts:** Call-off modal
 
-3. While waiting, the row reads "Pending · Sam R."; once Sam R. records the decision, the row reads "Called off · Excused" (or "Called off · Unexcused") with when it was recorded in its tooltip and no More actions menu left.
+3. While waiting, the row reads "Pending · Sam R."; once Sam R. records the decision, the row reads "Called off · Excused" (or "Called off · Unexcused") with when it was recorded in its tooltip and no More actions menu left. A decision recorded just after the tutor withdraws shows too.
    - **Screen:** Toolkit/Sessions/Overview
    - **State:** `CallOffExcused`
    - **Parts:** Sessions table

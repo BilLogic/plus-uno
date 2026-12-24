@@ -11,7 +11,7 @@ The Past week section of Reflections: three charts drawn from the tutor's own su
 ## Built from
 
 - **Containers:** `Card`, `Section`
-- **Components:** `BarChart`, `LineChart`, `StackedBarChart`
+- **Components:** `DotRows`, `LineChart`, `StackedBarChart`
 - **Patterns:** none
 
 ## Where used

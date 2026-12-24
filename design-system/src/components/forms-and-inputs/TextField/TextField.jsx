@@ -10,7 +10,7 @@ import {
 import Button from '../../buttons/Button/Button';
 import { IconButton } from '../../buttons/IconButton/IconButton';
 import useFieldId from '../useFieldId';
-import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit } from '@/lib/field';
+import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useInlineEdit, useMissing } from '@/lib/field';
 import renderFieldElem from '../_internal/fieldSlots';
 
 export const TEXT_FIELD_APPEARANCES = ['standard', 'subtle'];
@@ -53,7 +53,7 @@ const TextField = ({
     info,
     caption,
     placeholder,
-    value,
+    value: valueProp,
     defaultValue,
     inputRef,
     spacing = 'default',
@@ -86,6 +86,8 @@ const TextField = ({
 
     /** One id for the label and the input — see `useFieldId`. */
     const fieldId = useFieldId(id);
+    // `null` is an empty value, as it is in every field. React would let go of the field and leave the old text in it.
+    const value = valueProp === null ? '' : valueProp;
     const isNumber = type === 'number';
     const isPassword = type === 'password';
     const isSubtle = appearance === 'subtle';
@@ -104,8 +106,7 @@ const TextField = ({
         ? String(currentValue).length
         : typedLength;
 
-    // A required field left empty on submit: the browser blocks the form and the field draws itself invalid.
-    const [missing, setMissing] = useState(false);
+    const { missing, handlers: missingHandlers } = useMissing({ required, onChange });
     const failed = edit.enabled && edit.error;
     let tone = 'help';
     let message = caption;
@@ -131,19 +132,17 @@ const TextField = ({
     });
 
     const handleValueChange = (next, details) => {
-        setMissing(false);
+        missingHandlers.onValueChange(details);
         if (edit.enabled) edit.setDraft(next);
         else if (value === undefined) setTypedLength(next.length);
         onValueChange?.(next, details);
     };
 
     const handleNumberValueChange = (next, details) => {
-        setMissing(false);
+        missingHandlers.onValueChange(details);
         if (value === undefined) setTypedLength(String(next ?? '').length);
         onValueChange?.(next, details);
-        if (onChange) {
-            onChange({ target: { name, value: next === null ? '' : String(next), type: 'number' } });
-        }
+        missingHandlers.onChange?.({ target: { name, value: next === null ? '' : String(next), type: 'number' } });
     };
 
     const handleFocus = (event) => {
@@ -186,7 +185,7 @@ const TextField = ({
          * caller's, so letting the spread win would drop ours. */
         'aria-describedby': describedBy,
         onInvalid: (event) => {
-            if (required) setMissing(true);
+            missingHandlers.onInvalid();
             props.onInvalid?.(event);
         },
         ...toneProps(tone).control,
@@ -297,7 +296,7 @@ const TextField = ({
                     onValueChange={handleValueChange}
                 >
                     {renderFieldBox(
-                        <PasswordInputControl {...sharedControlProps} onChange={onChange} />,
+                        <PasswordInputControl {...sharedControlProps} onChange={missingHandlers.onChange} />,
                         <>{after}{toggle}</>,
                     )}
                 </SdkPasswordInput>
@@ -315,7 +314,7 @@ const TextField = ({
                 required={required}
                 {...valueProps}
                 onValueChange={handleValueChange}
-                onChange={onChange}
+                onChange={missingHandlers.onChange}
                 {...sharedControlProps}
             />,
         );

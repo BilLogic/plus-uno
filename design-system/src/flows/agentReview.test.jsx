@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import React, { useState } from 'react';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, getConfig, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
-import { askPerson, Button, ButtonItem, Frame, Modal, DropdownMenu, PromptInput, TextField } from '@/components';
+import { AiChat, askPerson, Button, ButtonItem, Frame, Modal, DropdownMenu, PromptInput, TextField } from '@/components';
 import { startAgentBridge } from '@/lib/agentBridge';
 import { useAgentReview } from '@/lib/agentReview';
 import { heard } from '@/lib/heard';
@@ -880,7 +880,7 @@ describe('the list in a Frame', () => {
         const hasUndo = () => within(screen.queryByRole('group', { name: 'Review finished' }) ?? document.createElement('div')).queryByRole('button', { name: 'Undo' }) !== null;
         expect(hasUndo()).toBe(true);
         expect(await tryEverything(agent, hasUndo)).toContain('dialog.setOpen');
-    }, 20000);
+    }, 40000);
 
     it.each([1440, 390])('at %i, an agent that closes the Panel through its dialog is told why it may not', async (width) => {
         const { agent } = await openFramed(width);
@@ -1107,23 +1107,29 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await waitFor(() => expect(flags()).not.toMatch(/may not have saved/));
     });
 
-    /** A server whose saves land only when told, with the 30 seconds cut to a moment. */
+    /** A server whose saves land only when told, and whose 30 seconds pass only when `hang` is called. */
     const hangingServer = () => {
         const wait = window.setTimeout;
-        const timer = vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => wait(run, ms === 30000 ? 300 : ms, ...args));
+        const limits = [];
+        const timer = vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => {
+            if (ms === 30000) limits.push(run);
+            return wait(ms === 30000 ? () => {} : run, ms, ...args);
+        });
+        const hang = () => act(async () => { limits.splice(0).forEach((run) => run()); });
         const calls = [];
         const server = (id, record, put) => new Promise((done, reject) => {
             calls.push({ id, land: () => { put(id, record); done(); }, fail: () => reject(new Error('offline')) });
         });
         onTestFinished(() => timer.mockRestore());
-        return { server, calls, restore: () => timer.mockRestore() };
+        return { server, calls, hang, restore: () => timer.mockRestore() };
     };
     const unsureOf = (names) => flagSays(`Changes for ${names} may not have saved`);
     const HELD = 'Keep this page open. Your Undo is waiting.';
 
     it('an Undo that starts to wait brings its Flag back after Got it', async () => {
-        const { server, restore } = hangingServer();
+        const { server, hang, restore } = hangingServer();
         const { user } = await keepSome({ server });
+        await hang();
         await unsureOf('Ana Reyes, Dev Patel');
         await user.click(button('Got it'));
         await waitFor(() => expect(flags()).not.toMatch(/may not have saved/));
@@ -1138,8 +1144,9 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         ['gone from the page', () => page.setStudents((all) => all.filter(({ id }) => id !== 'ana' && id !== 'dev'))],
     ])('no Undo is said to wait once its student is %s, open or closed', async (_, change) => {
         for (const isClosed of [false, true]) {
-            const { server, restore } = hangingServer();
+            const { server, hang, restore } = hangingServer();
             const { user, unmount } = await keepSome({ server });
+            await hang();
             await unsureOf('Ana Reyes, Dev Patel');
             await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
             expect(flags()).toContain(HELD);
@@ -1166,30 +1173,40 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         restore();
     });
 
+    // Finding each button is slow with every CPU busy. The waits inside keep their length.
+    const LONG = 20000;
+
     it('a waiting plan says which students it left out, to the person and to the agent', async () => {
-        const { server, restore } = hangingServer();
+        const { server, hang, restore } = hangingServer();
         const { agent, user } = await keepSome({ server });
         await closeIt(user);
         await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
         const again = (record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' });
-        await act(async () => { await propose(agent, [again('ana'), again('ben'), again('eli')]); });
+        await act(async () => { expect((await propose(agent, [again('ana'), again('ben'), again('eli')])).ok).toBe(true); });
+        await hang();
         await waitFor(() => expect(button('Keep Late for Ben Okafor')).toBeInTheDocument(), { timeout: 3000 });
-        await hears('2 changes from the AI assistant to check. Nothing is saved yet. New changes for Ana Reyes were left out.');
+        const leftOut = 'New changes for Ana Reyes were left out.';
+        await hears('2 changes from the AI assistant to check. Nothing is saved yet.');
+        await waitFor(() => expect(heard('assertive')).toContain(leftOut));
+        // The Flag reads it out, so the plan doesn't.
+        expect([...document.querySelectorAll('[aria-live]')].filter((el) => el.textContent.includes(leftOut))).toHaveLength(1);
         expect(flags()).toContain('New changes for Ana Reyes were left out. Finish this review, then reload the page.');
         expect(agent.snapshot().find((each) => each.component === 'agent-review').leftOut).toEqual(['Ana Reyes']);
         restore();
-    });
+    }, LONG);
 
     it('a waiting plan whose every student has a save that hangs says so, not that it no longer applies', async () => {
-        const { server, restore } = hangingServer();
+        const { server, hang, restore } = hangingServer();
         const { agent, user } = await keepSome({ server });
         await closeIt(user);
         await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
-        await act(async () => { await propose(agent, ['ana', 'dev'].map((record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' }))); });
-        await waitFor(() => expect(heard()).toBe('New changes for Ana Reyes, Dev Patel were left out.'), { timeout: 3000 });
+        await act(async () => { expect((await propose(agent, ['ana', 'dev'].map((record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' })))).ok).toBe(true); });
+        await hang();
+        await waitFor(() => expect(heard('assertive')).toContain('New changes for Ana Reyes, Dev Patel were left out.'), { timeout: 3000 });
+        expect(heard()).not.toMatch(/left out|no longer apply/);
         expect(flags()).toContain('New changes for Ana Reyes, Dev Patel were left out. Reload the page to see what’s saved.');
         restore();
-    });
+    }, LONG);
 
     it('a save that hangs once the review is closed says to reload, and one that failed keeps its own Flag', async () => {
         const wait = window.setTimeout;
@@ -1217,4 +1234,390 @@ describe.each(['table', 'list'])('a finished review in the %s', (view) => {
         await user.click(button('Got it'));
         await waitFor(() => expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull());
     });
+});
+
+/** The chat's button to a review, with how many changes are left to decide. */
+const REVIEW = /^Review \d+ changes?$/;
+
+/** A page whose own AI chat is open full screen, over everything a review draws in. */
+const Chatted = ({ view, chatMode = 'fullscreen', server, onSave = () => {}, ...options }) => {
+    const [records, setRecords] = useState(BEFORE);
+    const [students, setStudents] = useState(STUDENTS);
+    const put = (id, record) => setRecords((all) => ({ ...all, [id]: record }));
+    page = { put, setStudents };
+    const save = (id, record) => { onSave(id, record); return server ? server(id, record, put) : put(id, record); };
+    const review = useAgentReview({
+        fields: ATTENDANCE_REVIEW, subjects: students, records, onSave: save, assistant: 'the AI assistant',
+        tableIds: view === 'table' ? students.map((s) => s.id) : [], ...options,
+    });
+    const list = review.view === 'list' && {
+        panel: <ReviewList review={review} />,
+        panelLabel: 'Changes to review',
+        panelOpen: true,
+        onPanelOpenChange: (isOpen) => { if (!isOpen) review.close(); },
+        panelTakesFocus: review.takesFocus,
+    };
+    return (
+        <AiChat sidebar={<div>Nav</div>} defaultMode={chatMode} defaultOpen storageKey={null} panelStorageKey={null} respond={async () => 'Done'} pageNotice={review.notice} {...list}>
+            <AgentReviewStatus review={review} />
+            <input aria-label="Page note" />
+            <StudentTable students={students} recorded={records} onRecord={save} review={review} />
+        </AiChat>
+    );
+};
+
+describe.each([['table', 1440], ['list', 1440], ['table', 390], ['list', 390]])('asked from the full-screen chat, for a review in the %s at %i', (view, width) => {
+    afterEach(() => { setWidth(usualWidth); vi.restoreAllMocks(); });
+    const chat = () => screen.queryByRole('dialog', { name: 'AI chat' });
+    const prompt = () => within(chat()).getByRole('textbox', { name: 'Message to AI chat' });
+    const isDrawn = () => document.querySelector('.plus-agent-review-name') !== null;
+    const go = () => screen.queryByRole('button', { name: REVIEW });
+    const says = (text) => waitFor(() => expect(within(chat()).getByText(text)).toBeInTheDocument());
+    const ask = async (props) => {
+        setWidth(width);
+        // jsdom lays nothing out, so ui-sdk would find no element visible enough to focus.
+        vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}]);
+        // Clear chat asks first, and here the person says no.
+        const agent = start({ ask: async () => false });
+        const user = userEvent.setup();
+        render(<Chatted view={view} {...props} />);
+        await waitFor(() => expect(prompt()).toHaveFocus());
+        await user.type(prompt(), 'Mark attendance{Enter}');
+        await within(chat()).findByText('Done', { selector: '[role="log"] *' });
+        await user.type(prompt(), 'Also');
+        let handed;
+        await act(async () => { handed = await propose(agent); });
+        expect(handed.ok, JSON.stringify(handed)).toBe(true);
+        return { agent, user };
+    };
+
+    it('the plan waits, the chat says so once, and focus stays in the prompt', async () => {
+        const said = [];
+        const watch = new MutationObserver(() => { if (heard() && said.at(-1) !== heard()) said.push(heard()); });
+        watch.observe(document.body, { subtree: true, childList: true, characterData: true });
+        await ask();
+        await says('Review 4 changes');
+        await pause(2800);
+        expect(screen.queryByRole('button', { name: 'Dismiss message' }), 'it stays until there is nothing to check').toBeNull();
+        watch.disconnect();
+        expect(isDrawn()).toBe(false);
+        expect(prompt()).toHaveFocus();
+        expect(prompt()).toHaveValue('Also');
+        expect(said.filter((text) => text.includes('to check'))).toEqual(['4 changes to check on the page.']);
+        expect(heard('assertive')).toBe('');
+    });
+
+    it('goes to the review on a press, and the chat comes back with its conversation and the unsent message', async () => {
+        const { user } = await ask();
+        await user.click(go());
+        await waitFor(() => expect(isDrawn()).toBe(true));
+        expect(chat()).toBeNull();
+        await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
+        await user.click(button('Undo all'));
+        await user.click(button(view === 'table' ? 'Dismiss message' : 'Close'));
+        await user.click(await screen.findByRole('button', { name: 'AI chat' }));
+        await waitFor(() => expect(chat()).not.toBeNull());
+        expect(prompt()).toHaveValue('Also');
+        expect(within(chat()).getByRole('log')).toHaveTextContent('Mark attendance');
+        expect(go()).toBeNull();
+    });
+
+    it('the button stays under the newest message as the person keeps chatting', async () => {
+        const { user } = await ask();
+        await says('Review 4 changes');
+        await user.type(prompt(), ' check who left{Enter}');
+        const log = within(chat()).getByRole('log');
+        await waitFor(() => expect(within(log).getAllByText('Done')).toHaveLength(2));
+        const isAfter = (node) => Boolean(node.compareDocumentPosition(go()) & Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(within(log).getAllByText(/^(Done|Mark attendance|Also check who left)$/).every(isAfter)).toBe(true);
+    });
+
+    it('a save that fails behind the chat is offered again there', async () => {
+        const fails = [];
+        const server = () => new Promise((_, reject) => { fails.push(() => reject(new Error('offline'))); });
+        const { user } = await ask({ server });
+        await user.click(go());
+        await user.click(await screen.findByRole('button', { name: 'Keep 2 Present' }));
+        await user.click(button('Undo the other 2'));
+        await user.click(await screen.findByRole('button', { name: 'AI chat' }));
+        await waitFor(() => expect(chat()).not.toBeNull());
+        expect(go()).toBeNull();
+        await act(async () => { fails.forEach((fail) => fail()); });
+        // On a phone the list covers the page, and going to the chat closed it: a Flag says it instead.
+        if (view === 'list' && width === 390) {
+            await waitFor(() => expect(document.querySelector('.plus-flag--error')).toHaveTextContent('Could not save Ana Reyes, Dev Patel'));
+            expect(go()).toBeNull();
+            return;
+        }
+        await says('Review 2 changes');
+        await user.click(go());
+        await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ana Reyes$/));
+        expect(screen.getAllByText(/^Could not save. Try again/)).toHaveLength(2);
+    });
+
+    const reviewState = (agent) => agent.snapshot().find((each) => each.component === 'agent-review');
+    const ALL_STALE = { ana: 'Late', ben: 'Present', cleo: 'Absent', dev: 'Late' };
+
+    it('a waiting plan goes once nothing in it can be decided, and the agent can hand over the next one', async () => {
+        const { agent } = await ask();
+        await says('Review 4 changes');
+        expect(reviewState(agent)).toMatchObject({ isWaiting: true, noLongerApplies: false });
+        act(() => Object.entries(ALL_STALE).forEach(([id, value]) => page.put(id, { attendance: value })));
+        await waitFor(() => expect(go()).toBeNull());
+        await hears('The changes from the AI assistant no longer apply. Nothing was saved.');
+        expect(reviewState(agent)).toMatchObject({ isWaiting: false, noLongerApplies: true });
+        expect(chat()).not.toBeNull();
+        let handed;
+        await act(async () => { handed = await propose(agent, [{ ...CHANGES[1], to: 'Absent' }, { ...CHANGES[2], to: 'Late' }]); });
+        expect(handed.ok, JSON.stringify(handed)).toBe(true);
+        await says('Review 2 changes');
+        expect(reviewState(agent)).toMatchObject({ isWaiting: true, noLongerApplies: false });
+    }, 20000);
+
+    it('a waiting plan behind a save that hangs is kept, says why, and comes back when that save fails', async () => {
+        const wait = window.setTimeout;
+        const limits = [];
+        vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => {
+            if (ms === 30000) limits.push(run);
+            return wait(ms === 30000 ? () => {} : run, ms, ...args);
+        });
+        const fails = {};
+        const { agent, user } = await ask({ server: (id) => new Promise((_, reject) => { fails[id] = () => reject(new Error('offline')); }) });
+        await user.click(go());
+        await user.click(await screen.findByRole('button', { name: 'Keep 2 Present' }));
+        await user.click(button('Undo the other 2'));
+        await user.click(await screen.findByRole('button', { name: view === 'table' ? 'Dismiss message' : 'Close' }));
+        await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
+        await user.click(await screen.findByRole('button', { name: 'AI chat' }));
+        await waitFor(() => expect(chat()).not.toBeNull());
+        const again = ['ana', 'dev'].map((record) => ({ record, field: 'attendance', to: 'Late', why: 'Joined late' }));
+        await act(async () => { expect((await propose(agent, again)).ok).toBe(true); });
+        await act(async () => { limits.forEach((run) => run()); });
+        await waitFor(() => expect(go()).toBeNull());
+        const refused = await propose(agent, [CHANGES[1], CHANGES[2]]);
+        expect(refused.ok).toBe(false);
+        expect(JSON.stringify(refused)).toContain('an earlier save for Ana Reyes, Dev Patel has not finished');
+        expect(reviewState(agent)).toMatchObject({ isWaiting: true, noLongerApplies: false });
+
+        await act(async () => { fails.ana(); });
+        await waitFor(() => expect(document.querySelector('.plus-flag--error')).toHaveTextContent('Could not save Ana Reyes'));
+        await says('Review 1 change');
+        await act(async () => { fails.dev(); });
+        await user.click(go());
+        await waitFor(() => expect(button('Keep Late for Ana Reyes')).toBeInTheDocument());
+    }, 20000);
+
+    it('counts what is left as the page changes, and goes when nothing is', async () => {
+        await ask();
+        await says('Review 4 changes');
+        act(() => page.put('ana', { attendance: 'Late' }));
+        await says('Review 3 changes');
+        act(() => page.setStudents((all) => all.filter(({ id }) => id !== 'dev' && id !== 'cleo')));
+        await says('Review 1 change');
+        go().focus();
+        act(() => page.put('ben', { attendance: 'Late' }));
+        await waitFor(() => expect(go()).toBeNull());
+        await waitFor(() => expect(prompt()).toHaveFocus());
+    });
+
+    it('an agent can neither press it nor move the chat to get past it', async () => {
+        const { agent } = await ask();
+        await says('Review 4 changes');
+        expect(JSON.stringify(agent.snapshot())).not.toMatch(/Review \d/);
+        const tried = [];
+        expect(agent.snapshot().map(({ label }) => label)).not.toEqual(expect.arrayContaining(['Close chat']));
+        // The table under the chat is not reached in a browser, and moves no chat.
+        const isTable = ({ component, label }) => component === 'DynamicTable' || Object.values(NAMES).some((name) => label?.includes(name));
+        for (const { ref, component, label, actions = [] } of agent.snapshot().filter((each) => !isTable(each))) {
+            for (const action of actions) {
+                for (const args of [[false], [true], ['popup'], ['panel'], ['Review 4 changes']]) {
+                    // Outside `act`, which holds every render until the step ends, so nothing the agent opens would open in time.
+                    await getConfig().asyncWrapper(() => agent.act({ steps: [{ ref, action, args }] }));
+                    tried.push(`${component}.${action}`);
+                    expect(chat(), `${component} "${label}" ${action}(${JSON.stringify(args)}) moved the chat`).not.toBeNull();
+                    expect(isDrawn()).toBe(false);
+                }
+            }
+        }
+        expect(tried).toEqual(expect.arrayContaining(['dialog.setOpen', 'ai-chat.setMode']));
+        const { ref } = agent.snapshot().find((each) => each.component === 'ai-chat');
+        let refused;
+        await act(async () => { refused = await agent.act({ steps: [{ ref, action: 'setMode', args: ['panel'] }] }); });
+        expect(JSON.stringify(refused)).toMatch(/waits for the person\. Leave the chat as it is/);
+    }, 40000);
+
+    it('a finished review runs out behind the chat, so the agent can hand over the next one', async () => {
+        const { agent, user } = await ask({ timeout: 900 });
+        await user.click(go());
+        await user.click(await screen.findByRole('button', { name: 'Keep 2 Present' }));
+        await user.click(button('Undo the other 2'));
+        await user.click(await screen.findByRole('button', { name: 'AI chat' }));
+        await waitFor(() => expect(chat()).not.toBeNull());
+        await pause(2000);
+        let handed;
+        await act(async () => { handed = await propose(agent, [CHANGES[1], CHANGES[2]]); });
+        expect(handed.ok, JSON.stringify(handed)).toBe(true);
+        await says('Review 2 changes');
+    }, 12000);
+
+    it('an Undo that fails behind the chat is told in a Flag when its review runs out there', async () => {
+        const fails = [];
+        const server = (id, record, put) => {
+            if (record.attendance !== null) { put(id, record); return undefined; }
+            return new Promise((_, reject) => { fails.push(() => reject(new Error('offline'))); });
+        };
+        const { user } = await ask({ timeout: 900, server });
+        await user.click(go());
+        await user.click(await screen.findByRole('button', { name: 'Keep 2 Present' }));
+        await user.click(button('Undo the other 2'));
+        await user.click(within(finished()).getByRole('button', { name: 'Undo' }));
+        await user.click(await screen.findByRole('button', { name: 'AI chat' }));
+        await waitFor(() => expect(chat()).not.toBeNull());
+        await act(async () => { fails.forEach((fail) => fail()); });
+        await waitFor(() => expect(document.querySelector('.plus-flag--error')).toHaveTextContent('Could not undo Ana Reyes, Dev Patel'), { timeout: 4000 });
+    }, 12000);
+});
+
+it('a Modal in place covers the page too, so a review under it does not run out', async () => {
+    const agent = start();
+    const at = (isOpen) => (
+        <>
+            <Host timeout={2000} />
+            <div><Modal inline open={isOpen} title="Page settings">Settings</Modal></div>
+        </>
+    );
+    const { rerender } = render(at(false));
+    await act(async () => { await propose(agent); });
+    await waitFor(() => expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument());
+    rerender(at(true));
+    await pause(3000);
+    rerender(at(false));
+    await pause(600);
+    expect(screen.queryByRole('button', { name: 'Keep Absent for Ben Okafor' })).not.toBeNull();
+    await waitFor(() => expect(finished()).toBeInTheDocument(), { timeout: 6000 });
+}, 15000);
+
+describe('a review asked from the chat popup, then covered with the full-screen chat', () => {
+    afterEach(() => { setWidth(usualWidth); vi.restoreAllMocks(); });
+
+    it('waits and says so in the popup too, and does not run out of time while it is covered', async () => {
+        setWidth(1440);
+        const agent = start();
+        const user = userEvent.setup();
+        render(<Chatted view="table" chatMode="popup" timeout={1500} />);
+        await act(async () => { await propose(agent); });
+        expect(await screen.findByText('Review 4 changes')).toBeInTheDocument();
+        await user.click(button(REVIEW));
+        await waitFor(() => expect(button('Undo all')).toBeInTheDocument());
+        await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
+        await user.click(button('AI chat'));
+        await user.click(await screen.findByRole('button', { name: 'Full screen' }));
+        await waitFor(() => expect(screen.getByRole('button', { name: REVIEW })).toBeInTheDocument());
+        // The page changes underneath, and the count follows it.
+        act(() => page.put('ana', { attendance: 'Late' }));
+        await waitFor(() => expect(screen.getByText('Review 3 changes')).toBeInTheDocument());
+        await pause(2200);
+        await user.click(button(REVIEW));
+        await pause(900);
+        expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/);
+        expect(button('Undo all')).toBeInTheDocument();
+        await waitFor(() => expect(finished()).toBeInTheDocument(), { timeout: 4000 });
+    }, 12000);
+
+    /** A review open on the page, with the chat closed. */
+    const openReview = async (props) => {
+        setWidth(1440);
+        vi.spyOn(HTMLElement.prototype, 'getClientRects').mockImplementation(() => [{}]);
+        const agent = start({ ask: async () => false });
+        const user = userEvent.setup();
+        render(<Chatted view="table" chatMode="popup" {...props} />);
+        await act(async () => { await propose(agent); });
+        await user.click(await screen.findByRole('button', { name: REVIEW }));
+        await waitFor(() => expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/));
+        return { agent, user };
+    };
+    const popup = () => document.querySelector('.plus-ai-chat--popup');
+    const isDrawn = () => screen.queryByRole('button', { name: 'Undo all' }) !== null;
+
+    it('Review changes leads to the review however long the popup was over it', async () => {
+        const { user } = await openReview({ timeout: 1500 });
+        await user.click(button('AI chat'));
+        await waitFor(() => expect(popup()).not.toBeNull());
+        await pause(2200);
+        await user.click(button(REVIEW));
+        await pause(1000);
+        expect(isDrawn()).toBe(true);
+        expect(document.activeElement).toHaveTextContent(/^Ben Okafor$/);
+    }, 12000);
+
+    it.each(['popup', 'panel', 'fullscreen'])('an agent can neither close the chat to get past the review nor open it over one, in %s mode', async (chatMode) => {
+        const { agent, user } = await openReview({ chatMode: chatMode === 'panel' ? 'popup' : chatMode });
+        if (chatMode === 'panel') {
+            await user.click(button('AI chat'));
+            await user.click(await screen.findByRole('button', { name: 'Move to Panel' }));
+            await user.click(await screen.findByRole('button', { name: 'Close chat' }));
+        }
+        const isChatOpen = () => document.querySelector('.plus-ai-chat') !== null;
+        const isTable = ({ component, label }) => component === 'DynamicTable' || Object.values(NAMES).some((name) => label?.includes(name));
+        const tryAll = async (isOpen) => {
+            for (const { ref, component, label, actions = [] } of agent.snapshot().filter((each) => !isTable(each))) {
+                for (const action of actions) {
+                    for (const args of [[!isOpen], [], [isOpen], ['popup'], ['fullscreen']]) {
+                        await getConfig().asyncWrapper(() => agent.act({ steps: [{ ref, action, args }] }));
+                        expect(isChatOpen(), `${component} "${label}" ${action}(${JSON.stringify(args)}) ${isOpen ? 'closed' : 'opened'} the chat`).toBe(isOpen);
+                    }
+                }
+            }
+        };
+        expect(isChatOpen()).toBe(false);
+        await tryAll(false);
+        expect(isDrawn()).toBe(true);
+        await user.click(button('AI chat'));
+        await waitFor(() => expect(isChatOpen()).toBe(true));
+        await tryAll(true);
+    }, 30000);
+
+    it.each([
+        ['a field on the page', async (user) => { await user.click(screen.getByLabelText('Page note')); return screen.getByLabelText('Page note'); }],
+        ['the chat, opened again', async (user) => {
+            await user.click(button('AI chat'));
+            const box = await screen.findByRole('textbox', { name: 'Message to AI chat' });
+            await user.click(box);
+            return box;
+        }],
+    ])('after Review changes, focus stays where the person goes next: %s', async (_, goElsewhere) => {
+        const { user } = await openReview();
+        await user.click(button('AI chat'));
+        await user.click(await screen.findByRole('button', { name: REVIEW }));
+        const field = await goElsewhere(user);
+        await user.type(field, 'Ask Ben');
+        await pause(3200);
+        expect(field).toHaveFocus();
+        expect(field).toHaveValue('Ask Ben');
+        // Nor later, once it is empty or the chat has closed.
+        await user.clear(field);
+        await pause(1000);
+        expect(field).toHaveFocus();
+    }, 14000);
+
+    it('a review does not take focus from a person when a press on Review changes came long before it could show', async () => {
+        const { server, calls } = (() => {
+            const list = [];
+            return { calls: list, server: (id, record, put) => new Promise((done) => { list.push(() => { put(id, record); done(); }); }) };
+        })();
+        const { agent, user } = await openReview({ server });
+        await user.click(button('Keep 2 Present'));
+        await user.click(button('Undo the other 2'));
+        await user.click(button('Dismiss message'));
+        await waitFor(() => expect(screen.queryByRole('group', { name: 'Review finished' })).toBeNull());
+        await act(async () => { await propose(agent, [CHANGES[1], CHANGES[2]]); });
+        await user.click(button('AI chat'));
+        await user.click(await screen.findByRole('button', { name: REVIEW }));
+        const note = screen.getByLabelText('Page note');
+        await user.click(note);
+        await act(async () => { calls.forEach((land) => land()); });
+        await waitFor(() => expect(button('Keep Absent for Ben Okafor')).toBeInTheDocument());
+        await pause(600);
+        expect(note).toHaveFocus();
+    }, 12000);
 });

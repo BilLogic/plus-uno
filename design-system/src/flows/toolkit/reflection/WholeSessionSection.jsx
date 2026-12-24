@@ -12,6 +12,8 @@ import {
     Tile,
 } from '@/components';
 
+import { isPersonBusy } from '@/lib/personBusy.js';
+
 import {
     BETTER_OPTIONS,
     CONCERN_OPTIONS,
@@ -110,9 +112,11 @@ const WholeSessionSection = ({
 
     const change = (patch) => onAnswersChange?.({ ...a, ...patch });
 
-    const pickInSession = (patch) => {
+    // A pick that takes no other, a star or No, finishes the section. "Select all that apply" may have more to come, so it stays open.
+    const pickLast = (patch, details) => {
         const next = { ...a, ...patch };
         onAnswersChange?.(next);
+        if (details?.source === 'agent' && isPersonBusy({ removes: () => true })) return;
         if (sessionLeft(a) > 0 && sessionLeft(next) === 0) onFinish?.();
     };
 
@@ -145,7 +149,7 @@ const WholeSessionSection = ({
             orientation="inline"
             options={options(WORKED_OPTIONS, otherField(a.workedOther, 'workedOther'))}
             value={a.worked}
-            onValueChange={(worked) => pickInSession({ worked })}
+            onValueChange={(worked) => change({ worked })}
             error={followUpMissing && a.rating !== 3 && !a.worked.length ? MISSING_ANY : undefined}
         />
     );
@@ -159,17 +163,19 @@ const WholeSessionSection = ({
             orientation="inline"
             options={options(BETTER_OPTIONS, otherField(a.betterOther, 'betterOther'))}
             value={a.better}
-            onValueChange={(better) => pickInSession({ better })}
+            onValueChange={(better) => change({ better })}
             error={followUpMissing && !a.better.length ? MISSING_ANY : undefined}
         />
     );
 
     const followUps = [asksWorked(a.rating) ? workedQuestion : null, asksBetter(a.rating) ? betterQuestion : null].filter(Boolean);
 
-    const pickConcern = (next) => {
+    const pickConcern = (next, details) => {
         const added = next.find((choice) => !a.concern.choices.includes(choice));
         const choices = added === 'No' ? ['No'] : next.filter((choice) => choice !== 'No' || !added);
-        pickInSession({ concern: { ...a.concern, choices } });
+        const patch = { concern: { ...a.concern, choices } };
+        if (choices.includes('No')) pickLast(patch, details);
+        else change(patch);
     };
 
     let sessionSummary = summaryProp;
@@ -199,7 +205,7 @@ const WholeSessionSection = ({
                     <Rating
                         data-testid="whole-session-rating"
                         value={a.rating}
-                        onValueChange={(rating) => pickInSession({ rating: rating ?? 0 })}
+                        onValueChange={(rating, details) => pickLast({ rating: rating ?? 0 }, details)}
                         showCommentsLabel={a.rating > 0}
                         commentsLabel={RATING_WORDS[a.rating] ?? ''}
                     />

@@ -2,7 +2,7 @@
 
 # Reflection due card
 
-The card at the top of Reflections: how many reflections are owed, the oldest date, the on-time meter and one primary action.
+The card at the top of Reflections: how many reflections are owed, the next one to write and the oldest, the on-time meter and one primary action.
 
 - **Screen:** Reflections/Overview
 - **Story file:** `design-system/src/screens/toolkit/reflections/ReflectionDueCard.stories.jsx`
@@ -11,7 +11,7 @@ The card at the top of Reflections: how many reflections are owed, the oldest da
 ## Built from
 
 - **Containers:** `Card`
-- **Components:** `Button`
+- **Components:** `Button`, `ProgressBar`
 - **Patterns:** none
 
 ## Where used
@@ -20,4 +20,4 @@ Reflections
 
 ## States
 
-Owed, CaughtUp
+Owed, CaughtUp, OneToWrite, NextIsOverdue

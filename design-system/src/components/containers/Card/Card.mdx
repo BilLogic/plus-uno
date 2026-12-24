@@ -276,9 +276,9 @@ In a row, place the most cards that keep each card at its minimum width. Each ro
 ## Parts
 
 1. **Image** (optional). A slot above everything else, or beside the content in a side layout. It runs edge to edge, outside the pad, and the card radius clips its corners. On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width, rounded to a multiple of 4, and the picture crops to cover; beside the content it fills the full height at one third or one half of the width and crops to cover.
-2. **Header.** The title, an optional description and an optional actions slot. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.
+2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the first line of a title that wraps. With a description, or an element in the title such as an Avatar beside the name, they center on the whole heading. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.
 3. **Body.** A slot for text, a list or media.
-4. **Footer** (optional). A start-aligned slot for the card's actions: one link, or a compact pair with no Primary.
+4. **Footer** (optional). A start-aligned slot for the card's actions: one link, whose words start on the text's edge, or a compact pair with no Primary.
 
 The image sits above (or, in a side layout, beside) a padded frame, and the header, body and footer sit inside it.
 
@@ -294,7 +294,7 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 </thead>
 <tbody>
 <tr><td>Rest</td><td><code>sunken</code> (default): <code>--ds-surface-sunken</code>, flat. <code>default</code>: <code>--ds-surface</code> with a 1px <code>--ds-border</code>, flat. <code>raised</code>: <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>. Every surface keeps a 1px border (transparent on sunken and raised) for forced colors.</td></tr>
-<tr><td>Hovered</td><td>A clickable card only: <code>sunken</code> and <code>default</code> lift in place to <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>; <code>raised</code> lifts to <code>--ds-surface-raised-hovered</code> with <code>--ds-shadow-overlay</code>. A card with no <code>onClick</code> does not change.</td></tr>
+<tr><td>Hovered</td><td>A clickable card only: <code>sunken</code> and <code>default</code> lift in place to <code>--ds-surface-raised</code> with <code>--ds-shadow-raised</code>; <code>raised</code> lifts to <code>--ds-surface-raised-hovered</code> with <code>--ds-shadow-overlay</code>. A card with no <code>onClick</code> does not change, except the Card around a Section's detail, which lifts from its row.</td></tr>
 <tr><td>Pressed</td><td>A clickable card only: settles to <code>--ds-surface-raised-pressed</code> with <code>--ds-shadow-raised</code>.</td></tr>
 <tr><td>Focused</td><td>A card made clickable as a whole draws the focus ring when the keyboard reaches it; a pointer click does not. <code>role="button"</code> with <code>onClick</code> makes it one.</td></tr>
 <tr><td>Disabled</td><td>A card is never disabled. Disable the controls inside it.</td></tr>
@@ -346,7 +346,7 @@ Visible empty space inside the card means a narrower minimum width. A clipped or
 
 ### Let a title longer than the card wrap.
 
-A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Never put a card inside a card.
 

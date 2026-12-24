@@ -117,6 +117,8 @@ from a list or adds, such as the topics a session covers.
 
 <ComponentExample of={TagInputStories.Invalid} title="Invalid" description="The danger edge and icon with the message under the field, which is announced." />
 
+<ComponentExample of={TagInputStories.NotAdded} title="Not added" description="Create a tag: its first save fails, so it stays with a danger icon, and the message under the field offers Retry." />
+
 <ComponentExample of={TagInputStories.ReadOnly} title="Read-only" description="The tags on the read-only fill, with no × and no list." />
 
 <ComponentExample of={TagInputStories.Disabled} title="Disabled" description="Every tag is disabled, with no × and no entry." />
@@ -202,6 +204,7 @@ Use `TagInput` when a field's value is a set of short labels the person picks fr
 <tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box; the tags wrap and the list opens. While a tag or button inside has keyboard focus, only it shows a ring.</td></tr>
 <tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade; every tag is disabled, with no × and no entry.</td></tr>
 <tr><td>Invalid</td><td>The edge takes <code>--ds-border-danger</code>, a danger icon (<code>--ds-icon-danger</code>) leads Trailing, and the message takes <code>--ds-text-danger</code>.</td></tr>
+<tr><td>Not added</td><td>A created tag failed to save. The field draws its invalid edge and icon, the tag leads with a danger icon, and "Couldn't add" with the tag's text and Retry shows under the field, below any caption.</td></tr>
 <tr><td>Read-only</td><td>The <code>--ds-background-neutral</code> fill at full contrast, no hover, in the tab order with <code>aria-readonly</code>, with no × and no list. An invalid read-only field keeps its danger edge and message but draws no danger icon.</td></tr>
 </tbody>
 </DocsTable>
@@ -216,13 +219,13 @@ Use `TagInput` when a field's value is a set of short labels the person picks fr
 <tr><td>Typing</td><td>Filters the list and highlights the first match.</td></tr>
 <tr><td>↑ ↓</td><td>Move the highlight; opens the list when it is closed.</td></tr>
 <tr><td>Enter</td><td>Adds the highlighted option, or creates the typed text when Create is highlighted. Text matching an option, ignoring case, picks that option.</td></tr>
-<tr><td>Backspace</td><td>In an empty entry, removes the last tag.</td></tr>
+<tr><td>Backspace</td><td>In an empty entry, removes the last tag. Held down, it clears the typed text and stops there.</td></tr>
 <tr><td>← →</td><td>← at the start of the entry moves to the last tag. Then both move between the tags, and → from the last tag returns to the entry.</td></tr>
-<tr><td>Delete or Backspace on a tag</td><td>Removes it. Focus moves to the tag before it, else the one after, else the entry.</td></tr>
+<tr><td>Delete or Backspace on a tag</td><td>Removes it, one tag for each press. Focus moves to the tag before it, else the one after, else the entry.</td></tr>
 <tr><td>Enter or Space on a ×</td><td>Removes the tag, with the same focus move. Focus lands on the tag, not its ×, so a second press removes nothing.</td></tr>
 <tr><td>Esc</td><td>Closes the list and clears only the typed text. The tags stay.</td></tr>
 <tr><td>Paste</td><td>Text with commas or line breaks becomes one tag per part, trimmed.</td></tr>
-<tr><td>Tab</td><td>With a handler for the menu or reordering, moves from the entry to the highlighted row's handle, then its "…".</td></tr>
+<tr><td>Tab</td><td>With a handler for the menu or reordering, moves from the entry to the highlighted row's handle, then its "…". From there, or from the entry when there are none, it leaves for what follows the field, and the list closes.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -236,13 +239,17 @@ On a row's handle and in its menu:
 <tr><td>Space or Enter on the handle</td><td>Picks the row up.</td></tr>
 <tr><td>↑ ↓</td><td>Move the picked-up row.</td></tr>
 <tr><td>Space or Enter</td><td>Drops it there.</td></tr>
-<tr><td>Esc</td><td>Cancels, and the row goes back.</td></tr>
+<tr><td>Esc while a row is picked up</td><td>Cancels, and the row goes back.</td></tr>
+<tr><td>Esc on the handle or the "…"</td><td>Closes the list, and focus goes to the entry.</td></tr>
 <tr><td>Enter on the "…"</td><td>Opens the menu with focus in the name.</td></tr>
 <tr><td>↑ ↓ in the name</td><td>Moves real focus into the menu's list of actions and colors.</td></tr>
 <tr><td>Enter in the name</td><td>Renames the option.</td></tr>
 <tr><td>Esc in the menu</td><td>Closes it without renaming, and focus goes back to the "…".</td></tr>
 </tbody>
 </DocsTable>
+
+Esc closes one thing at a time: a row's menu, then the list, then a Modal the field is in.
+A press or a tap outside closes the list too.
 
 ### Tokens
 
@@ -314,9 +321,14 @@ stays the same everywhere the tag appears.
 ### Return a promise from `onCreate` when a server stores the tag.
 
 Return a promise from `onCreate` that resolves to the stored id. Until it
-does, the tag is saving and its `value` is a temporary id starting `new-`. If
-it rejects, the tag is removed, the text goes back in the entry, and the
-failure is announced.
+does, the tag is saving and its `value` is a temporary id starting `new-`.
+
+If it rejects, `onValueChange` reports the list without the tag, and a form
+does not send it. The field keeps it for the person: the tag stays with a danger icon, and
+"Couldn't add" and the tag's text show under the field with Retry. What they are typing
+stays in the entry. Retry, or picking the tag in the list, calls `onCreate` again. The × drops it.
+Until then the tag counts toward `maxTags`, and it stays when you put in another
+`value`, unless that has a tag with its text.
 
 ```jsx
 <TagInput
@@ -357,6 +369,8 @@ A field with none of them works as before, with no "…" and no handle.
 />
 ```
 
+- **Two options can have the same text.** Give each its own `value`, and each is
+  picked, changed and deleted on its own.
 - **Delete** also removes a picked tag made from that option, through
   `onValueChange` and `onRemove`. Rename and a color change update that tag too.
 - **Reorder** works on the whole list, so the handles hide while text is
@@ -401,9 +415,13 @@ No blank line is drawn under the last row, and past its maximum height the field
 - **The tags are a named list.** `TagGroup` is a list named "Selected:" and the
   label, and each × is named `Remove <tag>`.
 - **Removing a tag keeps focus in the field.** After a key, focus goes to the
-  tag beside it. After a pointer press on a ×, it goes to the entry.
+  tag beside it. After a pointer press on a ×, it goes to the entry. A double press
+  removes one tag.
 - **Changes are announced.** Adding or removing a tag says so once, through
   ui-sdk's announcer, such as "Music added".
+- **Each failed save is announced once.** "Couldn't add" and the tag, a retry's
+  failure too. The message describes the entry and the icon on the tag has the same words. Retry,
+  named with the tag, is the next Tab stop after the field.
 - **Invalid is announced.** The message under the field has `role="alert"`,
   and the entry has `aria-invalid` and is described by it.
 - **Read-only and disabled leave nothing to press.** Neither draws a × or opens

@@ -64,7 +64,6 @@ const INBOX_SEED = [
         day: 'Yesterday',
         kind: 'person',
         name: 'Ben Okafor',
-        color: 'purple',
         title: 'Ben Okafor mentioned you in a session note',
         meta: 'Notes · Yesterday',
         unread: true,
@@ -75,7 +74,6 @@ const INBOX_SEED = [
         day: 'Yesterday',
         kind: 'person',
         name: 'Chloe Tran',
-        color: 'teal',
         title: 'Chloe Tran confirmed Friday at 3:30 PM',
         meta: 'Sessions · Yesterday',
         unread: false,
@@ -94,7 +92,7 @@ const SESSIONS_BEHIND = [
 const actorFor = (item) => (
     item.kind === 'system'
         ? <Tile icon={item.icon} size={32} color={item.color} />
-        : <Avatar name={item.name} size={32} color={item.color} />
+        : <Avatar name={item.name} size={32} />
 );
 
 const SIDEBAR_GROUPS = [
@@ -205,6 +203,7 @@ export const NotificationsInboxPanel = ({
                 )}
             />
             <Tabs
+                aria-label="Inbox"
                 value={tab}
                 onValueChange={setTab}
                 style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0, width: '100%' }}

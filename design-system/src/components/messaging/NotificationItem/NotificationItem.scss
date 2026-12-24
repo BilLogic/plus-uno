@@ -97,12 +97,6 @@
         $ring: false,
         $hovered-selector: '.plus-notification-item--actionable:hover:not([data-touched]) &, .plus-notification-item--actionable[data-hovered] &, .plus-notification-item--actionable:focus-within:not([data-touched]) &, .plus-notification-item--actionable:has(:focus-visible) &, .plus-notification-item--actionable[data-touched="shown"] &'
     );
-
-    @media (hover: none) {
-        .plus-notification-item--actionable & {
-            opacity: 0;
-        }
-    }
 }
 
 .plus-notification-item__actions {
@@ -126,9 +120,4 @@
         $ring: false,
         $hovered-selector: '.plus-notification-item--actionable:hover:not([data-touched]) &, .plus-notification-item--actionable[data-hovered] &, .plus-notification-item--actionable:focus-within:not([data-touched]) &, .plus-notification-item--actionable:has(:focus-visible) &, .plus-notification-item--actionable[data-touched="shown"] &'
     );
-
-    @media (hover: none) {
-        opacity: 1;
-        pointer-events: auto;
-    }
 }

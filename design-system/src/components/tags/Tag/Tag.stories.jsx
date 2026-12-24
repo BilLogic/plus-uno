@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
 import { Button, Icon } from '@/components';
 import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing, ringBox } from '@/storybook-docs/lib/focus-ring.js';
 
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
-import { computedShadow, probe, px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { computedShadow, px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
+import { iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
+import Avatar from '../../images-and-icons/Avatar';
+import { AVATAR_TYPE_LOOKS } from '@/lib/avatarTypes';
 import Tag, { AVATAR_TAG_TYPES, TAG_COLORS, TagContext } from './Tag';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
@@ -108,8 +113,8 @@ export const LeadingSwatchAndIcon = () => (
         <Tag color="blue" data-testid="default">Default</Tag>
         <Tag color="blue" swatchBefore data-testid="swatch">Swatch</Tag>
         <Tag color="blue" swatchBefore="background-accent-orange-bolder" data-testid="token">Token</Tag>
-        <Tag color="blue" elemBefore={<Icon name="star" />} data-testid="icon">Icon</Tag>
-        <Tag color="blue" swatchBefore elemBefore={<Icon name="star" />} data-testid="both">Both</Tag>
+        <Tag color="blue" elemBefore={<Icon name="calendar" />} data-testid="icon">Fall term</Tag>
+        <Tag color="blue" swatchBefore elemBefore={<Icon name="calendar" />} data-testid="both">Both</Tag>
     </div>
 );
 
@@ -131,15 +136,88 @@ LeadingSwatchAndIcon.play = async ({ canvasElement }) => {
             await expect(getComputedStyle(swatchOf('token')).backgroundColor, 'a token names another color')
                 .toBe(tokenColor(canvasElement, '--ds-background-accent-orange-bolder'));
 
-            await expect(canvas.getByTestId('icon').querySelector('.fa-star'), 'the icon slot').not.toBeNull();
+            await expect(canvas.getByTestId('icon').querySelector('.fa-calendar'), 'the icon slot').not.toBeNull();
             await expect(swatchOf('icon'), 'an icon does not add a swatch').toBeNull();
 
             const both = canvas.getByTestId('both');
             await expect(
-                swatchOf('both').compareDocumentPosition(both.querySelector('.fa-star')) & Node.DOCUMENT_POSITION_FOLLOWING,
+                swatchOf('both').compareDocumentPosition(both.querySelector('.fa-calendar')) & Node.DOCUMENT_POSITION_FOLLOWING,
                 'the swatch comes first',
             ).toBeTruthy();
     });
+};
+
+/** One icon in every color, then beside a swatch and in each kind and state a tag has. */
+export const LeadingIcon = () => {
+    const icon = { color: 'blue', elemBefore: <Icon name="calendar" /> };
+    return (
+        <div style={{ display: 'grid', gap: 'var(--stack-md)' }}>
+            <div style={row}>
+                {TAG_COLORS.map((color) => <Tag key={color} color={color} elemBefore={icon.elemBefore} data-testid={`icon-${color}`}>{color}</Tag>)}
+            </div>
+            <div style={row}>
+                <Tag {...icon} swatchBefore data-testid="with-swatch">Fall term</Tag>
+                <Tag {...icon} isSelected={false} data-testid="selectable">Fall term</Tag>
+                <Tag {...icon} isSelected data-testid="selected">Fall term</Tag>
+                <Tag {...icon} isRemovable data-testid="removable">Fall term</Tag>
+                <Tag {...icon} href="#fall" isRemovable data-testid="link">Fall term</Tag>
+                <Tag {...icon} isElevated data-testid="elevated">Fall term</Tag>
+                <Tag {...icon} disabled data-testid="disabled">Fall term</Tag>
+                <Tag {...icon} material="bold" data-testid="material">Fall term</Tag>
+                <Tag {...icon} data-testid="rest">Fall term</Tag>
+                <Tag {...icon} isLoading data-testid="saving">Fall term</Tag>
+                <Tag type="team" data-testid="team">Fall term</Tag>
+                <Tag isRemovable data-testid="plain-removable">Fall term</Tag>
+            </div>
+        </div>
+    );
+};
+
+/**
+ * An icon is 12, in the tag's own color, in the middle of a 16 square like an avatar's,
+ * so the words of both start at the same place. The words, the × and the height do not move.
+ */
+LeadingIcon.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+    const of = (id) => {
+        const tag = canvas.getByTestId(id);
+        const icon = tag.querySelector('.fa-calendar');
+        const words = [...tag.querySelectorAll('span')].find((el) => !el.children.length && el.textContent && !el.closest('[aria-hidden="true"]'));
+        return { tag, icon, slot: icon?.parentElement, words, box: tag.getBoundingClientRect() };
+    };
+    const hue = (color) => tokenColor(canvasElement, `--ds-icon-accent-${color}`);
+    await inEveryColorMode(async (mode) => {
+        for (const color of TAG_COLORS) await expect(getComputedStyle(of(`icon-${color}`).icon).color, `${mode} ${color}`).toBe(hue(color));
+        const chosen = of('selected');
+        await expect(contrastRatio(getComputedStyle(chosen.icon).color, getComputedStyle(chosen.tag).backgroundColor), `${mode} on selected`).toBeGreaterThanOrEqual(3);
+        await expect(getComputedStyle(of('disabled').icon).color, `${mode} disabled`).toBe(tokenColor(canvasElement, '--ds-icon-disabled'));
+        const onColor = of('material');
+        await expect(getComputedStyle(onColor.icon).color, `${mode} material`).toBe(getComputedStyle(onColor.tag).color);
+    });
+    const teamStart = of('team').words.getBoundingClientRect().left - of('team').box.left;
+    for (const id of ['icon-blue', 'with-swatch', 'selectable', 'selected', 'removable', 'link', 'elevated', 'disabled', 'material']) {
+        const { tag, icon, slot, words, box } = of(id);
+        const square = slot.getBoundingClientRect();
+        const word = words.getBoundingClientRect();
+        await expect(box.height, `${id} is 20 tall`).toBe(20);
+        await expect(px(getComputedStyle(icon).fontSize), `${id} icon`).toBe(12);
+        await expect([square.width, square.height], `${id} square`).toEqual([16, 16]);
+        await expect(word.left - square.right, `${id} gap to the words`).toBeCloseTo(3, 1);
+        const mark = inkInBox(icon, slot);
+        await expect(Math.abs(mark.x), `${id} is centered across`).toBeLessThanOrEqual(0.1);
+        // The font draws a calendar a thirty-second of its size high, which is where capitals sit too.
+        await expect(Math.abs(mark.y), `${id} is centered down`).toBeLessThanOrEqual(0.4);
+        if (id !== 'with-swatch') {
+            await expect(square.left - box.left - 1, `${id} padding before`).toBeCloseTo(2, 1);
+            await expect(word.left - box.left, `${id} words start where an avatar tag's do`).toBeCloseTo(teamStart, 1);
+        }
+        if (!tag.querySelector('button')) await expect(box.right - 1 - word.right, `${id} padding after`).toBeCloseTo(6, 1);
+    }
+    const end = (id) => of(id).box.right - of(id).words.getBoundingClientRect().right;
+    await expect(end('removable'), 'the × keeps its place').toBeCloseTo(end('plain-removable'), 1);
+    const saving = canvas.getByTestId('saving').getBoundingClientRect();
+    await expect([saving.width, saving.height], 'saving keeps the size').toEqual([of('rest').box.width, of('rest').box.height]);
 };
 
 /**
@@ -172,7 +250,7 @@ export const SwatchRefusesRawColor = {
     },
 };
 
-/** The three colors added to the palette: plain, selected, and as an agent with initials. */
+/** The three colors added to the palette: plain, selected, and on a team's avatar. */
 const NEW_COLORS = ['orange', 'lime', 'brown'];
 
 export const NewColorsContrast = () => (
@@ -181,7 +259,7 @@ export const NewColorsContrast = () => (
             <React.Fragment key={color}>
                 <Tag isSelected={false} color={color} data-testid={`${color}-tag`}>{color}</Tag>
                 <Tag color={color} isSelected data-testid={`${color}-selected`}>{`${color} selected`}</Tag>
-                <Tag type="agent" color={color} data-testid={`${color}-agent`}>{`${color} agent`}</Tag>
+                <Tag type="team" color={color} data-testid={`${color}-team`}>{`${color} team`}</Tag>
             </React.Fragment>
         ))}
     </div>
@@ -190,7 +268,7 @@ export const NewColorsContrast = () => (
 /**
  * Orange, lime and brown keep each text and background pair at 4.5:1 or above
  * in all four modes: the neutral words on the hovered, pressed and selected
- * fills, and the accent's initials on its avatar fill.
+ * fills, and the accent's letter on its avatar fill.
  */
 NewColorsContrast.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -206,7 +284,7 @@ NewColorsContrast.play = async ({ canvasElement }) => {
             const selected = getComputedStyle(canvas.getByTestId(`${color}-selected`));
             await expect(contrastRatio(selected.color, selected.backgroundColor), `${mode}: ${color} selected words`)
                 .toBeGreaterThanOrEqual(4.5);
-            const avatar = avatarOf(canvas.getByTestId(`${color}-agent`));
+            const avatar = avatarOf(canvas.getByTestId(`${color}-team`));
             const initials = getComputedStyle(avatar.firstElementChild).color;
             await expect(contrastRatio(initials, getComputedStyle(avatar).backgroundColor), `${mode}: ${color} initials`)
                 .toBeGreaterThanOrEqual(4.5);
@@ -250,16 +328,26 @@ const BROKEN = 'data:image/png;base64,broken';
 /** The avatar box: the one `aria-hidden` element at the front of the tag. */
 const avatarOf = (tag) => tag.querySelector('[aria-hidden="true"]');
 
+/** The space between the avatar and the inside of the tag's border. */
+const gapsOf = (tag) => {
+    const outer = tag.getBoundingClientRect();
+    const inner = avatarOf(tag).getBoundingClientRect();
+    const border = px(getComputedStyle(tag).borderTopWidth);
+    const gap = (value) => Math.round((value - border) * 100) / 100;
+    return { left: gap(inner.left - outer.left), top: gap(inner.top - outer.top), bottom: gap(outer.bottom - inner.bottom) };
+};
+
 /**
  * The four types. A person, an agent or a team carries a 16 avatar in place of
- * the swatch: round for a person (and the whole tag is round), a hexagon for an
- * agent, a square with radius-2 corners for a team. With no `avatar`, initials stand in.
+ * the swatch, in the shape and color its type has everywhere: round and blue for a
+ * person (and the whole tag is round), square and purple for an agent, square and
+ * teal for a team. With no `avatar`, one letter stands in, or the agent's robot.
  */
 export const Types = () => (
     <div style={row}>
         <Tag color="blue" data-testid="plain">Lincoln Middle</Tag>
         <Tag type="person" isRemovable onAfterRemoveAction={() => {}} data-testid="person">Rosa Chen</Tag>
-        <Tag type="agent" color="purple" isRemovable onAfterRemoveAction={() => {}} data-testid="agent">Grading bot</Tag>
+        <Tag type="agent" isRemovable onAfterRemoveAction={() => {}} data-testid="agent">Grading bot</Tag>
         <Tag type="team" isRemovable onAfterRemoveAction={() => {}} data-testid="team">Math team</Tag>
         <Tag type="person" avatar={PHOTO} data-testid="person-photo">Kai Brooks</Tag>
         <Tag type="agent" avatar={PHOTO} data-testid="agent-photo">Tutor bot</Tag>
@@ -268,10 +356,10 @@ export const Types = () => (
 );
 
 /**
- * Every type is 20 tall with a 16 avatar. A person is fully round, and so is
- * its ×; an agent's avatar is a hexagon; a team's is a square with radius-2 corners.
- * The border is neutral on every avatar type, and the color goes to the
- * avatar's fill.
+ * Every type is 20 tall with a 16 avatar and an even 1 around it, inside the
+ * border. A person is fully round, and so is its ×; an agent's and a team's avatar
+ * is a square whose corners run parallel to the tag's. The border is neutral on
+ * every avatar type, and the color goes to the avatar's fill.
  */
 Types.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -285,6 +373,7 @@ Types.play = async ({ canvasElement }) => {
         await expect(px(getComputedStyle(avatar).width), `${id} avatar is 16 wide`).toBe(16);
         await expect(px(getComputedStyle(avatar).height), `${id} avatar is 16 tall`).toBe(16);
         await expect(getComputedStyle(tag).borderTopColor, `${id} border is neutral`).toBe(neutral);
+        await expect(gapsOf(tag), `${id}: an even 1 around the avatar`).toEqual({ left: 1, top: 1, bottom: 1 });
     }
 
     // A person is fully round: the corner is at least half the height.
@@ -304,34 +393,91 @@ Types.play = async ({ canvasElement }) => {
     await expect(px(getComputedStyle(canvas.getByRole('button', { name: 'Remove Math team' })).borderTopLeftRadius))
         .toBe(2);
 
-    // An agent is a hexagon: six points, pointed top and bottom.
-    for (const id of ['agent', 'agent-photo']) {
-        const clip = getComputedStyle(avatarOf(canvas.getByTestId(id))).clipPath;
-        await expect(clip, `${id} is clipped to a polygon`).toMatch(/^polygon\(/);
-        await expect(clip.split(',').length, `${id} has six corners`).toBe(6);
-        await expect(clip, 'pointed at the top').toContain('50% 0%');
+    // An agent's and a team's corner is the tag's inner corner, one gap further in.
+    for (const id of ['agent', 'team', 'agent-photo', 'team-photo']) {
+        const tag = getComputedStyle(canvas.getByTestId(id));
+        const parallel = px(tag.borderTopLeftRadius) - px(tag.borderTopWidth) - 1;
+        await expect(px(getComputedStyle(avatarOf(canvas.getByTestId(id))).borderTopLeftRadius), `${id} corners nest`).toBe(parallel);
     }
-
-    // A team is a square with radius-2 corners; a person photo is round.
-    await expect(px(getComputedStyle(avatarOf(canvas.getByTestId('team'))).borderTopLeftRadius)).toBe(2);
-    await expect(px(getComputedStyle(avatarOf(canvas.getByTestId('team-photo'))).borderTopLeftRadius)).toBe(2);
     await expect(px(getComputedStyle(avatarOf(canvas.getByTestId('person-photo'))).borderTopLeftRadius))
         .toBeGreaterThanOrEqual(8);
 
-    // The color fills the avatar: an agent sits on its accent's subtler step.
-    await expect(getComputedStyle(avatarOf(canvas.getByTestId('agent'))).backgroundColor)
-        .toBe(tokenColor(canvasElement, '--ds-background-accent-purple-subtler'));
-    await expect(getComputedStyle(avatarOf(canvas.getByTestId('person'))).backgroundColor)
-        .toBe(tokenColor(canvasElement, '--ds-background-accent-gray-subtler'));
+    // The words get more room at the end than the avatar has at the start, most on the round tag.
+    const endPad = (id) => px(getComputedStyle(canvas.getByTestId(id)).paddingRight);
+    await expect(endPad('agent-photo')).toBe(6);
+    await expect(endPad('team-photo')).toBe(6);
+    await expect(endPad('person-photo')).toBe(8);
 
-    // The avatar is decoration: the words name the tag, and the initials do not.
-    await expect(within(person).getByText('RC')).toBeInTheDocument();
+    // The avatar is decoration: the words name the tag, and the letter does not.
+    await expect(within(person).getByText('R')).toBeInTheDocument();
     await expect(avatarOf(person)).toHaveAttribute('aria-hidden', 'true');
     await expect(canvas.getByTestId('person-photo').querySelector('img')).toHaveAttribute('alt', '');
 };
 
+/** Each type at rest in the states a tag has, beside the Avatar it matches. */
+export const TypesMatchAvatar = () => (
+    <div style={{ display: 'grid', gap: 'var(--stack-md)' }}>
+        {AVATAR_TAG_TYPES.map((type) => (
+            <div key={type} style={row}>
+                <Avatar type={type} size={24} name="Rosa Chen" data-testid={`${type}-avatar`} />
+                <Tag type={type} data-testid={`${type}-rest`}>Rosa Chen</Tag>
+                <Tag type={type} isSelected={false} data-testid={`${type}-selectable`}>Rosa Chen</Tag>
+                <Tag type={type} isSelected data-testid={`${type}-selected`}>Rosa Chen</Tag>
+                <Tag type={type} isRemovable data-testid={`${type}-removable`}>Rosa Chen</Tag>
+                <Tag type={type} isLoading data-testid={`${type}-saving`}>Rosa Chen</Tag>
+                <Tag type={type} disabled data-testid={`${type}-disabled`}>Rosa Chen</Tag>
+                <Tag type={type} avatar={<Icon name={AVATAR_TYPE_LOOKS[type].icon} />} data-testid={`${type}-icon`}>Rosa Chen</Tag>
+                <Tag type={type} maxWidth={80} data-testid={`${type}-long`}>Rosa Chen-Montgomery</Tag>
+            </div>
+        ))}
+    </div>
+);
+
 /**
- * A missing or broken avatar falls back to initials in the same 16 box, so a
+ * A type's color in a tag is its color in an Avatar, in every mode, and so is the
+ * ink on it, which reads at 4.5:1. The letter and the type's icon sit in
+ * the middle of the avatar, and no state moves the avatar or changes the height.
+ */
+TypesMatchAvatar.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+    await inEveryColorMode(async (mode) => {
+        for (const type of AVATAR_TAG_TYPES) {
+            const avatar = getComputedStyle(canvas.getByTestId(`${type}-avatar`));
+            for (const id of ['rest', 'selectable', 'selected', 'removable', 'icon', 'long']) {
+                const box = avatarOf(canvas.getByTestId(`${type}-${id}`));
+                await expect(getComputedStyle(box).backgroundColor, `${mode} ${type} ${id} fill`).toBe(avatar.backgroundColor);
+                const ink = getComputedStyle(box.querySelector('i') ?? box.firstElementChild).color;
+                await expect(ink, `${mode} ${type} ${id} ink`).toBe(avatar.color);
+                await expect(contrastRatio(ink, avatar.backgroundColor), `${mode} ${type} ${id} reads`).toBeGreaterThanOrEqual(4.5);
+            }
+            const selectable = canvas.getByTestId(`${type}-selectable`);
+            await expect(whileForced(selectable, ':hover', 'backgroundColor', avatarOf(selectable)), `${mode} ${type} hovered fill`)
+                .toBe(avatar.backgroundColor);
+            const locked = avatarOf(canvas.getByTestId(`${type}-disabled`));
+            await expect(getComputedStyle(locked.querySelector('i') ?? locked.firstElementChild).color, `${mode} ${type} disabled ink`)
+                .toBe(tokenColor(canvasElement, '--ds-text-disabled'));
+        }
+    });
+    for (const type of AVATAR_TAG_TYPES) {
+        for (const id of ['rest', 'selectable', 'selected', 'removable', 'disabled', 'icon', 'long']) {
+            const tag = canvas.getByTestId(`${type}-${id}`);
+            const box = avatarOf(tag);
+            await expect(px(getComputedStyle(tag).height), `${type} ${id} is 20 tall`).toBe(20);
+            await expect(gapsOf(tag), `${type} ${id}: an even 1`).toEqual({ left: 1, top: 1, bottom: 1 });
+            if (!box.querySelector('i') && !(await letterFont(box.firstElementChild))) continue;
+            const mark = inkInBox(box.querySelector('i') ?? box.firstElementChild, box);
+            await expect(Math.abs(mark.x), `${type} ${id} is centered across`).toBeLessThanOrEqual(0.25);
+            await expect(Math.abs(mark.y), `${type} ${id} is centered down`).toBeLessThanOrEqual(type === 'agent' ? 0.1 : 0.25);
+        }
+        await expect(gapsOf(canvas.getByTestId(`${type}-saving`)), `${type} saving: an even 1`).toEqual({ left: 1, top: 1, bottom: 1 });
+        await expect(avatarOf(canvas.getByTestId(`${type}-rest`)).textContent).toBe(type === 'agent' ? '' : 'R');
+    }
+    await expect(avatarOf(canvas.getByTestId('agent-rest')).querySelector('.fa-robot'), 'an agent is a robot').not.toBeNull();
+};
+
+/**
+ * A missing or broken avatar falls back to one letter, or the agent's robot, in the same 16 box, so a
  * tag is the same width whether its photo loaded, failed, or was never given.
  */
 export const AvatarFallback = () => (
@@ -348,18 +494,18 @@ export const AvatarFallback = () => (
 
 AvatarFallback.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const initials = { person: 'RC', agent: 'R', team: 'R' };
-
     for (const type of AVATAR_TAG_TYPES) {
         const loaded = canvas.getByTestId(`${type}-loaded`);
         const broken = canvas.getByTestId(`${type}-broken`);
         const none = canvas.getByTestId(`${type}-none`);
 
-        // The broken image gives up and shows initials, like the tag with none.
+        // The broken image gives up and shows the stand-in, like the tag with none.
         await waitFor(() => expect(avatarOf(broken)).toHaveAttribute('data-loading-status', 'error'));
         await expect(broken.querySelector('img'), `${type} hides a broken image`).not.toBeVisible();
-        await expect(within(broken).getByText(initials[type])).toBeInTheDocument();
-        await expect(within(none).getByText(initials[type])).toBeInTheDocument();
+        for (const tag of [broken, none]) {
+            if (type === 'agent') await expect(tag.querySelector('.fa-robot')).toBeVisible();
+            else await expect(within(tag).getByText('R')).toBeInTheDocument();
+        }
 
         const width = loaded.getBoundingClientRect().width;
         await expect(broken.getBoundingClientRect().width, `${type}: no layout shift`).toBe(width);
@@ -420,7 +566,7 @@ export const TypeBehaviors = {
                     .toBe(20);
             }
 
-            // Removable: the × is named after the words, never the initials.
+            // Removable: the × is named after the words, never the letter.
             await userEvent.click(canvas.getByRole('button', { name: `Remove ${label}` }));
             await expect(args.onRemoveSpy).toHaveBeenLastCalledWith(type);
 
@@ -441,10 +587,11 @@ export const TypeBehaviors = {
             // Saving: the spinner takes the avatar's place and the tag keeps its width.
             const tag = canvas.getByTestId(`${type}-removable`);
             const before = tag.getBoundingClientRect().width;
-            await expect(within(tag).queryByText(/^[A-Z]{1,2}$/), 'initials at rest').not.toBeNull();
+            const standIn = () => (type === 'agent' ? tag.querySelector('.fa-robot') : within(tag).queryByText(/^[A-Z]$/));
+            await expect(standIn(), 'a letter or the robot at rest').not.toBeNull();
             await userEvent.click(canvas.getByRole('button', { name: `Save ${type}` }));
             await expect(tag.getBoundingClientRect().width, `${type}: saving keeps the width`).toBe(before);
-            await expect(within(tag).queryByText(/^[A-Z]{1,2}$/), 'the avatar gives way to the spinner').toBeNull();
+            await expect(standIn(), 'the avatar gives way to the spinner').toBeNull();
             await expect(px(getComputedStyle(avatarOf(tag)).width), 'in the same 16 box').toBe(16);
 
             // The avatar spinner is Figma's: a 3/4 arc in the subtle icon
@@ -498,8 +645,7 @@ PersonFocusRing.play = async ({ canvasElement }) => {
 
 /**
  * The × on an agent or team tag keeps the plain 2 corners, and its focus ring
- * lands on Figma's radius-150: the ring's outer corner is the ×'s 2, plus the
- * 2 offset, plus the 2 stroke.
+ * hugs it: the ring's outer corner is the ×'s 2 plus the 2 stroke.
  */
 export const RemoveFocusRingOnTypes = () => (
     <div style={row}>
@@ -517,18 +663,18 @@ RemoveFocusRingOnTypes.play = async ({ canvasElement }) => {
         const s = getComputedStyle(x);
         await expect(s.outlineStyle, name).toBe('solid');
         const outer = px(s.borderTopLeftRadius) + px(s.outlineOffset) + px(s.outlineWidth);
-        await expect(outer, `${name}: the ring's outer corner is radius-150`).toBe(6);
+        await expect(outer, `${name}: the ring's outer corner`).toBe(4);
     }
 };
 
 /**
- * The edges of the fallback. Initials are whole characters, so an emoji or an
- * accented letter is never split, and never more than two, even when a letter
- * upper-cases to two (ß is SS). A label that is not text has no initials, and
+ * The edges of the fallback. The letter is one whole character, so an emoji or an
+ * accented letter is never split, even when a letter
+ * upper-cases to two (ß is SS). A label that is not text has no letter, and
  * development says so unless an avatar is given. Leading content meant for a
  * plain tag is ignored on an avatar type, with a warning. A disabled tag that
  * is saving shows its spinner on a clear ground, not a gray disc, and a broken
- * avatar is still on initials once a save ends.
+ * avatar is still on its letter once a save ends.
  */
 export const AvatarEdgeCases = {
     render: () => {
@@ -540,11 +686,11 @@ export const AvatarEdgeCases = {
                 <Button onClick={() => setSaving((v) => !v)}>Toggle saving</Button>
                 {mounted && (
                     <>
-                        <Tag type="agent" data-testid="emoji">😀 Helper</Tag>
+                        <Tag type="team" data-testid="emoji">😀 Helper</Tag>
                         <Tag type="person" data-testid="eszett">ßen Öztürk</Tag>
                         <Tag type="person" data-testid="node"><em>Rosa Chen</em></Tag>
                         <Tag type="person" avatar={PHOTO} data-testid="node-with-avatar"><em>Kai Brooks</em></Tag>
-                        <Tag type="team" elemBefore={<Icon name="star" />} data-testid="elem">Math team</Tag>
+                        <Tag type="team" elemBefore={<Icon name="calendar" />} data-testid="elem">Math team</Tag>
                         <Tag type="team" swatchBefore data-testid="swatch">Science team</Tag>
                         <TagContext.Provider value={{ disabled: true }}>
                             <Tag type="person" isLoading data-testid="disabled-saving">Rosa Chen</Tag>
@@ -562,26 +708,24 @@ export const AvatarEdgeCases = {
             await userEvent.click(canvas.getByRole('button', { name: 'Mount the edge cases' }));
 
             await expect(avatarOf(canvas.getByTestId('emoji')).textContent, 'an emoji stays whole').toBe('😀');
-            const eszett = avatarOf(canvas.getByTestId('eszett')).textContent;
-            await expect(Array.from(eszett).length, 'never more than two').toBeLessThanOrEqual(2);
-            await expect(eszett).toBe('SS');
-            await expect(avatarOf(canvas.getByTestId('node')).textContent, 'a node has no initials').toBe('');
+            await expect(avatarOf(canvas.getByTestId('eszett')).textContent, 'never more than one').toBe('S');
+            await expect(avatarOf(canvas.getByTestId('node')).textContent, 'a node has no letter').toBe('');
 
             const messages = warn.mock.calls.map(([m]) => String(m));
-            await expect(messages.some((m) => m.includes('no initials')), 'a node label with no avatar warns')
+            await expect(messages.some((m) => m.includes('no letter')), 'a node label with no avatar warns')
                 .toBe(true);
             await expect(messages.some((m) => m.includes('`elemBefore`'))).toBe(true);
             await expect(messages.some((m) => m.includes('`swatchBefore`'))).toBe(true);
 
-            // The team keeps its avatar, not the star or the swatch.
-            await expect(canvas.getByTestId('elem').querySelector('.fa-star')).toBeNull();
+            // The team keeps its avatar, not the icon or the swatch.
+            await expect(canvas.getByTestId('elem').querySelector('.fa-calendar')).toBeNull();
             await expect(px(getComputedStyle(avatarOf(canvas.getByTestId('swatch'))).width)).toBe(16);
 
             const saving = avatarOf(canvas.getByTestId('disabled-saving'));
             await expect(getComputedStyle(saving).backgroundColor, 'no gray disc behind the spinner').toBe(CLEAR);
 
             // A broken avatar stays broken through a save: once the save ends,
-            // the tag is back on initials and does not retry the image.
+            // the tag is back on its letter and does not retry the image.
             const brokenSaved = canvas.getByTestId('broken-saved');
             await waitFor(() => expect(avatarOf(brokenSaved)).toHaveAttribute('data-loading-status', 'error'));
             const toggle = canvas.getByRole('button', { name: 'Toggle saving' });
@@ -599,7 +743,7 @@ export const AvatarEdgeCases = {
             });
             watch.observe(brokenSaved, { childList: true, subtree: true });
             await userEvent.click(toggle);
-            await waitFor(() => expect(within(brokenSaved).getByText('RC'), 'back on initials after the save')
+            await waitFor(() => expect(within(brokenSaved).getByText('R'), 'back on its letter after the save')
                 .toBeInTheDocument());
             watch.disconnect();
             await expect(retried, 'no image is retried').toBe(0);
@@ -611,15 +755,16 @@ export const AvatarEdgeCases = {
 };
 
 /**
- * The avatar's fill. A hued person or team sits on its accent's subtler step, a
- * gray team on the lightest blue, and a disabled tag's photo stays whole: the
+ * The avatar's fill. A color set on a person or a team wins over the type's own, a
+ * tag with none takes the type's, and a disabled tag's photo stays whole: the
  * image covers the box at full opacity and in full color.
  */
 export const AvatarFills = () => (
     <div style={row}>
         <Tag type="team" color="blue" data-testid="team-blue">Math team</Tag>
         <Tag type="person" color="teal" data-testid="person-teal">Rosa Chen</Tag>
-        <Tag type="team" data-testid="team-gray">Science team</Tag>
+        <Tag type="team" data-testid="team-unset">Science team</Tag>
+        <Tag type="team" color="gray" data-testid="team-gray">Art team</Tag>
         <TagContext.Provider value={{ disabled: true }}>
             <Tag type="person" avatar={PHOTO} data-testid="disabled-photo">Kai Brooks</Tag>
         </TagContext.Provider>
@@ -634,8 +779,10 @@ AvatarFills.play = async ({ canvasElement }) => {
         .toBe(tokenColor(canvasElement, '--ds-background-accent-blue-subtler'));
     await expect(fill('person-teal'), 'a teal person fills the teal subtler step')
         .toBe(tokenColor(canvasElement, '--ds-background-accent-teal-subtler'));
-    await expect(fill('team-gray'), 'a gray team fills the lightest blue')
-        .toBe(tokenColor(canvasElement, '--ds-background-accent-blue-subtlest'));
+    await expect(fill('team-gray'), 'gray is a color like any other')
+        .toBe(tokenColor(canvasElement, '--ds-background-accent-gray-subtler'));
+    await expect(fill('team-unset'), 'a team with no color is teal')
+        .toBe(tokenColor(canvasElement, '--ds-background-accent-teal-subtler'));
 
     // Disabled grays the tag, never the person: the photo shows as it is.
     const img = canvas.getByTestId('disabled-photo').querySelector('img');
@@ -844,7 +991,7 @@ export const RemoveNeedsANameForNodeLabels = {
     },
 };
 
-/** Keyboard focus: a 2px Focus Ring 2px outside the tag, the link, or the ×. */
+/** Keyboard focus: a 2px Focus Ring 2px outside the tag or the link. On the × it hugs the button, clear of the name. */
 export const FocusRing = () => (
     <div style={row}>
         <Tag isSelected={false} color="teal">Filter</Tag>
@@ -857,11 +1004,11 @@ export const FocusRing = () => (
 FocusRing.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const ring = tokenColor(canvasElement, '--ds-border-focused');
-    const expectRing = async (el, what) => {
+    const expectRing = async (el, what, offset = 2) => {
         const s = getComputedStyle(el);
         await expect(s.outlineStyle, what).toBe('solid');
         await expect(px(s.outlineWidth), what).toBe(2);
-        await expect(px(s.outlineOffset), `${what} sits 2px outside`).toBe(2);
+        await expect(px(s.outlineOffset), `${what} sits ${offset}px outside`).toBe(offset);
         await expect(s.outlineColor, what).toBe(ring);
     };
 
@@ -873,8 +1020,10 @@ FocusRing.play = async ({ canvasElement }) => {
     await userEvent.tab();
     const x = canvas.getByRole('button', { name: 'Remove Chosen' });
     await expect(x).toHaveFocus();
-    await expectRing(x, 'the ×');
+    await expectRing(x, 'the ×', 0);
     await expect(getComputedStyle(x).backgroundColor, 'with no fill under it').toBe(CLEAR);
+    const name = canvas.getByText('Chosen').getBoundingClientRect();
+    await expect(ringBox(x).left - name.right, 'the ring keeps clear of the name').toBeGreaterThanOrEqual(2);
 
     await userEvent.tab();
     const go = canvas.getByRole('link', { name: 'Go' });
@@ -1134,10 +1283,15 @@ Overflow.play = async ({ canvasElement }) => {
 
     await expect(long.scrollWidth).toBeGreaterThan(long.clientWidth);
     await expect(getComputedStyle(long).textOverflow).toBe('ellipsis');
-    await expect(long.parentElement.getBoundingClientRect().width).toBeLessThanOrEqual(180);
+    const { width } = long.parentElement.getBoundingClientRect();
+    await expect(width).toBeLessThanOrEqual(180);
 
     await userEvent.tab();
     await expect(long, 'a clipped label is reachable by keyboard').toHaveFocus();
+    await expectWholeRing(canvasElement, long, 'a clipped label', { offset: 0, radius: 4 });
+    const tag = long.parentElement.getBoundingClientRect();
+    await expect(ringBox(long).bottom - ringBox(long).top, 'the ring is as tall as the tag').toBeCloseTo(tag.height, 0);
+    await expect(tag.width, 'the tag keeps its width').toBeCloseTo(width, 1);
     const tip = await page.findByRole('tooltip', {}, { timeout: 2000 });
     await expect(tip).toHaveTextContent('Social-Emotional Learning and Advocacy for Every Student');
 
@@ -1187,22 +1341,22 @@ const stateLayer = (host, token) => {
     return `linear-gradient(${color}, ${color})`;
 };
 
-/** The 2px surface gap as a computed shadow: under a ×, or stacked on the overlay shadow under a tag. */
-const surfaceGap = (host, { onElevation = true } = {}) => computedShadow(
+/** The 2px surface gap as a computed shadow, stacked on the overlay shadow under a tag. */
+const surfaceGap = (host) => computedShadow(
     host,
-    `0 0 0 var(--border-width-focused) var(--ds-surface-overlay)${onElevation ? ', var(--ds-shadow-overlay)' : ''}`,
+    '0 0 0 var(--border-width-focused) var(--ds-surface-overlay), var(--ds-shadow-overlay)',
 );
 
 /**
- * The focus ring on `measured`: 2px solid Focus Ring, 2px outside, and the
+ * The focus ring on `measured`: 2px solid Focus Ring, `offset` outside, and the
  * computed `box-shadow` under it, which is the surface gap on an elevated tag
- * (the default) and `none` on a × off the image.
+ * (the default) and `none` on a ×.
  */
-const expectFocusRing = async (host, measured, what, shadow = surfaceGap(host)) => {
+const expectFocusRing = async (host, measured, what, shadow = surfaceGap(host), offset = 2) => {
     const s = getComputedStyle(measured);
     await expect(s.outlineStyle, what).toBe('solid');
     await expect(px(s.outlineWidth), what).toBe(2);
-    await expect(px(s.outlineOffset), `${what} sits 2px outside`).toBe(2);
+    await expect(px(s.outlineOffset), `${what} sits ${offset}px outside`).toBe(offset);
     await expect(s.outlineColor, what).toBe(tokenColor(host, '--ds-border-focused'));
     await expect(s.boxShadow, `${what}: the shadow under the ring`).toBe(shadow);
 };
@@ -1336,8 +1490,7 @@ OnImages.play = async ({ canvasElement }) => {
 
 /**
  * A person, an agent or a team on a picture: the same elevated ground as a
- * plain tag, and the avatar keeps its own fill on it (a person the gray
- * subtler step, an agent discovery's AI purple, a team the lightest blue). A
+ * plain tag, and the avatar keeps its type's fill on it. A
  * link's hover, press and focus are a plain elevated link's.
  */
 export const ElevatedAvatarTypes = () => (
@@ -1364,9 +1517,9 @@ ElevatedAvatarTypes.play = async ({ canvasElement }) => {
     const ground = t('--ds-surface-overlay');
     const shadow = computedShadow(canvasElement, 'var(--ds-shadow-overlay)');
     const avatarFill = {
-        person: t('--ds-background-accent-gray-subtler'),
-        agent: t('--ds-background-discovery-subtler'),
-        team: t('--ds-background-accent-blue-subtlest'),
+        person: t('--ds-background-accent-blue-subtler'),
+        agent: t('--ds-background-accent-purple-subtler'),
+        team: t('--ds-background-accent-teal-subtler'),
     };
 
     for (const type of AVATAR_TAG_TYPES) {
@@ -1484,11 +1637,10 @@ ElevatedDisabled.play = async ({ canvasElement }) => {
 };
 
 /**
- * The × of an elevated link has a surface gap inside its focus ring, as the
- * tag's own focus does: a 2px gap in the overlay surface, then the 2px ring.
- * On a plain, agent or team tag the × is radius 2, so the gap's corner is 4
- * and the ring's 6; on a person tag the ×, its gap and its ring are round. A ×
- * off the image keeps the plain ring.
+ * The × of an elevated link takes the same ring as any ×: it hugs the button,
+ * on the tag's own surface, so it needs no gap to read on a dark picture. On a
+ * plain, agent or team tag the × is radius 2, so the ring's corner is 4; on a
+ * person tag the × and its ring are round.
  */
 export const ElevatedRemoveFocus = () => (
     <div style={{ ...thumbnail, height: '200px' /* token gap: 200px */ }}>
@@ -1507,43 +1659,42 @@ export const ElevatedRemoveFocus = () => (
 
 ElevatedRemoveFocus.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const gap = surfaceGap(canvasElement, { onElevation: false });
-    const spread = px(probe(canvasElement, 'width', 'var(--border-width-focused)'));
 
-    // Tab past the link to its ×, and check the ring and what sits under it.
-    const focusRemove = async (name, what, shadow) => {
+    // Tab past the link to its ×, and check the ring, and that it stays on the tag.
+    const focusRemove = async (name, what) => {
         await userEvent.tab();
         await userEvent.tab();
         const x = canvas.getByRole('button', { name });
         await expect(x).toHaveFocus();
-        await expectFocusRing(canvasElement, x, what, shadow);
+        await expectFocusRing(canvasElement, x, what, 'none', 0);
+        const ring = ringBox(x);
+        const tag = x.parentElement.getBoundingClientRect();
+        await expect(ring.right, `${what}: the ring stays on the tag`).toBeLessThanOrEqual(tag.right);
+        await expect(ring.top, `${what}: the ring stays on the tag`).toBeGreaterThanOrEqual(tag.top);
+        await expect(ring.bottom, `${what}: the ring stays on the tag`).toBeLessThanOrEqual(tag.bottom);
         return x;
     };
-    // The gap is a spread shadow, so its corner is the ×'s radius plus the
-    // spread; the ring's is the ×'s radius plus its offset and width.
     const expectSquareCorners = async (x, what) => {
         const s = getComputedStyle(x);
-        const radius = px(s.borderTopLeftRadius);
-        await expect(radius + spread, `${what}: the gap's corner is 4`).toBe(4);
-        await expect(radius + px(s.outlineOffset) + px(s.outlineWidth), `${what}: the ring's corner is 6`).toBe(6);
+        await expect(px(s.borderTopLeftRadius) + px(s.outlineWidth), `${what}: the ring's corner is 4`).toBe(4);
     };
 
-    await expectSquareCorners(await focusRemove('Remove Unit 3', 'the elevated ×', gap), 'the elevated ×');
+    await expectSquareCorners(await focusRemove('Remove Unit 3', 'the elevated ×'), 'the elevated ×');
 
     for (const type of AVATAR_TAG_TYPES) {
-        const x = await focusRemove(`Remove ${type} link`, `the elevated ${type} ×`, gap);
+        const x = await focusRemove(`Remove ${type} link`, `the elevated ${type} ×`);
         if (type === 'person') {
-            // A radius of at least half the side is a circle, and the gap and
-            // the ring follow the ×'s corner outward, so all three are round.
+            // A radius of at least half the side is a circle, and the ring
+            // follows the ×'s corner outward, so both are round.
             const s = getComputedStyle(x);
-            await expect(px(s.borderTopLeftRadius), 'the person × is round, so its gap and ring are')
+            await expect(px(s.borderTopLeftRadius), 'the person × is round, so its ring is')
                 .toBeGreaterThanOrEqual(px(s.height) / 2);
         } else {
             await expectSquareCorners(x, `the elevated ${type} ×`);
         }
     }
 
-    const plain = await focusRemove('Remove Unit 4', 'the plain ×', 'none');
+    const plain = await focusRemove('Remove Unit 4', 'the plain ×');
     await expectSquareCorners(plain, 'the plain ×');
     await expect(getComputedStyle(plain).backgroundColor, 'with no fill under it').toBe(CLEAR);
 };
@@ -1720,7 +1871,7 @@ export const Focused = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expectRing(canvasElement, canvas.getByRole('button', { name: 'Science' }), 'selectable tag');
-        await expectRing(canvasElement, canvas.getByRole('button', { name: 'Remove Removable' }), 'remove button');
+        await expectRing(canvasElement, canvas.getByRole('button', { name: 'Remove Removable' }), 'remove button', 0);
     },
 };
 

@@ -2,7 +2,7 @@
 
 # RadioGroup
 
-RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role="radiogroup"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset stays plain grouping and the legend, which the group inherits as its own accessible name. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText` — see the "Linear scale" story), and shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.
+RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role="radiogroup"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset only draws the legend and the error, which name and describe the group: it is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText`: see the "Linear scale" story), and shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.
 
 Also asked as: single choice, radio buttons, single select, multiple choice, radio list.
 
@@ -107,7 +107,7 @@ The group grows by lines and nothing in it is clipped. See [Overflow](?path=/doc
 - **One real `radiogroup`, named by the legend.** The outer `Fieldset` and the inner group both point at the legend with `aria-labelledby`.
 - **Roving tabindex.** Tab enters and leaves the group as a single stop; arrow keys move the checked state between options, matching native radio button behavior.
 - **A caller's own `aria-label` or `aria-labelledby` wins over the legend**, for the rare case where the question is named another way.
-- **One error, announced once.** `error` renders a single message tied to the group via `aria-describedby`, rather than repeating it per option.
+- **One error, announced once.** `error` renders a single message tied to the group via `aria-describedby`, rather than repeating it per option. It is announced when it appears, unless a blocked submit focuses an option, which then reads it once.
 
 ## Related
 
@@ -124,20 +124,20 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 2. **Options.** Radios in a stacked or inline set (`plain`, bordered `card`, `soft` without a visible dot, or pictured `tile`). Each has a label and an optional description.
 3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options.
 4. **Reveal.** Optional content under an option, shown only while that option is chosen.
-5. **Error.** One message under the group, tied to it with `aria-describedby`.
+5. **Error.** One message under the group, words alone with no sign, tied to it with `aria-describedby`.
 
 ### States
 
 | State | What changes |
 | --- | --- |
 | Rest | As Radio; in `soft`, `--ds-background-neutral` fill with no edge and no radio dot. |
-| Hovered | As Radio. Unselected: `--ds-background-input-hovered` with a `--ds-border-brand` edge (or `--ds-background-neutral-hovered` in `soft`). Selected: the hovered step of the selected bold fill (or `--ds-background-selected-hovered` in `soft`). |
-| Selected | As Radio: `--ds-background-selected-bold` fill and `--ds-border-selected` edge; in `soft`, `--ds-background-selected` fill, 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon in `--ds-icon-selected`. |
+| Hovered | As Radio. Unselected: `--ds-background-input-hovered` with a `--ds-border-brand` edge (or `--ds-background-neutral-hovered` in `soft`). Selected: the ring and the dot take the hovered step of the selected bold fill (or `--ds-background-selected-hovered` in `soft`). |
+| Selected | As Radio: a `--ds-border-selected` ring and a `--ds-background-selected-bold` dot; in `soft`, `--ds-background-selected` fill, 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon in `--ds-icon-selected`. |
 | Pressed | No step of its own in plain/card; in `soft`, an unselected option steps to `--ds-background-neutral-pressed` and a selected option steps to `--ds-background-selected-pressed`. |
 | Focused | A 2px ring in `--ds-border-focused` on the one tab stop (around the row in `soft` and `tile`). |
 | Invalid | Unselected options take `--ds-border-danger` (and in `soft`, selected options do too), with one message for the group. |
-| Read-only | Full contrast, focusable, no hover, `aria-readonly` on the group; unchecked radios take the `--ds-background-neutral` fill and the answer does not change. In `soft`, the selected row keeps `--ds-background-selected`, its `--ds-border-selected` edge and the trailing check in `--ds-icon-selected`; unselected rows stay `--ds-background-neutral`, with no hover or pressed step and a default cursor. |
-| Disabled | Every option takes the disabled fill and edge and leaves the tab order. In `soft`, every row takes `--ds-background-disabled` and a `--ds-border-disabled` edge; a selected row keeps its trailing check, in `--ds-icon-disabled`. |
+| Read-only | Full contrast, focusable, no hover, `aria-readonly` on the group; radios take the `--ds-background-neutral` fill and the answer does not change. In `soft`, the selected row keeps `--ds-background-selected`, its `--ds-border-selected` edge and the trailing check in `--ds-icon-selected`; unselected rows stay `--ds-background-neutral`, with no hover or pressed step and a default cursor. |
+| Disabled | Every option takes the disabled fill and edge and leaves the tab order, and the legend and scale ends take `--ds-text-disabled`. Disabling each option does the same; with one still on, the legend keeps `--ds-text`. In `soft`, every row takes `--ds-background-disabled` and a `--ds-border-disabled` edge; a selected row keeps its trailing check, in `--ds-icon-disabled`. |
 
 ### Tokens
 
@@ -203,7 +203,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--ds-text` · `--inline-lg` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md`
+`--body-default` · `--body-default-tracking` · `--inline-lg` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md`
 
 From `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.scss`. Override these through the token layer, never with a literal.
 

@@ -57,9 +57,9 @@ export const NothingPicked = {
         });
         const group = canvas.getByRole('radiogroup', { name: 'Demo view' });
         await expect(group).toHaveAttribute('aria-invalid', 'true');
-        await expect(group).toHaveAccessibleDescription('Pick a demo view to continue.');
         const supervisorRadio = canvas.getByRole('radio', { name: 'Supervisor' });
         await expect(supervisorRadio).toHaveFocus();
+        await expect(supervisorRadio, 'the focused choice reads the group error').toHaveAccessibleDescription(/Pick a demo view to continue\.$/);
         await expect(args.onContinue).not.toHaveBeenCalled();
     },
 };

@@ -15,9 +15,9 @@ import './NotificationItem.scss';
  * the selected fill and an unread dot paired with the visually hidden word
  * "Unread" so assistive technology announces it. When `onMarkRead` is also
  * passed, a compact "Mark as read" `IconButton` sits as a sibling of the link
- * over the trailing slot. It takes the dot's place on hover and keyboard focus,
- * and all the time on a screen that can't hover. While it isn't showing it takes
- * no press, so a press there opens the update.
+ * over the trailing slot. It takes the dot's place on hover and keyboard focus.
+ * A touch doesn't bring it up: a touched row keeps its dot. While it isn't
+ * showing it takes no press, so a press there opens the update.
  *
  * Anatomy (`__start`, `__body` [`__label`, `__description`], `__end`) matches
  * `FileItem` and `SettingRow` so all three can lift onto a shared row base.
@@ -168,7 +168,7 @@ NotificationItem.propTypes = {
     unread: PropTypes.bool,
     /** Destination URL for the notification row. */
     href: PropTypes.string,
-    /** Called when the user activates the `"Mark as read"` button on an unread item. The button shows on hover and keyboard focus, and all the time on a screen that can't hover. */
+    /** Called when the user activates the `"Mark as read"` button on an unread item. The button shows on mouse hover and keyboard focus; a touch doesn't bring it up. */
     onMarkRead: PropTypes.func,
     /** Click handler forwarded to the row link. */
     onClick: PropTypes.func,

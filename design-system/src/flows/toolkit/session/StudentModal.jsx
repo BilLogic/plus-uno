@@ -26,6 +26,7 @@ import {
     Illustration,
     Modal,
     Section,
+    useBlockedSubmit,
 } from '@/components';
 
 import { GOAL_STATUSES, GOAL_WEEKS, REFLECTION_SESSION, SUPERVISOR, TIPS_UPDATED } from '../fixtures.js';
@@ -93,6 +94,10 @@ const TIP_BODY = { display: 'flex', flexDirection: 'column', alignItems: 'flex-s
 const PARAGRAPH = { margin: 0 };
 const INLINE = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap' };
 const NOTES = { display: 'flex', flexDirection: 'column' };
+// The wrapper draws no box, so the Modal still covers the page's own positioned container.
+const AROUND = { display: 'contents' };
+// The student can see a check-in, so its Blanket is opaque: no classmate's name shows beside the Modal or through it.
+const AROUND_CHECKIN = { ...AROUND, '--ds-blanket': 'var(--ds-surface-sunken)' };
 const GOAL_COLUMNS = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 'var(--grid-gutter)' };
 
 /** The goal history caption, naming the table screen readers read the charts from. */
@@ -426,6 +431,11 @@ const tipItem = (tip, index, idPrefix) => {
  * kept until the pop-up closes. While a report waits for approval
  * (`reportPending`) the menu offers no second one.
  *
+ * While a goal check-in is open the Blanket is opaque, since the tutor shares
+ * that view with the student: the page, with every classmate's name, is
+ * covered while the check-in is open. Every other view keeps the usual
+ * Blanket.
+ *
  * It draws in place (`inline`), covering its positioned container; the host
  * puts focus back when it closes. Open, it focuses Today's note. The note itself
  * is the host's (`note`, `onNoteChange`), so it outlives the pop-up;
@@ -567,10 +577,10 @@ const StudentModal = ({
     const [tried, setTried] = useState(false);
     const errors = tried ? reportErrors(report) : NO_ERRORS;
     const reportBody = useRef(null);
+    const reportProblem = useBlockedSubmit(reportBody);
     const sublineId = `${idPrefix}-report-subline`;
-    const firstRadio = (selector = '') => reportBody.current?.querySelector(`${selector} [role="radio"]`);
     // The choice the group's tab stop is on: the one picked, or the first.
-    const changeRadio = () => reportBody.current?.querySelector('[role="radio"][aria-checked="true"]') ?? firstRadio();
+    const changeRadio = () => reportBody.current?.querySelector('[role="radio"][aria-checked="true"]') ?? reportBody.current?.querySelector('[role="radio"]');
     // The draft holds while the pop-up is open, so Not now and back finds it as it was; a pop-up opens fresh.
     const startReport = () => {
         setEditingName(false);
@@ -584,15 +594,12 @@ const StudentModal = ({
         setReportFailed(false);
         setView('main');
     };
-    // Sent with something missing, the form stays and focus goes to the field to fix.
+    // Sent with something missing, the form stays and comes to the first field to fix.
     const send = async () => {
         if (isSendingReport) return;
-        const missing = reportErrors(report);
-        if (missing.change) firstRadio()?.focus();
-        else if (missing.detail) reportBody.current?.querySelector('[data-report-detail]')?.focus();
-        else if (missing.match) firstRadio('[data-record-matcher]')?.focus();
-        if (Object.keys(missing).length) {
+        if (Object.keys(reportErrors(report)).length) {
             setTried(true);
+            reportProblem.showFirstField();
             return;
         }
         setReportFailed(false);
@@ -601,6 +608,7 @@ const StudentModal = ({
             await onSendReport?.(student.id, reportToSend(report));
         } catch {
             setReportFailed(true);
+            reportProblem.showMessage();
         } finally {
             setIsSendingReport(false);
         }
@@ -827,7 +835,7 @@ const StudentModal = ({
         );
     }
 
-    return (
+    const modal = (
         <Modal
             open={show}
             inline
@@ -878,6 +886,8 @@ const StudentModal = ({
             ) : null}
         </Modal>
     );
+
+    return <div style={inCheckin ? AROUND_CHECKIN : AROUND}>{modal}</div>;
 };
 
 const tipShape = PropTypes.shape({

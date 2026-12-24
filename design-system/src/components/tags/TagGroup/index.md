@@ -58,7 +58,7 @@ Don't: The same tags disabled: faded, and hard to read.
 
 ### Disable the whole group, never one tag. {#disable-the-whole-group-never-one-tag}
 
-`disabled` on the group reaches every `Tag` and `Suggestion` inside, so a group that waits for something else on the screen waits as one. When to disable is on Disabled.
+`disabled` on the group reaches every `Tag` and `Suggestion` inside, so a group that waits for something else on the screen waits as one. A disabled `Fieldset` around it does the same, and closes the `+n` menu. When to disable is on Disabled.
 
 ### Let the group own the gap. {#let-the-group-own-the-gap}
 

@@ -235,7 +235,7 @@ time {
 
 // A Font Awesome glyph's box is its font size: Free 7 draws every icon 1.25em
 // wide unless `--fa-width` says otherwise, so the icon sizes (`--icon-sm` 12,
-// `--icon-md` 16, and `--icon-lg` 24 inside Tile and Avatar) are the square the glyph sits in.
+// `--icon-md` 16, and `--icon-lg` 24 inside Tile and Avatar; a profile-size Avatar's is half its width) are the square the glyph sits in.
 #{$icon-classes} {
     --fa-width: 1em;
     // Font Awesome draws some glyphs wider than that square. Centered, a wide one

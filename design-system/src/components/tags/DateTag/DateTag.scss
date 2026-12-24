@@ -13,6 +13,7 @@
  * shadow, so it takes no layout), neutral for a date that is not close and
  * the appearance's subtle border for warning and danger.
  */
+@use '../../../styles/icon-glyph' as *;
 @use '../../../styles/label-heights' as label;
 @use '../../../styles/type' as *;
 @use '../../../styles/state' as *;
@@ -70,6 +71,7 @@
     justify-content: center;
     flex: none;
     height: var(--plus-date-tag-icon-box);
+    @include avatar-glyph(var(--icon-sm));
 
     > i {
         font-size: var(--icon-sm);
@@ -77,8 +79,12 @@
     }
 }
 
-.plus-date-tag--spacious .plus-date-tag__visual > i {
-    font-size: var(--icon-md);
+.plus-date-tag--spacious .plus-date-tag__visual {
+    @include avatar-glyph(var(--icon-md));
+
+    > i {
+        font-size: var(--icon-md);
+    }
 }
 
 /*
@@ -189,7 +195,7 @@ $date-look: (
         pressed: (background-color: var(--ds-background-neutral-subtle-pressed)),
         selected: (background-color: var(--ds-background-neutral-subtle-pressed)),
         disabled: (color: var(--ds-text-disabled), --plus-date-tag-edge: var(--ds-border-disabled)),
-    ), $selected-selector: '&[aria-expanded="true"]', $disabled-selector: '&:disabled:not(.plus-date-tag--loading), &[aria-disabled="true"]');
+    ), $selected-selector: '&[aria-expanded="true"]', $disabled-selector: '&:is(:disabled, [aria-disabled="true"]):not(.plus-date-tag--loading)');
 }
 
 /* Focusable only while truncated, as the tooltip's trigger. */

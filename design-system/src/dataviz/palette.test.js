@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { CHART_SEQUENCES, divergingArm, sequentialRamp as checkedRamp } from '../../../scripts/lib/color/checks.mjs';
+import { buildPlan } from '../../../scripts/lib/color/build.mjs';
+import { CHART_SEQUENCES, barRamp, composite, divergingArm, sequentialRamp as checkedRamp } from '../../../scripts/lib/color/checks.mjs';
+import { contrast, deltaE } from '../../../scripts/lib/color/oklch.mjs';
+import { ACTIVE_PLAN } from '../../../scripts/lib/color/plans.mjs';
 import {
     BRAND,
     CATEGORICAL,
@@ -22,12 +25,18 @@ import {
     toneByRank,
 } from './palette';
 import { dsName } from '../../../scripts/lib/color/emit.mjs';
-import { contrastRatio, inkFor } from './colorMode';
+import { contrastRatio } from './colorMode';
 
 const semantic = readFileSync(resolve(__dirname, '../tokens/color/_semantic.scss'), 'utf8');
 const defined = new Set(semantic.match(/--[\w-]+(?=:)/g));
 const css = dsName;
 const named = (value) => value.match(/^var\((--[\w-]+)\)$/)[1];
+
+const painted = Object.fromEntries(buildPlan(ACTIVE_PLAN).semantics.rows.map((r) => [css(r.name), r]));
+const paint = (token, mode) => composite(painted[token][mode], painted['--ds-surface'][mode].slice(0, 7));
+/** The colors `count` bars paint in one mode, biggest value first. */
+const barPaints = (count, hue, mode) =>
+    Array.from({ length: count }, (_, rank) => paint(named(sequentialTone(rank, count, hue)), mode));
 
 describe('the data-viz palette', () => {
     it('names only tokens the generator emits', () => {
@@ -65,12 +74,8 @@ describe('the data-viz palette', () => {
         expect(rampStops(['--a', '--b', '--c'], (t) => t.toUpperCase())).toEqual([[0, '--A'], [0.5, '--B'], [1, '--C']]);
     });
 
-    it('picks the ink that reads best on a fill', () => {
-        const dark = 'rgb(44, 44, 43)';
-        const light = 'rgb(255, 255, 255)';
-        expect(inkFor('rgb(220, 235, 250)', [dark, light])).toBe(dark);
-        expect(inkFor('rgb(20, 60, 120)', [dark, light])).toBe(light);
-        expect(contrastRatio(light, 'rgb(0, 0, 0)')).toBeCloseTo(21, 5);
+    it('measures contrast between two computed colors', () => {
+        expect(contrastRatio('rgb(255, 255, 255)', 'rgb(0, 0, 0)')).toBeCloseTo(21, 5);
     });
 
     it('colors one series in the brand chart color and several in categorical order', () => {
@@ -99,7 +104,7 @@ describe('the data-viz palette', () => {
     it('ranks items by value in toneByRank while keeping input order (including ties), and spreads sequentialTone across the ramp for 3, 5 and 8 items', () => {
         const unordered = toneByRank([{ y: 1 }, { y: 5 }, { y: 3 }], 'blue');
         expect(unordered).toEqual([
-            { y: 1, color: 'var(--ds-background-accent-blue-subtler)' },
+            { y: 1, color: 'var(--ds-background-accent-blue-subtle)' },
             { y: 5, color: 'var(--chart-blue-boldest)' },
             { y: 3, color: 'var(--chart-blue-bolder)' },
         ]);
@@ -116,7 +121,7 @@ describe('the data-viz palette', () => {
         expect(tied).toEqual([
             { label: 'first-5', y: 5, color: 'var(--chart-blue-boldest)' },
             { label: 'second-5', y: 5, color: 'var(--chart-blue-bolder)' },
-            { label: 'one', y: 1, color: 'var(--ds-background-accent-blue-subtler)' },
+            { label: 'one', y: 1, color: 'var(--ds-background-accent-blue-subtle)' },
         ]);
 
         const five = toneByRank(
@@ -136,7 +141,7 @@ describe('the data-viz palette', () => {
             'var(--chart-blue-boldest)',
             'var(--chart-blue-bolder)',
             'var(--chart-blue-bold)',
-            'var(--ds-background-accent-blue-subtler)',
+            'var(--ds-background-accent-blue-subtle)',
         ]);
         expect(new Set(five.map((i) => i.color)).size).toBe(4);
 
@@ -148,10 +153,36 @@ describe('the data-viz palette', () => {
             'var(--chart-blue-bolder)',
             'var(--chart-blue-bold)',
             'var(--chart-blue-bold)',
-            'var(--ds-background-accent-blue-subtler)',
-            'var(--ds-background-accent-blue-subtler)',
+            'var(--ds-background-accent-blue-subtle)',
+            'var(--ds-background-accent-blue-subtle)',
         ]);
         expect(new Set(eight).size).toBe(4);
+    });
+
+    it('hands bars the ramp the color checks hold', () => {
+        for (const h of HUES) {
+            expect([3, 2, 1, 0].map((rank) => named(sequentialTone(rank, 4, h)))).toEqual(barRamp(h).map(css));
+        }
+    });
+
+    it.each(['light', 'dark'])('keeps the smallest bar off the page, a card and the sunken ground in %s', (mode) => {
+        for (const h of HUES) {
+            // 1.75 is a floor against fading back, set by yellow in light on the sunken ground (1.8). It is not a 3:1 pass.
+            for (const count of [2, 3, 4, 6, 8]) {
+                const smallest = barPaints(count, h, mode).at(-1);
+                for (const ground of ['--ds-surface', '--ds-surface-raised', '--ds-surface-sunken']) {
+                    expect(contrast(smallest, paint(ground, mode)), `${h}, ${count} bars on ${ground}`).toBeGreaterThan(1.75);
+                }
+            }
+        }
+    });
+
+    it.each(['light', 'dark'])('keeps the two smallest of four bars as far apart as the two in the middle in %s', (mode) => {
+        // Gray is the exception in light: its next step is the third bar's own shade.
+        for (const h of HUES.filter((hue) => !(hue === 'gray' && mode === 'light'))) {
+            const [, second, third, smallest] = barPaints(4, h, mode);
+            expect(deltaE(third, smallest), h).toBeGreaterThanOrEqual(deltaE(second, third));
+        }
     });
 
     it('sorts parallel categories and series from most to least using (d) => d.y by default and explicit value readers otherwise', () => {

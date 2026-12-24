@@ -24,7 +24,7 @@ and markup come from the component's source and docs
 | Component | Root class | Modifiers | Parts |
 |---|---|---|---|
 | `Accordion` | `.plus-accordion` | `--flush` `--grouped` `--separated` | `-body` `-chevron` `-elem` `-header` `-item` `-item--disabled` `-item--has-elem` `-summary` `-text` `-trigger` |
-| `AiChat` | `.plus-ai-chat` | `--fullscreen` | `__body` `__compose` `__disclaimer` `__empty` `__empty-text` `__fab` `__floating` `__footer` `__fullscreen` `__list` `__message` `__message--user` `__messages` `__popup` `__scroll` `__text` `__title-icon` |
+| `AiChat` | `.plus-ai-chat` | `--fullscreen` | `__body` `__compose` `__disclaimer` `__empty` `__empty-text` `__fab` `__floating` `__footer` `__fullscreen` `__list` `__message` `__message--user` `__messages` `__page-notice` `__popup` `__scroll` `__text` `__title-icon` |
 | `AiIcon` | `.plus-ai-icon` | `--12` `--16` |  |
 | `AiMessage` | `.plus-ai-message` | `--thinking` | `__body` `__caret` `__icon` `__markdown` `__part` `__text` `__typing` |
 | `AiNoteCleanup` | `.plus-ai-note` |  | `__actions` `__ai` `__change` `__count` `__dot` `__field` `__label` `__legend` `__mark` `__review` `__separator` `__steps` `__sweep` `__text` `__time` `__was` |
@@ -50,11 +50,11 @@ and markup come from the component's source and docs
 | `ColorPicker` | `.plus-color-picker` |  | `__area` `__check` `__chip` `__control` `__custom` `__field` `__hex` `__hue` `__panel` `__popup` `__preset` `__preset--light` `__presets` `__thumb` `__thumb--hue` `__value` |
 | `CommandMenu` | `.plus-command-menu` |  | `__hints` `__list` `__message` `__panel` `__search` |
 | `Comment` | `.plus-comment` | `--highlighted` | `-actions` `-author` `-avatar` `-content` `-edited` `-header` `-main` `-replies` `-restricted` `-row` `-saving` `-time` |
-| `CompetencyTag` | `.plus-competency-tag` | `--spacious` | `__icon` |
+| `CompetencyTag` | `.plus-competency-tag` | `--spacious` |  |
 | `CountTag` | `.plus-count` | `--bold` `--danger` `--discovery` `--dot` `--info` `--inverse` `--neutral` `--ring` `--subtle` `--success` `--warning` | `__label` `__value` |
-| `DatePicker` | `.plus-date-picker` |  | `__icon` `__input` |
+| `DatePicker` | `.plus-date-picker` |  | `__icon` |
 | `DateTag` | `.plus-date-tag` | `--danger` `--loading` `--menu` `--neutral` `--spacious` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
-| `DateTimePicker` | `.plus-field` | `--busy` `--compact` `--disabled` `--focus` `--grow` `--hover` `--invalid` `--multiline` `--readonly` `--subtle` `--valid` `--warning` | `__content` `__control` `__invalid-icon` `__leading` `__trailing` |
+| `DateTimePicker` | `.plus-datetime-wrapper` |  |  |
 | `Dialog` | `.plus-dialog` |  | `-body` `-body-only` `-body-text` `-close-btn` `-content` `-description` `-divider` `-footer` `-header` `-header-actions` `-header-custom` `-header-group` `-heading` `-height-fill` `-skeleton` `-tabs` `-title` `-width-10-col` `-width-4-col` `-width-6-col` `-width-8-col` |
 | `DropdownMenu` | `.plus-dropdown-menu` |  | `-loading` |
 | `DynamicTable` | `.plus-dynamic-table` | `--frozen-pair` | `-bulk` `-bulk--sortable` `-caption` `-col--fill` `-col--fit` `-col--select` `-head--returned` `-message` `-overlay` `-row--highlighted` `-select` `-sizer` `-table` `-table--fixed` `-table--resized` |
@@ -93,8 +93,8 @@ and markup come from the component's source and docs
 | `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` `__words` |
 | `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
 | `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
-| `PopupSelect` | `.plus-popup-select` |  |  |
-| `ProgressBar` | `.plus-progressbar` | `--empty` `--indeterminate` `--inverse` `--success` | `-fill` |
+| `PopupSelect` | `.plus-popup-select` |  | `__list` |
+| `ProgressBar` | `.plus-progressbar` | `--empty` `--indeterminate` `--inverse` `--segmented` `--success` | `-fill` `-segment` `-segment--filled` |
 | `ProgressIndicator` | `.plus-progress-indicator` | `--help` `--interactive` `--inverted` `--primary` `--size-12` `--spacing-compact` `--spacing-spacious` `--timed` | `__bar` `__dot` `__dot--selected` `__fill` |
 | `ProgressRing` | `.plus-progress-ring` | `--empty` `--inverse` | `__fill` `__svg` `__track` |
 | `ProgressTracker` | `.plus-progress-tracker` | `--compact` `--default` `--horizontal` `--spacious` `--vertical` | `__dot` `__icon` `__icon--visited` `__item` `__item--current` `__item--disabled` `__item--reachable` `__item--visited-current` `__item-wrap` `__label` `__list` |
@@ -103,17 +103,17 @@ and markup come from the component's source and docs
 | `ProvenanceIndicator` | `.plus-provenance` |  | `__source` |
 | `Radio` | `.plus-form-radio` |  | `-alone` `-indicator` `-invalid` `-label` `-row` `-wrapper` |
 | `RadioGroup` | `.plus-radio-group-fit` |  |  |
-| `Range` | `.plus-form-range` |  | `-control` `-indicator` `-label` `-row` `-thumb` `-track` `-wrapper` |
+| `Range` | `.plus-form-range` |  | `-control` `-indicator` `-row` `-thumb` `-track` `-wrapper` |
 | `Rating` | `.plus-rating-item` |  | `-disabled` `-label` `-selected` `-unselected` `-wrapper` |
-| `RichTextEditor` | `.plus-rich-text-editor` | `--compact` `--full` | `-biu-cluster` `-box` `-content` `-disabled` `-full-group` `-ghost-tools` `-has-value` `-label` `-readonly` `-toolbar` |
+| `RichTextEditor` | `.plus-rich-text-editor` | `--compact` `--full` | `-biu-cluster` `-box` `-content` `-disabled` `-full-group` `-ghost-tools` `-has-value` `-readonly` `-toolbar` |
 | `ScrollBar` | `.plus-scrollbar` |  | `-horizontal` `-vertical` |
 | `SearchField` | `.plus-search-field` | `--closed` `--grow` `--open` `--shrink` | `__field` `__icon` `__none` `__panel` `__popup` `__scope` `__spinner` |
 | `Section` | `.plus-section-row` | `--views` | `__applied` `__count` `__end` `__filters` `__search` `__search--fill` `__views` |
 | `SectionMessage` | `.plus-section-message` | `.danger` `.info` `.primary` `.secondary` `.success` `.warning` | `-action` `-actions` `-actions-divider` `-content` `-dismiss` `-leading` `-leading-icon` `-strut` `-strut--text` `-strut--title` `-text` `-title` |
 | `SegmentedControl` | `.plus-segmented-control` | `--fit-container` `--spacing-compact` | `__icon` `__indicator` `__item` `__item--icon-only` `__text` |
-| `Select` | `.plus-select-all` | `.is-highlighted` | `-mark` |
+| `Select` | `.plus-select-all` | `.is-highlighted` |  |
 | `Separator` | `.plus-separator` | `--word` |  |
-| `SettingRow` | `.plus-setting-row` | `--disabled` | `__body` `__description` `__end` `__error` `__label` `__label-row` `__status` |
+| `SettingRow` | `.plus-setting-row` | `--disabled` | `__body` `__description` `__end` `__label` `__label-row` `__status` |
 | `Sidebar` | `.plus-sidebar-tab` | `--disabled` `--focus` `--hover` `--selected` `--with-description` | `-item` `__actions` `__after` `__description` `__icon` `__label` `__text` |
 | `Skeleton` | `.plus-skeleton` | `--circle` `--count` `--shimmer` `--status` `--status-spacious` `--tag` `--tag-narrow` `--tag-person` `--tag-widest` `--text` | `-group--lines` `-group--tags` |
 | `SortableList` | `.plus-sortable-list` |  | `__handle` `__label` `__number` `__remove` `__row` |
@@ -125,7 +125,7 @@ and markup come from the component's source and docs
 | `Suggestion` | `.plus-suggestion` |  | `__icon` `__label` |
 | `Switch` | `.plus-switch` |  | `-20` `-label` `-row` `-spinner` `-thumb` `-wrapper` |
 | `Tabs` | `.plus-tabs` | `--appearance-default` `--appearance-pill` `--collapse` `--justified` `--menu` `--scroll` | `-ghosts` `-indicator` `-list` `-list--center` `-list--justified` `-list--right` `-menu-check` `-panel` |
-| `Tag` | `.plus-tag` | `--agent` `--blue` `--brown` `--disabled` `--elevated` `--gray` `--green` `--lime` `--link` `--loading` `--magenta` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--orange` `--person` `--purple` `--selectable` `--selected` `--split` `--teal` `--team` `--yellow` | `__avatar` `__avatar--agent` `__avatar--person` `__avatar--saving` `__avatar--team` `__avatar-img` `__avatar-spinner` `__elem-before` `__initials` `__label` `__link` `__remove` `__spinner` `__status` `__swatch` `__swatch--custom` |
+| `Tag` | `.plus-tag` | `--avatar` `--blue` `--brown` `--circle` `--disabled` `--elevated` `--gray` `--green` `--lime` `--link` `--loading` `--magenta` `--material-bold` `--material-brand` `--material-danger` `--material-discovery` `--material-information` `--material-subtle` `--material-success` `--material-warning` `--orange` `--purple` `--selectable` `--selected` `--split` `--square` `--teal` `--yellow` | `__avatar` `__avatar--saving` `__avatar-img` `__avatar-spinner` `__elem-before` `__initials` `__label` `__link` `__remove` `__spinner` `__status` `__swatch` `__swatch--custom` |
 | `TagGroup` | `.plus-tag-group` | `--collapse` `--end` `--wrap` | `__item` `__item--hidden` `__item--squeezed` |
 | `TagInput` | `.plus-tag-input` |  | `__anchor` `__content` `__content--collapsed` `__content--expanded` `__content--has-tags` `__entry` `__grip` `__grip-mark` `__hint` `__menu` `__more` `__rename` `__tags` |
 | `TextArea` | `.plus-text-area` |  | `__control` |

@@ -60,6 +60,7 @@ export const TutorsViews = ({
                             onBackToList?.();
                         }}
                         onInbox={onInbox}
+                        takenEmails={session.tutorsList?.map((t) => t.plusEmail || t.email).filter(Boolean)}
                     />
                 );
 
@@ -92,6 +93,8 @@ export const TutorsViews = ({
                     onRemind={session.handleRemind}
                     onRemindSelected={session.handleRemindSelected}
                     onDismissRemindResult={session.handleDismissRemindResult}
+                    removeResult={session.removeResult}
+                    onDismissRemoveResult={session.handleDismissRemoveResult}
                     onExport={onExport}
                     onRetry={session.handleRetryList}
                     onAddTutorsSuccess={session.handleAddTutorSuccess}

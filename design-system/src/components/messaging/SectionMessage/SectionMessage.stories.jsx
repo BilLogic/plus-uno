@@ -4,6 +4,7 @@ import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
@@ -283,7 +284,7 @@ export const LeadingIcon = () => (
             Short body.
         </SectionMessage>
         <SectionMessage appearance="info" title="Replaced by name" icon="bell" data-testid="icon-named">
-            A Font Awesome solid name replaces the default icon.
+            A Font Awesome Free name replaces the default icon.
         </SectionMessage>
         <SectionMessage appearance="info" icon={<Icon name="star" />} data-testid="icon-node">
             A node replaces it too.
@@ -327,12 +328,19 @@ LeadingIcon.play = async ({ canvasElement }) => {
         await expect(px(getComputedStyle(icon).fontSize), `${id} icon size`).toBe(16);
         const box = icon.getBoundingClientRect();
         await expect(Math.round(box.width), `${id} icon box is 16 wide, the column's width`).toBe(16);
+        await expect(getComputedStyle(icon).fontWeight, `${id} icon is a filled shape`).toBe('900');
         await expect(Math.round(box.width), `${id} icon fills its column exactly`)
             .toBe(Math.round(icon.parentElement.getBoundingClientRect().width));
         await expect(icon.closest('[aria-hidden="true"]'), `${id} icon is decorative`).not.toBeNull();
 
         // The icon comes before the message, the × after it.
         const title = within(message).getByText('Session update');
+        for (const dir of ['ltr', 'rtl']) {
+            message.dir = dir;
+            const [start, end] = [icon, title].map((el) => el.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+            await expect(Math.round(end.left - start.right), `${id}: icon is 8 from the text, ${dir}`).toBe(8);
+        }
+        message.removeAttribute('dir');
         await expect(icon.getBoundingClientRect().right, `${id}: icon leads the text`).toBeLessThanOrEqual(title.getBoundingClientRect().left);
         await expectOnFirstLine(id, icon, title);
     }
@@ -497,9 +505,7 @@ export const Focused = {
         await expectFocusRing(canvasElement, dismissOf(canvasElement), 'section message dismiss');
         const action = within(canvasElement).getByRole('button', { name: 'Reschedule' });
         action.focus({ focusVisible: true });
-        const style = getComputedStyle(action);
-        await expect(style.outlineStyle).toBe('solid');
-        await expect(style.outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await expectWholeRing(canvasElement, action, 'an action', { radius: 4 });
         action.blur();
     },
 };

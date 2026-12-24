@@ -12,14 +12,14 @@
  * it, so a tag never reads as a status. Per name, in order:
  *
  *   1 the border at rest        border.accent.{hue}.subtle (decorative)
- *   2 the mark                  icon.accent.{hue}: the swatch and the spinner
+ *   2 the mark                  icon.accent.{hue}: the swatch, the icon and the spinner
  *   3 the selected border       border.accent.{hue}
  *   4 hovered                   background.accent.{hue}.subtlest
  *   5 pressed                   background.accent.{hue}.subtlest.pressed
  *   6 selected                  background.accent.{hue}.subtler, held under
  *                               hover and press
  *   7 the avatar fill           background.accent.{hue}.subtler
- *   8 the avatar's initials     text.accent.{hue}, the ink made for that fill
+ *   8 the avatar's ink          text.accent.{hue}, the ink made for that fill
  *
  * The text stays neutral (`color.text`) on every name: the steps it sits on
  * are the accent's lightest, made for neutral text. Gray is the accent gray,
@@ -139,6 +139,9 @@ $tag-colors: (
 .plus-tag {
     print-color-adjust: exact;
     --plus-tag-height: #{label.$tag-height};
+    --plus-tag-radius: var(--radius-md);
+    --plus-tag-icon-size: var(--icon-sm);
+    --plus-tag-avatar-inset: calc((var(--plus-tag-height) - var(--image-xxs)) / 2 - var(--border-width-default));
 
     position: relative;
     display: inline-flex;
@@ -158,7 +161,7 @@ $tag-colors: (
     margin: 0;
     padding: 0 var(--pad-x-xs);
     border: var(--border-width-default) solid var(--plus-tag-border-rest);
-    border-radius: var(--radius-md);
+    border-radius: var(--plus-tag-radius);
     background-color: transparent;
     appearance: none;
 
@@ -199,32 +202,29 @@ $tag-colors: (
 /*
  * A person, an agent or a team: the border and state layers are neutral on
  * every color, because the avatar already says who it is and a hued border
- * would claim a category as well. The color moves into the avatar's fill.
+ * would claim a category as well. The color moves into the avatar's fill; which
+ * shape and color each type has is in `lib/avatarTypes.js`.
+ *
+ * The avatar is as far from the tag's leading edge as from its top and bottom:
+ * what 20 leaves around 16 and the border. The words get more room at the end,
+ * most where the tag is round. A × brings its own room.
  */
-.plus-tag--person,
-.plus-tag--agent,
-.plus-tag--team {
+.plus-tag--avatar {
     @include tag-color-vars(map-get($tag-colors, 'gray'), $with-avatar: false);
-}
 
-/*
- * Gray avatars, as the Figma set draws them: a gray agent sits on discovery
- * (the AI purple, which no longer borrows a SMART subject) and a gray team on
- * the lightest blue, so neither reads as a person's neutral disc. Each takes
- * the ink made for its fill.
- */
-.plus-tag--gray.plus-tag--agent {
-    --plus-tag-avatar: var(--ds-background-discovery-subtler);
-    --plus-tag-avatar-ink: var(--ds-text-discovery);
-}
+    padding-inline: var(--plus-tag-avatar-inset) var(--tag-pad-x-end);
 
-.plus-tag--gray.plus-tag--team {
-    --plus-tag-avatar: var(--ds-background-accent-blue-subtlest);
-    --plus-tag-avatar-ink: var(--ds-text-accent-blue);
+    &.plus-tag--circle {
+        padding-inline-end: var(--pad-x-sm);
+    }
+
+    &:has(> .plus-tag__remove) {
+        padding-inline-end: var(--plus-tag-avatar-inset);
+    }
 }
 
 /* A person is round: the tag, the avatar and the ×. */
-.plus-tag--person {
+.plus-tag--circle {
     border-radius: var(--radius-full);
 }
 
@@ -242,18 +242,24 @@ $tag-colors: (
     background-color: var(--plus-tag-avatar);
 }
 
-.plus-tag__avatar--person {
+.plus-tag--circle .plus-tag__avatar {
     border-radius: var(--radius-full);
 }
 
-/* Radius 2: the small radius role. */
-.plus-tag__avatar--team {
-    border-radius: var(--radius-sm);
+/* The tag's radius less the border and the inset, so the two corners run parallel. */
+.plus-tag--square .plus-tag__avatar {
+    border-radius: calc(var(--plus-tag-radius) - var(--border-width-default) - var(--plus-tag-avatar-inset));
 }
 
-/* A hexagon 13.86 wide in the 16 box, pointed top and bottom, as in Figma. */
-.plus-tag__avatar--agent {
-    clip-path: polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+.plus-tag__avatar > span {
+    display: inline-flex;
+}
+
+/* An icon in the avatar: 12, in the ink made for the fill. */
+.plus-tag .plus-tag__avatar .plus-icon {
+    font-size: var(--icon-sm);
+    line-height: 1;
+    color: var(--plus-tag-avatar-ink);
 }
 
 /* While saving, the box stays and holds the spinner, with no fill. */
@@ -273,14 +279,15 @@ $tag-colors: (
 }
 
 /*
- * Initials: Google Sans Flex Medium 7. No text style is that small; 7 is
- * the one size that fits two letters in the 16 disc, so it is the disc's size
- * scaled, not a number of its own. The ink is the one made for the disc's fill.
+ * One letter at 10: no text style is that small, so it is the avatar's size
+ * scaled. A capital has nothing below its baseline, so it sits high in its
+ * line and is drawn that much lower. The ink is the one made for the fill.
  */
 .plus-tag__initials {
     color: var(--plus-tag-avatar-ink);
     font-family: var(--type-family-heading);
-    font-size: calc(var(--icon-md) * 7 / 16);
+    font-size: calc(var(--image-xxs) * 10 / 16);
+    translate: 0 0.05em;
     font-weight: var(--type-weight-medium);
     line-height: 1;
     letter-spacing: 0;
@@ -311,15 +318,48 @@ $tag-colors: (
     box-shadow: inset 0 0 0 var(--border-width-default) var(--ds-border);
 }
 
+/*
+ * The icon, opt-in through `elemBefore`: 12 in the tag's own color, in the middle
+ * of a 16 square, where a person's avatar would be. The square holds 2 of air on
+ * each side, so it moves out by that much: 2 from the border, or from a swatch.
+ * The words then start where an avatar tag's do, which leaves 3 before them. No
+ * token is 3, so the gap is the usual one less what the square stands further in.
+ */
 .plus-tag__elem-before {
+    --plus-tag-icon-air: var(--tag-pad-x-end-compact);
+
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     flex: none;
+    width: var(--image-xxs);
+    height: var(--image-xxs);
+    margin-inline: calc(var(--plus-tag-icon-air) - var(--pad-x-xs)) calc(var(--plus-tag-avatar-inset) - var(--plus-tag-icon-air));
+    color: var(--plus-tag-hue);
+    @include avatar-glyph(var(--plus-tag-icon-size));
+
+    > * {
+        flex: none;
+    }
+
+    > .plus-icon {
+        font-size: var(--plus-tag-icon-size);
+        line-height: 1;
+    }
+
+    > svg {
+        width: var(--plus-tag-icon-size);
+        height: var(--plus-tag-icon-size);
+    }
 }
 
-.plus-tag__elem-before,
+/* As on an avatar tag, the words get more room at the end. A × brings its own. */
+.plus-tag:where(:has(.plus-tag__elem-before):not(:has(.plus-tag__remove))) {
+    padding-inline-end: var(--tag-pad-x-end);
+}
+
 .plus-tag__avatar {
-    @include icon-fit;
+    @include avatar-glyph(var(--icon-sm));
 }
 
 /* ------------------------------------------------------------ interactive */
@@ -428,13 +468,25 @@ $tag-colors: (
 }
 
 /* Round on a person tag, as its host is. */
-.plus-tag--person .plus-tag__remove {
+.plus-tag--circle .plus-tag__remove {
     border-radius: var(--radius-full);
 }
 
-/* Focus: a 2px Focus Ring 2px outside the ×, and no fill. */
+/*
+ * Focus on a clipped label: the ring takes the tag's own height, so a field
+ * around the tag never cuts it. It reaches 2 past the text on each side, and
+ * the margin gives that room back, so nothing moves.
+ */
+.plus-tag__label:focus-visible {
+    margin-inline: calc(-1 * var(--focus-ring-width));
+    padding-inline: var(--focus-ring-width);
+
+    @include plus-ring-hug;
+}
+
+/* Focus: a 2px Focus Ring that hugs the ×, clear of the name beside it, and no fill. */
 .plus-tag__remove:focus-visible {
-    @include plus-ring();
+    @include plus-ring-hug;
 }
 
 /* ---------------------------------------------------------------- saving */
@@ -538,6 +590,10 @@ $tag-disabled: (
     background-color: var(--ds-icon-disabled);
 }
 
+.plus-tag--disabled .plus-tag__elem-before {
+    color: var(--ds-icon-disabled);
+}
+
 .plus-tag--disabled.plus-tag--selected {
     border-color: var(--ds-border-bold);
 }
@@ -547,14 +603,15 @@ $tag-disabled: (
 }
 
 /*
- * A disabled avatar's fill and initials follow the tag's own. Saving keeps its
+ * A disabled avatar's fill, letter and icon follow the tag's own. Saving keeps its
  * clear ground, so the spinner never sits on a gray disc.
  */
 .plus-tag--disabled .plus-tag__avatar:not(.plus-tag__avatar--saving) {
     background-color: var(--ds-background-disabled);
 }
 
-.plus-tag--disabled .plus-tag__initials {
+.plus-tag--disabled .plus-tag__initials,
+.plus-tag.plus-tag--disabled .plus-tag__avatar .plus-icon {
     color: var(--ds-text-disabled);
 }
 
@@ -636,17 +693,6 @@ $tag-elevated: (
         var(--ds-shadow-overlay);
 }
 
-/*
- * The × of an elevated link takes the same gap on focus: 2px of the surface
- * color between the × and its ring, so the ring reads on a dark picture. The
- * ring is restated for check:focus-ring, as above.
- */
-.plus-tag--elevated .plus-tag__remove:focus-visible {
-    outline: var(--focus-ring-width) solid var(--ds-border-focused);
-    outline-offset: var(--focus-ring-width);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--ds-surface-overlay);
-}
-
 /* -------------------------------------------------------- colored material */
 
 /*
@@ -656,3 +702,8 @@ $tag-elevated: (
  */
 
 @include cm.colored-material('plus-tag', 'border-color');
+
+/* The ground is the color here, so an icon takes the words' ink. */
+:is(.plus-tag--material-bold, .plus-tag--material-subtle) .plus-tag__elem-before {
+    color: inherit;
+}

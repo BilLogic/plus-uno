@@ -32,7 +32,7 @@ const groupByDay = (itemList) =>
 
 const actorFor = (item) => {
     if (item.kind === 'person') {
-        return <Avatar initials={item.initials} name={item.name} color={item.color} size={32} />;
+        return <Avatar initials={item.initials} name={item.name} size={32} />;
     }
     return <Tile icon={item.icon} size={32} color={item.color} />;
 };
@@ -123,6 +123,7 @@ const InboxPanel = ({
                 <div style={{ paddingInline: 'var(--pad-x-md)', paddingTop: 'var(--pad-y-sm)' }}>
                     <Tabs
                         appearance="pill"
+                        aria-label="Inbox"
                         value={activeTab}
                         onValueChange={setActiveTab}
                         style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0, width: '100%' }}

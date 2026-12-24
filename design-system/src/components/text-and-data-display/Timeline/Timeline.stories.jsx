@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Avatar, Link, Card } from '@/components';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
@@ -385,6 +385,37 @@ LongText.play = async ({ canvasElement }) => {
     await expectCenteredOnTitle(firstItem);
 };
 
+export const TitleLinks = () => (
+    <Timeline
+        label="Events with title links"
+        items={[
+            {
+                id: '1',
+                title: <Link href="#event-1">Goal check-in</Link>,
+                date: 'Wed, Nov 25',
+            },
+            {
+                id: '2',
+                title: <Link href="#event-2">Reflection submitted</Link>,
+                date: 'Wed, Nov 18',
+            },
+            {
+                id: '3',
+                title: <Link href="#event-3">First goals set</Link>,
+                date: 'Wed, Nov 4',
+                status: 'current',
+            },
+        ]}
+    />
+);
+
+/** When event titles are links, Tab lands on the first event link. */
+TitleLinks.play = async ({ canvasElement }) => {
+    const links = within(canvasElement).getAllByRole('link');
+    await userEvent.tab();
+    await expect(links[0], 'Tab lands on the first link').toHaveFocus();
+};
+
 /* --------------------------------------------------------------- playground */
 
 export const Interactive = (args) => (
@@ -396,3 +427,58 @@ Interactive.args = {
     isLoading: false,
     loadingLabel: 'Loading older events',
 };
+
+export const FocusRecovery = () => {
+    const [count, setCount] = React.useState(3);
+    const items = [1, 2, 3].slice(0, count).map((i) => ({
+        id: `e${i}`,
+        title: `Step ${i}`,
+        date: `Dec ${i}`,
+    }));
+    return (
+        <div>
+            {/* raw-button: a plain control for the focus test */}
+            <button type="button" data-testid="outside-button" onClick={() => setCount(1)}>
+                Outside
+            </button>
+            <Timeline label="Run" items={items} />
+            {/* raw-button: a plain control for the focus test */}
+            <button type="button" data-testid="remove-button" onClick={() => setCount(2)}>
+                Remove Step 3
+            </button>
+        </div>
+    );
+};
+
+FocusRecovery.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const outside = canvas.getByTestId('outside-button');
+    const removeBtn = canvas.getByTestId('remove-button');
+    const step3 = canvas.getByRole('listitem', { name: /Step 3/ });
+
+    step3.focus();
+    await expect(step3).toHaveFocus();
+
+    // Keyboard arrow navigation moves between events
+    await userEvent.keyboard('{ArrowUp}');
+    const step2 = canvas.getByRole('listitem', { name: /Step 2/ });
+    await expect(step2).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(step3).toHaveFocus();
+
+    // Remove the currently focused event
+    removeBtn.click();
+
+    // Focus must recover to the remaining event (Step 2)
+    await waitFor(async () => {
+        await expect(step2).toHaveFocus();
+    });
+
+    // Focus outside the timeline must NOT be taken when events are removed
+    outside.focus();
+    await expect(outside).toHaveFocus();
+    await userEvent.click(outside);
+    await expect(outside).toHaveFocus();
+};
+

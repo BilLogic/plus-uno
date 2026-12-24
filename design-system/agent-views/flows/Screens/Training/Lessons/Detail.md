@@ -6,7 +6,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 ## Purpose
 
-Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows the lesson's sections in the inner Sidebar, the section's reading and scenario, a free-text answer with AI feedback to rate, and footer actions. Answers live in memory.
+Training › Lesson: the single-lesson view for tutors working through an assigned training lesson. Shows the lesson's sections in the inner Sidebar, the ones past the tutor's answers off; the section's reading and scenario, a free-text answer with AI feedback to rate, and footer actions. A lesson left partway opens where the tutor left it, with their answers; one they finished opens read-only with their own words. Answers live in memory.
 
 **Summary:** main container `Frame`; 13 states; 0 parts.
 
@@ -32,5 +32,5 @@ No parts declared.
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Container:** `Frame`, `FrameToggle`, `Page`, `Popup`
+- **Container:** `Frame`, `FrameToggle`, `Page`
 - **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`

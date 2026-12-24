@@ -4,7 +4,9 @@
   "description": "PLUS Design System — internal component library",
   "sideEffects": [
     "*.css",
-    "*.scss"
+    "*.scss",
+    "./src/components/index.js",
+    "./src/lib/onePress.js"
   ],
   "scripts": {
     "test": "vitest run"

@@ -2,6 +2,7 @@
 // from design-system/src/components/<group>/<Name>/index.js — one folder shape, no _internal exports.
 
 import '../styles/main.scss';
+import '@/lib/onePress';
 
 export { default as AiChat, AI_CHAT_DISCLAIMER, AI_CHAT_FULLSCREEN_BELOW, AI_CHAT_MODES, AI_CHAT_STORAGE_KEY, useAiChat } from '@/components/ai/AiChat';
 export { default as AiIcon, AI_ICON_ALL_SIZES, AI_ICON_NAMES, AI_ICON_SIZES } from '@/components/ai/AiIcon';
@@ -72,7 +73,7 @@ export { default as TextField } from '@/components/forms-and-inputs/TextField';
 export { default as TimePicker, DEFAULT_TIMES, parseTime } from '@/components/forms-and-inputs/TimePicker';
 export { default as TreeSelect, TREE_SELECT_SPACINGS } from '@/components/forms-and-inputs/TreeSelect';
 
-export { default as Avatar, AVATAR_COLORS, AVATAR_SHAPES, AVATAR_SIZES, AVATAR_STATUSES, initialsOf } from '@/components/images-and-icons/Avatar';
+export { default as Avatar, AVATAR_COLORS, AVATAR_SHAPES, AVATAR_SIZES, AVATAR_STATUSES, AVATAR_TYPES, initialsOf } from '@/components/images-and-icons/Avatar';
 export { default as AvatarGroup } from '@/components/images-and-icons/AvatarGroup';
 export { default as Icon, ICON_COLORS, ICON_SIZES, ICON_STYLES } from '@/components/images-and-icons/Icon';
 export { default as Illustration, ILLUSTRATION_SCENES, ILLUSTRATION_SIZES } from '@/components/images-and-icons/Illustration';
@@ -150,5 +151,6 @@ export { SwapInPlace } from '@/lib/swapMotion';
 export { LoadThenReveal, LoadRevealSlot } from '@/lib/loadRevealMotion';
 export { PresenceSlot } from '@/lib/listMotion';
 export { useMotionReduced } from '@/lib/motionPreference';
+export { useBlockedSubmit } from '@/lib/blockedSubmit';
 export { useShowMore } from '@/lib/useShowMore';
 export { SPRINGS } from '@/tokens/ladder/springs.generated';

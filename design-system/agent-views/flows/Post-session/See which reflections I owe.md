@@ -11,22 +11,22 @@ As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, 
 
 ## Steps
 
-1. Open Toolkit › Reflections and read the top card for the owed count, oldest owed date, 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button.
+1. Open Toolkit › Reflections and read the top card for the owed count, the reflection to write next and when it is due (then the oldest owed), 24-hour on-time meter ("Written within 24 hours"), and primary Write reflection button. Before a first session there is no card: the page says "No reflections yet", when the first one is due, and links to the Help Center.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflection due card
 
-2. Review the Past week charts (Session ratings, Goal progress, and Students who need support) built from submitted reflections.
+2. Review the Past week charts (Session ratings, Goal progress, and Needs support) built from submitted reflections.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflection charts card
 
-3. Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row.
+3. Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row. Each row has one status tag; a closed escalation is in its Submitted tag's tooltip.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflections table
 
-4. Once all owed reflections are submitted, the top card reads "You're caught up" with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.
+4. Once all owed reflections are submitted, the top card reads "You're caught up" alone, with no primary button, the on-time meter stays, and the charts and table show only submitted sessions.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Submitted`
    - **Parts:** Reflection due card, Reflection charts card, Reflections table

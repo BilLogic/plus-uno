@@ -36,6 +36,15 @@ const pointInFrame = async (context, x, y) => {
   return { x: box.x + x * scale, y: box.y + y * scale };
 };
 
+// Real fingers: `touch(type, ...points)` names the ones that are down after it.
+const withTouch = async (context, run) => {
+  const session = await context.page.context().newCDPSession(context.page);
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await run((type, ...touchPoints) => session.send('Input.dispatchTouchEvent', { type, touchPoints }));
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await session.detach();
+};
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
   plugins: [react()],
@@ -246,17 +255,20 @@ export default defineConfig({
                 const at = await pointInFrame(context, x, y);
                 const session = how === 'tap' && await context.page.context().newCDPSession(context.page);
                 await (session ? session.send('Emulation.setTouchEmulationEnabled', { enabled: true }) : mouse.move(at.x, at.y));
-                const press = async () => {
-                  if (how === 'key') return keyboard.press('Enter');
-                  if (how === 'space') return keyboard.press('Space');
-                  if (how === 'mouse') return mouse.down().then(() => mouse.up());
-                  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
-                  return session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+                // All sent at once: a hand does not wait for a page that is busy, and the browser stamps each as it is sent.
+                const press = (clickCount) => {
+                  const key = { key: 'Enter', space: 'Space' }[how];
+                  if (key) return [keyboard.down(key), keyboard.up(key)];
+                  if (how === 'mouse') return [mouse.down({ clickCount }), mouse.up({ clickCount })];
+                  return [
+                    session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }),
+                    session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+                  ];
                 };
-                const start = Date.now();
-                await press();
-                await new Promise((resolve) => { setTimeout(resolve, start + gap - Date.now()); });
-                await press();
+                const first = press(1);
+                await new Promise((resolve) => { setTimeout(resolve, gap); });
+                // Within half a second the browser counts a mouse's second press as a double click's.
+                await Promise.all([...first, ...press(gap < 500 ? 2 : 1)]);
                 if (session) {
                   await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
                   await session.detach();
@@ -264,11 +276,47 @@ export default defineConfig({
                   await mouse.move(-1, -1);
                 }
               },
+              pressThenDragAt: async (context, how, gap, x, y, toX, toY) => {
+                const { mouse } = context.page;
+                const from = await pointInFrame(context, x, y);
+                const to = await pointInFrame(context, toX, toY);
+                const pause = () => new Promise((resolve) => { setTimeout(resolve, gap); });
+                if (how === 'mouse') {
+                  await mouse.click(from.x, from.y);
+                  await pause();
+                  await mouse.down();
+                  await mouse.move(to.x, to.y, { steps: 5 });
+                  await mouse.up();
+                  await mouse.move(-1, -1);
+                  return;
+                }
+                await withTouch(context, async (touch) => {
+                  await touch('touchStart', from);
+                  await touch('touchEnd');
+                  await pause();
+                  await touch('touchStart', from);
+                  for (let i = 1; i <= 5; i += 1) await touch('touchMove', { x: from.x + (to.x - from.x) * i / 5, y: from.y + (to.y - from.y) * i / 5 });
+                  await touch('touchEnd');
+                });
+              },
+              twoFingers: async (context, x, y, otherX, otherY) => {
+                const one = { ...await pointInFrame(context, x, y), id: 1 };
+                const two = { ...await pointInFrame(context, otherX, otherY), id: 2 };
+                await withTouch(context, async (touch) => {
+                  await touch('touchStart', one);
+                  await touch('touchEnd');
+                  await new Promise((resolve) => { setTimeout(resolve, 100); });
+                  await touch('touchStart', one);
+                  await touch('touchStart', one, two);
+                  await touch('touchEnd', one);
+                  await touch('touchEnd');
+                });
+              },
               // Holds a key down, repeating as a keyboard does.
-              holdKey: async (context, key, ms) => {
+              holdKey: async (context, key, ms, repeats = 0) => {
                 const { keyboard } = context.page;
                 const end = Date.now() + ms;
-                while (Date.now() < end) {
+                for (let sent = 0; Date.now() < end || sent <= repeats; sent += 1) {
                   await keyboard.down(key);
                   await new Promise((resolve) => { setTimeout(resolve, 40); });
                 }
@@ -286,12 +334,33 @@ export default defineConfig({
                 if (!withMouse) await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
                 await session.detach();
               },
+              // A picture of the story frame, as a base64 PNG: what is really drawn, which no computed style says.
+              pictureOfFrame: async (context) => {
+                const frame = await (await context.frame()).frameElement();
+                return (await context.page.screenshot({ clip: await frame.boundingBox(), scale: 'css' })).toString('base64');
+              },
               // A real wheel, which scrolls what the browser finds under the mouse.
               wheelAt: async (context, x, y, deltaX, deltaY) => {
                 const at = await pointInFrame(context, x, y);
                 await context.page.mouse.move(at.x, at.y);
                 await context.page.mouse.wheel(deltaX, deltaY);
                 await context.page.mouse.move(-1, -1);
+              },
+              // What Chromium tells a screen reader about the focused element,
+              // then about each element around it.
+              readFocused: async (context) => {
+                const session = await context.page.context().newCDPSession(context.page);
+                const { result } = await session.send('Runtime.evaluate', {
+                  expression: '(() => { let el = document.activeElement; while (el?.contentDocument) el = el.contentDocument.activeElement; return el; })()'
+                });
+                const { nodes } = await session.send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: true });
+                await session.detach();
+                const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+                const chain = [];
+                for (let node = nodes[0]; node; node = byId.get(node.parentId)) {
+                  if (!node.ignored) chain.push({ role: node.role?.value ?? '', name: node.name?.value ?? '', description: node.description?.value ?? '' });
+                }
+                return chain;
               }
             }
           },
