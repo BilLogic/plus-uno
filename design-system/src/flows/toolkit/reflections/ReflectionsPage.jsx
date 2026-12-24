@@ -22,11 +22,11 @@ import {
 import { HELP_CENTER } from '../../shared/helpCenter.js';
 import { REFLECTIONS_PAGE, TODAY_SESSION_TAB, TUTOR } from '../fixtures.js';
 import ReflectionDueCard, { BANNER } from './ReflectionDueCard.jsx';
-import ReflectionChartsCard, { cardRow, NeedsSupportBars } from './ReflectionChartsCard.jsx';
+import ReflectionChartsCard, { cardRow } from './ReflectionChartsCard.jsx';
 import ReflectionsTable, { HEAD, VIEWS } from './ReflectionsTable.jsx';
 
 export { BANNER, ReflectionDueCard, ReflectionDueCard as DueBanner };
-export { ReflectionChartsCard, ReflectionChartsCard as PastWeek, ReflectionChartsCard as Charts, NeedsSupportBars };
+export { ReflectionChartsCard, ReflectionChartsCard as PastWeek, ReflectionChartsCard as Charts };
 export { ReflectionsTable, ReflectionsTable as AllReflections, VIEWS };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -107,16 +107,16 @@ LoadingText.propTypes = {
     widths: PropTypes.arrayOf(PropTypes.number).isRequired,
 };
 
-/** One chart card while it loads: its title, its question, and the space its chart takes. */
-const LoadingChart = ({ title, question, children }) => (
-    <Card title={<Skeleton shape="text" width={title} />} description={<LoadingText widths={question} />}>
+/** One chart card while it loads: its title, its caption when it has one, and the space its chart takes. */
+const LoadingChart = ({ title, caption, children }) => (
+    <Card title={<Skeleton shape="text" width={title} />} description={caption && <Skeleton shape="text" width={caption} />}>
         <div style={column('--card-stack-md')}>{children}</div>
     </Card>
 );
 
 LoadingChart.propTypes = {
     title: PropTypes.number.isRequired,
-    question: PropTypes.arrayOf(PropTypes.number).isRequired,
+    caption: PropTypes.number,
     children: PropTypes.node.isRequired,
 };
 
@@ -139,23 +139,19 @@ const Loading = () => (
         />
         <Section title={<Skeleton shape="text" width={88} />} description={<Skeleton shape="text" width={110} />}>
             <div style={cardRow}>
-                <LoadingChart title={104} question={[308, 42]}>
+                <LoadingChart title={104}>
                     <Skeleton shape="rect" width="100%" height={200} radius="element-radius-md" />
                 </LoadingChart>
-                <LoadingChart title={96} question={[242, 92]}>
+                <LoadingChart title={96}>
                     <Skeleton shape="rect" width="100%" height="var(--height-150)" radius="element-radius-md" />
                     <Skeleton shape="text" lines={3} />
-                    <Skeleton shape="text" width={180} />
                 </LoadingChart>
-                <LoadingChart title={190} question={[210]}>
-                    <div>
-                        {['first', 'second'].map((student) => (
-                            <div key={student} style={{ display: 'flex', alignItems: 'center', blockSize: 'calc(var(--height-125) + var(--card-stack-md))' }}>
-                                <Skeleton shape="text" />
-                            </div>
-                        ))}
-                    </div>
-                    <Skeleton shape="text" width={194} />
+                <LoadingChart title={100} caption={70}>
+                    {['first', 'second'].map((student) => (
+                        <div key={student} style={{ display: 'flex', alignItems: 'center', blockSize: 'var(--height-100)' }}>
+                            <Skeleton shape="text" />
+                        </div>
+                    ))}
                 </LoadingChart>
             </div>
         </Section>
