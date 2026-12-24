@@ -97,6 +97,8 @@ export const SwitchSessionByEnter = pickSession('key');
 
 const dismiss = (how) => story(how, session({ outcomes: ROSTER_OUTCOMES }), async () => {
     const [first] = await page().findAllByRole('button', { name: 'Dismiss' });
+    // The messages are still moving into place when the button appears: press once nothing is moving.
+    await waitFor(() => expect(document.getAnimations().filter((a) => a.playState === 'running'), 'the messages have arrived').toHaveLength(0), { timeout: 5000 });
     await twice(how, first);
     expect(page().getAllByRole('button', { name: 'Dismiss' }), 'the other decision is still there to read').toHaveLength(ROSTER_OUTCOMES.length - 1);
 });
