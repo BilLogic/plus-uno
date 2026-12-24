@@ -59,6 +59,7 @@ Collections prefixed `archived / ` and rows prefixed `Deprecated/` are legacy an
 
 - `npm run check:font-size-literals` holds components and containers to text-style tokens.
 - `Section` takes its heading level from `@/lib/headingLevel`; Card's title type comes from the one mixin `card-title-type` in `design-system/src/styles/_card-title.scss`.
+- A control beside text that can wrap takes `design-system/src/styles/_first-line.scss`. A Button with no fill under text takes `design-system/src/styles/_text-edge.scss`.
 - A weighted label and a code sample bind their type variables directly in Figma: `design-system/guidelines/figma/token-mapping.md` § Text that carries no style.
 
 ## Accessibility checks

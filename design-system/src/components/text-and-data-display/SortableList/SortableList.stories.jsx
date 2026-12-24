@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Card } from '@/components';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
+import { expectOnFirstLine } from '../../_internal/linePlays';
 import SortableList from './SortableList';
 
 export default {
@@ -363,4 +364,36 @@ Interactive.args = {
   label: "The order of a tutor's lessons",
   numbered: true,
   disabled: false,
+};
+
+/** The handle, number and remove button sit on the first line of the name. A one-line row stays 40. */
+export const TestFirstLine = () => (
+  <div style={{ maxInlineSize: 280 }}>
+    <SortableList
+      label="Lesson titles"
+      numbered
+      onRemove={() => {}}
+      items={[
+        {
+          id: 'long',
+          label: 'Reviewing multi-step fraction equivalence and word problems across tutoring sessions',
+        },
+        { id: 'short', label: 'Establishing Norms' },
+      ]}
+    />
+  </div>
+);
+TestFirstLine.storyName = 'Test: the controls sit on the first line of the name';
+
+TestFirstLine.play = async ({ canvasElement }) => {
+  const [long, short] = within(canvasElement).getAllByRole('listitem');
+  for (const row of [short, long]) {
+    const label = row.querySelector('.plus-sortable-list__label');
+    const kind = row === long ? 'wrapped' : 'one line';
+    for (const part of ['handle', 'number', 'remove']) {
+      await expectOnFirstLine(row.querySelector(`.plus-sortable-list__${part}`), label, `${kind}, ${part}`);
+    }
+  }
+  await expect(short.getBoundingClientRect().height, 'a one-line row is 40').toBe(40);
+  await expect(short.querySelector('.plus-sortable-list__label').getBoundingClientRect().top - short.getBoundingClientRect().top, 'its name is 10 down').toBe(10);
 };
