@@ -10,7 +10,7 @@ Also asked as: run steps, trace, step timing.
 
 **Source:** `design-system/src/components/text-and-data-display/Waterfall/Waterfall.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Waterfall/Waterfall.stories.jsx` — InUse, Overlapping, Closed, Hovered, Focused, Selected, Failed, Running, VeryShort, Loading, LoadingMore, Empty, LongNames, LongTrace, Minutes, Narrow, Interactive, BranchClosingFocusRecovery, StepRemovalFocusRecovery
+**Stories:** `design-system/src/components/text-and-data-display/Waterfall/Waterfall.stories.jsx` — InUse, Overlapping, Closed, Hovered, Focused, Selected, Failed, Running, VeryShort, Loading, LoadingMore, Empty, LongNames, LongTrace, Minutes, Narrow, InStaticTableCell, Interactive, BranchClosingFocusRecovery, StepRemovalFocusRecovery
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Waterfall/Waterfall.mdx`
 

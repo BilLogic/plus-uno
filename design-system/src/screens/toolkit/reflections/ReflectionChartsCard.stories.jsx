@@ -11,16 +11,18 @@ export const ANATOMY = [
     { label: 'Heading', selector: '[data-testid="charts-section"] .plus-container-section-title', component: 'Heading', description: '"Past week"', side: 'start', at: 'middle' },
     { label: 'Date range', selector: '[data-testid="charts-section"] .plus-container-section-description', component: 'Page-specific', description: 'Small subtle text: the period the charts cover', side: 'start', at: 'middle' },
     { label: 'Card', selector: '[data-testid="charts-card"]', component: 'Card, minWidth 304, sunken fill', description: 'One chart per card, three across', side: 'top', at: 'middle', holds: true },
-    { label: 'Chart title', selector: '[data-testid="charts-card-title"]', component: 'Heading', description: 'Names the chart: Session ratings, Goal progress, Students who need support. Each card ends with a small subtle line: the count of answers and reflections, or who is not listed', side: 'start', at: 'middle' },
-    { label: 'Chart caption', selector: '[data-testid="charts-card"] .plus-container-card-description', component: 'Page-specific', description: 'The question the chart answers, in the form\u2019s own words', side: 'start', at: 'middle' },
+    { label: 'Chart title', selector: '[data-testid="charts-card-title"]', component: 'Heading', description: 'Names the chart: Session ratings, Goal progress, Needs support', side: 'start', at: 'middle' },
+    { label: 'Chart caption', selector: '[data-testid="charts-card"] .plus-container-card-description', component: 'Page-specific', description: '"By session", on Needs support only. The words the cards leave out show when a chart is hovered or focused', side: 'start', at: 'middle' },
     { label: 'Session ratings', selector: '[data-testid="chart-session-ratings"]', component: 'LineChart', description: 'The 1 to 5 rating from each session in the period', side: 'start', at: 'end' },
-    { label: 'Goal progress', selector: '[data-testid="chart-goal-progress"]', component: 'StackedBarChart', description: 'One answer per student: ahead of goal, on track, needs support; the legend carries the counts', side: 'middle', at: 'end' },
-    { label: 'Students who need support', selector: '[data-testid="chart-needs-support"]', component: 'BarChart', description: 'Each student\u2019s count of sessions with "Needs support", out of their sessions', side: 'end', at: 'end' },
+    { label: 'Goal progress', selector: '[data-testid="chart-goal-progress"]', component: 'StackedBarChart', description: 'One answer per student: ahead of goal, on track, needs support, each in its own fixed color; the legend carries the counts', side: 'middle', at: 'end' },
+    { label: 'Needs support', selector: '[data-testid="chart-needs-support"]', component: 'DotRows', description: 'One dot per session, oldest first: filled where the answer was "Needs support"', side: 'end', at: 'end' },
 ];
 
 export const RULES = [
     "The charts use only the tutor's own submitted answers: the session rating and the goal progress for each student.",
-    'Students who need support lists the most sessions first, and a darker bar means more.',
+    'Each goal answer keeps one color, whatever its count, and the filled dots take the Needs support color.',
+    'Needs support lists the students with the most Needs support sessions first.',
+    'A card prints its title and its chart. What a number means, such as 5 is Great, is in the hover text and the screen-reader summary.',
 ];
 
 const renderPage = () => (

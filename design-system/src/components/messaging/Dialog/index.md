@@ -14,7 +14,7 @@ Also asked as: dialog panel, dialog layout.
 
 **Source:** `design-system/src/components/messaging/Dialog/Dialog.jsx`
 
-**Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing, TestBodyScrollbar
+**Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing, TestBodyScrollbar, TestFirstLine
 
 ## Usage
 
@@ -25,7 +25,7 @@ as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
 pass `footer` with `<FooterActions>` for three actions or a leading action
 (a `danger` side action or a link).
 
-`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
+`Dialog` draws the solid `--ds-surface-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
 
 The height hugs its content up to the screen's height;
 `height="fill"` sits at that height.
@@ -142,7 +142,7 @@ Events: `onTabChange`, `onClose`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-border` · `--ds-border-material` · `--ds-surface-material-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--modal-body-min-height` · `--modal-body-ring-room` · `--modal-inline-sm` · `--modal-max-height` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-max-height`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-border` · `--ds-border-material` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--inline-sm` · `--modal-body-min-height` · `--modal-body-ring-room` · `--modal-inline-sm` · `--modal-max-height` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-max-height`
 
 From `design-system/src/components/messaging/Dialog/Dialog.scss`. Override these through the token layer, never with a literal.
 

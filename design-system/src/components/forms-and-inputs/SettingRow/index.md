@@ -81,7 +81,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 1. **Label (`label`) and status (`status`).** Strong `--body-default` setting name at the start, with an optional `StatusTag` beside it so the end slot holds only the interactive control.
 2. **Description (`description`).** One line of `--body-sm` subtle context under the label, or the visible prerequisite/permission reason when disabled or read-only.
-3. **Inline error (`error`).** Optional danger error message rendered directly under `description` when a background save fails.
+3. **Inline error (`error`).** Optional danger message directly under `description` when a background save fails, drawn as a field's error is: a circle with an exclamation mark, level with the first line.
 4. **Control (`control` at `end`).** Top-aligned to the label row: a `Switch` (with no `label` prop), a compact `Select` (`spacing="compact"`), or a compact `Button`.
 
 ### States
@@ -102,7 +102,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Row vertical padding and gap | `--setting-row-pad-y` (`12px`), horizontal gap `--inline-lg`. |
 | Row divider | `--border-width-default` solid `--ds-border` between adjacent rows. |
 | Label and status | `--body-default` with `--type-weight-medium` in `--ds-text` (`--ds-text-disabled` when disabled); status gap `--inline-md`. |
-| Description and error | `--body-sm` in `--ds-text-subtle`; error in `--ds-text-danger` with `--icon-sm` glyph. |
+| Description and error | `--body-sm` in `--ds-text-subtle`; error and its circle in `--ds-text-danger`, the circle at `--icon-sm`. |
 
 ## Content guidelines
 
@@ -130,12 +130,12 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Behavior
 
-No ui-sdk component of its own. Composes: `Icon`.
+ui-sdk: `react/field`, `react/label`.
 States: `disabled`, `readOnly`.
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--icon-sm` · `--inline-lg` · `--inline-md` · `--listbox-max-width` · `--setting-row-end-min-height` · `--setting-row-pad-y` · `--setting-row-select-min-width` · `--stack-sm` · `--type-weight-medium`
+`--border-width-default` · `--ds-border` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-disabled` · `--inline-lg` · `--inline-md` · `--listbox-max-width` · `--setting-row-end-min-height` · `--setting-row-pad-y` · `--setting-row-select-min-width` · `--stack-sm` · `--type-weight-medium`
 
 From `design-system/src/components/forms-and-inputs/SettingRow/SettingRow.scss`. Override these through the token layer, never with a literal.
 

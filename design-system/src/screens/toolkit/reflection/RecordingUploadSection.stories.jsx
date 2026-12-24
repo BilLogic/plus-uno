@@ -22,6 +22,7 @@ export const RULES = [
     'One drag takes the whole Zoom folder (FileUpload component).',
     'File names truncate in the middle, never at the end (Overflow pattern).',
     'A recording is required unless the tutor says they did not record.',
+    '"I did not record this session" hides the files. Turned off again, it brings them back. Hidden files are not sent.',
 ];
 
 const defaultProps = {

@@ -85,7 +85,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 1. **Legend.** Names the group, in body default. An optional `"(optional)"` or `"(required)"` minority marker follows it in the same type style.
 2. **Fields.** The grouped fields, stacked with `--stack-md` between them.
-3. **Error.** One message under the fields, in body small.
+3. **Error.** One message under the fields, in body small: words alone, with no sign.
 
 ### States
 
@@ -93,7 +93,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Required | `required` adds a visually hidden `"(required)"` to the legend's accessible name when no visible `labelMarker="required"` is shown; pass `labelMarker="required"` only when required fields are the minority in the form. |
 | Invalid | The error shows in `--ds-text-danger`, announced with `role="alert"` and linked with `aria-describedby`. |
-| Disabled | The native `disabled` attribute disables every field inside. |
+| Disabled | The native `disabled` attribute disables every field inside, and the legend takes `--ds-text-disabled`. It does the same when every field inside is disabled one by one; one that is still on keeps it `--ds-text`. A button is not a field, so a disabled button, or a filter button such as a Date picker with a `label`, never turns the legend pale by itself. |
 
 A fieldset has no hover, pressed or focus state of its own. The fields inside carry theirs.
 
@@ -101,7 +101,7 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 
 | Part | Token |
 | --- | --- |
-| Legend and minority marker | `--ds-text`, body default. |
+| Legend and minority marker | `--ds-text`, body default; the marker in `--ds-text-subtle`. |
 | Error | `--ds-text-danger`, body small. |
 | Gap | `--stack-md`. |
 
@@ -141,7 +141,7 @@ States: `disabled`, `required`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-text` · `--ds-text-danger` · `--stack-md`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--stack-md`
 
 From `design-system/src/components/forms-and-inputs/Fieldset.scss`. Override these through the token layer, never with a literal.
 

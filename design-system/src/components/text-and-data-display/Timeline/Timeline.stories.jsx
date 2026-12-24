@@ -385,6 +385,37 @@ LongText.play = async ({ canvasElement }) => {
     await expectCenteredOnTitle(firstItem);
 };
 
+export const TitleLinks = () => (
+    <Timeline
+        label="Events with title links"
+        items={[
+            {
+                id: '1',
+                title: <Link href="#event-1">Goal check-in</Link>,
+                date: 'Wed, Nov 25',
+            },
+            {
+                id: '2',
+                title: <Link href="#event-2">Reflection submitted</Link>,
+                date: 'Wed, Nov 18',
+            },
+            {
+                id: '3',
+                title: <Link href="#event-3">First goals set</Link>,
+                date: 'Wed, Nov 4',
+                status: 'current',
+            },
+        ]}
+    />
+);
+
+/** When event titles are links, Tab lands on the first event link. */
+TitleLinks.play = async ({ canvasElement }) => {
+    const links = within(canvasElement).getAllByRole('link');
+    await userEvent.tab();
+    await expect(links[0], 'Tab lands on the first link').toHaveFocus();
+};
+
 /* --------------------------------------------------------------- playground */
 
 export const Interactive = (args) => (

@@ -39,13 +39,6 @@
     }
 }
 
-/* The field's label: Body/default 14/20, above the box. */
-.plus-rich-text-editor-label {
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    color: var(--ds-text);
-}
-
 .plus-rich-text-editor-box {
     display: flex;
     flex-direction: column;
@@ -124,10 +117,6 @@
 .plus-rich-text-editor-disabled .plus-rich-text-editor-box {
     border-color: var(--ds-border-disabled);
     background-color: var(--ds-background-disabled);
-}
-
-.plus-rich-text-editor-disabled .plus-rich-text-editor-label {
-    color: var(--ds-text-disabled);
 }
 
 // Read-only is a value to read, so its text keeps full contrast; disabled steps down.
