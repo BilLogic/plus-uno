@@ -44,6 +44,9 @@ export const REPORT_ID = 'report';
 const FIELD_IDS = fieldIds(REPORT_ID);
 const firstOption = (groupId) => `${groupId}-option-0`;
 
+/** What Submit sends: a recording added under Yes stays out once the answer is No. */
+export const sentAnswers = (a) => (a.hasRecording === 'yes' ? a : { ...a, recording: EMPTY_ANSWERS.recording });
+
 const blank = (text) => !(text ?? '').trim();
 
 /**

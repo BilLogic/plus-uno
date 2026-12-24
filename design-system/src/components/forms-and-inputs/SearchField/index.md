@@ -123,7 +123,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Gap between scope and field | `--inline-sm`. |
 | Width open | `--field-width-md`. |
 | Collapsed width and height | `--control-md`. |
-| Panel maximum height | `--dropdown-menu-max-height`. |
+| Panel maximum height | `--dropdown-menu-max-height`, or the room it has when that is less. |
 
 ## Content guidelines
 

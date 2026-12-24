@@ -95,9 +95,15 @@
  * Delete and the ten colors fit without the list's scroll.
  */
 .plus-listbox.plus-tag-input__menu {
-    --plus-listbox-max-height: none;
+    --plus-listbox-max-height: 100vh;
 
     width: var(--option-menu-width);
+
+    // The menu scrolls, name field and all, so its list hands the wheel on.
+    .plus-listbox-body,
+    .plus-listbox-options {
+        overscroll-behavior: auto;
+    }
 }
 
 .plus-listbox.plus-tag-input__menu .plus-listbox-options {

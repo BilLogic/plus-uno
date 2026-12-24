@@ -21,6 +21,8 @@ export const ANATOMY = [
 
 export const RULES = [
     'It is the Wrap-up step, which follows Students.',
+    'A star or No finishes the section and opens the next. A "Select all that apply" pick leaves it open, since there may be more. An agent that answers while the tutor is typing leaves it open too.',
+    'What was written under an answer the tutor changed is hidden, not lost: it comes back with the answer, and is not sent while it is hidden.',
     'Submit stays enabled. Unanswered questions are marked in place ("Choose one" for Rating, "Select at least one option." for CheckboxGroup) and the collapsed header counts what is left.',
 ];
 

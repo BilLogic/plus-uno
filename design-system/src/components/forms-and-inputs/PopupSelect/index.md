@@ -110,7 +110,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Surface | Those of `Popup`: `--ds-surface-overlay`, `--ds-shadow-overlay`, `--popup-radius`. |
 | Inset of the rows | 4: `--dropdown-menu-pad`. |
 | Width | `--popup-min-width` to `--popup-max-width`, and at least the trigger. |
-| Height of the list | Scrolls past 320: `--dropdown-menu-max-height`. |
+| Height of the list | Scrolls past 320: `--dropdown-menu-max-height`. Sooner when the screen has less room; the search box stays in view. |
 | Gap to the trigger | 4: `--popup-offset`. |
 
 ## Content guidelines

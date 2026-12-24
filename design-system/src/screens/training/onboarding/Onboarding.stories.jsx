@@ -27,11 +27,23 @@ const expectTablesFit = async (canvasElement) => {
     }
 };
 
+/** The card at the top of the page. */
+const cardOf = (canvas) => canvas.getByText(/steps done$/).closest('.plus-container-card');
+
+/** The card names one step: which one of how many and how long, then its title. */
+const expectNextStep = async (canvas, detail, title) => {
+    await canvas.findByRole('heading', { level: 1, name: 'Onboarding' });
+    const card = within(cardOf(canvas));
+    await expect(card.getByText(detail)).toBeInTheDocument();
+    await expect(card.getByText(title)).toBeInTheDocument();
+    await expect(card.getAllByRole('button')).toHaveLength(1);
+};
+
 /**
  * Training › Onboarding: the ten modules a new tutor takes in strict order and
- * the five lessons open beside them, behind one progress gate. Once all 15
- * steps are done the certificate takes the gate's place; a lead tutor sees
- * Lead Tutor Onboarding above their onboarding record.
+ * the five lessons open beside them, under one card with the next step and how
+ * far along the tutor is. Once all 15 steps are done the certificate takes the
+ * card's place; a lead tutor sees Lead Tutor Onboarding above their onboarding record.
  *
  * Run: npx vitest run --project=storybook design-system/src/screens/training/onboarding/Onboarding.stories.jsx
  */
@@ -66,16 +78,18 @@ export const Onboarding = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
-        await expect(canvas.getByText('6 of 15')).toBeInTheDocument();
-        await expect(canvas.getByText('done · about 2 hr 10 min left')).toBeInTheDocument();
-        await expect(canvas.getByText('Sessions, Students, Reflections and Feedback open after all 15 steps.')).toBeInTheDocument();
+        await expectNextStep(canvas, 'Module 5 of 10 · 15 min', 'Helping Students');
+        await expect(canvas.getByText('6 of 15 steps done')).toBeInTheDocument();
+        await expect(canvas.getByText('About 2 hr 10 min left to unlock the Toolkit')).toBeInTheDocument();
 
         const modules = canvas.getByRole('table', { name: 'Onboarding modules' });
         await expect(canvas.getByText('4 of 10 done')).toBeInTheDocument();
         const current = within(modules).getByText('Helping Students').closest('tr');
         await expect(within(current).getByText('In progress')).toBeInTheDocument();
         await at1280(() => expectTablesFit(canvasElement));
-        await userEvent.click(within(current).getByRole('button', { name: 'Continue module' }));
+        // The card has the page's one Continue; the row keeps only its title
+        await expect(within(current).getAllByRole('button')).toHaveLength(1);
+        await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
         await expect(args.onContinueModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'helping-students' }));
         const locked = within(modules).getByText('Tutoring Tools').closest('tr');
         await expect(within(locked).getByText('Locked')).toBeInTheDocument();
@@ -93,30 +107,58 @@ export const Onboarding = {
     },
 };
 
+/** A tutor who has done nothing yet: the card starts the first module. */
+export const NotStarted = {
+    name: 'Not started',
+    args: { state: 'modules', modulesDone: 0, lessonsDone: 0 },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await expectNextStep(canvas, 'Module 1 of 10 · 15 min', 'Welcome to PLUS');
+        await expect(canvas.getByText('0 of 15 steps done')).toBeInTheDocument();
+        await expect(canvas.getByText('About 3 hr 36 min left to unlock the Toolkit')).toBeInTheDocument();
+        await userEvent.click(within(cardOf(canvas)).getByRole('button', { name: 'Start' }));
+        await expect(args.onContinueModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'welcome-to-plus' }));
+    },
+};
+
+/** Every module done and three lessons left: the card moves on to the next lesson, and that lesson's row drops its Start. */
+export const LessonsLeft = {
+    name: 'Modules done, lessons left',
+    args: { state: 'modules', modulesDone: 10, lessonsDone: 2 },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await expectNextStep(canvas, 'Lesson 3 of 5 · 14 min', 'Using Motivational Strategies');
+        await expect(canvas.getByText('12 of 15 steps done')).toBeInTheDocument();
+        await userEvent.click(within(cardOf(canvas)).getByRole('button', { name: 'Start' }));
+        await expect(args.onStartLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'using-motivational-strategies' }));
+        const lessons = canvas.getByRole('table', { name: 'Lessons' });
+        await expect(within(lessons).getAllByRole('button', { name: 'Start' })).toHaveLength(2);
+    },
+};
+
+/** One step left, a lesson. */
+export const OneStepLeft = {
+    name: 'One step left',
+    args: { state: 'modules', modulesDone: 10, lessonsDone: 4 },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectNextStep(canvas, 'Lesson 5 of 5 · 10 min', 'Generating Trust');
+        await expect(canvas.getByText('14 of 15 steps done')).toBeInTheDocument();
+        await expect(canvas.getByText('About 10 min left to unlock the Toolkit')).toBeInTheDocument();
+    },
+};
+
 /**
- * Board 1.1, Loading: the section headings, Progress included, stay while
- * onboarding loads, with skeleton rows in place of the steps.
+ * Board 1.1, Loading: the section headings stay while onboarding loads, with
+ * the next-step card's shape above skeleton rows in place of the steps.
  */
 export const Loading = {
     name: 'Loading',
-    parameters: {
-        redline: {
-            accept: [
-                {
-                    rule: 'center-line',
-                    selector: 'div.plus-container-section-content.plus-container-section-content--single > div > div',
-                    label: 'span | span',
-                    reason: 'The loaded title and count share a baseline, so their skeletons share a bottom edge.',
-                },
-            ],
-        },
-    },
     args: { state: 'loading' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
         await expect(canvas.getByRole('status')).toHaveTextContent('Loading onboarding…');
-        await expect(canvas.getByRole('heading', { level: 2, name: 'Progress' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Onboarding modules' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Lessons' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
@@ -134,7 +176,7 @@ export const Done = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
-        await expect(canvas.queryByRole('heading', { name: 'Progress' })).toBeNull();
+        await expect(canvas.queryByText(/steps done/)).toBeNull();
         await expect(canvas.getByText('Certificate of onboarding')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Ana Soto' })).toBeInTheDocument();
         await expect(canvas.getByText('10 modules and 5 lessons · about 3 hr 36 min · Thursday, Nov 19')).toBeInTheDocument();
@@ -194,12 +236,12 @@ export const FinishedModule = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Onboarding' })).toBeInTheDocument();
-        await expect(canvas.getByText('7 of 15')).toBeInTheDocument();
+        await expectNextStep(canvas, 'Module 6 of 10 · 15 min', 'Tutoring Tools');
+        await expect(canvas.getByText('7 of 15 steps done')).toBeInTheDocument();
         const modules = canvas.getByRole('table', { name: 'Onboarding modules' });
         await expect(canvas.getByText('5 of 10 done')).toBeInTheDocument();
         await expect(within(within(modules).getByText('Helping Students').closest('tr')).getByText('Done')).toBeInTheDocument();
         const open = within(modules).getByText('Tutoring Tools').closest('tr');
         await expect(within(open).getByText('In progress')).toBeInTheDocument();
-        await expect(within(open).getByRole('button', { name: 'Continue module' })).toBeInTheDocument();
     },
 };

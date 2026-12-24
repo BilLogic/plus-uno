@@ -45,7 +45,9 @@ Use breadcrumbs to show the parents of the page a person is on, in a site's hier
 
 <ComponentExample of={BreadcrumbStories.Standard} title="Full trail" description={<>Every level is a link to a parent; the current record is the page title.</>} />
 
-<ComponentExample of={BreadcrumbStories.Short} title="Two levels" description={<>The shortest trail: two parents.</>} />
+<ComponentExample of={BreadcrumbStories.Short} title="Two levels" description={<>Two parents.</>} />
+
+<ComponentExample of={BreadcrumbStories.OneLevel} title="One level" description="A single parent reads in full and may take the whole row. It ends in an ellipsis only when it is longer than the row." />
 
 </div>
 
@@ -134,7 +136,7 @@ item: the `PageHeader` title names it.
 
 ## Parts
 
-1. **Landmark and list.** A `nav` named by `label` around an ordered list, one item per level, root first.
+1. **Landmark and list.** A `nav` named by `label` around an ordered list, one item per level, root first. In a row it takes the free width and gives way before the controls beside it.
 2. **Parent link.** Every item, in the link color; an `onClick` intercepts it for a router.
 3. **Separator.** A slash drawn between items; `separator` swaps the character.
 4. **Fold.** On a trail of five or more levels, the middle levels fold into a "…" icon button named "Show hidden levels", which opens them as a menu; the root and the last two parents stay visible.
@@ -236,7 +238,7 @@ A trail that starts mid-hierarchy leaves people unsure where they are. List ever
 
 ### Keep the trail on one line and truncate each level.
 
-A level longer than its room ends in an ellipsis with its full text in a Tooltip while clipped; the trail never wraps. Five or more levels fold the middle into a "…" button named "Show hidden levels", which opens the hidden levels as links, in order; the root and the last two stay. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A level longer than its room ends in an ellipsis with its full text in a Tooltip while clipped; the trail never wraps. The root takes up to 40% of the row, or all of it when it is the only level. Five or more levels fold the middle into a "…" button named "Show hidden levels", which opens the hidden levels as links, in order; the root and the last two stay. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Use it for position, not for history.
 

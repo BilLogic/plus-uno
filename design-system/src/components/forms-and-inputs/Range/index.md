@@ -73,7 +73,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label.** 14/20 text directly above the slider, aligned left. It names the slider.
+1. **Label.** 12/16 text directly above the slider, aligned left. It names the slider.
 2. **Track.** A 4 line showing the span. It fills with the selected bold fill from the start to the handle.
 3. **Handle.** A 20 circle that the person moves along the track to change the value.
 
@@ -85,7 +85,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Hovered | The handle takes `--ds-background-selected-bold-hovered`. |
 | Pressed | While the handle is dragged it reads the same as hovered. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the handle, for keyboard focus only. |
-| Disabled | Track and fill take `--ds-background-disabled`; the handle takes `--ds-icon-disabled` with no shadow. Out of the tab order. |
+| Disabled | Track and fill take `--ds-background-disabled`; the handle takes `--ds-icon-disabled` with no shadow, and the label `--ds-text-disabled`. Out of the tab order. |
 | Invalid, read-only | Not drawn. A range always holds a value, so there is nothing to mark invalid. |
 
 ### Tokens
@@ -96,7 +96,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Handle | `--range-dot-size-default` (20), `--ds-background-selected-bold`, `--ds-shadow-raised`. |
 | Corner | `--radius-full` on track, fill and handle. |
 | Hit area | `--control-md` (32), the whole row. |
-| Label | `--ds-text`, body default; gap `--stack-sm`. |
+| Label | `--body-sm` in `--ds-text`; gap `--stack-sm`. |
 
 ## Content guidelines
 
@@ -133,7 +133,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--control-md` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-icon-disabled` · `--ds-shadow-raised` · `--ds-text` · `--ds-text-disabled` · `--radius-full` · `--range-dot-size-default` · `--range-track-height-4` · `--stack-sm`
+`--control-md` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-icon-disabled` · `--ds-shadow-raised` · `--radius-full` · `--range-dot-size-default` · `--range-track-height-4` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/Range/Range.scss`. Override these through the token layer, never with a literal.
 

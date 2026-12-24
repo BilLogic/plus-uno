@@ -21,6 +21,7 @@ import WholeSessionSection, {
     asksBetter,
     asksWorked,
     blank,
+    concernNeedsDescription,
     plural,
     questions,
     sessionLeft,
@@ -53,8 +54,9 @@ export {
  * The page body is a separated Accordion, one section open at a time:
  * Whole session (open first), Roster changes you sent (only when the session
  * has `rosterChanges`), then You. Form feedback follows in its own Card when
- * the session has `formFeedbackDue`. Finishing Whole session by a pick opens
- * You. On Submit with gaps, the first section with one opens and each gap is
+ * the session has `formFeedbackDue`. Finishing Whole session with a rating or
+ * No opens You; a "Select all that apply" pick leaves it open, and so does an
+ * agent's while the tutor is typing. On Submit with gaps, the first section with one opens and each gap is
  * marked in place.
  *
  * Roster changes you sent draws Edit, Withdraw and Undo on its rows; the
@@ -260,6 +262,24 @@ const WrapUpStep = {
     title: TITLE,
     initialAnswers: () => filled(),
     Screen: WrapUpScreen,
+    /** Only what shows: the follow-up the rating asks for, a note under Other, a description under a concern, an escalation of a request that is there. */
+    sent: (answers) => {
+        const a = filled(answers);
+        const worked = asksWorked(a.rating) ? a.worked : [];
+        const better = asksBetter(a.rating) ? a.better : [];
+        const under = (choices, text) => (choices.includes('Other') ? text : '');
+        return {
+            ...a,
+            worked,
+            workedOther: under(worked, a.workedOther),
+            better,
+            betterOther: under(better, a.betterOther),
+            aiAnswer: asksAi(a) ? a.aiAnswer : '',
+            concern: concernNeedsDescription(a) ? a.concern : { ...a.concern, description: '' },
+            improveOther: under(a.improve, a.improveOther),
+            escalateSupport: a.escalateSupport && !blank(a.support),
+        };
+    },
     /**
      * This step's gaps, then any Session information still has (an unresolved
      * recording sends Submit back there, as the boards do).

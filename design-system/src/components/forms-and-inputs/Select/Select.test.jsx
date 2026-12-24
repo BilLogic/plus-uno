@@ -653,3 +653,21 @@ describe('Select, one row of tags that scrolls', () => {
         await waitFor(() => expect(row()).toBe(content));
     });
 });
+
+describe('Select readTyped', () => {
+    const options = [{ value: 'ab', label: 'ab' }, { value: 'a', label: 'a' }];
+
+    it('is ignored with several values, where typed text stays a search', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        const readTyped = vi.fn((text) => ({ value: text }));
+        render(<Select label="Letters" multiple options={options} readTyped={readTyped} onValueChange={onValueChange} />);
+        const field = screen.getByRole('combobox', { name: 'Letters' });
+        await user.click(field);
+        await user.keyboard('a{Enter}');
+        expect(onValueChange.mock.calls.map(([next]) => next)).toEqual([['ab']]);
+        await user.keyboard('a{Tab}');
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+        expect(readTyped).not.toHaveBeenCalled();
+    });
+});
