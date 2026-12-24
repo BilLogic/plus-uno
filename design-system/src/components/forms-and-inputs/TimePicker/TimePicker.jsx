@@ -49,6 +49,10 @@ export const parseTime = (text) => {
 /** "02:30 PM" → "2:30 PM", the way a time reads in a list and a field. */
 const labelFor = (value) => value.replace(/^0(\d)/, '$1');
 
+/** Said under the field when a typed text cannot be taken. */
+const NOT_A_TIME = 'Enter a time, like 2:30 PM';
+const NOT_LISTED = 'Choose a time from the list';
+
 /** Minutes since midnight, to keep the list in the order of the day. */
 const minutesOf = (value) => {
     const [, h, m, period] = value.match(/(\d{2}):(\d{2}) (AM|PM)/);
@@ -64,14 +68,16 @@ const minutesOf = (value) => {
  * one part at a time and has no list, so it is not used here. What this file
  * adds is reading a typed time and keeping the list in the order of the day.
  * The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its
- * own period, and typing "2:30p" or "1430" finds it.
+ * own period, and typing "2:30p" or "1430" picks it.
  *
  * - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default,
  *   shown as "2:30 PM". Typing filters it.
- * - **Typing a time that is not in the list** (`timeIsEditable`, on by
- *   default): Enter on the "Create" row reads it — "9:05", "905a", "21:05" —
- *   and picks it. Text that is not a real time is refused and the field is
- *   marked invalid.
+ * - **Typing a time:** Enter and leaving the field save the time the text
+ *   means, "2:30" as 2:30 AM and never 12:30, whether or not it is in the list
+ *   ("9:05", "905a", "21:05"). A row clicked, or reached with the arrow keys,
+ *   wins over the text. With `timeIsEditable` off, only a listed time is taken.
+ * - **Text that can't be saved** stays in the field, marked invalid, with a
+ *   message under it that is announced. Typing again or picking a time clears it.
  * - **Value:** a 12-hour string, "02:30 PM", or null once cleared. A 24-hour
  *   `value` ("14:30") is accepted and read the same way.
  *
@@ -102,12 +108,10 @@ style,
 ...props
 }) => {
     const [current, setCurrent] = useState(() => parseTime(value));
-    const [typedInvalid, setTypedInvalid] = useState(false);
 
     useEffect(() => {
         if (value === undefined) return;
         setCurrent(parseTime(value));
-        setTypedInvalid(false);
     }, [value]);
 
     // The day's times, in order, with the picked one added if it is between them.
@@ -121,17 +125,14 @@ style,
 
     const commit = (next) => {
         setCurrent(next);
-        setTypedInvalid(false);
         onValueChange?.(next);
     };
 
-    // Picks the typed time itself and gives Select no option to keep: `options`
-    // already adds the picked time, and a second copy would list it twice.
-    const pickTyped = (text) => {
-        const parsed = parseTime(text);
-        if (parsed) commit(parsed);
-        else setTypedInvalid(true);
-        return null;
+    // `options` adds the picked time, so a time between two rows is listed once it is taken.
+    const readTyped = (text) => {
+        const time = parseTime(text);
+        if (timeIsEditable) return time ? { value: time } : { error: NOT_A_TIME };
+        return options.some((option) => option.value === time) ? { value: time } : { error: NOT_LISTED };
     };
 
     return (
@@ -146,11 +147,11 @@ style,
             placeholder={placeholder}
             isSearchable
             isCreatable={timeIsEditable}
-            createOption={pickTyped}
+            readTyped={readTyped}
             spacing={spacing}
             disabled={disabled}
             readOnly={readOnly}
-            invalid={invalid || typedInvalid}
+            invalid={invalid}
             isValid={isValid}
             onValueChange={(next) => commit(next || null)}
             onFocus={onFocus}
@@ -170,7 +171,7 @@ TimePicker.propTypes = {
     value: PropTypes.string,
     /** The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. */
     times: PropTypes.arrayOf(PropTypes.string),
-    /** Lets a typed time that is not in the list be picked. On by default. */
+    /** Lets a typed time that is not in the list be saved. On by default. */
     timeIsEditable: PropTypes.bool,
     /** `default` is 40; `compact` is 32. */
     spacing: PropTypes.oneOf(['default', 'compact']),
@@ -178,7 +179,7 @@ TimePicker.propTypes = {
     disabled: PropTypes.bool,
     /** Shows the time without letting the user change it. */
     readOnly: PropTypes.bool,
-    /** Draws the field invalid; a typed text that is not a time does too. */
+    /** Draws the field invalid; a typed text that is not a time does too, and says why. */
     invalid: PropTypes.bool,
     /** Draws the field valid. */
     isValid: PropTypes.bool,
