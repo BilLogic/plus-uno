@@ -132,8 +132,7 @@
 
 .plus-calendar [data-slide-views] {
     display: grid;
-    overflow: clip;
-    overflow-clip-margin: var(--stack-sm); // room for the focus ring on an edge day
+    overflow-clip-margin: var(--stack-sm); // room for the focus ring on an edge day while the month slides
 
     > [data-view-role='previous'],
     > [data-view-role='current'] {

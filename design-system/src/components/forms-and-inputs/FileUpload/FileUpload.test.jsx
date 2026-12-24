@@ -410,6 +410,14 @@ describe('FileUpload agent name', () => {
         await waitFor(() => expect(entry(agent)?.label).toBe(name));
     });
 
+    it('names its file input too when read-only, with nothing more to hear', () => {
+        const agent = createAgent();
+        render(<FileUpload label="Recording" readOnly />);
+        expect(agent.snapshot().filter((item) => !item.label && item.component === 'file-input')).toEqual([]);
+        expect(screen.getAllByRole('group', { name: 'Recording' })).toHaveLength(1);
+        expect(screen.queryByRole('list')).toBeNull();
+    });
+
     it('falls back to the name its drop area already uses', () => {
         const agent = createAgent();
         render(<FileUpload />);

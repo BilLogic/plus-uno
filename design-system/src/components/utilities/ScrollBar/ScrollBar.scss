@@ -36,6 +36,13 @@
     &::-webkit-scrollbar-corner {
         background: transparent;
     }
+
+    // A region that takes focus shows the ring around it, clear of its text.
+    // Where a parent clips it, the parent sets `--plus-scrollbar-ring-offset`
+    // to a negative width and the ring sits inside the edge instead.
+    &:focus-visible {
+        outline-offset: var(--plus-scrollbar-ring-offset, var(--focus-ring-width));
+    }
 }
 
 .plus-scrollbar-vertical {

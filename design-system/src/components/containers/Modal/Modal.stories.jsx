@@ -1650,7 +1650,7 @@ const blanketMotionPlay = (reduced = false) => async ({ canvas, canvasElement })
 export const BlanketMotionOpenClose = { render: BlanketMotionOverlay, play: blanketMotionPlay() };
 export const BlanketMotionReduced = { ...BlanketMotionOpenClose, decorators: [withReducedMotion], play: blanketMotionPlay(true) };
 
-/** Wrap: a Modal title longer than the Modal takes more lines and never ends in an ellipsis; the close button keeps its place and the footer is unmoved. */
+/** Wrap: a Modal title longer than the Modal takes more lines and never ends in an ellipsis; the close button stays on the title's first line and the footer is unmoved. */
 export const Overflow = {
     render: () => (
         <Demo.ModalStage title={`Move ${LONG_TUTOR}'s session from ${LONG_TOPIC}`} width="4-col" screenHeight={SCREEN.height} footer={footerActions}>

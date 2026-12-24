@@ -1,16 +1,19 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
+import { mergeProps } from '@ui-sdk/react/primitive';
 import {
     createFileInputController,
     FileInput,
     FileInputDropzone,
+    FileInputList,
     FileInputTrigger,
 } from '@ui-sdk/react/file-input';
 import { acceptedTypes, announceFiles, describeRejection, isSystemFile } from '@/lib/files';
 import Button from '@/components/buttons/Button';
 import useFieldId from '../useFieldId';
-import { FieldCaption, FieldLabel, useFieldsetDisabled } from '@/lib/field';
+import { FieldCaption, FieldLabel } from '@/lib/field';
 import useWrongFileDrop from '@/lib/useWrongFileDrop';
 import FileUploadContext from '../_internal/FileUploadContext';
 import './FileUpload.scss';
@@ -43,7 +46,7 @@ const FileUpload = ({
     maxFiles,
     maxSize,
     minSize,
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     validation = 'none',
     validationMessage,
@@ -60,8 +63,7 @@ const FileUpload = ({
     'aria-describedby': describedBy,
     ...props
 }) => {
-    const fieldsetDisabled = useFieldsetDisabled();
-    const isDisabled = disabled || fieldsetDisabled;
+    const [isDisabled, groupRef] = useDisabled(disabledProp);
     const [isFocused, setIsFocused] = useState(false);
     const [refusal, setRefusal] = useState(null);
     const wrongDrop = useWrongFileDrop();
@@ -290,7 +292,7 @@ const FileUpload = ({
                 onValueChange={handleValueChange}
                 onReject={handleReject}
                 announcement={(change) => (readOnly || wrongDrop.ignores(change.reason, change.rejected) ? null : announceFiles(change, rules))}
-                {...props}
+                {...mergeProps(props, { ref: groupRef })}
                 className={`plus-file-upload-wrapper ${className}`.trim()}
             >
                 {(label || batchStatus) && (
@@ -314,6 +316,8 @@ const FileUpload = ({
                     </div>
                 )}
 
+                {/* Read-only, no trigger carries the field's name to an agent, so this does. Hidden, so nothing is heard twice. */}
+                {readOnly && <FileInputList hidden aria-label={agentName} />}
                 {dropzone}
 
                 {children && (

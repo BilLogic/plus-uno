@@ -14,6 +14,7 @@ import { browserFor, ownsBrowserWindow } from '../design-system/src/storybook-do
 import { pageFor } from '../design-system/src/storybook-docs/chrome/pageFor';
 import { FullPageStory, isFullPageStory } from '../design-system/src/storybook-docs/chrome/fullPageStory';
 import { applyColorModes, COLOR_SCHEME_QUERY, followHostColorModes, ownGlobalsHandler } from '../design-system/src/storybook-docs/lib/color-modes.js';
+import { newPress } from '../design-system/src/storybook-docs/lib/new-press.js';
 
 /**
  * Storybook preview configuration for PLUS Design System
@@ -336,6 +337,8 @@ const preview = {
 
   // A demo shown in the docs stays inside its canvas: no modal, Blanket or
   // fixed Flag stack over the docs page (test-only `!dev` stories are exempt).
+  // One story's last press is no first half of the next one's.
+  beforeEach: () => newPress(),
   // Story animations settle before the a11y scan (afterEach runs in reverse order).
   afterEach: [
     assertContained,

@@ -95,6 +95,11 @@
     &.plus-file-upload-readonly {
         background-color: var(--ds-background-neutral);
         cursor: default;
+
+        // The box is the tab stop itself, so it takes the standard ring and not the drop zone's as well.
+        &.plus-file-upload-focused:not([data-drag-reject]) {
+            box-shadow: none;
+        }
     }
 }
 

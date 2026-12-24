@@ -17,7 +17,7 @@ As a supervisor, I want to fix or skip rows that need attention in a CSV import 
    - **State:** `ChooseACSV`
    - **Parts:** none
 
-2. When rows need attention, fix each row or click Skip duplicate, then click Import.
+2. When rows need attention, fix each row or click Skip duplicate, then click Import. On a phone, each problem row opens to its fix, one at a time.
    - **Screen:** Admin/Tutors/Overview
    - **State:** `RowsNeedAttention`
    - **Parts:** none

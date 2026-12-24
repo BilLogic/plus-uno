@@ -10,6 +10,7 @@ import {
     PaginationNext,
     PaginationPrevious,
 } from '@ui-sdk/react/pagination';
+import { useDisabled } from '@/lib/disabled';
 import { useWindowNarrow } from '@/lib/pageWidth';
 import Icon from '../../images-and-icons/Icon';
 import './Pagination.scss';
@@ -62,8 +63,11 @@ const Pagination = ({
     const narrow = useWindowNarrow();
     const steps = narrow ? 'text' : navigator;
     const askedRef = useRef(null);
+    const [disabled, groupRef] = useDisabled();
     return (
         <PaginationRoot
+            ref={groupRef}
+            disabled={disabled}
             aria-label={label}
             id={id}
             page={page}

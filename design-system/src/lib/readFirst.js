@@ -1,4 +1,5 @@
 import { useLayoutEffect } from 'react';
+import { beganAt, drop, isByKey, isPressKey, pressesDown, TEXT } from './onePress';
 
 /** How long a question is on screen before it takes an answer. A slow double press is over by then, and a person has not read it sooner. */
 export const READ_FIRST_MS = 700;
@@ -9,24 +10,6 @@ const onceDrawn = (set) => {
     return () => cancelAnimationFrame(frame);
 };
 
-/** When the pointer last went down, until its click has come. */
-let pointerAt = null;
-/** When Enter or Space last went down. A held key's repeats are the same press. */
-let keyAt = null;
-/** The key press that is making a click now: a browser does that before it goes on to anything else. */
-let clickingKeyAt = null;
-const soon = (clear) => { setTimeout(clear); };
-const isPressKey = (event) => event.key === 'Enter' || event.key === ' ';
-
-const isByKey = (event) => event.type === 'keydown' || (event.type === 'click' && event.detail === 0);
-
-/**
- * When the press behind an event began. A click with no pointer or key behind
- * it, as a screen reader or voice control makes, began when it came, so a
- * press whose end the page never heard can't hold it back.
- */
-const beganAt = (event) => (isByKey(event) ? clickingKeyAt : pointerAt) ?? event.timeStamp;
-
 /** The rule: whether this press began before what was drawn at `since` had been there for `READ_FIRST_MS`. */
 const isTooSoon = (began, since) => began - since < READ_FIRST_MS;
 
@@ -34,7 +17,6 @@ const isTooSoon = (began, since) => began - since < READ_FIRST_MS;
 let backAt = null;
 let under = null;
 const HELD = ['pointerdown', 'mousedown', 'click', 'keydown'];
-const TEXT = 'textarea, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="range"], [type="color"]), [contenteditable]:not([contenteditable="false"])';
 
 /**
  * Whether a press was meant for a question that has just been answered, and
@@ -50,15 +32,11 @@ export const isPressHeld = (event) => {
     const { clientX: x, clientY: y } = event;
     return Boolean(under) && x >= under.left && x <= under.right && y >= under.top && y <= under.bottom;
 };
-const drop = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-};
 const hold = (event) => { if (isPressHeld(event)) drop(event); };
 /** Listens only until the wait is over and no press from before it is still down. */
 const release = () => {
     if (backAt === null) return;
-    if ([performance.now(), pointerAt, keyAt].some((at) => at !== null && isTooSoon(at, backAt))) {
+    if ([performance.now(), ...pressesDown()].some((at) => isTooSoon(at, backAt))) {
         setTimeout(release, READ_FIRST_MS / 5);
         return;
     }
@@ -72,35 +50,6 @@ const holdUnder = () => {
     HELD.forEach((type) => window.addEventListener(type, hold, true));
     release();
 };
-
-// From the start, since a press can begin before there is a question.
-if (typeof window !== 'undefined') {
-    const on = (type, listener) => window.addEventListener(type, listener, { capture: true, passive: true });
-    const forget = () => { pointerAt = null; };
-    on('pointerdown', (event) => { pointerAt = event.timeStamp; });
-    // A finger's click comes a while after it lifts, and a drag has none.
-    on('pointerup', () => {
-        const lifted = pointerAt;
-        setTimeout(() => { if (pointerAt === lifted) forget(); }, READ_FIRST_MS);
-    });
-    on('pointercancel', forget);
-    on('blur', (event) => {
-        if (event.target !== window) return;
-        forget();
-        keyAt = null;
-    });
-    on('click', (event) => { if (event.detail > 0) soon(forget); });
-    const onKey = (event) => {
-        if (!isPressKey(event)) return;
-        if (event.type === 'keydown' && !event.repeat) keyAt = event.timeStamp;
-        // Down since before this page heard it, when there is no time for it.
-        clickingKeyAt = keyAt ?? -Infinity;
-        soon(() => { clickingKeyAt = null; });
-        if (event.type === 'keyup') keyAt = null;
-    };
-    on('keydown', onKey);
-    on('keyup', onKey);
-}
 
 /**
  * Keeps an agent's question from a press that began before the question had

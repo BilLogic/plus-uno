@@ -18,7 +18,7 @@ import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-examp
 import { MultiStepTask, MultiStepTaskType, TASK_BAR_TOKEN, TASK_STEPS, WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.jsx';
 import { computedShadow, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { inTestRunner, pressAt, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, pressAt, pressKey, setTestViewport, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { MATCHES, conditionRules, setCondition } from '@/storybook-docs/lib/media-rules.js';
 import { InAppFrame, RECORD_CRUMBS } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
@@ -3673,7 +3673,7 @@ const LongPage = (args) => {
     return (
         <InAppFrame {...args}>
             <TextField label="Notes" />
-            <RadioGroup label="Mood" options={[{ value: 'good', label: 'Good' }, { value: 'rough', label: 'Rough' }]} />
+            <RadioGroup legend="Mood" options={[{ value: 'good', label: 'Good' }, { value: 'rough', label: 'Rough' }]} />
             <DropdownMenu trigger={<Button>Actions</Button>}>
                 <ButtonItem>Rename</ButtonItem>
                 <ButtonItem>Archive</ButtonItem>
@@ -3860,4 +3860,176 @@ export const PrintsTheWholePage = {
             printed.forEach(([rule, condition]) => setCondition(rule, condition));
         }
     }),
+};
+
+/* ------------------------------------------- the open page through a resize */
+
+const NOTES = 'She set her own goal today, and met it.';
+
+const AREA_ROWS = { sessions: 'Sessions', tutors: 'Tutors' };
+
+/** A half-filled page: the note is held by the page itself, as a form in progress is, half way down a page that scrolls. */
+const NotesPage = ({ title }) => {
+    const [note, setNote] = useState('');
+    return (
+        <>
+            <DemoPageHeader title={title} />
+            {slot('Content slot', '900px' /* demo frame */)}
+            <TextField label="Session notes" value={note} onChange={(event) => setNote(event.target.value)} />
+            {slot('Content slot', '900px' /* demo frame */)}
+        </>
+    );
+};
+
+const WorkInProgress = (args) => {
+    const [area, setArea] = useState('sessions');
+    const page = AREA_PAGES[area];
+    return (
+        <InAppFrame
+            areaKey={area}
+            header={page.crumbs ? <Breadcrumb label="Breadcrumb" items={page.crumbs} /> : undefined}
+            sidebar={(
+                <Sidebar
+                    user="supervisor"
+                    activeTabId={area}
+                    account={SUPERVISOR_ACCOUNT}
+                    onTabClick={(id) => { if (AREA_PAGES[id]) setArea(id); }}
+                />
+            )}
+            {...args}
+        >
+            <NotesPage key={area} title={page.title} />
+        </InAppFrame>
+    );
+};
+
+/** Types half a note and puts the page where the person left it: resolves to a check that all of it is as they left it. */
+const leaveHalfANote = async ({ surface, canvas }) => {
+    const doc = surface.ownerDocument;
+    doc.defaultView.focus();
+    const field = canvas.getByRole('textbox', { name: 'Session notes' });
+    await userEvent.type(field, NOTES);
+    surface.scrollTo({ top: rect(field).top - rect(surface).top + surface.scrollTop - 300, behavior: 'instant' });
+    const top = await restingTop(surface);
+    await expect(top, 'the page is scrolled').toBeGreaterThan(0);
+    return async (when) => {
+        await expect(canvas.getByRole('textbox', { name: 'Session notes' }), `${when}: the note is as they left it`).toHaveValue(NOTES);
+        await expect(field.isConnected, `${when}: in the same field`).toBe(true);
+        await expect(field, `${when}: which still has focus`).toHaveFocus();
+        await expect(await restingTop(surface), `${when}: and the page is where they left it`).toBe(top);
+    };
+};
+
+const keepsThePage = async ({ canvasElement }) => {
+    if (!inTestRunner()) return;
+    await atViewport(1440, async () => {
+        const p = parts(canvasElement);
+        await waitFor(() => expect(p.sidebar(), 'docked at 1440').not.toBeNull());
+        const kept = await leaveHalfANote(p);
+
+        await setTestViewport(900, HEIGHT);
+        await waitFor(() => expect(p.pageToggle(), 'narrow, the Page draws the toggle').not.toBeNull());
+        await waitFor(() => expect(p.sidebar()).toBeNull());
+        await kept('narrowed to 900');
+
+        await setTestViewport(1100, HEIGHT);
+        await waitFor(() => expect(p.sidebar(), 'wide, the Sidebar docks').not.toBeNull());
+        await kept('widened to 1100');
+
+        await pressKey('Control+BracketLeft');
+        await waitFor(() => expect(p.sidebar(), 'Ctrl+[ closes it').toBeNull());
+        await kept('Ctrl+[ to close the Sidebar');
+        await pressKey('Control+BracketLeft');
+        await waitFor(() => expect(p.sidebar(), 'Ctrl+[ docks it').not.toBeNull());
+        await kept('Ctrl+[ to dock the Sidebar');
+
+        await setTestViewport(900, HEIGHT);
+        await waitFor(() => expect(getComputedStyle(p.sidebar()).position, 'docked by hand, it floats when narrow').toBe('absolute'));
+        await kept('narrowed with the Sidebar floating');
+        await pressKey('Control+BracketLeft');
+        await waitFor(() => expect(p.frame.querySelector('.plus-frame__sidebar'), 'Ctrl+[ closes it').toBeNull());
+        await kept('Ctrl+[ to close the floating Sidebar');
+        // Opened from the page, the floating Sidebar takes focus, and gives it back.
+        await pressKey('Control+BracketLeft');
+        await waitFor(() => expect(p.sidebar(), 'Ctrl+[ floats it').not.toBeNull());
+        await waitFor(() => expect(p.toggle, 'focus is in the Sidebar').toHaveFocus());
+        await pressKey('Control+BracketLeft');
+        await waitFor(() => expect(p.sidebar(), 'Ctrl+[ closes it').toBeNull());
+        await kept('Ctrl+[ to float and close the Sidebar');
+
+        // Widened while it floats, the Sidebar docks and focus goes back to the page.
+        await pressKey('Control+BracketLeft');
+        await waitFor(() => expect(p.toggle, 'focus is in the floating Sidebar').toHaveFocus());
+        await setTestViewport(1440, HEIGHT);
+        await waitFor(() => expect(getComputedStyle(p.sidebar()).position, 'wide, the Sidebar docks').not.toBe('absolute'));
+        await kept('widened with the Sidebar floating');
+    });
+};
+
+/** A half-filled page keeps its note, its focus and its place while the window narrows and widens across 1024 and as Ctrl+[ closes and docks the Sidebar. */
+export const ResizeKeepsThePage = {
+    parameters: { browserFrame: 'none' },
+    render: WorkInProgress,
+    play: keepsThePage,
+};
+export const ResizeKeepsThePageInMotion = {
+    parameters: { browserFrame: 'none' },
+    decorators: [motionOn],
+    render: WorkInProgress,
+    play: keepsThePage,
+};
+
+/** Watches the header row's breadcrumbs until the returned stop, which says the most that ever stood at once. */
+const watchCrumbs = (frame) => {
+    const count = () => frame.querySelectorAll('.plus-frame__surface nav[aria-label="Breadcrumb"]').length;
+    let most = count();
+    const observer = new MutationObserver(() => { most = Math.max(most, count()); });
+    observer.observe(frame, { childList: true, subtree: true });
+    return () => { observer.disconnect(); return most; };
+};
+
+/**
+ * After a resize, the header row is the same row with its focus, and changing area is as it always was: the old page fades
+ * out under one header row, and the new one starts fresh at its top.
+ */
+export const AreaStartsFreshAfterAResize = {
+    parameters: { browserFrame: 'none' },
+    decorators: [motionOn],
+    render: WorkInProgress,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        await atViewport(1440, async () => {
+            const p = parts(canvasElement);
+            const { canvas, frame, surface } = p;
+            const stage = canvasElement.querySelector('[data-area-stage]');
+            await waitFor(() => expect(p.sidebar(), 'docked at 1440').not.toBeNull());
+            await userEvent.type(canvas.getByRole('textbox', { name: 'Session notes' }), NOTES);
+            const crumb = within(canvas.getByRole('navigation', { name: 'Breadcrumb' })).getByText('Sessions').closest('a');
+            crumb.focus();
+
+            const goTo = async (id, title) => {
+                surface.scrollTo({ top: 400, behavior: 'instant' });
+                const most = watchCrumbs(frame);
+                await userEvent.click(within(p.sidebar()).getAllByRole('button', { name: AREA_ROWS[id] })[0]);
+                await expect(stage, 'the old page fades out first').toHaveAttribute('data-area-phase', 'exiting');
+                await waitFor(() => expect(canvas.getByRole('heading', { level: 1, name: title })).toBeInTheDocument());
+                await waitFor(() => expect(stage).toHaveAttribute('data-area-phase', 'settled'));
+                await expect(most(), 'never two header rows').toBeLessThanOrEqual(1);
+                await expect(canvas.getByRole('textbox', { name: 'Session notes' }), 'the new page is empty').toHaveValue('');
+                await expect(surface.scrollTop, 'and at its top').toBe(0);
+            };
+
+            await setTestViewport(900, HEIGHT);
+            await waitFor(() => expect(p.pageToggle()).not.toBeNull());
+            await expect(crumb, 'the breadcrumb keeps its focus').toHaveFocus();
+            await userEvent.click(p.toggle);
+            await waitFor(() => expect(p.sidebar(), 'the Sidebar floats').not.toBeNull());
+            await goTo('tutors', 'Tutors');
+
+            await setTestViewport(1440, HEIGHT);
+            await waitFor(() => expect(p.pageToggle(), 'docked again').toBeNull());
+            await expect(frame.querySelector('.plus-frame__head'), 'an area with no breadcrumb has no header row').toBeNull();
+            await goTo('sessions', 'This week');
+        });
+    },
 };
