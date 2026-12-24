@@ -22,7 +22,8 @@ const expectNoCutCells = async (getTable) => {
  * Admin › Tutors: a supervisor's roster of tutors. It lists who is active,
  * onboarding or inactive, who has work missing and whom to remind, for the
  * supervisor's own tutors, the ones onboarding, or every tutor in the program.
- * Remind one tutor or several, and export the list.
+ * Remind one tutor or several, and export the list. A double press on Remind
+ * sends one reminder, and nothing more goes to a tutor while theirs is sending.
  *
  * One story per drawn board (My tutors, Loading, Couldn't load, Filter with no
  * match, Onboarding, No tutors onboarding, All tutors, Missing, Bulk selection,

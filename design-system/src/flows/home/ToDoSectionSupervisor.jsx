@@ -20,6 +20,7 @@ import {
     DEFAULT_SUPERVISOR_TODO_ITEMS,
     SUPERVISOR_TODO_KINDS,
 } from './fixtures.js';
+import { useSendOnce } from '../shared/useSendOnce.js';
 
 export const PART_PATTERNS = ['Filtering', 'Common actions'];
 
@@ -55,6 +56,7 @@ const ToDoSectionSupervisor = ({
     seeAllLabel,
     onSeeAll,
 }) => {
+    const sendOnce = useSendOnce();
     const isControlled = activeKindProp !== undefined;
     const [internalKind, setInternalKind] = useState(defaultKind);
     const activeKind = isControlled ? activeKindProp : internalKind;
@@ -132,7 +134,7 @@ const ToDoSectionSupervisor = ({
                             <Button
                                 key={act.value}
                                 appearance={act.appearance || 'default'}
-                                onClick={() => onAction?.(act.value, item)}
+                                onClick={(event) => sendOnce(event, `${item.id}:${act.value}`, () => onAction?.(act.value, item))}
                                 data-agent-confirm={actionConfirm(act.value, item)}
                             >
                                 {act.label}
