@@ -4,6 +4,8 @@ import { clsx } from 'clsx';
 import { ToggleGroup as SdkToggleGroup } from '@ui-sdk/react/toggle';
 import './ToggleGroup.scss';
 
+const NOTHING_PRESSED = [];
+
 /**
  * Toggle group: a row of `Toggle` buttons that share one value. At most one is
  * pressed, or several with `multiple`.
@@ -24,8 +26,9 @@ const ToggleGroup = ({
     ...props
 }) => (
     <SdkToggleGroup
-        value={value}
-        defaultValue={defaultValue}
+        // `null` is nothing pressed, as in every field.
+        value={value === null ? NOTHING_PRESSED : value}
+        defaultValue={defaultValue ?? undefined}
         onValueChange={onValueChange}
         multiple={multiple}
         disabled={disabled}

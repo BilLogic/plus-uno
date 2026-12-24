@@ -350,7 +350,7 @@ Editing a row opens a Panel so the person keeps the page in view. A Modal is for
 <tr><th>Part</th><th>Component</th><th>Notes</th></tr>
 </thead>
 <tbody>
-<tr><td>Fields</td><td>`Fieldset`</td><td>There is no Form component: a Fieldset groups the fields inside a host.</td></tr>
+<tr><td>Fields</td><td>`Fieldset`</td><td>There is no Form component: a Fieldset groups the fields inside a host. `null` is an empty value in a field, so pass it as it is before the data arrives or after the form is cleared.</td></tr>
 <tr><td>Rejection at the top</td><td>`SectionMessage`</td><td>A danger message, announced when it appears and scrolled into view.</td></tr>
 <tr><td>Choices</td><td>`RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker`</td><td>A control that cannot be wrong; pictured tiles for one big question per step.</td></tr>
 <tr><td>Settings rows</td><td>`SettingRow`, `Switch`, `Select`, `StatusTag`, `Flag`</td><td>Divided rows under section headings with no card per row; flipping a switch confirms via Flag.</td></tr>

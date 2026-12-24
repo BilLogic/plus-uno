@@ -2,8 +2,10 @@ import React, { forwardRef, useCallback, useContext, useEffect, useImperativeHan
 import PropTypes from 'prop-types';
 import HighchartsReact from 'highcharts-react-official';
 import Highcharts from '@/dataviz/highchartsModules';
-import chartTheme, { CHART_ANIMATION_DURATION_MS } from '@/dataviz/chartTheme';
+import { inkLabels, pointsOf } from '@/dataviz/chartLabelInk';
+import chartTheme, { CHART_ANIMATION_DURATION_MS, lyingValueAxis } from '@/dataviz/chartTheme';
 import { ChartMotionContext, chartEntrance, chartStateTransition, fadeChartElement } from '@/dataviz/chartMotion';
+import { useColorModeKey } from '@/dataviz/colorMode';
 import { hoveredColor } from '@/dataviz/palette';
 import { useMotionReduced } from '@/lib/motionPreference';
 
@@ -54,6 +56,37 @@ function freezeEntrance(chart) {
     });
 }
 
+/** Lays the theme's flat value axis under a chart's own axis options, one axis or a list of them. */
+const withLyingAxis = (axis) => {
+    if (Array.isArray(axis)) return axis.map(withLyingAxis);
+    return axis && { ...lyingValueAxis, ...axis, labels: { ...lyingValueAxis.labels, ...axis.labels } };
+};
+
+/**
+ * Lays a drawn chart out again with its text measured afresh. Highcharts keeps
+ * every size it measured, and wraps a text only when its words or width change,
+ * so both are cleared before the redraw. The scales and the marks stay as they are.
+ */
+function remeasureText(chart) {
+    chart.renderer.cache = {};
+    chart.renderer.cacheKeys = [];
+    // Dropped, the ticks are drawn afresh; `axis.update` would also reset the range a series gave its axis.
+    chart.axes.forEach((axis) => {
+        Object.values(axis.ticks).forEach((tick) => tick.destroy());
+        axis.ticks = {};
+        axis.isDirty = true;
+    });
+    chart.series.forEach((series) => {
+        pointsOf(series).flatMap((point) => point.dataLabels ?? []).forEach((label) => {
+            if (label?.text) Object.assign(label.text, { textStr: undefined, textCache: undefined });
+        });
+        series.isDirty = true;
+    });
+    chart.isDirtyLegend = true;
+    chart.isDirtyBox = true;
+    chart.redraw(false);
+}
+
 /**
  * Single Highcharts wrapper seam for every PLUS chart.
  *
@@ -78,6 +111,12 @@ function freezeEntrance(chart) {
  * - **After the first draw:** turns `chart.animation` and the series
  *   animation off on the chart instance, so a container resize, a legend
  *   toggle or `setData` never replays the entrance.
+ * - **Sideways bars:** lays the theme's flat value axis under the chart's own,
+ *   so its numbers are few and evenly spaced.
+ * - **Names on marks:** inks each one for the fill under it (`chartLabelInk.js`),
+ *   and again when the color mode changes.
+ * - **A late font:** measures the text again and lays the chart out again
+ *   when a face of its own font arrives after it was drawn.
  * - **Opt-out:** preserves an explicit `animation: false` (such as Sparkline,
  *   or Donut when `animate` is false).
  *
@@ -147,6 +186,21 @@ const PlusChart = forwardRef(function PlusChart(
         },
         [callback],
     );
+
+    // The fonts of a page swap in when they arrive, and a chart drawn before then
+    // has its text measured in the fallback.
+    useLayoutEffect(() => {
+        const fonts = document.fonts;
+        if (!fonts?.addEventListener) return undefined;
+        const onFonts = ({ fontfaces = [] }) => {
+            const chart = hcRef.current?.chart;
+            if (!chart?.container) return;
+            const used = getComputedStyle(chart.container).fontFamily || chart.options.chart.style?.fontFamily || '';
+            if (fontfaces.some(({ family }) => used.split(',').some((name) => name.trim().replace(/["']/g, '') === family.replace(/["']/g, '')))) remeasureText(chart);
+        };
+        fonts.addEventListener('loadingdone', onFonts);
+        return () => fonts.removeEventListener('loadingdone', onFonts);
+    }, []);
 
     const mergedOptions = useMemo(() => {
         if (!options) return options;
@@ -284,8 +338,11 @@ const PlusChart = forwardRef(function PlusChart(
               })
             : options.series;
 
+        const liesFlat = chartType === 'bar' || options.chart?.inverted === true;
+
         return {
             ...options,
+            ...(liesFlat && options.yAxis ? { yAxis: withLyingAxis(options.yAxis) } : {}),
             chart: {
                 ...options.chart,
                 animation: chartEntranceAnim,
@@ -303,6 +360,13 @@ const PlusChart = forwardRef(function PlusChart(
         const chart = hcRef.current?.chart;
         if (typeof chart?.update === 'function' && mergedOptions?.chart?.animation) freezeEntrance(chart);
     }, [mergedOptions]);
+
+    // The fills follow a mode change by themselves; the inks picked against them do not.
+    const mode = useColorModeKey();
+    useEffect(() => {
+        const chart = hcRef.current?.chart;
+        if (chart?.container) inkLabels(chart);
+    }, [mode]);
 
     const mergedContainerProps = useMemo(() => {
         if (!reduced || entered || optedOut) return containerProps;

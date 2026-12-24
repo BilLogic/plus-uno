@@ -4533,7 +4533,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controlled hex color value.",
+          "description": "Controlled hex color value. `null` shows black and submits nothing.",
           "deprecated": null
         },
         {
@@ -4542,7 +4542,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Starting hex color for an uncontrolled picker; defaults to `#000000`.",
+          "description": "Starting hex color for an uncontrolled picker; defaults to `#000000`. `null` shows black and submits nothing until a color is picked.",
           "deprecated": null
         },
         {
@@ -10995,6 +10995,7 @@
         "KeepOpenOnBlur",
         "Validation",
         "FailedConfirm",
+        "TypingDuringASave",
         "WithoutButtons",
         "StartsOpen",
         "SameHeight",
@@ -11002,6 +11003,9 @@
         "SpacingCompact",
         "ButtonsDoNotMoveThePage",
         "WithAnotherEditView",
+        "EscapeWithAListOpen",
+        "EscapeWithSuggestionsOpen",
+        "EscapeWithATypedListOpen",
         "Placeholder",
         "Interactive",
         "Overflow",
@@ -11050,7 +11054,7 @@
       "import": "import { InlineEditableTextfield } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/InlineEditableTextfield/InlineEditableTextfield.jsx",
-      "summary": "InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed.",
+      "summary": "InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed. Save queueing, record switching (`key` per record), handler record-binding, and save timeouts follow `InlineEdit` — see the `InlineEdit` docs.",
       "props": [
         {
           "name": "id",
@@ -16134,7 +16138,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The content as HTML, when the page holds it. A new value replaces the text, also while someone is writing. `null` is empty.",
           "deprecated": null
         },
         {
@@ -16143,7 +16147,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": null,
+          "description": "The starting content as HTML, when the editor holds it itself.",
           "deprecated": null
         },
         {
@@ -16266,6 +16270,8 @@
         "FullToolbar",
         "ToolbarButtonHovered",
         "ToolbarButtonPressed",
+        "TwoEditors",
+        "NewValueWhileWriting",
         "Overflow"
       ],
       "tokens": [

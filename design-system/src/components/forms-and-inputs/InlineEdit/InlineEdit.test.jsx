@@ -274,6 +274,138 @@ describe('InlineEdit on ui-sdk', () => {
         await waitFor(() => expect(name('Grace')).toHaveFocus());
         expect(onConfirm.mock.calls).toEqual([['Grace']]);
     });
+
+    it('queues confirms one at a time in order, and never sends the same confirmed text twice', async () => {
+        const user = userEvent.setup();
+        const saves = [];
+        const onConfirm = vi.fn(() => new Promise((resolve) => { saves.push(resolve); }));
+        render(<Field onConfirm={onConfirm} />);
+
+        // Save "ab", type "abc", backspace, Enter while "ab" is in flight -> sends "ab" once.
+        await user.click(name('Ada'));
+        await user.clear(screen.getByRole('textbox'));
+        await user.type(screen.getByRole('textbox'), 'ab{Enter}');
+        expect(onConfirm.mock.calls).toEqual([['ab']]);
+
+        await user.type(screen.getByRole('textbox'), 'c{Backspace}{Enter}');
+        expect(onConfirm.mock.calls).toEqual([['ab']]);
+
+        // Type "c" before "ab" finishes so the editor stays open after "ab" resolves,
+        // then backspace back to "ab" and press Enter -> closes without sending "ab" twice.
+        await user.type(screen.getByRole('textbox'), 'c');
+        saves.shift()();
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled());
+        await user.keyboard('{Backspace}{Enter}');
+        await waitFor(() => expect(name('ab')).toBeInTheDocument());
+        expect(onConfirm.mock.calls).toEqual([['ab']]);
+
+        // Confirming newer texts while one is in flight queues them in order.
+        await user.click(name('ab'));
+        await user.clear(screen.getByRole('textbox'));
+        await user.type(screen.getByRole('textbox'), '1{Enter}');
+        await user.type(screen.getByRole('textbox'), '2{Enter}');
+        await user.type(screen.getByRole('textbox'), '3{Enter}');
+        expect(onConfirm.mock.calls).toEqual([['ab'], ['1']]);
+
+        saves.shift()();
+        await waitFor(() => expect(onConfirm.mock.calls).toEqual([['ab'], ['1'], ['12']]));
+        saves.shift()();
+        await waitFor(() => expect(onConfirm.mock.calls).toEqual([['ab'], ['1'], ['12'], ['123']]));
+        saves.shift()();
+        await waitFor(() => expect(name('123')).toBeInTheDocument());
+    });
+
+    it('reports a failed confirm even when a newer one is waiting', async () => {
+        const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const user = userEvent.setup();
+            const saves = [];
+            const onConfirm = vi.fn(() => new Promise((resolve, reject) => { saves.push({ resolve, reject }); }));
+            render(<Field onConfirm={onConfirm} />);
+
+            await user.click(name('Ada'));
+            await user.clear(screen.getByRole('textbox'));
+            await user.type(screen.getByRole('textbox'), 'ab{Enter}');
+            await user.type(screen.getByRole('textbox'), 'c{Enter}');
+
+            saves.shift().reject(new Error('Could not save ab.'));
+            expect(await screen.findByRole('alert')).toHaveTextContent('Could not save ab.');
+            expect(errorSpy).toHaveBeenCalledWith('Could not save ab.');
+            await waitFor(() => expect(onConfirm.mock.calls).toEqual([['ab'], ['abc']]));
+
+            saves.shift().resolve();
+            await waitFor(() => expect(name('abc')).toBeInTheDocument());
+            expect(screen.queryByRole('alert')).toBeNull();
+        } finally {
+            errorSpy.mockRestore();
+        }
+    });
+
+    it('switches records by React key: waiting confirms on the unmounted field still go out with their captured handler', async () => {
+        const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const user = userEvent.setup();
+            const saves = [];
+            const calls = [];
+            const Host = () => {
+                const [records, setRecords] = React.useState({ A: 'Open', B: 'Published' });
+                const [record, setRecord] = React.useState('A');
+                const confirmFor = (target) => (next) => new Promise((resolve, reject) => {
+                    calls.push([target, next]);
+                    saves.push({
+                        target,
+                        resolve: () => {
+                            setRecords((held) => ({ ...held, [target]: next }));
+                            resolve();
+                        },
+                        reject,
+                    });
+                });
+                return (
+                    <>
+                        <InlineEdit
+                            key={record}
+                            label="Status"
+                            defaultValue={records[record]}
+                            readView={() => records[record]}
+                            editView={({ id, value, onChange, validationMessage }) => (
+                                <>
+                                    <input id={id} value={value ?? ''} onChange={onChange} />
+                                    {validationMessage && <p role="alert">{validationMessage}</p>}
+                                </>
+                            )}
+                            onConfirm={confirmFor(record)}
+                        />
+                        <button type="button" onClick={() => setRecord('B')}>Switch</button>
+                    </>
+                );
+            };
+            render(<Host />);
+
+            await user.click(screen.getByRole('button', { name: 'Status Open' }));
+            await user.clear(screen.getByRole('textbox'));
+            await user.type(screen.getByRole('textbox'), 'Draft{Enter}');
+            await user.clear(screen.getByRole('textbox'));
+            await user.type(screen.getByRole('textbox'), 'Absent{Enter}');
+            expect(calls).toEqual([['A', 'Draft']]);
+
+            await user.click(screen.getByRole('button', { name: 'Switch' }));
+            await user.click(screen.getByRole('button', { name: 'Status Published' }));
+            await user.clear(screen.getByRole('textbox'));
+            await user.type(screen.getByRole('textbox'), 'Absent{Enter}');
+            expect(calls).toEqual([['A', 'Draft'], ['B', 'Absent']]);
+
+            saves.shift().reject(new Error('A1 failed'));
+            await waitFor(() => expect(calls).toEqual([['A', 'Draft'], ['B', 'Absent'], ['A', 'Absent']]));
+            expect(errorSpy).toHaveBeenCalledWith('A1 failed');
+
+            saves.shift().resolve();
+            saves.shift().resolve();
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Status Absent' })).toBeInTheDocument());
+        } finally {
+            errorSpy.mockRestore();
+        }
+    });
 });
 
 describe('InlineEdit for an agent', () => {
