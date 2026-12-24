@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
+import { listen } from '@/lib/heard.js';
 import {
     AREAS,
     CAUGHT_UP_RECORDINGS,
@@ -26,7 +28,8 @@ import {
  * and Reset filters once filtered. Start reviewing, a row's moment and the Panel's Review
  * recording report the recording through `onStartReviewing` and
  * `onReviewRecording`; the review screen is not built yet, so nothing opens.
- * Only Flags is built, so the page shows no tabs. Data lives in memory and
+ * When another supervisor decides the open recording, the Panel says so and
+ * leads back to the list. Only Flags is built, so the page shows no tabs. Data lives in memory and
  * resets on reload.
  *
  * One story per drawn board (1 Flags in my scope, 1.1 the recording Panel),
@@ -176,6 +179,69 @@ export const SortAndStep = {
         const panel = await body(canvasElement).findByRole('complementary', { name: 'Ada Ibrahim' });
         await userEvent.click(within(panel).getByRole('button', { name: 'Next' }));
         await expect(await body(canvasElement).findByRole('complementary', { name: 'Andre Daniels' })).toBeInTheDocument();
+    },
+};
+
+/** Takes a recording off the list from outside, as another supervisor deciding it does. */
+let decideElsewhere;
+const LiveRecordings = ({ recordings, ...args }) => {
+    const [waiting, setWaiting] = useState(recordings);
+    useEffect(() => {
+        decideElsewhere = (id) => setWaiting((prev) => prev.filter((r) => r.id !== id));
+    }, []);
+    return (
+        <div style={{ blockSize: '100vh' }}>
+            <CoachingPage {...args} recordings={waiting} />
+        </div>
+    );
+};
+
+/** Another supervisor decides the open recording: the Panel stays and says why, once, and its way back lands on the next row. */
+export const DecidedElsewhereWhileOpen = {
+    name: 'Test: the open recording is decided by someone else',
+    tags: TEST,
+    render: (args) => <LiveRecordings {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const words = 'This recording no longer needs a review';
+        await userEvent.click(await canvas.findByRole('button', { name: 'Ben Adler' }));
+        const panel = await body(canvasElement).findByRole('complementary', { name: 'Ben Adler' });
+        await waitFor(() => expect(panel).toContainElement(document.activeElement));
+        const heard = listen();
+        decideElsewhere('m2');
+
+        await expect(await within(panel).findByRole('heading', { name: words })).toBeInTheDocument();
+        await expect(within(panel).getByRole('heading', { name: 'Ben Adler' })).toBeInTheDocument();
+        await expect(within(panel).getByText('Another supervisor decided it.')).toBeInTheDocument();
+        await expect(within(panel).queryByRole('button', { name: 'Review recording' })).toBeNull();
+        await waitFor(() => expect(panel, 'focus stays in the Panel, not on the page').toHaveFocus());
+        await waitFor(() => expect(heard.said.filter((text) => text.includes(words))).toHaveLength(1));
+        await expect(tutors(canvas).slice(0, 2)).toEqual(['Lucas Ferreira', 'Elena Hayes']);
+
+        await userEvent.click(within(panel).getByRole('button', { name: 'Back to recordings' }));
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Elena Hayes' })).toHaveFocus());
+        await waitFor(() => expect(body(canvasElement).queryByRole('complementary')).toBeNull());
+        await expect(heard.said.filter((text) => text.includes(words)), 'it is said once').toHaveLength(1);
+        heard.stop();
+        await expect(args.onReviewRecording).not.toHaveBeenCalled();
+    },
+};
+
+/** Stepped to and then decided elsewhere: Escape goes to the next row, as the way back does. */
+export const DecidedElsewhereAfterStepping = {
+    name: 'Test: a recording stepped to is decided by someone else',
+    tags: TEST,
+    render: (args) => <LiveRecordings {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Lucas Ferreira' }));
+        const first = await body(canvasElement).findByRole('complementary', { name: 'Lucas Ferreira' });
+        await userEvent.click(within(first).getByRole('button', { name: 'Next' }));
+        const panel = await body(canvasElement).findByRole('complementary', { name: 'Ben Adler' });
+        decideElsewhere('m2');
+        await within(panel).findByRole('heading', { name: 'This recording no longer needs a review' });
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Elena Hayes' })).toHaveFocus());
     },
 };
 
@@ -347,6 +413,7 @@ export const Decided = {
 export const ExportCsv = {
     name: 'Test: export as CSV',
     tags: TEST,
+    parameters: WITHOUT_CHROME,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'More actions' }));
@@ -354,6 +421,7 @@ export const ExportCsv = {
         await expect(args.onExport).toHaveBeenCalled();
         await expect(await canvas.findByText('CSV exported')).toBeInTheDocument();
         await expect(canvas.getByText('Your scope, last 4 weeks.')).toBeInTheDocument();
+        await expectFlagInWindow(() => canvas.getByText('CSV exported'));
     },
 };
 

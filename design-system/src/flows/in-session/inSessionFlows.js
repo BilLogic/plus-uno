@@ -246,7 +246,7 @@ export const RUN_A_GOAL_CHECK_IN = {
         },
         {
             number: 2,
-            text: 'In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next.',
+            text: 'Share your screen: the check-in covers the page behind it, so the student sees no classmate\'s name. Step through Progress and Effort to set or update the weekly goals and click Next.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinUpdate',
             parts: ['Student modal', 'Goal check-in section'],
@@ -283,7 +283,7 @@ export const CATCH_UP_GOALS_FOR_A_STUDENT_WHO_MISSED_LAST_SESSION = {
         },
         {
             number: 2,
-            text: 'Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section.',
+            text: 'Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section, which covers the page behind it while it is open.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinUpdate',
             parts: ['Student modal', 'Goal check-in section'],

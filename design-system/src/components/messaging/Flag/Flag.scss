@@ -11,6 +11,7 @@
 
 @use '../../../styles/icon-glyph' as *;
 @use '../../../styles/state' as *;
+@use '../../../styles/text-edge' as *;
 
 @keyframes plus-flag-fade {
     to { opacity: 0; }
@@ -268,6 +269,11 @@
         .plus-flag-timestamp {
             // @grounds: --ds-background-neutral-bold --ds-background-success-bold --ds-background-danger-bold
             color: var(--ds-text-inverse);
+        }
+
+        // Their words start on the message's edge; the hover fill hangs outside it.
+        .plus-flag-actions {
+            @include text-edge(var(--pad-x-sm));
         }
 
         // The action Buttons are the subtle appearance, which reads on a surface, not a fill:

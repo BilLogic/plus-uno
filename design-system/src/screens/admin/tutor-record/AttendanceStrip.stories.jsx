@@ -19,13 +19,13 @@ export const ANATOMY = [
 
 export const RULES = [
     'One box per week, oldest first, over a 10-week window.',
-    'Filled marks attended weeks; hatched warning marks missed or unexcused; dashed marks excused; pale marks no session yet.',
-    'Hover or focus opens a tooltip summarizing missed and excused counts.',
+    'Filled marks an attended week; hatched warning marks an unexcused one; dashed marks an excused one; pale marks no session yet.',
+    'Missed counts every session the tutor wasn’t at, so excused and unexcused add up to it. A week with no session is not missed.',
+    'Hover or focus opens a tooltip with how many were missed and how many of those were excused.',
 ];
 
 const DEFAULT_PROPS = {
     weeks: ATTENDANCE_STRIP_BEN_CARTER.weeks,
-    tooltipText: ATTENDANCE_STRIP_BEN_CARTER.tooltipText,
 };
 
 const renderPage = () => (
@@ -73,7 +73,7 @@ export const PartPageStory = {
     },
 };
 
-const renderStatCell = ({ label = 'Attended this term', count, weeks, tooltipText }) => (
+const renderStatCell = ({ label = 'Attended this term', count, weeks }) => (
     <div style={{ display: 'inline-flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
         <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
             {label}
@@ -81,17 +81,16 @@ const renderStatCell = ({ label = 'Attended this term', count, weeks, tooltipTex
         <Heading size="md" as="div">
             {count}
         </Heading>
-        <AttendanceStrip weeks={weeks} tooltipText={tooltipText} />
+        <AttendanceStrip weeks={weeks} />
     </div>
 );
 
-/** Default state: Ben Carter (2 missed and 1 excused in the last 10 weeks). */
+/** Default state: Ben Carter (3 missed in the last 10 weeks, 1 of them excused). */
 export const Default = {
     tags: ['!dev'],
     name: 'Ben Carter',
     args: {
         weeks: ATTENDANCE_STRIP_BEN_CARTER.weeks,
-        tooltipText: ATTENDANCE_STRIP_BEN_CARTER.tooltipText,
         count: `${ATTENDANCE_STRIP_BEN_CARTER.attendedCount} of ${ATTENDANCE_STRIP_BEN_CARTER.totalCount}`,
     },
     render: (args) => renderStatCell(args),
@@ -101,15 +100,15 @@ export const Default = {
         await expect(group).toBeInTheDocument();
         const marks = canvas.getAllByRole('img');
         await expect(marks).toHaveLength(10);
-        await expect(marks[4]).toHaveAttribute('aria-label', 'Week 5: Excused');
-        await expect(marks[6]).toHaveAttribute('aria-label', 'Week 7: Missed');
-        await expect(marks[8]).toHaveAttribute('aria-label', 'Week 9: Missed');
+        await expect(marks[4]).toHaveAttribute('aria-label', 'Week 5: Missed, excused');
+        await expect(marks[6]).toHaveAttribute('aria-label', 'Week 7: Missed, unexcused');
+        await expect(marks[8]).toHaveAttribute('aria-label', 'Week 9: Missed, unexcused');
 
         // Tooltip text on focus or hover
         await userEvent.hover(group);
         await waitFor(() => {
             const body = within(canvasElement.ownerDocument.body);
-            expect(body.getByText('Attendance, last 10 weeks: 2 missed, 1 excused')).toBeInTheDocument();
+            expect(body.getByText('Attendance, last 10 weeks: 3 missed, 1 excused')).toBeInTheDocument();
         });
     },
 };
@@ -120,7 +119,6 @@ export const AllAttended = {
     name: 'All attended',
     args: {
         weeks: ATTENDANCE_STRIP_ALL_ATTENDED.weeks,
-        tooltipText: ATTENDANCE_STRIP_ALL_ATTENDED.tooltipText,
         count: `${ATTENDANCE_STRIP_ALL_ATTENDED.attendedCount} of ${ATTENDANCE_STRIP_ALL_ATTENDED.totalCount}`,
     },
     render: (args) => renderStatCell(args),
@@ -150,7 +148,6 @@ export const MissedWeeks = {
     name: 'Missed weeks',
     args: {
         weeks: ATTENDANCE_STRIP_MISSED.weeks,
-        tooltipText: ATTENDANCE_STRIP_MISSED.tooltipText,
         count: `${ATTENDANCE_STRIP_MISSED.attendedCount} of ${ATTENDANCE_STRIP_MISSED.totalCount}`,
     },
     render: (args) => renderStatCell(args),
@@ -160,8 +157,8 @@ export const MissedWeeks = {
         await expect(group).toBeInTheDocument();
         const marks = canvas.getAllByRole('img');
         await expect(marks).toHaveLength(10);
-        await expect(marks[3]).toHaveAttribute('aria-label', 'Week 4: Missed');
-        await expect(marks[6]).toHaveAttribute('aria-label', 'Week 7: Missed');
+        await expect(marks[3]).toHaveAttribute('aria-label', 'Week 4: Missed, unexcused');
+        await expect(marks[6]).toHaveAttribute('aria-label', 'Week 7: Missed, unexcused');
 
         await userEvent.tab();
         await expect(group).toHaveFocus();
@@ -178,7 +175,6 @@ export const ExcusedWeek = {
     name: 'Excused week',
     args: {
         weeks: ATTENDANCE_STRIP_EXCUSED.weeks,
-        tooltipText: ATTENDANCE_STRIP_EXCUSED.tooltipText,
         count: `${ATTENDANCE_STRIP_EXCUSED.attendedCount} of ${ATTENDANCE_STRIP_EXCUSED.totalCount}`,
     },
     render: (args) => renderStatCell(args),
@@ -188,14 +184,14 @@ export const ExcusedWeek = {
         await expect(group).toBeInTheDocument();
         const marks = canvas.getAllByRole('img');
         await expect(marks).toHaveLength(10);
-        await expect(marks[4]).toHaveAttribute('aria-label', 'Week 5: Excused');
-        await expect(marks[7]).toHaveAttribute('aria-label', 'Week 8: Missed');
+        await expect(marks[4]).toHaveAttribute('aria-label', 'Week 5: Missed, excused');
+        await expect(marks[7]).toHaveAttribute('aria-label', 'Week 8: Attended');
 
         await userEvent.tab();
         await expect(group).toHaveFocus();
         await waitFor(() => {
             const body = within(canvasElement.ownerDocument.body);
-            expect(body.getByText('Attendance, last 10 weeks: 1 missed, 1 excused')).toBeInTheDocument();
+            expect(body.getByText('Attendance, last 10 weeks: 1 missed, excused')).toBeInTheDocument();
         });
     },
 };
@@ -206,7 +202,6 @@ export const NoSessionsYet = {
     name: 'No sessions yet',
     args: {
         weeks: ATTENDANCE_STRIP_NO_SESSIONS.weeks,
-        tooltipText: ATTENDANCE_STRIP_NO_SESSIONS.tooltipText,
         count: `${ATTENDANCE_STRIP_NO_SESSIONS.attendedCount} of ${ATTENDANCE_STRIP_NO_SESSIONS.totalCount}`,
     },
     render: (args) => renderStatCell(args),

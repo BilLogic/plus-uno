@@ -25,7 +25,7 @@ import * as FullSizeCases from './PanelCases.jsx';
 /**
  * Panel: the Panel page's examples, run in the Storybook tests. They compose
  * the real Frame, Panel parts, Table and EmptyState. Each type asserts the
- * ruling that defines it: a floating Panel sits on the overlay material and shadow,
+ * ruling that defines it: a floating Panel sits on the overlay surface and shadow,
  * draws no Blanket, and leaves the page reachable.
  *
  * Run: npx vitest run --project=storybook design-system/src/components/containers/Panel/Panel.stories.jsx
@@ -57,7 +57,7 @@ const frameParts = (canvasElement) => {
     };
 };
 
-/** A floating Panel: the overlay material and shadow over the page, full height at the right edge, and no Blanket layer anywhere. */
+/** A floating Panel: the overlay surface and shadow over the page, full height at the right edge, and no Blanket layer anywhere. */
 const expectFloating = async (canvasElement) => {
     await expectNotInert(canvasElement);
     await expectFullScale(canvasElement);
@@ -65,7 +65,7 @@ const expectFloating = async (canvasElement) => {
     await waitFor(() => expect(panel(), 'the Panel is open').not.toBeNull());
     const el = panel();
     await expect(getComputedStyle(el).position, 'over the page').toBe('absolute');
-    await expect(getComputedStyle(el).backgroundColor, 'the overlay material').toBe(tokenColor(frame, '--ds-surface-material-overlay'));
+    await expect(getComputedStyle(el).backgroundColor, 'the overlay surface').toBe(tokenColor(frame, '--ds-surface-overlay'));
     await expect(getComputedStyle(el).borderInlineStartColor, 'the material edge').toBe(tokenColor(frame, '--ds-border-material'));
     await expect(getComputedStyle(el).boxShadow, 'the overlay shadow').toBe(computedShadow(frame, 'var(--ds-shadow-overlay)'));
     await expect(rect(el).top, 'full height, from the top').toBeCloseTo(rect(frame).top, 0);
@@ -233,7 +233,7 @@ const expectNoBlanket = (canvasElement) => expect(
     'no Blanket at any width',
 ).toBeNull();
 
-/** Floating: over the Page on the overlay material and shadow, keeping the picked row highlighted. */
+/** Floating: over the Page on the overlay surface and shadow, keeping the picked row highlighted. */
 const expectOverlay = async (canvasElement) => {
     await expectNotInert(canvasElement);
     await expectFullScale(canvasElement);
@@ -241,7 +241,7 @@ const expectOverlay = async (canvasElement) => {
     await panelMode(canvasElement, 'overlay');
     await expect(getComputedStyle(panel()).position, 'floating over the Page').toBe('absolute');
     await expect(getComputedStyle(panel()).boxShadow, 'floating: the overlay shadow').toBe(computedShadow(frame, 'var(--ds-shadow-overlay)'));
-    await expect(getComputedStyle(panel()).backgroundColor, 'floating: the overlay material').toBe(tokenColor(frame, '--ds-surface-material-overlay'));
+    await expect(getComputedStyle(panel()).backgroundColor, 'floating: the overlay surface').toBe(tokenColor(frame, '--ds-surface-overlay'));
     await expect(frame.querySelector('tbody tr:nth-child(2)').className, 'Ben Okafor\'s row stays highlighted').toMatch(/highlighted/);
     await expectNoBlanket(canvasElement);
 };
@@ -279,7 +279,7 @@ export const ResponsiveWidth = {
     },
 };
 
-/** At 1440 Details floats over the Page at 400 on the overlay material and shadow, with the Sidebar docked and no Blanket. */
+/** At 1440 Details floats over the Page at 400 on the overlay surface and shadow, with the Sidebar docked and no Blanket. */
 export const Width = {
     parameters: { fullPage: true },
     name: 'Width: 1440',

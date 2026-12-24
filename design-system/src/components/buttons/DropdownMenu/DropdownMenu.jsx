@@ -78,7 +78,7 @@ const DropdownMenu = ({
         disabled,
         // An open menu keeps its trigger drawn as pressed (`plus-state`). A Button has its own open fill.
         'data-pressed': open && !fillsByClass ? '' : undefined,
-        ...(isComponent && !fillsByClass ? { isSelected: open } : {}),
+        ...(isComponent && !fillsByClass ? { isSelected: open || Boolean(trigger.props.isSelected) } : {}),
         ...(fillsByClass ? { className: clsx(trigger.props.className, open && 'plus-btn--selected') } : {}),
     });
 
@@ -117,7 +117,7 @@ const DropdownMenu = ({
                             <span>Loading options</span>
                         </div>
                     ) : (
-                        <MenuGroup spacing={spacing} maxHeight={maxHeight} minWidth={minWidth}>
+                        <MenuGroup spacing={spacing} maxHeight={maxHeight && `min(${maxHeight}, var(--plus-dropdown-menu-room))`} minWidth={minWidth}>
                             {children}
                         </MenuGroup>
                     )}

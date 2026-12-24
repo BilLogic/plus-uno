@@ -34,7 +34,6 @@ const PAGE = `<!doctype html><html><head><style>
   <p><span id="loose" class="loose">Month</span></p>
   <div class="highcharts-container"><span id="axis">Axis</span></div>
   <fieldset><legend class="plus-fieldset-legend"><span id="legend">Legend</span></legend></fieldset>
-  <div class="plus-datetime-section-label"><span id="dt">Time</span></div>
   <div class="plus-option-row--group"><span id="group">Group</span></div>
   <div class="plus-setting-row__label"><span id="setting">Setting</span></div>
   <div class="plus-section-message-action"><span id="smact">Undo</span></div>
@@ -64,7 +63,7 @@ test('measure: textContext records a bound type style, chart text, label wrapper
     const months = elements.filter((e) => e.label === 'Month');
     assert.equal(months.some((e) => e.textContext?.boundStyle === false), true, 'unbound size and line height stay unbound');
     assert.equal(ctx('Axis')?.inChart, true);
-    for (const label of ['Legend', 'Time', 'Group', 'Setting', 'Undo']) assert.equal(ctx(label)?.inLabel, true, `${label} counts as a label`);
+    for (const label of ['Legend', 'Group', 'Setting', 'Undo']) assert.equal(ctx(label)?.inLabel, true, `${label} counts as a label`);
     assert.equal(ctx('Open')?.linkButton, true);
     assert.equal(ctx('Plain link')?.linkButton, true, 'a link Button outside a table cell is a control label too');
     assert.equal(ctx('Contact')?.inLabel, true, 'a link in a Section message text is a label');

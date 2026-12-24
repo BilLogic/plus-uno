@@ -5,7 +5,6 @@ import {
     Accordion,
     Button,
     FileUpload,
-    FlagGroup,
     FooterActions,
     Heading,
     Icon,
@@ -68,6 +67,8 @@ export default function AddTutorsModal({
     onImport,
     onOpenTutor,
     onDownloadTemplate,
+    onFlag,
+    flagSlot,
 }) {
     const id = useId();
     const windowNarrow = useWindowNarrow();
@@ -126,9 +127,6 @@ export default function AddTutorsModal({
         }
     });
 
-    // In-modal flags stack (e.g. for downloading template or bad rows)
-    const [flags, setFlags] = useState([]);
-
     // Simulated parsing timer: only active when transitioned during interaction
     useEffect(() => {
         if (isSimulatedParsing) {
@@ -165,25 +163,19 @@ export default function AddTutorsModal({
 
     const handleDownloadTemplateClick = () => {
         onDownloadTemplate?.();
-        setFlags((prev) => [
-            ...prev,
-            {
-                id: `template-${Date.now()}`,
-                title: 'Downloaded CSV template',
-                description: 'plus-tutors-template.csv',
-            },
-        ]);
+        onFlag?.({
+            id: `template-${Date.now()}`,
+            title: 'Downloaded CSV template',
+            description: 'plus-tutors-template.csv',
+        });
     };
 
     const handleDownloadAttentionRows = () => {
-        setFlags((prev) => [
-            ...prev,
-            {
-                id: `errors-${Date.now()}`,
-                title: `Downloaded ${attentionRows.length} ${attentionRows.length === 1 ? 'row that needs' : 'rows that need'} attention`,
-                description: 'fall-2026-tutors-errors.csv',
-            },
-        ]);
+        onFlag?.({
+            id: `errors-${Date.now()}`,
+            title: `Downloaded ${attentionRows.length} ${attentionRows.length === 1 ? 'row that needs' : 'rows that need'} attention`,
+            description: 'fall-2026-tutors-errors.csv',
+        });
     };
 
     const removeAttentionRow = (rowId) => {
@@ -278,15 +270,6 @@ export default function AddTutorsModal({
     // Individual Tab Content
     const renderIndividualTab = () => (
         <div ref={individualForm} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
-            {flags.length > 0 && (
-                <FlagGroup
-                    position="top-end"
-                    containerPosition="absolute"
-                    flags={flags}
-                    onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
-                />
-            )}
-
             {isFailed && (
                 <SectionMessage appearance="danger" title="Tutor wasn’t added" dismissible={false}>
                     Your entries are kept. Check your connection, then Try again.
@@ -438,14 +421,6 @@ export default function AddTutorsModal({
 
     const renderNarrowRows = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
-            {flags.length > 0 && (
-                <FlagGroup
-                    position="top-end"
-                    containerPosition="absolute"
-                    flags={flags}
-                    onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
-                />
-            )}
             <div ref={headingRef} tabIndex={-1} style={{ outline: 'none' }}>
                 <Heading id={`${id}-narrow-heading`} as="h2" size="sm">
                     {narrowHeadingText}
@@ -502,15 +477,6 @@ export default function AddTutorsModal({
     // Multiple Tab Content
     const renderMultipleTab = () => (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)', position: 'relative' }}>
-            {flags.length > 0 && (
-                <FlagGroup
-                    position="top-end"
-                    containerPosition="absolute"
-                    flags={flags}
-                    onDismiss={(flagId) => setFlags((prev) => prev.filter((f) => f.id !== flagId))}
-                />
-            )}
-
             {step === 'upload' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
@@ -740,6 +706,8 @@ export default function AddTutorsModal({
                     </Tabs.Panel>
                 </Tabs>
             )}
+            {/* The page's Flags move here while the pop-up is open, so Tab reaches them and focus comes back here. */}
+            <div ref={flagSlot} />
         </Modal>
     );
 }
@@ -768,4 +736,8 @@ AddTutorsModal.propTypes = {
     onImport: PropTypes.func,
     onOpenTutor: PropTypes.func,
     onDownloadTemplate: PropTypes.func,
+    /** Called with a Flag to show, `{ id, title, description }`, when a download starts. */
+    onFlag: PropTypes.func,
+    /** The ref of the element the page's Flags move into while the pop-up is open. */
+    flagSlot: PropTypes.func,
 };

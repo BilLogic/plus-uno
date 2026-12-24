@@ -2,7 +2,9 @@
 
 @use '../../../styles/card-lift' as *;
 @use '../../../styles/card-title' as *;
+@use '../../../styles/first-line' as *;
 @use '../../../styles/state' as *;
+@use '../../../styles/text-edge' as *;
 
 .plus-container-card {
     // A surface tells what sits on it which surface it is: a sticky table
@@ -224,21 +226,33 @@ $-dragging: (
         }
         &.plus-container-card--image-half {
             > .plus-container-card-image { flex-basis: 50%; }
-            .plus-container-card-title { font: var(--card-title-font-lg); letter-spacing: var(--heading-md-tracking); }
+            .plus-container-card-header--default { --_first-line: var(--card-title-font-lg); }
+            .plus-container-card-title { font: var(--_first-line); letter-spacing: var(--heading-md-tracking); }
         }
     }
     .plus-container-card--image-end > .plus-container-card-image { order: 1; }
 }
 
-/* `_Card header`: the title block and the actions on one center line */
+/* `_Card header`: the actions on the first line of a title that wraps */
 .plus-container-card-header {
     min-width: 0;
 }
 
 .plus-container-card-header--default {
-    display: flex;
-    align-items: center;
+    --_first-line: #{$card-title-font};
+    @include first-line-row;
     gap: var(--card-inline-md);
+
+    // With a description, or an element in the title such as a picture beside
+    // the name, the heading is one block: the actions center on the whole of it.
+    &:has(> .plus-container-card-heading > .plus-container-card-description),
+    &:has(> .plus-container-card-heading > .plus-container-card-title > *) {
+        align-items: center;
+
+        > .plus-container-card-actions::before {
+            content: none;
+        }
+    }
 }
 
 .plus-container-card-heading {
@@ -263,8 +277,7 @@ $-dragging: (
 }
 
 .plus-container-card-actions {
-    display: flex;
-    align-items: center;
+    @include first-line-control(var(--_first-line), var(--card-inline-md));
     flex-shrink: 0;
     gap: var(--card-inline-md);
 }
@@ -281,4 +294,11 @@ $-dragging: (
     justify-content: flex-start;
     flex-wrap: wrap;
     gap: var(--card-inline-md);
+
+    // A link has no fill, so its text sits on the content edge.
+    > .plus-btn--link:first-child,
+    > .plus-btn--danger-link:first-child {
+        @include text-edge(0px);
+        padding-inline-start: 0;
+    }
 }

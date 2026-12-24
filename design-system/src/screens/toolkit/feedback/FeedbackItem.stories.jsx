@@ -25,6 +25,7 @@ export const ANATOMY = [
 export const RULES = [
     'Only AI items are rated; supervisor items are shown as theirs and are answered with a reply.',
     'Helpful folds the item to a "Rated …" tag at once; Not helpful and Inaccurate ask an optional follow-up and fold it on Send. Focus moves to the item’s row.',
+    'Folding an item, or looking at another period, keeps the replies sent, the one being written, and a rating or comment not sent yet. Cancel drops the reply being written. A rating is sent once.',
     'The AI tag, the approved mark and the supervisor’s name keep the source clear without relying on color.',
     'At most two AI items appear in a period.',
 ];

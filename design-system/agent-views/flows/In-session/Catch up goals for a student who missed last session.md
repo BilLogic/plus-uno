@@ -17,7 +17,7 @@ As a tutor, I want to catch up a returning student's goals from Work with studen
    - **State:** `WorkWithStudents`
    - **Parts:** Student table
 
-2. Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section.
+2. Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section, which covers the page behind it while it is open.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `GoalCheckinUpdate`
    - **Parts:** Student modal, Goal check-in section
