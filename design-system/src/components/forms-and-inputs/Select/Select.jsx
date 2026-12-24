@@ -179,6 +179,13 @@ const Select = ({
     });
     const shown = isOpen && live;
 
+    // Turning read-only, or back, draws another control. A person in the field stays in it.
+    const hadFocus = useRef(false);
+    hadFocus.current = typeof document !== 'undefined' && document.activeElement?.id === fieldId;
+    useLayoutEffect(() => {
+        if (hadFocus.current && document.activeElement === document.body) controlRef.current?.focus({ preventScroll: true });
+    }, [readOnly]);
+
     /* ---------- options: given, created, loaded ---------- */
     const source = useOptionSource({ options, loadOptions, filter, composing, shown });
     const { all, optionFor, textFor, paging } = source;

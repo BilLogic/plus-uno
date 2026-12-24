@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
 import useHeldValue from '../_internal/useHeldValue';
+import useFormReset from '../_internal/useFormReset';
+import useFieldId from '../useFieldId';
 import PropTypes from 'prop-types';
 import Select from '../Select/Select';
 import './TimePicker.scss';
@@ -111,6 +113,9 @@ style,
 }) => {
     const [current, keep] = useHeldValue(value === undefined ? undefined : parseTime(value), parseTime(defaultValue));
 
+    const fieldId = useFieldId(id);
+    useFormReset(() => document.getElementById(fieldId), () => keep(parseTime(defaultValue)));
+
     // The day's times, in order, with the picked one added if it is between them.
     const options = useMemo(() => {
         const values = new Set(times.map(parseTime).filter(Boolean));
@@ -135,7 +140,7 @@ style,
     return (
         <Select
             {...props}
-            id={id}
+            id={fieldId}
             name={name}
             className={['plus-time-picker', className].filter(Boolean).join(' ')}
             style={style}

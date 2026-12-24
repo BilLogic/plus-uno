@@ -99,6 +99,8 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 - **There is no `label` prop.** Name the field with `aria-label` or `aria-labelledby`, forwarded straight to the combobox a screen reader lands on, same as `aria-describedby` and `data-*`.
 - **It is a combobox with a listbox**, the same as Select, on ui-sdk's combobox: arrow keys move through the times, Enter picks, Escape closes the list and drops typed text, Delete clears the time. Tab saves a typed time, closes the list and moves on.
 - **Typed text that cannot be saved is announced.** The message under the field is an alert when it appears, and it describes the field, which sets `aria-invalid`. After Enter, focus stays in the field with the text selected, so typing starts over.
+- **A form's Reset puts the starting time back** in a field that keeps its own
+  (`defaultValue`). With `value`, the page resets it.
 
 ## Related
 
