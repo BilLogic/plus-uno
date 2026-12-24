@@ -28,8 +28,8 @@ import { ReflectionFlowBody } from '../reflection/ReflectionFlow.jsx';
 import { OverFrame } from '../../shared/FrameOverlay.jsx';
 import GetReady from './GetReady.jsx';
 import SessionHeader from './SessionHeader.jsx';
-import { reportChangeText, RosterOutcomes, rosterTagOf, shownAs, WalkInPrompt } from './RosterChangesSection.jsx';
-import StudentModal from './StudentModal.jsx';
+import { reportChangeText, reportErrors, reportToSend, RosterOutcomes, rosterTagOf, shownAs, WalkInPrompt } from './RosterChangesSection.jsx';
+import StudentModal, { NOTE_MAX } from './StudentModal.jsx';
 import StudentTable, { recordedShape } from './StudentTable.jsx';
 import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
 
@@ -228,6 +228,9 @@ export const SessionFlowBody = ({
     }), [checkedGoals, editingGoal, isOpened, names, reports, roster, shown, shownWalkIns, supervisor]);
     const [flags, setFlags] = useState([]);
     const [dismissedOutcomes, setDismissedOutcomes] = useState([]);
+    // Whether the pop-up is on its goal check-in, and the failures whose unnamed notice was dismissed over one.
+    const [inCheckin, setInCheckin] = useState(false);
+    const [hushed, setHushed] = useState([]);
     // Read by focus moves that run after a change has drawn, when the students' names may have changed.
     const studentsNow = useRef(students);
     studentsNow.current = students;
@@ -373,15 +376,15 @@ export const SessionFlowBody = ({
 
     // The pop-up keeps the control that opened it, to hand focus back to on close.
     // A Flag still showing goes as a pop-up opens over it: what it confirms holds, and it never covers the pop-up's controls.
-    const openStudent = (student) => {
+    const openStudent = (student, preset) => {
         attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0 };
         setFlags([]);
-        setPopup({ student, open: true, key: (popup?.key ?? 0) + 1, opener: document.activeElement });
+        setPopup({ student, open: true, key: (popup?.key ?? 0) + 1, opener: document.activeElement, preset });
         onOpenStudent?.(student);
     };
 
     const recordStudent = useStable((studentId, row) => store.record(shown.id, studentId, row));
-    const openFromRow = useStable(openStudent);
+    const openFromRow = useStable((student) => openStudent(student));
     const retryRoster = useStable(() => onRetryRoster?.());
 
     // Close or Escape: focus goes back to the control that opened the pop-up once the page is live
@@ -479,12 +482,13 @@ export const SessionFlowBody = ({
      * told about wherever the tutor is by the time it settles. `run` also does
      * what success does, so Try again on the Flag does it too.
      */
-    const saveFor = (studentId, kind, run) => {
+    const saveFor = (sessionId, studentId, kind, run) => {
         const student = students.find((s) => s.id === studentId);
+        const known = store.saves.entries[saveKey(sessionId, studentId, kind)]?.first;
         return store.saves.save(
-            saveKey(shown.id, studentId, kind),
+            saveKey(sessionId, studentId, kind),
             run,
-            { sessionId: shown.id, studentId, kind, first: student.firstName ?? student.name.split(' ')[0] },
+            { sessionId, studentId, kind, first: known ?? student.firstName ?? student.name.split(' ')[0] },
         );
     };
 
@@ -494,7 +498,7 @@ export const SessionFlowBody = ({
         const before = names[studentId];
         const sentFrom = openKeyFor(studentId);
         const sessionId = shown.id;
-        return saveFor(studentId, 'preferredName', async () => {
+        return saveFor(sessionId, studentId, 'preferredName', async () => {
             await tellName(studentId, name);
             store.savePreferredName(sessionId, studentId, name === legalFirst ? null : { name, was: legalFirst, at: nameSavedTime });
             closeSent(sentFrom);
@@ -503,26 +507,63 @@ export const SessionFlowBody = ({
     };
 
     // Send on Report a roster change: the pop-up closes, the row is tagged Move pending, and a Flag confirms.
-    const handleSendReport = (studentId, report) => {
-        const student = students.find((s) => s.id === studentId);
-        const sentFrom = openKeyFor(studentId);
-        const sessionId = shown.id;
-        return saveFor(studentId, 'report', async () => {
+    const sendReportFor = (sessionId, studentId, report, sentFrom = null) => {
+        const first = store.saves.entries[saveKey(sessionId, studentId, 'report')]?.first
+            ?? students.find((s) => s.id === studentId).firstName
+            ?? students.find((s) => s.id === studentId).name.split(' ')[0];
+        return saveFor(sessionId, studentId, 'report', async () => {
             await tryHost('report', () => onSendReport?.(studentId, report));
             store.sendReport(sessionId, studentId, { ...report, at: reportSentTime });
             closeSent(sentFrom);
-            setFlags((all) => [...all, sentFlag(studentId, student.firstName ?? student.name.split(' ')[0])]);
+            setFlags((all) => [...all, sentFlag(studentId, first)]);
         });
     };
+    const handleSendReport = (studentId, report) => sendReportFor(shown.id, studentId, report, openKeyFor(studentId));
 
-    const handleSaveNote = (studentId, text) => saveFor(studentId, 'note', () => tryHost('note', () => onSaveNote?.(studentId, text)));
+    const saveNoteFor = (sessionId, studentId, text) => saveFor(sessionId, studentId, 'note', () => tryHost('note', () => onSaveNote?.(studentId, text)));
+    const handleSaveNote = (studentId, text) => saveNoteFor(shown.id, studentId, text);
 
-    const handleFinishGoalCheckin = (studentId, result) => {
-        const sessionId = shown.id;
-        return saveFor(studentId, 'goal', async () => {
-            await tryHost('goal', () => onFinishGoalCheckin?.(studentId, result));
-            store.finishCheckin(sessionId, studentId, result);
-        });
+    const finishCheckinFor = (sessionId, studentId, result) => saveFor(sessionId, studentId, 'goal', async () => {
+        await tryHost('goal', () => onFinishGoalCheckin?.(studentId, result));
+        store.finishCheckin(sessionId, studentId, result);
+    });
+    const handleFinishGoalCheckin = (studentId, result) => finishCheckinFor(shown.id, studentId, result);
+
+    /**
+     * Try again sends what the tutor has now, not what failed: the report, check-in or note may have been
+     * changed since. One no longer complete enough to send opens its student, to be finished there.
+     * A preferred name has no draft, so the name that failed is sent.
+     */
+    const retrySave = (key) => {
+        const entry = store.saves.entries[key];
+        if (!entry) return;
+        const { sessionId, studentId, kind } = entry;
+        const now = store.stateOf(sessionId);
+        const finish = (view) => {
+            if (sessionId !== shown.id) {
+                choose(sessionId);
+                return;
+            }
+            const student = students.find((s) => s.id === studentId);
+            if (student) openStudent(student, view ? { view } : undefined);
+        };
+        const report = kind === 'report' ? now.reportDrafts[studentId] : undefined;
+        const checkin = kind === 'goal' ? now.checkinDrafts[studentId] : undefined;
+        const note = kind === 'note' ? now.notes[studentId] : undefined;
+        let sending;
+        if (report) {
+            if (Object.keys(reportErrors(report)).length) finish('report');
+            else sending = sendReportFor(sessionId, studentId, reportToSend(report));
+        } else if (checkin) {
+            if (checkin.result) sending = finishCheckinFor(sessionId, studentId, checkin.result);
+            else finish();
+        } else if (note !== undefined) {
+            if (note.length > NOTE_MAX) finish();
+            else sending = saveNoteFor(sessionId, studentId, note);
+        } else {
+            store.saves.retry(key);
+        }
+        sending?.catch(() => {});
     };
 
     // Dismiss on an outcome message: focus goes to the next message still showing, or else to the page's title.
@@ -557,24 +598,40 @@ export const SessionFlowBody = ({
         [kind, store.saves.entries[saveKey(shown.id, popupStudent?.id, kind)]?.status === status]
     )));
 
-    // A save that failed with its pop-up gone is a danger Flag that stays, with Try again. It is drawn only
-    // with no pop-up open, so it never names a student over another's, or on a screen shared with one.
-    const failedFlags = popup?.open ? NONE : Object.entries(store.saves.entries)
-        .filter(([, entry]) => entry.status === 'failed' && !entry.dismissed)
-        .map(([key, entry]) => ({
-            id: `failed-${key}`,
-            appearance: 'error',
-            // Open, so Try again shows without a press.
-            defaultExpanded: true,
-            icon: <Icon name="triangle-exclamation" color="danger" />,
+    // A save that failed is a danger Flag that stays. With no pop-up open it names the student and has
+    // Try again. Over a pop-up it says only that a save failed, so a student is never named over another, or
+    // on a screen shared with one; the named Flag follows once the pop-up closes.
+    const failures = Object.entries(store.saves.entries).filter(([, entry]) => entry.status === 'failed');
+    const failedFlag = (id, flag) => ({
+        id,
+        appearance: 'error',
+        icon: <Icon name="triangle-exclamation" color="danger" />,
+        // Open, so what to do shows without a press.
+        defaultExpanded: true,
+        sound: false,
+        ...flag,
+    });
+    // The open student's own failures are already said inside the pop-up, except those a check-in hides.
+    const unsaid = popup?.open ? failures.filter(([, entry]) => !hushed.includes(entry) && (
+        entry.sessionId !== shown.id || entry.studentId !== popup.student.id || (inCheckin && entry.kind !== 'goal')
+    )) : NONE;
+    let failedFlags = NONE;
+    if (!popup?.open) {
+        failedFlags = failures.filter(([, entry]) => !entry.dismissed).map(([key, entry]) => failedFlag(`failed-${key}`, {
             title: `${entry.first}’s ${SAVE_TITLES[entry.kind]}`,
             children: 'Your entries are kept. Check your connection, then Try again.',
-            actions: [{ text: 'Try again', onClick: () => store.saves.retry(key) }],
-            sound: false,
+            actions: [{ text: 'Try again', onClick: () => retrySave(key) }],
             onDismiss: () => store.saves.dismiss(key),
         }));
-    // Confirmations wait too: one landing late would sit over whoever is open now.
-    const shownFlags = popup?.open ? NONE : [...failedFlags, ...flags];
+    } else if (unsaid.length) {
+        failedFlags = [failedFlag('failed-unnamed', {
+            title: 'A save failed',
+            children: 'Close this pop-up to see which, and try again.',
+            onDismiss: () => setHushed((all) => [...all, ...unsaid.map(([, entry]) => entry)]),
+        })];
+    }
+    // Confirmations wait for the pop-up to close: one landing late would sit over whoever is open now.
+    const shownFlags = popup?.open ? failedFlags : [...failedFlags, ...flags];
 
     const studentPopup = popupStudent ? (
         <StudentModal
@@ -593,9 +650,10 @@ export const SessionFlowBody = ({
             note={state.notes[popupStudent.id] ?? ''}
             onNoteChange={(text) => store.saveNote(shown.id, popupStudent.id, text)}
             onSaveNote={handleSaveNote}
+            onCheckinChange={setInCheckin}
             saving={saveStates('saving')}
             failedSaves={saveStates('failed')}
-            onRetrySave={(kind) => store.saves.retry(saveKey(shown.id, popupStudent.id, kind))}
+            onRetrySave={(kind) => retrySave(saveKey(shown.id, popupStudent.id, kind))}
             onReportChange={(studentId, draft) => store.keepReport(shown.id, studentId, draft)}
             checkinDraft={state.checkinDrafts[popupStudent.id]}
             onCheckinDraftChange={(studentId, draft) => store.keepCheckin(shown.id, studentId, draft)}

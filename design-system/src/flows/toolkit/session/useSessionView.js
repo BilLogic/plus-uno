@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { JOIN_AND_RECORD_STEPS, SESSION_STAGES } from '../fixtures.js';
 import useSaves from '../../shared/useSaves.js';
+import { reportToSend } from './RosterChangesSection.jsx';
 
 const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id);
 
@@ -32,6 +33,12 @@ const without = (map, key) => {
     const { [key]: _gone, ...rest } = map;
     return rest;
 };
+
+/** Whether what is chosen now differs from what was just saved. */
+const newerThan = (now, saved) => now !== undefined && JSON.stringify(now) !== JSON.stringify(saved);
+
+/** A sent report without the time it was sent. */
+const sentOf = ({ at: _at, ...report }) => report;
 
 /** A session's state as given: a stage given alone counts as reached. */
 const startOf = (given = {}) => ({
@@ -88,9 +95,10 @@ const useSessionView = (initial) => {
     const finishCheckin = useCallback((id, studentId, result) => change(id, (s) => ({
         ...s,
         goals: { ...s.goals, [studentId]: result },
-        // A save can land late: another student's edit, opened since, stays open.
+        // A save can land late: another student's edit, opened since, stays open, and so does anything
+        // chosen for this one since it was sent.
         editingGoal: s.editingGoal === studentId ? null : s.editingGoal,
-        checkinDrafts: without(s.checkinDrafts, studentId),
+        checkinDrafts: newerThan(s.checkinDrafts[studentId]?.result, result) ? s.checkinDrafts : without(s.checkinDrafts, studentId),
     })), [change]);
 
     const keepReport = useCallback((id, studentId, draft) => change(id, (s) => ({
@@ -122,7 +130,9 @@ const useSessionView = (initial) => {
     const sendReport = useCallback((id, studentId, report) => change(id, (s) => ({
         ...s,
         reports: { ...s.reports, [studentId]: report },
-        reportDrafts: without(s.reportDrafts, studentId),
+        reportDrafts: newerThan(s.reportDrafts[studentId] && reportToSend(s.reportDrafts[studentId]), sentOf(report))
+            ? s.reportDrafts
+            : without(s.reportDrafts, studentId),
     })), [change]);
 
     const answerWalkIn = useCallback((id, studentId, answer) => change(id, (s) => ({

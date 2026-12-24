@@ -179,7 +179,13 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, kept: re
     const keep = useRef(onKeep);
     keep.current = onKeep;
     useEffect(() => {
-        if (touched.current) keep.current?.({ at, furthest, draft, held });
+        if (!touched.current) return;
+        const strategy = steps.includes('strategy') ? strategyOf(draft) : goals.strategy;
+        // `result` is what Finish would save now, or null while the strategy is missing a side.
+        const result = steps.includes('strategy') && !isComplete(strategy)
+            ? null
+            : { effort: (cycle === 'check' ? goals : held).effort, progress: (cycle === 'check' ? goals : held).progress, strategy };
+        keep.current?.({ at, furthest, draft, held, result });
     }, [at, furthest, draft, held]);
 
     const start = () => {

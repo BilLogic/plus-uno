@@ -1742,3 +1742,324 @@ export const TestRosterFocusRings = {
         await expect(covered.map((b) => b.getAttribute('aria-label') ?? b.textContent), 'no Flag covers the pop-up').toEqual([]);
     },
 };
+
+/*
+ * Saves and drafts on a slow or failing connection: a save that lands late leaves what is open alone, one
+ * that fails is said in the pop-up or by a Flag, and nothing half written is lost.
+ */
+const WORKING = { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED };
+
+/** The whole document, where the pop-up and the Flags draw. */
+const all = () => within(document.body);
+
+/** A host that answers only when told: `land(n)` and `fail(n)` settle its nth call. */
+const gate = (send) => {
+    const calls = [];
+    send.mockImplementation(() => new Promise((resolve, reject) => calls.push({ resolve, reject })));
+    return { send, land: (index) => calls[index].resolve(), fail: (index) => calls[index].reject(new Error('offline')) };
+};
+
+const start = async () => {
+    await all().findByRole('heading', { level: 1, name: 'Work with students' });
+    return userEvent.setup();
+};
+const open = async (user, name) => {
+    await user.click(all().getByRole('button', { name: `Notes and goals, ${name}` }));
+    return all().findByRole('dialog', { name });
+};
+const close = (user, dialog) => user.click(within(dialog).getByRole('button', { name: 'Close' }));
+const menu = async (user, dialog, item) => {
+    await user.click(within(dialog).getByRole('button', { name: 'More' }));
+    await user.click(await all().findByRole('menuitem', { name: item }));
+};
+const sendLeft = async (user, name) => {
+    await menu(user, await open(user, name), 'Report a roster change');
+    const report = all().getByRole('dialog', { name: `Report a roster change: ${name}` });
+    await user.click(within(report).getByRole('radio', { name: 'Left the school' }));
+    await user.click(within(report).getByRole('button', { name: 'Send to Sam R.' }));
+    return report;
+};
+const flag = (text) => all().findByText(text);
+
+/** A report that lands late leaves the next student’s pop-up open, with what was typed. */
+export const TestAReportThatLandsLateLeavesTheNextStudentsPopupOpenWithWhatWasTyped = {
+    name: 'Test: a report that lands late leaves the next student’s pop-up open, with what was typed',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    const next = await open(user, 'Iris Calloway');
+    const note = within(next).getByRole('textbox', { name: 'Today’s note' });
+    await user.type(note, 'Half a thought');
+    await host.land(0);
+    expect(all().getByRole('dialog', { name: 'Iris Calloway' })).toBeInTheDocument();
+    expect(note).toHaveValue('Half a thought');
+    // The confirmation waits for the pop-up to close, so it never names one student over another.
+    expect(all().queryByText('Sent to Sam R.')).toBeNull();
+    await close(user, next);
+    expect(await flag('Sent to Sam R.')).toBeInTheDocument();
+    },
+};
+
+/** A report that fails after its pop-up closed raises a Flag with Try again, and keeps the report. */
+export const TestAReportThatFailsAfterItsPopupClosedRaisesAFlagWithTryAgainAndKeepsTheReport = {
+    name: 'Test: a report that fails after its pop-up closed raises a Flag with Try again, and keeps the report',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    await host.fail(0);
+    expect(await flag('Lena’s report wasn’t sent')).toBeInTheDocument();
+
+    const again = await open(user, 'Lena Duarte');
+    expect(all().queryByText('Lena’s report wasn’t sent')).toBeNull();
+    await menu(user, again, 'Report a roster change');
+    const report = all().getByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
+    expect(within(report).getByRole('radio', { name: 'Left the school' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(report).getByText('Report wasn’t sent')).toBeInTheDocument();
+    await close(user, report);
+
+    await user.click(all().getByRole('button', { name: 'Try again' }));
+    expect(host.send).toHaveBeenCalledTimes(2);
+    await host.land(1);
+    expect(await flag('Sent to Sam R.')).toBeInTheDocument();
+    expect(all().queryByText('Lena’s report wasn’t sent')).toBeNull();
+    },
+};
+
+/** A note that fails after its pop-up closed is told, and opened again it says so. */
+export const TestANoteThatFailsAfterItsPopupClosedIsToldAndOpenedAgainItSaysSo = {
+    name: 'Test: a note that fails after its pop-up closed is told, and opened again it says so',
+    tags: ['!dev'],
+    args: { ...WORKING, onSaveNote: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSaveNote);
+    const user = await start();
+    const dialog = await open(user, 'Iris Calloway');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Today’s note' }), 'Added fractions');
+    await close(user, dialog);
+    await waitFor(() => expect(host.send).toHaveBeenCalledTimes(1));
+    await host.fail(0);
+    expect(await flag('Iris’s note didn’t save')).toBeInTheDocument();
+    const again = await open(user, 'Iris Calloway');
+    expect(within(again).getByRole('textbox', { name: 'Today’s note' })).toHaveValue('Added fractions');
+    expect(within(again).getByText(/Didn’t save/)).toBeInTheDocument();
+    },
+};
+
+/** Two saves of one note go one at a time, newest last. */
+export const TestTwoSavesOfOneNoteGoOneAtATimeNewestLast = {
+    name: 'Test: two saves of one note go one at a time, newest last',
+    tags: ['!dev'],
+    args: { ...WORKING, onSaveNote: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSaveNote);
+    const user = await start();
+    const dialog = await open(user, 'Iris Calloway');
+    const note = within(dialog).getByRole('textbox', { name: 'Today’s note' });
+    await user.type(note, 'One');
+    await waitFor(() => expect(host.send).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    await user.type(note, ' two');
+    await close(user, dialog);
+    expect(host.send).toHaveBeenCalledTimes(1);
+    await host.land(0);
+    await waitFor(() => expect(host.send).toHaveBeenCalledTimes(2));
+    expect(host.send.mock.calls[1]).toEqual(['iris-calloway', 'One two']);
+    },
+};
+
+/** Undo on a preferred name is sent to everyone. */
+export const TestUndoOnAPreferredNameIsSentToEveryone = {
+    name: 'Test: Undo on a preferred name is sent to everyone',
+    tags: ['!dev'],
+    args: { ...WORKING, onSavePreferredName: fn() },
+    play: async ({ args }) => {
+    const save = args.onSavePreferredName;
+    const user = await start();
+    await menu(user, await open(user, 'Iris Calloway'), 'Edit preferred name');
+    const field = all().getByRole('textbox', { name: 'Preferred name' });
+    await user.clear(field);
+    await user.type(field, 'Izzy{Enter}');
+    await user.click(await all().findByRole('button', { name: 'Undo' }));
+    expect(save.mock.calls).toEqual([['iris-calloway', 'Izzy'], ['iris-calloway', 'Iris']]);
+    },
+};
+
+/** The Enter that finishes a composed word does not save the name. */
+export const TestTheEnterThatFinishesAComposedWordDoesNotSaveTheName = {
+    name: 'Test: the Enter that finishes a composed word does not save the name',
+    tags: ['!dev'],
+    args: { ...WORKING, onSavePreferredName: fn() },
+    play: async ({ args }) => {
+    const save = args.onSavePreferredName;
+    const user = await start();
+    await menu(user, await open(user, 'Iris Calloway'), 'Edit preferred name');
+    const field = all().getByRole('textbox', { name: 'Preferred name' });
+    await user.clear(field);
+    await user.type(field, 'Izz');
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }));
+    expect(save).not.toHaveBeenCalled();
+    },
+};
+
+/** While a report is on its way, Not now takes no press and Send is not sent twice. */
+export const TestWhileAReportIsOnItsWayNotNowTakesNoPressAndSendIsNotSentTwice = {
+    name: 'Test: while a report is on its way, Not now takes no press and Send is not sent twice',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    const report = await sendLeft(user, 'Lena Duarte');
+    expect(within(report).getByRole('button', { name: 'Not now' })).toBeDisabled();
+    await close(user, report);
+    const dialog = await open(user, 'Lena Duarte');
+    await menu(user, dialog, 'Report a roster change');
+    // A button that is loading takes no pointer, so the press is forced past that to show nothing is sent.
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(all().getByRole('button', { name: /Send to Sam R\./ }));
+    expect(host.send).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Closing a check-in keeps the answers and the step reached. */
+export const TestClosingACheckinKeepsTheAnswersAndTheStepReached = {
+    name: 'Test: closing a check-in keeps the answers and the step reached',
+    tags: ['!dev'],
+    args: { ...WORKING },
+    play: async () => {
+    const user = await start();
+    const dialog = await open(user, 'Iris Calloway');
+    await user.click(within(dialog).getByRole('button', { name: 'Start goal check-in' }));
+    const field = () => all().getByLabelText('Progress goal, skills a week');
+    await user.clear(field());
+    await user.type(field(), '4');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await user.click(all().getByRole('button', { name: 'Next' }));
+    await user.click(all().getByRole('button', { name: 'Close check-in' }));
+    await close(user, all().getByRole('dialog', { name: 'Iris Calloway' }));
+    const again = await open(user, 'Iris Calloway');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await user.click(within(again).getByRole('button', { name: 'Start goal check-in' }));
+    expect(all().getByRole('heading', { level: 2, name: /minutes/ })).toBeInTheDocument();
+    await user.click(all().getByRole('button', { name: 'Back' }));
+    expect(field()).toHaveDisplayValue('4');
+    },
+};
+
+/** Try again sends the report as it stands now, not the one that failed. */
+export const TestTryAgainSendsTheReportAsItStandsNowNotTheOneThatFailed = {
+    name: 'Test: Try again sends the report as it stands now, not the one that failed',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    await host.fail(0);
+    await flag('Lena’s report wasn’t sent');
+    const again = await open(user, 'Lena Duarte');
+    await menu(user, again, 'Report a roster change');
+    const report = all().getByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
+    await user.click(within(report).getByRole('radio', { name: 'Moved to another class' }));
+    await user.type(within(report).getByRole('textbox', { name: 'Which class now?' }), "Mr. Osei's class");
+    await close(user, report);
+    await user.click(await all().findByRole('button', { name: 'Try again' }));
+    expect(host.send.mock.calls[1][1]).toMatchObject({ change: 'moved', detail: "Mr. Osei's class" });
+    },
+};
+
+/** Try again on a report no longer complete opens it instead of sending. */
+export const TestTryAgainOnAReportNoLongerCompleteOpensItInsteadOfSending = {
+    name: 'Test: Try again on a report no longer complete opens it instead of sending',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    await host.fail(0);
+    await flag('Lena’s report wasn’t sent');
+    await menu(user, await open(user, 'Lena Duarte'), 'Report a roster change');
+    const report = all().getByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
+    await user.click(within(report).getByRole('radio', { name: 'Moved to another class' }));
+    await close(user, report);
+    await user.click(await all().findByRole('button', { name: 'Try again' }));
+    expect(await all().findByRole('dialog', { name: 'Report a roster change: Lena Duarte' })).toBeInTheDocument();
+    expect(host.send).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Try again sends the goals as they stand now. */
+export const TestTryAgainSendsTheGoalsAsTheyStandNow = {
+    name: 'Test: Try again sends the goals as they stand now',
+    tags: ['!dev'],
+    args: { ...WORKING, onFinishGoalCheckin: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onFinishGoalCheckin);
+    const user = await start();
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 600));
+    const press = async (name) => { await pause(); await user.click(all().getByRole('button', { name })); };
+    const field = () => all().getByLabelText('Progress goal, skills a week');
+    await open(user, 'Iris Calloway');
+    await press('Start goal check-in');
+    await press('Next');
+    await press('Next');
+    const pick = async (label, option) => {
+        await user.click(all().getByRole('combobox', { name: new RegExp(label) }));
+        await user.click(await all().findByRole('option', { name: option }));
+    };
+    await pick('If I', 'feel tired or low on energy');
+    await pick('Then I will', 'take a short break, then come back to it');
+    await press('Finish goal check-in');
+    await host.fail(0);
+    await press('Back');
+    await press('Back');
+    await user.clear(field());
+    await user.type(field(), '5');
+    await press('Close check-in');
+    await press('Close');
+    await pause();
+    await press('Try again');
+    expect(host.send).toHaveBeenCalledTimes(2);
+    expect(host.send.mock.calls[1][1]).toMatchObject({ progress: 5 });
+    },
+};
+
+/** Over another student’s pop-up a failed save says only that a save failed, and names it once that closes. */
+export const TestOverAnotherStudentsPopupAFailedSaveSaysOnlyThatASaveFailedAndNamesItOnceThatCloses = {
+    name: 'Test: over another student’s pop-up a failed save says only that a save failed, and names it once that closes',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    const next = await open(user, 'Iris Calloway');
+    await host.fail(0);
+    expect(await flag('A save failed')).toBeInTheDocument();
+    expect(all().queryByText(/Lena’s/)).toBeNull();
+    await close(user, next);
+    expect(await flag('Lena’s report wasn’t sent')).toBeInTheDocument();
+    // The unnamed notice may still be leaving.
+    await waitFor(() => expect(all().queryByText('A save failed')).toBeNull());
+    },
+};
+
+/** A failure the open pop-up already says raises no second notice. */
+export const TestAFailureTheOpenPopupAlreadySaysRaisesNoSecondNotice = {
+    name: 'Test: a failure the open pop-up already says raises no second notice',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await sendLeft(user, 'Lena Duarte');
+    await host.fail(0);
+    expect(await flag('Report wasn’t sent')).toBeInTheDocument();
+    expect(all().queryByText('A save failed')).toBeNull();
+    },
+};

@@ -487,6 +487,7 @@ const StudentModal = ({
     saving = NO_SAVES,
     failedSaves = NO_SAVES,
     onRetrySave,
+    onCheckinChange,
     initialNameEdit = false,
     initialMoreOpen = false,
     onSavePreferredName,
@@ -512,6 +513,14 @@ const StudentModal = ({
         initialStatus: initialSaveStatus,
         outside: failedSaves.note ? 'failed' : undefined,
     });
+
+    // The host is told while the check-in is up, which the student may be looking at.
+    const checkinUp = show && view === 'checkin';
+    useEffect(() => {
+        if (!checkinUp) return undefined;
+        onCheckinChange?.(true);
+        return () => onCheckinChange?.(false);
+    }, [checkinUp]);
 
     const first = student.firstName ?? student.name.split(' ')[0];
     const shortName = `${first} ${student.name.split(' ').at(-1)[0]}.`;
@@ -1024,6 +1033,8 @@ StudentModal.propTypes = {
     failedSaves: PropTypes.shape({ note: PropTypes.bool, report: PropTypes.bool, goal: PropTypes.bool, preferredName: PropTypes.bool }),
     /** Try again on a failed save's message, called with its name from `failedSaves`. */
     onRetrySave: PropTypes.func,
+    /** Called with true as the goal check-in takes over the pop-up, and false as it leaves. */
+    onCheckinChange: PropTypes.func,
     /** Whether it opens with the preferred-name editor open: a drawn state's story. */
     initialNameEdit: PropTypes.bool,
     /** Whether it opens with the header's More menu open: a drawn state's story. */
