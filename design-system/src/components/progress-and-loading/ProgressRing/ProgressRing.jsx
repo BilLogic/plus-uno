@@ -24,6 +24,7 @@ const ProgressRing = ({
     appearance = 'default',
     className = '',
     id,
+    'data-agent-hidden': agentHidden,
 }) => {
     const numeric = Number(value);
     const percentage = Number.isFinite(numeric) ? Math.min(Math.max(numeric, 0), 100) : 0;
@@ -44,6 +45,7 @@ const ProgressRing = ({
         <Progress
             render={<span />}
             id={id}
+            data-agent-hidden={agentHidden}
             className={classes}
             data-size={resolvedSize}
             aria-label={label}
@@ -89,6 +91,8 @@ ProgressRing.propTypes = {
     className: PropTypes.string,
     /** Element id on the root progressbar. */
     id: PropTypes.string,
+    /** Set to `""` to leave the ring out of an agent's list, where the control around it already gives its progress. */
+    'data-agent-hidden': PropTypes.string,
 };
 
 export default ProgressRing;

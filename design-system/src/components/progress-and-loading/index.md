@@ -36,7 +36,7 @@ authored half, counted rather than assumed.
 |-----------|------:|:---:|:---:|:---:|
 | [ProgressBar](ProgressBar/index.md) | 10 | ✅ | ✅ | ✅ |
 | [ProgressIndicator](ProgressIndicator/index.md) | 9 | ✅ | ✅ | ✅ |
-| [ProgressRing](ProgressRing/index.md) | 6 | ✅ | ✅ | ✅ |
+| [ProgressRing](ProgressRing/index.md) | 7 | ✅ | ✅ | ✅ |
 | [ProgressTracker](ProgressTracker/index.md) | 5 | ✅ | ✅ | ✅ |
 | [Skeleton](Skeleton/index.md) | 9 | ✅ | ✅ | ✅ |
 | [Spinner](Spinner/index.md) | 4 | ✅ | ✅ | ✅ |

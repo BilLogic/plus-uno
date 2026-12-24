@@ -142,6 +142,7 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skelet
 | `appearance` | enum | `'default'` | default draws a brand fill on a neutral track; inverse reads on a bold background |
 | `className` | string | `''` | Extra class names on the root element. |
 | `id` | string | — | Element id on the root progressbar. |
+| `data-agent-hidden` | string | — | Set to `""` to leave the ring out of an agent's list, where the control around it already gives its progress. |
 
 ## Variants
 

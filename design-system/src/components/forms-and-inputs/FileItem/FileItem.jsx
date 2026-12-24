@@ -178,6 +178,9 @@ const FileItem = ({
                 value={clampedProgress}
                 size={16}
                 label={`Uploading ${name}`}
+                // The row already gives an agent this progress, and a ring listed by
+                // the file's name would compete with the row's own button.
+                data-agent-hidden=""
             />
         );
     } else if (resolvedStatus === 'error') {
