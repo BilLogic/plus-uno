@@ -35,7 +35,9 @@ const NoticeMessage = ({
 
     return (
         <div data-testid="home-notice" style={{ inlineSize: '100%' }}>
+            {/* One per notice, so an action still sending on the last one never holds this one's. */}
             <SectionMessage
+                key={resolved.id}
                 appearance={resolved.appearance}
                 title={resolved.title}
                 icon={resolved.icon}

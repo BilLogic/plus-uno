@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { expect, fn, waitFor, within } from 'storybook/test';
 
 import HomePage from '@/flows/home/HomePage.jsx';
-import { CERTIFICATE_EARNED_TODO_ITEMS } from '@/flows/home/fixtures.js';
+import { CERTIFICATE_EARNED_TODO_ITEMS, HOME_NOTICES } from '@/flows/home/fixtures.js';
 import { TUTOR } from '@/flows/toolkit/fixtures.js';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { holdKey, inTestRunner, pressAt, pressTwice } from '@/storybook-docs/lib/test-viewport.js';
@@ -79,6 +79,26 @@ const renderTaking = (args) => <div style={{ blockSize: '100vh' }}><TakingHome {
 export const TakenNoticeDoubleClick = { render: renderTaking, play: staysOnHome('mouse') };
 export const TakenNoticeDoubleTap = { render: renderTaking, play: staysOnHome('tap') };
 export const TakenNoticeEnterTwice = { render: renderTaking, play: staysOnHome('key') };
+
+/** Another notice comes in while the last one is still sending. Its action has the same words, and is its own. */
+const NEXT_NOTICE = { ...HOME_NOTICES.fillin, id: 'fillin-next', title: 'Mon Dec 7, 12:50–1:50 PM', description: 'Fill-in open · Carver Middle' };
+const TwoNotices = ({ onNoticeAction, ...args }) => {
+    const [notice, setNotice] = useState('fillin');
+    return <HomePage {...args} notice={notice} onNoticeAction={(taken) => { onNoticeAction(taken); setNotice(NEXT_NOTICE); return wait(5000); }} />;
+};
+TwoNotices.propTypes = { onNoticeAction: PropTypes.func };
+export const NextNoticeWhileSending = {
+    render: (args) => <div style={{ blockSize: '100vh' }}><TwoNotices {...args} /></div>,
+    play: pressed(async ({ canvas, args }) => {
+        args.onNoticeAction.mockReset();
+        await newPress(500);
+        await pressAt(...center(noticeAction(canvas, 'Take fill-in')));
+        await canvas.findByText('Fill-in open · Carver Middle');
+        await newPress(600);
+        await pressAt(...center(noticeAction(canvas, 'Take fill-in')));
+        await waitFor(() => expect(args.onNoticeAction.mock.calls.map(([notice]) => notice.id)).toEqual(['fillin', 'fillin-next']));
+    }),
+};
 
 const opensOnly = (press) => pressed(async ({ canvas, args }) => {
     args.onAddCertificateToLinkedIn.mockReset();

@@ -143,7 +143,8 @@ until it is resolved or dismissed: why a session cannot be booked, a notice
 that a report is out of date, a confirmation that survives a scroll. It takes
 children, so the message can carry a link or emphasis, and up to two `actions`
 after the body. An action that sends something returns its promise from `onClick`:
-until it settles, another press on that action does nothing.
+until it settles, the action is announced as busy, another press on it does
+nothing, and an AI assistant that presses it is told so.
 
 A section message always says something about state, so it has six styles and
 no others. Each style sets the ground to its role's background token and a

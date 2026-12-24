@@ -55,11 +55,37 @@ describe('SectionMessage Component', () => {
         fireEvent.click(take);
         expect(fireEvent.click(take), 'the link goes nowhere meanwhile').toBe(false);
         expect(onTake).toHaveBeenCalledTimes(1);
+        // Said as busy and unavailable, and still where focus can be.
+        expect(take).toHaveAttribute('aria-busy', 'true');
+        expect(take).toHaveAttribute('aria-disabled', 'true');
         fireEvent.click(screen.getByRole('button', { name: 'See' }));
         expect(onSee).toHaveBeenCalledTimes(1);
         await act(async () => settle());
+        expect(take).not.toHaveAttribute('aria-busy');
         fireEvent.click(take);
         expect(onTake).toHaveBeenCalledTimes(2);
+    });
+
+    it('reports an action whose promise rejects, and takes a press again', async () => {
+        const reported = vi.fn();
+        vi.stubGlobal('reportError', reported);
+        const failure = new Error('No connection');
+        const onTake = vi.fn(() => Promise.reject(failure));
+        render(<SectionMessage actions={[{ text: 'Take', onClick: onTake }]}>Open</SectionMessage>);
+        const take = screen.getByRole('button', { name: 'Take' });
+        await act(async () => { fireEvent.click(take); });
+        expect(reported).toHaveBeenCalledWith(failure);
+        expect(take).not.toHaveAttribute('aria-busy');
+        await act(async () => { fireEvent.click(take); });
+        expect(onTake).toHaveBeenCalledTimes(2);
+        vi.unstubAllGlobals();
+    });
+
+    it('keeps a link a link and a button a button, each with its own words and target', () => {
+        render(<SectionMessage actions={[{ text: 'Guide', href: '/guide', target: '_blank' }, { text: 'Retry' }]}>Paused</SectionMessage>);
+        expect(screen.getByRole('link', { name: 'Guide' })).toHaveAttribute('href', '/guide');
+        expect(screen.getByRole('link', { name: 'Guide' })).toHaveAttribute('target', '_blank');
+        expect(screen.getByRole('button', { name: 'Retry' })).toHaveAttribute('type', 'button');
     });
 
     it('passes className and style to the outer presence slot', () => {
@@ -81,6 +107,23 @@ describe('SectionMessage agent layer', () => {
         const agent = createAgent();
         render(<SectionMessage title="Session saved">Your notes are in.</SectionMessage>);
         expect(entry(agent)?.label).toBe('Session saved');
+    });
+
+    it('fails an agent\'s choose while the action is still sending', async () => {
+        const agent = createAgent();
+        let settle;
+        const onTake = vi.fn(() => new Promise((resolve) => { settle = resolve; }));
+        render(<SectionMessage title="Fill-in open" actions={[{ text: 'Take', onClick: onTake }]}>One session.</SectionMessage>);
+        const choose = () => agent.act({ steps: [{ ref: entry(agent).ref, action: 'choose', args: ['Take'] }] });
+        fireEvent.click(screen.getByRole('button', { name: 'Take' }));
+        const refused = await choose();
+        expect(refused.ok, 'the press that did nothing is not said to have worked').toBe(false);
+        expect(JSON.stringify(refused)).toContain('still under way');
+        expect(onTake).toHaveBeenCalledTimes(1);
+        await act(async () => settle());
+        expect((await choose()).ok).toBe(true);
+        expect(onTake).toHaveBeenCalledTimes(2);
+        await act(async () => settle());
     });
 
     it('is listed by its message when it has no title', () => {

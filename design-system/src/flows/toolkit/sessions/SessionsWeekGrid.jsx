@@ -156,6 +156,8 @@ const Block = ({ block, dayLabel, today, range, handlers, supervisor }) => {
             data-block-kind={kind}
             data-block-covered={action?.covers ? '' : undefined}
             data-row-id={row.id}
+            // Focus lands here after a take or an Undo, and F6 brings it back from a Flag.
+            tabIndex={-1}
             style={{
                 insetBlockStart: `calc(${HOUR} * ${block.start - range.from} + var(--stack-sm) / 2)`,
                 blockSize: `calc(${HOUR} * ${block.end - block.start} - var(--stack-sm))`,

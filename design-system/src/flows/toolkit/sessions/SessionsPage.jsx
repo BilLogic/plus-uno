@@ -203,13 +203,13 @@ const SessionsPageContent = ({
     };
 
     const take = (row, { from = 'open' } = {}) => {
-        const { id, result, next } = session.take(row, { from });
+        const { result, next } = session.take(row, { from });
         focusAfterRender.current = () => {
             // A row that leaves its table hands focus on by the table's own rule. One that stays has lost its button.
             if (from !== 'open' && result === 'taken') focusInPlace(row, from);
             else if (from === 'calendar') focusInPlace(next, from);
-            // Then the Flag, which a scrolled page can hide.
-            flags()?.querySelector(`[id="${id}"]`)?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+            // Then the Flags, which a scrolled page can hide. The stack, since a Flag still sliding in is not where it will be.
+            flags()?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
         };
     };
 
@@ -270,7 +270,7 @@ const SessionsPageContent = ({
 
     // Not now, Close, Escape, or See other slots. Focus goes back to the row's Sign up once the page is live
     // again. A slot found full has left Open to you by then, so focus goes to the row now in its place, or to the
-    // table's first action when a refresh dropped the slot before it closed.
+    // table's first row when a refresh dropped the slot before it closed.
     const closeSignUp = () => {
         if (!signing?.open) return;
         if (slotFilled) {

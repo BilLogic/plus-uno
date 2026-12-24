@@ -154,21 +154,39 @@ export const TwoQuickTakesBothCount = {
     }),
 };
 
-/** On a small screen the page is scrolled to reach a Take session, and the Flag with Undo still comes into view. */
-const showsTheFlag = (table) => pressed(async ({ canvas }) => {
+/** On a small screen the page is scrolled to reach a Take session. The whole Flag comes into view, with the page back at its start. */
+const isWholeOnScreen = (el) => {
+    const { left, right, top, bottom } = el.getBoundingClientRect();
+    return left >= 0 && right <= window.innerWidth && top >= 0 && bottom <= window.innerHeight;
+};
+const sideways = (el) => { let far = 0; for (let box = el; box; box = box.parentElement) far += Math.abs(box.scrollLeft); return far; };
+const flagWith = (canvas, title) => canvas.getByText(title).closest('li');
+const showsTheFlag = (table, names = [[TAKE_LINCOLN, 'You\'re on Lincoln Middle, Fri Nov 20']]) => pressed(async ({ canvas }) => {
     await withTestViewport(375, 667, async () => {
-        const take = within(canvas.getByRole(...table)).getByRole('button', { name: TAKE_LINCOLN });
-        take.scrollIntoView({ block: 'center', inline: 'center' });
-        await newPress(300);
-        await pressAt(...center(take));
-        await waitFor(() => {
-            const { left, right, top, bottom } = button(canvas, 'Undo').getBoundingClientRect();
-            expect(left >= 0 && right <= window.innerWidth && top >= 0 && bottom <= window.innerHeight, 'Undo is on screen').toBe(true);
-        });
+        for (const [name, title] of names) {
+            const take = within(canvas.getByRole(...table)).getByRole('button', { name });
+            take.scrollIntoView({ block: 'center', inline: 'center' });
+            await newPress(300);
+            await pressAt(...center(take));
+            await waitFor(() => expect(canvas.getByText(title)).toBeVisible());
+            // It slides in; what counts is where it settles.
+            await wait(900);
+            const flag = flagWith(canvas, title);
+            await expect(isWholeOnScreen(flag), `the whole Flag is on screen: ${JSON.stringify(flag.getBoundingClientRect())}`).toBe(true);
+            await expect(sideways(flag), 'the page is not left off to the side').toBe(0);
+        }
     });
 });
-export const SmallScreenShowsTheFlag = { play: showsTheFlag(['table', { name: 'Open to you' }]) };
+const OPEN_TO_YOU = ['table', { name: 'Open to you' }];
+export const SmallScreenShowsTheFlag = { play: showsTheFlag(OPEN_TO_YOU) };
 export const SmallScreenCalendarShowsTheFlag = { args: { defaultFormat: 'calendar', view: 'all' }, play: showsTheFlag(['group', { name: /^Calendar, / }]) };
+export const SmallScreenShowsEachStackedFlag = {
+    play: showsTheFlag(OPEN_TO_YOU, [
+        [TAKE_LINCOLN, 'You\'re on Lincoln Middle, Fri Nov 20'],
+        [TAKE_ROOSEVELT, 'You\'re on Roosevelt Middle, Wed Nov 25'],
+        ['Take session, Carver Middle, Mon, Dec 7', 'You\'re on Carver Middle, Mon Dec 7'],
+    ]),
+};
 
 /** By keyboard: the news is said, F6 goes to the Flag, Undo is the next Tab, and Undo's own Enter does nothing more. */
 export const UndoByKeyboard = {
@@ -191,6 +209,30 @@ export const UndoByKeyboard = {
         await pressKey('Tab');
         await expect(button(canvas, TAKE_LINCOLN)).toHaveFocus();
     }),
+};
+
+/** F6 goes to the Flag and back to where focus was, as often as it is pressed. */
+const goesAndComesBack = (table, place) => pressed(async ({ canvas }) => {
+    const scope = within(canvas.getByRole(...table));
+    await newPress(300);
+    scope.getByRole('button', { name: TAKE_LINCOLN }).focus();
+    await pressKey('Enter');
+    await waitFor(() => expect(place(scope)).toHaveFocus());
+    await wait(500);
+    for (let i = 0; i < 2; i += 1) {
+        await pressKey('F6');
+        await expect(document.activeElement).toHaveTextContent('You\'re on Lincoln Middle, Fri Nov 20');
+        await pressKey('Tab');
+        await expect(button(canvas, 'Undo')).toHaveFocus();
+        await pressKey('F6');
+        await expect(place(scope), 'focus is back where it was').toHaveFocus();
+    }
+});
+export const F6BackToOpenToYou = { play: goesAndComesBack(OPEN_TO_YOU, (scope) => scope.getByRole('cell', { name: 'Wed, Nov 25' })) };
+export const F6BackToAllSessions = { args: { view: 'all' }, play: goesAndComesBack(['table', { name: 'All sessions' }], (scope) => scope.getByRole('cell', { name: 'Fri, Nov 20' })) };
+export const F6BackToTheCalendar = {
+    args: { defaultFormat: 'calendar', view: 'all' },
+    play: goesAndComesBack(['group', { name: /^Calendar, / }], (scope) => scope.getByText('Ms. Park').closest('li')),
 };
 
 // --- Calendar sync ---

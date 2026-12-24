@@ -17296,7 +17296,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Link-button actions after the body, in the order given. Avoid more than two. While `onClick`'s promise runs, another press on that action does nothing. `data-agent-confirm` says what an action does when only a person may press it.",
+          "description": "Link-button actions after the body, in the order given. Avoid more than two. While `onClick`'s promise runs, the action is announced as busy and another press on it does nothing. `data-agent-confirm` says what an action does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -17366,7 +17366,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/button"
+        ],
         "uses": [
           "CloseButton",
           "Icon"

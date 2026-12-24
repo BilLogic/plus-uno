@@ -1,8 +1,10 @@
 import React, { useCallback, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Button as SdkButton } from '@ui-sdk/react/button';
 import { AgentControl, AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
+import { reportFailure } from '@/lib/reportFailure';
 import CloseButton from '@/components/buttons/CloseButton';
 import { headingTag } from '@/lib/headingLevel';
 import { MESSAGE_ICON_STYLE, messageIcon } from '../messageAppearance';
@@ -59,8 +61,6 @@ const SectionMessage = ({
     const reduced = useMotionReduced();
     const [show, setShow] = useState(true);
     const actionsRef = useRef(null);
-    // The actions whose promise has not settled yet, by their text.
-    const sending = useRef(new Set());
     const onDismissRef = useRef(onDismiss);
     onDismissRef.current = onDismiss;
     const handleExited = useCallback(() => {
@@ -69,17 +69,6 @@ const SectionMessage = ({
 
     const handleClose = () => {
         setShow(false);
-    };
-
-    const pressAction = (action) => (event) => {
-        if (sending.current.has(action.text)) {
-            event.preventDefault();
-            return;
-        }
-        const result = action.onClick?.(event);
-        if (typeof result?.then !== 'function') return;
-        sending.current.add(action.text);
-        result.then(undefined, reportError).then(() => sending.current.delete(action.text));
     };
 
     const sectionMessageAppearance = appearance || 'primary';
@@ -111,7 +100,12 @@ const SectionMessage = ({
                 dismissible,
             },
             actions: {
-                choose: (text) => actionElement(text)?.click(),
+                choose: (text) => {
+                    const element = actionElement(text);
+                    // Its press would do nothing, so the agent hears that instead of a success.
+                    if (element?.getAttribute('aria-busy') === 'true') throw new Error(`"${text}" is still under way`);
+                    element?.click();
+                },
                 dismiss: () => {
                     if (dismissible) handleClose();
                 },
@@ -141,7 +135,6 @@ const SectionMessage = ({
                 {actions && actions.length > 0 && (
                     <div className="plus-section-message-actions" ref={actionsRef}>
                         {actions.map((action, index) => {
-                            const ActionTag = action.href ? 'a' : 'button';
                             return (
                                 <React.Fragment key={action.text}>
                                     {index > 0 && <span className="plus-section-message-actions-divider" aria-hidden="true" />}
@@ -149,16 +142,14 @@ const SectionMessage = ({
                                     <AgentControl
                                         value={action.text}
                                         render={(
-                                            <ActionTag
-                                                type={action.href ? undefined : 'button'}
+                                            <SdkButton
+                                                render={action.href ? <a href={action.href} target={action.target} /> : undefined}
                                                 className="plus-section-message-action"
-                                                href={action.href}
-                                                target={action.target}
-                                                onClick={pressAction(action)}
+                                                onClick={reportFailure(action.onClick)}
                                                 data-agent-confirm={action['data-agent-confirm']}
                                             >
                                                 {action.text}
-                                            </ActionTag>
+                                            </SdkButton>
                                         )}
                                     />
                                 </React.Fragment>
@@ -204,7 +195,7 @@ SectionMessage.propTypes = {
     children: PropTypes.node.isRequired,
     /** Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative. */
     icon: PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.node]),
-    /** Link-button actions after the body, in the order given. Avoid more than two. While `onClick`'s promise runs, another press on that action does nothing. `data-agent-confirm` says what an action does when only a person may press it. */
+    /** Link-button actions after the body, in the order given. Avoid more than two. While `onClick`'s promise runs, the action is announced as busy and another press on it does nothing. `data-agent-confirm` says what an action does when only a person may press it. */
     actions: PropTypes.arrayOf(PropTypes.shape({
         text: PropTypes.string.isRequired,
         href: PropTypes.string,
