@@ -46,7 +46,7 @@ const Screen = () => {
     return (
         <div style={{ position: 'relative', height: '100vh' }}>
             <Tooltip text={long} open={is('tooltip')} placement="bottom" className="question-tooltip">
-                <span ref={target} style={{ position: 'fixed', top: '37%', left: '50%', width: '1px', height: '1px' }} />
+                <span ref={target} role="img" aria-label="Middle of the page" style={{ position: 'fixed', top: '37%', left: '50%', width: '1px', height: '1px' }} />
             </Tooltip>
             <Popup anchor={target} placement="bottom" label="Session 12" open={is('popup')} onOpenChange={change('popup')}>{tall}</Popup>
             <Popup anchor={target} placement="bottom" label="Session 13" rootClose={false} className="question-pinned" open={is('pinned popup')}>{tall}<Button>Open</Button></Popup>

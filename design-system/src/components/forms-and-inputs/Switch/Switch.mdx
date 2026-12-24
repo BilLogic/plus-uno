@@ -49,7 +49,7 @@ A switch turns one setting on or off, and the change takes effect at once.
 
 <ComponentExample of={SwitchStories.Overview} title="Label" description="The label names the setting and stays the same in both positions." />
 
-<ComponentExample of={SwitchStories.Content} title="Short and long labels" description="Name the setting in a few words. A long label wraps beside the track." />
+<ComponentExample of={SwitchStories.Content} title="Short and long labels" description="Name the setting in a few words. A long label wraps beside the track, which stays on its first line." />
 
 </div>
 
@@ -89,7 +89,7 @@ A switch turns one setting on or off, and the change takes effect at once.
 
 ## Overflow
 
-<ComponentExample of={SwitchStories.Overflow} title="Wrap" description="A label longer than its line takes more lines beside the switch, which keeps its size." />
+<ComponentExample of={SwitchStories.Overflow} title="Wrap" description="A label longer than its line takes more lines beside the switch, which keeps its size and stays on the first line." />
 
 </div>
 
@@ -146,7 +146,7 @@ Pick the size by the page: `size={16}` (default) where a page has many switches,
 
 1. **Track.** A pill, 32 by 16 or 40 by 20. Off it is the neutral bold fill; on it is the selected bold fill.
 2. **Thumb.** An inverse circle inset 2 from the track. It slides to the end when the switch is on.
-3. **Label.** 14/20 text beside the track in a 24 row. It names the setting and stays the same in both states.
+3. **Label.** 14/20 text beside the track in a 24 row. When it wraps, the track and the spinner stay on its first line. It names the setting and stays the same in both states.
 4. **Spinner.** Optional, between the track and the label while a change is saved.
 
 ### States
@@ -177,7 +177,7 @@ Pick the size by the page: `size={16}` (default) where a page has many switches,
 <tr><td>Thumb inset</td><td><code>--toggle-pad</code>.</td></tr>
 <tr><td>Track fill</td><td><code>--ds-background-neutral-bold</code> off; <code>--ds-background-selected-bold</code> on.</td></tr>
 <tr><td>Thumb</td><td><code>--ds-icon-inverse</code>; <code>--ds-icon-disabled</code> when disabled.</td></tr>
-<tr><td>Row</td><td><code>--control-sm</code>; gap <code>--stack-md</code>.</td></tr>
+<tr><td>Row</td><td><code>--control-sm</code> with a one-line label; gap <code>--stack-md</code>.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -234,7 +234,7 @@ A switch changes the setting as soon as it is flipped. If the change needs confi
 
 ### Let a `Switch` label longer than its line wrap.
 
-The switch keeps its size, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The switch keeps its size and sits level with the first line, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 

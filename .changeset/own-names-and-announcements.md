@@ -2,4 +2,4 @@
 "plus-ds": patch
 ---
 
-Controls that looked alike now have their own names for screen readers and agents, including Start lesson, Clips of this skill, Start, and Excuse and Unexcused. Rating takes its name from the question beside it. Copying a certificate link, searching clips and loading Lessons are announced.
+Controls that looked alike now have their own names for screen readers and agents, including Start lesson, Lessons in this competency, Start in Onboarding, and Excuse and Unexcused. Rating takes its name from the question beside it. Copying a certificate link, copy failures, searching clips, and loading Lessons are announced.

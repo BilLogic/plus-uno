@@ -1,12 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { announce, isComposing } from '@ui-sdk/core';
 import { Combobox, ComboboxClear, ComboboxInput, createComboboxController } from '@ui-sdk/react/combobox';
 import { Select as SdkSelect, SelectClear, SelectTrigger } from '@ui-sdk/react/select';
-import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
+import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps, useFieldsetDisabled } from '@/lib/field';
 import { useLayer } from '@/lib/overlay';
 import clearLabel from '../_internal/clearLabel';
 import ListboxMessage from '../_internal/ListboxMessage';
+import { stopHeldRemoval } from '../_internal/stopHeldRemoval';
 import OptionList, { OptionListSurface, comboboxParts, selectParts, toListItems } from '../_internal/OptionList';
 import { normalizeOption } from '../_internal/optionShape';
 import SelectTags from '../_internal/SelectTags';
@@ -27,6 +28,9 @@ export const SELECT_SPACINGS = ['default', 'compact'];
 
 const LOAD_FAILED = "Couldn't load options";
 
+/** The closes and query changes that end a typed text; leaving the field reads it instead (`readTyped`). */
+const ENDS_TYPING = new Set(['item-press', 'escape-key', 'clear-press', 'reset']);
+
 const isEmpty = (value) => value === undefined || value === null || value === ''
     || (Array.isArray(value) && value.length === 0);
 
@@ -41,6 +45,9 @@ const isEmpty = (value) => value === undefined || value === null || value === ''
  *   select-only combobox. Tab closes the list and moves on.
  * - **Agents.** An agent can read the field and its value, open it, and set
  *   its value; ui-sdk provides these on the field itself.
+ * - **`readTyped`** makes the typed text an answer, not only a search: Enter
+ *   and leaving the field pick what it means, and a text it cannot read stays in
+ *   the field with the reason under it.
  * - **Values are ids; options are objects.** `value` is an option's `value` (an
  *   array with `multiple`), controlled or not.
  * - **`multiple`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap
@@ -67,7 +74,7 @@ const Select = ({
     isSearchable = true,
     isCreatable = false,
     onCreate,
-    createOption,
+    readTyped: readTypedProp,
     open: openProp,
     defaultOpen = false,
     onOpenChange,
@@ -103,6 +110,8 @@ const Select = ({
     ...props
 }) => {
     const multi = multiple;
+    // One text means one value; with several, typing stays a search.
+    const readTyped = multi ? undefined : readTypedProp;
     // A required single pick cannot be emptied; multi and optional fields can.
     const canClear = clearable ?? (multi || !required);
     const fieldId = useFieldId(id);
@@ -112,6 +121,7 @@ const Select = ({
     /* ---------- dependent field ---------- */
     const waiting = Boolean(dependsOn) && isEmpty(dependsOn.value);
     const disabled = disabledProp || waiting;
+    const fieldsetDisabled = useFieldsetDisabled();
     const live = !disabled && !readOnly;
 
     /* ---------- value, staged for `commitOnClose` ---------- */
@@ -127,7 +137,20 @@ const Select = ({
     /* ---------- open, filter ---------- */
     // The text typed since the list opened; null when the field shows the value.
     const [typed, setTyped] = useState(defaultSearchTerm || null);
-    const filter = typed ?? '';
+    // Why `readTyped` could not take the typed text. The text stays in the field until the person types again or picks.
+    const [refusal, setRefusal] = useState(null);
+    // A refused text is no search: the list opens whole, to pick from.
+    const filter = refusal ? '' : (typed ?? '');
+    // The row the arrow keys moved to since the last typed letter. A pointer only passes over rows, so it never counts.
+    const movedTo = useRef(null);
+    // ui-sdk closes the list after Create as it does after a pick; a refused text outlives that close.
+    const refusing = useRef(false);
+    const endTyping = () => {
+        setTyped(null);
+        setRefusal(null);
+    };
+    // ui-sdk is done with the typed text when the list closes. With `readTyped`, leaving the field still has to read it.
+    const keepsTyped = (reason) => Boolean(readTyped) && (refusing.current || !ENDS_TYPING.has(reason));
     // An input method is still writing the word: a loader waits for the finished one.
     const [composing, setComposing] = useState(false);
     const [focused, setFocused] = useState(false);
@@ -144,8 +167,8 @@ const Select = ({
         withDetails: true,
         enabled: live,
         onOpen: picked.beginStaging,
-        onClose: () => {
-            setTyped(null);
+        onClose: (details) => {
+            if (!keepsTyped(details?.reason)) endTyping();
             picked.endStaging();
         },
     });
@@ -182,12 +205,23 @@ const Select = ({
         ? listOptions.filter((option) => matchesText(normalizeOption(option).text, listFilter.trim()))
         : listOptions;
 
+    // The option the typed text means, which Enter takes: the first row only contains the text ("12:30" for "2:30").
+    const reading = readTyped && filter.trim() ? readTyped(filter.trim()) : null;
+    const meantRow = reading && visible.some((option) => option.value === reading.value) ? reading.value : null;
+    const readsPastRows = Boolean(reading) && meantRow === null && visible.length > 0;
+
     const controlRef = useRef(null);
     const optionListRef = useRef(null);
     // Moves the highlight for Home and End, which ui-sdk leaves to the text caret.
     const [controller] = useState(() => createComboboxController());
     // The anchor must be the element, so it is held in state.
     const [fieldEl, setFieldEl] = useState(null);
+
+    // ui-sdk highlights the first match as the text changes; the row the text means takes its place, or none does.
+    // It does so again when an input method finishes a word, which leaves the text as it was.
+    useLayoutEffect(() => {
+        if (shown && (meantRow !== null || readsPastRows)) controller.highlight(meantRow);
+    }, [controller, shown, typed, composing, meantRow, readsPastRows]);
 
     const insideWidget = (node) => Boolean(node) && (
         fieldEl?.closest('.plus-select-wrapper')?.contains(node) || layer.surfaceNode?.contains(node)
@@ -234,6 +268,7 @@ const Select = ({
         }
         reasonRef.current = details;
         if (details.reason === 'reset') {
+            endTyping();
             picked.dropStaging();
             setMissing(false);
         }
@@ -246,19 +281,72 @@ const Select = ({
 
     const handleQueryChange = (text, details) => {
         // Only typing is the user's text; every other reason is ui-sdk putting the value's text back.
-        // Picks shown as text come back once the typed word is gone.
-        setTyped(details.reason === 'input-change' && (text || !picksAsText) ? text : null);
+        if (details.reason === 'input-change') {
+            movedTo.current = null;
+            setRefusal(null);
+            // Picks shown as text come back once the typed word is gone.
+            setTyped(text || !picksAsText ? text : null);
+        } else if (!keepsTyped(details.reason)) {
+            endTyping();
+        } else if (typed !== null) {
+            details.cancel();
+        }
         setComposing(Boolean(details.composing));
     };
 
+    /** Picks what `text` means and returns true, or keeps it in the field and says why not. */
+    const takeTyped = (text, event) => {
+        const answer = readTyped(text);
+        if (answer.error) {
+            setRefusal(answer.error);
+            return false;
+        }
+        endTyping();
+        if (answer.value !== current) because('input-change', () => choose(answer.value), event);
+        return true;
+    };
+
+    /** Enter on a closed list, or leaving the field: the row the arrow keys moved to, else the typed text. */
+    const settleTyped = (event) => {
+        const row = movedTo.current;
+        if (row === null && typed.trim()) {
+            takeTyped(typed.trim(), event);
+            return;
+        }
+        endTyping();
+        if (row !== null && row !== current) because('item-press', () => choose(row), event);
+    };
+    const unsettled = Boolean(readTyped) && live && typed !== null && !refusal;
+
+    // Refused on Enter, the text is selected, so the next letter starts over.
+    useLayoutEffect(() => {
+        if (refusal && document.activeElement === controlRef.current) controlRef.current.select();
+    }, [refusal]);
+
+    // The close that followed the refusal is over: the next one ends the text as any other does.
+    useEffect(() => { refusing.current = false; }, [refusal]);
+
+    // A field turned off while someone types goes back to its value: nothing can save the text now.
+    useEffect(() => {
+        if (readTyped && !live) endTyping();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [live]);
+
+    // A pick, or a value set from outside, answers a refused text.
+    useEffect(() => {
+        if (refusal) endTyping();
+        // Only a new value does; the refusal itself must stay.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [current]);
+
     const create = (text) => {
+        if (readTyped) {
+            refusing.current = !takeTyped(text);
+            return;
+        }
         if (onCreate) onCreate(text);
-        // A host can turn the typed text into its own option (a time picker
-        // reads "1430" as 2:30 PM), or refuse it with null.
-        const option = createOption ? createOption(text) : { value: text, label: text };
-        if (!option) return;
-        if (!source.optionFor(option.value)) source.addCreated(option);
-        because('item-press', () => choose(multi ? [...current, option.value] : option.value));
+        if (!source.optionFor(text)) source.addCreated({ value: text, label: text });
+        because('item-press', () => choose(multi ? [...current, text] : text));
     };
 
     // A Tag's × leaves the page with its Tag, so focus goes to the field, and the removal is
@@ -270,7 +358,7 @@ const Select = ({
     };
 
     const clear = () => {
-        setTyped(null);
+        endTyping();
         // Staging for `commitOnClose`: the clear lands with the rest, on close.
         because('clear-press', () => picked.change(empty));
     };
@@ -302,7 +390,7 @@ const Select = ({
         const types = isComposing(event) || event.key === 'Dead' || (event.key.length === 1 && !event.ctrlKey && !event.metaKey);
         if (showsPicks && types) event.currentTarget.select();
         if (isComposing(event)) return;
-        const typing = typeable && filter;
+        const typing = typeable && typed;
         if (!live) return;
         if (event.key === 'Delete' && canClear && hasValue && !typing) {
             event.preventDefault();
@@ -331,6 +419,13 @@ const Select = ({
             paging.retry();
             return;
         }
+        // No row is highlighted when the text means none of them, and a closed list has none.
+        if (event.key === 'Enter' && unsettled && (!isOpen || controller.getHighlighted() === null)) {
+            event.preventDefault();
+            settleTyped(event);
+            closeList();
+            return;
+        }
         // ui-sdk opens a closed list on the arrow keys, and a form must not submit on Enter.
         if (!isOpen && event.key === 'Enter' && typeable) {
             event.preventDefault();
@@ -354,14 +449,16 @@ const Select = ({
     const handleBlur = (event) => {
         if (insideWidget(event.relatedTarget)) return;
         setFocused(false);
+        // The window losing focus is not leaving the field: its text may be half typed.
+        if (unsettled && document.activeElement !== controlRef.current) settleTyped(event);
         if (onBlur) onBlur(event);
     };
 
     /* ---------- the caption ---------- */
     const isMissing = missing && isEmpty(committedList);
-    const tone = invalid || isMissing ? 'invalid' : (isValid ? 'success' : 'help');
+    const tone = invalid || isMissing || refusal ? 'invalid' : (isValid ? 'success' : 'help');
     const tones = toneProps(tone);
-    let message = ((invalid || isMissing) && errorMessage) || (isValid && successMessage) || caption;
+    let message = refusal || ((invalid || isMissing) && errorMessage) || (isValid && successMessage) || caption;
     if (waiting) message = `Choose ${dependsOn.label || 'the field above'} first`;
     else if (atLimit && !caption) message = `You can pick up to ${maxSelections}`;
     const { messageId, describedBy } = fieldDescription({
@@ -421,7 +518,7 @@ const Select = ({
                     autoComplete="off"
                     aria-disabled={disabled || undefined}
                     placeholder={multi && !picksAsText && hasValue ? '' : (valueText || placeholder)}
-                    onClick={(event) => { if (typed === null && (!multi || picksAsText)) event.currentTarget.select(); }}
+                    onClick={(event) => { if ((typed === null || refusal) && (!multi || picksAsText)) event.currentTarget.select(); }}
                     onPaste={(event) => {
                         props.onPaste?.(event);
                         if (showsPicks) event.currentTarget.select();
@@ -464,6 +561,13 @@ const Select = ({
             onOverflowClick={() => { openList(); controlRef.current?.focus(); }}
         />
     ) : null;
+
+    // One row of tags scrolls. Disabled, it holds nothing to Tab to, so the row itself is the tab stop and needs the field's name.
+    const isRow = multi && !lineWrap && !readOnly;
+    const rowName = disabled || fieldsetDisabled
+        ? { role: 'group', 'aria-labelledby': props['aria-labelledby'] || labelId, 'aria-label': props['aria-label'] || comboName }
+        : {};
+    const scrollingProps = isRow ? rowName : undefined;
 
     const Clear = typeable ? ComboboxClear : SelectClear;
     const trailing = (
@@ -567,7 +671,10 @@ const Select = ({
         onLoadMore: paging.loadMore,
         // ui-sdk marks the list busy and waits for the rows before it says how many there are.
         status: listLoading || paging.busy ? 'loading' : (paging.failed ? 'error' : 'idle'),
-        onHighlight: (_value, details) => optionListRef.current?.reveal(details.index),
+        onHighlight: (highlighted, details) => {
+            if (details.event?.type === 'keydown') movedTo.current = highlighted;
+            optionListRef.current?.reveal(details.index);
+        },
         modal: false,
         loop: false,
         disabled,
@@ -575,7 +682,8 @@ const Select = ({
         ...(typeable
             ? {
                 filter: false,
-                autoHighlight: 'always',
+                // Nothing is highlighted while Enter would take no row, or right after a refusal.
+                autoHighlight: readsPastRows ? false : (refusal ? 'selected' : 'always'),
                 controller,
                 query: typed ?? valueText,
                 onQueryChange: handleQueryChange,
@@ -620,6 +728,7 @@ const Select = ({
                     ref={setFieldEl}
                     spacing={spacing}
                     grow={(multi && lineWrap) || readOnly}
+                    scrollingProps={scrollingProps}
                     disabled={disabled}
                     readOnly={readOnly}
                     {...tones.field}
@@ -628,6 +737,7 @@ const Select = ({
                     // A press on the box's own padding must not pull focus off the control.
                     onMouseDown={(event) => { if (!event.target.closest('input, button, [role="combobox"]')) event.preventDefault(); }}
                     onClick={handleFieldClick}
+                    onKeyDownCapture={(event) => stopHeldRemoval(event, filter)}
                 >
                     {tags}
                     {control}
@@ -687,10 +797,16 @@ Select.propTypes = {
     isSearchable: PropTypes.bool,
     /** Offers "Create *text*" when nothing matches exactly, ignoring case. Implies typing. */
     isCreatable: PropTypes.bool,
-    /** Called with the text of a created option, which is then picked. */
+    /** Called with the text of a created option, which is then picked. Not called with `readTyped`, which decides what a typed text becomes. */
     onCreate: PropTypes.func,
-    /** `(text)` → the option a typed text creates, `{ value, label }`, or null to create nothing. Defaults to the text itself. */
-    createOption: PropTypes.func,
+    /**
+     * `(text)` → what a typed text means: the option to pick, `{ value }`, or `{ error }`, the message
+     * that says how to fix it. For a single value people type as an answer, such as a time. Enter and
+     * leaving the field then pick what the text means instead of the first row containing it. A row
+     * picked, or reached with the arrow keys, still wins. A value that is not in `options` is the
+     * parent's to add, and `onCreate` is not called. Ignored with `multiple`.
+     */
+    readTyped: PropTypes.func,
     /**
      * Holds the list open or shut. Controlled: Escape, a press outside and a
      * pick ask through `onOpenChange`, and the list stays as it is until the

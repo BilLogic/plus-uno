@@ -50,8 +50,7 @@ Cover.propTypes = { src: PropTypes.string };
 
 // The columns. Every column but the title sets a width, so the two tables
 // line up and the title takes the room left. The widths are steps of the
-// smallest width token: a time, the widest status tag, and the widest compact
-// Button, "Continue module".
+// smallest width token: a time, the widest status tag, and a row's action.
 const WIDTH = {
     time: 'calc(var(--width-500) * 1.2)',
     status: 'calc(var(--width-500) * 1.6)',
@@ -180,7 +179,7 @@ const stepShape = PropTypes.shape({
 });
 
 /** The modules table on its own, for the finished steps folded under the certificate. */
-export const ModulesTable = ({ modules, isLoading = false, isFolded = false, onOpenModule, onContinueModule }) => (
+export const ModulesTable = ({ modules, isLoading = false, isFolded = false, onOpenModule }) => (
     <StepsTable
         title="Onboarding modules"
         noun="Module"
@@ -190,7 +189,6 @@ export const ModulesTable = ({ modules, isLoading = false, isFolded = false, onO
         isFolded={isFolded}
         skeletonWidths={MODULE_SKELETON_WIDTHS}
         onOpen={onOpenModule}
-        onAction={onContinueModule}
     />
 );
 
@@ -200,7 +198,6 @@ ModulesTable.propTypes = {
     /** Folded under the certificate: no heading or count, the table keeps its name. */
     isFolded: PropTypes.bool,
     onOpenModule: PropTypes.func,
-    onContinueModule: PropTypes.func,
 };
 
 /** The lessons table on its own, for the finished steps folded under the certificate. */
@@ -229,20 +226,20 @@ LessonsTable.propTypes = {
 
 /**
  * Onboarding steps: the ten modules in strict order, then the five lessons
- * open alongside them. A done or current module opens; a later one is locked,
- * and its title says which module unlocks it.
+ * open alongside them. A done or current module opens from its title; a later
+ * one is locked, and its title says which module unlocks it. The step the
+ * page's card starts has no button of its own here.
  */
 const OnboardingStepsTable = ({
     modules,
     lessons,
     isLoading = false,
     onOpenModule,
-    onContinueModule,
     onOpenLesson,
     onStartLesson,
 }) => (
     <div data-testid="onboarding-steps" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)', minInlineSize: 0 }}>
-        <ModulesTable modules={modules} isLoading={isLoading} onOpenModule={onOpenModule} onContinueModule={onContinueModule} />
+        <ModulesTable modules={modules} isLoading={isLoading} onOpenModule={onOpenModule} />
         <LessonsTable lessons={lessons} isLoading={isLoading} onOpenLesson={onOpenLesson} onStartLesson={onStartLesson} />
     </div>
 );
@@ -256,8 +253,6 @@ OnboardingStepsTable.propTypes = {
     isLoading: PropTypes.bool,
     /** A done or current module's title: called with the row. */
     onOpenModule: PropTypes.func,
-    /** The current module's Continue module (or Start module): called with the row. */
-    onContinueModule: PropTypes.func,
     /** A lesson's title: called with the row. */
     onOpenLesson: PropTypes.func,
     /** A lesson's Start: called with the row. */

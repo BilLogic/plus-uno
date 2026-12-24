@@ -20,4 +20,4 @@ Sessions
 
 ## States
 
-ToDecide, AllTutors, DecisionPanelNoLead, DecisionPanelFilled, WeeklyChangeRequest, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, Decided, Automated
+ToDecide, AllTutors, DecisionPanelNoLead, DecisionPanelFilled, WeeklyChangeRequest, NoLongerNeedsADecision, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, OneWentWhileAsking, NoneLeftToDecide, Decided, Automated

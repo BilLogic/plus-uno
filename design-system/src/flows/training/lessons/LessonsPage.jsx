@@ -348,7 +348,6 @@ LessonsPageBody.propTypes = {
         title: PropTypes.string.isRequired,
         tagline: PropTypes.string,
         color: PropTypes.string,
-        clipHref: PropTypes.string,
     })),
     onResume: PropTypes.func,
     onStart: PropTypes.func,

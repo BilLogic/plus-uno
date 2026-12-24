@@ -116,7 +116,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Pressed | The item takes `--ds-background-neutral-pressed`; a selected item takes `--ds-background-selected-bold-pressed`. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the item, for keyboard focus only. |
 | Selected | Every item up to the score takes a `--ds-background-selected-bold` fill with a filled icon in `--ds-icon-inverse`. Unselected items stay on the neutral circle with an outlined `--ds-icon-subtle` icon. |
-| Disabled | `--ds-background-disabled` fill and `--ds-icon-disabled` icon. Out of the tab order, still announced. |
+| Disabled | `--ds-background-disabled` fill and `--ds-icon-disabled` icon; the label, the numbers and the caption take `--ds-text-disabled`. Out of the tab order, still announced. |
 | Invalid, read-only | Not drawn. Validate the answer in the form and explain the error beside the rating. |
 
 The selected fill is the bold brand step because an item is a small filled control, the same ground Checkbox, Switch, Range and Select draw when checked. The soft tint is for larger choice surfaces.
@@ -128,7 +128,8 @@ The selected fill is the bold brand step because an item is a small filled contr
 | Item | `--control-md` (32) circle on `--ds-background-neutral`; `--ds-background-selected-bold` when selected. |
 | Icon | `--icon-md` (16). |
 | Gaps | `--rating-gap` between items; `--stack-sm` inside an item group; `--stack-md` between label and row, plus `--stack-sm` under the label. |
-| Label, minority marker, number | `--ds-text`, body default. |
+| Label and caption | `--body-sm` in `--ds-text`; the minority marker in `--ds-text-subtle`. |
+| Number | `--body-default` in `--ds-text`. |
 
 ## Content guidelines
 
@@ -178,7 +179,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--control-md` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-background-selected-bold-pressed` · `--ds-icon-disabled` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--icon-lg` · `--icon-md` · `--plus-rating-stagger` · `--radius-full` · `--rating-gap` · `--stack-md` · `--stack-sm` · `--type-weight-regular`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--control-md` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-background-selected-bold-pressed` · `--ds-icon-disabled` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-disabled` · `--icon-lg` · `--icon-md` · `--plus-rating-stagger` · `--radius-full` · `--rating-gap` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/Rating/Rating.scss`. Override these through the token layer, never with a literal.
 

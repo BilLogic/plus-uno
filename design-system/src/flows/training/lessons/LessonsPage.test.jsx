@@ -353,31 +353,20 @@ describe('Training › LessonsPage', () => {
             expect(screen.getByText('Supporting a Growth Mindset')).toBeInTheDocument();
         });
 
-        it('renders skill groups with Section, tagline and Clips link, giving cards h4 headings', () => {
+        it('renders skill groups with Section, tagline and no link to clips, giving cards h4 headings', () => {
             render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} />);
 
             expect(screen.getByRole('heading', { level: 3, name: /Motivation to Learn/ })).toBeInTheDocument();
             expect(screen.getByText('5 of 6 done')).toBeInTheDocument();
             expect(screen.getByText('Students who want to learn keep going after a mistake.')).toBeInTheDocument();
 
-            const clipsLinks = screen.getAllByRole('link', { name: /Clips of this skill/ });
-            expect(clipsLinks.length).toBeGreaterThan(0);
+            expect(screen.queryByRole('link', { name: /clips/i })).toBeNull();
 
             // Card titles get heading level 4 from nested Section
             const cardHeading = screen.getByRole('heading', { level: 4, name: 'Supporting a Growth Mindset' });
             expect(cardHeading).toBeInTheDocument();
             // Heading contains only title text, not the status tag
             expect(cardHeading.textContent).toBe('Supporting a Growth Mindset');
-        });
-
-        it('names each Clips of this skill link for its skill group so none share a name', () => {
-            render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} />);
-            const clipsLinks = screen.getAllByRole('link', { name: /^Clips of this skill/ });
-            expect(clipsLinks.length).toBeGreaterThan(1);
-            const names = clipsLinks.map((link) => link.getAttribute('aria-label') || link.textContent);
-            const unique = new Set(names);
-            expect(unique.size).toBe(clipsLinks.length);
-            expect(screen.getByRole('link', { name: 'Clips of this skill: Motivation to Learn' })).toBeInTheDocument();
         });
 
         describe('Skill group "x of y done" counts per board story', () => {

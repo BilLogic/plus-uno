@@ -10,7 +10,7 @@ Also asked as: reorderable list, drag to reorder, draggable list, change the ord
 
 **Source:** `design-system/src/components/text-and-data-display/SortableList/SortableList.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/SortableList/SortableList.stories.jsx` — InUse, Rest, Hovered, Focused, Disabled, Dragging, KeyboardMoving, DragDrops, RemoveMovesFocus, LongText, Interactive
+**Stories:** `design-system/src/components/text-and-data-display/SortableList/SortableList.stories.jsx` — InUse, Rest, Hovered, Focused, Disabled, Dragging, KeyboardMoving, DragDrops, RemoveMovesFocus, LongText, Interactive, TestFirstLine
 
 **Storybook page:** `design-system/src/components/text-and-data-display/SortableList/SortableList.mdx`
 
@@ -36,7 +36,7 @@ Write concise labels that scan quickly while dragging or counting positions.
 ## Accessibility
 
 - **Keyboard announcements.** Each step of picking up, moving, dropping, or canceling announces the item label and position through ui-sdk's live region.
-- **Removal announcement and focus.** Removing a row announces that the item was removed and moves focus to the next enabled remove button (or previous, or the list itself if none remain). A key held down removes one row.
+- **Removal announcement and focus.** Removing a row announces that the item was removed and moves focus to the next enabled remove button (or previous, or the list itself if none remain). A double press, or a key held down, removes one row.
 
 ## Related
 
@@ -50,14 +50,14 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 1. **List.** Unordered list with an accessible name.
 2. **Handle.** Always visible 24px button that starts pointer drag and keyboard reordering.
 3. **Number** (optional). Position number shown when `numbered` is true, hidden from screen readers.
-4. **Label.** Primary text for the row.
+4. **Label.** Primary text for the row. When it wraps, the handle, number and remove button stay on its first line.
 5. **Remove button** (optional). Compact subtle icon button shown only when `onRemove` is passed.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | 40px min-height row with visible handle and no border or fill. |
+| Rest | 40px row with visible handle and no border or fill; a wrapped label makes it taller, with the same 8px above the handle and below the last line. |
 | Hovered | Subtle neutral hover fill across the row. |
 | Focused | 2px focus ring inset inside the 24px handle box. |
 | Pointer dragging | Original row order stays; held row lifts on overlay surface and a selected-border line shows where it lands. |
@@ -113,7 +113,7 @@ Events: `onValueChange`, `onRemove`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-lg` · `--control-sm` · `--drag-x` · `--drag-y` · `--ds-background-neutral-subtle-hovered` · `--ds-border` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--pad-x-md` · `--pad-x-xs` · `--radius-control-md` · `--radius-control-sm`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-lg` · `--control-sm` · `--drag-x` · `--drag-y` · `--ds-background-neutral-subtle-hovered` · `--ds-border` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--inline-sm` · `--pad-x-md` · `--radius-control-md` · `--radius-control-sm`
 
 From `design-system/src/components/text-and-data-display/SortableList/SortableList.scss`. Override these through the token layer, never with a literal.
 

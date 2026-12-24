@@ -14,7 +14,7 @@ Also asked as: left nav, side nav, side navigation.
 
 **Source:** `design-system/src/components/navigation/Sidebar/Sidebar.jsx`
 
-**Stories:** `design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx` — Overview, Geometry, KeyboardDisclosure, Tutor, DefaultRole, PrototypeAreas, OnboardingInProgress, OnboardingInProgressDark, OnboardingInAFrame, OnboardingDone, SectionsOpen, SectionsCollapsed, TabsNone, TabsFew, TabsMany, TabsManyHeard, Overflow, TabRest, TabHover, TabFocus, TabSelected, TabsCollapsedWithSelection, ClosingTabs, AccountHug, AccountRow, InboxCount, SidebarOpen, SidebarClosed, SidebarFloating, InnerSidebar, InnerNoAccountRow, RowsRoundEight, InnerSwapInAndBack, InnerTaskOpenRow, StudentBreadcrumb, InnerStepsDoneAndOff, InnerKeyboard, InnerSwapMotion, InnerSwapReducedMotion, Interactive, Light, Dark
+**Stories:** `design-system/src/components/navigation/Sidebar/Sidebar.stories.jsx` — Overview, Geometry, KeyboardDisclosure, Tutor, DefaultRole, PrototypeAreas, OnboardingInProgress, OnboardingInProgressDark, OnboardingInAFrame, OnboardingDone, SectionsOpen, SectionsCollapsed, TabsNone, TabsFew, TabsMany, ThreadOneShade, TabsManyHeard, Overflow, TabRest, TabHover, TabFocus, TabSelected, TabsCollapsedWithSelection, ClosingTabs, AccountHug, AccountRow, InboxCount, SidebarOpen, SidebarClosed, SidebarFloating, InnerSidebar, InnerNoAccountRow, RowsRoundEight, InnerSwapInAndBack, InnerTaskOpenRow, StudentBreadcrumb, InnerStepsDoneAndOff, InnerKeyboard, InnerSwapMotion, InnerSwapReducedMotion, Interactive, Light, Dark
 
 **Storybook page:** `design-system/src/components/navigation/Sidebar/Sidebar.mdx`
 
@@ -117,7 +117,7 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Pagi
 2. **Group.** Rows under an optional section title. A group without a title has no title row and never collapses.
 3. **Section title.** A full `--control-md` row in small sentence-case body text and the subtlest color, sitting on its list like one more row, 2 above it (`--frame-sidebar-title-gap`). The light color is intentional: the title steps back so the rows lead, and its color-contrast finding is accepted. On hover and focus the collapse angle shows after it.
 4. **Row.** An icon slot, the label, and a trailing slot for a count, a dot, the external icon or Close.
-5. **Open tabs.** Records a person opened, such as a session or a student, under their row on a thread. Three show, then Show n more.
+5. **Open tabs.** Records a person opened, such as a session or a student, under their row on a thread, one unbroken line of one shade. Three show, then Show n more.
 6. **Account row.** The avatar and the name, which open the account menu (the name and the role as its header, then Profile, Help Center, Log out), and the bell with its unread count, which opens the Inbox beside the Sidebar, under a divider. The main Sidebar only; the inner sidebar has none.
 
 Every part sits on one grid: icon centers on x `32`, labels start on x `48`, trailing slots center on x `208`, and section titles start on x `20`. The redline spec checking these anchors lives beside the component in `design-system/src/components/navigation/Sidebar/Sidebar.redline.mjs`.

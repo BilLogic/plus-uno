@@ -96,7 +96,7 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
             expect(onCopyLink).toHaveBeenCalledWith(CERTIFIED_TUTOR_CERTIFICATE);
         });
 
-        it('announces Copied once when copy succeeds and does not announce when copy fails', async () => {
+        it('announces Copied once when copy succeeds and announces Copy failed when copy fails', async () => {
             const user = userEvent.setup();
             const { said, stop } = listen();
             render(<CertificateModal show name={TUTOR.name} certificate={CERTIFIED_TUTOR_CERTIFICATE} />);
@@ -110,7 +110,9 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
 
             vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('Copy failed'));
             await user.click(copy);
-            expect(said.filter((s) => s.trim() === 'Copied')).toHaveLength(1);
+            await waitFor(() => expect(heard()).toBe('Copy failed'));
+            expect(said.filter((s) => s.trim() === 'Copy failed')).toHaveLength(1);
+            expect(await screen.findByText('Copy failed')).toBeInTheDocument();
 
             stop();
         });
