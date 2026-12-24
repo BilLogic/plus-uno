@@ -490,13 +490,13 @@ export const HeldKeysInFields = {
         await newPress(300);
         note().focus();
         note().setSelectionRange(30, 30);
-        await holdKey('ArrowLeft', 300);
+        await holdKey('ArrowLeft', 300, 3);
         expect(note().selectionStart, 'ArrowLeft repeats').toBeLessThan(28);
-        await holdKey('Backspace', 300);
+        await holdKey('Backspace', 300, 3);
         expect(note().value.length, 'Backspace repeats').toBeLessThan(28);
         const { length } = note().value;
-        await holdKey('Space', 300);
-        await holdKey('Enter', 300);
+        await holdKey('Space', 300, 3);
+        await holdKey('Enter', 300, 3);
         expect(note().value.match(/ {3}/), 'Space repeats').not.toBeNull();
         expect(note().value.match(/\n{3}/), 'Enter repeats').not.toBeNull();
         expect(note().value.length).toBeGreaterThan(length + 5);
