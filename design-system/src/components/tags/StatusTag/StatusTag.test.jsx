@@ -114,7 +114,9 @@ describe('StatusTag with a menu', () => {
         const { container, rerender } = render(<Tag isLoading />);
         const trigger = screen.getByRole('button', { name: NAME });
         expect(trigger).toHaveAttribute('aria-busy', 'true');
-        expect(trigger).toBeDisabled();
+        // Not `disabled`, which would drop focus from the tag.
+        expect(trigger).toBeEnabled();
+        expect(trigger).toHaveAttribute('aria-disabled', 'true');
         await user.click(trigger);
         expect(screen.queryByRole('menuitem', { name: 'Late' })).toBeNull();
         expect(container.querySelectorAll('.plus-spinner')).toHaveLength(1);

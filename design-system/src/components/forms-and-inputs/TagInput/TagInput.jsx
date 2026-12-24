@@ -12,6 +12,7 @@ import useFieldId from '../useFieldId';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useLayer } from '@/lib/overlay';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import { dropLine, useSortable } from '@/lib/sortable';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import ListboxMessage from '../_internal/ListboxMessage';
@@ -40,6 +41,7 @@ const COLOR_NAMES = {
 
 /** The options when none are given: one list for every render, since a new one reads as changed options. */
 const NO_OPTIONS = [];
+const NO_TAGS = [];
 
 /** The option menu's Delete row; no Tag color has this name. */
 const DELETE = '__delete';
@@ -176,7 +178,7 @@ const TagInput = ({
     value: tags,
     defaultValue: defaultTags = [],
     spacing = 'default',
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     invalid = false,
     errorMessage,
@@ -195,13 +197,15 @@ const TagInput = ({
     'data-agent-confirm': agentConfirmProp,
     ...props
 }) => {
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const options = givenOptions ?? NO_OPTIONS;
     const agentConfirm = agentConfirmProp === false ? undefined : agentConfirmProp;
 
-    const [startingTags] = useState(defaultTags);
-    const [internalTags, setInternalTags] = useState(defaultTags);
-    const isControlled = Array.isArray(tags);
-    const currentTags = isControlled ? tags : internalTags;
+    const [startingTags] = useState(defaultTags ?? NO_TAGS);
+    const [internalTags, setInternalTags] = useState(startingTags);
+    // `null` is an empty value that the page holds, as it is in every field.
+    const isControlled = tags === null || Array.isArray(tags);
+    const currentTags = isControlled ? tags ?? NO_TAGS : internalTags;
     /** The latest list, for a create that settles after a re-render. */
     const latestTags = useRef(currentTags);
     latestTags.current = currentTags;
@@ -724,9 +728,10 @@ const TagInput = ({
     const layer = useLayer({
         placement: 'bottom-start',
         anchor: anchorEl,
-        open: listOpen,
+        disabled: !editable,
+        open,
         onOpenChange: (next, details) => {
-            if (!editable) return;
+            if (next && !editable) return;
             // Focus shared by the field, the list and an option's menu is `handleBlur`'s to judge.
             if (!next && (details?.reason === 'focus-out'
                 || (details?.reason === 'outside-press' && inside(details.event?.target)))) {
@@ -741,9 +746,6 @@ const TagInput = ({
         },
     });
 
-    useEffect(() => {
-        if (!editable) setOpen(false);
-    }, [editable]);
 
     useEffect(() => {
         if (open && editable) return;
@@ -1112,7 +1114,7 @@ const TagInput = ({
     );
 
     return (
-        <FieldFrame disabled={disabled} invalid={boxTone === 'invalid'} className={`plus-tag-input ${className}`.trim()} style={style}>
+        <FieldFrame ref={groupRef} disabled={disabled} invalid={boxTone === 'invalid'} className={`plus-tag-input ${className}`.trim()} style={style}>
             <FieldLabel htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info}>
                 {label}
             </FieldLabel>

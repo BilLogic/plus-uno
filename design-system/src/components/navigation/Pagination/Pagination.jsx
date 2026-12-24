@@ -10,6 +10,7 @@ import {
     PaginationNext,
     PaginationPrevious,
 } from '@ui-sdk/react/pagination';
+import { useDisabled } from '@/lib/disabled';
 import { useWindowNarrow } from '@/lib/pageWidth';
 import { useFocusHandover } from '@/lib/useFocusHandover';
 import Icon from '../../images-and-icons/Icon';
@@ -64,6 +65,7 @@ const Pagination = ({
     const steps = narrow ? 'text' : navigator;
     const askedRef = useRef(null);
     const listRef = useRef(null);
+    const [disabled, groupRef] = useDisabled();
     useFocusHandover(listRef, (lost, root) => (
         root.querySelector('.plus-pagination__page[aria-current="page"]')
         ?? Array.from(root.querySelectorAll('.plus-pagination__page')).pop()
@@ -71,6 +73,8 @@ const Pagination = ({
     ));
     return (
         <PaginationRoot
+            ref={groupRef}
+            disabled={disabled}
             aria-label={label}
             id={id}
             page={page}

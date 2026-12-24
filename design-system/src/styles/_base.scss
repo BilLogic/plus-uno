@@ -17,6 +17,11 @@
     box-sizing: border-box;
 }
 
+// A box that borrowed focus (`borrowFocus` in `lib/focusable.js`).
+[data-borrowed-focus]:focus-visible {
+    @include plus-ring;
+}
+
 body {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;

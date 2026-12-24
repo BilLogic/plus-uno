@@ -142,6 +142,7 @@
         &[data-disabled] {
             cursor: not-allowed;
             border-color: var(--ds-border-disabled);
+            background-color: var(--ds-background-disabled);
         }
     }
 
