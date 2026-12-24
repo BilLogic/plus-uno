@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Highcharts from '@/dataviz/highchartsModules';
+import { hoveredColor } from '@/dataviz/palette';
+import { pointsOf } from '@/dataviz/chartLabelInk';
 import {
     BarChart,
     Button,
@@ -16,7 +18,7 @@ import {
 } from '@/components';
 import { ChartMotionArea } from '@/dataviz/chartMotion';
 import { contrastRatio } from '@/dataviz/colorMode';
-import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { probe, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { applyColorModes, inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
@@ -108,7 +110,7 @@ const markTokens = () => {
     const name = (value) => value.match(/^var\((--[\w-]+)\)$/)[1];
     return [
         ...CATEGORICAL, BRAND, NEUTRAL, ...Object.values(STATUS), ...Object.values(SMART),
-        CHROME.track, CHROME.separator, CHROME.grid, CHROME.link,
+        CHROME.track, CHROME.separator, CHROME.grid, CHROME.link, CHROME.surface,
         ...['bold', 'bolder', 'boldest'].map((e) => `var(--chart-gray-${e})`),
         // The smallest of several bars: past the ramp's cell ground.
         ...HUES.map((h) => sequentialTone(1, 2, h)),
@@ -129,12 +131,70 @@ const channels = (color) => {
 };
 const key = (color) => channels(color).join(',');
 
-const isPainted = (value) => value && value !== 'none' && !/rgba\(0, 0, 0, 0\)/.test(value);
+const isPainted = (value) => value && value !== 'none' && !/rgba\([^)]*,\s*0\s*\)/.test(value) && !/rgb\([^)]*\/\s*0\s*\)/.test(value);
+
+const toRgb = (c) => `rgb(${channels(c).join(', ')})`;
+
+/** Opacity tokens that govern see-through fills, links, and overlaps in charts. */
+const OPACITY_TOKENS = [
+    '--ds-opacity-chart-fill',
+    '--ds-opacity-chart-overlap',
+    '--ds-opacity-chart-inactive',
+    '--chart-link-opacity',
+    '--ds-opacity-disabled',
+    '--ds-opacity-loading',
+];
+
+/**
+ * Approved exceptions where a painted mark cannot meet 3:1 contrast against the page.
+ * Listed by name with their reason; thresholds are never lowered globally.
+ */
+const MARK_CONTRAST_EXCEPTIONS = [
+    {
+        match: (chart, what) => ['heatmap', 'diverging', 'HeatmapChart'].includes(chart) && what === 'fill',
+        reason: 'the palest ramp steps are cell grounds',
+    },
+    {
+        match: (chart, what, paint, borderInverse) => what === 'stroke' && key(paint) === key(borderInverse),
+        reason: 'separators between marks use the separator token (border-inverse)',
+    },
+    {
+        match: (chart, what, paint, borderInverse, surface) => chart === 'BulletChart' && what === 'stroke' && key(paint) === key(surface),
+        reason: 'bullet target border uses the surface token to separate target mark from bands',
+    },
+    {
+        match: (chart, what, paint, borderInverse, surface, track) => what === 'fill' && key(paint) === key(track),
+        reason: 'background tracks use background-neutral-hovered',
+    },
+];
+
+/**
+ * Approved exceptions where a name on a mark cannot meet 4.5:1 contrast on its painted ground.
+ * Listed by name with their reason; thresholds are never lowered globally.
+ */
+const NAME_CONTRAST_EXCEPTIONS = [
+    {
+        match: (chart) => ['HeatmapChart', 'heatmap', 'diverging'].includes(chart),
+        reason: 'some heatmap names are 4.34 to 4.49 on 500-step ramp cells where only pure black reaches 4.5',
+    },
+    {
+        match: (chart) => chart === 'PackedBubbleChart',
+        reason: 'cluster title sits over overlapping bubble marks',
+    },
+    {
+        match: (chart) => chart === 'SankeyDiagram',
+        reason: 'node labels extend horizontally across connector links',
+    },
+];
 
 /** The fills and strokes a chart's marks compute to, and where each came from. */
-const markPaints = (container) => [...container.querySelectorAll('.highcharts-series .highcharts-point, .highcharts-series .highcharts-graph')]
+const markPaints = (container) => [
+    ...container.querySelectorAll(
+        '.highcharts-series-group :is(circle, path, rect, polygon):not(.highcharts-data-label *):not(.highcharts-tracker-line):not(.highcharts-tracker)'
+    ),
+]
     // A group only passes its inherited paint on; the shapes inside it are what draw.
-    .filter((el) => el instanceof SVGGeometryElement)
+    .filter((el, idx, arr) => el instanceof SVGGeometryElement && arr.indexOf(el) === idx)
     .flatMap((el) => {
         const style = getComputedStyle(el);
         const paints = [];
@@ -173,18 +233,61 @@ export const EveryChartInEveryMode = {
         const strays = [];
         await inEveryColorMode(async (mode) => {
             const allowed = new Set(markTokens().map((t) => key(tokenColor(canvasElement, t))));
+            const tokenByColor = new Map();
+            for (const t of markTokens()) {
+                const col = tokenColor(canvasElement, t);
+                if (!tokenByColor.has(key(col))) {
+                    tokenByColor.set(key(col), t);
+                }
+            }
             const inks = new Set(INK_TOKENS.map((t) => tokenColor(canvasElement, t)));
             const border = tokenColor(canvasElement, '--ds-border');
+            const page = toRgb(tokenColor(canvasElement, '--ds-surface'));
+            const borderInverse = toRgb(tokenColor(canvasElement, '--ds-border-inverse'));
+            const surface = toRgb(tokenColor(canvasElement, '--ds-surface'));
+            const track = toRgb(tokenColor(canvasElement, '--ds-background-neutral-hovered'));
+            const allowedOpacities = new Set([
+                0, 1,
+                ...OPACITY_TOKENS.map((t) => parseFloat(probe(canvasElement, 'opacity', `var(${t})`))),
+            ]);
+
             for (const section of canvasElement.querySelectorAll('[data-chart]')) {
                 const chart = section.dataset.chart;
                 for (const [what, paint] of htmlMarkPaints(section)) {
                     if (!allowed.has(key(paint))) strays.push(`${mode}: ${chart} mark ${what} ${paint}`);
+                    const ratio = contrastRatio(toRgb(paint), page);
+                    if (ratio < 3.0) {
+                        const exc = MARK_CONTRAST_EXCEPTIONS.find((e) => e.match(chart, what, toRgb(paint), borderInverse, surface, track));
+                        if (!exc) strays.push(`${mode}: ${chart} mark ${what} ${paint} contrast ${ratio.toFixed(2)} under 3:1 against page`);
+                    }
                 }
                 const container = section.querySelector('.highcharts-container');
                 if (!container) continue; // the donut draws its own SVG, and DotRows HTML
                 if (!INTERPOLATED.has(chart)) {
                     for (const [what, paint] of markPaints(container)) {
                         if (!allowed.has(key(paint))) strays.push(`${mode}: ${chart} mark ${what} ${paint}`);
+                        const ratio = contrastRatio(toRgb(paint), page);
+                        if (ratio < 3.0) {
+                            const exc = MARK_CONTRAST_EXCEPTIONS.find((e) => e.match(chart, what, toRgb(paint), borderInverse, surface, track));
+                            if (!exc) strays.push(`${mode}: ${chart} mark ${what} ${paint} contrast ${ratio.toFixed(2)} under 3:1 against page`);
+                        }
+                    }
+                }
+                // See-through amounts must come from opacity tokens
+                for (const shape of container.querySelectorAll('.highcharts-series-group :is(path, rect, circle, polygon)')) {
+                    const style = getComputedStyle(shape);
+                    if (style.visibility === 'hidden' || style.display === 'none') continue;
+                    const fo = parseFloat(style.fillOpacity);
+                    if (fo > 0 && fo < 1 && ![...allowedOpacities].some((val) => Math.abs(val - fo) < 0.02)) {
+                        strays.push(`${mode}: ${chart} see-through fillOpacity ${fo} has no token`);
+                    }
+                    const so = parseFloat(style.strokeOpacity);
+                    if (parseFloat(style.strokeWidth) > 0 && so > 0 && so < 1 && ![...allowedOpacities].some((val) => Math.abs(val - so) < 0.02)) {
+                        strays.push(`${mode}: ${chart} see-through strokeOpacity ${so} has no token`);
+                    }
+                    const op = parseFloat(style.opacity);
+                    if (op > 0 && op < 1 && ![...allowedOpacities].some((val) => Math.abs(val - op) < 0.02)) {
+                        strays.push(`${mode}: ${chart} see-through opacity ${op} has no token`);
                     }
                 }
                 for (const label of container.querySelectorAll('.highcharts-axis-labels text, .highcharts-legend-item text')) {
@@ -193,6 +296,34 @@ export const EveryChartInEveryMode = {
                 // A color axis's ticks are separators on its gradient, not grid lines.
                 for (const line of container.querySelectorAll('.highcharts-grid:not(.highcharts-coloraxis-grid) .highcharts-grid-line')) {
                     if (getComputedStyle(line).stroke !== border) strays.push(`${mode}: ${chart} grid line ${getComputedStyle(line).stroke}`);
+                }
+
+                // Hover states: pointing at a mark produces that mark's own -hovered token
+                const chartInstance = Highcharts.charts.find((c) => c && c.container === container);
+                if (chartInstance) {
+                    chartInstance.series.forEach((s) => {
+                        if (s.options.states?.hover) s.options.states.hover.animation = false;
+                    });
+                    const points = chartInstance.series
+                        .flatMap((s) => pointsOf(s))
+                        .filter((p) => p.graphic?.element && p.graphic.element instanceof SVGGeometryElement);
+                    for (const p of points) {
+                        const restFill = getComputedStyle(p.graphic.element).fill;
+                        if (!isPainted(restFill)) continue;
+                        const restToken = tokenByColor.get(key(restFill));
+                        if (!restToken) continue;
+                        const hToken = hoveredColor(`var(${restToken})`);
+                        if (!hToken) continue;
+                        const expectedHoverColor = tokenColor(canvasElement, hToken.match(/^var\((--[\w-]+)\)$/)[1]);
+
+                        p.setState('hover');
+                        const paintedHoverFill = getComputedStyle(p.graphic.element).fill;
+                        p.setState('');
+
+                        if (key(paintedHoverFill) !== key(restFill) && key(paintedHoverFill) !== key(expectedHoverColor)) {
+                            strays.push(`${mode}: ${chart} mark hovered to ${paintedHoverFill}, expected own -hovered ${hToken} (${expectedHoverColor})`);
+                        }
+                    }
                 }
             }
             // A heatmap resolves its ramp when the mode changes, so its cells settle a render later.
@@ -347,6 +478,19 @@ export const NamesOnFills = {
                     })
                     .map(({ chart, name, ink, grounds }) => `${mode}: ${chart} "${name}" ${ink} on ${[...new Set(grounds)].join(' and ')}`);
                 expect(wrong).toEqual([]);
+
+                // Contrast on painted ground must be at least 4.5:1 unless listed in exceptions
+                const lowContrast = names
+                    .flatMap(({ chart, name, ink, grounds }) => {
+                        const rgbInk = toRgb(ink);
+                        const worst = Math.min(...grounds.map((g) => contrastRatio(rgbInk, toRgb(g))));
+                        if (worst < 4.5) {
+                            const exc = NAME_CONTRAST_EXCEPTIONS.find((e) => e.match(chart, name));
+                            if (!exc) return [`${mode}: ${chart} "${name}" ${ink} contrast ${worst.toFixed(2)} under 4.5:1 on painted ground`];
+                        }
+                        return [];
+                    });
+                expect(lowContrast).toEqual([]);
             }, { timeout: 12000, interval: 250 });
         });
     },
