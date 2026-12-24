@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SCHOOL_BREAKS, SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE, slotDays } from '../fixtures.js';
+import { SCHOOL_BREAKS, SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE, slotDays, takenFillIn } from '../fixtures.js';
 import Page, { SessionsPageBody as PageBody } from './SessionsPage.jsx';
 import CallOffModal from './CallOffModal.jsx';
 import { actionsIn } from '@/flows/shared/describedControls.jsx';
@@ -1504,7 +1504,7 @@ describe('Call off a session', () => {
 
         expect(onCallOff).toHaveBeenCalledWith(
             expect.objectContaining({ school: 'Westview K-8', date: 'Mon, Nov 23' }),
-            { mode: 'calloff', reason: 'illness', late: false },
+            { mode: 'calloff', reason: 'illness', late: false, sentAt: new Date(NOW) },
         );
         const flag = flagOf('Call-off approved');
         expect(flag).toHaveTextContent('Sam R. is told.');
@@ -1526,7 +1526,7 @@ describe('Call off a session', () => {
         const onCallOff = vi.fn();
         render(<SessionsPageBody now={NOW} range="next" onCallOff={onCallOff} />);
         await callOffMonday(user, 'Ask for a swap');
-        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }), { mode: 'swap', reason: 'illness', late: false });
+        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }), { mode: 'swap', reason: 'illness', late: false, sentAt: new Date(NOW) });
         expect(flagOf('Call-off approved')).toBeInTheDocument();
         expect(within(monRow()).getByText('Called off · Auto')).toBeInTheDocument();
     });
@@ -1630,7 +1630,7 @@ describe('Call off a session', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Ask for a swap' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { mode: 'swap', reason: 'illness', late: true });
+        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { mode: 'swap', reason: 'illness', late: true, sentAt: new Date('2026-11-24T22:30:00') });
         expect(flagOf('Call-off sent to Sam R.')).toHaveTextContent('You hear back in Slack.');
         const row = rowFor(schedule(), 'Wed, Nov 25');
         expect(tagOf(row, 'Pending · Sam R.')).toHaveClass('plus-status--warning');
@@ -1980,5 +1980,110 @@ describe('Schedule, Calendar', () => {
                 vi.useRealTimers();
             }
         });
+    });
+});
+
+describe('useSessionsSession, when the lists refresh', () => {
+    const start = SESSIONS_PAGE.open;
+    const fillIn = start.open.find((row) => row.kind === 'fill-in');
+    const slot = start.open.find((row) => row.kind === 'weekly');
+    const open = (data = start, callOffs = {}, handlers = {}) => renderHook((props) => useSessionsSession(props.data, { ...handlers, callOffs: props.callOffs }), { initialProps: { data, callOffs } });
+    const withRow = (id, change) => ({ ...start, all: start.all.map((row) => (row.id === id ? { ...row, ...change } : row)) });
+    const inAll = (hook, id) => hook.result.current.all.filter((row) => row.id === id);
+
+    it('lists a taken fill-in once when Mine already holds it, as Mine holds it', () => {
+        const hook = open();
+        act(() => { hook.result.current.take(fillIn); });
+        const canceled = { ...takenFillIn(fillIn), canceled: 'The school is closed.' };
+        const mine = Object.fromEntries(Object.entries(start.mine).map(([range, weeks]) => [range, weeks.map((week, i) => (i ? week : { ...week, rows: [...week.rows, canceled] }))]));
+        hook.rerender({ data: { ...start, mine }, callOffs: {} });
+        const rows = hook.result.current.mine.semester.flatMap((week) => week.rows).filter((row) => row.id === fillIn.id);
+        expect(rows).toEqual([canceled]);
+    });
+
+    it('counts the tutor once, and keeps a slot they filled theirs', () => {
+        const hook = open();
+        act(() => { hook.result.current.signUp(slot); });
+        expect(inAll(hook, slot.id)).toEqual([expect.objectContaining({ kind: 'signed', tutors: '3 of 5' })]);
+        hook.rerender({ data: withRow(slot.id, { tutors: '3 of 5' }), callOffs: {} });
+        expect(inAll(hook, slot.id)).toEqual([expect.objectContaining({ kind: 'signed', tutors: '3 of 5' })]);
+        hook.rerender({ data: withRow(slot.id, { tutors: '5 of 5', full: true }), callOffs: {} });
+        expect(inAll(hook, slot.id)).toEqual([expect.objectContaining({ kind: 'signed', full: false, tutors: '5 of 5' })]);
+    });
+
+    it('signs no one up for a slot the list shows full', () => {
+        const hook = open();
+        let result;
+        act(() => { result = hook.result.current.signUp({ ...slot, full: true }); });
+        expect(result).toEqual({ result: 'filled' });
+        expect(hook.result.current.flags).toEqual([]);
+    });
+
+    it('forgets a call-off the host still holds when its fill-in is given back', () => {
+        const hook = open();
+        let flagId;
+        act(() => { flagId = hook.result.current.take(fillIn).id; });
+        const held = { mode: 'calloff', reason: 'illness', sentAt: '2026-11-19T13:52:00' };
+        hook.rerender({ data: start, callOffs: { [fillIn.id]: held } });
+        expect(hook.result.current.callOffs).toHaveProperty(fillIn.id);
+        act(() => { hook.result.current.undo(flagId); });
+        act(() => { hook.result.current.take(fillIn); });
+        expect(hook.result.current.callOffs).not.toHaveProperty(fillIn.id);
+    });
+    it('tells the host an undone take took its call-off back, once, and an old decision does not follow a retake', () => {
+        const onWithdrawCallOff = vi.fn();
+        const onUndoTake = vi.fn();
+        const hook = open(start, {}, { onWithdrawCallOff, onUndoTake });
+        const at = '2026-11-19T13:52:00';
+        let flagId;
+        act(() => { flagId = hook.result.current.take(fillIn).id; });
+        act(() => { hook.result.current.callOff(takenFillIn(fillIn), { mode: 'calloff', reason: 'illness', at }); });
+        act(() => { hook.result.current.undo(flagId); });
+        expect(onWithdrawCallOff).toHaveBeenCalledTimes(1);
+        expect(onWithdrawCallOff).toHaveBeenCalledWith(expect.objectContaining({ id: fillIn.id, day: '2026-11-20' }));
+        expect(onUndoTake).toHaveBeenCalledTimes(1);
+        act(() => { hook.result.current.take(fillIn); });
+        const decision = { outcome: 'unexcused', at: '2026-11-19T14:00:00' };
+        hook.rerender({ data: start, callOffs: { [fillIn.id]: { mode: 'calloff', reason: 'illness', sentAt: at, decision } } });
+        expect(hook.result.current.callOffs).not.toHaveProperty(fillIn.id);
+        // Called off again, the decision on that one shows.
+        act(() => { hook.result.current.callOff(takenFillIn(fillIn), { mode: 'calloff', reason: 'illness', at }); });
+        expect(hook.result.current.callOffs[fillIn.id].decision).toEqual(decision);
+    });
+
+    it('says nothing of a call-off when an undone take had none', () => {
+        const onWithdrawCallOff = vi.fn();
+        const hook = open(start, {}, { onWithdrawCallOff });
+        let flagId;
+        act(() => { flagId = hook.result.current.take(fillIn).id; });
+        act(() => { hook.result.current.undo(flagId); });
+        expect(onWithdrawCallOff).not.toHaveBeenCalled();
+    });
+
+    it('takes a call-off the host cleared to null as none', () => {
+        const hook = open(start, { [fillIn.id]: null });
+        expect(hook.result.current.callOffs).toEqual({});
+    });
+    it('knows a late record as the withdrawn one, by the time the host was given', () => {
+        const onCallOff = vi.fn();
+        const hook = open(start, {}, { onCallOff });
+        const row = start.mine.next[0].rows[0];
+        act(() => { hook.result.current.callOff(row, { mode: 'calloff', reason: 'illness', at: '2026-11-19T13:48:00' }); });
+        const { mode, reason, sentAt } = onCallOff.mock.calls[0][1];
+        act(() => { hook.result.current.withdraw(row); });
+        // Saved as JSON, as a host would, and heard back late.
+        hook.rerender({ data: start, callOffs: { [row.id]: JSON.parse(JSON.stringify({ mode, reason, sentAt })) } });
+        expect(hook.result.current.callOffs).toEqual({});
+    });
+
+    it('keeps each withdrawn record hidden while the host still holds it', () => {
+        const row = start.mine.next[0].rows[0];
+        const first = { mode: 'calloff', reason: 'illness', sentAt: '2026-11-19T09:00:00' };
+        const hook = open(start, { [row.id]: first });
+        act(() => { hook.result.current.withdraw(row); });
+        act(() => { hook.result.current.callOff(row, { mode: 'swap', reason: 'illness', at: '2026-11-23T08:00:00' }); });
+        expect(hook.result.current.callOffs[row.id]).toMatchObject({ mode: 'swap' });
+        act(() => { hook.result.current.withdraw(row); });
+        expect(hook.result.current.callOffs).toEqual({});
     });
 });

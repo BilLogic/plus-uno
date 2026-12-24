@@ -19,7 +19,7 @@ import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { applyColorModes, inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
-const { BRAND, CATEGORICAL, CHROME, HUES, NEUTRAL, SMART, STATUS, divergingRamp, sequentialRamp } = chartPalette;
+const { BRAND, CATEGORICAL, CHROME, HUES, NEUTRAL, SMART, STATUS, divergingRamp, sequentialRamp, sequentialTone } = chartPalette;
 
 /**
  * One of each chart family the theme dresses, so a check can hold every one of
@@ -109,6 +109,8 @@ const markTokens = () => {
         ...CATEGORICAL, BRAND, NEUTRAL, ...Object.values(STATUS), ...Object.values(SMART),
         CHROME.track, CHROME.separator, CHROME.grid, CHROME.link,
         ...['bold', 'bolder', 'boldest'].map((e) => `var(--chart-gray-${e})`),
+        // The smallest of several bars: past the ramp's cell ground.
+        ...HUES.map((h) => sequentialTone(1, 2, h)),
     ].map(name).concat(HUES.flatMap((h) => sequentialRamp(h)));
 };
 /** Charts whose fills a color axis interpolates between ramp stops; their ends are checked instead. */

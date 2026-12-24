@@ -119,7 +119,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Disabled | `--ds-background-disabled` fill and `--ds-icon-disabled` icon; the label, the numbers and the caption take `--ds-text-disabled`. Out of the tab order, still announced. |
 | Invalid, read-only | Not drawn. Validate the answer in the form and explain the error beside the rating. |
 
-The selected fill is the bold brand step because an item is a small filled control, the same ground Checkbox, Radio, Switch, Range and Select draw when checked. The soft tint is for larger choice surfaces.
+The selected fill is the bold brand step because an item is a small filled control, the same ground Checkbox, Switch, Range and Select draw when checked. The soft tint is for larger choice surfaces.
 
 ### Tokens
 

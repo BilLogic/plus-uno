@@ -278,7 +278,7 @@ describe('Comparison family charts on the shared foundation', () => {
         const ordinalOptions = capturedOptions.at(-1);
         expect(ordinalOptions.xAxis.categories).toEqual(['A', 'B', 'C', 'D', 'E']);
         expect(ordinalOptions.series[1].data[1].color).toBe('var(--chart-blue-boldest)');
-        expect(ordinalOptions.series[1].data[4].color).toBe('var(--ds-background-accent-blue-subtler)');
+        expect(ordinalOptions.series[1].data[4].color).toBe('var(--ds-background-accent-blue-subtle)');
     });
 
     it('StackedBarChart defaults to sort={false} for temporal dates, sorts by total height when sort={true}, and drops weight 300 and pointWidth 48', () => {
