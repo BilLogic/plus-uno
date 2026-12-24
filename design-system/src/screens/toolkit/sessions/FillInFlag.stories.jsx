@@ -33,7 +33,7 @@ const DEFAULT_PROPS = {
     results: [{ id: 'taken', result: 'taken', session: LINCOLN }],
     // In its place on the page, not over it.
     containerPosition: 'static',
-    // Held in place, as the Part page draws it; on the Sessions page it leaves when its countdown ends.
+    // Held in place, as the Part page draws it. A taken Flag stays until it is dismissed on the Sessions page too; a signed-up one leaves on the Flag's own timing unless this is off.
     autohide: false,
     onUndo: fn(),
     onAddToCalendar: fn(),
@@ -91,7 +91,7 @@ export const PartPageStory = {
 
 const TEST = ['!dev'];
 
-/** Taken, with Undo, Add to calendar and its countdown bar, held still so it can be read. */
+/** Taken, with Undo and Add to calendar. Its countdown bar stays full, and the Flag stays until it is dismissed. */
 export const Taken = {
     name: 'Taken',
     tags: TEST,

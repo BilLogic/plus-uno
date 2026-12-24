@@ -102,8 +102,8 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * The page's sessions with what the tutor took and signed up for, held by
  * `useSessionsSession`. Take session goes straight through: the fill-in
  * leaves Open to you, lands in Mine tagged Fill-in and reads "You took this"
- * in All sessions, and its own Flag, with a countdown, offers Undo and Add to
- * calendar. A fill-in
+ * in All sessions, and its own Flag offers Undo and Add to
+ * calendar and stays until it is dismissed. A fill-in
  * another tutor took first (`alreadyTaken`) leaves Open to you and All
  * sessions with a warning Flag and lands nowhere.
  *
