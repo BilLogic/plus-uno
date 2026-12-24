@@ -144,16 +144,16 @@ export const WideIcons = () => (
     </div>
 );
 
-/** Every glyph is whole and centered. A wide one keeps its size alone and in a button, and shrinks to its square on a colored ground; one that fits is the same in both. */
+/** Every glyph is whole and centered. A wide one keeps its size alone and in a button, and shrinks to its square on a colored ground or in a tag, where the square is 12; one that fits is the same in both. */
 WideIcons.play = async ({ canvasElement }) => {
     await expect(await iconFonts(), 'the icon fonts load; without them no story measured its icons').toBe(true);
-    const size = tokenLength(canvasElement, '--icon-md');
     for (const [name, units] of Object.entries(WIDTHS)) {
         for (const host of canvasElement.querySelectorAll(`[data-full="${name}"], [data-fit="${name}"]`)) {
             const icon = host.querySelector('i');
             // A tag's icon leads its words, so its own square is the box to be centered in.
             const box = 'lead' in host.dataset || icon.parentElement === host ? icon : host;
             const { width, offCenter, cut } = glyphInBox(icon, box);
+            const size = tokenLength(canvasElement, 'lead' in host.dataset ? '--icon-sm' : '--icon-md');
             const full = (units / 512) * size;
             const fits = 'fit' in host.dataset;
             await expect(width, `${name} is drawn at its size`).toBeCloseTo(fits ? Math.min(full, size) : full, 0);

@@ -76,7 +76,7 @@
     display: flex;
     flex-direction: column;
     max-width: 100%;
-    background-color: var(--ds-surface);
+    background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
 
     @include menu-fade;

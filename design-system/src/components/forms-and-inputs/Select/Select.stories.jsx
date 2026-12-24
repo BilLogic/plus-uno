@@ -697,7 +697,7 @@ export const Colors = {
             if (!el) throw new Error('the list has not opened');
             return el;
         });
-        const mark = all.querySelector('.plus-select-all-mark');
+        const mark = all.querySelector('.plus-option-row-check');
         const picked = document.querySelector('.plus-option-row.is-selected');
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
             await expect(getComputedStyle(subject, '::placeholder').color, `${mode}: placeholder`).toBe(token('--ds-text-subtlest'));
@@ -713,7 +713,7 @@ export const Colors = {
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
             await expect(getComputedStyle(mark).backgroundColor, `${mode}: checked mark fill`).toBe(token('--ds-background-selected-bold'));
             await expect(getComputedStyle(mark).borderTopColor, `${mode}: checked mark edge`).toBe(token('--ds-border-selected'));
-            await expect(getComputedStyle(mark).color, `${mode}: checked mark`).toBe(token('--ds-icon-inverse'));
+            await expect(getComputedStyle(mark, '::before').backgroundColor, `${mode}: checked mark`).toBe(token('--ds-icon-inverse'));
         });
         await userEvent.keyboard('{Escape}');
     },
