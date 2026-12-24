@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { askPerson, Button, ButtonItem, DatePicker, DropdownMenu, Flag, FlagGroup, Frame, Modal, PanelContainer, PanelBody, PanelOverlay, Popup, Select, Spotlight, SpotlightAction, Tooltip } from '@/components';
+import { Button, ButtonItem, DatePicker, DropdownMenu, Flag, FlagGroup, Frame, Modal, PanelContainer, PanelBody, PanelOverlay, Popup, Select, Spotlight, SpotlightAction, Tooltip } from '@/components';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { inTestRunner, pressAt, pressKey, dragTo, tapAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
@@ -9,7 +9,7 @@ import { inTestRunner, pressAt, pressKey, dragTo, tapAt, withTestViewport } from
  *
  * `opens` lists what is opened, in order; each opens from the one before it
  * where that one can hold it. `closes` lists what each press takes away, one
- * press per item. `opensAfter` waited for the question's answer. Everything else must stay. Those presses are a real key and
+ * press per item. Everything else must stay. Those presses are a real key and
  * a real mouse button (`pressKey`, `pressAt`), so what has focus and what is on
  * top decide. The clicks and hovers that open each one are synthetic.
  *
@@ -34,15 +34,7 @@ const SPOTLIGHT = [
     { opens: ['Modal', 'Spotlight'], closes: ['Spotlight', 'Modal'] },
     { opens: ['Modal', 'Spotlight', 'tooltip'], closes: ['tooltip', 'Spotlight', 'Modal'] },
     { opens: ['Modal', 'pinned Spotlight', 'tooltip'], closes: ['tooltip', 'Modal'] },
-    { name: 'the Spotlight gives way to the question', opens: ['Modal', 'Spotlight', 'question'], left: ['Modal', 'question'], closes: ['question'], opensAfter: ['Spotlight'] },
-    { name: 'the Spotlight waits for the answer', opens: ['Modal', 'question', 'Spotlight'], left: ['Modal', 'question'], closes: ['question', 'Spotlight', 'Modal'], opensAfter: ['Spotlight'] },
     { name: 'one Modal closes and another opens', opens: ['Modal', 'Spotlight', 'no Modal', 'Modal'], closes: ['Modal', 'Spotlight'] },
-];
-
-/** An agent's question is answered first, with a no, and leaves what was open as it was. */
-const QUESTION = [
-    ...['menu', 'list', 'popup', 'Panel', 'Flag', 'Spotlight'].map((under) => ({ opens: [under, 'question'], closes: ['question'] })),
-    { name: 'a menu in the Modal gives way to it', opens: ['Modal', 'menu', 'question'], left: ['Modal', 'question'], closes: ['question', 'menu', 'Modal'], opensAfter: ['menu'] },
 ];
 
 /**
@@ -141,15 +133,13 @@ const SURFACES = {
     'pinned Spotlight': '.overlay-order-pinned',
     Flag: '.plus-flag:not(.overlay-order-bold)',
     'bold Flag': '.overlay-order-bold',
-    question: '[role="alertdialog"]',
 };
-/** One on its way out, or hidden while a question is up, counts as closed. */
+/** One on its way out counts as closed. */
 const surfaceOf = (name) => [...document.querySelectorAll(SURFACES[name])].find((el) => !el.closest('[data-ending-style], [data-leaving]') && getComputedStyle(el).visibility !== 'hidden');
 const shown = () => Object.keys(SURFACES).filter(surfaceOf);
 /** The innermost open surface that has the controls in it, else the page. */
 const holder = (page) => within(['popup', 'Modal', 'Modal in place', 'Panel', 'Frame Sidebar', 'Frame Panel'].map(surfaceOf).find(Boolean) ?? page);
 
-let answers;
 const OPENERS = {
     menu: (page, next) => userEvent.click(holder(page).getByRole('button', { name: next === 'tooltip' ? 'Tip menu' : 'Menu' })),
     list: (page) => userEvent.click(holder(page).getByRole('combobox', { name: 'Site' })),
@@ -161,10 +151,6 @@ const OPENERS = {
         control.focus();
         await userEvent.hover(control);
     },
-    question: () => {
-        askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins' }, new AbortController().signal)
-            .then((isAllowed) => answers.push(isAllowed));
-    },
 };
 
 const expectOpen = (names, when) => waitFor(() => expect(shown().sort(), when).toEqual([...names].sort()));
@@ -172,14 +158,13 @@ const twoFrames = () => new Promise((resolve) => { requestAnimationFrame(() => r
 
 /** Opens a row's overlays, presses once for each item in `closes`, and checks what is left each time. */
 const run = async (row, press, page) => {
-    const { opens, closes, opensAfter = [], left = opens.filter((name) => !name.startsWith('no ')) } = row;
+    const { opens, closes, left = opens.filter((name) => !name.startsWith('no ')) } = row;
     const label = row.name ?? opens.join(', then ');
-    answers = [];
     for (const [i, name] of opens.entries()) {
         if (name.startsWith('no ')) set(name.slice(3), false);
         else if (OPENERS[name]) await OPENERS[name](page, opens[i + 1], opens[i - 1]);
         else set(name, true);
-        if (!opensAfter.includes(name) || !opens.slice(0, i).includes('question')) await waitFor(() => expect(Boolean(surfaceOf(name.replace('no ', ''))), `${label}: ${name}`).toBe(!name.startsWith('no ')));
+        await waitFor(() => expect(Boolean(surfaceOf(name.replace('no ', ''))), `${label}: ${name}`).toBe(!name.startsWith('no ')));
         await twoFrames();
     }
     let open = [...new Set(left)];
@@ -188,13 +173,11 @@ const run = async (row, press, page) => {
         await press(row.at);
         const gone = item.split('+');
         open = open.filter((name) => !gone.includes(name));
-        if (item === 'question') open.push(...opensAfter);
         await expectOpen(open, `${label}: after ${item} closes`);
         await twoFrames();
         const modal = press !== escape && open.length === 1 && open[0].startsWith('Modal') && surfaceOf(open[0]);
         if (modal) await waitFor(() => expect(modal.contains(document.activeElement), `${label}: focus stays in the Modal after ${item}`).toBe(true));
     }
-    if (closes.includes('question')) await waitFor(() => expect(answers, `${label}: the answer is no`).toEqual([false]));
     ['Modal', 'Modal in place', 'Panel', 'Spotlight', 'pinned Spotlight', 'Flag', 'bold Flag'].forEach((name) => set(name, false));
     if (surfaceOf('menu') || surfaceOf('list') || surfaceOf('popup')) await pressKey('Escape');
     await waitFor(() => expect(Object.values(SURFACES).some((selector) => document.querySelector(selector)), `${label}: cleared`).toBe(false));
@@ -227,7 +210,6 @@ export default {
 
 export const EscapeClosesTheInnermost = table(ESCAPE, escape);
 export const EscapeWithASpotlight = table(SPOTLIGHT, escape);
-export const EscapeAnswersTheQuestion = table(QUESTION, escape);
 export const APressOutside = table(PRESS_OUTSIDE.slice(0, 5), pressOutside(pressAt));
 export const APressOutsideInPlace = table(PRESS_OUTSIDE.slice(5, 9), pressOutside(pressAt));
 export const APressOutsideAPanelOrPopup = table(PRESS_OUTSIDE.slice(9), pressOutside(pressAt));

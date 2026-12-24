@@ -132,7 +132,7 @@ export const Library = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('button', { name: 'See all 5' })).toBeInTheDocument();
-        await userEvent.click(canvas.getAllByRole('button', { name: 'Lessons in this competency' })[0]);
+        await userEvent.click(canvas.getByRole('button', { name: 'Lessons in this competency: Motivation to Learn' }));
         await expect(args.onOpenLessons).toHaveBeenCalledWith('motivation-to-learn');
     },
 };

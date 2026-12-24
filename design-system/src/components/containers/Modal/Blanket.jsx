@@ -67,6 +67,8 @@ const Blanket = ({
     return (
         <div
             {...props}
+            // In place it is inside whatever holds the Modal: a press on it is the Modal's (`lib/pressTarget`).
+            {...(inline ? { 'data-slot': 'blanket' } : {})}
             data-reduced={reduced ? 'true' : undefined}
             ref={setSurface}
             data-ending-style={!show ? '' : undefined}

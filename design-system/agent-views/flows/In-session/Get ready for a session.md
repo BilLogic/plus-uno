@@ -22,7 +22,7 @@ As a tutor, I want to complete the Get ready checklist before students join so t
    - **State:** `GetReadyAssignmentsReady`
    - **Parts:** Checklist row
 
-3. Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students.
+3. Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students. A double press moves one stage.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `WorkWithStudents`
    - **Parts:** Student table

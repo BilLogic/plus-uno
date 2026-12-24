@@ -29,7 +29,7 @@ Use Indicators when something needs a small label that says how it is. Ask what 
 | --- | --- | --- | --- |
 | The condition something is in, and it can change | Status tag | Fill by meaning: neutral not started, information in progress, success done, warning needs attention, danger failed or missed, discovery new | "Needs review" |
 | How many | Count tag | Subtle neutral; bold for action now; nothing at 0; a cap past `max` with "+" | "12", "99+" |
-| How much it moved | Change tag | Signed value, arrow, tone from the good direction; neutral when there is no judgment | "+3 vs last week" |
+| How much it moved | Change tag | A caret up or down and the amount, tone from the good direction; neutral when there is no judgment; a dash for no change; "No data", with no box, for a missing number | "▲ 3 vs last week" |
 | A category, a subject, a person | Tag | Outline and text; a leading visual is optional | "Lincoln Middle" |
 | The shape of a trend | Sparkline | A word-sized line beside the number | Attendance over eight weeks |
 
@@ -47,14 +47,14 @@ Use Indicators when something needs a small label that says how it is. Ask what 
 | --- | --- |
 | Status in one or two words: "Scheduled", "Needs review", "Missed". | "This session has been missed". |
 | Count as the bare number: "4", "12", "99+". | "4 items", "Count: 4". |
-| Change signed, with the comparison: "+3 vs last week", "−12%". | "3 more", "went up". |
+| Change as a caret and the amount, with the comparison: "▲ 3 vs last week", "▼ 12%". | "3 more", "went up", "▲ +3". |
 | Hidden text reads the whole thing: "Up 3 vs last week". | Nothing for the screen reader. |
 
 ## Accessibility
 
 - A tag without a menu is read as its text; nothing suggests it can be pressed. A clipped one becomes a tab stop so the Tooltip opens on focus.
 - A count's meaning is in the label it sits on: "Inbox, 3 unread". A bare number announces nothing useful.
-- A Change tag's arrow and value are hidden from assistive technology and its words read the direction and the comparison.
+- A Change tag's caret and value are hidden from assistive technology and its words read the direction and the comparison.
 - A Status tag, Tag and Change tag keep an inside border, so a pale fill stays visible on any background and in forced colors.
 
 ## Parts
@@ -89,7 +89,7 @@ Indicators reads these motion tokens and no literal duration or curve.
 
 **Checked:** Review
 
-The words say the state; the fill repeats it. A state that must be told apart at a glance adds a leading icon. A Change tag's arrow is decorative and its hidden text reads "Up 3 vs last week". A dot with no label is announced as nothing.
+The words say the state; the fill repeats it. A state that must be told apart at a glance adds a leading icon. A Change tag's caret points up or down, and its hidden text reads "Up 3 vs last week". A dot with no label is announced as nothing.
 
 ### Give each appearance one meaning. {#give-each-appearance-one-meaning}
 
@@ -122,7 +122,7 @@ Subtle neutral is the default. Bold asks for action now, so at most one bold cou
 
 **Checked:** Automatic
 
-The sign gives the direction; the good direction gives the tone: up, down or none. Absences rising is danger; sessions held rising is success; a change with no judgment stays neutral. The value is always signed.
+The sign gives the direction; the good direction gives the tone: up, down or none. Absences rising is danger; sessions held rising is success; a change with no judgment stays neutral. The caret shows the direction, so the value has no plus or minus.
 
 Do: A rise in absences in danger: the good direction is down.
 Don't: A rise in absences in success: the color says good about bad news.

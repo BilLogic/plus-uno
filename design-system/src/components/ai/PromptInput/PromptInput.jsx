@@ -35,6 +35,35 @@ const writeText = (control, next, caret) => {
     control.setSelectionRange(caret, caret);
 };
 
+/** A "/" or "@" just before the caret with no list yet, as ui-sdk's trigger menu matches it. */
+const ASKS_FOR_LIST = /(?:^|[\s([{"'])([/@])[\p{L}\p{N}\p{M}_.-]{0,50}$/u;
+
+/** That "/" or "@", and where it is, or null. */
+const askedIn = (control) => {
+    if (!control || control.selectionStart !== control.selectionEnd) return null;
+    const match = ASKS_FOR_LIST.exec(control.value.slice(0, control.selectionEnd));
+    return match && { char: match[1], at: match.index + match[0].indexOf(match[1]) };
+};
+
+/** Where a character of `before` is in `after`, or null once it is gone. */
+const moveWith = (at, before, after) => {
+    if (at === null) return null;
+    let same = 0;
+    while (same < before.length && before[same] === after[same]) same += 1;
+    const moved = same > at ? at : at + after.length - before.length;
+    return after[moved] === before[at] ? moved : null;
+};
+
+/** Files as React keys: two pasted pictures are both "image.png". */
+const withKeys = (items) => {
+    const seen = {};
+    return items.map((item) => {
+        if (item.id !== undefined) return [`id:${item.id}`, item];
+        seen[item.name] = (seen[item.name] ?? 0) + 1;
+        return [`name:${item.name}:${seen[item.name]}`, item];
+    });
+};
+
 /**
  * Where a person writes to the AI: a composer. The text area spans the top and
  * grows from one line to five, then scrolls. Picked skill and staged files sit
@@ -85,6 +114,7 @@ const PromptInput = ({
     state,
     className = '',
     onKeyDown,
+    onFocus,
     ...props
 }) => {
     const [disabled, groupRef] = useDisabled(disabledProp);
@@ -108,9 +138,10 @@ const PromptInput = ({
     const [controller] = useState(() => createTriggerMenuController());
     const [listOpen, setListOpen] = useState(false);
     const [trigger, setTrigger] = useState(null);
-    const [typed, setTyped] = useState(defaultValue);
+    const [typed, setTyped] = useState(defaultValue ?? '');
     const isControlled = value !== undefined;
-    const text = isControlled ? value : typed;
+    // `null` is an empty value, as it is in every field.
+    const text = isControlled ? value ?? '' : typed;
 
     const [pickedSkill, setPickedSkill] = useState(defaultSkill);
     const isSkillControlled = skillProp !== undefined;
@@ -138,8 +169,25 @@ const PromptInput = ({
         if (!hasLists) setListOpen(false);
     }, [hasLists]);
 
+    // Where the "/" or "@" is that the person shut the list for with Escape. ui-sdk forgets it when its items go.
+    const shutAt = useRef(null);
+    const isShut = ({ reason }) => reason === 'input-change' && shutAt.current !== null && askedIn(controlRef.current)?.at === shutAt.current;
+
+    // The first skills or mentions to come open the list when the text is already asking for them.
+    const had = useRef({ '/': skills.length > 0, '@': mentions.length > 0 });
+    useEffect(() => {
+        const has = { '/': skills.length > 0, '@': mentions.length > 0 };
+        const control = controlRef.current;
+        const asked = control === document.activeElement ? askedIn(control) : null;
+        const came = asked && has[asked.char] && !had.current[asked.char];
+        if (hasLists && came && asked.at !== shutAt.current) controller.open({ trigger: asked.char });
+        had.current = has;
+    }, [skills, mentions, hasLists, controller]);
+
     const handleListOpenChange = (next, details) => {
         closedBy.current = next ? null : (details?.event ?? null);
+        if (next) shutAt.current = null;
+        else if (details?.reason === 'escape-key') shutAt.current = askedIn(controlRef.current)?.at ?? null;
         setListOpen(next);
         setTrigger(next ? (details?.trigger ?? null) : null);
     };
@@ -180,12 +228,16 @@ const PromptInput = ({
         setRefusal(describeRejection(rejected, fileRules));
     };
 
-    // The text area is as tall as its text, up to the max-height the stylesheet sets.
+    // The text area is as tall as its text, up to the max-height the stylesheet sets. The whole input keeps its height
+    // while it is measured: a conversation above it would be moved by the shorter box, and lose its place at the end.
     useLayoutEffect(() => {
         const control = controlRef.current;
-        if (!control) return;
+        const root = rootRef.current;
+        if (!control || !root) return;
+        root.style.height = `${root.offsetHeight}px`;
         control.style.height = 'auto';
         control.style.height = `${control.scrollHeight}px`;
+        root.style.height = '';
     }, [text]);
 
     const submit = () => {
@@ -194,12 +246,14 @@ const PromptInput = ({
         controlRef.current?.focus();
         onSubmit?.(text, { skill: skill?.value ?? null, attachments: uploaded });
         setRefusal(null);
+        shutAt.current = null;
         if (!isControlled) setTyped('');
         if (!isSkillControlled) setPickedSkill(null);
     };
 
     const handleChange = (event) => {
         const next = event.target.value;
+        shutAt.current = moveWith(shutAt.current, text, next);
         const details = changeDetails('input-change', event.nativeEvent);
         onValueChange?.(next, details);
         if (!isControlled && !details.canceled) setTyped(next);
@@ -313,6 +367,7 @@ const PromptInput = ({
                     mentions={mentions}
                     open={menuOpen}
                     trigger={trigger}
+                    isShut={isShut}
                     onOpenChange={handleListOpenChange}
                     onSkill={chooseSkill}
                 />
@@ -330,8 +385,8 @@ const PromptInput = ({
                         <div className="plus-prompt-input__composer">
                             {attachments.length > 0 && (
                                 <div className="plus-prompt-input__attachments">
-                                    {attachments.map((item) => (
-                                        <FileItem key={item.id ?? item.name} {...item} className={[item.className, off && 'plus-file-item--disabled'].filter(Boolean).join(' ')} />
+                                    {withKeys(attachments).map(([key, item]) => (
+                                        <FileItem key={key} {...item} className={[item.className, off && 'plus-file-item--disabled'].filter(Boolean).join(' ')} />
                                     ))}
                                 </div>
                             )}
@@ -359,6 +414,7 @@ const PromptInput = ({
                                 className="plus-field__control plus-prompt-input__control"
                                 onChange={handleChange}
                                 onKeyDown={handleKeyDown}
+                                onFocus={onFocus}
                             />
                             <div className="plus-prompt-input__toolbar">
                                 {tools}

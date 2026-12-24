@@ -44,6 +44,8 @@ const Rating = ({
     className = '',
     style,
     icon = 'star',
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
     ...props
 }) => {
 
@@ -101,7 +103,7 @@ const Rating = ({
     ].filter(Boolean).join(' ');
 
     return (
-        <div className={wrapperClasses} style={style} {...props}>
+        <div data-slot="rating-field" className={wrapperClasses} style={style} {...props}>
             <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} disabled={disabled} className="plus-rating-label">
                 {label}
             </FieldLabel>
@@ -116,8 +118,8 @@ const Rating = ({
                 // A hover tints the one star under the pointer; it does not fill the stars before it.
                 previewOnHover={false}
                 getValueLabel={(score) => `Rate ${score}`}
-                aria-labelledby={labelId}
-                aria-label={hasLabel ? undefined : 'Rating'}
+                aria-labelledby={ariaLabelledby || labelId}
+                aria-label={ariaLabel || (hasLabel || ariaLabelledby ? undefined : 'Rating')}
             >
                 <RatingItem className="plus-rating-item" render={renderStar}>
                     {({ index }) => <Icon name={icon} iconStyle={numericValue >= index ? 'solid' : undefined} size={16} />}
@@ -139,6 +141,10 @@ Rating.propTypes = {
     name: PropTypes.string,
     /** Visible label above the stars. It names the group; without one the group is named "Rating". */
     label: PropTypes.node,
+    /** Accessible label when no visible Label is rendered. */
+    'aria-label': PropTypes.string,
+    /** Id of an element that labels this rating. */
+    'aria-labelledby': PropTypes.string,
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. */

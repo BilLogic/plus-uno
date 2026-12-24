@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -10,6 +10,7 @@ import {
     Sidebar,
     Skeleton,
     Tabs,
+    VisuallyHidden,
     Card,
     Frame,
     Page,
@@ -74,6 +75,22 @@ LessonsSidebar.propTypes = {
     }),
 };
 
+/** The load's hidden status, always mounted, its text set after mount: "Loading lessons…", then "Lessons loaded". */
+const useLoadStatus = (status) => {
+    const [loadStatus, setLoadStatus] = useState('');
+    const wasLoading = useRef(false);
+    useEffect(() => {
+        if (status === 'loading') {
+            wasLoading.current = true;
+            setLoadStatus('Loading lessons…');
+        } else if (wasLoading.current) {
+            wasLoading.current = false;
+            setLoadStatus(status === 'ready' ? 'Lessons loaded' : '');
+        }
+    }, [status]);
+    return loadStatus;
+};
+
 /**
  * The body of the Lessons page (everything inside the Frame):
  * Top card, Also assigned table, and All lessons with status filters and grouped cards.
@@ -92,6 +109,7 @@ export const LessonsPageBody = ({
     onRetry,
     onFilterChange,
 }) => {
+    const loadStatus = useLoadStatus(status);
     const [localFilter, setLocalFilter] = useState('all');
     const [flagVisible, setFlagVisible] = useState(true);
 
@@ -167,6 +185,7 @@ export const LessonsPageBody = ({
 
     return (
         <Page title="Lessons">
+            <VisuallyHidden role="status">{status === 'error' ? '' : loadStatus}</VisuallyHidden>
             {justCompleted && flagVisible ? (
                 <FlagGroup position="top-end" containerPosition="absolute">
                     <Flag
@@ -240,6 +259,7 @@ export const LessonsPageBody = ({
                         )}
                     >
                         <EmptyState
+                            role="alert"
                             image={<Illustration scene="couldnt-load" size={240} />}
                             header="Couldn't load lessons"
                             description="Check your connection and try again."

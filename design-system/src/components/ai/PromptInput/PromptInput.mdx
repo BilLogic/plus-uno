@@ -70,7 +70,7 @@ The composer for AI prompts: a growing text area with staged files and a picked 
 
 <ComponentExample of={PromptInputStories.CannotSendWhenEmpty} title="Empty" description="Nothing sends without text, a skill or an uploaded file." />
 
-<ComponentExample of={PromptInputStories.Skills} title="AI skills" description='With skills, "/" at the start of a word or the Skills button opens a list above the composer. The button types the "/" in the text. Arrows move, Enter or Tab picks, Escape keeps the text. The list closes when nothing matches, so Enter sends again. Backspace at the start removes the picked skill. The names here are examples.' />
+<ComponentExample of={PromptInputStories.Skills} title="AI skills" description='With skills, "/" at the start of a word or the Skills button opens a list above the composer. The button types the "/" in the text. Arrows move, Enter or Tab picks, Escape keeps the text and keeps the list shut until the next "/". The list closes when nothing matches, so Enter sends again. Backspace at the start removes the picked skill. If the list changes while it is open, Enter picks only what is on show. The names here are examples.' />
 
 <ComponentExample of={PromptInputStories.Mentions} title="Mentions" description='With mentions, "@" at the start of a word lists the people or records a person can name. A pick writes the name in the text. The names here are made up.' />
 
@@ -236,6 +236,10 @@ Focus tells the user the field accepts input. The field draws its own focus ring
     dontExample={<PromptInput label="Message to AI chat" placeholder="Type here" />}
     dontCaption="The placeholder describes the control."
 />
+
+### Give each file its own `id`.
+
+Two pasted pictures are often both "image.png". Without an `id` they are told apart by their order.
 
 ### Leave the PromptInput enabled when idle.
 

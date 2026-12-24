@@ -83,6 +83,7 @@ export const ReflectionFlowBody = ({
     const [inView, setInView] = useState(reopened && !initialEditing);
     const root = useRef(null);
     const submitButton = useRef(null);
+    const backButton = useRef(null);
     const { showFirstField } = useBlockedSubmit(root);
     // Counts the presses the gaps held back, so a step can open the section that holds the first one, each time.
     const [blocked, setBlocked] = useState(0);
@@ -112,8 +113,19 @@ export const ReflectionFlowBody = ({
     useEffect(() => {
         if (!focusTarget) return;
         const doc = root.current?.ownerDocument;
+        const focusTitle = () => {
+            const title = root.current?.querySelector('h1');
+            if (!title) return;
+            title.tabIndex = -1;
+            title.focus();
+        };
         if (focusTarget.kind === 'submit') submitButton.current?.focus();
-        else doc?.getElementById(focusTarget.id)?.focus();
+        // Past the first step the new Back takes the focus. On the first step the footer button or the title does.
+        else if (focusTarget.kind === 'back') {
+            const next = backButton.current ?? submitButton.current;
+            if (next) next.focus();
+            else focusTitle();
+        } else doc?.getElementById(focusTarget.id)?.focus();
         setFocusTarget(null);
     }, [focusTarget]);
 
@@ -123,7 +135,11 @@ export const ReflectionFlowBody = ({
             if (isLast) {
                 setSubmitted(true);
                 onSubmit?.(sentAnswers(answers, session));
-            } else setAt(at + 1);
+            } else {
+                // The next step's button is a new one, so it takes the focus this one holds.
+                if (submitButton.current?.matches(':focus')) setFocusTarget({ kind: 'submit' });
+                setAt(at + 1);
+            }
             return;
         }
         // Submit found a gap: from here on, steps may list their gaps in the summary.
@@ -134,6 +150,12 @@ export const ReflectionFlowBody = ({
         if (target !== step.id) setAt(indexOfStep(target));
         setBlocked(blocked + 1);
         showFirstField();
+    };
+
+    const goBack = () => {
+        // The step before has a new Back, so it takes the focus this one holds. On the first step the footer button or the title does.
+        if (backButton.current?.matches(':focus')) setFocusTarget({ kind: 'back' });
+        setAt(at - 1);
     };
 
     const editSubmitted = () => {
@@ -225,14 +247,22 @@ export const ReflectionFlowBody = ({
             leadingAction={viewing
                 ? <SavedStatus />
                 : <SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
+            // A key for each step's action, so the rest of a double press never lands on the next step's (`@/lib/onePress`).
             actions={viewing ? (
                 <Button text="Edit reflection" appearance="primary" spacing="default" onClick={editSubmitted} />
             ) : [
                 at > 0 ? (
-                    <Button key="back" text="Back" spacing="default" disabled={submitted} onClick={() => setAt(at - 1)} />
+                    <Button
+                        key={`back-${step.id}`}
+                        ref={backButton}
+                        text="Back"
+                        spacing="default"
+                        disabled={submitted}
+                        onClick={goBack}
+                    />
                 ) : null,
                 <Button
-                    key="next"
+                    key={`next-${step.id}`}
                     ref={submitButton}
                     text={isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`}
                     appearance="primary"

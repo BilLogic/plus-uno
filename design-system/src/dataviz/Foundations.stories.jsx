@@ -85,6 +85,15 @@ export const TooltipSurface = {
         expect(getComputedStyle(tooltip).backgroundColor).toBe(resolveColor('--ds-surface-overlay', canvasElement));
         // An open tooltip stays inside the window, so it never widens a narrow page.
         expect(tooltip.getBoundingClientRect().right, 'the tooltip ends inside the window').toBeLessThanOrEqual(window.innerWidth);
+        // The space around the words is the Popup padding, once: Highcharts adds none of its own.
+        const pad = Number.parseFloat(getComputedStyle(canvasElement).getPropertyValue('--popup-pad'));
+        const box = tooltip.getBoundingClientRect();
+        const words = doc.createRange();
+        words.selectNodeContents(tooltip.querySelector('.plus-chart-value').parentElement);
+        const text = words.getBoundingClientRect();
+        for (const [side, gap] of Object.entries({ start: text.left - box.left, end: box.right - text.right, top: text.top - box.top, bottom: box.bottom - text.bottom })) {
+            expect(Math.abs(gap - pad), `${side} padding ${gap}`).toBeLessThanOrEqual(side === 'start' || side === 'end' ? 1.5 : 5);
+        }
     },
 };
 

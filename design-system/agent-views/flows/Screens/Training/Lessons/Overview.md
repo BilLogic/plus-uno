@@ -6,7 +6,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 ## Purpose
 
-Training › Lessons: the tutor's training catalog on one page. Continue resumes the unfinished lesson, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done.
+Training › Lessons: the tutor's training catalog on one page. Continue resumes the unfinished lesson, Also assigned to you lists the lessons a supervisor assigned, and All lessons groups every lesson by skill, with tabs for the ones to do and the ones done. Loading and load failure announce their status.
 
 **Summary:** main container `Frame`; 9 states; 0 parts.
 
@@ -32,4 +32,4 @@ No parts declared.
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`
-- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Illustration`, `Image`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`
+- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Illustration`, `Image`, `ProgressBar`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `VisuallyHidden`

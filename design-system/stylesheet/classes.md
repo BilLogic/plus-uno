@@ -24,7 +24,7 @@ and markup come from the component's source and docs
 | Component | Root class | Modifiers | Parts |
 |---|---|---|---|
 | `Accordion` | `.plus-accordion` | `--flush` `--grouped` `--separated` | `-body` `-chevron` `-elem` `-header` `-item` `-item--disabled` `-item--has-elem` `-summary` `-text` `-trigger` |
-| `AiChat` | `.plus-ai-chat` | `--fullscreen` | `__body` `__compose` `__disclaimer` `__empty` `__empty-text` `__fab` `__floating` `__footer` `__fullscreen` `__list` `__message` `__message--user` `__messages` `__page-notice` `__popup` `__scroll` `__text` `__title-icon` |
+| `AiChat` | `.plus-ai-chat` | `--fullscreen` | `__body` `__compose` `__disclaimer` `__empty` `__empty-text` `__fab` `__failed` `__floating` `__footer` `__fullscreen` `__list` `__message` `__message--user` `__messages` `__page-notice` `__popup` `__scroll` `__text` `__title-icon` `__to-end` |
 | `AiIcon` | `.plus-ai-icon` | `--12` `--16` |  |
 | `AiMessage` | `.plus-ai-message` | `--thinking` | `__body` `__caret` `__icon` `__markdown` `__part` `__text` `__typing` |
 | `AiNoteCleanup` | `.plus-ai-note` |  | `__actions` `__ai` `__change` `__count` `__dot` `__field` `__label` `__legend` `__mark` `__review` `__separator` `__steps` `__sweep` `__text` `__time` `__was` |
@@ -40,7 +40,7 @@ and markup come from the component's source and docs
 | `Card` | `.plus-container-card` | `--clickable` `--dragging` `--image-end` `--image-half` `--image-start` `--ratio-1-1` `--ratio-16-9` `--ratio-4-3` `--surface-default` `--surface-raised` `--surface-sunken` | `-actions` `-body` `-content` `-description` `-footer` `-gap-lg` `-gap-md` `-gap-sm` `-header` `-header--default` `-heading` `-image` `-inner` `-title` |
 | `Carousel` | `.plus-carousel` | `--no-peek` `--reduced` | `-caption` `-caption-description` `-caption-inner` `-caption-inner--out` `-caption-inner--pre` `-card` `-content` `-controls` `-image` `-item` `-play` `-ring` `-ring-progress` `-ring-track` `-slide` `-slide--active` `-slide--away` `-stage` `-track` `-viewport` |
 | `Cascader` | `.plus-cascader-menu` |  |  |
-| `ChangeTag` | `.plus-change-tag` | `--danger` `--neutral` `--success` | `__comparison` `__tag` `__value` `__value--entering` `__visual` |
+| `ChangeTag` | `.plus-change-tag` | `--danger` `--neutral` `--success` | `__comparison` `__entering` `__no-data` `__tag` `__value` `__visual` |
 | `Checkbox` | `.plus-form-checkbox` |  | `-indicator` `-invalid` `-label` `-row` `-wrapper` |
 | `CheckboxGroup` | `.plus-checkbox-group-item` |  |  |
 | `ChoiceGrid` | `.plus-choice-grid-cell` |  |  |
