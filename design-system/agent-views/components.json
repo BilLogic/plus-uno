@@ -6933,6 +6933,7 @@
         "Open",
         "OpensWithAFade",
         "CompactRows",
+        "FilterTrigger",
         "DisabledRow",
         "DisabledRowWithReason",
         "HoveredState",
@@ -14545,6 +14546,7 @@
         "RightToLeft",
         "Clickable",
         "Links",
+        "LinkStepKeys",
         "Keyboard",
         "Completed",
         "DoneAndCurrent",
@@ -23183,6 +23185,7 @@
         "Focused",
         "LoadingMore",
         "LongText",
+        "TitleLinks",
         "Interactive"
       ],
       "tokens": [
@@ -24489,6 +24492,7 @@
         "LongTrace",
         "Minutes",
         "Narrow",
+        "InStaticTableCell",
         "Interactive"
       ],
       "tokens": [
