@@ -86,7 +86,7 @@ Where the buttons sit and in which look is each host's footer, and Common action
 
 | Part | Component | Notes |
 | --- | --- | --- |
-| Fields | `Fieldset` | There is no Form component: a Fieldset groups the fields inside a host. |
+| Fields | `Fieldset` | There is no Form component: a Fieldset groups the fields inside a host. `null` is an empty value in a field, so pass it as it is before the data arrives or after the form is cleared. |
 | Rejection at the top | `SectionMessage` | A danger message, announced when it appears and scrolled into view. |
 | Choices | `RadioGroup`, `CheckboxGroup`, `Select`, `DatePicker` | A control that cannot be wrong; pictured tiles for one big question per step. |
 | Settings rows | `SettingRow`, `Switch`, `Select`, `StatusTag`, `Flag` | Divided rows under section headings with no card per row; flipping a switch confirms via Flag. |

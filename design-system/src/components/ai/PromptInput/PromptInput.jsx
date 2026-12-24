@@ -108,9 +108,10 @@ const PromptInput = ({
     const [controller] = useState(() => createTriggerMenuController());
     const [listOpen, setListOpen] = useState(false);
     const [trigger, setTrigger] = useState(null);
-    const [typed, setTyped] = useState(defaultValue);
+    const [typed, setTyped] = useState(defaultValue ?? '');
     const isControlled = value !== undefined;
-    const text = isControlled ? value : typed;
+    // `null` is an empty value, as it is in every field.
+    const text = isControlled ? value ?? '' : typed;
 
     const [pickedSkill, setPickedSkill] = useState(defaultSkill);
     const isSkillControlled = skillProp !== undefined;

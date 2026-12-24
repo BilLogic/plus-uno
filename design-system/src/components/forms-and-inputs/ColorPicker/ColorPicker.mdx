@@ -180,6 +180,10 @@ A picked color is saved as it is and does not change in dark mode, unlike a colo
 
 ## Best practices
 
+### Pass `null` when no color is set.
+
+A picker is always on some color, so with `null` it shows black, where it starts, and the form gets nothing until a color is picked.
+
 ### Show presets first.
 
 Start on the preset swatches so most people can pick a balanced color in one click without opening sliders.
