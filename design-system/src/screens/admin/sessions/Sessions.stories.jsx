@@ -27,7 +27,8 @@ const panelOf = (canvasElement) => within(canvasElement.ownerDocument.body)
  * together from the bulk bar, Unexcused after one confirming Modal, and the
  * View select switches to this week's Decided and Automated call-offs. A
  * call-off another supervisor decides first is never decided again: the Panel
- * or the Modal it was open in says so. The
+ * or the Modal it was open in says so, and a decision still counting down is
+ * dropped, with a Flag saying why. The
  * page's other tabs
  * (Schedule, Escalations, Reflections) join a tab strip once they are built.
  *
@@ -390,6 +391,29 @@ export const TestDecidedElsewhereWhileHidden = {
         await userEvent.clear(canvas.getByRole('searchbox', { name: 'Search requests' }));
         await waitFor(() => expect(namesIn(canvas)).toEqual(['Nina Becker', 'Diego Alvarez']));
         await expect(canvas.queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull();
+    },
+};
+
+/** Excused, then decided by someone else while its Flag still counts down: nothing is recorded, and a Flag says why. */
+export const TestDecidedElsewhereWhilePending = {
+    name: 'Test: a call-off still counting down is decided by someone else',
+    tags: TEST,
+    render: (args) => <LiveQueue {...args} />,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Decide Amelia Blue' }));
+        const panel = await panelOf(canvasElement);
+        await userEvent.click(within(panel).getByRole('button', { name: 'Excuse, next' }));
+        await canvas.findByText('Excused Amelia Blue');
+        decideElsewhere('amelia-blue');
+
+        const title = await canvas.findByText('Amelia Blue’s call-off no longer needs a decision');
+        await expect(canvas.getByText('Another supervisor decided it, or the tutor withdrew it.')).toBeVisible();
+        await expect(title.scrollWidth, 'the title is not cut').toBeLessThanOrEqual(title.clientWidth);
+        await waitFor(() => expect(canvas.queryByText('Excused Amelia Blue')).toBeNull());
+        await expect(canvas.queryByRole('button', { name: /Undo|Make .* lead/ })).toBeNull();
+        await expect(args.onDecide).not.toHaveBeenCalled();
+        await expect(args.onUndo).not.toHaveBeenCalled();
     },
 };
 

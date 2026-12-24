@@ -34,7 +34,7 @@ export const RULES = [
     'A bulk Unexcused asks first, so it is recorded at once and each call-off’s Flag has no Undo.',
     'A filled call-off is still the supervisor’s to decide.',
     'Selected call-offs are decided together from the bulk bar: Excused at once, Unexcused after one confirming Modal. A weekly change is decided in the Panel only. Only rows in view count, and a bulk decision clears the selection.',
-    'A request another supervisor decides, or the tutor withdraws, is never decided here. If it was open, the Panel stays, says so and leads back to the queue. If the Unexcused question was open, the question drops it and says so, and only the rest are recorded.',
+    'A request another supervisor decides, or the tutor withdraws, is never decided here. If it was open, the Panel stays until it is closed, says so and leads back to the queue. If the Unexcused question was open, the question drops it and says so, and only the rest are recorded. A decision still counting down is dropped with its Flag, and a Flag says why.',
     'Decided and Automated are read only.',
 ];
 

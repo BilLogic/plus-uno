@@ -11,14 +11,20 @@ vi.mock('@ui-sdk/core', async (load) => ({ ...(await load()), announce: vi.fn() 
 const LIST = ['ana', 'ben', 'cleo'].map((id) => ({ id }));
 
 /** A list beside a Panel for its open record, with a search that hides the rest. */
-const Bench = ({ list, words = ({ id }) => `${id} went` }) => {
+const Bench = ({ list, isUnknown = false, words = ({ id }) => `${id} went` }) => {
     const [openId, setOpenId] = useState(null);
     const [search, setSearch] = useState('');
     const shown = list.filter(({ id }) => id.includes(search));
     const index = shown.findIndex(({ id }) => id === openId);
     const open = shown[index] ?? null;
     const gone = useGoneWhileOpen({
-        open, index, words, isGone: ({ id }) => id === openId && !list.some((other) => other.id === id),
+        open,
+        index,
+        words,
+        isGone: ({ id }) => {
+            if (id !== openId) return false;
+            return isUnknown ? null : !list.some((other) => other.id === id);
+        },
     });
     return (
         <>
@@ -93,6 +99,26 @@ describe('useGoneWhileOpen', () => {
         rerender(<Bench list={LIST} />);
         expect(screen.getByRole('button', { name: 'Decide cleo' })).toBeInTheDocument();
         expect(screen.queryByText(/was at/)).toBeNull();
+    });
+
+    it('keeps the record it showed while the caller does not know yet', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(<Bench list={LIST} />);
+        await user.click(screen.getByRole('button', { name: 'Open ben' }));
+        rerender(<Bench list={[]} isUnknown />);
+        expect(screen.queryByText(/was at/)).toBeNull();
+        rerender(<Bench list={without('ben')} />);
+        expect(screen.getByText('ben was at 1')).toBeInTheDocument();
+        expect(announce.mock.calls).toEqual([['ben went']]);
+
+        rerender(<Bench list={[]} isUnknown />);
+        expect(screen.getByText('ben was at 1'), 'what is shown stays shown').toBeInTheDocument();
+        rerender(<Bench list={without('ben')} />);
+        expect(announce.mock.calls).toEqual([['ben went']]);
+
+        rerender(<Bench list={[]} isUnknown />);
+        await user.click(screen.getByRole('button', { name: 'Close' }));
+        expect(screen.queryByText(/was at/), 'closing still closes it').toBeNull();
     });
 
     it('says nothing when something else says it', async () => {

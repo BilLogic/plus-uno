@@ -227,7 +227,7 @@ export const DecidedElsewhereWhileOpen = {
     },
 };
 
-/** Stepped to and then decided elsewhere: Escape goes back to the row that opened the Panel, which is still there. */
+/** Stepped to and then decided elsewhere: Escape goes to the next row, as the way back does. */
 export const DecidedElsewhereAfterStepping = {
     name: 'Test: a recording stepped to is decided by someone else',
     tags: TEST,
@@ -241,7 +241,7 @@ export const DecidedElsewhereAfterStepping = {
         decideElsewhere('m2');
         await within(panel).findByRole('heading', { name: 'This recording no longer needs a review' });
         await userEvent.keyboard('{Escape}');
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Lucas Ferreira' })).toHaveFocus());
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Elena Hayes' })).toHaveFocus());
     },
 };
 

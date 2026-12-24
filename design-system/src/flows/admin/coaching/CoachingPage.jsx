@@ -162,7 +162,10 @@ export const CoachingPageBody = ({
     const gone = useGoneWhileOpen({
         open,
         index: openIndex,
-        isGone: (r) => status === 'ready' && filters.status === 'To review' && r.id === openId && !recordings.some((other) => other.id === r.id),
+        isGone: (r) => {
+            if (filters.status !== 'To review' || r.id !== openId) return false;
+            return status === 'ready' ? !recordings.some((other) => other.id === r.id) : null;
+        },
         words: (r) => `${r.tutor}. ${GONE_HEADER}. ${GONE_WHY}`,
     });
 
@@ -186,11 +189,11 @@ export const CoachingPageBody = ({
     };
 
     // Focus goes back to the row that opened the Panel, or, once that row is on another page, the row open now.
-    // A recording that went has no row: the one in its place takes focus, or the list's title.
+    // A recording that went has no row: the one in its place takes focus, or the list's title, whichever row opened it.
     const close = () => {
-        const opener = tutorButton(openerIdRef.current);
         const inPlace = () => tutorButton(list[Math.min(gone.index, list.length - 1)]?.id) ?? listTitle();
-        triggerRef.current = opener ?? (gone ? inPlace() : tutorButton(open?.id)) ?? triggerRef.current;
+        const back = () => tutorButton(openerIdRef.current) ?? tutorButton(open?.id);
+        triggerRef.current = (gone ? inPlace() : back()) ?? triggerRef.current;
         setOpenId(null);
     };
 

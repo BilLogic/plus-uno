@@ -16,15 +16,17 @@ import { announce } from '@ui-sdk/core';
  * @param {object} options
  * @param {{ id: string } | null} options.open The record the Panel shows, as its list has it now.
  * @param {number} options.index Its place in the list.
- * @param {(record: object) => boolean} options.isGone Whether a record that is no longer `open` was taken from outside, and its Panel not closed since.
+ * @param {(record: object) => boolean | null} options.isGone Whether a record that is no longer `open` was taken from outside, and its Panel not closed since. `null` while that is not known yet, such as while the list is fetched again: the record is remembered, and what shows stays.
  * @param {(record: object) => string} options.words What to say about it, or '' when something else says it.
  * @returns {{ record: object, index: number } | null} The record that went, and the place it had.
  */
 export function useGoneWhileOpen({ open, index, isGone, words }) {
     const [last, setLast] = useState({ record: open, index });
-    const gone = !open && last.record && isGone(last.record) ? last : null;
-    const next = gone ?? { record: open, index };
-    if (next.record !== last.record || next.index !== last.index) setLast(next);
+    const verdict = !open && last.record ? isGone(last.record) : false;
+    const isUnknown = verdict === null;
+    const gone = verdict || (isUnknown && last.isGone) ? last : null;
+    const next = gone || isUnknown ? { ...last, isGone: Boolean(gone) } : { record: open, index, isGone: false };
+    if (next.record !== last.record || next.index !== last.index || next.isGone !== Boolean(last.isGone)) setLast(next);
 
     const goneId = gone?.record.id;
     const say = useRef(words);

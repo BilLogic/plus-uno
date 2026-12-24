@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
@@ -498,8 +498,10 @@ UnexcusedModal.propTypes = {
  *
  * A request that leaves `callOffs` from outside, because another supervisor
  * decided it or the tutor withdrew it, is never decided here. If it was open,
- * the Panel says so and leads back to the queue; if the Unexcused question was
- * open, the question drops it and says so, and only the rest are recorded.
+ * the Panel says so and leads back to the queue, and stays until the
+ * supervisor closes it; if the Unexcused question was open, the question drops
+ * it and says so, and only the rest are recorded. A decision still counting
+ * down on its Flag is dropped with the Flag, and another Flag says why.
  *
  * While the Modal is open everything behind it is out of reach, the Flags and
  * the Panel included, and a decision whose Flag's time ends under it is held:
@@ -697,6 +699,8 @@ const ApprovalsTable = ({
         const neighbor = rest[at] ?? rest[at - 1] ?? null;
         changeDecided((next) => requests.forEach((r) => { next[r.id] = outcome; }));
         setSelectedIds((prev) => prev.filter((id) => !ids.has(id)));
+        // A Panel saying its request is gone stays until it is closed, with its way back as it was.
+        if (gone) return;
         if (advance && shown[at + 1]) {
             const next = shown[at + 1];
             setSelectedId(next.id);
@@ -721,6 +725,25 @@ const ApprovalsTable = ({
         onUndo: putBack,
         isHeld: covered,
     });
+
+    // A decision still waiting on its Flag never overrules someone who got there first: once its request
+    // has left `callOffs`, it is neither sent nor undone, and a Flag says why. A sent one is left as it is.
+    // Before paint, so no timer or way out of the page can send it first.
+    useLayoutEffect(() => {
+        const ids = new Set(callOffs.map((c) => c.id));
+        const dropped = pending.drop(({ request }) => !ids.has(request.id)).map(({ request }) => request);
+        if (dropped.length === 0) return;
+        const next = { ...decidedRef.current };
+        dropped.forEach((r) => { delete next[r.id]; });
+        decidedRef.current = next;
+        setDecided(next);
+        // Call-offs share one Flag. There are words for one weekly change at a time, so each has its own.
+        const callOffsGone = dropped.filter((r) => r.type !== 'weekly');
+        [callOffsGone, ...dropped.filter((r) => r.type === 'weekly').map((r) => [r])]
+            .filter((group) => group.length > 0)
+            .forEach((group) => pending.note(goneWords(group)));
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only a request that came or went is news
+    }, [callOffIds]);
 
     /** Decides requests with a Flag and Undo for each; `advance` as in `leaveQueue`. */
     const decide = (requests, outcome, options) => {
@@ -795,7 +818,10 @@ const ApprovalsTable = ({
         onSeeAutomated?.();
     };
 
-    const flags = pending.waiting.map(({ id, isSent, decision: { request, outcome } }) => {
+    const flags = pending.waiting.map(({ id, isSent, decision, news }) => {
+        // Normal, not warning: a warning Flag folds its line away behind Expand, and the line is the news.
+        if (news) return { id, icon: <Icon name="calendar-xmark" />, title: news.title, children: news.why, onDismiss: pending.commit };
+        const { request, outcome } = decision;
         const leadMade = Boolean(leadsMade[request.id]);
         const text = decisionFlag(request, outcome, leadMade);
         const what = request.type === 'weekly' ? 'weekly change' : 'call-off';
