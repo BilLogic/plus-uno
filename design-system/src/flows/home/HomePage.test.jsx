@@ -201,7 +201,7 @@ describe('HomePageBody', () => {
             expect(alvarezBtn).toHaveAttribute('aria-pressed', 'true');
             expect(screen.getByRole('button', { name: 'Whitaker', pressed: false })).toBeInTheDocument();
 
-            expect(onSelect).toHaveBeenCalledWith('alvarez', expect.objectContaining({ id: 'alvarez', teacher: 'Alvarez' }));
+            expect(onSelect).toHaveBeenCalledWith('lincoln-middle-alvarez-nov-19', expect.objectContaining({ id: 'lincoln-middle-alvarez-nov-19', teacher: 'Alvarez' }));
 
             // Card details now follow Alvarez
             expect(screen.getByText('Lincoln Middle, Alvarez')).toBeInTheDocument();
@@ -214,14 +214,14 @@ describe('HomePageBody', () => {
             render(<TodayCard now={DEFAULT_NOW} session={HOME_SESSION_TWO_SESSIONS} onSelectSession={onSelect} />);
 
             expect(await agent.act({ steps: [{ ref: 'Alvarez', action: 'setPressed', args: [true] }] })).toMatchObject({ ok: true });
-            expect(onSelect).toHaveBeenCalledExactlyOnceWith('alvarez', expect.objectContaining({ id: 'alvarez' }));
+            expect(onSelect).toHaveBeenCalledExactlyOnceWith('lincoln-middle-alvarez-nov-19', expect.objectContaining({ id: 'lincoln-middle-alvarez-nov-19' }));
             expect(screen.getByRole('button', { name: 'Alvarez', pressed: true })).toBeInTheDocument();
             expect(screen.getByText('Lincoln Middle, Alvarez')).toBeInTheDocument();
         });
 
         it('respects controlled selectedSessionId prop', async () => {
             const ControlledWrapper = () => {
-                const [selectedId, setSelectedId] = useState('whitaker');
+                const [selectedId, setSelectedId] = useState('lincoln-middle-whitaker-nov-19');
                 return (
                     <TodayCard
                         now={DEFAULT_NOW}
@@ -238,6 +238,121 @@ describe('HomePageBody', () => {
             expect(screen.getByText('Lincoln Middle, Ms. Whitaker')).toBeInTheDocument();
             await user.click(screen.getByRole('button', { name: 'Alvarez' }));
             expect(screen.getByText('Lincoln Middle, Alvarez')).toBeInTheDocument();
+        });
+
+        it('every action names the session the card shows', async () => {
+            const user = userEvent.setup();
+            const onOpenSession = vi.fn();
+            const onJoinZoom = vi.fn();
+            const onBackToSession = vi.fn();
+            const card = (now) => (
+                <TodayCard
+                    now={now}
+                    session={HOME_SESSION_TWO_SESSIONS}
+                    onOpenSession={onOpenSession}
+                    onJoinZoom={onJoinZoom}
+                    onBackToSession={onBackToSession}
+                />
+            );
+            const press = (name) => user.click(screen.getByRole('button', { name }));
+            const alvarez = expect.objectContaining({ id: 'lincoln-middle-alvarez-nov-19', school: 'Lincoln Middle', time: '1:40–2:40 PM' });
+            const whitaker = expect.objectContaining({ id: 'lincoln-middle-whitaker-nov-19', school: 'Lincoln Middle', time: '3:30–4:30 PM' });
+
+            const { rerender } = render(card('2026-11-19T13:30:00'));
+            await press('Alvarez');
+            await press('Open session');
+            await press('Join Zoom');
+            expect(onOpenSession).toHaveBeenLastCalledWith(alvarez);
+            expect(onJoinZoom).toHaveBeenLastCalledWith(alvarez);
+
+            rerender(card('2026-11-19T14:00:00'));
+            await press('Back to the session');
+            await press('Join Zoom');
+            expect(onBackToSession).toHaveBeenLastCalledWith(alvarez);
+            expect(onJoinZoom).toHaveBeenLastCalledWith(alvarez);
+
+            await press('Whitaker');
+            await press('Open session');
+            expect(onOpenSession).toHaveBeenLastCalledWith(whitaker);
+        });
+
+        it.each([
+            ['2026-11-19T13:30:00', 'Next session', 'in 10 min'],
+            ['2026-11-19T13:40:00', 'Live now', 'Starting now'],
+            ['2026-11-19T14:00:00', 'Live now', '40 min left'],
+            ['2026-11-19T14:36:00', 'Ending soon', '4 min left'],
+            ['2026-11-19T14:40:00', 'Today', 'Session ended'],
+            ['2026-11-19T14:55:00', 'Today', 'Session ended'],
+            ['2026-11-19T16:45:00', 'Session ended', 'Done for today'],
+        ])('at %s the picked 1:40 session reads: %s, %s', async (now, label, countdown) => {
+            const user = userEvent.setup();
+            render(<TodayCard now={now} session={HOME_SESSION_TWO_SESSIONS} />);
+            await user.click(screen.getByRole('button', { name: 'Alvarez' }));
+            expect(screen.getByRole('heading', { level: 2, name: label })).toBeInTheDocument();
+            expect(screen.getByTestId('countdown')).toHaveTextContent(countdown);
+        });
+
+        // What the card says of the session it opens on, before, during and after each.
+        const cardAt = (time, sessions = HOME_SESSION_TWO_SESSIONS.sessions) => (
+            <TodayCard now={`2026-11-19T${time}:00`} session={{ ...HOME_SESSION_TWO_SESSIONS, sessions }} />
+        );
+        const says = () => [
+            screen.getByRole('button', { pressed: true }).textContent,
+            within(screen.getByTestId('next-session-card')).getByRole('heading', { level: 2 }).textContent,
+            screen.getByTestId('countdown').textContent,
+        ].join(' · ');
+        const [alvarez, whitaker] = HOME_SESSION_TWO_SESSIONS.sessions;
+
+        it.each([
+            ['13:20', 'Alvarez · Next session · in 20 min'],
+            ['14:00', 'Alvarez · Live now · 40 min left'],
+            ['14:39', 'Alvarez · Ending soon · 1 min left'],
+            ['14:40', 'Whitaker · Next session · in 50 min'],
+            ['14:55', 'Whitaker · Next session · in 35 min'],
+            ['16:00', 'Whitaker · Live now · 30 min left'],
+            ['16:30', 'Whitaker · Session ended · Done for today'],
+        ])('opens on the session to act on at %s: %s', (time, said) => {
+            render(cardAt(time));
+            expect(says()).toBe(said);
+            expect(screen.getByRole('button', { name: 'Alvarez' })).toBeInTheDocument();
+        });
+
+        it('stays with the session under way until it ends when the next overlaps or touches it', () => {
+            const overlapping = [alvarez, { ...whitaker, startTime: '14:20', endTime: '15:20' }];
+            const { rerender } = render(cardAt('14:30', overlapping));
+            expect(says()).toBe('Alvarez · Live now · 10 min left');
+            rerender(cardAt('14:40', overlapping));
+            expect(says()).toBe('Whitaker · Live now · 40 min left');
+
+            const touching = [alvarez, { ...whitaker, startTime: '14:40', endTime: '15:40' }];
+            rerender(cardAt('14:39', touching));
+            expect(says()).toBe('Alvarez · Ending soon · 1 min left');
+            rerender(cardAt('14:40', touching));
+            expect(says()).toBe('Whitaker · Live now · Starting now');
+        });
+
+        it('moves on when the host moves the time, and leaves focus where it is', () => {
+            const { rerender } = render(cardAt('14:39'));
+            expect(says()).toBe('Alvarez · Ending soon · 1 min left');
+            screen.getByRole('button', { name: 'Alvarez' }).focus();
+            rerender(cardAt('14:40'));
+            expect(says()).toBe('Whitaker · Next session · in 50 min');
+            expect(screen.getByRole('button', { name: 'Alvarez' })).toHaveFocus();
+        });
+
+        it('keeps the tutor\'s pick, and moves on from one that was still to end', async () => {
+            const user = userEvent.setup();
+            const { rerender } = render(cardAt('14:00'));
+            await user.click(screen.getByRole('button', { name: 'Whitaker' }));
+            rerender(cardAt('14:10'));
+            expect(says()).toBe('Whitaker · Next session · in 80 min');
+            await user.click(screen.getByRole('button', { name: 'Alvarez' }));
+            rerender(cardAt('14:55'));
+            expect(says()).toBe('Whitaker · Next session · in 35 min');
+
+            await user.click(screen.getByRole('button', { name: 'Alvarez' }));
+            rerender(cardAt('15:00'));
+            expect(says()).toBe('Alvarez · Today · Session ended');
         });
     });
 
@@ -737,18 +852,50 @@ describe('HomePageBody', () => {
             expect(screen.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
         });
 
-        it('Try again reloads session card in-memory and moves focus to primary action', async () => {
+        it('Try again keeps the message until the host has loaded, through a second failure', async () => {
             const user = userEvent.setup();
             const onRetry = vi.fn();
-            render(
-                <HomePageBody
-                    now={DEFAULT_NOW}
-                    session={HOME_SESSION_DEFAULT}
-                    account={TUTOR}
-                    sessionsStatus="error"
-                    onRetry={onRetry}
-                />
+            const home = (sessionsStatus) => (
+                <HomePageBody now={DEFAULT_NOW} session={HOME_SESSION_DEFAULT} account={TUTOR} sessionsStatus={sessionsStatus} onRetry={onRetry} />
             );
+            const { rerender } = render(home('error'));
+            const card = () => within(screen.getByTestId('next-session-card'));
+            const expectFailed = () => {
+                expect(card().getByText("Sessions didn't load.")).toBeInTheDocument();
+                expect(card().queryByRole('button', { name: 'Open session' })).toBeNull();
+            };
+
+            await user.click(card().getByRole('button', { name: 'Try again' }));
+            expect(onRetry).toHaveBeenCalledExactlyOnceWith('sessions');
+            expectFailed();
+
+            rerender(home('loading'));
+            expect(card().queryByRole('button')).toBeNull();
+            expect(screen.getByText('Loading Home…')).toBeInTheDocument();
+
+            rerender(home('error'));
+            expectFailed();
+
+            rerender(home('ready'));
+            expect(card().getByRole('button', { name: 'Open session' })).toBeInTheDocument();
+        });
+
+        it('Try again loads the session card and moves focus to primary action', async () => {
+            const user = userEvent.setup();
+            const onRetry = vi.fn();
+            const Host = () => {
+                const [sessionsStatus, setSessionsStatus] = useState('error');
+                return (
+                    <HomePageBody
+                        now={DEFAULT_NOW}
+                        session={HOME_SESSION_DEFAULT}
+                        account={TUTOR}
+                        sessionsStatus={sessionsStatus}
+                        onRetry={(part) => { onRetry(part); setSessionsStatus('ready'); }}
+                    />
+                );
+            };
+            render(<Host />);
 
             const sessionCard = screen.getByTestId('next-session-card');
             expect(within(sessionCard).getByRole('alert')).toBeInTheDocument();

@@ -88,6 +88,9 @@ const CHART_SURFACES = ['elevation.surface', 'elevation.surface.raised', 'elevat
 export const sequentialRamp = (hue) =>
   [`color.background.accent.${hue}.subtler`, ...['bold', 'bolder', 'boldest'].map((e) => `color.chart.${hue}.${e}`)];
 
+/** The same ramp for bars, whose low end is the subtle accent fill: a bar stands alone, where a cell ground fades. */
+export const barRamp = (hue) => [`color.background.accent.${hue}.subtle`, ...sequentialRamp(hue).slice(1)];
+
 /** One arm of a diverging ramp, from the neutral midpoint out: the gray subtler fill, then the hue's chart emphases. */
 export const divergingArm = (hue) =>
   ['color.background.accent.gray.subtler', ...['bold', 'bolder', 'boldest'].map((e) => `color.chart.${hue}.${e}`)];
@@ -280,6 +283,11 @@ export function colorChecks({ rows, palette }) {
       for (let i = 0; i + 1 < ramp.length; i++) {
         if (!(away(ramp[i + 1]) > away(ramp[i]))) chartRamps.push(`${ramp[i + 1]} is not past ${ramp[i]}, ${m}`);
       }
+      // The palest bar stands clear of the cell ground, and never past the next bar. Dark increased contrast
+      // darkens the subtle fill to the cell ground or below, so there only the second half holds.
+      const [palest, next] = barRamp(h);
+      if (m !== 'dark_ic' && !(away(palest) > away(ramp[0]))) chartRamps.push(`palest bar ${palest} is not past ${ramp[0]}, ${m}`);
+      if (away(palest) > away(next)) chartRamps.push(`palest bar ${palest} is past ${next}, ${m}`);
       const [mid, first] = divergingArm(h);
       if (!(away(first) > away(mid))) chartRamps.push(`diverging midpoint ${mid} is not nearer the surface than ${first}, ${m}`);
     }

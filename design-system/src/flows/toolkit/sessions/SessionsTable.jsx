@@ -219,7 +219,7 @@ const openRow = (row, handlers, from) => {
 /** The words a Mine row is found by: what it shows, its tag (or its call-off's) included. */
 const mineSearchText = (row, callOff) => [
     row.date, formatRowTime(row), row.school, row.period, row.students,
-    row.canceled ? 'Canceled by the school' : '', (callOff ?? row.tag)?.text,
+    row.canceled ? 'Canceled by the school' : (callOff ?? row.tag)?.text,
 ].join(' ');
 
 /**
@@ -239,12 +239,13 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
     const calledOff = callOffTag(row, callOff, supervisor);
     let status;
     let statusKey;
-    if (calledOff) {
-        status = <TipTag id={`${row.id}-call-off`} tip={calledOff.tip} appearance={calledOff.appearance}>{calledOff.text}</TipTag>;
-        statusKey = calledOff.text;
-    } else if (canceled) {
+    if (canceled) {
+        // First, over a call-off too: the school's own cancellation needs none.
         status = <TipTag id={`${row.id}-canceled`} tip={row.canceled} appearance="warning">Canceled by the school</TipTag>;
         statusKey = 'Canceled by the school';
+    } else if (calledOff) {
+        status = <TipTag id={`${row.id}-call-off`} tip={calledOff.tip} appearance={calledOff.appearance}>{calledOff.text}</TipTag>;
+        statusKey = calledOff.text;
     } else if (row.tag) {
         // A tag with something more to say takes focus for its tip; a fill-in's Fill-in tag says it all.
         status = row.tag.tip
@@ -499,7 +500,10 @@ const NO_EARLIER = { label: '', rows: [] };
  * tutor's week, one action per row) and the Schedule below it, Mine or All
  * sessions as a list or a week Calendar. Mine shows a range, searched, with
  * earlier sessions under an Earlier band row. The Calendar shows one week,
- * Monday to Friday, with Today, Previous week and Next week.
+ * Monday to Friday, with Today, Previous week and Next week. A called-off
+ * session shows the same status in both, and its block goes quiet with its
+ * time struck out; a narrow column shows only the last word of a decision, or
+ * Pending.
  */
 const SessionsTable = ({
     open = [],
@@ -670,7 +674,8 @@ const SessionsTable = ({
             >
                 {isCalendar ? (
                     <SessionsWeekGrid
-                        schedule={scheduleOf({ mine, earlier, all, today })}
+                        schedule={scheduleOf({ mine, earlier, all, today, callOffs })}
+                        supervisor={supervisor}
                         monday={week}
                         view={view}
                         today={today}
@@ -792,7 +797,7 @@ SessionsTable.propTypes = {
     onOpenReflection: PropTypes.func,
     /**
      * The call-offs on the tutor's sessions, by session id: each `{ mode, reason, sentAt, decision? }`, where `decision`
-     * is the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. A row's status shows its call-off.
+     * is the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. A row's status shows its call-off, and so does its block in the Calendar.
      */
     callOffs: PropTypes.objectOf(callOffShape),
     /** The supervisor's name, as a call-off's status and tip write it. */

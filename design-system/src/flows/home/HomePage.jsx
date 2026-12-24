@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -268,26 +268,12 @@ export const HomePageBody = ({
     const greeting = deriveGreeting(resolved.now, resolved.account?.name);
     const dateLine = deriveDateLine(resolved.now);
 
-    const [retried, setRetried] = useState(false);
-    const prevSessionsStatusRef = useRef(sessionsStatus);
-
-    useEffect(() => {
-        if (prevSessionsStatusRef.current !== sessionsStatus) {
-            setRetried(false);
-            prevSessionsStatusRef.current = sessionsStatus;
-        }
-    }, [sessionsStatus]);
-
-    const activeSessionsStatus = retried
-        ? 'ready'
-        : (sessionsStatus !== undefined ? sessionsStatus : status);
+    // Only the host knows when the sessions have loaded, so Try again asks and the card keeps its message until then.
+    const activeSessionsStatus = sessionsStatus !== undefined ? sessionsStatus : status;
 
     const isPageLoading = status === 'loading' || activeSessionsStatus === 'loading';
 
-    const handleRetry = () => {
-        setRetried(true);
-        onRetry?.('sessions');
-    };
+    const handleRetry = () => onRetry?.('sessions');
 
     const [dismissedNotices, setDismissedNotices] = useState(() => new Set());
     const noticeKey = notice ? (typeof notice === 'string' ? notice : notice.id) : null;
@@ -726,7 +712,7 @@ HomePageBody.propTypes = {
     status: PropTypes.oneOf(['ready', 'loading']),
     /** Status of the sessions card: 'ready', 'loading', or 'error'. */
     sessionsStatus: PropTypes.oneOf(['ready', 'loading', 'error']),
-    /** Handler called when a card retries. */
+    /** Called with `sessions` on Try again. The host loads them and moves `sessionsStatus`; the card keeps its message until then, and after another failure. */
     onRetry: PropTypes.func,
     /** Whether reflection items in To do are owed (promotes first action to primary). */
     isReflectionsOwed: PropTypes.bool,
@@ -748,7 +734,7 @@ HomePageBody.propTypes = {
     selectedSession: PropTypes.object,
     /** Controlled selected session ID on multi-session days. */
     selectedSessionId: PropTypes.string,
-    /** Handlers for Today card actions. */
+    /** Today card actions, each called with the session the card shows. */
     onOpenSession: PropTypes.func,
     onJoinZoom: PropTypes.func,
     onBackToSession: PropTypes.func,

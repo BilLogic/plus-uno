@@ -5,7 +5,7 @@ import { Sidebar, AreaStage, DrillStack, Frame, PanelOverlay, useDrillStack } fr
 
 import { LOGIN_USER } from '../login/fixtures.js';
 import LoginFlow from '../login/LoginFlow.jsx';
-import { reflectionSessionOf, sessionViewOf, SESSIONS_PAGE } from '../toolkit/fixtures.js';
+import { reflectionSessionOf, sessionViewOf, SESSIONS_PAGE, todaysSessionsWith } from '../toolkit/fixtures.js';
 import { BANNER, ReflectionsPageBody, REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 import {
     owedReflectionsLabel, owedReflectionsOf, RANGES, SessionsPageBody, todaysSessionTabs, useSessionsSession, VIEWS,
@@ -26,7 +26,8 @@ import useLessonSession from '../training/lessons/useLessonSession.js';
 
 import { HomePageBody } from '../home/HomePage.jsx';
 import { SupervisorHomePageBody } from '../home/SupervisorHomePage.jsx';
-import { DEFAULT_NOW, HOME_SESSION_DEFAULT, INBOX_ITEMS_SUPERVISOR, INBOX_ITEMS_TUTOR, SUPERVISOR_ACCOUNT, SUPERVISOR_DEFAULT_NOW, TUTOR } from '../home/fixtures.js';
+import { DEFAULT_NOW, INBOX_ITEMS_SUPERVISOR, INBOX_ITEMS_TUTOR, SUPERVISOR_ACCOUNT, SUPERVISOR_DEFAULT_NOW, TUTOR } from '../home/fixtures.js';
+import { homeSessionOf } from '../home/homeSession.js';
 import InboxPanel from '../home/InboxPanel.jsx';
 import useInbox from '../home/useInbox.js';
 import CertificateModal from '../home/CertificateModal.jsx';
@@ -59,8 +60,12 @@ export const FLOW_PATTERNS = ['Navigation'];
  * row with Close and Close all, and the Reflections row counts the
  * reflections the Sessions Earlier group owes.
  *
+ * Home reads the same session: its Today card and Next 5 days follow what
+ * was taken, signed up for, called off, undone or withdrawn in Sessions.
+ *
  * Open session on Sessions (its button or the school's name), Home's Today
- * card and a tutor's session tab all open the session view in Sessions;
+ * card and a tutor's session tab all open the session view in Sessions, each
+ * on the session it names;
  * Back and Save and exit return to Sessions. What the tutor did in each
  * session is kept here until Log out.
  */
@@ -76,8 +81,8 @@ const AppFlow = ({
     onDone,
     onSignOut,
     account,
-    now = DEFAULT_NOW,
-    homeSession = HOME_SESSION_DEFAULT,
+    now: givenNow,
+    homeSession,
     homeTodoItems,
     onOpenSession,
     onJoinZoom,
@@ -118,6 +123,8 @@ const AppFlow = ({
     onAction,
 }) => {
     const [currentRole, setCurrentRole] = useState(role);
+    // A state drawn on another day has its own "now", as on Sessions.
+    const now = givenNow ?? SESSIONS_PAGE[sessionsState].now ?? DEFAULT_NOW;
 
     const defaultInitialArea = 'home';
     const [signedIn, setSignedIn] = useState(initialSignedIn);
@@ -165,6 +172,10 @@ const AppFlow = ({
     const lessonsDrillController = useDrillStack({ key: 'lessons' });
     const sessionsDrillController = useDrillStack({ key: 'sessions' });
     const sessionsSession = useSessionsSession(SESSIONS_PAGE[sessionsState]);
+    // Home's day is read from Sessions on every render, never kept beside it.
+    const homeDay = homeSession ?? homeSessionOf(sessionsSession, now);
+    const todaysIds = (homeDay.sessions ?? []).map((s) => s.id).join(' ');
+    const todaysSessions = useMemo(() => todaysSessionsWith(todaysIds.split(' ').map((id) => ({ id }))), [todaysIds]);
     const sessionView = useSessionView();
     // Set when a session view opened with no row to return to: climbing out puts focus on the Sessions title.
     const [focusSessionsTitle, setFocusSessionsTitle] = useState(false);
@@ -423,6 +434,12 @@ const AppFlow = ({
             { key: 'session', session: sessionViewOf(entry), hasOrigin: Boolean(row) },
             row ? { fromElement: actionCell?.closest('tr') ?? actionCell, originId: row.id } : {}
         );
+    };
+
+    // The session Home shows, by its id: its row in Sessions when it has one.
+    const openHomeSession = (shown) => {
+        const row = Object.values(sessionsSession.mine).flat().flatMap((week) => week.rows).find((r) => r.id === shown.id);
+        openSessionView(row ?? shown);
     };
 
     // Every way out of the session view lands on Sessions; one opened with no row to return to puts focus on its title.
@@ -687,16 +704,19 @@ const AppFlow = ({
                                             return (
                                                 <HomePageBody
                                                     now={now}
-                                                    session={homeSession}
+                                                    session={homeDay}
                                                     account={currentAccount}
                                                     todoItems={homeTodoItems}
                                                     onClaimCertificate={certificateModal.claim}
-                                                    onOpenSession={() => {
-                                                        openSessionView(homeSession);
-                                                        onOpenSession?.(homeSession);
+                                                    onOpenSession={(shown) => {
+                                                        openHomeSession(shown);
+                                                        onOpenSession?.(shown);
                                                     }}
                                                     onJoinZoom={onJoinZoom}
-                                                    onBackToSession={onBackToSession}
+                                                    onBackToSession={(shown) => {
+                                                        openHomeSession(shown);
+                                                        onBackToSession?.(shown);
+                                                    }}
                                                     onWriteReflection={(item) => {
                                                         const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(item.id))}"]`);
                                                         controller.drill(
@@ -732,6 +752,7 @@ const AppFlow = ({
                                                     <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
                                                         <SessionFlowBody
                                                             session={entry.session}
+                                                            sessions={todaysSessions}
                                                             view={sessionView}
                                                             onLeave={() => climbOutOfSessionView(entry)}
                                                             onLearnMore={(tip) => {
@@ -920,13 +941,13 @@ AppFlow.propTypes = {
     initialSignedIn: PropTypes.bool,
     /** Initial area when signed in. */
     initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors']),
-    /** Fixed reference now (Date object or ISO string). */
+    /** Home's fixed "now" (Date object or ISO string). Defaults to the day the Sessions state is drawn on. */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
-    /** Session fixture object for Home. */
+    /** A day drawn for Home by hand, in place of the one read from Sessions; Home then no longer follows Sessions. */
     homeSession: PropTypes.object,
     /** To do items for the tutor's Home, such as the finished Certified Tutor row whose Claim certificate opens the certificate. */
     homeTodoItems: PropTypes.array,
-    /** Handlers for Today card actions. */
+    /** Today card actions, each called with the session the card shows. */
     onOpenSession: PropTypes.func,
     onJoinZoom: PropTypes.func,
     onBackToSession: PropTypes.func,
