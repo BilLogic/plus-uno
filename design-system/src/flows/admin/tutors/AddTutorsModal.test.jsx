@@ -492,7 +492,7 @@ describe('AddTutorsModal', () => {
                 expect(screen.queryByText(/21 tutors ready to import/)).toBeNull();
                 expect(screen.queryByText(/New tutors go to the supervisor/)).toBeNull();
 
-                // Heading size="sm"
+                // Heading
                 expect(screen.getByRole('heading', { level: 2, name: '3 of 24 tutors need a fix' })).toBeInTheDocument();
 
                 // Accordion items, one per row that still needs a fix, all closed at first
