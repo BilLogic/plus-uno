@@ -31,7 +31,7 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
    - **State:** `FeedbackToRate`
    - **Parts:** none
 
-5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on.
+5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on. A double press on Next moves one section.
    - **Screen:** Training/Lessons/Detail
    - **State:** `RatingSubmitted`
    - **Parts:** none

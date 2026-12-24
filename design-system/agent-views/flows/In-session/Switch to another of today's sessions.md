@@ -16,7 +16,7 @@ As a tutor, I want to switch sessions from the session switcher in the Sidebar s
    - **State:** `SessionSwitcherTutor`
    - **Parts:** Student table
 
-2. Select another session to open it where you left it (such as Get ready).
+2. Select another session to open it where you left it (such as Get ready). A double press never picks the stage under the menu.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `GetReady`
    - **Parts:** Checklist row
