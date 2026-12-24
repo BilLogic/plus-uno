@@ -81,8 +81,8 @@ describe('Training › OnboardingPage', () => {
             fireEvent.click(within(card).getByRole('button', { name: 'Start' }));
             expect(onStartLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'using-motivational-strategies' }));
             const table = screen.getByRole('table', { name: 'Lessons' });
-            expect(within(rowOf(table, 'Using Motivational Strategies')).queryByRole('button', { name: 'Start' })).toBeNull();
-            expect(within(rowOf(table, 'Generating Trust')).getByRole('button', { name: 'Start' })).toBeInTheDocument();
+            expect(within(rowOf(table, 'Using Motivational Strategies')).queryByRole('button', { name: /^Start/ })).toBeNull();
+            expect(within(rowOf(table, 'Generating Trust')).getByRole('button', { name: 'Start: Generating Trust' })).toBeInTheDocument();
         });
 
         it('gives way to the certificate once all 15 steps are done', () => {
@@ -127,8 +127,18 @@ describe('Training › OnboardingPage', () => {
             expect(within(rowOf(table, 'Getting to Know Students')).getByText('Done')).toBeInTheDocument();
             const next = rowOf(table, 'Using Motivational Strategies');
             expect(within(next).getByText('Not started')).toBeInTheDocument();
-            fireEvent.click(within(next).getByRole('button', { name: 'Start' }));
+            fireEvent.click(within(next).getByRole('button', { name: 'Start: Using Motivational Strategies' }));
             expect(onStartLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'using-motivational-strategies' }));
+        });
+
+        it('names each Start button for its lesson row so none share a name', () => {
+            render(<OnboardingPage />);
+            const startButtons = screen.getAllByRole('button', { name: /^Start/ });
+            expect(startButtons.length).toBeGreaterThan(1);
+            const names = startButtons.map((btn) => btn.getAttribute('aria-label') || btn.textContent);
+            const unique = new Set(names);
+            expect(unique.size).toBe(startButtons.length);
+            expect(screen.getByRole('button', { name: 'Start: Using Motivational Strategies' })).toBeInTheDocument();
         });
 
         it('shows a cover on every module and lesson row', () => {
@@ -252,7 +262,7 @@ describe('Training › OnboardingFlow', () => {
         fireEvent.click(within(card).getByRole('button', { name: 'Start' }));
         expect(onStartLesson).toHaveBeenLastCalledWith('using-motivational-strategies');
         const table = screen.getByRole('table', { name: 'Lessons' });
-        fireEvent.click(within(rowOf(table, 'Generating Trust')).getByRole('button', { name: 'Start' }));
+        fireEvent.click(within(rowOf(table, 'Generating Trust')).getByRole('button', { name: 'Start: Generating Trust' }));
         expect(onStartLesson).toHaveBeenLastCalledWith('generating-trust');
     });
 });

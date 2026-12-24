@@ -10143,6 +10143,8 @@
     background-color: var(--ds-surface);
   }
   .plus-ai-chat {
+    --_ai-chat-behind-box: var(--stack-2xl);
+    --_ai-chat-to-end-gap: var(--stack-xl);
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
@@ -10155,7 +10157,10 @@
     max-width: var(--content-max-width-reading);
     margin-inline: auto;
   }
-  .plus-ai-chat__body {
+  .plus-ai-chat .plus-ai-chat__body {
+    margin-block-end: calc(-1 * var(--_ai-chat-behind-box));
+    padding: 0;
+    overflow: hidden;
     display: flex;
     flex: 1 1 auto;
     min-height: 0;
@@ -10172,8 +10177,31 @@
     min-height: 0;
     overflow-y: auto;
     box-sizing: border-box;
+    scroll-padding-block: var(--panel-pad) calc(var(--_ai-chat-behind-box) + var(--_ai-chat-to-end-gap) * 2 + var(--control-md));
+  }
+  .plus-ai-chat__to-end.plus-btn {
+    position: absolute;
+    z-index: 1;
+    inset-block-end: calc(var(--_ai-chat-behind-box) + var(--_ai-chat-to-end-gap));
+    inset-inline: 0;
+    margin-inline: auto;
+    background-color: var(--ds-surface-overlay);
+    box-shadow: var(--ds-shadow-overlay);
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), opacity var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), visibility var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  .plus-ai-chat__to-end.plus-btn:hover, .plus-ai-chat__to-end.plus-btn[data-hovered] {
+    background-color: var(--ds-surface-overlay-hovered);
+  }
+  .plus-ai-chat__to-end.plus-btn:active, .plus-ai-chat__to-end.plus-btn[data-pressed]:where(:not([aria-pressed])) {
+    background-color: var(--ds-surface-overlay-pressed);
+  }
+  .plus-ai-chat__to-end.plus-btn:not([data-visible]) {
+    opacity: 0;
+    visibility: hidden;
   }
   .plus-ai-chat__list {
+    padding: var(--panel-pad);
+    padding-block-end: calc(var(--_ai-chat-behind-box) + var(--panel-pad));
     display: flex;
     flex-direction: column;
     gap: var(--stack-md);
@@ -10209,14 +10237,36 @@
     border-radius: var(--radius-md);
     background-color: var(--ds-surface-sunken);
   }
-  .plus-ai-chat__page-notice {
+  .plus-ai-chat__message--user:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
+  .plus-ai-chat__failed {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--stack-sm);
+  }
+  .plus-ai-chat__page-notice,
+  .plus-ai-chat__failed > .plus-btn {
     margin-inline-start: calc(var(--icon-md) + var(--inline-md));
   }
   .plus-ai-chat .plus-ai-chat__footer {
+    position: relative;
+    z-index: 1;
+    padding-block-start: 0;
+    border-block-start: 0;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: var(--stack-sm);
+  }
+  .plus-ai-chat .plus-ai-chat__footer > * {
+    pointer-events: auto;
+  }
+  .plus-ai-chat .plus-ai-chat__footer .plus-prompt-input__field.plus-field {
+    box-shadow: var(--ds-shadow-overlay);
   }
   .plus-ai-chat__compose {
     display: flex;
@@ -17588,7 +17638,7 @@
     flex-shrink: 0;
     transition: opacity var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
-  .plus-notification-item--actionable:hover .plus-notification-item__dot, .plus-notification-item--actionable[data-hovered] .plus-notification-item__dot, .plus-notification-item--actionable:focus-within .plus-notification-item__dot {
+  .plus-notification-item--actionable:hover:not([data-touched]) .plus-notification-item__dot, .plus-notification-item--actionable[data-hovered] .plus-notification-item__dot, .plus-notification-item--actionable:focus-within:not([data-touched]) .plus-notification-item__dot, .plus-notification-item--actionable:has(:focus-visible) .plus-notification-item__dot, .plus-notification-item--actionable[data-touched=shown] .plus-notification-item__dot {
     opacity: 0;
   }
   .plus-notification-item__actions {
@@ -17602,7 +17652,7 @@
     pointer-events: none;
     transition: opacity var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
-  .plus-notification-item--actionable:hover .plus-notification-item__actions, .plus-notification-item--actionable[data-hovered] .plus-notification-item__actions, .plus-notification-item--actionable:focus-within .plus-notification-item__actions {
+  .plus-notification-item--actionable:hover:not([data-touched]) .plus-notification-item__actions, .plus-notification-item--actionable[data-hovered] .plus-notification-item__actions, .plus-notification-item--actionable:focus-within:not([data-touched]) .plus-notification-item__actions, .plus-notification-item--actionable:has(:focus-visible) .plus-notification-item__actions, .plus-notification-item--actionable[data-touched=shown] .plus-notification-item__actions {
     opacity: 1;
     pointer-events: auto;
   }
@@ -19448,16 +19498,17 @@
    * placeholder cannot drift apart.
    */
   /*
-   * Change tag — change over time: a filled tag (arrow + signed value) and an
+   * Change tag — change over time: a filled tag (caret + value) and an
    * optional comparison in subtle text after it.
    *
    * THE BOX. 16 tall from `_label-heights.scss`. The value is body.small 12/16
-   * and the arrow 12.
+   * and the caret 12, which draws it as wide as a digit.
    *
    * THE CHIP IS FILLED, LIKE A STATUS TAG. The tone (neutral, success, danger)
    * is a meaning, so it takes Status tag's fill, text and 1px inside border (an
    * inset shadow, so the height stays exact). The comparison sits outside the
    * fill, on the page's own ground, so subtle text keeps its contrast.
+   * "No data" sits there too, with no box, so it can't be read as no change.
    *
    * MOTION. A new value fades in on the entrance easing while the tag's colors
    * move on the standard one. Both read the motion duration tokens, which drop
@@ -19501,17 +19552,48 @@
     scale: var(--plus-icon-fit, none);
     letter-spacing: 0;
   }
+  .plus-change-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-change-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--icon-sm) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-change-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-change-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
+  }
   .plus-change-tag__visual > i {
+    width: var(--icon-sm);
     font-size: var(--icon-sm);
     line-height: 1;
+  }
+  .plus-change-tag__visual > .fa-caret-up,
+  .plus-change-tag__visual > .fa-caret-down {
+    width: calc(var(--icon-sm) * 2 / 3);
+  }
+  .plus-change-tag__visual > .fa-minus {
+    width: calc(var(--icon-sm) * 7 / 8);
+  }
+  .plus-change-tag__visual .fa-caret-up::before {
+    translate: -50% 0.0208333333em;
+  }
+  .plus-change-tag__visual .fa-caret-down::before {
+    translate: -50% -0.0416666667em;
   }
   .plus-change-tag__value {
     font-variant-numeric: tabular-nums;
   }
-  .plus-change-tag__value--entering {
-    animation: plus-change-tag-value-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
+  /* The value, its dash or "No data", when it has just changed. */
+  .plus-change-tag__entering {
+    animation: plus-change-tag-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
   }
-  @keyframes plus-change-tag-value-in {
+  @keyframes plus-change-tag-in {
     from {
       opacity: 0;
     }
@@ -19519,7 +19601,8 @@
       opacity: 1;
     }
   }
-  .plus-change-tag__comparison {
+  .plus-change-tag__comparison,
+  .plus-change-tag__no-data {
     color: var(--ds-text-subtle);
   }
   /*

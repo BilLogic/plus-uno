@@ -97,6 +97,18 @@ export const SwitchSessionByEnter = pickSession('key');
 
 const dismiss = (how) => story(how, session({ outcomes: ROSTER_OUTCOMES }), async () => {
     const [first] = await page().findAllByRole('button', { name: 'Dismiss' });
+    // The messages slide in after their buttons exist. Scrolling to one mid-slide leaves it 44 px off, so
+    // wait until the button has stayed put, on top, with nothing moving, for half a second.
+    let last = '';
+    let still = 0;
+    await waitFor(() => {
+        const now = String(center(first));
+        const settled = now === last && first.contains(document.elementFromPoint(...center(first)))
+            && document.getAnimations().every((animation) => animation.playState !== 'running');
+        last = now;
+        still = settled ? still + 1 : 0;
+        expect(still, 'the messages have arrived').toBeGreaterThanOrEqual(10);
+    }, { interval: 50, timeout: 8000 });
     await twice(how, first);
     expect(page().getAllByRole('button', { name: 'Dismiss' }), 'the other decision is still there to read').toHaveLength(ROSTER_OUTCOMES.length - 1);
 });

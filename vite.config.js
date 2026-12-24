@@ -223,11 +223,22 @@ export default defineConfig({
               pressKey: async (context, key) => {
                 await context.page.keyboard.press(key);
               },
-              pressAt: async (context, x, y) => {
+              pressAt: async (context, x, y, { button = 'left', held } = {}) => {
                 const at = await pointInFrame(context, x, y);
-                await context.page.mouse.click(at.x, at.y);
+                const { keyboard, mouse } = context.page;
+                if (held) await keyboard.down(held);
+                try {
+                  await mouse.click(at.x, at.y, { button });
+                } finally {
+                  if (held) await keyboard.up(held);
+                }
                 // Off the frame, so the mouse hovers nothing in the next story.
                 await context.page.mouse.move(-1, -1);
+              },
+              // Rests the mouse at a point and leaves it there, for a press that comes while something is hovered.
+              hoverAt: async (context, x, y) => {
+                const at = await pointInFrame(context, x, y);
+                await context.page.mouse.move(at.x, at.y, { steps: 3 });
               },
               dragTo: async (context, x, y, toX, toY) => {
                 const from = await pointInFrame(context, x, y);
@@ -311,14 +322,16 @@ export default defineConfig({
                 }
                 await keyboard.up(key);
               },
-              // A finger's tap, which some layers hear only once it lifts.
-              tapAt: async (context, x, y) => {
+              // A finger's tap, which some layers hear only once it lifts. Touch emulation makes
+              // the page a screen that can't hover while it is on; a device with a mouse as well
+              // (`withMouse`) keeps `(hover: hover)`, so its tap goes without.
+              tapAt: async (context, x, y, { withMouse = false } = {}) => {
                 const session = await context.page.context().newCDPSession(context.page);
                 const at = await pointInFrame(context, x, y);
-                await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+                if (!withMouse) await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
                 await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
                 await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-                await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+                if (!withMouse) await session.send('Emulation.setTouchEmulationEnabled', { enabled: false });
                 await session.detach();
               },
               // A picture of the story frame, as a base64 PNG: what is really drawn, which no computed style says.

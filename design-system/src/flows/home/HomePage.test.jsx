@@ -477,10 +477,10 @@ describe('HomePageBody', () => {
             expect(within(items[0]).getByRole('button', { name: 'Write reflection' })).toBeInTheDocument();
 
             expect(within(items[1]).getByText('Responding to Negative Self-Talk')).toBeInTheDocument();
-            expect(within(items[1]).getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+            expect(within(items[1]).getByRole('button', { name: 'Start lesson: Responding to Negative Self-Talk' })).toBeInTheDocument();
 
             expect(within(items[4]).getByText(/Certified Tutor · 18 of 27 lessons/)).toBeInTheDocument();
-            expect(within(items[4]).getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+            expect(within(items[4]).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' })).toBeInTheDocument();
             expect(within(items[4]).getByRole('progressbar', { name: '18 of 27 lessons' })).toBeInTheDocument();
             expect(items[4].querySelector('.plus-icon')).toBeNull();
             const certifiedTitle = within(items[4]).getByText(/Certified Tutor · 18 of 27 lessons/);

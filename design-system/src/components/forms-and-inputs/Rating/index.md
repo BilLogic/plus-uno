@@ -102,7 +102,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label.** Text above the row that names the rating. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text.
+1. **Label.** Text above the row that names the rating. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text. Without a visible label, pass `aria-label` or `aria-labelledby` to name the rating for screen readers.
 2. **Items.** Five 32 circles, each drawing a 16 icon. Items up to the score are filled.
 3. **Number.** In the numeric type, 1 to 5 above each item.
 4. **Caption.** In the comments type, one line under the row.
@@ -147,6 +147,8 @@ The selected fill is the bold brand step because an item is a small filled contr
 | `id` | string | — | Id of the star group, which the label names. A generated id is used when omitted. |
 | `name` | string | — | Form key under which the chosen rating is sent with its form. |
 | `label` | node | — | Visible label above the stars. It names the group; without one the group is named "Rating". |
+| `aria-label` | string | — | Accessible label when no visible Label is rendered. |
+| `aria-labelledby` | string | — | Id of an element that labels this rating. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
 | `required` | bool | `false` | Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `value` | number | `0` | Current rating, 0 for none up to 5. Every star up to it is filled. Update it from `onValueChange`. |
