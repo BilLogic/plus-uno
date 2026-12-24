@@ -332,6 +332,10 @@
     cursor: col-resize;
     touch-action: none;
     @include plus-state(());
+
+    &[aria-disabled="true"] {
+        cursor: default;
+    }
 }
 
 // The floating Sidebar's place: it draws no box, so it floats over the Frame as before.

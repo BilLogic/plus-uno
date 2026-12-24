@@ -10,7 +10,7 @@ import {
     AiChat, AiNoteCleanup, Breadcrumb, Button, ButtonItem, Card, Carousel, Cascader, ColorPicker, CommandMenu, DropdownMenu, DynamicTable, Fieldset,
     FileItem, FileUpload, Flag, Frame, InlineEditableTextfield, Link, NavigationMenu, NotificationItem, OneTimeCode,
     Pagination, Popup, ProgressIndicator, ProgressTracker, PromptInput, RichTextEditor, SearchField, SectionMessage, Sidebar, SortableList,
-    Suggestion, Tabs, Tag, TagInput, Timeline, Tree, TreeSelect, TreeTable, Waterfall,
+    Suggestion, Tabs, Tag, TagInput, TextField, Timeline, Tree, TreeSelect, TreeTable, Waterfall,
 } from '@/components';
 import PanelSplitter from '@/components/containers/Frame/PanelSplitter.jsx';
 import { AgentReviewStatus } from '@/flows/shared/agentReview/AgentReview.jsx';
@@ -185,6 +185,30 @@ describe('useAgentLayer and useDisabled', () => {
         const group = await pick();
         for (const result of [own, group]) expect(result).toMatchObject({ ok: false, error: { message: expect.stringContaining('takes no pick now') } });
         expect(onPick).not.toHaveBeenCalled();
+    });
+
+    it('keeps a disabled field\'s label and caption on: only its control is off', async () => {
+        render(
+            <TextField
+                label={<>Goal <Link href="#goals">Goals</Link></>}
+                caption={<Popup label="Why" trigger={<Button>Why</Button>}>Closed for now.</Popup>}
+                disabled
+            />,
+        );
+        expect(screen.getByRole('textbox')).toBeDisabled();
+        expect(entriesOf('link')).toHaveLength(1);
+        expect(entriesOf('link')[0].disabled).toBeFalsy();
+        await userEvent.click(screen.getByRole('button', { name: 'Why' }));
+        expect(await screen.findByRole('dialog', { name: 'Why' })).toBeInTheDocument();
+    });
+
+    it('leaves nothing behind for a card that left the page', async () => {
+        const { unmount } = render(<Card title="Lincoln Middle" role="button" onClick={() => {}}>42 students</Card>);
+        expect(entriesOf('card')).toHaveLength(1);
+        unmount();
+        // ui-sdk takes it off a moment after React does.
+        await act(async () => { await new Promise((resolve) => { setTimeout(resolve, 100); }); });
+        expect(agent.snapshot().filter((entry) => entry.component === 'card')).toEqual([]);
     });
 
     it('hears a plain fieldset turned off and on by script', async () => {

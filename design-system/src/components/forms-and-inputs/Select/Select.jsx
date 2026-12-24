@@ -147,7 +147,9 @@ const Select = ({
         onOpen: picked.beginStaging,
         onClose: () => {
             setTyped(null);
-            picked.endStaging();
+            // Closed by being disabled: nothing picked in the open list is saved.
+            if (disabled) picked.dropStaging();
+            else picked.endStaging();
         },
     });
     const shown = isOpen && live;

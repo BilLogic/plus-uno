@@ -775,6 +775,11 @@ export function useLayer({
     const handleOpenChange = (next, details) => {
         const owner = fromNode;
         if (!next) {
+            // A disabled layer closes once, as `disabled`: moving its focus aside is not a second close.
+            if (disabled && details?.reason !== 'disabled') {
+                details?.cancel?.();
+                return;
+            }
             // Hidden while a question is up, it stays as it was: nothing the person does there is about it.
             if (isHidden() || (!dismissible && DISMISS_REASONS.has(details?.reason))) {
                 if (details?.reason === 'escape-key' && details?.event) letGoEscapes.add(details.event);

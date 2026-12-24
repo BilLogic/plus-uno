@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Field } from '@ui-sdk/react/field';
 import { Label } from '@ui-sdk/react/label';
-import { FieldsetDisabledProvider, useDisabled } from '@/lib/disabled';
+import { FieldsetDisabledProvider, useDisabled, useGroupDisabled } from '@/lib/disabled';
 import { PresenceSlot } from '@/lib/listMotion';
 import { SwapInPlace } from '@/lib/swapMotion';
 import { useErrorRole } from '@/lib/errorRole';
@@ -80,6 +80,17 @@ LabelMarker.propTypes = {
     required: PropTypes.bool,
 };
 
+/** What the group around the field says, for the rows that are not its control. */
+const AroundFieldContext = createContext(null);
+
+/** A label or caption: the field's own `disabled` stops at its control, so what is linked or pressed here stays on. */
+const OutsideControl = ({ children }) => {
+    const around = useContext(AroundFieldContext);
+    return around === null ? children : <FieldsetDisabledProvider value={around}>{children}</FieldsetDisabledProvider>;
+};
+
+OutsideControl.propTypes = { children: PropTypes.node };
+
 /**
  * The label row above a field: the label, an optional `(required)` or
  * `(optional)` marker for the form's minority case, and an optional info
@@ -109,20 +120,22 @@ export const FieldLabel = ({
             {children}<LabelMarker marker={labelMarker} required={required} />
         </Label>
     );
-    if (!info || hidden) return label;
+    if (!info || hidden) return <OutsideControl>{label}</OutsideControl>;
     return (
-        <div className="plus-field-label-row">
-            {label}
-            <Tooltip text={info} placement="top">
-                <button
-                    type="button"
-                    className="plus-field-info"
-                    aria-label={`About ${name ?? (typeof children === 'string' ? children : 'this field')}`}
-                >
-                    <Icon name="circle-info" size={12} />
-                </button>
-            </Tooltip>
-        </div>
+        <OutsideControl>
+            <div className="plus-field-label-row">
+                {label}
+                <Tooltip text={info} placement="top">
+                    <button
+                        type="button"
+                        className="plus-field-info"
+                        aria-label={`About ${name ?? (typeof children === 'string' ? children : 'this field')}`}
+                    >
+                        <Icon name="circle-info" size={12} />
+                    </button>
+                </Tooltip>
+            </div>
+        </OutsideControl>
     );
 };
 
@@ -190,36 +203,38 @@ export const FieldCaption = ({
         : 'static-help';
 
     return (
-        <PresenceSlot
-            show={hasContent}
-            animateOnMount={mountedOnceRef.current && tone !== 'help'}
-            onExited={() => { lastActiveToneRef.current = 'help'; }}
-            data-field-caption-slot=""
-            className="plus-field-caption-slot"
-        >
-            <div className="plus-field-caption">
-                {message ? (
-                    <SwapInPlace swapKey={swapKey} className="plus-field-caption__swap">
+        <OutsideControl>
+            <PresenceSlot
+                show={hasContent}
+                animateOnMount={mountedOnceRef.current && tone !== 'help'}
+                onExited={() => { lastActiveToneRef.current = 'help'; }}
+                data-field-caption-slot=""
+                className="plus-field-caption-slot"
+            >
+                <div className="plus-field-caption">
+                    {message ? (
+                        <SwapInPlace swapKey={swapKey} className="plus-field-caption__swap">
+                            <div
+                                id={messageId}
+                                className={`plus-field-caption__message plus-field-caption__message--${tone}`}
+                                role={errorRole}
+                            >
+                                {CAPTION_ICON[tone] && <Icon name={CAPTION_ICON[tone]} />}
+                                <span>{message}</span>
+                            </div>
+                        </SwapInPlace>
+                    ) : <span />}
+                    {counted && (
                         <div
-                            id={messageId}
-                            className={`plus-field-caption__message plus-field-caption__message--${tone}`}
-                            role={errorRole}
+                            id={countId}
+                            className={`plus-field-caption__count${over ? ' plus-field-caption__count--over' : ''}`}
                         >
-                            {CAPTION_ICON[tone] && <Icon name={CAPTION_ICON[tone]} />}
-                            <span>{message}</span>
+                            {count} / {maxLength}
                         </div>
-                    </SwapInPlace>
-                ) : <span />}
-                {counted && (
-                    <div
-                        id={countId}
-                        className={`plus-field-caption__count${over ? ' plus-field-caption__count--over' : ''}`}
-                    >
-                        {count} / {maxLength}
-                    </div>
-                )}
-            </div>
-        </PresenceSlot>
+                    )}
+                </div>
+            </PresenceSlot>
+        </OutsideControl>
     );
 };
 
@@ -237,8 +252,9 @@ FieldCaption.propTypes = {
  * FieldFrame — label, field and caption stacked. Disabled is a change of
  * color, not a fade: the box takes its own disabled colors, and the stack turns
  * the label around it `text.disabled`; the caption keeps full contrast. It is
- * disabled by its own prop or by the group around it, and tells what is inside
- * it, a tag or a popup's content, through the same answer (`useDisabled`).
+ * disabled by its own prop or by the group around it, and tells its control, a
+ * tag or a popup's content, through the same answer (`useDisabled`). Its label
+ * row and caption hear only the group.
  *
  * The non-chrome half of the field split (A7): it wraps ui-sdk's `Field`
  * for `data-invalid`/`data-disabled` and control wiring (`useFieldControl`).
@@ -260,6 +276,7 @@ export const FieldFrame = ({
     children,
     ...layer
 }) => {
+    const around = useGroupDisabled();
     const [isDisabled, groupRef] = useDisabled(disabled);
     const setRoot = useCallback((node) => {
         groupRef(node);
@@ -283,7 +300,9 @@ export const FieldFrame = ({
                 />
             )}
         >
-            <FieldsetDisabledProvider value={isDisabled}>{children}</FieldsetDisabledProvider>
+            <AroundFieldContext.Provider value={around}>
+                <FieldsetDisabledProvider value={isDisabled}>{children}</FieldsetDisabledProvider>
+            </AroundFieldContext.Provider>
         </Field>
     );
 };

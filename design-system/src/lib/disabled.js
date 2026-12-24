@@ -6,6 +6,8 @@ const CONTROL = 'a[href], button, input, select, textarea, [tabindex]';
 /** Whether a Fieldset, or a disabled field, around this is disabled. It reaches what opens in a popup or a Modal, which the page's own nesting does not. */
 const FieldsetDisabledContext = createContext(false);
 export const FieldsetDisabledProvider = FieldsetDisabledContext.Provider;
+/** What the group around says, before a field adds its own `disabled`. */
+export const useGroupDisabled = () => useContext(FieldsetDisabledContext);
 
 const isFieldsetOff = (fieldset, el) => fieldset.disabled && !fieldset.querySelector(':scope > legend')?.contains(el);
 
@@ -81,6 +83,7 @@ const keepPlace = (control) => {
         borrowFocus(el).focus({ preventScroll: true });
         if (document.activeElement === el) return;
         el.removeAttribute('tabindex');
+        el.removeAttribute('data-borrowed-focus');
     }
 };
 

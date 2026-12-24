@@ -153,7 +153,7 @@ A disabled field takes the disabled color tokens and leaves the tab order; read-
 
 **Checked:** Automatic
 
-`disabled` on a `Fieldset`, or on a plain `<fieldset>`, disables everything inside it by mouse, touch and keyboard, and for an agent. Each field takes its disabled look, and a Fieldset inside another is disabled with it. A list, menu, popup or `+n` that is open closes without taking a pick, and stays closed when the group is enabled again. An agent reads `disabled: true` and is refused with a reason.
+`disabled` on a `Fieldset`, or on a plain `<fieldset>`, disables the fields, menus, tables and lists inside it by mouse, touch and keyboard, and for an agent. Links, linked Tags and Breadcrumb levels still work for a person. A field that is disabled itself turns off only its control: a link or button in its label or caption stays on. Each field takes its disabled look, and a Fieldset inside another is disabled with it. A list, menu, popup or `+n` that is open closes without taking a pick or saving what was ticked, and stays closed when the group is enabled again. An agent reads `disabled: true` and is refused with a reason.
 
 ## In code
 

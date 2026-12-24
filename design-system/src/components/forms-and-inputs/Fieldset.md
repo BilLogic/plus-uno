@@ -94,7 +94,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Required | `required` adds a visually hidden `"(required)"` to the legend's accessible name when no visible `labelMarker="required"` is shown; pass `labelMarker="required"` only when required fields are the minority in the form. |
 | Invalid | The error shows in `--ds-text-danger`, announced with `role="alert"` and linked with `aria-describedby`. |
-| Disabled | The native `disabled` attribute disables everything inside, for an agent too. An open list or menu closes and stays closed when the group is enabled again. |
+| Disabled | The native `disabled` attribute disables the controls inside, for an agent too. Links, linked Tags and Breadcrumb levels still work for a person. An open list or menu closes and stays closed when the group is enabled again. |
 
 A fieldset has no hover, pressed or focus state of its own. The fields inside carry theirs.
 

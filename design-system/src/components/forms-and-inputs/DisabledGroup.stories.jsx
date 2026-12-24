@@ -25,24 +25,28 @@ const HEAD = { cells: [{ key: 'name', content: 'Name', isSortable: true }] };
 const ROWS = [{ key: 'ada', cells: [{ content: 'Ada' }] }, { key: 'ben', cells: [{ content: 'Ben' }] }];
 const grid = { display: 'grid', gridTemplateColumns: 'repeat(2, 320px)', gap: '16px' };
 
-/** Each example takes `changed`, called by whatever the control does. `opens` is what a press opens it by. */
+/**
+ * Each example takes `changed`, called by whatever the control does, and `toggled`, called as what it opens
+ * opens or closes. `opens` is what a press opens it by; `ticks` picks a row before the group is disabled.
+ */
 const FIELDS = {
     Select: { opens: '[role="combobox"]', render: (changed) => <Select label="Subject" options={SUBJECTS} onValueChange={changed} /> },
+    'Staged multi-select': { opens: '[role="combobox"]', ticks: true, render: (changed, toggled) => <Select label="Subjects" multiple commitOnClose options={SUBJECTS} onValueChange={changed} onOpenChange={toggled} /> },
     'Select without typing': { opens: '[role="combobox"]', render: (changed) => <Select label="Subject" isSearchable={false} options={SUBJECTS} onValueChange={changed} /> },
     'Time picker': { opens: '[role="combobox"]', render: (changed) => <TimePicker label="Start" onValueChange={changed} /> },
     'Date picker': { opens: '[role="combobox"]', render: (changed) => <DatePicker aria-label="Date" onValueChange={changed} today="2026-10-15" /> },
     Cascader: { opens: '[role="combobox"]', render: (changed) => <Cascader label="Topic" options={CASCADE} onValueChange={changed} /> },
     'Tree select': { opens: '[role="combobox"]', render: (changed) => <TreeSelect label="Topic" options={TREE} onValueChange={changed} /> },
     'Tag input': { opens: '[role="combobox"]', render: (changed) => <TagInput label="Topics" options={['Algebra', 'Geometry']} onValueChange={changed} /> },
-    'Color picker': { opens: 'button', render: (changed) => <ColorPicker label="Color" value="#0F7A7A" onValueChange={changed} /> },
-    'Popup select': { opens: 'button', render: (changed) => <PopupSelect label="Subject" options={SUBJECTS} value="algebra" onValueChange={changed} /> },
+    'Color picker': { opens: 'button', render: (changed, toggled) => <ColorPicker label="Color" value="#0F7A7A" onValueChange={changed} onOpenChange={toggled} /> },
+    'Popup select': { opens: 'button', render: (changed, toggled) => <PopupSelect label="Subject" options={SUBJECTS} value="algebra" onValueChange={changed} onOpenChange={toggled} /> },
     'Filter menu': { opens: 'button', render: (changed) => <FilterMenu label="Filters" value={{}} onApply={changed} categories={[{ id: 'subject', label: 'Subject', options: SUBJECTS }]} /> },
     Search: { opens: 'input', key: 'ArrowDown', render: (changed) => <SearchField placeholder="Search tutors" mode="focused" recent={['Ada', 'Ben']} onValueChange={changed} onSearch={changed} /> },
     'Rich text editor': { opens: '.plus-rich-text-editor-block-toggle', render: (changed) => <RichTextEditor label="Notes" defaultValue="<p>Worked on fractions.</p>" onValueChange={changed} /> },
     'Status tag': { opens: 'button', render: (changed) => <StatusTag aria-label="Attendance" menu={<ButtonItem onClick={changed}>Late</ButtonItem>}>Present</StatusTag> },
     'Date tag': { opens: 'button', render: (changed) => <DateTag aria-label="Due date" menu={<Calendar aria-label="Due date" onValueChange={changed} />}>Oct 15</DateTag> },
     'Dropdown menu': { opens: 'button', render: (changed) => <DropdownMenu trigger={<Button>Actions</Button>}><ButtonItem onClick={changed}>Rename</ButtonItem></DropdownMenu> },
-    Popup: { opens: 'button', render: (changed) => <Popup label="Details" trigger={<Button>Details</Button>}><Button onClick={changed}>Inside</Button></Popup> },
+    Popup: { opens: 'button', render: (changed, toggled) => <Popup label="Details" onOpenChange={toggled} trigger={<Button>Details</Button>}><Button onClick={changed}>Inside</Button></Popup> },
     'Tag group +n': {
         opens: '.plus-tag-group__overflow',
         render: (changed) => (
@@ -79,12 +83,13 @@ const GROUPS = {
 const Bench = ({ group = 'Fieldset', startsDisabled = false }) => {
     const [shown, setShown] = useState({ name: null, disabled: startsDisabled });
     const [changes] = useState([]);
+    const [toggles] = useState([]);
     const Group = GROUPS[shown.group ?? group];
     const example = FIELDS[shown.name]?.render ?? CONTROLS[shown.name];
     return (
-        <div ref={(node) => { if (node) node.bench = { changes, show: (next) => setShown((now) => ({ ...now, ...next })) }; }} data-bench="" style={{ minHeight: 480 }}>
+        <div ref={(node) => { if (node) node.bench = { changes, toggles, show: (next) => setShown((now) => ({ ...now, ...next })) }; }} data-bench="" style={{ minHeight: 480 }}>
             <Button>Before</Button>
-            {example && <Group key={`${shown.name} ${shown.group}`} disabled={shown.disabled}><div data-example={shown.name}>{example(() => changes.push(shown.name))}</div></Group>}
+            {example && <Group key={`${shown.name} ${shown.group}`} disabled={shown.disabled}><div data-example={shown.name}>{example(() => changes.push(shown.name), (open) => toggles.push(open))}</div></Group>}
             <Button>After</Button>
         </div>
     );
@@ -200,7 +205,7 @@ const openThenDisable = (by) => async ({ canvasElement }) => {
     if (!inTestRunner()) return;
     const bench = benchIn(canvasElement);
     for (const group of Object.keys(GROUPS)) {
-        for (const [name, { opens, key = 'Enter' }] of Object.entries(FIELDS)) {
+        for (const [name, { opens, key = 'Enter', ticks }] of Object.entries(FIELDS)) {
             const at = `${name} in a ${group}, by ${by}`;
             await bench.put({ name, group, disabled: false });
             const control = bench.find(opens);
@@ -213,10 +218,17 @@ const openThenDisable = (by) => async ({ canvasElement }) => {
             }
             await waitFor(() => expect(isOpen(), `${at}: opens`).toBe(true));
             const heldFocus = document.activeElement !== document.body;
+            if (ticks) {
+                await pressAt(...middleOf(await within(document.body).findByRole('option', { name: 'Biology' })));
+                await waitFor(() => expect(within(document.body).getByRole('option', { name: 'Biology' }), `${at}: ticks`).toHaveAttribute('aria-selected', 'true'));
+            }
             bench.changes.length = 0;
+            bench.toggles.length = 0;
 
             await bench.turn(true);
             await waitFor(() => expect(isOpen(), `${at}: closes`).toBe(false));
+            await expect(bench.toggles.length, `${at}: closes once`).toBeLessThanOrEqual(1);
+            await expect(bench.changes, `${at}: nothing is saved`).toEqual([]);
             if (heldFocus) {
                 await expect(document.activeElement, `${at}: focus is not lost`).not.toBe(document.body);
                 await expect(document.activeElement.textContent, `${at}: and not on the next control`).not.toMatch(/^(Before|After)$/);

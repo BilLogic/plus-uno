@@ -104,7 +104,7 @@ Pass the parent's `{ value, label }` as `dependsOn` on the child. The child disa
 
 ### Use `commitOnClose` for a filter bar, not a form field. {#use-commitonclose-for-a-filter-bar-not-a-form-field}
 
-A form's multi-select should fire `onValueChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel.
+A form's multi-select should fire `onValueChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel. A list closed because the Select is disabled saves nothing.
 
 ### Reach for `loadOptions` once a list is genuinely large or server-backed. {#reach-for-loadoptions-once-a-list-is-genuinely-large-or-server-backed}
 

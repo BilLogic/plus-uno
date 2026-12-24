@@ -30,6 +30,10 @@
   *::after {
     box-sizing: border-box;
   }
+  [data-borrowed-focus]:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
+  }
   body {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -12245,6 +12249,9 @@
   .plus-frame__splitter:focus-visible, .plus-frame__splitter[data-focus-visible] {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
+  }
+  .plus-frame__splitter[aria-disabled=true] {
+    cursor: default;
   }
   .plus-frame__sidebar-host {
     display: contents;

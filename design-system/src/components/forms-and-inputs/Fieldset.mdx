@@ -76,7 +76,7 @@ A fieldset groups related controls under one legend and one validation message.
 
 <ComponentExample of={FieldsetStories.Invalid} title="Invalid" description="One error message for the whole group, announced when it appears." />
 
-<ComponentExample of={FieldsetStories.Disabled} title="Disabled" description="Disables everything inside the group at once: fields, menus, tables and lists." />
+<ComponentExample of={FieldsetStories.Disabled} title="Disabled" description="Disables the fields, menus, tables and lists inside the group at once. Links, linked Tags and Breadcrumb levels still work for a person." />
 
 </div>
 
@@ -134,7 +134,7 @@ Use `Fieldset` when a set of mixed controls shares one legend and one validation
 <tbody>
 <tr><td>Required</td><td><code>required</code> adds a visually hidden <code>"(required)"</code> to the legend's accessible name when no visible <code>labelMarker="required"</code> is shown; pass <code>labelMarker="required"</code> only when required fields are the minority in the form.</td></tr>
 <tr><td>Invalid</td><td>The error shows in <code>--ds-text-danger</code>, announced with <code>role="alert"</code> and linked with <code>aria-describedby</code>.</td></tr>
-<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables everything inside, for an agent too. An open list or menu closes and stays closed when the group is enabled again.</td></tr>
+<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables the controls inside, for an agent too. Links, linked Tags and Breadcrumb levels still work for a person. An open list or menu closes and stays closed when the group is enabled again.</td></tr>
 </tbody>
 </DocsTable>
 

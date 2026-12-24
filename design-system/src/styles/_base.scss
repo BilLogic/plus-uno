@@ -9,11 +9,17 @@
  */
 
 @use 'type' as *;
+@use 'state' as *;
 
 *,
 *::before,
 *::after {
     box-sizing: border-box;
+}
+
+// A box that borrowed focus (`borrowFocus` in `lib/focusable.js`).
+[data-borrowed-focus]:focus-visible {
+    @include plus-ring;
 }
 
 body {

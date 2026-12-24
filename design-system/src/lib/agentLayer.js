@@ -50,7 +50,9 @@ export const useAgentLayer = ({ name, state = {}, actions = {} }, element, props
             name,
             state: (options) => ({ ...options.state }),
             sync: (options) => options.state,
-            controlled: [...new Set([...Object.keys(state), 'disabled'])],
+            // `disabled` stays out: ui-sdk reads it either way, and a layer with no state of its own
+            // then leaves nothing in the agent's list of what left the page.
+            controlled: Object.keys(state),
             api: () => Object.fromEntries(names.map((key) => [key, (...args) => latest.current[key]?.(...args)])),
             slots: (slot) => ({
                 root: slot({}),
