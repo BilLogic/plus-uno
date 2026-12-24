@@ -1,0 +1,141 @@
+import { Meta, Title, Canvas } from '@storybook/addon-docs/blocks';
+
+import * as DotRowsStories from './DotRows.stories.jsx';
+import { DocsCanvasShell, DocsInteractivePlayground, ResourcesBlock } from '@/storybook-docs/ds-docs-layout.jsx';
+import { RefTable, C } from '@/storybook-docs/foundation-blocks.jsx';
+
+<Meta of={DotRowsStories} tags={['dev']} />
+
+<Title />
+Shows which of each person's sessions need attention, one dot per session.
+
+<ResourcesBlock
+    codeOnly="chart"
+    githubLink="https://github.com/BilLogic/plus-uno/tree/main/design-system/src/dataviz/comparison/DotRows"
+/>
+
+<div className="sb-ds-component-docs sb-ds-component-docs--page not-prose">
+
+<div className="sb-ds-doc-section">
+
+## Overview
+
+<DocsCanvasShell attachSourceBelow description={<>Two students, three sessions each, oldest first.</>}>
+    <Canvas of={DotRowsStories.Overview} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+</div>
+
+
+<div className="sb-ds-doc-section">
+
+## When to use
+
+Use `DotRows` in a small card when each session has a yes or no answer and
+both the count and the order matter, such as the sessions where a student
+needed support.
+
+For counts too large to see at a glance, use `BarChart`. For one total split
+into parts, use `StackedBarChart`. For a value that changes over time, use
+`LineChart`.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Anatomy
+
+<RefTable
+    head={['Part', 'What it does']}
+    rows={[
+        ['Name', <>At the row's start, from the row's <C>name</C>. It prints whole and wraps when it is long.</>],
+        ['Filled dot', <>A session whose mark is <C>true</C>, in <C>--chart-warning</C>.</>],
+        ['Ring', <>A session whose mark is <C>false</C>, outlined in <C>--ds-border-bold</C>.</>],
+        ['Tooltip', <>Shows the row's count, such as "1 of 3 sessions", then the chart's <C>note</C> when it has one.</>],
+    ]}
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Data shape
+
+`rows` is an array of `{ name, marks }`. `marks` has one `true` or `false` per
+session, oldest first. Rows keep the order given; put the most marks first when
+ranking. Words the card leaves out go in `note`.
+
+```jsx
+<DotRows
+    rows={[
+        { name: 'Bram Lindqvist', marks: [true, true, true] },
+        { name: 'Tamsin Oduya', marks: [false, true, false] },
+    ]}
+    note="Everyone else: on track or ahead."
+/>
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Long rows
+
+Dots sit at the row's end. More than fit wrap to a new line that starts under
+the first dot, so the order still reads from the start; the name stays level
+with the first line.
+
+<DocsCanvasShell attachSourceBelow description={<>Fourteen sessions, and a long name, in a narrow card.</>}>
+    <Canvas of={DotRowsStories.LongRows} story={{ inline: true }} layout="padded" sourceState="hidden" />
+</DocsCanvasShell>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Color and accessibility
+
+- **Fill carries the mark.** A filled dot and a ring differ by shape as well as color.
+- **Fixed color.** Filled dots use `--chart-warning`, the color of sessions that need attention. Name what a filled dot means in the card's title.
+- **Screen readers and keyboard.** Each row is one stop, read as its name and count, and focus shows the tooltip. Screen readers hear the `note` before the rows. Name the chart in its surrounding Section or Card header.
+- **Contrast.** Colors follow the page's color mode and increased-contrast setting.
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## States
+
+`DotRows` has no empty, loading or error state. Mount a `Skeleton`, a compact `EmptyState` naming the missing data, or a `SectionMessage` (`appearance="danger"`) with a retry action:
+
+```jsx
+{isLoading ? <Skeleton shape="rect" height={48} />
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Sessions could not load.</SectionMessage>
+    : rows.length === 0 ? <EmptyState spacing="compact" header="No one needs support" description="Students appear here when a session is marked." />
+    : <DotRows rows={rows} />}
+```
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Interactive playground
+
+<DocsInteractivePlayground
+    of={DotRowsStories.Interactive}
+    description="Use the table below to change props."
+/>
+
+</div>
+
+<div className="sb-ds-doc-section">
+
+## Related
+
+- For comparing amounts by length, use `BarChart`.
+- For one total split into parts, use `StackedBarChart`.
+- For a value over time, use `LineChart`.
+
+</div>
+
+</div>

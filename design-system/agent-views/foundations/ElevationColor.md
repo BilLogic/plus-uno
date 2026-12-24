@@ -8,6 +8,10 @@ Each layer has its surface color. A surface tone separates before any shadow; Su
 
 **Storybook page:** `design-system/src/styles/ElevationColor.mdx`
 
+## Solid surfaces
+
+A Modal, a floating Panel and the floating Sidebar are solid, in every width, state and color mode. They take `--ds-surface-overlay`, so nothing of the page shows through them, or through a button on them. Their 1px edge is `--ds-border-material`, or `--ds-border` on the Inbox and any other `PanelOverlay`. Only small things over a picture or over scrolling content are see-through: see Material.
+
 ## States and adaptive fills
 
 | Token | Behavior |

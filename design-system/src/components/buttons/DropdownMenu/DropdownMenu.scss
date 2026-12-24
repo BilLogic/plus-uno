@@ -3,13 +3,14 @@
  * opens it. Same floating-layer treatment as Listbox and Popup:
  * `elevation.surface.overlay`, its shadow (whose ring is the edge) and
  * Popup/radius-menu-md, capped at Popup/max-height-menu and
- * Popup/max-width-menu.
+ * Popup/max-width-menu, and at the room beside its trigger (`popup-fit`).
  *
  * MOTION. A fade in place on appearance.fast, in and out, the same as every
  * menu; a keyboard open is instant, the in-app Reduced setting shows it with no
  * animation, and the system's reduced-motion setting keeps the fade.
  */
 @use '../../../styles/overlay-motion' as *;
+@use '../../../styles/popup-fit' as *;
 @use '../../../styles/state' as *;
 
 // ui-sdk positions it. The panel is a focus stop for the menu but draws no
@@ -19,8 +20,12 @@
     display: block;
     padding: 0;
     box-sizing: border-box;
-    max-height: var(--dropdown-menu-max-height);
-    max-width: var(--dropdown-menu-max-width);
+    // The room inside the border. The rows scroll in it.
+    --plus-dropdown-menu-room: calc(var(--available-height) - 2 * var(--border-width-default));
+
+    @include popup-fit(var(--dropdown-menu-max-height));
+
+    max-width: min(var(--dropdown-menu-max-width), #{$popup-fit-width});
     overflow: hidden;
     background-color: var(--ds-surface-overlay);
     color: var(--ds-text);
@@ -38,7 +43,7 @@
     }
 
     .plus-menu-group {
-        max-height: var(--dropdown-menu-max-height);
+        max-height: min(var(--dropdown-menu-max-height), var(--plus-dropdown-menu-room));
     }
 }
 

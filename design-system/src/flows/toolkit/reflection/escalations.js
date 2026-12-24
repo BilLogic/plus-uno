@@ -16,7 +16,7 @@ export const reflectedStudents = (flowAnswers = {}, session) => {
 };
 
 /** Whether a student's supervisor concern answer, `{ choices, description }`, raises a concern: some choice, and not "No". */
-const raisesConcern = (answer) => {
+export const raisesConcern = (answer) => {
     const choices = answer?.choices ?? [];
     return choices.length > 0 && !choices.includes('No');
 };

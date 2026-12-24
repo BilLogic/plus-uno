@@ -14,7 +14,7 @@ Also asked as: path, navigation trail.
 
 **Source:** `design-system/src/components/navigation/Breadcrumb/Breadcrumb.jsx`
 
-**Stories:** `design-system/src/components/navigation/Breadcrumb/Breadcrumb.stories.jsx` — Standard, Short, Overview, Interactive, Rest, Hovered, Pressed, Focused, Overflow, FoldedLevels, FoldedAtFive, NotFolded
+**Stories:** `design-system/src/components/navigation/Breadcrumb/Breadcrumb.stories.jsx` — Standard, Short, Overview, Interactive, Rest, Hovered, Pressed, Focused, Overflow, OneLevel, GivesWay, FoldedLevels, FoldedAtFive, NotFolded
 
 **Storybook page:** `design-system/src/components/navigation/Breadcrumb/Breadcrumb.mdx`
 
@@ -102,7 +102,7 @@ Don't: The trail starts mid-hierarchy, so the top is missing.
 
 ### Keep the trail on one line and truncate each level. {#keep-the-trail-on-one-line-and-truncate-each-level}
 
-A level longer than its room ends in an ellipsis with its full text in a Tooltip while clipped; the trail never wraps. Five or more levels fold the middle into a "…" button named "Show hidden levels", which opens the hidden levels as links, in order; the root and the last two stay. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A level longer than its room ends in an ellipsis with its full text in a Tooltip while clipped; the trail never wraps. The root takes up to 40% of the row, or all of it when it is the only level. Five or more levels fold the middle into a "…" button named "Show hidden levels", which opens the hidden levels as links, in order; the root and the last two stay. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Use it for position, not for history. {#use-it-for-position-not-for-history}
 
@@ -139,7 +139,7 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 
 ## Parts
 
-1. **Landmark and list.** A `nav` named by `label` around an ordered list, one item per level, root first.
+1. **Landmark and list.** A `nav` named by `label` around an ordered list, one item per level, root first. In a row it takes the free width and gives way before the controls beside it.
 2. **Parent link.** Every item, in the link color; an `onClick` intercepts it for a router.
 3. **Separator.** A slash drawn between items; `separator` swaps the character.
 4. **Fold.** On a trail of five or more levels, the middle levels fold into a "…" icon button named "Show hidden levels", which opens them as a menu; the root and the last two parents stay visible.

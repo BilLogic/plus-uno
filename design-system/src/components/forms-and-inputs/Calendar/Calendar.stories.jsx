@@ -115,9 +115,13 @@ TurnMonths.play = async ({ canvasElement }) => {
         return el;
     });
     await expect(prevView).toBeTruthy();
+    const views = canvasElement.querySelector('[data-slide-views]');
+    await expect(getComputedStyle(views).overflow, 'the turning month stops at the edge').toBe('clip');
+    await expect(px(getComputedStyle(views).overflowClipMargin), 'with room for an edge day to keep its ring').toBeGreaterThanOrEqual(4);
     await expect(Math.round(cal.getBoundingClientRect().height), 'calendar height unchanged mid-turn').toBe(Math.round(initialHeight));
     await settleAnimations(canvasElement);
     await expect(canvas.getByText('November 2026')).toBeVisible();
+    await waitFor(() => expect(getComputedStyle(views).overflow, 'nothing is clipped at rest').toBe('visible'));
     await expect(Math.round(cal.getBoundingClientRect().height), 'calendar height unchanged after turn').toBe(Math.round(initialHeight));
     await userEvent.click(canvas.getByRole('button', { name: 'Previous month' }));
     await settleAnimations(canvasElement);

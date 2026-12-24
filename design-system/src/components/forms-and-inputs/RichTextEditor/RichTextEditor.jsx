@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
-import { Label } from '@ui-sdk/react/label';
 import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { FieldLabel, useFieldsetDisabled } from '@/lib/field';
 import useFieldId from '@/components/forms-and-inputs/useFieldId';
 import DropdownMenu from '@/components/buttons/DropdownMenu/DropdownMenu';
 import { ButtonItem } from '@/lib/menu';
@@ -106,6 +106,9 @@ const RichTextEditor = ({
     onBlur,
     ...props
 }) => {
+    // A `contentEditable` area doesn't hear the `<fieldset>` around it, as a native control does.
+    const fieldsetDisabled = useFieldsetDisabled();
+    const isDisabled = disabled || fieldsetDisabled;
     const fieldId = useFieldId(id);
     const editorId = `${fieldId}-editor`;
     const labelId = label ? `${fieldId}-label` : undefined;
@@ -170,7 +173,7 @@ const RichTextEditor = ({
     };
 
     const execCommand = (command, val) => {
-        if (disabled || readOnly) return;
+        if (isDisabled || readOnly) return;
         restoreSelection();
 
         if (command === 'createLink' && !val) {
@@ -238,7 +241,7 @@ const RichTextEditor = ({
         spacing === 'compact' ? 'plus-rich-text-editor--compact' : '',
         useFullToolbar ? 'plus-rich-text-editor--full' : '',
         readOnly ? 'plus-rich-text-editor-readonly' : '',
-        disabled ? 'plus-rich-text-editor-disabled' : '',
+        isDisabled ? 'plus-rich-text-editor-disabled' : '',
         className
     ].filter(Boolean).join(' ');
 
@@ -257,13 +260,13 @@ const RichTextEditor = ({
                 icon={icon}
                 label={def.title}
                 // A ui-sdk Toggle in a toolbar stays in the tab order while disabled. An editor that cannot be edited has no pressed state to show, so its buttons are plain ones that leave it.
-                isSelected={disabled || readOnly ? undefined : Boolean(toolbarState[btnKey])}
+                isSelected={isDisabled || readOnly ? undefined : Boolean(toolbarState[btnKey])}
                 focusableWhenDisabled={false}
                 onClick={(e) => {
                     e?.preventDefault?.();
                     execCommand(def.command, def.value);
                 }}
-                disabled={disabled || readOnly}
+                disabled={isDisabled || readOnly}
             />
         );
     };
@@ -286,12 +289,12 @@ const RichTextEditor = ({
                 value: html,
                 block: blockFormat,
                 formats: Object.keys(toolbarState).filter((key) => toolbarState[key]),
-                disabled,
+                disabled: isDisabled,
                 readOnly,
             },
             actions: {
                 setText: (text) => {
-                    if (disabled || readOnly || !editorRef.current) return;
+                    if (isDisabled || readOnly || !editorRef.current) return;
                     editorRef.current.textContent = String(text);
                     // The old selection pointed into the text that was replaced.
                     lastRange.current = null;
@@ -299,7 +302,7 @@ const RichTextEditor = ({
                     updateToolbarState();
                 },
                 format: (formatName) => {
-                    if (disabled || readOnly) return;
+                    if (isDisabled || readOnly) return;
                     if (formatName === 'link' || formatName === 'image') return;
                     if (BLOCK_OPTIONS.some((o) => o.value === formatName)) {
                         selectAllIfUnselected();
@@ -319,7 +322,7 @@ const RichTextEditor = ({
             ref={editorRef}
             id={editorId}
             className="plus-rich-text-editor-content"
-            contentEditable={!readOnly && !disabled}
+            contentEditable={!readOnly && !isDisabled}
             /*
              * #329. `textbox` with `aria-multiline` is what a contentEditable
              * region has to say about itself; without it, it is announced as
@@ -331,9 +334,9 @@ const RichTextEditor = ({
             aria-multiline="true"
             aria-labelledby={labelId}
             aria-readonly={readOnly || undefined}
-            aria-disabled={disabled || undefined}
+            aria-disabled={isDisabled || undefined}
             // Read-only is a value to read: it stays in the tab order. Disabled leaves it.
-            tabIndex={readOnly && !disabled ? 0 : undefined}
+            tabIndex={readOnly && !isDisabled ? 0 : undefined}
             data-placeholder={placeholder}
             style={{ minHeight: minHeight ? `${minHeight}px` : undefined }}
             onInput={handleInput}
@@ -355,11 +358,9 @@ const RichTextEditor = ({
               * A browser's own label can't reach a `contentEditable` region.
               * ui-sdk's can, so a press on it puts the caret in the editor.
               */}
-            {label && (
-                <Label id={labelId} htmlFor={editorId} className="plus-rich-text-editor-label">
-                    {label}
-                </Label>
-            )}
+            <FieldLabel id={labelId} htmlFor={editorId} disabled={isDisabled}>
+                {label}
+            </FieldLabel>
             {/*
               * One box, one border: the toolbar sits inside it on top, the
               * writing area under it. The label is outside, above, as a
@@ -378,7 +379,7 @@ const RichTextEditor = ({
                                 trigger={(
                                     <BlockTrigger
                                         id={`${fieldId}-block-format`}
-                                        disabled={disabled || readOnly}
+                                        disabled={isDisabled || readOnly}
                                         focusableWhenDisabled={false}
                                     >
                                         {blockLabel}

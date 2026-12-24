@@ -1,4 +1,5 @@
 @use '../../../styles/overlay-motion' as *;
+@use '../../../styles/popup-fit' as *;
 @use '../../../styles/state' as *;
 
 .plus-spotlight {
@@ -8,6 +9,10 @@
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
     width: var(--spotlight-width);
     max-width: calc(100vw - var(--spotlight-screen-pad) * 2);
+    overflow: auto;
+
+    @include popup-fit;
+
     background: var(--ds-background-brand-bold);
     color: var(--ds-text-inverse);
     border-radius: var(--popup-radius);

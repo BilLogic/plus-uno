@@ -101,12 +101,12 @@ export const ColoredComposeTable = () => (
       rows={[
         ["Media: an image, illustration or video", "Bold or subtle, directly on the media."],
         [
-          "A media, control or overlay material surface",
-          "Allowed. On the 94% overlay (a floating Panel, a Modal) the chip reads as on a near-solid surface.",
+          "A media or control material surface",
+          "Allowed.",
         ],
         ["Another colored material", "Never. One colored layer only."],
         [
-          "A solid page, Section or card",
+          "A solid page, Section, card, Panel or Modal",
           <span key="s">
             Not material: use the solid <C>--ds-background-{"{color}"}-bold</C> or the subtle background token.
           </span>,
@@ -216,7 +216,7 @@ export const ColoredMaterialSmall = () => (
         <StatusTag material="subtle" appearance="success">Open</StatusTag>
       </Picture>
     </Do>
-    <Dont caption="A colored floating Panel: large surfaces take neutral overlay material.">
+    <Dont caption="A colored floating Panel: large surfaces are neutral and solid.">
       <FloatingPanelDontFigure />
     </Dont>
   </DoDont>
