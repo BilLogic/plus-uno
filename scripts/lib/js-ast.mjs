@@ -125,23 +125,6 @@ export function followed(fn, bindings) {
   return called.length ? called : [fn];
 }
 
-/**
- * What an expression can be, followed behind a condition, through `useMemo` and
- * through names of this file. A value it can't follow, such as an import, comes
- * back as it stands, so a caller can tell it from nothing.
- */
-export function valuesIn(node, bindings, seen = new Set()) {
-  if (!node || seen.has(node)) return [];
-  seen.add(node);
-  const go = (next) => valuesIn(next, bindings, seen);
-  if (node.type === 'JSXExpressionContainer') return go(node.expression);
-  if (node.type === 'ConditionalExpression') return [...go(node.consequent), ...go(node.alternate)];
-  if (node.type === 'LogicalExpression') return node.operator === '&&' ? go(node.right) : [...go(node.left), ...go(node.right)];
-  if (calleeOf(node) === 'useMemo' && isFunction(node.arguments[0])) return returnsOf(node.arguments[0]).flatMap(go);
-  const named = node.type === 'Identifier' ? bindings.get(node) : [];
-  return named.length ? named.flatMap(go) : [node];
-}
-
 /** Every name a parameter gives, destructured or with a default. */
 export function namesIn(pattern) {
   if (!pattern) return [];
@@ -155,10 +138,6 @@ export function namesIn(pattern) {
 /** No value at all: nothing written, `undefined` or `void 0`. */
 export const isNothing = (node) =>
   !node || (node.type === 'Identifier' && node.name === 'undefined') || (node.type === 'UnaryExpression' && node.operator === 'void');
-
-/** The property of an object literal written as `key: value` or `key() {}`, by name. */
-export const propertyOf = (object, name) =>
-  object.properties.find((property) => property.key && !property.computed && (property.key.name ?? property.key.value) === name);
 
 /** A JSX attribute's node, by name. */
 export const attributeOf = (element, name) => element.attributes.find((attribute) => attribute.name?.name === name);

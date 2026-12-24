@@ -302,7 +302,7 @@ const wired = (name, record, update) => ({
 const rootScripts = () => JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).scripts;
 
 test('every baseline is still on its row', () => {
-  assert.equal(BASELINE_ROWS.length, 24);
+  assert.equal(BASELINE_ROWS.length, 23);
 });
 
 test('a row pointing at a record its check never opens fails, however the check is named', () => {

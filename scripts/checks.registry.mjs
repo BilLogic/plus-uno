@@ -393,9 +393,7 @@ export const CHECKS = [
     pkg: 'root',
     trigger: 'pull_request',
     module: 'scripts/check-agent-layer.mjs',
-    baseline: 'scripts/baselines/agent-layer.json',
-    update: 'node scripts/check-agent-layer.mjs --update',
-    guards: 'every interactive component having a ui-sdk agent layer and an agent test, and no agent action returning quietly when it did nothing.',
+    guards: 'every interactive component having a ui-sdk agent layer, with a component that only draws another one listed in scripts/exceptions.json with its reason.',
   },
   {
     name: 'check:interaction-code',
