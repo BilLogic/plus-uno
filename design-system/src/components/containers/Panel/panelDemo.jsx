@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
-import { Button, EmptyState, Heading, Section, StaticTable, StatusTag, TextArea, TextField } from '@/components';
-import { PanelBody, PanelCloseAction, PanelContainer, PanelDownAction, PanelFooter, PanelHeader, PanelMoreAction, PanelSubheader, PanelUpAction } from './';
+import { Button, DropdownMenu, EmptyState, Heading, Section, StaticTable, StatusTag, TextArea, TextField } from '@/components';
+import { PanelActionGroup, PanelBody, PanelCloseAction, PanelContainer, PanelDownAction, PanelFooter, PanelHeader, PanelMoreAction, PanelSubheader, PanelUpAction } from './';
 import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { InAppFrame } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { WINDOW_HEIGHT } from '@/storybook-docs/lib/multi-step-task.jsx';
@@ -45,59 +45,82 @@ export const SessionsBehind = ({ picked = 1 }) => (
 
 const text = (copy) => <p style={{ margin: 0, ...typeStyle('body-default'), color: 'var(--ds-text)' }}>{copy}</p>;
 
-/** A record's Section inside a Panel body: a small heading and its lines. */
-const Block = ({ title, children }) => (
+/** A record's Section inside a Panel body: a small heading with an optional trailing action and its lines. */
+const Block = ({ title, action, children }) => (
     <section style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-        <Heading size="xxs">{title}</Heading>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--inline-md)' }}>
+            <Heading size="xxs">{title}</Heading>
+            {action}
+        </div>
         {children}
     </section>
 );
 
 const bodyStack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
 
-/** Details: the title names the record, its status sits under it, then Edit and the fixed actions Up, Down, More and Close. */
-export const DetailsPanel = ({ editing = false, onEdit, onClose = () => {}, onSave, onCancel, picked = 'Ben Okafor' }) => (
-    <PanelContainer>
-        <div data-probe="head" style={{ flex: 'none' }}>
-        <PanelHeader
-            title={`${picked} · Thu 5:00 PM`}
-            actions={(
-                <>
-                    {!editing && onEdit ? <Button text="Edit" spacing="compact" onClick={onEdit} /> : null}
-                    <PanelUpAction />
-                    <PanelDownAction />
-                    <PanelMoreAction />
-                    <PanelCloseAction onClick={onClose} />
-                </>
-            )}
-        />
-        <PanelSubheader><StatusTag appearance="warning">Needs a tutor</StatusTag></PanelSubheader>
-        </div>
-        <PanelBody data-probe="body">
+/** Details: the header holds the title and plain Close; status sits under it, Edit sits at the end of its block heading, and plain Previous/Next sit in the footer (with More only when it holds items). */
+export const DetailsPanel = ({
+    editing = false,
+    onEdit,
+    onClose = () => {},
+    onSave,
+    onCancel,
+    onPrevious,
+    onNext,
+    moreActions,
+    picked = 'Ben Okafor',
+}) => {
+    const hasMoreActions = React.Children.toArray(moreActions).length > 0;
+    return (
+        <PanelContainer>
+            <div data-probe="head" style={{ flex: 'none' }}>
+                <PanelHeader
+                    title={`${picked} · Thu 5:00 PM`}
+                    actions={<PanelCloseAction onClick={onClose} />}
+                />
+                <PanelSubheader><StatusTag appearance="warning">Needs a tutor</StatusTag></PanelSubheader>
+            </div>
+            <PanelBody data-probe="body">
+                {editing ? (
+                    <div style={bodyStack}>
+                        <TextField label="Topic" value="Ratios" onChange={() => {}} />
+                        <TextArea label="Notes" value="Ben asked to start with unit rates." onChange={() => {}} />
+                    </div>
+                ) : (
+                    <div style={bodyStack}>
+                        <Block
+                            title="Session"
+                            action={!editing && onEdit ? <Button text="Edit" spacing="compact" onClick={onEdit} /> : null}
+                        >
+                            {text('Math · 60 minutes · Room 2')}
+                            {text('Ben worked through fractions last week.')}
+                        </Block>
+                        <Block title="Tutor">
+                            {text('Not assigned yet. Three tutors are free at this time.')}
+                        </Block>
+                    </div>
+                )}
+            </PanelBody>
             {editing ? (
-                <div style={bodyStack}>
-                    <TextField label="Topic" value="Ratios" onChange={() => {}} />
-                    <TextArea label="Notes" value="Ben asked to start with unit rates." onChange={() => {}} />
-                </div>
+                <PanelFooter>
+                    <FullBleedFooter primary="Save" onSave={onSave} onCancel={onCancel} />
+                </PanelFooter>
             ) : (
-                <div style={bodyStack}>
-                    <Block title="Session">
-                        {text('Math · 60 minutes · Room 2')}
-                        {text('Ben worked through fractions last week.')}
-                    </Block>
-                    <Block title="Tutor">
-                        {text('Not assigned yet. Three tutors are free at this time.')}
-                    </Block>
-                </div>
+                <PanelFooter>
+                    <PanelActionGroup>
+                        <PanelUpAction onClick={onPrevious} />
+                        <PanelDownAction onClick={onNext} />
+                        {hasMoreActions ? (
+                            <DropdownMenu placement="top-start" trigger={<PanelMoreAction />}>
+                                {moreActions}
+                            </DropdownMenu>
+                        ) : null}
+                    </PanelActionGroup>
+                </PanelFooter>
             )}
-        </PanelBody>
-        {editing ? (
-            <PanelFooter>
-                <FullBleedFooter primary="Save" onSave={onSave} onCancel={onCancel} />
-            </PanelFooter>
-        ) : null}
-    </PanelContainer>
-);
+        </PanelContainer>
+    );
+};
 
 /** The record behind the Panel was removed: the body shows its empty state with a way back. */
 export const GonePanel = ({ onClose = () => {} }) => (

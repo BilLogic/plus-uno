@@ -8,6 +8,8 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Import:** `import { AiChat } from '@/components';`
 
+**Used in:** Panel (`ds guide panel`)
+
 **Governed by:** Errors (`ds guide errors`)
 
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`

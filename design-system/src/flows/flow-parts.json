@@ -30,6 +30,7 @@
         ],
         "containers": [
           "Modal",
+          "PanelActionGroup",
           "PanelBody",
           "PanelCloseAction",
           "PanelContainer",

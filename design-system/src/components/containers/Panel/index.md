@@ -20,7 +20,7 @@ Also asked as: right panel, detail panel, side pane, slide-over, sheet, side she
 
 **Source:** `design-system/src/components/containers/Panel/Panel.jsx`
 
-**Stories:** `design-system/src/components/containers/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView, OverlayTextOnlyFocus, OverlayControlFocus
+**Stories:** `design-system/src/components/containers/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, TwoLineTitle, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView, OverlayTextOnlyFocus, OverlayControlFocus
 
 **Storybook page:** `design-system/src/components/containers/Panel/Panel.mdx`
 
@@ -92,11 +92,11 @@ Don't: Two Panels open at once, the second covering the first.
 
 Picking the same row again closes it; Up and Down step through the rows.
 
-### Show a footer only while editing. {#show-a-footer-only-while-editing}
+### Show a footer only while editing — except when stepping. {#show-a-footer-only-while-editing-except-when-stepping}
 
 **Checked:** Review
 
-Discard (Default) and Save (Primary), full bleed; Close in the header dismisses, so no Cancel. A declining action such as "Keep editing" is Default, in the left half. Reading needs no footer.
+Discard (Default) and Save (Primary), full bleed; Close in the header dismisses, so no Cancel. A declining action such as "Keep editing" is Default, in the left half. Reading needs no footer, except when you step through records: stepping is the exception to "reading has no footer", and places the plain Previous and Next pair at the start of the footer's button row.
 
 Do: Reading: a header and a body, nothing to save.
 Don't: A footer of buttons on a Panel that is only read.
@@ -155,11 +155,17 @@ Wrap the region that can open Panels in a `PanelProvider`, and read or change th
 
 "Session · Ana", not "Details", so someone who opened it from elsewhere still knows.
 
+### Keep the plain "…" for panels only. {#keep-the-plain-for-panels-only}
+
+**Checked:** Review
+
+The plain "…" (`appearance="subtle"`) is for panels only: page, Section and Card headers keep the gray (`default`) one. Show "…" in a panel only when its menu holds something, such as "Open as page" for the step up when the quick look is not enough.
+
 ### Offer "Open as page" in More. {#offer-open-as-page-in-more}
 
 **Checked:** Review
 
-For the step up when the quick look is not enough.
+For the step up when the quick look is not enough. Only draw the More button when the menu holds something.
 
 ## Accessibility
 
@@ -169,7 +175,7 @@ For the step up when the quick look is not enough.
 - **The Inbox** (`PanelOverlay`) is a complementary landmark named by its `label`. The page stays usable while it is open.
 - **Closing.** Escape or Close closes the Panel and returns focus to what opened it. If focus is already on the page, Escape still closes a floating Panel and focus stays where it is; a docked AI panel closes on Escape only from inside. After a press outside, focus stays where the press landed, except after a floating AI panel, which returns it to what opened it.
 - The Frame closes the Panel on Escape unless an inner control handles it, such as an open menu or a resize under way. A Tooltip showing in the Panel doesn't use up the press.
-- Up and Down are named "Previous" and "Next" and announce the record that opens.
+- Previous and Next sit as a plain pair at the start of the footer's button row, are named "Previous" and "Next" (or for the record type, such as "Previous request" and "Next request"), and move focus to the other arrow when one runs out.
 - An unread dot is paired with the text "unread" for a screen reader.
 
 ## Related
@@ -196,8 +202,9 @@ Neither has a Blanket. Details opens on the right of the Page. Notifications ope
 Opened from a session row. The page behind stays usable.
 
 1. **Splitter.** On the Page-facing edge; it resizes from 320 to 640.
-2. **Header.** The title names the record, with its status in the Subheader row under it; then Edit and the fixed actions: Up, Down, More, Close.
-3. **Body.** The record's Sections. It scrolls between the header and the footer.
+2. **Header.** The title (up to two lines) and a plain Close (×), level with the title's first line. Status sits in the Subheader row under it.
+3. **Body.** The record's Sections. It scrolls between the header and the footer. Each block's Edit button sits at the end of the heading of the block it edits.
+4. **Footer.** When stepping through records, a plain Previous and Next pair sits at the start of the footer's button row. A plain More ("…") appears only when its menu holds something. While editing, Discard and Save fill the footer.
 
 The picked row stays highlighted on the page while the Panel is open.
 
@@ -221,7 +228,7 @@ The parts on their own, outside a Frame, at the width they are given.
 
 ## Key states
 
-- **Editing.** The same Panel with the form open and its full-bleed footer: Discard (Default) left and Save (Primary) right; Close in the header dismisses, so no Cancel. Save returns to reading, which has no footer.
+- **Editing.** The same Panel with the form open and its full-bleed footer: Discard (Default) left and Save (Primary) right; Close in the header dismisses, so no Cancel. Save returns to reading, which shows only the stepping footer when you step through records.
 
 - **With a form.** A short edit of a row with the page still in view: the fields in the body and the Panel's own footer. Validation and leaving with edits: Forms.
 
@@ -232,10 +239,10 @@ The parts on their own, outside a Frame, at the width they are given.
 ## Parts
 
 1. **Container** (`PanelContainer`). The outer surface. Its `width` falls back to the nearest `PanelProvider`'s width, then to `--panel-width-default`; inside the Frame's Panel area it fills the area instead.
-2. **Header** (`PanelHeader`). An optional back action, an optional title icon, the title, and an action group (`PanelCloseAction`, `PanelMoreAction`).
+2. **Header** (`PanelHeader`). The title (up to two lines) and a plain `PanelCloseAction` (×), level with its first line. Optional `backAction`, `titleIcon` and `actions` remain for panels that need them, such as Inbox's "Mark all as read" or AI review. All panel icon actions (`PanelCloseAction`, `PanelMoreAction`, `PanelUpAction`, `PanelDownAction`, `PanelBackAction`) are plain (`appearance="subtle"`).
 3. **Subheader** (`PanelSubheader`). An optional row of secondary content under the header: tabs, a filter summary.
 4. **Body** (`PanelBody`). The main content, which scrolls.
-5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print beside them.
+5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print beside them. A panel you step through keeps a footer even while reading, with the plain `PanelUpAction` / `PanelDownAction` pair at the start of its button row; a plain `PanelMoreAction` ("…") appears only when its menu holds something.
 6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger. `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`; `"end"` opens at the far edge. Pass `open` to show it; it calls `onOpenChange(false, details)` on Escape, a press outside or another floating Panel opening. A press on the trigger is its own toggle. Focus returns to the trigger, except after a press outside or another floating Panel opening, which leaves it where it landed. It fades on `appearance.fast`, like a menu.
 
 ### States
@@ -269,12 +276,12 @@ The Panel components are the parts: header with its fixed actions, subheader, bo
 
 | Slot | Details | Notifications |
 | --- | --- | --- |
-| `title` | The record's name, with its StatusTag under it | "Inbox" |
-| `actions` | Edit, then Up, Down, More and Close | Mark all as read and Close |
-| `backAction` · `titleIcon` | Optional, in the header before the title: a back action (`PanelBackAction`) and an icon. Pick the one the task needs. | None |
+| `title` | The record's name (up to two lines), with its StatusTag under it | "Inbox" |
+| `actions` | Plain Close (×), level with the title's first line. Inbox and AI review keep their text action. | Mark all as read, settings and plain Close |
+| `backAction` · `titleIcon` | Optional, in the header before the title: a back action (`PanelBackAction`) and an icon (used by AI chat). Pick the one the task needs. | None |
 | `subheader` (`PanelSubheader`) | The record's StatusTag under the title | None: the Unread and All tabs sit under the header |
-| `body` | Sections of the record; the form while editing | Items grouped by day, in Unread and All tabs |
-| `footer` · `disclaimer` (`PanelFooter`, `PanelDisclaimer`) | Only while editing: Discard and Save, full bleed; Close in the header dismisses, so no Cancel. The page composes it from Button. A `PanelDisclaimer` carries small print beside the actions. | None |
+| `body` | Sections of the record, with Edit at the end of the heading of the block it edits; the form while editing | Items grouped by day, in Unread and All tabs |
+| `footer` · `disclaimer` (`PanelFooter`, `PanelDisclaimer`) | When stepping through records: plain Previous and Next at the start of the button row (the exception to "reading has no footer"), plus plain More ("…") only when its menu holds something. While editing: Discard and Save, full bleed; Close in the header dismisses, so no Cancel. The page composes it from Button. A `PanelDisclaimer` carries small print beside the actions. | None |
 | Placement | Right, in the Frame's `panel` slot. | Start, beside the Sidebar, 360 wide (`--inbox-width`), over the page with no Blanket. `PanelOverlay` with `placement="start"`, opened from the Sidebar's bell rather than the Frame's Panel area. |
 
 ## Sizes
@@ -313,7 +320,7 @@ ui-sdk: `core`, `react/dialog`. Composes: `Heading`, `Icon`, `IconButton`.
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text-subtle` · `--frame-sidebar-width` · `--inbox-width` · `--layer-dialog` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`
+`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text-subtle` · `--frame-sidebar-width` · `--heading-xs` · `--inbox-width` · `--layer-dialog` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`
 
 From `design-system/src/components/containers/Panel/Panel.scss`. Override these through the token layer, never with a literal.
 

@@ -91,7 +91,7 @@ and markup come from the component's source and docs
 | `Page` | `.plus-page-header-actions` |  |  |
 | `PageHeader` | `.plus-page-header` |  | `-actions` `-bottom-bar` `-breadcrumbs` `-row` `-title` |
 | `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` `__words` |
-| `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
+| `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-actions` `-header-back` `-header-icon` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
 | `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
 | `PopupSelect` | `.plus-popup-select` |  | `__list` |
 | `ProgressBar` | `.plus-progressbar` | `--empty` `--indeterminate` `--inverse` `--segmented` `--success` | `-fill` `-segment` `-segment--filled` |

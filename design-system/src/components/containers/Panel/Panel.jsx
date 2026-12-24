@@ -252,8 +252,11 @@ PanelContainer.propTypes = {
 };
 
 /**
- * PanelHeader: back action, optional title icon, title, and an action group.
- * The title follows the host's heading level: an h1 when the panel blocks the page, an h2 when it sits beside it.
+ * PanelHeader: a side panel's title (which can take two lines) and a plain ×
+ * level with the first line. Optional `backAction`, `titleIcon` and `actions`
+ * remain for panels that need them (such as Inbox's text action or AI chat's
+ * icon and controls). The title follows the host's heading level: an h1 when
+ * the panel blocks the page, an h2 when it sits beside it.
  */
 export const PanelHeader = ({ backAction, titleIcon, title, actions, className, ...props }) => (
     <header className={clsx('plus-panel-header', className)} {...props}>
@@ -293,7 +296,11 @@ export const PanelBody = ({ className, children, ...props }) => (
 
 PanelBody.propTypes = { className: PropTypes.string, children: PropTypes.node };
 
-/** PanelFooter: actions and an optional disclaimer line. */
+/**
+ * PanelFooter: actions and an optional disclaimer line. A panel you step
+ * through has a footer with the plain Previous and Next pair at the start of
+ * its button row (the exception to "reading has no footer").
+ */
 export const PanelFooter = ({ className, children, ...props }) => (
     <footer className={clsx('plus-panel-footer', className)} {...props}>{children}</footer>
 );
@@ -309,9 +316,10 @@ PanelDisclaimer.propTypes = { className: PropTypes.string, children: PropTypes.n
 
 // `icon` is an icon name, drawn at `size` when one is given. The Icon element is made when the action renders, so
 // this module does not read `Icon` while the components barrel is still loading (AI chat, in that barrel, imports it).
+// Panel icon actions are plain (`appearance="subtle"`); page, Section and Card headers keep the gray `default`.
 const actionIconButton = (icon, label, size) => {
     const Action = ({ onClick, ...props }) => (
-        <IconButton icon={size ? <Icon name={icon} size={size} /> : icon} label={label} spacing="compact" onClick={onClick} {...props} />
+        <IconButton icon={size ? <Icon name={icon} size={size} /> : icon} label={label} appearance="subtle" spacing="compact" onClick={onClick} {...props} />
     );
     Action.propTypes = { onClick: PropTypes.func };
     Action.displayName = `Panel${label.replace(/\s+/g, '')}Action`;

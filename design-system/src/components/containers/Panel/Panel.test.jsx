@@ -2,9 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { ButtonItem } from '@/components';
 import { ComponentExample, exampleSlug } from '@/storybook-docs/ds-docs-layout.jsx';
 import { TypeCard } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { BesideAiPanel, CODE, CoversAiPanel, FloatsNoBlanket, OneFloatingPanel, PanelOnBlanket, ReadingNoFooter, ReadingWithFooter, TwoFloatingPanels } from './PanelCases.jsx';
+import { PanelCloseAction, PanelDownAction, PanelMoreAction, PanelUpAction } from './Panel';
+import { DetailsPanel } from './panelDemo.jsx';
 
 vi.mock('@storybook/addon-docs/blocks', async () => {
     const React = await import('react');
@@ -21,6 +24,7 @@ vi.mock('@storybook/addon-docs/blocks', async () => {
 });
 
 const panelMdx = readFileSync(join(__dirname, 'Panel.mdx'), 'utf8');
+const panelScss = readFileSync(join(__dirname, 'Panel.scss'), 'utf8');
 
 describe('Panel Show code', () => {
     it('prints each floating example as PLUS parts, with no docs helper or stage', () => {
@@ -105,5 +109,63 @@ describe('Panel live cases', () => {
         for (const title of exampleTitles) {
             expect(within(document.body).getByRole('heading', { level: 3, name: title })).toHaveAttribute('id', exampleSlug(title));
         }
+    });
+});
+
+describe('Panel header and stepping footer', () => {
+    it('renders Panel icon actions as plain (subtle) compact icon buttons', () => {
+        render(
+            <div>
+                <PanelCloseAction />
+                <PanelMoreAction />
+                <PanelUpAction />
+                <PanelDownAction />
+            </div>,
+        );
+        for (const name of ['Close', 'More actions', 'Previous', 'Next']) {
+            const button = screen.getByRole('button', { name });
+            expect(button, name).toHaveClass('plus-btn--subtle', 'plus-btn--compact');
+            expect(button, name).not.toHaveClass('plus-btn--default');
+        }
+    });
+
+    it('keeps DetailsPanel header to title and plain Close, puts Edit on its block heading, puts plain Previous and Next in a reading footer, and renders plain More only when it holds items', () => {
+        const { rerender } = render(<DetailsPanel onEdit={() => {}} />);
+        const header = document.querySelector('.plus-panel-header');
+        const body = document.querySelector('.plus-panel-body');
+        const footer = document.querySelector('.plus-panel-footer');
+
+        expect(within(header).getAllByRole('button')).toHaveLength(1);
+        expect(within(header).getByRole('button', { name: 'Close' })).toHaveClass('plus-btn--subtle');
+        expect(within(header).queryByRole('button', { name: 'Edit' })).toBeNull();
+        expect(within(header).queryByRole('button', { name: 'Previous' })).toBeNull();
+        expect(within(header).queryByRole('button', { name: 'Next' })).toBeNull();
+        expect(within(header).queryByRole('button', { name: 'More actions' })).toBeNull();
+
+        const sessionHeading = within(body).getByRole('heading', { name: 'Session' });
+        expect(within(sessionHeading.parentElement).getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+
+        expect(footer).not.toBeNull();
+        expect(within(footer).getByRole('button', { name: 'Previous' })).toHaveClass('plus-btn--subtle');
+        expect(within(footer).getByRole('button', { name: 'Next' })).toHaveClass('plus-btn--subtle');
+        expect(within(footer).queryByRole('button', { name: 'More actions' })).toBeNull();
+
+        rerender(<DetailsPanel onEdit={() => {}} moreActions={[]} />);
+        expect(within(footer).queryByRole('button', { name: 'More actions' })).toBeNull();
+
+        rerender(<DetailsPanel onEdit={() => {}} moreActions={<ButtonItem>Open as page</ButtonItem>} />);
+        expect(within(footer).getByRole('button', { name: 'More actions' })).toHaveClass('plus-btn--subtle');
+    });
+
+    it('aligns PanelHeader actions to the first line of the title', () => {
+        const headerRule = panelScss.match(/\.plus-panel-header\s*\{[^}]*\}/)?.[0] ?? '';
+        expect(headerRule).toContain('@include first-line-row;');
+        expect(headerRule).not.toContain('align-items: center');
+        expect(panelScss).toMatch(/\.plus-panel-header-actions\s*\{[^}]*@include first-line-control\(var\(--_first-line\), var\(--panel-inline-sm\)\);/);
+    });
+
+    it('documents plain "…" as panel-only and stepping as the exception to "reading has no footer"', () => {
+        expect(panelMdx).toContain('The plain "…" (`appearance="subtle"`) is for panels only: page, Section and Card headers keep the gray (`default`) one.');
+        expect(panelMdx).toContain('stepping is the exception to "reading has no footer"');
     });
 });

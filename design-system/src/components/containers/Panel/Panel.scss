@@ -1,3 +1,4 @@
+@use '../../../styles/first-line' as *;
 @use '../../../styles/overlay-motion' as *;
 @use '../../../styles/state' as *;
 
@@ -17,12 +18,18 @@
 }
 
 .plus-panel-header {
-    display: flex;
-    align-items: center;
+    --_first-line: var(--heading-xs);
+    @include first-line-row;
     gap: var(--panel-inline-md);
     padding: var(--panel-pad-y) var(--panel-pad);
     border-bottom: var(--border-width-default) solid var(--ds-border);
     flex: none;
+}
+
+.plus-panel-header-back,
+.plus-panel-header-icon {
+    @include first-line-control(var(--_first-line));
+    flex-shrink: 0;
 }
 
 .plus-panel-header-title {
@@ -41,6 +48,12 @@
     display: flex;
     align-items: center;
     gap: var(--panel-inline-sm);
+    flex: none;
+}
+
+.plus-panel-header-actions {
+    @include first-line-control(var(--_first-line), var(--panel-inline-sm));
+    flex-shrink: 0;
 }
 
 .plus-panel-body {
