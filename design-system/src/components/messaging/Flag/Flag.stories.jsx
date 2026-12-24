@@ -770,9 +770,9 @@ const FocusBack = ({ keeps = false, two = false, isPlaceGone = false, finalFocus
     const isAny = open.some(Boolean);
     return (
         <div>
-            {(isAny || !isPlaceGone) && <button type="button">Before</button>}
+            {(isAny || !isPlaceGone) && <Button text="Before" />}
             <h2 tabIndex={-1}>The page</h2>
-            <button type="button" onClick={() => setOpen([false, false])}>End it</button>
+            <Button text="End it" onClick={() => setOpen([false, false])} />
             {(keeps || isAny) && (
                 <FlagGroup finalFocus={finalFocus} {...props}>
                     {open[0] && <Flag appearance="warning" title="First" defaultExpanded actions={[{ text: 'Got it', onClick: close(0) }]}>It may not have saved.</Flag>}
