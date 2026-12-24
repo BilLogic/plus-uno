@@ -16,7 +16,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Used in:** Modal (`ds guide modal`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); +1 more
+**Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 

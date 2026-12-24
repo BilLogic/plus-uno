@@ -2696,9 +2696,7 @@ the two large files by heading.
 | Install the packages | This repo has both, and takes a new version in a pull request of its own (§ Updating ui-sdk). In another project, `ds add` brings them with the first component that needs them |
 | Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. `main.scss` names the `ui-sdk` layer first instead, which keeps ui-sdk's own rules under every PLUS style. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | The same. Call `useLayer` from `@/lib/overlay` for PLUS's placement and Escape rules; open a Modal with `Modal`, so there is only ever one |
-| Call `createAgent()` | Call `startAgentBridge({ ask: askPerson })` from `@/lib/agentBridge`, with `askPerson` from `@/components`, in Storybook and prototypes only. The prototype scaffold already does. It answers for `data-agent-confirm`: a PLUS Modal asks the person |
 | Let a form's first invalid control take focus | Call `useBlockedSubmit` from `@/components` in the submit handler: it also scrolls the field, its label and its message into view |
-| Review an agent's changes with `stageChanges` and undo them with `createHistory` | Call `useAgentReview` from `@/lib/agentReview`. `stageChanges` puts the values on the controls at once, which on a PLUS page saves them before a person's yes, and neither reaches a menu |
 | End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
 | Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |
@@ -2718,12 +2716,11 @@ and `tableBehavior.js`, beside their components.
   are not), and break each key once to see a test fail. A prototype has no test
   setup: press each line in the running preview and record the result beside it
   in the note.
-- `window.agent.snapshot()` lists every new control by a unique name, with its
+- An agent test lists every new control by a unique name, with its
   state and actions. An action that affects someone else in a way they would
   notice, or that can't be undone, carries `data-agent-confirm`: sending a
   message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
-  your own draft or clearing a filter runs without it. A marked
-  action asks the person in a Modal, and is refused with nobody there.
+  your own draft or clearing a filter runs without it.
 - You pressed through it in a real browser.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
   component, so does `npm run check:agent-layer`. That check also needs an

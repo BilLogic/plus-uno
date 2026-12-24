@@ -6,7 +6,6 @@ import { createAgent } from '@ui-sdk/react/agent';
 import { askPerson, Button, DropdownMenu, ButtonItem, Modal, SectionMessage } from '@/components';
 import { wordsFor } from './askPerson';
 import { openOverlayCount } from '@/lib/overlay';
-import { startAgentBridge } from '@/lib/agentBridge';
 import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 
 const MARK = 'Removes Ben Carter from PLUS';
@@ -20,11 +19,30 @@ const answer = async (name) => {
     fireEvent.click(button);
 };
 
-const start = (isPersonThere = () => true) => startAgentBridge({ ask: askPerson, isPersonThere });
+const someoneIsThere = () => document.visibilityState === 'visible' && !navigator.webdriver;
+let assistant;
+const fromBrowser = () => (typeof navigator !== 'undefined' && /\bClaude\b/.test(navigator.userAgent) ? 'Claude' : undefined);
+
+const makeAgent = ({ ask, isPersonThere = someoneIsThere, assistant: name, timeout } = {}) => {
+    if (name) assistant = name;
+    return createAgent({
+        timeout,
+        allow: (step, { signal }) => {
+            if (!step.confirm) return true;
+            if (!ask || !isPersonThere()) {
+                throw new Error(`Needs a person: "${step.confirm.replace('\n', '. ')}". Nobody is there to answer, so it did not run. Ask them to do it themselves.`);
+            }
+            return ask({ ...step, assistant: assistant ?? fromBrowser() ?? 'the AI assistant' }, signal);
+        },
+    });
+};
+
+const start = (isPersonThere = () => true) => makeAgent({ ask: askPerson, isPersonThere });
 
 afterEach(async () => {
     cleanup();
     vi.restoreAllMocks();
+    assistant = undefined;
     delete window.agent;
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     document.body.innerHTML = '';
@@ -231,7 +249,7 @@ describe('a marked action inside the open Modal', () => {
     });
 
     it('brings the content back when nobody answers in time', async () => {
-        const { done, onRemove } = await askInModal({ agent: startAgentBridge({ ask: askPerson, isPersonThere: () => true, timeout: 200 }) });
+        const { done, onRemove } = await askInModal({ agent: makeAgent({ ask: askPerson, isPersonThere: () => true, timeout: 200 }) });
         expect((await done).ok).toBe(false);
         expect(await screen.findByRole('dialog', { name: 'Remove Ben?' })).toBeInTheDocument();
         expect(onRemove).not.toHaveBeenCalled();
@@ -284,7 +302,7 @@ describe('how the question looks and where it comes from', () => {
 
 describe('what the question says', () => {
     const titleOf = async (label, confirm, bridge = {}) => {
-        const agent = startAgentBridge({ ask: askPerson, isPersonThere: () => true, ...bridge });
+        const agent = makeAgent({ ask: askPerson, isPersonThere: () => true, ...bridge });
         render(<Button text={label} data-agent-confirm={confirm} />);
         const done = press(agent, label);
         const dialog = await screen.findByRole('alertdialog');
@@ -363,7 +381,7 @@ describe('with nobody there to answer', () => {
     it('refuses in a browser a program drives', async () => {
         Object.defineProperty(navigator, 'webdriver', { value: true, configurable: true });
         try {
-            await expectRefused(startAgentBridge({ ask: askPerson }));
+            await expectRefused(makeAgent({ ask: askPerson }));
         } finally {
             delete navigator.webdriver;
         }
@@ -371,15 +389,15 @@ describe('with nobody there to answer', () => {
 
     it('refuses in a tab nobody can see', async () => {
         vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
-        await expectRefused(startAgentBridge({ ask: askPerson }));
+        await expectRefused(makeAgent({ ask: askPerson }));
     });
 
     it('refuses when the bridge was given no way to ask', async () => {
-        await expectRefused(startAgentBridge({ isPersonThere: () => true }));
+        await expectRefused(makeAgent({ isPersonThere: () => true }));
     });
 
     it('takes the question away and refuses when nobody answers in time', async () => {
-        const agent = startAgentBridge({ ask: askPerson, isPersonThere: () => true, timeout: 50 });
+        const agent = makeAgent({ ask: askPerson, isPersonThere: () => true, timeout: 50 });
         const onRemove = vi.fn();
         render(<Button text="Remove tutor" onClick={onRemove} data-agent-confirm={MARK} />);
         const result = await press(agent, 'Remove tutor');

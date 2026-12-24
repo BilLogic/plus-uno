@@ -27,4 +27,6 @@ verified: 2026-12-22
 
 **Amendment (2026-12-22): overlays open in the browser's top layer.** Popups, menus, Modals, the full-screen AI chat, Spotlights, Tooltips and Flags use ui-sdk's layering, so the last one opened is on top and no card clips it. This ends the exception above that kept them out. PLUS keeps three rules on top: one Modal at a time, a Modal leaves open what raised it, and what belongs to part of the page (a floating Panel, a Modal in place, a popup given a `container`) stays there. The cost accepted is a changed order in two rare overlaps: a Spotlight already open is dimmed by a Modal that opens later, and a Flag covers a Spotlight or Tooltip it meets. Both used to sit above.
 
+**Amendment: runtime-agent layer removed.** The runtime-agent layer, including the agent bridge on running pages and change review, is removed. In PLUS, an agent is one that builds with the design system rather than operating a running page at runtime. ui-sdk's behavior, interaction, and drag decisions remain unchanged.
+
 — Bill, Dec 2026, approving ui-sdk after the Calendar gate.

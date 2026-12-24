@@ -8,8 +8,6 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Import:** `import { AiChat } from '@/components';`
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`)
-
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
 
 **Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, ScrollingUpStopsFollowing, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
@@ -180,7 +178,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | `placeholder` | string | `'Ask anything'` | The prompt input's placeholder: what this chat can be asked about. Keep it to one line. |
 | `emptyText` | string | `'Ask about what you are working on.'` | The line an empty conversation opens with, above the starters. |
 | `panelLabel` | string | — | Overrides the Panel landmark's name; defaults to `title`. |
-| `pageNotice` | shape | `null` | What waits for the person on the page, such as a review of an agent's changes (`useAgentReview`'s `notice`): `{ text, announcement, onClick }`. While chat is over the page, as a popup or full screen, a button named `text` ends the conversation. It closes chat, then calls `onClick`. `announcement` is read out each time the button comes, such as when chat opens, but not when its number changes. Until it is null an agent can't open, move or close chat. |
+| `pageNotice` | shape | `null` | What waits for the person on the page, such as a notice: `{ text, announcement, onClick }`. While chat is over the page, as a popup or full screen, a button named `text` ends the conversation. It closes chat, then calls `onClick`. `announcement` is read out each time the button comes, such as when chat opens, but not when its number changes. Until it is null an agent can't open, move or close chat. |
 | `children` | node | — | The Page content. |
 
 It also passes these on to `Frame`, whose page describes them: `id` · `areaKey` · `header` · `sidebar` · `sidebarDocked` · `panel` · `panelKind` · `panelOpen` · `defaultPanelOpen` · `onPanelOpenChange` · `panelDefaultWidth` · `panelPeek` · `panelTakesFocus` · `panelStorageKey` · `width` · `contentAs` · `contentClassName` · `surfaceDirect` · `toggleInPage` · `className` · `style`

@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { askPerson, Button, ButtonItem, DropdownMenu, IconButton, Modal, TextField, Tooltip } from '@/components';
-import { startAgentBridge } from '@/lib/agentBridge';
+import { createAgent } from '@ui-sdk/react/agent';
 import { useFocusRecovery } from '@/lib/useFocusRecovery';
 
 // jsdom lays nothing out, so ui-sdk would find no control to focus or tab to.
@@ -207,7 +207,7 @@ describe('Modal in place', () => {
             body: <><TextField label="Note" /><Button text="Remove tutor" onClick={onRemove} data-agent-confirm="Removes Ben from PLUS" /></>,
         });
         await user.type(screen.getByRole('textbox', { name: 'Note' }), 'Left in May');
-        const agent = startAgentBridge({ ask: askPerson, isPersonThere: () => true });
+        const agent = createAgent({ allow: (step, { signal }) => (step.confirm ? askPerson({ ...step, assistant: 'the AI assistant' }, signal) : true) });
         const ask = () => agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] });
         const question = () => screen.findByRole('alertdialog', { name: 'Let the AI assistant remove this tutor?' });
 
@@ -228,7 +228,6 @@ describe('Modal in place', () => {
         await user.click(button('Allow'));
         expect((await done).ok).toBe(true);
         expect(onRemove).toHaveBeenCalledTimes(1);
-        delete window.agent;
     });
 });
 
