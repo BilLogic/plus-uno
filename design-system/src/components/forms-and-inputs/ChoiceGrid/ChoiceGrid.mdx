@@ -178,7 +178,7 @@ It is fully controlled: `value` is `{ rowId: columnId }` in `radio` mode and `{ 
 <tr><td>Hovered</td><td>As the Radio or Checkbox in the cell: the input hovered fill and a brand edge.</td></tr>
 <tr><td>Pressed</td><td>No step of its own. The hovered look holds while the pointer is down.</td></tr>
 <tr><td>Focused</td><td>As the control in the cell: a 2px ring in <code>--ds-border-focused</code>.</td></tr>
-<tr><td>Selected</td><td>As the control in the cell: the selected bold fill.</td></tr>
+<tr><td>Selected</td><td>As the control in the cell: a Checkbox fills and shows its check, and a Radio shows its ring and dot.</td></tr>
 <tr><td>Read-only</td><td>Full contrast, cells stay in the tab order with <code>aria-readonly</code>; changes are ignored.</td></tr>
 <tr><td>Disabled</td><td>Cells take the disabled fill and edge and leave the tab order; header text uses a solid muted token, not opacity.</td></tr>
 <tr><td>Invalid</td><td>Not drawn by the grid. Put the message above it and mark the question there.</td></tr>
@@ -196,7 +196,7 @@ It is fully controlled: `value` is `{ rowId: columnId }` in `radio` mode and `{ 
 <tr><td>Padding</td><td><code>--pad-y-md</code> and <code>--pad-x-md</code> on headers, labels and cells.</td></tr>
 <tr><td>Corner</td><td><code>--table-radius</code>.</td></tr>
 <tr><td>Text</td><td><code>--ds-text</code>, body default, or the label font <code>size</code> picks.</td></tr>
-<tr><td>Control</td><td><code>--checkbox-control-size</code>, or <code>--choice-grid-control-size-10</code> and <code>-12</code> through <code>size</code>.</td></tr>
+<tr><td>Control</td><td><code>--checkbox-control-size</code>, or <code>--choice-grid-control-size-10</code> and <code>-12</code> through <code>size</code>. A selected Radio’s dot is <code>--radio-dot-size</code>, or <code>--choice-grid-dot-size-10</code> and <code>-12</code> to match.</td></tr>
 </tbody>
 </DocsTable>
 

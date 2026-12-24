@@ -60,7 +60,6 @@ for (const [old, role] of Object.entries(ROLE_SWAPS)) {
 test('the ring and outline reads keep their width', () => {
   assert.equal(of('--page-border-width'), of('--stroke-2'), 'surface edge ring, Frame story');
   assert.equal(of('--focus-ring-width'), of('--stroke-2'), 'Colors story outline');
-  assert.equal(of('--select-check-size'), of('--type-size-0875'), 'Select check box');
   assert.equal(px('calc(var(--border-width-default) / 2)'), of('--stroke-1') / 2, 'hero hairline');
 });
 

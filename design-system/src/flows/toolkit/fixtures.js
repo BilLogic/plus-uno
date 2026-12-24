@@ -522,6 +522,9 @@ export const SESSIONS_NOV_13_NOW = '2026-11-13T09:10:00';
 const LINCOLN_WHITAKER = { school: 'Lincoln Middle', period: 'Ms. Whitaker, period 8', start: '15:30', time: '3:30 to 4:30' };
 const WESTVIEW_OKAFOR = { school: 'Westview K-8', period: 'Mr. Okafor', start: '14:15', time: '2:15 to 3:15' };
 
+/** A second class at Lincoln Middle, on the day the tutor has two sessions there. */
+const LINCOLN_ALVAREZ = { school: 'Lincoln Middle', period: 'Alvarez', start: '13:40', time: '1:40 to 2:40' };
+
 /**
  * One of the tutor's own sessions. `day` and `start` (24-hour) place it, so
  * the page can tell which is today and when its Zoom opens. `students` is who
@@ -560,6 +563,12 @@ const MY_WEEK = [
         canceled: 'No need to call off. It does not count against you.',
         allDay: { text: 'Westview K-8 canceled', tip: 'The school is closed. No need to call off; it does not count against you.' },
     }),
+];
+
+/** This week on a day with two sessions: the 1:40 at Lincoln Middle comes before the 3:30 there. */
+const MY_WEEK_TWO_TODAY = [
+    mySession('lincoln-middle-alvarez-nov-19', 'Thu, Nov 19', '2026-11-19', LINCOLN_ALVAREZ, { students: 'Likely: 2 students' }),
+    ...MY_WEEK,
 ];
 
 /** Next week, Nov 23 to 27: the session the school moved, Tuesday's, and the two days schools close. */
@@ -664,7 +673,7 @@ export const reflectionSessionOf = (row) => {
         ...REFLECTION_SESSION,
         id: row.id,
         school: row.school,
-        teacher: westview ? WESTVIEW_CLASS.teacher : REFLECTION_SESSION.teacher,
+        teacher: row.period?.split(',')[0] ?? (westview ? WESTVIEW_CLASS.teacher : REFLECTION_SESSION.teacher),
         date: row.date,
         time: row.time,
         startLabel: `${row.date.replace(',', '')} ${formatTime(row.start ?? row.time.split(' to ')[0])}`,
@@ -692,6 +701,21 @@ const WESTVIEW_TODAY = {
     due: 'Fri, Nov 20 at 3:15 PM',
     recording: { ...REFLECTION_SESSION.recording, folderName: 'Zoom 2026-11-18 14.15' },
     students: WESTVIEW_CLASS.students,
+};
+
+/** Today's 1:40 session at Lincoln Middle, on the day with two there: another class than the 3:30, with its own two students. */
+const LINCOLN_ALVAREZ_TODAY = {
+    ...REFLECTION_SESSION,
+    id: 'lincoln-middle-alvarez-today',
+    teacher: LINCOLN_ALVAREZ.period,
+    time: LINCOLN_ALVAREZ.time,
+    startLabel: 'today 1:40 PM',
+    due: 'Fri, Nov 20 at 2:40 PM',
+    recording: { ...REFLECTION_SESSION.recording, folderName: 'Zoom 2026-11-19 13.40' },
+    students: ['jose-delgado', 'theo-lambert'].map((id) => {
+        const { name, initials, color } = TUTOR_STUDENTS.find((s) => s.id === id);
+        return { id, name, firstName: name.split(' ')[0], initials, color };
+    }),
 };
 
 /** The sessions the tutor signed up for today, in time order: what the session view's switcher lists. Their ids are `TUTOR_SESSIONS`'. */
@@ -752,6 +776,8 @@ const GOAL_STATUS_OF = {
     'tobias-kerr': 'Check due',
     'lena-duarte': 'Check due',
     'omar-aziz': 'Check due',
+    'jose-delgado': 'To set',
+    'theo-lambert': 'To set',
 };
 
 /**
@@ -831,6 +857,8 @@ export const SESSIONS_LEFT = {
     'noah-turner': 4,
     'isla-grant': 3,
     'omar-aziz': 2,
+    'jose-delgado': 3,
+    'theo-lambert': 3,
 };
 
 /** When the AI summary behind every student's tips was last updated. */
@@ -968,22 +996,23 @@ export const STUDENT_GOALS = {
     'isla-grant': CHECK_GOALS_HIGH,
 };
 
-/** The session tabs that stand for one of today's sessions, and the session each opens. */
-const TODAYS_SESSION_OF_TAB = { [TODAY_SESSION_TAB.id]: REFLECTION_SESSION.id, [WESTVIEW_TODAY.id]: WESTVIEW_TODAY.id };
+/** Today's sessions, by the id of each way in: its session tab, and its row in the Schedule, which Home shares. */
+const TODAYS_SESSION_OF = {
+    [TODAY_SESSION_TAB.id]: REFLECTION_SESSION,
+    [MY_WEEK[0].id]: REFLECTION_SESSION,
+    [MY_WEEK_TWO_TODAY[0].id]: LINCOLN_ALVAREZ_TODAY,
+    [WESTVIEW_TODAY.id]: WESTVIEW_TODAY,
+};
 
 /**
  * The session the session view opens for a Sessions row, Home's session or a
- * session tab. Today's session at a school is the one the switcher lists, so
- * however the tutor opens it, it is the same session with the same progress.
+ * session tab. Today's sessions are found by id, so two at one school stay
+ * apart, and however the tutor opens one, it is the same session with the same progress.
  * Another day's row opens that day's session; another tab opens its school's
  * class on the day its label names.
  */
 export const sessionViewOf = (entry) => {
-    const today = SESSIONS_DEFAULT_NOW.slice(0, 10);
-    const isToday = entry.day === today || entry.date === today;
-    const todaysId = TODAYS_SESSION_OF_TAB[entry.id]
-        ?? (isToday ? TODAYS_SESSIONS.find((s) => s.school === entry.school)?.id : undefined);
-    const todays = TODAYS_SESSIONS.find((s) => s.id === todaysId);
+    const todays = TODAYS_SESSION_OF[entry.id];
     if (todays) return todays;
     if (entry.day && entry.time) return reflectionSessionOf(entry);
     const school = entry.school ?? entry.tooltip;
@@ -992,6 +1021,16 @@ export const sessionViewOf = (entry) => {
     // A tab with no label to date it keeps the session it is drawn from as it is.
     if (!day) return { ...base, id: entry.id };
     return { ...base, id: entry.id, date: day, startLabel: `${day} ${formatTime(base.time.split(' to ')[0])}` };
+};
+
+/**
+ * Today's sessions as the session view's switcher lists them: `entries`
+ * (Home's sessions today, in time order) on a day with one the usual list
+ * leaves out, so the switcher and the Schedule list the same day.
+ */
+export const todaysSessionsWith = (entries = []) => {
+    const todays = entries.map((entry) => TODAYS_SESSION_OF[entry.id]).filter(Boolean);
+    return todays.every((s) => TODAYS_SESSIONS.includes(s)) ? TODAYS_SESSIONS : todays;
 };
 
 /** Earlier this week on Thu, Nov 19: both reflected. */
@@ -1120,6 +1159,12 @@ const MY_RANGES_MAX = {
     semester: [...MY_RANGES.semester, { band: 'Dec 14 to 18', rows: MY_MAX_WEEK }],
 };
 
+/** Mine on a day with two sessions at one school. */
+const MY_RANGES_TWO_TODAY = Object.fromEntries(Object.entries(MY_RANGES).map(([range, weeks]) => [
+    range,
+    weeks.map((week) => (week.rows === MY_WEEK ? { ...week, rows: MY_WEEK_TWO_TODAY } : week)),
+]));
+
 /**
  * The Lincoln Middle fill-in on Fri, Nov 20, already taken by another tutor
  * while the page was open: its Take session finds it gone. `alreadyTaken`
@@ -1142,7 +1187,8 @@ const slotFilled = (rows) => rows.map((row) => (row.id === WESTVIEW_ADEYEMI_TUES
  * reflection owed and one upload stopped), and `takenFirst` (as `open`, but
  * another tutor already took the Lincoln Middle fill-in), and `slotFilled` (as
  * `open`, but the Westview K-8 Tuesdays fill while the tutor decides), `busyWeek` (as `open`, with nine
- * sessions in the week of Dec 7) and `mostInAWeek` (as `open`, with 23 sessions in the week of Dec 14). Each holds `open`
+ * sessions in the week of Dec 7), `mostInAWeek` (as `open`, with 23 sessions in the week of Dec 14)
+ * and `twoToday` (as `open`, with a second session today at Lincoln Middle). Each holds `open`
  * (Open to you), `mine` (the Schedule's Mine, by range), `earlier` (the Earlier group: its
  * label, its rows, whether it starts open) and `all` (the Schedule's All
  * sessions). A state drawn on another day than Thu, Nov 19 also holds its
@@ -1157,4 +1203,13 @@ export const SESSIONS_PAGE = {
     slotFilled: { open: slotFilled(OPEN_TO_YOU), mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: slotFilled(ALL_SESSIONS) },
     busyWeek: { open: OPEN_TO_YOU, mine: MY_RANGES_BUSY, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
     mostInAWeek: { open: OPEN_TO_YOU, mine: MY_RANGES_MAX, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
+    twoToday: {
+        open: OPEN_TO_YOU,
+        mine: MY_RANGES_TWO_TODAY,
+        earlier: EARLIER_THIS_WEEK,
+        all: [
+            sessionRow('lincoln-middle-alvarez-nov-19', 'Thu, Nov 19', '2026-11-19', LINCOLN_ALVAREZ.time, LINCOLN_ALVAREZ.school, LINCOLN_ALVAREZ.period, '5 of 5', 'mine'),
+            ...ALL_SESSIONS,
+        ],
+    },
 };
