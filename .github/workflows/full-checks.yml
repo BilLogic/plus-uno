@@ -6,7 +6,7 @@ name: full checks on one pull request
 # branch now and after every later push. A line beside the waiting checks says so.
 #
 # IT STARTS THE GATE, IT DOES NOT REPEAT IT. The run belongs to the branch's newest
-# commit, so its results are the ones the merge rule waits for.
+# commit, and hands the merge rule its results as commit statuses.
 #
 # A branch in a fork can't be started from here; it goes into a batch.
 

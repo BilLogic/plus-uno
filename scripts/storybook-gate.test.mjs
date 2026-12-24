@@ -54,3 +54,17 @@ test('storybook measures the parts together against the size floor', () => {
   assert.match(jobIn(workflow, 'storybook'), /check-storybook\.mjs --json reports\/\*\/storybook-report\.json/);
   assert.match(jobIn(workflow, 'storybook-part'), /if-no-files-found: error/);
 });
+
+test('a started run repeats each result as a status, and only success is green', () => {
+  const job = jobIn(SUITES[1].workflow, 'report-started-run');
+  assert.match(job, /^ {4}needs: \[storybook, docs-chrome, docs-fit-links\]$/m);
+  assert.match(job, /^ {4}if: \$\{\{ !cancelled\(\) && github\.event_name == 'workflow_dispatch' \}\}$/m);
+  const script = job.match(/run: \|\n((?: {10}.*\n|\n)+)/)[1];
+  const { stdout, status } = spawnSync('bash', ['-e', '-c', `gh() { echo "$@"; }\n${script}`], {
+    encoding: 'utf8',
+    env: { ...process.env, RESULTS: 'storybook=success docs-chrome=failure docs-fit-links=skipped', GITHUB_SHA: 'abc' },
+  });
+  assert.equal(status, 0);
+  const said = stdout.trim().split('\n').map((line) => line.match(/state=(\w+) -f context=(\S+)/).slice(1).join(' '));
+  assert.deepEqual(said, ['success storybook', 'failure docs-chrome', 'failure docs-fit-links']);
+});
