@@ -22,6 +22,12 @@ const OrganizationChart = ({
             inverted: true
         },
         title: { text: null },
+        plotOptions: {
+            organization: {
+                borderWidth: 0,
+                linkOpacity: 1,
+            },
+        },
         series: [{
             name: 'Organization',
             keys: ['from', 'to'],
@@ -41,8 +47,9 @@ const OrganizationChart = ({
                 name: name
             })),
             colorByPoint: false,
-            borderColor: chartTheme.colors[0],
-            link: { color: CHROME.link }
+            borderWidth: 0,
+            linkOpacity: 1,
+            link: { color: CHROME.link, opacity: 1 }
         }],
         tooltip: {
             ...chartTheme.tooltip,

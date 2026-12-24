@@ -199,6 +199,8 @@ describe('Flow and relationship charts on the shared foundation', () => {
         expect(options.chart.type).toBe('organization');
         expect(options.series[0].levels.every((level) => level.dataLabels === undefined)).toBe(true);
         expect(options.series[0].link.color).toBe('var(--ds-border-bold)');
+        expect(options.series[0].borderWidth).toBe(0);
+        expect(options.series[0].linkOpacity).toBe(1);
         expect(options.tooltip.outside).toBe(true);
         expect(options.tooltip.nodeFormat).toBe('{point.name}');
         expect(options.tooltip.pointFormat).toBe('{point.fromNode.name} → {point.toNode.name}');

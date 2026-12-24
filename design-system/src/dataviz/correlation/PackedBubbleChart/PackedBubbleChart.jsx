@@ -1,9 +1,20 @@
 import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
+import Highcharts from '@/dataviz/highchartsModules';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme from '@/dataviz/chartTheme';
+import chartTheme, { CHART_FILL_OPACITY, CHART_OVERLAP_OPACITY } from '@/dataviz/chartTheme';
 import { tooltipHeaderFormat, tooltipPointFormat } from '@/dataviz/chartFormat';
 import { mostToLeast, seriesColor } from '@/dataviz/palette';
+
+if (Highcharts.seriesTypes.packedbubble && !Highcharts.seriesTypes.packedbubble.prototype._plusGroupWrap) {
+    Highcharts.seriesTypes.packedbubble.prototype._plusGroupWrap = true;
+    Highcharts.wrap(Highcharts.seriesTypes.packedbubble.prototype, 'drawGraph', function (proceed) {
+        proceed.call(this);
+        if (this.parentNode?.graphic) {
+            this.parentNode.graphic.attr({ fill: this.color });
+        }
+    });
+}
 
 /**
  * PackedBubbleChart Component
@@ -54,9 +65,17 @@ const PackedBubbleChart = ({
                 maxSize: '120%',
                 zMin: 0,
                 zMax: 1000,
+                marker: {
+                    fillOpacity: CHART_OVERLAP_OPACITY,
+                },
                 layoutAlgorithm: {
                     splitSeries: splitSeries,
-                    gravitationalConstant: 0.02
+                    gravitationalConstant: 0.02,
+                    parentNodeOptions: {
+                        marker: {
+                            fillOpacity: CHART_FILL_OPACITY,
+                        },
+                    },
                 },
                 tooltip: tooltipFormat,
                 dataLabels: {

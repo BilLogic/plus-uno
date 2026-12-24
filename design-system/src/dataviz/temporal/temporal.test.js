@@ -234,6 +234,7 @@ describe('Temporal family charts on the shared foundation', () => {
         expect(options.tooltip.pointFormat).not.toContain('<b>');
         expect(options.tooltip.pointFormat).toContain('plus-chart-value');
         expect(options.plotOptions.waterfall.borderRadius).toEqual(CHART_BAR_RADIUS);
+        expect(options.series[0].lineColor).toBe(CHROME.link);
         expect(options.yAxis.title.style.fontWeight).toBe(MEDIUM);
         expect(options.series[0].dataLabels.style).toBeUndefined();
     });

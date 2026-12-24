@@ -1,11 +1,27 @@
 import React, { createRef } from 'react';
 import { act, render } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import Highcharts from './highchartsModules';
+import { MotionPreferenceContext } from '@/lib/motionPreference';
 import PlusChart from './PlusChart';
-import chartTheme, { CHART_LYING_AXIS_TICK_INTERVAL } from './chartTheme';
+import chartTheme, {
+    CHART_FILL_OPACITY,
+    CHART_LINE_WIDTH_NUMBER,
+    CHART_LYING_AXIS_TICK_INTERVAL,
+    CHART_OVERLAP_OPACITY,
+} from './chartTheme';
+import { BRAND, CATEGORICAL, CHROME, STATUS, hoveredColor } from './palette';
+import WaterfallChart from './temporal/WaterfallChart/WaterfallChart';
+import OrganizationChart from './flow-and-relationships/OrganizationChart/OrganizationChart';
+import BulletChart from './comparison/BulletChart/BulletChart';
+import HistogramChart from './distribution/HistogramChart/HistogramChart';
+import PackedBubbleChart from './correlation/PackedBubbleChart/PackedBubbleChart';
+import VennDiagram from './correlation/VennDiagram/VennDiagram';
+import TreemapChart from './part-to-whole/TreemapChart/TreemapChart';
 
 /** What every chart takes from the shared base, read on a real Highcharts chart. */
 const h = React.createElement;
+const withReducedMotion = (child) => h(MotionPreferenceContext.Provider, { value: true }, child);
 const drawn = (options) => {
     const ref = createRef();
     const view = render(h(PlusChart, { ref, options }));
@@ -77,5 +93,171 @@ describe('a chart drawn before its font arrives', () => {
         unmount();
         expect(() => arrive('Google Sans Flex')).not.toThrow();
         expect(redraw).not.toHaveBeenCalled();
+    });
+});
+
+describe('hover states on charts colored by level, sign, or type options', () => {
+    const realGetBBox = window.SVGElement?.prototype?.getBBox;
+    beforeEach(() => {
+        if (window.SVGElement) {
+            window.SVGElement.prototype.getBBox = function () {
+                return { x: 0, y: 0, width: 20, height: 12 };
+            };
+        }
+    });
+    afterEach(() => {
+        if (realGetBBox) window.SVGElement.prototype.getBBox = realGetBBox;
+        else if (window.SVGElement) delete window.SVGElement.prototype.getBBox;
+    });
+
+    it('gives a gain in WaterfallChart its own hovered color, not the series loss hover color', () => {
+        render(withReducedMotion(h(WaterfallChart, {
+            categories: ['Start', 'Gain', 'Loss'],
+            data: [100, 50, -30],
+        })));
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        chart.setSize(400, 400, false);
+        const gainPoint = chart.series[0].points[1];
+        const lossPoint = chart.series[0].points[2];
+
+        gainPoint.setState('hover');
+        expect(gainPoint.graphic.element.getAttribute('fill')).toBe(hoveredColor(STATUS.success));
+
+        lossPoint.setState('hover');
+        expect(lossPoint.graphic.element.getAttribute('fill')).toBe(hoveredColor(STATUS.danger));
+    });
+
+    it('gives each level in OrganizationChart its own hovered color instead of series hover color', () => {
+        render(withReducedMotion(h(OrganizationChart, {
+            data: [
+                ['Director', 'Lead Math'],
+                ['Lead Math', 'Tutor A'],
+            ],
+        })));
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        chart.setSize(400, 400);
+        const nodes = chart.series[0].nodes;
+        const level0Node = nodes.find((n) => n.id === 'Director');
+        const level1Node = nodes.find((n) => n.id === 'Lead Math');
+
+        level0Node.setState('hover');
+        expect(level0Node.graphic.element.getAttribute('fill')).toBe(hoveredColor(CATEGORICAL[0]));
+
+        level1Node.setState('hover');
+        expect(level1Node.graphic.element.getAttribute('fill')).toBe(hoveredColor(CATEGORICAL[1]));
+    });
+
+    it('gives BulletChart and HistogramChart brand hover instead of slot 1 hover', () => {
+        render(withReducedMotion(h(BulletChart, {
+            categories: ['Math'],
+            data: [{ y: 80, target: 100 }],
+        })));
+        const bulletChart = Highcharts.charts.filter(Boolean).at(-1);
+        bulletChart.setSize(400, 400);
+        const bulletPoint = bulletChart.series[0].points[0];
+        bulletPoint.setState('hover');
+        expect(bulletPoint.graphic.element.getAttribute('fill')).toBe(hoveredColor(BRAND));
+
+        render(withReducedMotion(h(HistogramChart, {
+            data: [10, 20, 20, 30, 40],
+        })));
+        const histogramChart = Highcharts.charts.filter(Boolean).at(-1);
+        histogramChart.setSize(400, 400, false);
+        const histPoint = histogramChart.series[0].points[0];
+        histPoint.setState('hover');
+        expect(histPoint.graphic.element.getAttribute('fill')).toBe(hoveredColor(BRAND));
+    });
+});
+
+describe('PackedBubbleChart group circles and bubbles', () => {
+    it('paints group circle with its chart color at CHART_FILL_OPACITY and bubbles at CHART_OVERLAP_OPACITY', () => {
+        render(withReducedMotion(h(PackedBubbleChart, {
+            data: [
+                {
+                    name: 'Group 1',
+                    data: [{ name: 'A', value: 100 }, { name: 'B', value: 50 }],
+                },
+                {
+                    name: 'Group 2',
+                    data: [{ name: 'C', value: 80 }],
+                },
+            ],
+            splitSeries: true,
+        })));
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        chart.setSize(400, 400, false);
+        const parentCircle = chart.series[0].parentNode.graphic.element;
+        expect(parentCircle.getAttribute('fill')).toBe(CATEGORICAL[0]);
+        expect(Number(parentCircle.getAttribute('opacity'))).toBe(CHART_FILL_OPACITY);
+
+        const bubble = chart.series[0].points[0].graphic.element;
+        expect(Number(bubble.getAttribute('fill-opacity'))).toBe(CHART_OVERLAP_OPACITY);
+    });
+});
+
+describe('VennDiagram colors and edges', () => {
+    it('colors single sets with CHART_FILL_OPACITY and 2px stroke in circle own color, and leaves overlaps with no fill', () => {
+        render(withReducedMotion(h(VennDiagram, {
+            data: [
+                { sets: ['Math'], value: 10, name: 'Math' },
+                { sets: ['Science'], value: 8, name: 'Science' },
+                { sets: ['Math', 'Science'], value: 3, name: 'Math & Science' },
+            ],
+        })));
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        chart.setSize(400, 400, false);
+        const set1 = chart.series[0].points[0].graphic.element;
+        expect(set1.getAttribute('fill')).toBe(CATEGORICAL[0]);
+        expect(set1.getAttribute('stroke')).toBe(CATEGORICAL[0]);
+        expect(Number(set1.getAttribute('stroke-width'))).toBe(CHART_LINE_WIDTH_NUMBER);
+        expect(Number(set1.getAttribute('opacity'))).toBe(CHART_FILL_OPACITY);
+
+        const overlap = chart.series[0].points[2].graphic.element;
+        expect(overlap.getAttribute('fill')).toBe('none');
+    });
+});
+
+describe('TreemapChart border styling', () => {
+    it('uses CHROME.separator for borderColor and CHART_LINE_WIDTH_NUMBER for borderWidth', () => {
+        render(withReducedMotion(h(TreemapChart, {
+            data: [
+                { name: 'Math', value: 50 },
+                { name: 'Science', value: 30 },
+            ],
+        })));
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        chart.setSize(400, 400, false);
+        const tile = chart.series[0].points[0].graphic.element;
+        expect(tile.getAttribute('stroke')).toBe(CHROME.separator);
+        expect(Number(tile.getAttribute('stroke-width'))).toBe(CHART_LINE_WIDTH_NUMBER);
+    });
+});
+
+describe('OrganizationChart links and WaterfallChart step lines', () => {
+    it('paints OrganizationChart links at full strength with no box outline', () => {
+        render(withReducedMotion(h(OrganizationChart, {
+            data: [
+                ['Director', 'Lead Math'],
+            ],
+        })));
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        chart.setSize(400, 400, false);
+        const node = chart.series[0].nodes[0].graphic.element;
+        const borderWidth = Number(node.getAttribute('stroke-width') ?? 0);
+        expect(borderWidth).toBe(0);
+
+        const link = chart.series[0].points[0].graphic.element;
+        expect(Number(link.getAttribute('opacity') ?? 1)).toBe(1);
+    });
+
+    it('paints WaterfallChart step lines in CHROME.link', () => {
+        render(withReducedMotion(h(WaterfallChart, {
+            categories: ['Start', 'Change', 'End'],
+            data: [100, -20, { isSum: true }],
+        })));
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        chart.setSize(400, 400, false);
+        const stepLines = chart.series[0].graph.element;
+        expect(stepLines.getAttribute('stroke')).toBe(CHROME.link);
     });
 });
