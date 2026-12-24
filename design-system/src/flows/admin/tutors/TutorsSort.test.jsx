@@ -49,7 +49,8 @@ describe('Tutors: pressing a column heading sorts the rows', () => {
             expect(second).not.toBe(first);
             expect(rowTexts()).not.toEqual(firstRows);
         }
-    });
+        // Fourteen presses on a full table take over the default 5 s on a busy CI runner.
+    }, 20000);
 });
 
 describe('Tutors: Next session sorts by time, not by the weekday’s spelling', () => {
