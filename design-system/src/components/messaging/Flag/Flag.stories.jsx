@@ -764,13 +764,15 @@ Overflow.play = async ({ canvasElement }) => {
 };
 
 /** Where focus goes when the group leaves the page with its last flag. `keeps` leaves the group on the page, where ui-sdk alone decides. */
-const FocusBack = ({ keeps = false, two = false, isPlaceGone = false, finalFocus, ...props }) => {
+const FocusBack = ({ keeps = false, two = false, isPlaceGone = false, isDeep = false, isPageGone = false, finalFocus, ...props }) => {
     const [open, setOpen] = useState([true, two]);
     const close = (at) => () => setOpen((all) => all.map((each, index) => each && index !== at));
     const isAny = open.some(Boolean);
+    if (isPageGone && !isAny) return <main><h2 tabIndex={-1}>The next page</h2></main>;
     return (
         <div>
-            {(isAny || !isPlaceGone) && <Button text="Before" />}
+            {(isAny || !isPlaceGone) && !isDeep && <Button text="Before" />}
+            {isDeep && <section><div>{isAny && <p><Button text="Before" /></p>}</div></section>}
             <h2 tabIndex={-1}>The page</h2>
             <Button text="End it" onClick={() => setOpen([false, false])} />
             {(keeps || isAny) && (
@@ -864,5 +866,40 @@ export const FocusBackPlaceGone = {
         await reach(page, 'Got it');
         await userEvent.keyboard('{Enter}');
         await waitFor(() => expect(page.getByRole('heading', { name: 'The page' })).toHaveFocus());
+    },
+};
+
+/** The same for a place that can't take focus any more, or that goes from deeper in the page. */
+const placeCannotTakeFocus = (block, props) => ({
+    ...FocusBackPlaceGone,
+    render: () => <FocusBack finalFocus={(before) => before ?? document.querySelector('h2')} {...props} />,
+    play: async ({ canvasElement }) => {
+        const page = pageOf(canvasElement);
+        await reach(page, 'Got it');
+        block(page.getByRole('button', { name: 'Before' }));
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(page.getByRole('heading', { name: 'The page' })).toHaveFocus());
+    },
+});
+export const FocusBackPlaceDisabled = { ...placeCannotTakeFocus((place) => { place.disabled = true; }), name: 'Focus goes where the page says when the old place is disabled' };
+export const FocusBackPlaceHidden = { ...placeCannotTakeFocus((place) => { place.style.display = 'none'; }), name: 'Focus goes where the page says when the old place is hidden' };
+export const FocusBackPlaceInert = { ...placeCannotTakeFocus((place) => { place.inert = true; }), name: 'Focus goes where the page says when the old place is inert' };
+export const FocusBackPlaceGoneDeep = { ...placeCannotTakeFocus(() => {}, { isDeep: true }), name: 'Focus goes where the page says when the old place goes from deeper in the page' };
+
+/** The whole page leaves with the group, so what comes next keeps its own focus. */
+const asked = { count: 0 };
+export const FocusBackPageGone = {
+    ...FocusBackFromGroup,
+    name: 'Focus is left alone when the whole page leaves',
+    beforeEach: () => { asked.count = 0; },
+    render: () => <FocusBack isPageGone finalFocus={() => { asked.count += 1; return document.querySelector('h2'); }} />,
+    play: async ({ canvasElement }) => {
+        const page = pageOf(canvasElement);
+        await reach(page, 'Got it');
+        await userEvent.keyboard('{Enter}');
+        await expect(await page.findByRole('heading', { name: 'The next page' })).toBeInTheDocument();
+        await settled();
+        await expect(document.body).toHaveFocus();
+        await expect(asked.count).toBe(0);
     },
 };

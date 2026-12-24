@@ -9197,7 +9197,12 @@
         "FocusBackKeptGroup",
         "FocusBackByMouse",
         "FocusBackTwoFlags",
-        "FocusBackPlaceGone"
+        "FocusBackPlaceGone",
+        "FocusBackPlaceDisabled",
+        "FocusBackPlaceHidden",
+        "FocusBackPlaceInert",
+        "FocusBackPlaceGoneDeep",
+        "FocusBackPageGone"
       ],
       "tokens": [
         "--body-default",

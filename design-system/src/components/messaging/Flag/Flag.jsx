@@ -101,11 +101,16 @@ const FlagRegion = ({ position = 'top-end', label = 'Notifications', role, overP
             instance.api.focus();
             left.current = inside;
             const back = page.activeElement;
+            const holder = node.parentElement;
             // After the commit, when everything else on the page is in place.
             queueMicrotask(() => {
                 left.current = null;
-                if (node.isConnected || page.activeElement !== back) return;
-                finalFocusRef.current?.(back === page.body ? null : back)?.focus({ preventScroll: true });
+                const now = page.activeElement;
+                // On nothing, the old place could not take focus, or has gone since.
+                const isLost = !now || now === page.body;
+                // With what holds the group gone too, the whole page has left, and the next one has its own focus.
+                if (node.isConnected || !holder?.isConnected || (!isLost && now !== back)) return;
+                finalFocusRef.current?.(isLost ? null : now)?.focus({ preventScroll: true });
             });
         };
     }, [instance]);
@@ -640,7 +645,7 @@ FlagGroup.propTypes = {
     })),
     /** Called with `flag.id` and the flag's own `onOpenChange` details when an item in `flags` is dismissed or times out. */
     onDismiss: PropTypes.func,
-    /** Where focus goes when the group leaves the page with focus inside it. By itself it goes back to where it was before. Called with that element, or null if it is gone; return an element to send focus there instead, or nothing to leave it. */
+    /** Where focus goes when the group leaves the page with focus inside it, and what holds the group stays. By itself it goes back to where it was before. Called with that element, or null if it is gone or can't take focus; return an element to send focus there instead, or nothing to leave it. */
     finalFocus: PropTypes.func,
     /** Names the group for assistive tech. `Notifications` by default; give each its own when a page has two. */
     'aria-label': PropTypes.string,

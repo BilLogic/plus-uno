@@ -12,7 +12,7 @@ Also asked as: notification, snackbar, success message, undo, temporary message,
 
 **Source:** `design-system/src/components/messaging/Flag/Flag.jsx`
 
-**Stories:** `design-system/src/components/messaging/Flag/Flag.stories.jsx` — Overview, Normal, Information, Success, Warning, ErrorAppearance, BackgroundFailure, Bold, Interactive, Dismiss, UndoTimer, FlagContent, UnknownAppearance, ActionKinds, Rest, Hovered, Pressed, Focused, LandsWithNotify, StackClosesUp, StackClosesUpReduced, MotionOpenClose, MotionReduced, MotionExitCompletes, MotionQueueStack, MotionQueueStackReduced, Overflow, FocusBackFromGroup, FocusBackFromGroupStrict, FocusBackFromGroupReduced, FocusBackInPlace, FocusBackKeptGroup, FocusBackByMouse, FocusBackTwoFlags, FocusBackPlaceGone
+**Stories:** `design-system/src/components/messaging/Flag/Flag.stories.jsx` — Overview, Normal, Information, Success, Warning, ErrorAppearance, BackgroundFailure, Bold, Interactive, Dismiss, UndoTimer, FlagContent, UnknownAppearance, ActionKinds, Rest, Hovered, Pressed, Focused, LandsWithNotify, StackClosesUp, StackClosesUpReduced, MotionOpenClose, MotionReduced, MotionExitCompletes, MotionQueueStack, MotionQueueStackReduced, Overflow, FocusBackFromGroup, FocusBackFromGroupStrict, FocusBackFromGroupReduced, FocusBackInPlace, FocusBackKeptGroup, FocusBackByMouse, FocusBackTwoFlags, FocusBackPlaceGone, FocusBackPlaceDisabled, FocusBackPlaceHidden, FocusBackPlaceInert, FocusBackPlaceGoneDeep, FocusBackPageGone
 
 **Storybook page:** `design-system/src/components/messaging/Flag/Flag.mdx`
 
