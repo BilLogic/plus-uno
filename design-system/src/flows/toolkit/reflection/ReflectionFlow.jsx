@@ -12,6 +12,7 @@ import {
     StepStage,
     useBlockedSubmit,
 } from '@/components';
+import { useWindowNarrow } from '@/lib/pageWidth';
 
 import { isTypedIn } from '@/lib/personBusy.js';
 
@@ -186,6 +187,10 @@ export const ReflectionFlowBody = ({
         };
     });
 
+    // A row of three steps cuts their names under 768, so they stack there and keep their width.
+    const isNarrow = useWindowNarrow();
+    const tracker = <ProgressTracker items={stepItems} spacing="compact" orientation={isNarrow ? 'vertical' : 'horizontal'} label="Reflection steps" />;
+
     const pageHeader = step.titleAside ? (
         <PageHeader
             disableTitleStyles
@@ -241,7 +246,7 @@ export const ReflectionFlowBody = ({
             hasOwnFrame={hasOwnFrame}
             sidebar={sidebar}
             context={`Reflect${submitted || reopened ? '' : ` · due ${session.due}`}`}
-            trailing={<ProgressTracker items={stepItems} spacing="compact" label="Reflection steps" />}
+            trailing={isNarrow ? <div style={{ flexShrink: 0 }}>{tracker}</div> : tracker}
             header={pageHeader}
             actionsLabel="Reflection actions"
             leadingAction={viewing

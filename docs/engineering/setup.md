@@ -400,6 +400,10 @@ corpus:
   avatar and flag labels, and `control-height` skips only its one-height-per-row
   check there. Part pages (`PartPageStory`) and the size and
   appearance galleries set it.
+- **Phones (`parameters.redline.phone`):** a story of a page that keeps its
+  basics on a phone (the Grid page, Below 768) sets `phone: true`, and is also
+  measured at 375 and 320, by the rules marked `phone` (`page-fits`) alone.
+  `--widths` leaves those two out unless it names them.
 - **CI job (`.github/workflows/redline-stories.yml`):** runs
   `npm run redline:stories` on `main` every night, and on any branch by
   `gh workflow run redline-stories.yml --ref <branch>`. It writes elapsed time and

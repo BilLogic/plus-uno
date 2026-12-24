@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, waitFor } from 'storybook/test';
 import { Heading } from '@/components';
+import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import SunburstChart from './SunburstChart';
 
 export default {
@@ -65,12 +66,75 @@ export const Overview = {
         await waitFor(() => {
             expect(canvasElement.querySelectorAll('.highcharts-container').length).toBe(1);
         });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const Highcharts = (await import('@/dataviz/highchartsModules')).default;
+        const chart = Highcharts.charts.find((c) => c && c.container === container);
+        const series = chart.series[0];
+        expect(series.options.borderColor).toBe('var(--ds-border-inverse)');
+        expect(series.options.borderWidth).toBe(2);
+        const root = series.points.find((p) => p.id === '0');
+        expect(root.color).toBe('transparent');
+        const rootLabel = root.dataLabel?.element?.querySelector('text') || root.dataLabel?.element;
+        expect(rootLabel).toBeDefined();
+        expect(rootLabel.textContent?.trim()).toBe('Sessions');
+
+        const { resolveColor } = await import('@/dataviz/colorMode');
+
+        await inEveryColorMode(async () => {
+            await waitFor(() => {
+                const expectedText = resolveColor('--ds-text', canvasElement);
+                const fill = getComputedStyle(rootLabel).fill;
+                expect(fill).toBe(expectedText);
+            });
+        });
+
+        const cmu = series.points.find((p) => p.id === '1');
+        const pitt = series.points.find((p) => p.id === '2');
+        const duquesne = series.points.find((p) => p.id === '3');
+        expect(cmu.color).toBe('var(--chart-categorical-1)');
+        expect(pitt.color).toBe('var(--chart-categorical-2)');
+        expect(duquesne.color).toBe('var(--chart-categorical-3)');
+        const lincoln = series.points.find((p) => p.id === '1.1');
+        expect(lincoln.color).toBe(cmu.color);
         for (const label of canvasElement.querySelectorAll('.highcharts-data-label text')) {
             if (!label.textContent?.trim()) continue;
             const style = getComputedStyle(label);
             expect(style.fontFamily).toContain('Google Sans Flex');
             expect(style.fontVariantNumeric).toBe('tabular-nums');
         }
+    },
+};
+
+export const MultipleRoots = {
+    name: 'Multiple roots',
+    render: () => (
+        <SunburstChart
+            data={[
+                { id: 'math', parent: '', name: 'Math' },
+                { id: 'reading', parent: '', name: 'Reading' },
+                { id: 'algebra', parent: 'math', name: 'Algebra', value: 12 },
+                { id: 'geometry', parent: 'math', name: 'Geometry', value: 8 },
+                { id: 'phonics', parent: 'reading', name: 'Phonics', value: 10 },
+                { id: 'fluency', parent: 'reading', name: 'Fluency', value: 6 },
+            ]}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => {
+            expect(canvasElement.querySelectorAll('.highcharts-container').length).toBe(1);
+        });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const Highcharts = (await import('@/dataviz/highchartsModules')).default;
+        const chart = Highcharts.charts.find((c) => c && c.container === container);
+        const series = chart.series[0];
+        const math = series.points.find((p) => p.id === 'math');
+        const reading = series.points.find((p) => p.id === 'reading');
+        expect(math.color).toBe('var(--chart-categorical-1)');
+        expect(reading.color).toBe('var(--chart-categorical-2)');
+        const algebra = series.points.find((p) => p.id === 'algebra');
+        const phonics = series.points.find((p) => p.id === 'phonics');
+        expect(algebra.color).toBe(math.color);
+        expect(phonics.color).toBe(reading.color);
     },
 };
 

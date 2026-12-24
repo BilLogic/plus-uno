@@ -31,12 +31,14 @@ export const FLOW_PATTERNS = ['Filtering', 'Indicators', 'Forms', 'Overflow', 'L
 /**
  * The AI items in a drawn state still waiting for the tutor's rating. Loading
  * and error count the period they keep in the select; example items are
- * never rated, so a new tutor has none.
+ * never rated, so a new tutor has none. The count is for the current period,
+ * whatever period the page shows.
  */
-export const itemsToRate = (state) => {
+export const itemsToRate = (state = 'current', ratings = {}) => {
     const drawn = FEEDBACK_PAGE[state];
-    const data = drawn.status ? FEEDBACK_BY_PERIOD[drawn.period] : drawn;
-    return [...data.doingWell, ...data.tryNext].filter((item) => item.isRateable && !item.isExample).length;
+    let data = state === 'earlier' ? FEEDBACK_PAGE.current : drawn;
+    if (drawn.status) data = FEEDBACK_BY_PERIOD[drawn.period];
+    return [...data.doingWell, ...data.tryNext].filter((item) => item.isRateable && !item.isExample && !ratings[item.id]).length;
 };
 
 /** The Toolkit rows with the Feedback row's count set to `count`, or taken off when it is 0. */
@@ -109,12 +111,12 @@ const Loading = () => (
             </div>
             <div style={column('--stack-md')}>
                 <Skeleton shape="text" width={96} />
-                <Skeleton shape="rect" width="52%" height={48} />
+                <Skeleton shape="rect" width="100%" height={48} />
             </div>
             <div style={column('--stack-md')}>
                 <Skeleton shape="text" width={73} />
-                <Skeleton shape="rect" width="62%" height={48} />
-                <Skeleton shape="rect" width="48%" height={48} />
+                <Skeleton shape="rect" width="100%" height={48} />
+                <Skeleton shape="rect" width="100%" height={48} />
             </div>
         </div>
     </>
@@ -138,7 +140,7 @@ LoadError.propTypes = {
 };
 
 /** One list, Doing well or Try next, its items closed but for the one the page has open. */
-const ItemList = ({ title, items, openId, onOpen, works, onWorkChange, itemProps }) => (
+const ItemList = ({ title, items, openId, onOpen, works, onWorkChange, itemProps, ratings = {}, isControlled = false }) => (
     <Section title={title} named>
         <div style={column('--stack-md')}>
             {items.map((item) => (
@@ -147,6 +149,7 @@ const ItemList = ({ title, items, openId, onOpen, works, onWorkChange, itemProps
                     item={item}
                     open={openId === item.id}
                     onOpenChange={(open) => onOpen(open ? item.id : null)}
+                    ratedAs={isControlled ? (ratings[item.id] ?? null) : (ratings[item.id] ?? works[item.id]?.ratedAs ?? null)}
                     work={works[item.id] ?? UNANSWERED}
                     onWorkChange={(change) => onWorkChange(item.id, change)}
                     {...itemProps}
@@ -164,10 +167,12 @@ ItemList.propTypes = {
     works: PropTypes.object.isRequired,
     onWorkChange: PropTypes.func.isRequired,
     itemProps: PropTypes.object.isRequired,
+    ratings: PropTypes.object,
+    isControlled: PropTypes.bool,
 };
 
 /** The period's feedback: the streak, or for a new tutor what is coming, then Doing well and Try next. */
-const Wrap = ({ data, ...listProps }) => {
+const Wrap = ({ data, itemProps, ratings = {}, isEarlier = false, isControlled = false, ...listProps }) => {
     const [openId, setOpenId] = useState(data.defaultOpenId ?? null);
     return (
         <>
@@ -177,16 +182,22 @@ const Wrap = ({ data, ...listProps }) => {
                     <p className="body-default" style={{ margin: 0 }}>Here is an example of what it will look like.</p>
                 </div>
             ) : (
-                <FeedbackStreak {...data.streak} />
+                <FeedbackStreak isEarlier={isEarlier} {...data.streak} />
             )}
-            <ItemList title="Doing well" items={data.doingWell} openId={openId} onOpen={setOpenId} {...listProps} />
-            <ItemList title="Try next" items={data.tryNext} openId={openId} onOpen={setOpenId} {...listProps} />
+            <ItemList title="Doing well" items={data.doingWell} openId={openId} onOpen={setOpenId} itemProps={itemProps} ratings={ratings} isControlled={isControlled} {...listProps} />
+            <ItemList title="Try next" items={data.tryNext} openId={openId} onOpen={setOpenId} itemProps={itemProps} ratings={ratings} isControlled={isControlled} {...listProps} />
         </>
     );
 };
 
 Wrap.propTypes = {
     data: PropTypes.object.isRequired,
+    itemProps: PropTypes.object.isRequired,
+    ratings: PropTypes.object,
+    isEarlier: PropTypes.bool,
+    isControlled: PropTypes.bool,
+    works: PropTypes.object.isRequired,
+    onWorkChange: PropTypes.func.isRequired,
 };
 
 /**
@@ -198,18 +209,32 @@ Wrap.propTypes = {
  */
 export const FeedbackPageBody = ({
     state = 'current',
+    ratings: ratingsProp,
     onPeriodChange = () => {},
     onRetry = () => {},
     onRate = () => {},
     onReply = () => {},
     onLearnMore = () => {},
 }) => {
+    const [ownRatings, setOwnRatings] = useState({});
+    const ratings = ratingsProp ?? ownRatings;
+
     const drawn = FEEDBACK_PAGE[state];
     const [period, setPeriod] = useState(drawn.period);
     const [works, setWorks] = useState({});
     const changeWork = (id, change) => setWorks((all) => ({ ...all, [id]: { ...UNANSWERED, ...all[id], ...change } }));
     const data = period === drawn.period ? drawn : FEEDBACK_BY_PERIOD[period];
-    const itemProps = { supervisor: SUPERVISOR, tutorName: TUTOR.name, onRate, onReply, onLearnMore };
+
+    const isEarlier = Boolean(period) && period !== FEEDBACK_PAGE.current.period;
+
+    const handleRate = (item, result) => {
+        if (ratingsProp === undefined) {
+            setOwnRatings((prev) => ({ ...prev, [item.id]: result.rating }));
+        }
+        onRate(item, result);
+    };
+
+    const itemProps = { supervisor: SUPERVISOR, tutorName: TUTOR.name, onRate: handleRate, onReply, onLearnMore };
 
     const pickPeriod = (next) => {
         setPeriod(next);
@@ -228,7 +253,18 @@ export const FeedbackPageBody = ({
             {data.status === 'loading' && <Loading />}
             {data.status === 'error' && <LoadError onRetry={onRetry} />}
             {/* A period starts its items closed, so the list remounts with it; what was done in them is held above. */}
-            {!data.status && <Wrap key={period ?? 'new'} data={data} works={works} onWorkChange={changeWork} itemProps={itemProps} />}
+            {!data.status && (
+                <Wrap
+                    key={period ?? 'new'}
+                    data={data}
+                    works={works}
+                    onWorkChange={changeWork}
+                    itemProps={itemProps}
+                    ratings={ratings}
+                    isEarlier={isEarlier}
+                    isControlled={ratingsProp !== undefined}
+                />
+            )}
         </Page>
     );
 };
@@ -236,6 +272,8 @@ export const FeedbackPageBody = ({
 FeedbackPageBody.propTypes = {
     /** The drawn state the page opens in: `current` (the current period), `earlier` (an earlier period), `new` (a new tutor's example items), `noRecordings` (supervisor items only), `loading` or `error`. */
     state: PropTypes.oneOf(Object.keys(FEEDBACK_PAGE)),
+    /** Ratings for AI feedback items, keyed by item id. Controlled: update it from `onRate`. */
+    ratings: PropTypes.objectOf(PropTypes.oneOf(['helpful', 'not-helpful', 'inaccurate'])),
     /** Called with the period's key when the tutor picks another in "Period:". */
     onPeriodChange: PropTypes.func,
     /** Try again, when feedback failed to load. */
@@ -256,14 +294,27 @@ FeedbackPageBody.propTypes = {
  * reports through a callback. What the tutor does stays while the page is
  * open, and a reload starts over.
  */
-const FeedbackPage = ({ onInbox = () => {}, ...bodyProps }) => (
-    <Frame sidebarDocked sidebar={<FeedbackSidebar onInbox={onInbox} count={itemsToRate(bodyProps.state ?? 'current')} />}>
-        <FeedbackPageBody {...bodyProps} />
-    </Frame>
-);
+const FeedbackPage = ({ onInbox = () => {}, onRate, ...bodyProps }) => {
+    const [ratings, setRatings] = useState({});
+
+    const handleRate = (item, result) => {
+        setRatings((prev) => ({ ...prev, [item.id]: result.rating }));
+        onRate?.(item, result);
+    };
+
+    const count = itemsToRate(bodyProps.state ?? 'current', ratings);
+
+    return (
+        <Frame sidebarDocked sidebar={<FeedbackSidebar onInbox={onInbox} count={count} />}>
+            <FeedbackPageBody {...bodyProps} ratings={ratings} onRate={handleRate} />
+        </Frame>
+    );
+};
+
+const { ratings: _ratings, ...feedbackPagePropTypes } = FeedbackPageBody.propTypes;
 
 FeedbackPage.propTypes = {
-    ...FeedbackPageBody.propTypes,
+    ...feedbackPagePropTypes,
     /** The account row's notifications bell. */
     onInbox: PropTypes.func,
 };

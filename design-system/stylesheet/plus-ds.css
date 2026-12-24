@@ -5446,6 +5446,7 @@
     --inbox-width: calc(var(--width-2000) + var(--space-250)); /* 360px */
     /* Containers / Card */
     --card-pad: var(--space-100);
+    --card-heading-min-width: var(--width-1000);
     --card-radius: var(--radius-xxl);
     --card-border-width: var(--border-width-default);
     --card-title-font-lg: var(--heading-md);
@@ -11958,6 +11959,19 @@
     flex-shrink: 0;
     gap: var(--card-inline-md);
   }
+  @media (max-width: 767.98px) {
+    .plus-container-card-header--default {
+      flex-wrap: wrap;
+    }
+    .plus-container-card-header--default > .plus-container-card-heading {
+      flex-basis: 0;
+      min-width: min(100%, var(--card-heading-min-width));
+    }
+    .plus-container-card-actions {
+      max-width: 100%;
+      margin-inline-start: auto;
+    }
+  }
   .plus-container-card-body {
     flex: 1 1 auto;
     min-width: 0;
@@ -12285,6 +12299,9 @@
   }
   .plus-frame__content > * {
     grid-column: 1/-1;
+    min-width: 0;
+  }
+  .plus-frame--narrow :is(.plus-frame__content, .plus-frame__head--reading) {
     min-width: 0;
   }
   .plus-frame__content--reading {
@@ -12881,7 +12898,9 @@
   }
   .plus-container-section-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--inline-md);
     flex-shrink: 0;
     margin-inline-start: auto;
@@ -21688,7 +21707,11 @@
   .plus-dynamic-table:not(.plus-dynamic-table--frozen-pair) .plus-table-shell--sticky-column .plus-table-shell-scroll[data-scrolled-x] :is(th, td):first-child:not(.plus-table-shell-message, [colspan]) {
     box-shadow: inset calc(-1 * var(--border-width-default)) 0 0 var(--ds-border-bold), var(--ds-shadow-overflow);
   }
-  .plus-dynamic-table .plus-table-shell--sticky-column td[colspan]:first-child > .plus-table-cell-inner {
+  .plus-table-shell--sticky-end .plus-table-shell-scroll[data-overflow-x]:not([data-at-x-end]) :is(th, td):last-child:not(.plus-table-shell-message, [colspan]) {
+    box-shadow: inset var(--border-width-default) 0 0 var(--ds-border-bold), var(--ds-shadow-overflow);
+    clip-path: inset(0 0 0 calc(-1 * var(--table-shell-overflow-reach)));
+  }
+  .plus-dynamic-table :is(.plus-table-shell--sticky-column, .plus-table-shell--sticky-end) td[colspan]:first-child > .plus-table-cell-inner {
     position: sticky;
     left: var(--table-pad-x-cell);
     width: fit-content;
@@ -21818,7 +21841,14 @@
     z-index: var(--table-shell-z-sticky);
     background-color: var(--ds-utility-elevation-surface-current);
   }
-  .plus-table-shell--sticky-header.plus-table-shell--sticky-column thead th:first-child {
+  .plus-table-shell--sticky-end :is(th, td):last-child:not(.plus-table-message, [colspan]) {
+    position: sticky;
+    right: 0;
+    z-index: var(--table-shell-z-sticky);
+    background-color: var(--ds-utility-elevation-surface-current);
+  }
+  .plus-table-shell--sticky-header.plus-table-shell--sticky-column thead th:first-child,
+  .plus-table-shell--sticky-header.plus-table-shell--sticky-end thead th:last-child {
     z-index: var(--table-shell-z-corner);
   }
   .plus-table-shell--sticky-header .plus-table-shell-scroll[data-scrolled-y] thead th {

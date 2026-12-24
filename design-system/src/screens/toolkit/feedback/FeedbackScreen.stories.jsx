@@ -28,7 +28,7 @@ const renderScreenDocs = () => (
 );
 
 /**
- * Toolkit › Feedback: the tutor's two-week wrap.
+ * Toolkit › Feedback: the tutor's two-week wrap. The streak names on-time reflections and says "ended with" for an earlier period; Doing well has words, no bar, and the Sidebar's Feedback count goes down as AI items are rated.
  */
 export default {
     title: 'Screens/Toolkit/Feedback/Overview',

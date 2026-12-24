@@ -2,7 +2,7 @@
 
 # Calendar sync modal
 
-Calendar sync: subscribe a calendar to all of the tutor's sessions. Two choices and nothing per session: Google takes a copied link, Apple takes the link from the system. Opens the same from every entry point. What follows an action shows as a message at the top of the body and stays until it is dismissed or the Modal closes.
+Calendar sync: subscribe a calendar to all of the tutor's sessions. Two choices and nothing per session: Google takes a copied link, Apple takes the link from the system. Opens the same from every entry point. What follows an action shows as a message at the top of the body and stays until it is dismissed or the Modal closes. One press hands the link over once: a calendar already taking it takes no second press. When both are under way, only the one chosen last says anything.
 
 - **Screen:** Sessions/Overview
 - **Story file:** `design-system/src/screens/toolkit/sessions/CalendarSyncModal.stories.jsx`

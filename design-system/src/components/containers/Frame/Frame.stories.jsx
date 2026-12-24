@@ -1827,6 +1827,23 @@ export const FullWidthUnder768 = {
     }),
 };
 
+/** The content holds 720 at 768, and lets it go under 768: the Page does not scroll sideways. */
+export const ContentFitsUnder768 = {
+    parameters: { frameWidth: 768 },
+    render: WithPanel,
+    play: async ({ canvasElement }) => {
+        for (const width of [768, 767, 375]) {
+            await atViewport(width, async () => {
+                const p = panelParts(canvasElement);
+                const page = canvasElement.querySelector('.plus-frame__surface');
+                const pad = tokenLength(p.frame, '--page-pad');
+                await waitFor(() => expect(rect(p.content).width, `the content at ${width}`).toBeCloseTo(rect(page).width - 2 * pad, 0));
+                await expect(page.scrollWidth, `no sideways scroll at ${width}`).toBeLessThanOrEqual(page.clientWidth);
+            });
+        }
+    },
+};
+
 const panelWidthNow = (p) => rect(p.panel()).width;
 
 /** 1440: the splitter is a separator with its value; arrows step 16, Shift 64, Home and End go to the limits, and the limit keeps 720 beside the docked Sidebar. */
