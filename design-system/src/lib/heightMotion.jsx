@@ -40,7 +40,8 @@ export function HeightSurface({ children, className, onExitFocus, onFocus, onBlu
                 onFocus?.(event);
             }}
             onBlur={(event) => {
-                if (!ref.current.inert && !ref.current.contains(event.relatedTarget)) held.current = false;
+                // The window losing focus blurs the row but leaves focus on it.
+                if (document.activeElement !== event.target && !ref.current.inert && !ref.current.contains(event.relatedTarget)) held.current = false;
                 onBlur?.(event);
             }}
             {...props}

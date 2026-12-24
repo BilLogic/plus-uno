@@ -553,7 +553,7 @@ export const StepRemovalFocusRecovery = () => {
     return (
         <div>
             {/* raw-button: a plain control for the focus test */}
-            <button type="button" data-testid="outside-button" onClick={() => setShown([2])}>
+            <button type="button" data-testid="outside-button" onClick={() => setShown([])}>
                 Outside
             </button>
             <Waterfall label="Run" items={items} />
