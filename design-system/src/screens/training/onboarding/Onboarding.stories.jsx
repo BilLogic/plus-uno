@@ -257,7 +257,7 @@ export const TestFitsPhone = {
         const canvas = within(canvasElement);
         await expectFitsPhone(canvasElement, () => [
             canvas.getByRole('button', { name: 'Continue' }),
-            ...canvas.getAllByRole('button', { name: 'Start' }),
+            ...canvas.getAllByRole('button', { name: /^Start:/ }),
         ]);
     },
 };
