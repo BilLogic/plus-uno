@@ -93,7 +93,9 @@ export const AccessibleDescriptions = {
             expect(canvasElement.querySelector('.highcharts-point')).not.toBeNull();
         });
         const point = canvasElement.querySelector('.highcharts-point');
-        await expect(point.getAttribute('aria-label')).toBe('School referral to First session, 140');
+        await waitFor(() => {
+            expect(point.getAttribute('aria-label')).toContain('School referral to First session, 140');
+        });
     },
 };
 

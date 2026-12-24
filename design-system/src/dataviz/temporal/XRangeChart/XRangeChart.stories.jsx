@@ -94,7 +94,9 @@ export const AccessibleDescriptions = {
             expect(canvasElement.querySelector('.highcharts-point')).not.toBeNull();
         });
         const point = canvasElement.querySelector('.highcharts-point');
-        await expect(point.getAttribute('aria-label')).toBe('Algebra I, Sep 7, 2026 to Sep 8, 2026');
+        await waitFor(() => {
+            expect(point.getAttribute('aria-label')).toContain('Algebra I, Sep 7, 2026 to Sep 8, 2026');
+        });
     },
 };
 

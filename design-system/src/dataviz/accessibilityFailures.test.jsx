@@ -8,6 +8,11 @@ import PieChart from './part-to-whole/PieChart/PieChart';
 import OrganizationChart from './flow-and-relationships/OrganizationChart/OrganizationChart';
 import SankeyDiagram from './flow-and-relationships/SankeyDiagram/SankeyDiagram';
 import XRangeChart from './temporal/XRangeChart/XRangeChart';
+import HistogramChart from './distribution/HistogramChart/HistogramChart';
+import ColumnRangeChart from './comparison/ColumnRangeChart/ColumnRangeChart';
+import HeatmapChart from './distribution/HeatmapChart/HeatmapChart';
+import RadarChart from './comparison/RadarChart/RadarChart';
+import LollipopChart from './comparison/LollipopChart/LollipopChart';
 import { pointDescription } from './chartFormat';
 
 const h = React.createElement;
@@ -39,6 +44,58 @@ describe('Chart accessibility and keyboard navigation', () => {
             expect(sparkChart.highlightAdjacentPoint(true)).toBeTruthy();
             expect(sparkChart.highlightedPoint).toBe(points[1]);
         });
+
+        it('renders Sparkline zero-radius marker as a circle symbol path rather than a rect', () => {
+            render(
+                h(Sparkline, {
+                    label: 'Trend',
+                    data: [5, 10, 15],
+                    showLastPoint: false,
+                })
+            );
+            const sparkChart = lastChart();
+            expect(sparkChart).toBeDefined();
+            const point = sparkChart.series[0].points[0];
+            expect(point.graphic).toBeDefined();
+            expect(point.graphic.element.tagName.toLowerCase()).not.toBe('rect');
+            expect(point.graphic.element.tagName.toLowerCase()).toBe('path');
+            point.setState('hover');
+            expect(point.graphic.element.tagName.toLowerCase()).not.toBe('rect');
+            expect(point.graphic.element.tagName.toLowerCase()).toBe('path');
+        });
+
+        it('includes valueSuffix in Sparkline point description', () => {
+            render(
+                h(Sparkline, {
+                    label: 'Trend',
+                    data: [82],
+                    valueSuffix: '%',
+                })
+            );
+            const sparkChart = lastChart();
+            expect(sparkChart).toBeDefined();
+            const point = sparkChart.series[0].points[0];
+            const desc = sparkChart.options?.accessibility?.point?.descriptionFormatter
+                ? sparkChart.options.accessibility.point.descriptionFormatter(point)
+                : point.graphic?.element?.getAttribute('aria-label');
+            expect(desc).toBe('82%');
+        });
+
+        it('describes a Sparkline with no categories by value only without synthetic index', () => {
+            render(
+                h(Sparkline, {
+                    label: 'Trend',
+                    data: [5, 10],
+                })
+            );
+            const sparkChart = lastChart();
+            expect(sparkChart).toBeDefined();
+            const point = sparkChart.series[0].points[0];
+            const desc = sparkChart.options?.accessibility?.point?.descriptionFormatter
+                ? sparkChart.options.accessibility.point.descriptionFormatter(point)
+                : point.graphic?.element?.getAttribute('aria-label');
+            expect(desc).toBe('5');
+        });
     });
 
     describe('Name such as <Fractions> in BarChart', () => {
@@ -55,6 +112,46 @@ describe('Chart accessibility and keyboard navigation', () => {
             // Check axis labels in DOM
             const axisLabels = [...container.querySelectorAll('.highcharts-axis-labels text')].map((el) => el.textContent);
             expect(axisLabels).toContain('<Fractions>');
+        });
+
+        it('preserves angle brackets like <A> in ColumnRange, Heatmap, Radar and Lollipop axis labels', () => {
+            const { container: crContainer } = render(
+                h(ColumnRangeChart, {
+                    categories: ['<A>', '<B>'],
+                    data: [{ low: 10, high: 20 }, { low: 20, high: 30 }],
+                })
+            );
+            const crLabels = [...crContainer.querySelectorAll('.highcharts-axis-labels text')].map((el) => el.textContent);
+            expect(crLabels).toContain('<A>');
+
+            const { container: hmContainer } = render(
+                h(HeatmapChart, {
+                    xCategories: ['<A>'],
+                    yCategories: ['<Row>'],
+                    data: [[0, 0, 10]],
+                })
+            );
+            const hmLabels = [...hmContainer.querySelectorAll('.highcharts-axis-labels text')].map((el) => el.textContent);
+            expect(hmLabels).toContain('<A>');
+            expect(hmLabels).toContain('<Row>');
+
+            const { container: rcContainer } = render(
+                h(RadarChart, {
+                    categories: ['<A>', '<B>'],
+                    series: [{ name: 'Scores', data: [10, 20] }],
+                })
+            );
+            const rcLabels = [...rcContainer.querySelectorAll('.highcharts-axis-labels text')].map((el) => el.textContent);
+            expect(rcLabels).toContain('<A>');
+
+            const { container: lpContainer } = render(
+                h(LollipopChart, {
+                    categories: ['<A>', '<B>'],
+                    data: [10, 20],
+                })
+            );
+            const lpLabels = [...lpContainer.querySelectorAll('.highcharts-axis-labels text')].map((el) => el.textContent);
+            expect(lpLabels).toContain('<A>');
         });
 
         it('preserves angle brackets in point names and descriptions across charts as plain text', () => {
@@ -139,6 +236,57 @@ describe('Chart accessibility and keyboard navigation', () => {
             expect(desc).toContain('Jan 11, 1970');
             expect(desc).toContain('42');
         });
+
+        it('describes histogram bins with range and count instead of dates', () => {
+            render(
+                h(HistogramChart, {
+                    data: [1, 2, 3],
+                })
+            );
+            const chart = lastChart();
+            expect(chart).toBeDefined();
+            const point = chart.series[0].points[0];
+            const desc = chart.options?.accessibility?.point?.descriptionFormatter
+                ? chart.options.accessibility.point.descriptionFormatter(point)
+                : point.graphic?.element?.getAttribute('aria-label');
+            expect(desc).not.toContain('1970');
+            expect(desc).toMatch(/\d+(\.\d+)? to \d+(\.\d+)?, \d+/);
+        });
+
+        it('includes category name when pointDescriptions are provided on BarChart', () => {
+            render(
+                h(BarChart, {
+                    categories: ['Reading', 'Math'],
+                    series: [{ name: 'Scores', data: [100, 25] }],
+                    pointDescriptions: ['2 of 2 sessions', '1 of 4 sessions'],
+                })
+            );
+            const chart = lastChart();
+            expect(chart).toBeDefined();
+            const point = chart.series[0].points[0];
+            const desc = chart.options?.accessibility?.point?.descriptionFormatter
+                ? chart.options.accessibility.point.descriptionFormatter(point)
+                : point.graphic?.element?.getAttribute('aria-label');
+            expect(desc).toBe('Reading, 2 of 2 sessions');
+        });
+
+        it('unescapes HTML entities in point descriptions so screen readers read real words', () => {
+            render(
+                h(BarChart, {
+                    categories: ["Ann's & Co"],
+                    series: [{ name: 'Scores', data: [10] }],
+                })
+            );
+            const chart = lastChart();
+            expect(chart).toBeDefined();
+            const point = chart.series[0].points[0];
+            const desc = chart.options?.accessibility?.point?.descriptionFormatter
+                ? chart.options.accessibility.point.descriptionFormatter(point)
+                : point.graphic?.element?.getAttribute('aria-label');
+            expect(desc).toContain("Ann's & Co");
+            expect(desc).not.toContain('&apos;');
+            expect(desc).not.toContain('&amp;');
+        });
     });
 
     describe('Safe point iteration on series drawPoints', () => {
@@ -195,8 +343,8 @@ describe('Chart accessibility and keyboard navigation', () => {
             TreemapChart: () => ({ data: [{ id: '<Root>', name: '<Root>' }, { id: '<Child>', parent: '<Root>', name: '<Child>', value: 10 }] }),
             AreaChart: () => ({ categories: ['<Sample>'], data: [{ name: 'Scores', data: [10] }] }),
             AreaRangeChart: () => ({ data: [[1, 2, 3]] }),
-            ComboChart: () => ({ categories: ['<Sample>'], barData: [10], lineData: [5] }),
-            LineChart: () => ({ categories: ['<Sample>'], data: [10] }),
+            ComboChart: () => ({ categories: ['<Sample>'], barData: [{ name: 'Bars', data: [10] }], lineData: [{ name: 'Lines', data: [5] }] }),
+            LineChart: () => ({ categories: ['<Sample>'], data: [{ name: 'Scores', data: [10] }] }),
             Sparkline: () => ({ label: '<Sample>', data: [10, 20] }),
             StreamgraphChart: () => ({ categories: ['<Sample>'], series: [{ name: 'Scores', data: [10] }] }),
             TimelineChart: () => ({ data: [{ name: '<Sample>', label: '<Sample>', description: 'Event' }] }),
@@ -211,7 +359,7 @@ describe('Chart accessibility and keyboard navigation', () => {
         it.each(CHARTS)('%s has accessible point description', (name, folder, Chart) => {
             const makeProps = SAMPLE_PROPS_BY_NAME[name];
             expect(makeProps, `sample props defined for ${name}`).toBeDefined();
-            render(h(Chart, makeProps()));
+            const { container } = render(h(Chart, makeProps()));
             const chart = lastChart();
             expect(chart).toBeDefined();
             const points = chart.series.flatMap((s) => s.points || []);
@@ -222,6 +370,34 @@ describe('Chart accessibility and keyboard navigation', () => {
                     : (pt.graphic?.element?.getAttribute('aria-label') || '');
                 expect(desc, `${name} point description`).toBeTruthy();
                 expect(desc, `${name} should not be raw highcharts ID`).not.toMatch(/^highcharts-[a-z0-9]+-\d+$/i);
+                expect(desc, `${name} should not contain raw HTML entities`).not.toMatch(/&(?:amp|lt|gt|quot|apos|#39);/);
+                if (name === 'HistogramChart') {
+                    expect(desc, 'HistogramChart should not format numbers as 1970 dates').not.toContain('1970');
+                }
+                if (name === 'Sparkline') {
+                    expect(desc, 'Sparkline with no categories should not read index').not.toMatch(/^\d+,\s*\d+/);
+                }
+            }
+            const CATEGORY_CHARTS = [
+                'BarChart',
+                'ColumnRangeChart',
+                'HeatmapChart',
+                'RadarChart',
+                'LollipopChart',
+                'BoxPlotChart',
+                'BulletChart',
+                'DumbbellChart',
+                'ParetoChart',
+                'AreaChart',
+                'ComboChart',
+                'LineChart',
+                'StreamgraphChart',
+                'WaterfallChart',
+                'XRangeChart',
+            ];
+            if (CATEGORY_CHARTS.includes(name)) {
+                const labels = [...container.querySelectorAll('.highcharts-axis-labels text')].map((el) => el.textContent);
+                expect(labels, `${name} preserves <Sample> on axis`).toContain('<Sample>');
             }
         });
     });

@@ -44,7 +44,13 @@ const Sparkline = ({
         ...chartTheme,
         accessibility: {
             ...chartTheme.accessibility,
-            description: label
+            description: label,
+            ...(valueSuffix && {
+                point: {
+                    ...(chartTheme.accessibility?.point || {}),
+                    valueSuffix,
+                },
+            }),
         },
         chart: {
             ...chartTheme.chart,
@@ -69,7 +75,8 @@ const Sparkline = ({
             ...chartTheme.tooltip,
             outside: true,
             headerFormat: categories ? tooltipHeaderFormat() : '',
-            pointFormat: valueSpan(`{point.y}${valueSuffix}`)
+            pointFormat: valueSpan(`{point.y}${valueSuffix}`),
+            ...(valueSuffix && { valueSuffix }),
         },
         plotOptions: {
             series: {

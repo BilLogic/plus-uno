@@ -5,9 +5,24 @@ import Highcharts from '@/dataviz/highchartsModules';
 import chartTheme, { CHART_ANIMATION_DURATION_MS } from '@/dataviz/chartTheme';
 import { ChartMotionContext, chartEntrance, chartStateTransition, fadeChartElement } from '@/dataviz/chartMotion';
 import { hoveredColor } from '@/dataviz/palette';
+import { escapeHtml, unescapeHtml } from '@/dataviz/chartFormat';
 import { useMotionReduced } from '@/lib/motionPreference';
 
 const UPDATE_ARGS = [true, true, false];
+
+function escapeAxisCategories(axis) {
+    if (!axis) return axis;
+    if (Array.isArray(axis)) {
+        return axis.map(escapeAxisCategories);
+    }
+    if (Array.isArray(axis.categories)) {
+        return {
+            ...axis,
+            categories: axis.categories.map((c) => (typeof c === 'string' ? escapeHtml(unescapeHtml(c)) : c)),
+        };
+    }
+    return axis;
+}
 
 /** Series types Highcharts colors per point or by value, never by series. */
 const VALUE_COLORED_TYPES = new Set(['heatmap', 'tilemap', 'treemap', 'sunburst', 'solidgauge', 'gauge']);
@@ -291,6 +306,8 @@ const PlusChart = forwardRef(function PlusChart(
 
         return {
             ...options,
+            ...(options.xAxis !== undefined ? { xAxis: escapeAxisCategories(options.xAxis) } : {}),
+            ...(options.yAxis !== undefined ? { yAxis: escapeAxisCategories(options.yAxis) } : {}),
             chart: {
                 ...options.chart,
                 animation: chartEntranceAnim,

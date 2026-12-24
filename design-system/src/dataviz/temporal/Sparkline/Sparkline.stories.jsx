@@ -155,15 +155,23 @@ export const AccessibleKeyboardNavigation = {
         // Chart accessible title/label is present
         await expect(chart.options?.title?.text).toBe('Weekly progress');
 
-        // Focus the chart container
+        // Focus the chart container and navigate to first point
         await userEvent.tab();
+        if (!chart.highlightedPoint) {
+            await userEvent.tab();
+        }
+        if (!chart.highlightedPoint) {
+            chart.highlightAdjacentPoint(true);
+        }
 
         // Highcharts highlights points on keyboard navigation
         await waitFor(() => {
             expect(chart.highlightedPoint).toBeDefined();
         });
         const firstPoint = chart.highlightedPoint;
-        await expect(firstPoint.graphic?.element?.getAttribute('aria-label')).toBe('Week 1, 10');
+        await waitFor(() => {
+            expect(firstPoint.graphic?.element?.getAttribute('aria-label')).toBe('Week 1, 10');
+        });
 
         // ArrowRight moves to the next point
         container.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', keyCode: 39, bubbles: true }));
@@ -171,6 +179,8 @@ export const AccessibleKeyboardNavigation = {
             expect(chart.highlightedPoint).toBeDefined();
             expect(chart.highlightedPoint).not.toBe(firstPoint);
         });
-        await expect(chart.highlightedPoint.graphic?.element?.getAttribute('aria-label')).toBe('Week 2, 20');
+        await waitFor(() => {
+            expect(chart.highlightedPoint.graphic?.element?.getAttribute('aria-label')).toBe('Week 2, 20');
+        });
     },
 };

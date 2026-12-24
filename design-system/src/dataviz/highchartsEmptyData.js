@@ -51,9 +51,14 @@ export function allowEmptyData(Highcharts) {
             for (const point of this.points ?? []) {
                 if (!point.graphic && point.isInside !== false && !point.isNull) {
                     const markerAttribs = this.markerAttribs(point, point.selected ? 'select' : '');
+                    const symbol = point.marker?.symbol ?? this.options?.marker?.symbol ?? this.symbol ?? 'circle';
+                    const markerOptions = point.marker ? point.marker : (this.options?.marker || {});
+                    const x = markerAttribs?.x || point.plotX || 0;
+                    const y = markerAttribs?.y || point.plotY || 0;
                     point.graphic = this.chart.renderer
-                        .rect(markerAttribs?.x || point.plotX || 0, markerAttribs?.y || point.plotY || 0, 0, 0)
+                        .symbol(symbol, x, y, 0, 0, markerOptions)
                         .addClass('highcharts-point')
+                        .attr({ d: `M ${x} ${y}` })
                         .add(this.markerGroup || this.group);
                 }
             }

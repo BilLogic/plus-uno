@@ -33,6 +33,15 @@ const HTML_ENTITIES = {
     "'": '&apos;',
 };
 
+const HTML_UNESCAPE = {
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>',
+    '&quot;': '"',
+    '&apos;': "'",
+    '&#39;': "'",
+};
+
 /**
  * Escapes text for an HTML label, tooltip or format string, so a name that
  * carries markup prints as text.
@@ -41,6 +50,16 @@ const HTML_ENTITIES = {
  * @returns {string}
  */
 export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (ch) => HTML_ENTITIES[ch]);
+
+/**
+ * Unescapes HTML entities in text so screen readers read real words and characters
+ * rather than raw entity tokens like `&amp;` or `&apos;`.
+ *
+ * @param {string | number} text
+ * @returns {string}
+ */
+export const unescapeHtml = (text) =>
+    text == null ? '' : String(text).replace(/&(?:amp|lt|gt|quot|apos|#39);/g, (entity) => HTML_UNESCAPE[entity] ?? entity);
 
 /**
  * Wraps a Highcharts template expression (or literal value) in the medium,
@@ -149,19 +168,22 @@ const formatVal = (val, point) => {
 };
 
 const getPointName = (point) => {
-    if (point.name && !String(point.name).startsWith('highcharts-')) return String(point.name);
-    if (point.category !== undefined) return String(point.category);
+    let name = '';
     const xAxis = point.series?.xAxis;
-    if (xAxis?.categories && xAxis.categories[point.x] !== undefined) {
-        return String(xAxis.categories[point.x]);
-    }
-    if (typeof point.x === 'number') {
+    if (point.name && !String(point.name).startsWith('highcharts-')) {
+        name = String(point.name);
+    } else if (xAxis?.categories && xAxis.categories[point.x] !== undefined) {
+        name = String(xAxis.categories[point.x]);
+    } else if (typeof point.category === 'string') {
+        name = point.category;
+    } else if (typeof point.x === 'number') {
         if (xAxis?.isDatetimeAxis || xAxis?.options?.type === 'datetime' || point.x > 1e11) {
-            return formatDate(point.x, point.series?.chart);
+            name = formatDate(point.x, point.series?.chart);
+        } else if (xAxis?.options?.visible !== false && xAxis?.visible !== false) {
+            name = String(point.x);
         }
-        return String(point.x);
     }
-    return '';
+    return unescapeHtml(name);
 };
 
 /**
@@ -174,13 +196,21 @@ const getPointName = (point) => {
  */
 export const pointDescription = (point) => {
     if (!point) return '';
-    if (point.custom?.description) return String(point.custom.description);
-    if (point.options?.accessibility?.description) return String(point.options.accessibility.description);
+    if (point.custom?.description) {
+        const label = getPointName(point);
+        const desc = unescapeHtml(point.custom.description);
+        return label ? `${label}, ${desc}` : desc;
+    }
+    if (point.options?.accessibility?.description) {
+        const label = getPointName(point);
+        const desc = unescapeHtml(point.options.accessibility.description);
+        return label ? `${label}, ${desc}` : desc;
+    }
 
     // Flow and relationship links (Sankey, DependencyWheel, ArcDiagram, NetworkGraph)
-    const from = point.fromNode?.name ?? point.from;
-    const to = point.toNode?.name ?? point.to;
-    if (from !== undefined && to !== undefined) {
+    const from = unescapeHtml(point.fromNode?.name ?? point.from);
+    const to = unescapeHtml(point.toNode?.name ?? point.to);
+    if (from !== undefined && to !== undefined && from !== '' && to !== '') {
         const weight = point.weight ?? point.value ?? point.y;
         if (weight !== undefined && weight !== null) {
             return `${from} to ${to}, ${formatVal(weight, point)}`;
@@ -188,11 +218,21 @@ export const pointDescription = (point) => {
         return `${from} to ${to}`;
     }
 
+    // Histogram
+    if (point.series?.type === 'histogram') {
+        const x1 = typeof point.x === 'number' ? point.x.toLocaleString('en-US') : point.x;
+        const x2 = typeof point.x2 === 'number' ? point.x2.toLocaleString('en-US') : point.x2;
+        const count = formatVal(point.y, point);
+        const name = point.name && !String(point.name).startsWith('highcharts-') ? unescapeHtml(point.name) : '';
+        const range = `${x1} to ${x2}, ${count}`;
+        return name ? `${name}, ${range}` : range;
+    }
+
     // Temporal ranges (XRange)
-    if (point.series?.type === 'xrange' || (point.x !== undefined && point.x2 !== undefined)) {
+    if (point.series?.type === 'xrange' || (point.series?.xAxis?.isDatetimeAxis && point.x !== undefined && point.x2 !== undefined)) {
         const start = formatDate(point.x, point.series?.chart);
         const end = formatDate(point.x2, point.series?.chart);
-        const name = point.name || point.series?.yAxis?.categories?.[point.y] || '';
+        const name = unescapeHtml(point.name || point.series?.yAxis?.categories?.[point.y] || '');
         return name ? `${name}, ${start} to ${end}` : `${start} to ${end}`;
     }
 
@@ -225,8 +265,8 @@ export const pointDescription = (point) => {
 
     // Heatmap
     if (point.series?.type === 'heatmap') {
-        const xCat = point.series?.xAxis?.categories?.[point.x] ?? point.x;
-        const yCat = point.series?.yAxis?.categories?.[point.y] ?? point.y;
+        const xCat = unescapeHtml(point.series?.xAxis?.categories?.[point.x] ?? point.x);
+        const yCat = unescapeHtml(point.series?.yAxis?.categories?.[point.y] ?? point.y);
         return `${xCat}, ${yCat}, ${formatVal(point.value, point)}`;
     }
 
@@ -239,8 +279,9 @@ export const pointDescription = (point) => {
 
     // Timeline
     if (point.series?.type === 'timeline') {
-        const title = point.label || point.name || '';
-        return point.description ? `${title}, ${point.description}` : title;
+        const title = unescapeHtml(point.label || point.name || '');
+        const desc = unescapeHtml(point.description || '');
+        return desc ? `${title}, ${desc}` : title;
     }
 
     // Value-only series (Treemap, Sunburst, PackedBubble, Venn, WordCloud)
@@ -253,7 +294,7 @@ export const pointDescription = (point) => {
     const label = getPointName(point);
     const val = formatVal(point.y ?? point.value, point);
     const seriesName =
-        point.series?.chart?.series?.length > 1 && point.series?.name ? point.series.name : '';
+        point.series?.chart?.series?.length > 1 && point.series?.name ? unescapeHtml(point.series.name) : '';
     const parts = [label, val, seriesName].filter(Boolean);
     return parts.join(', ');
 };
