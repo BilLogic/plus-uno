@@ -24,7 +24,7 @@ const editorOf = (control, store) => ({
 });
 
 /** An option as state: an agent reads `null` for a value that is not there. */
-const fromOptions = (options) => ({ label: options.label ?? null, value: options.value ?? null });
+const fromOptions = (options) => ({ label: options.label ?? null, value: options.value ?? null, disabled: Boolean(options.disabled) });
 
 /**
  * The behavior of InlineEdit, on ui-sdk's `createInlineEdit`: what starts an
@@ -49,7 +49,7 @@ const fromOptions = (options) => ({ label: options.label ?? null, value: options
 export const inlineEdit = definePrimitive({
     name: 'inline-edit',
     // What an agent reads.
-    controlled: ['label', 'value', 'draft', 'editing', 'saving', 'error'],
+    controlled: ['label', 'value', 'draft', 'editing', 'saving', 'error', 'disabled'],
     state: (options) => ({
         ...fromOptions(options),
         draft: options.startOpen ? options.value ?? null : null,
@@ -133,6 +133,7 @@ export const inlineEdit = definePrimitive({
         });
 
         const save = (draft, reason) => {
+            if (store.get().disabled) return;
             if (confirmed && Object.is(draft, confirmed.value)) return;
             confirmed = { value: draft };
             sent.push(draft);
@@ -149,7 +150,8 @@ export const inlineEdit = definePrimitive({
         };
 
         const end = (reason, event) => {
-            const { saving, draft } = store.get();
+            const { saving, draft, disabled } = store.get();
+            if (!saved && disabled) return;
             if (saving) {
                 save(draft, reason);
                 return;
@@ -159,7 +161,7 @@ export const inlineEdit = definePrimitive({
         };
 
         const start = (run) => {
-            if (!store.get().editing && run()) {
+            if (!store.get().editing && !store.get().disabled && run()) {
                 confirmed = null;
                 sent = [];
                 options().onEdit?.();
@@ -182,7 +184,7 @@ export const inlineEdit = definePrimitive({
             },
             confirm: () => end('imperative'),
             cancel: () => {
-                if (!store.get().editing || store.get().saving) return;
+                if (!store.get().editing || store.get().saving || store.get().disabled) return;
                 confirmed = null;
                 sent = [];
                 returnsFocus = true;
@@ -197,7 +199,7 @@ export const inlineEdit = definePrimitive({
 
             editKeydown: (event, root) => {
                 const { key, target } = event;
-                if (!store.get().editing || event.defaultPrevented || isComposing(event)) return;
+                if (!store.get().editing || store.get().disabled || event.defaultPrevented || isComposing(event)) return;
                 if (key !== 'Enter' && key !== 'Escape') return;
                 if (key === 'Enter') {
                     if (target.closest('button, a')) return;

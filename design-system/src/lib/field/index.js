@@ -8,7 +8,6 @@ export {
     LabelMarker,
     toneProps,
     fieldDescription,
-    FieldsetDisabledProvider,
     useFieldsetDisabled,
 } from './FieldFrame';
 export { createSaveQueue, SAVE_FAILED } from './saveQueue';

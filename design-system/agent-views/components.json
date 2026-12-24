@@ -3014,7 +3014,9 @@
         "DotFills",
         "DotFillsRightToLeft",
         "StaticBarFull",
-        "DotTargets"
+        "DotTargets",
+        "FocusRecovery",
+        "FocusRecoveryUncontrolled"
       ],
       "tokens": [
         "--body-default",
@@ -3058,6 +3060,7 @@
         "--ds-surface-raised",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-md",
         "--progress-indicator-fill-empty",
         "--stack-2xl",
@@ -3066,6 +3069,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/carousel"
         ],
         "uses": [
@@ -3186,7 +3190,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
@@ -4861,6 +4865,7 @@
         "Unavailable",
         "Shortcuts",
         "LongList",
+        "TypedListFocus",
         "Narrow",
         "Interactive"
       ],
@@ -4872,8 +4877,10 @@
         "--dropdown-menu-pad",
         "--ds-border",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-2xl",
         "--inline-sm",
+        "--modal-radius",
         "--pad-x-lg",
         "--pad-x-sm",
         "--pad-y-lg",
@@ -5704,7 +5711,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disable the picker",
           "deprecated": null
@@ -5871,8 +5878,6 @@
           "react/calendar",
           "react/date",
           "react/date-picker",
-          "react/field",
-          "react/label",
           "react/popover",
           "react/radio",
           "react/scroll-area"
@@ -6752,7 +6757,7 @@
       "import": "import { DropdownMenu } from '@/components';",
       "group": "buttons",
       "source": "design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx",
-      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.",
+      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). A trigger that is disabled or saving, or in a disabled group, does not open it, and closes it when it is open. The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.",
       "props": [
         {
           "name": "trigger",
@@ -8408,7 +8413,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables the picker controls and file input and dims the field and its FileItem rows.",
           "deprecated": null
@@ -10698,7 +10703,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables dragging, resizing, zooming, rotating, and resetting.",
           "deprecated": null
@@ -10771,6 +10776,7 @@
         "--cropper-handle-size",
         "--cropper-max-height",
         "--cropper-radius",
+        "--ds-background-disabled",
         "--ds-blanket",
         "--ds-border-disabled",
         "--ds-border-selected",
@@ -14059,7 +14065,8 @@
       ],
       "tokens": [
         "--dropdown-menu-max-height",
-        "--dropdown-menu-pad"
+        "--dropdown-menu-pad",
+        "--popup-radius"
       ],
       "behavior": {
         "parts": [
@@ -14159,6 +14166,15 @@
           "deprecated": null
         },
         {
+          "name": "segments",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Countable equal pieces (2 or more)",
+          "deprecated": null
+        },
+        {
           "name": "getValueLabel",
           "type": "func",
           "required": false,
@@ -14205,6 +14221,7 @@
         "Indeterminate",
         "JustStarted",
         "Measurement",
+        "Segments",
         "Interactive",
         "Rest",
         "Hovered",
@@ -14221,7 +14238,9 @@
         "--ds-motion-loop",
         "--ds-motion-loop-duration",
         "--ds-motion-spatial-fast-duration",
+        "--inline-sm",
         "--plus-progressbar-fill-color",
+        "--plus-progressbar-track-color",
         "--progress-bar-height",
         "--radius-full"
       ],
@@ -14732,7 +14751,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables the field, its buttons and the lists.",
           "deprecated": null
@@ -14895,6 +14914,8 @@
         "--border-width-default",
         "--control-md",
         "--ds-background-disabled",
+        "--ds-background-input",
+        "--ds-border-focused",
         "--ds-icon-disabled",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
@@ -14902,6 +14923,7 @@
         "--ds-motion-spatial-fast-duration",
         "--ds-text-danger",
         "--ds-text-disabled",
+        "--focus-ring-width",
         "--inline-sm",
         "--pad-x-xs",
         "--pad-y-md",
@@ -16154,7 +16176,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Prevents interaction, disables the toolbar and dims the editor.",
           "deprecated": null
@@ -16407,6 +16429,8 @@
       "tokens": [
         "--ds-border",
         "--ds-border-bold",
+        "--focus-ring-width",
+        "--plus-scrollbar-ring-offset",
         "--radius-md",
         "--scroll-bar-size"
       ],
@@ -16646,7 +16670,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Dims the field and blocks typing.",
           "deprecated": null
@@ -18075,7 +18099,8 @@
         "MotionKeyboardOpen",
         "RequiredBlocksSubmit",
         "Overflow",
-        "OverflowNotSearchable"
+        "OverflowNotSearchable",
+        "HeldBackspaceKeepsThePicks"
       ],
       "tokens": [
         "--body-default",
@@ -21758,7 +21783,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every tag and the entry.",
           "deprecated": null
@@ -21805,7 +21830,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The most tags the field holds. At the limit, Create hides and the list says so.",
+          "description": "The most tags the field holds. A tag that did not save counts too. At the limit, Create hides and the list says so.",
           "deprecated": null
         },
         {
@@ -21823,7 +21848,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "`({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves; a rejection removes the tag and puts the text back.",
+          "description": "`({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves. After a rejection the tag is no longer in the value: the field shows it as not added, with a way to try again.",
           "deprecated": null
         },
         {
@@ -21935,6 +21960,19 @@
         "DragHandlePressStartsDrag",
         "DragDropsWherePointerIs",
         "DragHandleRemovedMidDrag",
+        "TabLeavesAnOpenList",
+        "PressOutsideCloses",
+        "ComingBackOpensTheList",
+        "HeldBackspaceKeepsTheTags",
+        "FailedSave",
+        "NotAdded",
+        "FailedSavesDroppedOrTypedAgain",
+        "LeavingKeepsThePress",
+        "EachFailureIsHeard",
+        "SameTextTwice",
+        "CreatedAgainWithPlainText",
+        "CreatedAgainAfterARename",
+        "EscapeInAModal",
         "NoTidyingWithoutHandlers",
         "OptionMenu",
         "Reordering",
@@ -21979,6 +22017,7 @@
           "react/select"
         ],
         "uses": [
+          "Button",
           "Icon",
           "IconButton",
           "Tag",
@@ -21995,6 +22034,7 @@
               "disabled",
               "readOnly",
               "invalid",
+              "unsaved",
               "required",
               "maxTags"
             ],
@@ -23235,7 +23275,8 @@
         "LoadingMore",
         "LongText",
         "TitleLinks",
-        "Interactive"
+        "Interactive",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -23262,6 +23303,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/timeline"
         ],
         "uses": [
@@ -23715,6 +23757,7 @@
         "MotionReduced",
         "SayWhatControlDoes",
         "Toggletip",
+        "ToggletipFocus",
         "KeepToOneLine",
         "InteractiveContentInPopup"
       ],
@@ -23882,7 +23925,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every item in the tree.",
           "deprecated": null
@@ -23917,7 +23960,8 @@
         "WithCheckboxes",
         "Nested",
         "LongText",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery"
       ],
       "behavior": {
         "parts": [
@@ -24061,7 +24105,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
@@ -24543,7 +24587,9 @@
         "Minutes",
         "Narrow",
         "InStaticTableCell",
-        "Interactive"
+        "Interactive",
+        "BranchClosingFocusRecovery",
+        "StepRemovalFocusRecovery"
       ],
       "tokens": [
         "--body-default",

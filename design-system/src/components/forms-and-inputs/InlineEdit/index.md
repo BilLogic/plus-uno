@@ -133,7 +133,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Hovered | The read view takes `--ds-background-neutral-subtle-hovered`. |
 | Pressed | Pressing the read view opens the edit view in the same box, with its text selected. |
 | Focused | The read view draws the focus ring; see Border. |
-| Disabled | None. An inline edit has no disabled state. |
+| Disabled | An inline edit has no disabled state of its own. In a disabled `Fieldset` it can't be opened, saved or canceled. |
 | Editing | The field's fill and `--border-width-default` input edge appear; nothing else moves. |
 | Invalid | The field stays open with the danger edge and the message in its caption. |
 | Placeholder | An empty read view shows the placeholder in `--ds-text-subtlest`. |

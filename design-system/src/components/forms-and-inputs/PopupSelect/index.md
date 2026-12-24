@@ -69,7 +69,8 @@ The Tooltip is on only while the value is clipped; the angle keeps its place. Se
 - **The popup is named** by `label`, and so is the list inside it.
 - **The search field is the list's combobox.** Focus stays in it while the
   arrow keys move the highlighted row (`aria-activedescendant`). Without
-  search, focus goes to the list itself.
+  search, focus goes to the list itself, which shows the focus ring along the
+  popup's inner edge.
 - **Focus returns to the trigger** after a pick or Escape.
 
 ## Related
@@ -161,7 +162,7 @@ Events: `onValueChange`, `onOpenChange`.
 
 ## Tokens touched
 
-`--dropdown-menu-max-height` · `--dropdown-menu-pad`
+`--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--popup-radius`
 
 From `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.scss`. Override these through the token layer, never with a literal.
 

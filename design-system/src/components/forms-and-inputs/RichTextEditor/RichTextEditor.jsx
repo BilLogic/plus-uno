@@ -3,7 +3,8 @@ import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
 import { useAgentLayer } from '@/lib/agentLayer';
-import { FieldLabel, useFieldsetDisabled } from '@/lib/field';
+import { useDisabled } from '@/lib/disabled';
+import { FieldLabel } from '@/lib/field';
 import useFieldId from '@/components/forms-and-inputs/useFieldId';
 import DropdownMenu from '@/components/buttons/DropdownMenu/DropdownMenu';
 import { ButtonItem } from '@/lib/menu';
@@ -133,7 +134,7 @@ const RichTextEditor = ({
     defaultValue = '',
     spacing = 'default',
     readOnly = false,
-    disabled = false,
+    disabled: disabledProp = false,
     minHeight,
     toolbarButtons,
     toolbarPreset = 'compact',
@@ -145,13 +146,16 @@ const RichTextEditor = ({
     ...props
 }) => {
     // A `contentEditable` area doesn't hear the `<fieldset>` around it, as a native control does.
-    const fieldsetDisabled = useFieldsetDisabled();
-    const isDisabled = disabled || fieldsetDisabled;
+    const [isDisabled, groupRef] = useDisabled(disabledProp);
     const fieldId = useFieldId(id);
     const editorId = `${fieldId}-editor`;
     const labelId = label ? `${fieldId}-label` : undefined;
     const editorRef = useRef(null);
     const containerRef = useRef(null);
+    const setContainer = useCallback((node) => {
+        containerRef.current = node;
+        groupRef(node);
+    }, [groupRef]);
     const [toolbarState, setToolbarState] = useState({});
     const [blockFormat, setBlockFormat] = useState('p');
     // `null` is an empty value, as it is in every field.
@@ -463,7 +467,7 @@ const RichTextEditor = ({
     );
 
     return (
-        <div id={fieldId} ref={containerRef} className={containerClasses} style={style} {...props}>
+        <div id={fieldId} ref={setContainer} className={containerClasses} style={style} {...props}>
             {/*
               * A browser's own label can't reach a `contentEditable` region.
               * ui-sdk's can, so a press on it puts the caret in the editor.

@@ -14,7 +14,7 @@ Also asked as: combobox, picklist, option list, async select.
 
 **Source:** `design-system/src/components/forms-and-inputs/Select/Select.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/Select/Select.stories.jsx` — Empty, Filled, Multi, MultiRows, OverflowWrap, OverflowNowrap, OverflowNowrapDisabled, OverflowTruncate, Searchable, Marker, NotSearchable, Creatable, SpacingDefault, SpacingCompact, Spacing, DependentFields, LongList, Async, AsyncCreatable, AsyncLoading, AsyncFailed, Overview, Interactive, PicksAsText, Colors, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, FieldReadOnlyShowsLabel, FieldReadOnlyLongValue, OpenListEdge, MenuFollowsMovedField, MotionOpenClose, MotionReduced, MotionKeyboardOpen, RequiredBlocksSubmit, Overflow, OverflowNotSearchable
+**Stories:** `design-system/src/components/forms-and-inputs/Select/Select.stories.jsx` — Empty, Filled, Multi, MultiRows, OverflowWrap, OverflowNowrap, OverflowNowrapDisabled, OverflowTruncate, Searchable, Marker, NotSearchable, Creatable, SpacingDefault, SpacingCompact, Spacing, DependentFields, LongList, Async, AsyncCreatable, AsyncLoading, AsyncFailed, Overview, Interactive, PicksAsText, Colors, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, FieldReadOnlyShowsLabel, FieldReadOnlyLongValue, OpenListEdge, MenuFollowsMovedField, MotionOpenClose, MotionReduced, MotionKeyboardOpen, RequiredBlocksSubmit, Overflow, OverflowNotSearchable, HeldBackspaceKeepsThePicks
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/Select/Select.mdx`
 
@@ -104,7 +104,7 @@ Pass the parent's `{ value, label }` as `dependsOn` on the child. The child disa
 
 ### Use `commitOnClose` for a filter bar, not a form field. {#use-commitonclose-for-a-filter-bar-not-a-form-field}
 
-A form's multi-select should fire `onValueChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel.
+A form's multi-select should fire `onValueChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel. A list closed because the Select is disabled saves nothing.
 
 ### Reach for `loadOptions` once a list is genuinely large or server-backed. {#reach-for-loadoptions-once-a-list-is-genuinely-large-or-server-backed}
 
@@ -151,7 +151,7 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 - **Keyboard parity with a native select.** Arrow keys, Enter and Escape
   open, move through and close the list (Escape puts the picked text back, and
   Tab closes the list and moves on); Backspace removes the last Tag in a
-  multi-select with an empty filter; Delete clears the field when
+  multi-select with an empty filter, one for each press; Delete clears the field when
   `clearable`.
 - **Tags have their own keys.** In a multi-select you type in, Left from an
   empty input moves to the last Tag, and Left and Right move between the Tags
@@ -198,7 +198,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Rest | The input fill with a `--border-width-default` input edge; the placeholder until a value is picked. |
 | Hovered | The edge turns `--ds-border-focused`. |
 | Pressed | No step of its own. The hovered edge holds while the pointer is down, and the press opens the list. |
-| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. No fill changes. While a tag or button inside has keyboard focus, only it shows a ring. |
+| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. No fill changes. While a tag or button inside has keyboard focus, only it shows a ring, and the ring hugs it. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leaves the tab order. |
 | Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads Trailing, and the message takes `--ds-text-danger`. |
 | Valid | With `isValid`, the edge takes `--ds-border-success` and `successMessage` shows under the field. |

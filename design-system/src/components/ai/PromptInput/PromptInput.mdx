@@ -177,7 +177,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 <tr><td>Rest</td><td>The input fill and <code>--border-width-default</code> input edge. Send is held back until there is text, a skill or an uploaded file.</td></tr>
 <tr><td>Hovered</td><td>The edge turns <code>--ds-border-focused</code>.</td></tr>
 <tr><td>Pressed</td><td>No step of its own on the field; the send button takes its own pressed fill.</td></tr>
-<tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box.</td></tr>
+<tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box. On a button in the toolbar, the ring hugs the button; Send, whose fill is the ring's color, keeps a <code>--focus-ring-width</code> gap inside its edge.</td></tr>
 <tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and nothing sends.</td></tr>
 <tr><td>Files held over it</td><td>The resting fill with the focus ring. For files it doesn't take, the disabled colors on the field and everything in it, with no focus ring. The draft stays in view either way.</td></tr>
 <tr><td>Loading</td><td>Send becomes Stop, and a GenerativeBorder rings the field and sets <code>aria-busy</code>. Stop is never held back by <code>disabled</code>.</td></tr>

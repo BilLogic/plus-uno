@@ -190,7 +190,7 @@ test('buildFlowParts computes Flow-local Part without isCore and with imported c
 
   assert.ok(ReflectionDueCard, 'ReflectionDueCard is discovered');
   assert.equal(ReflectionDueCard.isCore, undefined);
-  assert.deepEqual(ReflectionDueCard.builtFrom.components, ['Button']);
+  assert.deepEqual(ReflectionDueCard.builtFrom.components, ['Button', 'ProgressBar']);
   assert.deepEqual(ReflectionDueCard.builtFrom.containers, ['Card']);
 });
 

@@ -127,6 +127,8 @@ tag, and `default` in table rows and lists.
   contains the status on the tag. A label that leaves the status out is led by it.
 - **Keyboard.** Enter, Space and ArrowDown open the menu, arrows move through the
   rows, and Escape closes it and returns focus to the tag.
+- **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
+  `aria-disabled`, so picking a status by keyboard leaves focus on the tag.
 - **Not a tab stop, unless truncated.** When the label is clipped, the Status tag
   takes focus so a keyboard user can reach the tooltip holding the full text;
   pointer users get the same tooltip on hover. The full text is always in the
@@ -159,7 +161,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` �
 | --- | --- |
 | Rest | Without a menu, the only state: a label for the condition something is in. |
 | Hovered, pressed | Without a menu, none: it is a label. With a menu, the tone's hovered and pressed backgrounds. |
-| Focused | Without a menu, none: it is not in the tab order, and a truncated label takes focus only so a keyboard user can reach the tooltip with its full text. With a menu, the standard focus ring. |
+| Focused | Without a menu, it is not in the tab order. A truncated label is, so a keyboard user can reach the tooltip with its full text, and the standard focus ring shows around the tag. With a menu, the same ring. |
 | Open | With a menu only: drawn selected, on the pressed background, with the angle up. |
 | Loading | With a menu only: the content is hidden at `opacity: 0`, keeping its width, with one spinner centered over it. |
 | Disabled | Without a menu, none: a label is never dimmed. With a menu, the disabled background and text, with no opacity. |

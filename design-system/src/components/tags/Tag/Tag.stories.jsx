@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { Button, Icon } from '@/components';
 import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing, ringBox } from '@/storybook-docs/lib/focus-ring.js';
 
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
-import { computedShadow, probe, px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { computedShadow, px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
 import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
@@ -644,8 +645,7 @@ PersonFocusRing.play = async ({ canvasElement }) => {
 
 /**
  * The × on an agent or team tag keeps the plain 2 corners, and its focus ring
- * lands on Figma's radius-150: the ring's outer corner is the ×'s 2, plus the
- * 2 offset, plus the 2 stroke.
+ * hugs it: the ring's outer corner is the ×'s 2 plus the 2 stroke.
  */
 export const RemoveFocusRingOnTypes = () => (
     <div style={row}>
@@ -663,7 +663,7 @@ RemoveFocusRingOnTypes.play = async ({ canvasElement }) => {
         const s = getComputedStyle(x);
         await expect(s.outlineStyle, name).toBe('solid');
         const outer = px(s.borderTopLeftRadius) + px(s.outlineOffset) + px(s.outlineWidth);
-        await expect(outer, `${name}: the ring's outer corner is radius-150`).toBe(6);
+        await expect(outer, `${name}: the ring's outer corner`).toBe(4);
     }
 };
 
@@ -991,7 +991,7 @@ export const RemoveNeedsANameForNodeLabels = {
     },
 };
 
-/** Keyboard focus: a 2px Focus Ring 2px outside the tag, the link, or the ×. */
+/** Keyboard focus: a 2px Focus Ring 2px outside the tag or the link. On the × it hugs the button, clear of the name. */
 export const FocusRing = () => (
     <div style={row}>
         <Tag isSelected={false} color="teal">Filter</Tag>
@@ -1004,11 +1004,11 @@ export const FocusRing = () => (
 FocusRing.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const ring = tokenColor(canvasElement, '--ds-border-focused');
-    const expectRing = async (el, what) => {
+    const expectRing = async (el, what, offset = 2) => {
         const s = getComputedStyle(el);
         await expect(s.outlineStyle, what).toBe('solid');
         await expect(px(s.outlineWidth), what).toBe(2);
-        await expect(px(s.outlineOffset), `${what} sits 2px outside`).toBe(2);
+        await expect(px(s.outlineOffset), `${what} sits ${offset}px outside`).toBe(offset);
         await expect(s.outlineColor, what).toBe(ring);
     };
 
@@ -1020,8 +1020,10 @@ FocusRing.play = async ({ canvasElement }) => {
     await userEvent.tab();
     const x = canvas.getByRole('button', { name: 'Remove Chosen' });
     await expect(x).toHaveFocus();
-    await expectRing(x, 'the ×');
+    await expectRing(x, 'the ×', 0);
     await expect(getComputedStyle(x).backgroundColor, 'with no fill under it').toBe(CLEAR);
+    const name = canvas.getByText('Chosen').getBoundingClientRect();
+    await expect(ringBox(x).left - name.right, 'the ring keeps clear of the name').toBeGreaterThanOrEqual(2);
 
     await userEvent.tab();
     const go = canvas.getByRole('link', { name: 'Go' });
@@ -1281,10 +1283,15 @@ Overflow.play = async ({ canvasElement }) => {
 
     await expect(long.scrollWidth).toBeGreaterThan(long.clientWidth);
     await expect(getComputedStyle(long).textOverflow).toBe('ellipsis');
-    await expect(long.parentElement.getBoundingClientRect().width).toBeLessThanOrEqual(180);
+    const { width } = long.parentElement.getBoundingClientRect();
+    await expect(width).toBeLessThanOrEqual(180);
 
     await userEvent.tab();
     await expect(long, 'a clipped label is reachable by keyboard').toHaveFocus();
+    await expectWholeRing(canvasElement, long, 'a clipped label', { offset: 0, radius: 4 });
+    const tag = long.parentElement.getBoundingClientRect();
+    await expect(ringBox(long).bottom - ringBox(long).top, 'the ring is as tall as the tag').toBeCloseTo(tag.height, 0);
+    await expect(tag.width, 'the tag keeps its width').toBeCloseTo(width, 1);
     const tip = await page.findByRole('tooltip', {}, { timeout: 2000 });
     await expect(tip).toHaveTextContent('Social-Emotional Learning and Advocacy for Every Student');
 
@@ -1334,22 +1341,22 @@ const stateLayer = (host, token) => {
     return `linear-gradient(${color}, ${color})`;
 };
 
-/** The 2px surface gap as a computed shadow: under a ×, or stacked on the overlay shadow under a tag. */
-const surfaceGap = (host, { onElevation = true } = {}) => computedShadow(
+/** The 2px surface gap as a computed shadow, stacked on the overlay shadow under a tag. */
+const surfaceGap = (host) => computedShadow(
     host,
-    `0 0 0 var(--border-width-focused) var(--ds-surface-overlay)${onElevation ? ', var(--ds-shadow-overlay)' : ''}`,
+    '0 0 0 var(--border-width-focused) var(--ds-surface-overlay), var(--ds-shadow-overlay)',
 );
 
 /**
- * The focus ring on `measured`: 2px solid Focus Ring, 2px outside, and the
+ * The focus ring on `measured`: 2px solid Focus Ring, `offset` outside, and the
  * computed `box-shadow` under it, which is the surface gap on an elevated tag
- * (the default) and `none` on a × off the image.
+ * (the default) and `none` on a ×.
  */
-const expectFocusRing = async (host, measured, what, shadow = surfaceGap(host)) => {
+const expectFocusRing = async (host, measured, what, shadow = surfaceGap(host), offset = 2) => {
     const s = getComputedStyle(measured);
     await expect(s.outlineStyle, what).toBe('solid');
     await expect(px(s.outlineWidth), what).toBe(2);
-    await expect(px(s.outlineOffset), `${what} sits 2px outside`).toBe(2);
+    await expect(px(s.outlineOffset), `${what} sits ${offset}px outside`).toBe(offset);
     await expect(s.outlineColor, what).toBe(tokenColor(host, '--ds-border-focused'));
     await expect(s.boxShadow, `${what}: the shadow under the ring`).toBe(shadow);
 };
@@ -1630,11 +1637,10 @@ ElevatedDisabled.play = async ({ canvasElement }) => {
 };
 
 /**
- * The × of an elevated link has a surface gap inside its focus ring, as the
- * tag's own focus does: a 2px gap in the overlay surface, then the 2px ring.
- * On a plain, agent or team tag the × is radius 2, so the gap's corner is 4
- * and the ring's 6; on a person tag the ×, its gap and its ring are round. A ×
- * off the image keeps the plain ring.
+ * The × of an elevated link takes the same ring as any ×: it hugs the button,
+ * on the tag's own surface, so it needs no gap to read on a dark picture. On a
+ * plain, agent or team tag the × is radius 2, so the ring's corner is 4; on a
+ * person tag the × and its ring are round.
  */
 export const ElevatedRemoveFocus = () => (
     <div style={{ ...thumbnail, height: '200px' /* token gap: 200px */ }}>
@@ -1653,43 +1659,42 @@ export const ElevatedRemoveFocus = () => (
 
 ElevatedRemoveFocus.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const gap = surfaceGap(canvasElement, { onElevation: false });
-    const spread = px(probe(canvasElement, 'width', 'var(--border-width-focused)'));
 
-    // Tab past the link to its ×, and check the ring and what sits under it.
-    const focusRemove = async (name, what, shadow) => {
+    // Tab past the link to its ×, and check the ring, and that it stays on the tag.
+    const focusRemove = async (name, what) => {
         await userEvent.tab();
         await userEvent.tab();
         const x = canvas.getByRole('button', { name });
         await expect(x).toHaveFocus();
-        await expectFocusRing(canvasElement, x, what, shadow);
+        await expectFocusRing(canvasElement, x, what, 'none', 0);
+        const ring = ringBox(x);
+        const tag = x.parentElement.getBoundingClientRect();
+        await expect(ring.right, `${what}: the ring stays on the tag`).toBeLessThanOrEqual(tag.right);
+        await expect(ring.top, `${what}: the ring stays on the tag`).toBeGreaterThanOrEqual(tag.top);
+        await expect(ring.bottom, `${what}: the ring stays on the tag`).toBeLessThanOrEqual(tag.bottom);
         return x;
     };
-    // The gap is a spread shadow, so its corner is the ×'s radius plus the
-    // spread; the ring's is the ×'s radius plus its offset and width.
     const expectSquareCorners = async (x, what) => {
         const s = getComputedStyle(x);
-        const radius = px(s.borderTopLeftRadius);
-        await expect(radius + spread, `${what}: the gap's corner is 4`).toBe(4);
-        await expect(radius + px(s.outlineOffset) + px(s.outlineWidth), `${what}: the ring's corner is 6`).toBe(6);
+        await expect(px(s.borderTopLeftRadius) + px(s.outlineWidth), `${what}: the ring's corner is 4`).toBe(4);
     };
 
-    await expectSquareCorners(await focusRemove('Remove Unit 3', 'the elevated ×', gap), 'the elevated ×');
+    await expectSquareCorners(await focusRemove('Remove Unit 3', 'the elevated ×'), 'the elevated ×');
 
     for (const type of AVATAR_TAG_TYPES) {
-        const x = await focusRemove(`Remove ${type} link`, `the elevated ${type} ×`, gap);
+        const x = await focusRemove(`Remove ${type} link`, `the elevated ${type} ×`);
         if (type === 'person') {
-            // A radius of at least half the side is a circle, and the gap and
-            // the ring follow the ×'s corner outward, so all three are round.
+            // A radius of at least half the side is a circle, and the ring
+            // follows the ×'s corner outward, so both are round.
             const s = getComputedStyle(x);
-            await expect(px(s.borderTopLeftRadius), 'the person × is round, so its gap and ring are')
+            await expect(px(s.borderTopLeftRadius), 'the person × is round, so its ring is')
                 .toBeGreaterThanOrEqual(px(s.height) / 2);
         } else {
             await expectSquareCorners(x, `the elevated ${type} ×`);
         }
     }
 
-    const plain = await focusRemove('Remove Unit 4', 'the plain ×', 'none');
+    const plain = await focusRemove('Remove Unit 4', 'the plain ×');
     await expectSquareCorners(plain, 'the plain ×');
     await expect(getComputedStyle(plain).backgroundColor, 'with no fill under it').toBe(CLEAR);
 };
@@ -1866,7 +1871,7 @@ export const Focused = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expectRing(canvasElement, canvas.getByRole('button', { name: 'Science' }), 'selectable tag');
-        await expectRing(canvasElement, canvas.getByRole('button', { name: 'Remove Removable' }), 'remove button');
+        await expectRing(canvasElement, canvas.getByRole('button', { name: 'Remove Removable' }), 'remove button', 0);
     },
 };
 

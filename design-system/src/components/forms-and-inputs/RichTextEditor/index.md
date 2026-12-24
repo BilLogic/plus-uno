@@ -116,7 +116,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Hovered | Toolbar buttons take `--ds-background-neutral-subtle-hovered`. The writing area has no hover step. |
 | Pressed | Toolbar buttons take `--ds-background-neutral-subtle-pressed`. |
 | Active format | The button takes `--ds-background-selected` with `--ds-text-selected` and `--ds-icon-selected`. |
-| Focused | A 2px ring in `--ds-border-focused` wraps the box while the writing area has focus. |
+| Focused | A 2px ring in `--ds-border-focused` wraps the box while the writing area has focus. On a toolbar button the ring hugs the button. |
 | Read-only | `--ds-background-neutral` box, `--ds-text` text at full contrast, the writing area in the tab order, the toolbar inert, its buttons in their disabled colors. |
 | Disabled | The box takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and the label `--ds-text-disabled`. The writing area leaves the tab order, and the toolbar is inert, its buttons disabled. A disabled `Fieldset` around it does the same. |
 | Invalid | Not drawn. Mark the surrounding field and explain the error beside it. |
@@ -154,7 +154,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `defaultValue` | string | `''` | The starting content as HTML, when the editor holds it itself. |
 | `spacing` | enum | `'default'` | `default` or `compact`. |
 | `readOnly` | bool | `false` | Shows the content without letting the user edit it, and disables the toolbar. |
-| `disabled` | bool | `false` | Prevents interaction, disables the toolbar and dims the editor. |
+| `disabled` | bool | — | Prevents interaction, disables the toolbar and dims the editor. |
 | `minHeight` | number | — | Minimum height of the editing area, in pixels. |
 | `toolbarButtons` | arrayOf | — | — |
 | `toolbarPreset` | enum | `'compact'` | `compact` (default) is the short toolbar for messages; `full` is the extended set of formatting controls. Passing `toolbarButtons` uses the full toolbar with those buttons. |

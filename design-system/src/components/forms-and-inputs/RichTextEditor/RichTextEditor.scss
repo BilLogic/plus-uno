@@ -13,7 +13,7 @@
  * every command.
  *
  * FOCUS. The writing area is the control; the ring wraps the whole box, as
- * a Field's does. Toolbar buttons draw their own.
+ * a Field's does. Toolbar buttons draw their own, on the button's edge.
  */
 @use '../../../styles/state' as *;
 
@@ -63,6 +63,11 @@
     gap: var(--stack-lg);
     padding: var(--pad-x-xs);
     border-bottom: var(--border-width-default) solid var(--ds-border);
+
+    // 4 from the box's edge, so the ring hugs the button and stays clear of the border and the line below.
+    .plus-btn:focus-visible {
+        @include plus-ring-hug;
+    }
 }
 
 // The clusters inside the toolbar: buttons in a cluster sit 4 apart.

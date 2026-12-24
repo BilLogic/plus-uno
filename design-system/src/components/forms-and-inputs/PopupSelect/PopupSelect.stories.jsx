@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing, ringBox } from '@/storybook-docs/lib/focus-ring.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { FilterButton } from '../../buttons/FilterButton/FilterButton';
@@ -134,9 +135,15 @@ export const Keyboard = {
     render: () => <ViewSwitch />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        canvas.getByRole('button', { name: 'Status: Upcoming' }).focus();
+        canvas.getByRole('button', { name: 'Status: Upcoming' }).focus({ focusVisible: true });
         await userEvent.keyboard('{Enter}');
-        await openMenu(canvasElement);
+        const menu = await openMenu(canvasElement);
+        const list = within(menu).getByRole('listbox', { name: 'Status' });
+        await expectWholeRing(canvasElement, list, 'the list', { radius: 8 });
+        const ring = ringBox(list);
+        const popup = menu.getBoundingClientRect();
+        await expect(ring.left, 'the ring stays inside the popup').toBeGreaterThanOrEqual(popup.left);
+        await expect(ring.bottom, 'the ring stays inside the popup').toBeLessThanOrEqual(popup.bottom);
         await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
         await menuClosed(canvasElement);
         await expect(canvas.getByRole('button', { name: 'Status: Canceled' })).toBeInTheDocument();

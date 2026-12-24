@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { expectHovered, expectPressed, expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
@@ -477,9 +478,7 @@ export const Focused = {
         await expectFocusRing(canvasElement, dismissOf(canvasElement), 'flag dismiss');
         const action = within(canvasElement).getByRole('button', { name: 'View plan' });
         action.focus({ focusVisible: true });
-        const style = getComputedStyle(action);
-        await expect(style.outlineStyle).toBe('solid');
-        await expect(style.outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        await expectWholeRing(canvasElement, action, 'an action', { radius: 4 });
         action.blur();
     },
 };
