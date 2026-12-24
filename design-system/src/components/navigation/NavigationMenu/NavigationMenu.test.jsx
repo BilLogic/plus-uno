@@ -495,3 +495,144 @@ describe('NavigationMenu agent integration', () => {
         expect(resultsEntry.current).toBe(true);
     });
 });
+
+describe('NavigationMenu collapse and expand transitions', () => {
+    let scrollWidthDesc;
+    let clientWidthDesc;
+    let containerWidth = 1000;
+    const resizeCallbacks = new Set();
+    const triggerResize = async () => {
+        await act(async () => {
+            for (const cb of resizeCallbacks) cb([]);
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+        });
+    };
+
+    beforeEach(() => {
+        containerWidth = 1000;
+        resizeCallbacks.clear();
+        scrollWidthDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollWidth');
+        clientWidthDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+
+        Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
+            configurable: true,
+            get() {
+                return this.classList?.contains('plus-navigation-menu__list') ? 800 : 0;
+            },
+        });
+        Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+            configurable: true,
+            get() {
+                return containerWidth;
+            },
+        });
+
+        const origResizeObserver = globalThis.ResizeObserver;
+        globalThis.ResizeObserver = class MockResizeObserver {
+            constructor(callback) {
+                this.callback = callback;
+                resizeCallbacks.add(callback);
+            }
+            observe() {}
+            unobserve() {}
+            disconnect() {
+                resizeCallbacks.delete(this.callback);
+            }
+        };
+        return () => {
+            if (scrollWidthDesc) {
+                Object.defineProperty(HTMLElement.prototype, 'scrollWidth', scrollWidthDesc);
+            } else {
+                delete HTMLElement.prototype.scrollWidth;
+            }
+            if (clientWidthDesc) {
+                Object.defineProperty(HTMLElement.prototype, 'clientWidth', clientWidthDesc);
+            } else {
+                delete HTMLElement.prototype.clientWidth;
+            }
+            globalThis.ResizeObserver = origResizeObserver;
+        };
+    });
+
+    it('hands focus over to Menu button when collapsed, clears current group, and does not reopen panel when uncollapsed', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        render(<NavigationMenu label="Main" items={makeItems()} onValueChange={onValueChange} />);
+
+        const schoolsButton = screen.getByRole('button', { name: 'For schools' });
+        await user.click(schoolsButton);
+        expect(screen.getByRole('link', { name: /How PLUS works/ })).toBeInTheDocument();
+        expect(schoolsButton).toHaveFocus();
+
+        // Shrink so menu collapses
+        containerWidth = 300;
+        await triggerResize();
+
+        // Menu button took focus
+        const menuButton = screen.getByRole('button', { name: 'Menu' });
+        expect(menuButton).toHaveFocus();
+        expect(onValueChange).toHaveBeenCalledWith(null, expect.anything());
+
+        // Expand again
+        containerWidth = 1000;
+        await triggerResize();
+
+        // Panel should NOT reopen by itself
+        expect(screen.queryByRole('link', { name: /How PLUS works/ })).toBeNull();
+        expect(screen.getByRole('button', { name: 'For schools' })).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it('hands focus over to the navigation menu when uncollapsing', async () => {
+        containerWidth = 300;
+        render(<NavigationMenu label="Main" items={makeItems()} />);
+        const menuButton = screen.getByRole('button', { name: 'Menu' });
+        menuButton.focus();
+        expect(menuButton).toHaveFocus();
+
+        // Expand
+        containerWidth = 1000;
+        await triggerResize();
+
+        expect(screen.getByRole('button', { name: 'For schools' })).toHaveFocus();
+    });
+
+    it('keeps focus on a trailing button when collapsing', async () => {
+        containerWidth = 1000;
+        render(
+            <NavigationMenu
+                label="Main"
+                items={makeItems()}
+                elemAfter={<button type="button">Log in</button>}
+            />,
+        );
+        const login = screen.getByRole('button', { name: 'Log in' });
+        login.focus();
+        expect(login).toHaveFocus();
+
+        // Collapse
+        containerWidth = 300;
+        await triggerResize();
+
+        expect(screen.getByRole('button', { name: 'Log in' })).toHaveFocus();
+    });
+
+    it('keeps focus on a trailing button when uncollapsing', async () => {
+        containerWidth = 300;
+        render(
+            <NavigationMenu
+                label="Main"
+                items={makeItems()}
+                elemAfter={<button type="button">Log in</button>}
+            />,
+        );
+        const login = screen.getByRole('button', { name: 'Log in' });
+        login.focus();
+        expect(login).toHaveFocus();
+
+        // Expand
+        containerWidth = 1000;
+        await triggerResize();
+
+        expect(screen.getByRole('button', { name: 'Log in' })).toHaveFocus();
+    });
+});
