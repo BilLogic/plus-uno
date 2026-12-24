@@ -178,6 +178,7 @@ $inset-24: calc((var(--control-md) - var(--icon-lg)) / 2);
     position: relative;
     width: 100%;
     border-radius: var(--frame-sidebar-row-radius);
+    @include sidebar-ring-inside;
 
     // The arrow's 24 slot starts on x 20, inside the Button's 1 edge.
     .plus-btn-visual--before {
@@ -213,6 +214,7 @@ $inset-24: calc((var(--control-md) - var(--icon-lg)) / 2);
     width: 100%;
     justify-content: space-between;
     border-radius: var(--frame-sidebar-row-radius);
+    @include sidebar-ring-inside;
 }
 
 // Text-only rows: no icon slot, so the label starts on x 20 like a section title.

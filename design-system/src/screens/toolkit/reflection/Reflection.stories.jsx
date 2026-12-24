@@ -2,6 +2,7 @@ import React from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { createAgent } from "@ui-sdk/react/agent";
 
+import { expectRingDrawn } from "@/storybook-docs/lib/button-states.js";
 import { isCut } from "@/storybook-docs/lib/cut-text.js";
 import { withTestViewport } from "@/storybook-docs/lib/test-viewport.js";
 import { pickOption } from "@/flows/toolkit/choices.play.js";
@@ -983,6 +984,12 @@ export const WrapUpFormFeedbackUnansweredOnSubmit = {
         await expect(document.activeElement, 'the focused choice reads the group error').toHaveAccessibleDescription('Choose one');
         await expect(canvas.queryByText(/^Fix \d+ things? to continue$/), 'no summary for a gap marked in place only').toBeNull();
         await expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull();
+        // The card can take focus too, and the ring turns with its corner. The unit tests play this too, and draw nothing.
+        if (!window.__vitest_browser__) return;
+        const section = canvas.getByTestId('form-feedback-section');
+        section.focus({ focusVisible: true });
+        await expectRingDrawn(canvasElement, section, 'the form feedback card');
+        await expect(getComputedStyle(section).borderTopLeftRadius).toBe(getComputedStyle(section.querySelector('.plus-container-card')).borderTopLeftRadius);
     },
 };
 

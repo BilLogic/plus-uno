@@ -29,6 +29,7 @@ export default {
             table: { category: 'Design' },
         },
         isIndeterminate: { control: 'boolean', description: 'The duration is unknown', table: { category: 'Behavior' } },
+        segments: { control: 'number', description: 'Countable equal pieces (2 or more)', table: { category: 'Behavior' } },
         ariaLabel: { table: { disable: true, category: 'Development' } },
         className: { control: false, table: { disable: true, category: 'Development' } },
     },
@@ -140,6 +141,30 @@ Measurement.play = async ({ canvasElement }) => {
     await expect(meter).toHaveAttribute('aria-valuenow', '35');
     await expect(meter).toHaveAttribute('aria-valuetext', '35 of 60 minutes');
     await expect(meter.querySelector('.plus-progressbar-fill').style.width).toBe('58.3333%');
+};
+
+/** Segments: countable steps, such as modules or lessons. */
+export const Segments = () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', width: '240px' /* demo frame */ }}>
+        <ProgressBar
+            value={3}
+            max={5}
+            segments={5}
+            ariaLabel="Course modules"
+            getValueLabel={(value, details) => `${value} of ${details.max} modules completed`}
+        />
+        <span className="body-sm">3 of 5 modules completed</span>
+    </div>
+);
+Segments.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const bar = canvas.getByRole('progressbar', { name: 'Course modules' });
+    await expect(bar).toHaveAttribute('aria-valuemin', '0');
+    await expect(bar).toHaveAttribute('aria-valuemax', '5');
+    await expect(bar).toHaveAttribute('aria-valuenow', '3');
+    await expect(bar).toHaveAttribute('aria-valuetext', '3 of 5 modules completed');
+    await expect(bar.querySelectorAll('.plus-progressbar-segment')).toHaveLength(5);
+    await expect(bar.querySelectorAll('.plus-progressbar-segment--filled')).toHaveLength(3);
 };
 
 export const Interactive = {
