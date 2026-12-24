@@ -55959,6 +55959,7 @@
 				"Table"
 			],
 			"parts": [
+				"Accordion",
 				"Avatar",
 				"Button",
 				"ButtonItem",
@@ -56142,6 +56143,7 @@
 				"Table"
 			],
 			"parts": [
+				"Accordion",
 				"Avatar",
 				"Button",
 				"ButtonItem",
@@ -56286,7 +56288,7 @@
 					"   - **State:** `ChooseACSV`\n",
 					"   - **Parts:** none\n",
 					"\n",
-					"2. When rows need attention, fix each row or click Skip duplicate, then click Import.\n",
+					"2. When rows need attention, fix each row or click Skip duplicate, then click Import. On a phone, each problem row opens to its fix, one at a time.\n",
 					"   - **Screen:** Admin/Tutors/Overview\n",
 					"   - **State:** `RowsNeedAttention`\n",
 					"   - **Parts:** none\n",
@@ -69387,6 +69389,7 @@
 				"Table"
 			],
 			"parts": [
+				"Accordion",
 				"Attendance strip",
 				"Avatar",
 				"Breadcrumb",
@@ -69997,6 +70000,7 @@
 				"Table"
 			],
 			"parts": [
+				"Accordion",
 				"Avatar",
 				"Button",
 				"ButtonItem",
@@ -70180,6 +70184,7 @@
 				"Table"
 			],
 			"parts": [
+				"Accordion",
 				"Avatar",
 				"Button",
 				"ButtonItem",
@@ -71664,6 +71669,7 @@
 				"Table"
 			],
 			"components": [
+				"Accordion",
 				"Avatar",
 				"Button",
 				"ButtonItem",
@@ -71795,7 +71801,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `Modal`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `Link`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Components:** `Accordion`, `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FileUpload`, `FilterButton`, `FlagGroup`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `Link`, `PopupSelect`, `ProgressBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StaticTable`, `StatusTag`, `Tabs`, `Tag`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},
