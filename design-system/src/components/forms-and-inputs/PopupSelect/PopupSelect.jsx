@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxTrigger } from '@ui-sdk/react/combobox';
 import { Listbox } from '@ui-sdk/react/listbox';
 import Popup from '@/components/containers/Popup/Popup';
+import { useTriggerDisabled } from '@/lib/disabled';
 import { FieldBox, FieldFrame, FieldLabel } from '@/lib/field';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { renderTrigger, useLayer } from '@/lib/overlay';
@@ -93,14 +94,6 @@ const PopupSelect = ({
         if (!openFromLoad.current) node?.focus({ preventScroll: true });
     }, []);
 
-    const layer = useLayer({
-        placement,
-        container,
-        anchor: triggerEl,
-        open: isOpen,
-        onOpenChange: (next, details) => setOpen(next, details),
-    });
-
     const normalized = options.map((option) => normalizeOption(option));
     const pickedIndex = normalized.findIndex((option) => option.value === current);
     const picked = pickedIndex >= 0 ? options[pickedIndex] : undefined;
@@ -119,6 +112,18 @@ const PopupSelect = ({
             />
         );
     }
+
+    // ui-sdk opens on pointer down, which Chrome sends even to a disabled button.
+    const [cannotOpen, setTrigger] = useTriggerDisabled(triggerNode, setTriggerEl);
+    const layer = useLayer({
+        placement,
+        container,
+        anchor: triggerEl,
+        // Without search, the Popup below reads its trigger itself.
+        disabled: isSearchable && cannotOpen,
+        open: isOpen,
+        onOpenChange: (next, details) => setOpen(next, details),
+    });
 
     /** A row was picked: sets the value and tells the caller. */
     const pick = (next, details) => {
@@ -171,7 +176,8 @@ const PopupSelect = ({
         );
         // The trigger's own words are its name, as with every other trigger.
         const drawTrigger = renderTrigger(triggerNode, {
-            ref: setTriggerEl,
+            ref: setTrigger,
+            disabled: triggerNode.props.disabled,
             tabIndex: 0,
             'aria-label': undefined,
             'aria-labelledby': undefined,
@@ -193,6 +199,7 @@ const PopupSelect = ({
                 onHighlight={(_item, details) => optionListRef.current?.reveal(details.index)}
                 modal={false}
                 loop={false}
+                disabled={cannotOpen}
                 container={layer.container}
             >
                 <ComboboxTrigger render={drawTrigger} />

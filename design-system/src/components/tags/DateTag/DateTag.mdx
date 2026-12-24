@@ -94,7 +94,7 @@ person can change the date in place.
 
 <ComponentExample of={DateTagStories.CalendarOpen} title="Open" description="The Calendar shows in a Popup with the current day picked. The tag is drawn selected, on the pressed background, and the angle points up." />
 
-<ComponentExample of={DateTagStories.CalendarLoading} title="Loading" description={<><code>isLoading</code> hides the content at <code>opacity: 0</code> so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. The tag cannot be pressed.</>} />
+<ComponentExample of={DateTagStories.CalendarLoading} title="Loading" description={<><code>isLoading</code> hides the content at <code>opacity: 0</code> so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. It keeps focus, and pressing it does nothing.</>} />
 
 <ComponentExample of={DateTagStories.CalendarDisabled} title="Disabled" description={<><code>disabled</code> uses the disabled text and edge, with no opacity fade.</>} />
 
@@ -311,6 +311,8 @@ reach the tooltip holding the full date.
   name contains the date on the tag. A label that leaves the date out is led by it.
 - **Keyboard.** Enter and Space open the popup, and Escape closes it and returns
   focus to the tag.
+- **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
+  `aria-disabled`, so picking a date by keyboard leaves focus on the tag.
 - **Truncated text stays reachable.** When the label is clipped, the tag
   takes a tab stop and its full text is available as a tooltip on hover or
   focus.

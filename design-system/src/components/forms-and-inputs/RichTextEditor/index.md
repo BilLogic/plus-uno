@@ -148,7 +148,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `defaultValue` | string | `''` | — |
 | `spacing` | enum | `'default'` | `default` or `compact`. |
 | `readOnly` | bool | `false` | Shows the content without letting the user edit it, and disables the toolbar. |
-| `disabled` | bool | `false` | Prevents interaction, disables the toolbar and dims the editor. |
+| `disabled` | bool | — | Prevents interaction, disables the toolbar and dims the editor. |
 | `minHeight` | number | — | Minimum height of the editing area, in pixels. |
 | `toolbarButtons` | arrayOf | — | — |
 | `toolbarPreset` | enum | `'compact'` | `compact` (default) is the short toolbar for messages; `full` is the extended set of formatting controls. Passing `toolbarButtons` uses the full toolbar with those buttons. |
