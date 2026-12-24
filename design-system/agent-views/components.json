@@ -9189,7 +9189,20 @@
         "MotionExitCompletes",
         "MotionQueueStack",
         "MotionQueueStackReduced",
-        "Overflow"
+        "Overflow",
+        "FocusBackFromGroup",
+        "FocusBackFromGroupStrict",
+        "FocusBackFromGroupReduced",
+        "FocusBackInPlace",
+        "FocusBackKeptGroup",
+        "FocusBackByMouse",
+        "FocusBackTwoFlags",
+        "FocusBackPlaceGone",
+        "FocusBackPlaceDisabled",
+        "FocusBackPlaceHidden",
+        "FocusBackPlaceInert",
+        "FocusBackPlaceGoneDeep",
+        "FocusBackPageGone"
       ],
       "tokens": [
         "--body-default",
