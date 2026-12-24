@@ -113,12 +113,25 @@ export const Phone = {
                 (el) => normalize(el.textContent) === name,
             );
             expect(labelEl, `axis label for ${name} should exist`).toBeDefined();
-            expect(normalize(labelEl.textContent)).toBe(name);
-            const box = labelEl.getBoundingClientRect();
-            expect(box.left, `${name} left inside chart`).toBeGreaterThanOrEqual(chartBox.left);
-            expect(box.right, `${name} right inside chart`).toBeLessThanOrEqual(chartBox.right);
-            expect(box.top, `${name} top inside chart`).toBeGreaterThanOrEqual(chartBox.top);
-            expect(box.bottom, `${name} bottom inside chart`).toBeLessThanOrEqual(chartBox.bottom);
+            const matrix = labelEl.getScreenCTM();
+            const numChars = labelEl.getNumberOfChars();
+            for (let i = 0; i < numChars; i++) {
+                const ext = labelEl.getExtentOfChar(i);
+                if (ext.width === 0 && ext.height === 0) continue;
+                const p1 = new DOMPoint(ext.x, ext.y).matrixTransform(matrix);
+                const p2 = new DOMPoint(ext.x + ext.width, ext.y).matrixTransform(matrix);
+                const p3 = new DOMPoint(ext.x, ext.y + ext.height).matrixTransform(matrix);
+                const p4 = new DOMPoint(ext.x + ext.width, ext.y + ext.height).matrixTransform(matrix);
+                const left = Math.min(p1.x, p2.x, p3.x, p4.x);
+                const right = Math.max(p1.x, p2.x, p3.x, p4.x);
+                const top = Math.min(p1.y, p2.y, p3.y, p4.y);
+                const bottom = Math.max(p1.y, p2.y, p3.y, p4.y);
+
+                expect(left, `${name} char ${i} left inside chart`).toBeGreaterThanOrEqual(chartBox.left);
+                expect(right, `${name} char ${i} right inside chart`).toBeLessThanOrEqual(chartBox.right);
+                expect(top, `${name} char ${i} top inside chart`).toBeGreaterThanOrEqual(chartBox.top);
+                expect(bottom, `${name} char ${i} bottom inside chart`).toBeLessThanOrEqual(chartBox.bottom);
+            }
         }
     },
 };

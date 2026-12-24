@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, waitFor } from 'storybook/test';
 import { Heading } from '@/components';
+import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import SunburstChart from './SunburstChart';
 
 export default {
@@ -79,23 +80,13 @@ export const Overview = {
 
         const { resolveColor } = await import('@/dataviz/colorMode');
 
-        // Light mode check
-        document.documentElement.removeAttribute('data-color-mode');
-        const lightText = resolveColor('--ds-text', canvasElement);
-        const lightFill = getComputedStyle(rootLabel).fill;
-        expect(lightFill).toBe(lightText);
-
-        // Dark mode check
-        try {
-            document.documentElement.setAttribute('data-color-mode', 'dark');
+        await inEveryColorMode(async () => {
             await waitFor(() => {
-                const darkText = resolveColor('--ds-text', canvasElement);
-                const darkFill = getComputedStyle(rootLabel).fill;
-                expect(darkFill).toBe(darkText);
+                const expectedText = resolveColor('--ds-text', canvasElement);
+                const fill = getComputedStyle(rootLabel).fill;
+                expect(fill).toBe(expectedText);
             });
-        } finally {
-            document.documentElement.removeAttribute('data-color-mode');
-        }
+        });
 
         const cmu = series.points.find((p) => p.id === '1');
         const pitt = series.points.find((p) => p.id === '2');
