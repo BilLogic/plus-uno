@@ -2158,17 +2158,6 @@ export const TestNameOpensStudent = {
     },
 };
 
-/** Test: one session left reads in the singular. */
-export const TestOneSessionLeft = {
-    name: 'Test: one of a thing is singular',
-    tags: TEST,
-    args: POPUP_ARGS,
-    play: async ({ canvasElement }) => {
-        const dialog = await openPopup(canvasElement, 'Tobias Kerr');
-        await expect(dialog.textContent).not.toMatch(/\b1 (sessions|notes|tutors)\b/);
-    },
-};
-
 /** Test: on a phone the tip stays beside its icon, the first stage has no Back, and Next reads whole. */
 export const TestPhoneGetReady = {
     ...MEASURES,

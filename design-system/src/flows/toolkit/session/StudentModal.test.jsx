@@ -669,3 +669,12 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         });
     });
 });
+
+describe('StudentModal counts', () => {
+    it('writes one of a thing in the singular', async () => {
+        render(<Harness sessionsLeft={1} tips={[{ ...STUDENT_TIPS['iris-calloway'][0], tutors: 1, sessions: 1 }]} />);
+        await screen.findByRole('dialog', { name: 'Iris Calloway' });
+        expect(document.body.textContent).toContain('1 session left');
+        expect(document.body.textContent).not.toMatch(/\b1 (sessions|tutors|notes)\b/);
+    });
+});
