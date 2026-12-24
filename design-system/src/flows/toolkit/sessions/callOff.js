@@ -62,6 +62,9 @@ export const hasCallOffMenu = (row, now, callOff) => {
         && !isDecided(callOff);
 };
 
+/** Whether a session can still be called off, or a swap asked for: its menu offers it, and no call-off is sent. */
+export const canCallOff = (row, now, callOff) => hasCallOffMenu(row, now, callOff) && !callOff;
+
 /** "Thu Nov 19, 1:48 PM": when a call-off was sent or decided. */
 export const stampOf = (value) => {
     const date = toDate(value);
@@ -89,21 +92,23 @@ export const sessionLine = (row, now) => {
  * What a row's status reads once a call-off is sent, with its tip: Called
  * off · Auto 12 or more hours out, Pending · the supervisor under 12 hours,
  * then Called off · Excused or Called off · Unexcused once the supervisor
- * records it. Null for a row with no call-off.
+ * records it. All but Auto come with `short`, the one word that says it where
+ * the whole status doesn't fit. Null for a row with no call-off.
  */
 export const callOffTag = (row, callOff, supervisor) => {
     if (!callOff) return null;
     const { decision } = callOff;
     if (decision?.outcome === 'excused') {
-        return { text: 'Called off · Excused', appearance: 'neutral', tip: `${supervisor} recorded it as Excused ${stampOf(decision.at)}.` };
+        return { text: 'Called off · Excused', short: 'Excused', appearance: 'neutral', tip: `${supervisor} recorded it as Excused ${stampOf(decision.at)}.` };
     }
     if (decision?.outcome === 'unexcused') {
-        return { text: 'Called off · Unexcused', appearance: 'danger', tip: `${supervisor} recorded it as Unexcused ${stampOf(decision.at)}.` };
+        return { text: 'Called off · Unexcused', short: 'Unexcused', appearance: 'danger', tip: `${supervisor} recorded it as Unexcused ${stampOf(decision.at)}.` };
     }
     const sent = `Sent ${stampOf(callOff.sentAt)}.`;
     if (isLate(row, callOff.sentAt)) {
         return {
             text: `Pending · ${supervisor}`,
+            short: 'Pending',
             appearance: 'warning',
             tip: `${sent} Under 12 hours: ${supervisor} records Excused or Unexcused. It stays open, with reminders to ${supervisor}, until then.`,
         };
