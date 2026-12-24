@@ -19498,16 +19498,17 @@
    * placeholder cannot drift apart.
    */
   /*
-   * Change tag — change over time: a filled tag (arrow + signed value) and an
+   * Change tag — change over time: a filled tag (caret + value) and an
    * optional comparison in subtle text after it.
    *
    * THE BOX. 16 tall from `_label-heights.scss`. The value is body.small 12/16
-   * and the arrow 12.
+   * and the caret 12, which draws it as wide as a digit.
    *
    * THE CHIP IS FILLED, LIKE A STATUS TAG. The tone (neutral, success, danger)
    * is a meaning, so it takes Status tag's fill, text and 1px inside border (an
    * inset shadow, so the height stays exact). The comparison sits outside the
    * fill, on the page's own ground, so subtle text keeps its contrast.
+   * "No data" sits there too, with no box, so it can't be read as no change.
    *
    * MOTION. A new value fades in on the entrance easing while the tag's colors
    * move on the standard one. Both read the motion duration tokens, which drop
@@ -19551,17 +19552,48 @@
     scale: var(--plus-icon-fit, none);
     letter-spacing: 0;
   }
+  .plus-change-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-change-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--icon-sm) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-change-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-change-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
+  }
   .plus-change-tag__visual > i {
+    width: var(--icon-sm);
     font-size: var(--icon-sm);
     line-height: 1;
+  }
+  .plus-change-tag__visual > .fa-caret-up,
+  .plus-change-tag__visual > .fa-caret-down {
+    width: calc(var(--icon-sm) * 2 / 3);
+  }
+  .plus-change-tag__visual > .fa-minus {
+    width: calc(var(--icon-sm) * 7 / 8);
+  }
+  .plus-change-tag__visual .fa-caret-up::before {
+    translate: -50% 0.0208333333em;
+  }
+  .plus-change-tag__visual .fa-caret-down::before {
+    translate: -50% -0.0416666667em;
   }
   .plus-change-tag__value {
     font-variant-numeric: tabular-nums;
   }
-  .plus-change-tag__value--entering {
-    animation: plus-change-tag-value-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
+  /* The value, its dash or "No data", when it has just changed. */
+  .plus-change-tag__entering {
+    animation: plus-change-tag-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
   }
-  @keyframes plus-change-tag-value-in {
+  @keyframes plus-change-tag-in {
     from {
       opacity: 0;
     }
@@ -19569,7 +19601,8 @@
       opacity: 1;
     }
   }
-  .plus-change-tag__comparison {
+  .plus-change-tag__comparison,
+  .plus-change-tag__no-data {
     color: var(--ds-text-subtle);
   }
   /*
