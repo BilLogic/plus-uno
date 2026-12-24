@@ -306,6 +306,43 @@ describe('Flows › Admin › Coaching', () => {
         expect(screen.getByText('All tutors, last 4 weeks.')).toBeInTheDocument();
     });
 
+    describe('when another supervisor decides a recording', () => {
+        const GONE = 'This recording no longer needs a review';
+        const without = (id) => OPEN_RECORDINGS.filter((r) => r.id !== id);
+        const openBen = async () => {
+            const view = render(<CoachingPage {...PROPS} />);
+            fireEvent.click(screen.getByRole('button', { name: 'Ben Adler' }));
+            await screen.findByRole('complementary', { name: 'Ben Adler' });
+            return view;
+        };
+
+        it('says so when it went while the list was on its way', async () => {
+            const { rerender } = await openBen();
+            rerender(<CoachingPage {...PROPS} recordings={[]} status="loading" />);
+            rerender(<CoachingPage {...PROPS} recordings={without('m2')} />);
+            const panel = await screen.findByRole('complementary', { name: 'Ben Adler' });
+            expect(within(panel).getByRole('heading', { name: GONE })).toBeInTheDocument();
+        });
+
+        it('keeps saying so while the list is fetched again', async () => {
+            const { rerender } = await openBen();
+            rerender(<CoachingPage {...PROPS} recordings={without('m2')} />);
+            rerender(<CoachingPage {...PROPS} recordings={[]} status="loading" />);
+            expect(screen.getByRole('heading', { name: GONE })).toBeInTheDocument();
+        });
+
+        it('after stepping to it, leads back to the next row', async () => {
+            const { rerender } = render(<CoachingPage {...PROPS} />);
+            fireEvent.click(screen.getByRole('button', { name: 'Lucas Ferreira' }));
+            const first = await screen.findByRole('complementary', { name: 'Lucas Ferreira' });
+            fireEvent.click(within(first).getByRole('button', { name: 'Next' }));
+            await screen.findByRole('complementary', { name: 'Ben Adler' });
+            rerender(<CoachingPage {...PROPS} recordings={without('m2')} />);
+            fireEvent.click(await screen.findByRole('button', { name: 'Back to recordings' }));
+            await waitFor(() => expect(within(table()).getByRole('button', { name: 'Elena Hayes' })).toHaveFocus());
+        });
+    });
+
     it('filters in memory: scope, area, severity and search, sessions on real dates', () => {
         const all = { ...DEFAULT_FILTERS, scope: 'All tutors' };
         const data = { recordings: OPEN_RECORDINGS, decided: DECIDED_RECORDINGS, supervisor: ME };

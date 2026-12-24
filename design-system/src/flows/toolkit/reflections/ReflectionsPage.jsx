@@ -225,6 +225,10 @@ export const ReflectionsPageBody = ({
     onRetry,
     view,
     onViewChange,
+    sort,
+    onSortChange,
+    page,
+    onPageChange,
 }) => {
     const data = REFLECTIONS_PAGE[state];
     const rows = data.reflections ?? [];
@@ -278,6 +282,10 @@ export const ReflectionsPageBody = ({
                         onOpen={onOpen}
                         view={view}
                         onViewChange={onViewChange}
+                        sort={sort}
+                        onSortChange={onSortChange}
+                        page={page}
+                        onPageChange={onPageChange}
                     />
                 </>
             ) : null}
@@ -304,6 +312,14 @@ ReflectionsPageBody.propTypes = {
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
     /** Called when the filter pill changes. */
     onViewChange: PropTypes.func,
+    /** The sorted column and its order, `{ key, sortOrder }`. When omitted, the list holds its own, as it does its page. */
+    sort: ReflectionsTable.propTypes.sort,
+    /** Called when the tutor sorts a column. */
+    onSortChange: PropTypes.func,
+    /** The page of the list, from 1. */
+    page: PropTypes.number,
+    /** Called when the tutor turns the page. */
+    onPageChange: PropTypes.func,
 };
 
 /**
@@ -321,6 +337,10 @@ const ReflectionsPage = ({
     onRetry,
     view,
     onViewChange,
+    sort,
+    onSortChange,
+    page,
+    onPageChange,
     onInbox = () => {},
 }) => (
     <Frame sidebarDocked sidebar={<ReflectionsSidebar onInbox={onInbox} isNew={state === 'new'} />}>
@@ -332,6 +352,10 @@ const ReflectionsPage = ({
             onRetry={onRetry}
             view={view}
             onViewChange={onViewChange}
+            sort={sort}
+            onSortChange={onSortChange}
+            page={page}
+            onPageChange={onPageChange}
         />
     </Frame>
 );

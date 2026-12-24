@@ -2,6 +2,7 @@ import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import { FigureRow } from '@/storybook-docs/ds-docs-layout.jsx';
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectNoStateChange } from '@/storybook-docs/lib/label-states.js';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -356,6 +357,20 @@ export const Toggletip = {
         await userEvent.click(tag);
         await waitFor(() => expect(doc.querySelector('[role="tooltip"]')).toHaveTextContent('No need to call off.'));
         await userEvent.click(tag);
+        await waitFor(() => expect(doc.querySelector('[role="tooltip"]')).toBeNull());
+    },
+};
+
+/** From the keyboard, the focus ring goes around the tag. */
+export const ToggletipFocus = {
+    parameters: { docs: { disable: true } },
+    render: Toggletip.render,
+    play: async ({ canvasElement }) => {
+        const doc = canvasElement.ownerDocument;
+        const tag = within(canvasElement).getByRole('button', { name: 'Canceled by the school' });
+        await userEvent.tab();
+        await expectWholeRing(canvasElement, tag, 'a tag that says more', { radius: 4 });
+        tag.blur();
         await waitFor(() => expect(doc.querySelector('[role="tooltip"]')).toBeNull());
     },
 };

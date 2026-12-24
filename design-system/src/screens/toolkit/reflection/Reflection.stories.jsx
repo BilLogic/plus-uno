@@ -1,6 +1,8 @@
 import React from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { createAgent } from "@ui-sdk/react/agent";
 
+import { expectRingDrawn } from "@/storybook-docs/lib/button-states.js";
 import { isCut } from "@/storybook-docs/lib/cut-text.js";
 import { withTestViewport } from "@/storybook-docs/lib/test-viewport.js";
 import { pickOption } from "@/flows/toolkit/choices.play.js";
@@ -308,6 +310,22 @@ export const SessionInformationMissingValuesThenMarked = {
         await expect(fieldError(canvas, 'Mark engagement for Wren.')).toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
         await pageTitle(canvas, 'How did each student do?');
+    },
+};
+
+/** Absent turns engagement off; marked back, the student has the tutor's own pick again. */
+export const SessionInformationKeepsEngagement = {
+    name: 'Test: engagement comes back after Absent',
+    tags: ['!dev'],
+    args: { initialScreen: 'session-information' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const engagement = () => canvas.getByRole('combobox', { name: 'Engagement for Iris Calloway' });
+        await choose(canvasElement, 'Engagement for Iris Calloway', 'Not engaged');
+        await choose(canvasElement, 'Attendance for Iris Calloway', 'Absent');
+        await expect(engagement()).toHaveAttribute('aria-disabled', 'true');
+        await choose(canvasElement, 'Attendance for Iris Calloway', 'Present');
+        await expect(engagement()).toHaveTextContent('Not engaged');
     },
 };
 
@@ -966,6 +984,12 @@ export const WrapUpFormFeedbackUnansweredOnSubmit = {
         await expect(document.activeElement, 'the focused choice reads the group error').toHaveAccessibleDescription('Choose one');
         await expect(canvas.queryByText(/^Fix \d+ things? to continue$/), 'no summary for a gap marked in place only').toBeNull();
         await expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull();
+        // The card can take focus too, and the ring turns with its corner. The unit tests play this too, and draw nothing.
+        if (!window.__vitest_browser__) return;
+        const section = canvas.getByTestId('form-feedback-section');
+        section.focus({ focusVisible: true });
+        await expectRingDrawn(canvasElement, section, 'the form feedback card');
+        await expect(getComputedStyle(section).borderTopLeftRadius).toBe(getComputedStyle(section.querySelector('.plus-container-card')).borderTopLeftRadius);
     },
 };
 
@@ -1131,5 +1155,173 @@ export const TestEngagementReadsWhole = {
                 await waitFor(() => expect(isCut(select.closest('[class*="select"]') ?? select), `${select.getAttribute('aria-label')} is cut`).toBe(false));
             }
         });
+    },
+};
+
+/* ==========================================================================
+ * What a tutor wrote stays
+ * ========================================================================== */
+
+/** The files come back when "I did not record this session" goes off again, and an upload under way goes on. */
+export const SessionInformationKeepsTheFiles = {
+    name: 'Test: the files come back when the switch goes off',
+    tags: TEST,
+    args: SessionInformationUploaded.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const files = () => canvas.queryByRole('group', { name: 'Files in this folder' });
+        const noRecording = await canvas.findByRole('switch', { name: 'I did not record this session' });
+        await expect(files()).toHaveTextContent('512 MB');
+        await userEvent.click(noRecording);
+        await expect(files()).toBeNull();
+        await userEvent.click(noRecording);
+        await expect(noRecording).not.toBeChecked();
+        await expect(files()).toHaveTextContent('512 MB');
+        await expect(within(files()).getAllByRole('button')).toHaveLength(4);
+    },
+};
+
+/** A concern's description comes back when the tutor presses No and then the concern again, and the pick does not finish the section. */
+export const StudentsKeepsAConcernsDescription = {
+    name: "Test: a concern's description comes back",
+    tags: TEST,
+    args: { initialScreen: 'students' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
+        const pick = (name) => userEvent.click(iris.getByRole('checkbox', { name }));
+        const description = () => iris.queryByRole('textbox', { name: 'What happened?' });
+        await userEvent.click(iris.getByRole('radio', { name: 'On track' }));
+        await userEvent.click(iris.getByRole('radio', { name: 'Consistent' }));
+        await pick('Well-being concern');
+        await userEvent.type(description(), 'She was hungry.');
+        await pick('Well-being concern');
+        await expect(description()).toBeNull();
+        await pick('Well-being concern');
+        await expect(description(), 'back with the concern').toHaveValue('She was hungry.');
+        await expect(canvas.getByRole('button', { name: /^Iris Calloway/ }), 'more than one concern can be picked').toHaveAttribute('aria-expanded', 'true');
+
+        await pick('No');
+        await expect(description()).toBeNull();
+        await pick('Well-being concern');
+        await expect(description(), 'back after No').toHaveValue('She was hungry.');
+    },
+};
+
+/** "Select all that apply" stays open after a pick, whatever order the questions are answered in. No, which stands alone, still finishes the section. */
+export const WrapUpSelectAllStaysOpen = {
+    name: 'Test: "Select all that apply" stays open',
+    tags: TEST,
+    args: { initialScreen: 'wrap-up' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const header = await canvas.findByRole('button', { name: /^Whole session/ });
+        const concern = () => canvas.getByRole('group', { name: /^Anything your supervisor should know about this session\?/ });
+        await userEvent.click(canvas.getByRole('radio', { name: 'Rate 4' }));
+        await pickOption(concern(), 'No');
+        await pickOption(canvas.getByRole('group', { name: /^What worked\?/ }), 'Clear structure');
+        await expect(header).toHaveAttribute('aria-expanded', 'true');
+        await pickOption(canvas.getByRole('group', { name: /^What worked\?/ }), 'Good pacing');
+        await expect(canvas.getByRole('checkbox', { name: 'Clear structure' })).toBeChecked();
+        await expect(canvas.getByRole('checkbox', { name: 'Good pacing' })).toBeChecked();
+        await expect(header).toHaveAttribute('aria-expanded', 'true');
+
+        await pickOption(concern(), 'No');
+        await expect(header, 'taking an answer away finishes nothing').toHaveAttribute('aria-expanded', 'true');
+        await pickOption(concern(), 'No');
+        await waitFor(() => expect(header).toHaveAttribute('aria-expanded', 'false'));
+    },
+};
+
+/** Only what shows is sent: not the files behind "I did not record this session", nor what was written under an answer the tutor changed. */
+export const HiddenAnswersAreNotSent = {
+    name: 'Test: a hidden answer is not sent',
+    tags: TEST,
+    args: {
+        initialAnswers: { ...SUBMITTED_REFLECTION_ANSWERS, 'wrap-up': { rating: 4, worked: ['Clear structure'], concern: { choices: ['No'], description: '' } } },
+        onSubmit: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('switch', { name: 'I did not record this session' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+        await pageTitle(canvas, 'How did each student do?');
+        const iris = await openSection(canvas, 'Iris Calloway');
+        await userEvent.click(iris.getByRole('checkbox', { name: 'Well-being concern' }));
+        await userEvent.type(iris.getByRole('textbox', { name: 'What happened?' }), 'She was hungry.');
+        await userEvent.click(iris.getByRole('checkbox', { name: 'No' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
+        await pageTitle(canvas, 'Wrap-up');
+        const concern = canvas.getByRole('group', { name: /^Anything your supervisor should know about this session\?/ });
+        await pickOption(concern, 'School staff behavior');
+        await userEvent.type(canvas.getByRole('textbox', { name: 'What happened?' }), 'The lead tutor joined late.');
+        await pickOption(concern, 'No');
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        await confirmation(canvasElement);
+
+        await expect(args.onSubmit).toHaveBeenCalledTimes(1);
+        const [sent] = args.onSubmit.mock.calls[0];
+        await expect(sent['session-information'].recording).toEqual({ state: 'not-recorded', percent: 0 });
+        await expect(sent.students.concerns['iris-calloway']).toEqual({ choices: ['No'], description: '' });
+        await expect(sent['wrap-up'].concern).toEqual({ choices: ['No'], description: '' });
+        await expect(sent['wrap-up']).toMatchObject({ rating: 4, worked: ['Clear structure'] });
+        await expect(JSON.stringify(sent)).not.toMatch(/hungry|joined late|uploaded/);
+    },
+};
+
+/** An agent sets the control named `label` to `value`, as an assistant working beside the tutor does. */
+const agentSets = (label, value) => createAgent().act({ steps: [{ ref: label, action: 'setValue', args: [value] }] });
+
+/** An agent that answers a student's last question, or changes step, leaves a tutor who is typing where they are. */
+export const StudentsAgentLeavesATypingTutor = {
+    name: 'Test: an agent leaves a typing tutor on Students',
+    tags: TEST,
+    args: { initialScreen: 'students' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const header = await canvas.findByRole('button', { name: /^Iris Calloway/ });
+        const note = within(await canvas.findByRole('region', { name: /^Iris Calloway/ })).getByRole('textbox', { name: /^Session note/ });
+        await userEvent.clear(note);
+        await userEvent.type(note, 'Iris asked');
+        await agentSets('Goal progress this week', 'On track');
+        await agentSets('Effort', 'Consistent');
+        await agentSets('Anything your supervisor should know about Iris?', ['No']);
+        await expect(await canvas.findByRole('checkbox', { name: 'No' })).toBeChecked();
+        await expect(header).toHaveAttribute('aria-expanded', 'true');
+        await userEvent.keyboard(' for more time.');
+        await expect(note).toHaveValue('Iris asked for more time.');
+        await expect(note).toHaveFocus();
+
+        const moved = await agentSets('Reflection steps', 'session-information');
+        await expect(moved.ok).toBe(false);
+        await expect(JSON.stringify(moved)).toContain('typing');
+        await expect(note).toHaveFocus();
+    },
+};
+
+/** The same on Wrap-up. With nobody typing, the agent's last answer opens the next section as a tutor's does. */
+export const WrapUpAgentLeavesATypingTutor = {
+    name: 'Test: an agent leaves a typing tutor on Wrap-up',
+    tags: TEST,
+    args: { initialScreen: 'wrap-up' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const header = await canvas.findByRole('button', { name: /^Whole session/ });
+        const question = 'Anything your supervisor should know about this session?';
+        await userEvent.click(canvas.getByRole('radio', { name: 'Rate 5' }));
+        await pickOption(canvas.getByRole('group', { name: /^What worked\?/ }), 'Other');
+        const other = await canvas.findByRole('textbox', { name: 'Other, please specify' });
+        await userEvent.type(other, 'Good');
+        await agentSets(question, ['No']);
+        await waitFor(() => expect(canvas.getByRole('checkbox', { name: 'No' })).toBeChecked());
+        await expect(header).toHaveAttribute('aria-expanded', 'true');
+        await userEvent.keyboard(' pace');
+        await expect(other).toHaveValue('Good pace');
+
+        await agentSets(question, []);
+        await waitFor(() => expect(canvas.getByRole('checkbox', { name: 'No' })).not.toBeChecked());
+        other.blur();
+        await agentSets(question, ['No']);
+        await waitFor(() => expect(header).toHaveAttribute('aria-expanded', 'false'));
     },
 };

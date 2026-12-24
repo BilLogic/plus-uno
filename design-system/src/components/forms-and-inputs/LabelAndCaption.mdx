@@ -110,7 +110,23 @@ Every field component in this group draws two lines around its control: the **la
 
 A field's message always goes in its caption, never in the writing area. Only what the person writes, and a placeholder before they start, sits there.
 
+Every field's label is one size, 12 (`--body-sm`), whatever the field: a text field, a file upload, a rating, a slider. The question over a group of choices is a heading for several controls, so it is one step larger, 14 (`--body-default`).
+
 While a file is held over a field, the resting fill with the focus ring means "drop it here", and the gray disabled look means "you can't". Neither adds a caption, and dropping a file on the disabled look does nothing. The caption speaks only when a file is refused after a drag that looked fine.
+
+### When an error has a sign
+
+<DocsTable>
+<thead>
+<tr><th>Error on</th><th>What it shows</th></tr>
+</thead>
+<tbody>
+<tr><td>One field: a text field, a select, a file upload, a date and time, a row in settings</td><td>A circle with an exclamation mark, then the words. Both take <code>--ds-text-danger</code>.</td></tr>
+<tr><td>A group of choices: <code>RadioGroup</code>, <code>CheckboxGroup</code>, <code>Fieldset</code></td><td>The words alone, in <code>--ds-text-danger</code>, with no sign.</td></tr>
+</tbody>
+</DocsTable>
+
+The triangle means a warning, never an error. When a message wraps, its sign stays level with the first line.
 
 ### Appearance guidance
 
@@ -144,7 +160,7 @@ While a file is held over a field, the resting fill with the focus ring means "d
 1. **Label.** The field's name, tied to its control.
 2. **Minority marker** (optional). Plain text `"(optional)"` or `"(required)"` in the label's type style, in `--ds-text-subtle`, used only for the minority case in a form.
 3. **Info button** (optional). An icon beside the label that opens a tooltip, outside the label so its name never joins the field's.
-4. **Caption message** (optional). Help, or a status message with its icon.
+4. **Caption message** (optional). Help, or a status message with its icon at the start of the first line.
 5. **Character count** (optional). On the right of the caption line, beside the message.
 
 ### States
@@ -158,7 +174,7 @@ While a file is held over a field, the resting fill with the focus ring means "d
 <tr><td>Hovered</td><td>None. The label and caption are text.</td></tr>
 <tr><td>Pressed</td><td>Pressing the label moves focus to its control.</td></tr>
 <tr><td>Focused</td><td>The label takes no focus. The info button draws a ring in <code>--ds-border-focused</code>.</td></tr>
-<tr><td>Disabled</td><td>The label turns <code>--ds-text-disabled</code> with the field, never an opacity fade. The caption stays at full contrast, since it says why the field is disabled.</td></tr>
+<tr><td>Disabled</td><td>The label turns <code>--ds-text-disabled</code> with the field, never an opacity fade. The caption stays at full contrast, since it says why the field is disabled. The question over a group of choices turns <code>--ds-text-disabled</code> only when nothing in the group can be chosen; one option that is still on keeps it <code>--ds-text</code>.</td></tr>
 <tr><td>Success, danger, warning</td><td>The caption takes the status's text color and icon.</td></tr>
 <tr><td>Over the count</td><td>The character count turns <code>--ds-text-danger</code>.</td></tr>
 </tbody>
@@ -172,9 +188,10 @@ While a file is held over a field, the resting fill with the focus ring means "d
 </thead>
 <tbody>
 <tr><td>Label and minority marker</td><td><code>--body-sm</code> in <code>--ds-text</code>; the marker in <code>--ds-text-subtle</code>.</td></tr>
+<tr><td>Question over a group of choices</td><td><code>--body-default</code> in <code>--ds-text</code>.</td></tr>
 <tr><td>Info button</td><td><code>--ds-icon-subtle</code>; focus ring <code>--focus-ring-width</code> in <code>--ds-border-focused</code>.</td></tr>
 <tr><td>Caption</td><td><code>--body-sm</code>; help <code>--ds-text-subtle</code>, success <code>--ds-text-success</code>, danger <code>--ds-text-danger</code>, warning <code>--ds-text-warning</code>.</td></tr>
-<tr><td>Caption icon</td><td><code>--icon-sm</code>, <code>--stack-sm</code> before the message.</td></tr>
+<tr><td>Caption icon</td><td><code>--icon-sm</code> in the message's color, <code>--stack-sm</code> before it, level with its first line.</td></tr>
 <tr><td>Character count</td><td><code>--ds-text-subtle</code>, over the limit <code>--ds-text-danger</code>.</td></tr>
 <tr><td>Gaps</td><td><code>--stack-sm</code> between label, field and caption; <code>--stack-md</code> between message and count.</td></tr>
 </tbody>
@@ -289,8 +306,8 @@ when they need it, and it is low contrast by design. Put help in a caption.
   that sits above an input and points at nothing names nothing.
 - **A label for a set of controls is not a `label`.** For radios or a scale, a
   `label` element would point at one control and clicking it would select that
-  one. `RadioGroup` uses a `fieldset` named by its `legend`, and `Rating` a
-  `span` with an id and `aria-labelledby` — those are the patterns to copy.
+  one. `RadioGroup` uses a `fieldset` named by its `legend`. `Rating` points
+  its label at the whole row, so a press moves focus there and scores nothing.
 - **Validation messages are attached to their fields.** `TextField`, `TextArea`,
   `FileUpload` and `DateTimePicker` give the message an id and point the
   control at it, and mark an invalid field `aria-invalid`. Your own
@@ -307,7 +324,8 @@ when they need it, and it is low contrast by design. Put help in a caption.
   remove the name; on `TextField` it clips the label and keeps it, which is the
   behavior to expect.
 - **State is never color alone.** The caption states carry an icon as well as a
-  color, and the words should stand without either.
+  color, and the words should stand without either. A group of choices has no
+  icon, so its words say what to do.
 
 </div>
 

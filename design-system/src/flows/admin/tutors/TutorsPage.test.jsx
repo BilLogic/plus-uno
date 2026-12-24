@@ -802,6 +802,37 @@ describe('Flows › Admin › Tutors', () => {
                 vi.useRealTimers();
             }
         });
+
+        it('keeps the bulk-import Flag open until dismissed so the download link stays', () => {
+            vi.useFakeTimers();
+            try {
+                const onDismissAddResult = vi.fn();
+                render(
+                    <TutorsPage
+                        tutors={MY_TUTORS}
+                        addResult={{
+                            status: 'success',
+                            type: 'multiple',
+                            title: '21 tutors added, 3 rows skipped',
+                            body: 'Download the 3 skipped rows to fix and import them again.',
+                            addedCount: 21,
+                            skippedCount: 3,
+                        }}
+                        onDismissAddResult={onDismissAddResult}
+                    />
+                );
+
+                expect(screen.getByText('21 tutors added, 3 rows skipped')).toBeInTheDocument();
+                expect(screen.getByRole('button', { name: 'Download skipped rows' })).toBeInTheDocument();
+                act(() => {
+                    vi.advanceTimersByTime(8000);
+                });
+                expect(onDismissAddResult).not.toHaveBeenCalled();
+                expect(screen.getByText('21 tutors added, 3 rows skipped')).toBeInTheDocument();
+            } finally {
+                vi.useRealTimers();
+            }
+        });
     });
 
     describe('Storybook plays', () => {

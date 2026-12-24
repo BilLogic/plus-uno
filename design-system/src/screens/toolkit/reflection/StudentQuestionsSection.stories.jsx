@@ -25,6 +25,8 @@ export const ANATOMY = [
 
 export const RULES = [
     'One section is open at a time. Finishing one opens the next. (Bill 16 Nov)',
+    'More than one concern can apply, so picking one leaves the section open. An agent that answers while the tutor is typing leaves it open too.',
+    'What happened is hidden while the answer is No, comes back with the concern, and is not sent while it is hidden. A follow-up answer does the same with its question.',
     'Single-select questions use soft RadioGroup rows. (Bill 19 Nov)',
     'The "session did not happen" report never appears in a student section. (Bill 16 Nov)',
 ];
