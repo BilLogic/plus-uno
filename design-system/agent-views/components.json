@@ -3050,6 +3050,7 @@
         "--ds-surface-raised",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-width",
         "--inline-md",
         "--progress-indicator-fill-empty",
         "--stack-2xl",
