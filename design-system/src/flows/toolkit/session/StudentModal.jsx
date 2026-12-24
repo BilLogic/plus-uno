@@ -756,9 +756,9 @@ const StudentModal = ({
         );
     }
 
-    // Someone else's failed save, or one of this student's that the check-in would hide, is said with no name:
-    // the student may be looking.
-    const unnamed = otherSaveFailed || (view === 'checkin' && Boolean(status === 'failed' || failedSaves.report || failedSaves.preferredName));
+    // Someone else's failed save is said with no name. A check-in is shared with the student, who would take
+    // the notice for their own work, so it waits until the check-in ends.
+    const unnamed = otherSaveFailed && view !== 'checkin';
     useEffect(() => {
         if (show && unnamed) announce('A save failed');
     }, [show, unnamed]);
@@ -963,7 +963,6 @@ const StudentModal = ({
                     <RosterChangesSection report={report} records={records} errors={errors} onChange={setReport} />
                 </div>
             ) : null}
-            {inCheckin ? unnamedNotice : null}
             {inCheckin ? (
                 <GoalCheckInSection
                     {...checkin.props}

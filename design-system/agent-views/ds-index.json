@@ -57681,7 +57681,7 @@
 					"   - **State:** `GoalCheckinUpdate`\n",
 					"   - **Parts:** Student modal, Goal check-in section\n",
 					"\n",
-					"3. On the Strategy step, pick options for \"If I…\" and \"Then I will…\", read the plan back, and click Finish goal check-in. Closing the check-in first keeps what was chosen. A check-in that does not save says so with Try again; a failure from elsewhere shows over the check-in only as \"A save failed\", with no name.\n",
+					"3. On the Strategy step, pick options for \"If I…\" and \"Then I will…\", read the plan back, and click Finish goal check-in. Closing the check-in first keeps what was chosen. A check-in that does not save says so with Try again; a failure from elsewhere waits until the check-in ends, then shows as \"A save failed\", with no name.\n",
 					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `GoalCheckinPlan`\n",
 					"   - **Parts:** Student modal, Goal check-in section\n",

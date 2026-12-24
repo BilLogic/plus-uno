@@ -2064,3 +2064,22 @@ export const TestAFailureTheOpenPopupAlreadySaysRaisesNoSecondNotice = {
     expect(within(report).queryByText('A save failed')).toBeNull();
     },
 };
+
+/** A failure from elsewhere waits while a check-in is up, then says only that a save failed. */
+export const TestAFailedSaveWaitsForTheCheckinToEnd = {
+    name: 'Test: a failed save from elsewhere waits until the check-in ends',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+        const host = gate(args.onSendReport);
+        const user = await start();
+        await close(user, await sendLeft(user, 'Lena Duarte'));
+        const next = await open(user, 'Iris Calloway');
+        await user.click(within(next).getByRole('button', { name: 'Start goal check-in' }));
+        await host.fail(0);
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        expect(within(next).queryByText('A save failed')).toBeNull();
+        await user.click(within(next).getByRole('button', { name: 'Close check-in' }));
+        expect(await within(next).findByText('A save failed')).toBeInTheDocument();
+    },
+};

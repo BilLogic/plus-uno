@@ -253,7 +253,7 @@ export const RUN_A_GOAL_CHECK_IN = {
         },
         {
             number: 3,
-            text: 'On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in. Closing the check-in first keeps what was chosen. A check-in that does not save says so with Try again; a failure from elsewhere shows over the check-in only as "A save failed", with no name.',
+            text: 'On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in. Closing the check-in first keeps what was chosen. A check-in that does not save says so with Try again; a failure from elsewhere waits until the check-in ends, then shows as "A save failed", with no name.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinPlan',
             parts: ['Student modal', 'Goal check-in section'],
