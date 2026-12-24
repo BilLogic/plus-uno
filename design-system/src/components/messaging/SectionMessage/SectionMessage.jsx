@@ -136,7 +136,7 @@ const SectionMessage = ({
                     <div className="plus-section-message-actions" ref={actionsRef}>
                         {actions.map((action, index) => {
                             return (
-                                <React.Fragment key={action.text}>
+                                <React.Fragment key={action.id ?? action.text}>
                                     {index > 0 && <span className="plus-section-message-actions-divider" aria-hidden="true" />}
                                     {/* `choose` presses the action it names, so that action's mark covers it. */}
                                     <AgentControl
@@ -195,8 +195,9 @@ SectionMessage.propTypes = {
     children: PropTypes.node.isRequired,
     /** Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative. */
     icon: PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.node]),
-    /** Link-button actions after the body, in the order given. Avoid more than two. While `onClick`'s promise runs, the action is announced as busy and another press on it does nothing. `data-agent-confirm` says what an action does when only a person may press it. */
+    /** Link-button actions after the body, in the order given. Avoid more than two. An `id` tells apart two actions with the same text when one message takes another's place. While `onClick`'s promise runs, the action is announced as busy and another press on it does nothing. `data-agent-confirm` says what an action does when only a person may press it. */
     actions: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string,
         text: PropTypes.string.isRequired,
         href: PropTypes.string,
         target: PropTypes.string,

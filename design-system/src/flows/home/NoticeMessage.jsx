@@ -22,6 +22,8 @@ const NoticeMessage = ({
     const actions = resolved.actionText
         ? [
             {
+                // Another notice's action is another action, so one still sending never holds it.
+                id: resolved.id,
                 text: resolved.actionText,
                 href: resolved.actionHref || '#take-fillin',
                 onClick: (e) => {
@@ -35,9 +37,7 @@ const NoticeMessage = ({
 
     return (
         <div data-testid="home-notice" style={{ inlineSize: '100%' }}>
-            {/* One per notice, so an action still sending on the last one never holds this one's. */}
             <SectionMessage
-                key={resolved.id}
                 appearance={resolved.appearance}
                 title={resolved.title}
                 icon={resolved.icon}

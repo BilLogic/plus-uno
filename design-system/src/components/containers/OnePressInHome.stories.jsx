@@ -94,6 +94,7 @@ export const NextNoticeWhileSending = {
         await newPress(500);
         await pressAt(...center(noticeAction(canvas, 'Take fill-in')));
         await canvas.findByText('Fill-in open · Carver Middle');
+        await expect(canvas.getByTestId('home-notice').getBoundingClientRect().height, 'the page under it stays put').toBeGreaterThan(60);
         await newPress(600);
         await pressAt(...center(noticeAction(canvas, 'Take fill-in')));
         await waitFor(() => expect(args.onNoticeAction.mock.calls.map(([notice]) => notice.id)).toEqual(['fillin', 'fillin-next']));
