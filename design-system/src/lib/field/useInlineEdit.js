@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { isComposing } from '@ui-sdk/core';
-import { createSaveQueue } from './saveQueue';
+import { createLatestSave } from './latestSave';
 
 /**
  * Editing in place, for a subtle field.
@@ -12,13 +12,15 @@ import { createSaveQueue } from './saveQueue';
  *     when it loses focus — Atlassian's InlineEdit, because a click elsewhere
  *     mid-paragraph should not publish half a thought. Esc cancels there too.
  *
- * While `onSave` runs, `saving` is true and the host shows "saving…" in
- * Trailing. If it throws or rejects, the field stays open in `invalid` with
- * the error as its caption until someone types, and what was typed is kept.
+ * Confirming calls `onSave` right away, never later. While the newest save
+ * runs, `saving` is true and the host shows "saving…" in Trailing. Only the
+ * newest save decides `saving` and `error`: if it throws or rejects, the field
+ * stays open in `invalid` with the error as its caption until someone types,
+ * and what was typed is kept.
  *
  * During a save, typing goes on, and newer text keeps the field open when the
- * save is done. What is sent, and when, is `createSaveQueue`'s, which InlineEdit
- * shares. Escape and Cancel do nothing, because the save is already on its way.
+ * save is done. Escape and Cancel do nothing while the newest save is in
+ * flight.
  *
  * `enabled` false makes this a pass-through, so a host can call it
  * unconditionally and only a subtle field edits in place.
@@ -26,12 +28,11 @@ import { createSaveQueue } from './saveQueue';
  * @param {object} options
  * @param {boolean} options.enabled
  * @param {boolean} [options.multiline]
- * @param {string} [options.id]
  * @param {string|number} [options.value] the saved value, when the caller holds it
  * @param {string|number} [options.defaultValue] the starting value otherwise
  * @param {(value: string) => (void|Promise<void>)} [options.onSave]
  */
-export default function useInlineEdit({ enabled, multiline = false, id, value, defaultValue, onSave }) {
+export default function useInlineEdit({ enabled, multiline = false, value, defaultValue, onSave }) {
     const controlled = value !== undefined;
     const [savedInternal, setSavedInternal] = useState(defaultValue ?? '');
     const saved = String((controlled ? value : savedInternal) ?? '');
@@ -44,11 +45,13 @@ export default function useInlineEdit({ enabled, multiline = false, id, value, d
     const canceling = useRef(false);
     const controlRef = useRef(null);
     const latest = useRef({});
-    latest.current = { saved, controlled, onSave, id };
+    latest.current = { saved, controlled, onSave };
 
-    // Someone typed text that is not saved yet.
+    // Someone typed text that has not been confirmed yet (or failed to save).
     const typed = useRef(false);
-    // What the last save sent. The page may hand these back one behind the other.
+    // The last text confirmed on this record while saving or before `value` catches up.
+    const confirmed = useRef(null);
+    // What saves on this record sent. The page may hand these back one behind the other.
     const sent = useRef([]);
     // The saved value this field last followed.
     const savedShown = useRef(saved);
@@ -58,61 +61,67 @@ export default function useInlineEdit({ enabled, multiline = false, id, value, d
         setDraftState(next);
     }, []);
 
-    const [queue] = useState(() => createSaveQueue({
+    const [tracker] = useState(() => createLatestSave({
         done: ({ value: text, error: message }) => {
-            typed.current = Boolean(message) || draftRef.current !== text;
+            if (!message && !latest.current.controlled) setSavedInternal(text);
+            if (message) {
+                typed.current = true;
+                confirmed.current = null;
+            }
             setError(message);
             setSaving(false);
         },
     }));
 
     const setDraft = useCallback((next) => {
-        typed.current = next !== (queue.sending ? queue.sending.value : latest.current.saved);
+        typed.current = next !== latest.current.saved
+            || (confirmed.current !== null && next !== confirmed.current.value);
         drawDraft(next);
         setError(null);
-    }, [drawDraft, queue]);
+    }, [drawDraft]);
 
     // A new saved value from outside replaces the draft, unless that would
     // throw away what someone typed. A field that is not enabled draws no draft, so
     // it follows once it is, before anyone sees the old one.
     useLayoutEffect(() => {
-        if (!enabled || queue.sending) return;
+        if (!enabled) return;
         const isAnswer = sent.current.includes(saved);
-        sent.current = [];
+        if (!tracker.current) sent.current = [];
         if (draftRef.current === saved) typed.current = false;
-        if (!typed.current && !isAnswer && savedShown.current !== saved) drawDraft(saved);
+        if (!isAnswer && savedShown.current !== saved) {
+            confirmed.current = null;
+            sent.current = [];
+            if (!typed.current) drawDraft(saved);
+        }
         savedShown.current = saved;
-    }, [saved, enabled, saving, drawDraft, queue]);
+    }, [saved, enabled, saving, drawDraft, tracker]);
 
     const save = useCallback(() => {
         const text = draftRef.current;
-        if (!queue.sending) {
-            setError(null);
-            // A page may take a moment to hand the new value back, so what was just saved is not sent again.
-            if (!typed.current || text === latest.current.saved) return;
-            sent.current = [];
-            setSaving(true);
-        }
-        const { controlled: isHeld, onSave: saveHere, id: recordId } = latest.current;
-        queue.save(text, {
-            key: (recordId != null && recordId !== '') ? recordId : saveHere,
+        if (!typed.current) return;
+        const { onSave: saveHere } = latest.current;
+        typed.current = false;
+        confirmed.current = { value: text };
+        sent.current.push(text);
+        setError(null);
+        setSaving(true);
+        tracker.save(text, {
             send: async () => {
-                sent.current.push(text);
                 await saveHere?.(text);
-                if (!isHeld) setSavedInternal(text);
             },
         });
-    }, [queue]);
+    }, [tracker]);
 
     const cancel = useCallback(() => {
-        if (queue.sending) return;
+        if (tracker.current) return;
         canceling.current = true;
         typed.current = false;
+        confirmed.current = null;
         drawDraft(latest.current.saved);
         setError(null);
         if (controlRef.current) controlRef.current.blur();
         canceling.current = false;
-    }, [drawDraft, queue]);
+    }, [drawDraft, tracker]);
 
     if (!enabled) {
         return { enabled: false };

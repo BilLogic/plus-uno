@@ -91,7 +91,7 @@ A page that holds the text can take it from `onValueChange` or from `onChange`. 
 
 ### Use subtle for editing in place. {#use-subtle-for-editing-in-place}
 
-`appearance="subtle"` is for record and profile pages, never in a form someone fills from top to bottom. Pass `onSave`, and return its promise so the field knows when the save is done. Until then typing goes on, and text typed meanwhile stays. The same text is never sent twice; leaving with newer text sends it when the first save is done. Escape does nothing until then.
+`appearance="subtle"` is for record and profile pages, never in a form someone fills from top to bottom. Pass `onSave`, and return its promise so the field knows when the save is done. Until then typing goes on, and text typed meanwhile stays. The same text is never sent twice; confirming newer text sends it right away, and only the newest save decides the field's status. Escape does nothing until then.
 
 Give the field a `key` for its record, such as `key={student.id}`, when one field shows one record after another. The field can't tell a new record from a new value of the same record. Without a `key`:
 

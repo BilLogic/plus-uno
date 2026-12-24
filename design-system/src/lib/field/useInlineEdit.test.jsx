@@ -174,10 +174,12 @@ describe('useInlineEdit during and after a save', () => {
 
         await act(async () => savesA.shift()());
         await act(async () => savesA.shift()());
+        await act(async () => savesA.shift()());
+        await act(async () => savesB.shift()());
         await act(async () => savesB.shift()());
 
-        expect(onSaveA.mock.calls).toEqual([['A1'], ['A3']]);
-        expect(onSaveB.mock.calls).toEqual([['B2']]);
+        expect(onSaveA.mock.calls).toEqual([['A1'], ['A2'], ['A3']]);
+        expect(onSaveB.mock.calls).toEqual([['B1'], ['B2']]);
     });
 
     it('keeps equal waiting values and distinct id slots separate with one stable onSave handler', async () => {
@@ -204,6 +206,109 @@ describe('useInlineEdit during and after a save', () => {
         await act(async () => saves.shift()());
 
         expect(onSave.mock.calls).toEqual([['Draft'], ['Absent'], ['Absent']]);
+    });
+
+    it('calls onSave at confirm time across record switches under one id and one stable handler', async () => {
+        const saves = [];
+        const calls = [];
+        let record = 'A';
+        const onSave = vi.fn((next) => new Promise((resolve, reject) => {
+            calls.push([record, next]);
+            saves.push({ resolve, reject });
+        }));
+
+        const hook = renderHook((props) => useInlineEdit({ enabled: true, multiline: true, id: 'status', onSave, ...props }), {
+            initialProps: { value: 'Open' },
+        });
+
+        act(() => hook.result.current.setDraft('Draft'));
+        await act(async () => { hook.result.current.save(); });
+        expect(calls).toEqual([['A', 'Draft']]);
+
+        // Confirm "Absent" on A while "Draft" is in flight — must hit A immediately, not wait until B.
+        act(() => hook.result.current.setDraft('Absent'));
+        await act(async () => { hook.result.current.save(); });
+        expect(calls).toEqual([['A', 'Draft'], ['A', 'Absent']]);
+
+        // Switch to B under the same id and same stable handler, then confirm "Closed".
+        record = 'B';
+        hook.rerender({ value: 'Published' });
+        expect(hook.result.current.draft).toBe('Published');
+
+        act(() => hook.result.current.setDraft('Closed'));
+        await act(async () => { hook.result.current.save(); });
+        expect(calls).toEqual([['A', 'Draft'], ['A', 'Absent'], ['B', 'Closed']]);
+
+        // Stale failures from A must not override B's newest save status.
+        await act(async () => saves.shift().reject(new Error('Stale A1')));
+        await act(async () => saves.shift().reject(new Error('Stale A2')));
+        expect(hook.result.current.saving).toBe(true);
+        expect(hook.result.current.error).toBeNull();
+
+        await act(async () => saves.shift().resolve());
+        expect(hook.result.current.saving).toBe(false);
+        expect(hook.result.current.error).toBeNull();
+    });
+
+    it('sends B confirming the same text A has in flight under one id and stable handler', async () => {
+        const saves = [];
+        const calls = [];
+        let record = 'A';
+        const onSave = vi.fn((next) => new Promise((resolve, reject) => {
+            calls.push([record, next]);
+            saves.push({ resolve, reject });
+        }));
+
+        const hook = renderHook((props) => useInlineEdit({ enabled: true, multiline: true, id: 'status', onSave, ...props }), {
+            initialProps: { value: 'Open' },
+        });
+
+        act(() => hook.result.current.setDraft('Absent'));
+        await act(async () => { hook.result.current.save(); });
+        expect(calls).toEqual([['A', 'Absent']]);
+
+        record = 'B';
+        hook.rerender({ value: 'Published' });
+
+        act(() => hook.result.current.setDraft('Absent'));
+        await act(async () => { hook.result.current.save(); });
+        expect(calls).toEqual([['A', 'Absent'], ['B', 'Absent']]);
+
+        await act(async () => saves.shift().reject(new Error('A failed')));
+        expect(hook.result.current.saving).toBe(true);
+        expect(hook.result.current.error).toBeNull();
+
+        await act(async () => saves.shift().resolve());
+        expect(hook.result.current.saving).toBe(false);
+        expect(hook.result.current.error).toBeNull();
+    });
+
+    it('calls a stable handler at confirm time even when id changes between records', async () => {
+        const saves = [];
+        const calls = [];
+        let record = 'A';
+        const onSave = vi.fn((next) => new Promise((resolve) => {
+            calls.push([record, next]);
+            saves.push(resolve);
+        }));
+
+        const hook = renderHook((props) => useInlineEdit({ enabled: true, multiline: true, onSave, ...props }), {
+            initialProps: { id: 'record-1', value: 'Open' },
+        });
+
+        act(() => hook.result.current.setDraft('Draft'));
+        await act(async () => { hook.result.current.save(); });
+
+        act(() => hook.result.current.setDraft('Absent'));
+        await act(async () => { hook.result.current.save(); });
+
+        record = 'B';
+        hook.rerender({ id: 'record-2', value: 'Published' });
+
+        await act(async () => saves.shift()());
+        await act(async () => saves.shift()());
+
+        expect(calls).toEqual([['A', 'Draft'], ['A', 'Absent']]);
     });
 });
 

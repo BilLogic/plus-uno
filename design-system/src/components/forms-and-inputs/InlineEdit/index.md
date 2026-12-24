@@ -79,7 +79,7 @@ The Tooltip is on only while the text is clipped, and the read view keeps its he
 Return the save's promise from `onConfirm`, so the inline edit knows when it is done. Until then:
 
 - **Typing goes on.** If more was typed when the save is done, the edit stays open with it.
-- **One edit is sent once.** Confirming the same text again does nothing. Confirming newer text, with Enter or by leaving, sends it when the first save is done.
+- **One edit is sent once.** Confirming the same text again does nothing. Confirming newer text, with Enter or by leaving, sends it right away, and only the newest save decides the field's status.
 - **Escape and the cross do nothing.** The save is already on its way, so there is nothing to stop. Once it is done, Escape cancels what was typed since.
 
 A subtle `TextField` and `TextArea` follow the same rules.

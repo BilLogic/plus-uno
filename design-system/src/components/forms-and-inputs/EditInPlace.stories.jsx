@@ -63,13 +63,13 @@ export const TextFieldDuringASave = {
         await expect(field).toHaveFocus();
         await expect(args.onSave.mock.calls).toEqual([['Slope and area']]);
 
-        // Leaving during a save sends newer text once that save is done.
+        // Leaving during a save sends newer text right away, and only the newest save decides status.
         await userEvent.keyboard('{Enter}');
         await userEvent.type(field, ' area');
         await userEvent.tab();
-        await expect(args.onSave).toHaveBeenCalledTimes(2);
+        await expect(args.onSave).toHaveBeenCalledTimes(3);
         finishSave();
-        await waitFor(() => expect(args.onSave).toHaveBeenCalledTimes(3));
+        await expect(canvas.getByRole('status')).toHaveTextContent('saving…');
         finishSave();
         await saved(canvas);
         await expect(args.onSave).toHaveBeenLastCalledWith('Slope and area, mostly area');
@@ -127,7 +127,7 @@ const Records = ({ draw, onSave }) => {
     );
 };
 
-/** What was confirmed on one record is saved there, also when the page has moved on before it is sent. */
+/** What was confirmed on one record is saved there, even when the page moves on before the saves finish. */
 const movesOn = (open, confirm) => async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const finishSave = heldSave(args.onSave);
@@ -137,9 +137,9 @@ const movesOn = (open, confirm) => async ({ canvasElement, args }) => {
     await userEvent.keyboard(confirm);
     await userEvent.type(field, 'C');
     await userEvent.keyboard(confirm);
+    await expect(args.onSave).toHaveBeenCalledTimes(2);
     await userEvent.click(canvas.getByRole('button', { name: 'Next student' }));
     finishSave();
-    await waitFor(() => expect(args.onSave).toHaveBeenCalledTimes(2));
     finishSave();
     await waitFor(() => expect(canvas.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['BC', 'two']));
     await expect(args.onSave.mock.calls).toEqual([[1, 'B'], [1, 'BC']]);

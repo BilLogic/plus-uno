@@ -58,7 +58,6 @@ const TextArea = ({
     const edit = useInlineEdit({
         enabled: isSubtle && !disabled && !readOnly,
         multiline: true,
-        id,
         value,
         defaultValue,
         onSave,
@@ -174,7 +173,6 @@ const TextArea = ({
                         text="Save"
                         spacing="compact"
                         appearance="primary"
-                        disabled={edit.saving}
                         onClick={edit.save}
                     />
                 </div>

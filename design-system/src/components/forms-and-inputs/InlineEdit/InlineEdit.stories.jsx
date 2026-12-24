@@ -251,11 +251,12 @@ TypingDuringASave.play = async ({ canvasElement, args }) => {
     await expect(args.onConfirm.mock.calls).toEqual([['Fractions']]);
     await expect(args.onCancel).not.toHaveBeenCalled();
 
-    // Confirmed again before the save is done, newer text is sent next, as it was then.
+    // Confirmed again before the save is done, newer text is sent right away, and only the newest save closes the edit.
     await userEvent.keyboard('{Enter}');
     await userEvent.type(field, ', again{Enter}');
+    await expect(args.onConfirm).toHaveBeenCalledTimes(3);
     finishSave();
-    await waitFor(() => expect(args.onConfirm).toHaveBeenCalledTimes(3));
+    await expect(field).toBeInTheDocument();
     finishSave();
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Session title Fractions and decimals, again' })).toHaveFocus());
     await expect(args.onConfirm.mock.calls).toEqual([['Fractions'], ['Fractions and decimals'], ['Fractions and decimals, again']]);

@@ -348,6 +348,116 @@ describe('TextArea, subtle (edit in place)', () => {
         expect(field()).toHaveValue('Slope.\nNext.');
         expect(onSave).not.toHaveBeenCalled();
     });
+
+    it('saves A in flight, then Absent on A, then Closed on B under one id and stable handler', async () => {
+        const user = userEvent.setup();
+        const saves = [];
+        const calls = [];
+        const Host = () => {
+            const [records, setRecords] = useState({ A: 'Open', B: 'Published' });
+            const [record, setRecord] = useState('A');
+            const recordRef = React.useRef(record);
+            recordRef.current = record;
+            const save = React.useCallback((next) => new Promise((resolve, reject) => {
+                const target = recordRef.current;
+                calls.push([target, next]);
+                saves.push({
+                    resolve: () => {
+                        setRecords((held) => ({ ...held, [target]: next }));
+                        resolve();
+                    },
+                    reject,
+                });
+            }), []);
+            return (
+                <>
+                    <TextArea id="notes" label="Session notes" appearance="subtle" value={records[record]} onSave={save} />
+                    <button type="button" onClick={() => setRecord('B')}>Switch</button>
+                </>
+            );
+        };
+        render(<Host />);
+
+        await user.click(field());
+        await user.clear(field());
+        await user.type(field(), 'Draft');
+        await user.click(button('Save'));
+        expect(calls).toEqual([['A', 'Draft']]);
+
+        await user.clear(field());
+        await user.type(field(), 'Absent');
+        await user.click(button('Save'));
+        expect(calls).toEqual([['A', 'Draft'], ['A', 'Absent']]);
+
+        await user.click(button('Switch'));
+        expect(field()).toHaveValue('Published');
+
+        await user.click(field());
+        await user.clear(field());
+        await user.type(field(), 'Closed');
+        await user.click(button('Save'));
+        expect(calls).toEqual([['A', 'Draft'], ['A', 'Absent'], ['B', 'Closed']]);
+
+        saves.shift().reject(new Error('Stale error'));
+        saves.shift().resolve();
+        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('saving…'));
+        expect(screen.queryByRole('alert')).toBeNull();
+
+        saves.shift().resolve();
+        await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+        expect(field()).toHaveValue('Closed');
+    });
+
+    it('sends B confirming the same text A has in flight under one id and stable handler', async () => {
+        const user = userEvent.setup();
+        const saves = [];
+        const calls = [];
+        const Host = () => {
+            const [records, setRecords] = useState({ A: 'Open', B: 'Published' });
+            const [record, setRecord] = useState('A');
+            const recordRef = React.useRef(record);
+            recordRef.current = record;
+            const save = React.useCallback((next) => new Promise((resolve, reject) => {
+                const target = recordRef.current;
+                calls.push([target, next]);
+                saves.push({
+                    resolve: () => {
+                        setRecords((held) => ({ ...held, [target]: next }));
+                        resolve();
+                    },
+                    reject,
+                });
+            }), []);
+            return (
+                <>
+                    <TextArea id="notes" label="Session notes" appearance="subtle" value={records[record]} onSave={save} />
+                    <button type="button" onClick={() => setRecord('B')}>Switch</button>
+                </>
+            );
+        };
+        render(<Host />);
+
+        await user.click(field());
+        await user.clear(field());
+        await user.type(field(), 'Absent');
+        await user.click(button('Save'));
+        expect(calls).toEqual([['A', 'Absent']]);
+
+        await user.click(button('Switch'));
+        expect(field()).toHaveValue('Published');
+
+        await user.click(field());
+        await user.clear(field());
+        await user.type(field(), 'Absent');
+        await user.click(button('Save'));
+        expect(calls).toEqual([['A', 'Absent'], ['B', 'Absent']]);
+
+        saves.shift().reject(new Error('A failed'));
+        saves.shift().resolve();
+        await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(field()).toHaveValue('Absent');
+    });
 });
 
 describe('TextArea, invalid', () => {

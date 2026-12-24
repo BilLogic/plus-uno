@@ -72,7 +72,7 @@ A page that holds the text can take it from `onValueChange` or from `onChange`. 
 
 `appearance="subtle"` shows Save and Cancel while editing and does not save when focus leaves the field, so a click elsewhere in the middle of a paragraph does not publish half a thought.
 
-Return the promise from `onSave`, so the field knows when the save is done. Until then typing goes on, and if more was typed, the field stays open with it. The same text is never sent twice. Escape and Cancel do nothing until the save is done.
+Return the promise from `onSave`, so the field knows when the save is done. Until then typing goes on, and if more was typed, the field stays open with it. The same text is never sent twice; confirming newer text sends it right away, and only the newest save decides the field's status. Escape and Cancel do nothing until the save is done.
 
 Give the field a `key` for its record, such as `key={student.id}`, when one field shows one record after another. The field can't tell a new record from a new value of the same record. Without a `key`:
 
