@@ -6,7 +6,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 ## Purpose
 
-Training › Clips: the view-only library of session clips, grouped by the eight tutoring competencies. A tutor browses by competency, opens one competency with See all, searches and filters into one grid, and keeps the clips they saved under Saved.
+Training › Clips: the view-only library of session clips, grouped by the eight tutoring competencies. A tutor browses by competency, opens one competency with See all, searches and filters into one grid, and keeps the clips they saved under Saved. Searching clips announces the result count.
 
 **Summary:** main container `Frame`; 8 states; 1 part.
 

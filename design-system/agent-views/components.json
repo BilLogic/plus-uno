@@ -15979,6 +15979,24 @@
           "deprecated": null
         },
         {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Accessible label when no visible Label is rendered.",
+          "deprecated": null
+        },
+        {
+          "name": "aria-labelledby",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Id of an element that labels this rating.",
+          "deprecated": null
+        },
+        {
           "name": "labelMarker",
           "type": "enum",
           "required": false,
