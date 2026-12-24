@@ -6903,10 +6903,13 @@
     flex-direction: column;
     gap: var(--stack-md);
     width: max-content;
-    min-width: max(var(--popup-min-width), var(--anchor-width, 0px));
-    max-width: max(var(--popup-max-width), var(--anchor-width, 0px));
+    min-width: min(max(var(--popup-min-width), var(--anchor-width, 0px)), calc(100vw - 2 * var(--popup-gap-screen)));
+    max-width: min(max(var(--popup-max-width), var(--anchor-width, 0px)), calc(100vw - 2 * var(--popup-gap-screen)));
     padding: var(--popup-pad);
     box-sizing: border-box;
+    overflow: auto;
+    --available-height: 100vh;
+    max-height: var(--available-height);
     background-color: var(--ds-surface-overlay);
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
@@ -6929,7 +6932,7 @@
     flex-shrink: 0;
     box-sizing: border-box;
     min-width: 0;
-    max-width: none;
+    max-width: calc(100vw - 2 * var(--popup-gap-screen));
   }
   .plus-popup.plus-popup--3-col {
     --plus-overlay-span: 3;
@@ -10484,7 +10487,6 @@
     display: flex;
     align-items: center;
     gap: var(--inline-sm);
-    white-space: nowrap;
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
     color: var(--ds-text-subtle);
@@ -11167,7 +11169,10 @@
     border: 0;
     box-sizing: border-box;
     width: var(--anchor-width, auto);
-    display: block;
+    display: flex;
+    flex-direction: column;
+    --available-height: 100vh;
+    max-height: var(--available-height);
     border-radius: var(--radius-control-lg);
     background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
@@ -11383,7 +11388,7 @@
    * opens it. Same floating-layer treatment as Listbox and Popup:
    * `elevation.surface.overlay`, its shadow (whose ring is the edge) and
    * Popup/radius-menu-md, capped at Popup/max-height-menu and
-   * Popup/max-width-menu.
+   * Popup/max-width-menu, and at the room beside its trigger (`popup-fit`).
    *
    * MOTION. A fade in place on appearance.fast, in and out, the same as every
    * menu; a keyboard open is instant, the in-app Reduced setting shows it with no
@@ -11393,8 +11398,10 @@
     display: block;
     padding: 0;
     box-sizing: border-box;
-    max-height: var(--dropdown-menu-max-height);
-    max-width: var(--dropdown-menu-max-width);
+    --plus-dropdown-menu-room: calc(var(--available-height) - 2 * var(--border-width-default));
+    --available-height: 100vh;
+    max-height: min(var(--dropdown-menu-max-height), var(--available-height));
+    max-width: min(var(--dropdown-menu-max-width), calc(100vw - 2 * var(--popup-gap-screen)));
     overflow: hidden;
     background-color: var(--ds-surface-overlay);
     color: var(--ds-text);
@@ -11433,7 +11440,7 @@
     display: none;
   }
   .plus-dropdown-menu .plus-menu-group {
-    max-height: var(--dropdown-menu-max-height);
+    max-height: min(var(--dropdown-menu-max-height), var(--plus-dropdown-menu-room));
   }
   .plus-dropdown-menu-loading {
     display: flex;
@@ -12986,7 +12993,7 @@
     display: flex;
     flex-direction: row;
     align-items: stretch;
-    overflow: hidden;
+    overflow: auto hidden;
   }
   .plus-listbox-options.plus-cascader-column {
     flex: 1 0 auto;
@@ -13546,9 +13553,6 @@
     inline-size: clamp(var(--field-width-md), var(--anchor-width, 0px), var(--field-width-xl));
     min-width: 0;
     max-width: calc(100vw - 2 * var(--popup-gap-screen));
-    --available-height: 100vh;
-    max-height: var(--available-height);
-    overflow-y: auto;
   }
   .plus-color-picker__panel {
     container-type: inline-size;
@@ -13774,7 +13778,7 @@
   .plus-listbox.plus-date-range-popup {
     width: max-content;
     min-width: 0;
-    max-width: none;
+    max-width: calc(100vw - 2 * var(--popup-gap-screen));
     padding: 0;
   }
   .plus-date-range-popup__layout {
@@ -14164,23 +14168,24 @@
    *         │     └── .plus-filter-menu__category (Fieldset of Checkboxes)
    *         └── .plus-filter-menu__footer (Clear · Apply, compact, at the end)
    */
-  .plus-popup.plus-filter-menu {
-    overflow: hidden;
-  }
   .plus-popup.plus-filter-menu .plus-popup-body {
     display: flex;
     flex-direction: column;
     gap: var(--popup-pad);
+    min-height: 0;
+    min-height: calc-size(min-content, min(size, calc(2 * var(--control-md) + var(--popup-pad) + var(--control-sm))));
   }
   .plus-filter-menu__categories {
     display: grid;
     gap: var(--stack-lg) var(--inline-lg);
     max-height: var(--dropdown-menu-max-height);
     overflow-y: auto;
+    min-height: 0;
+    min-height: calc-size(min-content, min(size, calc(2 * var(--control-md))));
   }
   .plus-popup.plus-popup--3-col.plus-filter-menu--side-by-side {
     min-width: calc(var(--plus-overlay-span) * var(--plus-overlay-column) + (var(--plus-overlay-span) - 1) * var(--grid-gutter) + 2 * var(--popup-pad));
-    max-width: calc(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad));
+    max-width: min(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad), calc(100vw - 2 * var(--popup-gap-screen)));
     width: max-content;
   }
   .plus-filter-menu--side-by-side .plus-filter-menu__categories {
@@ -14194,6 +14199,7 @@
     letter-spacing: var(--heading-xs-tracking);
   }
   .plus-filter-menu__footer {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -14402,6 +14408,17 @@
    */
   .plus-popup.plus-popup-select {
     padding: var(--dropdown-menu-pad);
+    overscroll-behavior: contain;
+  }
+  .plus-popup.plus-popup-select .plus-listbox-body,
+  .plus-popup.plus-popup-select .plus-listbox-options {
+    overscroll-behavior: auto;
+  }
+  .plus-popup.plus-popup-select .plus-popup-body,
+  .plus-popup.plus-popup-select .plus-popup-body > * {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
   .plus-popup.plus-popup-select .plus-listbox-header {
     padding-bottom: var(--dropdown-menu-pad);
@@ -15897,8 +15914,12 @@
    * Delete and the ten colors fit without the list's scroll.
    */
   .plus-listbox.plus-tag-input__menu {
-    --plus-listbox-max-height: none;
+    --plus-listbox-max-height: 100vh;
     width: var(--option-menu-width);
+  }
+  .plus-listbox.plus-tag-input__menu .plus-listbox-body,
+  .plus-listbox.plus-tag-input__menu .plus-listbox-options {
+    overscroll-behavior: auto;
   }
   .plus-listbox.plus-tag-input__menu .plus-listbox-options {
     padding: var(--dropdown-menu-pad);
@@ -15977,12 +15998,13 @@
    *
    * It sits in the _Listbox surface (`.plus-listbox`), which draws the panel.
    * A calendar is a month grid of at most six weeks, so its popup lifts the
-   * listbox's height limits rather than scrolling, and hugs the grid's width.
+   * listbox's 320 limit and hugs the grid's width. With less room than the
+   * month needs, it scrolls.
    */
   .plus-date-popup.plus-listbox {
-    min-height: 0;
-    max-height: none;
-    overflow: visible;
+    overflow: auto;
+    --available-height: 100vh;
+    max-height: var(--available-height);
   }
   .plus-calendar {
     --plus-calendar-day: var(--calendar-day-md);
@@ -16184,7 +16206,8 @@
     /*
      * Popup/max-height-menu 320: nine rows and the cut tenth that says the
      * list scrolls. There is no floor: a short list is as tall as its rows, so
-     * two options leave no empty band under them.
+     * two options leave no empty band under them. With less room than that
+     * beside its field it is as tall as the room (`popup-fit`).
      */
     --plus-listbox-max-height: var(--dropdown-menu-max-height);
     /*
@@ -16199,8 +16222,9 @@
     flex-direction: column;
     box-sizing: border-box;
     width: 100%;
-    max-height: var(--plus-listbox-max-height);
-    overflow: hidden;
+    overflow: hidden auto;
+    --available-height: 100vh;
+    max-height: min(var(--plus-listbox-max-height), var(--available-height));
     background-color: var(--ds-surface-overlay);
     border: var(--border-width-default) solid transparent;
     border-radius: var(--popup-radius);
@@ -16214,7 +16238,7 @@
     padding: 0;
     color: var(--ds-text);
     position: fixed;
-    min-width: var(--anchor-width, 0);
+    min-width: min(var(--anchor-width, 0px), var(--plus-listbox-viewport-width));
     width: max-content;
     width: calc-size(max-content, round(up, size, 1px));
     max-width: min(var(--plus-listbox-max-width), var(--plus-listbox-viewport-width));
@@ -16255,9 +16279,10 @@
   .plus-listbox-body {
     position: relative;
     flex: 1;
-    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    min-height: 0;
+    min-height: calc-size(min-content, min(size, var(--control-md)));
   }
   /* The list scrolls inside its body, and a message above it stays in view. */
   .plus-listbox-body--list {
@@ -17475,6 +17500,9 @@
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
     width: var(--spotlight-width);
     max-width: calc(100vw - var(--spotlight-screen-pad) * 2);
+    overflow: auto;
+    --available-height: 100vh;
+    max-height: var(--available-height);
     background: var(--ds-background-brand-bold);
     color: var(--ds-text-inverse);
     border-radius: var(--popup-radius);
@@ -17581,7 +17609,7 @@
     display: flex;
     flex-direction: column;
     --modal-body-ring-room: 0px;
-    overflow: hidden;
+    overflow: hidden auto;
   }
   .plus-modal-blanket > .plus-modal.plus-command-menu {
     margin-block: 0 auto;
@@ -17601,11 +17629,12 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    min-height: 0;
     max-height: var(--dropdown-menu-max-height);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--dropdown-menu-pad);
+    min-height: 0;
+    min-height: calc-size(min-content, min(size, var(--control-md)));
   }
   .plus-command-menu__list:empty {
     padding: 0;

@@ -4649,7 +4649,6 @@
       ],
       "tokens": [
         "--anchor-width",
-        "--available-height",
         "--border-width-default",
         "--border-width-selected",
         "--control-sm",
@@ -4672,7 +4671,6 @@
         "--picker-chip-radius",
         "--picker-thumb-size",
         "--picker-track-height",
-        "--popup-gap-screen",
         "--radius-control-md",
         "--radius-control-sm",
         "--radius-full",
@@ -6941,6 +6939,7 @@
         "Menubar"
       ],
       "tokens": [
+        "--available-height",
         "--body-default",
         "--body-default-tracking",
         "--border-width-default",
@@ -6952,6 +6951,7 @@
         "--ds-text-subtle",
         "--pad-x-md",
         "--pad-y-md",
+        "--plus-dropdown-menu-room",
         "--popup-radius",
         "--stack-md"
       ],
@@ -8941,6 +8941,8 @@
         "Overflow"
       ],
       "tokens": [
+        "--control-md",
+        "--control-sm",
         "--dropdown-menu-max-height",
         "--grid-gutter",
         "--heading-xs",
