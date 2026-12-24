@@ -3554,6 +3554,29 @@ export const MultiStepFooterAt1440 = { ...footerAt(1440), name: 'Layout: Multi-s
 /** 1280: the multi-step footer is 52 under its hairline with 32 buttons, and the inner Sidebar has no account row. */
 export const MultiStepFooterAt1280 = { ...footerAt(1280), name: 'Layout: Multi-step footer at 1280' };
 
+/** 320, on the last step: Finish needs more than its quarter, so the actions stack and the footer grows around both rows, with the room it has around one. */
+export const MultiStepFooterStacked = {
+    name: 'Layout: Multi-step footer, stacked',
+    parameters: { frameWidth: 320 },
+    render: () => <div style={{ height: HEIGHT }}><MultiStepTask count={5} start={4} /></div>,
+    play: async ({ canvasElement }) => atViewport(320, async () => {
+        const frame = canvasElement.querySelector('.plus-frame');
+        const bar = canvasElement.querySelector('[data-probe="bar"]');
+        const lead = within(bar).getByRole('link', { name: 'Save and exit' });
+        const [back, finish] = ['Back', 'Finish'].map((name) => within(bar).getByRole('button', { name }));
+        // The Sidebar undocks once the viewport lands, and the page takes its width back.
+        await waitFor(() => expect(rect(finish).top, 'Back and Finish share a row').toBeCloseTo(rect(back).top, 0));
+        await expect(rect(back).top, 'Save and exit has its own row').toBeGreaterThan(rect(lead).bottom);
+        await expect(rect(finish).width, 'in halves').toBeCloseTo(rect(back).width, 0);
+        const label = within(finish).getByText('Finish');
+        await expect(label.scrollWidth, 'Finish is whole').toBeLessThanOrEqual(label.clientWidth + 1);
+        const room = (tokenLength(frame, '--frame-footer-height') - tokenLength(frame, '--control-md')) / 2;
+        await expect(rect(lead).top - rect(bar).top, 'the room over the first row').toBeCloseTo(room, 0);
+        await expect(rect(bar).bottom - rect(back).bottom, 'the room under the last row').toBeCloseTo(room, 0);
+        await expect(rect(bar).bottom, 'the footer runs to the foot').toBeCloseTo(rect(frame).bottom, 0);
+    }),
+};
+
 /**
  * The printed multi-step example (Show code on the Frame page) at a docked
  * width: its footer draws a hairline on top, is 52 under it, runs to the foot,
