@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { isComposing } from '@ui-sdk/core';
 
 import { Avatar, Button, ButtonGroup, RadioGroup, SectionMessage, StatusTag, TextArea, TextField } from '@/components';
 
@@ -97,10 +98,12 @@ export const PreferredNameEdit = ({
     defaultValue = '',
     onSave,
     onCancel,
+    saving = false,
 }) => {
     const [value, setValue] = useState(defaultValue);
     const [failed, setFailed] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
+    const [isSavingHere, setIsSaving] = useState(false);
+    const isSaving = isSavingHere || saving;
     const input = useRef(null);
     const baseId = useId();
     const helperId = `${baseId}-legal`;
@@ -132,6 +135,8 @@ export const PreferredNameEdit = ({
     };
 
     const keyDown = (event) => {
+        // The Enter that finishes a word being composed (Japanese, Chinese, Korean) is the keyboard's.
+        if (isComposing(event)) return;
         if (event.key === 'Enter') {
             event.preventDefault();
             save();
@@ -139,7 +144,7 @@ export const PreferredNameEdit = ({
             // Taken here, so the pop-up stays open: Escape leaves the editor only.
             event.preventDefault();
             event.stopPropagation();
-            onCancel?.();
+            if (!isSaving) onCancel?.();
         }
     };
 
@@ -167,7 +172,7 @@ export const PreferredNameEdit = ({
                     isLoading={isSaving}
                     data-agent-confirm={`Changes the name every tutor sees for ${legalName}\n${newName ? `Shows “${newName}” instead` : 'No new name is typed yet'}`}
                 />
-                <Button text="Cancel" onClick={onCancel} />
+                <Button text="Cancel" onClick={onCancel} disabled={isSaving} />
             </div>
             {failed ? (
                 <SectionMessage
@@ -191,8 +196,10 @@ PreferredNameEdit.propTypes = {
     defaultValue: PropTypes.string,
     /** Save, or Enter: called with the name as typed, trimmed, when it is new. */
     onSave: PropTypes.func,
-    /** Cancel, or Escape. */
+    /** Cancel, or Escape; neither takes a press while a save is on its way. */
     onCancel: PropTypes.func,
+    /** A save sent before the editor opened is still on its way. */
+    saving: PropTypes.bool,
 };
 
 const recordShape = PropTypes.shape({
