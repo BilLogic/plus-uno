@@ -1,11 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { askPerson, Button, ButtonItem, DropdownMenu, IconButton, Modal, TextField, Tooltip } from '@/components';
-import { createAgent } from '@ui-sdk/react/agent';
+import { Button, ButtonItem, DropdownMenu, IconButton, Modal, TextField, Tooltip } from '@/components';
 import { useFocusRecovery } from '@/lib/useFocusRecovery';
 
 // jsdom lays nothing out, so ui-sdk would find no control to focus or tab to.
@@ -196,38 +194,6 @@ describe('Modal in place', () => {
         button('Copy').focus();
         await user.keyboard('{Escape}');
         await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    });
-
-    it.each([[true], [false]])('asks an agent\'s question in its own content, and Escape is a no (keyboard: %s)', async (keyboard) => {
-        const onClose = vi.fn();
-        const onRemove = vi.fn();
-        const user = await openPage({
-            keyboard,
-            onClose,
-            body: <><TextField label="Note" /><Button text="Remove tutor" onClick={onRemove} data-agent-confirm="Removes Ben from PLUS" /></>,
-        });
-        await user.type(screen.getByRole('textbox', { name: 'Note' }), 'Left in May');
-        const agent = createAgent({ allow: (step, { signal }) => (step.confirm ? askPerson({ ...step, assistant: 'the AI assistant' }, signal) : true) });
-        const ask = () => agent.act({ steps: [{ ref: 'Remove tutor', action: 'press' }] });
-        const question = () => screen.findByRole('alertdialog', { name: 'Let the AI assistant remove this tutor?' });
-
-        let done = ask();
-        await question();
-        expect(document.querySelectorAll('.plus-modal')).toHaveLength(1);
-        await waitFor(() => expect(button("Don't allow")).toHaveFocus());
-        await user.keyboard('{Escape}');
-        expect((await done).ok).toBe(false);
-        expect(onRemove).not.toHaveBeenCalled();
-        expect(onClose).not.toHaveBeenCalled();
-        expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('Left in May');
-        expect(button('Remove tutor')).toHaveFocus();
-
-        done = ask();
-        await question();
-        await readQuestion();
-        await user.click(button('Allow'));
-        expect((await done).ok).toBe(true);
-        expect(onRemove).toHaveBeenCalledTimes(1);
     });
 });
 

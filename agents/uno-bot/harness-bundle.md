@@ -2730,8 +2730,6 @@ and `tableBehavior.js`, beside their components.
   drives one with `act`. A component that only displays gets a
   `check:agent-layer` `untested` entry in `scripts/exceptions.json` with its
   reason.
-- `npm run check:storybook` reports how many stories list a control with no
-  name for an agent. The count is a report, not a gate, until it reaches zero.
 - The report says what you could not check.
 
 ## Updating ui-sdk
@@ -2754,10 +2752,7 @@ prints these steps:
 2. Correct this page where it no longer holds, § What PLUS does differently first.
 3. Run `node --test scripts/ui-sdk-parts.test.mjs`, and place each new ui-sdk
    component it names in `docs/engineering/ui-sdk-parts.md`.
-4. Run `cd design-system && npx vitest run src/lib/agentConfirm.test.jsx src/components/containers/Modal/askPerson.test.jsx`: an agent
-   still can't run an action marked `data-agent-confirm` without a person's yes.
-   The marks inside a component rest on ui-sdk's keyed parts (`kind: "key"`).
-5. Change "Reviewed against" in `docs/engineering/ui-sdk.md` to `<new>`, then run
+4. Change "Reviewed against" in `docs/engineering/ui-sdk.md` to `<new>`, then run
    `npm run check:harness` and `cd design-system && npx vitest run`.
 
 

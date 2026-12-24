@@ -14,7 +14,6 @@ import { browserFor, ownsBrowserWindow } from '../design-system/src/storybook-do
 import { pageFor } from '../design-system/src/storybook-docs/chrome/pageFor';
 import { FullPageStory, isFullPageStory } from '../design-system/src/storybook-docs/chrome/fullPageStory';
 import { applyColorModes, COLOR_SCHEME_QUERY, followHostColorModes, ownGlobalsHandler } from '../design-system/src/storybook-docs/lib/color-modes.js';
-import { reportAgentNames } from './agent-names.js';
 
 /**
  * Storybook preview configuration for PLUS Design System
@@ -342,7 +341,6 @@ const preview = {
     assertContained,
     // Every icon in every story is drawn whole and centered.
     assertIconsWhole,
-    reportAgentNames,
     // A story that draws its own BrowserWindow is a full page already: the toolbar chrome would make two windows.
     async ({ canvasElement }) => {
       if (!canvasElement) return;

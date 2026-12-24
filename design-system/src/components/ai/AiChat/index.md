@@ -31,9 +31,9 @@ Call the chat "AI chat". Return `{ text, sources }` from `respond` for answers
 based on records; `linkTarget` controls where source links open. `onFeedback`
 receives the reply and its rating, which persists across modes.
 
-When something on the page waits for the person, such as a review of an agent's
-changes, pass it as `pageNotice`. The popup and full screen end the
-conversation with a button that closes chat and goes there.
+When something on the page waits for the person, such as a notice, pass it as
+`pageNotice`. The popup and full screen end the conversation with a button that
+closes chat and goes there.
 
 ### In the Storybook docs
 
