@@ -13,7 +13,6 @@ import {
     Suggestion, Tabs, Tag, TagInput, TextField, Timeline, Tree, TreeSelect, TreeTable, Waterfall,
 } from '@/components';
 import PanelSplitter from '@/components/containers/Frame/PanelSplitter.jsx';
-import { AgentReviewStatus } from '@/flows/shared/agentReview/AgentReview.jsx';
 import { useAgentLayer } from './agentLayer';
 import { useDisabled } from './disabled';
 
@@ -26,10 +25,6 @@ const readPage = () => agent.snapshot().filter((entry) => !entry.offPage);
 const TREE = [{ label: 'Math', value: 'math', children: [{ label: 'Algebra', value: 'algebra' }] }];
 const HEAD = { cells: [{ key: 'name', content: 'Name', isSortable: true }] };
 const MENU = [{ id: 'home', items: [{ id: 'home', text: 'Home', icon: 'house' }] }];
-const REVIEW = {
-    panelRef: { current: null }, lost: null, unsure: null, isReviewing: false, isWaiting: false, canUndo: false,
-    leftOut: [], left: [], changes: [], saved: 0, propose: () => {},
-};
 
 /**
  * One example of every component that has an agent layer, by its file and the name an agent reads.
@@ -65,7 +60,6 @@ const LAYERS = {
     'components/text-and-data-display/Timeline/Timeline.jsx': ['timeline-events', () => <Timeline label="History" items={[{ id: 'a', title: 'Joined', date: 'Jan 1' }]} />],
     'components/text-and-data-display/Tree/Tree.jsx': ['tree', (changed) => <Tree label="Topics" items={TREE} onValueChange={changed} onExpandedChange={changed} />],
     'components/text-and-data-display/Waterfall/Waterfall.jsx': ['waterfall-steps', () => <Waterfall label="Trace" items={[{ value: 'a', label: 'Read', start: 0, end: 5 }]} />],
-    'flows/shared/agentReview/AgentReview.jsx': ['agent-review', (changed) => <AgentReviewStatus review={{ ...REVIEW, propose: changed }} />, { portal: true }],
     'lib/menu/MenuGroup.jsx': ['menu-item', (changed) => <DropdownMenu trigger={<Button>Status</Button>}><ButtonItem isSelected onClick={changed}>Late</ButtonItem></DropdownMenu>, { opens: 'button', portal: true }],
 };
 
