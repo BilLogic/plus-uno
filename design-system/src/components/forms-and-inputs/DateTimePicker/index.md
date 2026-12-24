@@ -161,8 +161,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `showDate` | bool | `true` | — |
 | `datePlaceholder` | string | `'MM/DD/YYYY'` | Placeholder text for the date input |
 | `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |
-| `dateValue` | string | — | — |
-| `timeValue` | string | — | — |
+| `dateValue` | string | — | The date the page holds. The field shows it, whatever is picked, until the page passes another. |
+| `timeValue` | string | — | The time the page holds, such as `02:30 PM`. |
+| `defaultDateValue` | string | — | The date the field starts with when the page does not hold it. |
+| `defaultTimeValue` | string | — | The time the field starts with when the page does not hold it. |
 | `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
 | `disabled` | bool | `false` | Disable the date and time picker component |
 | `readOnly` | bool | `false` | Make the component read-only |
@@ -195,7 +197,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/date`, `react/field`, `react/label`. Composes: `DatePicker`, `TimePicker`.
+ui-sdk: `core`, `react/date`, `react/field`, `react/label`. Composes: `DatePicker`, `TimePicker`.
 States: `required`, `disabled`, `readOnly`, `invalid`, `isValid`.
 Events: `onValueChange`, `onFocus`, `onBlur`.
 
