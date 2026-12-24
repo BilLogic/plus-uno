@@ -545,3 +545,25 @@ export const TestModalsCoverTheFrame = {
     tags: TEST,
     play: ({ canvasElement }) => openTutorsModals(canvasElement),
 };
+
+/** A reminder that failed says so in a flag. Dismissed by keyboard, focus goes back to the button that sent it, though the flag's group leaves with it. */
+export const TestDismissFlagKeepsPlace = {
+    name: 'Test: Dismissing a flag by keyboard keeps the place',
+    tags: TEST,
+    args: { remindOutcome: 'failed' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const remind = await canvas.findByRole('button', { name: 'Remind Dev Kapoor' });
+        remind.focus();
+        await userEvent.keyboard('{Enter}');
+        const flag = (await canvas.findByText('Reminder didn’t send')).closest('.plus-flag');
+        await waitFor(() => expect(flag).toHaveAttribute('tabindex', '0'));
+        await userEvent.keyboard('{F6}');
+        await waitFor(() => expect(flag).toHaveFocus());
+        await userEvent.tab();
+        await expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(canvas.queryByText('Reminder didn’t send')).toBeNull());
+        await expect(remind).toHaveFocus();
+    },
+};

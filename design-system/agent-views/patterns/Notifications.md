@@ -84,7 +84,7 @@ Notify someone when an action finishes, a condition applies or a decision is nee
 - A `Banner` is a status that never traps focus and sits in the reading order.
 - The timeout on a Flag is a timing limit; the dismiss × on a default Flag satisfies it (see the Flag page).
 - The appearance icon is decorative; the words carry the severity.
-- Each `NotificationItem` in the Inbox is one link whose accessible name announces `"Unread"` while unread, with `"Mark as read"` as a sibling button outside the link.
+- Each `NotificationItem` in the Inbox is one link whose accessible name announces `"Unread"` while unread. The app's Inbox has no `"Mark as read"` button on each update. Where `NotificationItem` is given one, as in the demo, it is a sibling button outside the link.
 
 ## Related
 
