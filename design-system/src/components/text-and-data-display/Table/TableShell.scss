@@ -82,7 +82,7 @@
     @include plus-state(
         (
             hovered: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-hovered)),
-            pressed: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed)),
+            pressed: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed), --plus-choice-mark-edge: var(--ds-border-brand)),
         ),
         $ring: false,
         $hovered-selector: 'tbody tr:hover',
