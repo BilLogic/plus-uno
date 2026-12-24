@@ -267,7 +267,7 @@ The tags take Tag's own tokens.
 | `value` | arrayOf | — | The picked tags, controlled. Pass `onValueChange` with it. |
 | `defaultValue` | arrayOf | — | The picked tags at first, uncontrolled. |
 | `spacing` | enum | `'default'` | `default` draws a 40 field and `compact` a 32 one. |
-| `disabled` | bool | `false` | Disables every tag and the entry. |
+| `disabled` | bool | — | Disables every tag and the entry. |
 | `readOnly` | bool | `false` | Shows the tags with no × and no entry, on the read-only fill. |
 | `invalid` | bool | `false` | Draws the error state and shows `errorMessage` under the field. |
 | `errorMessage` | node | — | Shown under the field, and announced, while `invalid` is set. |

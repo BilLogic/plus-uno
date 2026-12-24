@@ -8,8 +8,8 @@ import {
     FieldFrame,
     FieldLabel,
     fieldDescription,
-    useFieldsetDisabled,
 } from '@/lib/field';
+import { useDisabled } from '@/lib/disabled';
 import useFieldId from '../useFieldId';
 import Button from '../../buttons/Button';
 import Icon from '../../images-and-icons/Icon';
@@ -56,8 +56,7 @@ function ColorPicker({
     const labelId = `${fieldId}-label`;
     const valueId = `${fieldId}-value`;
 
-    const fieldsetDisabled = useFieldsetDisabled();
-    const isDisabled = disabled || fieldsetDisabled;
+    const [isDisabled, groupRef] = useDisabled(disabled);
 
     const [uncontrolledOpen, setUncontrolledOpen] = useState(Boolean(defaultOpen));
     const isOpen = open !== undefined ? open : uncontrolledOpen;
@@ -295,6 +294,7 @@ function ColorPicker({
 
     return (
         <FieldFrame
+            ref={groupRef}
             disabled={isDisabled}
             invalid={invalid}
             className={`plus-color-picker ${className}`.trim()}

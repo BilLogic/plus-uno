@@ -23,7 +23,7 @@ const editorOf = (control, store) => ({
 });
 
 /** An option as state: an agent reads `null` for a value that is not there. */
-const fromOptions = (options) => ({ label: options.label ?? null, value: options.value ?? null });
+const fromOptions = (options) => ({ label: options.label ?? null, value: options.value ?? null, disabled: Boolean(options.disabled) });
 
 /**
  * The behavior of InlineEdit, on ui-sdk's `createInlineEdit`: what starts an
@@ -42,7 +42,7 @@ const fromOptions = (options) => ({ label: options.label ?? null, value: options
 export const inlineEdit = definePrimitive({
     name: 'inline-edit',
     // What an agent reads.
-    controlled: ['label', 'value', 'draft', 'editing', 'saving', 'error'],
+    controlled: ['label', 'value', 'draft', 'editing', 'saving', 'error', 'disabled'],
     state: (options) => ({
         ...fromOptions(options),
         draft: options.startOpen ? options.value ?? null : null,
@@ -83,7 +83,7 @@ export const inlineEdit = definePrimitive({
         );
 
         const save = async (draft, reason) => {
-            if (store.get().saving) return;
+            if (store.get().saving || store.get().disabled) return;
             store.set({ saving: true });
             let error = null;
             try {
@@ -105,7 +105,7 @@ export const inlineEdit = definePrimitive({
         };
 
         const start = (run) => {
-            if (!store.get().editing && run()) options().onEdit?.();
+            if (!store.get().editing && !store.get().disabled && run()) options().onEdit?.();
         };
         const edit = () => start(() => inline.start(VALUE));
 
@@ -123,7 +123,7 @@ export const inlineEdit = definePrimitive({
             },
             confirm: () => end('imperative'),
             cancel: () => {
-                if (!store.get().editing || store.get().saving) return;
+                if (!store.get().editing || store.get().saving || store.get().disabled) return;
                 returnsFocus = true;
                 inline.cancel();
                 options().onCancel?.();

@@ -15,6 +15,7 @@ import {
     chartPalette,
 } from '@/components';
 import { ChartMotionArea } from '@/dataviz/chartMotion';
+import { contrastRatio } from '@/dataviz/colorMode';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { applyColorModes, inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
@@ -267,6 +268,108 @@ export const EveryChartInEveryMode = {
         } finally {
             slice.select(false, false);
         }
+    },
+};
+
+/** Charts that print names or numbers on their marks. */
+const NAMES_ON_MARKS = ['ArcDiagram', 'HeatmapChart', 'OrganizationChart', 'PackedBubbleChart', 'SankeyDiagram', 'StackedBarChart', 'SunburstChart', 'TreegraphChart', 'TreemapChart', 'VennDiagram', 'WaterfallChart'];
+
+/** Reads the color painted at a point of a chart: every mark there, in paint order, opacity included; null off every mark. */
+const painter = (container, page) => {
+    const marks = [...container.querySelectorAll('.highcharts-series-group :is(path, rect, circle):not(.highcharts-data-label *)')].flatMap((shape) => {
+        const { fill, fillOpacity, visibility } = getComputedStyle(shape);
+        if (!isPainted(fill) || visibility === 'hidden') return [];
+        let alpha = Number(fillOpacity) * Number(fill.match(/(?:\/|rgba\([^)]*,)\s*([\d.]+)\)$/)?.[1] ?? 1);
+        for (let el = shape; el !== container; el = el.parentElement) alpha *= Number(getComputedStyle(el).opacity);
+        const matrix = shape.getScreenCTM()?.inverse();
+        return matrix ? [{ shape, matrix, color: channels(fill), alpha }] : [];
+    });
+    return (x, y) => {
+        const under = marks.filter(({ shape, matrix }) => shape.isPointInFill(new DOMPoint(x, y).matrixTransform(matrix)));
+        const ground = under.reduce((below, { color, alpha }) => color.map((c, i) => Math.round(c * alpha + below[i] * (1 - alpha))), channels(page));
+        return under.length ? `rgb(${ground.join(', ')})` : null;
+    };
+};
+
+/** Every name with a mark under it: its chart, words, computed ink and the colors painted along it. */
+const namesOnFills = (canvasElement, page) => [...canvasElement.querySelectorAll('[data-chart] .highcharts-container')].flatMap((container) => {
+    const paintedAt = painter(container, page);
+    return [...container.querySelectorAll('.highcharts-data-label:not(.highcharts-data-label-hidden)')].flatMap((label) => {
+        // A name is SVG text, or HTML in the charts that lay out a box.
+        const html = label.querySelector('foreignObject > div');
+        const text = html ?? label.querySelector('text');
+        const box = text?.getBoundingClientRect();
+        if (!box?.width || !text.textContent.trim() || getComputedStyle(label).visibility === 'hidden') return [];
+        // A label in its own box, such as a timeline's, reads on the box.
+        const ownBox = label.querySelector('.highcharts-label-box');
+        if (ownBox && isPainted(getComputedStyle(ownBox).fill)) return [];
+        const spots = [0.05, 0.25, 0.5, 0.75, 0.95].map((share) => {
+            if (html) return paintedAt(box.x + box.width * share, box.y + box.height / 2);
+            // The letter itself, so a turned or curved name is read where it runs.
+            const letter = text.getExtentOfChar(Math.round(share * (text.getNumberOfChars() - 1)));
+            const at = new DOMPoint(letter.x + letter.width / 2, letter.y + letter.height / 2).matrixTransform(text.getScreenCTM());
+            return paintedAt(at.x, at.y);
+        });
+        if (!spots.some(Boolean)) return [];
+        const ink = html ? getComputedStyle(html.querySelector('h4') ?? html).color : getComputedStyle([...text.querySelectorAll('tspan')].findLast((span) => span.textContent.trim()) ?? text).fill;
+        return [{ chart: container.closest('[data-chart]').dataset.chart, name: text.textContent, ink, grounds: spots.map((spot) => spot ?? page) }];
+    });
+});
+
+/**
+ * A name on a mark is white or near-black, whichever reads better on the color
+ * painted under it, see-through marks included, and again after a mode switch.
+ */
+export const NamesOnFills = {
+    render: () => (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 'var(--stack-xl) var(--inline-xl)' }}>
+            {PLAYGROUNDS.filter(({ name }) => NAMES_ON_MARKS.includes(name)).map(({ name, mod }) => (
+                <section key={name} data-chart={name}><Playground mod={mod} /></section>
+            ))}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        await rendered(canvasElement);
+        await inEveryColorMode(async (mode) => {
+            const inks = ['--ds-text-chart-light', '--ds-text-chart-dark'].map((t) => tokenColor(canvasElement, t));
+            const page = tokenColor(canvasElement, '--ds-surface');
+            await waitFor(() => {
+                const names = namesOnFills(canvasElement, page);
+                const charts = new Set(names.map(({ chart }) => chart));
+                for (const chart of NAMES_ON_MARKS) {
+                    expect(charts, `${mode}: a name on a mark`).toContain(chart);
+                }
+                const wrong = names
+                    // The better ink is the one whose worst contrast along the name is higher.
+                    .filter(({ ink, grounds }) => {
+                        const worst = (color) => Math.min(...grounds.map((ground) => contrastRatio(color, ground)));
+                        return !inks.includes(ink) || worst(ink) < Math.max(...inks.map(worst));
+                    })
+                    .map(({ chart, name, ink, grounds }) => `${mode}: ${chart} "${name}" ${ink} on ${[...new Set(grounds)].join(' and ')}`);
+                expect(wrong).toEqual([]);
+            }, { timeout: 12000, interval: 250 });
+        });
+    },
+};
+
+/** A number in a label takes the size and tracking of the words beside it. */
+export const NumbersMatchTheirWords = {
+    render: () => <Gallery />,
+    play: async ({ canvasElement }) => {
+        await rendered(canvasElement);
+        const strays = [];
+        let numbers = 0;
+        for (const value of canvasElement.querySelectorAll('.highcharts-data-label text .plus-chart-value')) {
+            // A timeline's value span is its event's name, a heading over the description.
+            if (value.closest('[data-chart="TimelineChart"]')) continue;
+            const [own, words] = [value, value.closest('text')].map((el) => getComputedStyle(el));
+            numbers += 1;
+            if (own.fontSize !== words.fontSize || own.letterSpacing !== words.letterSpacing) {
+                strays.push(`${value.closest('[data-chart]').dataset.chart}: ${own.fontSize} beside ${words.fontSize}`);
+            }
+        }
+        await expect(numbers).toBeGreaterThan(0);
+        await expect([...new Set(strays)]).toEqual([]);
     },
 };
 

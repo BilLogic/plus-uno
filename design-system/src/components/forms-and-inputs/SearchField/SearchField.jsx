@@ -21,6 +21,7 @@ import OptionRow from '@/lib/menu/OptionRow';
 import useFieldId from '../useFieldId';
 import SearchBox from './SearchBox';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled, useOpenUnlessDisabled } from '@/lib/disabled';
 import { POPUP_OFFSET } from '@/lib/overlay';
 import './SearchField.scss';
 
@@ -90,7 +91,7 @@ const SearchField = ({
     defaultScope = ALL,
     onScopeChange,
     spacing = 'default',
-    disabled = false,
+    disabled: disabledProp = false,
     clearLabel = 'Clear search',
     panelLabel = 'Suggestions',
     recentLabel = 'Recent searches',
@@ -104,7 +105,7 @@ const SearchField = ({
     testId,
     ...props
 }) => {
-
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const fieldId = useFieldId();
     const controlled = valueProp !== undefined;
     const [ownValue, setOwnValue] = useState(defaultValue);
@@ -129,7 +130,8 @@ const SearchField = ({
     const setRoot = useCallback((node) => {
         rootRef.current = node;
         setRootElement(node);
-    }, []);
+        groupRef(node);
+    }, [groupRef]);
     const inputRef = useRef(null);
     const iconRef = useRef(null);
     const focusNext = useRef(null);
@@ -221,8 +223,17 @@ const SearchField = ({
         ? suggestions.filter((item) => matchRanges(item, trimmed, 'contains').length > 0)
         : [];
 
-    const focusedPanelShown = focusedMode && panelOpen && !disabled && (trimmed ? true : agentRows.length > 0);
-    const suggestionsPanelShown = hasSuggestions && suggestionsOpen && !disabled && matchingSuggestions.length > 0;
+    const panelStays = useOpenUnlessDisabled({
+        disabled,
+        open: focusedMode ? panelOpen : suggestionsOpen,
+        onClose: () => {
+            setPanelOpen(false);
+            setSuggestionsOpen(false);
+        },
+        control: () => inputRef.current,
+    });
+    const focusedPanelShown = focusedMode && panelStays && (trimmed ? true : agentRows.length > 0);
+    const suggestionsPanelShown = hasSuggestions && panelStays && matchingSuggestions.length > 0;
     const useAutocomplete = focusedMode || hasSuggestions;
     const activePanelShown = focusedMode ? focusedPanelShown : suggestionsPanelShown;
 

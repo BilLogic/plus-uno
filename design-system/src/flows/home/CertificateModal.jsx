@@ -106,7 +106,6 @@ const CertificateModal = ({
                             text={copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Copy failed' : 'Copy link'}
                             placement="top"
                             open={copyStatus ? true : undefined}
-                            onOpenChange={(open) => { if (!open) setCopyStatus(null); }}
                         >
                             <IconButton icon="copy" label="Copy link" appearance="subtle" isTooltipDisabled onClick={handleCopy} />
                         </Tooltip>
