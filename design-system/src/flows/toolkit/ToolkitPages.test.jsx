@@ -35,6 +35,13 @@ const assertAnatomySelectors = (anatomy) => {
     }
 };
 
+/** The page draws the part several times: each copy's fields keep their own labels. */
+const expectEveryBoxNamed = () => {
+    const boxes = screen.getAllByRole('textbox');
+    expect(boxes.length).toBeGreaterThan(2);
+    for (const box of boxes) expect(box).toHaveAccessibleName();
+};
+
 describe('Flows › Toolkit › Parts', () => {
     it('renders Due banner Part page and all anatomy selectors resolve', () => {
         render(<DueBannerStory.render />);
@@ -114,6 +121,7 @@ describe('Flows › Toolkit › Parts', () => {
 
     it('renders Report what happened Part page and all anatomy selectors resolve', () => {
         render(<ReportStory.render />);
+        expectEveryBoxNamed();
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('[data-testid="report-form"]')).toBeInTheDocument();
@@ -206,6 +214,7 @@ describe('Flows › Toolkit › Parts', () => {
 
     it('renders Form feedback Part page and all anatomy selectors resolve', () => {
         render(<FormFeedbackStory.render />);
+        expectEveryBoxNamed();
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('[data-testid="form-feedback-section"]')).toBeInTheDocument();
