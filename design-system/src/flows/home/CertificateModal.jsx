@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 
 import {
     Button,
@@ -58,6 +59,7 @@ const CertificateModal = ({
         try {
             await navigator.clipboard.writeText(certificate.link);
             setCopied(true);
+            announce('Copied');
         } catch {
             // Nothing was copied, so nothing is claimed.
         }

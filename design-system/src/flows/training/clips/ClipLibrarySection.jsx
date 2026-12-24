@@ -109,6 +109,7 @@ const CompetencyGroup = ({ competency, clips, onSeeAll, onOpenLessons, onOpenCli
                     spacing="default"
                     iconBefore="book"
                     text="Lessons in this competency"
+                    aria-label={`Lessons in this competency: ${competency.title}`}
                     onClick={() => onOpenLessons?.(competency.id)}
                 />
                 {clips.length > GROUP_LIMIT ? (
@@ -180,7 +181,7 @@ export const ClipLibrarySection = ({
 
     // The count is out of the clips in this view: every clip under All, the saved ones under Saved.
     const viewTotal = view === 'saved' ? clips.filter((clip) => savedIds.includes(clip.id)).length : clips.length;
-    const count = picked && isReady ? `${shown.length} of ${viewTotal} ${clipWord(viewTotal)}` : undefined;
+    const count = (picked || query) && isReady ? `${shown.length} of ${viewTotal} ${clipWord(viewTotal)}` : undefined;
 
     const resetFilters = () => {
         setCompetency('all');
@@ -212,11 +213,19 @@ export const ClipLibrarySection = ({
         }
     }, [status]);
     // The bar's count mounts with its text, so a filter's first count is announced here; the bar says each change after it.
-    const wasCounting = useRef(false);
+    const wasPicked = useRef(Boolean(picked));
     useEffect(() => {
-        if (count && !wasCounting.current) announce(count);
-        wasCounting.current = Boolean(count);
-    }, [count]);
+        if (picked && !wasPicked.current && count) announce(count);
+        wasPicked.current = Boolean(picked);
+    }, [picked, count]);
+
+    // The search result count is announced once per settled change, nothing on mount.
+    const lastQuery = useRef(query);
+    useEffect(() => {
+        if (lastQuery.current === query) return;
+        lastQuery.current = query;
+        if (query && count) announce(count);
+    }, [query, count]);
 
     // Only the drawn sentence is built: a search inside a competency.
     const noMatchText = query && picked ? `Nothing for “${search.trim()}” in ${picked.title}. Try another word or reset the filters.` : undefined;

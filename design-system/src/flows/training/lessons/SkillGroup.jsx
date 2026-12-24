@@ -48,6 +48,7 @@ export const SkillGroup = ({
         <Link
             href={group.clipHref || '#clips'}
             className="body-sm"
+            aria-label={`Clips of this skill: ${group.title}`}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}
         >
             <Icon name="circle-play" />

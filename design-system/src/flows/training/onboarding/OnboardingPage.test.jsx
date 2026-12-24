@@ -93,8 +93,18 @@ describe('Training › OnboardingPage', () => {
             expect(within(rowOf(table, 'Getting to Know Students')).getByText('Done')).toBeInTheDocument();
             const next = rowOf(table, 'Using Motivational Strategies');
             expect(within(next).getByText('Not started')).toBeInTheDocument();
-            fireEvent.click(within(next).getByRole('button', { name: 'Start' }));
+            fireEvent.click(within(next).getByRole('button', { name: 'Start: Using Motivational Strategies' }));
             expect(onStartLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'using-motivational-strategies' }));
+        });
+
+        it('names each Start button for its lesson row so none share a name', () => {
+            render(<OnboardingPage />);
+            const startButtons = screen.getAllByRole('button', { name: /^Start/ });
+            expect(startButtons.length).toBeGreaterThan(1);
+            const names = startButtons.map((btn) => btn.getAttribute('aria-label') || btn.textContent);
+            const unique = new Set(names);
+            expect(unique.size).toBe(startButtons.length);
+            expect(screen.getByRole('button', { name: 'Start: Using Motivational Strategies' })).toBeInTheDocument();
         });
 
         it('shows a cover on every module and lesson row', () => {

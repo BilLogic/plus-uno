@@ -577,10 +577,10 @@ const AppFlow = ({
                                     || (currentDrillController.current?.key === 'session' && Boolean(formSidebar?.toggleInPage)))}
                                 sidebar={(
                                     <Sidebar
-                                        user={currentRole === 'supervisor' ? 'supervisor' : 'tutor'}
+                                        user={currentRole === 'supervisor' ? undefined : 'tutor'}
                                         storageKey={null}
                                         activeId={activeId}
-                                        lessonsLeft={lessonsLeft}
+                                        lessonsLeft={currentRole === 'supervisor' ? 0 : lessonsLeft}
                                         account={currentAccount}
                                         inboxCount={effectiveInboxCount}
                                         inboxOpen={isInboxOpen}

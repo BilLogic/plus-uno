@@ -10,6 +10,7 @@ import {
     Sidebar,
     Skeleton,
     Tabs,
+    VisuallyHidden,
     Card,
     Frame,
     Page,
@@ -74,6 +75,18 @@ LessonsSidebar.propTypes = {
     }),
 };
 
+/** What the status beside the list says: loading, then loaded once it has been loading; nothing for a list that opens loaded. */
+const useLoadStatus = (isLoading) => {
+    const [hasLoaded, setHasLoaded] = useState(false);
+    const [wasLoading, setWasLoading] = useState(isLoading);
+    if (isLoading !== wasLoading) {
+        setWasLoading(isLoading);
+        if (!isLoading) setHasLoaded(true);
+    }
+    if (isLoading) return 'Loading lessons…';
+    return hasLoaded ? 'Lessons loaded' : '';
+};
+
 /**
  * The body of the Lessons page (everything inside the Frame):
  * Top card, Also assigned table, and All lessons with status filters and grouped cards.
@@ -92,6 +105,8 @@ export const LessonsPageBody = ({
     onRetry,
     onFilterChange,
 }) => {
+    const isLoading = status === 'loading';
+    const loadStatus = useLoadStatus(isLoading);
     const [localFilter, setLocalFilter] = useState('all');
     const [flagVisible, setFlagVisible] = useState(true);
 
@@ -167,6 +182,7 @@ export const LessonsPageBody = ({
 
     return (
         <Page title="Lessons">
+            <VisuallyHidden role="status">{loadStatus}</VisuallyHidden>
             {justCompleted && flagVisible ? (
                 <FlagGroup position="top-end" containerPosition="absolute">
                     <Flag
@@ -240,6 +256,7 @@ export const LessonsPageBody = ({
                         )}
                     >
                         <EmptyState
+                            role="alert"
                             image={<Illustration scene="couldnt-load" size={240} />}
                             header="Couldn't load lessons"
                             description="Check your connection and try again."

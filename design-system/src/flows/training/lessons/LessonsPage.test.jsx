@@ -370,6 +370,16 @@ describe('Training › LessonsPage', () => {
             expect(cardHeading.textContent).toBe('Supporting a Growth Mindset');
         });
 
+        it('names each Clips of this skill link for its skill group so none share a name', () => {
+            render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} />);
+            const clipsLinks = screen.getAllByRole('link', { name: /^Clips of this skill/ });
+            expect(clipsLinks.length).toBeGreaterThan(1);
+            const names = clipsLinks.map((link) => link.getAttribute('aria-label') || link.textContent);
+            const unique = new Set(names);
+            expect(unique.size).toBe(clipsLinks.length);
+            expect(screen.getByRole('link', { name: 'Clips of this skill: Motivation to Learn' })).toBeInTheDocument();
+        });
+
         describe('Skill group "x of y done" counts per board story', () => {
             const assertSkillCounts = (expectedCounts) => {
                 for (const [groupTitle, countText] of Object.entries(expectedCounts)) {
@@ -566,6 +576,20 @@ describe('Training › LessonsPage', () => {
             expect(section).toHaveAttribute('aria-busy', 'true');
         });
 
+        it('announces loading in a hidden status, then loaded once it has been loading, and nothing when opening loaded', () => {
+            const { rerender } = render(<LessonsPage status="loading" />);
+            const status = screen.getByRole('status');
+            expect(status).toHaveTextContent('Loading lessons…');
+
+            rerender(<LessonsPage status="ready" />);
+            expect(screen.getByRole('status')).toHaveTextContent('Lessons loaded');
+        });
+
+        it('says nothing in load status when the page opens loaded', () => {
+            render(<LessonsPage />);
+            expect(screen.getByRole('status')).toBeEmptyDOMElement();
+        });
+
         it('renders error message and primary Try again button calling onRetry', () => {
             const onRetry = vi.fn();
             render(<LessonsPage status="error" onRetry={onRetry} />);
@@ -577,6 +601,13 @@ describe('Training › LessonsPage', () => {
             expect(retryBtn).toHaveClass('plus-btn--primary');
             fireEvent.click(retryBtn);
             expect(onRetry).toHaveBeenCalled();
+        });
+
+        it('announces failed load in a role="alert"', () => {
+            render(<LessonsPage status="error" />);
+            const alert = screen.getByRole('alert');
+            expect(alert).toBeInTheDocument();
+            expect(within(alert).getByRole('heading', { level: 3, name: "Couldn't load lessons" })).toBeInTheDocument();
         });
     });
 

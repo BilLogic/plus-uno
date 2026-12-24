@@ -84,7 +84,7 @@ export const Onboarding = {
         const lessons = canvas.getByRole('table', { name: 'Lessons' });
         await expect(canvas.getByText('2 of 5 done')).toBeInTheDocument();
         const next = within(lessons).getByText('Using Motivational Strategies').closest('tr');
-        await userEvent.click(within(next).getByRole('button', { name: 'Start' }));
+        await userEvent.click(within(next).getByRole('button', { name: 'Start: Using Motivational Strategies' }));
         await expect(args.onStartLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'using-motivational-strategies' }));
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();

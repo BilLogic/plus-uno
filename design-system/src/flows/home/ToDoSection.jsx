@@ -289,6 +289,9 @@ const ToDoSection = ({
                                     <Button
                                         appearance={isPrimaryAction ? 'primary' : 'default'}
                                         text={item.actionText}
+                                        aria-label={item.actionText === 'Start lesson'
+                                            ? `Start lesson: ${item.kind === 'certified-tutor' && item.detail ? item.detail.replace(/^Next:\s*/i, '').replace(/\s*·.*$/, '').trim() : item.title}`
+                                            : undefined}
                                         onClick={handleRowAction}
                                     />
                                 </div>

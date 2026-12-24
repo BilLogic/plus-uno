@@ -421,7 +421,7 @@ export const TestStartLessonClimbBack = {
         // Find the Certified Tutor row's Start lesson button
         const certRow = canvasElement.querySelector('[data-drill-row="certified-tutor-progress"]');
         expect(certRow).not.toBeNull();
-        const startLessonBtn = within(certRow).getByRole('button', { name: 'Start lesson' });
+        const startLessonBtn = within(certRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
         await userEvent.click(startLessonBtn);
 
         // Drilled into lesson: find heading "Using Motivational Strategies"
@@ -436,7 +436,7 @@ export const TestStartLessonClimbBack = {
         const returnedHomeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
         await waitFor(() => expect(returnedHomeH1).toBeInTheDocument(), { timeout: 10000 });
         const restoredRow = canvasElement.querySelector('[data-drill-row="certified-tutor-progress"]');
-        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson' });
+        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
         await waitFor(() => expect(restoredBtn).toHaveFocus(), { timeout: 10000 });
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
         await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());

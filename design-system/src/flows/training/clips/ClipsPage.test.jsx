@@ -113,9 +113,19 @@ describe('Training › ClipsPage', () => {
             const onOpenLessons = vi.fn();
             render(<ClipsPage onOpenLessons={onOpenLessons} />);
             const relationships = group('Build Relationships');
-            expect(within(relationships).queryByRole('link', { name: 'Lessons in this competency' })).toBeNull();
-            await userEvent.click(within(relationships).getByRole('button', { name: 'Lessons in this competency' }));
+            expect(within(relationships).queryByRole('link', { name: /^Lessons in this competency/ })).toBeNull();
+            await userEvent.click(within(relationships).getByRole('button', { name: 'Lessons in this competency: Build Relationships' }));
             expect(onOpenLessons).toHaveBeenCalledWith('build-relationships');
+        });
+
+        it('names each Lessons in this competency button for its competency so none share a name', () => {
+            render(<ClipsPage />);
+            const buttons = screen.getAllByRole('button', { name: /^Lessons in this competency/ });
+            expect(buttons.length).toBeGreaterThan(1);
+            const names = buttons.map((btn) => btn.getAttribute('aria-label') || btn.textContent);
+            const unique = new Set(names);
+            expect(unique.size).toBe(buttons.length);
+            expect(screen.getByRole('button', { name: 'Lessons in this competency: Build Relationships' })).toBeInTheDocument();
         });
 
         it('opens a clip from its card', async () => {
@@ -221,6 +231,17 @@ describe('Training › ClipsPage', () => {
             expect(screen.getByRole('searchbox', { name: 'Search clips' })).toHaveValue('');
             expect(screen.getByRole('button', { name: 'Competency: All' })).toBeInTheDocument();
             expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
+        });
+
+        it('announces the search result count once settled, and nothing on mount', async () => {
+            const { unmount } = render(<ClipsPage state="filtered" />);
+            expect(heard()).toBe('');
+            unmount();
+
+            render(<ClipsPage />);
+            expect(heard()).toBe('');
+            await userEvent.type(screen.getByRole('searchbox', { name: 'Search clips' }), 'silence');
+            await waitFor(() => expect(heard()).toBe('1 of 12 clips'));
         });
     });
 
