@@ -135,10 +135,37 @@ describe('Training › LessonView', () => {
 
             // Feedback count reads "nothing used"
             expect(screen.getByText('3 of 3 feedback left · nothing used')).toBeInTheDocument();
+        });
 
-            // Next button is disabled
-            const nextBtn = screen.getByRole('button', { name: 'Next' });
-            expect(nextBtn).toBeDisabled();
+        it('holds Next on a short answer, says so on the field without a word about turns, and tells an answer with no student apart', async () => {
+            const onNext = vi.fn();
+            const { student: _student, ...ownWords } = DRAWN_QUESTION;
+            const view = (question) => (
+                <LessonView lesson={DRAWN_LESSON} question={question} defaultAnswer={SHORT_ANSWER} onNext={onNext} onSaveAndExit={vi.fn()} />
+            );
+            const { rerender } = render(view(DRAWN_QUESTION));
+            await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+            const textarea = screen.getByRole('textbox');
+            await waitFor(() => expect(textarea).toHaveFocus());
+            expect(textarea).toHaveAccessibleDescription('Write what you would say to Kiera in a full sentence.');
+            expect(screen.getByText('3 of 3 feedback left')).toBeInTheDocument();
+
+            rerender(view(ownWords));
+            expect(textarea).toHaveAccessibleDescription('Write your answer in a full sentence.');
+            expect(onNext).not.toHaveBeenCalled();
+        });
+
+        it('keeps what it said with its own question', async () => {
+            const at = (currentSectionId, id) => (
+                <LessonView lesson={{ ...DRAWN_LESSON, currentSectionId }} question={{ ...DRAWN_QUESTION, id }} answer="ok" onSaveAndExit={vi.fn()} />
+            );
+            const { rerender } = render(at('value-and-expectancy', 'question-0'));
+            await userEvent.click(screen.getByRole('button', { name: 'Get feedback' }));
+            expect(screen.getByText(/Nothing was used/)).toBeInTheDocument();
+            rerender(at('try-it-why-do-we-even-need-this', 'question-1'));
+            await waitFor(() => expect(screen.queryByText(/Nothing was used/)).toBeNull());
+            rerender(at('value-and-expectancy', 'question-0'));
+            expect(screen.getByText(/Nothing was used/)).toBeInTheDocument();
         });
 
         it('calls onGetFeedback when answer has at least minAnswerWords and enables Next button', async () => {
@@ -342,8 +369,9 @@ describe('Training › LessonView', () => {
     });
 
     describe('AI Feedback: Shown unrated state', () => {
-        it('renders feedback card, FeedbackRating buttons, disabled Next, and Before you go on popup', () => {
-            render(
+        it('renders the feedback card and rating; Next goes to the rating and says so, once, until it is rated', async () => {
+            const onNext = vi.fn();
+            const view = (props) => (
                 <LessonView
                     lesson={DRAWN_LESSON}
                     question={DRAWN_QUESTION}
@@ -351,9 +379,12 @@ describe('Training › LessonView', () => {
                     feedbackStatus="shown"
                     feedback={DRAWN_FEEDBACK_1}
                     feedbackUsed={1}
+                    onNext={onNext}
                     onSaveAndExit={vi.fn()}
-                />,
+                    {...props}
+                />
             );
+            const { rerender } = render(view());
 
             expect(screen.getByText('Your answer')).toBeInTheDocument();
             const article = screen.getByRole('article', { name: 'AI feedback' });
@@ -375,13 +406,24 @@ describe('Training › LessonView', () => {
             // No separate Submit feedback button
             expect(screen.queryByRole('button', { name: 'Submit feedback' })).toBeNull();
 
-            // Next is disabled, has aria-describedby pointing to reason, and popup is shown
-            const nextBtn = screen.getByRole('button', { name: 'Next' });
-            expect(nextBtn).toBeDisabled();
-            expect(nextBtn).toHaveAttribute('aria-describedby');
-            const dialog = screen.getByRole('dialog', { name: 'Before you go on' });
-            expect(dialog).toBeInTheDocument();
-            expect(within(dialog).getByText('Rate the AI feedback on this answer')).toBeInTheDocument();
+            // Nothing is said or drawn over the card until Next is pressed too soon
+            expect(screen.queryByRole('dialog')).toBeNull();
+            expect(screen.queryByText('Rate this feedback to go on.')).toBeNull();
+            await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+            expect(onNext).not.toHaveBeenCalled();
+            const helpful = screen.getByRole('button', { name: 'Helpful' });
+            await waitFor(() => expect(helpful).toHaveFocus());
+            // The focused choice reads it, and the card around it does not say it again
+            expect(helpful).toHaveAccessibleDescription('Rate this feedback to go on.');
+            expect(article).not.toHaveAttribute('aria-describedby');
+            await userEvent.tab();
+            expect(article).toHaveAccessibleDescription('Rate this feedback to go on.');
+
+            rerender(view({ feedbackStatus: 'rated', rating: 'helpful' }));
+            await waitFor(() => expect(screen.queryByText('Rate this feedback to go on.')).toBeNull());
+            expect(article).not.toHaveAttribute('aria-describedby');
+            await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+            expect(onNext).toHaveBeenCalledTimes(1);
         });
     });
 
@@ -409,9 +451,9 @@ describe('Training › LessonView', () => {
             expect(textarea).toHaveFocus();
             expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
 
-            // Next remains disabled and popup stays
-            expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
-            expect(screen.getByRole('dialog', { name: 'Before you go on' })).toBeInTheDocument();
+            // The rating goes with Send, so Next goes there
+            await user.click(screen.getByRole('button', { name: 'Next' }));
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Send' })).toHaveFocus());
         });
 
         it('reveals optional comment field and Send button for Inaccurate', async () => {
@@ -879,8 +921,8 @@ describe('Training › LessonView', () => {
             expect(radios[1]).not.toBeChecked();
             expect(radios[2]).not.toBeChecked();
 
-            // Next button is disabled initially
-            expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+            // Next can be pressed
+            expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
 
             // Model answer is not visible initially
             expect(screen.queryByText('Right. A small step she can finish raises her expectancy of success.')).not.toBeInTheDocument();

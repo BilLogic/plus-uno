@@ -17,7 +17,7 @@ As a tutor, I want to review a student's weekly Effort and Progress goals, updat
    - **State:** `GoalCheckinReview`
    - **Parts:** Student modal, Goal check-in section
 
-2. In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next.
+2. Share your screen: the check-in covers the page behind it, so the student sees no classmate's name. Step through Progress and Effort to set or update the weekly goals and click Next.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `GoalCheckinUpdate`
    - **Parts:** Student modal, Goal check-in section

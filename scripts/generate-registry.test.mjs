@@ -62,6 +62,13 @@ test('a component item carries its files, takes the foundation and sibling items
   assert.equal(button.meta.release, 'v2.3.4');
 });
 
+test('a copied component loads the one-press rule, which the barrel loads for the rest', () => {
+  const { items, problems } = generate(fixture({ [`${L}/lib/onePress.js`]: 'export const p = 1;\n' }), 'v1');
+  assert.deepEqual(problems, []);
+  assert.match(item(items, 'Tag').files.find((f) => f.path.endsWith('index.js')).content, /^import '\.\.\/\.\.\/\.\.\/lib\/onePress';/);
+  assert.ok(item(items, 'foundation').files.some((f) => f.target === 'plus-ds/lib/onePress.js'));
+});
+
 test('a commented-out import is not an import', () => {
   const root = fixture({ [`${L}/components/g/Tag/Tag.jsx`]: "// import x from '@/storybook-docs/x';\nexport const Tag = 1;\n" });
   assert.deepEqual(generate(root, 'v1').problems, []);

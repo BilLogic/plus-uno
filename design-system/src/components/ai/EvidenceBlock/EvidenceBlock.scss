@@ -4,6 +4,8 @@
  * in the subtlest yellow accent.
  */
 
+@use '../../../styles/text-edge' as *;
+
 .plus-evidence {
     display: flex;
     flex-direction: column;
@@ -55,7 +57,9 @@
         color: inherit;
     }
 
+    // Only links, so their words start on the lines' edge.
     &__actions {
+        @include text-edge(var(--pad-x-md));
         display: flex;
         flex-wrap: wrap;
         align-items: center;

@@ -1,7 +1,8 @@
 /**
  * Date and Time Picker — only what is its own. The date and time halves are
- * the real DatePicker and TimePicker; this file lays out the wrapper, the
- * group label, the section labels and the time-zone caption around them.
+ * the real DatePicker and TimePicker, and every label is the shared
+ * FieldLabel; this file lays out the wrapper, the sections and the time-zone
+ * caption around them.
  */
 
 .plus-datetime-wrapper {
@@ -11,34 +12,12 @@
     gap: var(--stack-md);
 }
 
-.plus-datetime-label {
-    margin-bottom: 0;
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-}
-
-/* `showLabel={false}` hides the label, it does not delete it (#225, after #213).
-   Absolute positioning takes it out of flow, so `.plus-datetime-wrapper`'s flex
-   gap does not count it and the field lays out exactly as it did when the label
-   was not rendered at all. */
-.plus-datetime-label-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-}
-
 /* ============================================
    SECTIONS
    ============================================ */
 
-/* The Date and Time sections sit further apart than the gap inside either one. */
+/* Each section is spaced as a field is: its label, box and caption sit `--stack-sm`
+   apart. The Date and Time sections sit further apart than that. */
 .plus-datetime-sections {
     display: flex;
     flex-direction: column;
@@ -48,27 +27,8 @@
 .plus-datetime-section {
     display: flex;
     flex-direction: column;
-    gap: var(--stack-md);
+    gap: var(--stack-sm);
     width: 100%;
-}
-
-.plus-datetime-section-label {
-    color: var(--ds-text);
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    font-weight: var(--type-weight-medium);
-    margin-bottom: var(--stack-sm);
-}
-
-/* ============================================
-   DISABLED
-   ============================================ */
-
-.plus-datetime-wrapper:has(.plus-datetime-date-field .plus-date-picker__input:disabled),
-.plus-datetime-wrapper:has(.plus-datetime-time-field .plus-field__control:disabled) {
-    .plus-datetime-label {
-        color: var(--ds-text-subtle);
-    }
 }
 
 /* Time zone caption — Figma `_Form Caption` under the time: the viewer's zone,
