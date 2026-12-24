@@ -67,9 +67,9 @@ export const NothingPicked = {
 /* ---------- Walks beyond a drawn board: run as tests, hidden from the sidebar ---------- */
 const TEST = ['!dev'];
 
-/** Picking a role and clicking Continue reports that role once, even when pressed twice. */
-export const TestValidSubmitReportsRoleOnce = {
-    name: 'Test: valid submit reports role once',
+/** If a demo does not open, Continue can be pressed again. */
+export const TestContinueCanBePressedAgain = {
+    name: 'Test: Continue can be pressed again if demo does not open',
     tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
@@ -84,7 +84,7 @@ export const TestValidSubmitReportsRoleOnce = {
         await userEvent.click(continueBtn);
 
         await waitFor(() => {
-            expect(args.onContinue).toHaveBeenCalledTimes(1);
+            expect(args.onContinue).toHaveBeenCalledTimes(2);
         });
         expect(args.onContinue).toHaveBeenCalledWith('supervisor');
     },

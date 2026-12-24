@@ -57,7 +57,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         expect(mateo.getByRole('radio', { name: 'Ahead of goal' })).toBeChecked();
         expect(mateo.getByRole('radio', { name: 'Went above and beyond' })).toBeChecked();
         expect(screen.queryByRole('button', { name: 'Edit reflection' })).toBeNull();
-        expect(screen.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         expect(screen.queryByText(/· due /), 'still a submitted reflection: no due line').toBeNull();
         await user.click(screen.getByRole('button', { name: 'Next: Wrap-up' }));
         expect(await screen.findByRole('heading', { level: 1, name: 'Wrap-up' })).toBeInTheDocument();

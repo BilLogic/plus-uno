@@ -2284,7 +2284,7 @@ export const LayoutMultiStepTask = {
         const column = canvasElement.querySelector('[data-probe="bar-column"]');
         const back = canvas.getByRole('button', { name: 'Back' });
         const next = canvas.getByRole('button', { name: 'Next' });
-        const save = canvas.getByRole('link', { name: 'Save and exit' });
+        const save = canvas.getByRole('button', { name: 'Save and exit' });
 
         // The steps are the Sidebar's inner rows: five, the first current, the rest off.
         await expect(steps().querySelectorAll('li'), 'five steps are the rows').toHaveLength(5);
@@ -2346,7 +2346,7 @@ export const LayoutMultiStepTaskLeaves = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const probe = canvasElement.querySelector('[data-probe="left"]');
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expect(probe, 'Save and exit leaves').toHaveTextContent('Saved and exited');
         await userEvent.click(canvas.getByRole('button', { name: 'Home' }));
         await expect(probe, 'Back in the inner sidebar leaves').toHaveTextContent('Left through Back');

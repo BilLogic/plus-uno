@@ -158,7 +158,7 @@ export const Lesson = {
         await expect(canvas.getByRole('button', { name: 'Get feedback' })).toBeInTheDocument();
 
         // Footer
-        await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         await expect(canvas.getByText('Saved')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -503,7 +503,7 @@ export const SaveAndExitDidntSave = {
         await expect(canvas.queryByText('Saved')).toBeNull();
 
         // Footer actions still present
-        await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
     },
 };
@@ -547,7 +547,7 @@ export const CheckYourself = {
         await expect(modelLine.closest('p')).not.toHaveAttribute('role', 'status');
 
         // Footer
-        await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         await expect(canvas.getByText('Saved')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -625,7 +625,7 @@ export const TestHandlers = {
         await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
 
         // Save and exit
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expect(args.onSaveAndExit).toHaveBeenCalledTimes(1);
 
         // Back

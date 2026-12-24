@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Button, FooterActions, LinkButton, Sidebar, Skeleton, Frame } from '@/components';
+import { Button, FooterActions, Sidebar, Skeleton, Frame } from '@/components';
 import { StepStage } from '@/lib/navigationMotion';
 import { BrowserWindow } from './docs-page-parts.jsx';
 import { ScreenStage } from './fit-stage.jsx';
@@ -125,7 +125,7 @@ export const MultiStepTask = ({
                         <FooterActions
                             data-probe="bar-column"
                             style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
-                            leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" onClick={(event) => { event.preventDefault(); onSaveAndExit?.(); }} />}
+                            leadingAction={<Button text="Save and exit" appearance="link" spacing="default" onClick={() => onSaveAndExit?.()} />}
                         >
                             <Button text="Back" spacing="default" disabled={at === 0} onClick={() => go(at - 1)} />
                             <Button text={last ? 'Finish' : 'Next'} appearance="primary" spacing="default" onClick={() => go(Math.min(at + 1, labels.length - 1))} />

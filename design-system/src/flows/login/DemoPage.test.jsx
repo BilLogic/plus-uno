@@ -91,7 +91,7 @@ describe('Flows › Login › Try a demo', () => {
             expect(onContinue).toHaveBeenCalledWith('supervisor');
         });
 
-        it('reports the role once when Continue is pressed multiple times', async () => {
+        it('calls onContinue again if the demo does not open and Continue is pressed again', async () => {
             const user = userEvent.setup();
             const onContinue = vi.fn();
             render(<DemoPage onContinue={onContinue} />);
@@ -101,8 +101,8 @@ describe('Flows › Login › Try a demo', () => {
             await user.click(continueBtn);
             await user.click(continueBtn);
 
-            expect(onContinue).toHaveBeenCalledTimes(1);
-            expect(onContinue).toHaveBeenCalledWith('tutor');
+            expect(onContinue).toHaveBeenCalledTimes(2);
+            expect(onContinue).toHaveBeenLastCalledWith('tutor');
         });
 
         it('calls onBack when Back button is pressed', async () => {

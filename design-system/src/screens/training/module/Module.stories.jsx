@@ -117,7 +117,7 @@ export const BeforeYouStart = {
         await expect(rows.getByRole('button', { name: /Reflect/ })).toHaveAttribute('aria-disabled', 'true');
 
         // Footer: Save and exit and Start module, no Back
-        await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Start module' })).toBeEnabled();
         await expect(canvas.queryByRole('button', { name: 'Back' })).toBeNull();
     },
@@ -338,7 +338,7 @@ export const TestHandlers = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Helping Students' });
 
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expect(args.onSaveAndExit).toHaveBeenCalledTimes(1);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
@@ -630,7 +630,7 @@ export const TestSaveFailsThenSucceeds = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Helping Students' });
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expect(await canvas.findByText("Couldn't save your progress.")).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 1, name: 'Helping Students' })).toBeInTheDocument();
     },

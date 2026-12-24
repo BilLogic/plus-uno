@@ -211,7 +211,7 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
     
 
     // 4. Leave by a way out (Save and exit, Climb out)
-    await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
 
     await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
     await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
@@ -262,7 +262,7 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
     await waitFor(() => expect(lessonH1).toHaveFocus(), { timeout: 4000 });
 
     // 8. Climb back (Climb out)
-    await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
 
     await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
     await waitFor(() => expect(lessonsDrillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
