@@ -121,7 +121,7 @@ Use `Range` when an approximate value between a minimum and maximum is enough, s
 
 ## Parts
 
-1. **Label.** 14/20 text directly above the slider, aligned left. It names the slider.
+1. **Label.** 12/16 text directly above the slider, aligned left. It names the slider.
 2. **Track.** A 4 line showing the span. It fills with the selected bold fill from the start to the handle.
 3. **Handle.** A 20 circle that the person moves along the track to change the value.
 
@@ -136,7 +136,7 @@ Use `Range` when an approximate value between a minimum and maximum is enough, s
 <tr><td>Hovered</td><td>The handle takes <code>--ds-background-selected-bold-hovered</code>.</td></tr>
 <tr><td>Pressed</td><td>While the handle is dragged it reads the same as hovered.</td></tr>
 <tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the handle, for keyboard focus only.</td></tr>
-<tr><td>Disabled</td><td>Track and fill take <code>--ds-background-disabled</code>; the handle takes <code>--ds-icon-disabled</code> with no shadow. Out of the tab order.</td></tr>
+<tr><td>Disabled</td><td>Track and fill take <code>--ds-background-disabled</code>; the handle takes <code>--ds-icon-disabled</code> with no shadow, and the label <code>--ds-text-disabled</code>. Out of the tab order.</td></tr>
 <tr><td>Invalid, read-only</td><td>Not drawn. A range always holds a value, so there is nothing to mark invalid.</td></tr>
 </tbody>
 </DocsTable>
@@ -152,7 +152,7 @@ Use `Range` when an approximate value between a minimum and maximum is enough, s
 <tr><td>Handle</td><td><code>--range-dot-size-default</code> (20), <code>--ds-background-selected-bold</code>, <code>--ds-shadow-raised</code>.</td></tr>
 <tr><td>Corner</td><td><code>--radius-full</code> on track, fill and handle.</td></tr>
 <tr><td>Hit area</td><td><code>--control-md</code> (32), the whole row.</td></tr>
-<tr><td>Label</td><td><code>--ds-text</code>, body default; gap <code>--stack-sm</code>.</td></tr>
+<tr><td>Label</td><td><code>--body-sm</code> in <code>--ds-text</code>; gap <code>--stack-sm</code>.</td></tr>
 </tbody>
 </DocsTable>
 

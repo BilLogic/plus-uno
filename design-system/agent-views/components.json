@@ -6407,16 +6407,12 @@
         "Overflow"
       ],
       "tokens": [
-        "--body-default",
-        "--body-default-tracking",
         "--body-sm",
         "--body-sm-tracking",
-        "--ds-text",
         "--ds-text-subtle",
         "--stack-md",
         "--stack-sm",
-        "--stack-xl",
-        "--type-weight-medium"
+        "--stack-xl"
       ],
       "behavior": {
         "parts": [
@@ -7974,6 +7970,7 @@
         "--body-sm-tracking",
         "--ds-text",
         "--ds-text-danger",
+        "--ds-text-disabled",
         "--stack-md"
       ],
       "behavior": {
@@ -8539,18 +8536,13 @@
         "--ds-border-disabled",
         "--ds-border-focused",
         "--ds-border-success",
-        "--ds-icon-danger",
-        "--ds-icon-success",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-text",
         "--ds-text-brand",
-        "--ds-text-danger",
         "--ds-text-disabled",
         "--ds-text-subtle",
-        "--ds-text-success",
         "--focus-ring-width",
-        "--icon-sm",
         "--inline-md",
         "--stack-md",
         "--stack-sm",
@@ -8563,8 +8555,7 @@
           "react/label"
         ],
         "uses": [
-          "Button",
-          "Icon"
+          "Button"
         ],
         "agent": [
           {
@@ -15619,7 +15610,6 @@
       "tokens": [
         "--body-default",
         "--body-default-tracking",
-        "--ds-text",
         "--inline-lg",
         "--radio-control-size",
         "--radio-group-inline-gap",
@@ -15787,8 +15777,6 @@
         "DisabledState"
       ],
       "tokens": [
-        "--body-default",
-        "--body-default-tracking",
         "--control-md",
         "--ds-background-disabled",
         "--ds-background-neutral",
@@ -15796,8 +15784,6 @@
         "--ds-background-selected-bold-hovered",
         "--ds-icon-disabled",
         "--ds-shadow-raised",
-        "--ds-text",
-        "--ds-text-disabled",
         "--radius-full",
         "--range-dot-size-default",
         "--range-track-height-4",
@@ -15992,6 +15978,8 @@
       "tokens": [
         "--body-default",
         "--body-default-tracking",
+        "--body-sm",
+        "--body-sm-tracking",
         "--control-md",
         "--ds-background-disabled",
         "--ds-background-neutral",
@@ -16006,14 +15994,14 @@
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-text",
+        "--ds-text-disabled",
         "--icon-lg",
         "--icon-md",
         "--plus-rating-stagger",
         "--radius-full",
         "--rating-gap",
         "--stack-md",
-        "--stack-sm",
-        "--type-weight-regular"
+        "--stack-sm"
       ],
       "behavior": {
         "parts": [
@@ -16247,6 +16235,7 @@
       "behavior": {
         "parts": [
           "core",
+          "react/field",
           "react/label",
           "react/menu",
           "react/primitive",
@@ -18295,16 +18284,12 @@
         "Overflow"
       ],
       "tokens": [
-        "--body-sm",
-        "--body-sm-tracking",
         "--border-width-default",
         "--ds-border",
         "--ds-motion-appearance-fast",
         "--ds-motion-appearance-fast-duration",
         "--ds-text",
-        "--ds-text-danger",
         "--ds-text-disabled",
-        "--icon-sm",
         "--inline-lg",
         "--inline-md",
         "--listbox-max-width",
@@ -18315,10 +18300,11 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
-        "uses": [
-          "Icon"
+        "parts": [
+          "react/field",
+          "react/label"
         ],
+        "uses": [],
         "agent": [],
         "states": [
           "disabled",
