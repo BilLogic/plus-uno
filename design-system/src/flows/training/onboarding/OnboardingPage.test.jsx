@@ -2,6 +2,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import OnboardingFlow from './OnboardingFlow.jsx';
 import OnboardingPage from './OnboardingPage.jsx';
 import { formatMinutes, LESSONS, MODULES, moduleRowsOf, modulesPageOf, progressOf } from './fixtures.js';
 
@@ -240,5 +241,18 @@ describe('Training › OnboardingPage', () => {
             expect(screen.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
             expect(screen.queryByText('Welcome to PLUS')).toBeNull();
         });
+    });
+});
+
+describe('Training › OnboardingFlow', () => {
+    it('reports the lesson that Start names, from the card and from its row', () => {
+        const onStartLesson = vi.fn();
+        render(<OnboardingFlow initialModulesDone={10} onStartLesson={onStartLesson} />);
+        const card = screen.getByRole('heading', { level: 2, name: /Lesson 3 of 5/ }).closest('.plus-container-card');
+        fireEvent.click(within(card).getByRole('button', { name: 'Start' }));
+        expect(onStartLesson).toHaveBeenLastCalledWith('using-motivational-strategies');
+        const table = screen.getByRole('table', { name: 'Lessons' });
+        fireEvent.click(within(rowOf(table, 'Generating Trust')).getByRole('button', { name: 'Start' }));
+        expect(onStartLesson).toHaveBeenLastCalledWith('generating-trust');
     });
 });
