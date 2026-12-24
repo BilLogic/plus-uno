@@ -50,7 +50,7 @@ const Switch = ({
     ].filter(Boolean).join(' ');
 
     return (
-        <div className={wrapperClasses} style={style}>
+        <div data-slot="switch-row" className={wrapperClasses} style={style}>
             <SdkSwitch
                 id={fieldId}
                 name={name}

@@ -3,7 +3,9 @@ import { expect, within, waitFor, userEvent } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
-import { Avatar, Button, IconButton, Image, LinkButton, Skeleton, StatusTag, Tile } from '@/components';
+import { Avatar, Button, ButtonItem, Calendar, Checkbox, DatePicker, DropdownMenu, IconButton, Image, LinkButton, Modal, Popup, Range, SearchField, Select, Skeleton, StatusTag, Switch, TagInput, TextField, Tile } from '@/components';
+import { centerOf, dragTo, inTestRunner, pressAt, pressKey, tapAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import Card from './';
 import { CardJobs } from './CardCases.jsx';
 import { ScrollStage } from '@/storybook-docs/lib/fit-stage.jsx';
@@ -11,7 +13,6 @@ import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-examp
 import sessionSummaryLight from '@/assets/images/kit/session-summary-light.svg';
 import sessionSummaryDark from '@/assets/images/kit/session-summary-dark.svg';
 import { LONG_TUTOR, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
-import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { expectOnFirstLine, expectOnTextEdge } from '../../_internal/linePlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
@@ -792,6 +793,171 @@ export const TestActionsDropOnAPhone = {
     },
 };
 
+/** A card with a larger press area, holding one of everything that takes a press of its own. */
+const CardWithControls = () => {
+    const [log, setLog] = React.useState([]);
+    const [asking, setAsking] = React.useState(false);
+    const [done, setDone] = React.useState(false);
+    const did = (what) => () => setLog((all) => [...all, what]);
+    return (
+        <>
+            <Card
+                title="Session with Ana"
+                description="Lincoln Middle · Thu 4:00 PM"
+                minWidth="var(--card-min-width-sm)"
+                onClick={did('card')}
+                actions={(
+                    <DropdownMenu trigger={<IconButton icon="ellipsis-vertical" appearance="default" spacing="compact" label="More actions" />}>
+                        <ButtonItem onClick={did('row')}>Remove</ButtonItem>
+                    </DropdownMenu>
+                )}
+                footer={(
+                    <>
+                        <LinkButton text="View session" href="#view-session" appearance="link" spacing="compact" onClick={(event) => { event.preventDefault(); did('link')(); }} />
+                        <Popup trigger={<Button text="Details" spacing="compact" />} title="Session 12"><Button text="Copy" onClick={did('in the popup')} /></Popup>
+                        <Button text="Reschedule" spacing="compact" onClick={() => setAsking(true)} />
+                    </>
+                )}
+            >
+                <Checkbox label="Prepared" checked={done} onCheckedChange={(next) => { setDone(next); did('checkbox')(); }} />
+                <Modal open={asking} onOpenChange={setAsking} width="4-col" title="Reschedule?" primaryButton={{ text: 'Move', onClick: () => { did('in the Modal')(); setAsking(false); } }}>Ana will be told.</Modal>
+            </Card>
+            <output>{log.join(', ')}</output>
+        </>
+    );
+};
+
+const pressesInside = (press) => ({
+    render: () => <CardWithControls />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const doc = canvasElement.ownerDocument;
+        const page = within(doc.body);
+        const log = canvasElement.querySelector('output');
+        let expected = [];
+        /** Presses the control once it has stopped moving, then reads what ran since the last one. */
+        const run = async (role, name, ...ran) => {
+            const control = await page.findByRole(role, { name });
+            await waitFor(() => expect(doc.getAnimations().filter((a) => a.effect.target?.contains(control))).toHaveLength(0));
+            await press(control);
+            expected = [...expected, ...ran];
+            await waitFor(() => expect(log.textContent, `after ${name}`).toBe(expected.join(', ')));
+        };
+        await run('button', 'More actions');
+        await run('menuitem', 'Remove', 'row');
+        await run('link', 'View session', 'link');
+        await run('checkbox', 'Prepared', 'checkbox');
+        await run('button', 'Details');
+        await run('button', 'Copy', 'in the popup');
+        await pressKey('Escape');
+        await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+        await run('button', 'Reschedule');
+        await run('button', 'Move', 'in the Modal');
+        await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+        await expect(log.textContent, 'the card never ran').not.toContain('card');
+        if (press === byKey) return;
+        await press(page.getByText('Lincoln Middle · Thu 4:00 PM'));
+        await waitFor(() => expect(log.textContent, 'a press on the card itself still runs it').toBe([...expected, 'card'].join(', ')));
+    },
+});
+const byMouse = (el) => pressAt(...centerOf(el));
+const byTouch = (el) => tapAt(...centerOf(el));
+const byKey = async (el) => {
+    // Two keys this close are one double press, which does nothing on another control.
+    await newPress();
+    el.focus();
+    await pressKey(el.getAttribute('role') === 'checkbox' || el.type === 'checkbox' ? 'Space' : 'Enter');
+};
+
+/** A press on a control in the card, or in a menu, Popup or Modal opened from it, runs that control alone. */
+export const PressInsideByMouse = pressesInside(byMouse);
+export const PressInsideByTouch = pressesInside(byTouch);
+export const PressInsideByKeyboard = pressesInside(byKey);
+
+const SITES = [{ value: 'south', label: 'South High' }, { value: 'north', label: 'North High' }];
+/** The parts of a control that are not the control's own element, and a control that is off. */
+const CardWithParts = () => {
+    const [log, setLog] = React.useState([]);
+    const [asking, setAsking] = React.useState(false);
+    const did = (what) => () => setLog((all) => [...all, what]);
+    return (
+        <>
+            <div style={{ position: 'relative' }}>
+                <Card title="Session with Ana" description="Lincoln Middle · Thu 4:00 PM" onClick={did('card')}>
+                    <div style={{ display: 'grid', gap: 'var(--stack-md)' }}>
+                        <Avatar name="Ana Ruiz" size={32} />
+                        <Range label="Confidence" defaultValue={20} />
+                        <Switch label="Prepared" />
+                        <TextField label="Topic" />
+                        <SearchField label="Student" />
+                        <Select label="Site" options={SITES} />
+                        <TagInput label="Skills" options={SITES} />
+                        <DatePicker aria-label="Session date" placeholder="MM/DD/YYYY" />
+                        <Calendar />
+                        <Button text="Join" disabled />
+                        <Button text="Reschedule" onClick={() => setAsking(true)} />
+                    </div>
+                    <Modal inline open={asking} onOpenChange={setAsking} width="4-col" title="Reschedule?">Ana will be told.</Modal>
+                </Card>
+            </div>
+            <output>{log.join(', ')}</output>
+        </>
+    );
+};
+
+/** A point near the end edge of an element: a field's padding, past its text. */
+const endOf = (el) => {
+    const { right, top, height } = el.getBoundingClientRect();
+    return [right - 3, top + height / 2];
+};
+
+const pressesOnParts = (pressPoint) => ({
+    render: () => <CardWithParts />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const canvas = within(canvasElement);
+        const log = canvasElement.querySelector('output');
+        const part = (selector, at = 0) => canvasElement.querySelectorAll(selector)[at];
+        const boxes = [...canvasElement.querySelectorAll('.plus-field')];
+        const quiet = async (name, point) => {
+            await pressPoint(...point);
+            // Whatever it opened goes before the next press.
+            await pressKey('Escape');
+            await new Promise((resolve) => { setTimeout(resolve, 50); });
+            await expect(log.textContent, name).toBe('');
+        };
+        await quiet('the track of a Range', endOf(part('.plus-form-range-control')));
+        await quiet('beside a Switch and its label', endOf(part('.plus-switch-wrapper')));
+        await expect(boxes.length, 'a text, search, select, tag and date field').toBe(5);
+        for (const box of boxes) await quiet(`the box of ${box.querySelector('input').getAttribute('aria-label') ?? box.closest('[data-slot="field"]')?.textContent}`, endOf(box));
+        await quiet('a day in a Calendar', centerOf(canvas.getAllByRole('gridcell').find((cell) => cell.textContent.trim() === '15')));
+        await quiet('a disabled Button', centerOf(canvas.getByRole('button', { name: 'Join' })));
+
+        if (pressPoint === pressAt) {
+            await dragTo(...centerOf(boxes[0]), ...centerOf(canvas.getByText('Lincoln Middle · Thu 4:00 PM')));
+            await expect(log.textContent, 'a selection dragged out of a field').toBe('');
+        }
+
+        canvas.getByRole('button', { name: 'Reschedule' }).focus();
+        await pressKey('Enter');
+        const words = await canvas.findByText('Ana will be told.');
+        await waitFor(() => expect(words).toBeVisible());
+        await pressPoint(...centerOf(words));
+        await expect(log.textContent, 'the words of a Modal in place').toBe('');
+        // Beside the dialog, where the Blanket shows.
+        const { left } = words.closest('[role="dialog"]').getBoundingClientRect();
+        await pressPoint((words.closest('.plus-modal-blanket').getBoundingClientRect().left + left) / 2, centerOf(words)[1]);
+        await waitFor(() => expect(canvas.queryByText('Ana will be told.'), 'a press on its Blanket closes it').toBeNull());
+        await expect(log.textContent, 'the Blanket of a Modal in place').toBe('');
+
+        await pressPoint(...centerOf(part('.plus-avatar')));
+        await waitFor(() => expect(log.textContent, 'an Avatar only displays, so the card runs').toBe('card'));
+    },
+});
+
+/** A press on any part of a component that holds a control, or on a control that is off, never runs the card. One on something that only displays does. */
+export const PressOnPartsByMouse = pressesOnParts(pressAt);
+export const PressOnPartsByTouch = pressesOnParts(tapAt);
 const headerActionKinds = {
     tag: [<StatusTag key="tag">Done</StatusTag>, 20],
     compact: [<IconButton key="compact" appearance="default" spacing="compact" icon="ellipsis" label="More actions" />, 24],
