@@ -87,13 +87,23 @@ export const lookAlike = (page) => async (a, b) => {
 
 const shoot = (page) => page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
 
+/** A flow page shows its screens in frames, each loading only once it is scrolled near. Brings in every one. */
+async function loadFrames(page) {
+  const frames = await page.$$('[data-scaled-screen-frame]');
+  for (const frame of frames) {
+    await frame.scrollIntoViewIfNeeded();
+    // Its spinner goes when the frame has loaded, which leaves the frame alone in the box.
+    await page
+      .waitForFunction((box) => box.childElementCount === 1 && box.firstElementChild.matches('iframe'), frame, { timeout: 15_000 })
+      .catch(() => {});
+  }
+  for (const inner of page.frames().slice(1)) await inner.evaluate(settle).catch(() => {});
+  if (frames.length) await page.evaluate(() => window.scrollTo(0, 0));
+}
+
 /** The story's picture once two in a row are identical, or its last one, marked as moving. */
 async function picture(page) {
-  // A page can show another story in a frame, which starts loading once the page is up.
-  for (const frame of page.frames().slice(1)) {
-    await frame.waitForFunction(() => document.querySelector('#storybook-root')?.childElementCount !== 0, null, { timeout: 15_000 }).catch(() => {});
-    await frame.evaluate(settle).catch(() => {});
-  }
+  await loadFrames(page);
   let last = await shoot(page);
   for (let tries = 0; tries < 6; tries += 1) {
     await page.waitForTimeout(150);

@@ -21,6 +21,9 @@
         "Components/Containers/Modal|Student (plus-progress-tracker__item)": {
           "count": 1
         },
+        "Components/Containers/One press in a task|Session … (plus-progress-tracker__item)": {
+          "count": 1
+        },
         "Components/Containers/One press|1 (plus-btn)": {
           "count": 1
         },
@@ -40,9 +43,6 @@
           "count": 1
         },
         "Components/Containers/Page/Checklist|Upload … (plus-btn)": {
-          "count": 1
-        },
-        "Components/Forms and inputs/Blocked submit|Back (plus-btn)": {
           "count": 1
         },
         "Components/Forms and inputs/Blocked submit|Session … (plus-progress-tracker__item)": {
