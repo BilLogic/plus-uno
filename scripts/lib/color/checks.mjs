@@ -65,6 +65,10 @@ export const STATE_GROUNDS = [
   ['color.border.focused', ['elevation.surface.sunken'], 3, 4.5],
   ['color.border.input', ['elevation.surface', 'color.background.neutral.subtle.hovered'], 3, 4.5],
   ['color.border.input', ['elevation.surface.overlay'], 3, 4.5],
+  ['color.border.focused', ['elevation.surface.overlay'], 3, 4.5],
+  ['color.border.danger', ['elevation.surface.overlay'], 3, 4.5],
+  ['color.text.subtle', ['elevation.surface.overlay'], 4.5, 7],
+  ['color.text.danger', ['elevation.surface.overlay'], 4.5, 7],
 ];
 
 const ACCENT_FAMILIES = ['blue', 'teal', 'green', 'lime', 'yellow', 'orange', 'red', 'magenta', 'purple', 'gray', 'brown'];
@@ -153,23 +157,15 @@ export function colorChecks({ rows, palette }) {
     }
   }
 
-  // Body text holds on every material over the worst page behind it: pure white and pure black bound any busy table
-  // under a translucent surface. Increased contrast is solid, so its bar is the stricter 7:1.
+  // Body text holds on control material over the worst page behind it: pure white and pure black bound any busy table
+  // under a translucent surface. The overlay material carries only the subtle tags' text, checked with colored material below. Increased contrast is solid, so its bar is the stricter 7:1.
   const materialGrounds = [];
-  // The overlay carries running text, so all three text roles hold; the control is a button or toolbar label, so body text holds.
-  for (const [g, texts] of [
-    ['elevation.surface.material.overlay', ['color.text', 'color.text.subtle', 'color.text.subtlest']],
-    ['elevation.surface.material.control', ['color.text']],
-  ]) {
-    for (const fg of texts) {
-      for (const m of MODES) {
-        for (const behind of ['#ffffff', '#000000']) {
-          const ground = composite(S[g][m], behind);
-          const v = contrast(composite(S[fg][m], ground), ground);
-          const b = m.endsWith('_ic') ? 7 : 4.5;
-          if (v < b) materialGrounds.push(`${fg} on ${g.split('.').at(-1)} over ${behind}, ${m}: ${fmt(v)}:1 < ${b}:1`);
-        }
-      }
+  for (const m of MODES) {
+    for (const behind of ['#ffffff', '#000000']) {
+      const ground = composite(S['elevation.surface.material.control'][m], behind);
+      const v = contrast(composite(S['color.text'][m], ground), ground);
+      const b = m.endsWith('_ic') ? 7 : 4.5;
+      if (v < b) materialGrounds.push(`color.text on control over ${behind}, ${m}: ${fmt(v)}:1 < ${b}:1`);
     }
   }
 

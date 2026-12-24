@@ -6109,7 +6109,7 @@
     flex-shrink: 0;
     box-sizing: border-box;
     --plus-overlay-span: 6;
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     outline: var(--border-width-default) solid var(--ds-border-material);
     outline-offset: calc(-1 * var(--border-width-default));
     color: var(--ds-text);
@@ -6142,7 +6142,6 @@
     height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
   }
   .plus-dialog.plus-dialog-body-only {
-    background-color: transparent;
     box-shadow: none;
     border-radius: 0;
     padding: 0;
@@ -11989,7 +11988,7 @@
     bottom: 0;
     left: 0;
     z-index: var(--layer-frame-sidebar);
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     outline: var(--border-width-default) solid var(--ds-border-material);
     outline-offset: calc(-1 * var(--border-width-default));
     box-shadow: var(--ds-shadow-overlay);
@@ -12215,7 +12214,7 @@
     right: 0;
     bottom: 0;
     z-index: var(--layer-frame-panel-peek);
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     border-inline-start-color: var(--ds-border-material);
     box-shadow: var(--ds-shadow-overlay);
   }
@@ -12542,7 +12541,7 @@
     display: flex;
     flex-direction: column;
     max-width: 100%;
-    background-color: var(--ds-surface);
+    background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
     animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
