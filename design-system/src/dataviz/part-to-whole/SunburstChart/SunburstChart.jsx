@@ -104,7 +104,7 @@ const SunburstChart = ({
             levels: [{
                 level: 1,
                 levelSize: { unit: 'percentage', value: 33 },
-                dataLabels: { enabled: false },
+                dataLabels: { enabled: true },
             }, {
                 level: 2,
                 levelSize: { unit: 'percentage', value: 33 },

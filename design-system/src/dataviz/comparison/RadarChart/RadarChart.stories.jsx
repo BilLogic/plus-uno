@@ -89,7 +89,7 @@ export const Overview = {
 export const Phone = {
     render: () => (
         <div style={{ width: 375 }}>
-            <RadarChart {...sessionMinutesData} />
+            <RadarChart {...competencyData} />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -107,11 +107,13 @@ export const Phone = {
         expect(legendBox.top).toBeGreaterThanOrEqual(plotBox.bottom);
 
         // Every axis name is fully inside the chart
-        for (const name of sessionMinutesData.categories) {
+        const normalize = (str) => str?.replace(/-\u200B/g, '-').replace(/\u200B/g, ' ').trim();
+        for (const name of competencyData.categories) {
             const labelEl = [...container.querySelectorAll('.highcharts-xaxis-labels text')].find(
-                (el) => el.textContent?.trim() === name,
+                (el) => normalize(el.textContent) === name,
             );
             expect(labelEl, `axis label for ${name} should exist`).toBeDefined();
+            expect(normalize(labelEl.textContent)).toBe(name);
             const box = labelEl.getBoundingClientRect();
             expect(box.left, `${name} left inside chart`).toBeGreaterThanOrEqual(chartBox.left);
             expect(box.right, `${name} right inside chart`).toBeLessThanOrEqual(chartBox.right);

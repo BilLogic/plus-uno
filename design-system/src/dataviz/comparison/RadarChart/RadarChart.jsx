@@ -220,6 +220,13 @@ const RadarChart = ({
                     },
                     pane: {
                         size: '62%'
+                    },
+                    xAxis: {
+                        labels: {
+                            style: {
+                                width: '100px'
+                            }
+                        }
                     }
                 }
             }]

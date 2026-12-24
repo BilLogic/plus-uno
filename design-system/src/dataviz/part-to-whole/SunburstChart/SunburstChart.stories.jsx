@@ -73,6 +73,30 @@ export const Overview = {
         expect(series.options.borderWidth).toBe(2);
         const root = series.points.find((p) => p.id === '0');
         expect(root.color).toBe('transparent');
+        const rootLabel = root.dataLabel?.element?.querySelector('text') || root.dataLabel?.element;
+        expect(rootLabel).toBeDefined();
+        expect(rootLabel.textContent?.trim()).toBe('Sessions');
+
+        const { resolveColor } = await import('@/dataviz/colorMode');
+
+        // Light mode check
+        document.documentElement.removeAttribute('data-color-mode');
+        const lightText = resolveColor('--ds-text', canvasElement);
+        const lightFill = getComputedStyle(rootLabel).fill;
+        expect(lightFill).toBe(lightText);
+
+        // Dark mode check
+        try {
+            document.documentElement.setAttribute('data-color-mode', 'dark');
+            await waitFor(() => {
+                const darkText = resolveColor('--ds-text', canvasElement);
+                const darkFill = getComputedStyle(rootLabel).fill;
+                expect(darkFill).toBe(darkText);
+            });
+        } finally {
+            document.documentElement.removeAttribute('data-color-mode');
+        }
+
         const cmu = series.points.find((p) => p.id === '1');
         const pitt = series.points.find((p) => p.id === '2');
         const duquesne = series.points.find((p) => p.id === '3');
