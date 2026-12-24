@@ -15029,6 +15029,11 @@
     flex-wrap: nowrap;
     flex-shrink: 0;
   }
+  @media (max-width: 767.98px) {
+    .plus-radio-group-scale .plus-radio-group-options {
+      gap: var(--inline-lg);
+    }
+  }
   .plus-radio-group-scale-end {
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);

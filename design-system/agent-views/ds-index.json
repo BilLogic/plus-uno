@@ -32130,7 +32130,7 @@
 					"| Soft row | `--ds-background-neutral` fill at rest; selected `--ds-background-selected` fill, `--border-width-default` `--ds-border-selected` edge, and `--icon-md` trailing check in `--ds-icon-selected`. |\n",
 					"| Choice tile width | `--choice-tile-width` (224px), inline and wrapping. |\n",
 					"| Radio size | `--radio-control-size`. |\n",
-					"| Scale ends | `--ds-text`, body default; gap `--inline-md`, so each word sits by its end answer. The answers stay on one row and the end words wrap. |\n",
+					"| Scale ends | `--ds-text`, body default; gap `--inline-md`, so each word sits by its end answer. The answers stay on one row and the end words wrap; under 768 the answers sit `--inline-lg` apart. |\n",
 					"| Reveal indent | The radio width plus `--stack-md`. |\n",
 					"\n",
 					"## Content guidelines\n",

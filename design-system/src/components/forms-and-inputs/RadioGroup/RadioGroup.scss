@@ -27,6 +27,11 @@
 .plus-radio-group-scale .plus-radio-group-options {
     flex-wrap: nowrap;
     flex-shrink: 0;
+
+    // On a phone the answers draw in a step, so five fit with both end words whole.
+    @media (max-width: 767.98px) {
+        gap: var(--inline-lg);
+    }
 }
 
 .plus-radio-group-scale-end {

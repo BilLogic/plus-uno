@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -189,13 +190,20 @@ LinearScale.play = async ({ canvasElement }) => {
         await expect(style.overflowWrap).toBe('break-word');
     }
 
-    // On a 375 phone, less the page's padding, the five answers stay on one row and nothing is cut off.
-    const frame = group.closest('fieldset').parentElement;
-    frame.style.width = '343px';
-    await expect(scale.scrollWidth, 'both end words are inside').toBeLessThanOrEqual(scale.clientWidth);
-    await expect(scale.getBoundingClientRect().right).toBeLessThanOrEqual(frame.getBoundingClientRect().right + 0.5);
-    const tops = within(group).getAllByRole('radio').map((radio) => Math.round(radio.getBoundingClientRect().top));
-    await expect(new Set(tops).size).toBe(1);
+    // On a 375 phone, less the page's padding: one row, nothing cut off and no word split.
+    if (navigator.userAgent.includes('jsdom')) return;
+    await withTestViewport(375, 812, async () => {
+        const frame = group.closest('fieldset').parentElement;
+        frame.style.width = '343px';
+        await waitFor(() => expect(px(getComputedStyle(options).columnGap)).toBe(tokenLength(canvasElement, '--inline-lg')));
+        const tops = within(group).getAllByRole('radio').map((radio) => Math.round(radio.getBoundingClientRect().top));
+        await expect(new Set(tops).size).toBe(1);
+        await expect(scale.scrollWidth, 'both end words are inside').toBeLessThanOrEqual(scale.clientWidth);
+        for (const end of scale.querySelectorAll('.plus-radio-group-scale-end')) {
+            const lines = end.getBoundingClientRect().height / px(getComputedStyle(end).lineHeight);
+            await expect(Math.round(lines), `${end.textContent} takes two lines at most`).toBeLessThanOrEqual(2);
+        }
+    });
 };
 
 const described = [
