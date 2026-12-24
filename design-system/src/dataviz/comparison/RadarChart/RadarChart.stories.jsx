@@ -88,7 +88,7 @@ export const Overview = {
 
 export const Phone = {
     render: () => (
-        <div style={{ width: 375 }}>
+        <div style={{ width: 343 }}>
             <RadarChart {...competencyData} />
         </div>
     ),
@@ -98,7 +98,7 @@ export const Phone = {
         });
         const container = canvasElement.querySelector('.highcharts-container');
         const chartBox = container.getBoundingClientRect();
-        expect(chartBox.width).toBe(375);
+        expect(chartBox.width).toBe(343);
 
         const plotBox = container.querySelector('.highcharts-plot-background').getBoundingClientRect();
         const legendBox = container.querySelector('.highcharts-legend').getBoundingClientRect();

@@ -126,7 +126,7 @@ describe('data-viz foundations', () => {
         expect(rule.condition.maxWidth).toBe(500);
         expect(rule.chartOptions.legend.verticalAlign).toBe('bottom');
         expect(rule.chartOptions.legend.layout).toBe('horizontal');
-        expect(rule.chartOptions.pane.size).toBe('62%');
+        expect(rule.chartOptions.pane.size).toBe('55%');
 
         capturedPlusChartOptions.length = 0;
         render(

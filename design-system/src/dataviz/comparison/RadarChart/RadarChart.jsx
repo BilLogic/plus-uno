@@ -219,7 +219,7 @@ const RadarChart = ({
                         layout: 'horizontal'
                     },
                     pane: {
-                        size: '62%'
+                        size: '55%'
                     },
                     xAxis: {
                         labels: {
