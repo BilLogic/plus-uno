@@ -92,7 +92,7 @@ const neighborOf = (rows, row) => {
  *
  * - `take(row, { from })`: a fill-in goes straight through. It leaves Open to
  *   you, lands in Mine and reads "You took this" in All sessions, and its own
- *   Flag, with Undo, goes on top of the stack and stays until it is dismissed. One another
+ *   Flag, with Undo, goes on top of the stack, where it stays until dismissed or passed by a newer one. One another
  *   tutor took first leaves Open to you and All sessions, with a warning Flag.
  *   Returns the Flag's id and the row now in the taken one's place.
  * - `undo(flagId)`: gives that Flag's fill-in back and takes its Flag away. A

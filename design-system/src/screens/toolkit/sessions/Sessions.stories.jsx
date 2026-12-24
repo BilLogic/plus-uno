@@ -21,7 +21,7 @@ import { actionsIn } from '@/flows/shared/describedControls.jsx';
  * the tutor. Which row is today is read from `now`, which the stories fix at
  * Thu, Nov 19, 1:52 PM. Take session goes straight through: the fill-in
  * leaves Open to you for Mine, tagged Fill-in, and its own Flag offers Undo
- * and stays until it is dismissed (`onUndoTake` hears it); when another tutor took it first, a
+ * and, while it is the newest, stays until it is dismissed (`onUndoTake` hears Undo); when another tutor took it first, a
  * warning Flag says so. Sign up opens one Modal for the weekly slot; its
  * primary Button signs the tutor up (`onSignUp` hears it, with the table),
  * the slot leaves Open to you, its sessions land in Mine tagged New, and a
@@ -237,7 +237,7 @@ const flagOf = async (canvas, title) => (await canvas.findByText(title)).closest
 /**
  * Taken: the tutor pressed Take session on the Lincoln Middle fill-in, Fri,
  * Nov 20, and it went straight through. A Flag says they are on it and offers
- * Undo until it is dismissed; the row has left Open to you (6 now), focus is on the
+ * Undo until it is dismissed or a newer take passes it; the row has left Open to you (6 now), focus is on the
  * next one, and Mine lists it tagged Fill-in.
  */
 export const Taken = {
@@ -250,8 +250,7 @@ export const Taken = {
 
         const flag = await flagOf(canvas, TAKEN);
         await expect(flag).toHaveTextContent('Added to your schedule.');
-        await expect(flag.querySelector('.plus-flag-timer'), 'the countdown bar stays full').not.toBeNull();
-        await expect(flag.querySelector('[data-counting]'), 'Undo does not time out').toBeNull();
+        await expect(flag.querySelector('.plus-flag-timer'), 'Undo does not time out, so nothing counts').toBeNull();
         await expect(within(flag).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
         await waitFor(() => expect(dateCell(canvas, 'Open to you', 'Wed, Nov 25')).toHaveFocus());
 

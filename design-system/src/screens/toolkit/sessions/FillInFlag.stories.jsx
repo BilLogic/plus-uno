@@ -33,7 +33,7 @@ const DEFAULT_PROPS = {
     results: [{ id: 'taken', result: 'taken', session: LINCOLN }],
     // In its place on the page, not over it.
     containerPosition: 'static',
-    // Held in place, as the Part page draws it. A taken Flag stays until it is dismissed on the Sessions page too; a signed-up one leaves on the Flag's own timing unless this is off.
+    // Held in place, as the Part page draws it. The newest taken Flag stays until it is dismissed on the Sessions page too; a signed-up one leaves on the Flag's own timing unless this is off.
     autohide: false,
     onUndo: fn(),
     onAddToCalendar: fn(),
@@ -91,7 +91,7 @@ export const PartPageStory = {
 
 const TEST = ['!dev'];
 
-/** Taken, with Undo and Add to calendar. Its countdown bar stays full, and the Flag stays until it is dismissed. */
+/** Taken, with Undo and Add to calendar. The newest one has no countdown and stays until it is dismissed. */
 export const Taken = {
     name: 'Taken',
     tags: TEST,
@@ -99,8 +99,7 @@ export const Taken = {
     render: (args) => <FillInFlag {...args} />,
     play: async ({ canvasElement }) => {
         const flag = canvasElement.querySelector(FLAG);
-        await expect(flag.querySelector('.plus-flag-timer'), 'the countdown bar').not.toBeNull();
-        await expect(flag.querySelector('[data-counting]'), 'held still, not counting down').toBeNull();
+        await expect(flag.querySelector('.plus-flag-timer'), 'no countdown on the one that stays').toBeNull();
         const actions = [...flag.querySelectorAll('.plus-flag-action')].map((el) => el.textContent.trim());
         await expect(actions).toEqual(['Undo', 'Add to calendar']);
     },

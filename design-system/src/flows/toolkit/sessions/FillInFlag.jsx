@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { FlagGroup, Icon, VisuallyHidden } from '@/components';
@@ -52,7 +52,7 @@ export const calledOffFlag = ({ id, result, supervisor }, { onDismiss, autohide 
 });
 
 /** One result as a Flag in the stack's queue. */
-const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide }) => {
+const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide, stays }) => {
     // A weekly slot's sign-up shares the stack, with its own Flag.
     if (result === 'signedUp') return signedUpFlag({ id, session }, { onViewInSchedule, onAddToCalendar, onDismiss, autohide });
     // So does a call-off.
@@ -86,9 +86,9 @@ const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onView
             { text: 'Undo', onClick: () => onUndo?.(id), 'data-agent-confirm': `Gives back the fill-in at ${where}\nTakes it off your schedule` },
             { text: 'Add to calendar', onClick: () => onAddToCalendar?.(id) },
         ],
-        // Stays until dismissed: Undo does not time out. A timer Flag that stays shows its bar full.
-        timer: true,
-        autohide: false,
+        // The newest one stays until dismissed, with no countdown; an older one counts down and takes its Undo with it.
+        timer: !stays,
+        autohide: stays ? false : autohide,
         onDismiss: dismiss,
     };
 };
@@ -98,8 +98,9 @@ const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onView
  *
  * Each take gets its own Flag, top right on the Sessions page, newest on top:
  * one that says the tutor is on the session, with Undo and Add to
- * calendar, and stays until it is dismissed, or, when another tutor took it first, a warning Flag that sends
- * them back to Open to you. Taking goes straight through, so the Flag is the
+ * calendar, or, when another tutor took it first, a warning Flag that sends them back to Open to you. Only
+ * the newest taken Flag stays until it is dismissed; once another take arrives, the older one leaves on the
+ * Flag's own timing, so a run of takes never covers the table. Taking goes straight through, so the Flag is the
  * only confirmation. The page's one stack also holds the Flag a weekly slot's
  * sign-up leaves (`signedUp`): the tutor is signed up, with View in schedule
  * and Add to calendar, and no countdown; and the Flag a sent call-off leaves
@@ -107,19 +108,29 @@ const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onView
  */
 const FillInFlag = ({
     results = [], onUndo, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide = true, containerPosition = 'absolute',
-}) => (
-    <FlagGroup
-        position="top-end"
-        containerPosition={containerPosition}
-        data-testid={TAKE_FILL_IN_FLAGS}
-        flags={results.map((item) => flagOf(item, { onUndo, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide }))}
-    />
-);
+}) => {
+    // Taken Flags that a newer take has passed. They stay passed when the newer one is closed, so none is held twice.
+    const [passed, setPassed] = useState(() => new Set());
+    const taken = results.filter((item) => item.result === 'taken').map((item) => item.id);
+    const nowPassed = taken.filter((id, index) => index > 0 || passed.has(id));
+    if (nowPassed.length !== passed.size || nowPassed.some((id) => !passed.has(id))) setPassed(new Set(nowPassed));
+    const staying = taken.find((id) => !nowPassed.includes(id));
+    return (
+        <FlagGroup
+            position="top-end"
+            containerPosition={containerPosition}
+            data-testid={TAKE_FILL_IN_FLAGS}
+            flags={results.map((item) => flagOf(item, {
+                onUndo, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide, stays: item.id === staying,
+            }))}
+        />
+    );
+};
 
 FillInFlag.propTypes = {
     /**
      * The results to show, newest first, each its own Flag: `{ id, result, session }`, where `result` is `taken`
-     * (the tutor is on it, with Undo and Add to calendar, until it is dismissed), `takenFirst` (another tutor took it first) or `signedUp`
+     * (the tutor is on it, with Undo and Add to calendar; only the newest stays until dismissed), `takenFirst` (another tutor took it first) or `signedUp`
      * (the tutor signed up for a weekly slot), `calledOff` (a call-off or swap 12 or more hours out, approved) or
      * `calledOffLate` (one under 12 hours out, sent to the supervisor), and `session` the fill-in, slot or session it is
      * about, its `school` and `date` (a slot also its `time` and `sortDate`, its first session). A call-off also names
@@ -144,7 +155,7 @@ FillInFlag.propTypes = {
     onAddToCalendar: PropTypes.func,
     /** A Flag's ×, or a signed-up or call-off Flag leaving on its own: called with the Flag's `id`. */
     onDismiss: PropTypes.func,
-    /** Whether a signed-up or call-off Flag leaves on the Flag's own timing. A taken Flag stays until it is dismissed. Turn it off to hold a Flag in place, as its Part page draws it. */
+    /** Whether a signed-up, call-off or older taken Flag leaves on the Flag's own timing. The newest taken Flag stays. Turn it off to hold a Flag in place, as its Part page draws it. */
     autohide: PropTypes.bool,
     /** Where the stack sits: `absolute` to the page (default), `static` in its place, or `fixed` to the screen. */
     containerPosition: PropTypes.oneOf(['absolute', 'static', 'fixed']),

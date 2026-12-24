@@ -809,13 +809,12 @@ describe('SessionsPageBody', () => {
             expect(onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { from: 'all' });
         });
 
-        it('draws the taken Flag with a countdown bar that does not run, Undo first', async () => {
+        it('draws the newest taken Flag with no countdown bar, Undo first', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
             const flag = flagOf(TAKEN);
-            expect(flag.querySelector('.plus-flag-timer')).not.toBeNull();
-            expect(flag.querySelector('[data-counting]'), 'Undo does not time out').toBeNull();
+            expect(flag.querySelector('.plus-flag-timer'), 'Undo does not time out, so nothing counts').toBeNull();
             expect([...flag.querySelectorAll('.plus-flag-action')].map((el) => el.textContent.trim())[0]).toBe('Undo');
         });
 
@@ -897,7 +896,7 @@ describe('SessionsPageBody', () => {
             }
         });
 
-        it('keeps each taken Flag well after 8 seconds, a second take included', async () => {
+        it('keeps only the newest taken Flag: an older one leaves with its Undo, and stays gone when the newer closes', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const ROOSEVELT = 'You\'re on Roosevelt Middle, Wed Nov 25';
@@ -910,11 +909,14 @@ describe('SessionsPageBody', () => {
                 await user.click(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
                 act(() => search().focus());
                 await user.unhover(document.body);
-                await act(async () => { vi.advanceTimersByTime(20000); });
-                expect(screen.getByText(TAKEN)).toBeInTheDocument();
-                expect(screen.getByText(ROOSEVELT)).toBeInTheDocument();
-                expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+                await act(async () => { vi.advanceTimersByTime(7000); });
+                expect(screen.getByText(TAKEN), 'the older one still has its 8 seconds').toBeInTheDocument();
+                expect(flagOf(TAKEN).querySelector('.plus-flag-timer')).not.toBeNull();
+                expect(flagOf(ROOSEVELT).querySelector('.plus-flag-timer')).toBeNull();
+                await act(async () => { vi.advanceTimersByTime(13000); });
+                expect(screen.queryByText(TAKEN)).toBeNull();
                 expect(within(flagOf(ROOSEVELT)).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+                expect(openHeading()).toHaveTextContent('5');
             } finally {
                 vi.useRealTimers();
             }
