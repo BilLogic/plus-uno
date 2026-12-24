@@ -6,7 +6,7 @@ import { Button, IconButton, ScrollBar, StatusTag, Tooltip } from '@/components'
 import { JOIN_OPENS_MINUTES_BEFORE, SUPERVISOR } from '../fixtures.js';
 import { TipTag } from '@/flows/shared/describedControls.jsx';
 import { callOffShape, callOffTag } from './callOff.js';
-import { useWindowNarrow } from '@/lib/pageWidth';
+import { usePageNarrow, useWindowNarrow } from '@/lib/pageWidth';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { weekLabel } from './slotDates.js';
@@ -255,7 +255,9 @@ const SessionsWeekGrid = ({
     const nowAt = hoursOfNow(now);
     const showNow = nowAt >= range.from && nowAt <= range.to;
     const bodyHeight = `calc(${HOUR} * ${range.to - range.from})`;
-    const isNarrow = useWindowNarrow();
+    // A phone's window, or a Frame under 768 in a wider one.
+    const isPageNarrow = usePageNarrow();
+    const isNarrow = useWindowNarrow() || isPageNarrow;
     const boxRef = useRef(null);
     const todayRef = useRef(null);
     useLayoutEffect(() => {

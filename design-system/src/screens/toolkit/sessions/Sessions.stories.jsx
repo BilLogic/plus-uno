@@ -1961,6 +1961,16 @@ export const TestRetakenFillInIsOn = liveStory({
 export const TestCallOffShowsInTheCalendar = liveStory({
     name: 'Test: a session called off in the list is called off in the Calendar',
     args: CALL_OFF_ARGS,
+    parameters: {
+        redline: {
+            accept: [{
+                rule: 'page-fits',
+                label: 'Take session, Roosevelt Middle, Wed, Nov 25',
+                widths: [375, 320],
+                reason: 'The Calendar scrolls sideways in its own box on a phone. The same Take session is whole on screen in Open to you.',
+            }],
+        },
+    },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await callOffMonday(canvasElement);
