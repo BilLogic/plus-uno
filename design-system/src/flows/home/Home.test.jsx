@@ -96,7 +96,7 @@ describe('Home screen, tutor and lead tutor states', () => {
         expect(screen.getByRole('heading', { level: 2, name: '58 sessions tutored so far' })).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name: 'Clips' })).toBeInTheDocument();
 
-        // Click Try again reloads the card in-memory
+        // Try again asks the story's host, which loads the card
         await user.click(retryBtn);
 
         expect(await within(sessionCard).findByText('Next session')).toBeInTheDocument();

@@ -50,7 +50,7 @@ and markup come from the component's source and docs
 | `ColorPicker` | `.plus-color-picker` |  | `__area` `__check` `__chip` `__control` `__custom` `__field` `__hex` `__hue` `__panel` `__popup` `__preset` `__preset--light` `__presets` `__thumb` `__thumb--hue` `__value` |
 | `CommandMenu` | `.plus-command-menu` |  | `__hints` `__list` `__message` `__panel` `__search` |
 | `Comment` | `.plus-comment` | `--highlighted` | `-actions` `-author` `-avatar` `-content` `-edited` `-header` `-main` `-replies` `-restricted` `-row` `-saving` `-time` |
-| `CompetencyTag` | `.plus-competency-tag` | `--spacious` | `__icon` |
+| `CompetencyTag` | `.plus-competency-tag` | `--spacious` |  |
 | `CountTag` | `.plus-count` | `--bold` `--danger` `--discovery` `--dot` `--info` `--inverse` `--neutral` `--ring` `--subtle` `--success` `--warning` | `__label` `__value` |
 | `DatePicker` | `.plus-date-picker` |  | `__icon` `__input` |
 | `DateTag` | `.plus-date-tag` | `--danger` `--loading` `--menu` `--neutral` `--spacious` `--warning` | `__chevron` `__content` `__label` `__spinner` `__visual` |
@@ -111,7 +111,7 @@ and markup come from the component's source and docs
 | `Section` | `.plus-section-row` | `--views` | `__applied` `__count` `__end` `__filters` `__search` `__search--fill` `__views` |
 | `SectionMessage` | `.plus-section-message` | `.danger` `.info` `.primary` `.secondary` `.success` `.warning` | `-action` `-actions` `-actions-divider` `-content` `-dismiss` `-leading` `-leading-icon` `-strut` `-strut--text` `-strut--title` `-text` `-title` |
 | `SegmentedControl` | `.plus-segmented-control` | `--fit-container` `--spacing-compact` | `__icon` `__indicator` `__item` `__item--icon-only` `__text` |
-| `Select` | `.plus-select-all` | `.is-highlighted` | `-mark` |
+| `Select` | `.plus-select-all` | `.is-highlighted` |  |
 | `Separator` | `.plus-separator` | `--word` |  |
 | `SettingRow` | `.plus-setting-row` | `--disabled` | `__body` `__description` `__end` `__error` `__label` `__label-row` `__status` |
 | `Sidebar` | `.plus-sidebar-tab` | `--disabled` `--focus` `--hover` `--selected` `--with-description` | `-item` `__actions` `__after` `__description` `__icon` `__label` `__text` |

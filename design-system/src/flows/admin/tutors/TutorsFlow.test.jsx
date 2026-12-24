@@ -4,11 +4,13 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import AttendanceStrip from './AttendanceStrip.jsx';
 import TutorsFlow, { createRecordForTutor, FLOW_PATTERNS } from './TutorsFlow.jsx';
 import {
     ALL_TUTORS,
     DRAWN_TUTOR_RECORDS,
     MY_TUTORS,
+    ONBOARDING_TUTORS,
     SUPERVISOR_ACCOUNT,
 } from './fixtures.js';
 import * as stories from './TutorsFlow.stories.jsx';
@@ -45,6 +47,31 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             expect(record.removeImpact).toContain('Amelia Blue leaves');
             expect(record.removeImpact).toContain('Reflections and attendance stay in the record.');
             expect(record.removeImpact).not.toMatch(/\b(He|She|His|Her)\b/);
+        });
+
+        it('says on every record how many were missed, which is excused and unexcused together', () => {
+            const records = [...ALL_TUTORS, ...MY_TUTORS, ...ONBOARDING_TUTORS].map((tutor) => ({
+                listed: tutor.unexcused,
+                record: DRAWN_TUTOR_RECORDS[tutor.id] ?? createRecordForTutor(tutor, SUPERVISOR_ACCOUNT),
+            }));
+            expect(records.length).toBeGreaterThan(150);
+            records.forEach(({ listed, record }) => {
+                const count = (kind) => record.attendance.weeks.filter((week) => week === kind).length;
+                const { unmount } = render(<AttendanceStrip weeks={record.attendance.weeks} />);
+                const said = screen.getByRole('group').getAttribute('aria-label');
+                unmount();
+                const missed = Number(said.match(/(\d+) missed/)?.[1] ?? 0);
+                expect(record.unexcusedThisTerm.count, `${record.name}: the record agrees with the list`).toBe(listed);
+                expect(count('unexcused'), `${record.name}: ${said}, ${listed} unexcused`).toBe(listed);
+                expect(count('excused') + count('unexcused'), `${record.name}: ${said}`).toBe(missed);
+            });
+        });
+
+        it.each(['Diego Alvarez', 'Leo Adair', 'Gwen Dalton', 'Felix Hart'])('says %s missed one session, excused', (name) => {
+            const record = createRecordForTutor(ALL_TUTORS.find((tutor) => tutor.name === name), SUPERVISOR_ACCOUNT);
+            render(<AttendanceStrip weeks={record.attendance.weeks} />);
+            expect(screen.getByRole('group')).toHaveAccessibleName('Attendance, last 10 weeks: 1 missed, excused');
+            expect(record.unexcusedThisTerm.count).toBe(0);
         });
 
         it('never signs up more tutors than a session needs', () => {

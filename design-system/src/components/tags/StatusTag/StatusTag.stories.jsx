@@ -49,14 +49,14 @@ const PAD = { default: 4, spacious: 12 };
 /** The nested count's height, and its inset from the top and right edges. */
 const COUNT = { default: { height: 16, top: 2, right: 2 }, spacious: { height: 16, top: 8, right: 6 } };
 
-/** [fill, text, inner border] per appearance, from the Figma set. Info is Tertiary. */
+/** [fill, text, inner border, pressed fill] per appearance. Info is Tertiary. Gray's border is a lighter step, since its steps are see-through and add up. */
 const STATE_COLORS = {
-    neutral: ['--ds-background-neutral', '--ds-text', '--ds-background-neutral-pressed'],
-    success: ['--ds-background-success', '--ds-text-success', '--ds-background-success-pressed'],
-    warning: ['--ds-background-warning', '--ds-text-warning', '--ds-background-warning-pressed'],
-    danger: ['--ds-background-danger', '--ds-text-danger', '--ds-background-danger-pressed'],
-    info: ['--ds-background-information', '--ds-text-information', '--ds-background-information-pressed'],
-    discovery: ['--ds-background-discovery', '--ds-text-discovery', '--ds-background-discovery-pressed'],
+    neutral: ['--ds-background-neutral', '--ds-text', '--ds-background-neutral-hovered', '--ds-background-neutral-pressed'],
+    success: ['--ds-background-success', '--ds-text-success', '--ds-background-success-pressed', '--ds-background-success-pressed'],
+    warning: ['--ds-background-warning', '--ds-text-warning', '--ds-background-warning-pressed', '--ds-background-warning-pressed'],
+    danger: ['--ds-background-danger', '--ds-text-danger', '--ds-background-danger-pressed', '--ds-background-danger-pressed'],
+    info: ['--ds-background-information', '--ds-text-information', '--ds-background-information-pressed', '--ds-background-information-pressed'],
+    discovery: ['--ds-background-discovery', '--ds-text-discovery', '--ds-background-discovery-pressed', '--ds-background-discovery-pressed'],
 };
 
 /** The 1px inside border is an inset box-shadow, so the height stays exact. */
@@ -642,7 +642,7 @@ MenuRest.play = async ({ canvasElement }) => {
     });
 };
 
-/** Hovered: the tone's hovered background. The edge stays the pressed background. */
+/** Hovered: the tone's hovered background. The edge does not change. */
 export const MenuHovered = () => <MenuMatrix />;
 MenuHovered.play = async ({ canvasElement }) => {
     await eachMenuTag(canvasElement, async (el, appearance, size, name) => {
@@ -655,7 +655,7 @@ MenuHovered.play = async ({ canvasElement }) => {
 export const MenuPressed = () => <MenuMatrix />;
 MenuPressed.play = async ({ canvasElement }) => {
     await eachMenuTag(canvasElement, async (el, appearance, size, name) => {
-        await expectGroundUnder(canvasElement, el, ':active', STATE_COLORS[appearance][2], name);
+        await expectGroundUnder(canvasElement, el, ':active', STATE_COLORS[appearance][3], name);
     });
 };
 
@@ -685,7 +685,7 @@ MenuOpen.play = async ({ canvasElement }) => {
         await waitFor(() => expect(el, `${name} reports open`).toHaveAttribute('aria-expanded', 'true'));
         await waitFor(async () => expect(await doc.findByRole('menuitem', { name: 'Late' }), `${name} lists the other statuses`).toBeVisible());
         await expect(doc.getByRole('menuitem', { name: 'Present' }), `${name} checks the current status`).toHaveAttribute('aria-current', 'true');
-        await expectGroundUnder(canvasElement, el, undefined, STATE_COLORS[appearance][2], `${name} open`);
+        await expectGroundUnder(canvasElement, el, undefined, STATE_COLORS[appearance][3], `${name} open`);
         await expect(getComputedStyle(el.querySelector('.plus-status__chevron i'), '::before').content, `${name} draws angle-up`)
             .toBe(glyphOf(canvasElement, 'fa-angle-up'));
         await userEvent.keyboard('{Escape}');
@@ -761,7 +761,7 @@ MenuDisabled.play = async ({ canvasElement }) => {
         await expect(s.backgroundColor, `${name} fill`).toBe(tokenColor(canvasElement, '--ds-background-disabled'));
         await expect(s.color, `${name} text`).toBe(tokenColor(canvasElement, '--ds-text-disabled'));
         await expect(s.opacity, `${name} is never faded`).toBe('1');
-        await expect(innerBorder(el), `${name} edge stays the pressed background`).toBe(tokenColor(canvasElement, STATE_COLORS[appearance][2]));
+        await expect(innerBorder(el), `${name} edge does not change`).toBe(tokenColor(canvasElement, STATE_COLORS[appearance][2]));
         await userEvent.click(el, { pointerEventsCheck: 0 });
         await expect(doc.queryAllByRole('menu'), `${name} does not open`).toHaveLength(0);
     });
