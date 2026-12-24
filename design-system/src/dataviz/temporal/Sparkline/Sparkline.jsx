@@ -54,7 +54,7 @@ const Sparkline = ({
             spacing: [CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO],
             margin: [CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO]
         },
-        title: { text: null },
+        title: { text: label, style: { display: 'none' } },
         xAxis: {
             visible: false,
             categories

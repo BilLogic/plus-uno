@@ -113,3 +113,147 @@ export const dataLabelFormat = (value = '{point.y}', label) =>
  * @returns {string}
  */
 export const tooltipNoteFormat = (note) => `<span class="${CHART_NOTE_CLASS}">${escapeHtml(note)}</span>`;
+
+const formatDate = (timestamp, chart) => {
+    if (typeof timestamp !== 'number' || Number.isNaN(timestamp)) return String(timestamp);
+    if (chart?.time?.dateFormat) {
+        return chart.time.dateFormat('%b %e, %Y', timestamp).replace(/\s+/g, ' ').trim();
+    }
+    const d = new Date(timestamp);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+};
+
+const getUnits = (point) => {
+    const series = point?.series;
+    const chart = series?.chart;
+    const prefix =
+        series?.tooltipOptions?.valuePrefix ??
+        chart?.options?.tooltip?.valuePrefix ??
+        series?.options?.accessibility?.point?.valuePrefix ??
+        chart?.options?.accessibility?.point?.valuePrefix ??
+        '';
+    const suffix =
+        series?.tooltipOptions?.valueSuffix ??
+        chart?.options?.tooltip?.valueSuffix ??
+        series?.options?.accessibility?.point?.valueSuffix ??
+        chart?.options?.accessibility?.point?.valueSuffix ??
+        '';
+    return { prefix, suffix };
+};
+
+const formatVal = (val, point) => {
+    if (val === undefined || val === null) return '';
+    const { prefix, suffix } = getUnits(point);
+    const num = typeof val === 'number' ? val.toLocaleString('en-US') : String(val);
+    return `${prefix}${num}${suffix}`;
+};
+
+const getPointName = (point) => {
+    if (point.name && !String(point.name).startsWith('highcharts-')) return String(point.name);
+    if (point.category !== undefined) return String(point.category);
+    const xAxis = point.series?.xAxis;
+    if (xAxis?.categories && xAxis.categories[point.x] !== undefined) {
+        return String(xAxis.categories[point.x]);
+    }
+    if (typeof point.x === 'number') {
+        if (xAxis?.isDatetimeAxis || xAxis?.options?.type === 'datetime' || point.x > 1e11) {
+            return formatDate(point.x, point.series?.chart);
+        }
+        return String(point.x);
+    }
+    return '';
+};
+
+/**
+ * Screen-reader description for an individual data point across all charts.
+ * Reads each point in plain words with units and formatted dates, avoiding
+ * raw internal IDs or millisecond timestamps.
+ *
+ * @param {object} point Highcharts Point instance
+ * @returns {string} Plain-text description
+ */
+export const pointDescription = (point) => {
+    if (!point) return '';
+    if (point.custom?.description) return String(point.custom.description);
+    if (point.options?.accessibility?.description) return String(point.options.accessibility.description);
+
+    // Flow and relationship links (Sankey, DependencyWheel, ArcDiagram, NetworkGraph)
+    const from = point.fromNode?.name ?? point.from;
+    const to = point.toNode?.name ?? point.to;
+    if (from !== undefined && to !== undefined) {
+        const weight = point.weight ?? point.value ?? point.y;
+        if (weight !== undefined && weight !== null) {
+            return `${from} to ${to}, ${formatVal(weight, point)}`;
+        }
+        return `${from} to ${to}`;
+    }
+
+    // Temporal ranges (XRange)
+    if (point.series?.type === 'xrange' || (point.x !== undefined && point.x2 !== undefined)) {
+        const start = formatDate(point.x, point.series?.chart);
+        const end = formatDate(point.x2, point.series?.chart);
+        const name = point.name || point.series?.yAxis?.categories?.[point.y] || '';
+        return name ? `${name}, ${start} to ${end}` : `${start} to ${end}`;
+    }
+
+    // Range series (ColumnRange, AreaRange, Dumbbell)
+    if (point.low !== undefined && point.high !== undefined) {
+        const label = getPointName(point);
+        const low = formatVal(point.low, point);
+        const high = formatVal(point.high, point);
+        return label ? `${label}, ${low} to ${high}` : `${low} to ${high}`;
+    }
+
+    // Box plot
+    if (point.median !== undefined) {
+        const label = getPointName(point);
+        const low = formatVal(point.low, point);
+        const q1 = formatVal(point.q1, point);
+        const med = formatVal(point.median, point);
+        const q3 = formatVal(point.q3, point);
+        const high = formatVal(point.high, point);
+        return `${label ? `${label}, ` : ''}low ${low}, Q1 ${q1}, median ${med}, Q3 ${q3}, high ${high}`;
+    }
+
+    // Bullet chart
+    if (point.target !== undefined) {
+        const label = getPointName(point);
+        const y = formatVal(point.y, point);
+        const target = formatVal(point.target, point);
+        return `${label ? `${label}, ` : ''}${y}, target ${target}`;
+    }
+
+    // Heatmap
+    if (point.series?.type === 'heatmap') {
+        const xCat = point.series?.xAxis?.categories?.[point.x] ?? point.x;
+        const yCat = point.series?.yAxis?.categories?.[point.y] ?? point.y;
+        return `${xCat}, ${yCat}, ${formatVal(point.value, point)}`;
+    }
+
+    // Bubble chart
+    if (point.z !== undefined) {
+        const label = getPointName(point);
+        const y = formatVal(point.y, point);
+        return `${label ? `${label}, ` : ''}${y}, size ${point.z}`;
+    }
+
+    // Timeline
+    if (point.series?.type === 'timeline') {
+        const title = point.label || point.name || '';
+        return point.description ? `${title}, ${point.description}` : title;
+    }
+
+    // Value-only series (Treemap, Sunburst, PackedBubble, Venn, WordCloud)
+    if (point.value !== undefined && point.y === undefined) {
+        const label = getPointName(point);
+        return label ? `${label}, ${formatVal(point.value, point)}` : formatVal(point.value, point);
+    }
+
+    // Standard Cartesian / Pie / Line / Bar / Column / Sparkline
+    const label = getPointName(point);
+    const val = formatVal(point.y ?? point.value, point);
+    const seriesName =
+        point.series?.chart?.series?.length > 1 && point.series?.name ? point.series.name : '';
+    const parts = [label, val, seriesName].filter(Boolean);
+    return parts.join(', ');
+};

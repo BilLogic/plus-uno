@@ -80,6 +80,11 @@ function freezeEntrance(chart) {
  *   toggle or `setData` never replays the entrance.
  * - **Opt-out:** preserves an explicit `animation: false` (such as Sparkline,
  *   or Donut when `animate` is false).
+ * - **Focus recovery on point removal:** When dynamic data updates remove a
+ *   point that currently holds keyboard focus, Highcharts destroys the SVG DOM
+ *   element, causing browser focus to drop to the document body. Safely recovering
+ *   focus (e.g. to the chart container vs. an adjacent point) requires product-level
+ *   UX rules and shared focus state, split off for a separate decision.
  *
  * Expressive entrances come from the surrounding `ChartMotionArea expressive`.
  */

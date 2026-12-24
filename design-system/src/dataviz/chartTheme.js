@@ -21,7 +21,7 @@
  * chart-only tokens in `chartTheme.css`.
  */
 import Highcharts from 'highcharts/esm/highcharts';
-import { tooltipHeaderFormat, tooltipPointFormat } from '@/dataviz/chartFormat';
+import { pointDescription, tooltipHeaderFormat, tooltipPointFormat } from '@/dataviz/chartFormat';
 import { chartEntrance, chartStateTransition } from '@/dataviz/chartMotion';
 import { CATEGORICAL, CHROME } from '@/dataviz/palette';
 import '@/dataviz/chartTheme.css';
@@ -211,6 +211,9 @@ const chartTheme = {
     accessibility: {
         enabled: true,
         landmarkVerbosity: 'disabled',
+        point: {
+            descriptionFormatter: pointDescription,
+        },
         screenReaderSection: {
             beforeChartFormat:
                 '<div>{chartTitle}</div>' +

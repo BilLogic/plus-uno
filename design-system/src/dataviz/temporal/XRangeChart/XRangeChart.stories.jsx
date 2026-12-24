@@ -72,6 +72,32 @@ export const Overview = {
     },
 };
 
+/** Screen reader reads xrange points with formatted dates rather than millisecond timestamps. */
+export const AccessibleDescriptions = {
+    name: 'Accessible descriptions',
+    render: () => (
+        <XRangeChart
+            categories={['Maya Lin']}
+            data={[
+                {
+                    start: Date.UTC(2026, 8, 7),
+                    end: Date.UTC(2026, 8, 8),
+                    y: 0,
+                    name: 'Algebra I',
+                },
+            ]}
+            height={200}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => {
+            expect(canvasElement.querySelector('.highcharts-point')).not.toBeNull();
+        });
+        const point = canvasElement.querySelector('.highcharts-point');
+        await expect(point.getAttribute('aria-label')).toBe('Algebra I, Sep 7, 2026 to Sep 8, 2026');
+    },
+};
+
 export const Interactive = {
     args: {
         categories: ['Maya Lin', 'Devon Brooks'],
