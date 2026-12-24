@@ -156,7 +156,8 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 - **Tags have their own keys.** In a multi-select you type in, Left from an
   empty input moves to the last Tag, and Left and Right move between the Tags
   and the input. Delete or Backspace removes the focused Tag and moves focus to
-  its neighbor. Pressing a Tag's × puts focus back in the field.
+  its neighbor. Pressing a Tag's × puts focus back in the field, and
+  a double press on it removes one Tag.
 - **Pressing the label focuses the field** and leaves the list closed.
 - **A form reset** puts back `defaultValue`. A parent that passes `value` answers a reset itself.
 - **`required` holds the form to a pick.** The combobox sets `aria-required`, and an empty required `Select` (a multi-select needs at least one pick) fails the form's own check: submit is blocked, focus returns to the field and it draws itself invalid until something is picked.
