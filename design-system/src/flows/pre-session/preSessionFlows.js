@@ -407,7 +407,7 @@ export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
     steps: [
         {
             number: 1,
-            text: 'Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days.',
+            text: 'Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days. Anything taken, signed up for, or called off in Sessions shows here too; with two sessions today, the card moves on to the next when the first ends, and you can pick either on the timeline.',
             screen: 'Home/Overview',
             state: 'Tutor',
             parts: ['Today card'],
@@ -437,7 +437,7 @@ export const TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD = {
     steps: [
         {
             number: 1,
-            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack.',
+            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack. The message stays until the sessions have loaded.',
             screen: 'Home/Overview',
             state: 'TutorError',
             parts: ['Today card'],
@@ -467,7 +467,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 2,
-            text: 'If sessions fail to load, select Try again or get the Zoom link in Slack.',
+            text: 'If sessions fail to load, select Try again or get the Zoom link in Slack. The message stays until the sessions have loaded.',
             screen: 'Home/Overview',
             state: 'LeadError',
             parts: ['Today card (Lead tutor)'],
@@ -481,7 +481,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 4,
-            text: 'Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live.',
+            text: 'Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Lead',
             parts: ['Today card (Lead tutor)'],

@@ -212,7 +212,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Label and caption | `--body-sm`; label `--ds-text`, caption `--ds-text-subtle`, error `--ds-text-danger`. |
 | List | `--ds-surface-overlay`, `--popup-radius` and `--ds-shadow-overlay`. No visible edge. |
 | Option | `--pad-y-md` `--pad-x-md`, `--body-default`; hovered `--ds-background-neutral-subtle-hovered`, picked `--ds-background-selected`. |
-| Select all mark | `--ds-background-input` with a `--ds-border-input` edge and `--radius-md`; checked `--ds-background-selected-bold`, `--ds-border-selected`, `--ds-icon-inverse`. |
+| Checkbox or radio in a row, Select all included | The mark `Checkbox` or `Radio` draws, at the same size. |
 | Search hint | "Type to search" above a long list: `--body-sm` in `--ds-text-subtle`, `--pad-x-xs` top and bottom, `--pad-x-md` either side. |
 
 ## Content guidelines
@@ -294,7 +294,7 @@ Events: `onCreate`, `onOpenChange`, `onValueChange`, `onFocus`, `onBlur`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-background-input` · `--ds-background-neutral-subtle-hovered` · `--ds-background-selected-bold` · `--ds-border` · `--ds-border-input` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--ds-text-subtlest` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--pad-y-md` · `--radius-md` · `--select-check-size` · `--stack-md` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-background-neutral-subtle-hovered` · `--ds-border` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--ds-text-subtlest` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--pad-y-md` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/Select/Select.scss`. Override these through the token layer, never with a literal.
 

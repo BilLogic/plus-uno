@@ -126,9 +126,10 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * that came back; after a fill-in was taken first, a slot found full, or when
  * the tutor closes a Flag, the row now in its place, or, when a refresh had
  * already dropped it, the table's first. The Flag says the take worked, to a
- * screen reader too, and the page scrolls to it if it has to; F6 moves to it, and Undo is the next Tab.
- * After a sign-up focus lands on its Flag's View in schedule, and after that
- * on the first new session. Every chain ends on the Open to you title, outside the Flags, so focus
+ * screen reader too, and the page scrolls to it if it has to. F6 moves to it
+ * and back, and Undo is the next Tab. After a sign-up focus lands on its
+ * Flag's View in schedule, and after that on the first new session. Every
+ * chain ends on the Open to you title, outside the Flags, so focus
  * never rests on a Flag that is leaving or a row that is gone. Take session
  * and Sign up in the Calendar do what they do in the lists, and focus comes
  * back to the Calendar the same way.
