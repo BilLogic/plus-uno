@@ -1147,15 +1147,6 @@ export const TestSupervisorLogIn = {
 export const TestSupervisorRecordJourney = {
     name: 'Test: supervisor walk from log in across record and tabs',
     tags: TEST,
-    parameters: {
-        redline: {
-            accept: [{
-                rule: 'page-fits',
-                widths: [768],
-                reason: 'This walk ends with the Sidebar docked at 768, where the content holds its 720 minimum and the page scrolls sideways, as before the phone work.',
-            }],
-        },
-    },
     args: {
         role: 'supervisor',
         account: SUPERVISOR_ACCOUNT,
