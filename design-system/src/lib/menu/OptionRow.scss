@@ -3,7 +3,7 @@
  * drawn as Pattern/Menu's row). An Item 32 that grows with a description
  * line, inset in its list, with every state's fill on the row's own radius.
  */
-@use '../../styles/icon-glyph' as *;
+@use '../../styles/choice-mark' as *;
 @use '../../styles/state' as *;
 // A SCSS partial the menu module shares with this row, so both draw one row height and padding.
 @use './row-spacing';
@@ -25,7 +25,7 @@
     @include plus-state(
         $states: (
             hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
-            pressed: (background-color: var(--ds-background-neutral-subtle-pressed)),
+            pressed: (background-color: var(--ds-background-neutral-subtle-pressed), --plus-choice-mark-edge: var(--ds-border-brand)),
         ),
         $ring: false,
         $hovered-selector: '&:hover:not(.is-disabled), &.is-highlighted:not(.is-disabled)',
@@ -71,19 +71,6 @@
         .plus-option-row-toggle,
         .plus-option-row-chevron {
             color: var(--ds-icon-disabled);
-        }
-
-        .plus-option-row-check {
-            border-color: var(--ds-border-disabled);
-            background-color: var(--ds-background-disabled);
-
-            &.plus-option-row-check--checkbox i {
-                color: var(--ds-icon-disabled);
-            }
-
-            &.plus-option-row-check--radio.is-checked::before {
-                background-color: var(--ds-icon-disabled);
-            }
         }
     }
 }
@@ -225,56 +212,18 @@
     font-size: var(--icon-sm);
 }
 
-/* A drawn mark, not a form control; sized to match Checkbox and Radio. */
-.plus-option-row-check {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--icon-md);
-    height: var(--icon-md);
-    box-sizing: border-box;
-    border: var(--border-width-default) solid var(--ds-border-input);
-    background-color: var(--ds-background-input);
-    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+/* A drawn mark, not a form control: the same drawing as Checkbox and Radio. */
+.plus-option-row-check--checkbox {
+    @include choice-mark(box, $selected: '.is-checked', $mixed: '.is-indeterminate', $disabled: '.is-disabled &');
+}
 
-    @include icon-fit;
-
-    &--checkbox {
-        border-radius: var(--radius-md);
-
-        // The check and the dash only render on a checked or partly-checked
-        // mark, which is filled with `background.selected.bold`; the check is
-        // its paired `icon.inverse`.
-        i {
-            color: var(--ds-icon-inverse);
-            font-size: var(--icon-sm);
-        }
-    }
-
-    &--radio {
-        border-radius: var(--radius-full);
-
-        &.is-checked::before {
-            content: '';
-            width: var(--option-row-dot-size);
-            height: var(--option-row-dot-size);
-            border-radius: var(--radius-full);
-            background-color: var(--ds-icon-inverse);
-        }
-    }
-
-    &.is-checked,
-    &.is-indeterminate {
-        border-color: var(--ds-border-selected);
-        background-color: var(--ds-background-selected-bold);
-    }
+.plus-option-row-check--radio {
+    @include choice-mark(circle, $selected: '.is-checked', $disabled: '.is-disabled &');
 }
 
 /*
  * Forced colors repaint every fill from the system palette, so a highlighted
- * or selected row would look like a resting one. The cursor becomes an outline
- * and the selected mark is painted in Highlight.
+ * row would look like a resting one. The cursor becomes an outline.
  */
 @media (forced-colors: active) {
     .plus-option-row.is-highlighted,
@@ -284,20 +233,5 @@
 
     .plus-option-row.is-selected .plus-option-row-label {
         text-decoration: underline;
-    }
-
-    .plus-option-row-check.is-checked,
-    .plus-option-row-check.is-indeterminate {
-        forced-color-adjust: none;
-        border-color: Highlight;
-        background-color: Highlight;
-
-        i {
-            color: HighlightText;
-        }
-
-        &::before {
-            background-color: HighlightText;
-        }
     }
 }

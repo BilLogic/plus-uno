@@ -17,7 +17,7 @@ As a lead tutor, I want to track the countdown for the session I lead, check the
    - **State:** `Lead`
    - **Parts:** Today card (Lead tutor)
 
-2. If sessions fail to load, select Try again or get the Zoom link in Slack.
+2. If sessions fail to load, select Try again or get the Zoom link in Slack. The message stays until the sessions have loaded.
    - **Screen:** Home/Overview
    - **State:** `LeadError`
    - **Parts:** Today card (Lead tutor)
@@ -27,7 +27,7 @@ As a lead tutor, I want to track the countdown for the session I lead, check the
    - **State:** `Lead`
    - **Parts:** To do section, Students card
 
-4. Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live.
+4. Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.
    - **Screen:** Home/Overview
    - **State:** `Lead`
    - **Parts:** Today card (Lead tutor)

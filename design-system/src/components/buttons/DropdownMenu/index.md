@@ -14,7 +14,7 @@ Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions
 
 **Source:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx`
 
-**Stories:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.stories.jsx` — Overview, Placements, Spacing, WithSections, Loading, LoadFailed, EscapeCloses, MenuKeyboardNavigation, Interactive, Default, Open, OpensWithAFade, CompactRows, DisabledRow, DisabledRowWithReason, HoveredState, KeyboardFocus, OpenMenuEdge, BestPracticesLive, Overflow, CheckboxAndRadioRows, Menubar
+**Stories:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.stories.jsx` — Overview, Placements, Spacing, WithSections, Loading, LoadFailed, EscapeCloses, MenuKeyboardNavigation, Interactive, Default, Open, OpensWithAFade, CompactRows, FilterTrigger, DisabledRow, DisabledRowWithReason, HoveredState, KeyboardFocus, OpenMenuEdge, BestPracticesLive, Overflow, CheckboxAndRadioRows, Menubar
 
 **Storybook page:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.mdx`
 

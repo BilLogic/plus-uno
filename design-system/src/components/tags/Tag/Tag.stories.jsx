@@ -6,7 +6,7 @@ import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { computedShadow, probe, px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 import { iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
-import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
+import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
 import Avatar from '../../images-and-icons/Avatar';
 import { AVATAR_TYPE_LOOKS } from '@/lib/avatarTypes';
 import Tag, { AVATAR_TAG_TYPES, TAG_COLORS, TagContext } from './Tag';
@@ -112,8 +112,8 @@ export const LeadingSwatchAndIcon = () => (
         <Tag color="blue" data-testid="default">Default</Tag>
         <Tag color="blue" swatchBefore data-testid="swatch">Swatch</Tag>
         <Tag color="blue" swatchBefore="background-accent-orange-bolder" data-testid="token">Token</Tag>
-        <Tag color="blue" elemBefore={<Icon name="star" />} data-testid="icon">Icon</Tag>
-        <Tag color="blue" swatchBefore elemBefore={<Icon name="star" />} data-testid="both">Both</Tag>
+        <Tag color="blue" elemBefore={<Icon name="calendar" />} data-testid="icon">Fall term</Tag>
+        <Tag color="blue" swatchBefore elemBefore={<Icon name="calendar" />} data-testid="both">Both</Tag>
     </div>
 );
 
@@ -135,15 +135,88 @@ LeadingSwatchAndIcon.play = async ({ canvasElement }) => {
             await expect(getComputedStyle(swatchOf('token')).backgroundColor, 'a token names another color')
                 .toBe(tokenColor(canvasElement, '--ds-background-accent-orange-bolder'));
 
-            await expect(canvas.getByTestId('icon').querySelector('.fa-star'), 'the icon slot').not.toBeNull();
+            await expect(canvas.getByTestId('icon').querySelector('.fa-calendar'), 'the icon slot').not.toBeNull();
             await expect(swatchOf('icon'), 'an icon does not add a swatch').toBeNull();
 
             const both = canvas.getByTestId('both');
             await expect(
-                swatchOf('both').compareDocumentPosition(both.querySelector('.fa-star')) & Node.DOCUMENT_POSITION_FOLLOWING,
+                swatchOf('both').compareDocumentPosition(both.querySelector('.fa-calendar')) & Node.DOCUMENT_POSITION_FOLLOWING,
                 'the swatch comes first',
             ).toBeTruthy();
     });
+};
+
+/** One icon in every color, then beside a swatch and in each kind and state a tag has. */
+export const LeadingIcon = () => {
+    const icon = { color: 'blue', elemBefore: <Icon name="calendar" /> };
+    return (
+        <div style={{ display: 'grid', gap: 'var(--stack-md)' }}>
+            <div style={row}>
+                {TAG_COLORS.map((color) => <Tag key={color} color={color} elemBefore={icon.elemBefore} data-testid={`icon-${color}`}>{color}</Tag>)}
+            </div>
+            <div style={row}>
+                <Tag {...icon} swatchBefore data-testid="with-swatch">Fall term</Tag>
+                <Tag {...icon} isSelected={false} data-testid="selectable">Fall term</Tag>
+                <Tag {...icon} isSelected data-testid="selected">Fall term</Tag>
+                <Tag {...icon} isRemovable data-testid="removable">Fall term</Tag>
+                <Tag {...icon} href="#fall" isRemovable data-testid="link">Fall term</Tag>
+                <Tag {...icon} isElevated data-testid="elevated">Fall term</Tag>
+                <Tag {...icon} disabled data-testid="disabled">Fall term</Tag>
+                <Tag {...icon} material="bold" data-testid="material">Fall term</Tag>
+                <Tag {...icon} data-testid="rest">Fall term</Tag>
+                <Tag {...icon} isLoading data-testid="saving">Fall term</Tag>
+                <Tag type="team" data-testid="team">Fall term</Tag>
+                <Tag isRemovable data-testid="plain-removable">Fall term</Tag>
+            </div>
+        </div>
+    );
+};
+
+/**
+ * An icon is 12, in the tag's own color, in the middle of a 16 square like an avatar's,
+ * so the words of both start at the same place. The words, the × and the height do not move.
+ */
+LeadingIcon.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+    const of = (id) => {
+        const tag = canvas.getByTestId(id);
+        const icon = tag.querySelector('.fa-calendar');
+        const words = [...tag.querySelectorAll('span')].find((el) => !el.children.length && el.textContent && !el.closest('[aria-hidden="true"]'));
+        return { tag, icon, slot: icon?.parentElement, words, box: tag.getBoundingClientRect() };
+    };
+    const hue = (color) => tokenColor(canvasElement, `--ds-icon-accent-${color}`);
+    await inEveryColorMode(async (mode) => {
+        for (const color of TAG_COLORS) await expect(getComputedStyle(of(`icon-${color}`).icon).color, `${mode} ${color}`).toBe(hue(color));
+        const chosen = of('selected');
+        await expect(contrastRatio(getComputedStyle(chosen.icon).color, getComputedStyle(chosen.tag).backgroundColor), `${mode} on selected`).toBeGreaterThanOrEqual(3);
+        await expect(getComputedStyle(of('disabled').icon).color, `${mode} disabled`).toBe(tokenColor(canvasElement, '--ds-icon-disabled'));
+        const onColor = of('material');
+        await expect(getComputedStyle(onColor.icon).color, `${mode} material`).toBe(getComputedStyle(onColor.tag).color);
+    });
+    const teamStart = of('team').words.getBoundingClientRect().left - of('team').box.left;
+    for (const id of ['icon-blue', 'with-swatch', 'selectable', 'selected', 'removable', 'link', 'elevated', 'disabled', 'material']) {
+        const { tag, icon, slot, words, box } = of(id);
+        const square = slot.getBoundingClientRect();
+        const word = words.getBoundingClientRect();
+        await expect(box.height, `${id} is 20 tall`).toBe(20);
+        await expect(px(getComputedStyle(icon).fontSize), `${id} icon`).toBe(12);
+        await expect([square.width, square.height], `${id} square`).toEqual([16, 16]);
+        await expect(word.left - square.right, `${id} gap to the words`).toBeCloseTo(3, 1);
+        const mark = inkInBox(icon, slot);
+        await expect(Math.abs(mark.x), `${id} is centered across`).toBeLessThanOrEqual(0.1);
+        // The font draws a calendar a thirty-second of its size high, which is where capitals sit too.
+        await expect(Math.abs(mark.y), `${id} is centered down`).toBeLessThanOrEqual(0.4);
+        if (id !== 'with-swatch') {
+            await expect(square.left - box.left - 1, `${id} padding before`).toBeCloseTo(2, 1);
+            await expect(word.left - box.left, `${id} words start where an avatar tag's do`).toBeCloseTo(teamStart, 1);
+        }
+        if (!tag.querySelector('button')) await expect(box.right - 1 - word.right, `${id} padding after`).toBeCloseTo(6, 1);
+    }
+    const end = (id) => of(id).box.right - of(id).words.getBoundingClientRect().right;
+    await expect(end('removable'), 'the × keeps its place').toBeCloseTo(end('plain-removable'), 1);
+    const saving = canvas.getByTestId('saving').getBoundingClientRect();
+    await expect([saving.width, saving.height], 'saving keeps the size').toEqual([of('rest').box.width, of('rest').box.height]);
 };
 
 /**
@@ -391,6 +464,7 @@ TypesMatchAvatar.play = async ({ canvasElement }) => {
             const box = avatarOf(tag);
             await expect(px(getComputedStyle(tag).height), `${type} ${id} is 20 tall`).toBe(20);
             await expect(gapsOf(tag), `${type} ${id}: an even 1`).toEqual({ left: 1, top: 1, bottom: 1 });
+            if (!box.querySelector('i') && !(await letterFont(box.firstElementChild))) continue;
             const mark = inkInBox(box.querySelector('i') ?? box.firstElementChild, box);
             await expect(Math.abs(mark.x), `${type} ${id} is centered across`).toBeLessThanOrEqual(0.25);
             await expect(Math.abs(mark.y), `${type} ${id} is centered down`).toBeLessThanOrEqual(type === 'agent' ? 0.1 : 0.25);
@@ -616,7 +690,7 @@ export const AvatarEdgeCases = {
                         <Tag type="person" data-testid="eszett">ßen Öztürk</Tag>
                         <Tag type="person" data-testid="node"><em>Rosa Chen</em></Tag>
                         <Tag type="person" avatar={PHOTO} data-testid="node-with-avatar"><em>Kai Brooks</em></Tag>
-                        <Tag type="team" elemBefore={<Icon name="star" />} data-testid="elem">Math team</Tag>
+                        <Tag type="team" elemBefore={<Icon name="calendar" />} data-testid="elem">Math team</Tag>
                         <Tag type="team" swatchBefore data-testid="swatch">Science team</Tag>
                         <TagContext.Provider value={{ disabled: true }}>
                             <Tag type="person" isLoading data-testid="disabled-saving">Rosa Chen</Tag>
@@ -643,8 +717,8 @@ export const AvatarEdgeCases = {
             await expect(messages.some((m) => m.includes('`elemBefore`'))).toBe(true);
             await expect(messages.some((m) => m.includes('`swatchBefore`'))).toBe(true);
 
-            // The team keeps its avatar, not the star or the swatch.
-            await expect(canvas.getByTestId('elem').querySelector('.fa-star')).toBeNull();
+            // The team keeps its avatar, not the icon or the swatch.
+            await expect(canvas.getByTestId('elem').querySelector('.fa-calendar')).toBeNull();
             await expect(px(getComputedStyle(avatarOf(canvas.getByTestId('swatch'))).width)).toBe(16);
 
             const saving = avatarOf(canvas.getByTestId('disabled-saving'));

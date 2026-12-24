@@ -29,7 +29,7 @@ describe('Filtering live cases and links', () => {
 
         await user.click(screen.getByRole('button', { name: 'Grade: All' }));
         await user.click(await screen.findByRole('option', { name: 'Grade 6' }));
-        expect(screen.getByRole('button', { name: 'Grade: Grade 6' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Grade: Grade 6' })).toHaveClass('plus-btn--selected');
         unmount();
 
         render(<TwoTiersCase />);

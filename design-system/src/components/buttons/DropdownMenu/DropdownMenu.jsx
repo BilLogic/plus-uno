@@ -82,7 +82,7 @@ const DropdownMenu = ({
         'aria-disabled': trigger.props['aria-disabled'],
         // An open menu keeps its trigger drawn as pressed (`plus-state`). A Button has its own open fill.
         'data-pressed': layer.open && !fillsByClass ? '' : undefined,
-        ...(isComponent && !fillsByClass ? { isSelected: layer.open } : {}),
+        ...(isComponent && !fillsByClass ? { isSelected: layer.open || Boolean(trigger.props.isSelected) } : {}),
         ...(fillsByClass ? { className: clsx(trigger.props.className, layer.open && 'plus-btn--selected') } : {}),
     });
 

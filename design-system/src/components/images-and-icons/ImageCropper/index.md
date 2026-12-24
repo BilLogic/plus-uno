@@ -120,7 +120,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Corners | `--cropper-radius`, `--radius-full` |
 | Maximum height | `--cropper-max-height` |
 | Surface and shade | `--ds-surface-sunken`, `--ds-blanket` |
-| Selection and handles | `--border-width-selected`, `--border-width-default`, `--ds-icon-inverse`, `--ds-border-selected`, `--ds-border-disabled`, `--focus-ring-width` |
+| Selection and handles | `--border-width-selected`, `--border-width-default`, `--ds-icon-inverse`, `--ds-background-disabled`, `--ds-border-selected`, `--ds-border-disabled`, `--focus-ring-width` |
 | Grid motion | `--ds-motion-appearance-fast-duration`, `--ds-motion-appearance-fast` |
 | Status and toolbar | `--stack-xl`, `--stack-md`, `--inline-xl`, `--pad-x-sm`, `--ds-text-subtle`, `--ds-icon-subtle`, `--ds-icon-disabled`, `--body-default`, `--body-default-tracking` |
 
@@ -172,7 +172,7 @@ Events: `onCropChange`, `onCropCommit`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--cropper-edge` · `--cropper-frame-pad` · `--cropper-handle-radius` · `--cropper-handle-size` · `--cropper-max-height` · `--cropper-radius` · `--ds-blanket` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface-sunken` · `--ds-text-subtle` · `--focus-ring-width` · `--image-cropper-aspect-ratio` · `--inline-xl` · `--pad-x-sm` · `--radius-full` · `--stack-md` · `--stack-xl`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--cropper-edge` · `--cropper-frame-pad` · `--cropper-handle-radius` · `--cropper-handle-size` · `--cropper-max-height` · `--cropper-radius` · `--ds-background-disabled` · `--ds-blanket` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface-sunken` · `--ds-text-subtle` · `--focus-ring-width` · `--image-cropper-aspect-ratio` · `--inline-xl` · `--pad-x-sm` · `--radius-full` · `--stack-md` · `--stack-xl`
 
 From `design-system/src/components/images-and-icons/ImageCropper/ImageCropper.scss`. Override these through the token layer, never with a literal.
 

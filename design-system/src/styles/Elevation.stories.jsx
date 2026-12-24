@@ -51,7 +51,6 @@ import {
     MaterialMatchSurface,
     MaterialNeutralOnly,
     MaterialNoBlur,
-    MaterialOnBlanket,
     MaterialOnlyFloating,
     MaterialOnMedia,
     MaterialRampFigure,
@@ -1155,7 +1154,6 @@ export const MaterialOnlyFloatingPair = { render: () => <MaterialOnlyFloating />
 export const MaterialNoBlurPair = { render: () => <MaterialNoBlur />, play: async ({ canvasElement }) => expectPairIllustrations(canvasElement) };
 export const MaterialAsIsPair = { render: () => <MaterialAsIs />, play: async ({ canvasElement }) => expectPairIllustrations(canvasElement) };
 export const MaterialNeutralOnlyPair = { render: () => <MaterialNeutralOnly />, play: async ({ canvasElement }) => expectPairIllustrations(canvasElement) };
-export const MaterialOnBlanketPair = { render: () => <MaterialOnBlanket />, play: async ({ canvasElement }) => expectPairIllustrations(canvasElement) };
 
 /* ------------------------------------------- Colored material section */
 

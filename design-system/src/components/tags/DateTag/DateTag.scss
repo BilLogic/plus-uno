@@ -13,6 +13,7 @@
  * shadow, so it takes no layout), neutral for a date that is not close and
  * the appearance's subtle border for warning and danger.
  */
+@use '../../../styles/icon-glyph' as *;
 @use '../../../styles/label-heights' as label;
 @use '../../../styles/type' as *;
 @use '../../../styles/state' as *;
@@ -70,6 +71,7 @@
     justify-content: center;
     flex: none;
     height: var(--plus-date-tag-icon-box);
+    @include avatar-glyph(var(--icon-sm));
 
     > i {
         font-size: var(--icon-sm);
@@ -77,8 +79,12 @@
     }
 }
 
-.plus-date-tag--spacious .plus-date-tag__visual > i {
-    font-size: var(--icon-md);
+.plus-date-tag--spacious .plus-date-tag__visual {
+    @include avatar-glyph(var(--icon-md));
+
+    > i {
+        font-size: var(--icon-md);
+    }
 }
 
 /*

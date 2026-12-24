@@ -1500,7 +1500,7 @@
       --ds-background-code-highlight: var(--palette-dark-neutral-200);
       --ds-background-code-removed-highlight: var(--palette-red-1000);
       --ds-background-code-removed-line: var(--palette-red-900-a70);
-      --ds-background-disabled: var(--palette-dark-neutral-alpha-700);
+      --ds-background-disabled: var(--palette-dark-neutral-alpha-200);
       --ds-background-input: var(--palette-dark-neutral-200);
       --ds-background-input-hovered: var(--palette-dark-neutral-250);
       --ds-background-input-pressed: var(--palette-dark-neutral-300);
@@ -2067,7 +2067,7 @@
       --ds-background-code-highlight: var(--palette-dark-neutral-200);
       --ds-background-code-removed-highlight: var(--palette-red-1000);
       --ds-background-code-removed-line: var(--palette-red-900-a70);
-      --ds-background-disabled: var(--palette-dark-neutral-alpha-700);
+      --ds-background-disabled: var(--palette-dark-neutral-alpha-200);
       --ds-background-input: var(--palette-dark-neutral-200);
       --ds-background-input-hovered: var(--palette-dark-neutral-250);
       --ds-background-input-pressed: var(--palette-dark-neutral-300);
@@ -5473,11 +5473,14 @@
     --file-item-height: calc(var(--space-300) + var(--space-050));
     /* Forms and inputs / Radio */
     --radio-control-size: var(--choice-control-size);
+    --radio-dot-size: 8px;
     --radio-control-size-10: 10px; /* RadioGroup size 10 */
     --radio-control-size-14: 14px; /* RadioGroup size 14 */
     /* Forms and inputs / Choice grid */
     --choice-grid-control-size-10: 10px; /* ChoiceGrid size 12 */
     --choice-grid-control-size-12: 12px; /* ChoiceGrid size 14 and 16 */
+    --choice-grid-dot-size-10: 4px; /* in the 10 circle */
+    --choice-grid-dot-size-12: 6px; /* in the 12 circle */
     /* Forms and inputs / Range */
     --range-dot-size-8: 8px; /* Range size 8 */
     --range-dot-size-12: 12px; /* Range size 12 */
@@ -5505,7 +5508,7 @@
     /* Forms and inputs / Option row */
     --option-row-indent-step: var(--space-125);
     --option-row-control-gap: var(--space-0625);
-    --option-row-dot-size: var(--space-050);
+    --option-row-dot-size: var(--radio-dot-size); /* kept while Figma still names it */
     /* Forms and inputs / Field */
     --field-gap: var(--space-0625);
     /* Forms and inputs / Radio group */
@@ -5525,7 +5528,7 @@
     --picker-chip-radius: var(--radius-sm);
     --picker-thumb-size: var(--space-100);
     /* Forms and inputs / Select */
-    --select-check-size: 14px; /* the OptionRow check mark (14), as Radio keeps its own 14 */
+    --select-check-size: var(--choice-control-size); /* kept while Figma still names it */
     /* Images and icons / Image cropper */
     --cropper-edge: var(--space-075);
     --cropper-frame-pad: var(--space-125);
@@ -6110,7 +6113,7 @@
     flex-shrink: 0;
     box-sizing: border-box;
     --plus-overlay-span: 6;
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     outline: var(--border-width-default) solid var(--ds-border-material);
     outline-offset: calc(-1 * var(--border-width-default));
     color: var(--ds-text);
@@ -6143,7 +6146,6 @@
     height: var(--plus-overlay-max-height, var(--modal-max-height, 100dvh));
   }
   .plus-dialog.plus-dialog-body-only {
-    background-color: transparent;
     box-shadow: none;
     border-radius: 0;
     padding: 0;
@@ -7980,6 +7982,7 @@
   }
   .plus-table-hover tbody tr:active, .plus-table tbody tr.plus-table-row--clickable:active {
     background-color: var(--ds-background-neutral-subtle-pressed);
+    --plus-choice-mark-edge: var(--ds-border-brand);
   }
   .plus-table tbody tr.plus-table-row--clickable {
     cursor: pointer;
@@ -11989,7 +11992,7 @@
     bottom: 0;
     left: 0;
     z-index: var(--layer-frame-sidebar);
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     outline: var(--border-width-default) solid var(--ds-border-material);
     outline-offset: calc(-1 * var(--border-width-default));
     box-shadow: var(--ds-shadow-overlay);
@@ -12215,7 +12218,7 @@
     right: 0;
     bottom: 0;
     z-index: var(--layer-frame-panel-peek);
-    background-color: var(--ds-surface-material-overlay);
+    background-color: var(--ds-surface-overlay);
     border-inline-start-color: var(--ds-border-material);
     box-shadow: var(--ds-shadow-overlay);
   }
@@ -12545,7 +12548,7 @@
     display: flex;
     flex-direction: column;
     max-width: 100%;
-    background-color: var(--ds-surface);
+    background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
     animation: plus-overlay-fade var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
@@ -13018,10 +13021,9 @@
   }
   /**
    * Checkbox — a 16px box (`.plus-form-checkbox`, a `role="checkbox"`
-   * button) and a mark span (`.plus-form-checkbox-indicator`) scaled in on
+   * button) and its check (`.plus-form-checkbox-indicator`), scaled in on
    * `[data-checked]`/`[data-indeterminate]`, in a 24 row with the label.
-   * `isInvalid` marks the unselected box only: a checked or mixed box keeps its
-   * Lagoon fill, so the red edge never competes with the mark.
+   * `choice-mark` draws both, in every state.
    */
   .plus-form-checkbox-wrapper {
     --plus-choice-indent: calc(var(--checkbox-control-size) + var(--inline-md));
@@ -13037,38 +13039,67 @@
     min-height: var(--control-sm);
   }
   .plus-form-checkbox {
-    print-color-adjust: exact;
-    appearance: none;
-    display: flex;
-    align-content: center;
-    justify-content: center;
-    width: var(--checkbox-control-size);
-    height: var(--checkbox-control-size);
-    min-width: var(--checkbox-control-size);
-    min-height: var(--checkbox-control-size);
-    padding: 0;
-    margin: 0;
-    border: var(--border-width-selected) solid var(--ds-border-input);
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
     border-radius: var(--radius-md);
     background-color: var(--ds-background-input);
-    cursor: pointer;
+    print-color-adjust: exact;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-    position: relative;
-    flex-shrink: 0;
-    box-sizing: border-box;
   }
-  .plus-form-checkbox[data-checked], .plus-form-checkbox[data-indeterminate] {
-    background-color: var(--ds-background-selected-bold);
+  :where(.plus-form-checkbox) .plus-form-checkbox-indicator {
+    position: absolute;
+    transform: scale(0);
+    inset: calc(-1 * var(--border-width-default));
+    background-color: var(--ds-icon-inverse);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.3l2.8 2.8 5.2-6.1'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  }
+  .plus-form-checkbox:is([data-checked], [data-indeterminate]) {
     border-color: var(--ds-border-selected);
+    background-color: var(--ds-background-selected-bold);
   }
-  .plus-form-checkbox:hover:not([data-disabled]):not([data-readonly]):not([data-checked]):not([data-indeterminate]) {
-    border-color: var(--ds-border-brand);
-    background-color: var(--ds-background-input-hovered);
+  .plus-form-checkbox:is([data-checked], [data-indeterminate]) .plus-form-checkbox-indicator {
+    transform: none;
+  }
+  .plus-form-checkbox[data-indeterminate] .plus-form-checkbox-indicator {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+  }
+  .plus-form-checkbox[data-disabled] {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-form-checkbox[data-disabled] .plus-form-checkbox-indicator {
+    background-color: var(--ds-icon-disabled);
+  }
+  @media (forced-colors: active) {
+    .plus-form-checkbox:is([data-checked], [data-indeterminate]) {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+    .plus-form-checkbox .plus-form-checkbox-indicator {
+      background-color: HighlightText;
+    }
+    .plus-form-checkbox[data-disabled] {
+      border-color: GrayText;
+      background-color: Canvas;
+    }
+    .plus-form-checkbox[data-disabled] .plus-form-checkbox-indicator {
+      background-color: GrayText;
+    }
+  }
+  .plus-form-checkbox {
+    padding: 0;
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
   }
   .plus-form-checkbox[data-disabled] {
     cursor: not-allowed;
-    border-color: var(--ds-border-disabled);
-    background-color: var(--ds-background-disabled);
     pointer-events: none;
     cursor: not-allowed;
   }
@@ -13080,22 +13111,29 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
-  .plus-form-checkbox[data-checked]:hover:not([data-disabled]):not([data-readonly]), .plus-form-checkbox[data-indeterminate]:hover:not([data-disabled]):not([data-readonly]) {
-    background-color: var(--ds-background-selected-bold-hovered);
-    border-color: var(--ds-background-selected-bold-hovered);
+  .plus-form-checkbox[data-readonly]:not([data-disabled]):not(:is([data-checked], [data-indeterminate])) {
+    background-color: var(--ds-background-neutral);
   }
-  .plus-form-checkbox[data-disabled][data-checked], .plus-form-checkbox[data-disabled][data-indeterminate] {
-    background-color: var(--ds-background-disabled);
-    border-color: var(--ds-border-disabled);
+  .plus-form-checkbox[aria-invalid=true]:not(:is([data-checked], [data-indeterminate])):not([data-disabled]) {
+    border-color: var(--ds-border-danger);
   }
-  .plus-form-checkbox[data-disabled][data-checked] .plus-form-checkbox-indicator, .plus-form-checkbox[data-disabled][data-indeterminate] .plus-form-checkbox-indicator {
-    background-color: var(--ds-icon-disabled);
+  @media not (forced-colors: active) {
+    .plus-form-checkbox:hover:not(:is([data-checked], [data-indeterminate])):not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-border-brand);
+      background-color: var(--ds-background-input-hovered);
+    }
+    .plus-form-checkbox[aria-invalid=true]:hover:not(:is([data-checked], [data-indeterminate])):not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-border-danger);
+    }
+    .plus-form-checkbox:is([data-checked], [data-indeterminate]):hover:not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-background-selected-bold-hovered);
+      background-color: var(--ds-background-selected-bold-hovered);
+    }
+  }
+  .plus-form-checkbox {
+    display: block;
   }
   .plus-form-checkbox-indicator {
-    position: absolute;
-    inset: 0;
-    background-color: var(--ds-icon-inverse);
-    transform: scale(0);
     transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
   }
   @media (prefers-reduced-motion: reduce) {
@@ -13110,16 +13148,6 @@
     .plus-form-checkbox[data-indeterminate] .plus-form-checkbox-indicator {
       opacity: 1;
     }
-  }
-  .plus-form-checkbox-indicator {
-    clip-path: polygon(26% 43%, 14% 57%, 49% 85%, 90% 26%, 75% 16%, 46% 59%);
-  }
-  .plus-form-checkbox[data-checked] .plus-form-checkbox-indicator {
-    transform: scale(1);
-  }
-  .plus-form-checkbox[data-indeterminate] .plus-form-checkbox-indicator {
-    clip-path: inset(calc(50% - var(--border-width-default)) 20% calc(50% - var(--border-width-default)) 20%);
-    transform: scale(1);
   }
   .plus-form-checkbox-label {
     font: var(--body-default);
@@ -13136,12 +13164,6 @@
   .plus-form-checkbox-wrapper .plus-field-caption {
     padding-left: var(--plus-choice-indent);
   }
-  .plus-form-checkbox-invalid .plus-form-checkbox[aria-invalid=true]:not([data-checked]):not([data-indeterminate]):not([data-disabled]) {
-    border-color: var(--ds-border-danger);
-  }
-  .plus-form-checkbox-invalid .plus-form-checkbox[aria-invalid=true]:not([data-checked]):not([data-indeterminate]):not([data-disabled]):hover, .plus-form-checkbox-invalid .plus-form-checkbox[aria-invalid=true]:not([data-checked]):not([data-indeterminate]):not([data-disabled])[data-hovered] {
-    border-color: var(--ds-border-danger);
-  }
   .plus-choice-readonly .plus-form-checkbox,
   .plus-choice-readonly .plus-form-checkbox-label {
     cursor: default;
@@ -13157,13 +13179,6 @@
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--radius-control-md);
     background-color: var(--ds-surface);
-  }
-  .plus-choice-card .plus-form-checkbox[data-checked],
-  .plus-choice-card .plus-form-checkbox[data-indeterminate] {
-    border-color: var(--ds-border-selected);
-  }
-  .plus-choice-card .plus-form-checkbox:focus-visible {
-    border-color: var(--ds-border-brand);
   }
   .plus-form-checkbox-wrapper.plus-choice-soft {
     padding: var(--pad-y-md) var(--pad-x-md);
@@ -13258,9 +13273,6 @@
       forced-color-adjust: none;
       color: Highlight;
     }
-  }
-  .plus-form-checkbox[data-readonly]:not([data-checked]):not([data-indeterminate]) {
-    background-color: var(--ds-background-neutral);
   }
   .plus-form-checkbox-wrapper.plus-choice-tile {
     width: var(--choice-tile-width);
@@ -13418,17 +13430,20 @@
   .plus-choice-grid-wrapper[data-size="12"] {
     --_choice-grid-label-font: var(--body-sm);
     --_choice-grid-label-tracking: var(--body-sm-tracking);
-    --_choice-grid-control-size: var(--choice-grid-control-size-10);
+    --plus-choice-mark-size: var(--choice-grid-control-size-10);
+    --plus-choice-mark-dot: var(--choice-grid-dot-size-10);
   }
   .plus-choice-grid-wrapper[data-size="14"] {
     --_choice-grid-label-font: var(--body-default);
     --_choice-grid-label-tracking: var(--body-default-tracking);
-    --_choice-grid-control-size: var(--choice-grid-control-size-12);
+    --plus-choice-mark-size: var(--choice-grid-control-size-12);
+    --plus-choice-mark-dot: var(--choice-grid-dot-size-12);
   }
   .plus-choice-grid-wrapper[data-size="16"] {
     --_choice-grid-label-font: var(--body-lg);
     --_choice-grid-label-tracking: var(--body-lg-tracking);
-    --_choice-grid-control-size: var(--choice-grid-control-size-12);
+    --plus-choice-mark-size: var(--choice-grid-control-size-12);
+    --plus-choice-mark-dot: var(--choice-grid-dot-size-12);
   }
   .plus-choice-grid-visually-hidden {
     position: absolute;
@@ -13488,13 +13503,6 @@
   .plus-choice-grid-control .plus-form-checkbox-row,
   .plus-choice-grid-control .plus-form-radio-row {
     justify-content: center;
-  }
-  .plus-choice-grid-control .plus-form-checkbox,
-  .plus-choice-grid-control .plus-form-radio {
-    width: var(--_choice-grid-control-size, var(--checkbox-control-size));
-    height: var(--_choice-grid-control-size, var(--checkbox-control-size));
-    min-width: var(--_choice-grid-control-size, var(--checkbox-control-size));
-    min-height: var(--_choice-grid-control-size, var(--checkbox-control-size));
   }
   .plus-choice-grid-disabled {
     cursor: default;
@@ -14488,8 +14496,8 @@
   }
   /**
    * Radio — a round control (`.plus-form-radio`, a `role="radio"` button)
-   * and a dot span (`.plus-form-radio-indicator`) scaled in on `[data-checked]`,
-   * in a 24 row with the label. `isInvalid` marks the unselected radio only.
+   * and its dot (`.plus-form-radio-indicator`), scaled in on `[data-checked]`,
+   * in a 24 row with the label. `choice-mark` draws both, in every state.
    */
   .plus-form-radio-alone {
     display: contents;
@@ -14508,36 +14516,67 @@
     min-height: var(--control-sm);
   }
   .plus-form-radio {
-    print-color-adjust: exact;
-    appearance: none;
-    display: inline-block;
-    width: var(--radio-control-size);
-    height: var(--radio-control-size);
-    min-width: var(--radio-control-size);
-    min-height: var(--radio-control-size);
-    padding: 0;
-    margin: 0;
-    border: var(--border-width-selected) solid var(--ds-border-input);
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: var(--plus-choice-mark-size, var(--radio-control-size));
+    height: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-width: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-height: var(--plus-choice-mark-size, var(--radio-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
     border-radius: var(--radius-full);
     background-color: var(--ds-background-input);
-    cursor: pointer;
+    print-color-adjust: exact;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
-    position: relative;
-    flex-shrink: 0;
-    box-sizing: border-box;
+  }
+  :where(.plus-form-radio) .plus-form-radio-indicator {
+    position: absolute;
+    transform: scale(0);
+    inset: 0;
+    margin: auto;
+    width: var(--plus-choice-mark-dot, var(--radio-dot-size));
+    height: var(--plus-choice-mark-dot, var(--radio-dot-size));
+    border-radius: var(--radius-full);
+    background-color: var(--ds-background-selected-bold);
   }
   .plus-form-radio[data-checked] {
-    background-color: var(--ds-background-selected-bold);
     border-color: var(--ds-border-selected);
+    background-color: transparent;
   }
-  .plus-form-radio:hover:not([data-disabled]):not([data-readonly]):not([data-checked]) {
-    border-color: var(--ds-border-brand);
-    background-color: var(--ds-background-input-hovered);
+  .plus-form-radio[data-checked] .plus-form-radio-indicator {
+    transform: none;
+  }
+  .plus-form-radio[data-disabled] {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .plus-form-radio[data-disabled] .plus-form-radio-indicator {
+    background-color: var(--ds-icon-disabled);
+  }
+  @media (forced-colors: active) {
+    .plus-form-radio[data-checked] {
+      border-color: Highlight;
+      background-color: Canvas;
+    }
+    .plus-form-radio .plus-form-radio-indicator {
+      background-color: Highlight;
+    }
+    .plus-form-radio[data-disabled] {
+      border-color: GrayText;
+      background-color: Canvas;
+    }
+    .plus-form-radio[data-disabled] .plus-form-radio-indicator {
+      background-color: GrayText;
+    }
+  }
+  .plus-form-radio {
+    padding: 0;
+    margin: 0;
+    appearance: none;
+    cursor: pointer;
   }
   .plus-form-radio[data-disabled] {
     cursor: not-allowed;
-    border-color: var(--ds-border-disabled);
-    background-color: var(--ds-background-disabled);
     pointer-events: none;
     cursor: not-allowed;
   }
@@ -14549,29 +14588,31 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
-  .plus-form-radio:focus-visible {
-    border-color: var(--ds-border-brand);
+  .plus-form-radio[data-readonly]:not([data-disabled]) {
+    background-color: var(--ds-background-neutral);
   }
-  .plus-form-radio[data-checked]:hover:not([data-disabled]):not([data-readonly]) {
-    background-color: var(--ds-background-selected-bold-hovered);
-    border-color: var(--ds-background-selected-bold-hovered);
+  .plus-form-radio[aria-invalid=true]:not([data-checked]):not([data-disabled]) {
+    border-color: var(--ds-border-danger);
   }
-  .plus-form-radio[data-disabled][data-checked] {
-    background-color: var(--ds-background-disabled);
-    border-color: var(--ds-border-disabled);
+  @media not (forced-colors: active) {
+    .plus-form-radio:hover:not([data-checked]):not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-border-brand);
+      background-color: var(--ds-background-input-hovered);
+    }
+    .plus-form-radio[aria-invalid=true]:hover:not([data-checked]):not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-border-danger);
+    }
+    .plus-form-radio[data-checked]:hover:not([data-disabled]):not([data-readonly]) {
+      border-color: var(--ds-background-selected-bold-hovered);
+    }
+    .plus-form-radio[data-checked]:hover:not([data-disabled]):not([data-readonly]) .plus-form-radio-indicator {
+      background-color: var(--ds-background-selected-bold-hovered);
+    }
   }
-  .plus-form-radio[data-disabled][data-checked] .plus-form-radio-indicator {
-    background-color: var(--ds-icon-disabled);
+  .plus-form-radio {
+    display: block;
   }
   .plus-form-radio-indicator {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 42%;
-    height: 42%;
-    border-radius: var(--radius-full);
-    background-color: var(--ds-icon-inverse);
-    transform: scale(0);
     transition: transform var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
   }
   @media (prefers-reduced-motion: reduce) {
@@ -14583,9 +14624,6 @@
     .plus-form-radio[data-checked] .plus-form-radio-indicator {
       opacity: 1;
     }
-  }
-  .plus-form-radio[data-checked] .plus-form-radio-indicator {
-    transform: scale(1);
   }
   .plus-form-radio-label {
     font: var(--body-default);
@@ -14602,9 +14640,6 @@
   .plus-form-radio-wrapper .plus-field-caption {
     padding-left: var(--plus-choice-indent);
   }
-  .plus-form-radio-invalid .plus-form-radio[aria-invalid=true]:not([data-checked]):not([data-disabled]) {
-    border-color: var(--ds-border-danger);
-  }
   .plus-choice-readonly .plus-form-radio,
   .plus-choice-readonly .plus-form-radio-label {
     cursor: default;
@@ -14614,12 +14649,6 @@
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--radius-control-md);
     background-color: var(--ds-surface);
-  }
-  .plus-choice-card .plus-form-radio[data-checked] {
-    border-color: var(--ds-border-selected);
-  }
-  .plus-choice-card .plus-form-radio:focus-visible {
-    border-color: var(--ds-border-brand);
   }
   .plus-form-radio-wrapper.plus-choice-soft {
     padding: var(--pad-y-md) var(--pad-x-md);
@@ -14714,9 +14743,6 @@
       forced-color-adjust: none;
       color: Highlight;
     }
-  }
-  .plus-form-radio[data-readonly]:not([data-checked]) {
-    background-color: var(--ds-background-neutral);
   }
   .plus-form-radio-wrapper.plus-choice-tile {
     width: var(--choice-tile-width);
@@ -15627,26 +15653,6 @@
   .plus-select-all:hover, .plus-select-all.is-highlighted {
     background-image: linear-gradient(var(--ds-background-neutral-subtle-hovered), var(--ds-background-neutral-subtle-hovered));
   }
-  .plus-select-all-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--select-check-size);
-    height: var(--select-check-size);
-    border: var(--border-width-default) solid var(--ds-border-input);
-    background-color: var(--ds-background-input);
-    border-radius: var(--radius-md);
-    font-size: var(--icon-sm);
-  }
-  .plus-select-all-mark :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
-    scale: var(--plus-icon-fit, none);
-    letter-spacing: 0;
-  }
-  .plus-select-all-mark.is-checked {
-    border-color: var(--ds-border-selected);
-    background-color: var(--ds-background-selected-bold);
-    color: var(--ds-icon-inverse);
-  }
   .plus-select-hint {
     display: block;
     padding: var(--pad-x-xs) var(--pad-x-md);
@@ -15662,13 +15668,6 @@
   }
   .plus-select-truncate .plus-field__content {
     overflow: hidden;
-  }
-  @media (forced-colors: active) {
-    .plus-select-all-mark.is-checked {
-      forced-color-adjust: none;
-      background-color: Highlight;
-      color: HighlightText;
-    }
   }
   /**
    * The five-slot item-row anatomy (`__start`, `__body`, `__label`,
@@ -16522,6 +16521,7 @@
     --avatar-font: var(--heading-xxs);
     --avatar-tracking: var(--heading-xxs-tracking);
     --avatar-glyph: var(--icon-sm);
+    --avatar-drop: 0.026em;
   }
   .plus-avatar--24,
   .plus-avatar-group--24 {
@@ -16529,6 +16529,7 @@
     --avatar-font: var(--heading-xxs);
     --avatar-tracking: var(--heading-xxs-tracking);
     --avatar-glyph: var(--icon-md);
+    --avatar-drop: 0.026em;
   }
   .plus-avatar--32,
   .plus-avatar-group--32 {
@@ -16536,6 +16537,7 @@
     --avatar-font: var(--heading-xs);
     --avatar-tracking: var(--heading-xs-tracking);
     --avatar-glyph: var(--icon-md);
+    --avatar-drop: 0;
   }
   .plus-avatar--40,
   .plus-avatar-group--40 {
@@ -16543,20 +16545,27 @@
     --avatar-font: var(--heading-sm);
     --avatar-tracking: var(--heading-sm-tracking);
     --avatar-glyph: var(--icon-lg);
+    --avatar-drop: 0.046em;
   }
   .plus-avatar--96,
   .plus-avatar-group--96 {
     --avatar-size: var(--avatar-size-96);
     --avatar-font: var(--heading-xxl);
     --avatar-tracking: var(--heading-xxl-tracking);
-    --avatar-glyph: var(--icon-lg);
+    --avatar-glyph: var(--image-xl);
+    --avatar-drop: 0.011em;
   }
   .plus-avatar--128,
   .plus-avatar-group--128 {
     --avatar-size: var(--avatar-size-128);
     --avatar-font: var(--heading-xxl);
     --avatar-tracking: var(--heading-xxl-tracking);
-    --avatar-glyph: var(--icon-lg);
+    --avatar-glyph: calc(var(--avatar-size-128) / 2);
+    --avatar-drop: 0.03em;
+  }
+  .plus-avatar--128 {
+    font-size: calc(var(--avatar-size-128) / 3);
+    line-height: 1.125;
   }
   .plus-avatar--blue {
     background-color: var(--ds-background-accent-blue-subtler);
@@ -16595,7 +16604,9 @@
   }
   .plus-avatar__initials {
     max-inline-size: 100%;
+    margin-inline-end: calc(-1 * var(--avatar-tracking, var(--heading-xs-tracking)));
     overflow: hidden;
+    translate: 0 var(--avatar-drop, 0);
   }
   .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
@@ -16613,6 +16624,9 @@
   }
   .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
     translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-avatar__icon :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
   }
   .plus-avatar .plus-avatar__icon > * {
     font-size: var(--avatar-glyph);
@@ -16660,7 +16674,7 @@
     cursor: pointer;
   }
   button.plus-avatar--overflow:hover, button.plus-avatar--overflow[data-hovered] {
-    background-color: var(--ds-background-accent-gray-subtle);
+    background-image: linear-gradient(var(--ds-interaction-hovered), var(--ds-interaction-hovered));
   }
   button.plus-avatar--overflow:focus {
     outline: none;
@@ -16672,16 +16686,22 @@
   }
   /* ------------------------------------------------------------------ group */
   .plus-avatar-group {
+    --avatar-overlap: calc(var(--avatar-size, var(--image-md)) / 8);
+    --avatar-ring: calc(var(--border-width-default) * 2);
     display: inline-flex;
     align-items: center;
-    padding-inline-start: calc(var(--avatar-size, var(--image-md)) / 4);
+    padding-inline-start: var(--avatar-overlap);
   }
   .plus-avatar-group__item {
     display: inline-flex;
-    margin-inline-start: calc(var(--avatar-size, var(--image-md)) / -4);
+    margin-inline-start: calc(-1 * var(--avatar-overlap));
+  }
+  .plus-avatar-group__item:not(:last-child) .plus-avatar__initials {
+    position: relative;
+    inset-inline-end: var(--avatar-ring);
   }
   .plus-avatar-group .plus-avatar {
-    box-shadow: 0 0 0 calc(var(--border-width-default) * 2) var(--ds-surface);
+    box-shadow: 0 0 0 var(--avatar-ring) var(--ds-surface);
   }
   .plus-icon--size-12 {
     display: inline-flex;
@@ -16912,6 +16932,7 @@
   .plus-image-cropper__handle[data-disabled] {
     cursor: not-allowed;
     border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
   }
   .plus-image-cropper__status {
     position: absolute;
@@ -19375,7 +19396,7 @@
   .plus-change-tag--neutral {
     --plus-change-tag-fill: var(--ds-background-neutral);
     --plus-change-tag-ink: var(--ds-text);
-    --plus-change-tag-edge: var(--ds-background-neutral-pressed);
+    --plus-change-tag-edge: var(--ds-background-neutral-hovered);
   }
   .plus-change-tag--success {
     --plus-change-tag-fill: var(--ds-background-success);
@@ -19406,24 +19427,20 @@
   /*
    * Competency tag — a thin wrapper on Tag: 20 tall by default, and 32 when
    * `spacing="spacious"`, matching StatusTag and DateTag (`_label-heights.scss`).
-   * `elemBefore` carries no size of its own (Tag leaves that to the caller), and
-   * a competency area's icon reads at the same size as the label it sits beside:
-   * `--icon-sm` (12) at default, `--icon-md` (16) when spacious.
+   * Tag draws the icon, 12 in a 16 square. When spacious it is 16 and fills that
+   * square, so the padding and gap go back to being the space around it.
    */
-  .plus-competency-tag__icon {
-    font-size: var(--icon-sm);
-    line-height: 1;
-  }
   .plus-tag.plus-competency-tag--spacious {
     --plus-tag-height: var(--control-md);
+    --plus-tag-icon-size: var(--icon-md);
     padding: 0 var(--pad-x-md);
     gap: var(--tag-gap);
     border-radius: var(--radius-control-md);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
   }
-  .plus-tag.plus-competency-tag--spacious .plus-competency-tag__icon {
-    font-size: var(--icon-md);
+  .plus-tag.plus-competency-tag--spacious .plus-tag__elem-before {
+    margin-inline: 0;
   }
   .plus-tag.plus-competency-tag--spacious .plus-tag__link {
     gap: var(--tag-gap);
@@ -19665,9 +19682,49 @@
     flex: none;
     height: var(--plus-date-tag-icon-box);
   }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    scale: var(--plus-icon-fit, none);
+    letter-spacing: 0;
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--icon-sm) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
+  }
   .plus-date-tag__visual > i {
     font-size: var(--icon-sm);
     line-height: 1;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    scale: var(--plus-icon-fit, none);
+    letter-spacing: 0;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--icon-md) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-date-tag--spacious .plus-date-tag__visual :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
   }
   .plus-date-tag--spacious .plus-date-tag__visual > i {
     font-size: var(--icon-md);
@@ -19912,20 +19969,22 @@
     white-space: nowrap;
   }
   /*
-   * The color map: [fill, text, inside border] per appearance.
+   * The color map: [fill, text, inside border, hovered, pressed text, pressed] per appearance.
    *
    * fill    the appearance's tinted background token.
    * text    the appearance's (Text) color.
-   * border  the appearance's pressed background token.
-   * pressed the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
+   * border  the appearance's pressed background token. Gray's is its hovered one: its steps are see-through, so on its own fill the pressed one is the darkest edge of all.
+   * pressed text the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
    * hovered the appearance's hovered background token, for a tag with a `menu`.
+   * pressed the appearance's pressed background token, for a tag with a `menu`.
    * Info is Tertiary and discovery is the curriculum palette's purple, the same
    * mapping Count tag and Tag use.
    */
   .plus-status--neutral {
-    --plus-status-edge: var(--ds-background-neutral-pressed);
+    --plus-status-edge: var(--ds-background-neutral-hovered);
     --plus-status-hovered: var(--ds-background-neutral-hovered);
     --plus-status-pressed-text: var(--ds-text);
+    --plus-status-pressed: var(--ds-background-neutral-pressed);
     background-color: var(--ds-background-neutral);
     color: var(--ds-text);
   }
@@ -19933,6 +19992,7 @@
     --plus-status-edge: var(--ds-background-success-pressed);
     --plus-status-hovered: var(--ds-background-success-hovered);
     --plus-status-pressed-text: var(--ds-text-success-bolder);
+    --plus-status-pressed: var(--ds-background-success-pressed);
     background-color: var(--ds-background-success);
     color: var(--ds-text-success);
   }
@@ -19940,6 +20000,7 @@
     --plus-status-edge: var(--ds-background-warning-pressed);
     --plus-status-hovered: var(--ds-background-warning-hovered);
     --plus-status-pressed-text: var(--ds-text-warning-bolder);
+    --plus-status-pressed: var(--ds-background-warning-pressed);
     background-color: var(--ds-background-warning);
     color: var(--ds-text-warning);
   }
@@ -19947,6 +20008,7 @@
     --plus-status-edge: var(--ds-background-danger-pressed);
     --plus-status-hovered: var(--ds-background-danger-hovered);
     --plus-status-pressed-text: var(--ds-text-danger-bolder);
+    --plus-status-pressed: var(--ds-background-danger-pressed);
     background-color: var(--ds-background-danger);
     color: var(--ds-text-danger);
   }
@@ -19954,6 +20016,7 @@
     --plus-status-edge: var(--ds-background-information-pressed);
     --plus-status-hovered: var(--ds-background-information-hovered);
     --plus-status-pressed-text: var(--ds-text-information-bolder);
+    --plus-status-pressed: var(--ds-background-information-pressed);
     background-color: var(--ds-background-information);
     color: var(--ds-text-information);
   }
@@ -19961,6 +20024,7 @@
     --plus-status-edge: var(--ds-background-discovery-pressed);
     --plus-status-hovered: var(--ds-background-discovery-hovered);
     --plus-status-pressed-text: var(--ds-text-discovery-bolder);
+    --plus-status-pressed: var(--ds-background-discovery-pressed);
     background-color: var(--ds-background-discovery);
     color: var(--ds-text-discovery);
   }
@@ -19974,7 +20038,7 @@
    *
    * STATES. Hovered takes the tone's hovered background, pressed and open (the
    * tag is selected while its menu shows) the tone's pressed background and its label the bolder text token; the
-   * edge stays the pressed background throughout. Disabled uses the disabled
+   * edge does not change. Disabled uses the disabled
    * tokens with no opacity. Loading hides the content at `opacity: 0`, keeping
    * its width, and centers one Spinner over the tag.
    */
@@ -20031,11 +20095,11 @@
     background-color: var(--plus-status-hovered);
   }
   .plus-status--menu:active, .plus-status--menu[data-pressed]:where(:not([aria-pressed])) {
-    background-color: var(--plus-status-edge);
+    background-color: var(--plus-status-pressed);
     color: var(--plus-status-pressed-text);
   }
   .plus-status--menu[aria-expanded=true] {
-    background-color: var(--plus-status-edge);
+    background-color: var(--plus-status-pressed);
     color: var(--plus-status-pressed-text);
   }
   .plus-status--menu:is(:disabled, [aria-disabled=true]):not(.plus-status--loading) {
@@ -20167,7 +20231,7 @@
    * it, so a tag never reads as a status. Per name, in order:
    *
    *   1 the border at rest        border.accent.{hue}.subtle (decorative)
-   *   2 the mark                  icon.accent.{hue}: the swatch and the spinner
+   *   2 the mark                  icon.accent.{hue}: the swatch, the icon and the spinner
    *   3 the selected border       border.accent.{hue}
    *   4 hovered                   background.accent.{hue}.subtlest
    *   5 pressed                   background.accent.{hue}.subtlest.pressed
@@ -20187,6 +20251,8 @@
     print-color-adjust: exact;
     --plus-tag-height: var(--label-height-md);
     --plus-tag-radius: var(--radius-md);
+    --plus-tag-icon-size: var(--icon-sm);
+    --plus-tag-avatar-inset: calc((var(--plus-tag-height) - var(--image-xxs)) / 2 - var(--border-width-default));
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -20337,7 +20403,6 @@
     --plus-tag-hovered: var(--ds-background-accent-gray-subtlest);
     --plus-tag-pressed: var(--ds-background-accent-gray-subtlest-pressed);
     --plus-tag-selected: var(--ds-background-accent-gray-subtler);
-    --plus-tag-avatar-inset: calc((var(--plus-tag-height) - var(--image-xxs)) / 2 - var(--border-width-default));
     padding-inline: var(--plus-tag-avatar-inset) var(--tag-pad-x-end);
   }
   .plus-tag--avatar.plus-tag--circle {
@@ -20428,14 +20493,58 @@
   .plus-tag__swatch--custom {
     box-shadow: inset 0 0 0 var(--border-width-default) var(--ds-border);
   }
+  /*
+   * The icon, opt-in through `elemBefore`: 12 in the tag's own color, in the middle
+   * of a 16 square, where a person's avatar would be. The square holds 2 of air on
+   * each side, so it moves out by that much: 2 from the border, or from a swatch.
+   * The words then start where an avatar tag's do, which leaves 3 before them. No
+   * token is 3, so the gap is the usual one less what the square stands further in.
+   */
   .plus-tag__elem-before {
+    --plus-tag-icon-air: var(--tag-pad-x-end-compact);
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     flex: none;
+    width: var(--image-xxs);
+    height: var(--image-xxs);
+    margin-inline: calc(var(--plus-tag-icon-air) - var(--pad-x-xs)) calc(var(--plus-tag-avatar-inset) - var(--plus-tag-icon-air));
+    color: var(--plus-tag-hue);
   }
   .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
     letter-spacing: 0;
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab) {
+    justify-content: flex-start;
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    position: relative;
+    left: 50%;
+    font-size: calc(var(--plus-tag-icon-size) * 2);
+    scale: calc(var(--plus-icon-fit, 1) / 2);
+    translate: -50%;
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
+    translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-tag__elem-before :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
+  }
+  .plus-tag__elem-before > * {
+    flex: none;
+  }
+  .plus-tag__elem-before > .plus-icon {
+    font-size: var(--plus-tag-icon-size);
+    line-height: 1;
+  }
+  .plus-tag__elem-before > svg {
+    width: var(--plus-tag-icon-size);
+    height: var(--plus-tag-icon-size);
+  }
+  /* As on an avatar tag, the words get more room at the end. A × brings its own. */
+  .plus-tag:where(:has(.plus-tag__elem-before):not(:has(.plus-tag__remove))) {
+    padding-inline-end: var(--tag-pad-x-end);
   }
   .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
@@ -20453,6 +20562,9 @@
   }
   .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-robot::before {
     translate: -50% calc(0.03125em * var(--plus-icon-fit, 1));
+  }
+  .plus-tag__avatar :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab).fa-user-group::before {
+    translate: -50% calc(-0.0078125em * var(--plus-icon-fit, 1));
   }
   /* ------------------------------------------------------------ interactive */
   /* Selectable tag: the tag is the button. */
@@ -20649,6 +20761,9 @@
   .plus-tag--disabled .plus-tag__swatch {
     background-color: var(--ds-icon-disabled);
   }
+  .plus-tag--disabled .plus-tag__elem-before {
+    color: var(--ds-icon-disabled);
+  }
   .plus-tag--disabled.plus-tag--selected {
     border-color: var(--ds-border-bold);
   }
@@ -20799,6 +20914,10 @@
     border-color: var(--ds-border-material);
     background-color: var(--ds-surface-material-overlay);
     color: var(--ds-text-discovery);
+  }
+  /* The ground is the color here, so an icon takes the words' ink. */
+  :is(.plus-tag--material-bold, .plus-tag--material-subtle) .plus-tag__elem-before {
+    color: inherit;
   }
   /*
    * TagGroup — the gaps, the wrapping and the alignment.
@@ -21420,6 +21539,7 @@
   }
   .plus-table-shell-table tbody tr:active {
     --plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed);
+    --plus-choice-mark-edge: var(--ds-border-brand);
   }
   .plus-table-shell-table {
     /*
@@ -21704,6 +21824,10 @@
     container-type: inline-size;
     inline-size: 100%;
     min-inline-size: 0;
+  }
+  /* Inside a table cell, the body flex item shrinks to content by default; grow so Waterfall fills the cell. */
+  :is(td, .plus-table-cell) .plus-table-cell-body:has(> * > .plus-waterfall, > .plus-waterfall) {
+    flex-grow: 1;
   }
   .plus-waterfall__grid {
     display: flex;
@@ -22562,6 +22686,7 @@
   }
   .plus-option-row:active:not(.is-disabled) {
     background-color: var(--ds-background-neutral-subtle-pressed);
+    --plus-choice-mark-edge: var(--ds-border-brand);
   }
   .plus-option-row {
     /* Selection is neutral ink; the check in Trailing is its non-color cue. */
@@ -22593,16 +22718,6 @@
   .plus-option-row.is-disabled .plus-option-row-toggle,
   .plus-option-row.is-disabled .plus-option-row-chevron {
     color: var(--ds-icon-disabled);
-  }
-  .plus-option-row.is-disabled .plus-option-row-check {
-    border-color: var(--ds-border-disabled);
-    background-color: var(--ds-background-disabled);
-  }
-  .plus-option-row.is-disabled .plus-option-row-check.plus-option-row-check--checkbox i {
-    color: var(--ds-icon-disabled);
-  }
-  .plus-option-row.is-disabled .plus-option-row-check.plus-option-row-check--radio.is-checked::before {
-    background-color: var(--ds-icon-disabled);
   }
   /* Matches a compact field (32): Menu row Item 24 rather than Item 32. */
   .plus-option-row--compact {
@@ -22725,48 +22840,120 @@
     color: var(--ds-icon-subtle);
     font-size: var(--icon-sm);
   }
-  /* A drawn mark, not a form control; sized to match Checkbox and Radio. */
-  .plus-option-row-check {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: var(--icon-md);
-    height: var(--icon-md);
+  /* A drawn mark, not a form control: the same drawing as Checkbox and Radio. */
+  .plus-option-row-check--checkbox {
+    position: relative;
     box-sizing: border-box;
-    border: var(--border-width-default) solid var(--ds-border-input);
+    flex-shrink: 0;
+    width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-width: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    min-height: var(--plus-choice-mark-size, var(--checkbox-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
+    border-radius: var(--radius-md);
     background-color: var(--ds-background-input);
+    print-color-adjust: exact;
     transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
   }
-  .plus-option-row-check :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
-    scale: var(--plus-icon-fit, none);
-    letter-spacing: 0;
-  }
-  .plus-option-row-check--checkbox {
-    border-radius: var(--radius-md);
-  }
-  .plus-option-row-check--checkbox i {
-    color: var(--ds-icon-inverse);
-    font-size: var(--icon-sm);
-  }
-  .plus-option-row-check--radio {
-    border-radius: var(--radius-full);
-  }
-  .plus-option-row-check--radio.is-checked::before {
+  :where(.plus-option-row-check--checkbox)::before {
     content: "";
-    width: var(--option-row-dot-size);
-    height: var(--option-row-dot-size);
-    border-radius: var(--radius-full);
+    position: absolute;
+    transform: scale(0);
+    inset: calc(-1 * var(--border-width-default));
     background-color: var(--ds-icon-inverse);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.3l2.8 2.8 5.2-6.1'/%3E%3C/svg%3E") center/100% 100% no-repeat;
   }
-  .plus-option-row-check.is-checked, .plus-option-row-check.is-indeterminate {
+  .plus-option-row-check--checkbox:is(.is-checked, .is-indeterminate) {
     border-color: var(--ds-border-selected);
     background-color: var(--ds-background-selected-bold);
   }
+  .plus-option-row-check--checkbox:is(.is-checked, .is-indeterminate)::before {
+    transform: none;
+  }
+  .plus-option-row-check--checkbox.is-indeterminate::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+  }
+  .is-disabled .plus-option-row-check--checkbox {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .is-disabled .plus-option-row-check--checkbox::before {
+    background-color: var(--ds-icon-disabled);
+  }
+  @media (forced-colors: active) {
+    .plus-option-row-check--checkbox:is(.is-checked, .is-indeterminate) {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+    .plus-option-row-check--checkbox::before {
+      background-color: HighlightText;
+    }
+    .is-disabled .plus-option-row-check--checkbox {
+      border-color: GrayText;
+      background-color: Canvas;
+    }
+    .is-disabled .plus-option-row-check--checkbox::before {
+      background-color: GrayText;
+    }
+  }
+  .plus-option-row-check--radio {
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: var(--plus-choice-mark-size, var(--radio-control-size));
+    height: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-width: var(--plus-choice-mark-size, var(--radio-control-size));
+    min-height: var(--plus-choice-mark-size, var(--radio-control-size));
+    border: var(--border-width-default) solid var(--plus-choice-mark-edge, var(--ds-border-input));
+    border-radius: var(--radius-full);
+    background-color: var(--ds-background-input);
+    print-color-adjust: exact;
+    transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), border-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+  }
+  :where(.plus-option-row-check--radio)::before {
+    content: "";
+    position: absolute;
+    transform: scale(0);
+    inset: 0;
+    margin: auto;
+    width: var(--plus-choice-mark-dot, var(--radio-dot-size));
+    height: var(--plus-choice-mark-dot, var(--radio-dot-size));
+    border-radius: var(--radius-full);
+    background-color: var(--ds-background-selected-bold);
+  }
+  .plus-option-row-check--radio.is-checked {
+    border-color: var(--ds-border-selected);
+    background-color: transparent;
+  }
+  .plus-option-row-check--radio.is-checked::before {
+    transform: none;
+  }
+  .is-disabled .plus-option-row-check--radio {
+    border-color: var(--ds-border-disabled);
+    background-color: var(--ds-background-disabled);
+  }
+  .is-disabled .plus-option-row-check--radio::before {
+    background-color: var(--ds-icon-disabled);
+  }
+  @media (forced-colors: active) {
+    .plus-option-row-check--radio.is-checked {
+      border-color: Highlight;
+      background-color: Canvas;
+    }
+    .plus-option-row-check--radio::before {
+      background-color: Highlight;
+    }
+    .is-disabled .plus-option-row-check--radio {
+      border-color: GrayText;
+      background-color: Canvas;
+    }
+    .is-disabled .plus-option-row-check--radio::before {
+      background-color: GrayText;
+    }
+  }
   /*
    * Forced colors repaint every fill from the system palette, so a highlighted
-   * or selected row would look like a resting one. The cursor becomes an outline
-   * and the selected mark is painted in Highlight.
+   * row would look like a resting one. The cursor becomes an outline.
    */
   @media (forced-colors: active) {
     .plus-option-row.is-highlighted,
@@ -22776,20 +22963,6 @@
     }
     .plus-option-row.is-selected .plus-option-row-label {
       text-decoration: underline;
-    }
-    .plus-option-row-check.is-checked,
-    .plus-option-row-check.is-indeterminate {
-      forced-color-adjust: none;
-      border-color: Highlight;
-      background-color: Highlight;
-    }
-    .plus-option-row-check.is-checked i,
-    .plus-option-row-check.is-indeterminate i {
-      color: HighlightText;
-    }
-    .plus-option-row-check.is-checked::before,
-    .plus-option-row-check.is-indeterminate::before {
-      background-color: HighlightText;
     }
   }
   .plus-tree-message {
