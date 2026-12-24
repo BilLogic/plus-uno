@@ -10,7 +10,7 @@ export const ANATOMY = [
     { label: 'Heading', selector: '[data-testid="due-banner"] .plus-container-card-title', component: 'Heading', description: '"4 reflections to write": the owed count', side: 'start', at: 'middle' },
     { label: 'Next and oldest', selector: '[data-testid="due-banner"] .plus-container-card-description', component: 'Page-specific', description: 'Small subtle text: the reflection Write reflection opens and when it is due, then the oldest one owed', side: 'start', at: 'middle' },
     { label: 'Meter label', selector: '[data-testid="due-banner-meter-label"]', component: 'Page-specific', description: '"Written within 24 hours" and the count, "4 of 8"', side: 'top', at: 'middle' },
-    { label: 'Meter', selector: '[data-testid="due-banner"] [role="meter"]', component: 'Page-specific', description: 'Share of reflections written within 24 hours', side: 'top', at: 'end' },
+    { label: 'Meter', selector: '[data-testid="due-banner"] [role="meter"]', component: 'ProgressBar', description: 'Share of reflections written within 24 hours', side: 'top', at: 'end' },
     { label: 'Write reflection', selector: '[data-testid="due-banner-write-button"]', component: 'Button, primary', description: 'The one action; opens the reflection form', side: 'end', at: 'middle' },
 ];
 

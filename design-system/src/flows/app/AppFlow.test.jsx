@@ -1114,6 +1114,45 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(await screen.findByRole('heading', { level: 1, name: 'Log in to PLUS' })).toBeInTheDocument();
         });
 
+        it('navigating to Tutors in the sidebar with unsaved tutor record edits asks in confirm Modal and Discard returns to list', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const main = screen.getByRole('main');
+            const benBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            await user.click(benBtn);
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            // Start editing and type
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredInput = screen.getByLabelText('Preferred name');
+            await user.clear(preferredInput);
+            await user.type(preferredInput, 'Benny');
+
+            // Click Tutors in sidebar navigation
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            await user.click(within(nav).getByRole('button', { name: 'Tutors' }));
+
+            // Confirm modal appears
+            const dialog = await screen.findByRole('alertdialog', { name: 'Discard edits?' });
+            expect(dialog).toBeInTheDocument();
+
+            // Click Back stays on record with edits
+            await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+
+            // Click Tutors again and confirm Discard
+            await user.click(within(nav).getByRole('button', { name: 'Tutors' }));
+            const dialogAgain = await screen.findByRole('alertdialog', { name: 'Discard edits?' });
+            await user.click(within(dialogAgain).getByRole('button', { name: 'Discard' }));
+
+            // Should successfully return to Tutors list and modal should be gone
+            expect(await screen.findByRole('heading', { level: 1, name: 'Tutors' })).toBeInTheDocument();
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+        });
+
         it('under reduced motion nothing travels during drill, tab switch and climb back', async () => {
             const user = userEvent.setup();
             render(

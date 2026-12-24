@@ -89,6 +89,8 @@ The focus ring is a nested case read from the outside. The ring is the outer sha
 
 One exception: a row inside a scrolling Popup or list (a menu row, an option row), and a part flush inside a clipping track or head row (a segmented item, a pagination page, a table head button), draws its ring 2 px inside its box, so the clip of the scroller, track or head never cuts it. The ring there keeps the part's own radius.
 
+In a small space (a button inside a field, the × on a tag) the ring sits on the control's edge with no gap, so its inner corner is the control's own.
+
 | Element | Radius (px) | Focus ring radius (px) |
 | --- | --- | --- |
 | Default button (32) | 6 | 8 |

@@ -249,7 +249,7 @@ export const EveryHeaderPartOn = () => (
         title="Session plans"
         actions={<Button appearance="primary" text="New plan" />}
         bottomBar={(
-            <Tabs defaultValue="all">
+            <Tabs aria-label="Session plans" defaultValue="all">
                 <Tabs.Tab value="all">All</Tabs.Tab>
                 <Tabs.Tab value="mine">Mine</Tabs.Tab>
                 <Tabs.Tab value="shared">Shared</Tabs.Tab>

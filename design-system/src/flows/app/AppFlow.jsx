@@ -400,22 +400,18 @@ const AppFlow = ({
 
     const handleSelect = (rowId) => {
         if (currentRole === 'supervisor') {
-            if (tutorsSession.isRecordDirty && area === 'tutors') {
-                tutorsSession.confirmLeave(() => {
-                    if (rowId === 'home') {
-                        setArea('home');
-                    } else if (rowId === 'tutors') {
-                        tutorsSession.handleBackToList();
-                        setArea('tutors');
-                    }
-                });
+            if (rowId === 'home') {
+                if (tutorsSession.isRecordDirty && area === 'tutors') {
+                    tutorsSession.confirmLeave(() => setArea('home'));
+                    return;
+                }
+                setArea('home');
                 return;
             }
-            if (rowId === 'home') {
-                setArea('home');
-            } else if (rowId === 'tutors') {
+            if (rowId === 'tutors') {
                 tutorsSession.handleBackToList();
                 setArea('tutors');
+                return;
             }
             // Unbuilt areas do nothing
             return;

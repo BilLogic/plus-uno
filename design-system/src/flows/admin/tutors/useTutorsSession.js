@@ -513,7 +513,7 @@ export function useTutorsSession({
         const rawId = typeof tabOrId === 'string' ? tabOrId : (tabOrId?.recordId || tabOrId?.id || drillController.current?.tutorId);
         const id = rawId && rawId.startsWith('tutors:') ? rawId.slice('tutors:'.length) : rawId;
         const closingCurrent = drillController.current?.key === 'record' && (!id || drillController.current?.tutorId === id);
-        confirmLeave(() => {
+        const closeAction = () => {
             if (id) {
                 const tab = openTabs.tabs.find((t) => t.id === rawId || (t.parentId === 'tutors' && t.recordId === id));
                 if (tab) {
@@ -531,20 +531,28 @@ export function useTutorsSession({
                 drillController.climbTo(0);
                 onBackToList?.();
             }
-        });
+        };
+        if (closingCurrent) {
+            confirmLeave(closeAction);
+        } else {
+            closeAction();
+        }
     };
 
     const handleSelectTab = (tabOrId) => {
-        confirmLeave(() => {
-            const rawId = typeof tabOrId === 'string' ? tabOrId : (tabOrId?.recordId || tabOrId?.id);
-            const id = rawId && rawId.startsWith('tutors:') ? rawId.slice('tutors:'.length) : rawId;
-            if (!id) return;
-            const tab = openTabs.tabs.find((t) => t.id === rawId || (t.parentId === 'tutors' && t.recordId === id));
+        const rawId = typeof tabOrId === 'string' ? tabOrId : (tabOrId?.recordId || tabOrId?.id);
+        const id = rawId && rawId.startsWith('tutors:') ? rawId.slice('tutors:'.length) : rawId;
+        if (!id) return;
+        const tab = openTabs.tabs.find((t) => t.id === rawId || (t.parentId === 'tutors' && t.recordId === id));
+        if (drillController.current?.key === 'record' && drillController.current?.tutorId === id) {
             if (tab) {
                 openTabs.select(tab.id);
             }
-            if (drillController.current?.key === 'record' && drillController.current?.tutorId === id) {
-                return;
+            return;
+        }
+        confirmLeave(() => {
+            if (tab) {
+                openTabs.select(tab.id);
             }
             setRemindResult(null);
             setRemoveResult(null);

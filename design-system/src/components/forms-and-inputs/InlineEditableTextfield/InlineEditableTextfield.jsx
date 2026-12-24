@@ -11,7 +11,9 @@ import InlineEdit, { INLINE_EDIT_SPACINGS } from '@/components/forms-and-inputs/
  * through the field's own caption, and a failed `onConfirm` shows there too.
  *
  * With `value` the parent holds the text; without it, the field keeps what
- * was last confirmed.
+ * was last confirmed. Save queueing, record switching (`key` per record),
+ * handler record-binding, and save timeouts follow `InlineEdit` — see the
+ * `InlineEdit` docs.
  */
 const InlineEditableTextfield = ({
     id,

@@ -14,7 +14,7 @@ Also asked as: enable disable, on/off setting.
 
 **Source:** `design-system/src/components/forms-and-inputs/Switch/Switch.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/Switch/Switch.stories.jsx` — Motion, Overview, Sizes, States, Loading, Content, Interactive, ReadOnly, KeyboardSwitch, KeyboardFocus, TrackColors, Unchecked, Checked, Hovered, HoveredOn, Focused, Disabled, DisabledWithReason, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/Switch/Switch.stories.jsx` — Motion, Overview, Sizes, States, Loading, Content, Interactive, ReadOnly, KeyboardSwitch, KeyboardFocus, TrackColors, Unchecked, Checked, Hovered, HoveredOn, Focused, Disabled, DisabledWithReason, Overflow, TestFirstLine
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/Switch/Switch.mdx`
 
@@ -77,7 +77,7 @@ A switch changes the setting as soon as it is flipped. If the change needs confi
 
 ### Let a `Switch` label longer than its line wrap. {#let-a-switch-label-longer-than-its-line-wrap}
 
-The switch keeps its size, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The switch keeps its size and sits level with the first line, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
@@ -100,7 +100,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 1. **Track.** A pill, 32 by 16 or 40 by 20. Off it is the neutral bold fill; on it is the selected bold fill.
 2. **Thumb.** An inverse circle inset 2 from the track. It slides to the end when the switch is on.
-3. **Label.** 14/20 text beside the track in a 24 row. It names the setting and stays the same in both states.
+3. **Label.** 14/20 text beside the track in a 24 row. When it wraps, the track and the spinner stay on its first line. It names the setting and stays the same in both states.
 4. **Spinner.** Optional, between the track and the label while a change is saved.
 
 ### States
@@ -123,7 +123,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Thumb inset | `--toggle-pad`. |
 | Track fill | `--ds-background-neutral-bold` off; `--ds-background-selected-bold` on. |
 | Thumb | `--ds-icon-inverse`; `--ds-icon-disabled` when disabled. |
-| Row | `--control-sm`; gap `--stack-md`. |
+| Row | `--control-sm` with a one-line label; gap `--stack-md`. |
 
 ## Content guidelines
 

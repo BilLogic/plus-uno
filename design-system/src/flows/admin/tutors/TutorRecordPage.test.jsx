@@ -243,6 +243,58 @@ describe('Flows › Admin › Tutor record', () => {
             expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
         });
 
+        it('keeps the edit form open when typing during a slow save and deleting back to saved text', async () => {
+            const user = userEvent.setup();
+            const onSaveProfile = vi.fn();
+            const { rerender } = render(
+                <TutorRecordPage
+                    tutor={BEN_CARTER_RECORD}
+                    profileStatus="editing"
+                    onSaveProfile={onSaveProfile}
+                />
+            );
+
+            const preferredInput = screen.getByLabelText('Preferred name');
+            await user.clear(preferredInput);
+            await user.type(preferredInput, 'Ben C.');
+
+            // Press save
+            await user.click(screen.getByRole('button', { name: 'Save and update' }));
+            expect(onSaveProfile).toHaveBeenCalledTimes(1);
+
+            // Host controls slow save
+            rerender(
+                <TutorRecordPage
+                    tutor={BEN_CARTER_RECORD}
+                    profileStatus="saving"
+                    onSaveProfile={onSaveProfile}
+                />
+            );
+
+            // While save is pending, user types after pressing Save and deletes back to saved text
+            await user.type(preferredInput, ' Jr.');
+            expect(preferredInput).toHaveValue('Ben C. Jr.');
+            expect(preferredInput).toHaveFocus();
+
+            await user.keyboard('{Backspace}{Backspace}{Backspace}{Backspace}');
+            expect(preferredInput).toHaveValue('Ben C.');
+            expect(preferredInput).toHaveFocus();
+
+            // Save lands
+            rerender(
+                <TutorRecordPage
+                    tutor={{ ...BEN_CARTER_RECORD, preferredName: 'Ben C.' }}
+                    profileStatus="saved"
+                    onSaveProfile={onSaveProfile}
+                />
+            );
+
+            // The form remains open in editing mode, focus is not lost, and Profile saved does not show
+            expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+            expect(screen.getByLabelText('Preferred name')).toHaveFocus();
+            expect(screen.queryByText('Profile saved')).toBeNull();
+        });
+
         it('opening another tutor starts clean with its initial values in view mode', () => {
             const { rerender } = render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
 
@@ -488,6 +540,61 @@ describe('Flows › Admin › Tutor record', () => {
                     preferredName: 'Benny',
                 })
             );
+        });
+
+        it('asks to confirm discard when leaving with unsaved edits after a save fails', async () => {
+            const onDirtyChange = vi.fn();
+            const onBack = vi.fn();
+
+            const TestHost = () => {
+                const [profileStatus, setProfileStatus] = useState('editing');
+                return (
+                    <TutorRecordPage
+                        tutor={BEN_CARTER_RECORD}
+                        profileStatus={profileStatus}
+                        onDirtyChange={onDirtyChange}
+                        onBack={onBack}
+                        onSaveProfile={() => {
+                            setProfileStatus('failed');
+                        }}
+                    />
+                );
+            };
+
+            render(<TestHost />);
+
+            const preferredNameInput = screen.getByLabelText('Preferred name');
+            fireEvent.change(preferredNameInput, { target: { value: 'Benny' } });
+
+            const saveBtn = screen.getByRole('button', { name: 'Save and update' });
+            fireEvent.click(saveBtn);
+
+            const alert = await screen.findByRole('alert');
+            expect(within(alert).getByText('Profile didn’t save')).toBeInTheDocument();
+
+            // hasUnsavedEdits should remain true, onDirtyChange called with true
+            expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+
+            // Clicking Cancel should ask in confirm modal, not immediately cancel
+            fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+            const dialog = screen.getByRole('alertdialog', { name: 'Discard edits?' });
+            expect(dialog).toBeInTheDocument();
+
+            // Clicking Back in dialog keeps edits
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Back' }));
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+
+            // Clicking Breadcrumb asks in confirm modal
+            const breadcrumbLink = screen.getByRole('link', { name: 'Tutors' });
+            fireEvent.click(breadcrumbLink);
+            const dialogAgain = screen.getByRole('alertdialog', { name: 'Discard edits?' });
+            expect(dialogAgain).toBeInTheDocument();
+            expect(onBack).not.toHaveBeenCalled();
+
+            // Clicking Discard leaves
+            fireEvent.click(within(dialogAgain).getByRole('button', { name: 'Discard' }));
+            expect(onBack).toHaveBeenCalledTimes(1);
         });
 
         it('opens Remove tutor modal, confirms, and calls onConfirmRemove', async () => {

@@ -159,6 +159,8 @@ export const TutorRecordPageBody = ({
     const [edits, setEdits] = useState({});
     const [submitted, setSubmitted] = useState(null);
     const [tried, setTried] = useState(false);
+    const [typedSinceSave, setTypedSinceSave] = useState(false);
+    const submittedRef = useRef(null);
 
     // Reset edits, submitted, tried, and ownProfileStatus when tutor id changes
     const [prevTutorId, setPrevTutorId] = useState(tutor?.id);
@@ -167,7 +169,9 @@ export const TutorRecordPageBody = ({
         setPrevTutorId(tutor?.id);
         setEdits({});
         setSubmitted(null);
+        submittedRef.current = null;
         setTried(false);
+        setTypedSinceSave(false);
         setOwnProfileStatus('view');
     }
 
@@ -176,24 +180,27 @@ export const TutorRecordPageBody = ({
     if (tutor !== prevTutor) {
         setPrevTutor(tutor);
         const status = controlledProfileStatus ?? ownProfileStatus;
-        const typedSince = submitted && Object.keys(edits).some((k) => edits[k] !== submitted[k]);
+        const typedSince = typedSinceSave || Boolean(submitted && Object.keys(edits).some((k) => edits[k] !== submitted[k]));
         if (status === 'view' || (status === 'saved' && !typedSince)) {
             setEdits({});
             setSubmitted(null);
+            submittedRef.current = null;
+            setTypedSinceSave(false);
         }
     }
 
     const currentEdits = isNewTutor ? {} : edits;
     const currentSubmitted = isNewTutor ? null : submitted;
     const currentTried = isNewTutor ? false : tried;
+    const currentTypedSinceSave = isNewTutor ? false : typedSinceSave;
 
     const formValues = { ...getInitialFormValues(tutor), ...currentEdits };
 
     const rawProfileState = controlledProfileStatus ?? ownProfileStatus;
-    const typedSinceSave = Boolean(
+    const hasTypedSinceSave = currentTypedSinceSave || Boolean(
         currentSubmitted && Object.keys(currentEdits).some((k) => currentEdits[k] !== currentSubmitted[k])
     );
-    const profileState = rawProfileState === 'saved' && typedSinceSave ? 'editing' : rawProfileState;
+    const profileState = rawProfileState === 'saved' && hasTypedSinceSave ? 'editing' : rawProfileState;
 
     // Validation state
     const formRef = useRef(null);
@@ -224,12 +231,17 @@ export const TutorRecordPageBody = ({
     // Form handlers
     const handleFieldChange = (name, value) => {
         setEdits((prev) => ({ ...prev, [name]: value }));
+        if (submittedRef.current !== null || currentSubmitted !== null || rawProfileState === 'saving') {
+            setTypedSinceSave(true);
+        }
     };
 
     const handleStartEdit = () => {
         setEdits({});
         setSubmitted(null);
+        submittedRef.current = null;
         setTried(false);
+        setTypedSinceSave(false);
         if (!isProfileControlled) setOwnProfileStatus('editing');
         onEditProfile?.();
     };
@@ -242,6 +254,8 @@ export const TutorRecordPageBody = ({
         }
 
         setSubmitted(formValues);
+        submittedRef.current = formValues;
+        setTypedSinceSave(false);
         onSaveProfile?.(formValues);
         if (!isProfileControlled) {
             setOwnProfileStatus('saved');
@@ -251,12 +265,14 @@ export const TutorRecordPageBody = ({
     const handleCancelEdit = () => {
         setEdits({});
         setSubmitted(null);
+        submittedRef.current = null;
         setTried(false);
+        setTypedSinceSave(false);
         if (!isProfileControlled) setOwnProfileStatus('view');
         onCancelEdit?.();
     };
 
-    const hasUnsavedEdits = profileState === 'editing' && Object.keys(edits).length > 0 && Object.keys(edits).some((k) => edits[k] !== (tutor?.[k] ?? ''));
+    const hasUnsavedEdits = (profileState === 'editing' || profileState === 'failed') && Object.keys(edits).length > 0 && Object.keys(edits).some((k) => edits[k] !== (tutor?.[k] ?? ''));
 
     useEffect(() => {
         onDirtyChange?.(hasUnsavedEdits);

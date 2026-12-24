@@ -403,6 +403,13 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             await open('Caleb Fox');
             await saveEmail('new.address@example.edu');
             expect(screen.getByText('Use a different email')).toBeInTheDocument();
+
+            // The old email was freed when Ben saved the new one; Caleb can now take it
+            await user.clear(screen.getByLabelText('PLUS email'));
+            await user.type(screen.getByLabelText('PLUS email'), 'ben.carter@example.edu');
+            await user.click(screen.getByRole('button', { name: 'Save and update' }));
+            expect(screen.queryByText('Use a different email')).toBeNull();
+            expect(screen.getByText('Profile saved')).toBeInTheDocument();
         });
 
         it('switching to another tutor tab resets edit mode and profile saved', async () => {
@@ -754,6 +761,47 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             await user.click(within(dialogAgain).getByRole('button', { name: 'Discard' }));
 
             await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
+        });
+
+        it('closing an inactive tutor tab from the sidebar does not prompt to discard active record edits', async () => {
+            const user = userEvent.setup();
+            render(<TutorsFlow tutors={MY_TUTORS} account={SUPERVISOR_ACCOUNT} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            const main = screen.getByRole('main');
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // Open Caleb Fox, creating a tab
+            await user.click(within(main).getByRole('button', { name: 'Caleb Fox' }));
+            await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
+
+            // Navigate back to Tutors list
+            await user.click(screen.getByRole('link', { name: 'Tutors' }));
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Open Ben Carter (Caleb Fox tab is still in sidebar as an inactive tab)
+            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            // Start editing Ben Carter and type unsaved changes
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredInput = screen.getByLabelText('Preferred name');
+            await user.clear(preferredInput);
+            await user.type(preferredInput, 'Benny');
+
+            // Close Caleb Fox's tab from the sidebar
+            const closeCalebBtn = within(nav).getByRole('button', { name: 'Close Caleb Fox' });
+            await user.click(closeCalebBtn);
+
+            // Should NOT open discard modal
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+
+            // Ben Carter is still active with edits intact
+            expect(screen.getByRole('heading', { level: 1, name: 'Ben Carter' })).toBeInTheDocument();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+
+            // Caleb Fox tab is closed from sidebar
+            expect(within(nav).queryByRole('button', { name: 'Close Caleb Fox' })).toBeNull();
         });
     });
 
