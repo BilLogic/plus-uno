@@ -51,6 +51,12 @@ const inkOf = (doc, font, size, text) => {
 const fontOf = ({ fontFamily, fontSize, fontStyle, fontWeight }) => `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
 
 /**
+ * The same, with only the first family. The stand-in is made from a font of the machine, and
+ * one bad family fails the whole list: a machine without Arial, as GitHub's, measured nothing.
+ */
+const ownFontOf = (style) => fontOf({ fontSize: style.fontSize, fontStyle: style.fontStyle, fontWeight: style.fontWeight, fontFamily: style.fontFamily.split(',')[0] });
+
+/**
  * Loads the font `el` sets its letters in; false when it cannot load. It comes from
  * another site, so a network fault leaves the stand-in font, whose letters say nothing
  * about ours: skip the measurement then. `document.fonts.ready` is not enough: it can
@@ -58,9 +64,7 @@ const fontOf = ({ fontFamily, fontSize, fontStyle, fontWeight }) => `${fontStyle
  */
 export const letterFont = async (el) => {
     const { fonts, defaultView } = el.ownerDocument;
-    const faces = await fonts.load(fontOf(defaultView.getComputedStyle(el)), el.textContent).catch(() => []);
-    // The stand-in is a font too, and always loads.
-    const loaded = faces.some(({ family }) => !family.includes('Fallback'));
+    const loaded = (await fonts.load(ownFontOf(defaultView.getComputedStyle(el)), el.textContent).catch(() => [])).length > 0;
     if (!loaded) console.warn(`The letters' font did not load, so where "${el.textContent}" is drawn was not measured.`);
     return loaded;
 };
@@ -75,7 +79,7 @@ export const inkInBox = (el, box) => {
     const size = parseFloat(drawing.fontSize);
     const font = fontOf(drawing);
     // Until its font arrives a letter is drawn in the stand-in font, which sits elsewhere.
-    if (!doc.fonts.check(font, text)) throw new Error(`"${text}" was measured before its font loaded. Await letterFont first, or iconFonts for an icon.`);
+    if (!doc.fonts.check(icon ? font : ownFontOf(drawing), text)) throw new Error(`"${text}" was measured before its font loaded. Await letterFont first, or iconFonts for an icon.`);
 
     const children = [...el.childNodes];
     const style = el.getAttribute('style');
