@@ -115,6 +115,7 @@ Adding a doc changes this file; editing this file changes nothing.
 | [`docs/engineering/operations.md`](docs/engineering/operations.md) | THE standing-automation registry — every cron, scheduled Worker job, webhook and PR gate, with its trigger, owner and a link to its home. |
 | [`docs/engineering/setup.md`](docs/engineering/setup.md) | Aliases, package structure, prototype conventions, token workflow, local preview. |
 | [`docs/engineering/sound.md`](docs/engineering/sound.md) | How code adds a sound — a cell on the motion registry, played through the runtime in design-system/src/sound/. |
+| [`docs/engineering/testing.md`](docs/engineering/testing.md) | What a test here has to prove, which layer to put it in, and which checks run on a pull request, a batch and a night. |
 | [`docs/engineering/ui-sdk-parts.md`](docs/engineering/ui-sdk-parts.md) | The PLUS component to use for each thing a person needs to do, the needs PLUS has no component for, what to use for a ui-sdk component no PLUS component is built on, and the behavior PLUS keeps of its own, with the reason. |
 | [`docs/engineering/ui-sdk.md`](docs/engineering/ui-sdk.md) | How to build a new interaction in PLUS with the ui-sdk skill — which path to take, where the installed docs are, what PLUS does differently, and when it is done. |
 
@@ -216,6 +217,6 @@ Adding a doc changes this file; editing this file changes nothing.
 
 ---
 
-145 routable documents. Staged notes (`docs/knowledge/`) and
+146 routable documents. Staged notes (`docs/knowledge/`) and
 frozen fixtures are deliberately not indexed — they record what happened rather
 than telling you what to do.
