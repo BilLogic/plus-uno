@@ -10,6 +10,7 @@ import { PROMOTED_FAIL_RULES } from './lib/redline/runner.mjs';
 import { switchStory } from './lib/redline/load.mjs';
 import {
   loadStory,
+  measureStill,
   parseArgs,
   prepareOutputDirs,
   runStories,
@@ -428,4 +429,17 @@ test('--shard takes one part of the stories, and a part that does not exist is r
   assert.equal(parseArgs([]).shard, '1/1');
   assert.equal(parseArgs(['--shard', '2/3']).shard, '2/3');
   assert.throws(() => parseArgs(['--shard', '4/3']), /--shard/);
+});
+
+test('a finding that would fail the run counts only when it is still there once the page is at rest', async () => {
+  const fault = { rule: 'page-fits', severity: 'fail' };
+  const read = async (...readings) => {
+    let rests = 0;
+    const view = await measureStill(async () => ({ resolved: readings.shift() }), async () => { rests += 1; });
+    return { found: view.resolved.length, rests };
+  };
+  assert.deepEqual(await read([fault], []), { found: 0, rests: 1 });
+  assert.deepEqual(await read([fault], [fault]), { found: 1, rests: 1 });
+  assert.deepEqual(await read([{ ...fault, severity: 'report' }]), { found: 1, rests: 0 });
+  assert.deepEqual(await read([{ ...fault, accepted: true }]), { found: 1, rests: 0 });
 });

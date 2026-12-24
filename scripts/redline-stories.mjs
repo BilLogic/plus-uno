@@ -372,6 +372,29 @@ const waitForResizeSettle = async (page) => {
   await page.evaluate(settle);
 };
 
+/** How long a failing page gets to come to rest: the Sidebar folds about 130 ms after a resize, moved by script. */
+const STILL_MS = 600;
+
+const blocks = (finding) => finding.severity === 'fail' && !finding.accepted;
+
+/**
+ * Measures a view, and when a finding would fail the run, waits and measures
+ * again: the second reading stands. `settle` sees only the browser's own
+ * animations, so a part still moved by script can read as a fault that is gone
+ * a moment later. A real fault is still there.
+ *
+ * @template {{ resolved: object[] }} T
+ * @param {() => Promise<T>} measure
+ * @param {() => Promise<void>} rest
+ * @returns {Promise<T>}
+ */
+export const measureStill = async (measure, rest) => {
+  const first = await measure();
+  if (!first.resolved.some(blocks)) return first;
+  await rest();
+  return measure();
+};
+
 /** What each worker page holds: whether it has a preview loaded, and whether overlay marks are drawn on it. */
 const pageStates = new WeakMap();
 const pageState = (page) => {
@@ -478,19 +501,27 @@ const evaluateStory = async (page, story, { base, widths: baseWidths, phoneWidth
       await page.setViewportSize({ width, height: DEFAULT_HEIGHT });
       await waitForResizeSettle(page);
     }
-    const { elements, findings, passes } = await measureAndJudgeCurrentView(page, {
-      width,
-      height: DEFAULT_HEIGHT,
-      values: storyValues,
-      rules: phone.has(width) ? phoneRules : rules,
-    });
-    const resolved = applyExceptions(findings, acceptList);
+    const { elements, resolved, passes } = await measureStill(
+      async () => {
+        const { findings, ...view } = await measureAndJudgeCurrentView(page, {
+          width,
+          height: DEFAULT_HEIGHT,
+          values: storyValues,
+          rules: phone.has(width) ? phoneRules : rules,
+        });
+        return { ...view, resolved: applyExceptions(findings, acceptList) };
+      },
+      async () => {
+        await page.waitForTimeout(STILL_MS);
+        await waitForResizeSettle(page);
+      },
+    );
     allFindings.push(...resolved);
     findingsByWidth.set(width, resolved);
     capturesByWidth.set(width, { elements, findings: resolved, passes });
   }
 
-  const hasFailFinding = allFindings.some((f) => f.severity === 'fail' && !f.accepted);
+  const hasFailFinding = allFindings.some(blocks);
   const shouldCaptureOverlay = overlays === 'all' || (overlays === 'fail' && hasFailFinding);
 
   let overlayRel = null;
