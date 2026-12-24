@@ -63,6 +63,7 @@ export const Overview = {
         await waitFor(() => {
             expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
         });
+        expect(canvasElement.querySelector('.highcharts-legend')).toBeNull();
         for (const label of canvasElement.querySelectorAll('.highcharts-axis-labels text')) {
             if (!label.textContent?.trim()) continue;
             const style = getComputedStyle(label);

@@ -58,7 +58,7 @@ export const ANATOMY = [
 ];
 
 export const RULES = [
-    'Report a roster change switches the open student pop-up to the report; it never opens a second Modal. Not now goes back to the pop-up and keeps what was filled in until the pop-up closes. Close closes it with nothing sent.',
+    'Report a roster change switches the open student pop-up to the report; it never opens a second Modal. Not now goes back to the pop-up. What was filled in is kept, through Not now and through closing the pop-up, until it is sent or the session ends. Close closes it with nothing sent. A send on its way takes no Not now; Close still works, and a send that then fails raises a danger Flag with Try again.',
     'Single choices use RadioGroup, never a row of custom chips. A choice that needs more asks under itself: Moved to another class asks which class now, and Same student as another record asks which record, from the school\'s own students only. Left the school and Something else ask nothing more.',
     'Optional fields are marked (optional), as Anything to add? is.',
     'Send goes to the session\'s supervisor with only the answers for the change picked. Sent with something missing, the report stays, marks the field to fix and moves focus to it.',

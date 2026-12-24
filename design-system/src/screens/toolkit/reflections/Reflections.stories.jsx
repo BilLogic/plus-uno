@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { chooseReason } from '@/flows/toolkit/no-show/NoShowFlow.play.js';
 import { answerReport } from '@/flows/toolkit/report/ReportFlow.play.js';
@@ -37,7 +38,7 @@ export default {
     title: 'Screens/Toolkit/Reflections/Overview',
     component: ReflectionsPage,
     tags: ['!dev', '!autodocs'],
-    parameters: { layout: 'fullscreen', fullPage: true },
+    parameters: { layout: 'fullscreen', fullPage: true, redline: { phone: true } },
     args: { state: 'owed', onOpen: fn(), onWriteReflection: fn(), onRetry: fn(), onInbox: fn(), onViewChange: fn() },
     render: (args) => (
         <div style={{ blockSize: '100vh' }}>
@@ -315,6 +316,20 @@ export const Owed = {
             await expectSchoolHeaderOneLine(canvas);
             await expectReflectionsLayout(canvas);
         });
+    },
+};
+
+/** On a phone, nothing scrolls sideways, and the card's Write reflection and each row's button are in view. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    args: Owed.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByTestId('due-banner-write-button'),
+            ...canvas.getAllByRole('button', { name: /^(Write|View) the reflection for/ }).slice(0, 3),
+        ]);
     },
 };
 

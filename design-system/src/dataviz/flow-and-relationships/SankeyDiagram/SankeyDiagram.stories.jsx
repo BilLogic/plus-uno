@@ -73,6 +73,18 @@ export const Overview = {
         await waitFor(() => {
             expect(canvasElement.querySelectorAll('.highcharts-container .highcharts-series').length).toBe(2);
         });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const Highcharts = (await import('@/dataviz/highchartsModules')).default;
+        const chart = Highcharts.charts.find((c) => c && c.container === container);
+        const series = chart.series[0];
+        const lastCol = Math.max(...series.nodes.map((n) => n.column));
+        for (const node of series.nodes) {
+            const barBox = node.graphic.element.getBoundingClientRect();
+            const textEl = node.dataLabel.element.querySelector('text') || node.dataLabel.element;
+            const textBox = textEl.getBoundingClientRect();
+            const diff = node.column === lastCol ? barBox.left - textBox.right : textBox.left - barBox.right;
+            expect(Math.abs(diff - 8)).toBeLessThanOrEqual(1.5);
+        }
         for (const node of canvasElement.querySelectorAll('.highcharts-container text, .highcharts-container tspan')) {
             if (!node.textContent?.trim()) continue;
             const style = getComputedStyle(node);

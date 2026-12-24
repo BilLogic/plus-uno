@@ -29,6 +29,7 @@ import oneH1 from './one-h1.mjs';
 import onePrimary from './one-primary.mjs';
 import oneRaisedCard from './one-raised-card.mjs';
 import oneSelected from './one-selected.mjs';
+import pageFits from './page-fits.mjs';
 import pointerTarget from './pointer-target.mjs';
 import popupPlacement from './popup-placement.mjs';
 import repeatedFacts from './repeated-facts.mjs';
@@ -71,6 +72,7 @@ export const RULES = [
   tableFlush,
   popupPlacement,
   modalFit,
+  pageFits,
   // Structure.
   onePrimary,
   cardInCard,
