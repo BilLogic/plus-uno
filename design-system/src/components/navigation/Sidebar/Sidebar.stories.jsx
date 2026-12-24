@@ -741,10 +741,17 @@ export const TabHover = {
     play: async ({ canvasElement }) => {
         const tab = tabNamed(canvasElement, /4:00 PM · Ms. Ortiz/).closest('li');
         const close = tab.querySelector('.plus-container-sidebar__tab-close');
-        const state = withForcedPseudo(tab, ':hover', () => ({ close: visible(close), dot: visible(tab.querySelector('.plus-container-sidebar__end')), x: centerX(canvasElement, close) }));
+        const row = tab.querySelector('.plus-container-sidebar__row');
+        const state = withForcedPseudo(tab, ':hover', () => ({
+            close: visible(close),
+            dot: visible(tab.querySelector('.plus-container-sidebar__end')),
+            x: centerX(canvasElement, close),
+            bg: getComputedStyle(row).backgroundColor,
+        }));
         await expect(state.close, 'Close on hover').toBe(true);
         await expect(state.dot, 'the dot gives way').toBe(false);
         await expect(state.x, 'Close 4 from the row end').toBeCloseTo(212, 0);
+        await expect(state.bg, 'the row stays gray while x is pointed at').toBe(tokenColor(canvasElement, '--ds-background-neutral-subtle-hovered'));
     },
 };
 
@@ -852,7 +859,8 @@ export const ClosingTabs = {
     args: { activeId: 't-s1', onCloseTab: fn(), onCloseAllTabs: fn() },
     play: async ({ canvasElement, args }) => {
         tabNamed(canvasElement, /4:00 PM · Ms. Ortiz/).focus();
-        await userEvent.click(within(nav(canvasElement)).getByRole('button', { name: 'Close 4:00 PM · Ms. Ortiz' }));
+        const close = within(nav(canvasElement)).getByRole('button', { name: 'Close 4:00 PM · Ms. Ortiz' });
+        close.click();
         await expect(args.onCloseTab).toHaveBeenCalledTimes(1);
         await expect(rowNamed(canvasElement, 'Sessions')).toHaveAttribute('aria-current', 'page');
         const next = tabNamed(canvasElement, /5:30 PM · Mr. Patel/);
