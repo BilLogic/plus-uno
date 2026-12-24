@@ -20,7 +20,7 @@ export const ANATOMY = [
 ];
 
 export const RULES = [
-    'Module 11 is for leads only. It gates nothing, so it carries no lock line or count.',
+    'Module 11 is for leads only. It gates nothing, so it carries no count and nothing to unlock.',
     'The record is flat, not raised, so the module card stays the one action.',
 ];
 

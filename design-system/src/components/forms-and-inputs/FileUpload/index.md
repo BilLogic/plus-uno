@@ -81,7 +81,7 @@ Each row keeps its height and the extension stays visible. See [Overflow](?path=
 
 - **The button is the field.** The label and the button's own words name it together ("Session recording Choose a file"), and pressing the label opens the picker.
 - **Attached description and validation.** The button's description reads whether the field is required, the help text and then the message, with `aria-invalid` while a message is an error.
-- **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason.
+- **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason. An error you pass in `validationMessage` is announced when it appears.
 - **Polite batch announcements.** The `"Uploading 2 of 6"` batch status in the label row carries `role="status"` and `aria-live="polite"` so progress updates are announced without stealing focus.
 - **Read-only stays reachable.** With no button to land on, the drop zone itself is a named stop in the Tab order. `readOnly` and `disabled` also flow to `FileItem` children, so no removal buttons show.
 
@@ -100,7 +100,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 2. **Description.** Help text inside the drop zone, built from `accept` when `description` is omitted.
 3. **Picker / drop line.** Either a primary `Button` (`buttonText`) or, with `allowFolders`, the `"Choose files or a folder, or drop them here"` line with inline file and folder triggers. Absent when `readOnly`.
 4. **Files (`children`).** `FileItem` rows rendered in one bordered list below the drop zone.
-5. **Message.** The field-level validation message, with an icon, under the list.
+5. **Message.** The field-level validation message under the list, drawn as every field's caption is: a circle with an exclamation mark for an error, a check for a confirmation.
 
 ### States
 
@@ -110,19 +110,19 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Drag-over | The resting fill, with the edge and ring in `--ds-border-focused`, while files the field takes are over the drop zone. |
 | Drag-over, wrong type | `--ds-background-disabled` fill, `--ds-border-disabled` edge and `--ds-text-disabled` text, with the buttons in their disabled look, while files the field doesn't take are over it. No focus ring shows meanwhile; focus stays where it was. Dropping them there does nothing and says nothing. |
 | Focused | `--ds-border-focused` edge and a `--focus-ring-width` ring in the same color when a picker button holds focus. |
-| Invalid | `--ds-border-danger` edge and a `--ds-background-danger-subtler` ring; the message takes `--ds-text-danger`, and the button sets `aria-invalid`. |
-| Valid | `--ds-border-success` edge and a `--ds-background-success-subtler` ring; the message takes `--ds-text-success`. |
+| Invalid | `--ds-border-danger` edge and a `--ds-background-danger-subtler` ring; the message and its circle take `--ds-text-danger`, and the button sets `aria-invalid`. |
+| Valid | `--ds-border-success` edge and a `--ds-background-success-subtler` ring; the message and its check take `--ds-text-success`. |
 | Read-only | `--ds-background-neutral` fill, picker controls omitted, and child `FileItem` rows hide their end actions. |
-| Disabled | `--ds-background-disabled` and `--ds-border-disabled` on the drop zone; picker controls and child `FileItem` rows are disabled. |
+| Disabled | `--ds-background-disabled` and `--ds-border-disabled` on the drop zone and `--ds-text-disabled` on the label; picker controls and child `FileItem` rows are disabled. A disabled `Fieldset` around it does the same. |
 
 ### Tokens
 
 | Part | Token |
 | --- | --- |
-| Label, minority marker, and batch status | `--ds-text` in `--body-default`; batch status in `--body-sm` and `--ds-text-subtle`; disabled `--ds-text-subtle`. |
+| Label, minority marker, and batch status | `--body-sm`; the label in `--ds-text`, the marker and batch status in `--ds-text-subtle`; disabled label and marker `--ds-text-disabled`. |
 | Drop zone container | Padding `--card-pad`; radius `--card-radius`; border `--ds-border`; drag-over `--ds-border-focused` edge and ring, or `--ds-background-disabled` and `--ds-border-disabled` for files it doesn't take. |
-| Error message | `--ds-text-danger`, `--ds-icon-danger`. |
-| Success message | `--ds-text-success`, `--ds-icon-success`. |
+| Error message and circle | `--body-sm`, `--ds-text-danger`. |
+| Success message and check | `--body-sm`, `--ds-text-success`. |
 | Focus ring | `--ds-border-focused`, `--focus-ring-width`. |
 
 ## Content guidelines
@@ -178,14 +178,14 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/file-input`, `react/label`. Composes: `Button`, `Icon`.
+ui-sdk: `react/field`, `react/file-input`, `react/label`. Composes: `Button`.
 Agent layer `file-upload`: state `label`, `accept`, `required`, `invalid`, `message`, `disabled`, `readOnly`.
 States: `required`, `disabled`, `readOnly`.
 Events: `onValueChange`, `onReject`, `onFocus`, `onBlur`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-pad` · `--card-radius` · `--control-sm` · `--ds-background-danger-subtler` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-success-subtler` · `--ds-border` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-focused` · `--ds-border-success` · `--ds-icon-danger` · `--ds-icon-success` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-brand` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--ds-text-success` · `--focus-ring-width` · `--icon-sm` · `--inline-md` · `--stack-md` · `--stack-sm` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-pad` · `--card-radius` · `--control-sm` · `--ds-background-danger-subtler` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-success-subtler` · `--ds-border` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-focused` · `--ds-border-success` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-brand` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-md` · `--stack-md` · `--stack-sm` · `--type-weight-medium`
 
 From `design-system/src/components/forms-and-inputs/FileUpload/FileUpload.scss`. Override these through the token layer, never with a literal.
 

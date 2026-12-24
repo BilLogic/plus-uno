@@ -14,7 +14,9 @@ const isFieldsetOff = (fieldset, el) => fieldset.disabled && !fieldset.querySele
 /** Calls `onChange` with whether a `<fieldset>` around `el` is disabled, now and on every change. As in HTML, its `<legend>` stays on. */
 const watchFieldsets = (el, onChange) => {
     const fieldsets = [];
-    for (let node = el.parentElement?.closest('fieldset'); node; node = node.parentElement?.closest('fieldset')) fieldsets.push(node);
+    for (let node = el.parentElement?.closest('fieldset'); node; node = node.parentElement?.closest('fieldset')) {
+        if (!node.classList.contains('plus-fieldset')) fieldsets.push(node);
+    }
     const check = () => onChange(fieldsets.some((fieldset) => isFieldsetOff(fieldset, el)));
     check();
     if (!fieldsets.length) return () => {};

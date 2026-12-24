@@ -123,7 +123,7 @@ Use `Fieldset` when a set of mixed controls shares one legend and one validation
 
 1. **Legend.** Names the group, in body default. An optional `"(optional)"` or `"(required)"` minority marker follows it in the same type style.
 2. **Fields.** The grouped fields, stacked with `--stack-md` between them.
-3. **Error.** One message under the fields, in body small.
+3. **Error.** One message under the fields, in body small: words alone, with no sign.
 
 ### States
 
@@ -134,7 +134,7 @@ Use `Fieldset` when a set of mixed controls shares one legend and one validation
 <tbody>
 <tr><td>Required</td><td><code>required</code> adds a visually hidden <code>"(required)"</code> to the legend's accessible name when no visible <code>labelMarker="required"</code> is shown; pass <code>labelMarker="required"</code> only when required fields are the minority in the form.</td></tr>
 <tr><td>Invalid</td><td>The error shows in <code>--ds-text-danger</code>, announced with <code>role="alert"</code> and linked with <code>aria-describedby</code>.</td></tr>
-<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables the controls inside, for an agent too. Links, linked Tags and Breadcrumb levels still work for a person. An open list or menu closes and stays closed when the group is enabled again.</td></tr>
+<tr><td>Disabled</td><td>The native <code>disabled</code> attribute disables every field inside, and the legend takes <code>--ds-text-disabled</code>. Links, linked Tags and Breadcrumb levels still work for a person. An open list or menu closes and stays closed when the group is enabled again. It does the same when every field inside is disabled one by one; one that is still on keeps it <code>--ds-text</code>. A button is not a field, so a disabled button, or a filter button such as a Date picker with a <code>label</code>, never turns the legend pale by itself.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -147,7 +147,7 @@ A fieldset has no hover, pressed or focus state of its own. The fields inside ca
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Legend and minority marker</td><td><code>--ds-text</code>, body default.</td></tr>
+<tr><td>Legend and minority marker</td><td><code>--ds-text</code>, body default; the marker in <code>--ds-text-subtle</code>.</td></tr>
 <tr><td>Error</td><td><code>--ds-text-danger</code>, body small.</td></tr>
 <tr><td>Gap</td><td><code>--stack-md</code>.</td></tr>
 </tbody>

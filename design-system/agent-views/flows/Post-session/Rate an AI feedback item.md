@@ -12,7 +12,7 @@ As a tutor, I want to rate an AI feedback item as Helpful, Not helpful, or Inacc
 
 ## Steps
 
-1. On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag.
+1. On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag. A rating or comment you have not sent stays if you fold the item or look at another period.
    - **Screen:** Toolkit/Feedback/Overview
    - **State:** `Current`
    - **Parts:** Feedback item

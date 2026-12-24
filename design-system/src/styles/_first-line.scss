@@ -1,0 +1,40 @@
+// A control beside text sits level with the text's first line, defined once.
+// However far the text runs on, the control stays with the line it starts on.
+//
+// The row takes `first-line-row`, and each control in it, or the box around a
+// group of controls, takes `first-line-control` with the text style of the line
+// it sits beside:
+//
+//     .plus-x { @include first-line-row; }
+//     .plus-x-control { @include first-line-control(var(--body-default)); }
+//
+// The control centers a space set in that style, and the row lines the space up
+// with the text. So neither needs a height: whichever is the taller, a one-line
+// row is as tall as that and centers the other. The text itself takes nothing,
+// as long as it starts with text in the style passed. A picture or a control at
+// its start gives the row another line to meet, so center such a row instead.
+//
+// A row with a height of its own pads its block edges to it: `min-height` alone
+// leaves the spare room under the text. The padding adds to a first line taller
+// than the text, so a 24 row whose label holds a 24 button becomes 28. A choice
+// tile lays its row out with no height of its own, so it takes no padding.
+//
+// A control that sets a `gap` between its parts passes it, so the space takes
+// none of it.
+@mixin first-line-row {
+    display: flex;
+    align-items: baseline;
+}
+
+@mixin first-line-control($font, $gap: 0px) {
+    display: inline-flex;
+    align-items: center;
+
+    &::before {
+        content: ' ';
+        white-space: pre; // or a lone space draws no line
+        width: 0;
+        margin-inline-end: calc(-1 * #{$gap});
+        font: $font;
+    }
+}
