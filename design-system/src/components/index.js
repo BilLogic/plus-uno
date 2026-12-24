@@ -33,7 +33,7 @@ export { default as ToggleGroup } from '@/components/buttons/ToggleGroup';
 
 export { default as Card } from '@/components/containers/Card';
 export { default as Frame, FRAME_LAYOUT, FrameToggle, PANEL_STORAGE_KEY, useOwnWidth, usePanelControl } from '@/components/containers/Frame';
-export { default as Modal, askPerson, MODAL_HEIGHTS, MODAL_WIDTH_PX, MODAL_WIDTH_SCREENS, MODAL_WIDTHS } from '@/components/containers/Modal';
+export { default as Modal, MODAL_HEIGHTS, MODAL_WIDTH_PX, MODAL_WIDTH_SCREENS, MODAL_WIDTHS } from '@/components/containers/Modal';
 export { default as Page } from '@/components/containers/Page';
 export { default as PageHeader } from '@/components/containers/Page/PageHeader';
 export { default as Panel, PANEL_PLACEMENTS, PanelActionGroup, PanelBackAction, PanelBody, PanelCloseAction, PanelContainer, PanelDisclaimer, PanelDownAction, PanelFooter, PanelHeader, PanelHostContext, PanelMoreAction, PanelNewTabAction, PanelOverlay, PanelProvider, PanelSubheader, PanelUpAction, PanelViewSwitcher, usePanelManager } from '@/components/containers/Panel';

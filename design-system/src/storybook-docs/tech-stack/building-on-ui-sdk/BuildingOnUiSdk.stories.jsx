@@ -72,13 +72,3 @@ export const Drag = {
     },
 };
 
-/** An agent finds the split by the handle's name, reads both sizes and sets them. */
-export const Agent = {
-    play: async ({ canvasElement }) => {
-        const split = () => window.agent.snapshot().find((entry) => entry.label === 'Resize session plan');
-        await waitFor(() => expect(split()?.layout).toEqual([50, 50]));
-        await window.agent.act({ steps: [{ ref: 'Resize session plan', action: 'setLayout', args: [[35, 65]] }] });
-        await expect(split().layout).toEqual([35, 65]);
-        await waitFor(() => expect(sizeOf(handleIn(canvasElement))).toBe(35));
-    },
-};

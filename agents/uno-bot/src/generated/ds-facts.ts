@@ -479,7 +479,6 @@ export const DS_FACTS: BakedDsFacts = {
 "WaterfallChart",
 "WordCloud",
 "acceptsExpandedState",
-"askPerson",
 "callAttention",
 "changeTone",
 "clearOpenTabs",

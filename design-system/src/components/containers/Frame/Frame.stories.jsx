@@ -2,7 +2,7 @@ import { focusByKeyboard } from '../../_internal/overflowPlays';
 import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { askPerson, Breadcrumb, Button, ButtonItem, Card, DropdownMenu, IconButton, Logo, Modal, Page, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, Popup, RadioGroup, Section, Sidebar, Skeleton, StatusTag, TextField, Tooltip } from '@/components';
+import { Breadcrumb, Button, ButtonItem, Card, DropdownMenu, IconButton, Logo, Modal, Page, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, Popup, RadioGroup, Section, Sidebar, Skeleton, StatusTag, TextField, Tooltip } from '@/components';
 import Frame, { PANEL_STORAGE_KEY } from './';
 import { usePanelControl } from './PanelControl';
 import { useSidebarControl } from '@/lib/sidebarControl';
@@ -3777,7 +3777,7 @@ export const ScrollKeysReachThePage = {
     },
 };
 
-/** 1440: a field, a radio group, a menu, a Modal, an agent's question and a scrolling Panel keep their keys. Real keys. */
+/** 1440: a field, a radio group, a menu, a Modal and a scrolling Panel keep their keys. Real keys. */
 export const ScrollKeysStayWithWhatUsesThem = {
     parameters: { frameWidth: 1440, browserFrame: 'none' },
     render: LongPage,
@@ -3821,14 +3821,6 @@ export const ScrollKeysStayWithWhatUsesThem = {
             await expectKeysLeaveThePage(surface, 'after a press on a Modal', ['PageDown', 'End', 'ArrowDown']);
             await pressKey('Escape');
             await waitFor(() => expect(body.queryByRole('dialog', { name: 'Page settings' })).toBeNull());
-
-            const abort = new AbortController();
-            askPerson({ label: 'Ben Carter', action: 'press', confirm: 'Removes Ben Carter from PLUS\nGives 2 weekly seats to fill-ins' }, abort.signal);
-            await body.findByRole('alertdialog');
-            doc.activeElement.blur();
-            await expectKeysLeaveThePage(surface, 'with a question up and nothing focused');
-            abort.abort();
-            await waitFor(() => expect(body.queryByRole('alertdialog')).toBeNull());
 
             // A press in a docked Panel that scrolls: the browser scrolls the Panel, and the page stays.
             await expect(frame.querySelector('.plus-frame__panel--docked')).not.toBeNull();
