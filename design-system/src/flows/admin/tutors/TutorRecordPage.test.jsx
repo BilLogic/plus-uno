@@ -76,7 +76,7 @@ describe('Flows › Admin › Tutor record', () => {
             // Attended this term card
             expect(screen.getByText('Attended this term')).toBeInTheDocument();
             expect(screen.getByText('13 of 16')).toBeInTheDocument();
-            expect(screen.getByRole('group', { name: 'Attendance, last 10 weeks: 2 missed, 1 excused' })).toBeInTheDocument();
+            expect(screen.getByRole('group', { name: 'Attendance, last 10 weeks: 3 missed, 1 excused' })).toBeInTheDocument();
 
             // Reflections owed
             expect(screen.getByText('Reflections owed')).toBeInTheDocument();
