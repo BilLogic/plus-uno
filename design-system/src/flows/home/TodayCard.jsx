@@ -20,6 +20,7 @@ import {
     toDate,
 } from './fixtures.js';
 import { isOver, sessionToShow } from './homeSession.js';
+import { useWindowNarrow } from '@/lib/pageWidth';
 import { formatHour } from '../shared/sessionTimes.js';
 import './TodayCard.scss';
 
@@ -725,6 +726,8 @@ export const Next5DaysCard = ({
     status = 'ready',
     asOf,
 }) => {
+    const isNarrow = useWindowNarrow();
+
     if (status === 'loading') {
         return (
             <Card
@@ -796,8 +799,10 @@ export const Next5DaysCard = ({
                 {/* 5-day grid */}
                 <div
                     style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
+                        // Under 768 five across would break a time in two, so the days take rows of three.
+                        ...(isNarrow
+                            ? { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }
+                            : { display: 'flex', flexWrap: 'wrap' }),
                         gap: 'var(--inline-sm)',
                         alignItems: 'flex-start',
                     }}
@@ -843,7 +848,7 @@ export const Next5DaysCard = ({
                                             className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
-                                                minBlockSize: 'var(--height-750)',
+                                                minBlockSize: isNarrow ? 'var(--height-500)' : 'var(--height-750)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 alignItems: 'center',
@@ -860,6 +865,7 @@ export const Next5DaysCard = ({
                                                 style={{
                                                     font: 'var(--body-default)',
                                                     color: 'var(--ds-text)',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                             >
                                                 {tile.time}
@@ -878,7 +884,7 @@ export const Next5DaysCard = ({
                                             className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
-                                                minBlockSize: 'var(--height-750)',
+                                                minBlockSize: isNarrow ? 'var(--height-500)' : 'var(--height-750)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 alignItems: 'center',
@@ -894,6 +900,7 @@ export const Next5DaysCard = ({
                                                 style={{
                                                     font: 'var(--body-default)',
                                                     color: 'var(--ds-text)',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                             >
                                                 {tile.time}
@@ -913,7 +920,7 @@ export const Next5DaysCard = ({
                                             className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
-                                                minBlockSize: 'var(--height-750)',
+                                                minBlockSize: isNarrow ? 'var(--height-500)' : 'var(--height-750)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 alignItems: 'center',
@@ -927,6 +934,7 @@ export const Next5DaysCard = ({
                                                 style={{
                                                     font: 'var(--body-default)',
                                                     color: 'var(--ds-text-subtle)',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                             >
                                                 {tile.time}

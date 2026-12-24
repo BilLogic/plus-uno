@@ -14,6 +14,7 @@ import { expectSidebarInView } from '@/flows/app/AppFlow.play.js';
 import HomePage from '@/flows/home/HomePage.jsx';
 import SupervisorHomePage from '@/flows/home/SupervisorHomePage.jsx';
 import { DAY_TILE_REDLINE_ACCEPT } from './dayTileRedline.js';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays.js';
 import { expectFitsPhone } from '../../expectFitsPhone.js';
 import {
     ANA_SOTO,
@@ -1407,6 +1408,23 @@ export const TestFitsPhone = {
             canvas.getAllByRole('button', { name: /^Write reflection/ })[0],
         ]);
         if (!window.__vitest_browser__) return;
+        for (const width of [375, 320]) {
+            await withTestViewport(width, 812, async () => {
+                await settleAnimations(canvasElement.querySelector('.plus-frame'));
+                await waitFor(() => {
+                    expect(canvasElement.querySelector('.plus-frame__surface').clientWidth).toBeLessThanOrEqual(width);
+                    for (const day of canvas.getAllByTestId(/^day-tile-/)) {
+                        const tile = day.querySelector('.plus-home-day-tile');
+                        const time = tile.firstElementChild;
+                        const words = document.createRange();
+                        words.selectNodeContents(time);
+                        const lines = new Set([...words.getClientRects()].map((box) => Math.round(box.top)));
+                        expect(lines.size, `"${time.textContent}" stays on one line at ${width}`).toBe(1);
+                        expect(time.getBoundingClientRect().width, `"${time.textContent}" fits its tile at ${width}`).toBeLessThanOrEqual(tile.clientWidth);
+                    }
+                });
+            });
+        }
         await withTestViewport(320, 812, async () => {
             const days = canvas.getAllByTestId(/^day-tile-/);
             await expect(days, 'five days').toHaveLength(5);
