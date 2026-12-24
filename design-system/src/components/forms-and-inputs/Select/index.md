@@ -14,7 +14,7 @@ Also asked as: combobox, picklist, option list, async select.
 
 **Source:** `design-system/src/components/forms-and-inputs/Select/Select.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/Select/Select.stories.jsx` — Empty, Filled, Multi, MultiRows, OverflowWrap, OverflowNowrap, OverflowNowrapDisabled, OverflowTruncate, Searchable, Marker, NotSearchable, Creatable, SpacingDefault, SpacingCompact, Spacing, DependentFields, LongList, Async, AsyncCreatable, AsyncLoading, AsyncFailed, Overview, Interactive, PicksAsText, Colors, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, FieldReadOnlyShowsLabel, FieldReadOnlyLongValue, OpenListEdge, MenuFollowsMovedField, MotionOpenClose, MotionReduced, MotionKeyboardOpen, RequiredBlocksSubmit, Overflow, OverflowNotSearchable
+**Stories:** `design-system/src/components/forms-and-inputs/Select/Select.stories.jsx` — Empty, Filled, Multi, MultiRows, OverflowWrap, OverflowNowrap, OverflowNowrapDisabled, OverflowTruncate, Searchable, Marker, NotSearchable, Creatable, SpacingDefault, SpacingCompact, Spacing, DependentFields, LongList, Async, AsyncCreatable, AsyncLoading, AsyncFailed, Overview, Interactive, PicksAsText, Colors, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, FieldReadOnlyShowsLabel, FieldReadOnlyLongValue, OpenListEdge, MenuFollowsMovedField, MotionOpenClose, MotionReduced, MotionKeyboardOpen, RequiredBlocksSubmit, Overflow, OverflowNotSearchable, HeldBackspaceKeepsThePicks
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/Select/Select.mdx`
 
@@ -151,7 +151,7 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 - **Keyboard parity with a native select.** Arrow keys, Enter and Escape
   open, move through and close the list (Escape puts the picked text back, and
   Tab closes the list and moves on); Backspace removes the last Tag in a
-  multi-select with an empty filter; Delete clears the field when
+  multi-select with an empty filter, one for each press; Delete clears the field when
   `clearable`.
 - **Tags have their own keys.** In a multi-select you type in, Left from an
   empty input moves to the last Tag, and Left and Right move between the Tags
