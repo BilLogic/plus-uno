@@ -69,10 +69,11 @@ const factsOf = (slot, { filled, week }) => {
  * that students and Zoom show after sign-up. Not now closes it and changes
  * nothing; the primary Button, named for the day, signs the tutor up.
  *
- * When the last spot filled while the tutor was deciding (`filled`), the same
- * Modal says "This slot just filled" above the same facts, Tutors reads every
- * spot taken, and the primary Button becomes See other slots: the tutor is not
- * signed up. The warning is an alert, so a screen reader hears it.
+ * When the last spot fills while the tutor is deciding (`filled`, which can
+ * turn on while the Modal is open), the same Modal says "This slot just
+ * filled" above the same facts, Tutors reads every spot taken, and the primary
+ * Button becomes See other slots: the tutor is not signed up. The warning is
+ * an alert, so a screen reader hears it.
  *
  * It draws in place (`inline`), covering its positioned container, so the page
  * stays inside its story canvas; the host puts focus back when it closes. It asks a question, so it is a confirm: open, it

@@ -16,7 +16,7 @@ Also asked as: confirm, confirmation dialog, destructive confirm, popup window.
 
 **Source:** `design-system/src/components/containers/Modal/Modal.jsx`
 
-**Stories:** `design-system/src/components/containers/Modal/Modal.stories.jsx` — Overview, Widths, Heights, Tabs, BodyMinHeight, CustomHeader, Divider, Loading, WidthsAtEveryScreen, Width4Col, Width6Col, Width8Col, Width10Col, HugLong, HeightFill, TabsStill, Interactive, LiveBehavior, StaticBlanketRefusesToClose, BlockingShadow, SelectKeepsOverlayShadow, EveryPopupOpensAboveIt, InlineSelectOverRaisedContent, TypePassive, TypeActive, TypeAcknowledge, TypeSteps, AnatomyActive, WidthStrip, ResponsiveWidth, ConfirmKeys, QuestionOnAPhone, ConfirmSwapped, TierActive, TierDanger, TierTypeName, FooterOne, FooterTwo, FooterThree, FooterLeadingAction, FooterDestructive, FooterNarrow, KeyLongContent, KeyLoading, KeyWithForm, KeyConfirmInside, StackConfirmOverPanel, StackModalOnModalRefused, BlanketInline, BlanketPads, BlanketScreenGrid, BlanketInteractive, BlanketLayers, BlanketConfirmOverPanel, BlanketPercentHeight, InPage, InPageKeepsFocus, FitsAPhone, MotionOpenClose, MotionReduced, BlanketMotionOpenClose, BlanketMotionReduced, Overflow, FullSizeConfirmsInside, FullSizeModalOnModal, FullSizeFooterPinnedModal, FullSizeButtonInBodyModal, FullSizeStepsFooterModal, FullSizeTabsForStepsModal
+**Stories:** `design-system/src/components/containers/Modal/Modal.stories.jsx` — Overview, Widths, Heights, Tabs, BodyMinHeight, CustomHeader, Divider, Loading, WidthsAtEveryScreen, Width4Col, Width6Col, Width8Col, Width10Col, HugLong, HeightFill, TabsStill, Interactive, LiveBehavior, StaticBlanketRefusesToClose, BlockingShadow, SelectKeepsOverlayShadow, EveryPopupOpensAboveIt, InlineSelectOverRaisedContent, TypePassive, TypeActive, TypeAcknowledge, TypeSteps, AnatomyActive, WidthStrip, ResponsiveWidth, ConfirmKeys, ConfirmSwapped, TierActive, TierDanger, TierTypeName, FooterOne, FooterTwo, FooterThree, FooterLeadingAction, FooterDestructive, FooterNarrow, KeyLongContent, KeyLoading, KeyWithForm, KeyConfirmInside, StackConfirmOverPanel, StackModalOnModalRefused, BlanketInline, BlanketPads, BlanketScreenGrid, BlanketInteractive, BlanketLayers, BlanketConfirmOverPanel, BlanketPercentHeight, InPage, InPageKeepsFocus, FitsAPhone, MotionOpenClose, MotionReduced, BlanketMotionOpenClose, BlanketMotionReduced, Overflow, FullSizeConfirmsInside, FullSizeModalOnModal, FullSizeFooterPinnedModal, FullSizeButtonInBodyModal, FullSizeStepsFooterModal, FullSizeTabsForStepsModal
 
 **Storybook page:** `design-system/src/components/containers/Modal/Modal.mdx`
 
@@ -55,7 +55,7 @@ as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
 pass `footer` with `<FooterActions>` for three actions or a leading action
 (a `danger` side action or a link).
 
-`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
+`Dialog` draws the solid `--ds-surface-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
 
 The height hugs its content up to the screen's height;
 `height="fill"` sits at that height.
@@ -100,7 +100,7 @@ Don't: The same confirm at 10-col, with empty width around one line.
 
 **Checked:** Review
 
-A title takes more lines and never ends in an ellipsis; the close button keeps its place. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A title takes more lines and never ends in an ellipsis; the close button stays level with its first line, as it does when a description follows the title. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Confirm inside the Modal, and never open a Modal on another Modal. {#confirm-inside-the-modal-and-never-open-a-modal-on-another-modal}
 
@@ -215,7 +215,7 @@ Picked by what the person has to do. A Modal is a Dialog over a Blanket; the inl
 An Active Modal at 8-col with a short form. Every part once; the pad is 20 on every side, the radius 16, and the parts sit 16 apart.
 
 1. **Blanket.** Dims the page and holds the Modal centered.
-2. **Header.** The title at 20/24, whatever the level around it, and the Close icon button. With tabs, the tab group sits 8 under the title.
+2. **Header.** The title at 20/24, whatever the level around it, and the Close icon button, level with the title's first line. With tabs, the tab group sits 8 under the title.
 3. **Body.** Text, a list, fields or a table. It scrolls past the cap and never draws under 80 tall.
 4. **Footer** (optional). Buttons sit inside the Modal padding; secondary (Default) left, Primary right. A declining action such as "Not now" is the secondary. Close in the header dismisses, so no Cancel.
 
@@ -225,7 +225,7 @@ Each width is a step of the screen grid plus 20 on each side. It grows with the 
 
 ## Key states
 
-- **Long title.** A title that needs more than one line, with the close button beside it.
+- **Long title.** A title that needs more than one line, with the close button beside its first line.
 
 - **Long content.** Past the maximum height the body scrolls between the pinned header and footer; the footer never moves.
 
@@ -254,7 +254,7 @@ touched in the Harness tab.
 | Rest | Drawn inline with the title naming the dialog. |
 | Hovered | The close button takes the subtle hovered step. |
 | Pressed | The close button takes the subtle pressed step. |
-| Focused | The close button shows the focus ring. |
+| Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
 | Disabled | The dialog has no disabled state; disable a footer button instead. |
 | Loading | The body shows a skeleton and sets `aria-busy`. |
 
@@ -286,7 +286,7 @@ import { Button, Modal } from '@/components';
 | `--modal-radius` | 16 | Corner radius at every width. |
 | `--modal-stack-sm`, `-md`, `-lg` | 8, 16, 24 | Title to tabs; header, body and footer; groups of fields. |
 | `--modal-body-min-height` | 80 | The least the body draws. |
-| `--ds-surface-material-overlay`, `--ds-border-material`, `--ds-shadow-blocking` | pair | The Modal's fill, edge and elevation, the one surface that lifts above a Blanket. The fill is translucent with no blur, and turns solid under reduced transparency and increased contrast. |
+| `--ds-surface-overlay`, `--ds-border-material`, `--ds-shadow-blocking` | pair | The Modal's fill, edge and elevation, the one surface that lifts above a Blanket. The fill is solid: see Elevation, Color. |
 | `--ds-blanket` | color | The Blanket's fill. |
 
 ## Content guidelines

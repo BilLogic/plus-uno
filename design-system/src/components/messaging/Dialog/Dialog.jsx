@@ -247,6 +247,7 @@ const Dialog = React.forwardRef(({
                                     value={tabState.current}
                                     onValueChange={tabState.select}
                                     aria-labelledby={labelledBy}
+                                    aria-label={resolvedAriaLabel}
                                 >
                                     {tabs.map((tab) => (
                                         <Tabs.Tab

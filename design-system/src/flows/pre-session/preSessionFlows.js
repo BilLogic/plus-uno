@@ -87,14 +87,14 @@ export const CALL_OFF_A_SESSION = {
         },
         {
             number: 2,
-            text: 'In the Can\'t make it? modal, select Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session.',
+            text: 'In the Can\'t make it? modal, select Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session. If the school cancels the session meanwhile, the Modal closes, nothing is sent and the row reads Canceled by the school.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffForm',
             parts: ['Call-off modal'],
         },
         {
             number: 3,
-            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.',
+            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu. The Calendar shows the same status, with the time struck out; a narrow column shows only the last word of a decision, or Pending.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffSent',
             parts: ['Call-off modal'],
@@ -130,7 +130,7 @@ export const ASK_FOR_A_SWAP = {
         },
         {
             number: 3,
-            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu.',
+            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu. The Calendar shows the same status, with the time struck out; a narrow column shows only the last word of a decision, or Pending.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffSent',
             parts: ['Call-off modal'],
@@ -188,7 +188,7 @@ export const PICK_ANOTHER_SLOT_WHEN_MINE_FILLED = {
         },
         {
             number: 2,
-            text: 'Click Sign up; if the last spot filled while deciding, the same Modal reads "This slot just filled", Tutors shows "5 of 5 · full", and the primary button becomes See other slots.',
+            text: 'If the last spot fills while deciding, the same Modal reads "This slot just filled", as it happens or on Sign up. Tutors shows "5 of 5 · full", and the primary button becomes See other slots.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'SlotFilledWhileDeciding',
             parts: ['Sign-up modal'],
@@ -299,7 +299,7 @@ export const CALL_OFF_A_SESSION_AT_SHORT_NOTICE = {
         },
         {
             number: 3,
-            text: 'While waiting, the row reads "Pending · Sam R."; once Sam R. records the decision, the row reads "Called off · Excused" (or "Called off · Unexcused") with when it was recorded in its tooltip and no More actions menu left.',
+            text: 'While waiting, the row reads "Pending · Sam R."; once Sam R. records the decision, the row reads "Called off · Excused" (or "Called off · Unexcused") with when it was recorded in its tooltip and no More actions menu left. A decision recorded just after the tutor withdraws shows too.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffExcused',
             parts: ['Sessions table'],
@@ -407,7 +407,7 @@ export const SEE_WHEN_MY_NEXT_SESSION_STARTS = {
     steps: [
         {
             number: 1,
-            text: 'Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days.',
+            text: 'Open Home and check the next session countdown, school and teacher, day timeline, and Next 5 days. Anything taken, signed up for, or called off in Sessions shows here too; with two sessions today, the card moves on to the next when the first ends, and you can pick either on the timeline.',
             screen: 'Home/Overview',
             state: 'Tutor',
             parts: ['Today card'],
@@ -437,7 +437,7 @@ export const TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD = {
     steps: [
         {
             number: 1,
-            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack.',
+            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack. The message stays until the sessions have loaded.',
             screen: 'Home/Overview',
             state: 'TutorError',
             parts: ['Today card'],
@@ -467,7 +467,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 2,
-            text: 'If sessions fail to load, select Try again or get the Zoom link in Slack.',
+            text: 'If sessions fail to load, select Try again or get the Zoom link in Slack. The message stays until the sessions have loaded.',
             screen: 'Home/Overview',
             state: 'LeadError',
             parts: ['Today card (Lead tutor)'],
@@ -481,7 +481,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 4,
-            text: 'Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live.',
+            text: 'Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Lead',
             parts: ['Today card (Lead tutor)'],
@@ -619,14 +619,14 @@ export const DECIDE_LATE_CALL_OFFS = {
         },
         {
             number: 2,
-            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next (landing as a Flag with Undo) or Unexcused.',
+            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next or Unexcused. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],
         },
         {
             number: 3,
-            text: 'Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal.',
+            text: 'Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal. Each call-off lands as its own Flag. An Unexcused one has no Undo, because the Modal asked first. One that no longer needs a decision by then leaves the Modal, which says so, and only the rest are recorded.',
             screen: 'Admin/Sessions/Overview',
             state: 'CountSeveralAsUnexcused',
             parts: ['Approvals table'],
@@ -684,7 +684,7 @@ export const DECIDE_WEEKLY_SLOT_CHANGES = {
         },
         {
             number: 2,
-            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. The frame below shows a call-off, because no weekly-change Panel state exists.',
+            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded. The frame below shows a call-off, because no weekly-change Panel state exists.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],

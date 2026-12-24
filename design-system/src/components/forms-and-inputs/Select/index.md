@@ -2,7 +2,7 @@
 
 # Select
 
-Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not. - **`multiple`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into "+n" without focus. `displayMode="text"` shows them as one line of text; in a field you type in, typing hides it until a pick, Escape, leaving the field or clearing the typed word. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle "Clear" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).
+Select — pick one value, or several, from a list, on `_Field` with a ui-sdk Combobox (typed in) or Select (only picked from) under it, drawn with the shared `OptionList`. - **The field is the combobox.** Focus stays in it, and ui-sdk points its `aria-activedescendant` at the highlighted row. The field is a text input: typing in it filters the list. With `isSearchable={false}` it is a select-only combobox. Tab closes the list and moves on. - **Agents.** An agent can read the field and its value, open it, and set its value; ui-sdk provides these on the field itself. - **`readTyped`** makes the typed text an answer, not only a search: Enter and leaving the field pick what it means, and a text it cannot read stays in the field with the reason under it. - **Values are ids; options are objects.** `value` is an option's `value` (an array with `multiple`), controlled or not. - **`multiple`** shows Tags in a TagGroup (`displayMode="tags"`). They wrap by default, so the field is as tall as its tag rows; `lineWrap={false}` keeps one row that scrolls sideways, and `truncate` collapses them into "+n" without focus. `displayMode="text"` shows them as one line of text; in a field you type in, typing hides it until a pick, Escape, leaving the field or clearing the typed word. - **Trailing** holds the plain ✕ clear button (not a tab stop; Delete does the same) and the caret; the list's footer also carries a subtle "Clear" action for the pointer while a value is set (Tab closes the list, so the keyboard clears with Delete).
 
 Also asked as: combobox, picklist, option list, async select.
 
@@ -14,7 +14,7 @@ Also asked as: combobox, picklist, option list, async select.
 
 **Source:** `design-system/src/components/forms-and-inputs/Select/Select.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/Select/Select.stories.jsx` — Empty, Filled, Multi, MultiRows, OverflowWrap, OverflowNowrap, OverflowTruncate, Searchable, Marker, NotSearchable, Creatable, SpacingDefault, SpacingCompact, Spacing, DependentFields, LongList, Async, AsyncCreatable, AsyncLoading, AsyncFailed, Overview, Interactive, PicksAsText, Colors, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, FieldReadOnlyShowsLabel, FieldReadOnlyLongValue, OpenListEdge, MenuFollowsMovedField, MotionOpenClose, MotionReduced, MotionKeyboardOpen, RequiredBlocksSubmit, Overflow, OverflowNotSearchable
+**Stories:** `design-system/src/components/forms-and-inputs/Select/Select.stories.jsx` — Empty, Filled, Multi, MultiRows, OverflowWrap, OverflowNowrap, OverflowNowrapDisabled, OverflowTruncate, Searchable, Marker, NotSearchable, Creatable, SpacingDefault, SpacingCompact, Spacing, DependentFields, LongList, Async, AsyncCreatable, AsyncLoading, AsyncFailed, Overview, Interactive, PicksAsText, Colors, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, FieldReadOnlyShowsLabel, FieldReadOnlyLongValue, OpenListEdge, MenuFollowsMovedField, MotionOpenClose, MotionReduced, MotionKeyboardOpen, RequiredBlocksSubmit, Overflow, OverflowNotSearchable, HeldBackspaceKeepsThePicks
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/Select/Select.mdx`
 
@@ -77,7 +77,7 @@ Don't: The same words as plain help, in a default field.
 
 ### Pick the mode by the answer. {#pick-the-mode-by-the-answer}
 
-`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `createOption` turns the typed text into the created option, or refuses it with `null` (`TimePicker` uses it to parse `"1430"` as `"02:30 PM"`). `clearable` defaults to on, except for a required single select.
+`multiple` shows picks as `Tag`s and checkboxes in the list; `selectAll` (a "Select all" row at the top of the list, kept in view as it scrolls) and `maxSelections` (the maximum number of picks) apply to it only. `onOpenChange` reports the list opening and closing. Typing filters the list unless you pass `isSearchable={false}`, and `isCreatable` adds a "Create" row when nothing matches. `onCreate` hears the text of a created option. To turn typed text into a value of another shape, as `TimePicker` reads `1430` as `02:30 PM`, pass `readTyped`. `clearable` defaults to on, except for a required single select.
 
 ### Mark a single pick with a check or a radio. {#mark-a-single-pick-with-a-check-or-a-radio}
 
@@ -104,7 +104,7 @@ Pass the parent's `{ value, label }` as `dependsOn` on the child. The child disa
 
 ### Use `commitOnClose` for a filter bar, not a form field. {#use-commitonclose-for-a-filter-bar-not-a-form-field}
 
-A form's multi-select should fire `onValueChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel.
+A form's multi-select should fire `onValueChange` on every pick. `commitOnClose` fires once on close to avoid re-querying on every checkbox click in a filter panel. A list closed because the Select is disabled saves nothing.
 
 ### Reach for `loadOptions` once a list is genuinely large or server-backed. {#reach-for-loadoptions-once-a-list-is-genuinely-large-or-server-backed}
 
@@ -121,6 +121,10 @@ A form's multi-select should fire `onValueChange` on every pick. `commitOnClose`
 ```
 
 While a page is loading, the list shows one "Loading options" row rather than skeleton rows. If the request fails it shows "Couldn't load options" with a Retry button, and Enter in the field retries too. A later page that fails keeps the rows already loaded and puts the same message in the footer. Options fade in one after another, `STAGGER.gap` apart up to a total of `STAGGER.cap`; reduced motion shows them at once.
+
+### Pass `readTyped` when the typed text is the answer. {#pass-readtyped-when-the-typed-text-is-the-answer}
+
+Typing in a `Select` is a search, so Enter picks the first match and leaving the field drops the text. When people type the answer itself, as in a `TimePicker`, pass `readTyped`: `(text)` returns the option the text means, `{ value }`, or `{ error }` with the message to show. Enter and leaving the field then pick that option. A row that was clicked, or reached with the arrow keys, still wins. Text with an `error` stays in the field with the message under it until the person types again or picks. A value that is not in `options` is yours to add: `onCreate` is not called. `readTyped` is for a single value, so `multiple` ignores it.
 
 ### Turn typing off for a short set of choices. {#turn-typing-off-for-a-short-set-of-choices}
 
@@ -147,7 +151,7 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 - **Keyboard parity with a native select.** Arrow keys, Enter and Escape
   open, move through and close the list (Escape puts the picked text back, and
   Tab closes the list and moves on); Backspace removes the last Tag in a
-  multi-select with an empty filter; Delete clears the field when
+  multi-select with an empty filter, one for each press; Delete clears the field when
   `clearable`.
 - **Tags have their own keys.** In a multi-select you type in, Left from an
   empty input moves to the last Tag, and Left and Right move between the Tags
@@ -194,7 +198,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Rest | The input fill with a `--border-width-default` input edge; the placeholder until a value is picked. |
 | Hovered | The edge turns `--ds-border-focused`. |
 | Pressed | No step of its own. The hovered edge holds while the pointer is down, and the press opens the list. |
-| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. No fill changes. While a tag or button inside has keyboard focus, only it shows a ring. |
+| Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box. No fill changes. While a tag or button inside has keyboard focus, only it shows a ring, and the ring hugs it. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leaves the tab order. |
 | Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads Trailing, and the message takes `--ds-text-danger`. |
 | Valid | With `isValid`, the edge takes `--ds-border-success` and `successMessage` shows under the field. |
@@ -206,13 +210,14 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Box | `--ds-background-input` fill, `--border-width-default` edge in `--ds-border-input`. |
 | Height | 40: `--control-lg`. Compact 32: `--control-md`. |
+| Height of the list | Scrolls past 320: `--dropdown-menu-max-height`. Sooner when the screen has less room. |
 | Radius | 10: `--radius-control-lg`. Compact 8: `--radius-control-md`. |
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Caret and clear | Caret `--ds-icon-subtle` at `--icon-sm`; field clear icon `--icon-sm` on a subtle `IconButton`; footer Clear compact subtle `Button` in `--dropdown-menu-pad` under a `--ds-border` top edge. |
 | Label and caption | `--body-sm`; label `--ds-text`, caption `--ds-text-subtle`, error `--ds-text-danger`. |
 | List | `--ds-surface-overlay`, `--popup-radius` and `--ds-shadow-overlay`. No visible edge. |
 | Option | `--pad-y-md` `--pad-x-md`, `--body-default`; hovered `--ds-background-neutral-subtle-hovered`, picked `--ds-background-selected`. |
-| Select all mark | `--ds-background-input` with a `--ds-border-input` edge and `--radius-md`; checked `--ds-background-selected-bold`, `--ds-border-selected`, `--ds-icon-inverse`. |
+| Checkbox or radio in a row, Select all included | The mark `Checkbox` or `Radio` draws, at the same size. |
 | Search hint | "Type to search" above a long list: `--body-sm` in `--ds-text-subtle`, `--pad-x-xs` top and bottom, `--pad-x-md` either side. |
 
 ## Content guidelines
@@ -239,8 +244,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `placeholder` | string | `'Select...'` | The text shown when nothing is picked. It names the field when there is no label. |
 | `isSearchable` | bool | `true` | Typing in the field filters the list. On by default; pass `false` for a short list, such as a filter menu's. |
 | `isCreatable` | bool | `false` | Offers "Create text " when nothing matches exactly, ignoring case. Implies typing. |
-| `onCreate` | func | — | Called with the text of a created option, which is then picked. |
-| `createOption` | func | — | `(text)` → the option a typed text creates, `{ value, label }`, or null to create nothing. Defaults to the text itself. |
+| `onCreate` | func | — | Called with the text of a created option, which is then picked. Not called with `readTyped`, which decides what a typed text becomes. |
+| `readTyped` | func | — | `(text)` → what a typed text means: the option to pick, `{ value }`, or `{ error }`, the message that says how to fix it. For a single value people type as an answer, such as a time. Enter and leaving the field then pick what the text means instead of the first row containing it. A row picked, or reached with the arrow keys, still wins. A value that is not in `options` is the parent's to add, and `onCreate` is not called. Ignored with `multiple`. |
 | `open` | bool | — | Holds the list open or shut. Controlled: Escape, a press outside and a pick ask through `onOpenChange`, and the list stays as it is until the parent changes `open`. |
 | `defaultOpen` | bool | `false` | Whether the list starts open, when `open` is not controlling it. |
 | `onOpenChange` | func | — | `(open, details)`: the list asks to open or close. `details.reason` says why and `details.cancel()` keeps it as it is. |
@@ -288,13 +293,13 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/select`. Composes: `Button`, `Icon`, `IconButton`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/scroll-area`, `react/select`. Composes: `Button`, `Icon`, `IconButton`.
 States: `open`, `defaultOpen`, `disabled`, `readOnly`, `required`, `invalid`, `isValid`, `isLoading`.
 Events: `onCreate`, `onOpenChange`, `onValueChange`, `onFocus`, `onBlur`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-background-input` · `--ds-background-neutral-subtle-hovered` · `--ds-background-selected-bold` · `--ds-border` · `--ds-border-input` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--ds-text-subtlest` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--pad-y-md` · `--radius-md` · `--select-check-size` · `--stack-md` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--dropdown-menu-pad` · `--ds-background-neutral-subtle-hovered` · `--ds-border` · `--ds-icon-disabled` · `--ds-icon-subtle` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-disabled` · `--ds-text-subtle` · `--ds-text-subtlest` · `--icon-sm` · `--pad-x-md` · `--pad-x-xs` · `--pad-y-md` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/Select/Select.scss`. Override these through the token layer, never with a literal.
 

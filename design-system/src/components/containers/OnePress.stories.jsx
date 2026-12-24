@@ -139,7 +139,7 @@ export const TagInputTagByEnter = twice(() => <Picks as={TagInput} />, 'Remove U
 
 // --- A selected-style button that saves ---
 
-const Saves = ({ as: Part = Button, ...props }) => <div style={PAD}><Part isSelected={false} onClick={() => save('sent')} {...props} /></div>;
+const Saves = ({ as: Part = Button, ...props }) => <div style={PAD}><Part isSelected onClick={() => save('sent')} {...props} /></div>;
 Saves.propTypes = { as: () => null };
 const PIN = () => <Saves>Pin</Saves>;
 /** It says it is busy, keeps focus, and takes a press again once the save is over. */

@@ -150,6 +150,7 @@
 .plus-tabs--scroll.plus-tabs--appearance-default {
     > .plus-tabs-list {
         border-bottom: none;
+        background: none;
         box-shadow: inset 0 calc(-1 * var(--border-width-default)) 0 var(--ds-border);
     }
 
@@ -231,10 +232,16 @@
     }
 }
 
-// Default (underline) appearance: a shared bottom border across the strip,
-// each tab's own bottom border serving as its selected indicator.
+// Default (underline) appearance: a baseline across the strip, each tab's own
+// bottom border serving as its selected indicator. `--ds-border` is
+// see-through, so the baseline is drawn once, by the list alone: its border
+// under the last row, and one background line under each row before it.
 .plus-tabs--appearance-default > .plus-tabs-list {
+    // A tab hangs over the baseline, so a row is a tab less that line.
+    --tabs-row: calc(var(--control-md) - var(--border-width-default));
+
     border-bottom: var(--border-width-default) solid var(--ds-border);
+    background: repeating-linear-gradient(var(--ds-border) 0 var(--border-width-default), transparent var(--border-width-default) var(--tabs-row)) 0 var(--tabs-row) no-repeat padding-box;
     width: fit-content;
     max-width: 100%;
 
@@ -302,29 +309,21 @@
 .plus-tabs--appearance-default > .plus-tab,
 .plus-tabs--appearance-default > :not(.plus-tabs-panel) .plus-tab {
     margin-bottom: calc(-1 * var(--border-width-default));
-    border-bottom: var(--border-width-default) solid var(--ds-border);
+    // Clear, and no fill under it: the list draws the baseline there.
+    border-bottom: var(--border-width-default) solid transparent;
+    background-clip: padding-box;
     // Tab tops round by the tab's height (Radius / Control md).
     border-radius: var(--tab-radius) var(--tab-radius) 0 0;
 
-    &:disabled,
-    &[data-disabled] {
-        border-bottom-color: transparent;
-    }
-
     @include plus-state((
-        hovered: (
-            background-color: var(--ds-background-neutral-subtle-hovered),
-            border-bottom-color: var(--ds-border),
-        ),
-        pressed: (
-            background-color: var(--ds-background-neutral-subtle-pressed),
-            border-bottom-color: var(--ds-border),
-        ),
+        hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
+        pressed: (background-color: var(--ds-background-neutral-subtle-pressed)),
         selected: (
             color: var(--ds-text-selected),
             border-bottom-color: var(--ds-border-selected),
             border-bottom-width: var(--border-width-selected),
-            margin-bottom: calc(var(--border-width-default) - var(--border-width-selected)),
+            // The bar is thicker than the line, so the top gives back the difference and the label stays level.
+            padding-top: calc(var(--border-width-selected) - var(--border-width-default)),
         ),
     ), $ring: false);
 

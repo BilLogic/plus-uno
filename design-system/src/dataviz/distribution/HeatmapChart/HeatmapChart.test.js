@@ -1,7 +1,7 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { CHART_VALUE_CLASS } from '@/dataviz/chartFormat';
+import { CHART_VALUE_CLASS, dataLabelFormat } from '@/dataviz/chartFormat';
 import { CHART_SPACING_COMPACT } from '@/dataviz/chartTheme';
 
 const capturedOptions = [];
@@ -59,11 +59,7 @@ describe('HeatmapChart options', () => {
         expect(tooltipHtml).toContain(CHART_VALUE_CLASS);
         expect(tooltipHtml).toContain('34.00');
 
-        const cellLabelHtml = options.series[0].dataLabels.formatter.call({
-            point: { color: 'rgb(0, 82, 204)', value: 34 },
-        });
-        expect(cellLabelHtml).toContain(CHART_VALUE_CLASS);
-        expect(cellLabelHtml).toContain('>34<');
+        expect(options.series[0].dataLabels.format).toBe(dataLabelFormat('{point.value}'));
         expect(options.series[0].dataLabels.style).toBeUndefined();
     });
 

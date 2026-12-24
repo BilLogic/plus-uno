@@ -123,6 +123,7 @@ const InboxPanel = ({
                 <div style={{ paddingInline: 'var(--pad-x-md)', paddingTop: 'var(--pad-y-sm)' }}>
                     <Tabs
                         appearance="pill"
+                        aria-label="Inbox"
                         value={activeTab}
                         onValueChange={setActiveTab}
                         style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0, width: '100%' }}

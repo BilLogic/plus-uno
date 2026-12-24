@@ -9,7 +9,6 @@ import {
 import { ElevationPanel } from "@/storybook-docs/elevation-folder-figures.jsx";
 import { Illustration } from "@/storybook-docs/illustrations/Illustration.jsx";
 import {
-  Blanket,
   Layer,
   Rect,
   SkeletonBar,
@@ -404,14 +403,14 @@ export const MaterialChooseTable = () => (
         ],
         [
           <C key="o">--ds-surface-material-overlay</C>,
-          "Large floating surfaces with long content: the floating Sidebar, the floating Panel and the Modal. The least see-through, so text stays readable.",
-          "Layer 3 · Non-blocking overlay; Layer 4 · Blocking overlay, on the Blanket",
-          "Overlay; blocking for the Modal",
+          "A subtle Tag or Status tag on media. The least see-through, so its colored text stays readable.",
+          "Wherever the media is",
+          "None",
         ],
         [
           <C key="b">--ds-border-material</C>,
-          "The edge of every material surface. Bright in light mode, a faint light line in dark.",
-          "Every material",
+          "The edge of every material surface, and of the Modal and the Frame’s floating Panel and Sidebar, which are solid. Bright in light mode, a faint light line in dark.",
+          "Every material; Layers 3 and 4",
           "—",
         ],
         [
@@ -513,11 +512,11 @@ export const MaterialOnMedia = () => (
 /** Pair 2: match the material to the surface. */
 export const MaterialMatchSurface = () => (
   <DoDont>
-    <Do caption="Over the page: a floating Panel takes overlay material, a floating button takes control material, both with the overlay shadow.">
-      <Stage title="A floating Panel in overlay material and a floating button in control material over page rows">
+    <Do caption="Over the page: a floating Panel is solid and a floating button takes control material, both with the overlay shadow.">
+      <Stage title="A solid floating Panel and a floating button in control material over page rows">
         <Rows x={FRAME.x + 9} y={FRAME.y + 10} w={192} count={8} />
         <Plate
-          kind="overlay"
+          fill={PAINT.popupSurface}
           shadow={PAINT.popupShadow}
           x={FRAME.x + 112}
           y={FRAME.y + 12}
@@ -536,7 +535,7 @@ export const MaterialMatchSurface = () => (
         />
       </Stage>
     </Do>
-    <Dont caption="Media material on a large surface: the rows behind collide with the text on top: big surfaces take overlay material.">
+    <Dont caption="Media material on a large surface: the rows behind collide with the text on top: big surfaces are solid.">
       <Stage title="A large Panel in media material with page rows showing through its text">
         <Rows x={FRAME.x + 9} y={FRAME.y + 10} w={192} count={8} />
         <Plate
@@ -591,18 +590,18 @@ export const MaterialEdge = () => (
 /** Pair 4: use material only on what floats. */
 export const MaterialOnlyFloating = () => (
   <DoDont>
-    <Do caption="A floating Panel over the page: something is behind it to stay tied to.">
-      <Stage title="A floating Panel in overlay material over the page">
+    <Do caption="A floating toolbar over the page: something is behind it to stay tied to.">
+      <Stage title="A floating toolbar in control material over the page">
         <Rows x={FRAME.x + 9} y={FRAME.y + 10} w={192} count={8} />
         <Plate
-          kind="overlay"
+          kind="control"
           shadow={PAINT.popupShadow}
-          x={FRAME.x + 112}
-          y={FRAME.y + 12}
-          w={86}
-          h={62}
+          x={FRAME.x + 50}
+          y={FRAME.y + 66}
+          w={110}
+          h={22}
         />
-        <PlateBars x={FRAME.x + 112} y={FRAME.y + 12} w={86} />
+        <PlateBars x={FRAME.x + 50} y={FRAME.y + 66} w={110} />
       </Stage>
     </Do>
     <Dont caption="Material on the page, a Section or a card: nothing is behind them, and material is never a page background.">
@@ -674,11 +673,11 @@ export const MaterialNoBlur = () => {
 /** Pair 6: apply the token as it is. */
 export const MaterialAsIs = () => (
   <DoDont>
-    <Do caption="Overlay material at its token value; the text keeps full strength.">
-      <Stage title="Overlay material with full-strength text bars">
+    <Do caption="Control material at its token value; the text keeps full strength.">
+      <Stage title="Control material with full-strength text bars">
         <Rows x={FRAME.x + 9} y={FRAME.y + 10} w={192} count={8} />
         <Plate
-          kind="overlay"
+          kind="control"
           shadow={PAINT.popupShadow}
           x={FRAME.x + 50}
           y={FRAME.y + 24}
@@ -696,11 +695,11 @@ export const MaterialAsIs = () => (
       </Stage>
     </Do>
     <Dont caption="Extra opacity on top of the token: the text fades with the surface: apply the token as is.">
-      <Stage title="Overlay material with extra opacity, its text faded">
+      <Stage title="Control material with extra opacity, its text faded">
         <Rows x={FRAME.x + 9} y={FRAME.y + 10} w={192} count={8} />
         <g opacity={0.5}>
           <Plate
-            kind="overlay"
+            kind="control"
             shadow={PAINT.popupShadow}
             x={FRAME.x + 50}
             y={FRAME.y + 24}
@@ -755,48 +754,6 @@ export const MaterialNeutralOnly = () => (
           corner="tag"
           opacity={0.5}
         />
-      </Stage>
-    </Dont>
-  </DoDont>
-);
-
-/** Pair 8: a blocking material sits on the Blanket. */
-export const MaterialOnBlanket = () => (
-  <DoDont>
-    <Do caption="A Modal: overlay material on the Blanket, with the blocking shadow.">
-      <Stage title="A Modal in overlay material on the dimmed Blanket">
-        <Rows x={FRAME.x + 9} y={FRAME.y + 10} w={192} count={8} />
-        <Blanket
-          x={FRAME.x}
-          y={FRAME.y}
-          w={FRAME.w}
-          h={FRAME.h}
-          corner="card"
-        />
-        <Plate
-          kind="overlay"
-          corner="modal"
-          shadow={PAINT.modalShadow}
-          x={FRAME.x + 55}
-          y={FRAME.y + 20}
-          w={100}
-          h={60}
-        />
-        <SkeletonBar x={FRAME.x + 62} y={FRAME.y + 27} w={48} h={4.5} heading />
-      </Stage>
-    </Do>
-    <Dont caption="The Blanket as a surface by itself: something blocking always sits on it.">
-      <Stage title="The Blanket drawn as a surface with nothing blocking on it">
-        <Rows x={FRAME.x + 9} y={FRAME.y + 10} w={192} count={8} />
-        <Rect
-          x={FRAME.x + 55}
-          y={FRAME.y + 20}
-          w={100}
-          h={60}
-          fill={PAINT.blanket}
-          corner="modal"
-        />
-        <SkeletonBar x={FRAME.x + 62} y={FRAME.y + 27} w={48} h={4.5} heading />
       </Stage>
     </Dont>
   </DoDont>

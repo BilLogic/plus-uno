@@ -187,6 +187,13 @@
     outline-offset: $ring-offset;
 }
 
+// The ring on the button's own edge, for a button in a space too small for a
+// ring 2px off it: the × on a tag, a button inside a field. Where a parent
+// clips instead, pass `plus-ring` a negative offset and the ring sits inside.
+@mixin plus-ring-hug {
+    @include plus-ring($ring-offset: 0, $ring-width: var(--focus-ring-width));
+}
+
 // Resets the browser's own `:focus` outline with no ring of its own — for an
 // element whose ring is drawn elsewhere (Field draws the ring; its nested
 // input only needs the native outline gone) or on a descendant/pseudo-element

@@ -15,6 +15,9 @@ export const OTHER = 'Other';
 export const REASON_OPTIONS = NO_SHOW_REASONS.map((reason) => ({ value: reason, label: reason }));
 export const EMPTY_NO_SHOW_ANSWERS = { reason: '', other: '', notes: '' };
 
+/** What Submit sends: what happened stays out unless the reason is Other, which asks for it. */
+export const sentAnswers = (answers) => (answers.reason === OTHER ? answers : { ...answers, other: '' });
+
 /**
  * Short explanation form shown when a tutor was not marked present for a session.
  */

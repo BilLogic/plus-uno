@@ -14,8 +14,6 @@
  * WHAT THE GATE READS. `scripts/check-storybook.mjs` reads each test's status
  * and failure messages. An accessibility violation reaches it as the matcher's
  * failure message, not through `meta.reports`, so nothing it reads is dropped.
- * The one report it reads, the rendered agent check's (a few names a story), is
- * kept.
  *
  * HOW. `TestCase.meta()` hands back the same object the JSON reporter later
  * serializes, so deleting `reports` here, as each test reports its result, is
@@ -25,18 +23,13 @@
  * `storybook-report-size.test.mjs`.
  */
 
-import { AGENT_REPORT } from '../../.storybook/agent-names.js';
-
 /**
- * Drops the attached reports from one test's `meta`, keeping the rendered agent
- * check's small one (`.storybook/agent-names.js`), which the gate reads.
+ * Drops the attached reports from one test's `meta`.
  * Returns the same object.
  */
 export function dropReports(meta) {
   if (!meta || typeof meta !== 'object') return meta;
-  const kept = Array.isArray(meta.reports) ? meta.reports.filter((r) => r?.type === AGENT_REPORT) : [];
-  if (kept.length) meta.reports = kept;
-  else delete meta.reports;
+  delete meta.reports;
   return meta;
 }
 

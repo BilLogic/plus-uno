@@ -1,6 +1,8 @@
+@use '../../../styles/popup-fit' as *;
+
 // The composer's lists, for skills and mentions: an overlay surface exactly as
 // wide as the composer, as tall as its rows up to the height a select list
-// takes, then the list scrolls.
+// takes or the room it has, then the list scrolls.
 .plus-prompt-skills {
     // Undo the browser's popover style; ui-sdk places it with inline top and left.
     position: fixed;
@@ -10,7 +12,11 @@
     border: 0;
     box-sizing: border-box;
     width: var(--anchor-width, auto);
-    display: block;
+    display: flex;
+    flex-direction: column;
+
+    @include popup-fit;
+
     border-radius: var(--radius-control-lg);
     background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);

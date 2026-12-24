@@ -101,6 +101,10 @@ const TIP_BODY = { display: 'flex', flexDirection: 'column', alignItems: 'flex-s
 const PARAGRAPH = { margin: 0 };
 const INLINE = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap' };
 const NOTES = { display: 'flex', flexDirection: 'column' };
+// The wrapper draws no box, so the Modal still covers the page's own positioned container.
+const AROUND = { display: 'contents' };
+// The student can see a check-in, so its Blanket is opaque: no classmate's name shows beside the Modal or through it.
+const AROUND_CHECKIN = { ...AROUND, '--ds-blanket': 'var(--ds-surface-sunken)' };
 const GOAL_COLUMNS = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 'var(--grid-gutter)' };
 
 /** The goal history caption, naming the table screen readers read the charts from. */
@@ -439,6 +443,11 @@ const tipItem = (tip, index, idPrefix) => {
  * kept while the pop-up is open, and past it by a host that takes
  * `onReportChange` and `onCheckinDraftChange` and hands them back. While a report waits for approval
  * (`reportPending`) the menu offers no second one.
+ *
+ * While a goal check-in is open the Blanket is opaque, since the tutor shares
+ * that view with the student: the page, with every classmate's name, is
+ * covered while the check-in is open. Every other view keeps the usual
+ * Blanket.
  *
  * It draws in place (`inline`), covering its positioned container; the host
  * puts focus back when it closes. Open, it focuses Today's note. The note itself
@@ -896,7 +905,7 @@ const StudentModal = ({
         );
     }
 
-    return (
+    const modal = (
         <Modal
             open={show}
             inline
@@ -947,6 +956,8 @@ const StudentModal = ({
             ) : null}
         </Modal>
     );
+
+    return <div style={inCheckin ? AROUND_CHECKIN : AROUND}>{modal}</div>;
 };
 
 const tipShape = PropTypes.shape({

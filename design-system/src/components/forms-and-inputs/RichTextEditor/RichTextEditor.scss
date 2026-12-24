@@ -13,7 +13,7 @@
  * every command.
  *
  * FOCUS. The writing area is the control; the ring wraps the whole box, as
- * a Field's does. Toolbar buttons draw their own.
+ * a Field's does. Toolbar buttons draw their own, on the button's edge.
  */
 @use '../../../styles/state' as *;
 
@@ -37,13 +37,6 @@
     &.plus-rich-text-editor--full {
         max-width: none;
     }
-}
-
-/* The field's label: Body/default 14/20, above the box. */
-.plus-rich-text-editor-label {
-    font: var(--body-default);
-    letter-spacing: var(--body-default-tracking);
-    color: var(--ds-text);
 }
 
 .plus-rich-text-editor-box {
@@ -70,6 +63,11 @@
     gap: var(--stack-lg);
     padding: var(--pad-x-xs);
     border-bottom: var(--border-width-default) solid var(--ds-border);
+
+    // 4 from the box's edge, so the ring hugs the button and stays clear of the border and the line below.
+    .plus-btn:focus-visible {
+        @include plus-ring-hug;
+    }
 }
 
 // The clusters inside the toolbar: buttons in a cluster sit 4 apart.
@@ -124,10 +122,6 @@
 .plus-rich-text-editor-disabled .plus-rich-text-editor-box {
     border-color: var(--ds-border-disabled);
     background-color: var(--ds-background-disabled);
-}
-
-.plus-rich-text-editor-disabled .plus-rich-text-editor-label {
-    color: var(--ds-text-disabled);
 }
 
 // Read-only is a value to read, so its text keeps full contrast; disabled steps down.

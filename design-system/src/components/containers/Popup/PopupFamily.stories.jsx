@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { probe, px } from '@/storybook-docs/lib/style-probes.js';
-import { askPerson, Button, ButtonItem, DropdownMenu, Flag, FlagGroup, Modal, Popup, Tooltip } from '@/components';
+import { Button, ButtonItem, DropdownMenu, Flag, FlagGroup, Modal, Popup, Tooltip } from '@/components';
 /**
  * The Popup family: Popup, Flag and Tooltip. Menu's own behavior and size
  * cover lives on `DropdownMenu`'s own stories
@@ -251,31 +251,6 @@ FlagStaysAboveAModal.play = async ({ canvasElement }) => {
     await userEvent.click(page.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(title).not.toBeInTheDocument());
     await expect(modal, 'pressing the Flag leaves the Modal').toBeVisible();
-};
-
-/** An agent's question over a page with a popup open: the question is on top, and the popup is still there after it. */
-export const QuestionOverAPopup = () => {
-    const open = useOpenAfterMount();
-    return (
-        <div style={{ padding: '16px 16px 200px' }}>
-            <Popup id="pf-popup-asked" triggerType="manual" rootClose open={open} placement="bottom-start" title="Draft" trigger={<Button>Draft</Button>}>
-                <Button>Send note</Button>
-            </Popup>
-        </div>
-    );
-};
-
-QuestionOverAPopup.play = async ({ canvasElement }) => {
-    const page = within(documentOf(canvasElement).body);
-    const popup = await page.findByRole('dialog', { name: 'Draft' });
-    const answer = askPerson({ label: 'Send note', action: 'press', confirm: 'Sends the note to Ana' }, new AbortController().signal);
-    const question = await page.findByRole('alertdialog');
-    await waitFor(() => expect(isOnTop(question)).toBe(true));
-    await expect(documentOf(canvasElement).querySelectorAll('.plus-modal-blanket')).toHaveLength(1);
-    await userEvent.keyboard('{Escape}');
-    await expect(await answer).toBe(false);
-    await waitFor(() => expect(page.queryByRole('alertdialog')).toBeNull());
-    await expect(popup, 'Escape closed only the question').toBeVisible();
 };
 
 /** Only a group held to the screen opens over the page. One held to a parent, and a Flag on its own, stay where they are. */
