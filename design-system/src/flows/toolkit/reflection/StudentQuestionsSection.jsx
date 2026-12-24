@@ -115,7 +115,7 @@ export const ConcernQuestion = ({ student, concern = { choices: [] }, supervisor
                     orientation="inline"
                     options={CONCERN_OPTIONS.map(tippedOption)}
                     value={concern.choices}
-                    onValueChange={(choices) => onChoose?.(nextConcernChoices(concern.choices, choices))}
+                    onValueChange={(choices, details) => onChoose?.(nextConcernChoices(concern.choices, choices), details)}
                     error={showErrors && !concern.choices.length ? 'Select at least one option.' : undefined}
                 />
             </div>

@@ -135,8 +135,8 @@ Use `DateTimePicker` when a date and a time are one combined answer, such as a s
 
 ## Parts
 
-1. **Label.** Names the whole group. `isLabelHidden` hides it visually and keeps the name.
-2. **Section labels** (optional). "Date" and "Time" captions above each field.
+1. **Label.** Names the whole group, in the size every field's label takes. `isLabelHidden` hides it visually and keeps the name.
+2. **Section labels** (optional). "Date" and "Time" above each field, in the same type as the label. Pressing one moves focus to its field.
 3. **Date field.** The Date picker, on its own calendar.
 4. **Time field.** The Time picker: a list of the day's times, each with its period.
 5. **Caption.** One line under the pair: the validation message, or the viewer's time zone and the other person's time.
@@ -154,7 +154,7 @@ Use `DateTimePicker` when a date and a time are one combined answer, such as a s
 <tr><td>Invalid</td><td>Both borders take <code>--ds-border-danger</code>; the caption shows the error message.</td></tr>
 <tr><td>Valid</td><td>Both borders take <code>--ds-border-success</code>; the caption shows the success message.</td></tr>
 <tr><td>Read-only</td><td>Both boxes take <code>--ds-background-neutral</code>, at full contrast with no hover. The calendar icon and the angle are not drawn.</td></tr>
-<tr><td>Disabled</td><td>Both boxes take <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and leave the tab order.</td></tr>
+<tr><td>Disabled</td><td>Both boxes take <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and leave the tab order. The label and the section labels take <code>--ds-text-disabled</code>; the time zone keeps full contrast.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -167,6 +167,8 @@ Use `DateTimePicker` when a date and a time are one combined answer, such as a s
 <tbody>
 <tr><td>Fill</td><td><code>--ds-background-input</code>; read-only <code>--ds-background-neutral</code>.</td></tr>
 <tr><td>Border</td><td><code>--ds-border-input</code>; hovered <code>--ds-border-focused</code>; invalid <code>--ds-border-danger</code>; valid <code>--ds-border-success</code>.</td></tr>
+<tr><td>Label and section labels</td><td><code>--body-sm</code> in <code>--ds-text</code>; disabled <code>--ds-text-disabled</code>.</td></tr>
+<tr><td>Gaps</td><td><code>--stack-sm</code> between a section label, its field and the time zone; <code>--stack-md</code> under the label; <code>--stack-xl</code> between the two sections.</td></tr>
 <tr><td>Caption</td><td><code>--ds-text-subtle</code>; error <code>--ds-text-danger</code>.</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused</code>, 2px, 2px offset.</td></tr>
 </tbody>

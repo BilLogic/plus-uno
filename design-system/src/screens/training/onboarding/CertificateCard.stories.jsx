@@ -11,7 +11,7 @@ const CERTIFICATE = `${PART} > .plus-container-card:first-child`;
 const STEPS = `${PART} > .plus-container-card:last-child`;
 
 export const ANATOMY = [
-    { label: 'Certificate card', selector: CERTIFICATE, component: 'Card, raised', description: 'One raised Card, shown in place of the progress gate', side: 'top', at: 'start', holds: true },
+    { label: 'Certificate card', selector: CERTIFICATE, component: 'Card, raised', description: 'One raised Card, shown in place of the next-step card', side: 'top', at: 'start', holds: true },
     { label: 'Seal', selector: `${CERTIFICATE} .plus-tile`, component: 'Tile', description: 'The award icon at 48', side: 'start', at: 'middle' },
     { label: 'Certificate text', selector: `${CERTIFICATE} h2`, component: 'Heading', description: '"Certificate of onboarding", the tutor\'s name, then modules and lessons done, time and date', side: 'top', at: 'middle' },
     { label: 'Next step', selector: `${CERTIFICATE} button`, component: 'Button, primary', description: '"Pick your first session"', side: 'end', at: 'middle' },
@@ -20,7 +20,7 @@ export const ANATOMY = [
 ];
 
 export const RULES = [
-    'The certificate replaces the progress gate once all 15 steps are done.',
+    'The certificate replaces the next-step card once all 15 steps are done.',
     'The certificate has one next step: Pick your first session.',
     'The finished modules and lessons stay folded until the tutor opens them.',
 ];

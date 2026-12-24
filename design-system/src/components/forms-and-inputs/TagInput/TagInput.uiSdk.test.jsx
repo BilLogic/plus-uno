@@ -259,4 +259,11 @@ describe('TagInput, a tag that does not save', () => {
         expect(names()).toEqual(['Ratios']);
         await waitFor(() => expect(retry()).not.toBeInTheDocument());
     });
+
+    it('does not mark the unsaved caption as an alert, so it is heard once through the announcer', async () => {
+        await create();
+        await heardFailing();
+        const caption = screen.getByText(/Couldn't add Ratios/, { selector: '.plus-field-caption__message *' }).closest('.plus-field-caption__message');
+        expect(caption).not.toHaveAttribute('role');
+    });
 });

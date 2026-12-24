@@ -22,13 +22,14 @@ export const ANATOMY = [
     { label: 'Locked title', selector: `${LOCKED_ROW} td:nth-child(1)`, component: 'Tooltip', description: 'A later module\'s title in the subtlest text; it takes focus, and its tooltip names the module that unlocks it', side: 'start', at: 'middle' },
     { label: 'Time', selector: `${ROWS} td:nth-child(2)`, component: 'DynamicTable, tabular', description: 'Minutes the step takes, in --ds-text-subtle', side: 'end', at: 'middle' },
     { label: 'Status', selector: `${ROWS} .plus-status`, component: 'StatusTag', description: 'Done (success), In progress (info), Locked or Not started (neutral)', side: 'end', at: 'middle' },
-    { label: 'Action', selector: `${ROWS} td:nth-child(4) button`, component: 'Button, default, compact', description: 'One per row at most: Continue module on the current module, Start on a lesson not started', side: 'end', at: 'middle' },
+    { label: 'Action', selector: `${ROWS} td:nth-child(4) button`, component: 'Button, default, compact', description: 'One per row at most: Start on a lesson not started. The current module has none: the card above the tables continues it', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
     'Modules go in strict order: a module opens once the one before it is done, and a locked title says which module unlocks it.',
     'A module or lesson with a cover shows it as a small 16:9 thumbnail before its title; one without keeps the place empty, so every title starts at the same left edge.',
     'Lessons are open alongside the modules; each one not started has its own Start.',
+    'The step on the card above the tables has its button there, so its row draws none: the current module, or the next lesson once every module is done.',
     'While onboarding loads, each table keeps its heading and draws skeleton rows.',
 ];
 
@@ -36,7 +37,6 @@ const DEFAULT_PROPS = {
     modules: { meta: `4 of ${MODULES.length} done`, rows: moduleRowsOf(4) },
     lessons: { meta: `2 of ${LESSONS.length} done`, rows: lessonRowsOf(2) },
     onOpenModule: fn(),
-    onContinueModule: fn(),
     onOpenLesson: fn(),
     onStartLesson: fn(),
 };

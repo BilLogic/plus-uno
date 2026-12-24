@@ -62,6 +62,22 @@ describe('usePendingDecisions', () => {
         expect(report.mock.calls).toEqual([[failure]]);
     });
 
+    it('drops what no longer needs deciding: it is never sent, undone or shown again', () => {
+        const onCommit = vi.fn();
+        const onUndo = vi.fn();
+        const { ids, rerender, result, unmount } = waitingOnThree({ onCommit, onUndo, isHeld: true });
+        act(() => result.current.commit(ids[0]));
+        let dropped;
+        act(() => { dropped = result.current.drop((decision) => decision !== 'second'); });
+        expect(dropped).toEqual(['first', 'third']);
+        expect(result.current.waiting.map(({ decision }) => decision)).toEqual(['second']);
+        rerender({ onCommit, onUndo, isHeld: false });
+        act(() => ids.forEach((id) => result.current.commit(id)));
+        unmount();
+        expect(onCommit.mock.calls).toEqual([['second']]);
+        expect(onUndo).not.toHaveBeenCalled();
+    });
+
     it('sends a decision that asked first at once, and only once, and shows it without a wait', () => {
         const failure = new Error('offline');
         const onCommit = vi.fn((decision) => { if (decision === 'first') throw failure; });

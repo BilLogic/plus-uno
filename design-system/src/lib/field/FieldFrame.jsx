@@ -90,6 +90,9 @@ LabelMarker.propTypes = {
  *
  * It is ui-sdk's `Label`: `htmlFor` can name any control, not only an input or a
  * button, and a press on the label puts focus there.
+ *
+ * A `FieldFrame` or a `Fieldset` around it turns it the disabled color. A field
+ * that has neither passes `disabled` itself.
  */
 export const FieldLabel = ({
     id,
@@ -99,12 +102,20 @@ export const FieldLabel = ({
     required = false,
     info,
     hidden = false,
+    disabled = false,
     name,
     className = '',
 }) => {
+    const fieldsetDisabled = useFieldsetDisabled();
     if (!children) return null;
+    const classes = [
+        'plus-field-label',
+        hidden ? 'plus-field-label--hidden' : '',
+        disabled || fieldsetDisabled ? 'plus-field-label--disabled' : '',
+        className,
+    ].filter(Boolean).join(' ');
     const label = (
-        <Label id={id} htmlFor={htmlFor} className={`plus-field-label${hidden ? ' plus-field-label--hidden' : ''} ${className}`.trim()}>
+        <Label id={id} htmlFor={htmlFor} className={classes}>
             {children}<LabelMarker marker={labelMarker} required={required} />
         </Label>
     );
@@ -138,6 +149,8 @@ FieldLabel.propTypes = {
     info: PropTypes.node,
     /** Clips the label out of sight. It is still rendered and still names the field. */
     hidden: PropTypes.bool,
+    /** Draws the label in the disabled color, for a field with no `FieldFrame` around it. */
+    disabled: PropTypes.bool,
     /** The field's name for the info button, when `children` is not plain text. */
     name: PropTypes.string,
     className: PropTypes.string,
@@ -161,10 +174,10 @@ export const FieldCaption = ({
     messageId,
     message,
     tone = 'help',
-    isAnnounced = true,
     countId,
     count,
     maxLength,
+    announced = true,
 }) => {
     const counted = Boolean(countId && maxLength !== undefined);
     const hasContent = Boolean(message) || counted;
@@ -203,7 +216,7 @@ export const FieldCaption = ({
                         <div
                             id={messageId}
                             className={`plus-field-caption__message plus-field-caption__message--${tone}`}
-                            role={isAnnounced ? errorRole : undefined}
+                            role={announced ? errorRole : undefined}
                         >
                             {CAPTION_ICON[tone] && <Icon name={CAPTION_ICON[tone]} />}
                             <span>{message}</span>
@@ -228,11 +241,11 @@ FieldCaption.propTypes = {
     message: PropTypes.node,
     /** `invalid` is announced, or read with the field a blocked submit focuses; `warning`, `success` and `help` are described. */
     tone: PropTypes.oneOf(['help', 'invalid', 'warning', 'success']),
-    /** False for an error the host announces itself. */
-    isAnnounced: PropTypes.bool,
     countId: PropTypes.string,
     count: PropTypes.number,
     maxLength: PropTypes.number,
+    /** Pass `false` when the field has already said the error itself, so it is heard once. */
+    announced: PropTypes.bool,
 };
 
 // Whether a Fieldset around this field is disabled, so the field can draw its

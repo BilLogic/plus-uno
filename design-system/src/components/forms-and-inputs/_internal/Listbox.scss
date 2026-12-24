@@ -1,4 +1,5 @@
 @use '../../../styles/overlay-motion' as *;
+@use '../../../styles/popup-fit' as *;
 /*
  * Listbox — the internal option list (Figma _Listbox), a Popups Menu.
  * `elevation.surface.overlay` and its shadow (as every floating layer
@@ -11,7 +12,8 @@
     /*
      * Popup/max-height-menu 320: nine rows and the cut tenth that says the
      * list scrolls. There is no floor: a short list is as tall as its rows, so
-     * two options leave no empty band under them.
+     * two options leave no empty band under them. With less room than that
+     * beside its field it is as tall as the room (`popup-fit`).
      */
     --plus-listbox-max-height: var(--dropdown-menu-max-height);
     /*
@@ -21,14 +23,16 @@
      * nearer than Popup/gap-screen 8 to either side of the screen.
      */
     --plus-listbox-max-width: var(--dropdown-menu-max-width);
-    --plus-listbox-viewport-width: calc(100vw - 2 * var(--popup-gap-screen));
+    --plus-listbox-viewport-width: #{$popup-fit-width};
 
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
     width: 100%;
-    max-height: var(--plus-listbox-max-height);
-    overflow: hidden;
+    overflow: hidden auto;
+
+    @include popup-fit(var(--plus-listbox-max-height));
+
     background-color: var(--ds-surface-overlay);
     // The shadow's ring is the edge; the transparent border keeps one in
     // forced colors, where shadows are dropped.
@@ -48,7 +52,7 @@
     color: var(--ds-text);
     position: fixed;
     // At least as wide as the field it opens from (ui-sdk's `--anchor-width`).
-    min-width: var(--anchor-width, 0);
+    min-width: min(var(--anchor-width, 0px), var(--plus-listbox-viewport-width));
     width: max-content;
     // ui-sdk snaps the left edge to a whole pixel, so a fraction in the width would
     // push the right edge into the screen gap. A browser without `calc-size` keeps the fraction.
@@ -99,9 +103,10 @@
 .plus-listbox-body {
     position: relative;
     flex: 1;
-    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    @include popup-fit-list;
 }
 
 /* The list scrolls inside its body, and a message above it stays in view. */

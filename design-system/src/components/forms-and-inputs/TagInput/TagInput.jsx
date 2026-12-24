@@ -1178,7 +1178,7 @@ const TagInput = ({
                 messageId={unsavedId}
                 tone="invalid"
                 // Each failure is announced as it comes, a retry's too, with the same words.
-                isAnnounced={false}
+                announced={false}
                 message={isUnsaved && (
                     <>
                         {`Couldn't add ${unsavedNames} `}
