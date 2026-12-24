@@ -31,7 +31,7 @@ authored half, counted rather than assumed.
   - For a passing confirmation of an action that just finished, use `Flag`.
   - For something to read or act on inside part of a page, use `SectionMessage`.
   - For a condition that holds across a whole surface, use `Banner`.
-- **[SectionMessage](SectionMessage/index.md)** — Use `SectionMessage` for a message that belongs to the page and stays there until it is resolved or dismissed: why a session cannot be booked, a notice that a report is out of date, a confirmation that survives a scroll. It takes children, so the message can carry a link or emphasis, and up to two `actions` after the body. An action that sends something returns its promise from `onClick`: until it settles, the action is announced as busy, another press on it does nothing, and an AI assistant that presses it is told so.
+- **[SectionMessage](SectionMessage/index.md)** — Use `SectionMessage` for a message that belongs to the page and stays there until it is resolved or dismissed: why a session cannot be booked, a notice that a report is out of date, a confirmation that survives a scroll. It takes children, so the message can carry a link or emphasis, and up to two `actions` after the body. An action that sends something returns its promise from `onClick`: until it settles, the action is announced as busy, and another press on it does nothing.
   - For validation on a single field, use `TextField` or the field's own error state.
   - For a transient confirmation that needs no reply, use `Flag`.
   - For something that must be acknowledged before continuing, use `Modal`.

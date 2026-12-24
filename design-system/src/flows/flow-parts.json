@@ -704,7 +704,8 @@
       "builtFrom": {
         "components": [
           "FlagGroup",
-          "Icon"
+          "Icon",
+          "VisuallyHidden"
         ],
         "containers": [],
         "patterns": [

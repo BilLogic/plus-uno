@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { FlagGroup, Icon } from '@/components';
+import { FlagGroup, Icon, VisuallyHidden } from '@/components';
 
 import { formatRowTime } from './sessionTimes.js';
 import { monthDay, weekdaysOf } from './slotDates.js';
@@ -75,7 +75,13 @@ const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onView
         id,
         icon: <Icon name="circle-check" color="success" />,
         title: `You're on ${where}`,
-        children: 'Added to your schedule.',
+        children: (
+            <>
+                <span>Added to your schedule.</span>
+                {' '}
+                <VisuallyHidden>Press F6 for Undo.</VisuallyHidden>
+            </>
+        ),
         actions: [
             { text: 'Undo', onClick: () => onUndo?.(id), 'data-agent-confirm': `Gives back the fill-in at ${where}\nTakes it off your schedule` },
             { text: 'Add to calendar', onClick: () => onAddToCalendar?.(id) },

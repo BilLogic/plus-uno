@@ -9,6 +9,7 @@ import CallOffModal from './CallOffModal.jsx';
 import { actionsIn } from '@/flows/shared/describedControls.jsx';
 import SignUpModal from './SignUpModal.jsx';
 import useSessionsSession, { sessionsOfSlot } from './useSessionsSession.js';
+import { heard } from '@/lib/heard.js';
 
 // The Schedule opens on Calendar; most of these tests read its list, so they start it on List.
 const SessionsPageBody = (props) => <PageBody defaultFormat="list" {...props} />;
@@ -739,6 +740,18 @@ describe('SessionsPageBody', () => {
             expect(dateCell('Fri, Nov 20')).toHaveFocus();
             await user.tab();
             expect(screen.getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus();
+        });
+
+        it('announces the take and names F6 for Undo spoken only', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+
+            const flag = flagOf(TAKEN);
+            expect(flag).toBeInTheDocument();
+            const spoken = within(flag).getByText('Press F6 for Undo.');
+            expect(spoken).toHaveClass('visually-hidden');
+            await waitFor(() => expect(heard()).toContain('Press F6 for Undo.'));
         });
 
         it('dismissing the Flag keeps the fill-in taken and moves focus to the row in its place', async () => {

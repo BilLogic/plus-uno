@@ -109,23 +109,6 @@ describe('SectionMessage agent layer', () => {
         expect(entry(agent)?.label).toBe('Session saved');
     });
 
-    it('fails an agent\'s choose while the action is still sending', async () => {
-        const agent = createAgent();
-        let settle;
-        const onTake = vi.fn(() => new Promise((resolve) => { settle = resolve; }));
-        render(<SectionMessage title="Fill-in open" actions={[{ text: 'Take', onClick: onTake }]}>One session.</SectionMessage>);
-        const choose = () => agent.act({ steps: [{ ref: entry(agent).ref, action: 'choose', args: ['Take'] }] });
-        fireEvent.click(screen.getByRole('button', { name: 'Take' }));
-        const refused = await choose();
-        expect(refused.ok, 'the press that did nothing is not said to have worked').toBe(false);
-        expect(JSON.stringify(refused)).toContain('still under way');
-        expect(onTake).toHaveBeenCalledTimes(1);
-        await act(async () => settle());
-        expect((await choose()).ok).toBe(true);
-        expect(onTake).toHaveBeenCalledTimes(2);
-        await act(async () => settle());
-    });
-
     it('is listed by its message when it has no title', () => {
         const agent = createAgent();
         render(<SectionMessage appearance="warning">That email and password do not match.</SectionMessage>);

@@ -197,6 +197,7 @@ export const UndoByKeyboard = {
         await pressKey('Enter');
         await waitFor(() => expect(said.join(' ')).toContain('You\'re on Lincoln Middle, Fri Nov 20'));
         await expect(said.join(' ')).toContain('Added to your schedule.');
+        await expect(said.join(' ')).toContain('Press F6 for Undo.');
         stop();
         await expect(openTable(canvas).getByRole('cell', { name: 'Wed, Nov 25' })).toHaveFocus();
         await pressKey('F6');

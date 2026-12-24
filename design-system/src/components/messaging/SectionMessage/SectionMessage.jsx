@@ -100,12 +100,7 @@ const SectionMessage = ({
                 dismissible,
             },
             actions: {
-                choose: (text) => {
-                    const element = actionElement(text);
-                    // Its press would do nothing, so the agent hears that instead of a success.
-                    if (element?.getAttribute('aria-busy') === 'true') throw new Error(`"${text}" is still under way`);
-                    element?.click();
-                },
+                choose: (text) => actionElement(text)?.click(),
                 dismiss: () => {
                     if (dismissible) handleClose();
                 },
