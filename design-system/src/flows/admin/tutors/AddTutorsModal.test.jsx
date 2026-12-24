@@ -265,14 +265,16 @@ describe('AddTutorsModal', () => {
             expect(screen.getByRole('button', { name: 'Import 21 tutors' })).toBeEnabled();
         });
 
-        it('shows Flag when clicking "Download template"', () => {
+        it('raises a Flag when clicking "Download template"', () => {
             const onDownloadTemplate = vi.fn();
+            const onFlag = vi.fn();
             render(
                 <AddTutorsModal
                     show
                     onClose={vi.fn()}
                     defaultActiveTab="multiple"
                     onDownloadTemplate={onDownloadTemplate}
+                    onFlag={onFlag}
                 />
             );
 
@@ -280,8 +282,7 @@ describe('AddTutorsModal', () => {
             fireEvent.click(downloadBtn);
 
             expect(onDownloadTemplate).toHaveBeenCalledTimes(1);
-            expect(screen.getByText('Downloaded CSV template')).toBeInTheDocument();
-            expect(screen.getByText('plus-tutors-template.csv')).toBeInTheDocument();
+            expect(onFlag).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: 'Downloaded CSV template', description: 'plus-tutors-template.csv' }));
         });
 
         it('renders reading the file (parsing) state with progress bar and percent', () => {
@@ -368,14 +369,14 @@ describe('AddTutorsModal', () => {
             expect(importBtn).toBeEnabled();
         });
 
-        it('shows flag when downloading attention rows', () => {
-            render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
+        it('raises a Flag when downloading attention rows', () => {
+            const onFlag = vi.fn();
+            render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" onFlag={onFlag} />);
 
             const downloadBtn = screen.getByRole('button', { name: 'Download 3 rows' });
             fireEvent.click(downloadBtn);
 
-            expect(screen.getByText('Downloaded 3 rows that need attention')).toBeInTheDocument();
-            expect(screen.getByText('fall-2026-tutors-errors.csv')).toBeInTheDocument();
+            expect(onFlag).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ title: 'Downloaded 3 rows that need attention', description: 'fall-2026-tutors-errors.csv' }));
         });
 
         it('updates counts when skipping duplicate row', () => {
