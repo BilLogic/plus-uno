@@ -25,7 +25,7 @@ const getMarkStyle = (status) => {
             return {
                 backgroundColor: 'var(--ds-background-warning-bold)',
                 border: 'var(--border-width-default) solid var(--ds-border-warning)',
-                backgroundImage: 'repeating-linear-gradient(-45deg, var(--ds-background-inverse-subtle) 0, var(--ds-background-inverse-subtle) var(--border-width-default), transparent var(--border-width-default), transparent var(--inline-sm))',
+                backgroundImage: 'repeating-linear-gradient(-45deg, var(--ds-surface) 0, var(--ds-surface) var(--border-width-default), transparent var(--border-width-default), transparent var(--inline-sm))',
             };
         case 'excused':
             return {

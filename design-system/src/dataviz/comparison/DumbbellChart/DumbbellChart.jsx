@@ -50,6 +50,11 @@ const DumbbellChart = ({
             ...chartTheme.tooltip,
             shared: true
         },
+        plotOptions: {
+            dumbbell: {
+                grouping: false,
+            },
+        },
         legend: {
             ...chartTheme.legend,
             enabled: true,

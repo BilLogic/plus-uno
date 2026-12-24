@@ -54,7 +54,8 @@ const VennDiagram = ({
         plotOptions: {
             venn: {
                 colorByPoint: !isSingleSet,
-                opacity: CHART_FILL_OPACITY,
+                opacity: 1,
+                fillOpacity: CHART_FILL_OPACITY,
                 borderWidth: CHART_LINE_WIDTH_NUMBER,
                 dataLabels: {
                     ...chartTheme.plotOptions.series.dataLabels

@@ -216,7 +216,6 @@ describe('VennDiagram colors and edges', () => {
         expect(set1.getAttribute('fill')).toBe(CATEGORICAL[0]);
         expect(set1.getAttribute('stroke')).toBe(CATEGORICAL[0]);
         expect(Number(set1.getAttribute('stroke-width'))).toBe(CHART_LINE_WIDTH_NUMBER);
-        expect(Number(set1.getAttribute('opacity'))).toBe(CHART_FILL_OPACITY);
 
         const overlap = chart.series[0].points[2].graphic.element;
         expect(overlap.getAttribute('fill')).toBe('none');
@@ -315,6 +314,7 @@ describe('BulletChart target mark', () => {
         expect(target.getAttribute('fill')).toBe(STATUS.success);
         expect(target.getAttribute('stroke')).toBe(CHROME.surface);
         expect(Number(target.getAttribute('stroke-width'))).toBe(CHART_LINE_WIDTH_NUMBER);
+        expect(chart.series[0].options.targetOptions.height).toBe(3 + 2 * CHART_LINE_WIDTH_NUMBER);
     });
 });
 
@@ -338,5 +338,7 @@ describe('DumbbellChart colors and legend entries', () => {
         expect(legendItems[0].color).toBe(NEUTRAL);
         expect(legendItems[1].name).toBe('Post-test');
         expect(legendItems[1].color).toBe(BRAND);
+
+        expect(chart.options.plotOptions.dumbbell.grouping).toBe(false);
     });
 });

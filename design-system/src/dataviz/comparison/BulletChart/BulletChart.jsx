@@ -69,6 +69,7 @@ const BulletChart = ({
                 color: BRAND,
                 targetOptions: {
                     width: '140%',
+                    height: 3 + 2 * CHART_LINE_WIDTH_NUMBER,
                     color: STATUS.success,
                     borderColor: CHROME.surface,
                     borderWidth: CHART_LINE_WIDTH_NUMBER,

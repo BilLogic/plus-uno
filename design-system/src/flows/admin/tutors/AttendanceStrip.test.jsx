@@ -114,7 +114,7 @@ describe('AttendanceStrip', () => {
         render(<AttendanceStrip weeks={['attended', 'unexcused']} />);
         const marks = screen.getAllByRole('img');
         expect(marks[0].style.backgroundColor).toBe('var(--chart-neutral)');
-        expect(marks[1].style.backgroundImage).toContain('var(--ds-background-inverse-subtle)');
+        expect(marks[1].style.backgroundImage).toContain('var(--ds-surface)');
         expect(marks[1].style.backgroundImage).not.toContain('rgba');
     });
 });

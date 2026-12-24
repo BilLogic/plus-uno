@@ -70,6 +70,8 @@ export const Overview = {
             expect(style.fontFamily).toContain('Google Sans Flex');
             expect(style.fontVariantNumeric).toBe('tabular-nums');
         }
+        const target = canvasElement.querySelector('.highcharts-bullet-target');
+        expect(Number(target.getAttribute('height'))).toBe(7);
     },
 };
 
