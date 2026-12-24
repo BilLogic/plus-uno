@@ -86,6 +86,7 @@ The editor keeps its width, and the toolbar wraps instead of scrolling sideways.
 - **The toolbar is one tab stop.** Left and Right, Home and End move between its buttons, and each format button reports `aria-pressed`.
 - **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute, so it is not part of the accessible name and may not be announced at all.
 - **Keep the formatting optional.** Anything that only exists as bold text or a color in the body is invisible to someone hearing the page. Structure it with lists and headings instead.
+- **While someone is writing, an AI assistant leaves their words alone**: it can't replace, add to or format them until they leave the editor. Words someone is writing has the rule. It is told which formats there are when it asks for one that isn't, and only a person adds a link or a picture.
 
 ## Related
 

@@ -153,6 +153,7 @@ No blank line is drawn under the last row, and past its maximum height the field
 - **The menu takes focus and gives it back.** Opening it moves focus to the
   name field, and arrow keys move real focus into the list. Closing it returns focus to the "…".
 - **Deleting an option is a person's press.** An AI assistant can add, remove, rename and recolor tags, and only a person can press Delete in an option's menu.
+- **An AI assistant is told why a tag didn't change**: the tag is picked already, the limit is reached, or there is no such tag, option or color.
 
 ## Related
 

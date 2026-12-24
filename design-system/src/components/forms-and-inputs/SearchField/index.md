@@ -77,6 +77,7 @@ The clear action keeps its place at the end, and focusing the field reaches the 
 - **Active and basic are search boxes.** They keep the search input's role, and become a combobox when `suggestions` are passed. Basic runs only on Enter or on a chosen suggestion.
 - **Focused is a combobox.** The input reports `aria-expanded`, `aria-controls` and the row under the cursor through `aria-activedescendant`; focus stays in the input while arrow keys move the cursor.
 - **The panel is a listbox of options,** named "Suggestions" unless `panelLabel` says otherwise. Group headings label the rows under them.
+- **An AI assistant never types over a search someone is writing.** Words someone is writing has the rule. In the panel, it is told which rows there are when it asks for one that isn't.
 
 ## Related
 

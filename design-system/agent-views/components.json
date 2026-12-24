@@ -8199,8 +8199,7 @@
           "Link",
           "Popup",
           "ProgressRing",
-          "Tile",
-          "VisuallyHidden"
+          "Tile"
         ],
         "agent": [
           {

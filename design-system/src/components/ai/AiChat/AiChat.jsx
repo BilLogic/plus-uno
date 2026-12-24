@@ -204,9 +204,8 @@ const ChatSurface = ({ presentation }) => {
             },
         },
         <PanelContainer className={`plus-ai-chat plus-ai-chat--${presentation}`} data-ai-chat-presentation={presentation} data-agent-keeps-open={pageNotice ? WAITS_ON_PAGE : undefined}>
-            {/* The title again, hidden, so an agent finds the chat by the name it reads. */}
-            <AgentLabel render={<span hidden>{title}</span>} />
-            <PanelHeader titleIcon={<AiIcon name="ask" className="plus-ai-chat__title-icon" />} title={title} actions={actions} />
+            {/* An agent finds the chat by its title too. */}
+            <PanelHeader titleIcon={<AiIcon name="ask" className="plus-ai-chat__title-icon" />} title={<AgentLabel render={<span>{title}</span>} />} actions={actions} />
             <PanelBody className="plus-ai-chat__body">
                 <ScrollArea stickToEnd controller={scroller} className="plus-ai-chat__scroll">
                     <ScrollAreaViewport className="plus-ai-chat__messages" role="log" aria-label="Conversation" aria-live="off">

@@ -86,6 +86,7 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   outside, Tab or scrolling away before finishing a choice restores the last
   complete choice (or the empty placeholder). `onValueChange` is not
   called for it.
+- **An AI assistant is told which options there are** at the first level it got wrong. Nothing is picked until the whole path fits.
 
 ## Related
 

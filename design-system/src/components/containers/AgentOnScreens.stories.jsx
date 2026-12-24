@@ -17,7 +17,7 @@ import { inTestRunner, pressKey } from '@/storybook-docs/lib/test-viewport.js';
  * Tagged !dev so the Storybook tests run them and the sidebar leaves the page out.
  */
 export default {
-    title: 'Flows/App/Agent beside a person',
+    title: 'Components/Containers/Agent on the Screens',
     tags: ['!dev', '!autodocs'],
     parameters: { layout: 'fullscreen', fullPage: true },
 };

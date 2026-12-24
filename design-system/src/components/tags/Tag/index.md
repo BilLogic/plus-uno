@@ -171,6 +171,7 @@ The Tooltip is on only while the label is clipped, and a clipped tag is the one 
   person, agent or team, so the letter is never read out or folded into the
   ×'s name.
 - **Some removals ask first.** Put `data-agent-confirm` on a tag whose removal affects someone else or can't be undone: when an agent tries to remove it, a question asks the person first.
+- **A tag that is saving can't be removed**, and an AI assistant that tries is told to wait.
 
 ## Related
 

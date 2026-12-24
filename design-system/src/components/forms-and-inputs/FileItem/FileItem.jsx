@@ -10,7 +10,6 @@ import ProgressRing from '@/components/progress-and-loading/ProgressRing';
 import Link from '@/components/navigation/Link';
 import Popup from '@/components/containers/Popup';
 import ClippedTooltip from '@/lib/ClippedTooltip';
-import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import FileUploadContext from '../_internal/FileUploadContext';
 import './FileItem.scss';
 
@@ -209,7 +208,8 @@ const FileItem = ({
     const renderName = (measureRef) => {
         const inner = (
             <>
-                <VisuallyHidden>{name}</VisuallyHidden>
+                {/* An agent finds the row by this name too. */}
+                <AgentLabel render={<span className="visually-hidden">{name}</span>} />
                 <span className="plus-file-item__name-visual" aria-hidden="true">
                     <span ref={measureRef} className="plus-file-item__name-head" data-file-item-part="name-head">{head}</span>
                     {tail && (
@@ -340,8 +340,6 @@ const FileItem = ({
             {...props}
             data-agent-confirm={agentConfirm === false ? undefined : agentConfirm}
         >
-            {/* The file's name again, hidden, so an agent finds the row by the name it reads. */}
-            <AgentLabel render={<span hidden>{name}</span>} />
             <span className="plus-file-item__start">
                 {leadNode}
             </span>

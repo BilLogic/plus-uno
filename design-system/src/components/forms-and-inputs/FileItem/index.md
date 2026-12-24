@@ -69,6 +69,7 @@ The name keeps its start and its extension, and the full name opens in a Tooltip
 - **Named per-file actions.** Cancel, Remove, and Delete `IconButton` controls include the file name in their accessible label (`"Remove zoom_0.mp4"`, `"Delete signed_consent.pdf"`) so screen-reader users can distinguish rows in a batch.
 - **Keyboard-accessible delete confirmation.** `removal="delete"` opens a `Popup` dialog with focus on Cancel. Cancel, Escape or a press outside closes it, deletes nothing and returns focus to the trash button.
 - **Delete is a person's press.** An AI assistant can open the confirmation, and only a person can press Delete in it.
+- **An AI assistant is told when there is nothing to try again**, because the file did not fail.
 
 ## Related
 
@@ -145,7 +146,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk component of its own, agent layer only. Composes: `Button`, `Icon`, `IconButton`, `Link`, `Popup`, `ProgressRing`, `Tile`, `VisuallyHidden`.
+No ui-sdk component of its own, agent layer only. Composes: `Button`, `Icon`, `IconButton`, `Link`, `Popup`, `ProgressRing`, `Tile`.
 Agent layer `file-item`: state `label`, `status`, `progress`, `error`, `href`, `confirming`, `disabled`, `readOnly`; actions `remove`, `retry`.
 States: `readOnly`, `disabled`.
 Events: `onRemove`, `onRetry`.

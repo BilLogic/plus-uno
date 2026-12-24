@@ -2270,6 +2270,12 @@ _Avoid_: "variant" for a behavioral state
 **Event**:
 What changes a **State** (a press, Escape or an agent action).
 
+**Typing**:
+Pressing keys in a field, until a 2-second pause. An agent may not interrupt it.
+
+**Draft in hand**:
+Words a person wrote, in the field that has focus. An agent may not change it.
+
 **PLUS component**:
 A component or container `@/components` exports, with the PLUS look and names.
 
@@ -2724,6 +2730,8 @@ and `tableBehavior.js`, beside their components.
   message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
   your own draft or clearing a filter runs without it. A marked
   action asks the person in a Modal, and is refused with nobody there.
+  An action that can't be done throws, with what is there instead
+  (`@/lib/agentRefusal`): a plain return tells the agent "ok".
 - You pressed through it in a real browser.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
   component, so does `npm run check:agent-layer`. That check also needs an

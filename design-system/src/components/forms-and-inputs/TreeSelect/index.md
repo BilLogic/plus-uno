@@ -96,6 +96,7 @@ The full value opens in a Tooltip on hover and focus, only while it is clipped. 
 - **Focus comes back to the field** after a pick, Escape or a mouse press outside any control; dragging across the page selects its text instead. Tab from the field goes into the open tree, and past it to whatever follows the field, or in a Modal back to its first control.
 - **Checked state is explicit, including partial.** A parent with some but not all descendants checked is marked indeterminate, and a disabled child stays untouched when its parent is checked.
 - **Without a visible label, name the field explicitly** with `aria-label` or `aria-labelledby`. While `label` is optional, an accessible name is required.
+- **An AI assistant is told which options there are** when one it names isn't there or is off, and then none of the others is picked either.
 
 ## Related
 

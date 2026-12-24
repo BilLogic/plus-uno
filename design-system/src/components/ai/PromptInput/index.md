@@ -89,7 +89,7 @@ Don't: A disabled idle field blocks the next question.
   no visible label by default.
 - **Focus stays in the text after sending**, by Enter or the send button, and after Stop, so the next message can be typed at once. Your `onSubmit` can still move it.
 - **The lists keep focus in the text.** While one is open the text area points at the highlighted row, and the list is named "Skills" or "Mentions". Adding and removing a skill, added files and refused files are announced politely.
-- **The person has the last word.** An agent may draft the text, but when it tries to send, a question asks the person first.
+- **The person has the last word.** An agent may draft the text or pick a skill, but never while the person has words of their own in the field and is still in it. When it tries to send, a question asks the person first.
 - **Drop is never the only way in.** The attach button opens the file picker from the keyboard.
 - **Send and Stop are both labeled buttons**, each with its own
   `aria-label`, not just an icon.

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import {
     askPerson, Breadcrumb, Button, Cascader, FileItem, Flag, FlagGroup, Frame, NotificationItem, ProgressIndicator, PromptInput,
-    RichTextEditor, SearchField, SectionMessage, Tag, TagInput, TreeSelect,
+    RichTextEditor, SearchField, SectionMessage, Sidebar, Tag, TagInput, TreeSelect,
 } from '@/components';
 import { startAgentBridge } from '@/lib/agentBridge';
 import { inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
@@ -46,7 +46,7 @@ const REFUSED = {
     'half a path': [(ran) => <Cascader label="Topic" options={CASCADE} onValueChange={ran} />, 'cascader', 'setValue', [['math']], /levels under it.*"algebra"/],
     'an option that is off, with one that is on': [(ran) => <TreeSelect label="Topic" multiple options={TREE} onValueChange={ran} />, 'tree-select', 'setValue', [['algebra', 'geometry']], /no option "geometry".*"algebra"/],
     'a file that did not fail': [(ran) => <FileItem name="plan.pdf" onRetry={ran} onRemove={ran} />, 'file-item', 'retry', [], /did not fail/],
-    'a Panel the page lacks': [() => <Frame>Page</Frame>, 'frame', 'setPanelOpen', [true], /no Panel/],
+    'a Panel the page lacks': [() => <Frame sidebar={<Sidebar user="tutor" activeId="home" />}>Page</Frame>, 'frame', 'setPanelOpen', [true], /no Panel/],
     'a row the search lacks': [(ran) => <SearchField placeholder="Search tutors" mode="focused" defaultPanelOpen recent={['Ada']} onSearch={ran} />, 'search-panel', 'choose', ['Zed'], /no row "Zed".*"Ada"/],
 };
 

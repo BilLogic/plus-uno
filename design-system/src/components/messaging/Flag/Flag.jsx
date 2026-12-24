@@ -1,6 +1,7 @@
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { listed } from '@/lib/agentRefusal';
+import { PlainButton } from '@/lib/plainButton';
 import { reportFailure } from '@/lib/reportFailure';
 import { FlagStackContext, useFlagGroupCoordinator, useFlagQueue, useFlagStack } from '@/lib/flagStackMotion';
 import React, { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -9,7 +10,6 @@ import PropTypes from 'prop-types';
 import { LayoutGroup, animate, motion } from 'motion/react';
 import { createToaster, toastRegion } from '@ui-sdk/core/toast';
 import { toastProgress } from '@ui-sdk/core/renderer';
-import { Button as SdkButton } from '@ui-sdk/react/button';
 import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import { SPRINGS } from '@/tokens/ladder/springs.generated.js';
 import CloseButton from '@/components/buttons/CloseButton';
@@ -151,7 +151,7 @@ const FlagAction = ({ action, bold }) => {
         // presses the × of the flag that holds those words instead. PLUS's Button would draw a default flag's link as a button.
         render: (part, { pending }) => (bold
             ? <Button {...part} appearance="subtle" spacing="compact" text={action.text} isLoading={pending} />
-            : <SdkButton {...part} render={action.href ? <a /> : undefined}>{action.text}</SdkButton>),
+            : <PlainButton {...part} render={action.href ? <a /> : undefined}>{action.text}</PlainButton>),
     }, action.href ? 'a' : 'button');
 };
 

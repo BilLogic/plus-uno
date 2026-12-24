@@ -144,6 +144,7 @@ The × is on default flags only, so a stack is all default flags or all bold.
   carries the meaning; the color and icon should never carry it alone.
 - **The chevron reports its state.** It sets `aria-expanded`, so a screen reader
   hears whether a bold flag is expanded or collapsed.
+- **An AI assistant presses an action by its words**, such as Undo, and nothing else. It is told no when it tries to dismiss a bold flag, whose own action ends it, or to expand a flag that shows everything.
 
 ## Related
 
