@@ -129,6 +129,30 @@ describe('useBlockedSubmit', () => {
         expect(group).toHaveAccessibleDescription('About it. More.');
     });
 
+    it('moves a message the page draws itself, such as a warning on a group, to the focused control the same way', async () => {
+        const user = userEvent.setup();
+        const show = ({ showField }) => showField(screen.getByRole('button', { name: 'Good' }));
+        render(
+            <Form onSend={show}>
+                {(tried) => (
+                    <div role="group" aria-label="Rate it" aria-describedby={tried ? 'why' : undefined}>
+                        <button type="button">Good</button>
+                        {tried ? <p id="why" data-group-message="">Rate it to go on.</p> : null}
+                    </div>
+                )}
+            </Form>,
+        );
+        await send(user);
+        const choice = screen.getByRole('button', { name: 'Good' });
+        const group = screen.getByRole('group', { name: 'Rate it' });
+        expect(choice).toHaveFocus();
+        expect(choice).toHaveAccessibleDescription('Rate it to go on.');
+        expect(group).not.toHaveAttribute('aria-describedby');
+        await user.tab();
+        expect(choice).not.toHaveAttribute('aria-describedby');
+        expect(group).toHaveAccessibleDescription('Rate it to go on.');
+    });
+
     it('gives a group error to a control that replaces the focused one, on the next press', async () => {
         const user = userEvent.setup();
         const Swapped = ({ tried }) => {

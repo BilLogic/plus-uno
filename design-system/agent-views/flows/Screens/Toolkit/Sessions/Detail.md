@@ -6,7 +6,7 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 ## Purpose
 
-Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect.
+Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect. A goal check-in covers the page while it is open, so it is safe to share with the student.
 
 **Summary:** main container `Frame`; 43 states; 5 parts.
 

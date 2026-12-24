@@ -10,7 +10,7 @@ TagInput - a field of Tags with a text entry after them, built on ui-sdk Combobo
 
 **Source:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.stories.jsx` — TypingFilters, CreateWhenNothingMatches, MatchIgnoresCase, ClickPicks, BackspaceRemovesTheLastTag, KeysRemoveTags, EscClearsOnlyTheText, PasteSplitsOnCommas, PastedTagsGetTagColors, MaxLength, PickLimit, CollapsesWithoutFocus, SmallFitsItsTags, TemporaryIdUntilConfirmed, ReadOnly, Invalid, Disabled, Controlled, OptionMenuRenames, OptionMenuDeletes, OptionMenuChangesColor, KeyboardReorder, DragReorder, DragHandlePressStartsDrag, DragDropsWherePointerIs, DragHandleRemovedMidDrag, NoTidyingWithoutHandlers, OptionMenu, Reordering, Overview, SpacingDefault, SpacingCompact, Interactive, Rest, Hovered, Focused, FieldDisabled, OverflowCollapse, OverflowGrow
+**Stories:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.stories.jsx` — TypingFilters, CreateWhenNothingMatches, MatchIgnoresCase, ClickPicks, BackspaceRemovesTheLastTag, KeysRemoveTags, EscClearsOnlyTheText, PasteSplitsOnCommas, PastedTagsGetTagColors, MaxLength, PickLimit, CollapsesWithoutFocus, SmallFitsItsTags, TemporaryIdUntilConfirmed, ReadOnly, Invalid, Disabled, Controlled, OptionMenuRenames, OptionMenuDeletes, OptionMenuChangesColor, KeyboardReorder, DragReorder, DragHandlePressStartsDrag, DragDropsWherePointerIs, DragHandleRemovedMidDrag, TabLeavesAnOpenList, PressOutsideCloses, ComingBackOpensTheList, HeldBackspaceKeepsTheTags, FailedSave, NotAdded, FailedSavesDroppedOrTypedAgain, LeavingKeepsThePress, EachFailureIsHeard, SameTextTwice, CreatedAgainWithPlainText, CreatedAgainAfterARename, EscapeInAModal, NoTidyingWithoutHandlers, OptionMenu, Reordering, Overview, SpacingDefault, SpacingCompact, Interactive, Rest, Hovered, Focused, FieldDisabled, OverflowCollapse, OverflowGrow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/TagInput/TagInput.mdx`
 
@@ -72,9 +72,14 @@ stays the same everywhere the tag appears.
 ### Return a promise from `onCreate` when a server stores the tag. {#return-a-promise-from-oncreate-when-a-server-stores-the-tag}
 
 Return a promise from `onCreate` that resolves to the stored id. Until it
-does, the tag is saving and its `value` is a temporary id starting `new-`. If
-it rejects, the tag is removed, the text goes back in the entry, and the
-failure is announced.
+does, the tag is saving and its `value` is a temporary id starting `new-`.
+
+If it rejects, `onValueChange` reports the list without the tag, and a form
+does not send it. The field keeps it for the person: the tag stays with a danger icon, and
+"Couldn't add" and the tag's text show under the field with Retry. What they are typing
+stays in the entry. Retry, or picking the tag in the list, calls `onCreate` again. The × drops it.
+Until then the tag counts toward `maxTags`, and it stays when you put in another
+`value`, unless that has a tag with its text.
 
 ```jsx
 <TagInput
@@ -115,6 +120,8 @@ A field with none of them works as before, with no "…" and no handle.
 />
 ```
 
+- **Two options can have the same text.** Give each its own `value`, and each is
+  picked, changed and deleted on its own.
 - **Delete** also removes a picked tag made from that option, through
   `onValueChange` and `onRemove`. Rename and a color change update that tag too.
 - **Reorder** works on the whole list, so the handles hide while text is
@@ -141,6 +148,9 @@ No blank line is drawn under the last row, and past its maximum height the field
   removes one tag.
 - **Changes are announced.** Adding or removing a tag says so once, through
   ui-sdk's announcer, such as "Music added".
+- **Each failed save is announced once.** "Couldn't add" and the tag, a retry's
+  failure too. The message describes the entry and the icon on the tag has the same words. Retry,
+  named with the tag, is the next Tab stop after the field.
 - **Invalid is announced.** The message under the field has `role="alert"`,
   and the entry has `aria-invalid` and is described by it.
 - **Read-only and disabled leave nothing to press.** Neither draws a × or opens
@@ -181,6 +191,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Focused | A `--focus-ring-width` ring in `--ds-border-focused`, `--focus-ring-width` off the box; the tags wrap and the list opens. While a tag or button inside has keyboard focus, only it shows a ring. |
 | Disabled | The field takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade; every tag is disabled, with no × and no entry. |
 | Invalid | The edge takes `--ds-border-danger`, a danger icon (`--ds-icon-danger`) leads Trailing, and the message takes `--ds-text-danger`. |
+| Not added | A created tag failed to save. The field draws its invalid edge and icon, the tag leads with a danger icon, and "Couldn't add" with the tag's text and Retry shows under the field, below any caption. |
 | Read-only | The `--ds-background-neutral` fill at full contrast, no hover, in the tab order with `aria-readonly`, with no × and no list. An invalid read-only field keeps its danger edge and message but draws no danger icon. |
 
 ### Keyboard
@@ -190,13 +201,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Typing | Filters the list and highlights the first match. |
 | ↑ ↓ | Move the highlight; opens the list when it is closed. |
 | Enter | Adds the highlighted option, or creates the typed text when Create is highlighted. Text matching an option, ignoring case, picks that option. |
-| Backspace | In an empty entry, removes the last tag. |
+| Backspace | In an empty entry, removes the last tag. Held down, it clears the typed text and stops there. |
 | ← → | ← at the start of the entry moves to the last tag. Then both move between the tags, and → from the last tag returns to the entry. |
-| Delete or Backspace on a tag | Removes it. Focus moves to the tag before it, else the one after, else the entry. |
+| Delete or Backspace on a tag | Removes it, one tag for each press. Focus moves to the tag before it, else the one after, else the entry. |
 | Enter or Space on a × | Removes the tag, with the same focus move. Focus lands on the tag, not its ×, so a second press removes nothing. |
 | Esc | Closes the list and clears only the typed text. The tags stay. |
 | Paste | Text with commas or line breaks becomes one tag per part, trimmed. |
-| Tab | With a handler for the menu or reordering, moves from the entry to the highlighted row's handle, then its "…". |
+| Tab | With a handler for the menu or reordering, moves from the entry to the highlighted row's handle, then its "…". From there, or from the entry when there are none, it leaves for what follows the field, and the list closes. |
 
 On a row's handle and in its menu:
 
@@ -205,11 +216,15 @@ On a row's handle and in its menu:
 | Space or Enter on the handle | Picks the row up. |
 | ↑ ↓ | Move the picked-up row. |
 | Space or Enter | Drops it there. |
-| Esc | Cancels, and the row goes back. |
+| Esc while a row is picked up | Cancels, and the row goes back. |
+| Esc on the handle or the "…" | Closes the list, and focus goes to the entry. |
 | Enter on the "…" | Opens the menu with focus in the name. |
 | ↑ ↓ in the name | Moves real focus into the menu's list of actions and colors. |
 | Enter in the name | Renames the option. |
 | Esc in the menu | Closes it without renaming, and focus goes back to the "…". |
+
+Esc closes one thing at a time: a row's menu, then the list, then a Modal the field is in.
+A press or a tap outside closes the list too.
 
 ### Tokens
 
@@ -257,9 +272,9 @@ The tags take Tag's own tokens.
 | `invalid` | bool | `false` | Draws the error state and shows `errorMessage` under the field. |
 | `errorMessage` | node | — | Shown under the field, and announced, while `invalid` is set. |
 | `maxLength` | number | — | The longest a new value can be. |
-| `maxTags` | number | — | The most tags the field holds. At the limit, Create hides and the list says so. |
+| `maxTags` | number | — | The most tags the field holds. A tag that did not save counts too. At the limit, Create hides and the list says so. |
 | `onAdd` | func | — | `(tag)`: a tag was added, picked or created. |
-| `onCreate` | func | — | `({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves; a rejection removes the tag and puts the text back. |
+| `onCreate` | func | — | `({ value, color })`: a new value was created, with the color it was given. Store both on the option. Return a promise of the stored id to hold the tag on a temporary id, saving, until it resolves. After a rejection the tag is no longer in the value: the field shows it as not added, with a way to try again. |
 | `onRemove` | func | — | `(index, tag)`: a tag was removed. |
 | `onValueChange` | func | — | `(tags, details)`: the new list, after any add, remove or option change. |
 | `onRename` | func | — | `(value, name)`: an option was renamed from its "…" menu. Store the new name on the option. A picked tag made from it takes the name too. |
@@ -280,8 +295,8 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/popover`, `react/primitive`, `react/select`. Composes: `Icon`, `IconButton`, `Tag`, `TagGroup`, `TextField`.
-Agent layer `tag-input`: state `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `required`, `maxTags`; actions `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, `moveOption`.
+ui-sdk: `core`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/popover`, `react/primitive`, `react/scroll-area`, `react/select`. Composes: `Button`, `Icon`, `IconButton`, `Tag`, `TagGroup`, `TextField`.
+Agent layer `tag-input`: state `value`, `options`, `open`, `disabled`, `readOnly`, `invalid`, `unsaved`, `required`, `maxTags`; actions `addTag`, `removeTag`, `renameOption`, `changeOptionColor`, `moveOption`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onAdd`, `onCreate`, `onRemove`, `onValueChange`, `onRename`, `onDelete`, `onColorChange`, `onReorder`.
 

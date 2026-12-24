@@ -17,7 +17,7 @@ As a tutor, I want to reply to my supervisor's feedback item so that my response
    - **State:** `Current`
    - **Parts:** Feedback item
 
-2. Read the supervisor's note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note.
+2. Read the supervisor's note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note. A reply you have not sent stays if you fold the item or look at another period.
    - **Screen:** Toolkit/Feedback/Overview
    - **State:** `NoRecordings`
    - **Parts:** Feedback item

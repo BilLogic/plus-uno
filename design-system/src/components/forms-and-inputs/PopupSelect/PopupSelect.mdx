@@ -186,7 +186,7 @@ Use `PopupSelect` when one pick from one list immediately changes what the page 
 <tr><td>Surface</td><td>Those of <code>Popup</code>: <code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code>, <code>--popup-radius</code>.</td></tr>
 <tr><td>Inset of the rows</td><td>4: <code>--dropdown-menu-pad</code>.</td></tr>
 <tr><td>Width</td><td><code>--popup-min-width</code> to <code>--popup-max-width</code>, and at least the trigger.</td></tr>
-<tr><td>Height of the list</td><td>Scrolls past 320: <code>--dropdown-menu-max-height</code>.</td></tr>
+<tr><td>Height of the list</td><td>Scrolls past 320: <code>--dropdown-menu-max-height</code>. Sooner when the screen has less room; the search box stays in view.</td></tr>
 <tr><td>Gap to the trigger</td><td>4: <code>--popup-offset</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -244,7 +244,8 @@ The Tooltip is on only while the value is clipped; the angle keeps its place. Se
 - **The popup is named** by `label`, and so is the list inside it.
 - **The search field is the list's combobox.** Focus stays in it while the
   arrow keys move the highlighted row (`aria-activedescendant`). Without
-  search, focus goes to the list itself.
+  search, focus goes to the list itself, which shows the focus ring along the
+  popup's inner edge.
 - **Focus returns to the trigger** after a pick or Escape.
 
 </div>

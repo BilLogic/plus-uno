@@ -100,23 +100,24 @@
 }
 
 /*
- * The color map: [fill, text, inside border] per appearance.
+ * The color map: [fill, text, inside border, hovered, pressed text, pressed] per appearance.
  *
  * fill    the appearance's tinted background token.
  * text    the appearance's (Text) color.
- * border  the appearance's pressed background token.
- * pressed the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
+ * border  the appearance's pressed background token. Gray's is its hovered one: its steps are see-through, so on its own fill the pressed one is the darkest edge of all.
+ * pressed text the appearance's bolder text token, the label color while the tag is pressed or open, so it keeps 4.5:1 on the pressed fill.
  * hovered the appearance's hovered background token, for a tag with a `menu`.
+ * pressed the appearance's pressed background token, for a tag with a `menu`.
  * Info is Tertiary and discovery is the curriculum palette's purple, the same
  * mapping Count tag and Tag use.
  */
 $status-state: (
-    'neutral': (var(--ds-background-neutral), var(--ds-text), var(--ds-background-neutral-pressed), var(--ds-background-neutral-hovered), var(--ds-text)),
-    'success': (var(--ds-background-success), var(--ds-text-success), var(--ds-background-success-pressed), var(--ds-background-success-hovered), var(--ds-text-success-bolder)),
-    'warning': (var(--ds-background-warning), var(--ds-text-warning), var(--ds-background-warning-pressed), var(--ds-background-warning-hovered), var(--ds-text-warning-bolder)),
-    'danger': (var(--ds-background-danger), var(--ds-text-danger), var(--ds-background-danger-pressed), var(--ds-background-danger-hovered), var(--ds-text-danger-bolder)),
-    'info': (var(--ds-background-information), var(--ds-text-information), var(--ds-background-information-pressed), var(--ds-background-information-hovered), var(--ds-text-information-bolder)),
-    'discovery': (var(--ds-background-discovery), var(--ds-text-discovery), var(--ds-background-discovery-pressed), var(--ds-background-discovery-hovered), var(--ds-text-discovery-bolder)),
+    'neutral': (var(--ds-background-neutral), var(--ds-text), var(--ds-background-neutral-hovered), var(--ds-background-neutral-hovered), var(--ds-text), var(--ds-background-neutral-pressed)),
+    'success': (var(--ds-background-success), var(--ds-text-success), var(--ds-background-success-pressed), var(--ds-background-success-hovered), var(--ds-text-success-bolder), var(--ds-background-success-pressed)),
+    'warning': (var(--ds-background-warning), var(--ds-text-warning), var(--ds-background-warning-pressed), var(--ds-background-warning-hovered), var(--ds-text-warning-bolder), var(--ds-background-warning-pressed)),
+    'danger': (var(--ds-background-danger), var(--ds-text-danger), var(--ds-background-danger-pressed), var(--ds-background-danger-hovered), var(--ds-text-danger-bolder), var(--ds-background-danger-pressed)),
+    'info': (var(--ds-background-information), var(--ds-text-information), var(--ds-background-information-pressed), var(--ds-background-information-hovered), var(--ds-text-information-bolder), var(--ds-background-information-pressed)),
+    'discovery': (var(--ds-background-discovery), var(--ds-text-discovery), var(--ds-background-discovery-pressed), var(--ds-background-discovery-hovered), var(--ds-text-discovery-bolder), var(--ds-background-discovery-pressed)),
 );
 
 @each $name, $look in $status-state {
@@ -124,6 +125,7 @@ $status-state: (
         --plus-status-edge: #{nth($look, 3)};
         --plus-status-hovered: #{nth($look, 4)};
         --plus-status-pressed-text: #{nth($look, 5)};
+        --plus-status-pressed: #{nth($look, 6)};
 
         background-color: nth($look, 1);
         color: nth($look, 2);
@@ -140,7 +142,7 @@ $status-state: (
  *
  * STATES. Hovered takes the tone's hovered background, pressed and open (the
  * tag is selected while its menu shows) the tone's pressed background and its label the bolder text token; the
- * edge stays the pressed background throughout. Disabled uses the disabled
+ * edge does not change. Disabled uses the disabled
  * tokens with no opacity. Loading hides the content at `opacity: 0`, keeping
  * its width, and centers one Spinner over the tag.
  */
@@ -206,8 +208,8 @@ $status-state: (
 .plus-status--menu {
     @include plus-state((
         hovered: (background-color: var(--plus-status-hovered)),
-        pressed: (background-color: var(--plus-status-edge), color: var(--plus-status-pressed-text)),
-        selected: (background-color: var(--plus-status-edge), color: var(--plus-status-pressed-text)),
+        pressed: (background-color: var(--plus-status-pressed), color: var(--plus-status-pressed-text)),
+        selected: (background-color: var(--plus-status-pressed), color: var(--plus-status-pressed-text)),
         disabled: (background-color: var(--ds-background-disabled), color: var(--ds-text-disabled)),
     ), $selected-selector: '&[aria-expanded="true"]', $disabled-selector: '&:disabled:not(.plus-status--loading), &[aria-disabled="true"]');
 }

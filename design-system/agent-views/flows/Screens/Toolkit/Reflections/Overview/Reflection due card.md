@@ -11,7 +11,7 @@ The card at the top of Reflections: how many reflections are owed, the next one 
 ## Built from
 
 - **Containers:** `Card`
-- **Components:** `Button`
+- **Components:** `Button`, `ProgressBar`
 - **Patterns:** none
 
 ## Where used

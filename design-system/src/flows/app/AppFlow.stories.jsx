@@ -4,7 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { chooseReason } from '../toolkit/no-show/NoShowFlow.play.js';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
-import { answerStudents } from '../toolkit/reflection/StudentsStep.play.js';
+import { answerStudents, openSection } from '../toolkit/reflection/StudentsStep.play.js';
 import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
 import { answerReport } from '../toolkit/report/ReportFlow.play.js';
 import { TUTOR } from '../toolkit/fixtures.js';
@@ -25,7 +25,7 @@ import {
 } from '../training/lessons/lessonFixtures.js';
 import { CERTIFICATE_EARNED_TODO_ITEMS, HOME_SESSION_TWO_SESSIONS } from '../home/fixtures.js';
 import { DAY_TILE_REDLINE_ACCEPT } from '@/screens/home/home/dayTileRedline.js';
-import { expectSidebarInView, goHome, homeDays, logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
+import { expectSidebarInView, expectWorkKeptThroughAResize, fieldKept, goHome, homeDays, logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
@@ -886,6 +886,108 @@ export const TestLessonKeepsWorkAcrossAreas = {
         await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
         await userEvent.click(canvas.getByRole('button', { name: /^Lessons/ }));
         await expect(await resume()).toHaveValue(DRAWN_ANSWER);
+    },
+};
+
+/** Test walk: a student's goal check-in, over the session's class list, stays open with its answer while the window changes size. */
+export const TestCheckInKeptThroughAResize = {
+    name: 'Test: a goal check-in is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'sessions',
+        sessionTabs: OPEN_SESSION_TABS,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const page = within(canvasElement.ownerDocument.body);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: '3:30 PM · Ms. Whitaker' }));
+            await userEvent.click(await canvas.findByRole('button', { name: 'Next: Work with students' }));
+            await userEvent.click(await canvas.findByRole('button', { name: 'Notes and goals, Iris Calloway' }));
+            const popup = await page.findByRole('dialog', { name: 'Iris Calloway' });
+            await userEvent.click(within(popup).getByRole('button', { name: 'Start goal check-in' }));
+            const checkin = await page.findByRole('dialog', { name: 'Iris C.' });
+            const goal = within(checkin).getByRole('textbox', { name: 'Progress goal, skills a week' });
+            await userEvent.clear(goal);
+            await userEvent.type(goal, '4');
+            return async (when) => {
+                await expect(page.queryByRole('dialog', { name: 'Iris C.' }), `${when}: the check-in is open`).toBe(checkin);
+                await fieldKept(goal, '4')(when);
+            };
+        });
+    },
+};
+
+/** Test walk: a half-written reflection stays on its step with its answers while the window changes size. */
+export const TestReflectionKeptThroughAResize = {
+    name: 'Test: a half-written reflection is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Write the reflection for Wed, Nov 18' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+            await answerSessionInformation(canvas);
+            await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+            await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+            const iris = await openSection(canvas, 'Iris Calloway');
+            await userEvent.click(iris.getByRole('radio', { name: 'On track' }));
+            const picked = iris.getByRole('radio', { name: 'Consistent' });
+            await userEvent.click(picked);
+            return async (when) => {
+                await expect(picked.isConnected, `${when}: the page was not built again`).toBe(true);
+                await expect(iris.getByRole('radio', { name: 'On track' }), `${when}: Goal progress`).toBeChecked();
+                await expect(picked, `${when}: Effort`).toBeChecked();
+                await expect(picked, `${when}: where they were answering`).toHaveFocus();
+            };
+        });
+    },
+};
+
+/** Test walk: a half-written report of what happened stays open with its text while the window changes size. */
+export const TestReportKeptThroughAResize = {
+    name: 'Test: a half-written report is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Report what happened for Mon, Nov 9' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+            const what = canvas.getByLabelText('What happened?');
+            await userEvent.type(what, 'Zoom failed to connect.');
+            return fieldKept(what, 'Zoom failed to connect.');
+        });
+    },
+};
+
+/** Test walk: a half-written lesson answer keeps its text and its cursor while the window changes size. */
+export const TestLessonAnswerKeptThroughAResize = {
+    name: 'Test: a lesson answer is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'lessons',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Resume' }));
+            const answer = await canvas.findByRole('textbox');
+            await userEvent.clear(answer);
+            await userEvent.type(answer, 'I would ask which sport she likes.');
+            return fieldKept(answer, 'I would ask which sport she likes.');
+        });
     },
 };
 

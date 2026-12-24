@@ -14,7 +14,7 @@ Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions
 
 **Source:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx`
 
-**Stories:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.stories.jsx` — Overview, Placements, Spacing, WithSections, Loading, LoadFailed, EscapeCloses, MenuKeyboardNavigation, Interactive, Default, Open, OpensWithAFade, CompactRows, DisabledRow, DisabledRowWithReason, HoveredState, KeyboardFocus, OpenMenuEdge, BestPracticesLive, Overflow, CheckboxAndRadioRows, Menubar
+**Stories:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.stories.jsx` — Overview, Placements, Spacing, WithSections, Loading, LoadFailed, EscapeCloses, MenuKeyboardNavigation, Interactive, Default, Open, OpensWithAFade, CompactRows, FilterTrigger, DisabledRow, DisabledRowWithReason, HoveredState, KeyboardFocus, OpenMenuEdge, BestPracticesLive, Overflow, CheckboxAndRadioRows, Menubar
 
 **Storybook page:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.mdx`
 
@@ -199,7 +199,7 @@ Events: `onOpenChange`, `onRetry`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-max-width` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--pad-x-md` · `--pad-y-md` · `--popup-radius` · `--stack-md`
+`--available-height` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-max-width` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--pad-x-md` · `--pad-y-md` · `--plus-dropdown-menu-room` · `--popup-radius` · `--stack-md`
 
 From `design-system/src/components/buttons/DropdownMenu/DropdownMenu.scss`. Override these through the token layer, never with a literal.
 

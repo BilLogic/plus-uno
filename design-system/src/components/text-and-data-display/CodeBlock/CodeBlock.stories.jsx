@@ -245,6 +245,15 @@ export const Focused = {
         const style = getComputedStyle(block);
         await expect(style.outlineStyle).toBe('solid');
         await expect(style.outlineColor).toBe(tokenColor(canvasElement, '--ds-border-focused'));
+        // The ring is inside the edge and the line numbers are sticky, so they would paint over it.
+        // The browser draws a box's own outline over what stacks below zero in it, and under everything else that stacks.
+        await expect(style.isolation, 'the block stacks its own parts').toBe('isolate');
+        const number = block.querySelector('.plus-code-block__number');
+        let layer = null;
+        for (let part = number; part !== block; part = part.parentElement) {
+            if (getComputedStyle(part).position !== 'static' && getComputedStyle(part).zIndex !== 'auto') layer = Number(getComputedStyle(part).zIndex);
+        }
+        await expect(layer, 'the line numbers paint under the ring').toBeLessThan(0);
         block.blur();
     },
 };

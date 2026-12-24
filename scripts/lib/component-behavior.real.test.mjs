@@ -24,9 +24,9 @@ const behavior = (file) => {
   return behaviorOf(source, [], helpers.map((h) => h.source));
 };
 
-test('TextField: three input parts of its own, and core, react/field and react/label through useInlineEdit and FieldFrame in @/lib/field', () => {
-  // TextField.jsx imports react/input, react/number-input, react/password-input, FieldFrame, whose file imports react/field and react/label, and useInlineEdit, whose file imports isComposing from @ui-sdk/core.
-  assert.deepEqual(behavior('components/forms-and-inputs/TextField/TextField.jsx').parts, ['core', 'react/field', 'react/input', 'react/label', 'react/number-input', 'react/password-input']);
+test('TextField: three input parts of its own, and core, react/field, react/label and react/scroll-area through useInlineEdit, FieldFrame and FieldBox in @/lib/field', () => {
+  // TextField.jsx imports react/input, react/number-input, react/password-input, FieldFrame, whose file imports react/field and react/label, FieldBox, whose ScrollRegion imports react/scroll-area, and useInlineEdit, whose file imports isComposing from @ui-sdk/core.
+  assert.deepEqual(behavior('components/forms-and-inputs/TextField/TextField.jsx').parts, ['core', 'react/field', 'react/input', 'react/label', 'react/number-input', 'react/password-input', 'react/scroll-area']);
 });
 
 test('StaticTable: core and react/scroll-area through TableParts, its focus recovery and its scroll region', () => {
