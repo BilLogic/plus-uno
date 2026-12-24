@@ -102,12 +102,12 @@ One change on its own opens a question instead. So does an action that can't be 
 An agent can write in a field, but never over a person. The rule is the same for every field people type in, and PLUS keeps it, not the agent.
 
 - **A draft in hand is theirs.** While someone is in a field that holds words they wrote, an agent can't change it, however long they pause. Once they leave the field, it can.
-- **Any change counts**: replacing the words, adding to them, picking or clearing a skill in the message box, or pressing something that would clear, fill or take away the field.
+- **Any change counts**: replacing the words, adding to them, picking or clearing a skill in the message box, or pressing something beside it that would clear, fill or take away the field.
 - **While someone types, nothing is written in any other field either.** A 2-second pause ends typing. A field can save as focus leaves it, so even a write elsewhere can cut a sentence short.
 - **The agent is told no at once, and why**, so it can offer its text in the chat or try again later. Nothing is held back to run by itself, and the person isn't asked.
 - **A field nobody is writing in works as usual.** So does one that holds only words from before, until someone changes them.
 
-PLUS can't always tell what a press does. While someone has a draft in hand, an agent presses nothing in the same form, group, popup, Modal or Panel, nothing beside the field, and no link that leaves the page. Name the field in `aria-controls` on a control elsewhere that changes it, such as a list of ready-made notes, and that control waits too.
+PLUS can't always tell what a press does. While someone has a draft in hand, an agent presses nothing in the same form, group, popup, Modal or Panel, nothing beside the field, and no link that leaves the page. Name the field in `aria-controls` on a control elsewhere that changes it, such as a list of ready-made notes, and that control waits too. Otherwise a press or a choice elsewhere on the page that removes the field, such as one that switches the view or goes to the next student, still runs.
 
 ## Visibility
 

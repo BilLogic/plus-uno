@@ -49,7 +49,10 @@ const NotificationItem = ({
                 href: href ?? null,
             },
             actions: {
-                open: () => linkRef.current?.click(),
+                open: () => {
+                    if (href == null && !onClick) throw new Error(`This update has nowhere to open, so nothing changed. ${actionable ? 'It can be marked as read with markRead.' : 'There is nothing else to do with it.'}`);
+                    linkRef.current?.click();
+                },
                 markRead: () => {
                     if (!unread) throw new Error('This update is already read, so nothing changed.');
                     if (!onMarkRead) throw new Error("This update can't be marked as read here. Opening it is the only action.");

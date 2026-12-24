@@ -237,7 +237,7 @@ What changes a **State** (a press, Escape or an agent action).
 Pressing keys in a field, until a 2-second pause. An agent may not interrupt it.
 
 **Draft in hand**:
-Words a person wrote, in the field that has focus. An agent may not change it.
+Words a person wrote, in the field that has focus. An agent may not write over it, though its press or choice elsewhere on the page that removes the field still runs.
 
 **PLUS component**:
 A component or container `@/components` exports, with the PLUS look and names.

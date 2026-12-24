@@ -139,7 +139,7 @@ export const startAgentBridge = ({ ask, isPersonThere = someoneIsThere, assistan
                     refuseTypingOver(step, el);
                 }
             }
-            letAgentRun(el ? writesTo(step, el) : []);
+            letAgentRun();
             return true;
         },
     });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { hasDraft, isPersonBusy, oncePersonIsFree, watchTyping } from './personBusy';
+import { draftInHand, hasDraft, isPersonBusy, letAgentRun, oncePersonIsFree, watchTyping } from './personBusy';
 
 const focus = (html) => {
     document.body.innerHTML = html;
@@ -101,6 +101,63 @@ describe('whether a person is busy', () => {
         expect(run).toHaveBeenCalledTimes(1);
         vi.advanceTimersByTime(1000);
         expect(run).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('a draft in hand', () => {
+    const write = (text) => {
+        document.activeElement.value = text;
+        key('input');
+        vi.advanceTimersByTime(0);
+    };
+
+    it('text code put where theirs was is not theirs', () => {
+        focus('<textarea></textarea>');
+        const field = document.activeElement;
+        write('Ben');
+        field.blur();
+        field.value = '';
+        field.value = 'Loaded';
+        field.focus();
+        vi.advanceTimersByTime(2300);
+        expect(draftInHand()).toBeNull();
+        write('Loaded, Ben');
+        expect(draftInHand()).toBe(field);
+    });
+
+    it('words rewritten as they are typed, or trimmed later, are still theirs', () => {
+        focus('<textarea></textarea>');
+        const field = document.activeElement;
+        field.addEventListener('input', () => { field.value = field.value.toUpperCase(); });
+        write('ben ');
+        expect(draftInHand()).toBe(field);
+        field.value = 'BEN';
+        expect(draftInHand()).toBe(field);
+    });
+
+    it.each(['paste', 'cut', 'drop', 'undo'])('words changed by a %s that sends no input event are still theirs', (how) => {
+        focus('<div contenteditable="true" tabindex="0"></div>');
+        const field = document.activeElement;
+        field.textContent = 'Ben is here';
+        key('input');
+        vi.advanceTimersByTime(0);
+        if (how === 'undo') field.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
+        else key(how);
+        field.textContent = 'Ben here';
+        vi.advanceTimersByTime(0);
+        expect(draftInHand()).toBe(field);
+    });
+
+    it.each([[true, 'an agent’s step'], [false, 'code']])('focus moved: %s for %s', (isAgent) => {
+        focus('<input>');
+        const field = document.activeElement;
+        write('Ben');
+        vi.advanceTimersByTime(5000);
+        const button = document.body.appendChild(document.createElement('button'));
+        if (isAgent) letAgentRun();
+        button.focus();
+        vi.advanceTimersByTime(0);
+        expect(draftInHand()).toBe(isAgent ? field : null);
     });
 });
 

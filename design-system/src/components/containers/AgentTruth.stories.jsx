@@ -31,6 +31,8 @@ const REFUSED = {
     'dismissing a message that stays': [(ran) => <SectionMessage title="Schedule" dismissible={false} onDismiss={ran}>It is provisional.</SectionMessage>, 'section-message', 'dismiss', [], /can't be dismissed/],
     'marking a read update as read': [(ran) => <NotificationItem title="Ana moved a session" onMarkRead={ran} />, 'notification-item', 'markRead', [], /already read/],
     'marking an update that can’t be marked': [() => <NotificationItem title="Ana moved a session" unread />, 'notification-item', 'markRead', [], /can't be marked/],
+    'opening an update with nowhere to go': [(ran) => <NotificationItem title="Ana moved a session" href={null} unread onMarkRead={ran} />, 'notification-item', 'open', [], /nowhere to open.*markRead/],
+    'opening a read update with nowhere to go': [() => <NotificationItem title="Ana moved a session" href={null} />, 'notification-item', 'open', [], /nowhere to open.*nothing else/],
     'dismissing a bold flag': [(ran) => <Flag appearance="error" title="Not sent" defaultExpanded actions={[{ text: 'Try again', onClick: ran }]} onOpenChange={ran}>Offline.</Flag>, 'flag', 'dismiss', [], /one of its actions ends it.*"Try again"/],
     'expanding a flag that shows it all': [() => <Flag title="Saved" autohide={false} />, 'flag', 'expand', [], /nothing to expand/],
     'collapsing a flag that can’t': [() => <Flag title="Saved" autohide={false}>To your plan.</Flag>, 'flag', 'collapse', [], /doesn't collapse/],

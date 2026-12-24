@@ -16,56 +16,57 @@ const hasText = (field) => Boolean(textIn(field).trim());
 /** A pause this long after the last key ends typing. */
 const PAUSE = 2000;
 
-/** Focus that moves this soon after a press or a key such as Tab was moved by the person. */
-const MOVE_LASTS = 1000;
-
 let lastKeyAt = -Infinity;
 let composedIn = null;
 /** When the person last emptied a field by hand. A sent message empties without a key, so it doesn't count. */
 let emptiedAt = -Infinity;
-/** When the person last did something that can move focus: a press, or a key that types nothing. */
-let movedAt = -Infinity;
-/** What the person last left in each field they typed in, and whether an agent wrote there since. */
+/** What the person last left in each field they typed in. */
 const written = new WeakMap();
 /** The field an agent's step took focus from, until the person does something else. */
 let takenFrom = null;
 let isAgentsTurn = false;
 
-/** The keys that write or change text, a phone's and an input method's included. Shift comes before a capital. */
-const TYPES = /^(Backspace|Delete|Shift|Dead|Process|Unidentified|.?)$/u;
-const typesNothing = ({ key = '', ctrlKey, metaKey }) => ctrlKey || metaKey || !TYPES.test(key);
+/**
+ * Keeps what a field holds as the person's words. It looks again once the page
+ * has had its say, since a field may rewrite what was typed, and an editor
+ * changes on a paste or an Undo with no `input` event.
+ */
+const noteWords = (field) => {
+    if (hasText(field)) written.set(field, textIn(field));
+    else written.delete(field);
+};
+const noteOnceSettled = (field) => setTimeout(() => { if (field.isConnected) noteWords(field); });
+
 const onKey = () => { lastKeyAt = Date.now(); };
-const onKeyDown = (event) => {
+const onKeyDown = ({ target, key = '', ctrlKey, metaKey }) => {
     onKey();
     takenFrom = null;
-    if (typesNothing(event)) movedAt = Date.now();
+    if ((ctrlKey || metaKey) && /^[yz]$/i.test(key) && written.has(target)) noteOnceSettled(target);
 };
-const onPress = () => {
-    takenFrom = null;
-    movedAt = Date.now();
+const onPress = () => { takenFrom = null; };
+const onEdit = ({ target }) => {
+    if (!isAgentsTurn && isTypedIn(target)) noteOnceSettled(target);
 };
 const onInput = ({ target }) => {
     if (isAgentsTurn) return;
     onKey();
     if (!isTypedIn(target)) return;
-    if (hasText(target)) written.set(target, { text: textIn(target), isAgentsToo: false });
-    else {
-        written.delete(target);
-        emptiedAt = Date.now();
-    }
+    if (!hasText(target)) emptiedAt = Date.now();
+    noteWords(target);
+    noteOnceSettled(target);
 };
 const onCompose = (event) => { composedIn = event.type === 'compositionstart' ? event.target : null; };
-/** Whether a field holds words the person wrote. An agent's text in their place is not theirs; theirs with more added still is. */
+/** Whether a field holds words the person wrote. Text an agent or code put in their place is not theirs; theirs with more added still is. */
 const isDraft = (field) => {
     if (!isTypedIn(field)) return false;
     if (field === composedIn) return true;
     const last = written.get(field);
-    return hasText(field) && Boolean(last) && (!last.isAgentsToo || textIn(field).includes(last.text));
+    return hasText(field) && last !== undefined && textIn(field).includes(last.trim());
 };
 const onLeave = ({ target, relatedTarget }) => {
-    if (relatedTarget && isDraft(target) && Date.now() - movedAt > MOVE_LASTS) takenFrom = target;
+    if (isAgentsTurn && relatedTarget && isDraft(target)) takenFrom = target;
 };
-const HEARD = { keydown: onKeyDown, input: onInput, pointerdown: onPress, focusout: onLeave, compositionstart: onCompose, compositionend: onCompose };
+const HEARD = { keydown: onKeyDown, input: onInput, paste: onEdit, cut: onEdit, drop: onEdit, pointerdown: onPress, focusout: onLeave, compositionstart: onCompose, compositionend: onCompose };
 let watchers = 0;
 
 /**
@@ -99,11 +100,9 @@ export const typingIn = () => {
 
 /**
  * Says an agent's step runs next, in this same task, so what it changes is not
- * taken for typing.
- * @param {Element[]} fields the fields it writes to
+ * taken for typing, and focus it moves is taken from the person.
  */
-export const letAgentRun = (fields = []) => {
-    fields.forEach((field) => { if (written.has(field)) written.get(field).isAgentsToo = true; });
+export const letAgentRun = () => {
     isAgentsTurn = true;
     setTimeout(() => { isAgentsTurn = false; });
 };
