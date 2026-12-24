@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import useHeldValue from '../_internal/useHeldValue';
+import useFormReset from '../_internal/useFormReset';
 import PropTypes from 'prop-types';
 import DatePicker from '../DatePicker/DatePicker';
 import TimePicker from '../TimePicker/TimePicker';
@@ -138,6 +139,12 @@ onBlur,
     };
     const [dateIso, keepDate] = useHeldValue(dateValue === undefined ? undefined : readDate(dateValue), readDate(defaultDateValue));
     const [timeText, keepTime] = useHeldValue(timeValue === undefined ? undefined : (timeValue || ''), defaultTimeValue || '');
+
+    // A form's Reset. The two fields below are handed their values, so the starting ones are put back here.
+    useFormReset(() => document.getElementById(timeInputId), () => {
+        keepDate(readDate(defaultDateValue));
+        keepTime(defaultTimeValue || '');
+    });
 
     /**
      * Tells the caller the value: the date and time as shown, and the moment

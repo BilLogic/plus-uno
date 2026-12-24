@@ -270,6 +270,9 @@ The date and the time keep one line each, the fields are typed in, so focus reac
 
 ## Accessibility
 
+- **A form's Reset puts the starting date and time back** in a field that keeps
+  its own (`defaultDateValue`, `defaultTimeValue`). With `dateValue` or
+  `timeValue`, the page resets it.
 - **One group, two named inputs.** The wrapper is `role="group"` named by `label`; the date and time inputs are each named by that label plus their own section heading, so a screen reader announces "Session start, Date" and "Session start, Time".
 - **Validation and the time-zone caption are both wired through `aria-describedby`**, composed with anything already passed in rather than overwriting it.
 - **`isLabelHidden` never removes the accessible name**, only its visible text.

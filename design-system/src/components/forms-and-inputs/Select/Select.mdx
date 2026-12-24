@@ -403,6 +403,8 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 - **A real combobox.** The field is `role="combobox"` with
   `aria-expanded`/`aria-controls`/`aria-activedescendant` tracking the open
   list and its highlighted row.
+- **Turning read-only keeps focus.** A person in the field stays in it when the
+  page makes it read-only, or editable again.
 - **The label is linked, or named explicitly.** Pass `label` for a visible
   one, or `aria-label`/`aria-labelledby` when there isn't a visible label.
 - **Keyboard parity with a native select.** Arrow keys, Enter and Escape

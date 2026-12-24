@@ -268,6 +268,8 @@ The editor keeps its width, and the toolbar wraps instead of scrolling sideways.
 - **The toolbar is one tab stop.** Left and Right, Home and End move between its buttons, and each format button reports `aria-pressed`.
 - **A toolbar works on its own editor.** With several editors on a page, a button formats the text last selected in the editor it belongs to, by mouse, touch or keyboard, wherever focus is. If nothing was selected there, it starts at the end of the text.
 - **Undo stays in its editor.** The browser keeps one undo list for the whole page. When the last change was made somewhere else, the Undo button leaves it alone. Ctrl+Z (Cmd+Z on a Mac) is the browser's own, and takes back the page's last change.
+- **A form's Reset puts the starting text back** in an editor that keeps its own
+  (`defaultValue`). With `value`, the page resets it.
 - **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute, so it is not part of the accessible name and may not be announced at all.
 - **Keep the formatting optional.** Anything that only exists as bold text or a color in the body is invisible to someone hearing the page. Structure it with lists and headings instead.
 

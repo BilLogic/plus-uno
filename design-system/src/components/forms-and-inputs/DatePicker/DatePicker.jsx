@@ -11,6 +11,7 @@ import Calendar, { CALENDAR_OPTIONS, PickerCalendar } from '../_internal/Calenda
 import { useDisabled } from '@/lib/disabled';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import useHeldValue, { notSaved, savedLate, useAnswer } from '../_internal/useHeldValue';
+import useFormReset from '../_internal/useFormReset';
 import OptionRow from '@/lib/menu/OptionRow';
 import clearLabel from '../_internal/clearLabel';
 import { formatDisplay, parseDate, readTyped, toIso } from '../_internal/dates';
@@ -203,6 +204,11 @@ style,
     }, [groupRef]);
     const inputRef = useRef(null);
     const [picker] = useState(createDatePickerController);
+    // A form's Reset: the field goes back to where it started, and what was typed goes.
+    useFormReset(() => inputRef.current ?? fieldRef.current, () => {
+        keep(fromValue(defaultValue, effectiveRange));
+        setTyped(null);
+    });
     // Whether ui-sdk has reported a person's pick since the calendar opened.
     const changed = useRef(false);
 
