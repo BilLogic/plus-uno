@@ -111,6 +111,8 @@ Same group: `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCroppe
 | --- | --- |
 | Size | `--image-xxs` to `--image-lg` for 16 to 40; 96 and 128 are `--avatar-size-96` and `--avatar-size-128`. |
 | Ground and ink | `--ds-background-accent-blue-subtler` and `--ds-text-accent-blue` for a person, and the same pair in purple for an agent and in teal for a team. `color` also takes gray, green, magenta and yellow. |
+| Icon | `--icon-sm` at 16, `--icon-md` at 24 and 32, `--icon-lg` at 40; half the avatar at 96 (`--image-xl`, 48) and 128 (64). |
+| Initials | `--heading-xxs` at 16 and 24, `--heading-xs` at 32, `--heading-sm` at 40, `--heading-xxl` at 96, and the same style at a third of the avatar at 128. |
 | Radius | `--radius-full` for a circle; a quarter of the size for a square, capped at `--radius-xxl`. |
 | Presence dot | `--ds-background-success-bold`, `-warning-bold`, `-danger-bold`, `-neutral-bold`; ring `--ds-surface`. |
 
@@ -158,7 +160,7 @@ ui-sdk: `react/avatar`. Composes: `Icon`.
 
 ## Tokens touched
 
-`--avatar-font` · `--avatar-glyph` · `--avatar-size` · `--avatar-size-128` · `--avatar-size-96` · `--avatar-tracking` · `--border-width-default` · `--ds-background-accent-blue-subtler` · `--ds-background-accent-gray-subtle` · `--ds-background-accent-gray-subtler` · `--ds-background-accent-green-subtler` · `--ds-background-accent-magenta-subtler` · `--ds-background-accent-purple-subtler` · `--ds-background-accent-teal-subtler` · `--ds-background-accent-yellow-subtler` · `--ds-background-danger-bold` · `--ds-background-neutral-bold` · `--ds-background-success-bold` · `--ds-background-warning-bold` · `--ds-surface` · `--ds-text-accent-blue` · `--ds-text-accent-gray` · `--ds-text-accent-green` · `--ds-text-accent-magenta` · `--ds-text-accent-purple` · `--ds-text-accent-teal` · `--ds-text-accent-yellow` · `--heading-sm` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxs` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--image-lg` · `--image-md` · `--image-sm` · `--image-xxs` · `--radius-full` · `--radius-xxl`
+`--avatar-drop` · `--avatar-font` · `--avatar-glyph` · `--avatar-overlap` · `--avatar-ring` · `--avatar-size` · `--avatar-size-128` · `--avatar-size-96` · `--avatar-tracking` · `--border-width-default` · `--ds-background-accent-blue-subtler` · `--ds-background-accent-gray-subtler` · `--ds-background-accent-green-subtler` · `--ds-background-accent-magenta-subtler` · `--ds-background-accent-purple-subtler` · `--ds-background-accent-teal-subtler` · `--ds-background-accent-yellow-subtler` · `--ds-background-danger-bold` · `--ds-background-neutral-bold` · `--ds-background-success-bold` · `--ds-background-warning-bold` · `--ds-interaction-hovered` · `--ds-surface` · `--ds-text-accent-blue` · `--ds-text-accent-gray` · `--ds-text-accent-green` · `--ds-text-accent-magenta` · `--ds-text-accent-purple` · `--ds-text-accent-teal` · `--ds-text-accent-yellow` · `--heading-sm` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxs` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--image-lg` · `--image-md` · `--image-sm` · `--image-xl` · `--image-xxs` · `--radius-full` · `--radius-xxl`
 
 From `design-system/src/components/images-and-icons/Avatar/Avatar.scss`. Override these through the token layer, never with a literal.
 

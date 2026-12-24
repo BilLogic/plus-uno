@@ -430,17 +430,19 @@ export const TutorRecordPageBody = ({
         <div style={{ position: 'relative', blockSize: '100%' }}>
             {/* Success notification flag */}
             {profileState === 'saved' && !isFlagDismissed && (
-                <FlagGroup position="top-end" containerPosition="absolute">
-                    <Flag
-                        id="flag-profile-saved"
-                        appearance="normal"
-                        icon={<Icon name="circle-check" color="success" />}
-                        title="Profile saved"
-                        onOpenChange={(open) => !open && handleDismissFlag()}
-                    >
-                        {flagMessage}
-                    </Flag>
-                </FlagGroup>
+                <OverFrame>
+                    <FlagGroup position="top-end" containerPosition="absolute">
+                        <Flag
+                            id="flag-profile-saved"
+                            appearance="normal"
+                            icon={<Icon name="circle-check" color="success" />}
+                            title="Profile saved"
+                            onOpenChange={(open) => !open && handleDismissFlag()}
+                        >
+                            {flagMessage}
+                        </Flag>
+                    </FlagGroup>
+                </OverFrame>
             )}
 
             <Page header={pageHeader}>
@@ -483,7 +485,6 @@ export const TutorRecordPageBody = ({
                                             </Heading>
                                             <AttendanceStrip
                                                 weeks={tutor.attendance.weeks}
-                                                tooltipText={tutor.attendance.tooltipText}
                                             />
                                         </div>
 
@@ -779,7 +780,6 @@ TutorRecordPageBody.propTypes = {
             attendedCount: PropTypes.number.isRequired,
             totalCount: PropTypes.number.isRequired,
             weeks: PropTypes.arrayOf(PropTypes.string).isRequired,
-            tooltipText: PropTypes.string,
         }).isRequired,
         reflectionsOwed: PropTypes.shape({
             count: PropTypes.number.isRequired,

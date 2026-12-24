@@ -9,14 +9,16 @@
  *   contrast pairs      text, icons and edges on the grounds they are drawn on
  *   accent pairings     every accent family's tag text, bold fill and icon
  *   row-state grounds   meta text, links, focus and field edges on hovered, selected and overlay grounds
- *   material grounds    body text on the translucent overlay and control materials over pure white and pure black, the worst page behind them
+ *   material grounds    body text on the translucent control material over pure white and pure black, the worst page behind them
  *   collapsed states    base, hovered and pressed never share a value; the selection ladder stays ordered
  *   tint vs frame       status tints read as tints against the page and the sunken frame
  *   chart color vision  neighbors in categorical series 1-6 and the SMART series stay apart, under
  *                       protan and deutan simulation and for full color vision
  *   chart contrast      every chart color keeps 3:1 on the surfaces a chart is drawn on
- *   chart ramps         sequential ramps move away from the surface at every step; a diverging
- *                       midpoint sits nearer the surface than either arm
+ *   chart ramps         sequential ramps move away from the surface at every step; the palest bar
+ *                       never passes the next bar, and stands clear of a cell ground except in dark
+ *                       increased contrast, where the subtle fill is no clearer; a diverging midpoint
+ *                       sits nearer the surface than either arm
  *   teal vs Lagoon      the accent teal never reads as the brand
  *   plan parity         plans differ in primitive values only, never in a semantic mapping
  *

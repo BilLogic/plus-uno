@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
 import TutorRecordPage from '@/flows/admin/tutors/TutorRecordPage.jsx';
 import { BEN_CARTER_RECORD, BEN_CARTER_SAVED_RECORD } from '@/flows/admin/tutors/fixtures.js';
@@ -112,6 +113,19 @@ export const Saved = {
         await expect(within(flag).getByText('Preferred name is now “Ben C.”')).toBeInTheDocument();
         // Resting the pointer on the Flag holds its countdown, so the story stays on it.
         await userEvent.hover(flag);
+    },
+};
+
+/** On a phone, where the page is wider than the screen, Profile saved is whole in the window. */
+export const TestSavedOnAPhone = {
+    name: 'Test: Profile saved is in the window on a phone',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: Saved.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByText('Profile saved');
+        await expectFlagInWindow(() => canvas.getByText('Profile saved'));
     },
 };
 
