@@ -760,6 +760,7 @@ const AppFlow = ({
                                                             session={entry.session}
                                                             sessions={todaysSessions}
                                                             view={sessionView}
+                                                            onJoinZoom={onJoinZoom}
                                                             onLeave={() => climbOutOfSessionView(entry)}
                                                             onLearnMore={(tip) => {
                                                                 const lessonId = tip?.learnMore?.lessonId;

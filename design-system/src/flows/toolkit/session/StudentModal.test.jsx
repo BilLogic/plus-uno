@@ -442,7 +442,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         await user.type(input, 'Izzy');
         await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(screen.getByText('Preferred name didn’t save')).toBeInTheDocument();
-        expect(screen.getByText('Your name is kept. Check your connection, then Try again.')).toBeInTheDocument();
+        expect(screen.getByText('The name you typed is kept. Check your connection, then Try again.')).toBeInTheDocument();
         expect(input).toHaveValue('Izzy');
         expect(input).not.toHaveAttribute('aria-invalid', 'true');
         const retry = screen.getByRole('button', { name: 'Try again' });
@@ -518,7 +518,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
             const onSaveNote = vi.fn(() => Promise.resolve());
             render(<Harness onSaveNote={onSaveNote} />);
             type('Quiet');
-            expect(screen.queryByText('Notes save as you type'), 'no caption while typing').toBeNull();
+            expect(screen.getByText('Notes save as you type'), 'the line stays, so nothing moves').toBeInTheDocument();
             act(() => { vi.advanceTimersByTime(NOTE_SAVE_AFTER_MS - 1); });
             expect(onSaveNote).not.toHaveBeenCalled();
             act(() => { vi.advanceTimersByTime(1); });
