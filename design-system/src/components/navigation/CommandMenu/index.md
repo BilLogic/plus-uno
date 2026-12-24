@@ -145,7 +145,7 @@ Same group: `Breadcrumb` · `Link` · `NavigationMenu` · `Pagination` · `Sideb
 
 ## Behavior
 
-ui-sdk: `react/command`, `react/field`, `react/label`, `react/shortcuts`. Composes: `Icon`, `Modal`, `Spinner`.
+ui-sdk: `react/command`, `react/field`, `react/label`, `react/scroll-area`, `react/shortcuts`. Composes: `Icon`, `Modal`, `Spinner`.
 Agent layer `command-menu`.
 States: `open`, `loading`.
 Events: `onOpenChange`, `onAction`, `onQueryChange`.

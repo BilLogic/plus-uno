@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
 import { RadioGroup, TextArea, Card } from '@/components';
@@ -9,17 +9,19 @@ export const FORM_FEEDBACK_ID = 'wrap-up-form-feedback';
 /**
  * Periodic section on the Wrap-up step asking how intuitive the reflection form was: a 1 to 5 scale and two optional open-ended fields.
  */
-const FormFeedbackSection = ({ formFeedback, onAnswersChange, isMissing = false }) => {
+const FormFeedbackSection = ({ id, formFeedback, onAnswersChange, isMissing = false }) => {
+    const ownId = useId();
+    const fieldId = id ?? ownId;
     const changeFeedback = (patch) => onAnswersChange?.({
         formFeedback: { ...formFeedback, ...patch },
     });
 
     return (
-        <div id={FORM_FEEDBACK_ID} data-testid="form-feedback-section" tabIndex={-1}>
+        <div id={id} data-testid="form-feedback-section" tabIndex={-1}>
             <Card surface="default" title="Form feedback" description="Asked at most every 3 weeks." gap="lg">
                 <div style={questions}>
                     <RadioGroup
-                        id="wrap-up-form-feedback-rating"
+                        id={`${fieldId}-rating`}
                         legend="On a scale from 1–5, how intuitive did you find the reflection form?"
                         appearance="soft"
                         orientation="inline"
@@ -29,7 +31,7 @@ const FormFeedbackSection = ({ formFeedback, onAnswersChange, isMissing = false 
                         error={isMissing ? MISSING_ONE : undefined}
                     />
                     <TextArea
-                        id="wrap-up-form-feedback-experience"
+                        id={`${fieldId}-experience`}
                         label="How was your reflection experience?"
                         labelMarker="optional"
                         caption="Were there any questions within the form that you found unclear or unnecessary?"
@@ -37,7 +39,7 @@ const FormFeedbackSection = ({ formFeedback, onAnswersChange, isMissing = false 
                         onChange={(event) => changeFeedback({ experience: event.target.value })}
                     />
                     <TextArea
-                        id="wrap-up-form-feedback-comments"
+                        id={`${fieldId}-comments`}
                         label="Any additional comments or concerns?"
                         labelMarker="optional"
                         value={formFeedback.comments}
@@ -50,6 +52,8 @@ const FormFeedbackSection = ({ formFeedback, onAnswersChange, isMissing = false 
 };
 
 FormFeedbackSection.propTypes = {
+    /** The section's `id`, which its fields' ids are built from. Generated for the fields when omitted. */
+    id: PropTypes.string,
     formFeedback: PropTypes.shape({
         rating: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
         experience: PropTypes.string,

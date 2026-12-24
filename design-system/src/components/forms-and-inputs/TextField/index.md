@@ -245,7 +245,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/input`, `react/label`, `react/number-input`, `react/password-input`. Composes: `Button`, `IconButton`.
+ui-sdk: `core`, `react/field`, `react/input`, `react/label`, `react/number-input`, `react/password-input`, `react/scroll-area`. Composes: `Button`, `IconButton`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onSave`, `onValueChange`, `onChange`, `onFocus`, `onBlur`, `onKeyDown`.
 
