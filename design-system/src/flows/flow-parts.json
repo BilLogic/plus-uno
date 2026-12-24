@@ -858,7 +858,7 @@
       "storyFile": "design-system/src/screens/toolkit/reflections/ReflectionChartsCard.stories.jsx",
       "builtFrom": {
         "components": [
-          "BarChart",
+          "DotRows",
           "LineChart",
           "StackedBarChart"
         ],
