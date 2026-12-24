@@ -149,7 +149,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 
 ## Behavior
 
-ui-sdk: `core`, `react/waterfall`. Composes: `EmptyState`, `Icon`, `Spinner`, `VisuallyHidden`.
+ui-sdk: `react/waterfall`. Composes: `EmptyState`, `Icon`, `Spinner`, `VisuallyHidden`.
 Agent layer `waterfall-steps`: state `trace`, `steps`, `isLoading`.
 States: `isLoading`.
 Events: `onValueChange`, `onExpandedChange`.

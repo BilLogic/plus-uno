@@ -10,7 +10,7 @@ Also asked as: slideshow, gallery.
 
 **Source:** `design-system/src/components/text-and-data-display/Carousel/Carousel.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, ThreeSlidesWrap, DotFills, DotFillsRightToLeft, StaticBarFull, DotTargets, FocusRecovery
+**Stories:** `design-system/src/components/text-and-data-display/Carousel/Carousel.stories.jsx` — Overview, Static, NoLoop, CaptionFadesInPlace, FewSlides, ReducedMotion, Interactive, NoPeek, PauseStopsProgress, DotStopsRotation, ArrowKeysMove, SwipeMoves, HoverHolds, InactiveSlidesHidden, RegionIsNamed, NeighborsWrap, ThreeSlidesWrap, DotFills, DotFillsRightToLeft, StaticBarFull, DotTargets, FocusRecovery, FocusRecoveryUncontrolled
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Carousel/Carousel.mdx`
 

@@ -149,6 +149,8 @@ const Carousel = ({
     const stageRef = useRef(null);
     useFocusRecovery(stageRef, {
         items: '.plus-carousel-slide--active',
+        // A new slide with no control takes focus itself.
+        empty: (stage) => stage.querySelector('.plus-carousel-slide--active') ?? stage,
     });
 
     useEffect(() => {

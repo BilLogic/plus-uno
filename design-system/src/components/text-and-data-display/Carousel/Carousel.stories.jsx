@@ -516,6 +516,7 @@ export const FocusRecovery = {
         const [page, setPage] = React.useState(1);
         return (
             <div>
+                {/* raw-button: a plain control for the focus test */}
                 <button type="button" data-testid="outside-button" onClick={() => setPage(3)}>
                     Outside
                 </button>
@@ -527,6 +528,7 @@ export const FocusRecovery = {
                     slides={[1, 2, 3].map((i) => ({
                         title: `Slide ${i}`,
                         media: (
+                            // raw-button: a plain control for the focus test
                             <button
                                 type="button"
                                 onClick={() => setPage(i + 1)}
@@ -566,3 +568,24 @@ export const FocusRecovery = {
     },
 };
 
+
+/** Focus stays with the slides when the carousel keeps its own page. */
+export const FocusRecoveryUncontrolled = {
+    render: () => (
+        <Carousel
+            aria-label="Features"
+            autoplay={false}
+            // raw-button: a plain control for the focus test
+            slides={[1, 2].map((i) => ({ title: `Slide ${i}`, media: <button type="button">Read {i}</button> }))}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        canvas.getByRole('button', { name: 'Read 1' }).focus();
+        await userEvent.keyboard('{ArrowRight}');
+        await waitFor(async () => {
+            // The slide itself or its control: either way focus came along.
+            await expect(document.activeElement.textContent).toContain('Read 2');
+        });
+    },
+};

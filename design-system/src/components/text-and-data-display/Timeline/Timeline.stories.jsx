@@ -406,10 +406,12 @@ export const FocusRecovery = () => {
     }));
     return (
         <div>
+            {/* raw-button: a plain control for the focus test */}
             <button type="button" data-testid="outside-button" onClick={() => setCount(1)}>
                 Outside
             </button>
             <Timeline label="Run" items={items} />
+            {/* raw-button: a plain control for the focus test */}
             <button type="button" data-testid="remove-button" onClick={() => setCount(2)}>
                 Remove Step 3
             </button>

@@ -3005,7 +3005,8 @@
         "DotFillsRightToLeft",
         "StaticBarFull",
         "DotTargets",
-        "FocusRecovery"
+        "FocusRecovery",
+        "FocusRecoveryUncontrolled"
       ],
       "tokens": [
         "--body-default",
@@ -24553,7 +24554,6 @@
       ],
       "behavior": {
         "parts": [
-          "core",
           "react/waterfall"
         ],
         "uses": [

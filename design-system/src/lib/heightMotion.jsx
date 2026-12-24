@@ -11,24 +11,17 @@ export function HeightSurface({ children, className, onExitFocus, onFocus, onBlu
     const reduced = useMotionReduced();
     const present = useIsPresent();
     const ref = useRef(null);
-    const hadFocusRef = useRef(false);
 
+    // Whether the person is still in this row. Leaving it on purpose clears it; the row going inert does not.
+    const held = useRef(false);
+
+    // The row is still on screen while it leaves, so focus is handed on before it goes.
     useLayoutEffect(() => {
-        if (!present && onExitFocus) {
-            const el = ref.current;
-            const active = document.activeElement;
-            const hadFocus = hadFocusRef.current || (active && el?.contains(active));
-            if (hadFocus) {
-                hadFocusRef.current = false;
-                const isNowhere = !active || active === document.body || el?.contains(active);
-                if (isNowhere) {
-                    const target = onExitFocus(el);
-                    if (target?.isConnected) {
-                        target.focus({ preventScroll: true });
-                    }
-                }
-            }
-        }
+        if (present || !onExitFocus || !held.current) return;
+        held.current = false;
+        const active = document.activeElement;
+        if (active && active !== document.body && !ref.current.contains(active)) return;
+        onExitFocus(ref.current)?.focus({ preventScroll: true });
     }, [present, onExitFocus]);
 
     return (
@@ -43,13 +36,11 @@ export function HeightSurface({ children, className, onExitFocus, onFocus, onBlu
             aria-hidden={!present ? true : undefined}
             inert={!present ? true : undefined}
             onFocus={(event) => {
-                hadFocusRef.current = true;
+                held.current = true;
                 onFocus?.(event);
             }}
             onBlur={(event) => {
-                if (event.relatedTarget && !ref.current?.contains(event.relatedTarget)) {
-                    hadFocusRef.current = false;
-                }
+                if (!ref.current.inert && !ref.current.contains(event.relatedTarget)) held.current = false;
                 onBlur?.(event);
             }}
             {...props}

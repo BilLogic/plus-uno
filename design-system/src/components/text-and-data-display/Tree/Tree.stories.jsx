@@ -350,7 +350,12 @@ export const BranchClosingFocusRecovery = () => {
     ];
     return (
         <div>
-            <button type="button" data-testid="outside-button" onClick={() => setExpanded([])}>
+            {/* raw-button: a plain control for the focus test */}
+            <button type="button" data-testid="open-button" onClick={() => setExpanded(['a'])}>
+                Open branch
+            </button>
+            {/* raw-button: a plain control for the focus test */}
+            <button type="button" data-testid="outside-button">
                 Outside
             </button>
             <Tree
@@ -359,6 +364,7 @@ export const BranchClosingFocusRecovery = () => {
                 expanded={expanded}
                 onExpandedChange={setExpanded}
             />
+            {/* raw-button: a plain control for the focus test */}
             <button type="button" data-testid="close-button" onClick={() => setExpanded([])}>
                 Close branch
             </button>
@@ -390,10 +396,13 @@ BranchClosingFocusRecovery.play = async ({ canvasElement }) => {
     const biology = canvas.getByRole('treeitem', { name: /Biology/ });
     await expect(biology).toHaveFocus();
 
-    // Verify focus outside the tree is not taken
+    // Someone who has moved on keeps their place when the branch closes under them
+    canvas.getByTestId('open-button').click();
+    const child = await canvas.findByRole('treeitem', { name: /Slope/ });
+    child.focus();
     outside.focus();
-    await expect(outside).toHaveFocus();
-    outside.click();
+    canvas.getByTestId('close-button').click();
+    await waitFor(() => expect(canvas.queryByRole('treeitem', { name: /Slope/ })).toBeNull());
     await expect(outside).toHaveFocus();
 };
 
