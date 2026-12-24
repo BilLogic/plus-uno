@@ -126,7 +126,7 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 
 ## Parts
 
-1. **Box.** A 16 square with a 2px edge in `plain`, `card` and `tile`; visually hidden in `soft` while keeping native checkbox semantics, keyboard navigation, and form submission.
+1. **Box.** A 16 square with a 1px edge in `plain`, `card` and `tile`. Selected, it fills and shows a thin check with round ends; mixed, a dash of the same weight. It is visually hidden in `soft`, keeping native checkbox semantics, keyboard navigation, and form submission.
 2. **Label.** 14/20 text beside the box in a 24 row. It names the checkbox. An optional minority marker (`"(optional)"` or `"(required)"`) follows it in plain text.
 3. **Description.** Optional 12/16 text under the label that describes the choice. It does not name it.
 4. **Appearances.** `plain` draws the box and label inline; `card` wraps them in a bordered surface row; `soft` draws a `--ds-background-neutral` row without a checkbox box (selected row shows `--ds-background-selected`, a 1px `--ds-border-selected` edge, and a trailing `fa-solid fa-check` icon) for the majority selection type in a choice flow while the minority selection type keeps its visible control; `tile` draws a 224px pictured card with the checkbox at the top end.
@@ -138,7 +138,7 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | Rest | `--ds-background-input` fill with a `--ds-border-input` edge; in `soft`, `--ds-background-neutral` fill with no border. |
 | Hovered | Unselected: `--ds-background-input-hovered` with a `--ds-border-brand` edge (or `--ds-background-neutral-hovered` in `soft`). Selected: the hovered step of the selected bold fill (or `--ds-background-selected-hovered` in `soft`). |
 | Pressed | In `soft`, an unselected row takes `--ds-background-neutral-pressed` and a selected row takes `--ds-background-selected-pressed`. |
-| Focused | A 2px ring in `--ds-border-focused`, 2px off the box (or around the row in `soft` and `tile`), for keyboard focus only. |
+| Focused | A 2px ring in `--ds-border-focused`, 2px off the box (or around the row in `soft` and `tile`), for keyboard focus only. The box inside it does not change. |
 | Selected | `--ds-background-selected-bold` fill and `--ds-border-selected` edge; the check is `--ds-icon-inverse`. In `soft`, `--ds-background-selected` fill, 1px `--ds-border-selected` edge, and a trailing check in `--ds-icon-selected`. |
 | Mixed | The same fill and edge as selected; the mark is a dash in `--ds-icon-inverse` (or `fa-solid fa-minus` in `--ds-icon-selected` in `soft`). |
 | Invalid | The unselected box or tile takes `--ds-border-danger` (in `soft`, both unselected and selected rows take `--ds-border-danger`). |
@@ -151,7 +151,7 @@ Same group: `Calendar` · `Cascader` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | --- | --- |
 | Box fill | `--ds-background-input`; selected `--ds-background-selected-bold`. |
 | Box edge | `--ds-border-input`; selected `--ds-border-selected`; invalid `--ds-border-danger`. |
-| Box size, radius | `--checkbox-control-size` (16, from `--choice-control-size`); `--radius-md`; `--border-width-selected` edge. |
+| Box size, radius | `--checkbox-control-size` (16, from `--choice-control-size`); `--radius-md`; `--border-width-default` edge. |
 | Row | `--control-sm` (24); gap `--inline-md`. |
 | Label | `--ds-text`, body default. |
 | Focus ring | `--ds-border-focused`, 2px, 2px offset. |
@@ -213,7 +213,7 @@ Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--checkbox-control-size` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-input` · `--ds-background-input-hovered` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-bold` · `--ds-background-selected-bold-hovered` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-input` · `--ds-border-selected` · `--ds-icon-disabled` · `--ds-icon-inverse` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--plus-choice-indent` · `--radius-control-md` · `--radius-md` · `--stack-lg` · `--stack-sm` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--checkbox-control-size` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--plus-choice-indent` · `--radius-control-md` · `--stack-lg` · `--stack-sm` · `--type-weight-medium`
 
 From `design-system/src/components/forms-and-inputs/Checkbox/Checkbox.scss`. Override these through the token layer, never with a literal.
 

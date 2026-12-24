@@ -58,7 +58,7 @@ Lightness alternation identifies *which series* a mark belongs to; a separator (
     head={['Job', 'What it encodes', 'Use']}
     rows={[
         ['Identity', 'Which series', <>The categorical order above (<C>--chart-categorical-1</C> through <C>-8</C>), or one of the five SMART subject colors (<C>--chart-smart-*</C>)</>],
-        ['Magnitude', 'How much', <>One hue's 4-step sequential ramp, light to strong (<C>--ds-background-accent-&lt;hue&gt;-subtler</C> to <C>--chart-&lt;hue&gt;-boldest</C>)</>],
+        ['Magnitude', 'How much', <>One hue's 4-step sequential ramp, light to strong (<C>--ds-background-accent-&lt;hue&gt;-subtler</C> to <C>--chart-&lt;hue&gt;-boldest</C>). Bars toned with <C>toneByRank</C> start at <C>-subtle</C> instead, which is easier to see on a card except in dark with increased contrast.</>],
         ['Polarity', 'Which side of a baseline', <>Two hues around <C>--ds-background-accent-gray-subtler</C>, orange and blue by default. Never pair red with green.</>],
         ['State', 'On track, at risk, off track', <>One fixed color per state, whatever its count: success, warning, danger, information or discovery (<C>--chart-*</C>), each with a <C>-bold</C> step for extreme cases</>],
     ]}

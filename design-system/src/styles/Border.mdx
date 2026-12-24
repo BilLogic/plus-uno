@@ -50,7 +50,7 @@ Three widths cover every border. Pick by what the line says, never by how heavy 
 <TokenTable
     rows={[
         { token: '--border-width-default', figma: 'Border/width-default', use: 'Every standard border and divider: field edges, table lines, section rules.' },
-        { token: '--border-width-selected', figma: 'Border/width-selected', use: 'The chosen option in a group: an active tab or a selected tile. Also the outline of a Checkbox or Radio, chosen or not.' },
+        { token: '--border-width-selected', figma: 'Border/width-selected', use: 'The chosen option in a group: an active tab or a selected tile.' },
         { token: '--border-width-focused', figma: 'Border/width-focused', use: 'The focus ring that shows keyboard users where they are.' },
     ]}
     valueHeader="Value (px)"
@@ -66,12 +66,12 @@ Take both width and color from this table.
     head={['Width', 'Color', 'Where']}
     rows={[
         [<C>Border/width-default</C>, <C>color/border/default</C>, 'Edges and dividers that only separate.'],
-        [<C>Border/width-default</C>, <C>color/border/input</C>, 'A field’s outline.'],
+        [<C>Border/width-default</C>, <C>color/border/input</C>, 'A field’s outline, and the outline of a Checkbox or Radio that is not chosen.'],
         [<C>Border/width-default</C>, <C>color/border/danger</C>, 'An invalid field.'],
         [<C>Border/width-default</C>, <C>color/border/disabled</C>, 'A disabled control.'],
         [<C>Border/width-default</C>, <C>color/border/bold</C>, 'A tag or button that is selected and disabled.'],
-        [<C>Border/width-selected</C>, <C>color/border/selected</C>, 'The selected option in a group.'],
-        [<C>Border/width-selected</C>, <C>color/border/input</C>, 'The outline of a Checkbox or Radio that is not chosen.'],
+        [<C>Border/width-default</C>, <C>color/border/selected</C>, 'The ring of a chosen Radio.'],
+        [<C>Border/width-selected</C>, <C>color/border/selected</C>, 'The selected tile or tab in a group.'],
         [<C>Border/width-focused</C>, <C>color/border/focused</C>, <>The focus ring. Use <C>color/border/focused/inverse</C> on a dark surface, and <C>color/border/danger</C> on an invalid field.</>],
     ]}
 />
@@ -157,7 +157,7 @@ A selected tile takes the 2 px selected border on every side, in `color/border/s
 
 <FoundationSubsection title="Use the selected width only for selection">
 
-`Border/width-default` is the width for every edge at rest. The one exception is the small outline of a Checkbox or Radio, which is 2 px so it is easy to see.
+`Border/width-default` is the width for every edge at rest, the outline of a Checkbox or Radio included. Its color, `color/border/input`, is what makes it easy to see.
 
 <DoDontStory of={BorderStories.SelectedWidthOnlyForSelection} doCaption="Resting tiles and cards keep Border/width-default." dontCaption="The 2 px width on a resting tile reads as selected, so users cannot tell what is chosen." />
 
