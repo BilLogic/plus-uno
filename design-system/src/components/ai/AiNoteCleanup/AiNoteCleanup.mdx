@@ -121,7 +121,7 @@ Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied
 <tbody>
 <tr><td>Idle</td><td>The person is writing. "Tidy up" shows once there is text, and calls <code>onTidy</code>.</td></tr>
 <tr><td>Working</td><td>The page set this after <code>onTidy</code>. Move <code>step</code> from 0 (reading) to 1 (fixing).</td></tr>
-<tr><td>Review</td><td>The changes arrived, as <code>segments</code>. When the last one is decided, <code>onResolve</code> gets the note and the page goes back to idle.</td></tr>
+<tr><td>Review</td><td>The changes arrived, as <code>segments</code>. When the last one is decided, <code>onResolve</code> gets the note, once, and the page goes back to idle. If the page stays on the review while it saves, the buttons do nothing more. Return a promise of the save from <code>onResolve</code>: if it rejects, every change can be decided again, and the page says what failed.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -170,9 +170,9 @@ Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied
 
 Fix spelling, capitals, shorthand and punctuation. Leave the person's meaning, doubts and open questions as they wrote them.
 
-### Pass a new `segments` list for each review.
+### Set `status` to review for each review.
 
-A new list starts with nothing decided. The same list keeps the last decisions.
+Each one starts with nothing decided, even with the same `segments`. So does a list with other words while a review is open. The same words in a new array keep the decisions, so a page can draw again mid-review.
 
 ### Return to idle when there is nothing to fix.
 

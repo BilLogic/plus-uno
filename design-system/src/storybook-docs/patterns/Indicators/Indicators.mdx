@@ -43,7 +43,7 @@ import { RuleTag } from '@/storybook-docs/rule-tag.jsx';
 
 Three jobs, three components. A category with a color is a Tag, not an indicator.
 
-<ComponentExample of={IndicatorsStories.ThreeTags} title="State, how many, how much it moved" description="A Status tag is the condition something is in, with six appearances that each mean one thing. A Count tag is a number on its own, quiet by default. A Change tag is how much a number moved, signed, with a good direction so a rise can be bad." />
+<ComponentExample of={IndicatorsStories.ThreeTags} title="State, how many, how much it moved" description="A Status tag is the condition something is in, with six appearances that each mean one thing. A Count tag is a number on its own, quiet by default. A Change tag is how much a number moved, with a caret for up or down and a good direction so a rise can be bad." />
 
 </div>
 
@@ -103,7 +103,7 @@ Use Indicators when something needs a small label that says how it is. Ask what 
 <tbody>
 <tr><td>The condition something is in, and it can change</td><td>Status tag</td><td>Fill by meaning: neutral not started, information in progress, success done, warning needs attention, danger failed or missed, discovery new</td><td>"Needs review"</td></tr>
 <tr><td>How many</td><td>Count tag</td><td>Subtle neutral; bold for action now; nothing at 0; a cap past `max` with "+"</td><td>"12", "99+"</td></tr>
-<tr><td>How much it moved</td><td>Change tag</td><td>Signed value, arrow, tone from the good direction; neutral when there is no judgment</td><td>"+3 vs last week"</td></tr>
+<tr><td>How much it moved</td><td>Change tag</td><td>A caret up or down and the amount, tone from the good direction; neutral when there is no judgment; a dash for no change; "No data", with no box, for a missing number</td><td>"▲ 3 vs last week"</td></tr>
 <tr><td>A category, a subject, a person</td><td>Tag</td><td>Outline and text; a leading visual is optional</td><td>"Lincoln Middle"</td></tr>
 <tr><td>The shape of a trend</td><td>Sparkline</td><td>A word-sized line beside the number</td><td>Attendance over eight weeks</td></tr>
 </tbody>
@@ -131,7 +131,7 @@ Use Indicators when something needs a small label that says how it is. Ask what 
 
 <RuleTag kind="review" />
 
-The words say the state; the fill repeats it. A state that must be told apart at a glance adds a leading icon. A Change tag's arrow is decorative and its hidden text reads "Up 3 vs last week". A dot with no label is announced as nothing.
+The words say the state; the fill repeats it. A state that must be told apart at a glance adds a leading icon. A Change tag's caret points up or down, and its hidden text reads "Up 3 vs last week". A dot with no label is announced as nothing.
 
 ### Give each appearance one meaning.
 
@@ -170,7 +170,7 @@ Subtle neutral is the default. Bold asks for action now, so at most one bold cou
 
 <RuleTag kind="automatic" />
 
-The sign gives the direction; the good direction gives the tone: up, down or none. Absences rising is danger; sessions held rising is success; a change with no judgment stays neutral. The value is always signed.
+The sign gives the direction; the good direction gives the tone: up, down or none. Absences rising is danger; sessions held rising is success; a change with no judgment stays neutral. The caret shows the direction, so the value has no plus or minus.
 
 <DoDontPair
     doExample={<RiseIsBad />}
@@ -206,7 +206,7 @@ A Status tag is a label until it has a `menu`. With one, it is a button that ope
 <tbody>
 <tr><td>Status in one or two words: "Scheduled", "Needs review", "Missed".</td><td>"This session has been missed".</td></tr>
 <tr><td>Count as the bare number: "4", "12", "99+".</td><td>"4 items", "Count: 4".</td></tr>
-<tr><td>Change signed, with the comparison: "+3 vs last week", "−12%".</td><td>"3 more", "went up".</td></tr>
+<tr><td>Change as a caret and the amount, with the comparison: "▲ 3 vs last week", "▼ 12%".</td><td>"3 more", "went up", "▲ +3".</td></tr>
 <tr><td>Hidden text reads the whole thing: "Up 3 vs last week".</td><td>Nothing for the screen reader.</td></tr>
 </tbody>
 </DocsTable>
@@ -219,7 +219,7 @@ A Status tag is a label until it has a `menu`. With one, it is a button that ope
 
 - A tag without a menu is read as its text; nothing suggests it can be pressed. A clipped one becomes a tab stop so the Tooltip opens on focus.
 - A count's meaning is in the label it sits on: "Inbox, 3 unread". A bare number announces nothing useful.
-- A Change tag's arrow and value are hidden from assistive technology and its words read the direction and the comparison.
+- A Change tag's caret and value are hidden from assistive technology and its words read the direction and the comparison.
 - A Status tag, Tag and Change tag keep an inside border, so a pale fill stays visible on any background and in forced colors.
 
 </div>

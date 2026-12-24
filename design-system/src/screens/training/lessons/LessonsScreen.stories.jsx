@@ -29,7 +29,7 @@ const renderScreenDocs = () => (
  * Training › Lessons: the tutor's training catalog on one page. Continue
  * resumes the unfinished lesson, Also assigned to you lists the lessons a
  * supervisor assigned, and All lessons groups every lesson by skill, with tabs
- * for the ones to do and the ones done.
+ * for the ones to do and the ones done. Loading and load failure announce their status.
  */
 export default {
     title: 'Screens/Training/Lessons/Overview',

@@ -2220,7 +2220,7 @@ A set of **Tag**s laid out together.
 _Avoid_: "tag list"
 
 **Change tag**:
-A label for change over time, such as "+3 vs last week": the arrow follows the sign, and which way is good sets the tone.
+A label for change over time, such as "▲ 3 vs last week": a caret says up or down, and which way is good sets the tone. No change is a dash; a missing number says "No data".
 _Avoid_: "delta tag", "trend indicator"
 
 **Date tag**:
@@ -2543,7 +2543,9 @@ THE standing-automation registry. An automation absent from the table below is u
 | `@plus-uno/cli` publish | a published release, `workflow_dispatch` with a tag, or the production deploy run with a `tag`; pull requests touching the package run the dry run only. Trusted publishing over OIDC: Bill links the publisher to this file name on npmjs.com | Bill | [`publish-cli.yml`](../../.github/workflows/publish-cli.yml) |
 | Harness gate | every `pull_request` + on demand | Bill | [`check-harness.yml`](../../.github/workflows/check-harness.yml) → [`scripts/check-harness.mjs`](../../scripts/check-harness.mjs) |
 | uno-bot Worker checks | every `pull_request` + on demand | Bill | [`uno-bot-checks.yml`](../../.github/workflows/uno-bot-checks.yml) |
-| Storybook gate | every `pull_request` + on demand | Bill | [`storybook-gate.yml`](../../.github/workflows/storybook-gate.yml) |
+| Design system tests | every `pull_request` + on demand | Bill | [`design-system-tests.yml`](../../.github/workflows/design-system-tests.yml) |
+| Storybook gate | every push to a batch branch (`ci/**`) + on demand | Bill | [`storybook-gate.yml`](../../.github/workflows/storybook-gate.yml) |
+| Redline over every story | nightly cron (08:20 UTC) + on demand | Bill | [`redline-stories.yml`](../../.github/workflows/redline-stories.yml) |
 | Design QA trigger (planned, unbuilt) | Roadmap card → `Dev Status: Ready for QA (RTT)`; needs a daily status poll and a `Design QA` status column first | — | [`agents/reviewers/design-qa.md`](../../agents/reviewers/design-qa.md) |
 | Notion comment sweep (planned, unbuilt) | each flow run touching a page + monthly | — | [`skills/uno-maintain/SKILL.md`](../../skills/uno-maintain/SKILL.md) |
 
@@ -2696,9 +2698,7 @@ the two large files by heading.
 | Install the packages | This repo has both, and takes a new version in a pull request of its own (§ Updating ui-sdk). In another project, `ds add` brings them with the first component that needs them |
 | Import `layer.css`, optionally `web.css` | Style each part and its state attributes with `--ds-*` tokens; PLUS loads neither file. `main.scss` names the `ui-sdk` layer first instead, which keeps ui-sdk's own rules under every PLUS style. Icons are Font Awesome Free |
 | Place popups in the browser's top layer | The same. Call `useLayer` from `@/lib/overlay` for PLUS's placement and Escape rules; open a Modal with `Modal`, so there is only ever one |
-| Call `createAgent()` | Call `startAgentBridge({ ask: askPerson })` from `@/lib/agentBridge`, with `askPerson` from `@/components`, in Storybook and prototypes only. The prototype scaffold already does. It answers for `data-agent-confirm`: a PLUS Modal asks the person |
 | Let a form's first invalid control take focus | Call `useBlockedSubmit` from `@/components` in the submit handler: it also scrolls the field, its label and its message into view |
-| Review an agent's changes with `stageChanges` and undo them with `createHistory` | Call `useAgentReview` from `@/lib/agentReview`. `stageChanges` puts the values on the controls at once, which on a PLUS page saves them before a person's yes, and neither reaches a menu |
 | End a primitive with an `agent` key | The same for a ui-sdk primitive. A component whose state lives in React uses `useAgentLayer` from `@/lib/agentLayer` |
 | Set up Vitest and Testing Library | Both are set up. A component's story carries its interaction test (`docs/connectors/storybook-mcp.md`) |
 | Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |
@@ -2718,12 +2718,11 @@ and `tableBehavior.js`, beside their components.
   are not), and break each key once to see a test fail. A prototype has no test
   setup: press each line in the running preview and record the result beside it
   in the note.
-- `window.agent.snapshot()` lists every new control by a unique name, with its
+- An agent test lists every new control by a unique name, with its
   state and actions. An action that affects someone else in a way they would
   notice, or that can't be undone, carries `data-agent-confirm`: sending a
   message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
-  your own draft or clearing a filter runs without it. A marked
-  action asks the person in a Modal, and is refused with nobody there.
+  your own draft or clearing a filter runs without it.
 - You pressed through it in a real browser.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
   component, so does `npm run check:agent-layer`. That check also needs an
@@ -2733,8 +2732,6 @@ and `tableBehavior.js`, beside their components.
   drives one with `act`. A component that only displays gets a
   `check:agent-layer` `untested` entry in `scripts/exceptions.json` with its
   reason.
-- `npm run check:storybook` reports how many stories list a control with no
-  name for an agent. The count is a report, not a gate, until it reaches zero.
 - The report says what you could not check.
 
 ## Updating ui-sdk
@@ -2757,10 +2754,7 @@ prints these steps:
 2. Correct this page where it no longer holds, § What PLUS does differently first.
 3. Run `node --test scripts/ui-sdk-parts.test.mjs`, and place each new ui-sdk
    component it names in `docs/engineering/ui-sdk-parts.md`.
-4. Run `cd design-system && npx vitest run src/lib/agentConfirm.test.jsx src/components/containers/Modal/askPerson.test.jsx`: an agent
-   still can't run an action marked `data-agent-confirm` without a person's yes.
-   The marks inside a component rest on ui-sdk's keyed parts (`kind: "key"`).
-5. Change "Reviewed against" in `docs/engineering/ui-sdk.md` to `<new>`, then run
+4. Change "Reviewed against" in `docs/engineering/ui-sdk.md` to `<new>`, then run
    `npm run check:harness` and `cd design-system && npx vitest run`.
 
 
