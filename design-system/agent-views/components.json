@@ -425,7 +425,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`.",
+          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. Pass it from the first render or never: adding or removing it starts the page again.",
           "deprecated": null,
           "from": "Frame"
         },
@@ -1963,6 +1963,8 @@
         "Pressed",
         "Focused",
         "Overflow",
+        "OneLevel",
+        "GivesWay",
         "FoldedLevels",
         "FoldedAtFive",
         "NotFolded"
@@ -2815,7 +2817,9 @@
         "LoadingCard",
         "Rows",
         "PlacementBoundary",
-        "Overflow"
+        "Overflow",
+        "TestActionsOnFirstLine",
+        "TestFooterLinkEdge"
       ],
       "tokens": [
         "--body-default-tracking",
@@ -6688,7 +6692,8 @@
         "Focused",
         "Overflow",
         "TestBodyFieldFocusRing",
-        "TestBodyScrollbar"
+        "TestBodyScrollbar",
+        "TestFirstLine"
       ],
       "tokens": [
         "--body-default",
@@ -6703,6 +6708,7 @@
         "--focus-ring-width",
         "--heading-md",
         "--heading-md-tracking",
+        "--inline-sm",
         "--modal-body-min-height",
         "--modal-body-ring-room",
         "--modal-inline-sm",
@@ -7681,7 +7687,8 @@
         "RecordingLink",
         "Chart",
         "Interactive",
-        "Rest"
+        "Rest",
+        "TestLinkEdge"
       ],
       "tokens": [
         "--body-default",
@@ -7698,6 +7705,7 @@
         "--heading-xs",
         "--heading-xs-tracking",
         "--inline-md",
+        "--pad-x-md",
         "--stack-md",
         "--stack-sm"
       ],
@@ -9206,7 +9214,8 @@
         "MotionExitCompletes",
         "MotionQueueStack",
         "MotionQueueStackReduced",
-        "Overflow"
+        "Overflow",
+        "TestBoldActionEdge"
       ],
       "tokens": [
         "--body-default",
@@ -9256,6 +9265,7 @@
         "--inline-sm",
         "--label-height-md",
         "--layer-flag",
+        "--pad-x-sm",
         "--popup-gap-screen",
         "--popup-pad",
         "--popup-radius",
@@ -9389,7 +9399,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`.",
+          "description": "Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. Pass it from the first render or never: adding or removing it starts the page again.",
           "deprecated": null
         },
         {
@@ -9712,7 +9722,10 @@
         "PageWithoutControlsScrollsByKeyboard",
         "ScrollKeysReachThePage",
         "ScrollKeysStayWithWhatUsesThem",
-        "PrintsTheWholePage"
+        "PrintsTheWholePage",
+        "ResizeKeepsThePage",
+        "ResizeKeepsThePageInMotion",
+        "AreaStartsFreshAfterAResize"
       ],
       "tokens": [
         "--border-width-default",
@@ -18668,6 +18681,7 @@
         "TabsNone",
         "TabsFew",
         "TabsMany",
+        "ThreadOneShade",
         "TabsManyHeard",
         "Overflow",
         "TabRest",
@@ -19051,7 +19065,8 @@
         "DragDrops",
         "RemoveMovesFocus",
         "LongText",
-        "Interactive"
+        "Interactive",
+        "TestFirstLine"
       ],
       "tokens": [
         "--body-default",
@@ -19076,8 +19091,8 @@
         "--focus-ring-width",
         "--icon-sm",
         "--inline-md",
+        "--inline-sm",
         "--pad-x-md",
-        "--pad-x-xs",
         "--radius-control-md",
         "--radius-control-sm"
       ],
@@ -20255,7 +20270,8 @@
         "Focused",
         "Disabled",
         "DisabledWithReason",
-        "Overflow"
+        "Overflow",
+        "TestFirstLine"
       ],
       "tokens": [
         "--body-default",
@@ -20885,6 +20901,7 @@
         "Selected",
         "SelectedPill",
         "Disabled",
+        "OneBaseline",
         "Overflow",
         "OverflowMore",
         "NarrowScroll",
@@ -20924,6 +20941,7 @@
         "--stack-md",
         "--tab-radius",
         "--tabs-edge-fade",
+        "--tabs-row",
         "--type-weight-medium"
       ],
       "subComponents": [
