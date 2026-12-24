@@ -89,6 +89,8 @@ reach the tooltip holding the full date.
   name contains the date on the tag. A label that leaves the date out is led by it.
 - **Keyboard.** Enter and Space open the popup, and Escape closes it and returns
   focus to the tag.
+- **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
+  `aria-disabled`, so picking a date by keyboard leaves focus on the tag.
 - **Truncated text stays reachable.** When the label is clipped, the tag
   takes a tab stop and its full text is available as a tooltip on hover or
   focus.

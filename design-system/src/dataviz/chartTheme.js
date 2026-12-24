@@ -20,7 +20,6 @@
  * shadow, not a design-system shadow token; the CSS lives beside the other
  * chart-only tokens in `chartTheme.css`.
  */
-import Highcharts from 'highcharts/esm/highcharts';
 import { pointDescription, tooltipHeaderFormat, tooltipPointFormat } from '@/dataviz/chartFormat';
 import { chartEntrance, chartStateTransition } from '@/dataviz/chartMotion';
 import { CATEGORICAL, CHROME } from '@/dataviz/palette';
@@ -176,6 +175,24 @@ const axis = (gridLineWidth, gridLineDashStyle) => ({
     },
 });
 
+/**
+ * How far apart the numbers of a value axis that lies flat aim to be: a chart
+ * number, not a spacing token. A wide chart then prints about six numbers for
+ * 0 to 100, and a narrow card 0, 50 and 100; the tooltip carries exact values.
+ */
+export const CHART_LYING_AXIS_TICK_INTERVAL = 150;
+
+/**
+ * A value axis that lies flat, under sideways bars (`PlusChart` lays it under the
+ * chart's own axis options): fewer numbers, and the last one centered on its
+ * place like the rest instead of pulled inside the plot.
+ */
+export const lyingValueAxis = {
+    tickPixelInterval: CHART_LYING_AXIS_TICK_INTERVAL,
+    labels: { overflow: 'allow' },
+};
+
+// A name printed on a mark takes its ink from `chartLabelInk.js`; the text token here is for one beside it.
 const dataLabelsStyle = {
     color: CHROME.text,
     fontSize: TEXT_SIZE.small,
@@ -365,10 +382,13 @@ const chartTheme = {
         backgroundColor: 'transparent',
         borderWidth: 0,
         shadow: false,
-        // The Popup padding plus Highcharts' own inset, inside the box, so the
-        // container div is exactly as wide as the tooltip Highcharts positions and
-        // the text sits where it did with the padding on the div.
-        padding: tokenNumber('--popup-pad', 0) + (Highcharts.defaultOptions.tooltip?.padding ?? 0),
+        // The Popup padding, inside the box Highcharts draws, in place of its own
+        // inset. It widens the container by `distance` on every side, 6 to 16px by
+        // chart type, to keep room for an arrow this tooltip does not draw; at 0
+        // the container is the box, so the padding is the only space around the
+        // words, and its edge still meets the point as before.
+        padding: tokenNumber('--popup-pad', 16),
+        distance: 0,
         headerFormat: tooltipHeaderFormat(),
         pointFormat: tooltipPointFormat(),
         style: {

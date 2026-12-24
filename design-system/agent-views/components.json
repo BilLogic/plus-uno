@@ -3190,7 +3190,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null
@@ -4533,7 +4533,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Controlled hex color value.",
+          "description": "Controlled hex color value. `null` shows black and submits nothing.",
           "deprecated": null
         },
         {
@@ -4542,7 +4542,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Starting hex color for an uncontrolled picker; defaults to `#000000`.",
+          "description": "Starting hex color for an uncontrolled picker; defaults to `#000000`. `null` shows black and submits nothing until a color is picked.",
           "deprecated": null
         },
         {
@@ -5711,7 +5711,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disable the picker",
           "deprecated": null
@@ -5878,8 +5878,6 @@
           "react/calendar",
           "react/date",
           "react/date-picker",
-          "react/field",
-          "react/label",
           "react/popover",
           "react/radio",
           "react/scroll-area"
@@ -6759,7 +6757,7 @@
       "import": "import { DropdownMenu } from '@/components';",
       "group": "buttons",
       "source": "design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx",
-      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.",
+      "summary": "DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). A trigger that is disabled or saving, or in a disabled group, does not open it, and closes it when it is open. The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.",
       "props": [
         {
           "name": "trigger",
@@ -8415,7 +8413,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables the picker controls and file input and dims the field and its FileItem rows.",
           "deprecated": null
@@ -10705,7 +10703,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables dragging, resizing, zooming, rotating, and resetting.",
           "deprecated": null
@@ -10778,6 +10776,7 @@
         "--cropper-handle-size",
         "--cropper-max-height",
         "--cropper-radius",
+        "--ds-background-disabled",
         "--ds-blanket",
         "--ds-border-disabled",
         "--ds-border-selected",
@@ -10996,6 +10995,7 @@
         "KeepOpenOnBlur",
         "Validation",
         "FailedConfirm",
+        "TypingDuringASave",
         "WithoutButtons",
         "StartsOpen",
         "SameHeight",
@@ -11003,6 +11003,9 @@
         "SpacingCompact",
         "ButtonsDoNotMoveThePage",
         "WithAnotherEditView",
+        "EscapeWithAListOpen",
+        "EscapeWithSuggestionsOpen",
+        "EscapeWithATypedListOpen",
         "Placeholder",
         "Interactive",
         "Overflow",
@@ -11051,7 +11054,7 @@
       "import": "import { InlineEditableTextfield } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/InlineEditableTextfield/InlineEditableTextfield.jsx",
-      "summary": "InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed.",
+      "summary": "InlineEditableTextfield — `InlineEdit` with a Text field for its edit view. It reads as the text, or the placeholder when there is none, and opens as the standard text field at the same size. Validation shows under the field through the field's own caption, and a failed `onConfirm` shows there too. With `value` the parent holds the text; without it, the field keeps what was last confirmed. Save queueing, record switching (`key` per record), handler record-binding, and save timeouts follow `InlineEdit` — see the `InlineEdit` docs.",
       "props": [
         {
           "name": "id",
@@ -14748,7 +14751,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables the field, its buttons and the lists.",
           "deprecated": null
@@ -16136,7 +16139,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The content as HTML, when the page holds it. A new value replaces the text, also while someone is writing. `null` is empty.",
           "deprecated": null
         },
         {
@@ -16145,7 +16148,7 @@
           "required": false,
           "default": "''",
           "values": null,
-          "description": null,
+          "description": "The starting content as HTML, when the editor holds it itself.",
           "deprecated": null
         },
         {
@@ -16173,7 +16176,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Prevents interaction, disables the toolbar and dims the editor.",
           "deprecated": null
@@ -16268,6 +16271,8 @@
         "FullToolbar",
         "ToolbarButtonHovered",
         "ToolbarButtonPressed",
+        "TwoEditors",
+        "NewValueWhileWriting",
         "Overflow"
       ],
       "tokens": [
@@ -16665,7 +16670,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Dims the field and blocks typing.",
           "deprecated": null
@@ -21778,7 +21783,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every tag and the entry.",
           "deprecated": null
@@ -23920,7 +23925,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "Disables every item in the tree.",
           "deprecated": null
@@ -24100,7 +24105,7 @@
           "name": "disabled",
           "type": "bool",
           "required": false,
-          "default": "false",
+          "default": null,
           "values": null,
           "description": "The field cannot be opened, and its value is not submitted.",
           "deprecated": null

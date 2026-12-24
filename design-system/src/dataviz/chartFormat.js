@@ -236,14 +236,6 @@ export const pointDescription = (point) => {
         return name ? `${name}, ${start} to ${end}` : `${start} to ${end}`;
     }
 
-    // Range series (ColumnRange, AreaRange, Dumbbell)
-    if (point.low !== undefined && point.high !== undefined) {
-        const label = getPointName(point);
-        const low = formatVal(point.low, point);
-        const high = formatVal(point.high, point);
-        return label ? `${label}, ${low} to ${high}` : `${low} to ${high}`;
-    }
-
     // Box plot
     if (point.median !== undefined) {
         const label = getPointName(point);
@@ -253,6 +245,14 @@ export const pointDescription = (point) => {
         const q3 = formatVal(point.q3, point);
         const high = formatVal(point.high, point);
         return `${label ? `${label}, ` : ''}low ${low}, Q1 ${q1}, median ${med}, Q3 ${q3}, high ${high}`;
+    }
+
+    // Range series (ColumnRange, AreaRange, Dumbbell)
+    if (point.low !== undefined && point.high !== undefined) {
+        const label = getPointName(point);
+        const low = formatVal(point.low, point);
+        const high = formatVal(point.high, point);
+        return label ? `${label}, ${low} to ${high}` : `${low} to ${high}`;
     }
 
     // Bullet chart
@@ -285,14 +285,14 @@ export const pointDescription = (point) => {
     }
 
     // Value-only series (Treemap, Sunburst, PackedBubble, Venn, WordCloud)
-    if (point.value !== undefined && point.y === undefined) {
+    if ((point.value ?? point.weight) !== undefined && point.y === undefined) {
         const label = getPointName(point);
-        return label ? `${label}, ${formatVal(point.value, point)}` : formatVal(point.value, point);
+        return label ? `${label}, ${formatVal(point.value ?? point.weight, point)}` : formatVal(point.value ?? point.weight, point);
     }
 
     // Standard Cartesian / Pie / Line / Bar / Column / Sparkline
     const label = getPointName(point);
-    const val = formatVal(point.y ?? point.value, point);
+    const val = formatVal(point.y ?? (point.value ?? point.weight), point);
     const seriesName =
         point.series?.chart?.series?.length > 1 && point.series?.name ? unescapeHtml(point.series.name) : '';
     const parts = [label, val, seriesName].filter(Boolean);

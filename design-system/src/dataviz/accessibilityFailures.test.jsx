@@ -13,6 +13,8 @@ import ColumnRangeChart from './comparison/ColumnRangeChart/ColumnRangeChart';
 import HeatmapChart from './distribution/HeatmapChart/HeatmapChart';
 import RadarChart from './comparison/RadarChart/RadarChart';
 import LollipopChart from './comparison/LollipopChart/LollipopChart';
+import BoxPlotChart from './distribution/BoxPlotChart/BoxPlotChart';
+import WordCloud from './flow-and-relationships/WordCloud/WordCloud';
 import { pointDescription } from './chartFormat';
 
 const h = React.createElement;
@@ -286,6 +288,38 @@ describe('Chart accessibility and keyboard navigation', () => {
             expect(desc).toContain("Ann's & Co");
             expect(desc).not.toContain('&apos;');
             expect(desc).not.toContain('&amp;');
+        });
+
+        it('describes box plot points with quartiles and median instead of a simple range', () => {
+            render(
+                h(BoxPlotChart, {
+                    categories: ['Scores'],
+                    data: [[10, 20, 30, 40, 50]],
+                    sort: false,
+                })
+            );
+            const chart = lastChart();
+            expect(chart).toBeDefined();
+            const point = chart.series[0].points[0];
+            const desc = chart.options?.accessibility?.point?.descriptionFormatter
+                ? chart.options.accessibility.point.descriptionFormatter(point)
+                : point.graphic?.element?.getAttribute('aria-label');
+            expect(desc).toBe('Scores, low 10, Q1 20, median 30, Q3 40, high 50');
+        });
+
+        it('describes word cloud points with word name and weight', () => {
+            render(
+                h(WordCloud, {
+                    data: [{ name: 'Vocabulary', weight: 15 }],
+                })
+            );
+            const chart = lastChart();
+            expect(chart).toBeDefined();
+            const point = chart.series[0].points[0];
+            const desc = chart.options?.accessibility?.point?.descriptionFormatter
+                ? chart.options.accessibility.point.descriptionFormatter(point)
+                : point.graphic?.element?.getAttribute('aria-label');
+            expect(desc).toBe('Vocabulary, 15');
         });
     });
 

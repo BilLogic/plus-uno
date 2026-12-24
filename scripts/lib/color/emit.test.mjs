@@ -46,10 +46,10 @@ test('_semantic.scss selector structure: light, dark, auto dark, and all 8 incre
   assert.equal((sem.match(/color-scheme: dark;/g) ?? []).length, 2);
 });
 
-test('light and dark carry all 562 tokens; increased contrast only the rows it changes', () => {
+test('light and dark carry all 564 tokens; increased contrast only the rows it changes', () => {
   const sem = files['_semantic.scss'];
   const blocks = sem.split(/\n(?=\S)/).map((b) => (b.match(/--[\w-]+:/g) ?? []).length).filter(Boolean);
-  assert.deepEqual(blocks.slice(0, 3), [562, 562, 562]);
+  assert.deepEqual(blocks.slice(0, 3), [564, 564, 564]);
   assert.equal(blocks[3], 336); // light IC overrides
   assert.equal(blocks.at(-3), 307); // dark IC overrides, before the material fallbacks
   assert.doesNotMatch(sem, /var\(--[^)]*,/); // no fallbacks

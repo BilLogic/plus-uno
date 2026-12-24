@@ -34,8 +34,7 @@ const OrganizationChart = ({
             data: data,
             levels: [{
                 level: 0,
-                color: chartTheme.colors[0],
-                dataLabels: { color: CHROME.textInverse }
+                color: chartTheme.colors[0]
             }, {
                 level: 1,
                 color: chartTheme.colors[1]

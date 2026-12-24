@@ -127,6 +127,8 @@ tag, and `default` in table rows and lists.
   contains the status on the tag. A label that leaves the status out is led by it.
 - **Keyboard.** Enter, Space and ArrowDown open the menu, arrows move through the
   rows, and Escape closes it and returns focus to the tag.
+- **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
+  `aria-disabled`, so picking a status by keyboard leaves focus on the tag.
 - **Not a tab stop, unless truncated.** When the label is clipped, the Status tag
   takes focus so a keyboard user can reach the tooltip holding the full text;
   pointer users get the same tooltip on hover. The full text is always in the
