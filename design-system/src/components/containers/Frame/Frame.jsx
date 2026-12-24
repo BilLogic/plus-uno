@@ -11,6 +11,7 @@ import Breadcrumb from '../../navigation/Breadcrumb';
 import IconButton from '../../buttons/IconButton';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 import { PanelHostContext } from '../Panel';
+import { borrowFocus } from '@/lib/focusable';
 import { SidebarControlContext, useSidebarControl } from '@/lib/sidebarControl';
 import { PageWidthContext } from '@/lib/pageWidth';
 import { PanelControlContext } from './PanelControl';
@@ -442,11 +443,15 @@ const Frame = ({
         if (event.type === 'open' && event.count === 1) focusToggleOnClose.current = false;
         const raisedNow = stateRef.current === 'peeking' || stateRef.current === 'overlay';
         if (event.type === 'open' && raisedNow) {
-            focusToggleOnClose.current = Boolean(raisedRef.current?.contains(document.activeElement));
+            // Focus may be on a row of a menu the Sidebar opened, which is drawn outside it.
+            const inItsMenu = document.activeElement?.closest('[role="menu"]') && raisedRef.current?.querySelector('[aria-expanded="true"]');
+            focusToggleOnClose.current = Boolean(raisedRef.current?.contains(document.activeElement) || inItsMenu);
             closeRaised();
         } else if (event.type === 'focus-lost' && focusToggleOnClose.current) {
             focusToggleOnClose.current = false;
             focusToggle();
+            // A menu that opened the Modal hands focus back after this, to whatever it finds first.
+            setTimeout(focusToggle);
         } else if (event.type === 'tooltip-escape' && frameRef.current?.contains(event.keyEvent?.target)) {
             // The user never asked for that Tooltip, so its Escape closes what a
             // plain Escape would have; the order is the overlay module's header
@@ -764,14 +769,30 @@ const Frame = ({
         onClick: toggle,
     }), [sidebarId, toggle]);
 
+    // A pick in a floating Sidebar closes it and puts focus on the page picked. A docked one stays.
+    const goToPage = useRef(false);
+    const picked = useCallback(() => {
+        if (stateRef.current !== 'overlay' && stateRef.current !== 'peeking') return;
+        goToPage.current = true;
+        closeRaised();
+    }, [closeRaised]);
+    useEffect(() => {
+        if (!goToPage.current || raised) return;
+        goToPage.current = false;
+        const page = pageRef.current;
+        // The page may have put focus somewhere of its own.
+        if (page && !page.contains(document.activeElement)) borrowFocus(page).focus({ preventScroll: true });
+    }, [raised]);
+
     const control = useMemo(() => (hasSidebar ? {
+        picked,
         sidebar: docked || raised ? 'open' : 'closed',
         docked,
         floating: raised,
         pageToggle: !docked && !overlay,
         toggleProps,
         closeProps,
-    } : null), [hasSidebar, docked, raised, overlay, toggleProps, closeProps]);
+    } : null), [picked, hasSidebar, docked, raised, overlay, toggleProps, closeProps]);
 
     // The Page's toggle shows whenever the Sidebar is not docked or open over the Page.
     // With `toggleInPage` the page draws it in its own band, so the Frame leaves it out.

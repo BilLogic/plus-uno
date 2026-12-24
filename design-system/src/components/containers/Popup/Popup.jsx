@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@ui-sdk/react/hover-card';
 import { useTriggerDisabled } from '@/lib/disabled';
+import { FOCUSABLE, canFocus } from '@/lib/focusable';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
@@ -48,6 +49,27 @@ export function acceptsExpandedState(element) {
     return isButtonLike(element);
 }
 
+/** The triggers of the Popups this one is inside, outermost first. */
+const OuterTriggers = React.createContext([]);
+
+const tabbablesIn = (scope) => [...scope.querySelectorAll(FOCUSABLE)]
+    .filter((el) => el.tabIndex >= 0 && canFocus(el) && !el.hasAttribute('data-ui-sdk-focus-guard'));
+
+/** What Tab reaches after a Popup inside a Popup: what follows its trigger, else what follows the trigger around that. */
+const afterTriggers = (triggers) => {
+    for (const trigger of [...triggers].reverse()) {
+        const around = trigger.closest('.plus-popup, [role="dialog"]');
+        const scope = around ?? trigger.ownerDocument.body;
+        const next = tabbablesIn(scope).find((el) => !trigger.contains(el)
+            && (around?.matches('.plus-popup') || !el.closest('.plus-popup'))
+            && trigger.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+        if (next) return next;
+        // A Modal holds Tab, so from its end it comes round to its start.
+        if (around && !around.matches('.plus-popup')) return tabbablesIn(around)[0];
+    }
+    return null;
+};
+
 /** Popup: a small panel of secondary content anchored to a control, text or a short list and never a form. */
 const Popup = ({
     trigger,
@@ -85,10 +107,13 @@ const Popup = ({
     const keyboardOpen = useKeyboardOpen(isOpen);
 
     const [triggerNode, setTriggerNode] = useState(null);
+    const outer = React.useContext(OuterTriggers);
+    const triggers = React.useMemo(() => [...outer, triggerNode], [outer, triggerNode]);
 
     const handleOpenChange = (next, details) => {
-        if (open === undefined) setUncontrolledOpen(next);
         onOpenChange?.(next, details);
+        // Asked first: `details.cancel()` keeps the popup as it is.
+        if (open === undefined && !details?.isCanceled && !details?.canceled) setUncontrolledOpen(next);
     };
 
     const isTextTrigger = trigger !== undefined && !React.isValidElement(trigger);
@@ -201,8 +226,21 @@ const Popup = ({
                 aria-label={label}
                 aria-labelledby={labelledBy}
                 {...props}
+                onKeyDownCapture={(event) => {
+                    props.onKeyDownCapture?.(event);
+                    // ui-sdk loses its place when Tab leaves a Popup inside a Popup, so that step is taken here.
+                    // A Popup deeper still has drawn its own content elsewhere, and answers for itself.
+                    const panel = event.currentTarget;
+                    if (!outer.length || event.key !== 'Tab' || event.shiftKey || !panel.contains(event.target)) return;
+                    if (tabbablesIn(panel).at(-1) !== event.target) return;
+                    const next = afterTriggers(triggers);
+                    if (!next) return;
+                    event.preventDefault();
+                    event.stopPropagation();
+                    next.focus();
+                }}
             >
-                {contentBody}
+                <OuterTriggers.Provider value={triggers}>{contentBody}</OuterTriggers.Provider>
             </PopoverContent>
         </Popover>
     );

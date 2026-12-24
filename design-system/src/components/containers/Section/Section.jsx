@@ -14,6 +14,8 @@ import { usePageNarrow } from '@/lib/pageWidth';
 import { escapeIsTaken, useTooltipEscapeClaim } from '@/lib/overlay';
 import Card from '../Card/Card';
 import './Section.scss';
+import { useHandOn } from '@/lib/useHandOn';
+import { FOCUSABLE } from '@/lib/focusable';
 
 /**
  * Section container for PLUS design system: a span of the page grid that
@@ -137,6 +139,9 @@ const SectionHeaderRows = ({ views, format, search, filters = [], filterMenu, co
 
     const searchRef = useRef(null);
     const filtersRef = useRef(null);
+    // Reset filters leaves once no filter is on, so focus goes back to the start of its row.
+    const resetRef = useRef(null);
+    useHandOn(resetRef, () => (filtersRef.current ?? searchRef.current)?.querySelector(FOCUSABLE));
 
     // The triggers wrap to their own end-aligned row once they no longer fit beside Search. CSS cannot see a flex item wrap, so each layout clears the mark, reads where the triggers fall against Search, and sets it again before paint.
     const markWrap = () => {
@@ -194,7 +199,7 @@ const SectionHeaderRows = ({ views, format, search, filters = [], filterMenu, co
                     {(showCount || showReset) && (
                         <div className="plus-section-row__applied">
                             {showCount && <span className="plus-section-row__count" role="status">{count}</span>}
-                            {showReset && <Button text="Reset filters" appearance="subtle" onClick={onClearAll} />}
+                            {showReset && <span ref={resetRef} className="plus-section-row__reset"><Button text="Reset filters" appearance="subtle" onClick={onClearAll} /></span>}
                         </div>
                     )}
                     {formatInRow3 && <div className="plus-section-row__end">{format}</div>}
