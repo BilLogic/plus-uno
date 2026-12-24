@@ -8,7 +8,7 @@
 
 **Source:** `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.jsx`
 
-**Stories:** `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.stories.jsx` — Reading, Recording, Interactive
+**Stories:** `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.stories.jsx` — Reading, Narrow, Recording, RecordingNearStart, RecordingNearEnd, Interactive
 
 **Storybook page:** `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.mdx`
 
@@ -62,8 +62,10 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 ## Parts
 
 1. **Trail.** One step per source, with its icon and name. A finished step shows a check.
-2. **Preview.** The current source's lines with one marked, or a recording's clip with its marked span and times.
+2. **Preview.** The current source's lines with one marked, or a recording's clip with its marked span painted behind the waveform (no blend mode, so it reads in both light and dark themes) and its marked time centered under the stretch. The marked time stays inside the row's edges, hiding the start or end time when they would touch.
 3. **Finding.** One line on what the source showed.
+
+Below 520px wide (measured from the trail's container), the trail and preview stack into one column with `--stack-lg` between them.
 
 ### States
 
@@ -79,7 +81,8 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | --- | --- |
 | Current and done steps | `--ds-background-discovery` and `--ds-icon-discovery`. |
 | Preview | `--ds-surface-sunken` inside `--ds-border`. |
-| Marked line or span | `--ds-background-discovery-subtler`. |
+| Marked line or span | `--ds-background-discovery-subtler`, painted behind the waveform with no blend mode. |
+| Stacked gap | `--stack-lg` between the trail and preview below 520px wide. |
 | Words | Names in `--heading-xs`, lines in `--body-sm`. |
 
 ## Content guidelines
@@ -101,11 +104,11 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 
 ## Behavior
 
-No ui-sdk component of its own. Composes: `Icon`.
+ui-sdk: `core`. Composes: `Icon`.
 
 ## Tokens touched
 
-`--ai-source-trail-column-width` · `--ai-source-trail-line-height` · `--ai-source-trail-node-size` · `--ai-source-trail-time-width` · `--ai-source-trail-wave-height` · `--ai-trail-step` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--border-width-selected` · `--ds-background-discovery` · `--ds-background-discovery-subtler` · `--ds-background-neutral` · `--ds-border` · `--ds-icon-discovery` · `--ds-icon-subtle` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-linear` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-2xl` · `--inline-lg` · `--pad-x-sm` · `--pad-y-lg` · `--pad-y-md` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-sm`
+`--ai-source-trail-column-width` · `--ai-source-trail-line-height` · `--ai-source-trail-node-size` · `--ai-source-trail-time-width` · `--ai-source-trail-wave-height` · `--ai-trail-step` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--border-width-selected` · `--ds-background-discovery` · `--ds-background-discovery-subtler` · `--ds-background-neutral` · `--ds-border` · `--ds-icon-discovery` · `--ds-icon-subtle` · `--ds-motion-appearance-default` · `--ds-motion-appearance-default-duration` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-linear` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-discovery` · `--ds-text-subtle` · `--heading-xs` · `--heading-xs-tracking` · `--inline-2xl` · `--inline-lg` · `--pad-x-sm` · `--pad-y-lg` · `--pad-y-md` · `--radius-control-md` · `--radius-control-sm` · `--radius-full` · `--stack-lg` · `--stack-sm`
 
 From `design-system/src/components/ai/AiSourceTrail/AiSourceTrail.scss`. Override these through the token layer, never with a literal.
 
