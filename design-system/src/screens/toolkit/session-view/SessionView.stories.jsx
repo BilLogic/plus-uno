@@ -16,7 +16,8 @@ import {
     WORKING_RECORDED,
 } from '@/flows/toolkit/fixtures.js';
 import { alpha, tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
+import { pressTwice, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import SessionFlow from '@/flows/toolkit/session/SessionFlow.jsx';
 import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flows/toolkit/session/studentRowsTesting.js';
 
@@ -903,6 +904,26 @@ export const TestCheckinBack = {
         const popup = within(await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' }));
         await expect(popup.getByRole('tab', { name: 'Tips and notes' })).toBeInTheDocument();
         await waitFor(() => expect(popup.getByRole('button', { name: 'Start goal check-in' })).toHaveFocus());
+    },
+};
+
+/** Test: a double press on Back at the second step goes back one step, and the check-in stays open. */
+export const TestCheckinDoubleBack = {
+    name: 'Test: a double press on Back stays in the goal check-in',
+    // The browser runner only: it presses with a real mouse.
+    tags: ['!dev', 'measures-layout'],
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Iris Calloway');
+        await newPress();
+        await press(dialog, 'Next');
+        await newPress();
+        const { left, top, width, height } = within(dialog).getByRole('button', { name: 'Back' }).getBoundingClientRect();
+        // Plain Storybook has no real mouse to press with.
+        if (!(await pressTwice('mouse', 150, left + width / 2, top + height / 2))) return;
+        await newPress();
+        await expect(currentStep(dialog)).toBe(stepsOf(dialog)[0]);
+        await expect(within(dialog).getByRole('button', { name: 'Close check-in' })).toBeInTheDocument();
     },
 };
 
