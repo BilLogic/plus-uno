@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import {
-    Avatar, AvatarGroup, Button, DatePicker, RichTextEditor, Select, Tag, TagGroup, TimePicker, TreeSelect,
+    Avatar, AvatarGroup, Button, DatePicker, DateTimePicker, RichTextEditor, Select, Tag, TagGroup, TimePicker, TreeSelect,
 } from '@/components';
 
 /**
@@ -56,6 +56,7 @@ export const ResetGoesBack = {
             <DatePicker aria-label="Date" today="2026-10-21" defaultValue="2026-10-21" />
             <TimePicker aria-label="Start" defaultValue="14:30" />
             <RichTextEditor label="Notes" defaultValue="start" />
+            <DateTimePicker label="Session" defaultDateValue="2026-12-01" defaultTimeValue="09:00 AM" />
             <Button type="reset" text="Reset" />
         </form>
     ),
@@ -71,8 +72,14 @@ export const ResetGoesBack = {
         };
         await retype(date, '10/30/2026');
         await retype(time, '4:15 pm');
+        const day = canvas.getByRole('combobox', { name: 'Session Date' });
+        const hour = canvas.getByRole('combobox', { name: 'Session Time' });
+        await retype(day, '12/20/2026');
+        await retype(hour, '10:45 am');
         await userEvent.click(notes);
         await userEvent.type(notes, ' more');
+        await expect(day).toHaveValue('12/20/2026');
+        await expect(hour).toHaveValue('10:45 AM');
         await expect(date).toHaveValue('10/30/2026');
         await expect(time).toHaveValue('4:15 PM');
         await expect(notes).toHaveTextContent('more');
@@ -81,6 +88,8 @@ export const ResetGoesBack = {
         await waitFor(() => expect(date).toHaveValue('10/21/2026'));
         await expect(time).toHaveValue('2:30 PM');
         await expect(notes).toHaveTextContent(/^start$/);
+        await expect(day).toHaveValue('12/01/2026');
+        await expect(hour).toHaveValue('9:00 AM');
     },
 };
 
