@@ -12,7 +12,7 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
 
-**Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, ScrollingUpStopsFollowing, LongConversation, LongConversationFullscreen, LongConversationAt375, ShortConversation, LongPromptGrowsTheBox, LongPromptOverAChatThatFits, ArrowFromTheKeyboard, KeyboardFocusIsNeverCovered, CouldNotAnswer, FailedReplyTriedAgain, FailedReplyFailsAgain, EmptyReply, FailedReplyThenAnotherQuestion, FailedReplyStoppedAndMoved, TryAgainPressedTwice, DoubleEnterKeepsTheDraft, DoubleSpaceKeepsTheDraft, ReloadedBeforeTheReply, StoppedIsNoFailure, FailsWhileClosedOrMoving, SkillFollowsTheMode, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
+**Stories:** `design-system/src/components/ai/AiChat/AiChat.stories.jsx` — Overview, Popup, PanelMode, Fullscreen, Interactive, SwitchingModes, ConversationFollowsTheMode, SentWithASkill, ScrollingUpStopsFollowing, LongConversation, LongConversationFullscreen, LongConversationAt375, ShortConversation, LongPromptGrowsTheBox, LongPromptOverAChatThatFits, ArrowFromTheKeyboard, ArrowDoubleEnterKeepsTheDraft, ArrowDoubleEnterKeepsTheDraftInPopup, KeyboardFocusIsNeverCovered, CouldNotAnswer, FailedReplyTriedAgain, FailedReplyFailsAgain, EmptyReply, FailedReplyThenAnotherQuestion, FailedReplyStoppedAndMoved, TryAgainPressedTwice, DoubleEnterKeepsTheDraft, DoubleSpaceKeepsTheDraft, ReloadedBeforeTheReply, StoppedIsNoFailure, FailsWhileClosedOrMoving, SkillFollowsTheMode, RemembersThePanel, RemembersFullscreenClosed, PopupIsFullScreenUnder768, PopupStaysAPopupAt768, HeaderControls, ModalLeavesThePopupOpen, FloatingChatKeyboard, TrustMarks, RepliesWithSources, DocsAgent, DocsAgentFallback
 
 **Storybook page:** `design-system/src/components/ai/AiChat/AiChat.mdx`
 
@@ -103,7 +103,7 @@ Don't: An answer from records with nothing to check it against.
 
 - The button is named by `title`, AI chat by default, and so is the Panel's complementary landmark unless `panelLabel` names it.
 - The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
-- "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input. With reduced motion it jumps there at once.
+- "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the message box wrapper, where a second Enter or Space does nothing; the next Tab reaches the prompt input. With reduced motion it jumps there at once.
 - A link or button in the conversation that you reach with Tab stops above the message box and the arrow.
 - An answer is announced once, when it is finished, in plain words. A failed reply is announced each time it fails.
 - Pressing Try again takes the button away, so focus on it moves to the question it asks again, where a second Enter does nothing. A screen reader hears "Asking again" and the question, which is a group, not a button. The next Tab reaches Try again or the reply, then the prompt input.
@@ -216,7 +216,7 @@ Events: `onModeChange`, `onFeedback`.
 
 ## Tokens touched
 
-`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--control-md` · `--ds-icon` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-overlay-hovered` · `--ds-surface-overlay-pressed` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--icon-md` · `--inline-md` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--panel-pad` · `--popup-radius` · `--radius-md` · `--stack-2xl` · `--stack-lg` · `--stack-md` · `--stack-sm` · `--stack-xl`
+`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--control-md` · `--ds-icon` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-overlay-hovered` · `--ds-surface-overlay-pressed` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--icon-md` · `--inline-md` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--panel-pad` · `--popup-radius` · `--radius-control-lg` · `--radius-md` · `--stack-2xl` · `--stack-lg` · `--stack-md` · `--stack-sm` · `--stack-xl`
 
 From `design-system/src/components/ai/AiChat/AiChat.scss`. Override these through the token layer, never with a literal.
 

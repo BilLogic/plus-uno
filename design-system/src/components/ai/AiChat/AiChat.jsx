@@ -116,25 +116,26 @@ const PageNotice = () => {
     );
 };
 
-/** Moves focus from a control of the chat to its prompt input. */
-const focusPrompt = (from) => from.closest('.plus-ai-chat')?.querySelector('textarea')?.focus({ preventScroll: true });
+/** Moves focus from the arrow to the message box wrapper: a second Enter or Space does nothing there, and the next Tab reaches the text box. */
+const focusComposer = (from) => from.closest('.plus-ai-chat')?.querySelector('.plus-ai-chat__compose')?.focus({ preventScroll: true });
 
-/** Holding Enter on the arrow moves focus to the prompt input, where its repeats would send the draft. */
+/** Holding Enter in the prompt input does not repeat-submit the draft. */
 const ignoreHeldEnter = (event) => { if (event.key === 'Enter' && event.repeat && !event.shiftKey) event.preventDefault(); };
 
 /**
  * The way back to the newest message, over the conversation while the person is
  * scrolled up from it. ui-sdk shows it, scrolls and makes it inert again. When
- * it goes while it has focus, pressed or scrolled past, focus goes to the prompt
- * input, which is next to it. A mouse or a finger leaves focus where it is, so
- * no on-screen keyboard opens.
+ * it goes while it has focus, pressed or scrolled past, focus goes to the
+ * message box wrapper next to it: a second Enter or Space does nothing there,
+ * and the next Tab reaches the prompt input. A mouse or a finger leaves focus
+ * where it is, so no on-screen keyboard opens.
  */
 const ToNewest = () => (
     <ScrollAreaScrollToEnd
         render={<IconButton icon="arrow-down" label="Go to newest message" shape="circle" className="plus-ai-chat__to-end" />}
         onMouseDown={pressKeepsFocus}
-        onClick={({ currentTarget }) => { if (document.activeElement === currentTarget) focusPrompt(currentTarget); }}
-        onBlur={({ currentTarget }) => { if (currentTarget.inert) focusPrompt(currentTarget); }}
+        onClick={({ currentTarget }) => { if (document.activeElement === currentTarget) focusComposer(currentTarget); }}
+        onBlur={({ currentTarget }) => { if (currentTarget.inert) focusComposer(currentTarget); }}
     />
 );
 
@@ -313,7 +314,7 @@ const ChatSurface = ({ presentation }) => {
                 </ScrollArea>
             </PanelBody>
             <PanelFooter className="plus-ai-chat__footer">
-                <div className="plus-ai-chat__compose">
+                <div className="plus-ai-chat__compose" tabIndex={-1} role="group" aria-label="Message box">
                     <PromptInput
                         label={`Message to ${title}`}
                         placeholder={placeholder}

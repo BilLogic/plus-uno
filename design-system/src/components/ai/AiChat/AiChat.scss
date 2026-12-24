@@ -233,6 +233,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--stack-md);
+    border-radius: var(--radius-control-lg);
+
+    // Focus lands here from Go to newest message, so a second Enter or Space cannot send the draft.
+    &:focus-visible { @include plus-ring; }
 }
 
 .plus-ai-chat__disclaimer {

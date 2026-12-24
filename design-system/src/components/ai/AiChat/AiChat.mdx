@@ -282,7 +282,7 @@ Full screen gives long answers room. A docked Panel squeezes them.
 
 - The button is named by `title`, AI chat by default, and so is the Panel's complementary landmark unless `panelLabel` names it.
 - The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
-- "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input. With reduced motion it jumps there at once.
+- "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the message box wrapper, where a second Enter or Space does nothing; the next Tab reaches the prompt input. With reduced motion it jumps there at once.
 - A link or button in the conversation that you reach with Tab stops above the message box and the arrow.
 - An answer is announced once, when it is finished, in plain words. A failed reply is announced each time it fails.
 - Pressing Try again takes the button away, so focus on it moves to the question it asks again, where a second Enter does nothing. A screen reader hears "Asking again" and the question, which is a group, not a button. The next Tab reaches Try again or the reply, then the prompt input.
