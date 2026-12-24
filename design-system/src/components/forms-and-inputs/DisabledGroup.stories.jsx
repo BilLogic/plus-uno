@@ -8,6 +8,7 @@ import {
     SortableList, StatusTag, Tag, TagGroup, TagInput, TextField, TimePicker, Tree, TreeSelect,
 } from '@/components';
 import { inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 
 /**
  * A disabled group is disabled for everyone: by mouse, touch and keyboard, and for an agent. Each
@@ -214,7 +215,10 @@ const openThenDisable = (by) => async ({ canvasElement }) => {
             else {
                 control.focus();
                 await frame();
-                if (!isOpen()) await pressKey(control.getAttribute('role') === 'combobox' ? 'ArrowDown' : key);
+                if (!isOpen()) {
+                    if (control.getAttribute('role') !== 'combobox') await newPress();
+                    await pressKey(control.getAttribute('role') === 'combobox' ? 'ArrowDown' : key);
+                }
             }
             await waitFor(() => expect(isOpen(), `${at}: opens`).toBe(true));
             const heldFocus = document.activeElement !== document.body;
@@ -307,15 +311,19 @@ export const SavingKeepsFocus = {
         if (!inTestRunner()) return;
         for (const name of ['Attendance', 'Due date']) {
             const tag = within(canvasElement).getByRole('button', { name: new RegExp(name) });
+            await newPress();
             tag.focus();
+            await waitFor(() => expect(tag).toHaveFocus());
             await pressKey('Enter');
             await within(document.body).findByRole('menuitem');
             await waitFor(() => expect(document.activeElement).not.toBe(tag));
+            await newPress();
             await pressKey('Enter');
             await waitFor(() => expect(tag).toHaveAttribute('aria-busy', 'true'));
             await waitFor(() => expect(isOpen()).toBe(false));
             await expect(tag, `${name}: focus stays while it saves`).toHaveFocus();
             await expect(tag).toHaveAttribute('aria-disabled', 'true');
+            await newPress();
             await pressKey('Enter');
             await frame();
             await expect(isOpen(), `${name}: a second press does nothing`).toBe(false);

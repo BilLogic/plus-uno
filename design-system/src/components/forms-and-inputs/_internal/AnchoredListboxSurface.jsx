@@ -171,7 +171,7 @@ export default function AnchoredListboxSurface({
     const { ref: layerRef, ...contentProps } = layer.contentProps;
     return (
         <AnchoredPopover
-            {...{ open: layer.open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style }}
+            {...{ open: layer.open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style, disabled }}
             {...props}
         >
             {agentName && <PopoverTitle hidden aria-label={agentName} />}
@@ -181,7 +181,7 @@ export default function AnchoredListboxSurface({
 }
 
 function AnchoredPopover({
-    open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style, children, ...props
+    open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style, disabled, children, ...props
 }) {
     // One stable ref: a new one each render would hand the layer a null and the node again.
     const setRef = useCallback((node) => {
@@ -255,7 +255,7 @@ function AnchoredPopover({
                 ref={setRef}
                 initialFocus={controlRef && initialFocus && !elsewhere ? startFocus : 'none'}
                 // A press outside returns focus itself, once it is known not to be selecting text.
-                finalFocus={controlRef && !pressedOutside.current ? () => controlRef.current : 'none'}
+                finalFocus={!disabled && controlRef && !pressedOutside.current ? () => controlRef.current : 'none'}
                 // ui-sdk allows only dialog-like roles here, named by a trigger this popup does not have.
                 // A list is not a dialog, so without a caller's role the surface has none.
                 render={props.role ? undefined : ({ role: _role, 'aria-labelledby': _by, ...rest }) => <div {...rest} />}
