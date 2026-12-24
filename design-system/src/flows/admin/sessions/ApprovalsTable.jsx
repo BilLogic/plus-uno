@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
@@ -36,6 +36,8 @@ import {
 
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
 import { formatTime } from '../../shared/sessionTimes.js';
+import GonePanel from '../../shared/GonePanel.jsx';
+import { useGoneWhileOpen } from '../../shared/useGoneWhileOpen.js';
 import { usePendingDecisions } from '../../shared/usePendingDecisions.js';
 import { usePageNarrow } from '@/lib/pageWidth';
 
@@ -174,6 +176,25 @@ export const decisionFlag = (request, outcome, leadMade) => {
     const body = request.noLead ? (leadMade ? `${request.fillIn} leads ${session}.` : `${session} still needs a lead.`) : line;
     return { title: `${DECISION_WORDS[outcome]} ${request.name}`, body };
 };
+
+/**
+ * What to say when requests leave the queue from outside, before this
+ * supervisor decides them. The queue can't tell which of the two happened, so
+ * it names both.
+ */
+export const goneWords = (requests) => {
+    const [first] = requests;
+    const isOne = requests.length === 1;
+    const what = first.type === 'weekly' ? 'weekly change' : 'call-off';
+    return {
+        header: `This ${what} no longer needs a decision`,
+        title: isOne ? `${first.name}’s ${what} no longer needs a decision` : `${requests.length} call-offs no longer need a decision`,
+        why: isOne ? 'Another supervisor decided it, or the tutor withdrew it.' : 'Another supervisor decided them, or the tutors withdrew them.',
+        result: isOne ? 'It stays as it is.' : 'They stay as they are.',
+    };
+};
+
+const BACK_TO_LIST = 'Back to call-offs';
 
 // The same order the table sorts in: numbers by value, text by locale, ties in arrival order.
 const compare = (a, b) => (typeof a === 'number' && typeof b === 'number'
@@ -402,33 +423,56 @@ const unexcusedTitle = (count) => `Mark ${count} call-off${count === 1 ? '' : 's
  * The bulk Unexcused confirm: the call-offs it marks, then Not now and the
  * decision. Unexcused has a cost and is not a delete, so it takes Warning.
  * Drawn in place over a positioned host, as the queue draws it.
+ *
+ * A call-off that leaves the queue while the question is open (`gone`) leaves
+ * the list, the count and the decision too, and a message says so. When none
+ * is left there is nothing to decide, and the one button leads back.
  */
-export const UnexcusedModal = ({ requests, onConfirm, onCancel }) => (
-    <Modal
-        type="confirm"
-        open
-        inline
-        width="6-col"
-        title={unexcusedTitle(requests.length)}
-        onOpenChange={(open, details) => !open && onCancel?.(details.event)}
-        primaryButton={{
-            text: `Unexcused, ${requests.length}`,
-            appearance: 'warning',
-            onClick: onConfirm,
-            'data-agent-confirm': 'Marks each call-off listed Unexcused\nTells the tutors',
-        }}
-        secondaryButton={{ text: 'Not now', onClick: onCancel }}
-    >
-        <UnexcusedList requests={requests} />
-    </Modal>
-);
+export const UnexcusedModal = ({ requests, gone = [], onConfirm, onCancel }) => {
+    const isOver = requests.length === 0;
+    const bodyRef = useRef(null);
+    // The decision may have had focus when it went: the way back takes it.
+    useEffect(() => {
+        const dialog = bodyRef.current?.closest('[role="alertdialog"]');
+        if (isOver && !dialog?.contains(document.activeElement)) dialog?.querySelector('.plus-dialog-button-secondary')?.focus();
+    }, [isOver]);
+    const words = gone.length > 0 ? goneWords(gone) : null;
+    return (
+        <Modal
+            type="confirm"
+            open
+            inline
+            width="6-col"
+            title={unexcusedTitle(isOver ? gone.length : requests.length)}
+            onOpenChange={(open, details) => !open && onCancel?.(details.event)}
+            primaryButton={isOver ? undefined : {
+                text: `Unexcused, ${requests.length}`,
+                appearance: 'warning',
+                onClick: onConfirm,
+                'data-agent-confirm': 'Marks each call-off listed Unexcused\nTells the tutors',
+            }}
+            secondaryButton={{ text: isOver ? BACK_TO_LIST : 'Not now', onClick: onCancel }}
+        >
+            <div ref={bodyRef} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--modal-stack-md)' }}>
+                {words && (
+                    <SectionMessage appearance="warning" title={words.title} headingLevel={3} dismissible={false}>
+                        {`${words.why} ${words.result}`}
+                    </SectionMessage>
+                )}
+                {!isOver && <UnexcusedList requests={requests} />}
+            </div>
+        </Modal>
+    );
+};
 
 UnexcusedModal.propTypes = {
     /** The call-offs it marks Unexcused. */
     requests: PropTypes.arrayOf(PropTypes.object).isRequired,
+    /** The call-offs it asked about that no longer need a decision: someone else decided them, or the tutor withdrew. */
+    gone: PropTypes.arrayOf(PropTypes.object),
     /** Unexcused, N. */
     onConfirm: PropTypes.func,
-    /** Not now and the corner Close. */
+    /** Not now, the way back and the corner Close. */
     onCancel: PropTypes.func,
 };
 
@@ -451,6 +495,13 @@ UnexcusedModal.propTypes = {
  * whole selection. Only rows in view count: whenever search, a filter, the
  * Scope or the page changes the rows shown, the selection is cut to them, and
  * search, a filter or the Scope sends the table back to page 1.
+ *
+ * A request that leaves `callOffs` from outside, because another supervisor
+ * decided it or the tutor withdrew it, is never decided here. If it was open,
+ * the Panel says so and leads back to the queue, and stays until the
+ * supervisor closes it; if the Unexcused question was open, the question drops
+ * it and says so, and only the rest are recorded. A decision still counting
+ * down on its Flag is dropped with the Flag, and another Flag says why.
  *
  * While the Modal is open everything behind it is out of reach, the Flags and
  * the Panel included, and a decision whose Flag's time ends under it is held:
@@ -500,6 +551,8 @@ const ApprovalsTable = ({
     const focusNext = useRef(null);
     // The bulk button the Modal was opened from.
     const openerRef = useRef(null);
+    // Where the first call-off it asks about sat in the queue.
+    const askedAtRef = useRef(0);
 
     const isQueue = view === 'to-decide';
     const waiting = callOffs.filter((c) => !decided[c.id]);
@@ -581,6 +634,32 @@ const ApprovalsTable = ({
         hold();
     });
 
+    // Read from the queue as it is now, so a call-off someone else decided meanwhile is no longer among them.
+    const asked = (confirming ?? []).map((r) => callOffs.find((c) => c.id === r.id) ?? r);
+    const askedOpen = asked.filter((r) => callOffs.includes(r));
+    const askedGone = asked.filter((r) => !callOffs.includes(r));
+    // What the question has already said is gone, so the Panel under it doesn't say it again.
+    const toldRef = useRef(new Set());
+    askedGone.forEach((r) => toldRef.current.add(r.id));
+
+    // The open request, once it leaves the queue from outside: the Panel says why until it is closed.
+    const gone = useGoneWhileOpen({
+        open: selected,
+        index: selectedIndex,
+        isGone: (r) => isQueue && r.id === selectedId && !decided[r.id] && !callOffs.some((c) => c.id === r.id),
+        words: (r) => {
+            const { title, why } = goneWords([r]);
+            return toldRef.current.has(r.id) ? '' : `${title}. ${why}`;
+        },
+    });
+
+    // The Decide button of the request now at a place in the queue, or the title when none is drawn there.
+    const placeAt = (index) => decideButton(shown[Math.min(index, shown.length - 1)]?.id) ?? sectionTitle();
+    const closePanel = () => {
+        if (gone) triggerRef.current = placeAt(gone.index);
+        setSelectedId(null);
+    };
+
     const covered = Boolean(confirming);
     // Read by handlers that run before the next render: a Flag's timer, the Panel's dismissal.
     const coveredRef = useRef(covered);
@@ -596,6 +675,16 @@ const ApprovalsTable = ({
         onQueueChange?.(callOffs.filter((c) => !next[c.id]));
     };
 
+    // The queue also changes from outside. What the page counts follows.
+    const callOffIds = callOffs.map((c) => c.id).join(' ');
+    const reportedIds = useRef(callOffIds);
+    useEffect(() => {
+        if (reportedIds.current === callOffIds) return;
+        reportedIds.current = callOffIds;
+        onQueueChange?.(callOffs.filter((c) => !decidedRef.current[c.id]));
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only a request that came or went is news
+    }, [callOffIds]);
+
     /**
      * Takes requests out of the queue. With `advance`, the Panel moves on to the
      * request after the one decided; otherwise it closes and focus lands on the
@@ -610,6 +699,8 @@ const ApprovalsTable = ({
         const neighbor = rest[at] ?? rest[at - 1] ?? null;
         changeDecided((next) => requests.forEach((r) => { next[r.id] = outcome; }));
         setSelectedIds((prev) => prev.filter((id) => !ids.has(id)));
+        // A Panel saying its request is gone stays until it is closed, with its way back as it was.
+        if (gone) return;
         if (advance && shown[at + 1]) {
             const next = shown[at + 1];
             setSelectedId(next.id);
@@ -635,6 +726,25 @@ const ApprovalsTable = ({
         isHeld: covered,
     });
 
+    // A decision still waiting on its Flag never overrules someone who got there first: once its request
+    // has left `callOffs`, it is neither sent nor undone, and a Flag says why. A sent one is left as it is.
+    // Before paint, so no timer or way out of the page can send it first.
+    useLayoutEffect(() => {
+        const ids = new Set(callOffs.map((c) => c.id));
+        const dropped = pending.drop(({ request }) => !ids.has(request.id)).map(({ request }) => request);
+        if (dropped.length === 0) return;
+        const next = { ...decidedRef.current };
+        dropped.forEach((r) => { delete next[r.id]; });
+        decidedRef.current = next;
+        setDecided(next);
+        // Call-offs share one Flag. There are words for one weekly change at a time, so each has its own.
+        const callOffsGone = dropped.filter((r) => r.type !== 'weekly');
+        [callOffsGone, ...dropped.filter((r) => r.type === 'weekly').map((r) => [r])]
+            .filter((group) => group.length > 0)
+            .forEach((group) => pending.note(goneWords(group)));
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- only a request that came or went is news
+    }, [callOffIds]);
+
     /** Decides requests with a Flag and Undo for each; `advance` as in `leaveQueue`. */
     const decide = (requests, outcome, options) => {
         requests.forEach((request) => pending.add({ request, outcome }));
@@ -653,16 +763,18 @@ const ApprovalsTable = ({
 
     const askUnexcused = (event) => {
         openerRef.current = event?.currentTarget ?? bulkUnexcusedButton();
+        askedAtRef.current = shown.findIndex((r) => r.id === selectedCallOffs[0].id);
         setConfirming(selectedCallOffs);
     };
 
     const cancelUnexcused = () => {
         setConfirming(null);
-        focusNext.current = () => (openerRef.current?.isConnected ? openerRef.current : bulkUnexcusedButton());
+        // With nothing left selected the bulk bar is gone: focus lands where the first of them was.
+        focusNext.current = () => (openerRef.current?.isConnected ? openerRef.current : bulkUnexcusedButton() ?? placeAt(askedAtRef.current));
     };
 
     const confirmUnexcused = () => {
-        const requests = confirming;
+        const requests = askedOpen;
         setConfirming(null);
         leaveQueue(requests, 'unexcused');
         setSelectedIds([]);
@@ -706,7 +818,10 @@ const ApprovalsTable = ({
         onSeeAutomated?.();
     };
 
-    const flags = pending.waiting.map(({ id, isSent, decision: { request, outcome } }) => {
+    const flags = pending.waiting.map(({ id, isSent, decision, news }) => {
+        // Normal, not warning: a warning Flag folds its line away behind Expand, and the line is the news.
+        if (news) return { id, icon: <Icon name="calendar-xmark" />, title: news.title, children: news.why, onDismiss: pending.commit };
+        const { request, outcome } = decision;
         const leadMade = Boolean(leadsMade[request.id]);
         const text = decisionFlag(request, outcome, leadMade);
         const what = request.type === 'weekly' ? 'weekly change' : 'call-off';
@@ -1065,7 +1180,7 @@ const ApprovalsTable = ({
             containerPosition="absolute"
             data-testid={DECISION_FLAGS}
             // On a narrow page the Panel leaves no room beside it: the Flags sit over its top.
-            style={selected && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
+            style={(selected || gone) && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
             flags={flags}
         />
     );
@@ -1074,7 +1189,7 @@ const ApprovalsTable = ({
 
     const modal = confirming && (
         // Drawn in place over the page. Escape closes it as Not now does, and is spent there: the Panel under it stays open.
-        <UnexcusedModal requests={confirming} onConfirm={confirmUnexcused} onCancel={cancelUnexcused} />
+        <UnexcusedModal requests={askedOpen} gone={askedGone} onConfirm={confirmUnexcused} onCancel={cancelUnexcused} />
     );
 
     // The Flags and the Panel float in one layer that adds no box of its own.
@@ -1098,9 +1213,9 @@ const ApprovalsTable = ({
             {overlayHost && modal && createPortal(modal, overlayHost)}
             {layer && (
                 <PanelOverlay
-                    open={Boolean(selected)}
+                    open={Boolean(selected || gone)}
                     // Under the Modal nothing closes the Panel: a press or an Escape there is the Modal's.
-                    onOpenChange={(isOpen) => { if (!isOpen && !coveredRef.current) setSelectedId(null); }}
+                    onOpenChange={(isOpen) => { if (!isOpen && !coveredRef.current) closePanel(); }}
                     placement="end"
                     label="Decide a call-off"
                     container={layer}
@@ -1117,6 +1232,16 @@ const ApprovalsTable = ({
                             onNo={handleNo}
                             onYes={handleYes}
                             onOpenTutor={onOpenTutor}
+                        />
+                    )}
+                    {gone && (
+                        <GonePanel
+                            title={describeRequest(gone.record).title}
+                            icon="calendar-xmark"
+                            header={goneWords([gone.record]).header}
+                            description={goneWords([gone.record]).why}
+                            backText={BACK_TO_LIST}
+                            onClose={closePanel}
                         />
                     )}
                 </PanelOverlay>
@@ -1191,7 +1316,7 @@ ApprovalsTable.propTypes = {
     onSeeAutomated: PropTypes.func,
     /** Called with `to-decide`, `decided` or `automated` when the View select changes. */
     onViewChange: PropTypes.func,
-    /** Called with the requests still waiting for a decision whenever one leaves the queue or comes back. */
+    /** Called with the requests still waiting for a decision whenever one leaves the queue or comes back, `callOffs` changing included. */
     onQueueChange: PropTypes.func,
 };
 

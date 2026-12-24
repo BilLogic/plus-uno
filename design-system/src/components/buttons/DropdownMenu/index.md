@@ -2,7 +2,7 @@
 
 # DropdownMenu
 
-DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.
+DropdownMenu: a trigger that opens a list of menu items in a floating popup. It is built on ui-sdk's Menu, which handles focus, arrow keys, typing to jump to a row, and dismissal (outside press, Escape). A trigger that is disabled or saving, or in a disabled group, does not open it, and closes it when it is open. The rows are `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem` and `Section`, which this folder's `index.js` re-exports as `DropdownMenuSection`.
 
 Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions, context menu, menu button, dropdown button.
 
@@ -102,6 +102,8 @@ The Tooltip is on only while the label is clipped, and the item keeps its row he
 
 - **The trigger announces the menu.** Its trigger carries `aria-haspopup="menu"` and an `aria-expanded` that tracks the open state.
 - **Arrow keys move between rows**, Enter and Space pick the row at the cursor, and Escape closes the menu and returns focus to the trigger.
+- **A trigger that is disabled or saving closes its menu.** The menu takes no pick, focus stays beside the trigger, and the menu stays closed when the trigger is enabled again. A disabled `Fieldset` around the trigger does the same.
+- **The press that opens the menu only opens it.** Enter or Space held down, or the second half of a double press, never picks the first row.
 - **Disabled rows.** Arrow keys still reach a disabled row, so a screen reader reads it and its reason. Enter does nothing on it, and it carries no tooltip; put the reason in `description`. A `MenuGroup` outside a menu skips its disabled rows. Menu rows are not tab stops. Disable a row only for something the person can fix on the same screen: leave an action enabled and explain on press when it is merely not ready, and leave out a row the role can never use. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 ## Related
@@ -198,7 +200,7 @@ Events: `onOpenChange`, `onRetry`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-max-width` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--pad-x-md` · `--pad-y-md` · `--popup-radius` · `--stack-md`
+`--available-height` · `--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-max-width` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--pad-x-md` · `--pad-y-md` · `--plus-dropdown-menu-room` · `--popup-radius` · `--stack-md`
 
 From `design-system/src/components/buttons/DropdownMenu/DropdownMenu.scss`. Override these through the token layer, never with a literal.
 

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Button as SdkButton } from '@ui-sdk/react/button';
@@ -31,7 +31,7 @@ export const Button = ({
     // Behavior
     onClick,
     isSelected,
-    isLoading = false,
+    isLoading: isLoadingProp = false,
     type = 'button',
     as: Component,
 
@@ -50,6 +50,8 @@ export const Button = ({
     ...props
 }) => {
     const element = useRef(null);
+    const [isWaiting, setWaiting] = useState(false);
+    const isLoading = isLoadingProp || isWaiting;
     const unavailable = Boolean(disabled || isLoading);
     const iconOnly = !text && !children;
     // The AI appearance always carries the sparkle and takes no other leading icon, so it reads as AI before its label does.
@@ -78,6 +80,18 @@ export const Button = ({
     // Moving between a boolean and unset rebuilds the element, so a caller passes one or the other throughout.
     const isToggle = typeof isSelected === 'boolean' && role !== 'link' && type === 'button';
     const handleClick = reportFailure(onClick);
+    // ui-sdk's Button waits for a promise and its Toggle does not, so a selected-style button waits here.
+    // Its Toggle also hands on a key press while it is disabled and holds focus.
+    const toggleClick = (event, ...rest) => {
+        if (unavailable) {
+            event.preventDefault();
+            return;
+        }
+        const result = onClick?.(event, ...rest);
+        if (typeof result?.then !== 'function') return;
+        setWaiting(true);
+        result.then(undefined, reportError).then(() => setWaiting(false));
+    };
     const Part = isToggle ? SdkToggle : SdkButton;
     const partProps = isToggle
         ? {
@@ -98,7 +112,7 @@ export const Button = ({
             {...partProps}
             disabled={unavailable}
             focusableWhenDisabled={isLoading ? true : props.focusableWhenDisabled}
-            onClick={isToggle ? onClick : handleClick}
+            onClick={isToggle ? toggleClick : handleClick}
             render={renderElement}
             role={role}
             // A disabled button carries no tooltip, native or otherwise: the reason is visible text beside it.

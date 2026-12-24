@@ -4,6 +4,7 @@ import { Listbox, ListboxItem, createListboxController } from '@ui-sdk/react/lis
 import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import useFieldId from '../useFieldId';
 import OptionRow from '@/lib/menu/OptionRow';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
@@ -102,7 +103,6 @@ const CascaderColumn = ({
     labelledBy,
     value,
     spacing,
-    disabled,
     focusRequest,
     onPress,
     onPreview,
@@ -147,7 +147,6 @@ const CascaderColumn = ({
             activation="manual"
             deselectable
             loop={false}
-            disabled={disabled}
             controller={controller}
             onKeyDown={handleKeyDown}
             onValueChange={(nextValue, details) => {
@@ -168,7 +167,7 @@ const CascaderColumn = ({
                         label={getOptionText(option)}
                         disabled={optionDisabled}
                         onMouseEnter={() => {
-                            if (!disabled && !optionDisabled) onPreview(option);
+                            if (!optionDisabled) onPreview(option);
                         }}
                         render={(sdkProps, state) => (
                             <OptionRow
@@ -196,7 +195,6 @@ CascaderColumn.propTypes = {
     labelledBy: PropTypes.string,
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     spacing: PropTypes.oneOf(CASCADER_SPACINGS).isRequired,
-    disabled: PropTypes.bool.isRequired,
     focusRequest: PropTypes.shape({ current: PropTypes.object }).isRequired,
     onPress: PropTypes.func.isRequired,
     onPreview: PropTypes.func.isRequired,
@@ -215,7 +213,7 @@ const Cascader = ({
     onValueChange,
     placeholder = 'Please select',
     spacing = 'default',
-    disabled = false,
+    disabled: disabledProp = false,
     labelMarker,
     required = false,
     invalid = false,
@@ -224,7 +222,7 @@ const Cascader = ({
     style,
     ...props
 }) => {
-
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const [isOpen, setIsOpen] = useState(false);
     const [path, setPath] = useState(value || []);
     const [trail, setTrail] = useState(value || []);
@@ -292,11 +290,6 @@ const Cascader = ({
         setPath(settledRef.current);
         setIsOpen(false);
     }, []);
-
-    // Disabled while open closes the menu the same way.
-    useEffect(() => {
-        if (disabled && isOpenRef.current) dismiss();
-    }, [disabled, dismiss]);
 
     const handleInputClick = () => {
         if (disabled) return;
@@ -403,7 +396,7 @@ const Cascader = ({
      * pointing at it names the combobox.
      */
     return (
-        <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
+        <FieldFrame ref={groupRef} disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
             {label && (
                 <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}
@@ -459,6 +452,7 @@ const Cascader = ({
                     anchorRef={wrapperRef}
                     onClose={dismiss}
                     controlRef={inputRef}
+                    disabled={disabled}
                     initialFocus={FIRST_ROW}
                     className="plus-cascader-menu"
                     id={menuId}
@@ -476,7 +470,6 @@ const Cascader = ({
                                 labelledBy={index === 0 ? labelledBy : undefined}
                                 value={samePrefix(trail, path, index) ? (path[index] ?? null) : null}
                                 spacing={spacing}
-                                disabled={disabled}
                                 focusRequest={focusRequest}
                                 onPress={(option, details) => pressOption(index, option, details)}
                                 onPreview={(option) => handlePreview(index, option)}

@@ -53,6 +53,7 @@
     &__selection {
         box-sizing: border-box;
         border: var(--border-width-selected) solid var(--ds-icon-inverse);
+        border-radius: 0;
 
         &[data-shape='circle'] {
             border-radius: var(--radius-full);
@@ -141,6 +142,7 @@
         &[data-disabled] {
             cursor: not-allowed;
             border-color: var(--ds-border-disabled);
+            background-color: var(--ds-background-disabled);
         }
     }
 

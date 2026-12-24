@@ -8,6 +8,7 @@ import SessionsPage from './SessionsPage.jsx';
 import { DECISION_FLAGS, coverageOf } from './ApprovalsTable.jsx';
 import { CALL_OFFS } from './fixtures.js';
 import { ALL_TUTORS } from '../tutors/fixtures.js';
+import { listen } from '@/lib/heard.js';
 
 afterEach(() => {
     cleanup();
@@ -532,6 +533,103 @@ describe('Flows › Admin › Sessions page', () => {
         });
     });
 
+    describe('a request that leaves the queue while its decision still waits', () => {
+        const without = (list, ...ids) => list.filter((c) => !ids.includes(c.id));
+        const NEWS = /no longer needs? a decision$/;
+        const news = () => within(flags()).queryAllByText(NEWS).map((title) => title.textContent);
+        const excuseNina = async (user) => {
+            const p = await openRequest(user, 'Nina Becker');
+            await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+        };
+
+        it('is not sent when its Flag’s time ends: the Flag and its actions go, and one Flag says why', async () => {
+            vi.useFakeTimers({ shouldAdvanceTime: true });
+            try {
+                const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+                const onDecide = vi.fn();
+                const onUndo = vi.fn();
+                const page = (callOffs) => <SessionsPage callOffs={callOffs} onDecide={onDecide} onUndo={onUndo} />;
+                const { rerender } = render(page(CALL_OFFS));
+                const p = await openRequest(user, 'Amelia Blue');
+                await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+                await user.unhover(flags());
+                screen.getByRole('heading', { level: 1 }).focus();
+                rerender(page(without(CALL_OFFS, 'amelia-blue')));
+                await waitFor(() => expect(within(flags()).queryByText('Excused Amelia Blue')).toBeNull());
+                expect(within(flags()).queryByRole('button', { name: /Undo|Make .* lead/ })).toBeNull();
+                expect(news()).toEqual(['Amelia Blue’s call-off no longer needs a decision']);
+                expect(within(flags()).getByText('Another supervisor decided it, or the tutor withdrew it.')).toBeInTheDocument();
+                rerender(page(without(CALL_OFFS, 'amelia-blue')));
+                expect(news()).toHaveLength(1);
+                await act(async () => { vi.advanceTimersByTime(FLAG_AUTO_CLOSE_MS + 100); });
+                expect(onDecide).not.toHaveBeenCalled();
+                expect(onUndo).not.toHaveBeenCalled();
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it.each([
+            ['the page goes away', (unmount) => unmount()],
+            ['the tab closes or reloads', () => act(() => { window.dispatchEvent(new Event('pagehide')); })],
+        ])('is not sent when %s, a weekly change included', async (_, leave) => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            const { rerender, unmount } = render(<SessionsPage onDecide={onDecide} />);
+            await excuseNina(user);
+            const p = await openRequest(user, 'Diego Alvarez');
+            await user.click(p.getByRole('button', { name: 'Approve and next' }));
+            rerender(<SessionsPage onDecide={onDecide} callOffs={without(CALL_OFFS, 'nina-becker', 'diego-alvarez')} />);
+            await waitFor(() => expect(news().sort()).toEqual([
+                'Diego Alvarez’s weekly change no longer needs a decision',
+                'Nina Becker’s call-off no longer needs a decision',
+            ]));
+            leave(unmount);
+            expect(onDecide).not.toHaveBeenCalled();
+        });
+
+        it('leaves the rest of a bulk Excused to be sent when one of them goes', async () => {
+            const user = userEvent.setup();
+            const onDecide = vi.fn();
+            const { rerender, unmount } = render(<SessionsPage callOffs={FIVE_CALL_OFFS} onDecide={onDecide} />);
+            await user.click(within(queueTable()).getByRole('checkbox', { name: 'Select all rows' }));
+            await user.click(within(queueTable()).getByRole('button', { name: 'Excused, 5' }));
+            rerender(<SessionsPage callOffs={without(FIVE_CALL_OFFS, FIVE_IDS[0])} onDecide={onDecide} />);
+            await waitFor(() => expect(news()).toHaveLength(1));
+            unmount();
+            expect(onDecide.mock.calls.map(([r]) => r.id).sort()).toEqual(FIVE_IDS.slice(1).sort());
+        });
+    });
+
+    describe('a bulk decision while the Panel says its request is gone', () => {
+        const goneHeading = () => within(panel()).queryByRole('heading', { name: 'This call-off no longer needs a decision' });
+
+        // By keyboard: a pointer press outside the Panel closes it before the bulk button acts.
+        const press = async (user, name) => {
+            within(queueTable()).getByRole('button', { name }).focus();
+            await user.keyboard('{Enter}');
+        };
+
+        it.each([
+            ['Excused', async (user) => press(user, 'Excused, 1')],
+            ['Unexcused', async (user) => {
+                await press(user, 'Unexcused, 1');
+                const modal = await screen.findByRole('alertdialog');
+                await user.click(within(modal).getByRole('button', { name: 'Unexcused, 1' }));
+                await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+            }],
+        ])('leaves the Panel open: %s', async (_, decideOthers) => {
+            const user = userEvent.setup();
+            const { rerender } = render(<SessionsPage defaultSelectedIds={['nina-becker']} />);
+            await openRequest(user, 'Amelia Blue');
+            rerender(<SessionsPage defaultSelectedIds={['nina-becker']} callOffs={CALL_OFFS.filter((c) => c.id !== 'amelia-blue')} />);
+            expect(goneHeading()).toBeInTheDocument();
+            await decideOthers(user);
+            await act(() => new Promise((resolve) => { setTimeout(resolve, 300); }));
+            expect(goneHeading()).toBeInTheDocument();
+        });
+    });
+
     it('counts a tutor’s unexcused call-offs as Tutors does', () => {
         const shared = CALL_OFFS.map((c) => [c.name, c.unexcused, ALL_TUTORS.find((t) => t.name === c.name)?.unexcused]).filter(([, , listed]) => listed !== undefined);
         expect(shared.find(([name]) => name === 'Diego Alvarez')).toEqual(['Diego Alvarez', 0, 0]);
@@ -762,6 +860,24 @@ describe('Flows › Admin › Sessions page', () => {
             await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(within(flags()).getByRole('button', { name: 'Undo' }).closest('[inert]')).toBeNull();
             expect(panel().closest('[inert]')).toBeNull();
+        });
+
+        it('leaves the news to the question’s alert when the Panel under it shows the same call-off', async () => {
+            const user = userEvent.setup();
+            const { rerender } = render(<SessionsPage defaultSelectedIds={['nina-becker']} />);
+            await openRequest(user, 'Nina Becker');
+            fireEvent.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' }), { detail: 1 });
+            const modal = await screen.findByRole('alertdialog', { name: 'Mark 1 call-off Unexcused?' });
+            const heard = listen();
+            rerender(<SessionsPage defaultSelectedIds={['nina-becker']} callOffs={CALL_OFFS.filter((c) => c.id !== 'nina-becker')} />);
+            expect(within(modal).getByRole('alert')).toHaveTextContent('Nina Becker’s call-off no longer needs a decision');
+            await act(() => new Promise((resolve) => { setTimeout(resolve, 300); }));
+            await user.click(within(modal).getByRole('button', { name: 'Back to call-offs' }));
+            await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+            expect(within(panel()).getByRole('heading', { name: 'This call-off no longer needs a decision' })).toBeInTheDocument();
+            await act(() => new Promise((resolve) => { setTimeout(resolve, 300); }));
+            heard.stop();
+            expect(heard.said.filter((text) => text.includes('no longer needs a decision')), 'the Panel adds nothing to the alert').toEqual([]);
         });
 
         it.each([

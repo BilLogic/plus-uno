@@ -9,11 +9,13 @@ import { definePrimitive, createChange, createRovingFocus } from '@ui-sdk/core';
  */
 export const treeTable = definePrimitive({
     name: 'TreeTable',
-    controlled: ['expanded', 'rows'],
-    state: (options) => ({ expanded: options.expanded ?? [], rows: options.rows ?? [], focused: null }),
-    sync: (options) => ({ expanded: options.expanded ?? [], rows: options.rows ?? [] }),
+    controlled: ['expanded', 'rows', 'disabled'],
+    state: (options) => ({ expanded: options.expanded ?? [], rows: options.rows ?? [], disabled: Boolean(options.disabled), focused: null }),
+    sync: (options) => ({ expanded: options.expanded ?? [], rows: options.rows ?? [], disabled: Boolean(options.disabled) }),
     api: (context) => {
-        const change = createChange(context);
+        // Nothing changes in a disabled group, whoever asks: a person's drag or key, or an agent.
+        const commit = createChange(context);
+        const change = (...args) => !context.store.get().disabled && commit(...args);
         const rowOf = (id) => context.store.get().rows.find((row) => row.id === id);
 
         const setOpen = (id, open, details) => {

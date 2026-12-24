@@ -211,7 +211,7 @@ $status-state: (
         pressed: (background-color: var(--plus-status-pressed), color: var(--plus-status-pressed-text)),
         selected: (background-color: var(--plus-status-pressed), color: var(--plus-status-pressed-text)),
         disabled: (background-color: var(--ds-background-disabled), color: var(--ds-text-disabled)),
-    ), $selected-selector: '&[aria-expanded="true"]', $disabled-selector: '&:disabled:not(.plus-status--loading), &[aria-disabled="true"]');
+    ), $selected-selector: '&[aria-expanded="true"]', $disabled-selector: '&:is(:disabled, [aria-disabled="true"]):not(.plus-status--loading)');
 }
 
 /* Focusable only while truncated, as the tooltip's trigger. */

@@ -8,6 +8,7 @@ import { FieldBox } from '@/lib/field';
 import { renderTrigger } from '@/lib/overlay';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import Calendar, { CALENDAR_OPTIONS, PickerCalendar } from '../_internal/Calendar';
+import { useDisabled } from '@/lib/disabled';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import OptionRow from '@/lib/menu/OptionRow';
 import clearLabel from '../_internal/clearLabel';
@@ -117,7 +118,7 @@ placement = 'bottom-start',
 today: todayProp,
 lookBack,
 spacing = 'default',
-disabled = false,
+disabled: disabledProp = false,
 readOnly = false,
 invalid: invalidProp = false,
 isValid = false,
@@ -132,6 +133,7 @@ className = '',
 style,
 ...props
 }) => {
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const autoId = useId();
     const fieldId = id || name || `plus-date-picker-${autoId.replace(/:/g, '')}`;
     const popupId = `${fieldId}-calendar`;
@@ -177,6 +179,10 @@ style,
     };
 
     const fieldRef = useRef(null);
+    const setField = useCallback((node) => {
+        fieldRef.current = node;
+        groupRef(node);
+    }, [groupRef]);
     const inputRef = useRef(null);
     const [picker] = useState(createDatePickerController);
     // Whether ui-sdk has reported a person's pick since the calendar opened.
@@ -465,7 +471,7 @@ style,
                     : triggerNode}
                 label={label || 'Choose dates'}
                 placement={placement}
-                open={isOpen}
+                open={open}
                 onOpenChange={(next) => (next ? openCalendar() : setOpen(false))}
                 container={container}
                 id={popupId}
@@ -484,7 +490,7 @@ style,
     const field = ({ children: _none, ...root }) => (
         <>
             <FieldBox
-                ref={fieldRef}
+                ref={setField}
                 spacing={spacing}
                 disabled={disabled}
                 readOnly={readOnly}
@@ -559,7 +565,8 @@ style,
             </FieldBox>
             {/* Not ui-sdk's `DatePickerContent`: that moves focus into the days, away from a person typing. */}
             <AnchoredListboxSurface
-                open={isOpen}
+                open={open}
+                disabled={!interactive}
                 anchorRef={fieldRef}
                 align={calendarAlign}
                 onClose={close}

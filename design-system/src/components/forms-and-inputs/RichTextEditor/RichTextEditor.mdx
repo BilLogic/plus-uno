@@ -136,9 +136,9 @@ Use `RichTextEditor` when formatting such as emphasis, lists or links is part of
 <tr><td>Hovered</td><td>Toolbar buttons take <code>--ds-background-neutral-subtle-hovered</code>. The writing area has no hover step.</td></tr>
 <tr><td>Pressed</td><td>Toolbar buttons take <code>--ds-background-neutral-subtle-pressed</code>.</td></tr>
 <tr><td>Active format</td><td>The button takes <code>--ds-background-selected</code> with <code>--ds-text-selected</code> and <code>--ds-icon-selected</code>.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code> wraps the box while the writing area has focus.</td></tr>
+<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code> wraps the box while the writing area has focus. On a toolbar button the ring hugs the button.</td></tr>
 <tr><td>Read-only</td><td><code>--ds-background-neutral</code> box, <code>--ds-text</code> text at full contrast, the writing area in the tab order, the toolbar inert, its buttons in their disabled colors.</td></tr>
-<tr><td>Disabled</td><td>The box takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and the label <code>--ds-text-disabled</code>. The writing area leaves the tab order, and the toolbar is inert, its buttons disabled.</td></tr>
+<tr><td>Disabled</td><td>The box takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and the label <code>--ds-text-disabled</code>. The writing area leaves the tab order, and the toolbar is inert, its buttons disabled. A disabled <code>Fieldset</code> around it does the same.</td></tr>
 <tr><td>Invalid</td><td>Not drawn. Mark the surrounding field and explain the error beside it.</td></tr>
 </tbody>
 </DocsTable>
@@ -150,6 +150,7 @@ Use `RichTextEditor` when formatting such as emphasis, lists or links is part of
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
+<tr><td>Label</td><td><code>--body-sm</code> in <code>--ds-text</code>; gap <code>--stack-sm</code>.</td></tr>
 <tr><td>Fill, edge</td><td><code>--ds-background-input</code>; <code>--ds-border-input</code> at <code>--border-width-default</code>; corner <code>--radius-control-lg</code>, the same as the 40-high fields.</td></tr>
 <tr><td>Toolbar</td><td>Subtle icon buttons; gap <code>--stack-lg</code> between clusters, <code>--stack-sm</code> inside one; padding <code>--pad-x-xs</code>; keyline <code>--ds-border</code>.</td></tr>
 <tr><td>Writing area</td><td>Body default in <code>--ds-text</code>; padding <code>--pad-y-lg</code> and <code>--pad-x-md</code>; minimum height <code>--field-min-height-lg</code> (120).</td></tr>

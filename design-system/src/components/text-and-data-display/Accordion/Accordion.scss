@@ -76,6 +76,7 @@
         font: var(--heading-sm);
         letter-spacing: var(--heading-sm-tracking);
         border: none;
+        border-radius: 0;
         text-align: left;
         transition: background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast), color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
         // Layout: text on left, icon on right (space-between)

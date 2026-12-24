@@ -17,15 +17,17 @@ import {
     TextArea,
     VisuallyHidden,
     StepStage,
+    useBlockedSubmit,
 } from '@/components';
 
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
+import { useLiveRef } from '../../shared/useLiveRef.js';
 import ModuleBlocks from './ModuleBlocks.jsx';
 import { COVER_STEP_ID, MODULE_DONE_STEP_ID, capitalCount, countWord, isRight, leftAfter, ordinal, rows, stepsOf } from './moduleSteps.js';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
-export const FLOW_PATTERNS = ['Errors', 'Loading', 'Notifications', 'Common actions', 'Navigation', 'Disabled'];
+export const FLOW_PATTERNS = ['Forms', 'Errors', 'Loading', 'Notifications', 'Common actions', 'Navigation', 'Disabled'];
 
 const column = (gap) => ({ display: 'flex', flexDirection: 'column', gap });
 const meta = { color: 'var(--ds-text-subtle)' };
@@ -95,17 +97,27 @@ ReadingStep.propTypes = {
 const isAnswered = (question, selected) =>
     question.kind === 'multiple' ? selected.length >= question.correct.length : selected != null;
 
+/** What to say on a question Next can't pass yet with nothing to judge: how the group asks for its answer. */
+const missingAnswer = (question, selected) => {
+    if (question.kind !== 'multiple') return 'Choose one';
+    return selected.length ? 'Select all that apply.' : 'Select at least one option.';
+};
+
 /**
  * A quiz question: its stem and options, and at once a line saying right or
  * Not quite and why. A wrong pick can be changed. Select-all waits until as
- * many options are picked as there are right ones before it judges.
+ * many options are picked as there are right ones before it judges. `isHeld`,
+ * once Next was chosen too soon, asks for the answer under the options; after a
+ * wrong pick the line already does, and the pick reads it as it takes focus.
  */
-const QuizStep = ({ module, question, entry, onPick, readOnly = false, notice }) => {
+const QuizStep = ({ module, question, entry, onPick, readOnly = false, isHeld = false, groupRef, notice }) => {
     const headingId = useId();
+    const lineId = useId();
     const isMultiple = question.kind === 'multiple';
     const selected = entry?.selected ?? (isMultiple ? [] : null);
     const judged = isAnswered(question, selected);
     const right = judged && isRight(question, selected);
+    const isWrongHeld = isHeld && judged && !right;
     const Group = isMultiple ? CheckboxGroup : RadioGroup;
     return (
         <div style={column('var(--stack-2xl)')}>
@@ -119,14 +131,18 @@ const QuizStep = ({ module, question, entry, onPick, readOnly = false, notice })
             <div style={column('var(--stack-md)')}>
                 <Heading id={headingId} as="h3" size="sm">{question.question}</Heading>
                 {isMultiple ? <div className="body-sm" style={meta}>Select all that apply</div> : null}
-                <Group
-                    aria-labelledby={headingId}
-                    appearance="soft"
-                    readOnly={readOnly}
-                    options={question.options}
-                    value={selected}
-                    onValueChange={(value) => onPick(question, value)}
-                />
+                <div ref={groupRef}>
+                    <Group
+                        aria-labelledby={headingId}
+                        aria-describedby={isWrongHeld ? lineId : undefined}
+                        appearance="soft"
+                        readOnly={readOnly}
+                        options={question.options}
+                        value={selected}
+                        onValueChange={(value) => onPick(question, value)}
+                        error={isHeld && !judged ? missingAnswer(question, selected) : undefined}
+                    />
+                </div>
                 <p
                     role="status"
                     aria-label="Your answer"
@@ -144,7 +160,7 @@ const QuizStep = ({ module, question, entry, onPick, readOnly = false, notice })
                             <span style={iconWrap}>
                                 <Icon name={right ? 'check' : 'xmark'} size={16} color={right ? 'success' : 'danger'} />
                             </span>
-                            <span>{right ? question.right : question.wrong}</span>
+                            <span id={lineId} data-group-message={isWrongHeld ? '' : undefined}>{right ? question.right : question.wrong}</span>
                         </>
                     ) : null}
                 </p>
@@ -159,6 +175,8 @@ QuizStep.propTypes = {
     entry: PropTypes.object,
     onPick: PropTypes.func.isRequired,
     readOnly: PropTypes.bool,
+    isHeld: PropTypes.bool,
+    groupRef: PropTypes.func,
     notice: PropTypes.node,
 };
 
@@ -303,7 +321,12 @@ export const OnboardingModuleViewBody = ({
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
+    const root = useRef(null);
     const h1Ref = useRef(null);
+    const [quizRef, setQuizRef] = useLiveRef();
+    const { showField, showFirstField } = useBlockedSubmit(root);
+    // The quiz questions Next was chosen on too soon, by id.
+    const [heldIds, setHeldIds] = useState([]);
     const isReady = status === 'ready';
     const steps = useMemo(() => stepsOf(module), [module]);
 
@@ -430,15 +453,28 @@ export const OnboardingModuleViewBody = ({
     const section = module.sections.find((candidate) => candidate.id === current.id);
     const isQuestion = current.kind === 'quiz';
     const questionEntry = isQuestion ? answers[current.question.id] : undefined;
-    const questionWaits = isQuestion && !(questionEntry && isAnswered(current.question, questionEntry.selected) && isRight(current.question, questionEntry.selected));
+    const isJudged = Boolean(questionEntry) && isAnswered(current.question, questionEntry.selected);
+    const questionWaits = isQuestion && !(isJudged && isRight(current.question, questionEntry.selected));
     const isReflect = current.kind === 'reflect';
     // A done module reads freely: no question waits on a right answer.
-    const nextWaits = !next || next.kind === 'upcoming' || next.kind === 'done' || (questionWaits && !completed);
+    const isHeldByQuiz = questionWaits && !completed;
+    const handleNext = () => {
+        if (!isHeldByQuiz) {
+            go(next.id);
+            onNext?.(next.id);
+            return;
+        }
+        setHeldIds((ids) => [...new Set([...ids, current.question.id])]);
+        // A wrong pick marks no field, so the pick to change is named here.
+        if (isJudged) showField(quizRef.current.querySelector('[aria-checked="true"]'));
+        else showFirstField();
+    };
     const notice = completed ? <ReopenedNotice /> : undefined;
     const { next: nextModule } = leftAfter(module);
 
     return (
         <FlowShell
+            ref={root}
             hasOwnFrame={hasOwnFrame}
             sidebar={sidebar}
             header={(
@@ -499,8 +535,8 @@ export const OnboardingModuleViewBody = ({
                         appearance="primary"
                         spacing="default"
                         text={isCover ? 'Start module' : 'Next'}
-                        disabled={nextWaits}
-                        onClick={() => { go(next.id); onNext?.(next.id); }}
+                        disabled={!next || next.kind === 'upcoming' || next.kind === 'done'}
+                        onClick={handleNext}
                     />
                 ),
             ]}
@@ -516,7 +552,7 @@ export const OnboardingModuleViewBody = ({
                     <div style={column('var(--stack-2xl)')}>
                         {isCover ? <CoverStep module={module} /> : null}
                         {current.kind === 'reading' ? <ReadingStep module={module} section={section} profile={profile} /> : null}
-                        {isQuestion ? <QuizStep module={module} question={current.question} entry={questionEntry} onPick={handlePick} readOnly={completed} notice={notice} /> : null}
+                        {isQuestion ? <QuizStep module={module} question={current.question} entry={questionEntry} onPick={handlePick} readOnly={completed} isHeld={heldIds.includes(current.question.id)} groupRef={setQuizRef} notice={notice} /> : null}
                         {current.kind === 'quiz-done' ? <QuizDoneStep module={module} answers={answers} /> : null}
                         {isReflect ? <ReflectStep module={module} value={reflection} onChange={handleReflection} readOnly={completed} notice={notice} /> : null}
                         {isDone ? <ModuleDoneStep module={module} /> : null}
@@ -578,7 +614,7 @@ OnboardingModuleViewBody.propTypes = {
     saveFailed: PropTypes.bool,
     /** Called with the step id it goes back to. */
     onBack: PropTypes.func,
-    /** Called with the step id it goes on to. */
+    /** Called with the step id it goes on to. On a quiz question that is not right yet, Next goes to the answer instead. */
     onNext: PropTypes.func,
     /** Called with a quiz question's id and the tutor's first pick (an option value, or a list of them for select-all); never again for that question. */
     onAnswer: PropTypes.func,
