@@ -55,7 +55,7 @@ as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
 pass `footer` with `<FooterActions>` for three actions or a leading action
 (a `danger` side action or a link).
 
-`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
+`Dialog` draws the solid `--ds-surface-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
 
 The height hugs its content up to the screen's height;
 `height="fill"` sits at that height.
@@ -286,7 +286,7 @@ import { Button, Modal } from '@/components';
 | `--modal-radius` | 16 | Corner radius at every width. |
 | `--modal-stack-sm`, `-md`, `-lg` | 8, 16, 24 | Title to tabs; header, body and footer; groups of fields. |
 | `--modal-body-min-height` | 80 | The least the body draws. |
-| `--ds-surface-material-overlay`, `--ds-border-material`, `--ds-shadow-blocking` | pair | The Modal's fill, edge and elevation, the one surface that lifts above a Blanket. The fill is translucent with no blur, and turns solid under reduced transparency and increased contrast. |
+| `--ds-surface-overlay`, `--ds-border-material`, `--ds-shadow-blocking` | pair | The Modal's fill, edge and elevation, the one surface that lifts above a Blanket. The fill is solid: see Elevation, Color. |
 | `--ds-blanket` | color | The Blanket's fill. |
 
 ## Content guidelines

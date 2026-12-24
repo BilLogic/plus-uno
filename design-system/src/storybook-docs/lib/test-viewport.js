@@ -133,6 +133,18 @@ const runBrowserCommand = async (name, args) => {
 };
 
 /**
+ * The story's frame as it is drawn now, as pixels.
+ * @returns {Promise<{ width: number, height: number, data: Uint8ClampedArray }>} RGBA, row by row. Only inside the runner.
+ */
+export const pictureOfFrame = async () => {
+    const png = await runBrowserCommand('pictureOfFrame', []);
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, image.width, image.height);
+};
+
+/**
  * Drags the element at one CSS selector onto another with a real mouse, in the
  * story's frame. Native drag-and-drop needs it; a synthetic pointer sequence
  * never starts one.

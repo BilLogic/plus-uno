@@ -81,7 +81,7 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  *   it never docks.
  * - Docked, the Sidebar sits on the sunken fill with a 1px `--ds-border` on
  *   its Page-facing edge. Floating (a peek, or opened by hand under 1024) it
- *   lies over the Page on `--ds-surface-material-overlay` with `--ds-shadow-overlay`
+ *   lies over the Page on `--ds-surface-overlay` with `--ds-shadow-overlay`
  *   and no Blanket.
  * - Hovering the left edge peeks a closed Sidebar. An outside press, Escape,
  *   or the pointer leaving closes the peek. Floating, the Sidebar is a
@@ -101,7 +101,7 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  *   the AI chat panel (`panelKind="ai"`) docks beside the Page at a hairline
  *   when the content keeps 720, collapsing a default Sidebar first (and
  *   restoring it when the Panel closes). As an overlay, either Panel floats over
- *   the Page on the overlay material and shadow, with no Blanket, and a press
+ *   the Page on the overlay surface and shadow, with no Blanket, and a press
  *   outside or Escape closes it (a press on a trigger with `aria-controls`
  *   leaves it open to swap or toggle). Under 1024 it is capped at 320, and only
  *   one overlay is open at a time; under 768 it is full width. From 768 up a
