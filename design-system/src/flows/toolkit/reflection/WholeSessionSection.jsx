@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -108,6 +108,7 @@ const WholeSessionSection = ({
         concern: answers.concern ?? { choices: [], description: '' },
     };
 
+    const ratingFieldsetId = useId();
     const left = sessionLeft(a);
 
     const change = (patch) => onAnswersChange?.({ ...a, ...patch });
@@ -201,9 +202,10 @@ const WholeSessionSection = ({
             {...props}
         >
             <div style={questions}>
-                <Fieldset legend="How did it go?" error={showErrors && !a.rating ? MISSING_ONE : undefined}>
+                <Fieldset id={ratingFieldsetId} legend="How did it go?" error={showErrors && !a.rating ? MISSING_ONE : undefined}>
                     <Rating
                         data-testid="whole-session-rating"
+                        aria-labelledby={`${ratingFieldsetId}-legend`}
                         value={a.rating}
                         onValueChange={(rating, details) => pickLast({ rating: rating ?? 0 }, details)}
                         showCommentsLabel={a.rating > 0}

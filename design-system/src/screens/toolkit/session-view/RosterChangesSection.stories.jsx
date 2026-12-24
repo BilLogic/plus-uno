@@ -65,7 +65,7 @@ export const RULES = [
     'Nothing changes on the roster until the supervisor approves: the student stays, tagged Move pending, and the tooltip says who it went to and when. While a report waits, the student\'s More menu offers no second one.',
     'Edit preferred name puts the Preferred name field in place of the pop-up\'s title, with Save and Cancel beside it and the legal name under it. Enter saves and Escape cancels. Saved, the name shows everywhere in the session view, and a Flag offers Undo; Undo puts the old name back and focus goes to the student\'s row. Saving the name emptied or unchanged is a Cancel.',
     'A student added during the session is tagged Added today and stays on the roster. Under the list, a prompt asks whether this is their usual class; each answer is a button, and pressing one sends it and the prompt goes.',
-    'The next session shows the supervisor\'s decisions above Students: approved in success, declined in warning with the reason. Each has a Dismiss.',
+    'The next session shows the supervisor\'s decisions above Students: approved in success, declined in warning with the reason. Each has a Dismiss, and a double press on it dismisses one.',
     'Reflect\'s wrap-up lists the session\'s roster changes: each change sent, pending, then each preferred name saved.',
 ];
 

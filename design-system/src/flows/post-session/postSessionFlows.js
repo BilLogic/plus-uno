@@ -83,7 +83,7 @@ export const WRITE_A_REFLECTION = {
         },
         {
             number: 3,
-            text: 'On Students, answer Goal progress this week, Effort, and the supervisor concern question for each present or late student, optionally using Tidy up on Session note and answering the optional AI Follow-up question, then click Next: Wrap-up.',
+            text: 'On Students, answer Goal progress this week, Effort, and the supervisor concern question for each present or late student, optionally using Tidy up on Session note and answering the optional AI Follow-up question, then click Next: Wrap-up. A double press never submits.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'Students',
             parts: ['Student questions section', 'AI note cleanup', 'AI question block'],
@@ -689,7 +689,7 @@ export const TAKE_A_LESSON = {
         },
         {
             number: 5,
-            text: 'Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on.',
+            text: 'Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on. A double press on Next moves one section.',
             screen: 'Training/Lessons/Detail',
             state: 'RatingSubmitted',
             parts: [],

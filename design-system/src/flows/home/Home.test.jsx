@@ -127,7 +127,7 @@ describe('Home screen, tutor and lead tutor states', () => {
         // Find opener row for Certified Tutor
         const certRow = container.querySelector('[data-drill-row="certified-tutor-progress"]');
         expect(certRow).not.toBeNull();
-        const startLessonBtn = within(certRow).getByRole('button', { name: 'Start lesson' });
+        const startLessonBtn = within(certRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
 
         // Drill into lesson
         await user.click(startLessonBtn);
@@ -147,7 +147,7 @@ describe('Home screen, tutor and lead tutor states', () => {
             expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
         });
         const restoredRow = container.querySelector('[data-drill-row="certified-tutor-progress"]');
-        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson' });
+        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
         await waitFor(() => {
             expect(restoredBtn).toHaveFocus();
         });
@@ -175,7 +175,7 @@ describe('Home screen, tutor and lead tutor states', () => {
         // Find opener row for Certified Tutor
         const certRow = container.querySelector('[data-drill-row="certified-tutor-progress"]');
         expect(certRow).not.toBeNull();
-        const startLessonBtn = within(certRow).getByRole('button', { name: 'Start lesson' });
+        const startLessonBtn = within(certRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
 
         // Drill into lesson
         await user.click(startLessonBtn);
@@ -194,7 +194,7 @@ describe('Home screen, tutor and lead tutor states', () => {
             expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
         });
         const restoredRow = container.querySelector('[data-drill-row="certified-tutor-progress"]');
-        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson' });
+        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
         await waitFor(() => {
             expect(restoredBtn).toHaveFocus();
         });

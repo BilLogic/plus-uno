@@ -17,7 +17,7 @@ authored half, counted rather than assumed.
   - For a workflow condition such as "Completed" or "Needs review", use `StatusTag`.
 - **[CountTag](CountTag/index.md)** — Use `CountTag` for a number on its own: unread messages on a nav item, results on a tab, errors in a section header, a notification on a bell. It is always `16` tall, including inside `Button`, `Tabs`, `Sidebar` rows, `StatusTag` (`trailingMetric`) and selectable `Tag` (`trailingMetric`).
   - For the condition something is in, use `StatusTag`.
-  - For a change over time such as "+3 vs last week", use `ChangeTag`.
+  - For a change over time such as "▲ 3 vs last week", use `ChangeTag`.
   - For a due or event date, use `DateTag`.
   - For a category or subject or person, use `Tag`.
   - For progress toward a total, use `ProgressBar`.
@@ -31,7 +31,7 @@ authored half, counted rather than assumed.
   - For a list that only reads and has nothing to pick, use `Popup`.
   - For a number on its own, use `CountTag`.
   - For a due or event date, use `DateTag`.
-  - For a change over time such as "+3 vs last week", use `ChangeTag`.
+  - For a change over time such as "▲ 3 vs last week", use `ChangeTag`.
   - For a category or subject or person, use `Tag` or `CompetencyTag`.
 - **[Tag](Tag/index.md)** — Use `Tag` for a subject, a focus area, a person, an agent, a team or a category. A tag is outlined and a status is filled, so a reader tells a category from a workflow state without reading the words.
   - For one of the five competency areas, use `CompetencyTag`.

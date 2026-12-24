@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 
 import { Button } from '@/components';
+import { inTestRunner, pressTwice } from '@/storybook-docs/lib/test-viewport.js';
 import AiNoteCleanup, { AI_NOTE_STATUSES } from './AiNoteCleanup';
 
 export default {
@@ -125,4 +126,120 @@ export const Interactive = (args) => <div style={frame}><AiNoteCleanup {...args}
 Interactive.args = { status: 'idle', step: 0, label: 'Session note' };
 Interactive.play = async ({ canvasElement }) => {
     await expect(within(canvasElement).getByText('Session note')).toBeVisible();
+};
+
+/** The page stays on the review while it saves. */
+const SavingNote = (args) => <div style={frame}><AiNoteCleanup status="review" {...args} /></div>;
+const onSave = fn();
+const onNote = fn();
+
+const savesOnce = (how, name) => ({
+    render: () => <SavingNote segments={SEGMENTS} onResolve={onSave} onValueChange={onNote} />,
+    play: async ({ canvasElement }) => {
+        onSave.mockClear();
+        onNote.mockClear();
+        const canvas = within(canvasElement);
+        const button = canvas.getByRole('button', { name });
+        if (inTestRunner()) {
+            const box = button.getBoundingClientRect();
+            if (how === 'key' || how === 'space') button.focus();
+            await pressTwice(how, 90, box.x + box.width / 2, box.y + box.height / 2);
+        } else {
+            await userEvent.dblClick(button);
+        }
+        await waitFor(() => expect(onSave).toHaveBeenCalled());
+        const [[note]] = onSave.mock.calls;
+        // Later, on either button: it is decided.
+        await userEvent.click(canvas.getByRole('button', { name: 'Undo all' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Keep all' }));
+        await expect(onSave, 'saved once').toHaveBeenCalledTimes(1);
+        await expect(onNote, 'and changed once').toHaveBeenCalledTimes(1);
+        await expect(note.includes('Maya'), 'as the first press asked').toBe(name === 'Keep all');
+    },
+});
+
+/** A decided review is decided: a double press, or the other button later, saves nothing more. */
+export const SavesOnceByMouse = savesOnce('mouse', 'Keep all');
+export const SavesOnceByTouch = savesOnce('tap', 'Keep all');
+export const SavesOnceByEnter = savesOnce('key', 'Undo all');
+export const SavesOnceBySpace = savesOnce('space', 'Keep all');
+
+/** Changes named "1" and "2" sit beside text at places 1 and 2. React has no key twice. */
+export const NumberedChanges = {
+    render: () => <SavingNote segments={['One ', { id: '1', from: 'a', to: 'A' }, ' two ', { id: '2', from: 'b', to: 'B' }, ' three']} />,
+    beforeEach: () => {
+        const errors = spyOn(console, 'error');
+        return () => errors.mockRestore();
+    },
+    play: async ({ canvasElement }) => {
+        await expect(canvasElement.querySelector('.plus-ai-note__text')).toHaveTextContent('One A two B three');
+        // eslint-disable-next-line no-console
+        await expect(console.error.mock.calls.filter(([message]) => String(message).includes('same key'))).toEqual([]);
+    },
+};
+
+const reviewButton = (canvas, name) => canvas.getByRole('button', { name });
+
+/** A second review of the same words starts with nothing decided, though the page hands over the same list. */
+export const SecondReviewSameList = {
+    render: function Render() {
+        const [status, setStatus] = useState('review');
+        return (
+            <div style={frame}>
+                <AiNoteCleanup status={status} segments={SEGMENTS} onTidy={() => setStatus('review')} onResolve={(note) => { onSave(note); setStatus('idle'); }} />
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        onSave.mockClear();
+        const canvas = within(canvasElement);
+        await userEvent.click(reviewButton(canvas, 'Keep all'));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Tidy up' }));
+        await waitFor(() => expect(canvas.getByText('4 changes')).toBeVisible());
+        await userEvent.click(reviewButton(canvas, 'Undo all'));
+        await expect(onSave).toHaveBeenCalledTimes(2);
+    },
+};
+
+/** `onResolve` returns the save. While it runs the buttons do nothing, and when it fails every change can be decided again. */
+export const FailedSaveCanBeKeptAgain = {
+    render: () => <SavingNote segments={SEGMENTS} onResolve={onSave} />,
+    play: async ({ canvasElement }) => {
+        let fail;
+        onSave.mockReset();
+        onSave.mockImplementationOnce(() => new Promise((_, reject) => { fail = () => reject(new Error('offline')); }));
+        const canvas = within(canvasElement);
+        await userEvent.click(reviewButton(canvas, 'Keep all'));
+        await userEvent.click(reviewButton(canvas, 'Keep all'));
+        await expect(onSave).toHaveBeenCalledTimes(1);
+        fail();
+        await waitFor(() => expect(canvas.getByText('4 changes')).toBeVisible());
+        await expect(canvas.getByRole('status')).toHaveTextContent('4 changes to review');
+        await userEvent.click(reviewButton(canvas, 'Keep all'));
+        await expect(onSave).toHaveBeenCalledTimes(2);
+        await userEvent.click(reviewButton(canvas, 'Undo all'));
+        await expect(onSave, 'the one that worked is the last').toHaveBeenCalledTimes(2);
+    },
+};
+
+/** A page that draws again while it saves, and writes its list where it uses it, saves once too. */
+export const ListWrittenInPlace = {
+    render: function Render() {
+        const [saves, setSaves] = useState(0);
+        return (
+            <SavingNote
+                segments={[{ id: 'name', from: 'maya', to: 'Maya' }, ' was ', { id: 'mood', from: 'quit', to: 'quiet' }, '.']}
+                label={`Session note ${saves}`}
+                onResolve={(note) => { onSave(note); setSaves(saves + 1); }}
+            />
+        );
+    },
+    play: async ({ canvasElement }) => {
+        onSave.mockReset();
+        const canvas = within(canvasElement);
+        await userEvent.dblClick(reviewButton(canvas, 'Keep all'));
+        await userEvent.click(reviewButton(canvas, 'Undo all'));
+        await expect(onSave).toHaveBeenCalledTimes(1);
+        await expect(onSave).toHaveBeenCalledWith('Maya was quiet.');
+    },
 };
