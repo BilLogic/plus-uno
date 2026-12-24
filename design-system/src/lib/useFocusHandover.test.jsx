@@ -60,4 +60,22 @@ describe('useFocusHandover', () => {
 
         expect(outside).toHaveFocus();
     });
+
+    it('does not move focus if the focused element was blurred before removal', async () => {
+        const { rerender } = render(<Swap swapped={false} />);
+        const initial = screen.getByRole('button', { name: 'Initial' });
+        initial.focus();
+        expect(initial).toHaveFocus();
+
+        initial.blur();
+        expect(document.activeElement).toBe(document.body);
+
+        await act(async () => {
+            rerender(<Swap swapped={true} />);
+        });
+
+        const replacement = screen.getByRole('button', { name: 'Replacement' });
+        expect(replacement).not.toHaveFocus();
+        expect(document.activeElement).toBe(document.body);
+    });
 });

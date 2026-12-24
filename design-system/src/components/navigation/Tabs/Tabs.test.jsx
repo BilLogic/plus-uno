@@ -379,6 +379,24 @@ describe('Tabs — overflow collapse', () => {
         expect(screen.getByRole('tab', { name: /^More/ })).toHaveFocus();
     });
 
+    it('does not move focus to More when focus was moved to blank page before resize', async () => {
+        const user = userEvent.setup();
+        containerWidth = 600;
+        renderFolded();
+        expect(screen.queryByRole('tab', { name: /^More/ })).toBeNull();
+        const tabD = screen.getByRole('tab', { name: 'Tab d' });
+        await user.click(tabD);
+        expect(tabD).toHaveFocus();
+
+        await user.click(document.body);
+        expect(document.activeElement).toBe(document.body);
+
+        containerWidth = 380;
+        await triggerResize();
+        expect(screen.queryByRole('tab', { name: 'Tab d' })).toBeNull();
+        expect(screen.getByRole('tab', { name: /^More/ })).not.toHaveFocus();
+    });
+
     it('moves focus to the unfolded tab when More unfolds away', async () => {
         containerWidth = 380;
         renderFolded();
@@ -390,6 +408,103 @@ describe('Tabs — overflow collapse', () => {
         await triggerResize();
         expect(screen.queryByRole('tab', { name: /^More/ })).toBeNull();
         expect(screen.getByRole('tab', { name: 'Tab d' })).toHaveFocus();
+    });
+
+    it('moves focus to the unfolded tab when More unfolds with focus inside its menu', async () => {
+        const user = userEvent.setup();
+        containerWidth = 380;
+        renderFolded();
+        const more = screen.getByRole('tab', { name: /^More/ });
+        await user.click(more);
+        const rows = await screen.findAllByRole('menuitemradio');
+        rows[0].focus();
+        expect(rows[0]).toHaveFocus();
+
+        containerWidth = 600;
+        await triggerResize();
+        expect(screen.queryByRole('tab', { name: /^More/ })).toBeNull();
+        expect(screen.getByRole('tab', { name: 'Tab d' })).toHaveFocus();
+    });
+
+    it('does not open the view menu when a pill strip with More open narrows', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(
+            <PageWidthContext.Provider value={{ narrow: false }}>
+                <Tabs defaultValue="a" appearance="pill">
+                    {['a', 'b', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+                </Tabs>
+            </PageWidthContext.Provider>,
+        );
+        const more = screen.getByRole('tab', { name: /^More/ });
+        await user.click(more);
+        expect(screen.getByRole('menu')).toBeInTheDocument();
+
+        rerender(
+            <PageWidthContext.Provider value={{ narrow: true }}>
+                <Tabs defaultValue="a" appearance="pill">
+                    {['a', 'b', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+                </Tabs>
+            </PageWidthContext.Provider>,
+        );
+        expect(screen.getByRole('button', { name: 'Tab a' })).toBeInTheDocument();
+        expect(screen.queryByRole('menu')).toBeNull();
+    });
+
+    it('does not reopen More when an underline strip with More open narrows and widens', async () => {
+        const user = userEvent.setup();
+        const { rerender } = render(
+            <PageWidthContext.Provider value={{ narrow: false }}>
+                <Tabs defaultValue="a" appearance="default">
+                    {['a', 'b', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+                </Tabs>
+            </PageWidthContext.Provider>,
+        );
+        const more = screen.getByRole('tab', { name: /^More/ });
+        await user.click(more);
+        expect(screen.getByRole('menu')).toBeInTheDocument();
+
+        rerender(
+            <PageWidthContext.Provider value={{ narrow: true }}>
+                <Tabs defaultValue="a" appearance="default">
+                    {['a', 'b', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+                </Tabs>
+            </PageWidthContext.Provider>,
+        );
+        expect(screen.queryByRole('menu')).toBeNull();
+
+        rerender(
+            <PageWidthContext.Provider value={{ narrow: false }}>
+                <Tabs defaultValue="a" appearance="default">
+                    {['a', 'b', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+                </Tabs>
+            </PageWidthContext.Provider>,
+        );
+        expect(screen.getByRole('tab', { name: /^More/ })).toBeInTheDocument();
+        expect(screen.queryByRole('menu')).toBeNull();
+    });
+
+    it('moves focus to the view menu button when a pill strip narrows with a tab focused', async () => {
+        const { rerender } = render(
+            <PageWidthContext.Provider value={{ narrow: false }}>
+                <Tabs defaultValue="a" appearance="pill">
+                    {['a', 'b', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+                </Tabs>
+            </PageWidthContext.Provider>,
+        );
+        const tabA = screen.getByRole('tab', { name: 'Tab a' });
+        tabA.focus();
+        expect(tabA).toHaveFocus();
+
+        rerender(
+            <PageWidthContext.Provider value={{ narrow: true }}>
+                <Tabs defaultValue="a" appearance="pill">
+                    {['a', 'b', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+                </Tabs>
+            </PageWidthContext.Provider>,
+        );
+
+        const trigger = screen.getByRole('button', { name: 'Tab a' });
+        expect(trigger).toHaveFocus();
     });
 
     it('moves focus to the next tab when the focused tab is removed', async () => {

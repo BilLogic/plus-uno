@@ -595,4 +595,44 @@ describe('NavigationMenu collapse and expand transitions', () => {
 
         expect(screen.getByRole('button', { name: 'For schools' })).toHaveFocus();
     });
+
+    it('keeps focus on a trailing button when collapsing', async () => {
+        containerWidth = 1000;
+        render(
+            <NavigationMenu
+                label="Main"
+                items={makeItems()}
+                elemAfter={<button type="button">Log in</button>}
+            />,
+        );
+        const login = screen.getByRole('button', { name: 'Log in' });
+        login.focus();
+        expect(login).toHaveFocus();
+
+        // Collapse
+        containerWidth = 300;
+        await triggerResize();
+
+        expect(screen.getByRole('button', { name: 'Log in' })).toHaveFocus();
+    });
+
+    it('keeps focus on a trailing button when uncollapsing', async () => {
+        containerWidth = 300;
+        render(
+            <NavigationMenu
+                label="Main"
+                items={makeItems()}
+                elemAfter={<button type="button">Log in</button>}
+            />,
+        );
+        const login = screen.getByRole('button', { name: 'Log in' });
+        login.focus();
+        expect(login).toHaveFocus();
+
+        // Expand
+        containerWidth = 1000;
+        await triggerResize();
+
+        expect(screen.getByRole('button', { name: 'Log in' })).toHaveFocus();
+    });
 });

@@ -501,11 +501,18 @@ export const CollapseFocusHandover = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const schools = await waitFor(() => canvas.getByRole('button', { name: 'For schools' }));
-        schools.focus();
-        await expect(schools).toHaveFocus();
+        await userEvent.click(schools);
+        await waitFor(() => {
+            expect(schools).toHaveAttribute('aria-expanded', 'true');
+        });
         const toggle = canvas.getByTestId('toggle-width');
         toggle.click();
         const menuButton = await waitFor(() => canvas.getByRole('button', { name: 'Menu' }));
         await expect(menuButton).toHaveFocus();
+        toggle.click();
+        const schoolsAgain = await waitFor(() => canvas.getByRole('button', { name: 'For schools' }));
+        await waitFor(() => {
+            expect(schoolsAgain).toHaveAttribute('aria-expanded', 'false');
+        });
     },
 };

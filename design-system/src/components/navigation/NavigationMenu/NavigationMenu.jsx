@@ -253,6 +253,13 @@ const NavigationMenu = ({
     }
 
     useFocusHandover(rootRef, (lost, root) => {
+        const inAfter = lost.closest?.('.plus-navigation-menu__after');
+        if (inAfter) {
+            const afterEl = root.querySelector('.plus-navigation-menu__after');
+            if (afterEl) {
+                return afterEl.querySelector('button, a, input, select, textarea, [tabindex]') ?? afterEl;
+            }
+        }
         if (collapsed) {
             return root.querySelector('.plus-navigation-menu__menu-button');
         }
@@ -327,7 +334,7 @@ const NavigationMenu = ({
         <div className="plus-navigation-menu__before">{elemBefore}</div>
     ) : null;
     const after = elemAfter ? (
-        <div className="plus-navigation-menu__after">{elemAfter}</div>
+        <div key="after" className="plus-navigation-menu__after">{elemAfter}</div>
     ) : null;
 
     return (
@@ -346,11 +353,12 @@ const NavigationMenu = ({
             {collapsed ? (
                 <>
                     {after}
-                    <SmallMenu label={label} items={items} />
+                    <SmallMenu key="small" label={label} items={items} />
                 </>
             ) : (
                 <>
                     <Sdk.NavigationMenu
+                        key="nav"
                         aria-label={label}
                         value={layer.open ? current : null}
                         onValueChange={handleValueChange}

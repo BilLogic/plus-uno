@@ -302,13 +302,17 @@ const Tabs = ({
         onValueChange?.(key, details);
     };
 
-    const [menuOpen, setMenuOpen] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
+    const [viewMenuOpen, setViewMenuOpen] = useState(false);
     const [shown, setShown] = useState(tabs.length);
     const tabKeys = tabs.map((tab) => String(tabKeyOf(tab.props))).join('|');
     const visibleCount = collapses ? Math.min(shown, tabs.length) : tabs.length;
     const hiddenTabs = collapses ? tabs.slice(visibleCount) : [];
-    if (collapses && hiddenTabs.length === 0 && menuOpen) {
-        setMenuOpen(false);
+    if ((!collapses || hiddenTabs.length === 0) && moreOpen) {
+        setMoreOpen(false);
+    }
+    if (!isMenu && viewMenuOpen) {
+        setViewMenuOpen(false);
     }
     const holdsSelection = hiddenTabs.some((tab) => String(tabKeyOf(tab.props)) === String(selectedKey));
     const selectedTab = tabs.find((tab) => String(tabKeyOf(tab.props)) === String(selectedKey)) ?? tabs[0];
@@ -316,20 +320,45 @@ const Tabs = ({
     const prevVisibleCountRef = useRef(visibleCount);
     const prevTabsRef = useRef(tabs);
 
-    useFocusHandover(listRef, (lost, root) => {
+    useFocusHandover(rootRef, (lost, root) => {
+        if (lost.closest?.('[role="tabpanel"], [data-slot="tabs-content"]')) {
+            return null;
+        }
+
         const prevVisible = prevVisibleCountRef.current;
         const prevTabs = prevTabsRef.current;
-        const isMore = lost.hasAttribute?.('data-more') || lost === moreRef.current || Boolean(lost.closest?.('[data-more]'));
         const tabEls = Array.from(root.querySelectorAll('[role="tab"]:not([data-more])'));
 
-        if (isMore) {
-            return tabEls[prevVisible] ?? tabEls[tabEls.length - 1] ?? null;
-        }
+        const isMore = lost.hasAttribute?.('data-more') || lost === moreRef.current || Boolean(lost.closest?.('[data-more]'));
+        const inMenu = lost.closest?.('[role="menu"]');
 
         const lostTab = prevTabs.find((tab) => {
             const rawKey = tabKeyOf(tab.props);
             return lost.id?.endsWith(`-tab-${rawKey}`) || labelText(tab.props.children) === lost.textContent?.trim();
         });
+
+        if (!lostTab && !isMore && !inMenu) {
+            return null;
+        }
+
+        if (isMenu) {
+            return root.querySelector('.plus-tab--menu') ?? root.querySelector('button');
+        }
+
+        if (isMore) {
+            return tabEls[prevVisible] ?? tabEls[tabEls.length - 1] ?? null;
+        }
+
+        if (inMenu && lostTab) {
+            const tabEl = tabEls.find((el) => {
+                const rawKey = tabKeyOf(lostTab.props);
+                return el.id?.endsWith(`-tab-${rawKey}`) || labelText(lostTab.props.children) === el.textContent?.trim();
+            });
+            if (tabEl) return tabEl;
+            const lostIndex = prevTabs.indexOf(lostTab);
+            return tabEls[Math.min(lostIndex, tabEls.length - 1)] ?? null;
+        }
+
         const isFoldedIntoMore = lostTab && hiddenTabs.some((tab) => String(tabKeyOf(tab.props)) === String(tabKeyOf(lostTab.props)));
 
         const more = moreRef.current;
@@ -482,7 +511,7 @@ const Tabs = ({
     const triggerId = useId();
     const viewMenuId = useId();
     useEffect(() => {
-        if (!isMenu || !menuOpen) return undefined;
+        if (!isMenu || !viewMenuOpen) return undefined;
         const passOn = (event) => {
             const menu = event.target.closest?.('[role="menu"]');
             if (menu?.id !== viewMenuId) return;
@@ -492,7 +521,7 @@ const Tabs = ({
         };
         document.addEventListener('focusin', passOn);
         return () => document.removeEventListener('focusin', passOn);
-    }, [isMenu, menuOpen, viewMenuId]);
+    }, [isMenu, viewMenuOpen, viewMenuId]);
 
     // The end fade shows while there is more of the strip past its end. On a
     // resize the selected tab is placed again, so it never ends under the fade.
@@ -673,8 +702,8 @@ const Tabs = ({
                 // Narrow pill views: the selected pill alone, a menu button
                 // whose menu lists every view with the selected one checked.
                 <DropdownMenu
-                    open={menuOpen}
-                    onOpenChange={setMenuOpen}
+                    open={viewMenuOpen}
+                    onOpenChange={setViewMenuOpen}
                     id={viewMenuId}
                     trigger={(
                         <ViewMenuTrigger
@@ -698,8 +727,8 @@ const Tabs = ({
                     {collapses ? tabs.slice(0, visibleCount) : tabs}
                     {collapses && hiddenTabs.length > 0 && (
                         <DropdownMenu
-                            open={menuOpen}
-                            onOpenChange={setMenuOpen}
+                            open={moreOpen}
+                            onOpenChange={setMoreOpen}
                             trigger={(
                                 <MoreTab
                                     ref={moreRef}
