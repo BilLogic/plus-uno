@@ -2240,6 +2240,7 @@
         "Selected",
         "Disabled",
         "SelectedDisabled",
+        "SelectedLoading",
         "Loading",
         "ExplainsOnPress",
         "FitContainer",
