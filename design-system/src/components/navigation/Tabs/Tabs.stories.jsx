@@ -514,6 +514,9 @@ export const OverflowMore = {
         await userEvent.click(more);
         const rows = await body.findAllByRole('menuitemradio');
         await expect(rows.map((row) => row.textContent)).toEqual(TOPICS.slice(visible.length));
+        rows[0].focus();
+        await userEvent.keyboard('{End}');
+        await expect(more, 'pressing End in the open menu does not jump out to More').not.toHaveFocus();
         // Choosing one selects it and More holds the selection.
         await userEvent.click(rows[rows.length - 1]);
         await waitFor(() => expect(body.queryAllByRole('menu')).toHaveLength(0));
@@ -529,6 +532,127 @@ OverflowMore.parameters = {
             story: 'The strip keeps one row (`overflow="collapse"`, and `auto` on a wide page): the tabs that fit show, and the rest fold into a More tab that names how many it holds and opens a menu of them.'
         }
     }
+};
+
+const TabsFocusRecoveryDemo = () => {
+    const [width, setWidth] = useState('800px');
+    const [tabList, setTabList] = useState(TOPICS.slice(0, 5));
+
+    return (
+        <div style={{ width }}>
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                <button
+                    type="button"
+                    data-testid="toggle-width"
+                    onClick={() => setWidth((prev) => (prev === '800px' ? '280px' : '800px'))}
+                >
+                    Toggle width
+                </button>
+                <button
+                    type="button"
+                    data-testid="remove-tab"
+                    onClick={() => setTabList((prev) => prev.filter((name) => name !== 'Sessions'))}
+                >
+                    Remove tab
+                </button>
+            </div>
+            <Tabs aria-label="Student pages" defaultValue={tabList[0]}>
+                {tabList.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
+                {tabList.map((name) => <Tabs.Panel key={name} value={name}>{name} view</Tabs.Panel>)}
+            </Tabs>
+        </div>
+    );
+};
+
+/** Focus moves to what took its place when a tab folds, unfolds, or is removed. */
+export const FocusRecovery = {
+    render: () => <TabsFocusRecoveryDemo />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        // 1. Fold: focus a tab that folds away, toggle to narrow, focus moves to More.
+        const feedback = await waitFor(() => canvas.getByRole('tab', { name: 'Feedback' }));
+        feedback.focus();
+        await expect(feedback).toHaveFocus();
+        const toggle = canvas.getByTestId('toggle-width');
+        toggle.click();
+        const more = await waitFor(() => canvas.getByRole('tab', { name: /^More/ }));
+        await expect(more).toHaveFocus();
+
+        // 2. Unfold: toggle back to wide, focus returns to the tab that took More's place.
+        toggle.click();
+        await waitFor(() => expect(canvas.queryByRole('tab', { name: /^More/ })).toBeNull());
+        await waitFor(() => {
+            const focused = canvasElement.ownerDocument.activeElement;
+            expect(focused).not.toBeNull();
+            expect(canvas.getAllByRole('tab')).toContain(focused);
+        });
+
+        // 3. Remove: focus a tab in the strip, remove it, focus moves to the next tab.
+        const sessions = canvas.getByRole('tab', { name: 'Sessions' });
+        sessions.focus();
+        await expect(sessions).toHaveFocus();
+        const remove = canvas.getByTestId('remove-tab');
+        remove.click();
+        await waitFor(() => expect(canvas.queryByRole('tab', { name: 'Sessions' })).toBeNull());
+        const nextTab = await waitFor(() => canvas.getByRole('tab', { name: 'Progress' }));
+        await expect(nextTab).toHaveFocus();
+    },
+};
+FocusRecovery.parameters = {
+    docs: {
+        description: {
+            story: 'Focus moves to what took its place when a tab folds into More, More unfolds away, or a tab is removed.',
+        },
+    },
+};
+
+const MoreMenuResizeDemo = () => {
+    const [width, setWidth] = useState('320px');
+    return (
+        <div style={{ width }}>
+            <button
+                type="button"
+                data-testid="toggle-width"
+                onClick={() => setWidth((prev) => (prev === '320px' ? '800px' : '320px'))}
+            >
+                Toggle width
+            </button>
+            <Tabs aria-label="Student pages" defaultValue={TOPICS[0]}>
+                {TOPICS.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
+                {TOPICS.map((name) => <Tabs.Panel key={name} value={name}>{name} view</Tabs.Panel>)}
+            </Tabs>
+        </div>
+    );
+};
+
+/** The More menu stays closed after a resize that folded and unfolded More. */
+export const MoreMenuResizeClosed = {
+    render: () => <MoreMenuResizeDemo />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+
+        const more = await waitFor(() => canvas.getByRole('tab', { name: /^More/ }));
+        await userEvent.click(more);
+        await waitFor(() => expect(body.getByRole('menu')).toBeInTheDocument());
+
+        const toggle = canvas.getByTestId('toggle-width');
+        toggle.click();
+        await waitFor(() => expect(canvas.queryByRole('tab', { name: /^More/ })).toBeNull());
+        await waitFor(() => expect(body.queryByRole('menu')).toBeNull());
+
+        toggle.click();
+        await waitFor(() => expect(canvas.getByRole('tab', { name: /^More/ })).toBeInTheDocument());
+        await expect(body.queryByRole('menu')).toBeNull();
+    },
+};
+MoreMenuResizeClosed.parameters = {
+    docs: {
+        description: {
+            story: 'The More menu stays closed after a resize that folded and unfolded More.',
+        },
+    },
 };
 
 /* ------------------------------------------------------------------- narrow */

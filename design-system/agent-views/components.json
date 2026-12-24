@@ -12471,7 +12471,8 @@
         "SmallScreen",
         "SmallScreenClosed",
         "SmallScreenLongNames",
-        "Interactive"
+        "Interactive",
+        "CollapseFocusHandover"
       ],
       "tokens": [
         "--available-height",
@@ -13467,7 +13468,8 @@
         "Disabled",
         "OuterHeight",
         "StepsInPlace",
-        "PhoneWidth"
+        "PhoneWidth",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -20894,6 +20896,8 @@
         "OneBaseline",
         "Overflow",
         "OverflowMore",
+        "FocusRecovery",
+        "MoreMenuResizeClosed",
         "NarrowScroll",
         "NarrowMenu",
         "TabsInsideAPanel"

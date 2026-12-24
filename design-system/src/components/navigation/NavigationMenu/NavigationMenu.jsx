@@ -5,6 +5,7 @@ import * as Sdk from '@ui-sdk/react/navigation-menu';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { escapeIsTaken, renderTrigger, useLayer } from '@/lib/overlay';
+import { useFocusHandover } from '@/lib/useFocusHandover';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import Button from '../../buttons/Button';
@@ -246,6 +247,31 @@ const NavigationMenu = ({
 
     const names = items.map((item) => item.label).join('|');
     const collapsed = useCollapsed(rootRef, listRef, names);
+
+    if (collapsed && uncontrolled && ownValue !== null) {
+        setOwnValue(null);
+    }
+
+    useFocusHandover(rootRef, (lost, root) => {
+        if (collapsed) {
+            return root.querySelector('.plus-navigation-menu__menu-button');
+        }
+        return root.querySelector('.plus-navigation-menu__list button, .plus-navigation-menu__list a');
+    });
+
+    const prevCollapsedRef = useRef(collapsed);
+    const prevOpenRef = useRef(current !== null);
+
+    useLayoutEffect(() => {
+        const wasOpen = prevOpenRef.current;
+        const wasCollapsed = prevCollapsedRef.current;
+        prevCollapsedRef.current = collapsed;
+        prevOpenRef.current = current !== null;
+
+        if (!wasCollapsed && collapsed && wasOpen) {
+            onValueChange?.(null, { reason: 'collapse' });
+        }
+    }, [collapsed, current, onValueChange]);
 
     const triggerNodesRef = useRef(new Map());
     const triggerRefCallbacks = useRef(new Map());

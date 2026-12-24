@@ -23,6 +23,7 @@ import { markOverflowEnd } from '@/lib/endFade';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
+import { useFocusHandover } from '@/lib/useFocusHandover';
 import { RadioItem, Section } from '@/lib/menu';
 import DropdownMenu from '../../buttons/DropdownMenu';
 import Icon from '../../images-and-icons/Icon';
@@ -306,8 +307,44 @@ const Tabs = ({
     const tabKeys = tabs.map((tab) => String(tabKeyOf(tab.props))).join('|');
     const visibleCount = collapses ? Math.min(shown, tabs.length) : tabs.length;
     const hiddenTabs = collapses ? tabs.slice(visibleCount) : [];
+    if (collapses && hiddenTabs.length === 0 && menuOpen) {
+        setMenuOpen(false);
+    }
     const holdsSelection = hiddenTabs.some((tab) => String(tabKeyOf(tab.props)) === String(selectedKey));
     const selectedTab = tabs.find((tab) => String(tabKeyOf(tab.props)) === String(selectedKey)) ?? tabs[0];
+
+    const prevVisibleCountRef = useRef(visibleCount);
+    const prevTabsRef = useRef(tabs);
+
+    useFocusHandover(listRef, (lost, root) => {
+        const prevVisible = prevVisibleCountRef.current;
+        const prevTabs = prevTabsRef.current;
+        const isMore = lost.hasAttribute?.('data-more') || lost === moreRef.current || Boolean(lost.closest?.('[data-more]'));
+        const tabEls = Array.from(root.querySelectorAll('[role="tab"]:not([data-more])'));
+
+        if (isMore) {
+            return tabEls[prevVisible] ?? tabEls[tabEls.length - 1] ?? null;
+        }
+
+        const lostTab = prevTabs.find((tab) => {
+            const rawKey = tabKeyOf(tab.props);
+            return lost.id?.endsWith(`-tab-${rawKey}`) || labelText(tab.props.children) === lost.textContent?.trim();
+        });
+        const isFoldedIntoMore = lostTab && hiddenTabs.some((tab) => String(tabKeyOf(tab.props)) === String(tabKeyOf(lostTab.props)));
+
+        const more = moreRef.current;
+        if (more?.isConnected && collapses && isFoldedIntoMore) {
+            return more;
+        }
+
+        const lostIndex = lostTab ? prevTabs.indexOf(lostTab) : 0;
+        return tabEls[Math.min(lostIndex, tabEls.length - 1)] ?? null;
+    });
+
+    useLayoutEffect(() => {
+        prevVisibleCountRef.current = visibleCount;
+        prevTabsRef.current = tabs;
+    });
 
     /*
      * A scrolling strip keeps the selected tab in view, clear of the end fade.
@@ -533,7 +570,10 @@ const Tabs = ({
     const handleListKeyDown = (event) => {
         const more = moreRef.current;
         if (!more) return;
+        if (event.target.closest?.('[role="menu"]')) return;
         const tabEls = Array.from(listRef.current.querySelectorAll('[role="tab"]:not([data-more])'));
+        const tab = event.target.closest?.('[role="tab"]');
+        if (!tab && event.target !== more) return;
         // Landing on a tab selects it, as the arrow keys do between tabs; a disabled one only takes focus.
         const moveTo = (el) => { event.preventDefault(); event.stopPropagation(); el?.focus(); el?.click(); };
         if (event.target === more) {
@@ -546,7 +586,7 @@ const Tabs = ({
         // The strip loops through More: the last tab steps onto it, the first steps back onto it.
         if ((event.key === 'ArrowRight' && event.target === last)
             || (event.key === 'ArrowLeft' && event.target === tabEls[0])
-            || event.key === 'End') {
+            || (event.key === 'End' && tabEls.includes(tab))) {
             event.preventDefault();
             event.stopPropagation();
             more.focus();

@@ -11,6 +11,7 @@ import {
     PaginationPrevious,
 } from '@ui-sdk/react/pagination';
 import { useWindowNarrow } from '@/lib/pageWidth';
+import { useFocusHandover } from '@/lib/useFocusHandover';
 import Icon from '../../images-and-icons/Icon';
 import './Pagination.scss';
 
@@ -62,6 +63,12 @@ const Pagination = ({
     const narrow = useWindowNarrow();
     const steps = narrow ? 'text' : navigator;
     const askedRef = useRef(null);
+    const listRef = useRef(null);
+    useFocusHandover(listRef, (lost, root) => (
+        root.querySelector('.plus-pagination__page[aria-current="page"]')
+        ?? Array.from(root.querySelectorAll('.plus-pagination__page')).pop()
+        ?? root.querySelector('button')
+    ));
     return (
         <PaginationRoot
             aria-label={label}
@@ -75,6 +82,7 @@ const Pagination = ({
             }}
         >
             <PaginationList
+                ref={listRef}
                 className={cx(
                     'plus-pagination',
                     spacing === 'compact' && 'plus-pagination--compact',

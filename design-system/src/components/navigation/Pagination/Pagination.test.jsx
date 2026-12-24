@@ -108,6 +108,19 @@ describe('Pagination', () => {
         expect(button('Back')).toHaveTextContent('Back');
         expect(button('On')).toHaveTextContent('On');
     });
+
+    it('moves focus to what took its place when the focused page goes away', async () => {
+        const { rerender } = render(<Pagination page={10} pageCount={10} />);
+        const page10 = button('Page 10');
+        page10.focus();
+        expect(page10).toHaveFocus();
+
+        await act(async () => {
+            rerender(<Pagination page={5} pageCount={5} />);
+        });
+
+        expect(button('Page 5')).toHaveFocus();
+    });
 });
 
 describe('Pagination below 768', () => {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { LinkButton, Logo } from '@/components';
 import NavigationMenu from './NavigationMenu';
@@ -475,4 +475,38 @@ export const Interactive = {
             <NavigationMenu {...args} elemBefore={LOGO} elemAfter={LOG_IN} />
         </Frame>
     ),
+};
+
+const CollapseFocusDemo = () => {
+    const [width, setWidth] = useState('1000px');
+    return (
+        <div style={{ width }}>
+            <button
+                type="button"
+                data-testid="toggle-width"
+                onClick={() => setWidth((prev) => (prev === '1000px' ? '300px' : '1000px'))}
+            >
+                Toggle width
+            </button>
+            <NavigationMenu
+                label="Main"
+                elemBefore={LOGO}
+                items={makeItems()}
+            />
+        </div>
+    );
+};
+
+export const CollapseFocusHandover = {
+    render: () => <CollapseFocusDemo />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const schools = await waitFor(() => canvas.getByRole('button', { name: 'For schools' }));
+        schools.focus();
+        await expect(schools).toHaveFocus();
+        const toggle = canvas.getByTestId('toggle-width');
+        toggle.click();
+        const menuButton = await waitFor(() => canvas.getByRole('button', { name: 'Menu' }));
+        await expect(menuButton).toHaveFocus();
+    },
 };

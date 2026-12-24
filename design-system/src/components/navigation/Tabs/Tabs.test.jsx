@@ -6,7 +6,7 @@
  * cover this wrapper's own contract: the `value`/`defaultValue`/`onValueChange`
  * props, the appearance/alignment classes, the narrow forms, and that arbitrary props still reach the underlying tab.
  */
-import { render, screen, fireEvent, within, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, within, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
@@ -267,7 +267,17 @@ describe('Tabs — overflow collapse', () => {
     // jsdom has no layout: each hidden tab copy is 100px, More 60px, the row 380px.
     // Three tabs and More fit (360), a fourth does not, so three tabs show and two fold.
     let restore;
+    let containerWidth = 380;
+    const resizeCallbacks = new Set();
+    const triggerResize = async () => {
+        await act(async () => {
+            for (const cb of resizeCallbacks) cb([]);
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+        });
+    };
     beforeEach(() => {
+        containerWidth = 380;
+        resizeCallbacks.clear();
         const rect = Element.prototype.getBoundingClientRect;
         const client = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth');
         Element.prototype.getBoundingClientRect = function width() {
@@ -276,12 +286,25 @@ describe('Tabs — overflow collapse', () => {
         };
         Object.defineProperty(Element.prototype, 'clientWidth', {
             configurable: true,
-            get() { return this.classList?.contains('plus-tabs') ? 380 : 0; },
+            get() { return this.classList?.contains('plus-tabs') ? containerWidth : 0; },
         });
+        const origResizeObserver = globalThis.ResizeObserver;
+        globalThis.ResizeObserver = class MockResizeObserver {
+            constructor(callback) {
+                this.callback = callback;
+                resizeCallbacks.add(callback);
+            }
+            observe() {}
+            unobserve() {}
+            disconnect() {
+                resizeCallbacks.delete(this.callback);
+            }
+        };
         restore = () => {
             Element.prototype.getBoundingClientRect = rect;
             if (client) Object.defineProperty(Element.prototype, 'clientWidth', client);
             else delete Element.prototype.clientWidth;
+            globalThis.ResizeObserver = origResizeObserver;
         };
     });
     afterEach(() => restore());
@@ -312,6 +335,140 @@ describe('Tabs — overflow collapse', () => {
         await waitFor(() => expect(screen.queryAllByRole('menu')).toHaveLength(0));
         expect(screen.getByRole('tab', { name: /^More/ })).toHaveAttribute('aria-selected', 'true');
         expect(screen.getByText('Panel e')).toBeInTheDocument();
+    });
+
+    it('does not jump out of the open More menu when pressing End', async () => {
+        const user = userEvent.setup();
+        renderFolded();
+        await user.click(screen.getByRole('tab', { name: /^More/ }));
+        const rows = await screen.findAllByRole('menuitemradio');
+        rows[0].focus();
+        await user.keyboard('{End}');
+        expect(screen.getByRole('tab', { name: /^More/ })).not.toHaveFocus();
+        expect(rows[rows.length - 1]).toHaveFocus();
+    });
+
+    it('does not reopen the More menu after a resize that folded and unfolded More', async () => {
+        const user = userEvent.setup();
+        renderFolded();
+        await user.click(screen.getByRole('tab', { name: /^More/ }));
+        expect(screen.getByRole('menu')).toBeInTheDocument();
+
+        containerWidth = 600;
+        await triggerResize();
+        expect(screen.queryByRole('tab', { name: /^More/ })).toBeNull();
+        expect(screen.queryByRole('menu')).toBeNull();
+
+        containerWidth = 380;
+        await triggerResize();
+        expect(screen.getByRole('tab', { name: /^More/ })).toBeInTheDocument();
+        expect(screen.queryByRole('menu')).toBeNull();
+    });
+
+    it('moves focus to More when the focused tab folds away', async () => {
+        containerWidth = 600;
+        renderFolded();
+        expect(screen.queryByRole('tab', { name: /^More/ })).toBeNull();
+        const tabD = screen.getByRole('tab', { name: 'Tab d' });
+        tabD.focus();
+        expect(tabD).toHaveFocus();
+
+        containerWidth = 380;
+        await triggerResize();
+        expect(screen.queryByRole('tab', { name: 'Tab d' })).toBeNull();
+        expect(screen.getByRole('tab', { name: /^More/ })).toHaveFocus();
+    });
+
+    it('moves focus to the unfolded tab when More unfolds away', async () => {
+        containerWidth = 380;
+        renderFolded();
+        const more = screen.getByRole('tab', { name: /^More/ });
+        more.focus();
+        expect(more).toHaveFocus();
+
+        containerWidth = 600;
+        await triggerResize();
+        expect(screen.queryByRole('tab', { name: /^More/ })).toBeNull();
+        expect(screen.getByRole('tab', { name: 'Tab d' })).toHaveFocus();
+    });
+
+    it('moves focus to the next tab when the focused tab is removed', async () => {
+        const { rerender } = render(
+            <Tabs defaultValue="a">
+                {['a', 'b', 'c'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+            </Tabs>,
+        );
+        const tabB = screen.getByRole('tab', { name: 'Tab b' });
+        tabB.focus();
+        expect(tabB).toHaveFocus();
+
+        await act(async () => {
+            rerender(
+                <Tabs defaultValue="a">
+                    {['a', 'c'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+                </Tabs>,
+            );
+        });
+
+        expect(screen.getByRole('tab', { name: 'Tab c' })).toHaveFocus();
+    });
+
+    it('moves focus to the next tab when the focused tab is removed while More is rendered', async () => {
+        containerWidth = 380;
+        const { rerender } = render(
+            <Tabs defaultValue="a">
+                {['a', 'b', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+            </Tabs>,
+        );
+        expect(screen.getByRole('tab', { name: /^More/ })).toBeInTheDocument();
+        const tabB = screen.getByRole('tab', { name: 'Tab b' });
+        tabB.focus();
+        expect(tabB).toHaveFocus();
+
+        await act(async () => {
+            rerender(
+                <Tabs defaultValue="a">
+                    {['a', 'c', 'd', 'e'].map((k) => <Tabs.Tab key={k} value={k}>{`Tab ${k}`}</Tabs.Tab>)}
+                </Tabs>,
+            );
+        });
+
+        expect(screen.getByRole('tab', { name: 'Tab c' })).toHaveFocus();
+    });
+
+    it('does not steal focus from a tab panel when an element inside the panel unmounts', async () => {
+        const PanelContent = ({ showButton }) => (
+            <div>
+                {showButton && <button type="button">Inside panel</button>}
+                <span>Panel text</span>
+            </div>
+        );
+        const { rerender } = render(
+            <Tabs defaultValue="a">
+                <Tabs.Tab value="a">Tab a</Tabs.Tab>
+                <Tabs.Tab value="b">Tab b</Tabs.Tab>
+                <Tabs.Panel value="a">
+                    <PanelContent showButton />
+                </Tabs.Panel>
+            </Tabs>,
+        );
+        const button = screen.getByRole('button', { name: 'Inside panel' });
+        button.focus();
+        expect(button).toHaveFocus();
+
+        await act(async () => {
+            rerender(
+                <Tabs defaultValue="a">
+                    <Tabs.Tab value="a">Tab a</Tabs.Tab>
+                    <Tabs.Tab value="b">Tab b</Tabs.Tab>
+                    <Tabs.Panel value="a">
+                        <PanelContent showButton={false} />
+                    </Tabs.Panel>
+                </Tabs>,
+            );
+        });
+
+        expect(screen.getByRole('tab', { name: 'Tab a' })).not.toHaveFocus();
     });
 
     it('lets an agent read the folded selection, choose a folded tab by key or label, and blocks disabled tabs', async () => {

@@ -420,3 +420,31 @@ export const PhoneWidth = {
         });
     },
 };
+
+const FocusRecoveryDemo = () => {
+    const [pageCount, setPageCount] = useState(10);
+    const [page, setPage] = useState(10);
+    return (
+        <div>
+            <button type="button" onClick={() => { setPageCount(5); setPage(5); }}>
+                Reduce pages
+            </button>
+            <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
+        </div>
+    );
+};
+
+/** When the page someone is on goes, focus moves to what took its place. */
+export const FocusRecovery = {
+    render: () => <FocusRecoveryDemo />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const page10 = canvas.getByRole('button', { name: 'Page 10' });
+        page10.focus();
+        await expect(page10).toHaveFocus();
+        const reduceButton = canvas.getByRole('button', { name: 'Reduce pages' });
+        reduceButton.click();
+        const page5 = await canvas.findByRole('button', { name: 'Page 5' });
+        await expect(page5).toHaveFocus();
+    },
+};
