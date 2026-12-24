@@ -13,6 +13,12 @@
     min-inline-size: 0;
     inline-size: 100%;
     overflow-x: clip;
+
+    // The window around it clips at its edge, so the ring sits inside.
+    &:focus-visible {
+        outline-offset: calc(-1 * var(--focus-ring-width));
+        border-radius: var(--radius-md);
+    }
 }
 
 .plus-page-view__well[data-zoom='100'] {

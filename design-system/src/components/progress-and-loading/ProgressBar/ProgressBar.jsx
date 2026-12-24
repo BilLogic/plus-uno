@@ -7,6 +7,21 @@ import './ProgressBar.scss';
 export const PROGRESS_BAR_APPEARANCES = ['default', 'success', 'inverse'];
 export const PROGRESS_BAR_TYPES = ['progress', 'measurement'];
 
+const calculateFilledSegments = (value, min, max, segments) => {
+    if (max <= min) {
+        return value >= max ? segments : 0;
+    }
+    const ratio = (value - min) / (max - min);
+    let filled = Math.round(ratio * segments);
+    if (value > min && filled < 1) {
+        filled = 1;
+    }
+    if (value < max && filled >= segments) {
+        filled = segments - 1;
+    }
+    return Math.max(0, Math.min(segments, filled));
+};
+
 /**
  * `ProgressBar` — a bar for progress through a task (`type="progress"`) or a
  * reading in a known range (`type="measurement"`). The underlying primitive
@@ -22,6 +37,7 @@ const ProgressBar = ({
     type = 'progress',
     appearance = 'default',
     isIndeterminate = false,
+    segments,
     getValueLabel,
     ariaLabel = 'Progress',
     className = '',
@@ -29,14 +45,30 @@ const ProgressBar = ({
 }) => {
     const indeterminate = type === 'progress' && isIndeterminate;
     const empty = !indeterminate && !(value > min);
+    const hasSegments = !indeterminate && Number.isInteger(segments) && segments >= 2;
+    const filledSegments = hasSegments ? calculateFilledSegments(value ?? 0, min, max, segments) : 0;
 
     const containerClasses = [
         'plus-progressbar',
         `plus-progressbar--${appearance}`,
         indeterminate ? 'plus-progressbar--indeterminate' : '',
         empty ? 'plus-progressbar--empty' : '',
+        hasSegments ? 'plus-progressbar--segmented' : '',
         className,
     ].filter(Boolean).join(' ');
+
+    const renderChildren = (indicator) => {
+        if (!hasSegments) {
+            return indicator;
+        }
+        return Array.from({ length: segments }, (_, index) => (
+            <span
+                key={index}
+                className={index < filledSegments ? 'plus-progressbar-segment plus-progressbar-segment--filled' : 'plus-progressbar-segment'}
+                aria-hidden="true"
+            />
+        ));
+    };
 
     if (type === 'measurement') {
         return (
@@ -49,7 +81,7 @@ const ProgressBar = ({
                 getValueLabel={getValueLabel}
                 aria-label={ariaLabel}
             >
-                <MeterIndicator className="plus-progressbar-fill" />
+                {renderChildren(<MeterIndicator className="plus-progressbar-fill" />)}
             </Meter>
         );
     }
@@ -64,7 +96,7 @@ const ProgressBar = ({
             getValueLabel={getValueLabel}
             aria-label={ariaLabel}
         >
-            <ProgressIndicator className="plus-progressbar-fill" />
+            {renderChildren(<ProgressIndicator className="plus-progressbar-fill" />)}
         </Progress>
     );
 };
@@ -82,6 +114,8 @@ ProgressBar.propTypes = {
     appearance: PropTypes.oneOf(PROGRESS_BAR_APPEARANCES),
     /** The duration is unknown: an animated segment moves along the track instead of a fixed width. Ignored for `measurement`. */
     isIndeterminate: PropTypes.bool,
+    /** Countable equal pieces (2 or more) to draw the bar as. Ignored when `isIndeterminate`. */
+    segments: PropTypes.number,
     /** Returns the words a screen reader hears for the value, such as "35 of 60 minutes". */
     getValueLabel: PropTypes.func,
     /** Names what the bar measures. "Progress" says nothing when a page has two bars. */

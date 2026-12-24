@@ -235,7 +235,7 @@ const [open, setOpen] = useState(false);
 ## Accessibility
 
 - **One combobox.** The search input acts as a single combobox tied to the listbox of matching actions.
-- **Keyboard highlight.** Up and down arrows move the active highlight through the list while focus stays in the search field.
+- **Keyboard highlight.** Up and down arrows move the active highlight through the list while focus stays in the search field. Tab can move focus to a list that scrolls, which then shows the focus ring inside its edge.
 - **Skips unavailable actions.** Disabled rows remain discoverable but are skipped when moving with arrow keys.
 - **Two-step Escape.** Pressing Esc clears typed text first; pressing Esc again on an empty field closes the menu.
 - **Focus restoration.** Closing the menu returns focus to the button or element that opened it.

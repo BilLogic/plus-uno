@@ -62,7 +62,7 @@ export const FIX_THE_ROWS_A_CSV_IMPORT_SKIPPED = {
         },
         {
             number: 2,
-            text: 'When rows need attention, fix each row or click Skip duplicate, then click Import.',
+            text: 'When rows need attention, fix each row or click Skip duplicate, then click Import. On a phone, each problem row opens to its fix, one at a time.',
             screen: 'Admin/Tutors/Overview',
             state: 'RowsNeedAttention',
             parts: [],

@@ -224,9 +224,10 @@ export const twoFingers = (x, y, otherX, otherY) => runBrowserCommand('twoFinger
  * Holds a real key down for a while; it repeats, as a held key does.
  * @param {string} key Playwright's name for it, such as `Enter`
  * @param {number} ms
+ * @param {number} [repeats] at least this many, however long they take
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
-export const holdKey = (key, ms) => runBrowserCommand('holdKey', [key, ms]);
+export const holdKey = (key, ms, repeats = 0) => runBrowserCommand('holdKey', [key, ms, repeats]);
 
 /**
  * Turns a real mouse wheel over a point of the story's frame: whatever the browser finds there scrolls.

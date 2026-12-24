@@ -2,6 +2,7 @@ import React, { useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Popover, PopoverContent, PopoverTrigger } from '@ui-sdk/react/popover';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@ui-sdk/react/hover-card';
+import { useTriggerDisabled } from '@/lib/disabled';
 import { focusSuccessor } from '@/lib/focusSuccessor';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
@@ -106,10 +107,15 @@ const Popup = ({
         && (triggerElement.type === 'a' || triggerElement.props?.href != null);
     const isLinkPreview = isLinkTrigger && hasHoverOrFocus && !hasClick;
 
+    // A button in a disabled group is off with it. A Popup on text or a link only shows more, and stays.
+    const isPressed = hasTrigger && hasClick && isButtonLike(triggerElement);
+    const [cannotOpen, setTrigger] = useTriggerDisabled(isPressed ? triggerElement : undefined, setTriggerNode);
+
     const layer = useLayer({
         placement,
         container,
         anchor,
+        disabled: cannotOpen,
         triggerNode,
         sideOffset: away ?? along,
         dismissible,
@@ -144,7 +150,9 @@ const Popup = ({
 
     const drawTrigger = hasTrigger ? renderTrigger(triggerElement, {
         id: triggerId,
-        ref: setTriggerNode,
+        ref: setTrigger,
+        disabled: triggerElement.props.disabled,
+        'aria-disabled': triggerElement.props['aria-disabled'],
         ...(!isLinkPreview && !expandable ? { 'aria-haspopup': undefined, 'aria-expanded': undefined } : {}),
     }) : undefined;
 
@@ -181,7 +189,7 @@ const Popup = ({
             dismissible={dismissible}
             container={layer.container}
         >
-            {hasTrigger && <PopoverTrigger render={drawTrigger} />}
+            {hasTrigger && <PopoverTrigger disabled={cannotOpen} render={drawTrigger} />}
             <PopoverContent
                 {...layer.contentProps}
                 data-reduced={reduced ? 'true' : undefined}

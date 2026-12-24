@@ -1,8 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import { valueSpan } from '@/dataviz/chartFormat';
-import chartTheme from '@/dataviz/chartTheme';
+import { CHART_VALUE_CLASS } from '@/dataviz/chartFormat';
+import chartTheme, { TEXT_SIZE } from '@/dataviz/chartTheme';
 import { seriesColor } from '@/dataviz/palette';
 
 /**
@@ -37,7 +37,8 @@ const TimelineChart = ({
             })),
             dataLabels: {
                 allowOverlap: false,
-                format: `${valueSpan('{point.label}')}<br/>{point.description}`
+                // The event's name heads its card, a size up from its description.
+                format: `<span class="${CHART_VALUE_CLASS}" style="font-size: ${TEXT_SIZE.base}">{point.label}</span><br/>{point.description}`
             }
         }]
     };

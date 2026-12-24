@@ -302,10 +302,10 @@ export default defineConfig({
                 });
               },
               // Holds a key down, repeating as a keyboard does.
-              holdKey: async (context, key, ms) => {
+              holdKey: async (context, key, ms, repeats = 0) => {
                 const { keyboard } = context.page;
                 const end = Date.now() + ms;
-                while (Date.now() < end) {
+                for (let sent = 0; Date.now() < end || sent <= repeats; sent += 1) {
                   await keyboard.down(key);
                   await new Promise((resolve) => { setTimeout(resolve, 40); });
                 }

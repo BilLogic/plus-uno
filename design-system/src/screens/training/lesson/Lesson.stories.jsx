@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expectRingDrawn } from '@/storybook-docs/lib/button-states.js';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import LessonView from '@/flows/training/lessons/LessonView.jsx';
@@ -778,6 +779,12 @@ export const TestFeedbackTransition = {
         // Next can be pressed, and nothing covers the feedback
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
         await expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull();
+
+        // The heading focus moves to when feedback arrives shows the ring, as any heading does. The unit tests play this too, and draw nothing.
+        if (!window.__vitest_browser__) return;
+        const heading = within(canvas.getByRole('article', { name: 'AI feedback' })).getByText('AI feedback').closest('[tabindex]');
+        heading.focus({ focusVisible: true });
+        await expectRingDrawn(canvasElement, heading, 'the feedback heading');
     },
 };
 

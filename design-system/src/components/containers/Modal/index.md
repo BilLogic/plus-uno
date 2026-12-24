@@ -254,7 +254,7 @@ touched in the Harness tab.
 | Rest | Drawn inline with the title naming the dialog. |
 | Hovered | The close button takes the subtle hovered step. |
 | Pressed | The close button takes the subtle pressed step. |
-| Focused | The close button shows the focus ring. |
+| Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
 | Disabled | The dialog has no disabled state; disable a footer button instead. |
 | Loading | The body shows a skeleton and sets `aria-busy`. |
 
