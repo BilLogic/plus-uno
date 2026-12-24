@@ -25,7 +25,7 @@ Figma holds `Border/width-default`, `Border/width-selected` and `Border/width-fo
 Three widths cover every border. Pick by what the line says, never by how heavy you want it to look. Values are indicative; the tokens are the contract.
 
 - `--border-width-default` (Border/width-default): Every standard border and divider: field edges, table lines, section rules.
-- `--border-width-selected` (Border/width-selected): The chosen option in a group: an active tab or a selected tile. Also the outline of a Checkbox or Radio, chosen or not.
+- `--border-width-selected` (Border/width-selected): The chosen option in a group: an active tab or a selected tile.
 - `--border-width-focused` (Border/width-focused): The focus ring that shows keyboard users where they are.
 
 ## Pair width with color
@@ -35,12 +35,12 @@ Take both width and color from this table.
 | Width | Color | Where |
 | --- | --- | --- |
 | `Border/width-default` | `color/border/default` | Edges and dividers that only separate. |
-| `Border/width-default` | `color/border/input` | A field’s outline. |
+| `Border/width-default` | `color/border/input` | A field’s outline, and the outline of a Checkbox or Radio that is not chosen. |
 | `Border/width-default` | `color/border/danger` | An invalid field. |
 | `Border/width-default` | `color/border/disabled` | A disabled control. |
 | `Border/width-default` | `color/border/bold` | A tag or button that is selected and disabled. |
-| `Border/width-selected` | `color/border/selected` | The selected option in a group. |
-| `Border/width-selected` | `color/border/input` | The outline of a Checkbox or Radio that is not chosen. |
+| `Border/width-default` | `color/border/selected` | The ring of a chosen Radio. |
+| `Border/width-selected` | `color/border/selected` | The selected tile or tab in a group. |
 | `Border/width-focused` | `color/border/focused` | The focus ring. Use `color/border/focused/inverse` on a dark surface, and `color/border/danger` on an invalid field. |
 
 ## Focus ring
@@ -100,7 +100,7 @@ Don't: A colored stripe on one edge marks nothing the system recognizes. Use the
 
 ### Use the selected width only for selection
 
-`Border/width-default` is the width for every edge at rest. The one exception is the small outline of a Checkbox or Radio, which is 2 px so it is easy to see.
+`Border/width-default` is the width for every edge at rest, the outline of a Checkbox or Radio included. Its color, `color/border/input`, is what makes it easy to see.
 
 Do: Resting tiles and cards keep Border/width-default.
 Don't: The 2 px width on a resting tile reads as selected, so users cannot tell what is chosen.
