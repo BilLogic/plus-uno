@@ -62,7 +62,7 @@ TipRow.propTypes = {
  * belongs to the session, so the view keeps it; this draws it and reports
  * each change.
  */
-const GetReady = ({ tip = null, checked = {}, onCheck, onLearnMore, onJoinZoom }) => {
+const GetReady = ({ tip = null, checked = {}, onCheck, onLearnMore, onJoinZoom, joinOpensAt = null }) => {
     const ids = useId();
     return (
         <div style={stack('--stack-xl')}>
@@ -73,6 +73,9 @@ const GetReady = ({ tip = null, checked = {}, onCheck, onLearnMore, onJoinZoom }
                 actions={onJoinZoom ? <Button text="Join Zoom" spacing="default" onClick={onJoinZoom} /> : undefined}
             >
                 <div style={stack('--stack-sm')}>
+                    {joinOpensAt ? (
+                        <p className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{`Join Zoom opens at ${joinOpensAt}`}</p>
+                    ) : null}
                     {JOIN_AND_RECORD_STEPS.map((step) => (
                         <ChecklistRow
                             key={step.id}
@@ -100,6 +103,8 @@ GetReady.propTypes = {
     onLearnMore: PropTypes.func,
     /** Join Zoom, in Join and record's title row; left out while the room can't be joined. */
     onJoinZoom: PropTypes.func,
+    /** "3:20 PM": says when Join Zoom opens, while that is still ahead today. */
+    joinOpensAt: PropTypes.string,
 };
 
 export default GetReady;

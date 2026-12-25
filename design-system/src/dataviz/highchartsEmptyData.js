@@ -15,6 +15,13 @@ const pointsOf = (chart) => chart.series.flatMap((series) => series.points ?? []
 export function allowEmptyData(Highcharts) {
     const { Chart, seriesTypes, wrap } = Highcharts;
 
+    if (Highcharts.Templating?.helpers) {
+        Highcharts.Templating.helpers.escape = (val) =>
+            val != null
+                ? String(val).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))
+                : '';
+    }
+
     // `true` tells Highcharts the key was handled; `false` would send focus out of the chart.
     wrap(Chart.prototype, 'highlightAdjacentPoint', function fromAPointThatExists(proceed, next) {
         const points = pointsOf(this);
@@ -36,5 +43,40 @@ export function allowEmptyData(Highcharts) {
     wrap(seriesTypes.networkgraph.prototype, 'init', function withAListOfNodes(proceed, ...args) {
         proceed.apply(this, args);
         this.nodes ??= [];
+    });
+
+    wrap(Highcharts.Series.prototype, 'drawPoints', function withAccessibleZeroRadiusMarkers(proceed, ...args) {
+        proceed.apply(this, args);
+        if (this.options?.marker?.enabled) {
+            for (const point of this.points ?? []) {
+                if (!point.graphic && point.isInside !== false && !point.isNull) {
+                    const markerAttribs = this.markerAttribs(point, point.selected ? 'select' : '');
+                    const symbol = point.marker?.symbol ?? this.options?.marker?.symbol ?? this.symbol ?? 'circle';
+                    const markerOptions = point.marker ? point.marker : (this.options?.marker || {});
+                    const x = markerAttribs?.x || point.plotX || 0;
+                    const y = markerAttribs?.y || point.plotY || 0;
+                    point.graphic = this.chart.renderer
+                        .symbol(symbol, x, y, 0, 0, markerOptions)
+                        .addClass('highcharts-point')
+                        .attr({ d: `M ${x} ${y}` })
+                        .add(this.markerGroup || this.group);
+                }
+            }
+        }
+    });
+
+    Highcharts.addEvent(Chart, 'render', function restorePointAriaLabels() {
+        const descFormatter = this.options?.accessibility?.point?.descriptionFormatter;
+        if (!descFormatter) return;
+        for (const series of this.series) {
+            for (const point of series.points ?? []) {
+                if (point.graphic?.element) {
+                    const desc = descFormatter(point);
+                    if (desc) {
+                        point.graphic.element.setAttribute('aria-label', desc);
+                    }
+                }
+            }
+        }
     });
 }

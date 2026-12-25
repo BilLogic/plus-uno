@@ -43,7 +43,7 @@ describe('HomePageBody', () => {
     });
 
     describe('Primary action states based on fixed now', () => {
-        it('renders Open session by default (> 15 min before session start)', () => {
+        it('renders Open session by default (> 10 min before session start)', () => {
             const onOpen = vi.fn();
             render(
                 <HomePageBody
@@ -79,7 +79,7 @@ describe('HomePageBody', () => {
             expect(within(header).queryByTestId('countdown')).toBeNull();
         });
 
-        it('renders Join Zoom as primary action from 15 minutes before start (Starts soon)', () => {
+        it('renders Join Zoom as primary action from 10 minutes before start (Starts soon)', () => {
             const onJoin = vi.fn();
             render(
                 <HomePageBody
@@ -89,7 +89,7 @@ describe('HomePageBody', () => {
                 />
             );
 
-            expect(screen.getByTestId('countdown')).toHaveTextContent('in 12 min');
+            expect(screen.getByTestId('countdown')).toHaveTextContent('in 8 min');
 
             const joinBtn = screen.getByRole('button', { name: 'Join Zoom' });
             expect(joinBtn).toBeInTheDocument();

@@ -147,6 +147,19 @@
     align-items: center;
 }
 
+// A description grows the row and the row stays centered. Only the checkbox or
+// radio lines up with the label's first line, the same 2px shift Checkbox and
+// Radio use on a 20 line. A leading icon, a trailing count and the selected
+// check stay on the middle.
+.plus-option-row:has(.plus-option-row-description) > .plus-option-row-leading:has(> .plus-option-row-check) {
+    align-self: stretch;
+
+    > .plus-option-row-check {
+        align-self: flex-start;
+        margin-block-start: var(--pad-y-sm);
+    }
+}
+
 /* The tree's indent and caret sit flush, so depth is exactly level x step. */
 .plus-option-row-leading {
     gap: 0;

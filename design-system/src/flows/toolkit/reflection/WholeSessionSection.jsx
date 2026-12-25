@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useId, useLayoutEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -118,8 +118,16 @@ const WholeSessionSection = ({
         const next = { ...a, ...patch };
         onAnswersChange?.(next);
         if (details?.source === 'agent' && isPersonBusy({ removes: () => true })) return;
-        if (sessionLeft(a) > 0 && sessionLeft(next) === 0) onFinish?.();
+        if (sessionLeft(a) > 0 && sessionLeft(next) === 0) setFinished(true);
     };
+
+    // Said once the last pick is drawn. A folding section keeps its last look, so closing with the pick would fold it unticked.
+    const [finished, setFinished] = useState(false);
+    useLayoutEffect(() => {
+        if (!finished) return;
+        setFinished(false);
+        onFinish?.();
+    }, [finished, onFinish]);
 
     const marked = (isMissing) => (showErrors && isMissing ? MISSING_ANY : undefined);
 

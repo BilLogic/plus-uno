@@ -26,7 +26,7 @@ import { REPO_ROOT } from './lib/corpus.mjs';
 import { refresh } from './lib/generated-files.mjs';
 
 const typed = process.argv.slice(2);
-const inBrowser = (row) => triggersOf(row).includes('storybook-gate');
+const inBrowser = (row) => ['storybook-gate', 'nightly'].some((trigger) => triggersOf(row).includes(trigger));
 const recorded = ALL.filter((row) => row.update);
 
 if (typed[0] === '--verdict') {
