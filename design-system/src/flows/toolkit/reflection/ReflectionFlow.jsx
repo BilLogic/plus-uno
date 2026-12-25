@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { focusStepTitle } from '@/flows/shared/focusStepTitle';
+import { isFocusNowhere } from '@/lib/focusable';
 import PropTypes from 'prop-types';
 
 import {
@@ -128,12 +129,18 @@ export const ReflectionFlowBody = ({
         setFocusTarget(null);
     }, [focusTarget]);
 
-    const goOn = () => {
+    // A step starts at its title for whoever pressed to get there. An agent's press is a real
+    // click too, so it is where focus is that tells: a person elsewhere keeps their place.
+    const titleFor = (event) => (
+        isFocusNowhere() || event?.currentTarget?.contains(document.activeElement) ? { kind: 'title' } : null
+    );
+
+    const goOn = (event) => {
         const gaps = gapsOf(step);
         if (!gaps.length) {
             if (isLast) return submit(sentAnswers(answers, session));
             else {
-                setFocusTarget({ kind: 'title' });
+                setFocusTarget(titleFor(event));
                 setAt(at + 1);
             }
             return undefined;
@@ -149,8 +156,8 @@ export const ReflectionFlowBody = ({
         return undefined;
     };
 
-    const goBack = () => {
-        setFocusTarget({ kind: 'title' });
+    const goBack = (event) => {
+        setFocusTarget(titleFor(event));
         setAt(at - 1);
     };
 
@@ -177,7 +184,7 @@ export const ReflectionFlowBody = ({
                     // An agent's change comes with no event.
                     // It also leaves the person's focus where it is.
                     if (!event) refuseWhileTyping();
-                    else setFocusTarget({ kind: 'title' });
+                    else setFocusTarget(titleFor(event));
                     setAt(i);
                 },
             } : {}),

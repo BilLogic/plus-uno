@@ -172,3 +172,26 @@ export const RemoveAFile = {
         await somewhere(canvasElement);
     },
 };
+
+/** An agent's press is a click that moves no focus: someone typing elsewhere stays where they are. */
+export const PressedForSomeoneElsewhere = {
+    render: () => (
+        <>
+            <input aria-label="Elsewhere" />
+            <ReflectionFlow initialAnswers={SUBMITTED_REFLECTION_ANSWERS} />
+        </>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const elsewhere = canvas.getByRole('textbox', { name: 'Elsewhere' });
+        const title = (name) => canvas.findByRole('heading', { level: 1, name });
+        for (const [button, step] of [['Next: Students', 'How did each student do?'], ['Back', 'Session information']]) {
+            const press = await canvas.findByRole('button', { name: button });
+            elsewhere.focus();
+            press.click();
+            await title(step);
+            await settled();
+            await expect(elsewhere).toHaveFocus();
+        }
+    },
+};

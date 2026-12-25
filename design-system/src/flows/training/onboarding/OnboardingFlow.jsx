@@ -54,7 +54,7 @@ const OnboardingFlow = ({
     // What each module's tutor has written, kept for when a done module is reopened.
     const [kept, setKept] = useState({});
     const rootRef = useRef(null);
-    const previousScreen = useRef(`${initialScreen}/${initialScreen === 'module' ? firstModuleId : ''}`);
+    const previousScreen = useRef(`${initialScreen}/${initialScreen === 'module' ? firstModuleId ?? '' : ''}`);
 
     // A new screen or a new module starts at its title, never on the first render.
     const shownPlace = `${screen}/${moduleId ?? ''}`;
