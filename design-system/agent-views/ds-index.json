@@ -32186,7 +32186,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--inline-lg` · `--inline-md` · `--inline-xl` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md`\n",
+					"`--body-default` · `--body-default-tracking` · `--inline-lg` · `--inline-md` · `--inline-xl` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md` · `--stack-sm`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -83157,7 +83157,7 @@
 			"tier": "component",
 			"group": "Ladder Components",
 			"value": "var(--inline-xl)",
-			"intent": "Horizontal gap between inline options and between scale ends in a RadioGroup, twice the gap between a choice and its label (--inline-xl)."
+			"intent": "Horizontal gap between inline options in a RadioGroup, twice the gap between a choice and its label (--inline-xl)."
 		},
 		{
 			"name": "--radius-control-lg",

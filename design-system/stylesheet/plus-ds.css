@@ -15037,6 +15037,29 @@
     min-width: 0;
     overflow-wrap: break-word;
   }
+  .plus-radio-group-scale-box {
+    container-type: inline-size;
+    width: 100%;
+  }
+  @container (max-width: 24em) {
+    .plus-radio-group-scale {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: start;
+      row-gap: var(--stack-sm);
+    }
+    .plus-radio-group-scale .plus-radio-group-options {
+      grid-row: 1;
+      grid-column: 1/-1;
+    }
+    .plus-radio-group-scale-end {
+      grid-row: 2;
+    }
+    .plus-radio-group-scale-end:last-child {
+      justify-self: end;
+      text-align: end;
+    }
+  }
   .plus-radio-group-item {
     display: flex;
     flex-direction: column;

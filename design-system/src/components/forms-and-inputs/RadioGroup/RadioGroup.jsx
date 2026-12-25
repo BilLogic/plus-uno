@@ -173,14 +173,16 @@ const RadioGroup = ({
                 aria-labelledby={groupLabelledBy}
             >
                 {leadingText || trailingText ? (
-                    <div className="plus-radio-group-scale">
-                        {leadingText && (
-                            <span id={leadingId} className="plus-radio-group-scale-end">{leadingText}</span>
-                        )}
-                        {options_}
-                        {trailingText && (
-                            <span id={trailingId} className="plus-radio-group-scale-end">{trailingText}</span>
-                        )}
+                    <div className="plus-radio-group-scale-box">
+                        <div className="plus-radio-group-scale">
+                            {leadingText && (
+                                <span id={leadingId} className="plus-radio-group-scale-end">{leadingText}</span>
+                            )}
+                            {options_}
+                            {trailingText && (
+                                <span id={trailingId} className="plus-radio-group-scale-end">{trailingText}</span>
+                            )}
+                        </div>
                     </div>
                 ) : options_}
             </SdkRadioGroup>

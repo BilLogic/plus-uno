@@ -15767,7 +15767,8 @@
         "--inline-xl",
         "--radio-control-size",
         "--radio-group-inline-gap",
-        "--stack-md"
+        "--stack-md",
+        "--stack-sm"
       ],
       "behavior": {
         "parts": [

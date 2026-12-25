@@ -204,6 +204,23 @@ LinearScale.play = async ({ canvasElement }) => {
             await expect(Math.round(lines), `${end.textContent} takes two lines at most`).toBeLessThanOrEqual(2);
         }
     });
+
+    // Narrower, the words drop under the answers, each whole.
+    for (const width of [320, 360]) {
+        await withTestViewport(width, 812, async () => {
+            group.closest('fieldset').parentElement.style.width = `${width - 32}px`;
+            const answers = () => options.getBoundingClientRect();
+            const [first, last] = scale.querySelectorAll('.plus-radio-group-scale-end');
+            await waitFor(() => expect(first.getBoundingClientRect().top).toBeGreaterThanOrEqual(answers().bottom));
+            for (const end of [first, last]) {
+                const lines = end.getBoundingClientRect().height / px(getComputedStyle(end).lineHeight);
+                await expect(Math.round(lines), `${end.textContent} is one line at ${width}`).toBe(1);
+            }
+            await expect(Math.abs(first.getBoundingClientRect().left - answers().left)).toBeLessThanOrEqual(1);
+            await expect(Math.abs(last.getBoundingClientRect().right - answers().right)).toBeLessThanOrEqual(1);
+            await expect(scale.scrollWidth).toBeLessThanOrEqual(scale.clientWidth);
+        });
+    }
 };
 
 const described = [

@@ -207,7 +207,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--inline-lg` · `--inline-md` · `--inline-xl` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md`
+`--body-default` · `--body-default-tracking` · `--inline-lg` · `--inline-md` · `--inline-xl` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.scss`. Override these through the token layer, never with a literal.
 
