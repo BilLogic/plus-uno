@@ -40,6 +40,7 @@ $reacts: '.plus-table-row--clickable, .plus-tree-table-row--expands';
     // An overflowing scroll region takes keyboard focus: the focus ring,
     // 2px offset 2px onto the surface.
     &:focus-visible {
+        border-radius: 0;
         outline: var(--focus-ring-width) solid var(--ds-border-focused);
         outline-offset: var(--focus-ring-width);
     }
@@ -87,7 +88,7 @@ $reacts: '.plus-table-row--clickable, .plus-tree-table-row--expands';
     @include plus-state(
         (
             hovered: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-hovered)),
-            pressed: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed)),
+            pressed: (--plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed), --plus-choice-mark-edge: var(--ds-border-brand)),
         ),
         $ring: false,
         $hovered-selector: 'tbody tr:is(#{$reacts}):hover',
@@ -136,8 +137,16 @@ $reacts: '.plus-table-row--clickable, .plus-tree-table-row--expands';
     background-color: var(--ds-utility-elevation-surface-current);
 }
 
+.plus-table-shell--sticky-end :is(th, td):last-child:not(.plus-table-message, [colspan]) {
+    position: sticky;
+    right: 0;
+    z-index: var(--table-shell-z-sticky);
+    background-color: var(--ds-utility-elevation-surface-current);
+}
+
 // The corner cell rides over both the sticky row and the sticky column.
-.plus-table-shell--sticky-header.plus-table-shell--sticky-column thead th:first-child {
+.plus-table-shell--sticky-header.plus-table-shell--sticky-column thead th:first-child,
+.plus-table-shell--sticky-header.plus-table-shell--sticky-end thead th:last-child {
     z-index: var(--table-shell-z-corner);
 }
 

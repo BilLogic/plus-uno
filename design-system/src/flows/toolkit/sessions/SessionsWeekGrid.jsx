@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, IconButton, StatusTag, Tooltip } from '@/components';
+import { Button, IconButton, ScrollBar, StatusTag, Tooltip } from '@/components';
 
-import { JOIN_OPENS_MINUTES_BEFORE } from '../fixtures.js';
+import { JOIN_OPENS_MINUTES_BEFORE, SUPERVISOR } from '../fixtures.js';
 import { TipTag } from '@/flows/shared/describedControls.jsx';
+import { callOffShape, callOffTag } from './callOff.js';
+import { usePageNarrow, useWindowNarrow } from '@/lib/pageWidth';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
 import { weekLabel } from './slotDates.js';
@@ -27,16 +29,18 @@ const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inlin
 const bare = { listStyle: 'none', margin: 0, padding: 0 };
 const columns = { display: 'grid', gridTemplateColumns: `${AXIS} repeat(5, minmax(0, 1fr))` };
 
-/** The id a block's tips hang on, from its day, start and school. */
+/** The id a block's tips hang on, from its session. */
 const idOf = (block) => `week-${block.key.replace(/[^a-z0-9]+/gi, '-')}`;
 
 /**
  * The one thing a block does, by its kind: the Button it shows (`text`), or
  * its school as the link when the block is the whole invitation. `covers` says
  * the click works anywhere on the block; an open fill-in leaves it to the
- * Button alone, because taking one puts the tutor on the session at once.
+ * Button alone, because taking one puts the tutor on the session at once. A
+ * called-off session opens from its school's name, as its row does, except on
+ * its own day, when it offers nothing.
  */
-const actionOf = ({ row, kind }, dayLabel, on) => {
+const actionOf = ({ row, kind, day }, dayLabel, on, today) => {
     const where = `${row.school}, ${dayLabel}`;
     if (kind === 'open') {
         return { text: 'Take session', appearance: 'primary', label: `Take session, ${row.school}, ${row.date}`, covers: false, confirm: takeConfirm(row), onClick: () => on.onTakeSession?.(row, { from: 'calendar' }) };
@@ -56,6 +60,7 @@ const actionOf = ({ row, kind }, dayLabel, on) => {
         if (row.reflection) return { label: where, covers: true, tip: 'Open the session\u2019s reflection, read only', onClick: () => on.onOpenReflection?.(row) };
         return null;
     }
+    if (kind === 'calledOff' && day === today) return null;
     return { label: where, covers: true, tip: 'Open the session', onClick: () => on.onOpenSession?.(row) };
 };
 
@@ -75,16 +80,76 @@ const BlockButton = ({ id, action, ...buttonProps }) => {
 };
 
 /**
+ * A called-off block's status, on one line. One that doesn't fit shows as its
+ * one word (`short`: Excused, Unexcused or Pending). The other words stay for
+ * a screen reader, and the tip then starts with the whole status. Measured,
+ * since the room depends on the page around it.
+ */
+const CallOffStatus = ({ id, status: { text, short, tip, appearance } }) => {
+    const box = useRef(null);
+    const [isShort, setIsShort] = useState(false);
+    useLayoutEffect(() => {
+        if (!short) {
+            setIsShort(false);
+            return undefined;
+        }
+        const measure = () => {
+            const rest = [...box.current.querySelectorAll('[data-rest]')];
+            // Measured with every word showing, then set back before anything paints.
+            rest.forEach((words) => words.classList.remove('visually-hidden'));
+            const overflows = box.current.scrollWidth > box.current.clientWidth;
+            rest.forEach((words) => words.classList.toggle('visually-hidden', overflows));
+            setIsShort(overflows);
+        };
+        measure();
+        // The block, not the tag: the tag's own width changes with its words.
+        const observer = new ResizeObserver(measure);
+        observer.observe(box.current.parentElement);
+        document.fonts?.addEventListener('loadingdone', measure);
+        return () => {
+            observer.disconnect();
+            document.fonts?.removeEventListener('loadingdone', measure);
+        };
+    }, [short, text]);
+    const [before, after] = short ? text.split(short).map((words) => words.trim()) : [];
+    return (
+        <span ref={box} className="plus-week-block__tag">
+            <TipTag id={id} tip={tip} status={isShort ? text : undefined} appearance={appearance}>
+                {short ? (
+                    <>
+                        {before ? <><span data-rest>{before}</span>{' '}</> : null}
+                        {short}
+                        {after ? <>{' '}<span data-rest>{after}</span></> : null}
+                    </>
+                ) : text}
+            </TipTag>
+        </span>
+    );
+};
+
+CallOffStatus.propTypes = {
+    id: PropTypes.string.isRequired,
+    status: PropTypes.shape({
+        text: PropTypes.string.isRequired,
+        short: PropTypes.string,
+        tip: PropTypes.string.isRequired,
+        appearance: PropTypes.string.isRequired,
+    }).isRequired,
+};
+
+/**
  * One block, read top down as a session is named everywhere else: the school,
  * the teacher and period, then the time, each on its own line from one edge.
  * In a narrow column the period leaves whole rather than cut mid-word. Under
- * the lines sits the block's Button, or the New tag on a session signed up
- * for this visit.
+ * the lines sits the block's Button, the New tag on a session signed up for
+ * this visit, or, once called off, the status its row shows, with the time
+ * struck out.
  */
-const Block = ({ block, dayLabel, range, handlers }) => {
+const Block = ({ block, dayLabel, today, range, handlers, supervisor }) => {
     const { row, kind } = block;
     const id = idOf(block);
-    const action = actionOf(block, dayLabel, handlers);
+    const action = actionOf(block, dayLabel, handlers, today);
+    const calledOff = callOffTag(row, block.callOff, supervisor);
     const [teacher, ...period] = row.period.split(', ');
     return (
         <li
@@ -92,6 +157,8 @@ const Block = ({ block, dayLabel, range, handlers }) => {
             data-block-kind={kind}
             data-block-covered={action?.covers ? '' : undefined}
             data-row-id={row.id}
+            // Focus lands here after a take or an Undo, and F6 brings it back from a Flag.
+            tabIndex={-1}
             style={{
                 insetBlockStart: `calc(${HOUR} * ${block.start - range.from} + var(--stack-sm) / 2)`,
                 blockSize: `calc(${HOUR} * ${block.end - block.start} - var(--stack-sm))`,
@@ -118,6 +185,7 @@ const Block = ({ block, dayLabel, range, handlers }) => {
                 {kind === 'new' ? (
                     <span className="plus-week-block__tag"><TipTag id={`${id}-new`} tip={block.tip} appearance="success">New</TipTag></span>
                 ) : null}
+                {calledOff ? <CallOffStatus id={`${id}-call-off`} status={calledOff} /> : null}
             </div>
         </li>
     );
@@ -131,12 +199,15 @@ const blockShape = PropTypes.shape({
     kind: PropTypes.string.isRequired,
     row: PropTypes.object.isRequired,
     tip: PropTypes.string,
+    callOff: callOffShape,
 });
 const rangeShape = PropTypes.shape({ from: PropTypes.number.isRequired, to: PropTypes.number.isRequired });
 
 Block.propTypes = {
     block: blockShape.isRequired,
     dayLabel: PropTypes.string.isRequired,
+    today: PropTypes.string.isRequired,
+    supervisor: PropTypes.string.isRequired,
     range: rangeShape.isRequired,
     onTakeSession: PropTypes.func,
     onSignUp: PropTypes.func,
@@ -169,12 +240,16 @@ WeekNav.propTypes = {
  * The Schedule's Calendar: Monday to Friday of one week, with an all-day row
  * for canceled days and closed schools, and hour lines that span the week's
  * sessions. Each session is a block placed by its day and hours, read as
- * drawn: past, today, the tutor's own, new, an open fill-in (dashed) and a
- * weekly slot with a spot left (dashed). A line marks now on today, named for the time. Mine
- * shows the tutor's sessions; All sessions adds the fill-ins and weekly slots.
+ * drawn: past, today, the tutor's own, new, called off (quiet, with its
+ * status), an open fill-in (dashed) and a weekly slot with a spot left
+ * (dashed). A line marks now on today, named for the time. Mine shows the
+ * tutor's sessions; All sessions adds the fill-ins and weekly slots.
+ * On a screen under 768 the week keeps its columns and
+ * scrolls sideways in its own box, as a wide table does, and opens with today in view.
  */
 const SessionsWeekGrid = ({
     schedule, monday, view = 'mine', today, now, onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection,
+    supervisor = SUPERVISOR.name,
 }) => {
     const handlers = { onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection };
     const { range, days } = weekOf(schedule, monday, view);
@@ -182,12 +257,22 @@ const SessionsWeekGrid = ({
     const nowAt = hoursOfNow(now);
     const showNow = nowAt >= range.from && nowAt <= range.to;
     const bodyHeight = `calc(${HOUR} * ${range.to - range.from})`;
-    return (
-        <div role="group" aria-label={`Calendar, ${weekLabel(monday)}`} style={{ '--week-hour': HOUR_HEIGHT, borderBlockStart: LINE }}>
+    // A phone's window, or a Frame under 768 in a wider one.
+    const isPageNarrow = usePageNarrow();
+    const isNarrow = useWindowNarrow() || isPageNarrow;
+    const boxRef = useRef(null);
+    const todayRef = useRef(null);
+    useLayoutEffect(() => {
+        const box = boxRef.current;
+        const past = todayRef.current?.getBoundingClientRect().right - box?.getBoundingClientRect().right;
+        if (past > 0) box.scrollLeft += past;
+    }, [monday, isNarrow]);
+    const week = (
+        <div style={{ minInlineSize: 'var(--content-min-width)', '--week-hour': HOUR_HEIGHT, borderBlockStart: LINE }}>
             <div style={{ ...columns, borderBlockEnd: LINE }}>
                 <span />
                 {days.map((d) => (
-                    <span key={d.day} className="body-sm" style={{ ...inline, ...tabular, flexWrap: 'wrap', paddingBlock: 'var(--stack-md)', paddingInline: TEXT_EDGE }}>
+                    <span key={d.day} ref={d.day === today ? todayRef : undefined} className="body-sm" style={{ ...inline, ...tabular, flexWrap: 'wrap', paddingBlock: 'var(--stack-md)', paddingInline: TEXT_EDGE }}>
                         <span style={{ whiteSpace: 'nowrap', ...(d.day === today ? { color: 'var(--ds-text)', fontWeight: 'var(--type-weight-semibold)' } : subtle) }}>{d.label}</span>
                         {d.day === today ? <StatusTag appearance="info">Today</StatusTag> : null}
                     </span>
@@ -233,7 +318,7 @@ const SessionsWeekGrid = ({
                         ))}
                         <ul aria-label={d.label} style={bare}>
                             {d.blocks.map((block) => (
-                                <Block key={block.key} block={block} dayLabel={d.label} range={range} handlers={handlers} />
+                                <Block key={block.key} block={block} dayLabel={d.label} today={today} range={range} handlers={handlers} supervisor={supervisor} />
                             ))}
                         </ul>
                         {d.day === today && showNow ? (
@@ -254,6 +339,8 @@ const SessionsWeekGrid = ({
             </div>
         </div>
     );
+    const box = { ref: boxRef, role: 'group', 'aria-label': `Calendar, ${weekLabel(monday)}` };
+    return isNarrow ? <ScrollBar horizontal {...box}>{week}</ScrollBar> : <div {...box}>{week}</div>;
 };
 
 SessionsWeekGrid.propTypes = {
@@ -270,6 +357,8 @@ SessionsWeekGrid.propTypes = {
     view: PropTypes.oneOf(['mine', 'all']),
     /** Today, as `YYYY-MM-DD`: its column is marked Today and its session offers Open session. */
     today: PropTypes.string.isRequired,
+    /** The supervisor's name, as a call-off's status and tip write it. */
+    supervisor: PropTypes.string,
     /** The fixed "now" (an ISO string or a Date), where the line on today sits. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
     /** An open fill-in's Take session: called with its row and `{ from: 'calendar' }`. */

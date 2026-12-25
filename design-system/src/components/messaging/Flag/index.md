@@ -12,7 +12,7 @@ Also asked as: notification, snackbar, success message, undo, temporary message,
 
 **Source:** `design-system/src/components/messaging/Flag/Flag.jsx`
 
-**Stories:** `design-system/src/components/messaging/Flag/Flag.stories.jsx` — Overview, Normal, Information, Success, Warning, ErrorAppearance, BackgroundFailure, Bold, Interactive, Dismiss, UndoTimer, FlagContent, UnknownAppearance, ActionKinds, Rest, Hovered, Pressed, Focused, LandsWithNotify, StackClosesUp, StackClosesUpReduced, MotionOpenClose, MotionReduced, MotionExitCompletes, MotionQueueStack, MotionQueueStackReduced, Overflow
+**Stories:** `design-system/src/components/messaging/Flag/Flag.stories.jsx` — Overview, Normal, Information, Success, Warning, ErrorAppearance, BackgroundFailure, Bold, Interactive, Dismiss, UndoTimer, FlagContent, UnknownAppearance, ActionKinds, Rest, Hovered, Pressed, Focused, LandsWithNotify, StackClosesUp, StackClosesUpReduced, MotionOpenClose, MotionReduced, MotionExitCompletes, MotionQueueStack, MotionQueueStackReduced, Overflow, FocusBackFromGroup, FocusBackFromGroupStrict, FocusBackFromGroupReduced, FocusBackInPlace, FocusBackKeptGroup, FocusBackByMouse, FocusBackTwoFlags, FocusBackPlaceGone, FocusBackPlaceDisabled, FocusBackPlaceHidden, FocusBackPlaceInert, FocusBackPlaceGoneDeep, FocusBackPageGone, FocusBackDoubleEnter, TestBoldActionEdge
 
 **Storybook page:** `design-system/src/components/messaging/Flag/Flag.mdx`
 
@@ -132,7 +132,9 @@ The × is on default flags only, so a stack is all default flags or all bold.
   appearance waits for the screen reader to finish what it is saying. A flag's title and
   description are read once, as one message, and flags that arrive together are read together.
 - **The keyboard reaches a flag.** F6 moves focus to the newest flag, and F6 again goes back.
-  Escape closes a focused default flag; focus then moves to the next flag, or back.
+  Escape closes a focused default flag; focus then moves to the next flag, or back. It goes back
+  when the whole group leaves the page too. If the place it came from is gone, or isn't the right
+  one, `FlagGroup`'s `finalFocus` says where, as the group leaves.
 - **A group over the page is a landmark.** It is named "Notifications" while it holds a flag. Give
   each group its own `aria-label` when a page has two. A `static` group is a named group instead.
 - **The timeout is a timing limit.** Content that disappears on its own has to
@@ -158,7 +160,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `InlineMessage` · `Notifica
 2. **Title.** What happened, in a few words, in `--heading-xs` whatever level the page around it is at.
 3. **Timestamp.** Optional, subtle, after the title.
 4. **Description.** Keep it to one line; longer text wraps.
-5. **Actions.** At most two, under the description: links on a default flag, compact `Button`s on a bold one; an action with an `href` navigates either way.
+5. **Actions.** At most two, under the description: links on a default flag, compact `Button`s on a bold one, whose words start on the description's edge while the hover fill hangs outside it; an action with an `href` navigates either way.
 6. **Expand toggle.** Only on a bold flag that has a description or actions; it starts collapsed to its title.
 7. **Dismiss.** The shared `CloseButton`, named "Dismiss flag", on default flags only.
 
@@ -239,7 +241,7 @@ Events: `onOpenChange`, `onExited`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-danger-bold` · `--ds-background-neutral-bold` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-success-bold` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-focused-inverse` · `--ds-icon-danger` · `--ds-icon-information` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-icon-success` · `--ds-icon-warning` · `--ds-icon-warning-inverse` · `--ds-interaction-inverse-hovered` · `--ds-interaction-inverse-pressed` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-opacity-disabled` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-inverse` · `--ds-text-subtle` · `--ds-text-warning-inverse` · `--flag-min-height` · `--flag-offset` · `--flag-pad` · `--flag-radius-timer` · `--flag-stack` · `--flag-timer-height` · `--flag-width` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--label-height-md` · `--layer-flag` · `--popup-gap-screen` · `--popup-pad` · `--popup-radius` · `--radius-md` · `--stack-sm` · `--toast-duration` · `--toast-swipe-x` · `--toast-swipe-y` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-background-danger-bold` · `--ds-background-neutral-bold` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-success-bold` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-focused-inverse` · `--ds-icon-danger` · `--ds-icon-information` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-icon-success` · `--ds-icon-warning` · `--ds-icon-warning-inverse` · `--ds-interaction-inverse-hovered` · `--ds-interaction-inverse-pressed` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-opacity-disabled` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-inverse` · `--ds-text-subtle` · `--ds-text-warning-inverse` · `--flag-min-height` · `--flag-offset` · `--flag-pad` · `--flag-radius-timer` · `--flag-stack` · `--flag-timer-height` · `--flag-width` · `--heading-xs` · `--heading-xs-tracking` · `--icon-md` · `--inline-lg` · `--inline-md` · `--inline-sm` · `--label-height-md` · `--layer-flag` · `--pad-x-sm` · `--popup-gap-screen` · `--popup-pad` · `--popup-radius` · `--radius-md` · `--stack-sm` · `--toast-duration` · `--toast-swipe-x` · `--toast-swipe-y` · `--type-weight-medium`
 
 From `design-system/src/components/messaging/Flag/Flag.scss`. Override these through the token layer, never with a literal.
 

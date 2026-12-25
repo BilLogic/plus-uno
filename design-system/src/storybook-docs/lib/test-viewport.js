@@ -133,6 +133,18 @@ const runBrowserCommand = async (name, args) => {
 };
 
 /**
+ * The story's frame as it is drawn now, as pixels.
+ * @returns {Promise<{ width: number, height: number, data: Uint8ClampedArray }>} RGBA, row by row. Only inside the runner.
+ */
+export const pictureOfFrame = async () => {
+    const png = await runBrowserCommand('pictureOfFrame', []);
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, image.width, image.height);
+};
+
+/**
  * Drags the element at one CSS selector onto another with a real mouse, in the
  * story's frame. Native drag-and-drop needs it; a synthetic pointer sequence
  * never starts one.
@@ -150,20 +162,42 @@ export const dragAndDrop = (from, to) => runBrowserCommand('dragAndDrop', [from,
 export const pressKey = (key) => runBrowserCommand('pressKey', [key]);
 
 /**
+ * The middle of an element, for the commands below that press at a point.
+ * @param {Element} el
+ * @returns {[number, number]}
+ */
+export const centerOf = (el) => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return [left + width / 2, top + height / 2];
+};
+
+/**
  * Presses a real mouse at a point of the story's frame: it lands on whatever is on top there.
  * @param {number} x
  * @param {number} y
+ * @param {{ button?: 'left' | 'middle', held?: 'Control' | 'Meta' | 'Shift' | 'Alt' }} [how] the button, and a key held during the press
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
-export const pressAt = (x, y) => runBrowserCommand('pressAt', [x, y]);
+export const pressAt = (x, y, how) => runBrowserCommand('pressAt', [x, y, how]);
 
 /**
- * Taps a point of the story's frame as a finger does.
+ * Moves a real mouse to a point of the story's frame and leaves it there. End with
+ * `hoverAt(-1, -1)`, so it hovers nothing in the next story.
  * @param {number} x
  * @param {number} y
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
-export const tapAt = (x, y) => runBrowserCommand('tapAt', [x, y]);
+export const hoverAt = (x, y) => runBrowserCommand('hoverAt', [x, y]);
+
+/**
+ * Taps a point of the story's frame as a finger does. During the tap the page is a
+ * screen that can't hover, unless `withMouse`: then it is a device that has both.
+ * @param {number} x
+ * @param {number} y
+ * @param {{ withMouse?: boolean }} [device]
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const tapAt = (x, y, device) => runBrowserCommand('tapAt', [x, y, device]);
 
 /**
  * Drags the mouse, button down, from one point of the story's frame to another.
@@ -186,12 +220,36 @@ export const dragTo = (x, y, toX, toY) => runBrowserCommand('dragTo', [x, y, toX
 export const pressTwice = (how, gap, x, y) => runBrowserCommand('pressTwice', [how, gap, x, y]);
 
 /**
+ * Presses a point, then presses it again `gap` ms later and drags from there.
+ * @param {'mouse' | 'tap'} how
+ * @param {number} gap milliseconds
+ * @param {number} x
+ * @param {number} y
+ * @param {number} toX
+ * @param {number} toY
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const pressThenDragAt = (how, gap, x, y, toX, toY) => runBrowserCommand('pressThenDragAt', [how, gap, x, y, toX, toY]);
+
+/**
+ * Taps a point twice with one finger. A second finger goes down at another
+ * point during the second tap, and lifts first.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} otherX
+ * @param {number} otherY
+ * @returns {Promise<boolean>} false only in plain Storybook.
+ */
+export const twoFingers = (x, y, otherX, otherY) => runBrowserCommand('twoFingers', [x, y, otherX, otherY]);
+
+/**
  * Holds a real key down for a while; it repeats, as a held key does.
  * @param {string} key Playwright's name for it, such as `Enter`
  * @param {number} ms
+ * @param {number} [repeats] at least this many, however long they take
  * @returns {Promise<boolean>} false only in plain Storybook.
  */
-export const holdKey = (key, ms) => runBrowserCommand('holdKey', [key, ms]);
+export const holdKey = (key, ms, repeats = 0) => runBrowserCommand('holdKey', [key, ms, repeats]);
 
 /**
  * Turns a real mouse wheel over a point of the story's frame: whatever the browser finds there scrolls.

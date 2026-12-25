@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Button, CountTag, Tabs, TextField, Card, Icon } from '@/components';
+import { Button, CountTag, Tabs, TextField, Card, Frame, Icon } from '@/components';
 
 /**
  * Known-bad screens for the redline check (`npm run redline`). Each story
@@ -80,7 +80,7 @@ const TOOLBAR_ROW = { display: 'flex', alignItems: 'center', justifyContent: 'sp
  */
 export const CountRepeatedInToolbar = () => (
     <div className="redline-fixture-repeat" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
-        <Tabs defaultValue="unexcused">
+        <Tabs aria-label="Absences" defaultValue="unexcused">
             <Tabs.Tab value="unexcused">Unexcused <CountTag value={12} /></Tabs.Tab>
             <Tabs.Tab value="excused">Excused</Tabs.Tab>
         </Tabs>
@@ -94,7 +94,7 @@ export const CountRepeatedInToolbar = () => (
 /** The same screen with the count in its one home: the tab. The toolbar keeps the action. */
 export const CountOnce = () => (
     <div className="redline-fixture-repeat" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
-        <Tabs defaultValue="unexcused">
+        <Tabs aria-label="Absences" defaultValue="unexcused">
             <Tabs.Tab value="unexcused">Unexcused <CountTag value={12} /></Tabs.Tab>
             <Tabs.Tab value="excused">Excused</Tabs.Tab>
         </Tabs>
@@ -116,8 +116,8 @@ const CRAFT_BREAKS = `
  * One screen that breaks each rule the gate holds, once: a Card inside a Card,
  * two raised Cards, a Count tag in proportional figures, a Card title that
  * ends in an ellipsis, a heading closer to its list than the list's own
- * items, and two selected items in one navigation. The gate run leaves the
- * fixtures out; only the check's own tests measure this one.
+ * items, two selected items in one navigation, and a page wider than its
+ * Frame. The gate run leaves the fixtures out; only the check's own tests measure this one.
  */
 export const CraftBreaks = () => (
     <div className="redline-fixture-craft" style={{ maxWidth: 'var(--content-width)', padding: 'var(--page-pad)' }}>
@@ -143,6 +143,9 @@ export const CraftBreaks = () => (
             <a href="#one" aria-current="page">One</a>
             <a href="#two" aria-current="page">Two</a>
         </nav>
+        <Frame surfaceDirect>
+            <div style={{ width: 'calc(var(--content-max-width) * 2)' }}>Wider than its page</div>
+        </Frame>
     </div>
 );
 

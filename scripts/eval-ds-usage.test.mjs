@@ -1,3 +1,4 @@
+import { PACE } from './lib/eval-behavior.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -1267,7 +1268,7 @@ test('rerender: re-renders one run kept builds in place; other fields, other run
     };
     const { rows: out, counts } = await rerender(rows, { commit: 'abc1234', renderer: 'new5678', outputs: dir, renderFn, missingFn: async () => null, log: () => {} });
     assert.deepEqual(rendered, ['ok', 'broken', 'errored-no-render', 'errored-renders'], 'one run only, one build at a time, gone folders not attempted');
-    assert.deepEqual(counts, { rendered: 2, render_errors: 1, folder_gone: 1, errored_not_rendered: 1 });
+    assert.deepEqual(counts, { rendered: 2, render_errors: 1, folder_gone: 1, errored_not_rendered: 1, setup_errors: 0 });
     assert.deepEqual(out[0], {
       ...rows[0],
       screenshot: path.join('ok', 'screenshot.png'),
@@ -4384,6 +4385,134 @@ test('rerender: a kept build of a behavior task has its keys pressed again; anot
   });
   assert.deepEqual(rows[0].behavior, { task: REORDER });
   assert.equal('behavior' in rows[1], false);
+});
+
+const REAL_VITE = { skip: noBrowser ? `needs a browser: ${noBrowser}` : false };
+/** A build in a repo copy, served by the real Vite as a run serves it: beside a link to this checkout's packages. `app` is its `App`. */
+const servedBuild = (t, app) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-eval-copy-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const folder = path.join(root, 'prototypes', `eval-${REORDER}`);
+  const files = {
+    [path.join(root, 'package.json')]: '{ "type": "module" }',
+    [path.join(root, 'design-system/src/index.js')]: '',
+    [path.join(folder, 'index.html')]: '<!doctype html><html lang="en"><head><title>Build</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>',
+    [path.join(folder, 'src/main.jsx')]: "import React from 'react';\nimport { createRoot } from 'react-dom/client';\nimport App from './App.jsx';\ncreateRoot(document.getElementById('root')).render(<App />);\n",
+    [path.join(folder, 'src/App.jsx')]: app,
+    [path.join(folder, 'vite.config.js')]: fs.readFileSync(path.join(REPO_ROOT, SCENARIOS, '_template/vite.config.js'), 'utf8'),
+  };
+  for (const [file, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text);
+  }
+  fs.symlinkSync(fs.realpathSync(path.join(REPO_ROOT, 'node_modules')), path.join(root, 'node_modules'));
+  return folder;
+};
+/** The checks' waits, cut short: these builds draw at once or never. */
+const QUICK = { ...PACE, appear: 300, draws: 1500, act: 1000 };
+/** The real tools, with each server's settings kept in `servers` and `breakIt` run on it once the page has been opened ahead of the checks. */
+const watchedTools = (servers, breakIt) => async () => {
+  const { chromium } = await import('playwright');
+  const vite = await import('vite');
+  let pages = 0;
+  return {
+    chromium: {
+      launch: async () => {
+        const browser = await chromium.launch();
+        const open = browser.newPage.bind(browser);
+        browser.newPage = async (...args) => {
+          pages += 1;
+          if (pages === 2) await breakIt?.(servers[0]);
+          return open(...args);
+        };
+        return browser;
+      },
+    },
+    vite: { ...vite, createServer: async (config) => { const server = await vite.createServer(config); servers.push(server); return server; } },
+  };
+};
+const LESSONS = "export default () => <main><h1>Lessons</h1></main>;\n";
+/** As when another server replaces the packages this one prepared: they answer 504, and so does what `also` matches. */
+const losePackages = (also = /^$/) => (server) => server.middlewares.stack.splice(1, 0, { route: '', handle: (req, res, next) => {
+  if (!/\/deps\/react/.test(req.url) && !also.test(req.url)) return next();
+  res.statusCode = 504;
+  return res.end();
+} });
+/** As when vite finds one more package while the page is in use. */
+const reloads = (server) => { server.middlewares.stack.splice(1, 0, { route: '', handle: (req, res, next) => { if (/App\.jsx/.test(req.url)) server.environments.client.hot.send({ type: 'full-reload' }); next(); } }); };
+
+test('serving: each page server prepares its packages in a folder of its own, outside every checkout, and takes it away after', REAL_VITE, async (t) => {
+  const servers = [];
+  const folder = servedBuild(t, LESSONS);
+  const [a, b] = await Promise.all([1, 2].map(() => render({ folder, load: watchedTools(servers) })));
+  assert.deepEqual([a.render_error, b.render_error, a.render_findings, b.render_findings], [null, null, [], []]);
+  const caches = servers.map((server) => server.config.cacheDir);
+  assert.equal(new Set(caches).size, 2, caches.join(', '));
+  for (const cache of caches) {
+    assert.doesNotMatch(cache, /node_modules/);
+    assert.equal(fs.existsSync(cache), false, `${cache} is left behind`);
+  }
+});
+
+for (const [what, breakIt] of [
+  ['packages our own setup lost', losePackages()],
+  ['a page our own server reloaded', reloads],
+  ['packages and a stylesheet lost together', losePackages(/look\.css/)],
+]) {
+  test(`behavior and render: ${what} is a setup error, never failed checks, a failed render or a blank build, and keeps the photo from before`, REAL_VITE, async (t) => {
+    const folder = servedBuild(t, LESSONS);
+    fs.writeFileSync(path.join(folder, 'look.css'), 'h1 { color: black; }');
+    fs.writeFileSync(path.join(folder, 'index.html'), fs.readFileSync(path.join(folder, 'index.html'), 'utf8').replace('</head>', '<link rel="stylesheet" href="/look.css"></head>'));
+    const [good, none] = [path.join(folder, 'screenshot.png'), path.join(folder, 'behavior.png')];
+    fs.writeFileSync(good, 'the photo from before');
+    const [ran, drawn] = await Promise.all([
+      evalMod.behavior({ folder, task: REORDER, shotPath: none, pace: QUICK, load: watchedTools([], breakIt) }),
+      render({ folder, screenshotPath: good, load: watchedTools([], breakIt) }),
+    ]);
+    assert.equal(ran.behavior, null);
+    assert.match(ran.behavior_error, /^setup: /);
+    assert.deepEqual([drawn.screenshot, drawn.render_findings, drawn.page_errors, drawn.a11y_violations], [null, null, null, null]);
+    assert.match(drawn.render_error, /^setup: /);
+    assert.equal(fs.readFileSync(good, 'utf8'), 'the photo from before');
+    assert.equal(fs.existsSync(none), false, 'no photo of the broken page');
+  });
+}
+
+test('summarize: a build our own setup broke is counted apart from one that does not render, and named to measure again', () => {
+  const row = (output, extra) => ({ arm: 'current', task: REORDER, model: 'm', escapes: 0, by_rule: {}, judge: {}, agent_error: false, output, ...extra });
+  const setup = 'setup: the page broke while it was being checked';
+  const s = summarize([
+    row('a', { render_error: 'vite: build failed', a11y_error: 'vite: build failed', behavior: null, behavior_error: 'vite: build failed' }),
+    row('b', { render_error: setup, a11y_error: setup, behavior: null, behavior_error: setup }),
+    row('c', { render_findings: [], a11y_violations: { count: 0, by_rule: {} }, behavior: null, behavior_error: setup }),
+  ]).current.m;
+  assert.deepEqual([s.render.errors, s.render.measured, s.behavior[REORDER].not_run], [1, 1, 1]);
+  assert.deepEqual(s.setup_errors, { builds: 2, rerender: ['b', 'c'] });
+  assert.equal(summarize([row('a', {})]).current.m.setup_errors, null);
+});
+
+test('rerender: a build our own setup breaks keeps its row as recorded, and is counted', async (t) => {
+  const outputs = buildOf(t, { 'kept/x.txt': '' });
+  const row = { harness_commit: 'abc1234', task: REORDER, output: 'kept', render_findings: [], screenshot: 'kept/screenshot.png' };
+  for (const [renderError, behaviorError] of [['setup: lost', null], [null, 'setup: lost']]) {
+    const { rows, counts } = await rerender([row], {
+      commit: 'abc1234', renderer: 'new', outputs, missingFn: async () => null, log: () => {},
+      renderFn: async () => ({ screenshot: null, render_findings: null, render_error: renderError }),
+      behaviorFn: async () => ({ behavior: null, behavior_error: behaviorError }),
+    });
+    assert.deepEqual([rows, counts.setup_errors, counts.rendered, counts.render_errors], [[row], 1, 0, 0]);
+  }
+});
+
+test('behavior and render: a build that draws nothing by its own fault still counts against it', REAL_VITE, async (t) => {
+  const folder = servedBuild(t, "export default () => { throw new Error('no lessons'); };\n");
+  const ran = await evalMod.behavior({ folder, task: REORDER, pace: QUICK, load: watchedTools([]) });
+  assert.equal(ran.behavior_error, null);
+  assert.equal(ran.behavior.checks['renders-lessons'].result, 'fail');
+  assert.match(ran.behavior.checks['renders-lessons'].saw, /shows nothing/);
+  const drawn = await render({ folder, load: watchedTools([]) });
+  assert.equal(drawn.render_error, null);
+  assert.deepEqual(drawn.render_findings.map((f) => f.kind), ['blank-page']);
 });
 
 test('rehearse: refuses a folder in this checkout or among the kept builds, and a build that is not there, before anything runs', async () => {

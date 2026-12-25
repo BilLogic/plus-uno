@@ -20,7 +20,7 @@ export const FEEDBACK_PERIODS = [
 const seenIn = (seen, of) => ({
     filled: seen,
     of,
-    text: `${seen} of ${of} sessions`,
+    text: `Seen in ${seen} of ${of} sessions`,
     label: `Seen in ${seen} of ${of} sessions this period`,
 });
 
@@ -71,9 +71,8 @@ const GREETED_KIERA = {
     meter: {
         filled: 2,
         of: 7,
-        text: 'missed in 2 of 7 last period',
+        text: 'Missed in 2 of 7 last period',
         label: 'Last period, a greeting by name was missed in 2 of 7 sessions',
-        tone: 'try',
     },
     why: 'Last period we suggested greeting students by name. Here you are doing it.',
     excerpt: {

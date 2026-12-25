@@ -72,6 +72,15 @@ A page that holds the text can take it from `onValueChange` or from `onChange`. 
 
 `appearance="subtle"` shows Save and Cancel while editing and does not save when focus leaves the field, so a click elsewhere in the middle of a paragraph does not publish half a thought.
 
+Return the promise from `onSave`, so the field knows when the save is done. Until then typing goes on, and if more was typed, the field stays open with it. The same text is never sent twice; confirming newer text queues it to go out one at a time, in order, with the handler captured when confirmed, and a failed save is reported even when a newer one is waiting. Escape and Cancel do nothing until the save is done.
+
+Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
+
+- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
+- **A save that fails late** shows its message, and the text it was for, on the new record.
+
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
+
 ### Let a warning accept the value. {#let-a-warning-accept-the-value}
 
 `warningMessage` draws the warning edge and `successMessage` the success edge, each with its message. The value is accepted in both.
@@ -196,7 +205,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/label`, `react/textarea`. Composes: `Button`.
+ui-sdk: `core`, `react/field`, `react/label`, `react/scroll-area`, `react/textarea`. Composes: `Button`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onSave`, `onValueChange`, `onChange`, `onFocus`, `onBlur`, `onKeyDown`.
 

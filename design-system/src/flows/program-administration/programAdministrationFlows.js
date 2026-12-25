@@ -108,7 +108,7 @@ export const EDIT_A_TUTORS_PROFILE = {
         },
         {
             number: 2,
-            text: 'Update the profile fields and click Save and update.',
+            text: 'Update the profile fields and click Save and update. A blank name, or a bad or taken email, stops the save; anything typed while it saves stays in the open form.',
             screen: 'Admin/Tutors/Detail',
             state: 'EditProfile',
             parts: [],
@@ -144,13 +144,13 @@ export const REMOVE_A_TUTOR = {
         },
         {
             number: 2,
-            text: 'In the confirmation Modal, review which sessions go to fill-ins and click Remove tutor (or Try again if removal fails).',
+            text: 'In the confirmation Modal, review which sessions go to fill-ins and click Remove tutor (or Try again if removal fails). Back on the Tutors list, a Flag says who was removed and how many weekly seats go to fill-ins; it has no Undo, because the Modal asked first.',
             screen: 'Admin/Tutors/Detail',
             state: 'RemoveTutor',
             parts: [],
         },
     ],
-    doneWhen: 'Done when the tutor is removed and focus returns to the Tutors list.',
+    doneWhen: 'Done when the Removed Flag appears and focus returns to the Tutors list.',
 };
 
 export const REMIND_TUTORS_WHO_OWE_WORK = {
@@ -173,7 +173,7 @@ export const REMIND_TUTORS_WHO_OWE_WORK = {
         },
         {
             number: 2,
-            text: 'Click Remind on one row, or select multiple rows and click Remind in the bulk bar.',
+            text: 'Click Remind on one row, or select multiple rows and click Remind in the bulk bar. It counts and messages only the selected tutors who owe work, and is not there when none does. A double press sends one reminder.',
             screen: 'Admin/Tutors/Overview',
             state: 'BulkSelection',
             parts: [],

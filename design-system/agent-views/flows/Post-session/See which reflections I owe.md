@@ -16,7 +16,7 @@ As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, 
    - **State:** `Owed`
    - **Parts:** Reflection due card
 
-2. Review the Past week charts (Session ratings, Goal progress, and Students who need support) built from submitted reflections.
+2. Review the Past week charts (Session ratings, Goal progress, and Needs support) built from submitted reflections.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflection charts card

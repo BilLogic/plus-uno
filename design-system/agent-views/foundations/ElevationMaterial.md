@@ -2,7 +2,7 @@
 
 # Material
 
-Translucent surfaces for things that float above other UI and stay connected to what is behind them: a Tag on an illustration, a floating button, a floating Panel, a Modal on the Blanket. Material varies the surface a layer uses, never the layer.
+Translucent surfaces for small things that float above other UI and stay connected to what is behind them: a Tag on an illustration, a floating button. Material varies the surface a layer uses, never the layer.
 
 **Kind:** Foundation
 
@@ -10,7 +10,7 @@ Translucent surfaces for things that float above other UI and stay connected to 
 
 ## Material ramp
 
-Three materials, from most to least see-through. The bigger the surface and the longer its text, the less it lets through.
+Three materials, from most to least see-through. A large surface takes none of them: see Color.
 
 ## Material tokens
 
@@ -58,8 +58,6 @@ Each rule as a Do and a Don’t.
 ### Apply the token as it is
 
 ### Neutral material only
-
-### A blocking material sits on the Blanket
 
 ### Keep colored material small
 

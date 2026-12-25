@@ -31,6 +31,8 @@ export const PART_CLASSES = {
   listbox: 'plus-listbox',
   // components/messaging/Flag/Flag.scss: the container carries the layer.
   flagContainer: 'plus-flag-container',
+  // components/containers/Frame/Frame.scss: the Page, the box that scrolls.
+  frameSurface: 'plus-frame__surface',
   // The floating Sidebar and Panels (components/containers/Frame/Frame.scss, components/containers/Panel/Panel.scss).
   sidebarRaised: 'plus-frame__sidebar--raised',
   panelOverlay: 'plus-frame__panel--overlay',
@@ -155,6 +157,9 @@ export const MEASURE_SELECTORS = {
   headerRows: sel('plus-container-section-header', 'plus-container-section-title-row', 'plus-container-section-actions', 'plus-container-card-header', PART_CLASSES.dialog + '-header', 'plus-panel-header'),
   // A component's own row or inline action bar and a Card footer, and a list row (Dimensions.mdx § Accessibility).
   actionBars: [sel('plus-flag-actions', 'plus-flag-controls', PART_CLASSES.fileItem, 'plus-file-upload-inline-action', 'plus-calendar-header', 'plus-sidebar-tab', 'plus-ai-feedback', 'plus-inline-message-content', 'plus-feedback-rating', 'plus-container-card-footer', 'plus-container-card-actions'), '[class*="trailing"]', 'li', '[role=listitem]'].join(', '),
+  // The page a person scrolls, and the one main action on it.
+  framePage: partSel('frameSurface'),
+  primaries: sel('plus-btn--primary'),
   // What clips a ring drawn outside it: a segmented track, a pagination pill, a table head row.
   clipTracks: [sel('plus-segmented-control', 'plus-pagination'), 'th', '[role=columnheader]'].join(', '),
   // The inline Popup (docs: Button § Spacing): not a dropdown menu or a listbox.

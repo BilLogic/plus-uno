@@ -19,6 +19,17 @@ describe('DateTimePicker, the date popup', () => {
     });
 });
 
+describe('DateTimePicker, the section labels', () => {
+    it('names each input by the field and its section, and a press on one focuses its input', async () => {
+        const user = userEvent.setup();
+        render(<DateTimePicker label="Session start" />);
+        await user.click(screen.getByText('Time'));
+        expect(screen.getByRole('combobox', { name: 'Session start Time' })).toHaveFocus();
+        await user.click(screen.getByText('Date'));
+        expect(screen.getByRole('combobox', { name: 'Session start Date' })).toHaveFocus();
+    });
+});
+
 describe('DateTimePicker, in a form', () => {
     it('submits the date part as ISO while the field keeps the typed text', async () => {
         const user = userEvent.setup();

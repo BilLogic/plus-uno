@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Label } from '@ui-sdk/react/label';
 import { Rating as SdkRating, RatingItem } from '@ui-sdk/react/rating';
 import { STAGGER } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import useFieldId from '../useFieldId';
-import { LabelMarker } from '@/lib/field';
+import { FieldLabel, useFieldsetDisabled } from '@/lib/field';
 import Icon from '../../images-and-icons/Icon';
 import './Rating.scss';
 
@@ -45,6 +44,8 @@ const Rating = ({
     className = '',
     style,
     icon = 'star',
+    'aria-label': ariaLabel,
+    'aria-labelledby': ariaLabelledby,
     ...props
 }) => {
 
@@ -54,6 +55,8 @@ const Rating = ({
     const numericValue = Number.isFinite(value) ? value : 0;
     const checkedValue = RATING_VALUES.includes(numericValue) ? numericValue : null;
     const reduced = useMotionReduced();
+    const fieldsetDisabled = useFieldsetDisabled();
+    const isDisabled = disabled || fieldsetDisabled;
 
     const prevValueRef = useRef(numericValue);
     const [staggerFrom, setStaggerFrom] = useState(numericValue);
@@ -95,17 +98,15 @@ const Rating = ({
 
     const wrapperClasses = [
         'plus-rating-wrapper',
-        disabled ? 'plus-rating-disabled' : '',
+        isDisabled ? 'plus-rating-disabled' : '',
         className
     ].filter(Boolean).join(' ');
 
     return (
-        <div className={wrapperClasses} style={style} {...props}>
-            {hasLabel && (
-                <Label id={labelId} htmlFor={fieldId} className="plus-rating-label">
-                    {label}<LabelMarker marker={labelMarker} required={required} />
-                </Label>
-            )}
+        <div data-slot="rating-field" className={wrapperClasses} style={style} {...props}>
+            <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} disabled={disabled} className="plus-rating-label">
+                {label}
+            </FieldLabel>
             <SdkRating
                 className="plus-rating-container"
                 id={fieldId}
@@ -117,15 +118,15 @@ const Rating = ({
                 // A hover tints the one star under the pointer; it does not fill the stars before it.
                 previewOnHover={false}
                 getValueLabel={(score) => `Rate ${score}`}
-                aria-labelledby={labelId}
-                aria-label={hasLabel ? undefined : 'Rating'}
+                aria-labelledby={ariaLabelledby || labelId}
+                aria-label={ariaLabel || (hasLabel || ariaLabelledby ? undefined : 'Rating')}
             >
                 <RatingItem className="plus-rating-item" render={renderStar}>
                     {({ index }) => <Icon name={icon} iconStyle={numericValue >= index ? 'solid' : undefined} size={16} />}
                 </RatingItem>
             </SdkRating>
             {type === 'comments' && showCommentsLabel && (
-                <div className="plus-rating-comments-label">
+                <div className="plus-rating-comments-label" aria-disabled={isDisabled || undefined}>
                     {commentsLabel}
                 </div>
             )}
@@ -140,6 +141,10 @@ Rating.propTypes = {
     name: PropTypes.string,
     /** Visible label above the stars. It names the group; without one the group is named "Rating". */
     label: PropTypes.node,
+    /** Accessible label when no visible Label is rendered. */
+    'aria-label': PropTypes.string,
+    /** Id of an element that labels this rating. */
+    'aria-labelledby': PropTypes.string,
     /** Marks the form's minority case in plain text after the label: `required` or `optional`. */
     labelMarker: PropTypes.oneOf(['required', 'optional']),
     /** Marks the radiogroup required (`aria-required`). Pair with `labelMarker="required"` only when required fields are the minority in the form. */

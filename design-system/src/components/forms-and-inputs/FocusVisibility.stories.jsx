@@ -1,7 +1,10 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { DatePicker, TextField, TextArea } from '@/components';
+import { Button, DatePicker, PromptInput, RichTextEditor, SearchField, Section, Tabs, TextField, TextArea } from '@/components';
+import { expectWholeRing, ringBox } from '@/storybook-docs/lib/focus-ring.js';
+import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { pressAt, pressKey } from '@/storybook-docs/lib/test-viewport.js';
 import Select from './Select';
 import { Listbox } from '@ui-sdk/react/listbox';
 import OptionList, { listboxParts, toListItems } from './_internal/OptionList';
@@ -183,4 +186,130 @@ ForcedColorsKeepFocusAndSelection.play = async ({ canvasElement }) => {
         .getAllByRole('option')
         .map((option) => Boolean(option.querySelector('.plus-option-row-selected-mark')));
     await expect(marks, 'Day: only the selected row is marked').toEqual([false, true]);
+};
+
+/**
+ * A button inside a field: its ring hugs it, so it never lands on the field's
+ * border or on the line under a toolbar. Every other ring stays 2 away.
+ */
+export const ButtonInsideAField = () => (
+    <div style={stack}>
+        {['default', 'compact'].map((spacing) => (
+            <React.Fragment key={spacing}>
+                <SearchField label={`Search, ${spacing}`} spacing={spacing} defaultValue="Maya" />
+                <TextField id={`fv-pass-${spacing}`} type="password" label={`Password, ${spacing}`} spacing={spacing} defaultValue="secret123" autoComplete="off" />
+                <TextField id={`fv-seats-${spacing}`} type="number" label={`Seats, ${spacing}`} spacing={spacing} defaultValue="3" />
+                <DatePicker aria-label={`Day, ${spacing}`} spacing={spacing} defaultValue="2026-03-04" />
+                <Select aria-label={`Site, ${spacing}`} spacing={spacing} isClearable defaultValue="lincoln" options={[{ value: 'lincoln', label: 'Lincoln Middle' }]} />
+                <RichTextEditor label={`Notes, ${spacing}`} spacing={spacing} />
+            </React.Fragment>
+        ))}
+        <PromptInput label="Message" defaultValue="Draft a note" skills={[{ value: 'tidy', label: 'Tidy a note' }]} onSubmit={() => {}} />
+        <PromptInput label="Message, loading" isLoading onStop={() => {}} />
+    </div>
+);
+
+ButtonInsideAField.play = async ({ canvasElement }) => {
+    const color = tokenColor(canvasElement, '--ds-border-focused');
+    const boxes = canvasElement.querySelectorAll('.plus-field, .plus-rich-text-editor-box');
+    await expect(boxes).toHaveLength(14);
+    for (const box of boxes) {
+        const buttons = [...box.querySelectorAll('.plus-btn:not(:disabled)')].filter((button) => getComputedStyle(button).visibility === 'visible');
+        await expect(buttons.length, `${box.className} has a button`).toBeGreaterThan(0);
+        for (const button of buttons) {
+            button.focus({ focusVisible: true });
+            const style = getComputedStyle(button);
+            const name = `${button.getAttribute('aria-label') || button.textContent} in ${box.className}`;
+            await expect(style.outlineStyle, name).toBe('solid');
+            await expect(style.outlineColor, name).toBe(color);
+            await expect(px(style.outlineWidth), name).toBe(2);
+            // A ring on a fill of its own color would not show, so the field's color parts them.
+            if (button.matches('.plus-btn--primary')) {
+                await expect(style.backgroundClip, `${name}: the fill stops at the border, so the ring shows beside it`).toBe('padding-box');
+                await expect(style.boxShadow, `${name}: and the gap is 2 wide`).toBe(`${tokenColor(canvasElement, '--ds-background-input')} 0px 0px 0px 1px inset`);
+            }
+            const ring = ringBox(button);
+            const outer = box.getBoundingClientRect();
+            const edge = px(getComputedStyle(box).borderTopWidth);
+            // The border is one of the 4 between a button and the box's outer edge, so 2 less the border stays clear.
+            const clear = Math.min(ring.top - outer.top, outer.right - ring.right, outer.bottom - ring.bottom, ring.left - outer.left) - edge;
+            await expect(clear, `${name}: the ring is clear of the border`).toBeGreaterThanOrEqual(1 - 0.1);
+            const line = button.closest('.plus-rich-text-editor-toolbar');
+            if (line) await expect(line.getBoundingClientRect().bottom - edge - ring.bottom, `${name}: and of the line under the toolbar`).toBeGreaterThanOrEqual(2 - 0.1);
+        }
+        document.activeElement.blur();
+    }
+};
+
+/**
+ * Keyboard focus is the PLUS ring even on an element that draws none: a plain
+ * link, a heading or section that takes focus from script, a tab's content, a
+ * bare box or words. It is never the browser's black or white ring, and its corners are round.
+ */
+export const NeverTheBrowsersRing = () => (
+    <div style={stack}>
+        <p>See the <a href="#guide">guide</a>.</p>
+        <h3 tabIndex={-1}>Step 2</h3>
+        <div data-testid="box" tabIndex={-1}>What to do next</div>
+        <p><span data-testid="words" tabIndex={-1}>Open to you</span></p>
+        <div role="group" aria-label="Missed weeks" tabIndex={0}>None yet</div>
+        <Section title="Escalation" tabIndex={-1}>Nothing yet.</Section>
+        <Tabs aria-label="Student pages" defaultValue="1">
+            <Tabs.Tab value="1">Overview</Tabs.Tab>
+            <Tabs.Panel value="1">Everything at a glance.</Tabs.Panel>
+        </Tabs>
+    </div>
+);
+
+NeverTheBrowsersRing.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const stops = [
+        [canvas.getByRole('link', { name: 'guide' }), 'a plain link', 2],
+        [canvas.getByRole('heading', { name: 'Step 2' }), 'a heading moved to', 2],
+        [canvas.getByTestId('box'), 'a bare box', 2],
+        [canvas.getByTestId('words'), 'bare words', 2],
+        [canvas.getByRole('group', { name: 'Missed weeks' }), 'a named group', 2],
+        [canvasElement.querySelector('.plus-container-section'), 'a section moved to', 2],
+        [canvas.getByRole('tabpanel'), 'a tab\'s content', 1],
+    ];
+    for (const [element, name, offset] of stops) {
+        element.focus({ focusVisible: true });
+        await expectWholeRing(canvasElement, element, name, { offset, radius: 4 });
+        element.blur();
+    }
+};
+
+/**
+ * Focus the app moves, to the next step's title: the ring shows after a key,
+ * and not after a mouse press, even when a text field had focus before it.
+ */
+export const MovedFocus = () => {
+    const title = React.useRef(null);
+    return (
+        <div style={stack}>
+            <h3 ref={title} tabIndex={-1}>Step 2</h3>
+            <TextField id="fv-answer" label="Answer" />
+            <Button text="Next" onClick={() => title.current.focus()} />
+        </div>
+    );
+};
+
+MovedFocus.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = canvas.getByRole('heading', { name: 'Step 2' });
+    const next = canvas.getByRole('button', { name: 'Next' });
+    const { left, top, width, height } = next.getBoundingClientRect();
+
+    next.focus();
+    // Outside the test runner there is no real key or mouse to press.
+    if (!(await pressKey('Enter'))) return;
+    await expectWholeRing(canvasElement, title, 'the title, after a key', { radius: 4 });
+
+    for (const from of ['the title', 'a text field']) {
+        if (from === 'a text field') canvas.getByRole('textbox', { name: 'Answer' }).focus();
+        await pressAt(left + width / 2, top + height / 2);
+        await waitFor(() => expect(title, `after a press from ${from}`).toHaveFocus());
+        await expect(getComputedStyle(title).outlineStyle, `no ring after a press from ${from}`).toBe('none');
+    }
+    title.blur();
 };

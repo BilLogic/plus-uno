@@ -10,6 +10,7 @@ import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { ControlsTrigger } from '@/lib/ControlsTrigger';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { measureRelativeBox } from '@/lib/navigationMotion';
+import { onPlainClick } from '@/lib/plainClick';
 import Button from '../../buttons/Button';
 import CountTag from '../../tags/CountTag';
 import DropdownMenu, { ButtonItem } from '../../buttons/DropdownMenu';
@@ -602,13 +603,7 @@ const Sidebar = ({
                         href={item.href}
                         target={item.external ? '_blank' : undefined}
                         rel={item.external ? 'noopener noreferrer' : undefined}
-                        onClick={(event) => {
-                            // A plain click stays in the app; a modified click is the browser's.
-                            if (item.external || !onPress) return;
-                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                            event.preventDefault();
-                            onPress();
-                        }}
+                        onClick={item.external || !onPress ? undefined : onPlainClick(() => onPress())}
                     >
                         {rowContent(item, extra, labelRef)}
                     </a>
@@ -932,11 +927,7 @@ const Sidebar = ({
             className="plus-container-sidebar__brand"
             href={homeHref}
             aria-label="PLUS, go to Home"
-            onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                event.preventDefault();
-                handleHome();
-            }}
+            onClick={onPlainClick(() => handleHome())}
         >
             <Logo appearance="colored" size={24} wordmark data-redline="sidebar.mark" />
         </a>

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, PageHeader, Sidebar, Frame, Page } from '@/components';
+import { borrowFocus } from '@/lib/focusable';
 
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import { SESSIONS_DEFAULT_NOW, SESSIONS_PAGE, TODAY_SESSION_TAB, TUTOR, slotDays } from '../fixtures.js';
@@ -11,7 +12,7 @@ import SessionsTable, {
 } from './SessionsTable.jsx';
 import CalendarSyncModal from './CalendarSyncModal.jsx';
 import CallOffModal from './CallOffModal.jsx';
-import { callOffShape } from './callOff.js';
+import { callOffShape, canCallOff } from './callOff.js';
 import { moreLabel } from './CallOffMenu.jsx';
 import SignUpModal from './SignUpModal.jsx';
 import FillInFlag, { TAKE_FILL_IN_FLAGS } from './FillInFlag.jsx';
@@ -78,10 +79,15 @@ const buttonNamed = (scope, name) => (name && scope
     ? [...scope.querySelectorAll('button[aria-label]')].find((button) => button.getAttribute('aria-label') === name)
     : null);
 
+/** What names a session in a table or the Calendar: its row's date, or its block. No control, so pressing again does nothing. */
+const placesIn = (table) => [...(table?.querySelectorAll('[data-row-id]') ?? [])].filter((el) => !el.closest('[inert]'));
+const placeOf = (table, row) => placesIn(table).find((el) => el.dataset.rowId === row?.id);
+const firstRow = (table) => placesIn(table).find((el) => el.closest('tbody'));
+
 /** Focus the first element that is drawn; true when one took focus. */
 const focusFirst = (...elements) => {
     const element = elements.find(Boolean);
-    element?.focus();
+    borrowFocus(element)?.focus();
     return Boolean(element);
 };
 
@@ -96,8 +102,8 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * The page's sessions with what the tutor took and signed up for, held by
  * `useSessionsSession`. Take session goes straight through: the fill-in
  * leaves Open to you, lands in Mine tagged Fill-in and reads "You took this"
- * in All sessions, and its own Flag, with a countdown, offers Undo and Add to
- * calendar. A fill-in
+ * in All sessions, and its own Flag offers Undo and Add to
+ * calendar; the newest one stays until it is dismissed. A fill-in
  * another tutor took first (`alreadyTaken`) leaves Open to you and All
  * sessions with a warning Flag and lands nowhere.
  *
@@ -106,16 +112,24 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * "You signed up" in All sessions, its sessions land in Mine tagged New, and
  * its own Flag offers View in schedule, which shows Mine over the Semester,
  * and Add to calendar. A slot that filled while the
- * tutor decided (`alreadyFull`) turns the same Modal into its filled state;
+ * tutor decided turns the same Modal into its filled state, as the list
+ * refreshes or, when only the sign-up finds out (`alreadyFull`), on the press;
  * however it then closes, the slot leaves Open to you and reads "Weekly ·
- * Full" in All sessions.
+ * Full" in All sessions. A slot that leaves both lists, or that the tutor is
+ * already on, closes the Modal: focus goes to the Open to you title.
  *
- * Focus follows the result, in the table the tutor acted in: after a take it
- * lands on that Flag's Undo, and after a sign-up on its View in schedule;
- * after Undo, on the row's Take session again; after a fill-in was taken
- * first, a slot found full, or when the tutor closes a Flag, on the action of
- * the row now in its place; after View in schedule, on the first new session.
- * Every chain ends on the Open to you title, outside the Flags, so focus
+ * Focus follows the result, in the table the tutor acted in. When a fill-in
+ * comes or goes it lands on a row's date, never on a button, so pressing Enter
+ * again takes nothing and gives nothing back; the row's button is one Tab
+ * away. After a take that is the row now in its place, or its own row or
+ * block where it stays, in All sessions and the Calendar; after Undo, the row
+ * that came back; after a fill-in was taken first, a slot found full, or when
+ * the tutor closes a Flag, the row now in its place, or, when a refresh had
+ * already dropped it, the table's first. The Flag says the take worked, to a
+ * screen reader too, and the page scrolls to it if it has to. F6 moves to it
+ * and back, and Undo is the next Tab. After a sign-up focus lands on its
+ * Flag's View in schedule, and after that on the first new session. Every
+ * chain ends on the Open to you title, outside the Flags, so focus
  * never rests on a Flag that is leaving or a row that is gone. Take session
  * and Sign up in the Calendar do what they do in the lists, and focus comes
  * back to the Calendar the same way.
@@ -130,7 +144,11 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * its primary Button, with a reason, sends the call-off at "now": its Flag
  * joins the stack, the row's status shows it, and the menu keeps only
  * Withdraw call-off, which restores the row and takes the Flag away. Focus
- * goes back to the row's More actions each time.
+ * goes back to the row's More actions each time. The Modal reads the session
+ * as it stands now. When the school cancels it, or it is called off
+ * elsewhere, the Modal closes, nothing is sent and focus goes to the row's
+ * status, whose tip says why; when the session leaves the Schedule, to the
+ * Open to you title.
  */
 const SessionsPageContent = ({
     state, session, now, onAddToCalendar,
@@ -145,12 +163,25 @@ const SessionsPageContent = ({
     const [range, setRange] = useControllable(rangeProp, RANGES[0].key, onRangeChange);
     const [format, setFormat] = useControllable(formatProp, defaultFormat, onFormatChange);
     const [week, setWeek] = useControllable(weekProp, weekOfNow(pageNow), onWeekChange);
-    // The weekly slot whose Modal is open, or closing: `{ row, from, filled, open }`.
+    // The weekly slot whose Modal is open, or closing: `{ row, from, filled, open }`. While it is open the Modal reads
+    // the slot from the current lists, below; `row` is what a closing Modal still shows.
     const [signing, setSigning] = useState(null);
-    // The session whose call-off Modal is open, or closing: `{ row, mode, open }`.
+    // The session whose call-off Modal is open, or closing: `{ row, mode, open }`, read the same way.
     const [callingOff, setCallingOff] = useState(null);
     const pageRef = useRef(null);
     const focusAfterRender = useRef(null);
+
+    const inList = (rows, held) => rows.find((row) => row.id === held.row.id);
+    const slot = signing?.open && !signing.filled
+        ? inList(signing.from === 'open' ? [...session.open, ...session.all] : [...session.all, ...session.open], signing)
+        : signing?.row;
+    const slotFilled = Boolean(signing?.filled || slot?.full);
+    // Full, the Modal says so until it closes. Gone, or already the tutor's, there is nothing left to sign up for.
+    const canSignUp = Boolean(signing?.open && (slotFilled || (slot && actionLabel(slot))));
+    const leaving = callingOff?.open
+        ? inList(Object.values(session.mine).flatMap((weeks) => weeks.flatMap((w) => w.rows)), callingOff)
+        : callingOff?.row;
+    const canSendCallOff = Boolean(callingOff?.open && leaving && canCallOff(leaving, pageNow, session.callOffs[leaving.id]));
 
     useEffect(() => {
         const focus = focusAfterRender.current;
@@ -165,29 +196,29 @@ const SessionsPageContent = ({
     // A button in the Flag with this id, by its name: an action by its text, the × by its label.
     const flagButton = (flagId, name) => [...(flags()?.querySelector(`[id="${flagId}"]`)?.querySelectorAll('button') ?? [])]
         .find((button) => (button.getAttribute('aria-label') ?? button.textContent) === name);
-    // The action of the row now in a taken one's place, in the table it was taken from.
+    // The row now in a taken one's place, in the table it was taken from.
     const focusInPlace = (next, from) => {
         const table = byTestId(TABLE_OF[from] ?? TABLE_OF.open);
-        return focusFirst(
-            buttonNamed(table, next && actionLabel(next)),
-            table?.querySelector('tbody button'),
-            openTitle(),
-        );
+        return focusFirst(placeOf(table, next), firstRow(table), openTitle());
     };
 
     const take = (row, { from = 'open' } = {}) => {
-        const { id, result, next } = session.take(row, { from });
-        focusAfterRender.current = result === 'taken'
-            ? () => focusFirst(flagButton(id, 'Undo'), openTitle())
-            : () => focusInPlace(next, from);
+        const { result, next } = session.take(row, { from });
+        focusAfterRender.current = () => {
+            // A row that leaves its table hands focus on by the table's own rule. One that stays has lost its button.
+            if (from !== 'open' && result === 'taken') focusInPlace(row, from);
+            else if (from === 'calendar') focusInPlace(next, from);
+            // Then the Flags, which a scrolled page can hide. The stack, since a Flag still sliding in is not where it will be.
+            flags()?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        };
     };
 
     const undo = (flagId) => {
         const flag = session.undo(flagId);
         if (!flag) return;
         focusAfterRender.current = () => focusFirst(
-            buttonNamed(byTestId(TABLE_OF[flag.from]), actionLabel(flag.session)),
-            buttonNamed(byTestId(TABLE_OF.open), actionLabel(flag.session)),
+            placeOf(byTestId(TABLE_OF[flag.from]), flag.session),
+            placeOf(byTestId(TABLE_OF.open), flag.session),
             openTitle(),
         );
     };
@@ -202,8 +233,14 @@ const SessionsPageContent = ({
     // See Open to you closes the warning and lands on the first fill-in still open, or on the Open to you title.
     const seeOpen = (flagId) => {
         if (!session.dismiss(flagId)) return;
-        focusAfterRender.current = () => focusFirst(byTestId(TABLE_OF.open)?.querySelector('tbody button'), openTitle());
+        focusAfterRender.current = () => focusInPlace(null, 'open');
     };
+
+    // The status of a row in the Schedule, whose tip says why there is nothing left to call off.
+    const focusStatus = (row) => () => focusFirst(
+        ...['canceled', 'call-off'].map((status) => byTestId(TABLE_OF.all)?.querySelector(`[aria-describedby~="${row.id}-${status}"]`)),
+        openTitle(),
+    );
 
     // A row's More actions in the Schedule, where focus goes back after the call-off Modal or Withdraw.
     const focusMore = (row) => () => focusFirst(buttonNamed(byTestId(TABLE_OF.all), moreLabel(row)), openTitle());
@@ -214,14 +251,14 @@ const SessionsPageContent = ({
     const closeCallOff = () => {
         if (!callingOff?.open) return;
         focusAfterRender.current = focusMore(callingOff.row);
-        setCallingOff({ ...callingOff, open: false });
+        setCallingOff({ ...callingOff, row: leaving ?? callingOff.row, open: false });
     };
 
     const sendCallOff = ({ mode, reason }) => {
-        if (!callingOff?.open) return;
-        session.callOff(callingOff.row, { mode, reason, at: pageNow });
-        focusAfterRender.current = focusMore(callingOff.row);
-        setCallingOff({ ...callingOff, open: false });
+        if (!canSendCallOff) return;
+        session.callOff(leaving, { mode, reason, at: pageNow });
+        focusAfterRender.current = focusMore(leaving);
+        setCallingOff({ ...callingOff, row: leaving, open: false });
     };
 
     const withdrawCallOff = (row) => {
@@ -232,30 +269,43 @@ const SessionsPageContent = ({
     const openSignUp = (row, { from = 'open' } = {}) => setSigning({ row, from, filled: false, open: true, opener: document.activeElement });
 
     // Not now, Close, Escape, or See other slots. Focus goes back to the row's Sign up once the page is live
-    // again; a slot found full has left Open to you by then, so focus goes to the row now in its place.
+    // again. A slot found full has left Open to you by then, so focus goes to the row now in its place, or to the
+    // table's first row when a refresh dropped the slot before it closed.
     const closeSignUp = () => {
         if (!signing?.open) return;
-        if (signing.filled) {
-            const { next } = session.markFull(signing.row, { from: signing.from });
+        if (slotFilled) {
+            const { next } = session.markFull(slot, { from: signing.from });
             focusAfterRender.current = () => focusInPlace(next, signing.from);
         } else {
             const { opener, from } = signing;
-            focusAfterRender.current = () => focusFirst(opener?.isConnected ? opener : null, byTestId(TABLE_OF[from])?.querySelector('tbody button'), openTitle());
+            focusAfterRender.current = () => (opener?.isConnected ? focusFirst(opener) : focusInPlace(null, from));
         }
-        setSigning({ ...signing, open: false });
+        setSigning({ ...signing, row: slot ?? signing.row, filled: slotFilled, open: false });
     };
 
     const confirmSignUp = () => {
-        if (!signing?.open) return;
-        const { row, from } = signing;
-        const { id, result } = session.signUp(row, { from });
+        if (!canSignUp) return;
+        const { id, result } = session.signUp(slot, { from: signing.from });
         if (result === 'filled') {
             setSigning({ ...signing, filled: true });
             return;
         }
-        setSigning({ ...signing, open: false });
+        setSigning({ ...signing, row: slot, open: false });
         focusAfterRender.current = () => focusFirst(flagButton(id, 'View in schedule'), openTitle());
     };
+
+    // What a Modal is about can change under it. When there is nothing left to do, the Modal closes and nothing is sent.
+    useEffect(() => {
+        if (signing?.open && slotFilled && !signing.filled) setSigning({ ...signing, row: slot, filled: true });
+        if (signing?.open && !canSignUp) {
+            focusAfterRender.current = () => focusFirst(openTitle());
+            setSigning({ ...signing, open: false });
+        }
+        if (callingOff?.open && !canSendCallOff) {
+            focusAfterRender.current = focusStatus(callingOff.row);
+            setCallingOff({ ...callingOff, open: false });
+        }
+    });
 
     // View in schedule opens Mine on the Calendar at the slot's first week, the list's range on the Semester, and lands on that slot's first new session.
     const viewInSchedule = (flagId) => {
@@ -268,7 +318,7 @@ const SessionsPageContent = ({
         focusAfterRender.current = () => {
             const schedule = byTestId(TABLE_OF.all);
             const first = [...(schedule?.querySelectorAll('[data-block-kind="new"]') ?? [])]
-                .find((block) => block.dataset.rowId === flag.session.id);
+                .find((block) => block.dataset.rowId === flag.session.id || block.dataset.rowId.startsWith(`${flag.session.id}-`));
             return focusFirst(first?.querySelector('button'), openTitle());
         };
     };
@@ -282,9 +332,9 @@ const SessionsPageContent = ({
 
     const modal = (
         <SignUpModal
-            slot={signing?.row}
-            show={Boolean(signing?.open)}
-            filled={Boolean(signing?.filled)}
+            slot={slot ?? signing?.row}
+            show={canSignUp}
+            filled={slotFilled}
             week={session.week}
             onClose={closeSignUp}
             onSignUp={confirmSignUp}
@@ -293,8 +343,8 @@ const SessionsPageContent = ({
     );
     const callOffModal = (
         <CallOffModal
-            session={callingOff?.row}
-            show={Boolean(callingOff?.open)}
+            session={leaving ?? callingOff?.row}
+            show={canSendCallOff}
             mode={callingOff?.mode}
             now={pageNow}
             onClose={closeCallOff}
@@ -467,7 +517,7 @@ SessionsPageBody.propTypes = {
     onSlotFilled: PropTypes.func,
     /** Add to calendar on a taken or signed-up Flag: called with the fill-in or slot. The page opens Calendar sync itself, and the Flag stays. */
     onAddToCalendar: PropTypes.func,
-    /** A call-off sent from its Modal: called with the session and `{ mode, reason, late }`, where `mode` is `calloff` or `swap` and `late` says it is under 12 hours before the session. The page shows the result itself. */
+    /** A call-off sent from its Modal: called with the session and `{ mode, reason, late, sentAt }`, where `mode` is `calloff` or `swap`, `late` says it is under 12 hours before the session and `sentAt`, a Date, is when it was sent. Save it under that `sentAt` in `callOffs`: after a Withdraw, a late record with the same time is known as the one taken back. The page shows the result itself. */
     onCallOff: PropTypes.func,
     /** Withdraw call-off in a row's More actions: called with the session. The page restores the row itself. */
     onWithdrawCallOff: PropTypes.func,

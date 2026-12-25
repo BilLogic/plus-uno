@@ -186,7 +186,13 @@ export const PageViewLayer = ({ view, className, children, ref }) => usePart(
             else if (ref) ref.current = el;
         },
         className: [className, view.fullScreen && 'plus-page-view--full'].filter(Boolean).join(' '),
-        children,
+        children: (
+            <>
+                {/* The dialog's title while closed too, hidden: an agent lists the view by it, with or without its bar. */}
+                {!view.fullScreen && <PageViewTitle view={view} hidden>Full screen preview</PageViewTitle>}
+                {children}
+            </>
+        ),
     },
     'div',
 );
@@ -214,8 +220,6 @@ export const PageViewBar = ({ view }) => {
     }
     return (
         <div className="plus-page-view__bar">
-            {/* The dialog's title while closed too, hidden: an agent lists the closed view by it. */}
-            <PageViewTitle view={view} hidden>Full screen preview</PageViewTitle>
             <SegmentedControl
                 label="Page zoom"
                 spacing="compact"

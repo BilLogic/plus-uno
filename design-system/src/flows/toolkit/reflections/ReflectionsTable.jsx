@@ -91,7 +91,7 @@ const tableRow = (row, onOpen) => {
 /**
  * The All reflections section: view pills over a table with one row per session, owed first.
  */
-const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onViewChange }) => {
+const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onViewChange, sort, onSortChange, page, onPageChange }) => {
     const [uncontrolledView, setUncontrolledView] = useState('all');
     const isControlled = controlledView !== undefined;
     const view = isControlled ? controlledView : uncontrolledView;
@@ -112,11 +112,17 @@ const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onVi
         >
             <DynamicTable
                 label="Reflections, owed first"
+                isEndFrozen
                 head={HEAD}
                 rows={shown.map((row) => tableRow(row, onOpen))}
                 defaultSortKey="status"
                 defaultSortOrder="ascending"
+                sortKey={sort && (sort.key ?? null)}
+                sortOrder={sort?.sortOrder}
+                onSort={onSortChange}
                 rowsPerPage={25}
+                page={page}
+                onPageChange={onPageChange}
                 emptyView={<EmptyState spacing="compact" header="All done" description="No reflections to write right now." />}
             />
         </Table>
@@ -138,6 +144,14 @@ ReflectionsTable.propTypes = {
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
     /** Called when the selected view changes. */
     onViewChange: PropTypes.func,
+    /** The sorted column and its order, when the page owns them. Left out, the list starts owed first and holds its own. */
+    sort: PropTypes.shape({ key: PropTypes.string, sortOrder: PropTypes.oneOf(['ascending', 'descending', 'none']) }),
+    /** Called with `{ key, sortOrder }` when a column head is pressed. */
+    onSortChange: PropTypes.func,
+    /** The page the list is on, when the page owns it. */
+    page: PropTypes.number,
+    /** Called with the page the pager asks for. */
+    onPageChange: PropTypes.func,
 };
 
 export { ReflectionsTable };

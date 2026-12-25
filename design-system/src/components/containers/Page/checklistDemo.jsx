@@ -332,10 +332,7 @@ export const CompactChecklist = ({
                     spacing="compact"
                     shouldFitContainer
                     iconAfter={<Icon name="angle-right" size={12} />}
-                    onClick={(event) => {
-                        event.stopPropagation();
-                        onOpen?.(event);
-                    }}
+                    onClick={onOpen}
                 >
                     {nextStep ? nextStep.title : 'All steps completed'}
                 </Button>

@@ -21,7 +21,9 @@
     overflow-x: auto;
 
     // A tab stop while it overflows; the ring sits inside, where a frame cannot clip it.
+    // It is square, as the table in it is.
     &:focus-visible {
+        border-radius: 0;
         @include plus-ring(calc(-1 * var(--focus-ring-width)), --ds-border-focused, false, var(--focus-ring-width));
     }
 
@@ -275,7 +277,7 @@
 @include plus-state(
     (
         hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
-        pressed: (background-color: var(--ds-background-neutral-subtle-pressed)),
+        pressed: (background-color: var(--ds-background-neutral-subtle-pressed), --plus-choice-mark-edge: var(--ds-border-brand)),
     ),
     $ring: false,
     $hovered-selector: '.plus-table-hover tbody tr:hover, .plus-table tbody tr.plus-table-row--clickable:hover',
@@ -543,6 +545,7 @@
     );
 
     &:focus-visible {
+        border-radius: 0;
         outline: var(--focus-ring-width) solid var(--ds-border-focused);
         outline-offset: calc(-1 * var(--focus-ring-width));
     }

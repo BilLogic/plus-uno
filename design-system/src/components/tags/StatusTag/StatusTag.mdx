@@ -98,7 +98,7 @@ it in place.
 
 <ComponentExample of={StatusTagStories.MenuRest} title="Rest" description="The tone's fill and the angle down, in the tab order." />
 
-<ComponentExample of={StatusTagStories.MenuHovered} title="Hovered" description="The tone's hovered background. The edge stays the pressed background." />
+<ComponentExample of={StatusTagStories.MenuHovered} title="Hovered" description="The tone's hovered background. The edge does not change." />
 
 <ComponentExample of={StatusTagStories.MenuPressed} title="Pressed" description="The tone's pressed background." />
 
@@ -106,9 +106,9 @@ it in place.
 
 <ComponentExample of={StatusTagStories.MenuOpen} title="Open" description="The menu lists the statuses with the current one checked. The tag is drawn selected, on the pressed background, and the angle points up." />
 
-<ComponentExample of={StatusTagStories.MenuLoading} title="Loading" description={<><code>isLoading</code> hides the content at <code>opacity: 0</code> so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. The tag cannot be pressed.</>} />
+<ComponentExample of={StatusTagStories.MenuLoading} title="Loading" description={<><code>isLoading</code> hides the content at <code>opacity: 0</code> so the tag keeps its width, and centers one spinner over it: 12 on default spacing, 16 on spacious. It keeps focus, and pressing it does nothing.</>} />
 
-<ComponentExample of={StatusTagStories.MenuDisabled} title="Disabled" description={<><code>disabled</code> uses the disabled background and text, with no opacity fade. The edge stays the tone's pressed background.</>} />
+<ComponentExample of={StatusTagStories.MenuDisabled} title="Disabled" description={<><code>disabled</code> uses the disabled background and text, with no opacity fade. The edge does not change.</>} />
 
 <ComponentExample of={StatusTagStories.MenuKeyboard} title="Keyboard" description="Enter, Space and ArrowDown open the menu. Escape closes it and returns focus to the tag." />
 
@@ -198,7 +198,7 @@ Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
 - For a list that only reads and has nothing to pick, use `Popup`.
 - For a number on its own, use `CountTag`.
 - For a due or event date, use `DateTag`.
-- For a change over time such as "+3 vs last week", use `ChangeTag`.
+- For a change over time such as "▲ 3 vs last week", use `ChangeTag`.
 - For a category or subject or person, use `Tag` or `CompetencyTag`.
 
 </div>
@@ -222,7 +222,7 @@ Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
 <tbody>
 <tr><td>Rest</td><td>Without a menu, the only state: a label for the condition something is in.</td></tr>
 <tr><td>Hovered, pressed</td><td>Without a menu, none: it is a label. With a menu, the tone's hovered and pressed backgrounds.</td></tr>
-<tr><td>Focused</td><td>Without a menu, none: it is not in the tab order, and a truncated label takes focus only so a keyboard user can reach the tooltip with its full text. With a menu, the standard focus ring.</td></tr>
+<tr><td>Focused</td><td>Without a menu, it is not in the tab order. A truncated label is, so a keyboard user can reach the tooltip with its full text, and the standard focus ring shows around the tag. With a menu, the same ring.</td></tr>
 <tr><td>Open</td><td>With a menu only: drawn selected, on the pressed background, with the angle up.</td></tr>
 <tr><td>Loading</td><td>With a menu only: the content is hidden at <code>opacity: 0</code>, keeping its width, with one spinner centered over it.</td></tr>
 <tr><td>Disabled</td><td>Without a menu, none: a label is never dimmed. With a menu, the disabled background and text, with no opacity.</td></tr>
@@ -243,7 +243,7 @@ Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
 <tr><td>With a menu: angle and spinner</td><td>The angle is <code>--icon-sm</code> (12), or <code>--icon-md</code> (16) when spacious. The spinner is 12 (<code>--icon-sm</code>), or 16 (<code>--icon-md</code>) when spacious.</td></tr>
 <tr><td>With a menu: hovered, pressed, open</td><td>The tone's <code>--ds-background-&lt;tone&gt;-hovered</code> and <code>-pressed</code>; open uses the pressed one. The label takes <code>--ds-text-&lt;tone&gt;-bolder</code> when pressed or open.</td></tr>
 <tr><td>With a menu: disabled</td><td><code>--ds-background-disabled</code> and <code>--ds-text-disabled</code>, with no opacity.</td></tr>
-<tr><td>Neutral</td><td><code>--ds-background-neutral</code>, <code>--ds-text</code>, edge <code>--ds-background-neutral-pressed</code>.</td></tr>
+<tr><td>Neutral</td><td><code>--ds-background-neutral</code>, <code>--ds-text</code>, edge <code>--ds-background-neutral-hovered</code>, so gray is as soft as the colors.</td></tr>
 <tr><td>Success, warning, danger</td><td>The same three for each: <code>--ds-background-success</code>, <code>--ds-text-success</code>, edge <code>--ds-background-success-pressed</code>.</td></tr>
 <tr><td>Info and discovery</td><td><code>--ds-background-information</code> and <code>--ds-background-discovery</code>, with their text and pressed steps.</td></tr>
 </tbody>
@@ -374,6 +374,8 @@ tag, and `default` in table rows and lists.
   contains the status on the tag. A label that leaves the status out is led by it.
 - **Keyboard.** Enter, Space and ArrowDown open the menu, arrows move through the
   rows, and Escape closes it and returns focus to the tag.
+- **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
+  `aria-disabled`, so picking a status by keyboard leaves focus on the tag.
 - **Not a tab stop, unless truncated.** When the label is clipped, the Status tag
   takes focus so a keyboard user can reach the tooltip holding the full text;
   pointer users get the same tooltip on hover. The full text is always in the

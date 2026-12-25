@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { expect, fireEvent, fn, userEvent, within, waitFor } from 'storybook/test';
-import { Icon } from '@/components';
+import { expect, fireEvent, fn, spyOn, userEvent, within, waitFor } from 'storybook/test';
+import { Button, Icon } from '@/components';
 import PromptInput from './PromptInput';
 import { heard } from '@/lib/heard';
 import { keys, type } from '@/lib/trustedInput';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 /**
@@ -439,6 +441,223 @@ Mentions.play = async ({ canvasElement }) => {
     await waitFor(() => expect(body.queryByRole('listbox')).toBeNull());
     await expect(field).toHaveValue('@Maya Chen ');
     await expect(field).toHaveFocus();
+};
+
+/* ------------------------------------------- lists that change while open */
+
+const SOME = (kind, count) => Array.from({ length: count }, (_, i) => ({ value: `${kind}-${i}`, label: `${kind} ${i}` }));
+const listChanges = {};
+const onPick = fn();
+
+/** Its lists change under it, as a page does when a search or a load comes back. */
+const ChangingLists = () => {
+    const [count, setCount] = useState(4);
+    listChanges.to = setCount;
+    return (
+        <div style={{ ...wrap, paddingTop: '220px' /* demo frame: room for the list */ }}>
+            <PromptInput label="Message to AI chat" mentions={SOME('Person', count)} skills={SOME('Skill', count)} onSkillChange={onPick} />
+        </div>
+    );
+};
+
+const middleOf = (element) => {
+    const box = element.getBoundingClientRect();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+};
+
+const changingParts = (canvasElement) => {
+    const field = within(canvasElement).getByRole('textbox', { name: 'Message to AI chat' });
+    const body = within(document.body);
+    return {
+        field,
+        listed: () => body.queryAllByRole('option').map((option) => option.textContent),
+        option: (name) => body.getByRole('option', { name }),
+        /** Opens a list of four and goes to the last one, then leaves `count`. */
+        openAndChange: async (char, count) => {
+            onPick.mockClear();
+            listChanges.to(4);
+            await userEvent.clear(field);
+            field.focus();
+            await type(char);
+            await waitFor(() => expect(body.queryAllByRole('option')).toHaveLength(4));
+            await keys('ArrowDown', 'ArrowDown', 'ArrowDown');
+            listChanges.to(count);
+            await waitFor(() => expect(body.queryAllByRole('option')).toHaveLength(count));
+        },
+    };
+};
+
+/** Enter picks a person or skill that is on show, never one that has left the list. */
+export const ListShrinksWhileOpen = () => <ChangingLists />;
+ListShrinksWhileOpen.play = async ({ canvasElement }) => {
+    const p = changingParts(canvasElement);
+    await p.openAndChange('@', 1);
+    await waitFor(() => expect(p.option('Person 0'), 'the one left is what Enter picks').toHaveAttribute('aria-selected', 'true'));
+    await keys('Enter');
+    await expect(p.field).toHaveValue('@Person 0 ');
+
+    await p.openAndChange('/', 1);
+    await waitFor(() => expect(p.option('Skill 0')).toHaveAttribute('aria-selected', 'true'));
+    await keys('Enter');
+    await waitFor(() => expect(onPick).toHaveBeenCalledWith('Skill-0'));
+    await expect(onPick, 'and nothing else').toHaveBeenCalledTimes(1);
+};
+
+/** A list that empties closes, and Enter leaves the picked skill and the words alone. */
+export const ListEmptiesWhileOpen = () => <ChangingLists />;
+ListEmptiesWhileOpen.play = async ({ canvasElement }) => {
+    const p = changingParts(canvasElement);
+    for (const char of ['@', '/']) {
+        await p.openAndChange(char, 0);
+        await waitFor(() => expect(within(document.body).queryByRole('listbox')).toBeNull());
+        await keys('Enter');
+        await expect(p.field).not.toHaveValue(expect.stringContaining('Person'));
+        await expect(onPick).not.toHaveBeenCalled();
+    }
+};
+
+/** What was reached with the arrows stays reached when others come and go around it, and late ones show at once. */
+export const ListGrowsWhileOpen = () => <ChangingLists />;
+ListGrowsWhileOpen.play = async ({ canvasElement }) => {
+    const p = changingParts(canvasElement);
+    await p.openAndChange('@', 6);
+    await expect(p.option('Person 3'), 'still the one reached').toHaveAttribute('aria-selected', 'true');
+    await keys('ArrowDown', 'ArrowDown', 'Enter');
+    await expect(p.field).toHaveValue('@Person 5 ');
+};
+
+/** A mouse and a finger pick what they press after the list changed. */
+export const ListShrinksThenPressed = () => <ChangingLists />;
+ListShrinksThenPressed.play = async ({ canvasElement }) => {
+    if (!inTestRunner()) return;
+    const p = changingParts(canvasElement);
+    for (const pressOn of [pressAt, tapAt]) {
+        await p.openAndChange('@', 2);
+        // Each round's option is a new control on the same spot, which the one-press guard would read as a double press.
+        await newPress();
+        await pressOn(...middleOf(p.option('Person 1')));
+        await waitFor(() => expect(p.field).toHaveValue('@Person 1 '));
+    }
+};
+
+const lateSkills = {};
+/** Skills that load after "/" was typed show by themselves. After Escape they don't. */
+export const SkillsArriveLate = () => {
+    const [skills, setSkills] = useState([]);
+    lateSkills.to = setSkills;
+    return (
+        <div style={{ ...wrap, paddingTop: '220px' /* demo frame: room for the list */ }}>
+            <PromptInput label="Message to AI chat" mentions={PEOPLE} skills={skills} />
+        </div>
+    );
+};
+SkillsArriveLate.play = async ({ canvasElement }) => {
+    const p = changingParts(canvasElement);
+    p.field.focus();
+    lateSkills.to(SKILLS);
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+    await expect(p.listed(), 'nobody asked for them').toHaveLength(0);
+    lateSkills.to([]);
+    await type('/');
+    await expect(p.listed()).toHaveLength(0);
+    lateSkills.to(SKILLS);
+    await waitFor(() => expect(p.listed()).toHaveLength(SKILLS.length));
+    await keys('Escape');
+    await waitFor(() => expect(p.listed()).toHaveLength(0));
+    lateSkills.to(SKILLS.slice(0, 2));
+    await new Promise((resolve) => { setTimeout(resolve, 100); });
+    await expect(p.listed(), 'closed by the person, so it stays closed').toHaveLength(0);
+};
+
+const onSlashSend = fn();
+/** A page that hands over new lists each time it draws. A "/" word nothing matches is words, so the list stays shut and Enter sends. */
+export const NewListsEveryRender = () => {
+    const [text, setText] = useState('');
+    return (
+        <div style={{ ...wrap, paddingTop: '220px' /* demo frame: room for the list */ }}>
+            <PromptInput label="Message to AI chat" value={text} onValueChange={setText} skills={[...SKILLS]} mentions={[...PEOPLE]} onSubmit={onSlashSend} />
+        </div>
+    );
+};
+NewListsEveryRender.play = async ({ canvasElement }) => {
+    onSlashSend.mockClear();
+    const p = changingParts(canvasElement);
+    let opened = 0;
+    p.field.focus();
+    await type('/zz');
+    await waitFor(() => expect(document.querySelector('.plus-prompt-skills')).toBeNull());
+    const watch = new MutationObserver(() => { if (document.querySelector('.plus-prompt-skills')) opened += 1; });
+    watch.observe(document.body, { childList: true, subtree: true });
+    await type('z');
+    await keys('Enter');
+    watch.disconnect();
+    await expect(opened, 'no list flashed').toBe(0);
+    await expect(onSlashSend).toHaveBeenCalledWith('/zzz', expect.anything());
+};
+
+const pause = () => new Promise((resolve) => { setTimeout(resolve, 100); });
+
+/** Escape shuts the list for that "@", whatever its people do after. The next "@" opens it. */
+export const EscapeKeepsItShut = () => {
+    const [people, setPeople] = useState(PEOPLE);
+    lateSkills.people = setPeople;
+    return (
+        <div style={{ ...wrap, paddingTop: '220px' /* demo frame: room for the list */ }}>
+            <PromptInput label="Message to AI chat" mentions={people} onSubmit={onSlashSend} />
+        </div>
+    );
+};
+EscapeKeepsItShut.play = async ({ canvasElement }) => {
+    onSlashSend.mockClear();
+    const p = changingParts(canvasElement);
+    p.field.focus();
+    await type('Hi @');
+    await waitFor(() => expect(p.listed()).toHaveLength(PEOPLE.length));
+    await keys('Escape');
+    await waitFor(() => expect(p.listed()).toHaveLength(0));
+    const refill = async () => {
+        lateSkills.people([]);
+        await pause();
+        lateSkills.people([{ value: 'ann', label: 'Ann Lee' }]);
+        await pause();
+    };
+    await refill();
+    await expect(p.listed(), 'after it empties and refills').toHaveLength(0);
+    await type('a');
+    await pause();
+    await expect(p.listed(), 'after the next letter').toHaveLength(0);
+    await refill();
+    await expect(p.listed(), 'and again').toHaveLength(0);
+    await keys('Enter');
+    await expect(onSlashSend, 'so Enter sends').toHaveBeenCalledWith('Hi @a', expect.anything());
+
+    await type('@');
+    await waitFor(() => expect(p.listed(), 'a new one opens').toHaveLength(1));
+    await keys('Escape');
+    await waitFor(() => expect(p.listed()).toHaveLength(0));
+    await refill();
+    await userEvent.keyboard('{Backspace}');
+    await expect(p.field).toHaveValue('');
+    await type('@');
+    await waitFor(() => expect(p.listed(), 'and so does one typed again in its place').toHaveLength(1));
+};
+
+/* --------------------------------------------------------- files, one name */
+
+const PASTED = [{ name: 'image.png', status: 'done', onRemove: fn() }, { name: 'image.png', status: 'done', onRemove: fn() }];
+
+/** Two pasted pictures have one name. Both show, and React has no key twice. */
+export const TwoFilesOneName = {
+    render: () => <div style={wrap}><PromptInput label="Message to AI chat" onAddFiles={fn()} attachments={PASTED} /></div>,
+    beforeEach: () => {
+        const errors = spyOn(console, 'error');
+        return () => errors.mockRestore();
+    },
+    play: async ({ canvasElement }) => {
+        await expect(within(canvasElement).getAllByText('image.png')).toHaveLength(2);
+        // eslint-disable-next-line no-console
+        await expect(console.error.mock.calls.filter(([message]) => String(message).includes('same key'))).toEqual([]);
+    },
 };
 
 export const NoSkills = () => (

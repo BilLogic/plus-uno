@@ -136,9 +136,9 @@ Use `RichTextEditor` when formatting such as emphasis, lists or links is part of
 <tr><td>Hovered</td><td>Toolbar buttons take <code>--ds-background-neutral-subtle-hovered</code>. The writing area has no hover step.</td></tr>
 <tr><td>Pressed</td><td>Toolbar buttons take <code>--ds-background-neutral-subtle-pressed</code>.</td></tr>
 <tr><td>Active format</td><td>The button takes <code>--ds-background-selected</code> with <code>--ds-text-selected</code> and <code>--ds-icon-selected</code>.</td></tr>
-<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code> wraps the box while the writing area has focus.</td></tr>
+<tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code> wraps the box while the writing area has focus. On a toolbar button the ring hugs the button.</td></tr>
 <tr><td>Read-only</td><td><code>--ds-background-neutral</code> box, <code>--ds-text</code> text at full contrast, the writing area in the tab order, the toolbar inert, its buttons in their disabled colors.</td></tr>
-<tr><td>Disabled</td><td>The box takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and the label <code>--ds-text-disabled</code>. The writing area leaves the tab order, and the toolbar is inert, its buttons disabled.</td></tr>
+<tr><td>Disabled</td><td>The box takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and the label <code>--ds-text-disabled</code>. The writing area leaves the tab order, and the toolbar is inert, its buttons disabled. A disabled <code>Fieldset</code> around it does the same.</td></tr>
 <tr><td>Invalid</td><td>Not drawn. Mark the surrounding field and explain the error beside it.</td></tr>
 </tbody>
 </DocsTable>
@@ -150,6 +150,7 @@ Use `RichTextEditor` when formatting such as emphasis, lists or links is part of
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
+<tr><td>Label</td><td><code>--body-sm</code> in <code>--ds-text</code>; gap <code>--stack-sm</code>.</td></tr>
 <tr><td>Fill, edge</td><td><code>--ds-background-input</code>; <code>--ds-border-input</code> at <code>--border-width-default</code>; corner <code>--radius-control-lg</code>, the same as the 40-high fields.</td></tr>
 <tr><td>Toolbar</td><td>Subtle icon buttons; gap <code>--stack-lg</code> between clusters, <code>--stack-sm</code> inside one; padding <code>--pad-x-xs</code>; keyline <code>--ds-border</code>.</td></tr>
 <tr><td>Writing area</td><td>Body default in <code>--ds-text</code>; padding <code>--pad-y-lg</code> and <code>--pad-x-md</code>; minimum height <code>--field-min-height-lg</code> (120).</td></tr>
@@ -199,6 +200,10 @@ Set `readOnly` on content people need to read: it stays in the tab order at full
     dontExample={<RichTextEditor label="Session notes" placeholder="Session notes" minHeight={96} />}
     dontCaption="The placeholder repeats the label."
 />
+
+### Clear or change the text through `value`.
+
+A new `value` shows at once, also while someone is writing: set it to `''` or `null` after a note is sent, and the editor is empty and ready for the next one. When only the markup changed and the words are the same, the caret stays where it was. A page that stores the text late doesn't lose newer letters.
 
 ### Sanitize `value` before it reaches the editor.
 
@@ -261,6 +266,8 @@ The editor keeps its width, and the toolbar wraps instead of scrolling sideways.
 - **The editable region announces itself as a multi-line textbox.** `role="textbox"` with `aria-multiline`, and `aria-readonly` while it is read-only and `aria-disabled` while it is disabled.
 - **`label` names it, and is effectively required.** The region points at it with `aria-labelledby`, and pressing it puts the caret in the editor. Without a `label` a screen reader says only that there is a text box, not what it is for.
 - **The toolbar is one tab stop.** Left and Right, Home and End move between its buttons, and each format button reports `aria-pressed`.
+- **A toolbar works on its own editor.** With several editors on a page, a button formats the text last selected in the editor it belongs to, by mouse, touch or keyboard, wherever focus is. If nothing was selected there, it starts at the end of the text.
+- **Undo stays in its editor.** The browser keeps one undo list for the whole page. When the last change was made somewhere else, the Undo button leaves it alone. Ctrl+Z (Cmd+Z on a Mac) is the browser's own, and takes back the page's last change.
 - **The placeholder is CSS.** It is drawn from a `data-placeholder` attribute, so it is not part of the accessible name and may not be announced at all.
 - **Keep the formatting optional.** Anything that only exists as bold text or a color in the body is invisible to someone hearing the page. Structure it with lists and headings instead.
 

@@ -477,6 +477,125 @@ describe('TextField, subtle (edit in place)', () => {
         expect(field('Grade level')).toHaveValue('8th');
         expect(onSave).not.toHaveBeenCalled();
     });
+
+    it('queues saves one at a time in order, and never sends the same confirmed text twice', async () => {
+        const user = userEvent.setup();
+        const saves = [];
+        const onSave = vi.fn(() => new Promise((resolve) => { saves.push(resolve); }));
+        render(<TextField label="Grade level" appearance="subtle" defaultValue="a" onSave={onSave} />);
+
+        // Save "ab", type "abc", backspace, Enter: must not send "ab" twice.
+        await user.click(field('Grade level'));
+        await user.clear(field('Grade level'));
+        await user.type(field('Grade level'), 'ab{Enter}');
+        expect(onSave.mock.calls).toEqual([['ab']]);
+
+        await user.click(field('Grade level'));
+        await user.type(field('Grade level'), 'c{Backspace}{Enter}');
+        expect(onSave.mock.calls).toEqual([['ab']]);
+
+        // Confirming "abc" while "ab" is in flight waits for "ab" to finish.
+        await user.click(field('Grade level'));
+        await user.type(field('Grade level'), 'c{Enter}');
+        expect(onSave.mock.calls).toEqual([['ab']]);
+
+        saves.shift()();
+        await waitFor(() => expect(onSave.mock.calls).toEqual([['ab'], ['abc']]));
+        saves.shift()();
+        await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+
+        // After save finished: type "abcd", backspace, Enter -> must not send "abc" twice.
+        await user.click(field('Grade level'));
+        await user.type(field('Grade level'), 'd{Backspace}{Enter}');
+        expect(onSave.mock.calls).toEqual([['ab'], ['abc']]);
+    });
+
+    it('reports a failed save even when a newer one is waiting', async () => {
+        const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const user = userEvent.setup();
+            const saves = [];
+            const onSave = vi.fn(() => new Promise((resolve, reject) => { saves.push({ resolve, reject }); }));
+            render(<TextField label="Status" appearance="subtle" defaultValue="a" onSave={onSave} />);
+
+            await user.click(field('Status'));
+            await user.clear(field('Status'));
+            await user.type(field('Status'), 'ab{Enter}');
+            await user.click(field('Status'));
+            await user.type(field('Status'), 'c{Enter}');
+
+            saves.shift().reject(new Error('Could not save ab.'));
+            expect(await screen.findByRole('alert')).toHaveTextContent('Could not save ab.');
+            expect(screen.getByRole('status')).toHaveTextContent('saving…');
+            expect(errorSpy).toHaveBeenCalledWith('Could not save ab.');
+            await waitFor(() => expect(onSave.mock.calls).toEqual([['ab'], ['abc']]));
+
+            saves.shift().resolve();
+            await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+            expect(screen.queryByRole('alert')).toBeNull();
+        } finally {
+            errorSpy.mockRestore();
+        }
+    });
+
+    it('switches records by React key: waiting saves on the unmounted field still go out with their captured handler', async () => {
+        const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+            const user = userEvent.setup();
+            const saves = [];
+            const calls = [];
+            const Host = () => {
+                const [records, setRecords] = useState({ A: 'Open', B: 'Published' });
+                const [record, setRecord] = useState('A');
+                const saveFor = (target) => (next) => new Promise((resolve, reject) => {
+                    calls.push([target, next]);
+                    saves.push({
+                        target,
+                        resolve: () => {
+                            setRecords((held) => ({ ...held, [target]: next }));
+                            resolve();
+                        },
+                        reject,
+                    });
+                });
+                return (
+                    <>
+                        <TextField key={record} label="Status" appearance="subtle" value={records[record]} onSave={saveFor(record)} />
+                        <button type="button" onClick={() => setRecord('B')}>Switch</button>
+                    </>
+                );
+            };
+            render(<Host />);
+
+            await user.click(field('Status'));
+            await user.clear(field('Status'));
+            await user.type(field('Status'), 'Draft{Enter}');
+            await user.click(field('Status'));
+            await user.clear(field('Status'));
+            await user.type(field('Status'), 'Absent{Enter}');
+            expect(calls).toEqual([['A', 'Draft']]);
+
+            await user.click(screen.getByRole('button', { name: 'Switch' }));
+            expect(field('Status')).toHaveValue('Published');
+
+            await user.click(field('Status'));
+            await user.clear(field('Status'));
+            await user.type(field('Status'), 'Absent{Enter}');
+            expect(calls).toEqual([['A', 'Draft'], ['B', 'Absent']]);
+
+            // A's first save fails after A unmounted; error is logged and A's waiting save still goes out to A.
+            saves.shift().reject(new Error('A1 failed'));
+            await waitFor(() => expect(calls).toEqual([['A', 'Draft'], ['B', 'Absent'], ['A', 'Absent']]));
+            expect(errorSpy).toHaveBeenCalledWith('A1 failed');
+
+            saves.shift().resolve();
+            saves.shift().resolve();
+            await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+            expect(field('Status')).toHaveValue('Absent');
+        } finally {
+            errorSpy.mockRestore();
+        }
+    });
 });
 
 describe('TextField, invalid icon', () => {

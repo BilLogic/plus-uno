@@ -1,5 +1,7 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { inTestRunner, pressKey, setTestViewport, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
 
 /**
@@ -124,6 +126,12 @@ export async function openSessions(canvasElement) {
     await waitFor(() => expect(sessionsH1).toHaveFocus(), { timeout: 4000 });
     expect(within(nav).getByRole('button', { name: 'Sessions' })).toHaveAttribute('aria-current', 'page');
 }
+
+/** Today's schedule on Home: what Next 5 days says of each day, by its label. */
+export const homeDays = (canvasElement) => Object.fromEntries(
+    within(within(canvasElement).getByTestId('next-5-days')).getAllByRole('group')
+        .map((tile) => tile.getAttribute('aria-label').split(': '))
+);
 
 /**
  * Walk tutor: complete journey from Log in to Log out.
@@ -421,4 +429,48 @@ export const expectSidebarInView = async (canvasElement) => {
     const top = canvasElement.querySelector('.plus-page-view__well')?.getBoundingClientRect().top ?? 0;
     await expect(home.top, 'the first Sidebar row is in view').toBeGreaterThanOrEqual(top);
     await expect(account.bottom, 'the account row is in view').toBeLessThanOrEqual(window.innerHeight);
+};
+
+const WINDOW_HEIGHT = 900;
+
+/**
+ * Leaves work half done in a wide window, then puts the app beside another window and back: narrowed to 900, widened to
+ * 1100, and Ctrl+[ pressed twice. Test runner only, since it resizes the window and presses real keys.
+ * @param {HTMLElement} canvasElement
+ * @param {() => Promise<(when: string) => Promise<void>>} startWork does the work, and resolves to a check that it is all still there
+ */
+export async function expectWorkKeptThroughAResize(canvasElement, startWork) {
+    if (!inTestRunner()) return;
+    const frame = canvasElement.querySelector('.plus-frame');
+    const sidebarState = (docked, why) => waitFor(() => {
+        expect(frame.classList.contains('plus-frame--sidebar-docked'), why).toBe(docked);
+        expect(Boolean(frame.querySelector('.plus-frame__sidebar')), why).toBe(docked);
+    });
+    await withTestViewport(1440, WINDOW_HEIGHT, async () => {
+        await sidebarState(true, 'docked at 1440');
+        const expectKept = await startWork();
+
+        await setTestViewport(900, WINDOW_HEIGHT);
+        await sidebarState(false, 'closed at 900');
+        await expectKept('narrowed to 900');
+
+        await setTestViewport(1100, WINDOW_HEIGHT);
+        await sidebarState(true, 'docked at 1100');
+        await expectKept('widened to 1100');
+
+        window.focus();
+        await pressKey('Control+BracketLeft');
+        await sidebarState(false, 'the first Ctrl+[');
+        await expectKept('the first Ctrl+[');
+        await pressKey('Control+BracketLeft');
+        await sidebarState(true, 'the second Ctrl+[');
+        await expectKept('the second Ctrl+[');
+    });
+}
+
+/** A check that `field` is the same field, with `value` in it and focus on it. */
+export const fieldKept = (field, value) => async (when) => {
+    await expect(field.isConnected, `${when}: the page was not built again`).toBe(true);
+    await expect(field, `${when}: what they wrote`).toHaveValue(value);
+    await expect(field, `${when}: where they were writing`).toHaveFocus();
 };

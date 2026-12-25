@@ -65,6 +65,10 @@ export const STATE_GROUNDS = [
   ['color.border.focused', ['elevation.surface.sunken'], 3, 4.5],
   ['color.border.input', ['elevation.surface', 'color.background.neutral.subtle.hovered'], 3, 4.5],
   ['color.border.input', ['elevation.surface.overlay'], 3, 4.5],
+  ['color.border.focused', ['elevation.surface.overlay'], 3, 4.5],
+  ['color.border.danger', ['elevation.surface.overlay'], 3, 4.5],
+  ['color.text.subtle', ['elevation.surface.overlay'], 4.5, 7],
+  ['color.text.danger', ['elevation.surface.overlay'], 4.5, 7],
 ];
 
 const ACCENT_FAMILIES = ['blue', 'teal', 'green', 'lime', 'yellow', 'orange', 'red', 'magenta', 'purple', 'gray', 'brown'];
@@ -87,6 +91,9 @@ const CHART_SURFACES = ['elevation.surface', 'elevation.surface.raised', 'elevat
 /** A sequential ramp, low to high: the hue's subtler accent fill, then its three chart emphases. Mirrored by `palette.js`. */
 export const sequentialRamp = (hue) =>
   [`color.background.accent.${hue}.subtler`, ...['bold', 'bolder', 'boldest'].map((e) => `color.chart.${hue}.${e}`)];
+
+/** The same ramp for bars, whose low end is the subtle accent fill: a bar stands alone, where a cell ground fades. */
+export const barRamp = (hue) => [`color.background.accent.${hue}.subtle`, ...sequentialRamp(hue).slice(1)];
 
 /** One arm of a diverging ramp, from the neutral midpoint out: the gray subtler fill, then the hue's chart emphases. */
 export const divergingArm = (hue) =>
@@ -153,23 +160,15 @@ export function colorChecks({ rows, palette }) {
     }
   }
 
-  // Body text holds on every material over the worst page behind it: pure white and pure black bound any busy table
-  // under a translucent surface. Increased contrast is solid, so its bar is the stricter 7:1.
+  // Body text holds on control material over the worst page behind it: pure white and pure black bound any busy table
+  // under a translucent surface. The overlay material carries only the subtle tags' text, checked with colored material below. Increased contrast is solid, so its bar is the stricter 7:1.
   const materialGrounds = [];
-  // The overlay carries running text, so all three text roles hold; the control is a button or toolbar label, so body text holds.
-  for (const [g, texts] of [
-    ['elevation.surface.material.overlay', ['color.text', 'color.text.subtle', 'color.text.subtlest']],
-    ['elevation.surface.material.control', ['color.text']],
-  ]) {
-    for (const fg of texts) {
-      for (const m of MODES) {
-        for (const behind of ['#ffffff', '#000000']) {
-          const ground = composite(S[g][m], behind);
-          const v = contrast(composite(S[fg][m], ground), ground);
-          const b = m.endsWith('_ic') ? 7 : 4.5;
-          if (v < b) materialGrounds.push(`${fg} on ${g.split('.').at(-1)} over ${behind}, ${m}: ${fmt(v)}:1 < ${b}:1`);
-        }
-      }
+  for (const m of MODES) {
+    for (const behind of ['#ffffff', '#000000']) {
+      const ground = composite(S['elevation.surface.material.control'][m], behind);
+      const v = contrast(composite(S['color.text'][m], ground), ground);
+      const b = m.endsWith('_ic') ? 7 : 4.5;
+      if (v < b) materialGrounds.push(`color.text on control over ${behind}, ${m}: ${fmt(v)}:1 < ${b}:1`);
     }
   }
 
@@ -280,6 +279,11 @@ export function colorChecks({ rows, palette }) {
       for (let i = 0; i + 1 < ramp.length; i++) {
         if (!(away(ramp[i + 1]) > away(ramp[i]))) chartRamps.push(`${ramp[i + 1]} is not past ${ramp[i]}, ${m}`);
       }
+      // The palest bar stands clear of the cell ground, and never past the next bar. Dark increased contrast
+      // darkens the subtle fill to the cell ground or below, so there only the second half holds.
+      const [palest, next] = barRamp(h);
+      if (m !== 'dark_ic' && !(away(palest) > away(ramp[0]))) chartRamps.push(`palest bar ${palest} is not past ${ramp[0]}, ${m}`);
+      if (away(palest) > away(next)) chartRamps.push(`palest bar ${palest} is past ${next}, ${m}`);
       const [mid, first] = divergingArm(h);
       if (!(away(first) > away(mid))) chartRamps.push(`diverging midpoint ${mid} is not nearer the surface than ${first}, ${m}`);
     }
