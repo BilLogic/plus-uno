@@ -691,3 +691,28 @@ export const OverlayControlFocus = {
         await expectFocusRing(canvasElement, close, 'close in the panel');
     },
 };
+
+/**
+ * A body keeps the bar's place on the Panel's own pad. A body with its own pad
+ * keeps none. Either way both sides look even before anything scrolls.
+ */
+export const TestEvenSides = {
+    name: 'Test: a body has even sides with its own pad or the Panel’s',
+    render: () => (
+        <>
+            {[undefined, { paddingInline: 'var(--pad-x-xs)' }].map((style, i) => (
+                <PanelContainer key={i} aria-label={`Panel ${i + 1}`}>
+                    <PanelBody style={style}>Ran 45 minutes over.</PanelBody>
+                </PanelContainer>
+            ))}
+        </>
+    ),
+    play: async ({ canvasElement }) => {
+        const bodies = [...canvasElement.querySelectorAll('.plus-panel-body')];
+        await expect(bodies).toHaveLength(2);
+        await waitFor(() => bodies.forEach((body) => {
+            const { paddingLeft, paddingRight } = getComputedStyle(body);
+            expect(parseFloat(paddingRight) + body.offsetWidth - body.clientWidth, 'kept place and end pad make the start pad').toBe(parseFloat(paddingLeft));
+        }));
+    },
+};
