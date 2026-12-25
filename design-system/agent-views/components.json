@@ -4193,7 +4193,15 @@
         "Overflow",
         "ShortLabelsStayWhole",
         "EndFadesWhileMoreLiesPast",
-        "DisabledScrolls"
+        "DisabledScrolls",
+        "RadioChoicesClearOfRowLabels",
+        "CheckboxChoicesClearOfRowLabels",
+        "WideRowLabelLeavesRoom",
+        "NarrowGridLeavesRoom",
+        "RowLabelsStayWhileChoicesScroll",
+        "FittingGridIsUntouched",
+        "DisabledKeepsRowLabels",
+        "RowLabelsStayUnderThePage"
       ],
       "tokens": [
         "--body-default",
@@ -4209,8 +4217,10 @@
         "--ds-surface-sunken",
         "--ds-text",
         "--ds-text-subtle",
+        "--focus-ring-offset",
         "--focus-ring-width",
         "--inline-3xl",
+        "--layer-card",
         "--pad-x-md",
         "--pad-y-md",
         "--table-fill-cell-min-width",
