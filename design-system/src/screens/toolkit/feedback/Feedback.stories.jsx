@@ -343,7 +343,7 @@ export const KeepsReplies = {
 
         const written = await field();
         await press(canvas, FIRST_STEP, false);
-        await waitFor(() => expect(written, 'the folded item has left the page').not.toBeInTheDocument());
+        await waitFor(() => expect(written, 'the folded item is closed; its field stays, hidden').not.toBeVisible());
         await press(canvas, FIRST_STEP, true);
         await expect(await field()).toHaveValue('Kiera asked');
         await expect(thread()[1]).toContain('I will try it on Thursday.');
@@ -382,7 +382,7 @@ export const KeepsRatings = {
         // Another item opens, which folds this one.
         const written = await comment();
         await press(canvas, FIRST_STEP, true);
-        await waitFor(() => expect(written, 'the folded item has left the page').not.toBeInTheDocument());
+        await waitFor(() => expect(written, 'the folded item is closed; its field stays, hidden').not.toBeVisible());
         await press(canvas, SELF_TALK, true);
         await expect(await comment()).toHaveValue('Show me');
         await lookAtAnotherPeriod(canvasElement);

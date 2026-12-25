@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { PROMOTED_FAIL_RULES } from './lib/redline/runner.mjs';
 import { switchStory } from './lib/redline/load.mjs';
 import {
+  beforeLimit,
   failedStories,
   loadStory,
   measureStill,
@@ -426,6 +427,12 @@ test(
     }
   },
 );
+
+test('work that never answers is given up on, and what it answers or throws in time comes through', async () => {
+  await assert.rejects(beforeLimit(new Promise(() => {}), 10), /stuck/);
+  assert.equal(await beforeLimit(Promise.resolve('done'), 1000), 'done');
+  await assert.rejects(beforeLimit(Promise.reject(new Error('its own')), 1000), /its own/);
+});
 
 test('--shard takes one part of the stories, and a part that does not exist is refused', () => {
   assert.equal(parseArgs([]).shard, '1/1');

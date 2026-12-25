@@ -195,7 +195,7 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
     if (reduced) {
         expect(stepStage.querySelector('[data-step-role="previous"]')).toBeNull();
     }
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Next: Wrap-up' })).toHaveFocus(), { timeout: 4000 });
+    await waitFor(() => expect(studentsH1).toHaveFocus(), { timeout: 4000 });
 
     await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
 
