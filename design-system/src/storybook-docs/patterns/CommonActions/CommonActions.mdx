@@ -5,10 +5,12 @@ import MotionSection from '@/storybook-docs/motion-section.jsx';
 
 import * as CommonActionsStories from './CommonActions.stories.jsx';
 import {
+    ButtonOnEveryRowCase,
     CODE,
     ModalFooterTracksCase,
     ModalFooterInsetCase,
     OnePrimaryCase,
+    OneWordPerRowCase,
     PageButtonsFarRightCase,
     PageButtonsLeftCase,
     TwoPrimariesCase,
@@ -87,7 +89,7 @@ The place sets the alignment: a page form's buttons start under the fields; a la
 
 <ComponentExample of={CommonActionsStories.PlacementModalLeading} title="In a Modal, with a side action" description="A side action hugs the start as a danger link when it destroys, or a link when it leaves. The secondary and the Primary fill tracks 3 and 4." />
 
-<ComponentExample of={CommonActionsStories.PlacementMultiStep} title="In a multi-step task" description="The same footer pinned under every step: Save and exit as a link at the left edge, Back (Default) and Next (Primary), no Cancel. Back is disabled on the first step." />
+<ComponentExample of={CommonActionsStories.PlacementMultiStep} title="In a multi-step task" description="The same footer pinned under every step: Save and exit as a link at the left edge, Back (Default) and Next (Primary), no Cancel. A first step has no Back." />
 
 <ComponentExample of={CommonActionsStories.PlacementPage} title="In a page form" description="Left-aligned under the fields, Primary first, Cancel Subtle beside it." />
 
@@ -200,7 +202,9 @@ Choose a button's appearance by importance, placement by what it acts on, and la
 <tr><td>Change one value on a record</td><td>Inline edit on hover</td><td>On the value</td><td>Pencil named "Edit"</td></tr>
 <tr><td>Change the whole record</td><td>Default, or Edit inside More</td><td>Title row or More menu</td><td>"Edit"</td></tr>
 <tr><td>Take something out of a group</td><td>Default, or inside More</td><td>Row's More menu, or the bulk bar</td><td>"Remove from group"</td></tr>
-<tr><td>Act on one row of a table</td><td>Default, compact, or inside More, for one or two actions; three or more go inside More</td><td>The row's last cell</td><td>Verb and object: "Reschedule session"</td></tr>
+<tr><td>Open a row of a table or a list</td><td>The row itself, with its name as the link</td><td>The whole row</td><td>The row's name; no "View" and no arrow</td></tr>
+<tr><td>Ask for the one thing a row waits for</td><td><code>RowAction</code>: a word in link color, no box until its row is pointed at</td><td>The row's last cell, only on rows waiting for this person</td><td>One verb: "Write", "Report"</td></tr>
+<tr><td>Anything else on one row</td><td>Inside More</td><td>The row's end</td><td>Verb and object: "Reschedule session"</td></tr>
 <tr><td>Destroy something</td><td>Danger, after a confirm</td><td>A Modal's footer</td><td>"Delete note"; "Delete group" with the name typed when it cannot be undone</td></tr>
 <tr><td>A change with a cost, not a delete</td><td>Warning</td><td>A Modal's footer</td><td>"Remove from this week"</td></tr>
 <tr><td>The call to try something new</td><td>Discovery</td><td>Where the new thing starts</td><td>"Try the new schedule view"</td></tr>
@@ -321,6 +325,30 @@ Active: it can be undone, Discard (or a real alternative) and a Primary. Active 
 
 The bar and its words: <a target="_top" href="./?path=/docs/components-containers-section--docs#turn-the-head-row-into-the-bulk-bar-when-rows-are-selected">Section › Turn the head row into the bulk bar when rows are selected</a>.
 
+### Open the row, ask in one word.
+
+<RuleTag kind="review" />
+
+The row opens and its name is the link, dark, with a line under it while the row is pointed at. So a color in a row means one thing: do this. The same rule holds for a row in a table and a row in a list.
+
+- **One word, only when it is the person's turn.** One verb, on a row that waits for this person. A finished row has none. It may act at once, such as Remind, or open a form.
+- **None when every row would say the same.** If the word only opens the row's own page, the row already does that.
+- **Everything else in More.** A "…" menu at the row's end, always drawn, since touch has no hover. With no menu behind it there is no "…".
+- **An icon alone only when every row carries the same one,** such as "…".
+- **The page's one main button stays filled, and off the rows.**
+- **A row that opens nothing does not react** when it is pointed at. Its word still works.
+
+The screen reader still hears the whole sentence: "Report what happened for Mon, Nov 9". How to build it: <a target="_top" href="./?path=/docs/components-text-and-data-display-table--docs#rows-that-open-and-row-actions">Table › Rows that open and row actions</a>.
+
+<DoDontPair
+    doExample={<OneWordPerRowCase />}
+    doCode={CODE.OneWordPerRow}
+    doCaption="Every row opens, and the two that wait for this person say so in one word."
+    dontExample={<ButtonOnEveryRowCase />}
+    dontCode={CODE.ButtonOnEveryRow}
+    dontCaption="A boxed button on every row, in three widths, with View on the row that is done."
+/>
+
 ### Link one action in a card, and pair two.
 
 <RuleTag kind="review" />
@@ -372,6 +400,7 @@ A card's buttons hug the start of its footer. One action that goes somewhere is 
 <tr><td>Action</td><td><a target="_top" href="./?path=/docs/components-buttons-button--docs">Button</a></td><td>The nine appearances, `link` and `danger-link` among them; `isLoading` swaps the label for a spinner and keeps the width.</td></tr>
 <tr><td>Icon action</td><td><a target="_top" href="./?path=/docs/components-buttons-icon-button--docs">Icon button</a></td><td>Close, Copy, Edit and More; its `label` names it.</td></tr>
 <tr><td>Modal, Panel and task footer</td><td><DocsLink id="components-buttons-footer-actions">FooterActions</DocsLink></td><td>Four equal tracks; a leading action is a link or a danger link.</td></tr>
+<tr><td>Row action</td><td><a target="_top" href="./?path=/docs/components-text-and-data-display-table--docs">Table</a></td><td><code>RowAction</code>, in the row's last cell: one word, and a More menu for the rest.</td></tr>
 <tr><td>Bulk bar</td><td><a target="_top" href="./?path=/docs/components-containers-section--docs">Section</a> table head</td><td>The Dynamic table's head row, through `TableBulkActions`.</td></tr>
 </tbody>
 </DocsTable>

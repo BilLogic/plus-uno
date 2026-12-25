@@ -659,6 +659,25 @@ describe('Flows › Admin › Sessions page', () => {
         expect(within(panel()).getByRole('heading', { name: 'Amelia Blue · call-off' })).toBeInTheDocument();
     });
 
+    it('keeps the decision Panel header to its title and a plain Close, with plain Previous and Next at the start of the footer button row', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPage />);
+        await openRequest(user, 'Amelia Blue');
+        const header = panel().querySelector('.plus-panel-header');
+        const footer = panel().querySelector('.plus-panel-footer');
+
+        expect(within(header).getByRole('heading', { name: 'Amelia Blue · call-off' })).toBeInTheDocument();
+        expect(within(header).getAllByRole('button')).toHaveLength(1);
+        expect(within(header).getByRole('button', { name: 'Close' })).toHaveClass('plus-btn--subtle');
+        expect(within(header).queryByRole('button', { name: 'Previous request' })).toBeNull();
+        expect(within(header).queryByRole('button', { name: 'Next request' })).toBeNull();
+
+        const buttons = within(footer).getAllByRole('button');
+        expect(buttons.map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual(['Previous request', 'Next request', 'Unexcused', 'Excuse, next']);
+        expect(buttons[0]).toHaveClass('plus-btn--subtle');
+        expect(buttons[1]).toHaveClass('plus-btn--subtle');
+    });
+
     it('never leaves focus on a step button as it disables', async () => {
         const user = userEvent.setup();
         render(<SessionsPage />);

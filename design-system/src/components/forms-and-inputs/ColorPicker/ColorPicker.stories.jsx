@@ -205,6 +205,50 @@ export const Custom = {
     },
 };
 
+/** Escape while a color is being dragged closes the popup and ends the drag: the last color stays and is reported once. */
+export const EscapeEndsADrag = {
+    args: { onValueChange: fn(), onValueCommit: fn() },
+    render: (args) => (
+        <div style={{ maxWidth: '340px' /* demo frame */, minHeight: '620px' /* demo frame */ }}>
+            <ColorPicker id="cp-drag" label="School color" defaultValue="#2272ba" {...args} />
+        </div>
+    ),
+    play: async ({ canvasElement, args }) => {
+        const field = within(canvasElement).getByRole('button', { name: /School color/ });
+        const page = within(canvasElement.ownerDocument.body);
+        const drag = (target, type, at) => {
+            const box = target.getBoundingClientRect();
+            target.dispatchEvent(new PointerEvent(type, {
+                bubbles: true, cancelable: true, isPrimary: true, pointerId: 1, pointerType: 'mouse', button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1,
+                clientX: box.left + box.width * at, clientY: box.top + box.height / 2,
+            }));
+        };
+        for (const name of ['Color', 'Hue']) {
+            await userEvent.click(field);
+            await userEvent.click(await page.findByRole('button', { name: 'Custom color' }));
+            const surface = canvasElement.ownerDocument.querySelector(name === 'Hue' ? '.plus-color-picker__hue' : '.plus-color-picker__area');
+            args.onValueCommit.mockClear();
+            drag(surface, 'pointerdown', 0.3);
+            drag(surface, 'pointermove', 0.6);
+            await waitFor(() => expect(args.onValueChange.mock.lastCall[1].reason).toBe('drag'));
+            await userEvent.keyboard('{Escape}');
+            const [kept] = args.onValueChange.mock.lastCall;
+            const steps = args.onValueChange.mock.calls.length;
+
+            // The pointer is still down, and goes on moving.
+            drag(surface, 'pointermove', 0.9);
+            await waitFor(() => expect(page.queryByRole('dialog')).toBeNull());
+            drag(canvasElement, 'pointermove', 0.1);
+            await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+            drag(canvasElement, 'pointerup', 0.1);
+            await expect(args.onValueChange, `${name}: no color after the close`).toHaveBeenCalledTimes(steps);
+            await expect(field).toHaveAccessibleName(new RegExp(kept));
+            await expect(args.onValueCommit.mock.calls.map(([color]) => color)).toEqual([kept]);
+            await expect(field).toHaveFocus();
+        }
+    },
+};
+
 export const Disabled = {
     render: () => (
         <div style={{ maxWidth: '340px' /* demo frame */ }}>

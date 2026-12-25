@@ -22,6 +22,7 @@ import {
     VisuallyHidden,
     Illustration,
     Modal,
+    PanelActionGroup,
     PanelBody,
     PanelCloseAction,
     PanelContainer,
@@ -257,13 +258,7 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
             <PanelContainer data-approvals-panel="">
                 <PanelHeader
                     title={d.title}
-                    actions={(
-                        <>
-                            <PanelUpAction label="Previous request" data-panel-step="previous" onClick={onPrevious} disabled={!onPrevious} />
-                            <PanelDownAction label="Next request" data-panel-step="next" onClick={onNext} disabled={!onNext} />
-                            <PanelCloseAction onClick={onClose} />
-                        </>
-                    )}
+                    actions={<PanelCloseAction onClick={onClose} />}
                 />
                 <PanelSubheader>
                     <span className="body-sm" style={subtle}>{d.sub}</span>
@@ -337,9 +332,15 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                             <li id={noId}>{d.noTip}</li>
                             <li id={yesId}>{d.yesTip}</li>
                         </ul>
-                        <div style={{ ...rowStyle, justifyContent: 'flex-end' }}>
-                            <Button appearance="default" text={d.noButton} aria-describedby={noId} onClick={onNo} data-agent-confirm={d.noConfirm} />
-                            <Button appearance="primary" text={d.yesButton} aria-describedby={yesId} onClick={onYes} data-agent-confirm={d.yesConfirm} />
+                        <div style={{ ...rowStyle, justifyContent: 'space-between' }}>
+                            <PanelActionGroup>
+                                <PanelUpAction label="Previous request" data-panel-step="previous" onClick={onPrevious} disabled={!onPrevious} />
+                                <PanelDownAction label="Next request" data-panel-step="next" onClick={onNext} disabled={!onNext} />
+                            </PanelActionGroup>
+                            <div style={rowStyle}>
+                                <Button appearance="default" text={d.noButton} aria-describedby={noId} onClick={onNo} data-agent-confirm={d.noConfirm} />
+                                <Button appearance="primary" text={d.yesButton} aria-describedby={yesId} onClick={onYes} data-agent-confirm={d.yesConfirm} />
+                            </div>
                         </div>
                     </div>
                 </PanelFooter>
@@ -693,6 +694,10 @@ const ApprovalsTable = ({
      * when none is left.
      */
     const leaveQueue = (requests, outcome, { advance = false } = {}) => {
+        requests.forEach((r) => {
+            if (failed.current.has(r.id)) pending.commit(failed.current.get(r.id));
+            failed.current.delete(r.id);
+        });
         const ids = new Set(requests.map((r) => r.id));
         const at = shown.findIndex((r) => ids.has(r.id));
         const rest = shown.filter((r) => !ids.has(r.id));
@@ -721,8 +726,36 @@ const ApprovalsTable = ({
         onUndo?.(request);
     };
 
+    // A send can fail long after this render, when the queue has moved on.
+    const latest = useRef({});
+    latest.current = { callOffs, onQueueChange };
+    // The Flag of each decision that did not save, by request id: deciding it again closes its Flag.
+    const failed = useRef(new Map());
+    const mounted = useRef(true);
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
+
+    /** A decision that did not save was not made: its request goes back in the queue, and a Flag says so. */
+    const decisionFailed = (decision) => {
+        const { request } = decision;
+        if (!mounted.current || !latest.current.callOffs.some((c) => c.id === request.id)) return;
+        const next = { ...decidedRef.current };
+        delete next[request.id];
+        decidedRef.current = next;
+        setDecided(next);
+        latest.current.onQueueChange?.(latest.current.callOffs.filter((c) => !next[c.id]));
+        if (decision.flagId) pending.commit(decision.flagId);
+        failed.current.set(request.id, pending.note({ unsaved: decision }));
+    };
+
     const pending = usePendingDecisions({
-        onCommit: ({ request, outcome }) => onDecide?.(request, outcome),
+        onCommit: (decision) => new Promise((resolve) => resolve(onDecide?.(decision.request, decision.outcome)))
+            .catch((error) => {
+                decisionFailed(decision);
+                throw error;
+            }),
         onUndo: putBack,
         isHeld: covered,
     });
@@ -783,7 +816,17 @@ const ApprovalsTable = ({
         setConfirming(null);
         leaveQueue(requests, 'unexcused');
         setSelectedIds([]);
-        requests.forEach((request) => pending.sendNow({ request, outcome: 'unexcused' }));
+        requests.forEach((request) => sendNow({ request, outcome: 'unexcused' }));
+    };
+
+    const sendNow = (decision) => {
+        const sent = { ...decision };
+        sent.flagId = pending.sendNow(sent);
+    };
+
+    const tryAgain = ({ request, outcome }) => {
+        leaveQueue([request], outcome);
+        sendNow({ request, outcome });
     };
 
     const makeLead = (request) => {
@@ -825,6 +868,21 @@ const ApprovalsTable = ({
 
     const flags = pending.waiting.map(({ id, isSent, decision, news }) => {
         // Normal, not warning: a warning Flag folds its line away behind Expand, and the line is the news.
+        if (news?.unsaved) {
+            const { request, outcome } = news.unsaved;
+            return {
+                id,
+                appearance: 'error',
+                icon: <Icon name="triangle-exclamation" color="danger" />,
+                defaultExpanded: true,
+                sound: false,
+                autohide: false,
+                title: `${request.name}’s decision didn’t save`,
+                children: 'It is back in the queue.',
+                actions: [{ text: 'Try again', onClick: () => tryAgain(news.unsaved), 'data-agent-confirm': `Marks ${request.name}’s request ${DECISION_WORDS[outcome]}` }],
+                onDismiss: pending.commit,
+            };
+        }
         if (news) return { id, icon: <Icon name="calendar-xmark" />, title: news.title, children: news.why, onDismiss: pending.commit };
         const { request, outcome } = decision;
         const leadMade = Boolean(leadsMade[request.id]);

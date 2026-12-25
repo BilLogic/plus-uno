@@ -15,10 +15,9 @@ export const ANATOMY = [
     { label: 'Views', selector: `${LIST} [role="tablist"]`, component: 'Tabs, pill', description: 'All students, Needs support and Eligible for reward', side: 'top', at: 'start' },
     { label: 'Search', selector: `${LIST} input[type="search"]`, component: 'SearchField', description: '"Search students", by name', side: 'top', at: 'middle' },
     { label: 'Column heads', selector: `${LIST} thead tr`, component: 'DynamicTable', description: 'Sortable Student, This week and Last session; the actions column has no visible head', side: 'top', at: 'end' },
-    { label: 'Student', selector: `${ROWS} td:nth-child(1)`, component: 'Avatar and Button, link', description: 'Initials on the student’s ground, then the full name, which opens the student', side: 'start', at: 'middle' },
+    { label: 'Student', selector: `${ROWS} td:nth-child(1)`, component: 'Avatar and RowLink', description: 'Initials on the student’s ground, then the full name, which opens the student', side: 'start', at: 'middle' },
     { label: 'This week', selector: `${ROWS} .plus-status`, component: 'StatusTag', description: '"Needs support" (warning), "Eligible for reward" (success) or "On track" in plain text', side: 'end', at: 'middle' },
     { label: 'Last session', selector: `${ROWS} td:nth-child(3)`, component: 'DynamicTable, tabular', description: 'The date of the student’s last session', side: 'end', at: 'middle' },
-    { label: 'Actions', selector: `${ROWS} td:nth-child(4) button`, component: 'IconButton, subtle', description: '"Actions for" the student', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
@@ -36,7 +35,6 @@ const DEFAULT_PROPS = {
     onSearchChange: fn(),
     onPageChange: fn(),
     onOpenStudent: fn(),
-    onStudentActions: fn(),
 };
 
 const renderPage = () => (

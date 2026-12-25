@@ -149,7 +149,17 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * elsewhere, the Modal closes, nothing is sent and focus goes to the row's
  * status, whose tip says why; when the session leaves the Schedule, to the
  * Open to you title.
+ *
+ * A host may answer any of these later (a promise). Until it does, nothing on
+ * the page says done: the pressed button or the Modal's primary button waits,
+ * takes no second press, and Keep session and Not now take none either. A
+ * send that fails is said inside its Modal, which keeps what was chosen and
+ * reads Try again; with no Modal, or once it is closed, by a danger Flag with
+ * Try again that stays.
  */
+/** A failed save's Flag id: this, then the save's key. */
+const FAILED = 'failed:';
+
 const SessionsPageContent = ({
     state, session, now, onAddToCalendar,
     view: viewProp, onViewChange, range: rangeProp, onRangeChange,
@@ -183,6 +193,24 @@ const SessionsPageContent = ({
         : callingOff?.row;
     const canSendCallOff = Boolean(callingOff?.open && leaving && canCallOff(leaving, pageNow, session.callOffs[leaving.id]));
 
+    // What each Modal's send is doing. It reports a failure itself while it is open; closed, its Flag does.
+    const callOffKey = callingOff ? `call-off:${callingOff.row.id}` : null;
+    const signUpKey = signing ? `sign-up:${signing.row.id}` : null;
+    const callOffSending = Boolean(callingOff?.open && session.saveOf(callOffKey) === 'saving');
+    const signUpSending = Boolean(signing?.open && session.saveOf(signUpKey) === 'saving');
+    const callOffFailed = Boolean(callingOff?.open && callingOff.tried && session.saveOf(callOffKey) === 'failed');
+    const signUpFailed = Boolean(signing?.open && signing.tried && session.saveOf(signUpKey) === 'failed');
+    const saidInModal = [callOffFailed && callOffKey, signUpFailed && signUpKey];
+    const results = [
+        ...session.failures
+            .filter((failure) => !failure.dismissed && !saidInModal.includes(failure.key))
+            .map(({ key, title, about }) => ({ id: `${FAILED}${key}`, result: 'failed', title, about })),
+        ...session.flags,
+    ];
+    // Read by an answer that lands after the render it was sent from.
+    const latest = useRef({});
+    latest.current = { callingOff, signing };
+
     useEffect(() => {
         const focus = focusAfterRender.current;
         focusAfterRender.current = null;
@@ -202,32 +230,62 @@ const SessionsPageContent = ({
         return focusFirst(placeOf(table, next), firstRow(table), openTitle());
     };
 
-    const take = (row, { from = 'open' } = {}) => {
-        const { result, next } = session.take(row, { from });
-        focusAfterRender.current = () => {
-            // A row that leaves its table hands focus on by the table's own rule. One that stays has lost its button.
-            if (from !== 'open' && result === 'taken') focusInPlace(row, from);
-            else if (from === 'calendar') focusInPlace(next, from);
-            // Then the Flags, which a scrolled page can hide. The stack, since a Flag still sliding in is not where it will be.
-            flags()?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    // An answer that comes late moves focus only if the person has not moved on from what they pressed.
+    const stillThere = (opener) => !document.activeElement || document.activeElement === document.body || document.activeElement === opener;
+    const afterSave = () => {
+        const opener = document.activeElement;
+        let late = false;
+        return {
+            wait: (pending) => { late = Boolean(pending); },
+            focus: (run) => { if (!late || stillThere(opener)) focusAfterRender.current = run; },
         };
     };
 
+    const take = (row, { from = 'open' } = {}) => {
+        const after = afterSave();
+        const { pending } = session.take(row, {
+            from,
+            onDone: ({ result, next }) => after.focus(() => {
+                // A row that leaves its table hands focus on by the table's own rule. One that stays has lost its button.
+                if (from !== 'open' && result === 'taken') focusInPlace(row, from);
+                else if (from === 'calendar') focusInPlace(next, from);
+                // Then the Flags, which a scrolled page can hide. The stack, since a Flag still sliding in is not where it will be.
+                flags()?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+            }),
+        });
+        after.wait(pending);
+        return pending ?? undefined;
+    };
+
     const undo = (flagId) => {
-        const flag = session.undo(flagId);
-        if (!flag) return;
-        focusAfterRender.current = () => focusFirst(
-            placeOf(byTestId(TABLE_OF[flag.from]), flag.session),
-            placeOf(byTestId(TABLE_OF.open), flag.session),
-            openTitle(),
-        );
+        const after = afterSave();
+        const flag = session.undo(flagId, {
+            onDone: ({ from, session: row }) => after.focus(() => focusFirst(
+                placeOf(byTestId(TABLE_OF[from]), row),
+                placeOf(byTestId(TABLE_OF.open), row),
+                openTitle(),
+            )),
+        });
+        after.wait(flag?.pending);
+        return flag?.pending ?? undefined;
     };
 
     const dismiss = (flagId) => {
         const hadFocus = flags()?.querySelector(`[id="${flagId}"]`)?.contains(document.activeElement);
+        if (flagId.startsWith(FAILED)) {
+            session.dismissFailure(flagId.slice(FAILED.length));
+            if (hadFocus) focusAfterRender.current = () => focusFirst(openTitle());
+            return;
+        }
         const flag = session.dismiss(flagId);
         // A Flag that times out never holds focus; one closed by its × hands it to the row in its place.
         if (hadFocus && flag) focusAfterRender.current = () => focusInPlace(flag.next, flag.from);
+    };
+
+    // Try again takes the Flag away, so focus goes to the title that stays.
+    const retry = (flagId) => {
+        session.retry(flagId.slice(FAILED.length));
+        focusAfterRender.current = () => focusFirst(openTitle());
     };
 
     // See Open to you closes the warning and lands on the first fill-in still open, or on the Open to you title.
@@ -245,25 +303,49 @@ const SessionsPageContent = ({
     // A row's More actions in the Schedule, where focus goes back after the call-off Modal or Withdraw.
     const focusMore = (row) => () => focusFirst(buttonNamed(byTestId(TABLE_OF.all), moreLabel(row)), openTitle());
 
-    const openCallOff = (row, mode) => setCallingOff({ row, mode, open: true });
+    // Reopened while its call-off is still on its way, the Modal shows what is being sent, not an empty form
+    // whose new choice would be dropped.
+    const sentChoices = useRef({});
+    const openCallOff = (row, mode) => {
+        const key = `call-off:${row.id}`;
+        const onItsWay = session.saveOf(key) === 'saving' ? sentChoices.current[key] : null;
+        setCallingOff(onItsWay ? { row, ...onItsWay, open: true, tried: true } : { row, mode, open: true });
+    };
 
-    // Keep session, Close or Escape: nothing is sent.
+    // Keep session, Close or Escape: nothing is sent. Closed while a call-off is on its way, it reports by Flag.
     const closeCallOff = () => {
         if (!callingOff?.open) return;
+        if (callOffFailed) session.forget(callOffKey);
         focusAfterRender.current = focusMore(callingOff.row);
         setCallingOff({ ...callingOff, row: leaving ?? callingOff.row, open: false });
     };
 
     const sendCallOff = ({ mode, reason }) => {
-        if (!canSendCallOff) return;
-        session.callOff(leaving, { mode, reason, at: pageNow });
-        focusAfterRender.current = focusMore(leaving);
-        setCallingOff({ ...callingOff, row: leaving, open: false });
+        if (!canSendCallOff) return undefined;
+        const row = leaving;
+        const { pending } = session.callOff(row, {
+            mode,
+            reason,
+            at: pageNow,
+            // Still the open Modal: it closes. Closed meanwhile, the call-off's Flag is all there is to say.
+            onDone: () => {
+                const open = latest.current.callingOff;
+                if (!open?.open || open.row.id !== row.id) return;
+                focusAfterRender.current = focusMore(row);
+                setCallingOff({ ...open, row, open: false });
+            },
+        });
+        if (!pending) return undefined;
+        sentChoices.current[`call-off:${row.id}`] = { mode, reason };
+        setCallingOff({ ...callingOff, mode, reason, tried: true });
+        return pending;
     };
 
     const withdrawCallOff = (row) => {
-        session.withdraw(row);
-        focusAfterRender.current = focusMore(row);
+        const after = afterSave();
+        const { pending } = session.withdraw(row, { onDone: () => after.focus(focusMore(row)) });
+        after.wait(pending);
+        return pending ?? undefined;
     };
 
     const openSignUp = (row, { from = 'open' } = {}) => setSigning({ row, from, filled: false, open: true, opener: document.activeElement });
@@ -273,6 +355,7 @@ const SessionsPageContent = ({
     // table's first row when a refresh dropped the slot before it closed.
     const closeSignUp = () => {
         if (!signing?.open) return;
+        if (signUpFailed) session.forget(signUpKey);
         if (slotFilled) {
             const { next } = session.markFull(slot, { from: signing.from });
             focusAfterRender.current = () => focusInPlace(next, signing.from);
@@ -284,14 +367,21 @@ const SessionsPageContent = ({
     };
 
     const confirmSignUp = () => {
-        if (!canSignUp) return;
-        const { id, result } = session.signUp(slot, { from: signing.from });
-        if (result === 'filled') {
-            setSigning({ ...signing, filled: true });
-            return;
-        }
-        setSigning({ ...signing, row: slot, open: false });
-        focusAfterRender.current = () => focusFirst(flagButton(id, 'View in schedule'), openTitle());
+        if (!canSignUp) return undefined;
+        const row = slot;
+        const { result, pending } = session.signUp(row, {
+            from: signing.from,
+            onDone: ({ id }) => {
+                const open = latest.current.signing;
+                if (!open?.open || open.row.id !== row.id) return;
+                setSigning({ ...open, row, open: false });
+                focusAfterRender.current = () => focusFirst(flagButton(id, 'View in schedule'), openTitle());
+            },
+        });
+        if (result === 'filled') setSigning({ ...signing, filled: true });
+        if (!pending) return undefined;
+        setSigning({ ...signing, tried: true });
+        return pending;
     };
 
     // What a Modal is about can change under it. When there is nothing left to do, the Modal closes and nothing is sent.
@@ -336,6 +426,8 @@ const SessionsPageContent = ({
             show={canSignUp}
             filled={slotFilled}
             week={session.week}
+            sending={signUpSending}
+            failed={signUpFailed}
             onClose={closeSignUp}
             onSignUp={confirmSignUp}
             onSeeOtherSlots={closeSignUp}
@@ -346,7 +438,10 @@ const SessionsPageContent = ({
             session={leaving ?? callingOff?.row}
             show={canSendCallOff}
             mode={callingOff?.mode}
+            defaultReason={callingOff?.reason}
             now={pageNow}
+            sending={callOffSending}
+            failed={callOffFailed}
             onClose={closeCallOff}
             onSend={sendCallOff}
         />
@@ -355,8 +450,9 @@ const SessionsPageContent = ({
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
             <FillInFlag
-                results={session.flags}
+                results={results}
                 onUndo={undo}
+                onRetry={retry}
                 onSeeOpen={seeOpen}
                 onViewInSchedule={viewInSchedule}
                 onAddToCalendar={addToCalendar}

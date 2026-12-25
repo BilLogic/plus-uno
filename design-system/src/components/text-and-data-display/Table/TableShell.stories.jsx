@@ -310,8 +310,8 @@ export const Interactive = {
 };
 
 /**
- * Row states, layered over each cell's fill: hovered and pressed rows take the
- * neutral subtle steps, and a selected row the selected ladder across the
+ * Row states, layered over each cell's fill: a row that opens takes the neutral
+ * subtle steps while it is pointed at and pressed, one that opens nothing does not, and a selected row the selected ladder across the
  * whole row, with no stripe on its leading edge. The row's checkbox is the cue
  * that does not rest on color. The head rule is the bold border. Held in all
  * four modes.
@@ -329,7 +329,7 @@ export const RowStates = {
             </thead>
             <tbody>
                 {sampleRows.map((row, i) => (
-                    <tr key={row.name} aria-selected={i === 1}>
+                    <tr key={row.name} aria-selected={i === 1} className={i < 2 ? 'plus-table-row--clickable' : undefined}>
                         <td><Checkbox aria-label={`Select ${row.name}`} checked={i === 1} readOnly/></td>
                         <td>{row.name}</td>
                         <td>{row.role}</td>
@@ -362,6 +362,10 @@ export const RowStates = {
                 .toContain(color('--ds-background-neutral-subtle-hovered'));
             await expect(withForcedPseudo(row, ':active', () => layers(rest)), `${mode}: a pressed row`)
                 .toContain(color('--ds-background-neutral-subtle-pressed'));
+
+            const plain = canvas.getByText(sampleRows[2].name);
+            await expect(withForcedPseudo(plain.closest('tr'), ':hover', () => layers(plain)), `${mode}: a row that opens nothing does not react`)
+                .toBe(layers(plain));
 
             await expect(layers(selectedRole), `${mode}: a selected row`).toContain(color('--ds-background-selected'));
             // State is the whole row, never a stripe on its leading edge: the

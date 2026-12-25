@@ -43,8 +43,8 @@ export const DEFAULT_DATE = '2026-11-19';
 /** Fixed reference time for board 1 (Before the session, 35 min before 3:30 PM): 2:55 PM. */
 export const DEFAULT_NOW = '2026-11-19T14:55:00';
 
-/** Fixed time for Starts soon (12 min before 3:30 PM): 3:18 PM. */
-export const NOW_STARTS_SOON = '2026-11-19T15:18:00';
+/** Fixed time for Starts soon (8 min before 3:30 PM): 3:22 PM. */
+export const NOW_STARTS_SOON = '2026-11-19T15:22:00';
 
 /** Fixed time for Starting now (at 3:30 PM). */
 export const NOW_STARTING_NOW = '2026-11-19T15:30:00';

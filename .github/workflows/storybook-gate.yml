@@ -232,3 +232,113 @@ jobs:
               -f state="$state" -f context="${pair%%=*}" -f description="${pair#*=}" \
               -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           done
+
+  # The redline check over every story, red on an unaccepted finding from a rule in
+  # PROMOTED_FAIL_RULES. The label `full-checks` starts it on a draft too, so run it before
+  # pictures go to Bill: on #4400 it first ran after his yes, and the look changed again.
+  layout:
+    name: layout (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001 --ipc=host
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      # "Re-run failed jobs" tests the same commit, so only the stories that failed are
+      # measured again. With nothing to read from the last try, it measures the whole part.
+      - name: Get what failed last time
+        if: ${{ github.run_attempt > 1 }}
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: layout-${{ matrix.part }}
+          path: dist/redline-last
+
+      - name: Check the layout of this part's stories
+        run: npm run redline:stories -- --overlays fail --shard ${{ matrix.part }}/${{ strategy.job-total }} --failed-in dist/redline-last/summary.json
+
+      - name: Keep what it found
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: layout-${{ matrix.part }}
+          path: |
+            dist/redline/summary.json
+            dist/redline/overlays
+          retention-days: 3
+          overwrite: true
+
+  # What the batch does to the screen, against `main`. It judges nothing and the merge
+  # rule does not wait for it: read its summary before merging, because a visible change
+  # in the list needs Bill's yes. Each part takes a sixth of the stories.
+  pictures:
+    name: pictures (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001 --ipc=host
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+          # Finds the commit on `main` this branch started from, to build it too.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      # Built here, not read from the published site: that one leaves out the test stories, and
+      # loading it over the network took longer than the job may.
+      - name: Build Storybook as it was before
+        run: |
+          git worktree add "$RUNNER_TEMP/before" "$(git merge-base origin/main HEAD)"
+          cd "$RUNNER_TEMP/before"
+          npm ci
+          npm run build-storybook
+
+      - name: What changed on screen
+        run: npm run compare:pictures -- --before "$RUNNER_TEMP/before/dist/storybook" --shard ${{ matrix.part }}/${{ strategy.job-total }}
+
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: what-changed-on-screen-${{ matrix.part }}
+          path: dist/pictures
+          retention-days: 7

@@ -27,7 +27,7 @@ As a lead tutor, I want to track the countdown for the session I lead, check the
    - **State:** `Lead`
    - **Parts:** To do section, Students card
 
-4. Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.
+4. Select Open session before the join window opens; 10 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.
    - **Screen:** Home/Overview
    - **State:** `Lead`
    - **Parts:** Today card (Lead tutor)

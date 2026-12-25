@@ -697,6 +697,7 @@
         "--inline-md",
         "--layer-navigation",
         "--pad-x-md",
+        "--pad-y-lg",
         "--pad-y-sm",
         "--page-pad",
         "--panel-pad",
@@ -1456,7 +1457,10 @@
       ],
       "stories": [
         "Reading",
+        "Narrow",
         "Recording",
+        "RecordingNearStart",
+        "RecordingNearEnd",
         "Interactive"
       ],
       "tokens": [
@@ -1495,6 +1499,7 @@
         "--radius-control-md",
         "--radius-control-sm",
         "--radius-full",
+        "--stack-lg",
         "--stack-sm"
       ],
       "behavior": {
@@ -2104,7 +2109,7 @@
             "compact",
             "spacious"
           ],
-          "description": "Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers.",
+          "description": "Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tight toolbars and headers; spacious is for modal and panel footers.",
           "deprecated": null
         },
         {
@@ -3189,9 +3194,9 @@
           "name": "value",
           "type": "arrayOf",
           "required": false,
-          "default": "NO_PATH",
+          "default": null,
           "values": null,
-          "description": "The chosen path, outermost value first.",
+          "description": "The chosen path, outermost value first. The field shows this path, whatever was picked: set it in `onValueChange`. Leave it out to let the field keep its own.",
           "deprecated": null
         },
         {
@@ -3770,6 +3775,7 @@
         "--pad-x-lg",
         "--pad-x-md",
         "--pad-y-md",
+        "--pad-y-sm",
         "--plus-choice-indent",
         "--radius-control-md",
         "--stack-lg",
@@ -4014,6 +4020,7 @@
       "tokens": [
         "--checkbox-control-size",
         "--inline-lg",
+        "--inline-xl",
         "--stack-md"
       ],
       "behavior": {
@@ -4699,6 +4706,7 @@
         "Closed",
         "Presets",
         "Custom",
+        "EscapeEndsADrag",
         "Disabled",
         "Invalid",
         "Focused",
@@ -6258,7 +6266,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The date the page holds. The field shows it, whatever is picked, until the page passes another.",
           "deprecated": null
         },
         {
@@ -6267,7 +6275,25 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The time the page holds, such as `02:30 PM`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultDateValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The date the field starts with when the page does not hold it.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultTimeValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The time the field starts with when the page does not hold it.",
           "deprecated": null
         },
         {
@@ -6477,6 +6503,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/date",
           "react/field",
           "react/label"
@@ -6652,7 +6679,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
+          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -6661,7 +6688,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
           "deprecated": null
         },
         {
@@ -7050,7 +7077,7 @@
       "import": "import { DynamicTable } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx",
-      "summary": "Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row buttons. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.",
+      "summary": "Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place: its first cell's `content` becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`. A row with no `href` does not react to the pointer. What a row asks of the person is a `RowAction` in the last cell. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row actions. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.",
       "props": [
         {
           "name": "head",
@@ -7854,7 +7881,7 @@
       "import": "import { FeedbackRating } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/FeedbackRating/FeedbackRating.jsx",
-      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.",
+      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that shows a rating already sent says so with `defaultSent`, and nothing is asked again until another rating is pressed. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.",
       "props": [
         {
           "name": "value",
@@ -7880,6 +7907,15 @@
             "inaccurate"
           ],
           "description": "The rating to start with, when the component holds its own.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultSent",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The rating it starts with was already sent, so its follow-up stays closed.",
           "deprecated": null
         },
         {
@@ -8647,6 +8683,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field",
           "react/file-input",
           "react/label"
@@ -9025,8 +9062,8 @@
         "--grid-gutter",
         "--heading-xs",
         "--heading-xs-tracking",
-        "--inline-lg",
         "--inline-md",
+        "--inline-xl",
         "--plus-filter-menu-columns",
         "--plus-overlay-column",
         "--plus-overlay-span",
@@ -12209,7 +12246,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
+          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -12218,7 +12255,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
           "deprecated": null
         },
         {
@@ -12568,7 +12605,8 @@
         "SmallScreen",
         "SmallScreenClosed",
         "SmallScreenLongNames",
-        "Interactive"
+        "Interactive",
+        "CollapseFocusHandover"
       ],
       "tokens": [
         "--available-height",
@@ -12798,7 +12836,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "IconButton",
           "VisuallyHidden"
@@ -13566,7 +13606,8 @@
         "Disabled",
         "OuterHeight",
         "StepsInPlace",
-        "PhoneWidth"
+        "PhoneWidth",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -13660,6 +13701,7 @@
         "KeyWithForm",
         "KeyRecordGone",
         "KeyUnder1024",
+        "TwoLineTitle",
         "FullComposition",
         "MinimalHeaderAndBody",
         "WidthFromProvider",
@@ -13689,8 +13731,11 @@
         "--ds-surface-overlay",
         "--ds-text-subtle",
         "--frame-sidebar-width",
+        "--heading-xs",
         "--inbox-width",
         "--layer-dialog",
+        "--panel-hang-md",
+        "--panel-hang-sm",
         "--panel-inline-lg",
         "--panel-inline-md",
         "--panel-inline-sm",
@@ -14133,6 +14178,11 @@
         "Keyboard",
         "Placement",
         "Searchable",
+        "InsideAPopup",
+        "InsideAPopupInAModal",
+        "InsideAPanel",
+        "InsideAnInlineEdit",
+        "TabGoesOn",
         "LongList",
         "LongListGrows",
         "Spacing",
@@ -15483,6 +15533,7 @@
         "--pad-x-lg",
         "--pad-x-md",
         "--pad-y-md",
+        "--pad-y-sm",
         "--plus-choice-indent",
         "--radio-control-size",
         "--radius-control-md",
@@ -15522,7 +15573,7 @@
       "import": "import { RadioGroup } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.jsx",
-      "summary": "RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role=\"radiogroup\"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset only draws the legend and the error, which name and describe the group: it is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText`: see the \"Linear scale\" story), and shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.",
+      "summary": "RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role=\"radiogroup\"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset only draws the legend and the error, which name and describe the group: it is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText`: see the \"Linear scale\" story). On a scale the answers stay on one row and the words at the ends wrap. It shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.",
       "props": [
         {
           "name": "id",
@@ -15605,7 +15656,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Scale end before the options, e.g. \"Not at all\". Describes the group.",
+          "description": "Scale end before the options, e.g. \"Not at all\". Describes the group. The words wrap when the row is narrow.",
           "deprecated": null
         },
         {
@@ -15614,7 +15665,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Scale end after the options, e.g. \"Very\". Describes the group.",
+          "description": "Scale end after the options, e.g. \"Very\". Describes the group. The words wrap when the row is narrow.",
           "deprecated": null
         },
         {
@@ -15762,9 +15813,12 @@
         "--body-default",
         "--body-default-tracking",
         "--inline-lg",
+        "--inline-md",
+        "--inline-xl",
         "--radio-control-size",
         "--radio-group-inline-gap",
-        "--stack-md"
+        "--stack-md",
+        "--stack-sm"
       ],
       "behavior": {
         "parts": [
@@ -18184,6 +18238,7 @@
         "AsyncCreatable",
         "AsyncLoading",
         "AsyncFailed",
+        "AsyncFailedIsHeard",
         "Overview",
         "Interactive",
         "PicksAsText",
@@ -20862,6 +20917,7 @@
         "EmptyNothingToCreate",
         "Interactive",
         "RowActions",
+        "RowsInAList",
         "RemoveRows",
         "RemoveRowsAfterModal"
       ],
@@ -20892,6 +20948,8 @@
         "--icon-md",
         "--icon-sm",
         "--inline-md",
+        "--label-height-md",
+        "--label-height-sm",
         "--plus-table-cell-max-width",
         "--plus-table-row-height",
         "--plus-table-rule",
@@ -21049,6 +21107,8 @@
         "OneBaseline",
         "Overflow",
         "OverflowMore",
+        "FocusRecovery",
+        "MoreMenuResizeClosed",
         "NarrowScroll",
         "NarrowMenu",
         "TabsInsideAPanel"
@@ -23152,7 +23212,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "A 12-hour string (\"02:30 PM\") or a 24-hour one (\"14:30\").",
+          "description": "The time the page holds, a 12-hour string (\"02:30 PM\") or a 24-hour one (\"14:30\"). The field shows it until the page passes another.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The time the field starts with when the page does not hold it.",
           "deprecated": null
         },
         {
@@ -23290,7 +23359,9 @@
         "Overflow"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "Select"
         ],

@@ -352,14 +352,14 @@ export const SEE_HOW_MY_STUDENTS_ARE_DOING = {
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Students on All students to see everyone you have tutored this semester, sorted by This week ascending so students who need support come first: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), Last session date, and Actions; filter with the All students, Needs support, and Eligible for reward pills.',
+            text: 'Open Toolkit › Students on All students to see everyone you have tutored this semester, sorted by This week ascending so students who need support come first: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), and Last session date; filter with the All students, Needs support, and Eligible for reward pills.',
             screen: 'Toolkit/Students/Overview',
             state: 'StudentsList',
             parts: ['Students table'],
         },
         {
             number: 2,
-            text: 'Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters.',
+            text: 'Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters. The search stays usable while the list reloads.',
             screen: 'Toolkit/Students/Overview',
             state: 'NoMatch',
             parts: ['Students table'],
@@ -437,7 +437,7 @@ export const TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD = {
     steps: [
         {
             number: 1,
-            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack. The message stays until the sessions have loaded.',
+            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack. The message stays until the sessions have loaded. After Try again, focus stays on the card while it loads, then goes to its first button.',
             screen: 'Home/Overview',
             state: 'TutorError',
             parts: ['Today card'],
@@ -481,7 +481,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 4,
-            text: 'Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
+            text: 'Select Open session before the join window opens; 10 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Lead',
             parts: ['Today card (Lead tutor)'],

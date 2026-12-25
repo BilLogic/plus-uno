@@ -12,9 +12,9 @@ As a tutor, I want to request help from the lead tutor inside Session view so th
 
 ## Steps
 
-1. Open the More menu beside the stage title and choose Request lead tutor.
+1. Click Need help? beside the stage title.
    - **Screen:** Toolkit/Sessions/Detail
-   - **State:** `NeedHelpMenuOpen`
+   - **State:** `NeedHelpButton`
    - **Parts:** Student table
 
 2. In the Need help? popup, review where to ask first and click Request lead tutor (or Not now to close without posting).
@@ -22,14 +22,14 @@ As a tutor, I want to request help from the lead tutor inside Session view so th
    - **State:** `NeedHelpRequest`
    - **Parts:** Student table
 
-3. Confirm that the "Lead tutor requested" tag with its time replaces the More menu beside the stage title.
+3. Confirm that the "Lead tutor requested" tag with its time replaces Need help? beside the stage title.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `NeedHelpRequested`
    - **Parts:** Student table
 
 ## Done when
 
-Done when the "Lead tutor requested" tag replaces the More menu beside the stage title.
+Done when the "Lead tutor requested" tag replaces Need help? beside the stage title.
 
 ## Walk
 

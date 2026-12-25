@@ -425,6 +425,23 @@ export const ExportCsv = {
     },
 };
 
+/** More actions › Export as CSV when viewing All tutors names that list. */
+export const ExportCsvAllTutors = {
+    name: 'Test: export as CSV names all tutors',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: { defaultFilters: { scope: 'All tutors' } },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'More actions' }));
+        await userEvent.click(await body(canvasElement).findByRole('menuitem', { name: 'Export as CSV' }));
+        await expect(args.onExport).toHaveBeenCalled();
+        await expect(await canvas.findByText('CSV exported')).toBeInTheDocument();
+        await expect(canvas.getByText('All tutors, last 4 weeks.')).toBeInTheDocument();
+        await expectFlagInWindow(() => canvas.getByText('CSV exported'));
+    },
+};
+
 /** Caught up in my scope: See all tutors lists the recordings waiting in Dana Morris’s scope. */
 export const CaughtUpSeeAll = {
     name: 'Test: caught up, see all tutors',

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
 import chartTheme from '@/dataviz/chartTheme';
-import { valueSpan } from '@/dataviz/chartFormat';
+import { escapeHtml, valueSpan } from '@/dataviz/chartFormat';
 import { BRAND, sortCategories } from '@/dataviz/palette';
 
 /**
@@ -23,6 +23,8 @@ const LollipopChart = ({
         [categories, data, sort],
     );
 
+    const safeCategories = orderedCategories ? orderedCategories.map(escapeHtml) : orderedCategories;
+
     const options = {
         ...chartTheme,
         chart: {
@@ -34,7 +36,7 @@ const LollipopChart = ({
         title: { text: null },
         xAxis: {
             ...chartTheme.xAxis,
-            categories: orderedCategories
+            categories: safeCategories
         },
         yAxis: {
             ...chartTheme.yAxis,

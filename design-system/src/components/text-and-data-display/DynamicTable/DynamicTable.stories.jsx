@@ -18,6 +18,8 @@ import {
     StatusTag,
     Section,
     VisuallyHidden,
+    ROW_ACTION_WIDTH,
+    RowAction,
 } from '@/components';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { HeadingLevelContext } from '@/lib/headingLevel';
@@ -516,11 +518,11 @@ export const LongTextInLaterColumn = {
                 { content: index === 0 ? LONG_NOTE : 'None' },
                 { content: String(sessions) },
                 { content: index === 0 ? <StatusTag appearance="info">{WIDE_STATUS}</StatusTag> : <StatusTag appearance={appearance}>{status}</StatusTag> },
-                { content: <Button spacing="compact" text="Send reminder" onClick={() => {}} /> }
+                { content: <RowAction word="Remind" label={`Remind ${name}`} onClick={() => {}} /> }
             ]
         }))
     },
-    parameters: { docs: { description: { story: 'Long text in a later column stops at the cap and ends in an ellipsis, so the first column keeps the room and the table does not scroll sideways. A tag or a button wider than the cap stays whole.' } } },
+    parameters: { docs: { description: { story: 'Long text in a later column stops at the cap and ends in an ellipsis, so the first column keeps the room and the table does not scroll sideways. A tag wider than the cap stays whole, and so does the word on a row.' } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         for (const text of [LONG_EMAIL, LONG_SCHOOL, LONG_NEXT, LONG_NOTE]) {
@@ -1145,14 +1147,14 @@ export const OneLineHeaders = {
     },
 };
 
-/** Hidden header: a column of row buttons sets `isLabelHidden`, so its header draws nothing and is still read as "Action". The column keeps its `width`. */
+/** Hidden header: a column of row actions sets `isLabelHidden`, so its header draws nothing and is still read as "Action". The column keeps its `width`. */
 export const HiddenColumnHeader = {
     args: {
         head: {
             cells: [
                 { key: 'student', content: 'Student', isSortable: true },
                 { key: 'last', content: 'Last session', isSortable: true },
-                { key: 'action', content: 'Action', isLabelHidden: true, width: '120px' /* demo frame */ },
+                { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH },
             ],
         },
         rows: ROSTER.slice(0, 3).map(([student, , last, lastKey]) => ({
@@ -1160,7 +1162,7 @@ export const HiddenColumnHeader = {
             cells: [
                 { key: student, content: student },
                 { key: lastKey, content: last },
-                { key: `${student}-open`, content: <Button spacing="compact" aria-label={`Open ${student}`}>Open</Button> },
+                { key: `${student}-open`, content: <RowAction word="Remind" label={`Remind ${student}`} onClick={() => {}} /> },
             ],
         })),
         label: 'Students',
@@ -1173,7 +1175,7 @@ export const HiddenColumnHeader = {
         const box = within(header).getByText('Action').getBoundingClientRect();
         await expect(box.width * box.height, 'the header text is not drawn').toBeLessThanOrEqual(1);
         await expect(within(header).queryByRole('button'), 'nothing to press in the header').toBeNull();
-        await expect(canvas.getAllByRole('button', { name: /^Open / })).toHaveLength(3);
+        await expect(canvas.getAllByRole('button', { name: /^Remind / })).toHaveLength(3);
     },
 };
 
@@ -1309,7 +1311,7 @@ export const FocusRingInCells = {
                 { key: name, content: <Button appearance="link" spacing="compact">{name}</Button> },
                 { key: 'tutor', content: <Button appearance="link" spacing="compact">{`Tutor of ${name}`}</Button> },
                 { key: 'lesson', content: LONG_SENTENCE },
-                { key: 'action', content: <Button spacing="compact" aria-label={`Open ${name}`}>Open</Button> }
+                { key: 'action', content: <RowAction word="Message" label={`Message ${name}`} onClick={() => {}} /> }
             ]
         }))
     },

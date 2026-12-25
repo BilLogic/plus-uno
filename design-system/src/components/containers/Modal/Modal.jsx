@@ -244,27 +244,22 @@ const Modal = ({
         onEscape: closeOnEscape,
     });
 
-    // ui-sdk captures focus before opening and returns it to the trigger on close.
-    // A modal opened from a floating sidebar hands focus back to the sidebar toggle
-    // since the trigger unmounts as the sidebar closes.
-    const sidebarFocusFallback = useRef(null);
+    // ui-sdk captures focus before opening and returns it to the trigger on close. A trigger that left with
+    // what held it, such as a floating Sidebar, is reported, and whoever took it away finds focus a place.
     const wasVisible = useRef(false);
     useEffect(() => {
         if (inline) return;
-        if (visible && !wasVisible.current) {
-            const active = triggerRef.current;
-            const inFloatingSidebar = Boolean(active?.closest?.('.plus-sidebar--floating'));
-            sidebarFocusFallback.current = inFloatingSidebar ? document.querySelector('.plus-frame__sidebar-toggle') : null;
-        } else if (!visible && wasVisible.current) {
-            if (triggerRef.current && !triggerRef.current.isConnected) {
-                reportFocusLost();
-            }
-        }
+        if (!visible && wasVisible.current && triggerRef.current && !triggerRef.current.isConnected) reportFocusLost();
         wasVisible.current = visible;
     }, [visible, inline, triggerRef]);
 
     const finalFocus = () => {
-        if (sidebarFocusFallback.current?.isConnected) return sidebarFocusFallback.current;
+        // A row of a menu that went with a floating Sidebar is still in the page, out of reach. Whoever
+        // closed the Sidebar is told, and picks the place.
+        if (triggerRef.current?.closest('[role="menu"][inert], [inert] [role="menu"]')) {
+            reportFocusLost();
+            return false;
+        }
         // A trigger that went with its row hands over to the row that takes its place.
         const successor = focusSuccessor(triggerRef.current);
         if (successor) return successor;
@@ -392,6 +387,10 @@ const buttonShape = PropTypes.shape({
     appearance: PropTypes.string,
     spacing: PropTypes.string,
     icon: PropTypes.string,
+    /** The secondary button only, while the primary's send is on its way. */
+    disabled: PropTypes.bool,
+    /** The primary button only, while a send started on an earlier opening is still on its way. */
+    isLoading: PropTypes.bool,
     'data-agent-confirm': PropTypes.string,
 });
 
@@ -446,9 +445,9 @@ Modal.propTypes = {
      * @ds-context Used in: Modal.footer (ds guide modal)
      */
     footer: PropTypes.node,
-    /** The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it. */
+    /** The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. */
     primaryButton: buttonShape,
-    /** The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`. */
+    /** The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. */
     secondaryButton: buttonShape,
     /** A rule under the header and over the footer. */
     dividers: PropTypes.bool,

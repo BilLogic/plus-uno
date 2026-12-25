@@ -8,6 +8,8 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Import:** `import { AiChat } from '@/components';`
 
+**Used in:** Panel (`ds guide panel`)
+
 **Governed by:** Errors (`ds guide errors`)
 
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
@@ -101,6 +103,8 @@ Don't: An answer from records with nothing to check it against.
 
 ## Accessibility
 
+- **Closing chat hands focus to the AI chat button** once it is back, unless
+  the person has moved on.
 - The button is named by `title`, AI chat by default, and so is the Panel's complementary landmark unless `panelLabel` names it.
 - The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
 - "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input; after a keyboard press on the arrow, Enter in the prompt input is ignored for a double-press window so a second Enter does not send the draft, while typing and Shift+Enter still work. With reduced motion it jumps there at once.
@@ -161,7 +165,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | Full screen | `--ds-surface`, over the whole window; the conversation is capped at `--content-max-width-reading`. |
 | Header AI icon | `--ds-icon`, so it reads as an icon, not as the title beside it. |
 | Conversation | `--stack-md` between messages, `--body-default` in `--ds-text`. |
-| The person's message | `--ds-surface-sunken`, `--pad-y-sm` by `--pad-x-md`, `--radius-md`. |
+| The person's message | `--ds-surface-sunken`, `--pad-y-sm` by `--pad-x-md` (or `--pad-y-lg` top and bottom when it holds a skill tag), `--radius-md`. |
 | Message box | `--ds-shadow-overlay`. The conversation runs `--stack-2xl` behind it, and the newest message rests `--panel-pad` above it. |
 | Go to newest message | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--stack-xl` above the message box. |
 | Empty state and fallibility line | `--ds-text-subtle`; the line at `--body-sm`. |
@@ -216,7 +220,7 @@ Events: `onModeChange`, `onFeedback`.
 
 ## Tokens touched
 
-`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--control-md` · `--ds-icon` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-overlay-hovered` · `--ds-surface-overlay-pressed` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--icon-md` · `--inline-md` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--panel-pad` · `--popup-radius` · `--radius-md` · `--stack-2xl` · `--stack-lg` · `--stack-md` · `--stack-sm` · `--stack-xl`
+`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--control-md` · `--ds-icon` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-overlay-hovered` · `--ds-surface-overlay-pressed` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--icon-md` · `--inline-md` · `--layer-navigation` · `--pad-x-md` · `--pad-y-lg` · `--pad-y-sm` · `--page-pad` · `--panel-pad` · `--popup-radius` · `--radius-md` · `--stack-2xl` · `--stack-lg` · `--stack-md` · `--stack-sm` · `--stack-xl`
 
 From `design-system/src/components/ai/AiChat/AiChat.scss`. Override these through the token layer, never with a literal.
 

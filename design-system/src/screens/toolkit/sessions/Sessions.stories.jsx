@@ -151,9 +151,9 @@ const expectMineThisWeek = async (canvas) => {
     const today = rowFor(canvas, 'Your sessions', 'Thu, Nov 19');
     await expect(today).toHaveTextContent('Lincoln Middle');
     await expect(today).toHaveTextContent('Ms. Whitaker, period 8');
-    await expect(today).toHaveTextContent('Join opens 3:15 PM');
+    await expect(today).toHaveTextContent('Join opens 3:20 PM');
     await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }))
-        .toHaveAccessibleDescription('Opens at 3:15 PM, 15 minutes before the session');
+        .toHaveAccessibleDescription('Opens at 3:20 PM, 10 minutes before the session');
     await expect(within(today).getByRole('button', { name: 'Lincoln Middle' }))
         .toHaveAccessibleDescription('Open the session: Get ready, then Join Zoom');
     const canceled = rowFor(canvas, 'Your sessions', 'Fri, Nov 20');
@@ -730,7 +730,7 @@ export const EarlierActions = {
         await userEvent.click(canvas.getByRole('button', { name: 'Open the Tue, Nov 10 reflection' }));
         await expect(args.onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Tue, Nov 10', reflection: 'reflected' }));
 
-        await expect(rowFor(canvas, 'Your sessions', 'Fri, Nov 13')).toHaveTextContent('Join opens 2:00 PM');
+        await expect(rowFor(canvas, 'Your sessions', 'Fri, Nov 13')).toHaveTextContent('Join opens 2:05 PM');
         await expect(canvas.queryByRole('dialog')).toBeNull();
     },
 };
@@ -1288,7 +1288,7 @@ export const ScheduleCalendar = calendarStory({
         await expect(canvas.getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
         await expect(hoursOf(canvasElement)).toEqual(['12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
         const today = within(grid).getByRole('list', { name: 'Thu, Nov 19' });
-        await expect(today).toHaveTextContent('Join opens 3:15 PM');
+        await expect(today).toHaveTextContent('Join opens 3:20 PM');
         await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' })).toBeInTheDocument();
         await expect(within(grid).getByText('Westview K-8 canceled').closest('[tabindex="0"]'))
             .toHaveAccessibleDescription('The school is closed. No need to call off; it does not count against you.');
@@ -2124,3 +2124,171 @@ export const TestNewCallOffOverWithdrawn = liveStory({
         await expect(wednesday()).toHaveTextContent('Pending · Sam R.');
     },
 });
+
+/** A host save that the story answers when it likes: `ok()` or `fail()` settles the call now waiting. */
+const slowSave = (spy) => {
+    const waiting = [];
+    spy.mockImplementation(() => new Promise((resolve, reject) => waiting.push({ resolve, reject })));
+    return { ok: () => waiting.shift().resolve(), fail: () => waiting.shift().reject(new Error('offline')) };
+};
+const bodyOf = (canvasElement) => within(canvasElement.ownerDocument.body);
+
+/** Test: a take says it is on its way, is sent once, and a failed one is told with Try again. */
+export const TestTakeSaveFails = {
+    name: 'Test: a take that fails is told',
+    tags: TEST,
+    args: { onTakeSession: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const save = slowSave(args.onTakeSession);
+        const take = await canvas.findByRole('button', { name: TAKE_LINCOLN });
+        await userEvent.click(take);
+        await expect(canvas.queryByText(TAKEN), 'nothing is said done while it saves').toBeNull();
+        await expect(dates(canvas, 'Open to you')).toContain('Fri, Nov 20');
+        take.click();
+        await expect(args.onTakeSession, 'the second press sends nothing').toHaveBeenCalledTimes(1);
+
+        save.fail();
+        const failed = await flagOf(canvas, 'Fill-in wasn’t taken');
+        await expect(failed).toHaveTextContent('Lincoln Middle, Fri, Nov 20. Check your connection, then Try again.');
+        await expect(dates(canvas, 'Open to you'), 'the fill-in is still open').toContain('Fri, Nov 20');
+
+        await userEvent.click(within(failed).getByRole('button', { name: 'Try again' }));
+        save.ok();
+        await flagOf(canvas, TAKEN);
+        await expect(args.onTakeSession).toHaveBeenCalledTimes(2);
+        await waitFor(() => expect(canvas.queryByText('Fill-in wasn’t taken')).toBeNull());
+    },
+};
+
+/** Test: a failed Undo leaves the fill-in taken and says so. */
+export const TestUndoSaveFails = {
+    name: 'Test: an undo that fails is told',
+    tags: TEST,
+    args: { onUndoTake: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const save = slowSave(args.onUndoTake);
+        await userEvent.click(await canvas.findByRole('button', { name: TAKE_LINCOLN }));
+        await userEvent.click(within(await flagOf(canvas, TAKEN)).getByRole('button', { name: 'Undo' }));
+        await expect(rowFor(canvas, 'Your sessions', 'Ms. Park, period 5'), 'still theirs while it saves').toBeInTheDocument();
+        save.fail();
+        await flagOf(canvas, 'Fill-in wasn’t given back');
+        await expect(rowFor(canvas, 'Your sessions', 'Ms. Park, period 5')).toBeInTheDocument();
+    },
+};
+
+/** Test: a call-off that fails keeps the Modal and its reason; Try again sends it. */
+export const TestCallOffSaveFails = {
+    name: 'Test: a call-off that fails stays in the Modal',
+    tags: TEST,
+    args: { ...CALL_OFF_ARGS, onCallOff: fn() },
+    play: async ({ canvasElement, args }) => {
+        const save = slowSave(args.onCallOff);
+        await pickFromMenu(canvasElement, 'Call off this session');
+        const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await chooseIllness(canvasElement, dialog);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Call off session' }));
+        await expect(within(dialog).getByRole('button', { name: 'Keep session' })).toBeDisabled();
+        save.fail();
+        await within(dialog).findByText('Call-off didn’t send');
+        await expect(within(dialog).getByRole('combobox', { name: /^Reason/ })).toHaveTextContent('Illness');
+        await expect(bodyOf(canvasElement).queryAllByText('Call-off didn’t send'), 'said once, in the Modal').toHaveLength(1);
+        await userEvent.click(await within(dialog).findByRole('button', { name: 'Try again' }));
+        save.ok();
+        await waitFor(() => expect(bodyOf(canvasElement).queryByRole('dialog')).toBeNull());
+        await within(canvasElement).findByText('Call-off approved');
+        await expect(args.onCallOff).toHaveBeenCalledTimes(2);
+    },
+};
+
+/** Test: closed while it sends, a call-off that then fails is told by a Flag. */
+export const TestCallOffFailsAfterClose = {
+    name: 'Test: a call-off that fails after Close',
+    tags: TEST,
+    args: { ...CALL_OFF_ARGS, onCallOff: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const save = slowSave(args.onCallOff);
+        await pickFromMenu(canvasElement, 'Call off this session');
+        const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await chooseIllness(canvasElement, dialog);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Call off session' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+        await waitFor(() => expect(bodyOf(canvasElement).queryByRole('dialog')).toBeNull());
+        save.fail();
+        await flagOf(canvas, 'Call-off didn’t send');
+    },
+};
+
+/** Test: closed and reopened while it sends, the Modal shows what is on its way and takes no second choice. */
+export const TestCallOffReopenedWhileSending = {
+    name: 'Test: a call-off reopened while it sends',
+    tags: TEST,
+    args: { ...CALL_OFF_ARGS, onCallOff: fn() },
+    play: async ({ canvasElement, args }) => {
+        const save = slowSave(args.onCallOff);
+        await pickFromMenu(canvasElement, 'Call off this session');
+        const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await chooseIllness(canvasElement, dialog);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Call off session' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+        await waitFor(() => expect(bodyOf(canvasElement).queryByRole('dialog')).toBeNull());
+
+        // The other menu item: it still shows the call-off that is on its way.
+        await pickFromMenu(canvasElement, 'Ask for a swap');
+        const again = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await expect(within(again).getByRole('radio', { name: /^Call off/ })).toBeChecked();
+        await expect(within(again).getByRole('combobox', { name: /^Reason/ })).toHaveTextContent('Illness');
+        const send = within(again).getByRole('button', { name: /Call off session/ });
+        await expect(send).toHaveAttribute('aria-busy', 'true');
+        await userEvent.click(within(again).getByRole('radio', { name: /^Ask for a swap/ }));
+        await expect(within(again).getByRole('radio', { name: /^Call off/ })).toBeChecked();
+
+        save.fail();
+        await within(again).findByText('Call-off didn’t send');
+        await userEvent.click(await within(again).findByRole('button', { name: 'Try again' }));
+        save.ok();
+        await waitFor(() => expect(bodyOf(canvasElement).queryByRole('dialog')).toBeNull());
+        await expect(args.onCallOff).toHaveBeenCalledTimes(2);
+        await expect(args.onCallOff.mock.calls[1][1]).toMatchObject({ mode: 'calloff', reason: 'illness' });
+    },
+};
+
+/** Test: a withdraw that fails leaves the call-off standing and says so. */
+export const TestWithdrawSaveFails = {
+    name: 'Test: a withdraw that fails is told',
+    tags: TEST,
+    args: { ...CALL_OFF_ARGS, onWithdrawCallOff: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const save = slowSave(args.onWithdrawCallOff);
+        await callOffMonday(canvasElement);
+        await pickFromMenu(canvasElement, 'Withdraw call-off');
+        save.fail();
+        await flagOf(canvas, 'Call-off wasn’t withdrawn');
+        const menu = await openMenu(canvasElement);
+        await expect(menu).toEqual(['Withdraw call-off']);
+        await closeMenu(canvasElement);
+    },
+};
+
+/** Test: a sign-up that fails stays in its Modal; Try again signs up. */
+export const TestSignUpSaveFails = {
+    name: 'Test: a sign-up that fails stays in the Modal',
+    tags: TEST,
+    args: { onSignUp: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const save = slowSave(args.onSignUp);
+        const dialog = await openWestviewSignUp(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up' }));
+        await expect(within(dialog).getByRole('button', { name: 'Not now' })).toBeDisabled();
+        save.fail();
+        await within(dialog).findByText('Sign-up didn’t save');
+        await userEvent.click(await within(dialog).findByRole('button', { name: 'Try again' }));
+        save.ok();
+        await flagOf(canvas, SIGNED_UP);
+        await waitFor(() => expect(bodyOf(canvasElement).queryByRole('alertdialog')).toBeNull());
+    },
+};

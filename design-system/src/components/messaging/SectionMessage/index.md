@@ -110,6 +110,8 @@ a message back when it genuinely changes, remount it with a new `key`.
 
 ## Accessibility
 
+- **Dismissing with focus on the message moves focus on** to the next control,
+  or the one before. A page that wants it elsewhere moves it in `onDismiss`.
 - **It announces assertively.** The message renders `role="alert"`, which
   implies `aria-live="assertive"`, so a screen reader interrupts to read it. That is right for something that just went wrong and wrong for ambient information; for the latter, prefer plain text on the page.
 - **A message rendered on mount may not be announced at all.** Live regions

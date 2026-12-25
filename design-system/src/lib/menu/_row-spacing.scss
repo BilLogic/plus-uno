@@ -19,6 +19,8 @@
 
 // Shared by option and menu rows. Horizontal insets belong to the row mixin above.
 // A single-line row is the control height. A description lets the row grow past it.
+// Alignment stays centered, so a leading icon, a trailing count and the selected
+// check keep the middle. OptionRow shifts only `.plus-option-row-check`.
 @mixin size($spacing: 'default') {
     $steps: ('default': 'md', 'compact': 'sm', 'spacious': 'lg');
     @if not map.has-key($steps, $spacing) {

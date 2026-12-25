@@ -11,8 +11,8 @@ import { expectFitsPhone } from '../../expectFitsPhone.js';
  * Needs support, Eligible for reward) and a search by name combine; once
  * either narrows the list a count says how many are listed. A search that finds no one says so and keeps the search. A
  * lead tutor sees everyone across the groups they lead, paged at 50. A row,
- * or a student's name, reports its student through `onOpenStudent`, and the
- * row's Actions button through `onStudentActions`; nothing opens yet. Data
+ * or a student's name, reports its student through `onOpenStudent`;
+ * nothing opens yet. Data
  * lives in memory and resets on reload.
  *
  * One story per drawn state (the list, no match, loading, the lead view),
@@ -33,7 +33,6 @@ export default {
         onSearchChange: fn(),
         onPageChange: fn(),
         onOpenStudent: fn(),
-        onStudentActions: fn(),
         onInbox: fn(),
     },
     render: (args) => (
@@ -51,8 +50,8 @@ const studentsTable = (canvas) => canvas.getByRole('table', { name: 'Students' }
 /** The body rows of the table, top to bottom. */
 const bodyRows = (canvas) => within(studentsTable(canvas)).getAllByRole('row').filter((row) => !within(row).queryAllByRole('columnheader').length);
 
-/** The student named in each row, top to bottom: the name button's text. */
-const names = (canvas) => bodyRows(canvas).map((row) => within(row).getAllByRole('button')[0].textContent);
+/** The student named in each row, top to bottom: the name link's text. */
+const names = (canvas) => bodyRows(canvas).map((row) => within(row).getByRole('link').textContent);
 
 const view = (canvas, name) => canvas.getByRole('tab', { name });
 
@@ -83,14 +82,14 @@ const expectAllStudents = async (canvas) => {
  * Students list: a tutor's 27 students on All students, opening with those
  * who need support first (Dev Patil, Kiera Wintervale, Noah Turner, Omar Aziz),
  * followed by On track, then Eligible for reward; each row ends on its last
- * session and an Actions button.
+ * session.
  */
 export const StudentsList = {
     name: 'Students list',
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
-        await expect(canvas.getByText('Everyone you have tutored this semester.')).toBeInTheDocument();
+        await expect(canvas.getByText('Everyone you’ve tutored this semester.')).toBeInTheDocument();
         await expectStudentsSelected(canvas);
         await expectAllStudents(canvas);
         const [dev, kiera] = bodyRows(canvas);
@@ -98,11 +97,11 @@ export const StudentsList = {
         await expect(dev).toHaveTextContent('Mon, Nov 16');
         await expect(kiera).toHaveTextContent('Needs support');
         await expect(kiera).toHaveTextContent('Tue, Nov 17');
-        const baxter = within(studentsTable(canvas)).getByRole('button', { name: 'Baxter Ellington' }).closest('tr');
-        const milo = within(studentsTable(canvas)).getByRole('button', { name: 'Milo Thorne' }).closest('tr');
+        const baxter = within(studentsTable(canvas)).getByRole('link', { name: 'Baxter Ellington' }).closest('tr');
+        const milo = within(studentsTable(canvas)).getByRole('link', { name: 'Milo Thorne' }).closest('tr');
         await expect(baxter).toHaveTextContent('Eligible for reward');
         await expect(milo).toHaveTextContent('On track');
-        await expect(within(kiera).getByRole('button', { name: 'Actions for Kiera Wintervale' })).toBeInTheDocument();
+        await expect(within(kiera).queryAllByRole('button'), 'no menu that opens nothing').toHaveLength(0);
     },
 };
 
@@ -237,8 +236,7 @@ export const PageLeadView = {
 
 /**
  * The seam test: a student's name and their row report the student through
- * `onOpenStudent`, and the Actions button through `onStudentActions`
- * without opening the student. Nothing opens.
+ * `onOpenStudent`, once each. Nothing opens.
  */
 export const RowActions = {
     name: 'Test: row actions',
@@ -247,14 +245,12 @@ export const RowActions = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Students' });
 
-        await userEvent.click(canvas.getByRole('button', { name: 'Kiera Wintervale' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Kiera Wintervale' }));
         await expect(args.onOpenStudent).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Kiera Wintervale' }));
-        const milo = within(studentsTable(canvas)).getByRole('button', { name: 'Milo Thorne' }).closest('tr');
+        const milo = within(studentsTable(canvas)).getByRole('link', { name: 'Milo Thorne' }).closest('tr');
         await userEvent.click(within(milo).getByText('Tue, Nov 17'));
         await expect(args.onOpenStudent).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Milo Thorne' }));
 
-        await userEvent.click(canvas.getByRole('button', { name: 'Actions for Dev Patil' }));
-        await expect(args.onStudentActions).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Dev Patil' }));
         await expect(args.onOpenStudent).toHaveBeenCalledTimes(2);
         await expect(canvas.queryByRole('dialog')).toBeNull();
     },
@@ -266,6 +262,6 @@ export const TestFitsPhone = {
     tags: TEST,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expectFitsPhone(canvasElement, () => bodyRows(canvas).slice(0, 3).flatMap((row) => within(row).getAllByRole('button')));
+        await expectFitsPhone(canvasElement, () => bodyRows(canvas).slice(0, 3).flatMap((row) => [...row.querySelectorAll('a, button')]));
     },
 };
