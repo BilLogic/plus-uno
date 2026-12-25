@@ -1,0 +1,54 @@
+name: nightly questions
+
+# Questions asked of every component on `main`, whether or not anyone wrote a test for
+# it. They take too long for a batch to wait on, and each fails only on something new:
+# what is already known is in its baseline, which only shrinks.
+#
+# Redline over every story runs nightly too, in `redline-stories.yml`.
+#
+# Spot-run: `gh workflow run nightly.yml`, with `--ref <branch>` for a branch.
+
+on:
+  schedule:
+    - cron: '50 7 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  focus-kept:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001 --ipc=host
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      # >>> GENERATED (focus-checks) by scripts/generate-check-scripts.mjs from scripts/checks.registry.mjs — do not edit between the markers; run `npm run generate:check-registry`.
+      # One question of every component, whether or not anyone wrote a test for it: when a
+      # button is pressed from the keyboard, is focus still on something? Known failures are
+      # in the baseline, which only shrinks.
+      - name: npm run check:focus-kept
+        run: npm run check:focus-kept
+      # <<< END GENERATED (focus-checks)

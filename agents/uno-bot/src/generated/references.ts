@@ -1289,7 +1289,8 @@ THE standing-automation registry. An automation absent from the table below is u
 | uno-bot Worker checks | every \`pull_request\` + on demand | Bill | [\`uno-bot-checks.yml\`](../../.github/workflows/uno-bot-checks.yml) |
 | Design system tests | every \`pull_request\` + on demand | Bill | [\`design-system-tests.yml\`](../../.github/workflows/design-system-tests.yml) |
 | Storybook gate | every push to a batch branch (\`ci/**\`) + on demand | Bill | [\`storybook-gate.yml\`](../../.github/workflows/storybook-gate.yml) |
-| Redline over every story | nightly cron (08:20 UTC) + on demand | Bill | [\`redline-stories.yml\`](../../.github/workflows/redline-stories.yml) |
+| Nightly questions (keyboard focus) | nightly cron (07:50 UTC) + on demand | Bill | [\`nightly.yml\`](../../.github/workflows/nightly.yml) |
+| Redline report over every story | nightly cron (08:20 UTC) + on demand | Bill | [\`redline-stories.yml\`](../../.github/workflows/redline-stories.yml) |
 | Design QA trigger (planned, unbuilt) | Roadmap card → \`Dev Status: Ready for QA (RTT)\`; needs a daily status poll and a \`Design QA\` status column first | — | [\`agents/reviewers/design-qa.md\`](../../agents/reviewers/design-qa.md) |
 | Notion comment sweep (planned, unbuilt) | each flow run touching a page + monthly | — | [\`skills/uno-maintain/SKILL.md\`](../../skills/uno-maintain/SKILL.md) |
 \

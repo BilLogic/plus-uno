@@ -472,6 +472,7 @@ export function consistencyFindings() {
   const registered = new Map(ALL.map((row) => [row.name, row]));
   const WORKFLOW_TRIGGER = {
     '.github/workflows/storybook-gate.yml': 'storybook-gate',
+    '.github/workflows/nightly.yml': 'nightly',
   };
 
   for (const step of WORKFLOW_STEPS) {
