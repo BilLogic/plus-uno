@@ -1612,6 +1612,9 @@ describe('Call off a session', () => {
         const dialog = await screen.findByRole('dialog', { name: 'Can’t make it?' });
         await user.click(reasonField(dialog));
         expect(await screen.findByRole('option', { name: 'Illness' })).toBeInTheDocument();
+        expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+            'Illness', 'Family emergency', 'Job conflict', 'Transportation', 'Academic commitment', 'Signed up by mistake', 'Other',
+        ]);
 
         await user.keyboard('{Escape}');
         await waitFor(() => expect(screen.queryByRole('option', { name: 'Illness' })).toBeNull());

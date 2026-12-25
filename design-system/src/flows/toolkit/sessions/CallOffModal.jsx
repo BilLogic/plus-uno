@@ -9,11 +9,16 @@ import { CALL_OFF_MODES, isLate, sessionLine } from './callOff.js';
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Forms', 'Common actions', 'Notifications'];
 
-/**
- * The reasons a tutor can give. Only Illness is drawn so far; the full list
- * is still to come.
- */
-export const CALL_OFF_REASONS = [{ value: 'illness', label: 'Illness' }];
+/** The reasons a tutor can give, as the live call-off request lists them. */
+export const CALL_OFF_REASONS = [
+    { value: 'illness', label: 'Illness' },
+    { value: 'family-emergency', label: 'Family emergency' },
+    { value: 'job-conflict', label: 'Job conflict' },
+    { value: 'transportation', label: 'Transportation' },
+    { value: 'academic-commitment', label: 'Academic commitment' },
+    { value: 'signed-up-by-mistake', label: 'Signed up by mistake' },
+    { value: 'other', label: 'Other' },
+];
 
 /** The Reason field's error, in the words of its placeholder. */
 const REASON_ERROR = 'Choose a reason.';
