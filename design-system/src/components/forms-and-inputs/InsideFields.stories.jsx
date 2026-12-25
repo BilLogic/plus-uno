@@ -284,7 +284,9 @@ export const SwitchSaving = {
             });
             await near(rect(control).left, before.left, `${size}, the switch while it saves`);
             await near(rect(control).top, before.top, `${size}, the switch while it saves, down`);
-            await near(rect(control).left - rect(spinner).right, tokenLength(canvasElement, '--stack-md'), `${size}, spinner to switch`);
+            // The spinner turns, and a turning box measures wider than it is laid out: take its middle and its own width.
+            const spinnerEnd = (rect(spinner).left + rect(spinner).right) / 2 + parseFloat(getComputedStyle(spinner).width) / 2;
+            await near(rect(control).left - spinnerEnd, tokenLength(canvasElement, '--stack-md'), `${size}, spinner to switch`);
             await near(middle(spinner), middle(control), `${size}, one middle line`);
         }
     },

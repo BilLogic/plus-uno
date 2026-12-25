@@ -212,6 +212,21 @@ const htmlMarkPaints = (section) => [...section.querySelectorAll(HTML_MARKS)].fl
     return [['background', style.backgroundColor], ['border', style.borderTopColor]].filter(([, paint]) => isPainted(paint));
 });
 
+/** The see-through amounts a chart's shapes paint that no opacity token holds. Reads only. */
+const untokenedOpacities = (container, allowed) => [...container.querySelectorAll('.highcharts-series-group :is(path, rect, circle, polygon)')]
+    .flatMap((shape) => {
+        const style = getComputedStyle(shape);
+        if (style.visibility === 'hidden' || style.display === 'none') return [];
+        const amounts = [
+            ['fillOpacity', parseFloat(style.fillOpacity)],
+            ['strokeOpacity', parseFloat(style.strokeWidth) > 0 ? parseFloat(style.strokeOpacity) : 1],
+            ['opacity', parseFloat(style.opacity)],
+        ];
+        return amounts
+            .filter(([, amount]) => amount > 0 && amount < 1 && ![...allowed].some((val) => Math.abs(val - amount) < 0.02))
+            .map(([name, amount]) => `${name} ${amount}`);
+    });
+
 const rendered = async (canvasElement) => {
     await waitFor(() => {
         for (const section of canvasElement.querySelectorAll('[data-chart]')) {
@@ -231,6 +246,7 @@ export const EveryChartInEveryMode = {
         await rendered(canvasElement);
         // Every stray paint, in every mode, so one run names them all.
         const strays = [];
+        let lasting = false;
         await inEveryColorMode(async (mode) => {
             const allowed = new Set(markTokens().map((t) => key(tokenColor(canvasElement, t))));
             const tokenByColor = new Map();
@@ -273,23 +289,12 @@ export const EveryChartInEveryMode = {
                         }
                     }
                 }
-                // See-through amounts must come from opacity tokens
-                for (const shape of container.querySelectorAll('.highcharts-series-group :is(path, rect, circle, polygon)')) {
-                    const style = getComputedStyle(shape);
-                    if (style.visibility === 'hidden' || style.display === 'none') continue;
-                    const fo = parseFloat(style.fillOpacity);
-                    if (fo > 0 && fo < 1 && ![...allowedOpacities].some((val) => Math.abs(val - fo) < 0.02)) {
-                        strays.push(`${mode}: ${chart} see-through fillOpacity ${fo} has no token`);
-                    }
-                    const so = parseFloat(style.strokeOpacity);
-                    if (parseFloat(style.strokeWidth) > 0 && so > 0 && so < 1 && ![...allowedOpacities].some((val) => Math.abs(val - so) < 0.02)) {
-                        strays.push(`${mode}: ${chart} see-through strokeOpacity ${so} has no token`);
-                    }
-                    const op = parseFloat(style.opacity);
-                    if (op > 0 && op < 1 && ![...allowedOpacities].some((val) => Math.abs(val - op) < 0.02)) {
-                        strays.push(`${mode}: ${chart} see-through opacity ${op} has no token`);
-                    }
-                }
+                // See-through amounts must come from opacity tokens. A series still fading in
+                // passes through other amounts, so give it time to settle before judging.
+                const seeThrough = () => untokenedOpacities(container, allowedOpacities);
+                // One wait that runs out is enough: an amount that lasts is a fault, and more waits would only time the test out.
+                if (!lasting) await waitFor(() => expect(seeThrough()).toEqual([]), { timeout: 1500 }).catch(() => { lasting = true; });
+                strays.push(...seeThrough().map((found) => `${mode}: ${chart} see-through ${found} has no token`));
                 for (const label of container.querySelectorAll('.highcharts-axis-labels text, .highcharts-legend-item text')) {
                     if (!inks.has(getComputedStyle(label).fill)) strays.push(`${mode}: ${chart} label ${getComputedStyle(label).fill}`);
                 }
