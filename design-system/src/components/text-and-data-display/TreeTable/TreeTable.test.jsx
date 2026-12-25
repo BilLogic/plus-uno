@@ -233,12 +233,65 @@ describe('TreeTable keyboard (treegrid row focus)', () => {
 });
 
 describe('TreeTable loading that cannot finish', () => {
-    it('opens onto the empty message when the load fails', async () => {
-        const loadChildren = vi.fn(() => Promise.reject(new Error('offline')));
+    const retry = () => screen.findByRole('button', { name: 'Try again, Roosevelt K-8' });
+    const roosevelt = () => row('Roosevelt K-8');
+    const chevron = () => roosevelt().querySelector('.plus-tree-table-toggle');
+    const failing = () => vi.fn(() => Promise.reject(new Error('offline')));
+
+    it('says so when the load fails, and Try again, Right, or closing and opening ask again', async () => {
+        const loadChildren = failing();
         render(<TreeTable head={head} items={items} loadChildren={loadChildren} />);
-        fireEvent.click(row('Roosevelt K-8').querySelector('.plus-tree-table-toggle'));
-        await waitFor(() => expect(screen.getByText('Nothing in here yet')).toBeInTheDocument());
-        expect(row('Roosevelt K-8')).not.toHaveAttribute('aria-busy');
+        fireEvent.click(chevron());
+        await retry();
+        expect(screen.getByText('Didn’t load.')).toBeInTheDocument();
+        expect(screen.queryByText('Nothing in here yet')).toBeNull();
+        expect(roosevelt()).not.toHaveAttribute('aria-busy');
+        expect(roosevelt()).toHaveAccessibleDescription('Didn’t load.');
+
+        fireEvent.keyDown(roosevelt(), { key: 'ArrowRight' });
+        expect(loadChildren).toHaveBeenCalledTimes(2);
+        await retry();
+        fireEvent.click(chevron());
+        expect(roosevelt()).toHaveAttribute('aria-expanded', 'false');
+        fireEvent.click(chevron());
+        expect(loadChildren).toHaveBeenCalledTimes(3);
+
+        loadChildren.mockImplementation(() => [{ id: 'g5', cells: [{ content: 'Grade 5' }] }]);
+        fireEvent.click(await retry());
+        expect(roosevelt()).toHaveFocus();
+        expect(await screen.findByText('Grade 5')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Try again, Roosevelt K-8' })).toBeNull();
+        expect(roosevelt()).not.toHaveAccessibleDescription();
+    });
+
+    it.each([['defaultExpanded', { defaultExpanded: ['roosevelt'] }], ['expanded', { expanded: ['roosevelt'] }]])('loads a row the page opens through %s, once', async (_, props) => {
+        const loadChildren = vi.fn(async () => [{ id: 'g5', cells: [{ content: 'Grade 5' }] }]);
+        render(<React.StrictMode><TreeTable head={head} items={items} loadChildren={loadChildren} {...props} /></React.StrictMode>);
+        expect(await screen.findByText('Grade 5')).toBeInTheDocument();
+        expect(loadChildren).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks again when the page closes and opens a row that failed', async () => {
+        const loadChildren = failing();
+        const table = (expanded) => <TreeTable head={head} items={items} loadChildren={loadChildren} expanded={expanded} />;
+        const { rerender } = render(table(['roosevelt']));
+        await retry();
+        rerender(table([]));
+        rerender(table(['roosevelt']));
+        expect(loadChildren).toHaveBeenCalledTimes(2);
+        await retry();
+    });
+
+    it('says so when loadChildren throws, and an agent can ask again', async () => {
+        const agent = createAgent();
+        const loadChildren = vi.fn(() => { throw new Error('offline'); });
+        render(<TreeTable head={head} items={items} label="Schools" loadChildren={loadChildren} />);
+        fireEvent.click(chevron());
+        await retry();
+        const { ref } = agent.snapshot().find((item) => item.name === 'Schools' || item.label === 'Schools');
+        const result = await agent.act({ steps: [{ ref, action: 'expand', args: ['roosevelt'] }] });
+        expect(result.ok).toBe(true);
+        expect(loadChildren).toHaveBeenCalledTimes(2);
     });
 
     it('opens onto the empty message when there is nothing to load from', () => {

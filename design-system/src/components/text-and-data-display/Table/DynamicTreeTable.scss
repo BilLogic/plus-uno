@@ -160,6 +160,11 @@
     user-select: none;
 }
 
+// A long page: hundreds of boxes change at once on Select all, so they change without a fade.
+.plus-dynamic-table--long .plus-dynamic-table-select :is(.plus-form-checkbox, .plus-form-checkbox-indicator) {
+    transition: none;
+}
+
 // Resized columns: fixed layout, so each cell clips to its column.
 .plus-table-shell-table.plus-dynamic-table-table--resized {
     table-layout: fixed;

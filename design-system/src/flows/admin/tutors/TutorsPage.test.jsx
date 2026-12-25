@@ -562,6 +562,21 @@ describe('Flows › Admin › Tutors', () => {
             expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
         });
 
+        it('counts and reminds only tutors in the list, and brings the others back with the search cleared', async () => {
+            const onRemindSelected = vi.fn();
+            // Both owe work: Remind counts only those who do.
+            render(<TutorsPage tutors={MY_TUTORS} onRemindSelected={onRemindSelected} defaultSelectedRowKeys={['dev-kapoor', 'marcus-chen']} />);
+            const search = screen.getByRole('searchbox');
+            fireEvent.input(search, { target: { value: 'Dev Kapoor' } });
+            expect(await screen.findByText('1 selected')).toBeInTheDocument();
+            fireEvent.click(screen.getByRole('button', { name: 'Remind, 1' }));
+            expect(onRemindSelected).toHaveBeenLastCalledWith(['dev-kapoor']);
+            fireEvent.click(screen.getByRole('checkbox', { name: 'Select row 1' }));
+            fireEvent.input(search, { target: { value: '' } });
+            fireEvent.click(await screen.findByRole('button', { name: 'Remind, 1' }));
+            expect(onRemindSelected).toHaveBeenLastCalledWith(['marcus-chen']);
+        });
+
         it('opens Export modal from header "..." menu and exports list', async () => {
             const onExport = vi.fn();
             render(<TutorsPage tutors={MY_TUTORS} onExport={onExport} />);

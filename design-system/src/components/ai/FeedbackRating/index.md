@@ -8,7 +8,7 @@
 
 **Source:** `design-system/src/components/ai/FeedbackRating/FeedbackRating.jsx`
 
-**Stories:** `design-system/src/components/ai/FeedbackRating/FeedbackRating.stories.jsx` — Ratings, OneAtATime, NotHelpful, Inaccurate, Controlled, Interactive, Rest
+**Stories:** `design-system/src/components/ai/FeedbackRating/FeedbackRating.stories.jsx` — Ratings, OneAtATime, NotHelpful, Inaccurate, ChangingTheRating, SavedRatingLeavesFocus, Controlled, Interactive, Rest
 
 **Storybook page:** `design-system/src/components/ai/FeedbackRating/FeedbackRating.mdx`
 

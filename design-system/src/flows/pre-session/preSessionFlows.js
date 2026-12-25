@@ -352,7 +352,7 @@ export const SEE_HOW_MY_STUDENTS_ARE_DOING = {
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Students on All students to see everyone you have tutored this semester: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), and Last session date; filter with the All students, Needs support, and Eligible for reward pills.',
+            text: 'Open Toolkit › Students on All students to see everyone you have tutored this semester, sorted by This week ascending so students who need support come first: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), and Last session date; filter with the All students, Needs support, and Eligible for reward pills.',
             screen: 'Toolkit/Students/Overview',
             state: 'StudentsList',
             parts: ['Students table'],

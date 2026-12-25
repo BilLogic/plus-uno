@@ -14,6 +14,8 @@ export const px = (value) => parseFloat(value);
  * What `value` computes to as `property` (a camelCase style name), read
  * through a throwaway element inside `host`, so tokens resolve in the
  * story's own cascade. `extra` sets any other styles the probe needs first.
+ * Read it before a `waitFor`, never inside: `waitFor` looks again after every
+ * change to the page, and this one adds an element, so it would never stop.
  */
 export const probe = (host, property, value, extra = {}) => {
     const el = document.createElement('span');

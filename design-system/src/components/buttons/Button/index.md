@@ -80,7 +80,7 @@ Don't: A disabled submit button gives no direction and leaves the tab order.
 
 ### Align the primary button with its group. {#align-the-primary-button-with-its-group}
 
-In Modal and Panel footers, `FooterActions` places the primary action last: on the right, or at the bottom when two buttons stack. On single-page forms and full-page tasks, left-align buttons with the primary first.
+In Modal and Panel footers, `FooterActions` places the primary action last: on the right, or at the bottom when the buttons stack. On single-page forms and full-page tasks, left-align buttons with the primary first.
 
 ### Let a `Button` label longer than its room end in an ellipsis. {#let-a-button-label-longer-than-its-room-end-in-an-ellipsis}
 

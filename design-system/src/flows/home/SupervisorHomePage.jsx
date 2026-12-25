@@ -323,7 +323,7 @@ export const SupervisorHomePageBody = ({
                     <VisuallyHidden role="status" aria-live="polite">
                         {isLoading ? 'Loading Home…' : ''}
                     </VisuallyHidden>
-                    <h1 className="plus-container-page-title">{greeting}</h1>
+                    <h1 className="plus-container-page-title" style={{ margin: 0 }}>{greeting}</h1>
                     <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
                         {dateLine}
                     </p>
@@ -335,7 +335,7 @@ export const SupervisorHomePageBody = ({
                 className="plus-home-columns"
             >
                 {/* Main Column */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                     {/* Today Session Hero */}
                     <Card
                         data-testid="today-sessions-hero"
@@ -487,7 +487,7 @@ export const SupervisorHomePageBody = ({
                 </div>
 
                 {/* Side Column */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                     {/* Fill-ins needed today */}
                     <Card
                         data-testid="fill-ins-card"
