@@ -37,13 +37,13 @@ const sent = (canvas) => canvas.findByRole('dialog', { name: 'Report sent' });
 /** Test stories run in the suite but stay out of the sidebar. */
 const TEST = ['!dev'];
 
-const SUMMARY_LINK = (count) => `Report what happened: ${count} question${count === 1 ? '' : 's'} left`;
+const SUMMARY = (count) => `Answer ${count} question${count === 1 ? '' : 's'} to submit`;
 
 /** Submits the empty form: the summary and every question's mark show. */
 const submitEmpty = async (canvas) => {
     await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
     await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
-    await canvas.findByText('Fix 1 thing to continue');
+    await canvas.findByText(SUMMARY(3));
 };
 
 /**
@@ -110,7 +110,7 @@ export const SubmitWithGaps = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await submitEmpty(canvas);
-        await expect(canvas.getByRole('link', { name: SUMMARY_LINK(3) })).toBeInTheDocument();
+        await expect(canvas.getAllByRole('link', { name: /^(Why didn|What happened|Is there a recording)/ })).toHaveLength(3);
         await expect(canvas.getByText('Select at least one option.')).toBeInTheDocument();
         await expect(canvas.getByText('Say what happened', { selector: ':not(textarea)' })).toBeInTheDocument();
         await expect(canvas.getByLabelText('What happened?')).toHaveAttribute('aria-invalid', 'true');
@@ -148,7 +148,7 @@ export const ReportSent = {
 
 /* ---------- Test: walks through and past a state, out of the sidebar ---------- */
 
-/** From 7.3: the summary's link moves focus to the first question left, and each answer clears its own mark and the count. */
+/** From 7.3: each summary link moves focus to its question, and each answer clears its own mark and the count. */
 export const GapsLinkThenAnswer = {
     name: 'Test: follow the summary link, then answer',
     tags: TEST,
@@ -156,12 +156,14 @@ export const GapsLinkThenAnswer = {
         const canvas = within(canvasElement);
         await submitEmpty(canvas);
 
-        await userEvent.click(canvas.getByRole('link', { name: SUMMARY_LINK(3) }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Why didn’t it happen?' }));
         await waitFor(() => expect(canvas.getByRole('checkbox', { name: 'Unforeseen circumstances' })).toHaveFocus());
 
         await userEvent.click(canvas.getByRole('checkbox', { name: 'Technical difficulties' }));
         await expect(canvas.queryByText('Select at least one option.')).toBeNull();
-        await canvas.findByRole('link', { name: SUMMARY_LINK(2) });
+        await canvas.findByText(SUMMARY(2));
+        await userEvent.click(canvas.getByRole('link', { name: 'Is there a recording?' }));
+        await waitFor(() => expect(canvas.getByRole('radio', { name: 'Yes' })).toHaveFocus());
     },
 };
 

@@ -17,7 +17,7 @@ As a supervisor, I want to name another tutor as lead before deciding a lead tut
    - **State:** `CallOffsToDecide`
    - **Parts:** Approvals table
 
-2. Open the decision Panel, make the fill-in tutor lead, then decide the call-off as Excused or Unexcused.
+2. Open the decision Panel, make the fill-in tutor lead, then pick Excused or Unexcused and Save.
    - **Screen:** Admin/Sessions/Overview
    - **State:** `DecideInThePanel`
    - **Parts:** Approvals table

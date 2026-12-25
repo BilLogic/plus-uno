@@ -61,15 +61,18 @@ describe('An agent acting on someone else is refused', () => {
         const onDecide = vi.fn();
         const request = CALL_OFFS.find((one) => one.type !== 'weekly');
         render(<ApprovalsTable callOffs={[request]} defaultScope="all" defaultSelectedId={request.id} onDecide={onDecide} />);
-        await expectRefused('Excuse, next', onDecide);
-        await expectRefused('Unexcused', onDecide);
+        fireEvent.click(screen.getByRole('radio', { name: 'Excused' }));
+        await expectRefused('Save', onDecide);
+        fireEvent.click(screen.getByRole('radio', { name: 'Unexcused' }));
+        await expectRefused('Save', onDecide);
     });
 
     it('ending the Undo countdown early, which makes an excused call-off final', async () => {
         const onDecide = vi.fn();
         const request = CALL_OFFS.find((one) => one.type !== 'weekly');
         render(<ApprovalsTable callOffs={[request]} defaultScope="all" defaultSelectedId={request.id} onDecide={onDecide} />);
-        fireEvent.click(screen.getByRole('button', { name: 'Excuse, next' }));
+        fireEvent.click(screen.getByRole('radio', { name: 'Excused' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
         await screen.findByRole('button', { name: 'Dismiss flag' });
         const agent = createAgent();
         const flag = agent.snapshot().find((entry) => entry.component === 'flag');

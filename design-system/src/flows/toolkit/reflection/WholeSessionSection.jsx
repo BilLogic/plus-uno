@@ -51,7 +51,26 @@ export const concernAnswered = (a) => {
     return choices.length > 0 && !(concernNeedsDescription(a) && blank(a.concern?.description));
 };
 
-export const sessionLeft = (a) => (a.rating ? 0 : 1) + (followUpAnswered(a) ? 0 : 1) + (concernAnswered(a) ? 0 : 1);
+/** The follow-up under each rating, as its gap names it. */
+const followUpQuestion = (rating) => {
+    if (rating > 3) return 'What worked?';
+    return rating < 3 ? 'What could be better?' : 'What worked, or what could be better?';
+};
+
+/**
+ * The required questions left, of those on the page: the follow-up only shows once there is a
+ * rating. Each is `{ question, label }`; `question` is the `data-question` of its wrapper.
+ */
+export const sessionGaps = (a) => [
+    a.rating ? null : { question: 'rating', label: 'How did it go?' },
+    a.rating && !followUpAnswered(a) ? { question: 'follow-up', label: followUpQuestion(a.rating) } : null,
+    concernAnswered(a) ? null : {
+        question: 'concern',
+        label: concernNeedsDescription(a) ? 'What happened?' : 'Anything your supervisor should know about this session?',
+    },
+].filter(Boolean);
+
+export const sessionLeft = (a) => sessionGaps(a).length;
 
 const withTip = (label) => ({ value: label, label, tooltip: OPTION_TIPS[label] });
 
@@ -191,8 +210,8 @@ const WholeSessionSection = ({
     if (sessionSummary === undefined) {
         if (showErrors && left && !open) {
             sessionSummary = <SectionSummary isError text={`${left} left`} />;
-        } else if (open || left === 3) {
-            sessionSummary = plural(3, 'question');
+        } else if (open || !a.rating && !concernAnswered(a)) {
+            sessionSummary = plural(a.rating ? 3 : 2, 'question');
         } else if (left) {
             sessionSummary = `${left} left`;
         } else {
@@ -210,6 +229,7 @@ const WholeSessionSection = ({
             {...props}
         >
             <div style={questions}>
+                <div data-question="rating">
                 <Fieldset id={ratingFieldsetId} legend="How did it go?" error={showErrors && !a.rating ? MISSING_ONE : undefined}>
                     <Rating
                         data-testid="whole-session-rating"
@@ -220,7 +240,8 @@ const WholeSessionSection = ({
                         commentsLabel={RATING_WORDS[a.rating] ?? ''}
                     />
                 </Fieldset>
-                {followUps}
+                </div>
+                {followUps.length ? <div data-question="follow-up" style={questions}>{followUps}</div> : null}
                 {asksAi(a) ? (
                     <AiQuestionBlock
                         name="this session"
@@ -231,7 +252,7 @@ const WholeSessionSection = ({
                         onAnswerChange={(aiAnswer) => change({ aiAnswer })}
                     />
                 ) : null}
-                <div data-testid="whole-session-concern" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                <div data-question="concern" data-testid="whole-session-concern" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                     <CheckboxGroup
                         legend={multiLegend('Anything your supervisor should know about this session?')}
                         appearance="soft"
