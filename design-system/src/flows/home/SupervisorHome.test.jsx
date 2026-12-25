@@ -104,8 +104,8 @@ describe('Home screen, supervisor states', () => {
 
         // Only the 2 Coaching items shown
         expect(within(todoList).getAllByRole('listitem')).toHaveLength(2);
-        expect(within(todoList).getByText("Prep Thursday's lead debrief")).toBeInTheDocument();
-        expect(within(todoList).getByText('Review flags and follow-ups')).toBeInTheDocument();
+        expect(within(todoList).getByText('Thursday’s lead debrief')).toBeInTheDocument();
+        expect(within(todoList).getByText('Flags and follow-ups')).toBeInTheDocument();
 
         await waitFor(() => {
             expect(screen.queryByRole('menuitem', { name: /Coaching/ })).toBeNull();
@@ -197,21 +197,21 @@ describe('Home screen, supervisor states', () => {
         expect(tryAgainBtn).toBeInTheDocument();
 
         // The loaded rows stay
-        expect(screen.getByText("Prep Thursday's lead debrief")).toBeInTheDocument();
-        expect(screen.getByText('New tutors not done with onboarding')).toBeInTheDocument();
-        expect(screen.getByText('Remind 3 tutors who owe reflections')).toBeInTheDocument();
-        expect(screen.getByText('Review flags and follow-ups')).toBeInTheDocument();
+        expect(screen.getByText('Thursday’s lead debrief')).toBeInTheDocument();
+        expect(screen.getByText('2 tutors still onboarding')).toBeInTheDocument();
+        expect(screen.getByText('3 tutors owe reflections')).toBeInTheDocument();
+        expect(screen.getByText('Flags and follow-ups')).toBeInTheDocument();
 
         // Call-offs rows are excluded
-        expect(screen.queryByText('Amelia Blue · Thu 2:10 PM, Garfield')).toBeNull();
-        expect(screen.queryByText('Nina Becker · Thu 3:30 PM, Lincoln')).toBeNull();
+        expect(screen.queryByText('Amelia Blue called off')).toBeNull();
+        expect(screen.queryByText('Nina Becker called off')).toBeNull();
 
         // Click Try again recovers
         await user.click(tryAgainBtn);
         await waitFor(() => {
             expect(screen.queryByRole('alert')).toBeNull();
         });
-        expect(screen.getByText('Amelia Blue · Thu 2:10 PM, Garfield')).toBeInTheDocument();
+        expect(screen.getByText('Amelia Blue called off')).toBeInTheDocument();
     });
 
     it('in the app: supervisor Log in lands on Home', async () => {

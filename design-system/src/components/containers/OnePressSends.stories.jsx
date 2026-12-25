@@ -109,5 +109,5 @@ const toDo = (name) => ({
     },
 });
 
-export const ToDoExcuseDoublePress = toDo(/^Excuse/);
-export const ToDoRemindDoublePress = toDo(/^Remind on Slack/);
+export const ToDoPrepDoublePress = toDo(/^Prep Thursday/);
+export const ToDoRemindDoublePress = toDo(/^Remind 3 tutors/);

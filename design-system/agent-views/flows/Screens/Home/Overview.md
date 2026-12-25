@@ -22,7 +22,7 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 - **Today card (Lead tutor):** Today card (Lead tutor): the top row of lead tutor Home — the session the lead runs with its countdown and day timeline, beside Next 5 days.
 - **Notice message:** Notice message: the SectionMessage under the greeting, one at a time.
 - **To do section:** To do section: the tutor To do list: open items first, then items done this week with a check.
-- **To do section (Supervisor):** To do section (Supervisor): the supervisor's list of decisions and jobs, each row ending in the action that settles it. Kind filters the list and shows a count per kind in its menu.
+- **To do section (Supervisor):** To do section (Supervisor): the supervisor's decisions and jobs, one line each. A call-off's word, Decide, opens the same Panel as in Sessions; Remind sends at once; any other row opens where its job is done. Kind filters the list and shows a count per kind in its menu.
 - **Students card:** Students card: the group card in the side column of tutor Home: who is in the tutor's group and how each is doing this session.
 - **Inbox panel:** Inbox panel: the Inbox Panel beside the Sidebar with updates grouped by day.
 - **Profile menu:** ProfileMenu: the account menu from the Sidebar footer: who is logged in, Profile and Log out.
@@ -51,4 +51,4 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Card`, `Frame`, `Modal`, `Page`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelHeader`, `PanelOverlay`, `Section`
-- **Components:** `Avatar`, `Button`, `CountTag`, `EmptyState`, `FlagGroup`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `NotificationItem`, `ProgressBar`, `ProgressRing`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Avatar`, `Button`, `CountTag`, `EmptyState`, `FlagGroup`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `ListRow`, `NotificationItem`, `ProgressBar`, `ProgressRing`, `RowAction`, `RowLink`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `Tooltip`, `VisuallyHidden`

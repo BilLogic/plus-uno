@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
@@ -37,10 +37,9 @@ import {
 
 import './ApprovalsTable.scss';
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
-import { formatTime } from '../../shared/sessionTimes.js';
+import { decisionFlag, firstNameOf, goneWords, makeLeadConfirm, startOf, timeOf, useCallOffDecisions, weekdaysOf } from './useCallOffDecisions.jsx';
 import GonePanel from '../../shared/GonePanel.jsx';
 import { useGoneWhileOpen } from '../../shared/useGoneWhileOpen.js';
-import { usePendingDecisions } from '../../shared/usePendingDecisions.js';
 import { isSecondHalf } from '@/lib/onePress';
 import { usePageNarrow } from '@/lib/pageWidth';
 
@@ -51,6 +50,7 @@ export const RULE_NOTE = 'Under 12 h and recurring call-offs you decide. One-tim
 
 /** The stack of Flags the decisions leave, so a page or a test can find it. */
 export const DECISION_FLAGS = 'approvals-decision-flags';
+export { decisionFlag, goneWords };
 
 const ROWS_PER_PAGE = 8;
 
@@ -85,10 +85,9 @@ const OUTCOMES = {
 };
 
 /** What a decision's Flag calls it. */
-const DECISION_WORDS = { excused: 'Excused', unexcused: 'Unexcused', approved: 'Approved', declined: 'Declined' };
 
 /** Clear of the open Panel at the same end, as far as the page has room: the whole Flag stays on it. */
-const BESIDE_PANEL = 'min(var(--panel-width-default), calc(100% - var(--flag-width) - 2 * var(--popup-gap-screen)))';
+export const BESIDE_PANEL = 'min(var(--panel-width-default), calc(100% - var(--flag-width) - 2 * var(--popup-gap-screen)))';
 
 /** The table label each view gives its rows. */
 const TABLE_LABELS = {
@@ -103,17 +102,6 @@ const FOCUS_HOLD_MS = 50;
 
 /** How each request type reads in the Type filter. */
 const TYPE_LABELS = { 'one-time': 'One-time', weekly: 'Weekly' };
-
-const firstNameOf = (name) => name.split(' ')[0];
-
-/** A request's start as a Date, read from its `startsAt` in local time. */
-const startOf = (request) => new Date(request.startsAt);
-
-/** "2:10 PM", as the Flags write a session's time. */
-const timeOf = (request) => formatTime(startOf(request));
-
-/** "Fridays", the weekday a weekly change recurs on. */
-const weekdaysOf = (request) => `${startOf(request).toLocaleDateString('en-US', { weekday: 'long' })}s`;
 
 /**
  * How a request's session is staffed without this tutor, worked out from its `seats` and `filled`:
@@ -169,41 +157,6 @@ export const describeRequest = (request) => {
                 excused: `Excuses ${request.name}’s call-off\nKeeps the unexcused count at ${request.unexcused} this term`,
                 unexcused: `Marks ${request.name}’s call-off Unexcused\nMakes ${request.unexcused + 1} unexcused this term`,
             },
-    };
-};
-
-/** What making the fill-in lead does, for an agent to be refused with. */
-const makeLeadConfirm = (request) => `Makes ${request.fillIn} the lead\nMessages them on Slack`;
-
-/** What a decision's Flag says: who it is about, then what follows from it. */
-export const decisionFlag = (request, outcome, leadMade) => {
-    const first = firstNameOf(request.name);
-    const weeklySeat = `${request.schoolShort} ${weekdaysOf(request)}`;
-    const session = `${request.schoolShort} ${timeOf(request)}`;
-    const line = {
-        unexcused: `Makes ${request.unexcused + 1} this term.`,
-        approved: `${first} leaves ${weeklySeat} from ${request.startsFrom}.`,
-        declined: `${first} stays on ${weeklySeat}.`,
-    }[outcome];
-    // A Flag holds two lines, so who leads is all it says when that is in question. The Panel has the count.
-    const body = request.noLead ? (leadMade ? `${request.fillIn} leads ${session}.` : `${session} still needs a lead.`) : line;
-    return { title: `${DECISION_WORDS[outcome]} ${request.name}`, body };
-};
-
-/**
- * What to say when requests leave the queue from outside, before this
- * supervisor decides them. The queue can't tell which of the two happened, so
- * it names both.
- */
-export const goneWords = (requests) => {
-    const [first] = requests;
-    const isOne = requests.length === 1;
-    const what = first.type === 'weekly' ? 'weekly change' : 'call-off';
-    return {
-        header: `This ${what} no longer needs a decision`,
-        title: isOne ? `${first.name}’s ${what} no longer needs a decision` : `${requests.length} call-offs no longer need a decision`,
-        why: isOne ? 'Another supervisor decided it, or the tutor withdrew it.' : 'Another supervisor decided them, or the tutors withdrew them.',
-        result: isOne ? 'It stays as it is.' : 'They stay as they are.',
     };
 };
 
@@ -590,8 +543,6 @@ const ApprovalsTable = ({
     const [search, setSearch] = useState(defaultSearch);
     const [filters, setFilters] = useState(NO_FILTERS);
     const [sort, setSort] = useState({ key: 'session', order: 'ascending' });
-    const [decided, setDecided] = useState({});
-    const [leadsMade, setLeadsMade] = useState({});
     const [selectedId, setSelectedId] = useState(defaultSelectedId);
     const [selectedIds, setSelectedIds] = useState(defaultSelectedIds);
     // The call-offs the bulk Unexcused Modal asks about; null while it is closed.
@@ -607,6 +558,17 @@ const ApprovalsTable = ({
     const askedAtRef = useRef(0);
 
     const isQueue = view === 'to-decide';
+    const { decided, leadsMade, take, add, sendNow, makeLead, flags } = useCallOffDecisions({
+        callOffs,
+        onDecide,
+        onUndo,
+        onMakeLead,
+        onQueueChange,
+        isHeld: Boolean(confirming),
+        onPutBack: (request) => { if (isQueue) focusNext.current = () => decideButton(request.id); },
+        // eslint-disable-next-line no-use-before-define -- read when Try again is pressed, long after this render
+        onRetry: (request, outcome) => leaveQueue([request], outcome),
+    });
     const waiting = callOffs.filter((c) => !decided[c.id]);
     const inScope = waiting.filter((c) => scope === ALL || c.isMine);
     const isFiltered = isQueue && (filters.school !== ALL || filters.type !== ALL);
@@ -711,26 +673,6 @@ const ApprovalsTable = ({
     const coveredRef = useRef(covered);
     coveredRef.current = covered;
 
-    // Read and written between renders, so two changes in one go both count.
-    const decidedRef = useRef(decided);
-    const changeDecided = (change) => {
-        const next = { ...decidedRef.current };
-        change(next);
-        decidedRef.current = next;
-        setDecided(next);
-        onQueueChange?.(callOffs.filter((c) => !next[c.id]));
-    };
-
-    // The queue also changes from outside. What the page counts follows.
-    const callOffIds = callOffs.map((c) => c.id).join(' ');
-    const reportedIds = useRef(callOffIds);
-    useEffect(() => {
-        if (reportedIds.current === callOffIds) return;
-        reportedIds.current = callOffIds;
-        onQueueChange?.(callOffs.filter((c) => !decidedRef.current[c.id]));
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- only a request that came or went is news
-    }, [callOffIds]);
-
     /**
      * Takes requests out of the queue. With `advance`, the Panel moves on to the
      * request after the one decided; otherwise it closes and focus lands on the
@@ -738,16 +680,12 @@ const ApprovalsTable = ({
      * when none is left.
      */
     const leaveQueue = (requests, outcome, { advance = false } = {}) => {
-        requests.forEach((r) => {
-            if (failed.current.has(r.id)) pending.commit(failed.current.get(r.id));
-            failed.current.delete(r.id);
-        });
         const ids = new Set(requests.map((r) => r.id));
         const at = shown.findIndex((r) => ids.has(r.id));
         const rest = shown.filter((r) => !ids.has(r.id));
         // The request now in its place, else the one before it.
         const neighbor = rest[at] ?? rest[at - 1] ?? null;
-        changeDecided((next) => requests.forEach((r) => { next[r.id] = outcome; }));
+        take(requests, outcome);
         setSelectedIds((prev) => prev.filter((id) => !ids.has(id)));
         // A Panel saying its request is gone stays until it is closed, with its way back as it was.
         if (gone) return;
@@ -764,68 +702,9 @@ const ApprovalsTable = ({
         if (!selected || ids.has(selected.id)) setSelectedId(null);
     };
 
-    const putBack = ({ request }) => {
-        changeDecided((next) => { delete next[request.id]; });
-        if (isQueue) focusNext.current = () => decideButton(request.id);
-        onUndo?.(request);
-    };
-
-    // A send can fail long after this render, when the queue has moved on.
-    const latest = useRef({});
-    latest.current = { callOffs, onQueueChange };
-    // The Flag of each decision that did not save, by request id: deciding it again closes its Flag.
-    const failed = useRef(new Map());
-    const mounted = useRef(true);
-    useEffect(() => {
-        mounted.current = true;
-        return () => { mounted.current = false; };
-    }, []);
-
-    /** A decision that did not save was not made: its request goes back in the queue, and a Flag says so. */
-    const decisionFailed = (decision) => {
-        const { request } = decision;
-        if (!mounted.current || !latest.current.callOffs.some((c) => c.id === request.id)) return;
-        const next = { ...decidedRef.current };
-        delete next[request.id];
-        decidedRef.current = next;
-        setDecided(next);
-        latest.current.onQueueChange?.(latest.current.callOffs.filter((c) => !next[c.id]));
-        if (decision.flagId) pending.commit(decision.flagId);
-        failed.current.set(request.id, pending.note({ unsaved: decision }));
-    };
-
-    const pending = usePendingDecisions({
-        onCommit: (decision) => new Promise((resolve) => resolve(onDecide?.(decision.request, decision.outcome)))
-            .catch((error) => {
-                decisionFailed(decision);
-                throw error;
-            }),
-        onUndo: putBack,
-        isHeld: covered,
-    });
-
-    // A decision still waiting on its Flag never overrules someone who got there first: once its request
-    // has left `callOffs`, it is neither sent nor undone, and a Flag says why. A sent one is left as it is.
-    // Before paint, so no timer or way out of the page can send it first.
-    useLayoutEffect(() => {
-        const ids = new Set(callOffs.map((c) => c.id));
-        const dropped = pending.drop(({ request }) => !ids.has(request.id)).map(({ request }) => request);
-        if (dropped.length === 0) return;
-        const next = { ...decidedRef.current };
-        dropped.forEach((r) => { delete next[r.id]; });
-        decidedRef.current = next;
-        setDecided(next);
-        // Call-offs share one Flag. There are words for one weekly change at a time, so each has its own.
-        const callOffsGone = dropped.filter((r) => r.type !== 'weekly');
-        [callOffsGone, ...dropped.filter((r) => r.type === 'weekly').map((r) => [r])]
-            .filter((group) => group.length > 0)
-            .forEach((group) => pending.note(goneWords(group)));
-        // eslint-disable-next-line react-hooks/exhaustive-deps -- only a request that came or went is news
-    }, [callOffIds]);
-
     /** Decides requests with a Flag and Undo for each; `advance` as in `leaveQueue`. */
     const decide = (requests, outcome, options) => {
-        requests.forEach((request) => pending.add({ request, outcome }));
+        add(requests, outcome);
         leaveQueue(requests, outcome, options);
     };
 
@@ -862,21 +741,6 @@ const ApprovalsTable = ({
         requests.forEach((request) => sendNow({ request, outcome: 'unexcused' }));
     };
 
-    const sendNow = (decision) => {
-        const sent = { ...decision };
-        sent.flagId = pending.sendNow(sent);
-    };
-
-    const tryAgain = ({ request, outcome }) => {
-        leaveQueue([request], outcome);
-        sendNow({ request, outcome });
-    };
-
-    const makeLead = (request) => {
-        setLeadsMade((prev) => ({ ...prev, [request.id]: true }));
-        onMakeLead?.(request);
-    };
-
     const open = (request, from) => {
         triggerRef.current = from ?? decideButton(request.id);
         setSelectedId(request.id);
@@ -907,51 +771,6 @@ const ApprovalsTable = ({
         changeView('automated');
         onSeeAutomated?.();
     };
-
-    const flags = pending.waiting.map(({ id, isSent, decision, news }) => {
-        // Normal, not warning: a warning Flag folds its line away behind Expand, and the line is the news.
-        if (news?.unsaved) {
-            const { request, outcome } = news.unsaved;
-            return {
-                id,
-                appearance: 'error',
-                icon: <Icon name="triangle-exclamation" color="danger" />,
-                defaultExpanded: true,
-                sound: false,
-                autohide: false,
-                title: `${request.name}’s decision didn’t save`,
-                children: 'It is back in the queue.',
-                actions: [{ text: 'Try again', onClick: () => tryAgain(news.unsaved), 'data-agent-confirm': `Marks ${request.name}’s request ${DECISION_WORDS[outcome]}` }],
-                onDismiss: pending.commit,
-            };
-        }
-        if (news) return { id, icon: <Icon name="calendar-xmark" />, title: news.title, children: news.why, onDismiss: pending.commit };
-        const { request, outcome } = decision;
-        const leadMade = Boolean(leadsMade[request.id]);
-        const text = decisionFlag(request, outcome, leadMade);
-        const what = request.type === 'weekly' ? 'weekly change' : 'call-off';
-        return {
-            id,
-            icon: <Icon name="circle-check" color="success" />,
-            title: text.title,
-            children: text.body,
-            actions: [
-                ...(request.noLead && !leadMade
-                    ? [{ text: `Make ${firstNameOf(request.fillIn)} lead`, onClick: () => makeLead(request), 'data-agent-confirm': makeLeadConfirm(request) }]
-                    : []),
-                ...(isSent
-                    ? []
-                    : [{ text: 'Undo', onClick: () => pending.undo(id), 'data-agent-confirm': `Takes back the decision on ${request.name}’s ${what}\nReturns it to the queue` }]),
-            ],
-            onDismiss: pending.commit,
-            // Undo with a countdown: the decision is reported when it ends or the Flag is dismissed, and
-            // dismissing it early makes it final, so an agent is refused that too.
-            ...(!isSent && {
-                timer: true,
-                'data-agent-confirm': `Makes the decision on ${request.name}’s ${what} final\nYou can’t undo this`,
-            }),
-        };
-    });
 
     const queueHead = {
         cells: [

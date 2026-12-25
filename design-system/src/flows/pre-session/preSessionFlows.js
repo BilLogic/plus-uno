@@ -564,13 +564,13 @@ export const SETTLE_MY_TO_DO_LIST = {
         },
         {
             number: 3,
-            text: 'Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet. A double press on an action acts once.',
+            text: 'Each row is one line ending in a word. Decide opens the call-off Panel on Home, with the same Flag and Undo as in Sessions; Remind sends on Slack at once; Prep, See and Review lead to screens that are not built yet. A double press on a word acts once.',
             screen: 'Home/Overview',
             state: 'SupervisorFilter',
             parts: ['To do section (Supervisor)'],
         },
     ],
-    doneWhen: 'Done when each filtered row in To do section (Supervisor) is settled or opened via its trailing action.',
+    doneWhen: 'Done when each filtered row in To do section (Supervisor) is decided, sent or opened by its word.',
     walk: { screen: 'Home/Overview', state: 'SupervisorFilter' },
 };
 

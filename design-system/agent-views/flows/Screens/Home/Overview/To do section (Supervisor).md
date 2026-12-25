@@ -2,7 +2,7 @@
 
 # To do section (Supervisor)
 
-To do section (Supervisor): the supervisor's list of decisions and jobs, each row ending in the action that settles it. Kind filters the list and shows a count per kind in its menu.
+To do section (Supervisor): the supervisor's decisions and jobs, one line each. A call-off's word, Decide, opens the same Panel as in Sessions; Remind sends at once; any other row opens where its job is done. Kind filters the list and shows a count per kind in its menu.
 
 - **Screen:** Overview
 - **Story file:** `design-system/src/screens/home/home/ToDoSectionSupervisor.stories.jsx`
@@ -10,8 +10,8 @@ To do section (Supervisor): the supervisor's list of decisions and jobs, each ro
 
 ## Built from
 
-- **Containers:** `Section`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `SectionMessage`, `Skeleton`, `Tag`, `Tile`
+- **Containers:** `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelHeader`, `PanelOverlay`, `Section`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `FlagGroup`, `ListRow`, `RowAction`, `RowLink`, `SectionMessage`, `Skeleton`, `StatusTag`, `Tile`
 - **Patterns:** `Common actions`, `Filtering`
 
 ## Where used
