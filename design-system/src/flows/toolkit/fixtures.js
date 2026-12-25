@@ -278,8 +278,12 @@ const WESTVIEW_NOV_9 = {
     students: WESTVIEW_CLASS.students.map((student) => ({ ...student, attendance: null, engagement: null })),
 };
 
+/** The sample's today, Thu, Nov 19: the day a report sent now is dated. */
+export const REPORT_SENT_TODAY = 'Nov 19';
+
 /** The report sent for it, as the list holds it once every reflection is in. */
 export const SENT_REPORT = {
+    sentOn: 'Nov 10',
     reasons: ['Unforeseen circumstances'],
     whatHappened: 'The school closed early for weather, so no students joined.',
     anythingToAdd: '',

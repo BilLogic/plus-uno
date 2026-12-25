@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Button, Link, SectionMessage, Sidebar, useBlockedSubmit } from '@/components';
 
-import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import { REPORT_SENT_TODAY, REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit, { SavedStatus } from '../../shared/SaveAndExit.jsx';
@@ -93,7 +93,10 @@ export const ReportFlowBody = ({
             showFirstField();
             return;
         }
-        return send(sentAnswers(answers));
+        // Dated once: Save changes keeps the day the report was first sent.
+        const report = { ...sentAnswers(answers), sentOn: answers.sentOn ?? REPORT_SENT_TODAY };
+        setAnswers((now) => ({ ...now, sentOn: report.sentOn }));
+        return send(report);
     };
 
     const change = (next) => {
@@ -167,7 +170,9 @@ export const ReportFlowBody = ({
         >
             {!sent ? (
                 <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
-                    {viewing ? `Sent to ${toSupervisor}` : `This goes to ${toSupervisor}`}
+                    {viewing
+                        ? (answers.sentOn ? `Sent to ${supervisor} on ${answers.sentOn}` : `Sent to ${toSupervisor}`)
+                        : `This goes to ${toSupervisor}`}
                 </p>
             ) : null}
             {viewing ? <ReportFacts report={answers} /> : null}
