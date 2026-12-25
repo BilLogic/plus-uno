@@ -47,7 +47,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         const user = userEvent.setup();
         render(<composed.StudentsView />);
         await user.click(await screen.findByRole('button', { name: 'Edit reflection' }));
-        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next: Wrap-up' })));
+        await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Save changes' })));
         const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
         expect(iris.getByRole('radio', { name: 'Needs support' })).toBeChecked();
         expect(iris.getByRole('radio', { name: 'Gave up quickly' })).toBeChecked();
@@ -59,14 +59,15 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         expect(screen.queryByRole('button', { name: 'Edit reflection' })).toBeNull();
         expect(screen.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         expect(screen.queryByText(/· due /), 'still a submitted reflection: no due line').toBeNull();
-        await user.click(screen.getByRole('button', { name: 'Next: Wrap-up' }));
+        await user.click(within(screen.getByRole('navigation', { name: 'Reflection steps' })).getByRole('button', { name: /Wrap-up/ }));
         expect(await screen.findByRole('heading', { level: 1, name: 'Wrap-up' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Whole session/ })).toHaveAttribute('aria-expanded', 'true');
         expect(await screen.findByRole('radio', { name: 'Rate 2' }), 'Wrap-up holds its submitted answers').toBeChecked();
         expect(screen.getByRole('checkbox', { name: 'Tech friction' })).toBeChecked();
         expect(within(screen.getByRole('group', { name: /^Anything your supervisor should know about this session\?/ })).getByRole('checkbox', { name: 'No' })).toBeChecked();
-        await user.click(screen.getByRole('button', { name: 'Submit' }));
-        expect(await screen.findByRole('dialog', { name: 'Reflection submitted' }), 'Submit finds no gaps').toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Save changes' }));
+        expect(await screen.findByRole('button', { name: 'Edit reflection' }), 'Save changes finds no gaps and returns to the view').toBeInTheDocument();
+        expect(screen.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull();
     });
 
     it("follows a gap summary link to the student's section and its header", async () => {
