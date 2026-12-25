@@ -30,5 +30,5 @@ CallOffsToDecide, DecideInThePanel, NothingToDecide, RowsSelected, CountSeveralA
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Container:** `Frame`, `Modal`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`, `VisuallyHidden`
+- **Container:** `Frame`, `Modal`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Table`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`

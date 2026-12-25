@@ -113,9 +113,9 @@ describe('Flows › Admin › Coaching', () => {
         trigger.focus();
         fireEvent.click(trigger);
         const panel = await screen.findByRole('complementary', { name: 'Lucas Ferreira' });
-        expect(panel).toHaveTextContent('Session Nov 18 · flagged Nov 19 · 3 flags');
+        expect(panel).toHaveTextContent('SessionNov 18, flagged Nov 19');
         expect(panel).toHaveTextContent('14:20');
-        expect(panel).toHaveTextContent('2 more flags in this recording. You decide them in order in the full review.');
+        expect(panel).toHaveTextContent('In this recording3 flags, decided in order');
         fireEvent.click(within(panel).getByRole('button', { name: 'Review recording' }));
         expect(onReviewRecording).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
         fireEvent.click(within(panel).getByRole('button', { name: 'Next' }));

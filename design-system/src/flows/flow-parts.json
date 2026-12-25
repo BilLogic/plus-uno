@@ -22,11 +22,11 @@
           "Illustration",
           "LinkButton",
           "PopupSelect",
+          "RadioGroup",
           "SearchField",
           "SectionMessage",
           "StatusTag",
-          "Tooltip",
-          "VisuallyHidden"
+          "Tooltip"
         ],
         "containers": [
           "Modal",
@@ -38,7 +38,6 @@
           "PanelFooter",
           "PanelHeader",
           "PanelOverlay",
-          "PanelSubheader",
           "PanelUpAction",
           "Table"
         ],

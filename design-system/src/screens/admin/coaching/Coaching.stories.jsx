@@ -135,7 +135,7 @@ export const Mine = {
 /**
  * Board 1.1, Flags: recording detail Panel. Lucas Ferreira's recording floats
  * over the right edge of the list: the session, the first flagged moment with
- * its severity, area and time, and the two flags after it.
+ * its severity, area and time, and how many flags it holds.
  */
 export const RecordingOpen = {
     name: 'Flags: recording detail Panel',
@@ -143,10 +143,10 @@ export const RecordingOpen = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const panel = await body(canvasElement).findByRole('complementary', { name: 'Lucas Ferreira' });
-        await expect(panel).toHaveTextContent('Session Nov 18 · flagged Nov 19 · 3 flags');
-        await expect(panel).toHaveTextContent('HighCommunication & conduct14:20');
+        await expect(panel).toHaveTextContent('SessionNov 18, flagged Nov 19');
+        await expect(panel).toHaveTextContent('HighCommunication & conduct, at 14:20');
         await expect(panel).toHaveTextContent('“Come on, this is easy stuff” after a wrong answer.');
-        await expect(panel).toHaveTextContent('2 more flags in this recording. You decide them in order in the full review.');
+        await expect(panel).toHaveTextContent('In this recording3 flags, decided in order');
         await expect(within(panel).getByRole('button', { name: 'Review recording' })).toBeInTheDocument();
         await expect(within(panel).getByRole('button', { name: 'Previous' })).toBeDisabled();
         await expect(table(canvas)).toBeInTheDocument();
@@ -162,7 +162,7 @@ export const OpenAndStep = {
         await userEvent.click(await canvas.findByRole('button', { name: 'Lena Fischer' }));
         let panel = await body(canvasElement).findByRole('complementary', { name: 'Lena Fischer' });
         await expect(args.onOpenRecording).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'm4' }));
-        await expect(panel).toHaveTextContent('The only flag in this recording.');
+        await expect(panel).toHaveTextContent('In this recording1 flag');
         await userEvent.click(within(panel).getByRole('button', { name: 'Next' }));
         panel = await body(canvasElement).findByRole('complementary', { name: 'Ada Ibrahim' });
         await userEvent.click(within(panel).getByRole('button', { name: 'Previous' }));

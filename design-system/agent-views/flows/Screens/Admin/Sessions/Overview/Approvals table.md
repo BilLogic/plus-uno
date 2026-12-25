@@ -10,8 +10,8 @@ Approvals: the queue of call-offs and weekly changes a supervisor decides. A fil
 
 ## Built from
 
-- **Containers:** `Modal`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`
-- **Components:** `Avatar`, `Button`, `DateTag`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PopupSelect`, `SearchField`, `SectionMessage`, `StatusTag`, `Tooltip`, `VisuallyHidden`
+- **Containers:** `Modal`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Table`
+- **Components:** `Avatar`, `Button`, `DateTag`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `StatusTag`, `Tooltip`
 - **Patterns:** `Common actions`, `Empty`, `Filtering`, `Notifications`, `Search`
 
 ## Where used

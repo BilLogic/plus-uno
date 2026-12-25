@@ -30,13 +30,20 @@ const FIVE_IDS = FIVE_CALL_OFFS.filter((c) => c.type === 'one-time').map((c) => 
 const TEN_CALL_OFFS = [...CALL_OFFS, ...EXTRA_NAMES.map(copyOfNina)];
 
 const queueTable = () => screen.getByRole('table', { name: 'Call-offs to decide' });
-const tutorNames = () => within(queueTable()).getAllByRole('button', { name: /^Decide / })
-    .map((button) => button.textContent.replace(/^Decide\s*/, '').trim());
+const rowLink = (name) => screen.getByRole('link', { name: `${name}, decide` });
+const tutorNames = () => within(queueTable()).getAllByRole('link', { name: /, decide$/ })
+    .map((link) => link.getAttribute('aria-label').replace(/, decide$/, ''));
 const panel = () => screen.getByRole('complementary', { name: 'Decide a call-off' });
 const flags = () => screen.getByTestId(DECISION_FLAGS);
+const saveButton = (within_) => within_.getByRole('button', { name: /^Save( and next)?$/ });
+/** Picks an answer in the Panel and saves it. */
+const answer = async (user, within_, label) => {
+    await user.click(within_.getByRole('radio', { name: label }));
+    await user.click(saveButton(within_));
+};
 
 const openRequest = async (user, name) => {
-    await user.click(screen.getByRole('button', { name: `Decide ${name}` }));
+    await user.click(rowLink(name));
     return within(await screen.findByRole('complementary', { name: 'Decide a call-off' }));
 };
 
@@ -169,7 +176,7 @@ describe('Flows › Admin › Sessions page', () => {
         render(<SessionsPage defaultScope="all" />);
         const table = within(queueTable());
         const coverageOfRow = (name) => {
-            const row = screen.getByRole('button', { name: `Decide ${name}` }).closest('tr');
+            const row = rowLink(name).closest('tr');
             return within(row).getByText(/^(No lead|\d+ short|Covered)$/);
         };
         expect(coverageOfRow('Amelia Blue')).toHaveTextContent('No lead');
@@ -203,10 +210,10 @@ describe('Flows › Admin › Sessions page', () => {
     it('shows a weekly tutor’s real unexcused count in the Panel and the row', async () => {
         const user = userEvent.setup();
         render(<SessionsPage callOffs={CALL_OFFS.map((c) => (c.id === 'diego-alvarez' ? { ...c, unexcused: 2 } : c))} />);
-        const row = screen.getByRole('button', { name: 'Decide Diego Alvarez' }).closest('tr');
+        const row = rowLink('Diego Alvarez').closest('tr');
         expect(within(row).getByText('2')).toBeInTheDocument();
         const p = await openRequest(user, 'Diego Alvarez');
-        expect(p.getByText('2 unexcused this term')).toBeInTheDocument();
+        expect(p.getByText('2 unexcused')).toBeInTheDocument();
     });
 
     it('opens a call-off in the Panel with its staffing, reason and this term', async () => {
@@ -214,21 +221,20 @@ describe('Flows › Admin › Sessions page', () => {
         render(<SessionsPage />);
         const p = await openRequest(user, 'Amelia Blue');
         expect(p.getByRole('heading', { name: 'Amelia Blue · call-off' })).toBeInTheDocument();
-        expect(p.getByText('One-time · asked 7:40 AM, 6 hours before')).toBeInTheDocument();
-        expect(p.getByText('Thu 2:10 PM · Garfield Middle')).toBeInTheDocument();
-        expect(p.getByText('5 of 5 without her')).toBeInTheDocument();
-        expect(p.getByText('Stays open, with reminders')).toBeInTheDocument();
-        expect(p.getByRole('heading', { level: 3, name: 'Starts in 18 minutes with no lead.' })).toBeInTheDocument();
-        expect(p.getByText('Kofi Mensah is signed up and has led before.')).toBeInTheDocument();
+        expect(p.getByRole('heading', { level: 3, name: 'Thu 2:10 PM, Garfield Middle' })).toBeInTheDocument();
+        expect(p.getByText('Called off at 7:40 AM, 6 hours before')).toBeInTheDocument();
+        expect(p.getByText('5 of 5 tutors without her')).toBeInTheDocument();
+        expect(p.getByRole('heading', { level: 3, name: 'Starts in 18 minutes' })).toBeInTheDocument();
+        expect(p.getByText('No lead')).toBeInTheDocument();
+        expect(p.getByText('Kofi Mensah is signed up and has led before')).toBeInTheDocument();
         expect(p.getByText('“Exam moved to this afternoon.”')).toBeInTheDocument();
-        expect(p.getByText('0 unexcused this term')).toBeInTheDocument();
-        expect(p.getByText('Lead at Garfield Thursdays · no late call-offs this term')).toBeInTheDocument();
+        expect(p.getByText('0 unexcused')).toBeInTheDocument();
+        expect(p.getByText('Sep 14 · Lead at Garfield Thursdays · no late call-offs this term')).toBeInTheDocument();
         expect(p.getByRole('link', { name: "Open Amelia's page" })).toBeInTheDocument();
-        // What each decision does is written beside the buttons, and read with them.
-        expect(p.getByText('Marked unexcused. Adds 1 this term.')).toBeInTheDocument();
-        expect(p.getByText('Excused. Does not count this term.')).toBeInTheDocument();
-        expect(p.getByRole('button', { name: 'Unexcused' })).toHaveAccessibleDescription('Marked unexcused. Adds 1 this term.');
-        expect(p.getByRole('button', { name: 'Excuse, next' })).toHaveAccessibleDescription('Excused. Does not count this term.');
+        // Each answer says what it does to the count, and nothing is picked yet.
+        expect(p.getByRole('radio', { name: 'Excused' })).toHaveAccessibleDescription('Count stays at 0');
+        expect(p.getByRole('radio', { name: 'Unexcused' })).toHaveAccessibleDescription('Count goes to 1');
+        expect(p.queryByRole('radio', { checked: true })).toBeNull();
     });
 
     it('makes the fill-in lead from the Panel', async () => {
@@ -238,14 +244,14 @@ describe('Flows › Admin › Sessions page', () => {
         const p = await openRequest(user, 'Amelia Blue');
         await user.click(p.getByRole('button', { name: 'Make Kofi lead' }));
         expect(onMakeLead).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
-        expect(p.getByText('Kofi Mensah leads this session. Now decide the call-off.')).toBeInTheDocument();
+        expect(p.getByText('Kofi Mensah leads this session.')).toBeInTheDocument();
         expect(p.queryByRole('button', { name: 'Make Kofi lead' })).toBeNull();
     });
 
     it('updates the row’s Coverage and the Panel’s Staffing once the fill-in leads, and keeps both after Undo', async () => {
         const user = userEvent.setup();
         render(<SessionsPage />);
-        const row = () => within(screen.getByRole('button', { name: 'Decide Amelia Blue' }).closest('tr'));
+        const row = () => within(rowLink('Amelia Blue').closest('tr'));
         const p = await openRequest(user, 'Amelia Blue');
         expect(row().getByText('No lead')).toBeInTheDocument();
         await user.click(p.getByRole('button', { name: 'Make Kofi lead' }));
@@ -253,11 +259,11 @@ describe('Flows › Admin › Sessions page', () => {
         expect(row().queryByText('No lead')).toBeNull();
         // Said once, by the line that takes the warning's place.
         expect(p.getAllByText(/Kofi Mensah/)).toHaveLength(1);
-        expect(p.getByText('Kofi Mensah leads this session. Now decide the call-off.')).toBeInTheDocument();
+        expect(p.getByText('Kofi Mensah leads this session.')).toBeInTheDocument();
         expect(p.queryByText(/still needs a lead/)).toBeNull();
 
         // Undo takes back the excuse, not the new lead: the row comes back covered.
-        await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+        await answer(user, p, 'Excused');
         await user.click(within(flags()).getByRole('button', { name: 'Undo' }));
         await waitFor(() => expect(row().getByText('Covered')).toBeInTheDocument());
     });
@@ -269,9 +275,9 @@ describe('Flows › Admin › Sessions page', () => {
         expect(tutorNames()[0]).toBe('Amelia Blue');
         const p = await openRequest(user, 'Amelia Blue');
         await user.click(p.getByRole('button', { name: 'Make Kofi lead' }));
-        const row = within(screen.getByRole('button', { name: 'Decide Amelia Blue' }).closest('tr'));
+        const row = within(rowLink('Amelia Blue').closest('tr'));
         expect(row.getByText('1 short').closest('.plus-status')).toHaveClass('plus-status--warning');
-        expect(p.getByText('4 of 5 without her')).toBeInTheDocument();
+        expect(p.getByText('4 of 5 tutors without her')).toBeInTheDocument();
     });
 
     it('sorts a session with a new lead among the covered ones', async () => {
@@ -288,11 +294,11 @@ describe('Flows › Admin › Sessions page', () => {
         render(<SessionsPage />);
         const p = await openRequest(user, 'Nina Becker');
         expect(p.getAllByText(/Leah Park/)).toHaveLength(1);
-        expect(p.getByText('4 of 4 · Leah Park fills in')).toBeInTheDocument();
+        expect(p.getByText('4 of 4 tutors. Leah Park fills in')).toBeInTheDocument();
         expect(p.queryByText('Staffing is the same either way')).toBeNull();
-        expect(p.getByRole('button', { name: 'Unexcused' })).toBeInTheDocument();
-        expect(p.getByRole('button', { name: 'Excuse, next' })).toBeInTheDocument();
-        expect(p.getByText('1 unexcused this term')).toBeInTheDocument();
+        expect(p.getByRole('radio', { name: 'Unexcused' })).toBeInTheDocument();
+        expect(p.getByRole('radio', { name: 'Excused' })).toBeInTheDocument();
+        expect(p.getByText('1 unexcused')).toBeInTheDocument();
     });
 
     it('excuses a call-off, moves to the next one and flags it with Undo', async () => {
@@ -304,7 +310,7 @@ describe('Flows › Admin › Sessions page', () => {
         expect(within(sidebar).getByRole('button', { name: /^Sessions,4 sessions$/ })).toBeInTheDocument();
 
         const p = await openRequest(user, 'Amelia Blue');
-        await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+        await answer(user, p, 'Excused');
 
         await waitFor(() => expect(within(panel()).getByRole('heading', { name: 'Nina Becker · call-off' })).toBeInTheDocument());
         expect(tutorNames()).toEqual(['Nina Becker', 'Diego Alvarez']);
@@ -322,7 +328,7 @@ describe('Flows › Admin › Sessions page', () => {
         expect(onUndo).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
         expect(onDecide).not.toHaveBeenCalled();
         expect(within(sidebar).getByRole('button', { name: /^Sessions,4 sessions$/ })).toBeInTheDocument();
-        await waitFor(() => expect(screen.getByRole('button', { name: 'Decide Amelia Blue' })).toHaveFocus());
+        await waitFor(() => expect(rowLink('Amelia Blue')).toHaveFocus());
     });
 
     it('reports an excuse once, when its Flag is dismissed', async () => {
@@ -330,7 +336,7 @@ describe('Flows › Admin › Sessions page', () => {
         const onDecide = vi.fn();
         render(<SessionsPage onDecide={onDecide} />);
         const p = await openRequest(user, 'Amelia Blue');
-        await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+        await answer(user, p, 'Excused');
         expect(onDecide).not.toHaveBeenCalled();
         await user.click(within(flags()).getByRole('button', { name: /dismiss|close/i }));
         expect(onDecide).toHaveBeenCalledTimes(1);
@@ -343,9 +349,9 @@ describe('Flows › Admin › Sessions page', () => {
         const onUndo = vi.fn();
         render(<SessionsPage onUndo={onUndo} />);
         const p = await openRequest(user, 'Amelia Blue');
-        await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+        await answer(user, p, 'Excused');
         await waitFor(() => expect(within(panel()).getByRole('heading', { name: 'Nina Becker · call-off' })).toBeInTheDocument());
-        await user.click(within(panel()).getByRole('button', { name: 'Excuse, next' }));
+        await answer(user, within(panel()), 'Excused');
 
         await waitFor(() => expect(within(flags()).getAllByRole('listitem')).toHaveLength(2));
         const [newest, oldest] = within(flags()).getAllByRole('listitem');
@@ -365,24 +371,22 @@ describe('Flows › Admin › Sessions page', () => {
         const onMakeLead = vi.fn();
         render(<SessionsPage onMakeLead={onMakeLead} />);
         const p = await openRequest(user, 'Amelia Blue');
-        await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+        await answer(user, p, 'Excused');
         await user.click(within(flags()).getByRole('button', { name: 'Make Kofi lead' }));
         expect(onMakeLead).toHaveBeenCalledWith(expect.objectContaining({ id: 'amelia-blue' }));
         expect(within(flags()).getByText('Kofi Mensah leads Garfield 2:10 PM.')).toBeInTheDocument();
         expect(within(flags()).queryByRole('button', { name: 'Make Kofi lead' })).toBeNull();
     });
 
-    it('marks a call-off Unexcused, closes the Panel and flags it with Undo', async () => {
+    it('marks a call-off Unexcused, moves on and flags it with Undo', async () => {
         const user = userEvent.setup();
         const onDecide = vi.fn();
         render(<SessionsPage onDecide={onDecide} />);
         const p = await openRequest(user, 'Nina Becker');
-        await user.click(p.getByRole('button', { name: 'Unexcused' }));
-        await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull());
+        await answer(user, p, 'Unexcused');
+        await waitFor(() => expect(within(panel()).getByRole('heading', { name: 'Diego Alvarez · weekly change' })).toBeInTheDocument());
         expect(tutorNames()).toEqual(['Amelia Blue', 'Diego Alvarez']);
         expect(within(flags()).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
-        // Focus lands on the next request's Decide button.
-        await waitFor(() => expect(screen.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
         // Nothing is reported while Undo is still offered.
         expect(onDecide).not.toHaveBeenCalled();
         await user.click(within(flags()).getByRole('button', { name: 'Dismiss flag' }));
@@ -394,15 +398,15 @@ describe('Flows › Admin › Sessions page', () => {
         const user = userEvent.setup();
         render(<SessionsPage callOffs={CALL_OFFS.filter((c) => c.id === 'nina-becker')} />);
         const p = await openRequest(user, 'Nina Becker');
-        await user.click(p.getByRole('button', { name: 'Unexcused' }));
+        await answer(user, p, 'Unexcused');
         expect(await screen.findByRole('heading', { name: 'Nothing to decide' })).toBeInTheDocument();
         await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'Approvals' })).toHaveFocus());
     });
 
-    it('moves focus into the Panel on open and back to the row’s Decide button on close', async () => {
+    it('moves focus into the Panel on open and back to the row’s link on close', async () => {
         const user = userEvent.setup();
         render(<SessionsPage />);
-        const decide = screen.getByRole('button', { name: 'Decide Nina Becker' });
+        const decide = rowLink('Nina Becker');
         await openRequest(user, 'Nina Becker');
         await waitFor(() => expect(panel()).toContainElement(document.activeElement));
         await user.click(within(panel()).getByRole('button', { name: 'Close' }));
@@ -410,10 +414,10 @@ describe('Flows › Admin › Sessions page', () => {
         await waitFor(() => expect(decide).toHaveFocus());
     });
 
-    it('closes the Panel on Escape and returns focus to the Decide button', async () => {
+    it('closes the Panel on Escape and returns focus to the row’s link', async () => {
         const user = userEvent.setup();
         render(<SessionsPage />);
-        const decide = screen.getByRole('button', { name: 'Decide Amelia Blue' });
+        const decide = rowLink('Amelia Blue');
         await openRequest(user, 'Amelia Blue');
         await waitFor(() => expect(panel()).toContainElement(document.activeElement));
         await user.keyboard('{Escape}');
@@ -425,7 +429,7 @@ describe('Flows › Admin › Sessions page', () => {
         const user = userEvent.setup();
         render(<SessionsPage />);
         const p = await openRequest(user, 'Amelia Blue');
-        await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+        await answer(user, p, 'Excused');
         expect(flags().style.insetInlineEnd).toContain('var(--panel-width-default)');
         await user.click(within(panel()).getByRole('button', { name: 'Close' }));
         await waitFor(() => expect(screen.queryByRole('complementary', { name: 'Decide a call-off' })).toBeNull());
@@ -433,10 +437,10 @@ describe('Flows › Admin › Sessions page', () => {
     });
 
     it.each([
-        ['Amelia Blue', 'Excuse, next', 'excused', 'Excused Amelia Blue', 'Garfield 2:10 PM still needs a lead.'],
+        ['Amelia Blue', 'Excused', 'excused', 'Excused Amelia Blue', 'Garfield 2:10 PM still needs a lead.'],
         ['Amelia Blue', 'Unexcused', 'unexcused', 'Unexcused Amelia Blue', 'Garfield 2:10 PM still needs a lead.'],
         ['Nina Becker', 'Unexcused', 'unexcused', 'Unexcused Nina Becker', 'Makes 2 this term.'],
-        ['Diego Alvarez', 'Approve and next', 'approved', 'Approved Diego Alvarez', 'Diego leaves Carver Fridays from Nov 27.'],
+        ['Diego Alvarez', 'Approve', 'approved', 'Approved Diego Alvarez', 'Diego leaves Carver Fridays from Nov 27.'],
         ['Diego Alvarez', 'Decline', 'declined', 'Declined Diego Alvarez', 'Diego stays on Carver Fridays.'],
     ])('%s, %s: says so with Undo, and reports %s once', async (name, press, outcome, title, body) => {
         const user = userEvent.setup();
@@ -445,7 +449,7 @@ describe('Flows › Admin › Sessions page', () => {
         render(<SessionsPage onDecide={onDecide} onUndo={onUndo} />);
         const decide = async () => {
             const p = await openRequest(user, name);
-            await user.click(p.getByRole('button', { name: press }));
+            await answer(user, p, press);
             return within((await screen.findByText(title)).closest('.plus-flag'));
         };
         const first = await decide();
@@ -466,12 +470,12 @@ describe('Flows › Admin › Sessions page', () => {
         const reported = (onDecide) => onDecide.mock.calls.map(([request, outcome]) => `${request.id} ${outcome}`);
         const press = async (user, name, action) => {
             const p = await openRequest(user, name);
-            await user.click(p.getByRole('button', { name: action }));
+            await answer(user, p, action);
         };
         /** Excuses Amelia, marks Nina Unexcused and declines Diego, all inside one Flag's time. */
         const decideThree = async (user) => {
-            await press(user, 'Amelia Blue', 'Excuse, next');
-            await user.click(within(panel()).getByRole('button', { name: 'Unexcused' }));
+            await press(user, 'Amelia Blue', 'Excused');
+            await answer(user, within(panel()), 'Unexcused');
             await press(user, 'Diego Alvarez', 'Decline');
         };
         const ALL_THREE = ['amelia-blue excused', 'nina-becker unexcused', 'diego-alvarez declined'];
@@ -539,7 +543,7 @@ describe('Flows › Admin › Sessions page', () => {
         const news = () => within(flags()).queryAllByText(NEWS).map((title) => title.textContent);
         const excuseNina = async (user) => {
             const p = await openRequest(user, 'Nina Becker');
-            await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+            await answer(user, p, 'Excused');
         };
 
         it('is not sent when its Flag’s time ends: the Flag and its actions go, and one Flag says why', async () => {
@@ -551,7 +555,7 @@ describe('Flows › Admin › Sessions page', () => {
                 const page = (callOffs) => <SessionsPage callOffs={callOffs} onDecide={onDecide} onUndo={onUndo} />;
                 const { rerender } = render(page(CALL_OFFS));
                 const p = await openRequest(user, 'Amelia Blue');
-                await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+                await answer(user, p, 'Excused');
                 await user.unhover(flags());
                 screen.getByRole('heading', { level: 1 }).focus();
                 rerender(page(without(CALL_OFFS, 'amelia-blue')));
@@ -578,7 +582,7 @@ describe('Flows › Admin › Sessions page', () => {
             const { rerender, unmount } = render(<SessionsPage onDecide={onDecide} />);
             await excuseNina(user);
             const p = await openRequest(user, 'Diego Alvarez');
-            await user.click(p.getByRole('button', { name: 'Approve and next' }));
+            await answer(user, p, 'Approve');
             rerender(<SessionsPage onDecide={onDecide} callOffs={without(CALL_OFFS, 'nina-becker', 'diego-alvarez')} />);
             await waitFor(() => expect(news().sort()).toEqual([
                 'Diego Alvarez’s weekly change no longer needs a decision',
@@ -636,17 +640,47 @@ describe('Flows › Admin › Sessions page', () => {
         for (const [name, asked, listed] of shared) expect(asked, name).toBe(listed);
     });
 
-    it('decides a weekly change with Decline or Approve and next', async () => {
+    it('asks to approve a weekly change the same way', async () => {
         const user = userEvent.setup();
         render(<SessionsPage />);
         const p = await openRequest(user, 'Diego Alvarez');
         expect(p.getByRole('heading', { name: 'Diego Alvarez · weekly change' })).toBeInTheDocument();
-        expect(p.getByText('Asked Nov 17 · from Nov 27')).toBeInTheDocument();
-        expect(p.getByText('6 of 6 now · 5 of 6 from Nov 27')).toBeInTheDocument();
-        expect(p.getByText('0 unexcused this term')).toBeInTheDocument();
-        expect(p.getByText('Diego stays on Carver Fridays.')).toBeInTheDocument();
-        expect(p.getByRole('button', { name: 'Decline' })).toBeInTheDocument();
-        expect(p.getByRole('button', { name: 'Approve and next' })).toBeInTheDocument();
+        expect(p.getByText('Asked Nov 17 · leaves from Nov 27')).toBeInTheDocument();
+        expect(p.getByText('6 of 6 tutors now · 5 of 6 from Nov 27')).toBeInTheDocument();
+        expect(p.getByText('0 unexcused')).toBeInTheDocument();
+        expect(p.getByRole('radio', { name: 'Decline' })).toHaveAccessibleDescription('Diego stays on Carver Fridays');
+        expect(p.getByRole('radio', { name: 'Approve' })).toHaveAccessibleDescription('Diego leaves Carver Fridays from Nov 27');
+    });
+
+    it('records nothing until an answer is picked and saved', async () => {
+        const user = userEvent.setup();
+        const onDecide = vi.fn();
+        render(<SessionsPage onDecide={onDecide} />);
+        const p = await openRequest(user, 'Amelia Blue');
+        // Quiet while the session has no lead, so Make Kofi lead is the main button.
+        expect(saveButton(p)).toHaveClass('plus-btn--default');
+        await user.click(saveButton(p));
+        expect(p.getByText('Choose Excused or Unexcused.')).toBeInTheDocument();
+        expect(tutorNames()).toContain('Amelia Blue');
+        expect(screen.queryByTestId(DECISION_FLAGS)).toBeNull();
+
+        await user.click(p.getByRole('radio', { name: 'Unexcused' }));
+        expect(p.queryByText('Choose Excused or Unexcused.')).toBeNull();
+        expect(saveButton(p)).toHaveClass('plus-btn--primary');
+        // Another request starts with no answer.
+        await user.click(p.getByRole('button', { name: 'Next request' }));
+        expect(within(panel()).queryByRole('radio', { checked: true })).toBeNull();
+        expect(onDecide).not.toHaveBeenCalled();
+    });
+
+    it('keeps what does not change the answer under More details', async () => {
+        const user = userEvent.setup();
+        render(<SessionsPage />);
+        const p = await openRequest(user, 'Amelia Blue');
+        expect(p.queryByText('One-time call-off')).toBeNull();
+        await user.click(p.getByRole('button', { name: 'More details' }));
+        expect(p.getByText('One-time call-off')).toBeInTheDocument();
+        expect(p.getByText('If undecided, it stays open, with reminders')).toBeInTheDocument();
     });
 
     it('steps through the requests with Previous and Next', async () => {
@@ -673,7 +707,7 @@ describe('Flows › Admin › Sessions page', () => {
         expect(within(header).queryByRole('button', { name: 'Next request' })).toBeNull();
 
         const buttons = within(footer).getAllByRole('button');
-        expect(buttons.map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual(['Previous request', 'Next request', 'Unexcused', 'Excuse, next']);
+        expect(buttons.map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual(['Previous request', 'Next request', 'Save and next']);
         expect(buttons[0]).toHaveClass('plus-btn--subtle');
         expect(buttons[1]).toHaveClass('plus-btn--subtle');
     });
@@ -704,7 +738,7 @@ describe('Flows › Admin › Sessions page', () => {
 
     describe('selecting several requests', () => {
         const selectRow = (user, name) => user.click(within(rowOf(name)).getByRole('checkbox'));
-        const rowOf = (name) => screen.getByRole('button', { name: `Decide ${name}` }).closest('tr');
+        const rowOf = (name) => rowLink(name).closest('tr');
         const confirmModal = () => screen.getByRole('alertdialog', { name: /^Mark \d call-offs? Unexcused\?$/ });
 
         it('swaps the head row for the bulk bar with the count and both decisions', async () => {
@@ -735,7 +769,7 @@ describe('Flows › Admin › Sessions page', () => {
             expect(within(flags()).getByText('Excused Amelia Blue')).toBeInTheDocument();
             expect(within(flags()).getByText('Excused Nina Becker')).toBeInTheDocument();
             expect(onDecide).not.toHaveBeenCalled();
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
+            await waitFor(() => expect(rowLink('Diego Alvarez')).toHaveFocus());
 
             const amelia = statuses.find((s) => s.textContent.includes('Excused Amelia Blue'));
             await user.click(within(amelia).getByRole('button', { name: 'Undo' }));
@@ -780,7 +814,7 @@ describe('Flows › Admin › Sessions page', () => {
             expect(told[1].getByRole('button', { name: 'Make Kofi lead' })).toBeInTheDocument();
             expect(within(flags()).queryByRole('button', { name: 'Undo' })).toBeNull();
             expect(flags().querySelector('.plus-flag-timer')).toBeNull();
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Decide Diego Alvarez' })).toHaveFocus());
+            await waitFor(() => expect(rowLink('Diego Alvarez')).toHaveFocus());
         });
 
         it('sends each Unexcused once: closing its Flag or leaving sends nothing more', async () => {
@@ -861,7 +895,8 @@ describe('Flows › Admin › Sessions page', () => {
             const user = userEvent.setup();
             render(<SessionsPage defaultSelectedIds={['nina-becker']} />);
             const p = await openRequest(user, 'Amelia Blue');
-            p.getByRole('button', { name: 'Excuse, next' }).focus();
+            await user.click(p.getByRole('radio', { name: 'Excused' }));
+            saveButton(p).focus();
             await user.keyboard('{Enter}');
             await waitFor(() => expect(within(panel()).getByRole('heading', { name: 'Nina Becker · call-off' })).toBeInTheDocument());
             // A press on a bulk button closes the Panel as an outside press. One it does not hear as outside
@@ -1103,7 +1138,7 @@ describe('Flows › Admin › Sessions page', () => {
             const user = userEvent.setup();
             render(<SessionsPage />);
             const p = await openRequest(user, 'Nina Becker');
-            await user.click(p.getByRole('button', { name: 'Unexcused' }));
+            await answer(user, p, 'Unexcused');
             await waitFor(() => expect(tutorNames()).toEqual(['Amelia Blue', 'Diego Alvarez']));
             await pickView(user, 'To decide', 'Automated');
             await pickView(user, 'Automated', 'To decide');
@@ -1127,7 +1162,7 @@ describe('Flows › Admin › Sessions page', () => {
             const onDecide = vi.fn();
             render(<SessionsPage onDecide={onDecide} />);
             const p = await openRequest(user, 'Nina Becker');
-            await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+            await answer(user, p, 'Excused');
             // Hovering or focusing a Flag pauses its countdown: leave it alone.
             await user.unhover(flags());
             screen.getByRole('heading', { level: 1 }).focus();
@@ -1147,7 +1182,7 @@ describe('Flows › Admin › Sessions page', () => {
             const onDecide = vi.fn();
             const { unmount } = render(<SessionsPage onDecide={onDecide} defaultSelectedIds={['nina-becker']} />);
             const p = await openRequest(user, 'Amelia Blue');
-            await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+            await answer(user, p, 'Excused');
             await user.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' }));
             await screen.findByRole('alertdialog', { name: 'Mark 1 call-off Unexcused?' });
             await user.unhover(flags());
@@ -1167,7 +1202,7 @@ describe('Flows › Admin › Sessions page', () => {
             const onDecide = vi.fn();
             render(<SessionsPage onDecide={onDecide} defaultSelectedIds={['nina-becker']} />);
             const p = await openRequest(user, 'Amelia Blue');
-            await user.click(p.getByRole('button', { name: 'Excuse, next' }));
+            await answer(user, p, 'Excused');
             await user.click(within(queueTable()).getByRole('button', { name: 'Unexcused, 1' }));
             await screen.findByRole('alertdialog', { name: 'Mark 1 call-off Unexcused?' });
             await user.unhover(flags());

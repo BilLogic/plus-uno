@@ -23,16 +23,17 @@ export const ANATOMY = [
     { label: 'Row', selector: FIRST_ROW, component: 'DynamicTable, Checkbox, Avatar', description: 'One request: select box, tutor, session, notice, unexcused this term, coverage, reason', side: 'start', at: 'middle' },
     { label: 'Notice', selector: `${ROWS} .plus-date-tag`, component: 'DateTag', description: 'How long before the session the tutor asked, or the date a weekly change starts', side: 'top', at: 'middle' },
     { label: 'Coverage', selector: `${ROWS} .plus-status`, component: 'StatusTag or Page-specific', description: '"No lead" or "1 short" in a tag, or a quiet "Covered"', side: 'end', at: 'middle' },
-    { label: 'Decide', selector: `${ROWS} td:last-child button`, component: 'Button, default, compact', description: 'Opens the decision Panel for that row', side: 'end', at: 'middle' },
+    { label: 'Tutor link', selector: `${ROWS} a`, component: 'DynamicTable row link', description: 'The row opens: a press on it or on the name opens the decision Panel', side: 'end', at: 'middle' },
     { label: 'Footer pager', selector: `${Q} .plus-table-footer`, component: 'DynamicTable, Pagination', description: 'Row range under the table, with page controls once the queue runs past one page', side: 'end', at: 'end' },
 ];
 
 export const RULES = [
     'Call-offs under 12 hours wait for a decision; 12 hours or more is approved automatically and listed under Automated.',
     'A decision is Excused or Unexcused; Unexcused adds 1 to the tutor’s Unexcused this term count.',
-    'Each decision made in the Panel, and each bulk Excused, leaves the queue as its own Flag with Undo. It is recorded once: when the Flag’s time ends, it is dismissed or the page is left. A double press on “Excuse, next” or “Approve and next” decides one request: the second half does nothing to the one the Panel has moved on to.',
+    'Each decision made in the Panel, and each bulk Excused, leaves the queue as its own Flag with Undo. It is recorded once: when the Flag’s time ends, it is dismissed or the page is left. A double press on “Save and next” decides one request: the second half does nothing to the one the Panel has moved on to.',
     'A bulk Unexcused asks first, so it is recorded at once and each call-off’s Flag has no Undo.',
     'A filled call-off is still the supervisor’s to decide.',
+    'Nothing is recorded until Save. With no answer picked, Save says to choose one.',
     'Selected call-offs are decided together from the bulk bar: Excused at once, Unexcused after one confirming Modal. A weekly change is decided in the Panel only. Only rows in view count, and a bulk decision clears the selection.',
     'A request another supervisor decides, or the tutor withdraws, is never decided here. If it was open, the Panel stays until it is closed, says so and leads back to the queue. If the Unexcused question was open, the question drops it and says so, and only the rest are recorded. A decision still counting down is dropped with its Flag, and a Flag says why.',
     'A decision that does not save was not made: its request goes back in the queue, and a Flag says so, with Try again. One sent as the supervisor leaves the page has nowhere to say it yet.',
