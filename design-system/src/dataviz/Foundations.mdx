@@ -110,7 +110,7 @@ A name that comes from data goes through <C>escapeHtml</C> (<C>dataviz/chartForm
 
 <FoundationSection title="States">
 
-Interactive states are declared once in the shared theme so every chart responds the same way ([Color](?path=/docs/foundations-visual-color--docs) and [Motion](#foundation-motion)). Hovering a mark shifts its fill to that mark's <C>-hovered</C> chart token while the other series fade. Set every color and opacity a chart paints: one left out comes from the chart library, not from our tokens.
+Interactive states are declared once in the shared theme so every chart responds the same way ([Color](?path=/docs/foundations-visual-color--docs) and [Motion](#foundation-motion)). Hovering a mark shifts its fill to that mark's <C>-hovered</C> chart token while the other series fade to <C>--ds-opacity-chart-inactive</C>. Set every color and opacity a chart paints: one left out comes from the chart library, not from our tokens.
 
 <Canvas of={FoundationsStories.States} />
 

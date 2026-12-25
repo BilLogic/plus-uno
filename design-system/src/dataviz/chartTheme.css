@@ -27,6 +27,7 @@
     --chart-bar-radius: var(--radius-sm);
     --chart-line-width: var(--border-width-selected);
     --chart-grid-width: var(--border-width-default);
+    --chart-link-opacity: 0.5;
 }
 
 .highcharts-container {
@@ -198,4 +199,14 @@
     max-inline-size: min(var(--tooltip-max-width), calc(100vw - 4 * var(--popup-pad)));
     margin-block-start: var(--stack-md);
     white-space: normal;
+}
+
+/*
+ * Venn diagram circles are see-through at fill opacity with a solid edge;
+ * overlap paths keep fill: transparent.
+ */
+.plus-venn-diagram .highcharts-point {
+    opacity: 1;
+    fill-opacity: var(--ds-opacity-chart-fill);
+    stroke-opacity: 1;
 }

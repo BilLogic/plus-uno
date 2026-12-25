@@ -53,7 +53,7 @@ fixed at 0 to 100.
     head={['Part', 'What it does']}
     rows={[
         ['Bar', <>One per item in <C>data</C>; length is <C>y</C>, filled with <C>--chart-brand</C>.</>],
-        ['Target', <>A tick across the bar at <C>target</C> in <C>--chart-success</C> with a surface edge, so it reads against the bar and any band.</>],
+        ['Target', <>A tick across the bar at <C>target</C> in <C>--chart-success</C> with a 2px <C>--ds-surface</C> edge, so it reads against the bar and any band.</>],
         ['Bands', <>Drawn only when <C>bands</C> is passed. Fixed ranges: 0–60 in <C>--ds-background-danger</C>, 60–80 in <C>--ds-background-warning</C>, 80–100 in <C>--ds-background-success</C>.</>],
         ['Category axis', <>Names each row from <C>categories</C>.</>],
         ['Value axis', <>From 0 to <C>max</C>, 100 by default. <C>valueAxis={'{false}'}</C> hides its numbers.</>],
@@ -102,7 +102,7 @@ Bands are off by default. Pass `bands` to draw the danger, warning and success r
 
 ## Color and accessibility
 
-- **Fixed colors.** Bars use `--chart-brand`, targets use `--chart-success`, and, when shown, bands use the danger, warning and success backgrounds; no color is assigned per row.
+- **Fixed colors.** Bars use `--chart-brand`, targets use `--chart-success` with a 2px `--ds-surface` edge, and, when shown, bands use the danger, warning and success backgrounds; no color is assigned per row.
 - **Position carries the value.** Bar length and tick position on the shared axis show distance from the goal without hue.
 - **Unlabeled status bands.** When bands are shown, the red and green bands carry no printed labels and are easily confused under color-vision deficiency. State what the bands mean in surrounding text and never rely on them alone to flag a row.
 - **Fixed band thresholds.** Thresholds stay at 60 and 80 for every row. If a metric uses different thresholds, put it in its own chart or in `BarChart`.

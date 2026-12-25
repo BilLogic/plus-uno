@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
 import chartTheme from '@/dataviz/chartTheme';
 import { dataLabelFormat } from '@/dataviz/chartFormat';
-import { BRAND, mostToLeast } from '@/dataviz/palette';
+import { mostToLeast } from '@/dataviz/palette';
 
 /**
  * WordCloud Component
@@ -29,7 +29,7 @@ const WordCloud = ({
         title: { text: null },
         series: [{
             type: 'wordcloud',
-            color: BRAND,
+            color: 'var(--ds-text-brand)',
             colorByPoint: false,
             data: orderedData,
             name: 'Occurrences'

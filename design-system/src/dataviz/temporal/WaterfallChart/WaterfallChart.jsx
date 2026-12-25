@@ -54,7 +54,7 @@ const WaterfallChart = ({
             color: STATUS.danger,
             borderColor: CHROME.separator,
             // The connector between bars is chrome, not data.
-            lineColor: CHROME.grid,
+            lineColor: CHROME.link,
             data: data,
             dataLabels: {
                 enabled: true,

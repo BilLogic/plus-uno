@@ -206,6 +206,8 @@ describe('Flow and relationship charts on the shared foundation', () => {
         expect(options.chart.type).toBe('organization');
         expect(options.series[0].levels.every((level) => level.dataLabels === undefined)).toBe(true);
         expect(options.series[0].link.color).toBe('var(--ds-border-bold)');
+        expect(options.series[0].borderWidth).toBe(0);
+        expect(options.series[0].linkOpacity).toBe(1);
         expect(options.tooltip.outside).toBe(true);
         expect(options.tooltip.nodeFormat).toBe('{point.name}');
         expect(options.tooltip.pointFormat).toBe('{point.fromNode.name} → {point.toNode.name}');
@@ -250,7 +252,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
         expect(math.dataLabels.align).toBe('right');
     });
 
-    it('WordCloud defaults to single-series --chart-brand (colorByPoint: false), sorts words most to least by weight, and formats tooltips without <b>', () => {
+    it('WordCloud defaults to single-series --ds-text-brand (colorByPoint: false), sorts words most to least by weight, and formats tooltips without <b>', () => {
         const words = [
             { name: 'Clear', weight: 12 },
             { name: 'Helpful', weight: 30 },
@@ -260,7 +262,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
 
         const sortedOptions = capturedOptions.at(-1);
         expect(sortedOptions.chart.type).toBe('wordcloud');
-        expect(sortedOptions.series[0].color).toBe('var(--chart-brand)');
+        expect(sortedOptions.series[0].color).toBe('var(--ds-text-brand)');
         expect(sortedOptions.series[0].colorByPoint).toBe(false);
         expect(sortedOptions.series[0].data.map((d) => d.name)).toEqual(['Helpful', 'Clear', 'Fun']);
         expect(sortedOptions.tooltip.pointFormat).toContain('class="plus-chart-value"');

@@ -44,6 +44,13 @@ describe('Goal progress', () => {
         expect(Object.fromEntries(series.map((s) => [s.name, s.color]))).toEqual(FIXED);
         expect(Object.fromEntries(series.map((s) => [s.name, s.data[0].color]))).toEqual(FIXED);
     });
+
+    it('equal counts no longer share a color', () => {
+        const series = goalSeries({ ahead: 3, onTrack: 4, needsSupport: 4 });
+        const onTrack = series.find((s) => s.name === 'On track');
+        const needsSupport = series.find((s) => s.name === 'Needs support');
+        expect(onTrack.color).not.toBe(needsSupport.color);
+    });
 });
 
 describe('Past week words', () => {
