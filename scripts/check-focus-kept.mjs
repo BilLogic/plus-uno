@@ -131,6 +131,8 @@ async function main() {
   const { results, errors } = await walkStories(stories, {
     base,
     leftChanged: (result) => result.pressed,
+    // A story is loaded afresh for each button, so one with many takes minutes.
+    limitMs: 10 * 60_000,
     visit: pressEach(pressed),
   });
   await close();
