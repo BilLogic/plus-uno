@@ -120,13 +120,16 @@ function keepPointFocus(chart) {
     const root = chart.renderTo;
     let held = null;
     let frame = 0;
-    const onFocusIn = () => {
+    // The points a reader can be on, in order.
+    const reachable = (series) => (series?.visible
+        ? (series.points ?? []).filter((point) => point.graphic && point.visible !== false && point.isInside !== false)
+        : []);
+    const onFocusIn = ({ target }) => {
         // Highcharts names the point it is on just after it focuses it.
         queueMicrotask(() => {
-            const point = chart.highlightedPoint;
-            const element = document.activeElement;
-            held = point && element === point.graphic?.element
-                ? { element, series: point.series.index, index: point.series.points.indexOf(point) }
+            const point = target.point ?? chart.highlightedPoint;
+            held = point?.series && target === point.graphic?.element
+                ? { element: target, series: point.series.index, index: reachable(point.series).indexOf(point) }
                 : null;
         });
     };
@@ -142,13 +145,11 @@ function keepPointFocus(chart) {
         if (held.element.isConnected || (active && active !== document.body && !root.contains(active))) return;
         const { series, index } = held;
         held = null;
-        const usable = (s) => s?.visible && s.points?.some((point) => point.graphic);
-        const from = usable(chart.series[series]) ? chart.series[series] : chart.series.find(usable);
-        const points = from ? from.points.filter((point) => point.graphic) : [];
-        const nearest = points[Math.min(Math.max(index, 0), points.length - 1)];
-        if (nearest?.highlight) {
-            nearest.highlight();
-        } else {
+        const from = [chart.series[series], ...chart.series].find((each) => reachable(each).length);
+        const points = reachable(from);
+        points[Math.min(Math.max(index, 0), points.length - 1)]?.highlight?.();
+        // No point left, or one Highcharts keeps out of reach: the chart itself takes focus.
+        if (!root.contains(document.activeElement)) {
             if (!chart.container.hasAttribute('tabindex')) chart.container.setAttribute('tabindex', '-1');
             chart.container.focus();
         }
