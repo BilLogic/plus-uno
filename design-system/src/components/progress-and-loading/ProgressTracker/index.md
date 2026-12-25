@@ -8,7 +8,7 @@ Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 
 **Import:** `import { ProgressTracker } from '@/components';`
 
-**Governed by:** Disabled (`ds guide disabled`)
+**Governed by:** Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`)
 
 **Source:** `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.jsx`
 

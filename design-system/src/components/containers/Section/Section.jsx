@@ -572,7 +572,7 @@ Section.propTypes = {
     description: PropTypes.node,
     /** Actions slot, aligned to the end of the title row: More (an IconButton at `appearance="default"`), then the labeled Primary, last. Actions live only here, so a Section with actions shows its title row. Under 768 a primary Button with an `iconBefore` draws as an icon-only primary IconButton named by its text, keeping its other props, so the title row stays one row. The Primary must be a `Button` placed directly here, or inside a Fragment; a component that renders one is not folded.
      * @ds-context Used in: Section.actions (ds guide section)
-     * @ds-context Governed by: Common actions (ds guide common-actions)
+     * @ds-context Governed by: Common actions (ds guide common-actions); Common actions (ds guide common-actions); Common actions (ds guide common-actions)
      */
     actions: PropTypes.node,
     /** Free-form header in place of title and description (header type `custom`)

@@ -276,6 +276,7 @@ const COLUMN = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-sta
 const STEP = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' };
 const LIMITS = { display: 'flex', justifyContent: 'space-between', color: 'var(--ds-text-subtle)' };
 const TEXT = { margin: 0 };
+const LAST_WEEK = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', paddingBlockStart: 'var(--stack-md)' };
 const SUBTLE = { margin: 0, color: 'var(--ds-text-subtle)' };
 
 /** A number step: the question, the goal as a number with its unit and steppers, a slider moving with it, its limits and last week. */
@@ -328,19 +329,20 @@ NumberStep.propTypes = {
     onChange: PropTypes.func.isRequired,
 };
 
-/** A check step: the goal read back, last week's bar, and last week in words. */
+/** A check step: the goal read back, then last week in words over its bar. */
 const CheckStep = ({ goalKey, goal, lastWeek, headingRef }) => (
     <div style={STEP} data-step={goalKey}>
         <Heading ref={headingRef} as="h2" size="lg">{`Your ${goalKey} goal`}</Heading>
         <p className="body-default" style={TEXT}>{`This week, you'll ${VERB[goalKey]} ${amountOf(goalKey, goal)}`}</p>
         {lastWeek ? (
-            <>
+            // Last week's words head its own bar, set apart from this week's sentence.
+            <div style={LAST_WEEK}>
+                <p className="body-default" style={SUBTLE}>{lastWeekText(goalKey, lastWeek)}</p>
                 <ProgressBar
                     value={Math.min(100, Math.round((lastWeek[0] / lastWeek[1]) * 100))}
                     ariaLabel={`${STEP_LABEL[goalKey]} goal, last week`}
                 />
-                <p className="body-default" style={SUBTLE}>{lastWeekText(goalKey, lastWeek)}</p>
-            </>
+            </div>
         ) : null}
     </div>
 );

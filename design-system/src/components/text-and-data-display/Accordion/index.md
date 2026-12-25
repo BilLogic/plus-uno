@@ -8,7 +8,7 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 
 **Import:** `import { Accordion } from '@/components';`
 
-**Governed by:** Disabled (`ds guide disabled`)
+**Governed by:** Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`)
 
 **Source:** `design-system/src/components/text-and-data-display/Accordion/Accordion.jsx`
 

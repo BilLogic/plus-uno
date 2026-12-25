@@ -8,7 +8,7 @@ A website's main links, with groups that open as panels. Collapses into a single
 
 **Source:** `design-system/src/components/navigation/NavigationMenu/NavigationMenu.jsx`
 
-**Stories:** `design-system/src/components/navigation/NavigationMenu/NavigationMenu.stories.jsx` — InUse, Rest, Open, CurrentPage, CurrentInPanel, Disabled, Focused, Keyboard, Hover, LongNames, ManyLinks, SmallScreen, SmallScreenClosed, SmallScreenLongNames, Interactive
+**Stories:** `design-system/src/components/navigation/NavigationMenu/NavigationMenu.stories.jsx` — InUse, Rest, Open, CurrentPage, CurrentInPanel, Disabled, Focused, Keyboard, Hover, LongNames, ManyLinks, SmallScreen, SmallScreenClosed, SmallScreenLongNames, Interactive, CollapseFocusHandover
 
 **Storybook page:** `design-system/src/components/navigation/NavigationMenu/NavigationMenu.mdx`
 
@@ -81,6 +81,7 @@ Reserve `elemAfter` for a single primary action like Log in so the header stays 
 ## Accessibility
 
 - **Navigation landmark.** Renders real links inside a navigation landmark, never menu or menuitem roles. Name the landmark with `label` whenever a page has more than one navigation region.
+- **Collapse and expand transitions.** When a menu collapses, any open panel closes and focus passes to the Menu button. When it expands again, focus passes to the navigation row.
 - **Row and panel keys.** Left and Right arrow keys move along the top row. Pressing Down arrow on a group opens its panel and focuses the first link. Up and Down arrow keys move through links inside an open panel, and Home and End jump to the first or last item.
 - **Tab and Escape.** Tab walks through the open panel and continues to the next item in the bar. Escape closes the open panel or the small menu and returns focus to the button that opened it.
 - **Touch and hover.** Tapping or clicking opens a group reliably on touch and pointer devices. Hover is an extra convenience on desktop and never the only way to open a panel.

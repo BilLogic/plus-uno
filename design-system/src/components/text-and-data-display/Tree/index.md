@@ -8,7 +8,7 @@ Tree: a list where items open to show the items inside them. Supports single sel
 
 **Used in:** Section (`ds guide section`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Overflow (`ds guide overflow`)
+**Governed by:** Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/text-and-data-display/Tree/Tree.jsx`
 

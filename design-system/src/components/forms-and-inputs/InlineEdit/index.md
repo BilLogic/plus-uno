@@ -6,7 +6,7 @@ InlineEdit — one line of text that reads as text and becomes a field when it i
 
 **Import:** `import { InlineEdit } from '@/components';`
 
-**Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Overflow (`ds guide overflow`); Read-only (`ds guide read-only`)
+**Governed by:** Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Overflow (`ds guide overflow`); Read-only (`ds guide read-only`)
 
 **Source:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.jsx`
 
@@ -105,6 +105,7 @@ else, and keep the buttons so there is a clear way out.
 - **The keyboard opens it.** Enter, Space or F2 on the read view opens the field with its text selected, so typing replaces it and an arrow key keeps it.
 - **Focus follows the editor.** Enter, the check or Escape returns focus to the
   read view. Leaving the field confirms and leaves focus where the person sent it.
+  Moving into a list or popup the edit view opened is not leaving.
 - **Enter confirms and Escape cancels.** Escape stays inside the editor, so a Modal around it stays open. With a list open in the editor, Escape closes the list first. During a save, Escape does nothing. Tab moves to the check and the cross, then out, which confirms.
 - **Refusals are announced.** The message is in the field's caption with
   `role="alert"`, and the field is `aria-invalid`.

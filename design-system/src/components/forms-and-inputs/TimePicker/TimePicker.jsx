@@ -1,4 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import useHeldValue from '../_internal/useHeldValue';
+import useFormReset from '../_internal/useFormReset';
+import useFieldId from '../useFieldId';
 import PropTypes from 'prop-types';
 import Select from '../Select/Select';
 import './TimePicker.scss';
@@ -93,6 +96,7 @@ id,
 name,
 placeholder = '__ : __',
 value,
+defaultValue,
 times = DEFAULT_TIMES,
 timeIsEditable = true,
 spacing = 'default',
@@ -107,12 +111,10 @@ className = '',
 style,
 ...props
 }) => {
-    const [current, setCurrent] = useState(() => parseTime(value));
+    const [current, keep] = useHeldValue(value === undefined ? undefined : parseTime(value), parseTime(defaultValue));
 
-    useEffect(() => {
-        if (value === undefined) return;
-        setCurrent(parseTime(value));
-    }, [value]);
+    const fieldId = useFieldId(id);
+    useFormReset(() => document.getElementById(fieldId), () => keep(parseTime(defaultValue)));
 
     // The day's times, in order, with the picked one added if it is between them.
     const options = useMemo(() => {
@@ -124,7 +126,7 @@ style,
     }, [times, current]);
 
     const commit = (next) => {
-        setCurrent(next);
+        keep(next);
         onValueChange?.(next);
     };
 
@@ -138,7 +140,7 @@ style,
     return (
         <Select
             {...props}
-            id={id}
+            id={fieldId}
             name={name}
             className={['plus-time-picker', className].filter(Boolean).join(' ')}
             style={style}
@@ -167,8 +169,10 @@ TimePicker.propTypes = {
     name: PropTypes.string,
     /** Defaults to `__ : __`. */
     placeholder: PropTypes.string,
-    /** A 12-hour string ("02:30 PM") or a 24-hour one ("14:30"). */
+    /** The time the page holds, a 12-hour string ("02:30 PM") or a 24-hour one ("14:30"). The field shows it until the page passes another. */
     value: PropTypes.string,
+    /** The time the field starts with when the page does not hold it. */
+    defaultValue: PropTypes.string,
     /** The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. */
     times: PropTypes.arrayOf(PropTypes.string),
     /** Lets a typed time that is not in the list be saved. On by default. */

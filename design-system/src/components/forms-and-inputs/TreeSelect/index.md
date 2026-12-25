@@ -6,7 +6,7 @@ TreeSelect: a field that picks from options that nest, at any level of the tree.
 
 **Import:** `import { TreeSelect } from '@/components';`
 
-**Governed by:** Disabled (`ds guide disabled`); Overflow (`ds guide overflow`)
+**Governed by:** Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/forms-and-inputs/TreeSelect/TreeSelect.jsx`
 
@@ -94,6 +94,8 @@ The full value opens in a Tooltip on hover and focus, only while it is clipped. 
 
 - **Keyboard matches what is visible.** Down, Enter, and Space on the field open the tree. Inside the tree, Up and Down move between visible rows only, Home and End jump to the first and last visible rows, Right opens a branch or steps in, Left closes an open branch or steps out, typing a letter jumps to a matching option, asterisk opens sibling branches, Enter or Space picks or checks a row, and Escape closes the popup.
 - **Focus comes back to the field** after a pick, Escape or a mouse press outside any control; dragging across the page selects its text instead. Tab from the field goes into the open tree, and past it to whatever follows the field, or in a Modal back to its first control.
+- **Replaced rows keep a keyboard user in the tree.** When the page takes away
+  the row with focus, focus goes to the row the tree would open on.
 - **Checked state is explicit, including partial.** A parent with some but not all descendants checked is marked indeterminate, and a disabled child stays untouched when its parent is checked.
 - **Without a visible label, name the field explicitly** with `aria-label` or `aria-labelledby`. While `label` is optional, an accessible name is required.
 

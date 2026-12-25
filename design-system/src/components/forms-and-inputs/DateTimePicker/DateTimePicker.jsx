@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import useHeldValue from '../_internal/useHeldValue';
+import useFormReset from '../_internal/useFormReset';
 import PropTypes from 'prop-types';
 import DatePicker from '../DatePicker/DatePicker';
 import TimePicker from '../TimePicker/TimePicker';
@@ -62,6 +64,8 @@ datePlaceholder = 'MM/DD/YYYY',
 timePlaceholder = '__ : __',
 dateValue,
 timeValue,
+defaultDateValue,
+defaultTimeValue,
 spacing = 'default',
 disabled = false,
 readOnly = false,
@@ -92,12 +96,6 @@ onBlur,
  */
 ...props
 }) => {
-    const [dateIso, setDateIso] = useState(() => {
-        const date = parseLegacyDate(dateValue);
-        return date ? formatIso(date) : '';
-    });
-    const [timeText, setTimeText] = useState(() => timeValue || '');
-
     // A zone the browser does not know falls back to the viewer's own, and the
     // caption stays off rather than name a zone nobody asked for.
     const zone = knownZone(timeZone) || localTimeZone();
@@ -134,17 +132,19 @@ onBlur,
     const dateLabelledBy = [labelId, dateSectionLabelId].filter(Boolean).join(' ');
     const timeLabelledBy = [labelId, timeSectionLabelId].filter(Boolean).join(' ');
 
-    // Sync with external values.
-    useEffect(() => {
-        if (dateValue === undefined) return;
-        const date = parseLegacyDate(dateValue);
-        setDateIso(date ? formatIso(date) : '');
-    }, [dateValue]);
+    // A page that passes a date or a time holds it: the fields show its value, not a copy.
+    const readDate = (input) => {
+        const date = parseLegacyDate(input);
+        return date ? formatIso(date) : '';
+    };
+    const [dateIso, keepDate] = useHeldValue(dateValue === undefined ? undefined : readDate(dateValue), readDate(defaultDateValue));
+    const [timeText, keepTime] = useHeldValue(timeValue === undefined ? undefined : (timeValue || ''), defaultTimeValue || '');
 
-    useEffect(() => {
-        if (timeValue === undefined) return;
-        setTimeText(timeValue || '');
-    }, [timeValue]);
+    // A form's Reset. The two fields below are handed their values, so the starting ones are put back here.
+    useFormReset(() => document.getElementById(timeInputId), () => {
+        keepDate(readDate(defaultDateValue));
+        keepTime(defaultTimeValue || '');
+    });
 
     /**
      * Tells the caller the value: the date and time as shown, and the moment
@@ -162,12 +162,12 @@ onBlur,
     };
 
     const handleDateChange = (iso) => {
-        setDateIso(iso);
+        keepDate(iso);
         report(iso, timeText);
     };
 
     const handleTimeChange = (text) => {
-        setTimeText(text || '');
+        keepTime(text || '');
         report(dateIso, text);
     };
 
@@ -282,8 +282,14 @@ DateTimePicker.propTypes = {
     datePlaceholder: PropTypes.string,
     /** Hint text shown while the time input is empty. Defaults to `__ : __`. */
     timePlaceholder: PropTypes.string,
+    /** The date the page holds. The field shows it, whatever is picked, until the page passes another. */
     dateValue: PropTypes.string,
+    /** The time the page holds, such as `02:30 PM`. */
     timeValue: PropTypes.string,
+    /** The date the field starts with when the page does not hold it. */
+    defaultDateValue: PropTypes.string,
+    /** The time the field starts with when the page does not hold it. */
+    defaultTimeValue: PropTypes.string,
     /** `default` is 40; `compact` is 32. */
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Disables both the date and time inputs. */

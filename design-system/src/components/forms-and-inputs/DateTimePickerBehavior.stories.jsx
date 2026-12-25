@@ -109,8 +109,8 @@ export const TimeZoneCaption = (args) => (
         <DateTimePicker
             data-testid="tz-other"
             label="Session time"
-            dateValue="2026-10-21"
-            timeValue="01:00 PM"
+            defaultDateValue="2026-10-21"
+            defaultTimeValue="01:00 PM"
             timeZone="America/Los_Angeles"
             otherTimeZone="America/New_York"
             otherPerson="the student"

@@ -152,12 +152,12 @@ Card.propTypes = {
     description: PropTypes.node,
     /** Actions at the end of the header row: buttons, a pager or an overflow
      * @ds-context Used in: Card.actions (ds guide card)
-     * @ds-context Governed by: Common actions (ds guide common-actions); Overflow (ds guide overflow)
+     * @ds-context Governed by: Common actions (ds guide common-actions); Common actions (ds guide common-actions); Common actions (ds guide common-actions); Overflow (ds guide overflow)
      */
     actions: PropTypes.node,
     /** Custom header that replaces title, description and actions (tabs, a toolbar)
      * @ds-context Used in: Card.header (ds guide card)
-     * @ds-context Governed by: Common actions (ds guide common-actions)
+     * @ds-context Governed by: Common actions (ds guide common-actions); Common actions (ds guide common-actions); Common actions (ds guide common-actions)
      */
     header: PropTypes.node,
     /** Image slot, full bleed: above the content, or at the start or end edge per `imagePlacement`
@@ -172,7 +172,7 @@ Card.propTypes = {
     imageSplit: PropTypes.oneOf(['1/3', '1/2']),
     /** Footer slot: a link for one action that leaves, or a compact pair with no Primary, start-aligned, Card/stack-lg below the body
      * @ds-context Used in: Card.footer (ds guide card)
-     * @ds-context Governed by: Common actions (ds guide common-actions)
+     * @ds-context Governed by: Common actions (ds guide common-actions); Common actions (ds guide common-actions); Common actions (ds guide common-actions)
      */
     footer: PropTypes.node,
     /** Surface level: sunken (default, flat), default (page fill with a 1px border, flat), or raised (raised fill and shadow) */

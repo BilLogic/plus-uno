@@ -80,6 +80,9 @@ The full path opens in a Tooltip on hover and focus, only while it is clipped. T
   outside any control; dragging across the page selects its text instead. Tab
   from the field goes into the open columns, and past the last one to whatever
   follows the field, or in a Modal back to its first control.
+- **The field shows what the page holds.** With `value`, a path the page turns
+  down or changes is never shown: the field reads the page's path once the
+  menu closes. Leave `value` out to let the field keep its own.
 - **Disabled nodes are skipped, not just dimmed** — they take no focus and
   can't be chosen at any column.
 - **Leaving halfway restores the previous choice:** closing by Escape, a press
@@ -143,7 +146,7 @@ Same group: `Calendar` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `Colo
 | `label` | node | — | The visible label above the field. Without one, pass `aria-label` or `aria-labelledby`. |
 | `caption` | node | — | Help under the field. With `invalid`, `errorMessage` takes its place and is announced. |
 | `info` | node | — | Text for the info tooltip beside the label. |
-| `value` | arrayOf | `NO_PATH` | The chosen path, outermost value first. |
+| `value` | arrayOf | — | The chosen path, outermost value first. The field shows this path, whatever was picked: set it in `onValueChange`. Leave it out to let the field keep its own. |
 | `options` | arrayOf | `[]` | The first level. An option with `children` opens the next column. |
 | `onValueChange` | func | — | Called with the whole path and ui-sdk's details when a person or an agent picks a last level. |
 | `placeholder` | string | `'Please select'` | Hint text shown in the field while no path is selected. Defaults to `Please select`. |

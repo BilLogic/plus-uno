@@ -14,6 +14,20 @@
     "componentName": null
   },
   {
+    "file": "design-system/src/components/containers/Frame/Frame.mdx",
+    "title": "Components/Containers/Frame",
+    "categoryRoot": "Containers",
+    "componentSource": "design-system/src/components/containers/Frame/Frame.jsx",
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/components/containers/Frame/Frame.mdx",
+    "title": "Components/Containers/Frame",
+    "categoryRoot": "Containers",
+    "componentSource": "design-system/src/components/containers/Frame/Frame.jsx",
+    "componentName": null
+  },
+  {
     "file": "design-system/src/components/containers/Modal/Modal.mdx",
     "title": "Components/Containers/Modal",
     "categoryRoot": "Containers",
@@ -65,6 +79,34 @@
   {
     "file": "design-system/src/storybook-docs/patterns/CommonActions/CommonActions.mdx",
     "title": "Patterns/Common actions",
+    "categoryRoot": "Patterns",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/storybook-docs/patterns/CommonActions/CommonActions.mdx",
+    "title": "Patterns/Common actions",
+    "categoryRoot": "Patterns",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/storybook-docs/patterns/CommonActions/CommonActions.mdx",
+    "title": "Patterns/Common actions",
+    "categoryRoot": "Patterns",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/storybook-docs/patterns/Disabled/Disabled.mdx",
+    "title": "Patterns/States/Disabled",
+    "categoryRoot": "Patterns",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/storybook-docs/patterns/Disabled/Disabled.mdx",
+    "title": "Patterns/States/Disabled",
     "categoryRoot": "Patterns",
     "componentSource": null,
     "componentName": null

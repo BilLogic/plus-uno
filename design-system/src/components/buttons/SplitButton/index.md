@@ -6,7 +6,7 @@ Split button: a primary action joined to an angle that opens a menu of related a
 
 **Import:** `import { SplitButton } from '@/components';`
 
-**Governed by:** Common actions (`ds guide common-actions`); Overflow (`ds guide overflow`)
+**Governed by:** Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/buttons/SplitButton/SplitButton.jsx`
 

@@ -12,7 +12,7 @@ Popup select: one list in a Popup, applied the moment a row is picked. - **One l
 
 **Source:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.stories.jsx` — Overview, OpensWithAFade, Keyboard, Placement, Searchable, LongList, LongListGrows, Spacing, Interactive, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.stories.jsx` — Overview, OpensWithAFade, Keyboard, Placement, Searchable, InsideAPopup, InsideAPopupInAModal, InsideAPanel, InsideAnInlineEdit, TabGoesOn, LongList, LongListGrows, Spacing, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.mdx`
 
@@ -71,7 +71,14 @@ The Tooltip is on only while the value is clipped; the angle keeps its place. Se
   arrow keys move the highlighted row (`aria-activedescendant`). Without
   search, focus goes to the list itself, which shows the focus ring along the
   popup's inner edge.
-- **Focus returns to the trigger** after a pick or Escape.
+- **Focus returns to the trigger** the moment the menu starts to close, after a
+  pick or Escape. Tab closes the menu and goes on to the control after the
+  trigger, in one press.
+- **It opens inside other surfaces.** In a `Popup`, a `Modal`, a `Panel` or an
+  `InlineEdit`, the menu opens over what holds it, and closing the menu leaves
+  that open.
+- **The trigger reads what the page holds.** With `value`, a pick the page turns
+  down is not shown.
 
 ## Related
 

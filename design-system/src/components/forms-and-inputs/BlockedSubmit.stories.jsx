@@ -335,7 +335,13 @@ const yields = (move) => ({
         });
     },
 });
-export const YieldsToTheWheel = yields(() => wheelAt(187, 300, 0, -2000));
+/**
+ * Three turns, as a wheel sends: the first stops the page, and on a busy runner the page's
+ * last frame can land after it and undo what it scrolled. The later two must hold.
+ */
+export const YieldsToTheWheel = yields(async () => {
+    for (let turn = 0; turn < 3; turn += 1) await wheelAt(187, 300, 0, -700);
+});
 export const YieldsToAKey = yields(() => pressKey('PageUp'));
 
 /** Enter in the first missing field itself: focus has nowhere to go, so the message is announced, once a press. */
