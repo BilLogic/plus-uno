@@ -8105,6 +8105,9 @@
   .plus-table .plus-table-cell-text > .plus-tooltip-toggletip > :is(.plus-change-tag, .plus-count) {
     margin-block: calc((var(--label-height-md) - var(--label-height-sm)) / 2);
   }
+  .plus-table tbody td:has(.plus-tooltip-toggletip) {
+    padding-block: calc(2 * var(--focus-ring-width));
+  }
   .plus-table-cell-inner:has(.plus-row-action) .plus-table-cell-body {
     flex: 1;
   }
@@ -10715,6 +10718,8 @@
   .plus-ai-note__change:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
+    position: relative;
+    z-index: 1;
   }
   .plus-ai-note__was {
     display: flex;

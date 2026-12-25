@@ -152,7 +152,13 @@
 
         @include plus-state((hovered: (background: var(--ds-background-discovery-subtler-hovered))), $ring: false);
 
-        &:focus-visible { @include plus-ring; }
+        // Lifted while focused, so the next change's fill does not cover the ring.
+        &:focus-visible {
+            @include plus-ring;
+
+            position: relative;
+            z-index: 1;
+        }
     }
 
     &__was {

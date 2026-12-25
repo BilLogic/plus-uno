@@ -212,6 +212,13 @@
     margin-block: calc((var(--label-height-md) - var(--label-height-sm)) / 2);
 }
 
+// A pinned cell clips at its own top and bottom. A cell holding a toggletip keeps
+// a focus ring's room there, so a tag that wraps onto a last line keeps its ring.
+// Only a cell its content fills grows.
+.plus-table tbody td:has(.plus-tooltip-toggletip) {
+    padding-block: calc(2 * var(--focus-ring-width));
+}
+
 // A row's word and menu take the whole cell: the word at its start, the menu at its end.
 .plus-table-cell-inner:has(.plus-row-action) .plus-table-cell-body {
     flex: 1;
