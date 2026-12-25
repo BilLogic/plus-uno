@@ -1,4 +1,4 @@
-import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 import { usePart } from '@ui-sdk/react/primitive';
@@ -84,12 +84,20 @@ function SortableList({
     onValueChange?.(nextOrder, details);
   };
 
+  // Said once the item is gone: a page that refuses the removal changed nothing.
+  const removing = useRef(new Map());
+  useEffect(() => {
+    removing.current.forEach((label, id) => {
+      if (items.some((item) => item.id === id)) return;
+      removing.current.delete(id);
+      announce(`${label} removed`);
+    });
+  }, [items]);
+
   const handleRemove = onRemove
     ? (id) => {
         const item = itemById.get(id);
-        if (item) {
-          announce(`${item.label} removed`);
-        }
+        if (item) removing.current.set(id, item.label);
         onRemove(id);
       }
     : undefined;

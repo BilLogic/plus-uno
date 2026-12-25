@@ -25,6 +25,7 @@ import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { useLiveRef } from '../../shared/useLiveRef.js';
 import ModuleBlocks from './ModuleBlocks.jsx';
 import { COVER_STEP_ID, MODULE_DONE_STEP_ID, capitalCount, countWord, isRight, leftAfter, ordinal, rows, stepsOf } from './moduleSteps.js';
+import { useAnnounceLoaded } from '@/lib/useAnnounceLoaded';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Loading', 'Notifications', 'Common actions', 'Navigation', 'Disabled'];
@@ -328,6 +329,7 @@ export const OnboardingModuleViewBody = ({
     // The quiz questions Next was chosen on too soon, by id.
     const [heldIds, setHeldIds] = useState([]);
     const isReady = status === 'ready';
+    useAnnounceLoaded(status, 'Module loaded');
     const steps = useMemo(() => stepsOf(module), [module]);
 
     const [internalStepId, setInternalStepId] = useState(currentStepId ?? COVER_STEP_ID);
