@@ -56,6 +56,17 @@
     flex-shrink: 0;
 }
 
+// The × is the end of the header: its box hangs past the padding so its mark sits on the edge.
+.plus-panel-header-actions {
+    margin-inline-end: calc(-1 * var(--panel-hang-sm));
+}
+
+// Previous and Next in a footer: one pair with no gap, hung so the arrow's mark sits on the start edge.
+.plus-panel-footer .plus-panel-action-group {
+    gap: 0;
+    margin-inline-start: calc(-1 * var(--panel-hang-md));
+}
+
 .plus-panel-body {
     flex: 1;
     overflow: auto;

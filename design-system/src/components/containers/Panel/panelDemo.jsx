@@ -58,7 +58,7 @@ const Block = ({ title, action, children }) => (
 
 const bodyStack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
 
-/** Details: the header holds the title and plain Close; status sits under it, Edit sits at the end of its block heading, and plain Previous/Next sit in the footer (with More only when it holds items). */
+/** Details: the header holds the title and plain Close; status sits under it, Edit sits at the end of its block heading, and plain Previous/Next sit in the footer. More sits beside Close, only when it holds items. */
 export const DetailsPanel = ({
     editing = false,
     onEdit,
@@ -76,7 +76,16 @@ export const DetailsPanel = ({
             <div data-probe="head" style={{ flex: 'none' }}>
                 <PanelHeader
                     title={`${picked} · Thu 5:00 PM`}
-                    actions={<PanelCloseAction onClick={onClose} />}
+                    actions={(
+                        <>
+                            {hasMoreActions ? (
+                                <DropdownMenu placement="bottom-end" trigger={<PanelMoreAction />}>
+                                    {moreActions}
+                                </DropdownMenu>
+                            ) : null}
+                            <PanelCloseAction onClick={onClose} />
+                        </>
+                    )}
                 />
                 <PanelSubheader><StatusTag appearance="warning">Needs a tutor</StatusTag></PanelSubheader>
             </div>
@@ -90,7 +99,7 @@ export const DetailsPanel = ({
                     <div style={bodyStack}>
                         <Block
                             title="Session"
-                            action={!editing && onEdit ? <Button text="Edit" spacing="compact" onClick={onEdit} /> : null}
+                            action={!editing && onEdit ? <Button text="Edit" appearance="subtle" spacing="compact" style={{ marginInlineEnd: 'calc(-1 * var(--pad-x-sm))' }} onClick={onEdit} /> : null}
                         >
                             {text('Math · 60 minutes · Room 2')}
                             {text('Ben worked through fractions last week.')}
@@ -110,11 +119,6 @@ export const DetailsPanel = ({
                     <PanelActionGroup>
                         <PanelUpAction onClick={onPrevious} />
                         <PanelDownAction onClick={onNext} />
-                        {hasMoreActions ? (
-                            <DropdownMenu placement="top-start" trigger={<PanelMoreAction />}>
-                                {moreActions}
-                            </DropdownMenu>
-                        ) : null}
                     </PanelActionGroup>
                 </PanelFooter>
             )}

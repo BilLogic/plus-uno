@@ -113,7 +113,7 @@ describe('Panel live cases', () => {
 });
 
 describe('Panel header and stepping footer', () => {
-    it('renders Panel icon actions as plain (subtle) compact icon buttons', () => {
+    it('renders Panel icon actions as plain (subtle) icon buttons, compact but for the 32 stepping pair', () => {
         render(
             <div>
                 <PanelCloseAction />
@@ -124,12 +124,13 @@ describe('Panel header and stepping footer', () => {
         );
         for (const name of ['Close', 'More actions', 'Previous', 'Next']) {
             const button = screen.getByRole('button', { name });
-            expect(button, name).toHaveClass('plus-btn--subtle', 'plus-btn--compact');
+            expect(button, name).toHaveClass('plus-btn--subtle');
+            expect(button.classList.contains('plus-btn--compact'), name).toBe(name === 'Close' || name === 'More actions');
             expect(button, name).not.toHaveClass('plus-btn--default');
         }
     });
 
-    it('keeps DetailsPanel header to title and plain Close, puts Edit on its block heading, puts plain Previous and Next in a reading footer, and renders plain More only when it holds items', () => {
+    it('keeps DetailsPanel header to title and plain Close, puts Edit on its block heading, puts plain Previous and Next in a reading footer, and renders plain More beside Close only when it holds items', () => {
         const { rerender } = render(<DetailsPanel onEdit={() => {}} />);
         const header = document.querySelector('.plus-panel-header');
         const body = document.querySelector('.plus-panel-body');
@@ -148,13 +149,14 @@ describe('Panel header and stepping footer', () => {
         expect(footer).not.toBeNull();
         expect(within(footer).getByRole('button', { name: 'Previous' })).toHaveClass('plus-btn--subtle');
         expect(within(footer).getByRole('button', { name: 'Next' })).toHaveClass('plus-btn--subtle');
-        expect(within(footer).queryByRole('button', { name: 'More actions' })).toBeNull();
+        expect(within(header).queryByRole('button', { name: 'More actions' })).toBeNull();
 
         rerender(<DetailsPanel onEdit={() => {}} moreActions={[]} />);
-        expect(within(footer).queryByRole('button', { name: 'More actions' })).toBeNull();
+        expect(within(header).queryByRole('button', { name: 'More actions' })).toBeNull();
 
         rerender(<DetailsPanel onEdit={() => {}} moreActions={<ButtonItem>Open as page</ButtonItem>} />);
-        expect(within(footer).getByRole('button', { name: 'More actions' })).toHaveClass('plus-btn--subtle');
+        expect(within(header).getByRole('button', { name: 'More actions' })).toHaveClass('plus-btn--subtle');
+        expect(within(footer).queryByRole('button', { name: 'More actions' })).toBeNull();
     });
 
     it('aligns PanelHeader actions to the first line of the title', () => {

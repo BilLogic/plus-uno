@@ -178,6 +178,8 @@ Tokens one component (including containers) owns, named for it.
 --page-pad-x-compact  /* Horizontal padding around a compact Page's content. */
 --page-pad-y-default  /* Vertical padding around a default Page's content. */
 --page-text-line  /* Line height the page body gives text that sets no text style of its own. */
+--panel-hang-md  /* Hang of a Panel footer arrow pair, onto the edge. */
+--panel-hang-sm  /* Hang of Panel header actions, so × sits on the edge. */
 --panel-inline-lg  /* Horizontal gap between a Panel footer disclaimer and its actions. */
 --panel-inline-md  /* Horizontal gap between parts of a Panel header. */
 --panel-inline-sm  /* Horizontal gap between actions in a Panel header action group. */

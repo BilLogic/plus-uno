@@ -13693,6 +13693,8 @@
         "--heading-xs",
         "--inbox-width",
         "--layer-dialog",
+        "--panel-hang-md",
+        "--panel-hang-sm",
         "--panel-inline-lg",
         "--panel-inline-md",
         "--panel-inline-sm",

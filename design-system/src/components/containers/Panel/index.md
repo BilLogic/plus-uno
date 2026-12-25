@@ -147,7 +147,7 @@ Wrap the region that can open Panels in a `PanelProvider`, and read or change th
 
 **Checked:** Review
 
-`PanelBackAction`, `PanelCloseAction` and the rest already carry the right icon, label and compact spacing; a custom `IconButton` for the same job risks a different icon or label than the rest of the system uses.
+`PanelBackAction`, `PanelCloseAction` and the rest already carry the right icon, label and size (compact in the header, 32 for Previous and Next); a custom `IconButton` for the same job risks a different icon or label than the rest of the system uses.
 
 ### Title the Panel with the object. {#title-the-panel-with-the-object}
 
@@ -204,7 +204,7 @@ Opened from a session row. The page behind stays usable.
 1. **Splitter.** On the Page-facing edge; it resizes from 320 to 640.
 2. **Header.** The title (up to two lines) and a plain Close (×), level with the title's first line. Status sits in the Subheader row under it.
 3. **Body.** The record's Sections. It scrolls between the header and the footer. Each block's Edit button sits at the end of the heading of the block it edits.
-4. **Footer.** When stepping through records, a plain Previous and Next pair sits at the start of the footer's button row. A plain More ("…") appears only when its menu holds something. While editing, Discard and Save fill the footer.
+4. **Footer.** When stepping through records, a plain Previous and Next pair sits at the start of the footer's button row. While editing, Discard and Save fill the footer.
 
 The picked row stays highlighted on the page while the Panel is open.
 
@@ -242,7 +242,7 @@ The parts on their own, outside a Frame, at the width they are given.
 2. **Header** (`PanelHeader`). The title (up to two lines) and a plain `PanelCloseAction` (×), level with its first line. Optional `backAction`, `titleIcon` and `actions` remain for panels that need them, such as Inbox's "Mark all as read" or AI review. All panel icon actions (`PanelCloseAction`, `PanelMoreAction`, `PanelUpAction`, `PanelDownAction`, `PanelBackAction`) are plain (`appearance="subtle"`).
 3. **Subheader** (`PanelSubheader`). An optional row of secondary content under the header: tabs, a filter summary.
 4. **Body** (`PanelBody`). The main content, which scrolls.
-5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print beside them. A panel you step through keeps a footer even while reading, with the plain `PanelUpAction` / `PanelDownAction` pair at the start of its button row; a plain `PanelMoreAction` ("…") appears only when its menu holds something.
+5. **Footer** (`PanelFooter`). Actions that commit a change, with an optional `PanelDisclaimer` for small print beside them. A panel you step through keeps a footer even while reading, with the plain `PanelUpAction` / `PanelDownAction` pair at the start of its button row. A plain `PanelMoreAction` ("…") sits beside × in the header, only when its menu holds something.
 6. **Overlay** (`PanelOverlay`). A Panel that floats over the Page with no Blanket, opened from a trigger. `placement="start"` opens it on the Sidebar's end edge at `--inbox-width`; `"end"` opens at the far edge. Pass `open` to show it; it calls `onOpenChange(false, details)` on Escape, a press outside or another floating Panel opening. A press on the trigger is its own toggle. Focus returns to the trigger, except after a press outside or another floating Panel opening, which leaves it where it landed. It fades on `appearance.fast`, like a menu.
 
 ### States
@@ -281,7 +281,7 @@ The Panel components are the parts: header with its fixed actions, subheader, bo
 | `backAction` · `titleIcon` | Optional, in the header before the title: a back action (`PanelBackAction`) and an icon (used by AI chat). Pick the one the task needs. | None |
 | `subheader` (`PanelSubheader`) | The record's StatusTag under the title | None: the Unread and All tabs sit under the header |
 | `body` | Sections of the record, with Edit at the end of the heading of the block it edits; the form while editing | Items grouped by day, in Unread and All tabs |
-| `footer` · `disclaimer` (`PanelFooter`, `PanelDisclaimer`) | When stepping through records: plain Previous and Next at the start of the button row (the exception to "reading has no footer"), plus plain More ("…") only when its menu holds something. While editing: Discard and Save, full bleed; Close in the header dismisses, so no Cancel. The page composes it from Button. A `PanelDisclaimer` carries small print beside the actions. | None |
+| `footer` · `disclaimer` (`PanelFooter`, `PanelDisclaimer`) | When stepping through records: plain Previous and Next at the start of the button row (the exception to "reading has no footer"). While editing: Discard and Save, full bleed; Close in the header dismisses, so no Cancel. The page composes it from Button. A `PanelDisclaimer` carries small print beside the actions. | None |
 | Placement | Right, in the Frame's `panel` slot. | Start, beside the Sidebar, 360 wide (`--inbox-width`), over the page with no Blanket. `PanelOverlay` with `placement="start"`, opened from the Sidebar's bell rather than the Frame's Panel area. |
 
 ## Sizes
@@ -320,7 +320,7 @@ ui-sdk: `core`, `react/dialog`. Composes: `Heading`, `Icon`, `IconButton`.
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text-subtle` · `--frame-sidebar-width` · `--heading-xs` · `--inbox-width` · `--layer-dialog` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`
+`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text-subtle` · `--frame-sidebar-width` · `--heading-xs` · `--inbox-width` · `--layer-dialog` · `--panel-hang-md` · `--panel-hang-sm` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`
 
 From `design-system/src/components/containers/Panel/Panel.scss`. Override these through the token layer, never with a literal.
 
