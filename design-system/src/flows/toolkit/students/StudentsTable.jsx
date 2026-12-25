@@ -176,6 +176,8 @@ const StudentsTable = ({
         setWasLoading(isLoading);
         if (!isLoading) setHasLoaded(true);
     }
+    const [hasRows, setHasRows] = useState(!isLoading);
+    if (!isLoading && !hasRows) setHasRows(true);
     let status = '';
     if (isLoading) status = 'Loading students…';
     else if (hasLoaded) status = 'Students loaded';
@@ -218,7 +220,8 @@ const StudentsTable = ({
                     spacing="compact"
                     value={search}
                     onValueChange={restart(setSearch)}
-                    disabled={isLoading}
+                    // Off only while there is nothing to search yet: a reload must not cut someone off.
+                    disabled={isLoading && !hasRows}
                     inputRef={searchRef}
                 />
             )}

@@ -181,7 +181,7 @@ export const PreferredNameEdit = ({
                     title="Preferred name didn’t save"
                     dismissible={false}
                 >
-                    Your name is kept. Check your connection, then Try again.
+                    The name you typed is kept. Check your connection, then Try again.
                 </SectionMessage>
             ) : null}
             <p id={helperId} className="body-sm" style={HELPER}>{`Legal name stays ${legalName}.`}</p>
@@ -375,8 +375,7 @@ export const RosterOutcomes = ({ outcomes, supervisor, onDismiss }) => outcomes.
     <SectionMessage
         key={outcome.id}
         appearance={outcome.decision === 'approved' ? 'success' : 'warning'}
-        dismissible={false}
-        actions={[{ text: 'Dismiss', onClick: () => onDismiss?.(outcome.id) }]}
+        onDismiss={() => onDismiss?.(outcome.id)}
         data-roster-outcome={outcome.id}
     >
         {outcomeText(outcome, supervisor)}

@@ -88,7 +88,7 @@ For six or more options, use `Select`. Do not write numeric options that overlap
 
 ### Let a `Radio` label longer than its line wrap. {#let-a-radio-label-longer-than-its-line-wrap}
 
-The circle keeps its size, centered beside the lines, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The circle keeps its size, level with the first line of the label, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
@@ -192,7 +192,7 @@ Events: `onCheckedChange`, `onFocus`, `onBlur`, `onClick`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--plus-choice-indent` · `--radio-control-size` · `--radius-control-md` · `--stack-sm` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--pad-y-sm` · `--plus-choice-indent` · `--radio-control-size` · `--radius-control-md` · `--stack-sm` · `--type-weight-medium`
 
 From `design-system/src/components/forms-and-inputs/Radio/Radio.scss`. Override these through the token layer, never with a literal.
 

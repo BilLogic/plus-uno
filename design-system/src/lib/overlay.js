@@ -691,7 +691,7 @@ function usePlacementFit({ open, side, align, anchor, surface, sideOffset, gap, 
 }
 
 /** Whether `node` is in `surface` or in a popup opened from inside it, however deep. */
-const isInPopupsOf = (surface, node) => Boolean(surface) && (surface.contains(node)
+export const isInPopupsOf = (surface, node) => Boolean(surface) && (surface.contains(node)
     || [...openDismissibleLayers].some((entry) => entry.surface !== surface && surface.contains(entry.owner) && isInPopupsOf(entry.surface, node)));
 
 /**
@@ -703,6 +703,19 @@ function focusLeftAnotherLayer(details, surface, owner) {
     if (details?.reason !== 'focus-out' || details.event?.type !== 'focusin') return false;
     const from = details.event.relatedTarget;
     return !(from && (owner?.contains?.(from) || isInPopupsOf(surface, from)));
+}
+
+/**
+ * Whether focus or a press only went into a popup opened from inside this layer, so the layer stays.
+ * ui-sdk knows such a popup by its trigger, and takes a Combobox's input for that: when the input is in
+ * the popup itself, as a Popup select's search is, it finds no layer around it.
+ */
+function wentIntoOwnPopup(details, surface) {
+    if (!PRESS_REASONS.has(details?.reason)) return false;
+    const { event } = details;
+    // A `focusout` names where focus went as its related target; the others, as their target.
+    const wentTo = event?.type === 'focusout' ? event.relatedTarget : event?.target;
+    return Boolean(wentTo) && !surface?.contains(wentTo) && isInPopupsOf(surface, wentTo);
 }
 
 /**
@@ -811,7 +824,7 @@ export function useLayer({
                 details?.cancel?.();
                 return;
             }
-            if (focusLeftAnotherLayer(details, surfaceRef.current, owner)) {
+            if (focusLeftAnotherLayer(details, surfaceRef.current, owner) || wentIntoOwnPopup(details, surfaceRef.current)) {
                 details.cancel?.();
                 return;
             }

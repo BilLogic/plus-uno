@@ -14,7 +14,7 @@ Also asked as: combobox, picklist, option list, async select.
 
 **Source:** `design-system/src/components/forms-and-inputs/Select/Select.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/Select/Select.stories.jsx` — Empty, Filled, Multi, MultiRows, OverflowWrap, OverflowNowrap, OverflowNowrapDisabled, OverflowTruncate, Searchable, Marker, NotSearchable, Creatable, SpacingDefault, SpacingCompact, Spacing, DependentFields, LongList, Async, AsyncCreatable, AsyncLoading, AsyncFailed, Overview, Interactive, PicksAsText, Colors, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, FieldReadOnlyShowsLabel, FieldReadOnlyLongValue, OpenListEdge, MenuFollowsMovedField, MotionOpenClose, MotionReduced, MotionKeyboardOpen, RequiredBlocksSubmit, Overflow, OverflowNotSearchable, HeldBackspaceKeepsThePicks
+**Stories:** `design-system/src/components/forms-and-inputs/Select/Select.stories.jsx` — Empty, Filled, Multi, MultiRows, OverflowWrap, OverflowNowrap, OverflowNowrapDisabled, OverflowTruncate, Searchable, Marker, NotSearchable, Creatable, SpacingDefault, SpacingCompact, Spacing, DependentFields, LongList, Async, AsyncCreatable, AsyncLoading, AsyncFailed, AsyncFailedIsHeard, Overview, Interactive, PicksAsText, Colors, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, FieldReadOnlyShowsLabel, FieldReadOnlyLongValue, OpenListEdge, MenuFollowsMovedField, MotionOpenClose, MotionReduced, MotionKeyboardOpen, RequiredBlocksSubmit, Overflow, OverflowNotSearchable, HeldBackspaceKeepsThePicks
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/Select/Select.mdx`
 
@@ -146,6 +146,8 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
 - **A real combobox.** The field is `role="combobox"` with
   `aria-expanded`/`aria-controls`/`aria-activedescendant` tracking the open
   list and its highlighted row.
+- **Turning read-only keeps focus.** A person in the field stays in it when the
+  page makes it read-only, or editable again.
 - **The label is linked, or named explicitly.** Pass `label` for a visible
   one, or `aria-label`/`aria-labelledby` when there isn't a visible label.
 - **Keyboard parity with a native select.** Arrow keys, Enter and Escape
@@ -153,6 +155,9 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
   Tab closes the list and moves on); Backspace removes the last Tag in a
   multi-select with an empty filter, one for each press; Delete clears the field when
   `clearable`.
+- **A failed load is announced.** A screen reader hears "Couldn't load options.
+  Press Enter to try again." each time a load fails, and "Couldn't load options."
+  for a later page.
 - **Tags have their own keys.** In a multi-select you type in, Left from an
   empty input moves to the last Tag, and Left and Right move between the Tags
   and the input. Delete or Backspace removes the focused Tag and moves focus to

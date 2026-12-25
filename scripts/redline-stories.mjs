@@ -62,6 +62,7 @@
  *   npm run redline:stories -- --overlays fail
  *   npm run redline:stories -- --fail-rule one-primary
  *   npm run redline:stories -- --load fresh
+ *   npm run redline:stories -- --shard 1/3        one part of the stories
  */
 
 import fs from 'node:fs';
@@ -85,6 +86,7 @@ import {
   pickOverlayWidth,
   rulesForRunner,
   selectStories,
+  shardOf,
   summarizeRun,
   valuesForStory,
 } from './lib/redline/runner.mjs';
@@ -119,14 +121,17 @@ const MIME_TYPES = {
 };
 
 /** How many stories a worker page processes before being recycled to keep memory flat. */
-const RECYCLE_EVERY = 100;
+export const RECYCLE_EVERY = 100;
 
 /**
  * Computes the default worker concurrency bounded for stable memory usage.
  *
  * @returns {number}
  */
-const defaultConcurrency = () => Math.min(6, Math.max(2, os.cpus().length));
+export const defaultConcurrency = () => Math.min(6, Math.max(2, os.cpus().length));
+
+/** The `--shard` that takes every story. */
+const WHOLE = '1/1';
 
 /** Valid `--overlays` modes. */
 const OVERLAY_MODES = new Set(['all', 'fail']);
@@ -178,6 +183,7 @@ export const prepareOutputDirs = (outDir) => {
  *   failRules: string[],
  *   overlays: 'all' | 'fail',
  *   quiet: boolean,
+ *   shard: string,
  * }}
  */
 export const parseArgs = (argv) => {
@@ -224,7 +230,9 @@ export const parseArgs = (argv) => {
   assertKnownFailRules(failRules);
 
   if (!LOAD_MODES.has(load)) throw new Error(`--load must be "switch" or "fresh" (got ${load})`);
-  return { dir, url, out, widths, phoneWidths: widthsArg ? [] : [...PHONE_WIDTHS], concurrency, filter, failRules, overlays, quiet, load };
+  const shard = flag('--shard') ?? WHOLE;
+  shardOf(shard);
+  return { dir, url, out, widths, phoneWidths: widthsArg ? [] : [...PHONE_WIDTHS], concurrency, filter, failRules, overlays, quiet, load, shard };
 };
 
 /**
@@ -364,6 +372,29 @@ const waitForResizeSettle = async (page) => {
   await page.evaluate(settle);
 };
 
+/** How long a failing page gets to come to rest: the Sidebar folds about 130 ms after a resize, moved by script. */
+const STILL_MS = 600;
+
+const blocks = (finding) => finding.severity === 'fail' && !finding.accepted;
+
+/**
+ * Measures a view, and when a finding would fail the run, waits and measures
+ * again: the second reading stands. `settle` sees only the browser's own
+ * animations, so a part still moved by script can read as a fault that is gone
+ * a moment later. A real fault is still there.
+ *
+ * @template {{ resolved: object[] }} T
+ * @param {() => Promise<T>} measure
+ * @param {() => Promise<void>} rest
+ * @returns {Promise<T>}
+ */
+export const measureStill = async (measure, rest) => {
+  const first = await measure();
+  if (!first.resolved.some(blocks)) return first;
+  await rest();
+  return measure();
+};
+
 /** What each worker page holds: whether it has a preview loaded, and whether overlay marks are drawn on it. */
 const pageStates = new WeakMap();
 const pageState = (page) => {
@@ -470,19 +501,27 @@ const evaluateStory = async (page, story, { base, widths: baseWidths, phoneWidth
       await page.setViewportSize({ width, height: DEFAULT_HEIGHT });
       await waitForResizeSettle(page);
     }
-    const { elements, findings, passes } = await measureAndJudgeCurrentView(page, {
-      width,
-      height: DEFAULT_HEIGHT,
-      values: storyValues,
-      rules: phone.has(width) ? phoneRules : rules,
-    });
-    const resolved = applyExceptions(findings, acceptList);
+    const { elements, resolved, passes } = await measureStill(
+      async () => {
+        const { findings, ...view } = await measureAndJudgeCurrentView(page, {
+          width,
+          height: DEFAULT_HEIGHT,
+          values: storyValues,
+          rules: phone.has(width) ? phoneRules : rules,
+        });
+        return { ...view, resolved: applyExceptions(findings, acceptList) };
+      },
+      async () => {
+        await page.waitForTimeout(STILL_MS);
+        await waitForResizeSettle(page);
+      },
+    );
     allFindings.push(...resolved);
     findingsByWidth.set(width, resolved);
     capturesByWidth.set(width, { elements, findings: resolved, passes });
   }
 
-  const hasFailFinding = allFindings.some((f) => f.severity === 'fail' && !f.accepted);
+  const hasFailFinding = allFindings.some(blocks);
   const shouldCaptureOverlay = overlays === 'all' || (overlays === 'fail' && hasFailFinding);
 
   let overlayRel = null;
@@ -536,7 +575,7 @@ const evaluateStory = async (page, story, { base, widths: baseWidths, phoneWidth
  * @param {{ dir: string, url: string | null }} options
  * @returns {Promise<{ index: object, base: string, close: () => Promise<void> }>}
  */
-const openStorybook = async ({ dir, url }) => {
+export const openStorybook = async ({ dir, url }) => {
   if (url) {
     const base = url.replace(/\/$/, '');
     const res = await fetch(`${base}/index.json`);
@@ -579,6 +618,7 @@ export const loadCounts = (results) =>
  *   quiet?: boolean,
  *   load?: 'switch' | 'fresh',
  *   freshLoad?: string[],
+ *   shard?: string,
  * }} [options]
  * @returns {Promise<{ summary: ReturnType<typeof summarizeRun>, elapsedSeconds: number, outDir: string }>}
  */
@@ -595,6 +635,7 @@ export const runStories = async ({
   quiet = false,
   load = 'switch',
   freshLoad = freshLoadList(),
+  shard = WHOLE,
 } = {}) => {
   assertKnownFailRules(failRules);
   if (!OVERLAY_MODES.has(overlays)) {
@@ -615,7 +656,7 @@ export const runStories = async ({
 
   const startedAt = Date.now();
   const { index, base, close } = await openStorybook({ dir, url });
-  const stories = selectStories(index, { filter });
+  const stories = selectStories(index, { filter }).filter(shardOf(shard));
   if (!stories.length) {
     await close();
     throw new Error(`no stories matched in Storybook index${filter ? ` (filter: ${filter})` : ''}`);
@@ -703,7 +744,7 @@ export const runStories = async ({
   }
   summary.loads = loadCounts(results);
   // A whole run sees every story, so an entry naming none of them is left from a rename or removal.
-  const stale = filter ? [] : staleFreshLoad(stories, freshLoad);
+  const stale = filter || shard !== WHOLE ? [] : staleFreshLoad(stories, freshLoad);
   if (stale.length) {
     summary.staleFreshLoad = stale;
     summary.exitCode = 1;
