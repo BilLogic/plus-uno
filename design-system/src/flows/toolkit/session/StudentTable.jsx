@@ -227,7 +227,7 @@ const LoadError = ({ onRetry }) => (
         role="alert"
         spacing="compact"
         image={<Illustration scene="couldnt-load" size={160} />}
-        header="Couldn’t load students for this session"
+        header="Students for this session didn’t load"
         description="Try again, or reload the page."
         primaryAction={<Button appearance="primary" text="Try again" onClick={() => onRetry?.()} />}
     />

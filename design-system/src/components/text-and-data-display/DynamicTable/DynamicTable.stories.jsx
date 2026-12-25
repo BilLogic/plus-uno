@@ -1366,7 +1366,7 @@ export const ErrorView = {
         head,
         rows,
         state: 'error',
-        errorView: <EmptyState spacing="compact" header="Couldn’t load the students" description="Check your connection and try again." />
+        errorView: <EmptyState spacing="compact" header="The students didn’t load" description="Check your connection and try again." />
     },
     play: async ({ canvasElement }) => {
         const table = canvasElement.querySelector('table');

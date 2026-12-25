@@ -181,14 +181,14 @@ export const KeyLongJob = {
     },
 };
 
-/** A menu that could not load: the spinner row becomes "Couldn't load options" with Retry, still one row. */
+/** A menu that could not load: the spinner row becomes "Options didn't load" with Retry, still one row. */
 export const KeyMenuFailed = {
     name: 'Key: A menu that could not load',
     render: () => staged(<LoadingMenu band="over" />),
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        await waitFor(() => expect(canvas.getByText("Couldn't load options")).toBeInTheDocument());
+        await waitFor(() => expect(canvas.getByText("Options didn't load")).toBeInTheDocument());
         const retry = canvas.getByRole('menuitem', { name: /Retry/ });
         await expect(retry, 'Retry is on offer').toBeInTheDocument();
         await expect(canvas.queryByText('Loading options')).toBeNull();
@@ -267,7 +267,7 @@ export const TimelineWalksTheBands = {
         setTime(canvasElement, 2.5);
         await waitFor(() => expect(canvas.getByText('Loading options')).toBeInTheDocument());
         setTime(canvasElement, 11);
-        await waitFor(() => expect(canvas.getByText("Couldn't load options")).toBeInTheDocument());
+        await waitFor(() => expect(canvas.getByText("Options didn't load")).toBeInTheDocument());
     },
 };
 

@@ -23,7 +23,7 @@ const STATES = ['default', 'empty', 'no results', 'loading', 'refreshing', 'erro
 const DEFAULT_MESSAGES = {
     empty: 'Nothing here yet',
     'no results': 'No results. Try other filters.',
-    error: 'Couldn’t load the rows. Try again.',
+    error: 'The rows didn’t load. Try again.',
 };
 
 /** A column's key as the behavior sees it: a string, the index when the head cell has no key. */

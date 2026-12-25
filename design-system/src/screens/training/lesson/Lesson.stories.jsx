@@ -451,19 +451,19 @@ export const Loading = {
 };
 
 /**
- * Board: Couldn't load this lesson. Network failure: Sidebar stays, page shows
- * EmptyState with "Couldn't load this lesson", description, and primary "Try again".
+ * Board: This lesson didn't load. Network failure: Sidebar stays, page shows
+ * EmptyState with "This lesson didn't load", description, and primary "Try again".
  * Footer is not drawn.
  */
 export const CouldntLoadThisLesson = {
-    name: "Couldn't load this lesson",
+    name: "This lesson didn't load",
     args: {
         status: 'error',
         onRetry: fn(),
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(await canvas.findByRole('heading', { level: 2, name: "Couldn't load this lesson" })).toBeInTheDocument();
+        await expect(await canvas.findByRole('heading', { level: 2, name: "This lesson didn't load" })).toBeInTheDocument();
         await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
 
         // Visually hidden h1 "Lesson"
@@ -675,7 +675,7 @@ export const TestRetry = {
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await canvas.findByRole('heading', { level: 2, name: "Couldn't load this lesson" });
+        await canvas.findByRole('heading', { level: 2, name: "This lesson didn't load" });
 
         const retryBtn = canvas.getByRole('button', { name: 'Try again' });
         await userEvent.click(retryBtn);

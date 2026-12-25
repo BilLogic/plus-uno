@@ -441,7 +441,7 @@ export const OnboardingModuleViewBody = ({
             >
                 <EmptyState
                     image={<Illustration scene="couldnt-load" size={240} />}
-                    header="Couldn't load this module"
+                    header="This module didn't load"
                     description="Check your connection and try again."
                     primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
                 />

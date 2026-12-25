@@ -404,7 +404,7 @@ export const WorkLoadError = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
-        const message = canvas.getByRole('heading', { name: 'Couldn’t load students for this session' }).closest('[role="alert"]');
+        const message = canvas.getByRole('heading', { name: 'Students for this session didn’t load' }).closest('[role="alert"]');
         const tableWidth = studentsTable(canvas).getBoundingClientRect().width;
         // Measured where there is layout (the browser run); jsdom draws nothing.
         if (tableWidth > 0) await expect(message.getBoundingClientRect().width, 'the message spans the table').toBeGreaterThan(tableWidth * 0.9);

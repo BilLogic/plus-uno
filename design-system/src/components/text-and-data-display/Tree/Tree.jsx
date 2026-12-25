@@ -140,7 +140,7 @@ const Tree = ({
             case 'loading':
                 return loadingLabel;
             case 'load-failed':
-                return `Couldn't load ${itemLabel}. Press Right Arrow to try again.`;
+                return `${itemLabel} didn't load. Press Right Arrow to try again.`;
             default:
                 return '';
         }

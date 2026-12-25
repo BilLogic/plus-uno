@@ -163,7 +163,7 @@ export const LoadingPage = ({ band = 'shape', reduced }) => (
 
 /**
  * A menu: under 1 s it opens complete (fetch before the click); from 1 s one
- * "Loading options" row; past 10 s "Couldn't load options" with Retry, still
+ * "Loading options" row; past 10 s "Options didn't load" with Retry, still
  * one row. Held open in its picture once the picture's element exists.
  */
 export const LoadingMenu = ({ band = 'shape' }) => {

@@ -48,7 +48,7 @@ Use Loading while someone waits for a fetch or save. Choose the indicator by wha
 | A list or cards | Keep what was there; blank on first load | A skeleton in the real shape, `aria-busy`, "Loading students…" announced | The skeleton stays; a Flag explains the wait |
 | A button action | Nothing yet; the button blocks a second press | A spinner inside the button; fields stay as they are | A Flag says it is still working and the person can leave; a Flag confirms when done |
 | A whole page | Keep the previous page; blank screens wait | Frame and page header now, a skeleton in each Section | A labeled progress bar for a long job |
-| A menu, Popup, Flag or Modal | Open complete; fetch before the click | One "Loading options" row; no skeleton | "Couldn't load options" with Retry, still one row |
+| A menu, Popup, Flag or Modal | Open complete; fetch before the click | One "Loading options" row; no skeleton | "Options didn't load" with Retry, still one row |
 
 ## Alternatives
 
@@ -63,7 +63,7 @@ Use Loading while someone waits for a fetch or save. Choose the indicator by wha
 | Announce what is loading: "Loading students…", then "Students loaded". | "Loading…" as the only text on a page. |
 | Flag past 10 s: "Still loading students. This group is large; you can keep working." | "Please wait", "Hang tight!". |
 | Progress bar label: "Importing roster · 40 of 120 students". | A bar with no words. |
-| Menu rows: "Loading options" · "Couldn't load options" with "Retry". | "Error", "Failed to fetch". |
+| Menu rows: "Loading options" · "Options didn't load" with "Retry". | "Error", "Failed to fetch". |
 
 ## Accessibility
 
@@ -80,7 +80,7 @@ Use Loading while someone waits for a fetch or save. Choose the indicator by wha
 | Spinner | Spinner | Inside a Button through `isLoading`; the button keeps its width. |
 | Long job | Progress bar | A value and a label that says what is happening. |
 | Wait explained | Flag | Information appearance, held until the work finishes. |
-| Menu rows | Dropdown menu | `isLoading` shows "Loading options"; `hasError` with `onRetry` shows "Couldn't load options". |
+| Menu rows | Dropdown menu | `isLoading` shows "Loading options"; `hasError` with `onRetry` shows "Options didn't load". |
 
 ## Related
 
@@ -136,7 +136,7 @@ A Flag, kept up with `autohide={false}` until the work ends, explains the wait a
 
 **Checked:** Review
 
-They open in answer to a click and open complete. A menu whose items must load shows one "Loading options" row, then "Couldn't load options" with Retry. A Modal's body may hold its content's own loading state.
+They open in answer to a click and open complete. A menu whose items must load shows one "Loading options" row, then "Options didn't load" with Retry. A Modal's body may hold its content's own loading state.
 
 Do: A menu shows one &quot;Loading options&quot; row.
 Don't: A menu full of skeleton rows, promising items it may not have.
