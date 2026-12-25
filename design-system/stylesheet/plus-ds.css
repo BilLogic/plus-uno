@@ -15028,11 +15028,7 @@
   .plus-radio-group-scale .plus-radio-group-options {
     flex-wrap: nowrap;
     flex-shrink: 0;
-  }
-  @media (max-width: 767.98px) {
-    .plus-radio-group-scale .plus-radio-group-options {
-      gap: var(--inline-lg);
-    }
+    gap: min(var(--inline-xl), 3.2vw);
   }
   .plus-radio-group-scale-end {
     font: var(--body-default);

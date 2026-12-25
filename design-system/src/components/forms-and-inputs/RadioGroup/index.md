@@ -151,7 +151,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Soft row | `--ds-background-neutral` fill at rest; selected `--ds-background-selected` fill, `--border-width-default` `--ds-border-selected` edge, and `--icon-md` trailing check in `--ds-icon-selected`. |
 | Choice tile width | `--choice-tile-width` (224px), inline and wrapping. |
 | Radio size | `--radio-control-size`. |
-| Scale ends | `--ds-text`, body default; gap `--inline-md`, so each word sits by its end answer. The answers stay on one row and the end words wrap; under 768 the answers sit `--inline-lg` apart. |
+| Scale ends | `--ds-text`, body default; gap `--inline-md`, so each word sits by its end answer. The answers stay on one row and the end words wrap; on a narrow screen the answers draw in, to `--inline-lg` at 375. |
 | Reveal indent | The radio width plus `--stack-md`. |
 
 ## Content guidelines
@@ -207,7 +207,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--inline-lg` · `--inline-md` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md`
+`--body-default` · `--body-default-tracking` · `--inline-lg` · `--inline-md` · `--inline-xl` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md`
 
 From `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.scss`. Override these through the token layer, never with a literal.
 

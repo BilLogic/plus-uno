@@ -15764,6 +15764,7 @@
         "--body-default-tracking",
         "--inline-lg",
         "--inline-md",
+        "--inline-xl",
         "--radio-control-size",
         "--radio-group-inline-gap",
         "--stack-md"
