@@ -42,7 +42,7 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
    - **State:** `Reflect`
    - **Parts:** none
 
-7. Module done shows the module's cover, how many modules are left before you can sign up for sessions and which is next. Choose Start next module, or Back to onboarding.
+7. Module done shows the module's cover, how many modules and lessons are left before you can sign up for sessions and which module is next. Choose Start next module, or Back to onboarding.
    - **Screen:** Training/Onboarding/Detail
    - **State:** `ModuleDone`
    - **Parts:** none

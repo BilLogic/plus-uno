@@ -6172,6 +6172,20 @@
   .plus-button-group > .plus-btn {
     min-width: 0;
   }
+  .plus-button-group[data-stack] {
+    display: grid;
+    inline-size: 100%;
+    flex-shrink: 1;
+    justify-content: start;
+  }
+  .plus-button-group[data-stacked] {
+    grid-auto-flow: row;
+    grid-auto-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+  .plus-button-group[data-measuring] {
+    grid-auto-columns: max-content;
+  }
   /**
    * PLUS Dialog component styles.
    * Used by the Dialog component (components/messaging/Dialog/Dialog.jsx).
@@ -9330,6 +9344,9 @@
     --fa-width: 1em;
     --fa-display: inline-flex;
     justify-content: center;
+  }
+  :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    translate: 0 max(0px, min(0.5px, (1em - 11px) * 0.5, (13px - 1em) * 0.5));
   }
   .plus-icon-fit :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);

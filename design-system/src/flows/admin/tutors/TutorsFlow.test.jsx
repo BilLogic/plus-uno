@@ -623,7 +623,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             await within(dialog).findByText('3 rows need attention');
 
             // Skip duplicate
-            await user.click(within(dialog).getByRole('button', { name: 'Skip duplicate' }));
+            await user.click(within(dialog).getByRole('button', { name: 'Skip duplicate for Leah Park' }));
 
             // Import 21 tutors
             const importBtn = within(dialog).getByRole('button', { name: 'Import 21 tutors' });

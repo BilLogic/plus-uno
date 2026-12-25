@@ -102,13 +102,13 @@ describe('Training › OnboardingPage', () => {
             const done = rowOf(table, 'Welcome to PLUS');
             expect(within(done).getByText('Done')).toBeInTheDocument();
             expect(within(done).getByText('15 min')).toBeInTheDocument();
-            fireEvent.click(within(done).getByRole('button', { name: 'Welcome to PLUS' }));
+            fireEvent.click(within(done).getByRole('link', { name: 'Welcome to PLUS' }));
             expect(onOpenModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'welcome-to-plus' }));
 
             const current = rowOf(table, 'Helping Students');
             expect(within(current).getByText('In progress')).toBeInTheDocument();
-            expect(within(current).getAllByRole('button')).toHaveLength(1);
-            fireEvent.click(within(current).getByRole('button', { name: 'Helping Students' }));
+            expect(within(current).queryByRole('button'), 'the module under way has no word').toBeNull();
+            fireEvent.click(within(current).getByRole('link', { name: 'Helping Students' }));
             expect(onOpenModule).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'helping-students' }));
 
             const locked = rowOf(table, 'Tutoring Tools');
@@ -156,7 +156,7 @@ describe('Training › OnboardingPage', () => {
             render(<OnboardingPage onAlsoAction={onAlsoAction} />);
             fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
             expect(onAlsoAction).toHaveBeenCalledWith(expect.objectContaining({ id: 'profile' }));
-            expect(screen.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'Optional' })).toBeInTheDocument();
             expect(screen.getByText('Add graduation year and languages')).toBeInTheDocument();
             expect(screen.getByText('Questions go to #in-session-support')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: /Open Slack/ })).toBeInTheDocument();
@@ -248,7 +248,7 @@ describe('Training › OnboardingPage', () => {
             expect(screen.getByRole('status')).toHaveTextContent('Loading onboarding…');
             expect(screen.getByRole('heading', { level: 2, name: 'Onboarding modules' })).toBeInTheDocument();
             expect(screen.getByRole('heading', { level: 2, name: 'Lessons' })).toBeInTheDocument();
-            expect(screen.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'Optional' })).toBeInTheDocument();
             expect(screen.queryByText('Welcome to PLUS')).toBeNull();
         });
     });

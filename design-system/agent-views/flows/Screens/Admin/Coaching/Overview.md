@@ -18,7 +18,7 @@ Mine, RecordingOpen
 
 ## Parts
 
-- **Flags table:** Flags table: the recordings in a supervisor's scope that the AI flagged, one row per recording. A title row with More (Export as CSV) and Start reviewing; a View switch (To review, Decided); a search and three filters (Scope, Area, Severity) with a count and Reset filters once filtered; then the table with a pager. A recording's tutor opens it in the page's Panel; its moment opens the full review. Filters, search, sort and page live in memory unless the page owns them.
+- **Flags table:** Flags table: the recordings in a supervisor's scope that the AI flagged, one row per recording. A title row with More (Export as CSV) and Start reviewing; a View switch (To review, Decided); a search and three filters (Scope, Area, Severity) with a count and Reset filters once filtered; then the table with a pager. A recording's row, and its tutor's name, open it in the page's Panel; the full review is one press further, in the Panel. Filters, search, sort and page live in memory unless the page owns them.
 
 ## Flows
 
@@ -29,4 +29,4 @@ Mine, RecordingOpen
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Frame`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Section`, `Table`
-- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`
+- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `RowLink`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`

@@ -2,7 +2,7 @@
 
 # Flags table
 
-Flags table: the recordings in a supervisor's scope that the AI flagged, one row per recording. A title row with More (Export as CSV) and Start reviewing; a View switch (To review, Decided); a search and three filters (Scope, Area, Severity) with a count and Reset filters once filtered; then the table with a pager. A recording's tutor opens it in the page's Panel; its moment opens the full review. Filters, search, sort and page live in memory unless the page owns them.
+Flags table: the recordings in a supervisor's scope that the AI flagged, one row per recording. A title row with More (Export as CSV) and Start reviewing; a View switch (To review, Decided); a search and three filters (Scope, Area, Severity) with a count and Reset filters once filtered; then the table with a pager. A recording's row, and its tutor's name, open it in the page's Panel; the full review is one press further, in the Panel. Filters, search, sort and page live in memory unless the page owns them.
 
 - **Screen:** Coaching/Overview
 - **Story file:** `design-system/src/screens/admin/coaching/FlagsTable.stories.jsx`
@@ -11,7 +11,7 @@ Flags table: the recordings in a supervisor's scope that the AI flagged, one row
 ## Built from
 
 - **Containers:** `Section`, `Table`
-- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `IconButton`, `Illustration`, `PopupSelect`, `SearchField`, `Skeleton`, `StatusTag`, `Tooltip`
+- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `IconButton`, `Illustration`, `PopupSelect`, `RowLink`, `SearchField`, `Skeleton`, `StatusTag`, `Tooltip`
 - **Patterns:** `Common actions`, `Empty`, `Errors`, `Filtering`, `Loading`, `Search`
 
 ## Where used

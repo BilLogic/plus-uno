@@ -6,6 +6,8 @@ import { FooterActions, Frame, FrameToggle, Page } from '@/components';
 /** The footer's actions line up with the page above them, at reading width. They are 32 high, so the footer's own padding sets its height. */
 const FOOTER_ACTIONS_STYLE = { inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', minBlockSize: 0, marginInline: 'auto' };
 
+const FOCUS_RING_REACH = 'calc(var(--focus-ring-width) + var(--focus-ring-offset))';
+
 /**
  * The inner body of the flow shell (the band, scrolling page and footer actions).
  */
@@ -61,7 +63,9 @@ export const FlowShellBody = ({
                     minBlockSize: 0,
                     overflowY: 'auto',
                     paddingInline: 'var(--page-pad)',
-                    paddingBlockStart: hasBand ? 'var(--page-pad)' : 0,
+                    // Without a band the title sits at this box's edge, so the box leaves room for the title's focus ring and takes it back.
+                    paddingBlockStart: hasBand ? 'var(--page-pad)' : FOCUS_RING_REACH,
+                    marginBlockStart: hasBand ? undefined : `calc(-1 * ${FOCUS_RING_REACH})`,
                     paddingBlockEnd: hasFooter ? 'var(--page-pad)' : 0,
                     borderBlockEnd: hasFooter ? 'var(--border-width-default) solid var(--ds-border)' : undefined,
                     boxSizing: 'border-box',
