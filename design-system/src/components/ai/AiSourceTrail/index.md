@@ -104,7 +104,7 @@ Below 520px wide (measured from the trail's container), the trail and preview st
 
 ## Behavior
 
-ui-sdk: `core`. Composes: `Icon`.
+No ui-sdk component of its own. Composes: `Icon`.
 
 ## Tokens touched
 

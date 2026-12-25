@@ -1503,9 +1503,7 @@
         "--stack-sm"
       ],
       "behavior": {
-        "parts": [
-          "core"
-        ],
+        "parts": [],
         "uses": [
           "Icon"
         ],

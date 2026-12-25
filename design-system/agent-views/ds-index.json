@@ -2621,7 +2621,7 @@
 					"\n",
 					"## Behavior\n",
 					"\n",
-					"ui-sdk: `core`. Composes: `Icon`.\n",
+					"No ui-sdk component of its own. Composes: `Icon`.\n",
 					"\n",
 					"## Tokens touched\n",
 					"\n",

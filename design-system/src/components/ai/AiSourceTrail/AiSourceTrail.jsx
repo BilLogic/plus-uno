@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { readPx } from '@/lib/overlay';
+import { readPx } from '@/lib/readPx';
 import Icon from '../../images-and-icons/Icon';
 import './AiSourceTrail.scss';
 
