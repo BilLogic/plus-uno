@@ -50,7 +50,7 @@ no trend to show, render the number alone.
     rows={[
         ['Line', <>Single line at <C>--chart-line-width</C> in the color selected by <C>tone</C>.</>],
         ['Latest-value marker', <>Small circle on the last point ringed in <C>--ds-border-inverse</C>; toggled by <C>showLastPoint</C>.</>],
-        ['Point markers', <>Zero-radius at rest on earlier points so hover and keyboard focus can land on them, appearing at <C>CHART_MARKER_RADIUS</C> on hover.</>],
+        ['Point markers', <>A radius above zero on every point, since zero draws nothing to take hover or keyboard focus; full size at <C>CHART_MARKER_RADIUS</C> on hover.</>],
         ['Tooltip', <>Shows the hovered value plus <C>valueSuffix</C>, under its <C>categories</C> label when provided.</>],
         ['Frame', <>Pixel <C>width</C> and <C>height</C> (default 120 × 32) with micro spacing around the line.</>],
     ]}
@@ -85,7 +85,6 @@ in the tooltip.
 - **Brand by default, status when meaningful.** Defaults to `--chart-brand`. Set `tone` to `success`, `warning`, `danger` or `information` only when the trend carries that status, and state the status in adjacent text as well ([Chart color](?path=/docs/data-visualizations-color--docs)).
 - **Mode-verified rendering.** The latest-value marker is ringed in `--ds-border-inverse`, and the hidden `ColorModes` story test verifies token strokes (`--chart-brand`, `--chart-danger`), resting marker visibility and hidden axes across every color mode.
 - **Descriptive `label` and surrounding context.** Because there are no axes or title, write what the line shows and over what span in `label`, and name the metric in the surrounding stat or table row. Renders a labeled group with a screen-reader summary, per-point labels, and arrow-key navigation.
-- **Contrast.** The line follows the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -97,7 +96,7 @@ in the tooltip.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" width={120} height={32} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No scores yet" description="A trend appears after a few sessions." />
     : <Sparkline label="Average score, last 7 weeks" data={data} />}
 ```

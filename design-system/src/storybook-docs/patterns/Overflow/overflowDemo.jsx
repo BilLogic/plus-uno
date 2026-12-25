@@ -27,7 +27,7 @@ export const TABLE_STAGE = 800; // docs-literal
 export const FOLD_STAGE = 280; // docs-literal
 
 export const LONG_TITLE = 'Fractions, decimals and percentages: weekly review for the seventh grade group';
-export const LONG_ERROR = 'We could not save the session because Ms. Ortiz is already booked from 4:00 PM to 5:00 PM on Thursday.';
+export const LONG_ERROR = "The session didn't save because Ms. Ortiz is already booked from 4:00 PM to 5:00 PM on Thursday.";
 export const LONG_NOTE = 'Ava found equivalent fractions easy but stalled on mixed numbers, so next week starts with number lines';
 export const LONG_TAG = 'Fractions, decimals and percentages review';
 export const LONG_STATUS = 'Waiting on the supervisor to review';

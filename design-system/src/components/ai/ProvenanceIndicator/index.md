@@ -56,8 +56,6 @@ Don't: A supervisor's name on a Research-team item that was edited.
 
 ## Related
 
-- `Tag`: use when an item needs its category, not its source.
-- `StatusTag`: use when an item shows a decision or condition with no source.
 - `AiIcon`: use when marking an AI action or a reply, not a suggested item.
 
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `Suggestion`

@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Heading, PageHeader, Popup } from '@/components';
 
 import { TipTag } from '@/flows/shared/describedControls.jsx';
+import { isFocusNowhere } from '@/lib/personBusy';
 
 /** The ways to get help the Need help? popup lists, in its order: where to ask, and what each route does. */
 export const HELP_ROWS = [
@@ -74,7 +75,14 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
                     <Popup
                         anchor={row}
                         open={helpOpen}
-                        onOpenChange={(next) => { if (!next) closeHelp(); }}
+                        onOpenChange={(next) => {
+                            if (next) return;
+                            closeHelp();
+                            // A press on empty page moves focus after this; give it back if it landed on nothing of its own.
+                            setTimeout(() => {
+                                if (isFocusNowhere() || document.activeElement.contains(row.current)) focusHelp();
+                            });
+                        }}
                         placement="bottom-start"
                         title={HELP}
                     >

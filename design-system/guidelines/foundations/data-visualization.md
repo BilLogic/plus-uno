@@ -22,7 +22,7 @@ density this component already rendered at — not a literal `16`. Highcharts'
 `var()` string directly; `chartTheme.js` resolves the token to a pixel number
 once, at module load, via `getComputedStyle`, so a ladder change still reaches
 the chart without a code edit. The chart itself draws no padding of its own
-beyond that.
+beyond that. Charts side by side stack when either would be under 280 wide.
 
 ## Tooltip
 
@@ -51,7 +51,7 @@ Category charts with no inherent axis order sort categories from most to least b
 - **Step 1 — sort:** `mostToLeast(items, value = (d) => d.y)` returns a new, stable array ordered from biggest to smallest. When categories and series live in separate arrays, `sortCategories({ categories, series, value = (d) => d.y })` reorders both (pass `value: (d) => d` for plain numeric data) and returns `{ categories, series, order }` so callers can reorder parallel arrays (such as icons or colors) with `order`.
 - **Step 2 — optionally tone by rank:** `toneByRank(items, hue, value = (d) => d.y)` ranks items by `value` while keeping their input order and sets `color` on each item from `sequentialTone(rank, items.length, hue)`, placing the darkest ramp step (`--chart-<hue>-boldest`) on the largest value (rank `0`) and spreading `items.length` items across the ramp down to `--ds-background-accent-<hue>-subtle`. That low end is one step past `sequentialRamp`'s `subtler`, which stays the ground of heatmap and treemap cells: a bar stands alone on the page or a card, where `subtler` is hard to see. `subtle` has limits, so give every toned bar a printed value or label: it is still under 3:1 at standard contrast in every hue except gray in light; in dark with increased contrast it is no clearer than `subtler`, and gray is fainter; and gray in light has the same value as gray `bold`, so its two smallest of four bars match.
 
-A single series uses one color, `--chart-brand` (`BRAND`), so the chart never implies multiple categories where there is only one measure.
+Answers that are states keep one status color each: [`Colors.mdx`](../../src/styles/Colors.mdx) § Chart order, targets and ranges.
 
 ## Mark radius
 
@@ -86,16 +86,14 @@ default Highcharts border or line entirely) needs no token — it draws nothing.
 Every text slot in a chart — title, subtitle, caption, axis labels and titles,
 legend items, data labels, tooltips and empty-data notices — takes the Google Sans Flex
 body family (`--type-family-body`) and the current text tokens
-(`--type-size-075`, `--type-weight-medium`, and so on) — never a
-`'12px'` literal, never a token `var()` paired with a literal fallback
-value, and never a system-font fallback or a monospace
-font. Titles, axis titles, labels and emphasized values all use medium
-(`--type-weight-medium`, 500), with tabular figures on emphasized values.
-Nothing renders at 600, 700 or 300, and data-label text outlines stay off.
+(`--type-size-075`, `--type-weight-medium`, and so on), with no literal size,
+fallback value or monospace font. Weight is medium (500) throughout, and
+data-label text outlines stay off.
 
 Number slots (axis tick labels, data labels, tooltips, legend items and
-emphasized values) set tabular figures (`tabular-nums`) so columns of numbers
-and live readouts align digit for digit. Inside a tooltip, text stays in
+emphasized values) set tabular figures (`tabular-nums`). A label for one mark,
+such as a time under a stretch of a recording, is placed from the same numbers
+as the mark and held inside the chart's edges. Inside a tooltip, text stays in
 `--ds-text` while only the leading dot swatch (`●`) takes the series color. A
 chart's title comes from the surrounding Section or Card header, not from Highcharts'
 own `title` option (every chart sets `title: { text: null }`).
@@ -112,11 +110,15 @@ and is laid out again once it does.
 
 Interactive states are declared once in the shared theme:
 
-- **Hover:** a hovered mark shifts to its `-hovered` chart token (such as
+- **Hover:** a hovered mark shifts to its own `-hovered` chart token, never the series' (such as
   `--chart-categorical-1-hovered` or `--chart-brand-hovered`) on
   `appearance.fast`.
 - **Inactive series:** while one series is hovered, the other series fade to
-  `--ds-opacity-disabled` on `appearance.fast`.
+  `--ds-opacity-chart-inactive` on `appearance.fast`.
+- **See-through marks:** an area under its line, a circle around a group or a
+  Venn circle takes `--ds-opacity-chart-fill`; marks that overlap, such as
+  bubbles, take `--ds-opacity-chart-overlap`. Links and step lines are at full
+  strength. Set every one: a value left out comes from the chart library.
 - **Selected:** a selected mark takes `--ds-background-selected` with a 1px
   (`--chart-grid-width`) `--ds-border-selected` outline, never `--chart-brand`.
 

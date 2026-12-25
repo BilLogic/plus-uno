@@ -77,7 +77,7 @@ One change on its own opens a question instead. So does an action that can't be 
 
 ## Visibility
 
-Who can see a note or a reflection is explained in an info tooltip on the field or the heading.
+Who can see what, and how to say it: AI and people write together › Visibility.
 
 ## Alternatives
 
@@ -108,7 +108,7 @@ For how the reason is worded, see Voice and tone.
 ## Related
 
 - About AI UI: the four modes side by side.
-- AI interaction guidelines: the proposal and provenance rules.
+- AI interaction guidelines (`AiInteractionGuidelines.mdx`): the proposal and provenance rules, and what an agent may change while someone writes.
 - Provenance indicator: use for who suggested an item.
 - Evidence block: use for what a suggestion rests on.
 - AI note cleanup: use for tidying a note's wording.
@@ -177,9 +177,3 @@ Don't: A raw number, with no source to say whose it is.
 **Checked:** Review
 
 The AI picks from the catalog and gives a one-line reason. It never invents an intervention.
-
-### Explain who can see an item in an info tooltip, never in a banner. {#explain-who-can-see-an-item-in-an-info-tooltip-never-in-a-banner}
-
-**Checked:** Review
-
-A banner repeats on every suggestion and turns a queue into a wall of notices.

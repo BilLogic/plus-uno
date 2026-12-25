@@ -15,7 +15,7 @@ import {
     SourceLostCase,
     WhoSuggestedFigure,
 } from './AiSuggestionsCases.jsx';
-import { AiIcon, EvidenceBlock, IconButton, StatusTag } from '@/components';
+import { AiIcon, EvidenceBlock, StatusTag } from '@/components';
 import { BarChart, chartPalette } from '@/dataviz';
 import { ComponentExample, DocsTable, DoDontPair, FigureRow, FigureStack } from '@/storybook-docs/ds-docs-layout.jsx';
 import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from '@/storybook-docs/foundation-page.jsx';
@@ -166,18 +166,7 @@ One change on its own opens a question instead. So does an action that can't be 
 
 <FoundationSection title="Visibility">
 
-Who can see a note or a reflection is explained in an info tooltip on the field or the heading.
-
-<FigureRow gap="sm" justify="start">
-    <AiIcon name="suggest" label="AI suggestion" />
-    <IconButton
-        icon="circle-info"
-        label="Who can see this"
-        appearance="subtle"
-        spacing="compact"
-        tooltip="Notes are visible to everyone. Written reflections are visible to the tutor, their supervisor and the AI."
-    />
-</FigureRow>
+Who can see what, and how to say it: <DocsLink id="ai-ui-ai-and-people-write-together">AI and people write together</DocsLink> › Visibility.
 
 </FoundationSection>
 
@@ -260,12 +249,6 @@ On an AI flag only: High, Medium or Low in a neutral Status tag. The raw number 
 
 The AI picks from the catalog and gives a one-line reason. It never invents an intervention.
 
-### Explain who can see an item in an info tooltip, never in a banner.
-
-<RuleTag kind="review" />
-
-A banner repeats on every suggestion and turns a queue into a wall of notices.
-
 </FoundationSection>
 
 <FoundationSection title="Content guidelines">
@@ -306,7 +289,7 @@ For how the reason is worded, see <a target="_top" href="./?path=/docs/ai-ui-fou
 <FoundationSection title="Related">
 
 - <a target="_top" href="./?path=/docs/ai-ui-about-ai-ui--docs">About AI UI</a>: the four modes side by side.
-- <a target="_top" href="./?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a>: the proposal and provenance rules.
+- <a target="_top" href="./?path=/docs/ai-ui-ai-interaction-guidelines--docs">AI interaction guidelines</a> (`AiInteractionGuidelines.mdx`): the proposal and provenance rules, and what an agent may change while someone writes.
 - <a target="_top" href="./?path=/docs/ai-ui-components-provenance-indicator--docs">Provenance indicator</a>: use for who suggested an item.
 - <a target="_top" href="./?path=/docs/ai-ui-components-evidence-block--docs">Evidence block</a>: use for what a suggestion rests on.
 - <a target="_top" href="./?path=/docs/ai-ui-components-ai-note-cleanup--docs">AI note cleanup</a>: use for tidying a note's wording.

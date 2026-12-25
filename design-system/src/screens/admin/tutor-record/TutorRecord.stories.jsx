@@ -137,6 +137,44 @@ export const Saved = {
     },
 };
 
+/** Profile saved names the field that changed, and how many more did. */
+export const TestSavedNamesTheChange = {
+    name: 'Test: Profile saved names what changed',
+    tags: TEST,
+    args: { tutor: BEN_CARTER_RECORD, tab: 'profile', loadStatus: 'ready' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Edit' }));
+        const slack = canvas.getByLabelText('Slack email');
+        await userEvent.clear(slack);
+        await userEvent.type(slack, 'bcarter@example.org');
+        const graduates = canvas.getByLabelText('Graduates');
+        await userEvent.clear(graduates);
+        await userEvent.type(graduates, 'Fall 2027');
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and update' }));
+        const flag = await canvas.findByRole('listitem', { name: 'Profile saved' });
+        await expect(within(flag).getByText('Slack email is now bcarter@example.org, and 1 more.')).toBeInTheDocument();
+    },
+};
+
+/** University is picked from the same list Add tutors uses, not typed. */
+export const TestUniversityIsPicked = {
+    name: 'Test: University is picked from the list',
+    tags: TEST,
+    args: EditProfile.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const field = await canvas.findByRole('combobox', { name: /University/ });
+        await expect(field).toHaveTextContent('Carnegie Mellon');
+        await userEvent.click(field);
+        const page = within(canvasElement.ownerDocument.body);
+        await expect(await page.findByRole('option', { name: 'Pitt' })).toBeInTheDocument();
+        await expect(page.queryByRole('option', { name: 'All' })).toBeNull();
+        await userEvent.click(page.getByRole('option', { name: 'Pitt' }));
+        await waitFor(() => expect(field).toHaveTextContent('Pitt'));
+    },
+};
+
 /** On a phone, where the page is wider than the screen, Profile saved is whole in the window. */
 export const TestSavedOnAPhone = {
     name: 'Test: Profile saved is in the window on a phone',

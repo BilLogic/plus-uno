@@ -8,16 +8,23 @@ import { DynamicTable, SearchField, Section } from '@/components';
  * `SearchCases.jsx`.
  */
 
-const STUDENTS = ['Ava Thompson', 'Marcus Lee', 'Sofia Ramirez', 'Jordan Patel', 'Noah Williams', 'Zoe Chen'];
+const STUDENTS = [
+    { id: 'st-11', name: 'Ava Thompson' },
+    { id: 'st-12', name: 'Marcus Lee' },
+    { id: 'st-13', name: 'Sofia Ramirez' },
+    { id: 'st-14', name: 'Jordan Patel' },
+    { id: 'st-15', name: 'Noah Williams' },
+    { id: 'st-16', name: 'Zoe Chen' },
+];
 
-const matching = (query) => STUDENTS.filter((name) => name.toLowerCase().includes(query.trim().toLowerCase()));
+const matching = (query) => STUDENTS.filter(({ name }) => name.toLowerCase().includes(query.trim().toLowerCase()));
 
-const Roster = ({ names }) => (
+const Roster = ({ students }) => (
     <DynamicTable
         label="Students"
         isFixedSize
         head={{ cells: [{ key: 'name', content: 'Name' }] }}
-        rows={names.map((name) => ({ key: name, cells: [{ key: name, content: name }] }))}
+        rows={students.map(({ id, name }) => ({ key: id, cells: [{ key: name, content: name }] }))}
     />
 );
 
@@ -25,11 +32,11 @@ const inWords = (shown) => `${shown} of ${STUDENTS.length} students`;
 
 const StudentsSection = ({ placeholder, initialQuery = '', count = inWords }) => {
     const [query, setQuery] = useState(initialQuery);
-    const names = matching(query);
+    const students = matching(query);
     return (
         <Section
             title="Students"
-            count={count(names.length)}
+            count={count(students.length)}
             search={(
                 <SearchField
                     mode="active"
@@ -40,7 +47,7 @@ const StudentsSection = ({ placeholder, initialQuery = '', count = inWords }) =>
                 />
             )}
         >
-            <Roster names={names} />
+            <Roster students={students} />
         </Section>
     );
 };

@@ -70,7 +70,7 @@ A parent of the current page shows it without competing: when one of a row's tab
 
 ### Pass every open tab; the Sidebar folds them. {#pass-every-open-tab-the-sidebar-folds-them}
 
-Past three open tabs the rest go behind Show n more. The Sidebar does this for you; pass every open tab and let it fold them.
+Past three open tabs the rest go behind Show n more. Hold them with `useOpenTabs()`, which keeps them through a reload, and pass every one; the Sidebar folds them.
 
 ### Name the area in a word or two. {#name-the-area-in-a-word-or-two}
 
@@ -96,7 +96,7 @@ Don't: Everything in the label, and the time is cut off.
 - A section title is a button that reports whether its rows are expanded and points at them. It opens and closes with Enter and Space, as does "Show n more"; both are built on ui-sdk's Collapsible, and the account button opens its menu on ui-sdk's menu.
 - "Show n more" and "Show less" announce how many tabs show, "Showing 7 of 7 tabs", and keep focus.
 - A locked group is described by its line, "Complete your assigned training to unlock the Toolkit", so the reason belongs to the group and no row repeats it. The lock is named "Locked" and takes no focus. The rows stay in the tab order with `aria-disabled`, so people can tell they exist.
-- Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row. A key held down closes one tab.
+- Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row.
 - The toggle is named "Close sidebar", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.
 - The account button's name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
 - A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".
@@ -184,7 +184,7 @@ Docked, collapsed, peeking and overlay are the Frame's states (peeking or overla
 | `onCloseAllTabs` | func | — | Called with `(item)` by a row's Close all |
 | `modulesLeft` | number | `0` | Onboarding modules a tutor has left. Above 0, groups marked `lockedDuringOnboarding` lock, and the `modules` row counts it. Supervisors are never locked. |
 | `lessonsLeft` | number | `0` | Assigned lessons a tutor has left; the `lessons` row counts it |
-| `countTags` | objectOf | — | The trailing slot by row id when using the role config: `{ compliance-monitor: { count: 3, countLabel: '3 open flags' }, lessons: { dot: true } }` |
+| `countTags` | objectOf | — | The trailing slot by row id when using the role config: `{ coaching: { count: 3, countLabel: '3 recordings to review' }, lessons: { dot: true } }` |
 | `account` | shape | — | The signed-in person, for the account row. Their `id` keys the remembered sections. |
 | `onProfile` | func | — | The account menu's Profile |
 | `onSignOut` | func | — | The account menu's Log out, after open tabs are cleared when using `useOpenTabs()` |

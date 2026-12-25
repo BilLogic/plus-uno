@@ -192,7 +192,7 @@ const ImageCropper = ({
                                 {state.loading && <Spinner label="" />}
                                 {state.error && <Icon name="image" iconStyle="regular" size={16} />}
                                 <span role="status">
-                                    {state.loading ? 'Loading photo' : state.error ? 'Couldn’t load this photo.' : ''}
+                                    {state.loading ? 'Loading photo' : state.error ? 'This photo didn’t load.' : ''}
                                 </span>
                                 {state.error && (
                                     <Button spacing="compact" disabled={disabled} onClick={tryAgain}>

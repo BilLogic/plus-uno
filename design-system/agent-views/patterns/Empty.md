@@ -117,7 +117,7 @@ Empty reads these motion tokens and no literal duration or curve.
 
 **Checked:** Review
 
-Never a blank area or a bare "No results": a blank reads as broken or still loading.
+Never a blank area or a bare "No results": a blank reads as broken or still loading. A step of a task with nobody in it says so too, and Next goes on.
 
 Do: Say what belongs here and give the one action that fills it.
 Don't: A bare string in an empty box: broken, loading or empty, nobody can tell.

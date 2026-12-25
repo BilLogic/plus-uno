@@ -36,7 +36,7 @@ Use Overflow when a value may exceed its space. Choose by element so it behaves 
 | Field error, Section message, Flag, Banner, Tooltip | Wrap | Always visible |
 | Column header | One line; the column fits its label | A short label carries its full name in a Tooltip |
 | Table cell | Truncate at the end, one line | Tooltip on hover and focus when clipped |
-| Tag (180), Status tag (200) | Truncate at the end | Tooltip when clipped; the tag becomes focusable |
+| Tag (180), Status tag (200), or its container's edge if that comes first | Truncate at the end | Tooltip when clipped; the tag becomes focusable |
 | Tags in a group | Fold into +n | The +n menu lists the hidden tags |
 | A table | Page | The range and the pager in the footer |
 | Tab label | Truncate at the end; with more tabs than fit, fold the rest into More | Tooltip when clipped; the More menu lists the hidden tabs by name |
@@ -157,7 +157,7 @@ Don't: A clipped cell with nothing to open: the rest of the text cannot be read.
 
 **Checked:** Review
 
-A field that grows adds a whole line or a whole tag row and never a blank one: the room under the last row is the room above the first. Past its maximum height, three tag rows for a Tag input, the field scrolls inside itself and the page never moves. No field grows sideways, and none makes its well scroll sideways.
+A field that grows adds a whole line or a whole tag row and never a blank one: the room under the last row is the room above the first. Past its maximum height, three tag rows for a Tag input, the field scrolls inside itself and the page never moves. Its padding is inside the part that scrolls, so text runs to the edge of the box and is never cut short of it. No field grows sideways, and none makes its well scroll sideways.
 
 ### Reach the full value of a clipped field through focus or a Tooltip. {#reach-the-full-value-of-a-clipped-field-through-focus-or-a-tooltip}
 

@@ -27,9 +27,9 @@ Try these options in order; disable only when the earlier options do not fit.
 
 - **It blocks the main action.** When the prerequisite blocks the main action or several items, a warning SectionMessage above says how to turn it on. Click Add school to turn them on, or Remove school to reset.
 
-- **Self-evident.** The Danger button until the name matches: no reason needed beyond what is on screen.
+- **Self-evident.** The Danger button until the name matches: the field's caption already says what it waits for.
 
-- **Sending.** The only time a button disables: it swaps its label for a spinner and Cancel stays live. Click Cancel to stop sending and Save session to try again.
+- **Sending.** The button that sends swaps its label for a spinner, and Cancel takes no press until the save ends.
 
 - **Read-only.** Neutral fill at full contrast, in the tab order so the time can be selected and copied.
 
@@ -44,11 +44,12 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 | The situation | Answer | Where the reason goes |
 | --- | --- | --- |
 | A submit with fields missing | Enabled; pressing it marks the fields | Field errors |
-| A button while its action sends | Disabled with a spinner in place | None; it is self-evident |
+| A button while its action sends, and the Cancel beside it | No press, a spinner in the button | None; it is self-evident |
 | A field that waits on another field on this screen | Disabled | The caption: "Choose a school first" |
 | An option that cannot apply | Disabled | The option's description line |
 | A prerequisite that blocks the main action or several items | Disabled, plus a warning `SectionMessage` above | The message says how to turn it on |
-| Danger until the name matches | Disabled | None, or the field caption |
+| Danger until the name matches | Disabled | The field caption |
+| Back on a first step | Left out | None |
 | Content this person must read but cannot change | Read-only | The caption |
 | An action this role can never take | Hidden | None |
 | The Toolkit during onboarding | Locked, visible | The line under its title: "Complete your assigned training to unlock the Toolkit" |
@@ -56,8 +57,6 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 ## Alternatives
 
 - For a value this person cannot change but must read, follow Read-only.
-- For what a role can never use, leave the control, page or Sidebar item out.
-- For a submit that is not ready, keep it enabled and let validation explain; see Forms.
 
 ## Content guidelines
 
@@ -72,24 +71,15 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 
 - A disabled field, choice or button leaves the tab order and gets no events; the reason beside it is ordinary text a screen reader reads with the field, tied through the caption.
 - A disabled item in a set people move through stays reachable, so they can tell it exists: tabs, the toggles of a disabled Toggle group, Accordion headers, Progress tracker steps, Previous and Next in Pagination, and menu and Tree rows. It carries `aria-disabled`, is announced as unavailable, and does nothing when pressed.
-- A locked Sidebar row and a sending button keep their tab stop with `aria-disabled` too. The line that says what unlocks the Toolkit describes the group, so it is not repeated on each row.
+- A locked Sidebar row, and any control that is saving, keep focus and their tab stop with `aria-disabled` too. The line that says what unlocks the Toolkit describes the group, so it is not repeated on each row.
 - When something open is disabled, focus stays beside it: Tab goes on from there, and Enter presses nothing.
 - The warning `SectionMessage` is announced when it appears.
-- Disabled controls take the disabled color tokens, never an opacity fade; the caption keeps full contrast, so the reason stays readable.
+- Everything in a disabled control takes the disabled color tokens, its icons, numbers and end words included, never an opacity fade. Only the caption with the reason keeps full contrast.
 
 ## Related
 
 - Read-only: use when the value must be read.
 - Forms: use for the enabled submit.
-- Common actions: use for the sending button.
-- Navigation: use for the Sidebar's locked Toolkit.
-- `Button`: use for a text action that is not available yet.
-- `IconButton`: use for a glyph-only action that is not available yet.
-- `Select`: use for a choice that cannot be changed yet.
-- `Checkbox`: use for an option that cannot be toggled yet.
-- `RadioGroup`: use for a set of choices that cannot be picked yet.
-- `DropdownMenu`: use for a menu whose items are not available yet.
-- `SectionMessage`: use to say what unlocks a disabled control.
 
 ## Motion
 
@@ -103,9 +93,9 @@ Disabled reads these motion tokens and no literal duration or curve.
 
 ### Keep actions enabled and explain what is missing when pressed. {#keep-actions-enabled-and-explain-what-is-missing-when-pressed}
 
-**Checked:** Automatic
+**Checked:** Review
 
-A disabled button gives no direction and leaves the tab order. Pressing an action that cannot run yet marks what is missing. A button disables only while sending, when it keeps its tab stop. A form's submit follows Forms.
+A disabled button gives no direction and leaves the tab order. Pressing an action that cannot run yet marks what is missing. That holds for a submit and for a step's Next and Finish. A button takes no press only while its action, or the one beside it, is sending. A form's submit follows Forms.
 
 ### Disable a field or option only for a prerequisite the person can fix on the same screen. {#disable-a-field-or-option-only-for-a-prerequisite-the-person-can-fix-on-the-same-screen}
 
@@ -113,20 +103,23 @@ A disabled button gives no direction and leaves the tab order. Pressing an actio
 
 Group waits on School; a time slot waits on a date. Anything blocked by something off this screen is enabled and explains, read-only, or hidden.
 
-### Put the reason in visible text where the cause is. {#put-the-reason-in-visible-text-where-the-cause-is}
-
-**Checked:** Automatic
-
-The field caption or the option's description line. When the prerequisite blocks the main action or several items, a warning `SectionMessage` above says how to turn it on. Self-evident cases need no reason: Danger until the name matches. A first step has no Back to disable.
-
 ### Keep the reason in text on the page, never in a tooltip on a control that cannot take focus. {#keep-the-reason-in-text-on-the-page-never-in-a-tooltip-on-a-control-that-cannot-take-focus}
 
 **Checked:** Automatic
 
-A disabled field, choice or button takes no focus, and touch has no hover, so a tooltip would never open for the people who need it most. A Tooltip may give the reason only where the locked item can still take focus: a locked step of a task in the Sidebar stays in the tab order, so its Tooltip opens on hover and on keyboard focus. Touch still misses it, so prefer a visible line, as the locked Toolkit has.
+A disabled field, choice or button takes no focus, and touch has no hover, so a tooltip would never open for the people who need it most. The reason is the field's caption, the option's description line, or one warning `SectionMessage` above when it blocks the main action or several items. A Tooltip may give the reason only where the locked item can still take focus: a locked step of a task in the Sidebar stays in the tab order, so its Tooltip opens on hover and on keyboard focus. Touch still misses it, so prefer a visible line, as the locked Toolkit has.
 
 Do: The reason as the caption: "Choose a school first".
 Don't: The reason in a tooltip on a disabled field: it never opens on touch.
+
+### Disable a group for everyone. {#disable-a-group-for-everyone}
+
+**Checked:** Review
+
+A disabled group takes nothing from a mouse, a key, a touch or an agent, whatever is inside it. The group's `disabled` reaches native controls by itself; a component built here reads `useFieldsetDisabled()` from `@/lib/field`, and so does its agent layer.
+
+- **Right:** with the group off, its Tree select stays shut and tells an agent it is disabled.
+- **Wrong:** each field asks only its own `disabled`, so a menu in the group still opens.
 
 ### Hide what a role can never use. {#hide-what-a-role-can-never-use}
 
@@ -141,13 +134,7 @@ Don't: A disabled "Delete school" that a tutor will never be able to press.
 
 **Checked:** Review
 
-Tutors see what training unlocks. The Toolkit's title shows a lock, a line under it says "Complete your assigned training to unlock the Toolkit", and its rows are faded and do nothing when pressed. The line keeps full contrast, shows on touch, and goes away when the Toolkit unlocks. It says the reason once, for the whole group: no Tooltip repeats it.
-
-### Make content people must read read-only, not disabled. {#make-content-people-must-read-read-only-not-disabled}
-
-**Checked:** Automatic
-
-A disabled field takes the disabled color tokens and leaves the tab order; read-only stays readable at full contrast. The two are never swapped.
+Tutors see what training unlocks: a lock on the title, one line under it that says how, and faded rows that do nothing. Sidebar draws it.
 
 ### Disable a whole group at once with `Fieldset`. {#disable-a-whole-group-at-once-with-fieldset}
 

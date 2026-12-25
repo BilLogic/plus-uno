@@ -209,7 +209,7 @@ export const LoadError = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const message = canvas.getByRole('alert');
-        await expect(within(message).getByRole('heading', { name: 'Couldn’t load students for this session' })).toBeInTheDocument();
+        await expect(within(message).getByRole('heading', { name: 'Students for this session didn’t load' })).toBeInTheDocument();
         await expect(within(message).getByText('Try again, or reload the page.')).toBeInTheDocument();
         const table = canvas.getByRole('table', { name: 'Students' });
         await expect(message.getBoundingClientRect().width, 'the message spans the table').toBeGreaterThan(table.getBoundingClientRect().width * 0.9);
