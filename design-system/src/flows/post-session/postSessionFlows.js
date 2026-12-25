@@ -439,9 +439,16 @@ export const EDIT_A_REFLECTION_I_SUBMITTED = {
             state: 'StudentsView',
             parts: ['Student questions section'],
         },
+        {
+            number: 3,
+            text: 'Change an answer and click Save changes, on whichever step the tracker has open; the changes are sent and the submitted view returns.',
+            screen: 'Toolkit/Reflections/Detail',
+            state: 'StudentsView',
+            parts: ['Student questions section'],
+        },
     ],
     notBuilt: 'Read-only Session information and Wrap-up views are not built yet.',
-    doneWhen: 'Done when the submitted reflection opens read-only on Students and Edit reflection makes it editable.',
+    doneWhen: 'Done when Save changes returns to the submitted view with the changed answer.',
     walk: { screen: 'Toolkit/Reflections/Overview', state: 'JourneyView' },
 };
 

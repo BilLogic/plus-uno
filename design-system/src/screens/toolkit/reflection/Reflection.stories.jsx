@@ -81,7 +81,7 @@ export const WholeFlow = {
         await userEvent.click(within(confirmation).getByRole('button', { name: 'Edit reflection' }));
         await pageTitle(canvas, 'Wrap-up');
         await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull());
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Submit' })).toHaveFocus());
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Save changes' })).toHaveFocus());
         await expect(canvas.getByRole('button', { name: 'Sessions' })).toBeEnabled();
     },
 };
@@ -1117,10 +1117,15 @@ export const TestEditAfterSubmit = {
         await userEvent.click(within(confirmation).getByRole('button', { name: 'Edit reflection' }));
 
         await waitFor(() => expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull());
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Submit' }), 'focus returns to Submit').toHaveFocus());
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Save changes' }), 'focus lands on Save changes').toHaveFocus());
         await pageTitle(canvas, 'Wrap-up');
         await userEvent.click(canvas.getByRole('button', { name: /Whole session/ }));
         await expect(await canvas.findByRole('radio', { name: 'Rate 4' }), 'the answers are kept').toBeChecked();
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
+        await pageTitle(canvas, 'How did each student do?');
+        await expect(await canvas.findByRole('button', { name: 'Edit reflection' })).toBeInTheDocument();
+        await expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' }), 'saved changes are not confirmed twice').toBeNull();
     },
 };
 

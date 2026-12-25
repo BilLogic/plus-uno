@@ -68,8 +68,7 @@ export {
  * (`{ choices, description }`, the same shape the Students step keeps per
  * student), `improve` with `improveOther`, `support`, `escalateSupport`, and
  * `formFeedback` (`{ rating, experience, comments }`). The confirmation
- * renders what `escalationsOf` returns, which is student concerns only: the
- * session's supervisor answer adds no sentence to it.
+ * says a session concern went, as `escalationsOf` returns it.
  */
 
 export const SECTION_IDS = { session: 'wrap-up-session', roster: 'wrap-up-roster', you: 'wrap-up-you' };

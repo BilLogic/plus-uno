@@ -63,7 +63,10 @@ const HEAD = {
 };
 
 const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0, maxWidth: '100%' };
-const truncate = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 };
+// The box clips at its padding edge, so it reaches past the name by the ring of
+// a name that is a link and takes the same back as margin: nothing moves.
+const ringRoom = 'calc(var(--focus-ring-width) + var(--focus-ring-offset))';
+const truncate = { padding: ringRoom, margin: `calc(-1 * ${ringRoom})`, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 };
 const nameAndTag = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 'var(--inline-md)', rowGap: 'var(--stack-sm)', minWidth: 0 };
 
 /**
