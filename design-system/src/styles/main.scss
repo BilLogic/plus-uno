@@ -52,6 +52,7 @@
   @include meta.load-css("../tokens/ladder/semantics");
   @include meta.load-css("../tokens/ladder/components");
   @include meta.load-css("../tokens/ladder/layers");
+  @include meta.load-css("scrollbar");
 }
 
 @layer components {

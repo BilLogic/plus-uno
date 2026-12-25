@@ -148,6 +148,11 @@
     --modal-body-ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
     margin: calc(-1 * var(--modal-body-ring-room));
     padding: var(--modal-body-ring-room);
+    // Sideways it reaches the panel's outer edge, so its scrollbar sits there and not inside the padding.
+    margin-inline: calc(-1 * var(--modal-pad));
+    padding-inline: var(--modal-pad);
+    // At the panel's edge a ring outside the body would be cut, so it draws inside.
+    --plus-scrollbar-ring-offset: calc(-1 * var(--focus-ring-width));
     min-height: calc(var(--modal-body-min-height) + 2 * var(--modal-body-ring-room));
 }
 
