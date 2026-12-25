@@ -4,7 +4,6 @@ import PlusChart from '@/dataviz/PlusChart';
 import chartTheme from '@/dataviz/chartTheme';
 import { tooltipHeaderFormat, tooltipPointFormat } from '@/dataviz/chartFormat';
 import { mostToLeast, seriesColor } from '@/dataviz/palette';
-import { inkFor, resolveColor, textInks, useColorModeKey } from '@/dataviz/colorMode';
 
 /**
  * PackedBubbleChart Component
@@ -17,10 +16,6 @@ const PackedBubbleChart = ({
     splitSeries = true,
     sort = true
 }) => {
-    // A label sits on its bubble, so it takes whichever text ink reads on that fill; the key re-renders on a color-mode change.
-    useColorModeKey();
-    const inks = textInks();
-
     const orderedSeries = useMemo(() => {
         const groups = sort
             ? mostToLeast(data, (group) =>
@@ -72,9 +67,7 @@ const PackedBubbleChart = ({
                         operator: '>',
                         value: 50
                     },
-                    formatter: function () {
-                        return `<span style="color: ${inkFor(resolveColor(this.point.color), inks)}">${this.point.name}</span>`;
-                    }
+                    format: '{point.name}'
                 }
             }
         },

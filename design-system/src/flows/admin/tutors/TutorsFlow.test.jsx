@@ -4,11 +4,13 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import AttendanceStrip from './AttendanceStrip.jsx';
 import TutorsFlow, { createRecordForTutor, FLOW_PATTERNS } from './TutorsFlow.jsx';
 import {
     ALL_TUTORS,
     DRAWN_TUTOR_RECORDS,
     MY_TUTORS,
+    ONBOARDING_TUTORS,
     SUPERVISOR_ACCOUNT,
 } from './fixtures.js';
 import * as stories from './TutorsFlow.stories.jsx';
@@ -45,6 +47,31 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             expect(record.removeImpact).toContain('Amelia Blue leaves');
             expect(record.removeImpact).toContain('Reflections and attendance stay in the record.');
             expect(record.removeImpact).not.toMatch(/\b(He|She|His|Her)\b/);
+        });
+
+        it('says on every record how many were missed, which is excused and unexcused together', () => {
+            const records = [...ALL_TUTORS, ...MY_TUTORS, ...ONBOARDING_TUTORS].map((tutor) => ({
+                listed: tutor.unexcused,
+                record: DRAWN_TUTOR_RECORDS[tutor.id] ?? createRecordForTutor(tutor, SUPERVISOR_ACCOUNT),
+            }));
+            expect(records.length).toBeGreaterThan(150);
+            records.forEach(({ listed, record }) => {
+                const count = (kind) => record.attendance.weeks.filter((week) => week === kind).length;
+                const { unmount } = render(<AttendanceStrip weeks={record.attendance.weeks} />);
+                const said = screen.getByRole('group').getAttribute('aria-label');
+                unmount();
+                const missed = Number(said.match(/(\d+) missed/)?.[1] ?? 0);
+                expect(record.unexcusedThisTerm.count, `${record.name}: the record agrees with the list`).toBe(listed);
+                expect(count('unexcused'), `${record.name}: ${said}, ${listed} unexcused`).toBe(listed);
+                expect(count('excused') + count('unexcused'), `${record.name}: ${said}`).toBe(missed);
+            });
+        });
+
+        it.each(['Diego Alvarez', 'Leo Adair', 'Gwen Dalton', 'Felix Hart'])('says %s missed one session, excused', (name) => {
+            const record = createRecordForTutor(ALL_TUTORS.find((tutor) => tutor.name === name), SUPERVISOR_ACCOUNT);
+            render(<AttendanceStrip weeks={record.attendance.weeks} />);
+            expect(screen.getByRole('group')).toHaveAccessibleName('Attendance, last 10 weeks: 1 missed, excused');
+            expect(record.unexcusedThisTerm.count).toBe(0);
         });
 
         it('never signs up more tutors than a session needs', () => {
@@ -110,7 +137,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             });
 
             // 2. Open Caleb Fox record
-            const calebBtn = await screen.findByRole('button', { name: 'Caleb Fox' });
+            const calebBtn = await screen.findByRole('link', { name: 'Caleb Fox' });
             await user.click(calebBtn);
 
             // Record h1 rendered
@@ -126,7 +153,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             expect(screen.getByRole('button', { name: 'View: Onboarding' })).toBeInTheDocument();
             const main = screen.getByRole('main');
             await waitFor(() => {
-                expect(within(main).getByRole('button', { name: 'Caleb Fox' })).toHaveFocus();
+                expect(within(main).getByRole('link', { name: 'Caleb Fox' })).toHaveFocus();
             });
 
             // Session tab stays under Tutors in Sidebar
@@ -172,7 +199,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // Open Ben Carter
-            const benRowBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            const benRowBtn = within(main).getByRole('link', { name: 'Ben Carter' });
             await user.click(benRowBtn);
             expect(onOpenTutor).toHaveBeenCalledWith('ben-carter');
 
@@ -211,7 +238,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // Open Ben Carter and climb back to list
-            const benRowBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            const benRowBtn = within(main).getByRole('link', { name: 'Ben Carter' });
             await user.click(benRowBtn);
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
@@ -244,7 +271,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // Open Ben Carter and climb back to list
-            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
             await user.click(screen.getByRole('link', { name: 'Tutors' }));
@@ -279,13 +306,13 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // 1. Open Ben Carter, climb back
-            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
             await user.click(screen.getByRole('link', { name: 'Tutors' }));
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
 
             // 2. Open Caleb Fox, climb back
-            await user.click(within(main).getByRole('button', { name: 'Caleb Fox' }));
+            await user.click(within(main).getByRole('link', { name: 'Caleb Fox' }));
             await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
             await user.click(screen.getByRole('link', { name: 'Tutors' }));
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
@@ -323,7 +350,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             const nav = screen.getByRole('navigation', { name: 'Main' });
 
             // Open Ben Carter
-            const benRowBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            const benRowBtn = within(main).getByRole('link', { name: 'Ben Carter' });
             await user.click(benRowBtn);
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
@@ -341,6 +368,88 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
 
             // Calls onBackToList
             expect(onBackToList).toHaveBeenCalledTimes(1);
+        });
+
+        it('takes an email a save gave a tutor, and frees the old one', async () => {
+            const user = userEvent.setup();
+            render(<TutorsFlow tutors={MY_TUTORS} account={SUPERVISOR_ACCOUNT} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const open = async (name) => {
+                await user.click(within(screen.getByRole('main')).getByRole('link', { name }));
+                await screen.findByRole('heading', { level: 1, name });
+            };
+            const saveEmail = async (email) => {
+                await user.click(screen.getByRole('button', { name: 'Edit' }));
+                await user.clear(screen.getByLabelText('PLUS email'));
+                await user.type(screen.getByLabelText('PLUS email'), email);
+                await user.click(screen.getByRole('button', { name: 'Save and update' }));
+            };
+            const back = async () => {
+                await user.click(screen.getByRole('link', { name: 'Tutors' }));
+                await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            };
+
+            await open('Ben Carter');
+            await saveEmail('new.address@example.edu');
+            await back();
+            await open('Caleb Fox');
+            await saveEmail('new.address@example.edu');
+            expect(screen.getByText('Use a different email')).toBeInTheDocument();
+
+            // The old email was freed when Ben saved the new one; Caleb can now take it
+            await user.clear(screen.getByLabelText('PLUS email'));
+            await user.type(screen.getByLabelText('PLUS email'), 'ben.carter@example.edu');
+            await user.click(screen.getByRole('button', { name: 'Save and update' }));
+            expect(screen.queryByText('Use a different email')).toBeNull();
+            expect(screen.getByText('Profile saved')).toBeInTheDocument();
+        });
+
+        it('switching to another tutor tab resets edit mode and profile saved', async () => {
+            const user = userEvent.setup();
+
+            render(
+                <TutorsFlow
+                    tutors={MY_TUTORS}
+                    account={SUPERVISOR_ACCOUNT}
+                />,
+            );
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const main = screen.getByRole('main');
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // 1. Open Ben Carter, climb back
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+            await user.click(screen.getByRole('link', { name: 'Tutors' }));
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // 2. Open Caleb Fox
+            await user.click(within(main).getByRole('link', { name: 'Caleb Fox' }));
+            await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
+
+            // Start editing Caleb Fox
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+
+            // Switch to Ben Carter via tab
+            await user.click(within(nav).getByRole('button', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            // Ben Carter is in view mode, not edit mode
+            expect(screen.queryByRole('button', { name: 'Save and update' })).toBeNull();
+            expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+
+            // Start editing Ben Carter, type something
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredInput = screen.getByLabelText('Preferred name');
+            await user.clear(preferredInput);
+            await user.type(preferredInput, 'Benny');
+
+            // Clicking Ben Carter tab again does not reset or discard edit
+            await user.click(within(nav).getByRole('button', { name: 'Ben Carter' }));
+            expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
         });
     });
 
@@ -404,7 +513,7 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             );
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
-            const benBtn = screen.getByRole('button', { name: 'Ben Carter' });
+            const benBtn = screen.getByRole('link', { name: 'Ben Carter' });
             await user.click(benBtn);
 
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });

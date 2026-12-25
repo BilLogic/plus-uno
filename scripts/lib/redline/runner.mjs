@@ -12,6 +12,11 @@
  * `parameters: { redline: { gallery: true } }`; the rules marked `perView` (one-h1, one-primary and
  * one-raised-card) skip it, and control-height skips its one-height-per-row check.
  *
+ * ## Phones (`parameters.redline.phone`)
+ *
+ * A page that works on a phone marks its stories with `parameters: { redline: { phone: true } }`:
+ * they are measured at 375 and 320 too, by the rules marked `phone` (page-fits) alone.
+ *
  * ## Story exceptions (`parameters.redline.accept`)
  *
  * A story can accept a named finding with a written reason in its Storybook
@@ -42,6 +47,13 @@ import { RULES } from './rules/index.mjs';
 /** Default viewport widths measured per story, widest first. */
 export const DEFAULT_WIDTHS = [1440, 1280, 1024, 768];
 
+/**
+ * The phone widths added for a story that sets `parameters: { redline: { phone: true } }`,
+ * the pages the Grid page promises work there. Only the rules marked `phone`
+ * run at them: the rest hold the design, and the narrowest width designed for is 768.
+ */
+export const PHONE_WIDTHS = [375, 320];
+
 /** Default viewport height measured per story. */
 export const DEFAULT_HEIGHT = 900;
 
@@ -55,7 +67,7 @@ export const DEFAULT_HEIGHT = 900;
  * @type {ReadonlySet<string>}
  */
 export const PROMOTED_FAIL_RULES = Object.freeze(
-  new Set(['card-in-card', 'heading-gap', 'one-raised-card', 'one-selected', 'tabular-numbers', 'truncation-intent']),
+  new Set(['card-in-card', 'heading-gap', 'one-raised-card', 'one-selected', 'page-fits', 'tabular-numbers', 'truncation-intent']),
 );
 
 /**
@@ -507,3 +519,13 @@ export const formatSummary = (summary, { elapsedSeconds = null, outDir = null, w
   }
   return lines.join('\n');
 };
+
+/**
+ * Whether a story is in one part of the run. By its id, not its place in the list: two
+ * Storybooks list different stories when a change adds one, and both must split alike.
+ */
+export function shardOf(spec) {
+  const [part, total] = spec.split('/').map(Number);
+  if (!(part >= 1 && part <= total)) throw new Error(`--shard must look like 1/3 (got ${spec})`);
+  return ({ id }) => [...id].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 1_000_003, 7) % total === part - 1;
+}

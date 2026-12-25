@@ -109,8 +109,8 @@ export const TimeZoneCaption = (args) => (
         <DateTimePicker
             data-testid="tz-other"
             label="Session time"
-            dateValue="2026-10-21"
-            timeValue="01:00 PM"
+            defaultDateValue="2026-10-21"
+            defaultTimeValue="01:00 PM"
             timeZone="America/Los_Angeles"
             otherTimeZone="America/New_York"
             otherPerson="the student"
@@ -175,4 +175,30 @@ UnknownTimeZone.play = async ({ args, canvasElement }) => {
     await waitFor(() => expect(args.onChange).toHaveBeenCalled());
     const last = args.onChange.mock.calls.at(-1)[0];
     await expect(last.utc).toBe(new Date(2026, 9, 21, 1, 0).toISOString());
+};
+
+/** The time half saves the time that was typed, and says so when it can't, under its own field. */
+export const TypedTimeIsSavedOrExplained = (args) => (
+    <div style={{ maxWidth: '296px' }}>
+        <DateTimePicker label="Session time" dateValue="2026-10-21" timeZone="America/New_York" onValueChange={args.onChange} />
+    </div>
+);
+TypedTimeIsSavedOrExplained.args = { onChange: fn() };
+
+TypedTimeIsSavedOrExplained.play = async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const time = canvas.getByRole('combobox', { name: 'Session time Time' });
+
+    await userEvent.click(time);
+    await userEvent.type(time, '2:30 PM');
+    await userEvent.tab();
+    await expect(args.onChange.mock.calls).toEqual([[{ date: '10/21/2026', time: '02:30 PM', utc: '2026-10-21T18:30:00.000Z' }]]);
+    await expect(time).toHaveValue('2:30 PM');
+
+    await userEvent.click(time);
+    await userEvent.keyboard('99:99{Enter}');
+    await waitFor(() => expect(canvas.getByRole('alert')).toHaveTextContent('Enter a time, like 2:30 PM'));
+    await expect(time).toHaveAccessibleDescription('Enter a time, like 2:30 PM');
+    await expect(canvas.getByRole('combobox', { name: 'Session time Date' })).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(args.onChange).toHaveBeenCalledTimes(1);
 };

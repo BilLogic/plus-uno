@@ -47,7 +47,7 @@ The full-height area at the left of the **Frame**, holding navigation. From 1024
 _Avoid_: "left nav", "side nav", "side navigation"
 
 **Panel**:
-The full-height layer at the right of the **Frame**, with no **Blanket**. Details is 320 to 640 wide (400 by default) and floats over the **Page** on the overlay material and shadow at every width while the **Page** and **Sidebar** keep their full width. Details and Notifications are its two types; the AI panel is its own region of the Frame and is the only panel that **docks** beside the **Page** (from a Frame 1168 wide). The Panel parts (`PanelContainer` and its header, body and footer) fill it.
+The full-height layer at the right of the **Frame**, with no **Blanket**. Details is 320 to 640 wide (400 by default) and floats over the **Page** on the overlay surface and shadow at every width while the **Page** and **Sidebar** keep their full width. Details and Notifications are its two types; the AI panel is its own region of the Frame and is the only panel that **docks** beside the **Page** (from a Frame 1168 wide). The Panel parts (`PanelContainer` and its header, body and footer) fill it.
 _Avoid_: "right sidebar", "side panel", "inspector", "Card" for the area
 
 **Docked / overlay**:
@@ -111,6 +111,10 @@ _Avoid_: "basic table", bare "table" for this type
 **Dynamic table**:
 Any table people act on: sorting, filtering, selection, paging, row expansion or row actions.
 _Avoid_: "data table", "interactive table"
+
+**Row action**:
+The one short word a row says when it waits for the person, such as "Write", and the "…" menu beside it for everything else: `RowAction`, in a table's last cell or at the end of a list row. The row itself opens by its name, a `RowLink`; a row outside a table is a `ListRow`.
+_Avoid_: "row button", "View button"
 
 **Tree table**:
 A table whose rows nest under parent rows.
@@ -183,7 +187,7 @@ A set of **Tag**s laid out together.
 _Avoid_: "tag list"
 
 **Change tag**:
-A label for change over time, such as "+3 vs last week": the arrow follows the sign, and which way is good sets the tone.
+A label for change over time, such as "▲ 3 vs last week": a caret says up or down, and which way is good sets the tone. No change is a dash; a missing number says "No data".
 _Avoid_: "delta tag", "trend indicator"
 
 **Date tag**:
@@ -211,7 +215,7 @@ A PLUS-only pattern: the same question asked of several rows, as a table: one **
 _Avoid_: "matrix question"
 
 **Linear scale**:
-A PLUS pattern on **Radio group**: an inline row of options with a label at either end, used for a reflection form's five-point scale.
+A PLUS pattern on **Radio group**: an inline row of options with a label at either end, used for a reflection form's five-point scale. The answers stay on one row and the words at the ends wrap.
 _Avoid_: "scale", bare "slider" for this pattern
 
 **appearance**:

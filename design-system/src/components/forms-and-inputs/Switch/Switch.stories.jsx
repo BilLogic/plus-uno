@@ -8,6 +8,7 @@ import { expectChoiceReadOnly } from '@/storybook-docs/lib/field-states.js';
 import Switch from './Switch';
 import { reduceMotionFor, restoreMotionRules } from '@/storybook-docs/lib/reduced-motion.js';
 import { LONG_SENTENCE, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
+import { expectOnFirstLine } from '../../_internal/linePlays';
 
 export const Motion = {
     render: () => <Switch label="Session reminders" />,
@@ -360,5 +361,36 @@ export const Overflow = {
         await expectInsideWell(control, canvasElement.firstElementChild);
         await expect(canvasElement).toHaveTextContent(LONG_SENTENCE);
         await expect(control.getBoundingClientRect().width).toBeGreaterThan(0);
+    },
+};
+
+/** The switch sits on the first line of its label at both sizes, with a description under the label or a spinner beside it. A one-line label keeps the 24 row. */
+export const TestFirstLine = {
+    name: 'Test: the switch sits on the first line of its label',
+    render: () => (
+        <div style={{ width: '260px' /* demo frame */, display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+            {[16, 20].map((size) => (
+                <React.Fragment key={size}>
+                    <Switch size={size} label="Share notes" data-row="one" />
+                    <Switch size={size} label="Share notes" isLoading data-row="one" />
+                    <Switch size={size} label={LONG_SENTENCE} data-row="long" />
+                    <Switch size={size} label={LONG_SENTENCE} isLoading data-row="long" />
+                    <Switch size={size} label={<span>Share notes<br /><small>Your co-tutor reads them after each session.</small></span>} data-row="described" />
+                </React.Fragment>
+            ))}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        for (const row of canvasElement.querySelectorAll('.plus-switch-wrapper')) {
+            const control = row.querySelector('.plus-switch');
+            const label = row.querySelector('.plus-switch-label');
+            const kind = `${control.dataset.row}, ${control.offsetHeight}`;
+            await expectOnFirstLine(control, label, kind);
+            const spinner = row.querySelector('.plus-switch-spinner');
+            if (spinner) await expectOnFirstLine(spinner, label, `${kind}, spinner`);
+            if (control.dataset.row !== 'one') continue;
+            await expect(row.getBoundingClientRect().height, `${kind}: the row is 24`).toBe(24);
+            await expect(label.getBoundingClientRect().top - row.getBoundingClientRect().top, `${kind}: the label is 2 down the row`).toBe(2);
+        }
     },
 };

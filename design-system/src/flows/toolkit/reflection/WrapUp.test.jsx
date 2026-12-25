@@ -85,4 +85,16 @@ describe('Flows › Toolkit › Reflection › Wrap-up', () => {
         const feedbackSection = screen.getByTestId('form-feedback-section');
         expect(within(feedbackSection).getByRole('radio', { name: '4' })).toBeChecked();
     });
+
+    it('a last pick is ticked while its section folds', async () => {
+        const user = userEvent.setup();
+        render(<ReflectionFlow session={REFLECTION_SESSION} initialScreen="wrap-up" />);
+        await user.click(await screen.findByRole('radio', { name: 'Rate 4' }));
+        await user.click(await screen.findByRole('checkbox', { name: 'Clear structure' }));
+        const no = within(screen.getByRole('group', { name: /^Anything your supervisor should know about this session\?/ })).getByRole('checkbox', { name: 'No' });
+        await user.click(no);
+        expect(screen.getByRole('button', { name: /Whole session/ })).toHaveAttribute('aria-expanded', 'false');
+        expect(no).toBeInTheDocument();
+        expect(no).toBeChecked();
+    });
 });

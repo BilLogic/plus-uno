@@ -233,6 +233,134 @@ describe('Home: Inbox Panel and Profile menu', () => {
         });
     });
 
+    describe('Inbox: Mark one item as read', { timeout: 15_000 }, () => {
+        it('opening an item marks it as read and decrements the bell unread count', async () => {
+            const user = userEvent.setup();
+            render(<HomePage />);
+
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
+            await user.click(bell);
+
+            const panel = screen.getByRole('complementary', { name: 'Inbox' });
+            expect(panel).toBeInTheDocument();
+
+            const itemLink = within(panel).getByRole('link', { name: /Sam R\. assigned a lesson/i });
+            await user.click(itemLink);
+
+            // Count decrements to 2
+            await waitFor(() => {
+                expect(screen.getByRole('button', { name: 'Inbox, 2 unread notifications' })).toBeInTheDocument();
+            });
+
+            // Reopening the Inbox shows the item is no longer on the Unread tab
+            await user.click(screen.getByRole('button', { name: 'Inbox, 2 unread notifications' }));
+            const reopenedPanel = await screen.findByRole('complementary', { name: 'Inbox' });
+            await user.click(within(reopenedPanel).getByRole('tab', { name: /^Unread/i }));
+            expect(within(reopenedPanel).queryByText(/Sam R\. assigned a lesson/i)).toBeNull();
+        });
+
+        it('mark as read button marks an item read in place while keeping the Inbox open', async () => {
+            const user = userEvent.setup();
+            render(<HomePage />);
+
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
+            await user.click(bell);
+
+            const panel = screen.getByRole('complementary', { name: 'Inbox' });
+            expect(panel).toBeInTheDocument();
+
+            const markReadBtn = within(panel).getAllByRole('button', { name: 'Mark as read' })[0];
+            await user.click(markReadBtn);
+
+            // Inbox stays open
+            expect(panel).toBeInTheDocument();
+
+            // Count decrements to 2
+            await waitFor(() => {
+                expect(screen.getByRole('button', { name: 'Inbox, 2 unread notifications' })).toBeInTheDocument();
+            });
+        });
+
+        it('hands off keyboard focus to the next item when mark as read is pressed on Unread', async () => {
+            const user = userEvent.setup();
+            render(<HomePage />);
+
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
+            await user.click(bell);
+
+            const panel = screen.getByRole('complementary', { name: 'Inbox' });
+            const unreadTab = within(panel).getByRole('tab', { name: /^Unread/i });
+            await user.click(unreadTab);
+
+            const markReadButtons = within(panel).getAllByRole('button', { name: 'Mark as read' });
+            expect(markReadButtons.length).toBe(3);
+
+            markReadButtons[0].focus();
+            expect(markReadButtons[0]).toHaveFocus();
+
+            await user.keyboard('{Enter}');
+
+            await waitFor(() => {
+                const unreadLinks = within(panel).getAllByRole('link');
+                expect(unreadLinks[0]).toHaveFocus();
+            });
+        });
+
+        it('hands off keyboard focus to EmptyState when the last unread item is marked read', async () => {
+            const user = userEvent.setup();
+            const singleUnreadItem = [{
+                id: 'notif-1',
+                day: 'Today',
+                kind: 'person',
+                name: 'Sam Rivera',
+                initials: 'SR',
+                title: 'Sam R. assigned a lesson',
+                meta: 'Lessons · Tue Nov 17',
+                unread: true,
+                area: 'lessons',
+            }];
+            const onMarkRead = vi.fn();
+            const { rerender } = render(<InboxPanel items={singleUnreadItem} onMarkRead={onMarkRead} defaultTab="unread" />);
+
+            const markReadButton = screen.getByRole('button', { name: 'Mark as read' });
+            markReadButton.focus();
+            expect(markReadButton).toHaveFocus();
+
+            await user.keyboard('{Enter}');
+            expect(onMarkRead).toHaveBeenCalledWith('notif-1');
+
+            rerender(<InboxPanel items={[{ ...singleUnreadItem[0], unread: false }]} onMarkRead={onMarkRead} defaultTab="unread" />);
+
+            await waitFor(() => {
+                const emptyState = screen.getByText('You are all caught up.').closest('.plus-empty-state');
+                expect(emptyState).toHaveFocus();
+            });
+        });
+
+        it('hands off keyboard focus to the item link when mark as read is pressed on All', async () => {
+            const user = userEvent.setup();
+            render(<HomePage />);
+
+            const bell = screen.getByRole('button', { name: 'Inbox, 3 unread notifications' });
+            await user.click(bell);
+
+            const panel = screen.getByRole('complementary', { name: 'Inbox' });
+            const allTab = within(panel).getByRole('tab', { name: /^All/i });
+            await user.click(allTab);
+
+            const markReadButtons = within(panel).getAllByRole('button', { name: 'Mark as read' });
+            markReadButtons[0].focus();
+            expect(markReadButtons[0]).toHaveFocus();
+
+            await user.keyboard('{Enter}');
+
+            await waitFor(() => {
+                const links = within(panel).getAllByRole('link');
+                expect(links[0]).toHaveFocus();
+            });
+        });
+    });
+
     describe('Profile menu: role label per fixture', { timeout: 15_000 }, () => {
         it('shows Tutor role for tutor fixture', async () => {
             const user = userEvent.setup();

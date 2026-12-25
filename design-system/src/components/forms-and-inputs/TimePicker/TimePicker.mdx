@@ -53,7 +53,7 @@ Use a time picker when a user needs to enter a time of day.
 
 <ComponentExample of={TimePickerStories.WithValue} title="With a value" description="A chosen time, shown as it reads in the list: 2:30 PM." />
 
-<ComponentExample of={TimePickerStories.PickTime} title="Pick a time" description="Typing filters the list: 9:30 finds 9:30 AM and 9:30 PM. A time that is not in the list, such as 1405, is read and picked on Enter. Text that is not a time is refused and the field is marked invalid." />
+<ComponentExample of={TimePickerStories.PickTime} title="Pick a time" description="Typing filters the list: 9:30 finds 9:30 AM and 9:30 PM. Enter or leaving the field saves the time that was typed, even one that is not in the list, such as 1405. Text that is not a time stays in the field, with a message that says how to fix it." />
 
 <ComponentExample of={TimePickerStories.TwentyFourHourValueIsSplit} title="A 24-hour value" description="A 24-hour value reads as the same time, in 12-hour form." />
 
@@ -136,7 +136,8 @@ Use `TimePicker` to enter or choose a time of day, such as a reminder time or a 
 ## Parts
 
 1. **Field.** A 40 box (32 at compact) on the input fill. It holds the chosen time, and takes typing.
-2. **List.** The day's times, every half hour by default (`times` changes them), each with its period. It opens under the field and filters as you type.
+2. **List.** The day's times, every half hour by default (`times` changes them), each with its period. It opens under the field and filters as you type. The highlighted row is the one Enter picks.
+3. **Message.** When typed text cannot be saved, a message under the field says how to fix it.
 
 ### States
 
@@ -148,7 +149,7 @@ Use `TimePicker` to enter or choose a time of day, such as a reminder time or a 
 <tr><td>Rest</td><td><code>--ds-background-input</code> fill with a <code>--ds-border-input</code> border.</td></tr>
 <tr><td>Hovered</td><td>The border takes <code>--ds-border-focused</code>.</td></tr>
 <tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the box.</td></tr>
-<tr><td>Invalid</td><td>The border takes <code>--ds-border-danger</code>, and a danger icon sits before the angle.</td></tr>
+<tr><td>Invalid</td><td>The border takes <code>--ds-border-danger</code>, and a danger icon sits before the angle. When typed text caused it, the text stays and a message sits under the field.</td></tr>
 <tr><td>Valid</td><td>With <code>isValid</code>, the border takes <code>--ds-border-success</code>.</td></tr>
 <tr><td>Read-only</td><td>The box takes <code>--ds-background-neutral</code>, at full contrast with no hover. The angle is not drawn and a press opens no list.</td></tr>
 <tr><td>Disabled</td><td>The box takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and leaves the tab order.</td></tr>
@@ -185,7 +186,7 @@ Use `TimePicker` to enter or choose a time of day, such as a reminder time or a 
 
 ### Show the format in the placeholder.
 
-The placeholder shows hours and minutes with a colon (`__ : __`), so an empty field says what it holds. The field also parses compact typed digits (`1430` or `930a`) into the chosen time.
+The placeholder shows hours and minutes with a colon (`__ : __`), so an empty field says what it holds. The field also reads compact digits, such as `1430` or `930a`.
 
 <DoDontPair
     doExample={<TimePicker aria-label="Session start" />}
@@ -208,6 +209,29 @@ Half-hour or quarter-hour steps match how sessions are booked; pass custom inter
 ### Pick the period with the time.
 
 Every option in the list carries `AM` or `PM` (`9:30 AM` and `9:30 PM` are separate rows). A typed time without `AM` or `PM` is read on the twenty-four-hour clock (`9:30` as morning, `21:30` as evening).
+
+### Save the time that was typed.
+
+Enter and leaving the field both save what the text means, never a row that only contains it: `2:30` is not `12:30`. The time does not have to be in the list.
+
+<DocsTable>
+<thead>
+<tr><th>Typed</th><th>Saved</th></tr>
+</thead>
+<tbody>
+<tr><td><code>2:30</code>, <code>230</code>, <code>2:30 AM</code>, <code>2:30a</code></td><td>2:30 AM</td></tr>
+<tr><td><code>14:30</code>, <code>1430</code>, <code>2:30 PM</code>, <code>2:30p</code></td><td>2:30 PM</td></tr>
+<tr><td><code>9</code></td><td>9:00 AM</td></tr>
+<tr><td><code>12:30</code></td><td>12:30 PM</td></tr>
+<tr><td><code>0:30</code>, <code>12:30 AM</code></td><td>12:30 AM</td></tr>
+<tr><td><code>2:35</code>, a time between two rows</td><td>2:35 AM</td></tr>
+</tbody>
+</DocsTable>
+
+- **A chosen row wins.** Clicking a row picks it. So does moving to it with the arrow keys and then pressing Enter or leaving the field.
+- **Escape with the list open drops the typed text** and brings back the time the field had. With the list closed, Escape leaves the field alone, so in a `Modal` it closes the `Modal`.
+- **Text that is not a time**, such as `99:99` or `2:3`, is not saved. It stays in the field with "Enter a time, like 2:30 PM" under it, and the last saved time stays the value. The message goes when the person types again, picks a time, or opens the list and presses Escape.
+- **With `timeIsEditable={false}`**, only a time in the list is saved. Any other text gets "Choose a time from the list".
 
 ### Show a set time as read-only, not disabled.
 
@@ -236,7 +260,7 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 </thead>
 <tbody>
 <tr><td>Name the time by its role: "Reminder time", "Session start".</td><td>A generic name: "Time".</td></tr>
-<tr><td>Say what is expected when invalid: "Enter a time such as 2:30 PM".</td><td>"Invalid time".</td></tr>
+<tr><td>Say what is expected when invalid: "Enter a time, like 2:30 PM".</td><td>"Invalid time".</td></tr>
 <tr><td>Show the period with every time: "2:30 PM".</td><td>A bare "2:30" that could be either half of the day.</td></tr>
 <tr><td>Use sentence case in labels and messages.</td><td>Title case: "Reminder Time".</td></tr>
 </tbody>
@@ -249,8 +273,10 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 ## Accessibility
 
 - **There is no `label` prop.** Name the field with `aria-label` or `aria-labelledby`, forwarded straight to the combobox a screen reader lands on, same as `aria-describedby` and `data-*`.
-- **It is a combobox with a listbox**, the same as Select, on ui-sdk's combobox: arrow keys move through the times, Enter picks, Escape closes the list, Delete clears the time. Tab closes the list and moves on.
-- **A refused typed time marks the field invalid** with `aria-invalid`, so the person hears that it was not taken.
+- **It is a combobox with a listbox**, the same as Select, on ui-sdk's combobox: arrow keys move through the times, Enter picks, Escape closes the list and drops typed text, Delete clears the time. Tab saves a typed time, closes the list and moves on.
+- **Typed text that cannot be saved is announced.** The message under the field is an alert when it appears, and it describes the field, which sets `aria-invalid`. After Enter, focus stays in the field with the text selected, so typing starts over.
+- **A form's Reset puts the starting time back** in a field that keeps its own
+  (`defaultValue`). With `value`, the page resets it.
 
 </div>
 

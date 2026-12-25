@@ -46,8 +46,8 @@ const SINGLE_LINE = [
     ['Number field', () => <TextField type="number" label="Number field" defaultValue={3} />],
     ['Date picker', () => <DatePicker aria-label="Date picker" placeholder="MM/DD/YYYY" />],
     ['Date time picker', () => <DateTimePicker label="Date time picker" />],
-    ['Cascader', () => <Cascader options={CASCADE} onValueChange={() => {}} />],
-    ['Tree select', () => <TreeSelect options={TREE} onValueChange={() => {}} />],
+    ['Cascader', () => <Cascader aria-label="Cascader" options={CASCADE} onValueChange={() => {}} />],
+    ['Tree select', () => <TreeSelect aria-label="Tree select" options={TREE} onValueChange={() => {}} />],
     ['Text field with affixes', () => <TextField label="Text field with affixes" elemBeforeInput="$" elemAfterInput=".00" />],
 ];
 

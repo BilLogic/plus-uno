@@ -27,7 +27,7 @@ export const PICK_UP_A_FILL_IN = {
         },
         {
             number: 2,
-            text: 'For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, or shows a warning Flag if another tutor took it first.',
+            text: 'For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, with focus on the row in its place, or shows a warning Flag if another tutor took it first.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'Taken',
             parts: ['Fill-in flag'],
@@ -352,14 +352,14 @@ export const SEE_HOW_MY_STUDENTS_ARE_DOING = {
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Students on All students to see everyone you have tutored this semester: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), Last session date, and Actions; filter with the All students, Needs support, and Eligible for reward pills.',
+            text: 'Open Toolkit › Students on All students to see everyone you have tutored this semester: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), and Last session date; filter with the All students, Needs support, and Eligible for reward pills.',
             screen: 'Toolkit/Students/Overview',
             state: 'StudentsList',
             parts: ['Students table'],
         },
         {
             number: 2,
-            text: 'Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters.',
+            text: 'Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters. The search stays usable while the list reloads.',
             screen: 'Toolkit/Students/Overview',
             state: 'NoMatch',
             parts: ['Students table'],
@@ -437,7 +437,7 @@ export const TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD = {
     steps: [
         {
             number: 1,
-            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack. The message stays until the sessions have loaded.',
+            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack. The message stays until the sessions have loaded. After Try again, focus stays on the card while it loads, then goes to its first button.',
             screen: 'Home/Overview',
             state: 'TutorError',
             parts: ['Today card'],
@@ -481,7 +481,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 4,
-            text: 'Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
+            text: 'Select Open session before the join window opens; 10 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Lead',
             parts: ['Today card (Lead tutor)'],
@@ -564,7 +564,7 @@ export const SETTLE_MY_TO_DO_LIST = {
         },
         {
             number: 3,
-            text: 'Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet.',
+            text: 'Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet. A double press on an action acts once.',
             screen: 'Home/Overview',
             state: 'SupervisorFilter',
             parts: ['To do section (Supervisor)'],
@@ -619,14 +619,14 @@ export const DECIDE_LATE_CALL_OFFS = {
         },
         {
             number: 2,
-            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next (landing as a Flag with Undo) or Unexcused.',
+            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next or Unexcused. A double press on Excuse, next decides one call-off, not the next one too. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],
         },
         {
             number: 3,
-            text: 'Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal.',
+            text: 'Or select multiple rows in the table and use the bulk bar to excuse them at once or mark them Unexcused after one confirming Modal. Each call-off lands as its own Flag. An Unexcused one has no Undo, because the Modal asked first. One that no longer needs a decision by then leaves the Modal, which says so, and only the rest are recorded.',
             screen: 'Admin/Sessions/Overview',
             state: 'CountSeveralAsUnexcused',
             parts: ['Approvals table'],
@@ -684,7 +684,7 @@ export const DECIDE_WEEKLY_SLOT_CHANGES = {
         },
         {
             number: 2,
-            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. The frame below shows a call-off, because no weekly-change Panel state exists.',
+            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. A double press on Approve and next decides one change. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded. The frame below shows a call-off, because no weekly-change Panel state exists.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],

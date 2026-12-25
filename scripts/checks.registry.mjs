@@ -32,14 +32,15 @@
  *   trigger   where the check actually runs: 'pull_request' (on every pull
  *             request — composed into `check:harness`, reached through it as a
  *             step of `check:agent`, or standing as its own named job in
- *             `.github/workflows/uno-bot-checks.yml`, which is where an
- *             EXCLUDED row can still carry this trigger), 'storybook-gate' (a
- *             job of storybook-gate.yml),
+ *             `.github/workflows/uno-bot-checks.yml` or `design-system-tests.yml`,
+ *             which is where an EXCLUDED row can still carry this trigger),
+ *             'storybook-gate' (a job of storybook-gate.yml, once per batch),
+ *             'nightly' (a job of nightly.yml, on main),
  *             'deploy' (a gate of the `deploy` chain in agents/uno-bot —
  *             `DEPLOY_CHAIN`, below). A string, or an array when a check
- *             genuinely runs in more than one place. ALL THREE ARE ASSERTED, in
+ *             genuinely runs in more than one place. ALL ARE ASSERTED, in
  *             both directions: a row with a trigger and no step fails, and a
- *             step with no row fails. 'storybook-gate' against
+ *             step with no row fails. 'storybook-gate' and 'nightly' against
  *             `WORKFLOW_STEPS`, 'pull_request' against the run lines of
  *             `PULL_REQUEST_WORKFLOWS`, 'deploy' against `DEPLOY_CHAIN`.
  *   workflow  the one pull-request workflow that runs this row in a step of its
@@ -1079,6 +1080,17 @@ export const EXCLUDED = [
     reason: 'it spawns the Vitest the root `npm ci` installs, which this gate skips, so it runs in the storybook job before check:storybook.',
   },
   {
+    name: 'check:focus-kept',
+    script: 'node scripts/check-focus-kept.mjs',
+    pkg: 'root',
+    trigger: 'nightly',
+    kind: 'spawn',
+    spawnReason: 'it drives a real Chromium over every component story and presses their buttons; see check:storybook.',
+    baseline: 'scripts/baselines/focus-kept-baseline.json',
+    update: 'npm run check:focus-kept -- --update',
+    reason: 'it needs a Storybook build and Playwright Chromium, and about 40 minutes, so it runs nightly on main.',
+  },
+  {
     name: 'check:storybook-links',
     script: 'node scripts/check-storybook-links.mjs',
     pkg: 'root',
@@ -1118,10 +1130,21 @@ export const EXCLUDED = [
     name: 'test:design-system',
     script: 'npm --prefix design-system test --',
     pkg: 'root',
-    trigger: 'storybook-gate',
+    trigger: 'pull_request',
+    workflow: '.github/workflows/design-system-tests.yml',
     kind: 'spawn',
     spawnReason: '`vitest run` in design-system/, for the same reason as test:scripts.',
-    reason: 'it needs the root `npm ci`, which this gate skips, so it is the `design-system` job of storybook-gate, run in parts.',
+    reason: 'it needs the root `npm ci`, which this gate skips, so it is the `design-system` job of design-system-tests, run in parts.',
+  },
+  {
+    name: 'test:changed-stories',
+    script: 'node scripts/changed-stories.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    workflow: '.github/workflows/design-system-tests.yml',
+    kind: 'spawn',
+    spawnReason: 'it drives a real Chromium over the stories beside the changed files; the result is that run\'s exit code.',
+    reason: 'it needs `npm ci` and Playwright Chromium, so it is a job of design-system-tests. The batch runs every story.',
   },
   {
     name: 'check:fetch',
@@ -1187,8 +1210,10 @@ export const WORKFLOW_STEPS = [
       "One command, one exit code. A `play` failure or a render error fails the",
       "job outright; an accessibility violation fails it only if the story did",
       "not already carry that rule in `scripts/baselines/a11y-baseline.json`.",
+      "The total is the matrix's length, so adding a part cannot leave files out.",
     ],
     runs: ["check:storybook"],
+    args: "--shard=${{ matrix.part }}/${{ strategy.job-total }} --report=dist/storybook-report.json",
   },
   {
     workflow: ".github/workflows/storybook-gate.yml",
@@ -1237,17 +1262,15 @@ export const WORKFLOW_STEPS = [
     runs: ["check:storybook-links"],
   },
   {
-    workflow: ".github/workflows/storybook-gate.yml",
-    region: "design-system-checks",
-    name: "npm run test:design-system",
+    workflow: ".github/workflows/nightly.yml",
+    region: "focus-checks",
+    name: "npm run check:focus-kept",
     note: [
-      "The design system's unit and contract tests: vitest on jsdom, over",
-      "design-system/src/**/*.test.* and design-system/tests/. No browser.",
-      "Vitest's own sharding gives each part its share of the files; the total is",
-      "the matrix's length, so adding a part cannot leave files out.",
+      "One question of every component, whether or not anyone wrote a test for it: when a",
+      "button is pressed from the keyboard, is focus still on something? Known failures are",
+      "in the baseline, which only shrinks.",
     ],
-    runs: ["test:design-system"],
-    args: "--shard=${{ matrix.part }}/${{ strategy.job-total }}",
+    runs: ["check:focus-kept"],
   },
 ];
 
@@ -1277,6 +1300,7 @@ export const CI_FLAG = '--ci';
  */
 export const PULL_REQUEST_WORKFLOWS = [
   '.github/workflows/check-harness.yml',
+  '.github/workflows/design-system-tests.yml',
   '.github/workflows/uno-bot-checks.yml',
 ];
 
@@ -1691,7 +1715,7 @@ export const GENERATED = [
     generator: 'scripts/generate-check-scripts.mjs',
     check: 'check:check-registry',
     inputs: ['scripts/checks.registry.mjs', 'scripts/baselines/*.json', '.github/workflows/*.yml', 'agents/uno-bot/package.json', 'design-system/src/lib/tokens*.mjs'],
-    outputs: ['package.json', '.github/workflows/storybook-gate.yml'],
+    outputs: ['package.json', '.github/workflows/storybook-gate.yml', '.github/workflows/nightly.yml'],
     keeps: 'it owns marked blocks inside files people edit, and writes a file only when its block differs.',
   },
   {

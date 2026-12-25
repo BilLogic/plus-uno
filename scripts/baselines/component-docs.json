@@ -99,9 +99,6 @@
         "DateTimePicker className": {
           "count": 1
         },
-        "DateTimePicker dateValue": {
-          "count": 1
-        },
         "DateTimePicker id": {
           "count": 1
         },
@@ -127,9 +124,6 @@
           "count": 1
         },
         "DateTimePicker style": {
-          "count": 1
-        },
-        "DateTimePicker timeValue": {
           "count": 1
         },
         "EmptyState className": {
@@ -366,9 +360,6 @@
         "RichTextEditor className": {
           "count": 1
         },
-        "RichTextEditor defaultValue": {
-          "count": 1
-        },
         "RichTextEditor id": {
           "count": 1
         },
@@ -385,9 +376,6 @@
           "count": 1
         },
         "RichTextEditor toolbarButtons": {
-          "count": 1
-        },
-        "RichTextEditor value": {
           "count": 1
         },
         "ScrollBar children": {

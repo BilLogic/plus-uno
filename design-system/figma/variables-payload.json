@@ -535,6 +535,20 @@
           }
         },
         {
+          "name": "Panel/hang-sm",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--panel-hang-sm)"
+          }
+        },
+        {
+          "name": "Panel/hang-md",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--panel-hang-md)"
+          }
+        },
+        {
           "name": "Inbox/width",
           "resolvedType": "FLOAT",
           "codeSyntax": {
@@ -1435,6 +1449,20 @@
           "resolvedType": "FLOAT",
           "codeSyntax": {
             "WEB": "var(--table-fill-cell-min-width)"
+          }
+        },
+        {
+          "name": "Table/row-action-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-row-action-width)"
+          }
+        },
+        {
+          "name": "Table/row-action-width-narrow",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-row-action-width-narrow)"
           }
         },
         {

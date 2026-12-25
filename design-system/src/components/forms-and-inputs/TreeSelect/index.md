@@ -94,6 +94,8 @@ The full value opens in a Tooltip on hover and focus, only while it is clipped. 
 
 - **Keyboard matches what is visible.** Down, Enter, and Space on the field open the tree. Inside the tree, Up and Down move between visible rows only, Home and End jump to the first and last visible rows, Right opens a branch or steps in, Left closes an open branch or steps out, typing a letter jumps to a matching option, asterisk opens sibling branches, Enter or Space picks or checks a row, and Escape closes the popup.
 - **Focus comes back to the field** after a pick, Escape or a mouse press outside any control; dragging across the page selects its text instead. Tab from the field goes into the open tree, and past it to whatever follows the field, or in a Modal back to its first control.
+- **Replaced rows keep a keyboard user in the tree.** When the page takes away
+  the row with focus, focus goes to the row the tree would open on.
 - **Checked state is explicit, including partial.** A parent with some but not all descendants checked is marked indeterminate, and a disabled child stays untouched when its parent is checked.
 - **Without a visible label, name the field explicitly** with `aria-label` or `aria-labelledby`. While `label` is optional, an accessible name is required.
 
@@ -158,7 +160,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `multiple` | bool | `false` | Several values, shown as checkboxes beside the toggle. |
 | `placeholder` | string | `'Please select'` | Hint text shown in the field while nothing is selected. Defaults to `Please select`. |
 | `spacing` | enum | `'default'` | `default` draws 40 and `compact` draws 32. |
-| `disabled` | bool | `false` | The field cannot be opened, and its value is not submitted. |
+| `disabled` | bool | — | The field cannot be opened, and its value is not submitted. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the label: `required` or `optional`. |
 | `required` | bool | `false` | Sets `aria-required` on the combobox. Pair with `labelMarker="required"` only when required fields are the minority in the form. |
 | `invalid` | bool | `false` | Draws the error border, sets `aria-invalid`, and `errorMessage` becomes the announced caption. |
@@ -176,7 +178,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/tree`, `react/field`, `react/label`, `react/popover`, `react/tree`. Composes: `Icon`.
+ui-sdk: `core`, `core/tree`, `react/field`, `react/label`, `react/popover`, `react/scroll-area`, `react/tree`. Composes: `Icon`.
 Agent layer `tree-select`.
 States: `disabled`, `required`, `invalid`.
 Events: `onValueChange`.

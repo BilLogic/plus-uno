@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { Button, Icon } from '@/components';
+import { Button, FilterButton, Icon } from '@/components';
 import { ButtonItem, CheckboxItem, LinkItem, RadioItem, Section } from '@/lib/menu';
 import MenubarRow from './Menubar';
 import { DoDontPair } from '@/storybook-docs/ds-docs-layout.jsx';
@@ -18,6 +18,7 @@ import {
     VerbCaseDont,
 } from '@/storybook-docs/lib/dropdown-menu-cases';
 import { LONG_SCHOOL, expectNoSilentClip, expectFullTextReachable } from '../../_internal/overflowPlays';
+import { centerOf, inTestRunner, pressAt, pressKey, tapAt } from '@/storybook-docs/lib/test-viewport.js';
 
 export default {
     title: 'Components/Buttons/Dropdown menu',
@@ -295,6 +296,32 @@ export const CompactRows = {
     play: async ({ canvasElement }) => {
         const row = await body(canvasElement).findByRole('menuitem', { name: 'Edit note' });
         await expect(Math.round(row.getBoundingClientRect().height)).toBe(24);
+    },
+};
+
+/** A Filter button keeps its selected look while its menu is closed, and says only that it opens a menu. */
+export const FilterTrigger = {
+    render: () => (
+        <div style={{ display: 'flex', gap: 'var(--inline-md)', padding: 'var(--stack-2xl) var(--inline-2xl)' }}>
+            <DropdownMenu trigger={<FilterButton label="School" text="Lincoln Middle" isSelected />}>
+                <ButtonItem onClick={noop}>All</ButtonItem>
+                <ButtonItem onClick={noop}>Lincoln Middle</ButtonItem>
+            </DropdownMenu>
+            <DropdownMenu trigger={<FilterButton label="Grade" text="All" />}>
+                <ButtonItem onClick={noop}>All</ButtonItem>
+            </DropdownMenu>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const on = canvas.getByRole('button', { name: 'School: Lincoln Middle' });
+        const off = canvas.getByRole('button', { name: 'Grade: All' });
+        await expect(on, 'a filter that is on keeps the selected look').toHaveClass('plus-btn--selected');
+        await expect(off, 'a filter that is off does not').not.toHaveClass('plus-btn--selected');
+        for (const trigger of [on, off]) {
+            await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+            await expect(trigger, 'a menu trigger is not a toggle').not.toHaveAttribute('aria-pressed');
+        }
     },
 };
 
@@ -585,5 +612,68 @@ export const Menubar = {
         await page.findByRole('menuitem', { name: 'Zoom in' });
         await waitFor(() => expect(page.queryByRole('menuitem', { name: 'Rename' })).toBeNull());
         await userEvent.keyboard('{Escape}');
+    },
+};
+
+const ROOMS = [['Algebra', 'North High'], ['Algebra', 'South High'], ['Biology', 'North High'], ['Chemistry', 'South High']];
+
+/** Every checkbox row is its own, two with the same label too: a press ticks the row under it, and the arrow keys stop on each. */
+export const CheckboxRowsAreSeparate = {
+    render: () => {
+        const Example = () => {
+            const [ticked, setTicked] = React.useState([]);
+            return (
+                <div style={{ padding: 'var(--stack-2xl) var(--inline-2xl) 224px' /* demo frame */ }}>
+                    <DropdownMenu trigger={<Button text="Classes" iconAfter={<Icon name="angle-down" size={12} />} />}>
+                        {ROOMS.map(([subject, school], i) => (
+                            <CheckboxItem
+                                key={school + subject}
+                                description={school}
+                                checked={ticked.includes(i)}
+                                onCheckedChange={(on) => setTicked((all) => (on ? [...all, i] : all.filter((other) => other !== i)))}
+                                elemAfter={ticked.includes(i) ? <Icon name="check" size={16} /> : undefined}
+                            >
+                                {subject}
+                            </CheckboxItem>
+                        ))}
+                    </DropdownMenu>
+                </div>
+            );
+        };
+        return <Example />;
+    },
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const page = body(canvasElement);
+        const trigger = within(canvasElement).getByRole('button', { name: 'Classes' });
+        const rows = () => page.getAllByRole('menuitemcheckbox');
+        const ticked = (...which) => waitFor(() => expect(rows().map((row) => row.getAttribute('aria-checked') === 'true')).toEqual(ROOMS.map((_, i) => which.includes(i))));
+
+        await pressAt(...centerOf(trigger));
+        await page.findByRole('menu');
+        await waitFor(() => expect(page.getByRole('menu').getAnimations({ subtree: true })).toHaveLength(0));
+        await pressAt(...centerOf(rows()[0]));
+        await ticked(0);
+        await tapAt(...centerOf(rows()[1]));
+        await ticked(0, 1);
+        await tapAt(...centerOf(rows()[0]));
+        await ticked(1);
+        await pressKey('Escape');
+        await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
+
+        await waitFor(() => expect(trigger).toHaveFocus());
+        await pressKey('Enter');
+        await page.findByRole('menu');
+        for (let i = 0; i < ROOMS.length; i += 1) {
+            await waitFor(() => expect(rows()[i], `row ${i + 1}`).toHaveFocus());
+            await pressKey('ArrowDown');
+        }
+        await waitFor(() => expect(rows()[0], 'and round again').toHaveFocus());
+        await pressKey('End');
+        await waitFor(() => expect(rows()[3]).toHaveFocus());
+        await pressKey('Space');
+        await ticked(1, 3);
+        await pressKey('Escape');
+        await waitFor(() => expect(page.queryByRole('menu')).toBeNull());
     },
 };

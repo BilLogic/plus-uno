@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { prepareAnnouncements } from '@ui-sdk/core';
 import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DynamicTable, EmptyState } from '@/components';
+import { DynamicTable, EmptyState, Fieldset } from '@/components';
 import { heard } from '@/lib/heard';
 
 const head = {
@@ -841,5 +841,45 @@ describe('DynamicTable column resizing', () => {
         const before = find().columnWidths;
         await agent.act({ steps: [{ ref: find().ref, action: 'setColumnWidth', args: ['grade', 260] }] });
         expect(find().columnWidths).toEqual(before);
+    });
+});
+
+describe('DynamicTable in a disabled group', () => {
+    it('drops the sort button tooltip while keeping the toggletip on a non-sortable short or truncated header', async () => {
+        const agent = createAgent();
+        const user = userEvent.setup();
+        vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function width() {
+            return this.classList?.contains('plus-table-head-cell-label') ? 240 : 60;
+        });
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(80);
+        try {
+            const disabledHead = {
+                cells: [
+                    { key: 'student', content: 'Student', isSortable: true },
+                    { key: 'unexcused', content: 'Unexcused this term', shortLabel: 'Unexcused' },
+                    { key: 'topic', content: 'Topic covered in session', shouldTruncate: true, width: '80px' },
+                ],
+            };
+            const disabledRows = [
+                { key: 'a', cells: [{ key: 'a', content: 'Ava' }, { key: '0', content: '0' }, { key: 'f', content: 'Fractions' }] },
+            ];
+            render(
+                <Fieldset legend="Group" disabled>
+                    <DynamicTable head={disabledHead} rows={disabledRows} label="Students" />
+                </Fieldset>,
+            );
+            expect(screen.getByRole('button', { name: /Student/ })).toBeDisabled();
+            const tooltips = agent.snapshot().filter((entry) => entry.component === 'tooltip' && !entry.offPage);
+            expect(tooltips).toHaveLength(2);
+
+            const headers = screen.getAllByRole('columnheader');
+            await user.hover(headers[1].querySelector('.plus-table-head-cell-inner'));
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+
+            await user.hover(headers[2].querySelector('.plus-table-head-cell-inner'));
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Topic covered in session');
+        } finally {
+            vi.restoreAllMocks();
+        }
     });
 });

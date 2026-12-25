@@ -11,7 +11,7 @@ The All reflections section: view pills over a table with one row per session, o
 ## Built from
 
 - **Containers:** `Table`
-- **Components:** `Button`, `DynamicTable`, `EmptyState`, `StatusTag`, `Tabs`, `Tooltip`
+- **Components:** `Button`, `DynamicTable`, `EmptyState`, `RowAction`, `StatusTag`, `Tabs`, `Tooltip`
 - **Patterns:** none
 
 ## Where used

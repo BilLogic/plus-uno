@@ -257,7 +257,7 @@ test('every registry row carries the columns its readers need', () => {
     assert.ok(triggersOf(row).length, `${row.name} has no trigger`);
     for (const trigger of triggersOf(row)) {
       assert.ok(
-        ['pull_request', 'storybook-gate', 'deploy'].includes(trigger),
+        ['pull_request', 'storybook-gate', 'nightly', 'deploy'].includes(trigger),
         `${row.name} has unknown trigger '${trigger}'`,
       );
     }
@@ -584,7 +584,7 @@ test('the harness job passes the flag, so no uno-bot suite runs twice', () => {
   const text = fs.readFileSync(path.join(REPO_ROOT, HARNESS_YML), 'utf8');
   assert.ok(text.includes(`        run: npm run check:harness -- ${CI_FLAG}\n`));
   assert.deepEqual(
-    ALL.filter((row) => row.workflow).map((row) => [row.name, row.workflow]),
+    ALL.filter((row) => row.workflow && row.pkg === 'bot').map((row) => [row.name, row.workflow]),
     ['typecheck', 'test:bundle', 'test', 'test:workerd'].map((name) => [name, BOT_YML]),
   );
 });

@@ -4,7 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { chooseReason } from '../toolkit/no-show/NoShowFlow.play.js';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
-import { answerStudents } from '../toolkit/reflection/StudentsStep.play.js';
+import { answerStudents, openSection } from '../toolkit/reflection/StudentsStep.play.js';
 import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
 import { answerReport } from '../toolkit/report/ReportFlow.play.js';
 import { TUTOR } from '../toolkit/fixtures.js';
@@ -25,7 +25,7 @@ import {
 } from '../training/lessons/lessonFixtures.js';
 import { CERTIFICATE_EARNED_TODO_ITEMS, HOME_SESSION_TWO_SESSIONS } from '../home/fixtures.js';
 import { DAY_TILE_REDLINE_ACCEPT } from '@/screens/home/home/dayTileRedline.js';
-import { expectSidebarInView, goHome, homeDays, logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
+import { expectSidebarInView, expectWorkKeptThroughAResize, fieldKept, goHome, homeDays, logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
@@ -482,7 +482,7 @@ export const TestDrillWriteAndWaysOut = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredWrite1 = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        const restoredWrite1 = canvas.getByRole('link', { name: 'Wed, Nov 18' });
         await waitFor(() => expect(restoredWrite1).toHaveFocus());
         expect(canvas.getByRole('navigation', { name: 'Main' })).toBe(sidebarBefore);
 
@@ -491,7 +491,7 @@ export const TestDrillWriteAndWaysOut = {
         await canvas.findByRole('heading', { level: 1, name: 'Session information' });
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredWrite2 = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        const restoredWrite2 = canvas.getByRole('link', { name: 'Wed, Nov 18' });
         await waitFor(() => expect(restoredWrite2).toHaveFocus());
 
         // 3. Open Write, answer all steps, submit, and return by Back to reflections on confirmation
@@ -512,7 +512,7 @@ export const TestDrillWriteAndWaysOut = {
         await userEvent.click(backToReflections);
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredWrite3 = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        const restoredWrite3 = canvas.getByRole('link', { name: 'Wed, Nov 18' });
         await waitFor(() => expect(restoredWrite3).toHaveFocus());
     },
 };
@@ -548,7 +548,7 @@ export const TestDrillReflectionSteps = {
         // Leave via Save and exit
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        const restoredBtn = canvas.getByRole('link', { name: 'Wed, Nov 18' });
         await waitFor(() => expect(restoredBtn).toHaveFocus());
     },
 };
@@ -597,7 +597,7 @@ export const TestDrillExplainAbsenceAndWaysOut = {
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn0 = canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' });
+        const restoredBtn0 = canvas.getByRole('link', { name: 'Thu, Nov 5' });
         await waitFor(() => expect(restoredBtn0).toHaveFocus());
 
         // 2. Open again and return via Save and exit
@@ -606,7 +606,7 @@ export const TestDrillExplainAbsenceAndWaysOut = {
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn1 = canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' });
+        const restoredBtn1 = canvas.getByRole('link', { name: 'Thu, Nov 5' });
         await waitFor(() => expect(restoredBtn1).toHaveFocus());
 
         // 3. Open again, submit with reason, return via sent confirmation
@@ -621,7 +621,7 @@ export const TestDrillExplainAbsenceAndWaysOut = {
         await userEvent.click(backToReflections);
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn2 = canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' });
+        const restoredBtn2 = canvas.getByRole('link', { name: 'Thu, Nov 5' });
         await waitFor(() => expect(restoredBtn2).toHaveFocus());
     },
 };
@@ -645,7 +645,7 @@ export const TestDrillReportAndWaysOut = {
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn1 = canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' });
+        const restoredBtn1 = canvas.getByRole('link', { name: 'Mon, Nov 9' });
         await waitFor(() => expect(restoredBtn1).toHaveFocus());
 
         // 2. Open again and return via Save and exit
@@ -654,7 +654,7 @@ export const TestDrillReportAndWaysOut = {
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn2 = canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' });
+        const restoredBtn2 = canvas.getByRole('link', { name: 'Mon, Nov 9' });
         await waitFor(() => expect(restoredBtn2).toHaveFocus());
 
         // 3. Open again, fill report, submit, return via Report sent modal
@@ -669,14 +669,14 @@ export const TestDrillReportAndWaysOut = {
         await userEvent.click(backToReflections);
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredBtn3 = canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' });
+        const restoredBtn3 = canvas.getByRole('link', { name: 'Mon, Nov 9' });
         await waitFor(() => expect(restoredBtn3).toHaveFocus());
     },
 };
 
-/** Test walk: View on a submitted row opens read-only reflection, returns via Sidebar back arrow. */
+/** Test walk: a submitted row opens its reflection read-only, returns via Sidebar back arrow. */
 export const TestDrillViewAndReturn = {
-    name: 'Test: View opens submitted reflection read-only and returns with focus on opener',
+    name: 'Test: A row opens its submitted reflection read-only and returns with focus on opener',
     tags: TEST,
     args: {
         role: 'tutor',
@@ -687,12 +687,12 @@ export const TestDrillViewAndReturn = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
 
-        await userEvent.click(canvas.getByRole('button', { name: 'View the reflection for Tue, Nov 17' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Tue, Nov 17' }));
         await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
 
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const restoredViewBtn = canvas.getByRole('button', { name: 'View the reflection for Tue, Nov 17' });
+        const restoredViewBtn = canvas.getByRole('link', { name: 'Tue, Nov 17' });
         await waitFor(() => expect(restoredViewBtn).toHaveFocus());
     },
 };
@@ -764,7 +764,7 @@ export const TestDrillReducedMotion = {
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
         expect(stage).toHaveAttribute('data-drill-mode', 'fade');
-        const restoredBtn = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+        const restoredBtn = canvas.getByRole('link', { name: 'Wed, Nov 18' });
         await waitFor(() => expect(restoredBtn).toHaveFocus());
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
         await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());
@@ -886,6 +886,108 @@ export const TestLessonKeepsWorkAcrossAreas = {
         await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
         await userEvent.click(canvas.getByRole('button', { name: /^Lessons/ }));
         await expect(await resume()).toHaveValue(DRAWN_ANSWER);
+    },
+};
+
+/** Test walk: a student's goal check-in, over the session's class list, stays open with its answer while the window changes size. */
+export const TestCheckInKeptThroughAResize = {
+    name: 'Test: a goal check-in is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'sessions',
+        sessionTabs: OPEN_SESSION_TABS,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const page = within(canvasElement.ownerDocument.body);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: '3:30 PM · Ms. Whitaker' }));
+            await userEvent.click(await canvas.findByRole('button', { name: 'Next: Work with students' }));
+            await userEvent.click(await canvas.findByRole('button', { name: 'Notes and goals, Iris Calloway' }));
+            const popup = await page.findByRole('dialog', { name: 'Iris Calloway' });
+            await userEvent.click(within(popup).getByRole('button', { name: 'Start goal check-in' }));
+            const checkin = await page.findByRole('dialog', { name: 'Iris C.' });
+            const goal = within(checkin).getByRole('textbox', { name: 'Progress goal, skills a week' });
+            await userEvent.clear(goal);
+            await userEvent.type(goal, '4');
+            return async (when) => {
+                await expect(page.queryByRole('dialog', { name: 'Iris C.' }), `${when}: the check-in is open`).toBe(checkin);
+                await fieldKept(goal, '4')(when);
+            };
+        });
+    },
+};
+
+/** Test walk: a half-written reflection stays on its step with its answers while the window changes size. */
+export const TestReflectionKeptThroughAResize = {
+    name: 'Test: a half-written reflection is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Write the reflection for Wed, Nov 18' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+            await answerSessionInformation(canvas);
+            await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+            await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+            const iris = await openSection(canvas, 'Iris Calloway');
+            await userEvent.click(iris.getByRole('radio', { name: 'On track' }));
+            const picked = iris.getByRole('radio', { name: 'Consistent' });
+            await userEvent.click(picked);
+            return async (when) => {
+                await expect(picked.isConnected, `${when}: the page was not built again`).toBe(true);
+                await expect(iris.getByRole('radio', { name: 'On track' }), `${when}: Goal progress`).toBeChecked();
+                await expect(picked, `${when}: Effort`).toBeChecked();
+                await expect(picked, `${when}: where they were answering`).toHaveFocus();
+            };
+        });
+    },
+};
+
+/** Test walk: a half-written report of what happened stays open with its text while the window changes size. */
+export const TestReportKeptThroughAResize = {
+    name: 'Test: a half-written report is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Report what happened for Mon, Nov 9' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+            const what = canvas.getByLabelText('What happened?');
+            await userEvent.type(what, 'Zoom failed to connect.');
+            return fieldKept(what, 'Zoom failed to connect.');
+        });
+    },
+};
+
+/** Test walk: a half-written lesson answer keeps its text and its cursor while the window changes size. */
+export const TestLessonAnswerKeptThroughAResize = {
+    name: 'Test: a lesson answer is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'lessons',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Resume' }));
+            const answer = await canvas.findByRole('textbox');
+            await userEvent.clear(answer);
+            await userEvent.type(answer, 'I would ask which sport she likes.');
+            return fieldKept(answer, 'I would ask which sport she likes.');
+        });
     },
 };
 
@@ -1076,7 +1178,7 @@ export const TestSupervisorRecordJourney = {
         expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
 
         // 2. Open a tutor (Ben Carter)
-        const benRowBtn = await canvas.findByRole('button', { name: 'Ben Carter' });
+        const benRowBtn = await canvas.findByRole('link', { name: 'Ben Carter' });
         await userEvent.click(benRowBtn);
 
         // Prove Drill: assert drill stage mode is 'grow'
@@ -1108,7 +1210,7 @@ export const TestSupervisorRecordJourney = {
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         const main = canvasElement.querySelector('main');
-        const benBtnAfter = within(main).getByRole('button', { name: 'Ben Carter' });
+        const benBtnAfter = within(main).getByRole('link', { name: 'Ben Carter' });
         await waitFor(() => expect(benBtnAfter).toHaveFocus(), { timeout: 4000 });
         await expect(args.onBackToList).toHaveBeenCalled();
 
@@ -1134,7 +1236,7 @@ export const TestSupervisorRecordJourney = {
         await waitFor(() => expect(document.activeElement).not.toBe(closeBtn), { timeout: 4000 });
 
         // 7. Open two tutors and see two tabs
-        const benRowBtn2 = within(main).getByRole('button', { name: 'Ben Carter' });
+        const benRowBtn2 = within(main).getByRole('link', { name: 'Ben Carter' });
         await userEvent.click(benRowBtn2);
         await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
@@ -1142,7 +1244,7 @@ export const TestSupervisorRecordJourney = {
         await userEvent.click(breadcrumbBack2);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
 
-        const devRowBtn = within(main).getByRole('button', { name: 'Dev Kapoor' });
+        const devRowBtn = within(main).getByRole('link', { name: 'Dev Kapoor' });
         await userEvent.click(devRowBtn);
         await canvas.findByRole('heading', { level: 1, name: 'Dev Kapoor' });
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
@@ -1177,7 +1279,7 @@ export const TestSupervisorReducedMotion = {
         const main = canvasElement.querySelector('main');
 
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
-        const benBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+        const benBtn = within(main).getByRole('link', { name: 'Ben Carter' });
         await userEvent.click(benBtn);
 
         const drillStage = canvasElement.querySelector('[data-drill-stage]');
@@ -1210,7 +1312,7 @@ export const TestSupervisorReducedMotion = {
 
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
-        await waitFor(() => expect(within(main).getByRole('button', { name: 'Ben Carter' })).toHaveFocus(), { timeout: 4000 });
+        await waitFor(() => expect(within(main).getByRole('link', { name: 'Ben Carter' })).toHaveFocus(), { timeout: 4000 });
     },
 };
 
@@ -1273,7 +1375,7 @@ export const TestClaimCertificateFromHome = {
             const running = (canvasElement.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
             expect(running).toHaveLength(0);
         }, { timeout: 4000 });
-        await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Add to LinkedIn' })).toHaveFocus());
+        await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus());
         const nav = canvas.getByRole('navigation', { name: 'Main', hidden: true });
         await expect(nav.closest('[inert]')).toHaveAttribute('aria-hidden', 'true');
     },
@@ -1340,6 +1442,99 @@ export const TestSupervisorWalksReducedMotion = {
     },
     play: async ({ canvasElement }) => {
         await walkSupervisor(canvasElement, { reduced: true });
+    },
+};
+
+/**
+ * Test walk: supervisor opening an update in the Inbox marks it read, and the Inbox keeps count.
+ */
+export const TestSupervisorInboxOpenUpdateMarksRead = {
+    name: 'Test: supervisor opens an update in the Inbox, marking it read and decrementing the count',
+    tags: TEST,
+    args: {
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialSignedIn: true,
+        initialArea: 'home',
+        tutors: MY_TUTORS,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const bell = await canvas.findByRole('button', { name: /^Inbox, 3 unread/i });
+        await userEvent.click(bell);
+
+        const panel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        await expect(panel).toBeInTheDocument();
+
+        const unreadLink = within(panel).getByRole('link', { name: /Nina Becker called off/i });
+        await userEvent.click(unreadLink);
+
+        // Opening the item marks it read and decrements the count to 2
+        await waitFor(() => {
+            expect(canvas.getByRole('button', { name: /^Inbox, 2 unread/i })).toBeInTheDocument();
+        });
+
+        // Reopening the Inbox shows the opened item is no longer on the Unread tab
+        const reopenBell = canvas.getByRole('button', { name: /^Inbox, 2 unread/i });
+        await userEvent.click(reopenBell);
+        const reopenedPanel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        const unreadTab = within(reopenedPanel).getByRole('tab', { name: /^Unread/i });
+        await userEvent.click(unreadTab);
+        expect(within(reopenedPanel).queryByText(/Nina Becker called off/i)).toBeNull();
+
+        // Mark as read button appears on hover and marks read in place while keeping Inbox open
+        const row = within(reopenedPanel).getByRole('link', { name: /Amelia Blue called off/i }).closest('.plus-notification-item');
+        await userEvent.hover(row);
+        const markReadBtn = within(row).getByRole('button', { name: 'Mark as read' });
+        await userEvent.click(markReadBtn);
+        await expect(reopenedPanel).toBeInTheDocument();
+        await waitFor(() => {
+            expect(canvas.getByRole('button', { name: /^Inbox, 1 unread/i })).toBeInTheDocument();
+        });
+    },
+};
+
+/**
+ * Test walk: tutor opening an update in the Inbox marks it read, and the Inbox keeps count.
+ */
+export const TestTutorInboxOpenUpdateMarksRead = {
+    name: 'Test: tutor opens an update in the Inbox, marking it read and decrementing the count',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        account: TUTOR,
+        initialSignedIn: true,
+        initialArea: 'home',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const bell = await canvas.findByRole('button', { name: /^Inbox, 3 unread/i });
+        await userEvent.click(bell);
+
+        const panel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        await expect(panel).toBeInTheDocument();
+
+        const unreadLink = within(panel).getByRole('link', { name: /Sam R\. assigned a lesson/i });
+        await userEvent.click(unreadLink);
+
+        // Opening the item marks it read, decrements the count to 2, and opens Lessons
+        await waitFor(() => {
+            expect(canvas.getByRole('button', { name: /^Inbox, 2 unread/i })).toBeInTheDocument();
+        });
+        await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
+
+        const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
+        if (pageStage) {
+            await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'));
+        }
+
+        // Reopening the Inbox shows the lesson update is no longer on the Unread tab
+        const reopenBell = canvas.getByRole('button', { name: /^Inbox, 2 unread/i });
+        await userEvent.click(reopenBell);
+        const reopenedPanel = await canvas.findByRole('complementary', { name: 'Inbox' });
+        const unreadTab = within(reopenedPanel).getByRole('tab', { name: /^Unread/i });
+        await userEvent.click(unreadTab);
+        expect(within(reopenedPanel).queryByText(/Sam R\. assigned a lesson/i)).toBeNull();
     },
 };
 

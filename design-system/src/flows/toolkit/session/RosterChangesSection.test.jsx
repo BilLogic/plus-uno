@@ -122,7 +122,7 @@ describe('Flows › Toolkit › Parts › Roster changes', () => {
         await user.type(field, 'Izzy');
         await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(screen.getByText('Preferred name didn’t save')).toBeInTheDocument();
-        expect(screen.getByText('Your name is kept. Check your connection, then Try again.')).toBeInTheDocument();
+        expect(screen.getByText('The name you typed is kept. Check your connection, then Try again.')).toBeInTheDocument();
         expect(field).toHaveValue('Izzy');
         expect(field).not.toHaveAttribute('aria-invalid', 'true');
         const retry = screen.getByRole('button', { name: 'Try again' });

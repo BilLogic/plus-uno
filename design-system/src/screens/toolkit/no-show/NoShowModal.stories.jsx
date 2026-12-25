@@ -17,7 +17,9 @@ export const RULES = [
     'A tutor who was not marked present sees this short explanation form instead of the full reflection, and submits it to their supervisor.',
     "The tutor's supervisor reviews the submission and decides whether it is Excused or Unexcused.",
     'Only the optional field is marked "(optional)"; required fields carry no asterisks.',
+    'Save and exit and the Sidebar back arrow keep every answer until it is sent. What happened is asked for under Other only: another reason hides it, and it is not sent while it is hidden.',
     'Submitting with a required field blank keeps the tutor on the form and marks each blank field in place.',
+    'A double press on Submit sends once, and the confirmation stays until the tutor answers it.',
 ];
 
 const renderPage = () => (

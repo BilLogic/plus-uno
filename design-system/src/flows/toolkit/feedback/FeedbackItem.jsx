@@ -31,25 +31,27 @@ const KIND_ICON = {
 const stack = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
 const subtle = { color: 'var(--ds-text-subtle)', margin: 0 };
 
-/** One segment per session, filled for the sessions the item was seen in, with the count beside it. */
+/** One segment per session, filled for the sessions the item was seen in, with the count beside it. Doing well draws no bar. */
 const Meter = ({ meter, kind }) => {
-    const fill = (meter.tone ?? kind) === 'well' ? 'var(--ds-background-brand-bold)' : 'var(--ds-background-warning-bold)';
+    const showBar = kind !== 'well';
     return (
         <span role="img" aria-label={meter.label} data-testid="feedback-item-meter" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flex: 'none' }}>
-            <span aria-hidden="true" style={{ display: 'inline-flex', gap: 'var(--border-width-selected)' }}>
-                {Array.from({ length: meter.of }, (_, index) => (
-                    <span
-                        key={index}
-                        style={{
-                            inlineSize: 'var(--inline-sm)',
-                            blockSize: 'var(--stack-lg)',
-                            borderRadius: 'var(--radius-full)',
-                            background: index < meter.filled ? fill : 'var(--ds-background-neutral)',
-                            printColorAdjust: 'exact',
-                        }}
-                    />
-                ))}
-            </span>
+            {showBar && (
+                <span aria-hidden="true" data-testid="feedback-item-meter-bar" style={{ display: 'inline-flex', gap: 'var(--border-width-selected)' }}>
+                    {Array.from({ length: meter.of }, (_, index) => (
+                        <span
+                            key={index}
+                            style={{
+                                inlineSize: 'var(--inline-sm)',
+                                blockSize: 'var(--stack-lg)',
+                                borderRadius: 'var(--radius-full)',
+                                background: index < meter.filled ? 'var(--ds-background-warning-bold)' : 'var(--ds-background-neutral)',
+                                printColorAdjust: 'exact',
+                            }}
+                        />
+                    ))}
+                </span>
+            )}
             <span aria-hidden="true" className="body-sm" style={{ color: 'var(--ds-text-subtlest)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                 {meter.text}
             </span>
@@ -58,7 +60,7 @@ const Meter = ({ meter, kind }) => {
 };
 
 Meter.propTypes = {
-    meter: PropTypes.shape({ filled: PropTypes.number, of: PropTypes.number, text: PropTypes.string, label: PropTypes.string, tone: PropTypes.oneOf(['well', 'try']) }).isRequired,
+    meter: PropTypes.shape({ filled: PropTypes.number, of: PropTypes.number, text: PropTypes.string, label: PropTypes.string }).isRequired,
     kind: PropTypes.oneOf(['well', 'try']).isRequired,
 };
 
@@ -87,16 +89,18 @@ ItemRow.propTypes = {
 /** What the reply field says when Send reply is pressed with nothing in it, worded as the Forms pattern words a missing field. */
 export const REPLY_MISSING = 'Enter a reply';
 
+/** An item nobody has answered yet: the replies sent, the one being written (`null` while the field is closed), and the rating and comment before and after it is sent. */
+export const UNANSWERED = { replies: [], draft: null, rating: null, comment: '', ratedAs: null };
+
 /**
  * The supervisor's note, the tutor's replies under it, then Reply or the
  * reply field. Send reply stays enabled: pressed empty, it marks the field
  * and moves focus into it. Opening the field focuses it; Send reply and
- * Cancel hand focus back to Reply, and the reply sent is announced.
+ * Cancel hand focus back to Reply, and the reply sent is announced. The replies
+ * and the one being written are the item's, so folding it keeps them.
  */
-const Thread = ({ item, supervisor, tutorName, onReply }) => {
-    const [replies, setReplies] = useState([]);
-    const [isReplying, setReplying] = useState(false);
-    const [draft, setDraft] = useState('');
+const Thread = ({ item, supervisor, tutorName, replies, draft, onWorkChange, onReply }) => {
+    const isReplying = draft !== null;
     const [isMissing, setMissing] = useState(false);
     const rootRef = useRef(null);
     const { showFirstField } = useBlockedSubmit(rootRef);
@@ -111,15 +115,14 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
         else [...(root?.querySelectorAll('button') ?? [])].find((b) => b.textContent.trim() === 'Reply')?.focus();
     }, [isReplying]);
 
-    const toggle = (next) => {
+    const change = (work) => {
         hasToggled.current = true;
-        setReplying(next);
+        onWorkChange(work);
     };
 
-    const close = () => {
-        setDraft('');
+    const close = (work) => {
         setMissing(false);
-        toggle(false);
+        change({ draft: null, ...work });
     };
 
     const send = () => {
@@ -129,9 +132,8 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
             showFirstField();
             return;
         }
-        setReplies((list) => [...list, { id: `reply-${list.length + 1}`, text }]);
         announce(text);
-        close();
+        close({ replies: [...replies, { id: `reply-${replies.length + 1}`, text }] });
         onReply(item, text);
     };
 
@@ -160,18 +162,18 @@ const Thread = ({ item, supervisor, tutorName, onReply }) => {
                         invalid={isMissing}
                         errorMessage={REPLY_MISSING}
                         onChange={(event) => {
-                            setDraft(event.target.value);
+                            onWorkChange({ draft: event.target.value });
                             if (event.target.value.trim()) setMissing(false);
                         }}
                     />
                     <div style={{ display: 'flex', gap: 'var(--inline-md)' }}>
                         <Button appearance="primary" text="Send reply" onClick={send} data-agent-confirm={`Sends your reply to ${supervisor}`} />
-                        <Button appearance="subtle" text="Cancel" onClick={close} />
+                        <Button appearance="subtle" text="Cancel" onClick={() => close()} />
                     </div>
                 </div>
             ) : (
                 <div>
-                    <Button appearance="link" text="Reply" onClick={() => toggle(true)} />
+                    <Button appearance="link" text="Reply" onClick={() => change({ draft: '' })} />
                 </div>
             )}
         </div>
@@ -182,6 +184,9 @@ Thread.propTypes = {
     item: PropTypes.object.isRequired,
     supervisor: PropTypes.string.isRequired,
     tutorName: PropTypes.string.isRequired,
+    replies: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string, text: PropTypes.string })).isRequired,
+    draft: PropTypes.string,
+    onWorkChange: PropTypes.func.isRequired,
     onReply: PropTypes.func.isRequired,
 };
 
@@ -199,7 +204,9 @@ const excerptTitle = ({ title, time }) => [title, time].filter(Boolean).join(' �
  * `FeedbackRating`: Helpful, or Send after Not helpful or Inaccurate, folds
  * the item to a "Rated …" tag and puts focus on its row. Each item is its
  * own Accordion container; the page opens one at a time through `open`
- * and `onOpenChange`.
+ * and `onOpenChange`. What the tutor did in it (`work`) stays when it folds.
+ * The page holds it, so it stays when the item leaves the page too, and an
+ * item rated once is not rated again.
  */
 const FeedbackItem = ({
     item,
@@ -207,15 +214,21 @@ const FeedbackItem = ({
     tutorName = 'Jordan Diaz',
     open: openProp,
     defaultOpen = false,
+    ratedAs: ratedAsProp,
     onOpenChange = () => {},
+    work: workProp,
+    onWorkChange = () => {},
     onRate = () => {},
     onReply = () => {},
     onLearnMore = () => {},
 }) => {
     const [ownOpen, setOwnOpen] = useState(defaultOpen);
-    const [ratedAs, setRatedAs] = useState(null);
+    const [ownWork, setOwnWork] = useState(UNANSWERED);
+    const { replies, draft, rating, comment, ratedAs: workRatedAs } = workProp ?? ownWork;
     const rootRef = useRef(null);
+    const justRated = useRef(false);
     const open = openProp ?? ownOpen;
+    const ratedAs = ratedAsProp !== undefined ? ratedAsProp : (workRatedAs ?? null);
     const kindIcon = KIND_ICON[item.kind];
 
     const setOpen = (next) => {
@@ -223,17 +236,30 @@ const FeedbackItem = ({
         onOpenChange(next);
     };
 
+    const changeWork = (change) => {
+        if (workProp === undefined) setOwnWork((before) => ({ ...before, ...change }));
+        onWorkChange(change);
+    };
+
     // Once rated, the rating leaves with the closing body, so the row takes focus and reads its "Rated …" tag.
+    // Mounting with an item already rated does not move focus.
     useEffect(() => {
-        if (ratedAs) rootRef.current?.querySelector('[aria-expanded]')?.focus();
+        if (justRated.current && ratedAs) {
+            justRated.current = false;
+            rootRef.current?.querySelector('[aria-expanded]')?.focus();
+        }
     }, [ratedAs]);
 
     // FeedbackRating reports every press, and Send with the comment. Helpful asks nothing, so its press is the rating;
     // Not helpful and Inaccurate count once Send reports `comment`. A cleared rating (null) is not one.
     const rate = (result) => {
-        if (!result.rating) return;
-        if (result.rating !== 'helpful' && !('comment' in result)) return;
-        setRatedAs(result.rating);
+        if (ratedAs) return;
+        if (!result.rating || (result.rating !== 'helpful' && !('comment' in result))) {
+            changeWork({ rating: result.rating });
+            return;
+        }
+        justRated.current = true;
+        changeWork({ rating: null, comment: '', ratedAs: result.rating });
         setOpen(false);
         onRate(item, result);
     };
@@ -256,9 +282,24 @@ const FeedbackItem = ({
                         <p data-testid="feedback-item-why" className="body-default" style={subtle}>{item.why}</p>
                         {item.excerpt && <EvidenceBlock title={excerptTitle(item.excerpt)} lines={item.excerpt.lines} />}
                         {item.source === 'supervisor' && (
-                            <Thread item={item} supervisor={supervisor} tutorName={tutorName} onReply={onReply} />
+                            <Thread
+                                item={item}
+                                supervisor={supervisor}
+                                tutorName={tutorName}
+                                replies={replies}
+                                draft={draft}
+                                onWorkChange={changeWork}
+                                onReply={onReply}
+                            />
                         )}
-                        {canRate && <FeedbackRating onFeedback={rate} />}
+                        {canRate && (
+                            <FeedbackRating
+                                defaultValue={rating}
+                                defaultComment={comment}
+                                onCommentChange={(text) => changeWork({ comment: text })}
+                                onFeedback={rate}
+                            />
+                        )}
                         {item.learnMore?.length > 0 && (
                             <div data-testid="feedback-item-learn-more" style={stack('--stack-sm')}>
                                 <Heading size="xxs">Learn more</Heading>
@@ -286,8 +327,7 @@ FeedbackItem.propTypes = {
         source: PropTypes.oneOf(['ai', 'supervisor']).isRequired,
         text: PropTypes.string.isRequired,
         why: PropTypes.string.isRequired,
-        /** `tone` fills the segments as Try next on a Doing well item that counts misses. */
-        meter: PropTypes.shape({ filled: PropTypes.number, of: PropTypes.number, text: PropTypes.string, label: PropTypes.string, tone: PropTypes.oneOf(['well', 'try']) }),
+        meter: PropTypes.shape({ filled: PropTypes.number, of: PropTypes.number, text: PropTypes.string, label: PropTypes.string }),
         /** `title` is who and when; `time` is where in the recording the lines start, shown last in the header. */
         excerpt: PropTypes.shape({ title: PropTypes.string, time: PropTypes.string, lines: PropTypes.arrayOf(LINE) }),
         thread: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string, author: PropTypes.string, time: PropTypes.string, text: PropTypes.string })),
@@ -304,8 +344,20 @@ FeedbackItem.propTypes = {
     open: PropTypes.bool,
     /** Whether the item starts open, when it holds its own state. */
     defaultOpen: PropTypes.bool,
+    /** How the tutor rated this item: 'helpful', 'not-helpful', or 'inaccurate'. */
+    ratedAs: PropTypes.oneOf(['helpful', 'not-helpful', 'inaccurate']),
     /** Called with the next open state when the row is pressed. */
     onOpenChange: PropTypes.func,
+    /** What the tutor did in the item, when the page holds it: `replies` sent, the `draft` of one (null when none is being written), a `rating` and `comment` not sent yet, and `ratedAs` once it is. */
+    work: PropTypes.shape({
+        replies: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string, text: PropTypes.string })),
+        draft: PropTypes.string,
+        rating: PropTypes.oneOf(Object.keys(RATED_AS)),
+        comment: PropTypes.string,
+        ratedAs: PropTypes.oneOf(Object.keys(RATED_AS)),
+    }),
+    /** Called with the parts of `work` that changed. */
+    onWorkChange: PropTypes.func,
     /** A rating on an AI item: called with the item and `{ rating }` for Helpful, or `{ rating, comment }` on Send after Not helpful or Inaccurate. */
     onRate: PropTypes.func,
     /** Send reply on a supervisor item: called with the item and the reply text. */

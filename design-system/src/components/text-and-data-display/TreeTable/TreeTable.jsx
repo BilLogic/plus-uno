@@ -2,19 +2,18 @@ import { AnimatePresence, HeightRow } from '@/lib/heightMotion';
 import React, { useCallback, useState } from 'react';
 import PropTypes from 'prop-types';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import { useDisabled } from '@/lib/disabled';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import HeadCell from '../Table/HeadCell';
 import { treeTable } from './treeTableBehavior';
 import { TableCell, TableRow, TableMessageRow, TableShell } from '../Table/TableParts';
+import { isOnRowControl } from '../Table/rowPress';
 import Icon from '../../images-and-icons/Icon';
 import '../Table/Table.scss';
 import '../Table/DynamicTreeTable.scss';
 import './TreeTable.scss';
 
 const classes = (...names) => names.filter(Boolean).join(' ');
-
-/** A press on one of these inside a row is the control's own, never the row's. */
-const CONTROL = 'a, button, input, select, textarea, [role="button"], [role="checkbox"], [role="switch"], [role="menuitem"]';
 
 /**
  * A row. It takes the `inert` and `aria-hidden` that `HeightRow` clones onto
@@ -144,7 +143,9 @@ const TreeTable = ({
             .forEach((row) => load(row.item));
     };
 
+    const [disabled, groupRef] = useDisabled();
     const handle = usePrimitive(treeTable, {
+        disabled,
         expanded: expanded.map(String),
         onExpandedChange: onExpandedRequest,
         rows: treeRows.map((row) => ({
@@ -159,9 +160,7 @@ const TreeTable = ({
     const onRowClick = (row) => (event) => {
         api.roving.remember(String(row.item.id));
         if (!shouldExpandOnClick || !row.isParent) return;
-        // Clipped text is a button for the keyboard only: a pointer press on it still expands the row.
-        const control = event.target.closest(CONTROL);
-        if (control && !control.matches('[data-toggletip="in-place"]')) return;
+        if (isOnRowControl(event.target)) return;
         api.toggle(String(row.item.id), event.nativeEvent);
     };
 
@@ -293,7 +292,7 @@ const TreeTable = ({
         );
     };
 
-    const table = usePart(handle, 'root', {}, { render: renderTable });
+    const table = usePart(handle, 'root', {}, { render: renderTable, ref: groupRef });
 
     return (
         <div className={classes('plus-tree-table', className)} data-testid={testId} {...props}>

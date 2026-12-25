@@ -129,7 +129,7 @@ export const TestTutorList = {
         await userEvent.click(statusFilterBtn);
         const inactiveOption = await body.findByRole('option', { name: 'Inactive' });
         await clickWhenPointable(inactiveOption);
-        await expect(await canvas.findByRole('button', { name: 'Liam Brown' })).toBeInTheDocument();
+        await expect(await canvas.findByRole('link', { name: 'Liam Brown' })).toBeInTheDocument();
         const resetFilterBtn = canvas.getByRole('button', { name: 'Reset filters' });
         await userEvent.click(resetFilterBtn);
         await waitFor(() => {
@@ -179,7 +179,7 @@ export const TestTutorList = {
         });
 
         // 7. Export way 2: select row by tutor name -> click Export -> assert onExport
-        const devTutorLink = canvas.getByRole('button', { name: 'Dev Kapoor' });
+        const devTutorLink = canvas.getByRole('link', { name: 'Dev Kapoor' });
         const devRow = devTutorLink.closest('tr');
         const devCheckbox = within(devRow).getByRole('checkbox');
         await userEvent.click(devCheckbox);
@@ -198,7 +198,7 @@ export const TestTutorList = {
         // 8. Open tutor record by name, verify focus on h1, climb back out with focus returning to opener
         const main = canvas.getByRole('main');
         const nav = canvas.getByRole('navigation', { name: 'Main' });
-        const benButton = within(main).getByRole('button', { name: 'Ben Carter' });
+        const benButton = within(main).getByRole('link', { name: 'Ben Carter' });
         await userEvent.click(benButton);
         await expect(args.onOpenTutor).toHaveBeenCalledWith('ben-carter');
 
@@ -216,7 +216,7 @@ export const TestTutorList = {
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         const drillStage = canvasElement.querySelector('[data-drill-stage]');
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
-        await waitFor(() => expect(within(main).getByRole('button', { name: 'Ben Carter' })).toHaveFocus());
+        await waitFor(() => expect(within(main).getByRole('link', { name: 'Ben Carter' })).toHaveFocus());
         await expect(args.onBackToList).toHaveBeenCalled();
 
         // Session tab remains under Tutors in Sidebar after climb back
@@ -302,20 +302,20 @@ export const TestRemindTutors = {
         });
 
         // Bulk remind: pick rows by tutor name
-        const devRow = canvas.getByRole('button', { name: 'Dev Kapoor' }).closest('tr');
+        const devRow = canvas.getByRole('link', { name: 'Dev Kapoor' }).closest('tr');
         await userEvent.click(within(devRow).getByRole('checkbox'));
-        const evanRow = canvas.getByRole('button', { name: 'Evan Brooks' }).closest('tr');
+        const evanRow = canvas.getByRole('link', { name: 'Evan Brooks' }).closest('tr');
         await userEvent.click(within(evanRow).getByRole('checkbox'));
 
         // First bulk attempt fails
-        const bulkRemindBtn = canvas.getByRole('button', { name: 'Remind' });
+        const bulkRemindBtn = canvas.getByRole('button', { name: 'Remind, 2' });
         await userEvent.click(bulkRemindBtn);
         await expect(args.onRemindSelected).toHaveBeenCalled();
         await expect(await canvas.findByText('Reminder didn’t send')).toBeInTheDocument();
         await expect(canvas.getByText(/Nothing was sent to the 2 tutors/)).toBeInTheDocument();
 
         // Choose Remind again (succeeds)
-        await userEvent.click(canvas.getByRole('button', { name: 'Remind' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Remind, 2' }));
         await expect(await canvas.findByText('Reminder sent')).toBeInTheDocument();
         await expect(canvas.getByText('To 2 tutors in Slack')).toBeInTheDocument();
     },
@@ -343,7 +343,7 @@ export const TestTutorRecord = {
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
 
         // Open Ben Carter
-        const benBtn = canvas.getByRole('button', { name: 'Ben Carter' });
+        const benBtn = canvas.getByRole('link', { name: 'Ben Carter' });
         await userEvent.click(benBtn);
 
         const recordH1 = await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
@@ -409,8 +409,15 @@ export const TestTutorRecord = {
         await waitFor(() => expect(listH1).toHaveFocus());
         const drillStage = canvasElement.querySelector('[data-drill-stage]');
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
-        await expect(canvas.queryByRole('button', { name: 'Ben Carter' })).not.toBeInTheDocument();
+        await expect(canvas.queryByRole('link', { name: 'Ben Carter' })).not.toBeInTheDocument();
         await expect(args.onRemoveTutor).toHaveBeenCalledWith('ben-carter');
+
+        // A Flag says so, with no Undo: the Modal asked first.
+        const removedFlag = within((await canvas.findByText('Removed Ben Carter')).closest('.plus-flag'));
+        await expect(removedFlag.getByText('2 weekly seats go to fill-ins.')).toBeInTheDocument();
+        await expect(removedFlag.queryByRole('button', { name: 'Undo' })).toBeNull();
+        await userEvent.click(removedFlag.getByRole('button', { name: 'Dismiss flag' }));
+        await waitFor(() => expect(canvas.queryByText('Removed Ben Carter')).toBeNull());
     },
 };
 
@@ -494,7 +501,7 @@ export const TestAddTutors = {
         });
 
         await expect(await canvas.findByText('Added Alex Chen')).toBeInTheDocument();
-        const alexLink = canvas.getByRole('button', { name: 'Alex Chen' });
+        const alexLink = canvas.getByRole('link', { name: 'Alex Chen' });
         const alexRow = alexLink.closest('tr');
         await expect(within(alexRow).getByText('Pending')).toBeInTheDocument();
         await expect(args.onAddTutorsSuccess).toHaveBeenCalled();
@@ -537,4 +544,26 @@ export const TestModalsCoverTheFrame = {
     name: 'Test: Add tutors and Remove tutor cover the Frame',
     tags: TEST,
     play: ({ canvasElement }) => openTutorsModals(canvasElement),
+};
+
+/** A reminder that failed says so in a flag. Dismissed by keyboard, focus goes back to the button that sent it, though the flag's group leaves with it. */
+export const TestDismissFlagKeepsPlace = {
+    name: 'Test: Dismissing a flag by keyboard keeps the place',
+    tags: TEST,
+    args: { remindOutcome: 'failed' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const remind = await canvas.findByRole('button', { name: 'Remind Dev Kapoor' });
+        remind.focus();
+        await userEvent.keyboard('{Enter}');
+        const flag = (await canvas.findByText('Reminder didn’t send')).closest('.plus-flag');
+        await waitFor(() => expect(flag).toHaveAttribute('tabindex', '0'));
+        await userEvent.keyboard('{F6}');
+        await waitFor(() => expect(flag).toHaveFocus());
+        await userEvent.tab();
+        await expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(canvas.queryByText('Reminder didn’t send')).toBeNull());
+        await expect(remind).toHaveFocus();
+    },
 };

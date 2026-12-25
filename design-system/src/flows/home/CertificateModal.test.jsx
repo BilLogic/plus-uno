@@ -7,6 +7,7 @@ import AppFlow from '../app/AppFlow.jsx';
 import CertificateModal from './CertificateModal.jsx';
 import HomePage from './HomePage.jsx';
 import { CERTIFICATE_EARNED_TODO_ITEMS, CERTIFIED_TUTOR_CERTIFICATE, TUTOR } from './fixtures.js';
+import { heard, listen } from '@/lib/heard';
 
 afterEach(() => {
     cleanup();
@@ -94,6 +95,27 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
             expect(await navigator.clipboard.readText()).toBe(CERTIFIED_TUTOR_CERTIFICATE.link);
             expect(onCopyLink).toHaveBeenCalledWith(CERTIFIED_TUTOR_CERTIFICATE);
         });
+
+        it('announces Copied once when copy succeeds and announces Copy failed when copy fails', async () => {
+            const user = userEvent.setup();
+            const { said, stop } = listen();
+            render(<CertificateModal show name={TUTOR.name} certificate={CERTIFIED_TUTOR_CERTIFICATE} />);
+
+            const dialog = screen.getByRole('dialog', { name: 'You earned your certificate' });
+            const copy = within(dialog).getByRole('button', { name: 'Copy link' });
+
+            await user.click(copy);
+            await waitFor(() => expect(heard()).toBe('Copied'));
+            expect(said.filter((s) => s.trim() === 'Copied')).toHaveLength(1);
+
+            vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('Copy failed'));
+            await user.click(copy);
+            await waitFor(() => expect(heard()).toBe('Copy failed'));
+            expect(said.filter((s) => s.trim() === 'Copy failed')).toHaveLength(1);
+            expect(await screen.findByText('Copy failed')).toBeInTheDocument();
+
+            stop();
+        });
     });
 
     describe('Claim certificate on the To do row', () => {
@@ -135,7 +157,7 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
             await user.click(screen.getByRole('button', { name: 'Claim certificate' }));
 
             const dialog = await screen.findByRole('dialog', { name: 'You earned your certificate' });
-            await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Add to LinkedIn' })).toHaveFocus());
+            await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus());
 
             const inertAncestor = sidebarHome.closest('[inert]');
             expect(inertAncestor).not.toBeNull();

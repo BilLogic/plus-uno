@@ -195,4 +195,19 @@ describe('Rating', () => {
         await agent.act({ steps: [{ ref: 'Off', action: 'setValue', args: [1] }] });
         expect(offChange).not.toHaveBeenCalled();
     });
+
+    it('names the rating group from aria-labelledby when provided', () => {
+        render(
+            <div>
+                <span id="question-id">How did it go?</span>
+                <Rating aria-labelledby="question-id" value={3} />
+            </div>,
+        );
+        expect(screen.getByRole('radiogroup', { name: 'How did it go?' })).toBeInTheDocument();
+    });
+
+    it('names the rating group from aria-label when provided', () => {
+        render(<Rating aria-label="How was the session?" value={3} />);
+        expect(screen.getByRole('radiogroup', { name: 'How was the session?' })).toBeInTheDocument();
+    });
 });

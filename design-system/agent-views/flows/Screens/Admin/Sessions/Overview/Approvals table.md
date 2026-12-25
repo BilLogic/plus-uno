@@ -10,7 +10,7 @@ Approvals: the queue of call-offs and weekly changes a supervisor decides. A fil
 
 ## Built from
 
-- **Containers:** `Modal`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`
+- **Containers:** `Modal`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`
 - **Components:** `Avatar`, `Button`, `DateTag`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PopupSelect`, `SearchField`, `SectionMessage`, `StatusTag`, `Tooltip`, `VisuallyHidden`
 - **Patterns:** `Common actions`, `Empty`, `Filtering`, `Notifications`, `Search`
 
@@ -20,4 +20,4 @@ Sessions
 
 ## States
 
-ToDecide, AllTutors, DecisionPanelNoLead, DecisionPanelFilled, WeeklyChangeRequest, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, Decided, Automated
+ToDecide, AllTutors, DecisionPanelNoLead, DecisionPanelFilled, WeeklyChangeRequest, NoLongerNeedsADecision, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, OneWentWhileAsking, NoneLeftToDecide, Decided, Automated

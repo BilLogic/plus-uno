@@ -124,6 +124,25 @@ describe('Flows › Admin › Coaching', () => {
         await waitFor(() => expect(within(bodyRows()[0]).getByRole('button', { name: 'Lucas Ferreira' })).toHaveFocus());
     });
 
+    it('keeps the recording Panel header to its title and a plain Close, with plain Previous and Next at the start of the footer', async () => {
+        render(<CoachingPage {...PROPS} />);
+        fireEvent.click(within(bodyRows()[0]).getByRole('button', { name: 'Lucas Ferreira' }));
+        const panel = await screen.findByRole('complementary', { name: 'Lucas Ferreira' });
+        const header = panel.querySelector('.plus-panel-header');
+        const footer = panel.querySelector('.plus-panel-footer');
+
+        expect(within(header).getByRole('heading', { name: 'Lucas Ferreira' })).toBeInTheDocument();
+        expect(within(header).getAllByRole('button')).toHaveLength(1);
+        expect(within(header).getByRole('button', { name: 'Close' })).toHaveClass('plus-btn--subtle');
+        expect(within(header).queryByRole('button', { name: 'Previous' })).toBeNull();
+        expect(within(header).queryByRole('button', { name: 'Next' })).toBeNull();
+
+        const buttons = within(footer).getAllByRole('button');
+        expect(buttons.map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual(['Previous', 'Next', 'Review recording']);
+        expect(buttons[0]).toHaveClass('plus-btn--subtle');
+        expect(buttons[1]).toHaveClass('plus-btn--subtle');
+    });
+
     it('returns focus to the row on Escape', async () => {
         render(<CoachingPage {...PROPS} />);
         const trigger = within(bodyRows()[4]).getByRole('button', { name: 'Ada Ibrahim' });
@@ -294,6 +313,53 @@ describe('Flows › Admin › Coaching', () => {
         expect(onExport).toHaveBeenCalled();
         expect(await screen.findByText('CSV exported')).toBeInTheDocument();
         expect(screen.getByText('Your scope, last 4 weeks.')).toBeInTheDocument();
+    });
+
+    it('exports as CSV naming the active scope when viewing All tutors', async () => {
+        const onExport = vi.fn();
+        render(<CoachingPage {...PROPS} defaultFilters={{ scope: 'All tutors' }} onExport={onExport} />);
+        fireEvent.click(screen.getByRole('button', { name: 'More actions' }));
+        fireEvent.click(await screen.findByRole('menuitem', { name: 'Export as CSV' }));
+        expect(onExport).toHaveBeenCalled();
+        expect(await screen.findByText('CSV exported')).toBeInTheDocument();
+        expect(screen.getByText('All tutors, last 4 weeks.')).toBeInTheDocument();
+    });
+
+    describe('when another supervisor decides a recording', () => {
+        const GONE = 'This recording no longer needs a review';
+        const without = (id) => OPEN_RECORDINGS.filter((r) => r.id !== id);
+        const openBen = async () => {
+            const view = render(<CoachingPage {...PROPS} />);
+            fireEvent.click(screen.getByRole('button', { name: 'Ben Adler' }));
+            await screen.findByRole('complementary', { name: 'Ben Adler' });
+            return view;
+        };
+
+        it('says so when it went while the list was on its way', async () => {
+            const { rerender } = await openBen();
+            rerender(<CoachingPage {...PROPS} recordings={[]} status="loading" />);
+            rerender(<CoachingPage {...PROPS} recordings={without('m2')} />);
+            const panel = await screen.findByRole('complementary', { name: 'Ben Adler' });
+            expect(within(panel).getByRole('heading', { name: GONE })).toBeInTheDocument();
+        });
+
+        it('keeps saying so while the list is fetched again', async () => {
+            const { rerender } = await openBen();
+            rerender(<CoachingPage {...PROPS} recordings={without('m2')} />);
+            rerender(<CoachingPage {...PROPS} recordings={[]} status="loading" />);
+            expect(screen.getByRole('heading', { name: GONE })).toBeInTheDocument();
+        });
+
+        it('after stepping to it, leads back to the next row', async () => {
+            const { rerender } = render(<CoachingPage {...PROPS} />);
+            fireEvent.click(screen.getByRole('button', { name: 'Lucas Ferreira' }));
+            const first = await screen.findByRole('complementary', { name: 'Lucas Ferreira' });
+            fireEvent.click(within(first).getByRole('button', { name: 'Next' }));
+            await screen.findByRole('complementary', { name: 'Ben Adler' });
+            rerender(<CoachingPage {...PROPS} recordings={without('m2')} />);
+            fireEvent.click(await screen.findByRole('button', { name: 'Back to recordings' }));
+            await waitFor(() => expect(within(table()).getByRole('button', { name: 'Elena Hayes' })).toHaveFocus());
+        });
     });
 
     it('filters in memory: scope, area, severity and search, sessions on real dates', () => {

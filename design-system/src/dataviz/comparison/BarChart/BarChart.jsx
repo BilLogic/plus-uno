@@ -41,21 +41,23 @@ export const buildBarAxes = ({
             })
         }
     });
+    const safeCategories = categories ? categories.map(escapeHtml) : categories;
+    const safeEndLabels = endLabels ? endLabels.map(escapeHtml) : endLabels;
     return {
         // End labels are a second category axis across from the first, one label per bar's row.
         // It repeats the rows, so the chart summary skips it.
         xAxis: horizontal && endLabels
             ? [
-                { ...categoryAxis('left'), categories },
+                { ...categoryAxis('left'), categories: safeCategories },
                 {
                     ...categoryAxis('right'),
-                    categories: endLabels,
+                    categories: safeEndLabels,
                     linkedTo: 0,
                     opposite: true,
                     accessibility: { enabled: false },
                 }
             ]
-            : { ...categoryAxis('left'), categories },
+            : { ...categoryAxis('left'), categories: safeCategories },
         yAxis: {
             ...chartTheme.yAxis,
             ...(horizontal && { min: 0 }),

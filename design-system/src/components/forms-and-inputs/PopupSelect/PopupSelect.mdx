@@ -83,6 +83,8 @@ or sets one filter from a button, with no field and no Apply.
 
 <ComponentExample of={PopupSelectStories.Keyboard} title="Keyboard" description="Enter or Space opens it on the current value. Arrow keys move, Enter picks and closes, Escape closes and keeps the value. Focus goes back to the trigger." />
 
+<ComponentExample of={PopupSelectStories.InsideAPopup} title="Inside a Popup" description="The menu opens over the Popup that holds it. A pick or Escape closes the menu and leaves the Popup open." />
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -186,7 +188,7 @@ Use `PopupSelect` when one pick from one list immediately changes what the page 
 <tr><td>Surface</td><td>Those of <code>Popup</code>: <code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code>, <code>--popup-radius</code>.</td></tr>
 <tr><td>Inset of the rows</td><td>4: <code>--dropdown-menu-pad</code>.</td></tr>
 <tr><td>Width</td><td><code>--popup-min-width</code> to <code>--popup-max-width</code>, and at least the trigger.</td></tr>
-<tr><td>Height of the list</td><td>Scrolls past 320: <code>--dropdown-menu-max-height</code>.</td></tr>
+<tr><td>Height of the list</td><td>Scrolls past 320: <code>--dropdown-menu-max-height</code>. Sooner when the screen has less room; the search box stays in view.</td></tr>
 <tr><td>Gap to the trigger</td><td>4: <code>--popup-offset</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -244,8 +246,16 @@ The Tooltip is on only while the value is clipped; the angle keeps its place. Se
 - **The popup is named** by `label`, and so is the list inside it.
 - **The search field is the list's combobox.** Focus stays in it while the
   arrow keys move the highlighted row (`aria-activedescendant`). Without
-  search, focus goes to the list itself.
-- **Focus returns to the trigger** after a pick or Escape.
+  search, focus goes to the list itself, which shows the focus ring along the
+  popup's inner edge.
+- **Focus returns to the trigger** the moment the menu starts to close, after a
+  pick or Escape. Tab closes the menu and goes on to the control after the
+  trigger, in one press.
+- **It opens inside other surfaces.** In a `Popup`, a `Modal`, a `Panel` or an
+  `InlineEdit`, the menu opens over what holds it, and closing the menu leaves
+  that open.
+- **The trigger reads what the page holds.** With `value`, a pick the page turns
+  down is not shown.
 
 </div>
 

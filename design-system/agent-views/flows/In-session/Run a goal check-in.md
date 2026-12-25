@@ -17,12 +17,12 @@ As a tutor, I want to review a student's weekly Effort and Progress goals, updat
    - **State:** `GoalCheckinReview`
    - **Parts:** Student modal, Goal check-in section
 
-2. In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next.
+2. Share your screen: the check-in covers the page behind it, so the student sees no classmate's name. Step through Progress and Effort to set or update the weekly goals and click Next. A double press moves one step.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `GoalCheckinUpdate`
    - **Parts:** Student modal, Goal check-in section
 
-3. On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in.
+3. On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in. Closing the check-in first keeps what was chosen. A check-in that does not save says so with Try again; a failure from elsewhere waits until the check-in ends, then shows as "A save failed", with no name.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `GoalCheckinPlan`
    - **Parts:** Student modal, Goal check-in section

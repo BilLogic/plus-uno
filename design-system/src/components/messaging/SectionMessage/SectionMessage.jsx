@@ -1,9 +1,12 @@
 import React, { useCallback, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { Button as SdkButton } from '@ui-sdk/react/button';
 import { AgentControl, AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
+import { reportFailure } from '@/lib/reportFailure';
 import CloseButton from '@/components/buttons/CloseButton';
+import { focusOnwardFrom } from '@/lib/focusable';
 import { headingTag } from '@/lib/headingLevel';
 import { MESSAGE_ICON_STYLE, messageIcon } from '../messageAppearance';
 import Icon from '../../images-and-icons/Icon';
@@ -59,6 +62,7 @@ const SectionMessage = ({
     const reduced = useMotionReduced();
     const [show, setShow] = useState(true);
     const actionsRef = useRef(null);
+    const contentRef = useRef(null);
     const onDismissRef = useRef(onDismiss);
     onDismissRef.current = onDismiss;
     const handleExited = useCallback(() => {
@@ -66,6 +70,9 @@ const SectionMessage = ({
     }, []);
 
     const handleClose = () => {
+        // Focus on the message moves on before it goes. `onDismiss` runs later, so a page can still say where.
+        const message = contentRef.current?.closest('.plus-section-message');
+        if (message?.contains(document.activeElement)) focusOnwardFrom(message)?.focus({ preventScroll: true });
         setShow(false);
     };
 
@@ -119,7 +126,7 @@ const SectionMessage = ({
                 </div>
             )}
 
-            <div className="plus-section-message-content">
+            <div className="plus-section-message-content" ref={contentRef}>
                 {/* An agent lists the message by its title, or by its text when it has none. */}
                 {title && <AgentLabel render={<HeadingTag className="plus-section-message-title">{title}</HeadingTag>} />}
                 {title
@@ -128,24 +135,21 @@ const SectionMessage = ({
                 {actions && actions.length > 0 && (
                     <div className="plus-section-message-actions" ref={actionsRef}>
                         {actions.map((action, index) => {
-                            const ActionTag = action.href ? 'a' : 'button';
                             return (
-                                <React.Fragment key={action.text}>
+                                <React.Fragment key={action.id ?? action.text}>
                                     {index > 0 && <span className="plus-section-message-actions-divider" aria-hidden="true" />}
                                     {/* `choose` presses the action it names, so that action's mark covers it. */}
                                     <AgentControl
                                         value={action.text}
                                         render={(
-                                            <ActionTag
-                                                type={action.href ? undefined : 'button'}
+                                            <SdkButton
+                                                render={action.href ? <a href={action.href} target={action.target} /> : undefined}
                                                 className="plus-section-message-action"
-                                                href={action.href}
-                                                target={action.target}
-                                                onClick={action.onClick}
+                                                onClick={reportFailure(action.onClick)}
                                                 data-agent-confirm={action['data-agent-confirm']}
                                             >
                                                 {action.text}
-                                            </ActionTag>
+                                            </SdkButton>
                                         )}
                                     />
                                 </React.Fragment>
@@ -191,8 +195,9 @@ SectionMessage.propTypes = {
     children: PropTypes.node.isRequired,
     /** Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative. */
     icon: PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.node]),
-    /** Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it. */
+    /** Link-button actions after the body, in the order given. Avoid more than two. An `id` tells apart two actions with the same text when one message takes another's place. While `onClick`'s promise runs, the action is announced as busy and another press on it does nothing. `data-agent-confirm` says what an action does when only a person may press it. */
     actions: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string,
         text: PropTypes.string.isRequired,
         href: PropTypes.string,
         target: PropTypes.string,

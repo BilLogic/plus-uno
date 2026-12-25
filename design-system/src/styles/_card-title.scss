@@ -2,13 +2,16 @@
 // every heading level, with no margin. `Card` (`.plus-card-title` in
 // `main.scss`) and `Card` (`.plus-container-card-title`) both include it,
 // so a size change is this one edit. The color stays with each card, since
-// each sets its own text color.
+// each sets its own text color. A style that lines something up with the title
+// reads `$card-title-font`.
 //
 //     .plus-x-title {
 //         @include card-title-type;
 //     }
+$card-title-font: var(--heading-xs);
+
 @mixin card-title-type {
     margin: 0;
-    font: var(--heading-xs);
+    font: $card-title-font;
     letter-spacing: var(--heading-xs-tracking);
 }

@@ -14,7 +14,7 @@ Also asked as: dialog panel, dialog layout.
 
 **Source:** `design-system/src/components/messaging/Dialog/Dialog.jsx`
 
-**Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing, TestBodyScrollbar
+**Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing, TestBodyScrollbar, TestFirstLine
 
 ## Usage
 
@@ -25,7 +25,7 @@ as objects for a `50/50` pair (or `primaryButton` alone for the right half), or
 pass `footer` with `<FooterActions>` for three actions or a leading action
 (a `danger` side action or a link).
 
-`Dialog` draws `--ds-surface-material-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
+`Dialog` draws the solid `--ds-surface-overlay` and a `--ds-border-material` edge with `--modal-shadow` (`--ds-shadow-blocking`) in every width. A `Select` list opened inside it keeps `--ds-shadow-overlay`.
 
 The height hugs its content up to the screen's height;
 `height="fill"` sits at that height.
@@ -95,7 +95,7 @@ touched in the Harness tab.
 | Rest | Drawn inline with the title naming the dialog. |
 | Hovered | The close button takes the subtle hovered step. |
 | Pressed | The close button takes the subtle pressed step. |
-| Focused | The close button shows the focus ring. |
+| Focused | The close button shows the focus ring. A body that takes focus to scroll shows it too, around the content. |
 | Disabled | The dialog has no disabled state; disable a footer button instead. |
 | Loading | The body shows a skeleton and sets `aria-busy`. |
 
@@ -118,8 +118,8 @@ touched in the Harness tab.
 | `height` | enum | — | `hug` grows with the content to the cap and then scrolls its body; `fill` sits at that cap. |
 | `showBottomButtons` | bool | — | Show the footer: `footer`, or the secondary and primary buttons. |
 | `footer` | node | — | Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. |
-| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it. |
-| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`. |
+| `primaryButton` | buttonShape | — | The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. |
+| `secondaryButton` | buttonShape | — | The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. |
 | `dividers` | bool | — | A rule under the header and over the footer. |
 | `loading` | bool | — | Skeleton bars in place of the body while its content loads. |
 | `onClose` | func | — | Called when the close button is clicked. |
@@ -142,7 +142,7 @@ Events: `onTabChange`, `onClose`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-border` · `--ds-border-material` · `--ds-surface-material-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--modal-body-min-height` · `--modal-body-ring-room` · `--modal-inline-sm` · `--modal-max-height` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-max-height`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-border` · `--ds-border-material` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--inline-sm` · `--modal-body-min-height` · `--modal-body-ring-room` · `--modal-inline-sm` · `--modal-max-height` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-max-height`
 
 From `design-system/src/components/messaging/Dialog/Dialog.scss`. Override these through the token layer, never with a literal.
 

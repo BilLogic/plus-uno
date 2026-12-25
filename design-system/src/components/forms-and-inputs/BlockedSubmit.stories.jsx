@@ -13,6 +13,7 @@ import { SUBMITTED_REFLECTION_ANSWERS } from '@/flows/toolkit/reflection/Reflect
 import ReportFlow from '@/flows/toolkit/report/ReportFlow.jsx';
 import NoShowFlow from '@/flows/toolkit/no-show/NoShowFlow.jsx';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { inTestRunner, pressKey, readFocused, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
@@ -163,6 +164,7 @@ const expectSeen = async (el, what) => {
 };
 
 const press = async (button, key = 'Enter') => {
+    await newPress();
     button.focus({ preventScroll: true });
     await pressKey(key);
 };
@@ -333,7 +335,13 @@ const yields = (move) => ({
         });
     },
 });
-export const YieldsToTheWheel = yields(() => wheelAt(187, 300, 0, -2000));
+/**
+ * Three turns, as a wheel sends: the first stops the page, and on a busy runner the page's
+ * last frame can land after it and undo what it scrolled. The later two must hold.
+ */
+export const YieldsToTheWheel = yields(async () => {
+    for (let turn = 0; turn < 3; turn += 1) await wheelAt(187, 300, 0, -700);
+});
 export const YieldsToAKey = yields(() => pressKey('PageUp'));
 
 /** Enter in the first missing field itself: focus has nowhere to go, so the message is announced, once a press. */
@@ -433,7 +441,8 @@ export const TwoCopies = {
             const [tried, setTried] = useState(false);
             return (
                 <section ref={form} aria-label={name} style={{ ...stack, padding: 'var(--page-pad)' }}>
-                    <TextField id="same-id" label="Reason" invalid={tried} errorMessage={tried ? MESSAGE : undefined} />
+                    {/* With one id on both, each label names the first field, so the second needs a name of its own. */}
+                    <TextField id="same-id" label="Reason" aria-label="Reason" invalid={tried} errorMessage={tried ? MESSAGE : undefined} />
                     <Button text={`Send ${name}`} onClick={() => { setTried(true); showFirstField(); }} />
                 </section>
             );

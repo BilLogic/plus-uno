@@ -17,7 +17,7 @@ As a tutor, I want to pick an earlier two-week period from the Period selector o
    - **State:** `Current`
    - **Parts:** Feedback streak, Feedback item
 
-2. Choose an earlier two-week period so its reflection streak and Doing well and Try next items replace the current ones.
+2. Choose an earlier two-week period so its reflection streak (saying "ended with" for an earlier period) and Doing well and Try next items replace the current ones.
    - **Screen:** Toolkit/Feedback/Overview
    - **State:** `Earlier`
    - **Parts:** Feedback streak, Feedback item

@@ -95,6 +95,9 @@ The date and the time keep one line each, the fields are typed in, so focus reac
 
 ## Accessibility
 
+- **A form's Reset puts the starting date and time back** in a field that keeps
+  its own (`defaultDateValue`, `defaultTimeValue`). With `dateValue` or
+  `timeValue`, the page resets it.
 - **One group, two named inputs.** The wrapper is `role="group"` named by `label`; the date and time inputs are each named by that label plus their own section heading, so a screen reader announces "Session start, Date" and "Session start, Time".
 - **Validation and the time-zone caption are both wired through `aria-describedby`**, composed with anything already passed in rather than overwriting it.
 - **`isLabelHidden` never removes the accessible name**, only its visible text.
@@ -109,8 +112,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 ## Parts
 
-1. **Label.** Names the whole group. `isLabelHidden` hides it visually and keeps the name.
-2. **Section labels** (optional). "Date" and "Time" captions above each field.
+1. **Label.** Names the whole group, in the size every field's label takes. `isLabelHidden` hides it visually and keeps the name.
+2. **Section labels** (optional). "Date" and "Time" above each field, in the same type as the label. Pressing one moves focus to its field.
 3. **Date field.** The Date picker, on its own calendar.
 4. **Time field.** The Time picker: a list of the day's times, each with its period.
 5. **Caption.** One line under the pair: the validation message, or the viewer's time zone and the other person's time.
@@ -125,7 +128,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Invalid | Both borders take `--ds-border-danger`; the caption shows the error message. |
 | Valid | Both borders take `--ds-border-success`; the caption shows the success message. |
 | Read-only | Both boxes take `--ds-background-neutral`, at full contrast with no hover. The calendar icon and the angle are not drawn. |
-| Disabled | Both boxes take `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leave the tab order. |
+| Disabled | Both boxes take `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leave the tab order. The label and the section labels take `--ds-text-disabled`; the time zone keeps full contrast. |
 
 ### Tokens
 
@@ -133,6 +136,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Fill | `--ds-background-input`; read-only `--ds-background-neutral`. |
 | Border | `--ds-border-input`; hovered `--ds-border-focused`; invalid `--ds-border-danger`; valid `--ds-border-success`. |
+| Label and section labels | `--body-sm` in `--ds-text`; disabled `--ds-text-disabled`. |
+| Gaps | `--stack-sm` between a section label, its field and the time zone; `--stack-md` under the label; `--stack-xl` between the two sections. |
 | Caption | `--ds-text-subtle`; error `--ds-text-danger`. |
 | Focus ring | `--ds-border-focused`, 2px, 2px offset. |
 
@@ -159,8 +164,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `showDate` | bool | `true` | — |
 | `datePlaceholder` | string | `'MM/DD/YYYY'` | Placeholder text for the date input |
 | `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |
-| `dateValue` | string | — | — |
-| `timeValue` | string | — | — |
+| `dateValue` | string | — | The date the page holds. The field shows it, whatever is picked, until the page passes another. |
+| `timeValue` | string | — | The time the page holds, such as `02:30 PM`. |
+| `defaultDateValue` | string | — | The date the field starts with when the page does not hold it. |
+| `defaultTimeValue` | string | — | The time the field starts with when the page does not hold it. |
 | `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
 | `disabled` | bool | `false` | Disable the date and time picker component |
 | `readOnly` | bool | `false` | Make the component read-only |
@@ -193,13 +200,13 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/date`, `react/field`, `react/label`. Composes: `DatePicker`, `TimePicker`.
+ui-sdk: `core`, `react/date`, `react/field`, `react/label`. Composes: `DatePicker`, `TimePicker`.
 States: `required`, `disabled`, `readOnly`, `invalid`, `isValid`.
 Events: `onValueChange`, `onFocus`, `onBlur`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--ds-text` · `--ds-text-subtle` · `--stack-md` · `--stack-sm` · `--stack-xl` · `--type-weight-medium`
+`--body-sm` · `--body-sm-tracking` · `--ds-text-subtle` · `--stack-md` · `--stack-sm` · `--stack-xl`
 
 From `design-system/src/components/forms-and-inputs/DateTimePicker/DateTimePicker.scss`. Override these through the token layer, never with a literal.
 

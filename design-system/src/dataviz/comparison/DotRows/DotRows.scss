@@ -1,0 +1,69 @@
+/**
+ * DotRows styles. A row is a line of small chart text, its name at the start
+ * and its dots at the end, as far from the next row as a legend's lines.
+ *
+ * The dots are a grid of dot-wide columns packed at the row's end, filled from
+ * the start: a short row sits at the end edge, and a long one fills its first
+ * line, then starts the next under the first dot. The first line of dots shares
+ * the middle of the name's first line.
+ */
+@use '../../../styles/state' as *;
+
+.plus-dot-rows__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--card-stack-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plus-dot-rows__row {
+    --dot-rows-dot: var(--icon-sm);
+    --dot-rows-gap: var(--inline-sm);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--inline-md);
+    border-radius: var(--radius-sm);
+    font: var(--body-sm);
+    font-weight: var(--type-weight-medium);
+    color: var(--ds-text);
+
+    @include plus-state($high-contrast: true);
+}
+
+.plus-dot-rows__name {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+// Five dots, a school week, always fit on a line; a long name wraps first.
+.plus-dot-rows__dots {
+    flex: 1 0 calc(5 * var(--dot-rows-dot) + 4 * var(--dot-rows-gap));
+    display: grid;
+    grid-template-columns: repeat(auto-fit, var(--dot-rows-dot));
+    justify-content: end;
+    gap: var(--dot-rows-gap);
+    padding-block-start: calc((1lh - var(--dot-rows-dot)) / 2);
+}
+
+.plus-dot-rows__dot {
+    box-sizing: border-box;
+    block-size: var(--dot-rows-dot);
+    border: var(--border-width-default) solid var(--ds-border-bold);
+    border-radius: var(--radius-full);
+    print-color-adjust: exact;
+}
+
+.plus-dot-rows__dot--on {
+    border-color: var(--chart-warning);
+    background-color: var(--chart-warning);
+}
+
+@media (forced-colors: active) {
+    .plus-dot-rows__dot--on {
+        forced-color-adjust: none;
+        border-color: CanvasText;
+        background-color: CanvasText;
+    }
+}

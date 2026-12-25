@@ -73,12 +73,41 @@ export const Overview = {
         await waitFor(() => {
             expect(canvasElement.querySelectorAll('.highcharts-container .highcharts-series').length).toBe(2);
         });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const Highcharts = (await import('@/dataviz/highchartsModules')).default;
+        const chart = Highcharts.charts.find((c) => c && c.container === container);
+        const series = chart.series[0];
+        const lastCol = Math.max(...series.nodes.map((n) => n.column));
+        for (const node of series.nodes) {
+            const barBox = node.graphic.element.getBoundingClientRect();
+            const textEl = node.dataLabel.element.querySelector('text') || node.dataLabel.element;
+            const textBox = textEl.getBoundingClientRect();
+            const diff = node.column === lastCol ? barBox.left - textBox.right : textBox.left - barBox.right;
+            expect(Math.abs(diff - 8)).toBeLessThanOrEqual(1.5);
+        }
         for (const node of canvasElement.querySelectorAll('.highcharts-container text, .highcharts-container tspan')) {
             if (!node.textContent?.trim()) continue;
             const style = getComputedStyle(node);
             expect(style.fontFamily).toContain('Google Sans Flex');
             expect(style.fontWeight).toBe('500');
         }
+    },
+};
+
+/** Screen reader reads points in plain words ("from to to, weight") rather than raw IDs. */
+export const AccessibleDescriptions = {
+    name: 'Accessible descriptions',
+    render: () => (
+        <SankeyDiagram data={[['School referral', 'First session', 140]]} height={300} />
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => {
+            expect(canvasElement.querySelector('.highcharts-point')).not.toBeNull();
+        });
+        const point = canvasElement.querySelector('.highcharts-point');
+        await waitFor(() => {
+            expect(point.getAttribute('aria-label')).toContain('School referral to First session, 140');
+        });
     },
 };
 

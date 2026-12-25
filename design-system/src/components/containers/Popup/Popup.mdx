@@ -200,7 +200,7 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 <tr><td><code>--popup-min-width</code>, <code>--popup-max-width</code></td><td>160, 320</td><td>The auto range.</td></tr>
 <tr><td><code>--popup-offset</code>, <code>--popup-gap-screen</code></td><td>4, 8</td><td>Below the trigger; from the screen edge.</td></tr>
 <tr><td><code>--popup-pad</code>, <code>--popup-radius</code></td><td>16, 12</td><td>The layer's pad and its corner radius (12, <code>--popup-radius</code>).</td></tr>
-<tr><td><code>--dropdown-menu-max-height</code></td><td>320</td><td>A menu's rows scroll past this height.</td></tr>
+<tr><td><code>--dropdown-menu-max-height</code></td><td>320</td><td>A menu's rows scroll past this height, or sooner when the screen has less room.</td></tr>
 <tr><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code></td><td>pair</td><td>The layer's fill and its one edge, the shadow's ring.</td></tr>
 </tbody>
 </DocsTable>
@@ -432,7 +432,7 @@ the keyboard appears at once.
 <tr><td>Open</td><td>The surface sits offset from the trigger and stays inside the screen edge.</td></tr>
 <tr><td>Hovered, pressed</td><td>The popup does not react; the trigger keeps its own states.</td></tr>
 <tr><td>Focused</td><td>The trigger shows the focus ring. Opened by a click or a key, the popup takes focus: its first focusable element, or the popup itself, which shows no ring because it is not a control.</td></tr>
-<tr><td>Disabled</td><td>A popup has no disabled state.</td></tr>
+<tr><td>Disabled</td><td>A popup has no disabled state of its own. It closes when its trigger, or the group around it, is disabled, and stays closed after.</td></tr>
 <tr><td>Dismissed</td><td>A click away or Escape closes it, except with the manual trigger type.</td></tr>
 </tbody>
 </DocsTable>
@@ -466,6 +466,8 @@ the keyboard appears at once.
 <RuleTag kind="automatic" />
 
 A trigger at the start of a bar, such as the view picker under page tabs, gets a layer aligned to its start edge; a trigger at the end, such as Filter or More, gets one aligned to its end edge. So it grows into the page and stays on it. It flips above when there is no room below and stays `--popup-gap-screen` from the screen edge.
+
+A layer is never taller than the room beside its trigger. On a short screen, such as at 200% zoom or on a phone on its side, it scrolls instead.
 
 <DoDontPair
     doExample={<EndAligned />}
@@ -644,6 +646,9 @@ A hover Popup closes when the pointer leaves, so use `hover` for a short preview
 
 ## Accessibility
 
+- **`details.cancel()` in `onOpenChange` keeps the Popup open.**
+- **Tab from the last control of a Popup inside a Popup goes on** to what
+  follows the triggers.
 - A Filter icon's name says what is on: "Filters, 2 applied".
 - A menu moves focus to its first row; Up and Down move, and Escape closes and returns focus to the trigger.
 - A select list is a listbox or a group of checkboxes, and the chosen state is announced. The labeled view trigger reads "Status, Upcoming".

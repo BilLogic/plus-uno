@@ -125,6 +125,13 @@
     font-variant-numeric: tabular-nums;
 }
 
+// It takes focus after a take from it, or when Undo brings its fill-in back.
+.plus-week-block:focus-visible {
+    overflow: visible;
+
+    @include plus-ring;
+}
+
 // The whole block is the target of its one action: hover lifts it, press
 // settles it, and the focus ring is drawn around it.
 .plus-week-block[data-block-covered] {

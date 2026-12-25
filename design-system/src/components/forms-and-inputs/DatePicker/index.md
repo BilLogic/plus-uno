@@ -101,6 +101,9 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 - **Tab goes into the open calendar.** From the field it reaches the calendar's first control, and past its last one, whatever follows the field (in a Modal, its first control if nothing does); the calendar then closes. After typing in the field with the calendar open, Tab finishes the date instead: it goes to the next field and the calendar closes. Shift+Tab goes back to the field. A pick, Escape or a mouse press outside any control returns focus from the calendar to the field; dragging across the page selects its text instead.
 - **The popup is a labeled dialog.** It opens as `role="dialog"` with `aria-label` "Choose a date" or "Choose dates".
 - **Clearing by keyboard and screen reader.** When a live field holds a value or typed text, the field's plain ✕ `IconButton` (`xmark` at `--icon-sm`) is named `"Clear <noun>"` in lowercase (such as `"Clear start date"`, `"Clear date"` or `"Clear dates"`) and sets `tabIndex={-1}` so `Tab` moves past the field in one stop, while the popup footer's subtle "Clear" `Button` stays in the tab order. Keyboard users clear the text and press `Enter`, or `Tab` through the open calendar dialog to the footer "Clear" button; pointer and screen-reader users can activate either button. Both empty the field, call `onValueChange` with `''` (or `[null, null]` with `range`) when a pick was set, and return focus to the input.
+- **The field shows what the page holds.** With `value`, a date the page turns down or moves goes from the field, whether it was typed or picked, and the field reads the page's date. For a typed date a screen reader hears so: "10/30/2026 is not saved. The value is 10/21/2026." A page that answers late changes the field when it answers, and never takes away what is being typed. To start on a date and let the field keep its own, pass `defaultValue`.
+- **A form's Reset puts the starting date back** in a field that keeps its own
+  (`defaultValue`), and drops typed text. With `value`, the page resets it.
 - **Invalid input stays editable.** An invalid typed date keeps the typed text and sets `aria-invalid` so the person can correct it.
 
 ## Related
@@ -116,7 +119,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 1. **Field.** A 40 box (32 at compact) on the input fill, with the date as text.
 2. **Clear button.** A subtle `IconButton` (`xmark` at `--icon-sm`) before the calendar icon when a date, range or typed text is in a live field (not read-only or disabled).
 3. **Calendar icon.** Opens the calendar. Decoration for assistive technology; the input is the control.
-4. **Calendar.** A month grid of only the weeks the month spans, with 24px day markers (`--calendar-day-sm`) centered in 28px cells (`--calendar-cell-sm`), in a popup `--stack-sm` below the field, flipped above when there is no room. The popup is as wide as its calendar, not the field. A picked day or range end is a filled square; days between form one continuous band across the cells that rounds where a week starts or ends.
+4. **Calendar.** A month grid of only the weeks the month spans, with 24px day markers (`--calendar-day-sm`) centered in 28px cells (`--calendar-cell-sm`), in a popup `--stack-sm` below the field, flipped above when there is no room. On a short screen the popup scrolls. It is as wide as its calendar, not the field. A picked day or range end is a filled square; days between form one continuous band across the cells that rounds where a week starts or ends.
 5. **Presets and footer.** With `presets`, the popup has no padding of its own. A 160px (`--field-width-sm`) column of 32px radio rows (`All time`, `Today`, `Last 7 days`, `Last 30 days`), padded like a dropdown menu (`--dropdown-menu-pad`), sits left of a full-height 1px `--ds-border` divider, with arrow-key navigation and `Enter`/`Space` selection; the selected row shows its fill and a check mark, and presets outside `minDate`–`maxDate` are disabled. To the right, the calendar column holds the calendar and then a footer with compact `Clear` (subtle) and `Apply` (primary), right-aligned in `--pad-x-sm` (the calendar's own side pad) on top, sides and bottom, with no rule above: `Clear` commits `[null, null]` immediately while `Apply` stays disabled until an in-bounds complete range (or `All time` over a non-empty filter) is ready. Otherwise, a compact subtle "Clear" `Button` sits at the end of the popup footer while a value or typed text is in the field.
 
 ### States
@@ -169,7 +172,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `today` | string or instanceOf | — | The day that counts as today, for presets and `lookBack`. The calendar marks it, and Tab lands on it in the days until a day is picked. Defaults to the computer's own date. |
 | `lookBack` | bool | — | Disable days after `today`. Defaults to true when `presets` or a filter `label` is set. |
 | `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
-| `disabled` | bool | `false` | Disable the picker |
+| `disabled` | bool | — | Disable the picker |
 | `readOnly` | bool | `false` | Make read-only |
 | `invalid` | bool | — | Draw the field invalid |
 | `isValid` | bool | `false` | Draw the field valid |
@@ -195,7 +198,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/calendar`, `react/date`, `react/date-picker`, `react/field`, `react/label`, `react/popover`, `react/radio`. Composes: `Button`, `Calendar`, `FilterButton`, `Icon`, `IconButton`, `Popup`.
+ui-sdk: `core`, `react/calendar`, `react/date`, `react/date-picker`, `react/popover`, `react/radio`, `react/scroll-area`. Composes: `Button`, `Calendar`, `FilterButton`, `Icon`, `IconButton`, `Popup`.
 States: `disabled`, `readOnly`, `invalid`, `isValid`.
 Events: `onValueChange`, `onFocus`, `onBlur`.
 

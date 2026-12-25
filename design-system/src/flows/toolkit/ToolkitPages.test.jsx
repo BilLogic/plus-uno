@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ANATOMY as DueBannerAnatomy, PartPageStory as DueBannerStory } from '@/screens/toolkit/reflections/ReflectionDueCard.stories.jsx';
+import ReflectionDueCard from '@/flows/toolkit/reflections/ReflectionDueCard.jsx';
 import { ANATOMY as ChartsAnatomy, PartPageStory as ChartsStory } from '@/screens/toolkit/reflections/ReflectionChartsCard.stories.jsx';
 import { ANATOMY as ReflectionsTableAnatomy, PartPageStory as ReflectionsTableStory } from '@/screens/toolkit/reflections/ReflectionsTable.stories.jsx';
 import { ANATOMY as SessionsListAnatomy, PartPageStory as SessionsListStory } from '@/screens/toolkit/sessions/SessionsTable.stories.jsx';
@@ -35,13 +36,24 @@ const assertAnatomySelectors = (anatomy) => {
     }
 };
 
+/** The page draws the part several times: each copy's fields keep their own labels. */
+const expectEveryBoxNamed = () => {
+    const boxes = screen.getAllByRole('textbox');
+    expect(boxes.length).toBeGreaterThan(2);
+    for (const box of boxes) expect(box).toHaveAccessibleName();
+};
+
 describe('Flows › Toolkit › Parts', () => {
     it('renders Due banner Part page and all anatomy selectors resolve', () => {
         render(<DueBannerStory.render />);
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('[data-testid="due-banner"]')).toBeInTheDocument();
-        expect(thePart.querySelector('[role="meter"]')).toBeInTheDocument();
+        const meter = thePart.querySelector('[role="meter"]');
+        expect(meter).toBeInTheDocument();
+        expect(meter).toHaveClass('plus-progressbar');
+        expect(within(thePart).getByRole('meter', { name: 'Written within 24 hours' })).toBe(meter);
+        expect(meter).toHaveAttribute('aria-valuetext', '4 of 8');
         expect(thePart.querySelector('[data-testid="due-banner-meter-label"]')).toBeInTheDocument();
 
         const liveFrame = document.querySelector('[data-part-live]');
@@ -57,6 +69,21 @@ describe('Flows › Toolkit › Parts', () => {
         const rows = propsTable.querySelectorAll('tbody tr');
         const onWriteRow = Array.from(rows).find((r) => r.textContent.includes('onWriteReflection'));
         expect(onWriteRow.querySelectorAll('td')[2].textContent).toBe('—');
+    });
+
+    it('renders Due banner on-time meter with 0 of 0 without dividing by zero or NaN', () => {
+        render(
+            <ReflectionDueCard
+                owedCount={0}
+                onTime={{ written: 0, of: 0 }}
+            />,
+        );
+        const meter = screen.getByRole('meter', { name: 'Written within 24 hours' });
+        expect(meter).toHaveClass('plus-progressbar');
+        expect(meter).toHaveAttribute('aria-valuenow', '0');
+        expect(meter).toHaveAttribute('aria-valuemax', '1');
+        expect(meter).toHaveAttribute('aria-valuetext', '0 of 0');
+        expect(meter.querySelector('.plus-progressbar-fill').style.width).toBe('0%');
     });
 
     it('renders Charts Part page and all anatomy selectors resolve', () => {
@@ -114,6 +141,7 @@ describe('Flows › Toolkit › Parts', () => {
 
     it('renders Report what happened Part page and all anatomy selectors resolve', () => {
         render(<ReportStory.render />);
+        expectEveryBoxNamed();
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('[data-testid="report-form"]')).toBeInTheDocument();
@@ -206,6 +234,7 @@ describe('Flows › Toolkit › Parts', () => {
 
     it('renders Form feedback Part page and all anatomy selectors resolve', () => {
         render(<FormFeedbackStory.render />);
+        expectEveryBoxNamed();
 
         const thePart = document.querySelector('section[aria-labelledby="heading-the-part"]');
         expect(thePart.querySelector('[data-testid="form-feedback-section"]')).toBeInTheDocument();

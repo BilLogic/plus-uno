@@ -1,6 +1,7 @@
 import React from 'react';
 import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import chartTheme from '@/dataviz/chartTheme';
 import { toneByRank } from '@/dataviz/palette';
 
 const capturedOptions = [];
@@ -82,6 +83,11 @@ describe('Flow and relationship charts on the shared foundation', () => {
         expect(treegraphOptions.series[0].borderRadius).toBe(11);
         expect(treegraphOptions.series[0].marker.height).toBe(34);
         expect(treegraphOptions.series[0].dataLabels.style).toBeUndefined();
+        expect(treegraphOptions.series[0].levels).toEqual([
+            { level: 1, color: chartTheme.colors[0] },
+            { level: 2, color: chartTheme.colors[1] },
+            { level: 3, color: chartTheme.colors[2] },
+        ]);
         expect(treegraphOptions.tooltip.pointFormat).toBe('{point.name}');
 
         const { default: FreshDependencyWheel } = await import('./DependencyWheel/DependencyWheel');
@@ -95,6 +101,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
         );
         const wheelOptions = capturedOptions.at(-1);
         expect(wheelOptions.chart.type).toBe('dependencywheel');
+        expect(wheelOptions.series[0].size).toBe('90%');
         expect(wheelOptions.series[0].dataLabels.distance).toBe(9);
         expect(wheelOptions.series[0].dataLabels.style).toBeUndefined();
         expect(wheelOptions.series[0].dataLabels.color).toBeUndefined();
@@ -185,7 +192,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
         expect(options.tooltip.pointFormat).toBe('{point.name}');
     });
 
-    it('OrganizationChart uses --ds-text-inverse on level 0, --ds-border-bold on links, and inherits outside: true from chartTheme.tooltip', () => {
+    it('OrganizationChart leaves the ink of its names to the chart base, uses --ds-border-bold on links, and inherits outside: true from chartTheme.tooltip', () => {
         render(
             React.createElement(OrganizationChart, {
                 data: [
@@ -197,7 +204,7 @@ describe('Flow and relationship charts on the shared foundation', () => {
 
         const options = capturedOptions.at(-1);
         expect(options.chart.type).toBe('organization');
-        expect(options.series[0].levels[0].dataLabels.color).toBe('var(--ds-text-inverse)');
+        expect(options.series[0].levels.every((level) => level.dataLabels === undefined)).toBe(true);
         expect(options.series[0].link.color).toBe('var(--ds-border-bold)');
         expect(options.tooltip.outside).toBe(true);
         expect(options.tooltip.nodeFormat).toBe('{point.name}');
@@ -220,6 +227,27 @@ describe('Flow and relationship charts on the shared foundation', () => {
         expect(options.tooltip.pointFormat).toContain('class="plus-chart-value"');
         expect(options.tooltip.nodeFormat).not.toContain('<b>');
         expect(options.tooltip.pointFormat).not.toContain('<b>');
+    });
+
+    it('SankeyDiagram places node labels 8px past their bar, and 8px before in the last column', () => {
+        render(
+            React.createElement(SankeyDiagram, {
+                data: [
+                    ['School referral', 'First session', 120],
+                    ['First session', 'Math', 90],
+                ],
+            }),
+        );
+
+        const options = capturedOptions.at(-1);
+        const nodes = options.series[0].nodes;
+        expect(nodes).toBeDefined();
+        const school = nodes.find((n) => n.id === 'School referral');
+        const session = nodes.find((n) => n.id === 'First session');
+        const math = nodes.find((n) => n.id === 'Math');
+        expect(school.dataLabels.align).toBe('left');
+        expect(session.dataLabels.align).toBe('left');
+        expect(math.dataLabels.align).toBe('right');
     });
 
     it('WordCloud defaults to single-series --chart-brand (colorByPoint: false), sorts words most to least by weight, and formats tooltips without <b>', () => {

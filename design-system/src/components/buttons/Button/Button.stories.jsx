@@ -126,7 +126,7 @@ export default {
         spacing: {
             control: 'inline-radio',
             options: BUTTON_SPACINGS,
-            description: 'Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers.',
+            description: 'Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tight toolbars and headers; spacious is for modal and panel footers.',
             table: { category: 'Design' }
         },
         shouldFitContainer: {
@@ -395,7 +395,7 @@ export const Discovery = { render: () => <Button appearance="discovery" text="Tr
 /** The one primary AI action in a region. */
 export const Ai = { render: () => <Button appearance="ai" text="Generate summary" /> };
 
-/** Compact spacing, 24 high, for tables and toolbars. */
+/** Compact spacing, 24 high, for toolbars and headers. */
 export const Compact = {
     render: () => <Button appearance="primary" spacing="compact" text="Compact" />,
     play: async ({ canvas }) => {
@@ -435,6 +435,29 @@ export const SelectedDisabled = {
             const button = canvas.getByRole('button', { name });
             await expect(button).toHaveAttribute('aria-pressed', 'true');
             await expectSelectedDisabled(canvasElement, button, name);
+        }
+    },
+};
+
+/** A selected button that is saving keeps its darker selected fill, with the spinner in place of the label. */
+export const SelectedLoading = {
+    render: () => (
+        <div style={row}>
+            <Button text="Month" isSelected isLoading />
+            <Button appearance="subtle" text="Goals" isSelected isLoading />
+        </div>
+    ),
+    play: async ({ canvas, canvasElement }) => {
+        for (const name of ['Month', 'Goals']) {
+            const button = canvas.getByRole('button', { name });
+            settled(button);
+            await expect(button).toHaveAttribute('aria-pressed', 'true');
+            await expect(button).toHaveAttribute('aria-busy', 'true');
+            await expect(getComputedStyle(button).backgroundColor, `${name} selected ground`).toBe(tokenColor(canvasElement, '--ds-background-selected'));
+            await expect(getComputedStyle(button).borderTopColor, `${name} selected edge`).toBe(tokenColor(canvasElement, '--ds-border-selected'));
+            const spinner = button.querySelector('.plus-spinner');
+            await expect(spinner, `${name}: renders the Spinner`).not.toBeNull();
+            await expect(getComputedStyle(spinner).borderTopColor, `${name}: spinner in the label color`).toBe(tokenColor(canvasElement, '--ds-text-selected'));
         }
     },
 };

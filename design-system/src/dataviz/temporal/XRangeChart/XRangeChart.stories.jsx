@@ -63,12 +63,41 @@ export const Overview = {
         await waitFor(() => {
             expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
         });
+        expect(canvasElement.querySelector('.highcharts-legend')).toBeNull();
         for (const label of canvasElement.querySelectorAll('.highcharts-axis-labels text')) {
             if (!label.textContent?.trim()) continue;
             const style = getComputedStyle(label);
             expect(style.fontFamily).toContain('Google Sans Flex');
             expect(style.fontVariantNumeric).toBe('tabular-nums');
         }
+    },
+};
+
+/** Screen reader reads xrange points with formatted dates rather than millisecond timestamps. */
+export const AccessibleDescriptions = {
+    name: 'Accessible descriptions',
+    render: () => (
+        <XRangeChart
+            categories={['Maya Lin']}
+            data={[
+                {
+                    start: Date.UTC(2026, 8, 7),
+                    end: Date.UTC(2026, 8, 8),
+                    y: 0,
+                    name: 'Algebra I',
+                },
+            ]}
+            height={200}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => {
+            expect(canvasElement.querySelector('.highcharts-point')).not.toBeNull();
+        });
+        const point = canvasElement.querySelector('.highcharts-point');
+        await waitFor(() => {
+            expect(point.getAttribute('aria-label')).toContain('Algebra I, Sep 7, 2026 to Sep 8, 2026');
+        });
     },
 };
 

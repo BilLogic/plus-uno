@@ -170,6 +170,8 @@ const EXPLAIN_IT_BACK = CLIPS.find((clip) => clip.id === 'explain-it-back');
 export const GET_READY_TIPS = {
     lastFeedback: {
         id: 'last-feedback',
+        // The student the line is about: it shows only in a session with them.
+        studentId: STUDENTS[0].id,
         text: `Next time, try asking ${STUDENTS[0].firstName} to walk you through her work before you move on.`,
         source: `From your Nov 2 to 13 feedback · AI Coach, approved by ${SUPERVISOR.name} · Seen in 3 sessions, ${STUDENTS[0].firstName} is on your likely list`,
         learnMore: {
@@ -326,7 +328,8 @@ const CAUGHT_UP_REFLECTIONS = [
  * - `pastWeek`: the charts' data, from the tutor's own submitted answers only:
  *   `ratings` (the 1 to 5 answer to "How did it go?" per session), `goals`
  *   (one "Goal progress this week" answer per student) and `needsSupport`
- *   (each student's sessions answered "Needs support", of their sessions).
+ *   (each student's sessions, oldest first: true when the answer was
+ *   "Needs support").
  * - `reflections`: the rows, owed first, then submitted newest first.
  *
  * `new` holds only `isNew`, and `loading` and `error` only their `status`.
@@ -347,8 +350,8 @@ export const REFLECTIONS_PAGE = {
             ],
             goals: { ahead: 3, onTrack: 4, needsSupport: 4 },
             needsSupport: [
-                { name: 'Iris Calloway', sessions: 3, of: 3 },
-                { name: 'Wren Haddad', sessions: 1, of: 3 },
+                { name: 'Iris Calloway', sessions: [true, true, true] },
+                { name: 'Wren Haddad', sessions: [false, true, false] },
             ],
         },
         reflections: [...OWED_REFLECTIONS, ...SUBMITTED_REFLECTIONS],
@@ -369,8 +372,8 @@ export const REFLECTIONS_PAGE = {
             ],
             goals: { ahead: 3, onTrack: 5, needsSupport: 4 },
             needsSupport: [
-                { name: 'Iris Calloway', sessions: 3, of: 3 },
-                { name: 'Wren Haddad', sessions: 1, of: 3 },
+                { name: 'Iris Calloway', sessions: [true, true, true] },
+                { name: 'Wren Haddad', sessions: [false, true, false] },
             ],
         },
         reflections: CAUGHT_UP_REFLECTIONS,
@@ -411,7 +414,7 @@ export const REPORT_SESSION = {
 export const SESSIONS_DEFAULT_NOW = '2026-11-19T13:52:00';
 
 /** Minutes before a session starts that its Zoom opens to the tutor. */
-export const JOIN_OPENS_MINUTES_BEFORE = 15;
+export const JOIN_OPENS_MINUTES_BEFORE = 10;
 
 /**
  * A session's start on a 24-hour clock, from its time as the boards write it

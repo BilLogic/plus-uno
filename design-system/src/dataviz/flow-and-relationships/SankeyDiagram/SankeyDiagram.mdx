@@ -52,7 +52,7 @@ connections, use `NetworkGraph` or `ArcDiagram`. For comparing totals, use
     rows={[
         ['Nodes', <>One per distinct name in <C>data</C>, sized vertically by total flow through it.</>],
         ['Links', <>One per <C>[from, to, weight]</C> row, sized by <C>weight</C> and colored after its source node.</>],
-        ['Node labels', 'Printed beside each node.'],
+        ['Node labels', 'Printed beside each node: 8px past its bar, or 8px before it in the last column.'],
         ['Tooltip', <>Node name and total on nodes; <C>from → to</C> and weight on links.</>],
         ['Height', <>Pixel height from <C>height</C> (default 400); increase for dense diagrams.</>],
     ]}
