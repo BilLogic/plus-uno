@@ -21,7 +21,7 @@ As a tutor, I want to see which reflections I owe, my 24-hour on-time progress, 
    - **State:** `Owed`
    - **Parts:** Reflection charts card
 
-3. Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain or Report where missed or unrecorded), or click a submitted row to read it. Each row has one status tag; a closed escalation is in its Submitted tag's tooltip.
+3. Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain where missed), or click a submitted row to read it. Each row has one status tag; a closed escalation is in its Submitted tag's tooltip.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflections table

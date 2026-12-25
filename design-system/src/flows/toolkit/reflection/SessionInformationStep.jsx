@@ -11,6 +11,7 @@ import SessionInfoCard, {
     engagementId,
     missingPhrase,
 } from './SessionInfoCard.jsx';
+import DidNotHappenTick from '../../shared/DidNotHappenTick.jsx';
 
 /**
  * Step 1, Session information: the tutor verifies the carried-over attendance
@@ -112,6 +113,10 @@ RecordingSection.propTypes = {
 
 const SessionInformationScreen = ({ session, answers, onAnswersChange, showErrors }) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+        <DidNotHappenTick
+            checked={Boolean(answers.didNotHappen)}
+            onChange={(didNotHappen) => onAnswersChange({ ...answers, didNotHappen })}
+        />
         <SessionInfoCard
             session={session}
             attendance={answers.attendance ?? {}}

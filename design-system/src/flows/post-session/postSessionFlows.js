@@ -39,7 +39,7 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
         },
         {
             number: 3,
-            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain or Report where missed or unrecorded), or click a submitted row to read it. Each row has one status tag; a closed escalation is in its Submitted tag\'s tooltip.',
+            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain where missed), or click a submitted row to read it. Each row has one status tag; a closed escalation is in its Submitted tag\'s tooltip.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
@@ -270,7 +270,7 @@ export const REPORT_A_SESSION_THAT_DID_NOT_HAPPEN = {
     docsId: 'flows-post-session-session-reflection-report-a-session-that-did-not-happen--docs',
     name: 'Report a session that did not happen',
     figmaNode: '16406:73653',
-    story: 'As a tutor, I want to report why a session did not happen when no attendance was recorded so that the session is accounted for without writing a full reflection.',
+    story: 'As a tutor, I want to report why a session did not happen instead of a reflection when no attendance was recorded so that the session is accounted for without writing a full reflection.',
     role: 'Tutor',
     kind: 'Exception',
     scenario: 'Session Reflection',
@@ -278,7 +278,7 @@ export const REPORT_A_SESSION_THAT_DID_NOT_HAPPEN = {
     steps: [
         {
             number: 1,
-            text: 'In Reflections, click Report on an unrecorded session row.',
+            text: 'In Reflections, click Write on the session\'s row, then tick Session did not happen on Session information.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
@@ -299,7 +299,7 @@ export const REPORT_A_SESSION_THAT_DID_NOT_HAPPEN = {
         },
         {
             number: 4,
-            text: 'Read the Report sent modal ("Your report went to Sam R.") and click Back to reflections.',
+            text: 'Read the Report sent modal ("Your report went to Sam R.") and click Back to reflections. The row reads Didn\'t happen, and opens the report as text with Edit report.',
             screen: 'Toolkit/Reflections/Report what happened',
             state: 'ReportSent',
             parts: ['Report card'],

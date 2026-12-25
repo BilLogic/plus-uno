@@ -2025,7 +2025,8 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(inNav('Home'));
             await waitFor(() => expect(inNav('Home')).toHaveAttribute('aria-current', 'page'));
             await waitFor(() => expect(within(screen.getByRole('main')).queryByText('Ben Carter')).toBeNull());
-            await press(agent, 'Ben Carter');
+            // Home's to-do list names Ben Carter too (a report to read), so the tab is named with its section.
+            await press(agent, 'Admin > Ben Carter');
             await waitFor(() => expect(inNav('Ben Carter')).toHaveAttribute('aria-current', 'page'));
         });
     });
@@ -2111,7 +2112,8 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(screen.getByRole('tab', { name: 'To write' }));
             await user.click(within(dateHead()).getByRole('button'));
             await user.click(rowIn('westview-k-8-2026-11-09'));
-            await title('Report what happened');
+            await title('Session information');
+            await user.click(screen.getByRole('checkbox', { name: 'Session did not happen' }));
             // The play helpers above type with Storybook's copy of user-event, and a field takes typing from one copy only.
             fireEvent.change(screen.getByRole('textbox', { name: 'What happened?' }), { target: { value: 'No one came.' } });
             await saveAndExit(user, 'Reflections');
@@ -2124,7 +2126,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await title('Reflections');
             expect(dateHead()).toHaveAttribute('aria-sort', 'ascending');
             await user.click(rowIn('westview-k-8-2026-11-09'));
-            await title('Report what happened');
+            await title('Session information');
             expect(screen.getByRole('textbox', { name: 'What happened?' })).toHaveValue('No one came.');
         });
     });

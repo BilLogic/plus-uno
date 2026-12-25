@@ -994,6 +994,18 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         avatar: { initials: 'NB', name: 'Nina Becker' },
     },
     {
+        id: 'report-ben-carter',
+        kind: 'session-management',
+        title: 'Ben Carter’s session didn’t happen',
+        fact: 'Westview · Mon, Nov 9',
+        due: 'New',
+        word: 'Read',
+        label: 'Read Ben Carter’s report, Mon, Nov 9',
+        action: 'read-report',
+        reportId: 'ben-carter-nov-9',
+        avatar: { initials: 'BC', name: 'Ben Carter' },
+    },
+    {
         id: 'change-diego-alvarez',
         kind: 'session-management',
         title: 'Diego Alvarez asked to leave Fridays',
@@ -1048,8 +1060,7 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
 
 /** Quiet day To do items: two jobs (Debrief, Onboarding). */
 export const SUPERVISOR_TODO_QUIET_ITEMS = [
-    DEFAULT_SUPERVISOR_TODO_ITEMS[1],
-    DEFAULT_SUPERVISOR_TODO_ITEMS[4],
+    ...DEFAULT_SUPERVISOR_TODO_ITEMS.filter((item) => ['debrief-thursday', 'onboarding-new-tutors'].includes(item.id)),
 ];
 
 /** Busiest day To do items: seven rows. */

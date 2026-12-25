@@ -6,9 +6,10 @@ import { Button, Link, SectionMessage, Sidebar, useBlockedSubmit } from '@/compo
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
-import SaveAndExit from '../../shared/SaveAndExit.jsx';
+import SaveAndExit, { SavedStatus } from '../../shared/SaveAndExit.jsx';
 import ReportCard, { EMPTY_ANSWERS, REPORT_ID, questionLabel, questionsLeft, recordingMissing, sentAnswers } from './ReportCard.jsx';
 import ReportSent from './ReportSent.jsx';
+import ReportFacts from '../../shared/ReportFacts.jsx';
 import FormTitle from '../FormTitle.jsx';
 import SubmitFailedMessage from '../SubmitFailedMessage.jsx';
 import useSubmit from '../useSubmit.js';
@@ -39,6 +40,12 @@ export const ReportFlowBody = ({
     session = REPORT_SESSION,
     initialScreen = 'report',
     initialAnswers,
+    title = 'Report what happened',
+    backLabel = 'Reflections',
+    leaveLabel = 'Back to reflections',
+    lead = null,
+    readOnly = false,
+    initialEditing = false,
     onLeave,
     onSwitchSession,
     onSubmit,
@@ -52,6 +59,9 @@ export const ReportFlowBody = ({
     const [sent, setSent] = useState(initialScreen === 'sent');
     const [tried, setTried] = useState(false);
     const [recordingTried, setRecordingTried] = useState(false);
+    // A report already sent: it shows as text until Edit report, and Save changes brings that back.
+    const [viewing, setViewing] = useState(readOnly && !initialEditing);
+    const editing = readOnly && !viewing;
     const root = useRef(null);
     const { showFirstField, showField } = useBlockedSubmit(root);
 
@@ -60,11 +70,16 @@ export const ReportFlowBody = ({
     const toSupervisor = supervisor.endsWith('.') ? supervisor : `${supervisor}.`;
     const leave = useCallback(() => onLeave?.(), [onLeave]);
     // Saved shows whenever any answer exists, as the board draws it, including answers the screen opened with.
-    const saved = !sent && anyAnswer(answers);
+    const saved = !sent && (readOnly || anyAnswer(answers));
     const left = questionsLeft(answers);
     const shownLeft = tried ? left : [];
 
-    const showSent = useCallback(() => setSent(true), []);
+    const showSent = useCallback(() => {
+        if (readOnly) {
+            setTried(false);
+            setViewing(true);
+        } else setSent(true);
+    }, [readOnly]);
     const { isSending, hasFailed, submit: send } = useSubmit({ onSubmit, onSent: showSent, submitStatus, onShownChange });
 
     const submit = () => {
@@ -95,12 +110,12 @@ export const ReportFlowBody = ({
     const switchSession = useSwitchSession(onSwitchSession);
 
     const sidebarInner = useMemo(() => ({
-        areaLabel: 'Reflections',
+        areaLabel: backLabel,
         label: 'Session stages',
         // Nothing was worked in a session that did not happen: only Get ready carries a check.
         rows: SESSION_STAGES.map((stage) => ({
             ...stage,
-            done: stage.id === 'get-ready' || (stage.id === 'reflect' && sent),
+            done: stage.id === 'get-ready' || (stage.id === 'reflect' && (sent || readOnly)),
         })),
         switcher: {
             label: 'Switch session',
@@ -108,7 +123,7 @@ export const ReportFlowBody = ({
             options: switcherOptions(sessions),
             onChange: switchSession,
         },
-    }), [sent, session.id, sessions]);
+    }), [backLabel, readOnly, sent, session.id, sessions]);
 
     useEffect(() => {
         onSidebarChange?.({ inner: sidebarInner });
@@ -131,19 +146,32 @@ export const ReportFlowBody = ({
             data-report-flow
             hasOwnFrame={hasOwnFrame}
             sidebar={sidebar}
-            context={`Reflect${sent ? '' : ` · due ${session.due}`}`}
-            header={<FormTitle title="Report what happened" session={session} />}
+            context={`Reflect${sent || readOnly ? '' : ` · due ${session.due}`}`}
+            header={<FormTitle title={viewing ? 'Session didn\u2019t happen' : title} session={session} />}
             actionsLabel="Report actions"
-            leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
-            actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm="Sends the report to your supervisor" />}
-            overlay={sent ? <ReportSent session={session} onLeave={leave} /> : null}
+            leadingAction={viewing ? <SavedStatus /> : <SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
+            actions={viewing
+                ? <Button key="edit" text="Edit report" appearance="primary" spacing="default" onClick={() => setViewing(false)} />
+                : (
+                    <Button
+                        key="send"
+                        text={hasFailed ? 'Try again' : editing ? 'Save changes' : 'Submit'}
+                        isLoading={isSending}
+                        appearance="primary"
+                        spacing="default"
+                        onClick={submit}
+                        data-agent-confirm={editing ? 'Sends your changes to your supervisor' : 'Sends the report to your supervisor'}
+                    />
+                )}
+            overlay={sent ? <ReportSent session={session} leaveLabel={leaveLabel} onLeave={leave} /> : null}
         >
             {!sent ? (
                 <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
-                    {`This goes to ${toSupervisor}`}
+                    {viewing ? `Sent to ${toSupervisor}` : `This goes to ${toSupervisor}`}
                 </p>
             ) : null}
-            {hasFailed ? <SubmitFailedMessage title="Your report didn’t submit" /> : null}
+            {viewing ? <ReportFacts report={answers} /> : null}
+            {hasFailed ? <SubmitFailedMessage title={editing ? 'Your changes didn’t save' : 'Your report didn’t submit'} /> : null}
             {shownLeft.length ? (
                 <SectionMessage
                     appearance="danger"
@@ -168,16 +196,19 @@ export const ReportFlowBody = ({
                     </ul>
                 </SectionMessage>
             ) : null}
-            <div inert={isSending} style={{ display: 'contents' }}>
-                <ReportCard
-                    id={REPORT_ID}
-                    session={session}
-                    answers={answers}
-                    onAnswersChange={change}
-                    showErrors={tried}
-                    showRecordingError={recordingTried}
-                />
-            </div>
+            {viewing ? null : (
+                <div inert={isSending} style={{ display: 'contents' }}>
+                    {lead && !editing && !sent ? lead : null}
+                    <ReportCard
+                        id={REPORT_ID}
+                        session={session}
+                        answers={answers}
+                        onAnswersChange={change}
+                        showErrors={tried}
+                        showRecordingError={recordingTried}
+                    />
+                </div>
+            )}
         </FlowShell>
     );
 };
@@ -189,6 +220,18 @@ ReportFlowBody.propTypes = {
     initialScreen: PropTypes.oneOf(REPORT_SCREENS),
     /** Answers to start from: `reasons`, `whatHappened`, `anythingToAdd`, `hasRecording`, `recording`. */
     initialAnswers: PropTypes.object,
+    /** The page title over the form. */
+    title: PropTypes.string,
+    /** The area the Sidebar's Back names. */
+    backLabel: PropTypes.string,
+    /** The confirmation's way back. */
+    leaveLabel: PropTypes.string,
+    /** Drawn above the form until the report is sent: the tick that turns it back into a reflection. */
+    lead: PropTypes.node,
+    /** A report already sent: it shows as text, with Edit report to change it. */
+    readOnly: PropTypes.bool,
+    /** With `readOnly`: opens as Edit report leaves it, for changes not sent yet. */
+    initialEditing: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back to Reflections, Save and exit, and the Modal's Back to reflections. */
     onLeave: PropTypes.func,
     /** `(sessionId)`: the session picked in the Sidebar's switcher, for the page to open. The form's answers are the page's to keep. */

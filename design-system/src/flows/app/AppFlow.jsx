@@ -15,7 +15,6 @@ import { ReflectionFlowBody } from '../toolkit/reflection/ReflectionFlow.jsx';
 import { SessionFlowBody } from '../toolkit/session/SessionFlow.jsx';
 import useSessionView from '../toolkit/session/useSessionView.js';
 import { NoShowFlowBody } from '../toolkit/no-show/NoShowFlow.jsx';
-import { ReportFlowBody } from '../toolkit/report/ReportFlow.jsx';
 import useReflectionsList from '../toolkit/reflections/useReflectionsList.js';
 import useSessionForms from '../toolkit/useSessionForms.js';
 import SubmitFailedFlags from '../toolkit/SubmitFailedFlags.jsx';
@@ -855,7 +854,7 @@ const AppFlow = ({
                                         if (entry.key === 'form') {
                                             const { form, row } = entry;
                                             const shared = {
-                                                ...sessionForms.propsOf(form, row.session?.id ?? row.id),
+                                                ...sessionForms.propsOf(form, row.session?.id ?? row.id, undefined, row.report),
                                                 session: row.session,
                                                 onLeave: () => controller.climb(),
                                                 onSwitchSession: switchSession,
@@ -867,9 +866,6 @@ const AppFlow = ({
                                                 }
                                                 if (form === 'explain-absence') {
                                                     return <NoShowFlowBody {...shared} />;
-                                                }
-                                                if (form === 'report') {
-                                                    return <ReportFlowBody {...shared} />;
                                                 }
                                                 return null;
                                             })();
@@ -885,6 +881,7 @@ const AppFlow = ({
                                             <ReflectionsPageBody
                                                 state={reflectionsState}
                                                 {...reflectionsList.listProps}
+                                                listed={sessionForms.listed}
                                                 onOpen={(row, action) => {
                                                     const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(row.id))}"]`);
                                                     controller.drill(
@@ -1063,7 +1060,7 @@ AppFlow.propTypes = {
     onOpenSchedule: PropTypes.func,
     /** Callback when an action is triggered in supervisor To do. */
     onAction: PropTypes.func,
-    /** Sends a reflection, report or absence form: called with the form, the session's id and the answers. Return a promise and the form waits for it, and says when it fails. */
+    /** Sends a reflection or absence form: called with the form, the session's id and the answers. Return a promise and the form waits for it, and says when it fails. */
     onSubmitForm: PropTypes.func,
 };
 
