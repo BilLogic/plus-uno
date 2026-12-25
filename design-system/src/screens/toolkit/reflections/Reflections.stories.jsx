@@ -743,7 +743,7 @@ export const JourneyWrite = {
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
         await expectFormOpen(canvas, 'Session information');
         await expect(canvas.getByText('Reflect · due Thu, Nov 19 at 4:30 PM')).toBeInTheDocument();
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expectBackOn(canvas, 'Write reflection');
 
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
@@ -783,7 +783,7 @@ export const JourneyExplainAbsence = {
         await userEvent.click(canvas.getByRole('button', { name }));
         await expectFormOpen(canvas, 'Missed session');
         await expect(canvas.getByText(/^Lincoln Middle · Ms\. Whitaker · Thu,? Nov 5, 3:30–4:30 PM$/)).toBeInTheDocument();
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expectBackOnRow(canvas, 'Thu, Nov 5');
 
         await userEvent.click(canvas.getByRole('button', { name }));
@@ -883,7 +883,7 @@ const openRow = async (canvasElement, rowId, title) => {
 /** Save and exit, then the list with focus on the row that opened the form. */
 const saveAndExit = async (canvasElement, rowId) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
     await expectOnList(canvas);
     await waitFor(() => expect(openerOf(canvasElement, rowId)).toHaveFocus());
 };
@@ -1140,7 +1140,7 @@ export const TestSubmitFailsAfterLeaving = {
         await userEvent.click(canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
         await chooseReason(canvasElement, 'Illness');
         await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await body.findByText('Your explanation didn’t submit');
         await userEvent.click(body.getByRole('button', { name: 'Try again' }));
         await waitFor(() => expect(body.queryByText('Your explanation didn’t submit')).toBeNull());

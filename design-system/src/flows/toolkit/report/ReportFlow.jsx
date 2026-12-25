@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Link, PageHeader, SectionMessage, Sidebar, useBlockedSubmit } from '@/components';
 
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
-import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
+import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import ReportCard, { EMPTY_ANSWERS, REPORT_ID, questionsLeft, recordingMissing, sentAnswers } from './ReportCard.jsx';
@@ -39,6 +39,7 @@ export const ReportFlowBody = ({
     initialScreen = 'report',
     initialAnswers,
     onLeave,
+    onSwitchSession,
     onSubmit,
     onDraftChange,
     submitStatus,
@@ -53,6 +54,9 @@ export const ReportFlowBody = ({
     const root = useRef(null);
     const { showFirstField } = useBlockedSubmit(root);
 
+    const supervisor = session.supervisor?.name ?? 'your supervisor';
+    // "Sam R." ends its own sentence: no second period.
+    const toSupervisor = supervisor.endsWith('.') ? supervisor : `${supervisor}.`;
     const leave = useCallback(() => onLeave?.(), [onLeave]);
     // Saved shows whenever any answer exists, as the board draws it, including answers the screen opened with.
     const saved = !sent && anyAnswer(answers);
@@ -87,6 +91,8 @@ export const ReportFlowBody = ({
         [session]
     );
 
+    const switchSession = useSwitchSession(onSwitchSession);
+
     const sidebarInner = useMemo(() => ({
         areaLabel: 'Reflections',
         label: 'Session stages',
@@ -99,6 +105,7 @@ export const ReportFlowBody = ({
             label: 'Switch session',
             value: session.id,
             options: switcherOptions(sessions),
+            onChange: switchSession,
         },
     }), [sent, session.id, sessions]);
 
@@ -130,6 +137,11 @@ export const ReportFlowBody = ({
             actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm={'Sends the report to your supervisor\nYou can’t edit it after this'} />}
             overlay={sent ? <ReportSent session={session} onLeave={leave} /> : null}
         >
+            {!sent ? (
+                <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
+                    {`This goes to ${toSupervisor} You can’t edit it after you submit.`}
+                </p>
+            ) : null}
             {hasFailed ? <SubmitFailedMessage title="Your report didn’t submit" /> : null}
             {shownLeft.length ? (
                 <SectionMessage
@@ -177,6 +189,8 @@ ReportFlowBody.propTypes = {
     initialAnswers: PropTypes.object,
     /** Called by every way out: the Sidebar's Back to Reflections, Save and exit, and the Modal's Back to reflections. */
     onLeave: PropTypes.func,
+    /** `(sessionId)`: the session picked in the Sidebar's switcher, for the page to open. The form's answers are the page's to keep. */
+    onSwitchSession: PropTypes.func,
     /** Called with the answers when Submit sends them, as the confirmation opens. An answer that no longer shows is left out. */
     onSubmit: PropTypes.func,
     /** Called with `{ screen, answers }` each time the tutor changes an answer, so a host can keep the draft and hand it back through `initialAnswers`. */

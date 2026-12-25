@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { LinkButton } from '@/components';
+import { Button } from '@/components';
 
 /**
  * The Saved status: beside Save and exit once the tutor has answered
@@ -24,17 +24,18 @@ SavedStatus.propTypes = {
  * The Reflection flow (`reflection/`), Report what happened (`report/`), the
  * session view, No-show, Lesson view (`training/lessons/`) and the onboarding
  * module all draw it. `className` goes on the wrapper, which FooterActions
- * places, and on the link, whose side padding FooterActions removes only when
- * the class sits on the link itself.
+ * places, and on the button, whose side padding FooterActions removes only when
+ * the class sits on the button itself.
  */
-const SaveAndExit = ({ saved, onExit, className, ...linkProps }) => (
+const SaveAndExit = ({ saved, onExit, className, appearance = 'link', spacing = 'default', ...buttonProps }) => (
     <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-        <LinkButton
-            {...linkProps}
+        <Button
+            appearance={appearance}
+            spacing={spacing}
+            {...buttonProps}
             className={className}
             text="Save and exit"
-            href="#save-and-exit"
-            onClick={(event) => { event.preventDefault(); onExit(); }}
+            onClick={() => { onExit?.(); }}
         />
         {saved ? <SavedStatus /> : null}
     </span>
@@ -46,6 +47,8 @@ SaveAndExit.propTypes = {
     /** Called by Save and exit. */
     onExit: PropTypes.func.isRequired,
     className: PropTypes.string,
+    appearance: PropTypes.string,
+    spacing: PropTypes.string,
 };
 
 export default SaveAndExit;

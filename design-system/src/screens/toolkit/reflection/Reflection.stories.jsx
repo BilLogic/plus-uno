@@ -382,8 +382,14 @@ export const SessionInformationRemoveRecording = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Session information');
-        await userEvent.click(canvas.getByRole('button', { name: 'Remove Lincoln_tutoring_zoom_audio_11-18.m4a' }));
-        await expect(canvas.queryByRole('group', { name: 'Files in this folder' })).toBeNull();
+        const files = () => within(canvas.getByRole('group', { name: 'Files in this folder' })).getAllByRole('button', { name: /^Remove / });
+        const before = files().length;
+        const gone = 'Remove Lincoln_tutoring_zoom_audio_11-18.m4a';
+        await userEvent.click(canvas.getByRole('button', { name: gone }));
+        await expect(canvas.queryByRole('button', { name: gone }), 'that file is out').toBeNull();
+        await expect(files(), 'and only that one').toHaveLength(before - 1);
+        await waitFor(() => expect(canvas.getByRole('group', { name: 'Files in this folder' }).contains(document.activeElement), 'focus stays in the list').toBe(true));
+        while (canvas.queryByRole('group', { name: 'Files in this folder' })) await userEvent.click(files()[0]);
         await expect(canvas.queryByRole('img', { name: 'Uploaded' })).toBeNull();
         await expect(recordingField(canvas)).toBeEnabled();
     },
@@ -623,8 +629,53 @@ export const StudentsView = {
         await expect(tracker.getAllByRole('img', { name: 'Completed' }), 'all three steps are done').toHaveLength(3);
         const footer = within(canvas.getByRole('group', { name: 'Reflection actions' }));
         await expect(footer.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit reflection']);
-        await expect(footer.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(footer.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(footer.getByRole('status')).toHaveTextContent('Saved');
+    },
+};
+
+/** When everyone was absent, Students shows an EmptyState and Next leads to Wrap-up. */
+export const StudentsAllAbsent = {
+    name: 'Test: everyone absent shows an empty state',
+    tags: TEST,
+    args: {
+        initialScreen: 'students',
+        initialAnswers: {
+            'session-information': {
+                attendance: Object.fromEntries(
+                    REFLECTION_SESSION.students.map((student) => [student.id, { attendance: 'Absent', engagement: null }]),
+                ),
+            },
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'How did each student do?');
+
+        // Shows the EmptyState saying everyone was absent
+        await expect(await canvas.findByRole('heading', { level: 2, name: 'Everyone was absent' })).toBeInTheDocument();
+        await expect(canvas.getByText('No students attended this session.')).toBeInTheDocument();
+
+        // Next goes on to Wrap-up by mouse click
+        const next = canvas.getByRole('button', { name: 'Next: Wrap-up' });
+        await expect(next).toBeEnabled();
+        await userEvent.click(next);
+        await pageTitle(canvas, 'Wrap-up');
+
+        // Can go back to Students and go on by keyboard
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await pageTitle(canvas, 'How did each student do?');
+        const nextKey = canvas.getByRole('button', { name: 'Next: Wrap-up' });
+        nextKey.focus();
+        await userEvent.keyboard(' ');
+        await pageTitle(canvas, 'Wrap-up');
+
+        // Can go back to Students and go on by touch
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await pageTitle(canvas, 'How did each student do?');
+        const nextTouch = canvas.getByRole('button', { name: 'Next: Wrap-up' });
+        await userEvent.pointer([{ keys: '[TouchA]', target: nextTouch }]);
+        await pageTitle(canvas, 'Wrap-up');
     },
 };
 
@@ -880,7 +931,7 @@ export const WrapUpRosterChangesYouSent = {
         await expect(within(move).getByRole('button', { name: 'Withdraw' })).toBeInTheDocument();
         await expect(name).toHaveTextContent('Saved');
         await expect(within(name).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
-        await expect(canvas.getByText('Sam R. decides on each one. Nothing here changes when you submit or exit.')).toBeInTheDocument();
+        await expect(canvas.getByText('Sam R. decides on moves. Name changes are already saved.')).toBeInTheDocument();
     },
 };
 

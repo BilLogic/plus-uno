@@ -13,7 +13,7 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
 import { isFocusNowhere } from '@/lib/personBusy';
-import { dynamicTable, MAX_COLUMN_WIDTH } from '../Table/tableBehavior';
+import { dynamicTable } from '../Table/tableBehavior';
 import { RowLink } from '../Table/RowParts';
 import { isRowPress } from '../Table/rowPress';
 import { TableCell, TableRow, TableFooter, TableShell } from '../Table/TableParts';
@@ -66,7 +66,6 @@ const ResizeHandle = ({ handle, id, label }) => usePart(
                 tabIndex={0}
                 aria-orientation="vertical"
                 aria-label={`Resize ${label}`}
-                aria-valuemax={MAX_COLUMN_WIDTH}
                 className="plus-table-head-cell-resize"
             />
         ),
@@ -93,7 +92,8 @@ const compare = (a, b) => {
 
 /** The rows ordered by the column whose head cell has `sortKey`. A stable sort, so ties keep their order. */
 export const sortRows = (head, rows, sortKey, sortOrder) => {
-    if (!sortKey || sortOrder === 'none' || !sortOrder) return rows;
+    // A column keyed 0 is a column too.
+    if (sortKey === undefined || sortKey === null || sortOrder === 'none' || !sortOrder) return rows;
     const column = head.cells.findIndex((cell) => cell.key === sortKey);
     if (column < 0) return rows;
     const direction = sortOrder === 'descending' ? -1 : 1;
@@ -121,7 +121,7 @@ const deriveState = (state, isLoading, rowCount) => {
  *   cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }`
  *   per column. A column sorts by its cells' `key`. A head cell's `shortLabel`
  *   is drawn in place of `content`, which stays the full name for the tooltip and screen readers.
- * - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place:
+ * - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place (and `linkLabel`, which starts with the cell's words, where two rows' first cells read alike):
  *   its first cell's `content` becomes the row's one link, and a press anywhere
  *   on the row is a press on it. An avatar goes in that cell's `elemBefore`. A
  *   row with no `href` does not react to the pointer. What a row asks of the
@@ -226,13 +226,15 @@ const DynamicTable = ({
     // The key and the order are each the page's once it passes them, and the table's until then.
     const keyControlled = sortKeyProp !== undefined;
     const orderControlled = sortOrderProp !== undefined;
-    const [ownSort, setOwnSort] = useState({ key: defaultSortKey, order: defaultSortKey ? defaultSortOrder : 'none' });
+    // A column keyed 0 is a column too.
+    const hasDefault = (defaultSortKey ?? '') !== '';
+    const [ownSort, setOwnSort] = useState({ key: defaultSortKey, order: hasDefault ? defaultSortOrder : 'none' });
     const askedKey = keyControlled ? sortKeyProp : ownSort.key;
     const askedOrder = orderControlled ? sortOrderProp : ownSort.order;
     // A head can lose the sorted column, as on a narrow screen: the default sort stands in until it returns.
     const lost = askedKey !== undefined && askedKey !== null && !head.cells.some((cell) => cell.key === askedKey);
     const sortKey = lost ? defaultSortKey : askedKey;
-    const sortOrder = lost ? (defaultSortKey ? defaultSortOrder : 'none') : askedOrder;
+    const sortOrder = lost ? (hasDefault ? defaultSortOrder : 'none') : askedOrder;
 
     const pageControlled = pageProp !== undefined;
     const [ownPage, setOwnPage] = useState(defaultPage);
@@ -644,7 +646,7 @@ const DynamicTable = ({
                                             {...rest}
                                         >
                                             {row.href && cellIndex === 0
-                                                ? <RowLink href={row.href} onOpen={row.onOpen}>{content}</RowLink>
+                                                ? <RowLink href={row.href} onOpen={row.onOpen} aria-label={row.linkLabel}>{content}</RowLink>
                                                 : content}
                                         </TableCell>
                                     );
@@ -706,7 +708,7 @@ DynamicTable.propTypes = {
             isResizable: PropTypes.bool,
         })).isRequired,
     }).isRequired,
-    /** One `{ key, cells, href, onOpen }` per row; `href` makes the row open, by its first cell's name. Each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
+    /** One `{ key, cells, href, onOpen }` per row; `href` makes the row open, by its first cell's name, and `linkLabel` names the link where two rows' first cells read alike. Each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
     rows: PropTypes.arrayOf(PropTypes.shape({
         key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         cells: PropTypes.arrayOf(PropTypes.object).isRequired,

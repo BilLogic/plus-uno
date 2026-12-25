@@ -79,7 +79,7 @@ describe('Flows › Toolkit › Session view › Goal check-in', () => {
         await press(user, 'Finish goal check-in');
         await press(user, 'Close');
 
-        await user.click(screen.getByRole('link', { name: 'Save and exit' }));
+        await user.click(screen.getByRole('button', { name: 'Save and exit' }));
         await press(user, 'Open session');
         await title('Work with students');
         expect(goalTag('Iris Calloway')).toHaveTextContent('Checked');

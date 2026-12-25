@@ -66,7 +66,7 @@ export const dynamicTable = definePrimitive({
         'pages', 'rowKeys', 'sortableKeys', 'bodyState', 'selectable', 'disabled',
     ],
     live: ['draft'],
-    state: (options) => ({ ...fromOptions(options), focused: null, draft: null, measured: null, floors: {} }),
+    state: (options) => ({ ...fromOptions(options), focused: null, draft: null, measured: null, floors: {}, widest: {} }),
     sync: fromOptions,
     api: (context) => {
         // Nothing changes in a disabled group, whoever asks: a person's drag or key, or an agent.
@@ -94,6 +94,9 @@ export const dynamicTable = definePrimitive({
             return widths;
         };
 
+        /** The most a column can take: the shared maximum, or the widest it has been read at, so a wider one is not pulled in and can be widened back. */
+        const ceilingOf = (state, key) => Math.max(MAX_COLUMN_WIDTH, state.widest?.[key] ?? 0, baseWidths(state)[key] ?? 0);
+
         const resize = createResize(context, {
             boxes: (state) => Object.fromEntries(
                 Object.entries(baseWidths(state)).map(([key, width]) => [key, { x: 0, y: 0, width, height: 1 }])
@@ -101,7 +104,7 @@ export const dynamicTable = definePrimitive({
             draft: 'draft',
             set: (boxes, details) => change('columnWidths', widthsOf(boxes), details),
             min: (key) => ({ width: floorOf(context.store.get(), key), height: 1 }),
-            max: () => ({ width: MAX_COLUMN_WIDTH, height: Number.MAX_SAFE_INTEGER }),
+            max: (key) => ({ width: ceilingOf(context.store.get(), key), height: Number.MAX_SAFE_INTEGER }),
             step: () => COLUMN_STEP,
             largeStep: () => COLUMN_LARGE_STEP,
             label: (key) => columns().find((column) => column.key === key)?.label,
@@ -120,7 +123,9 @@ export const dynamicTable = definePrimitive({
                 if (width > 0) measured[key] = width;
                 floors[key] = cell ? readFloor(cell) : MIN_COLUMN_WIDTH;
             });
-            context.store.set({ measured, floors });
+            const widest = { ...context.store.get().widest };
+            Object.entries(measured).forEach(([key, width]) => { widest[key] = Math.max(widest[key] ?? 0, width); });
+            context.store.set({ measured, floors, widest });
         };
 
         const toggleAll = ({ event } = {}) => selection.toggleAll({ reason: 'item-press', event });
@@ -136,6 +141,7 @@ export const dynamicTable = definePrimitive({
             measure,
             /** The least width a column can be dragged to: its label and icons on one line. */
             floorOf: (state, key) => floorOf(state, key),
+            ceilingOf: (state, key) => ceilingOf(state, key),
 
             toggleRow(key, { event } = {}) {
                 // A Shift press runs the range from the row last toggled or moved to.
@@ -214,10 +220,12 @@ export const dynamicTable = definePrimitive({
                 ...part.api.resize.handleAttrs('e'),
                 'aria-valuenow': part.api.widthOf(state, part.key),
                 'aria-valuemin': part.api.floorOf(state, part.key),
+                'aria-valuemax': part.api.ceilingOf(state, part.key),
             }),
             live: live((state, part) => ({
                 'aria-valuenow': part.api.widthOf(state, part.key),
                 'aria-valuemin': part.api.floorOf(state, part.key),
+                'aria-valuemax': part.api.ceilingOf(state, part.key),
                 'data-dragging': part.api.resize.dragging(state, part.key) ? '' : undefined,
             })),
             on: {

@@ -121,7 +121,7 @@ describe('Get ready: moving on by itself', () => {
         renderHosted();
         await title('Get ready');
         for (const n of [0, 1, 2, 3]) await user.click(step(n));
-        await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
+        await user.click(within(footer()).getByRole('button', { name: 'Save and exit' }));
         await act(async () => { vi.advanceTimersByTime(2000); });
         await user.click(screen.getByRole('button', { name: 'Open session' }));
         await title('Get ready');
@@ -226,7 +226,7 @@ describe('Get ready: Join and record', () => {
         renderHosted();
         await title('Get ready');
         await user.click(step(3));
-        await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
+        await user.click(within(footer()).getByRole('button', { name: 'Save and exit' }));
         await user.click(screen.getByRole('button', { name: 'Open session' }));
         await title('Get ready');
         expect(step(3)).toBeChecked();

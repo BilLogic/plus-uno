@@ -110,4 +110,23 @@ describe('Flows › Toolkit › Reflection › Wrap-up', () => {
         expect(no).toBeInTheDocument();
         expect(no).toBeChecked();
     });
+
+    it('shows the Other text field under the You checkbox group instead of inside the option, keeping name and focus order', async () => {
+        const user = userEvent.setup();
+        render(<ReflectionFlow session={REFLECTION_SESSION} initialScreen="wrap-up" />);
+        await user.click(await screen.findByRole('button', { name: /^You/ }));
+
+        const group = await screen.findByRole('group', { name: /^In what ways would you like to improve as a tutor\?/ });
+        const otherCheckbox = within(group).getByRole('checkbox', { name: 'Other' });
+        await user.click(otherCheckbox);
+        expect(otherCheckbox).toHaveFocus();
+
+        const note = screen.getByRole('textbox', { name: 'Other, please specify' });
+        expect(group).not.toContainElement(note);
+        expect(note.closest('.plus-checkbox-group-item')).toBeNull();
+        expect(group.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+        await user.tab();
+        expect(note).toHaveFocus();
+    });
 });

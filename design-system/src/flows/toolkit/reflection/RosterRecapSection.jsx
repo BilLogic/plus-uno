@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
+import { useWindowNarrow } from '@/lib/pageWidth';
 import {
     Accordion,
     Button,
@@ -23,7 +24,14 @@ const RosterRecapSection = ({
     summary,
     ...props
 }) => {
+    const isNarrow = useWindowNarrow();
     const summaryText = summary ?? `Optional · ${rosterChanges.length} today`;
+    const hasMoves = rosterChanges.some((row) => row.status === 'pending');
+    const hasNameChanges = rosterChanges.some((row) => row.status === 'saved');
+    const helperText = [
+        hasMoves ? `${supervisor} decides on moves.` : null,
+        hasNameChanges ? 'Name changes are already saved.' : null,
+    ].filter(Boolean).join(' ');
 
     const item = (
         <Accordion.Item
@@ -35,13 +43,16 @@ const RosterRecapSection = ({
             {...props}
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                <p data-testid="roster-recap-helper" className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
-                    {`${supervisor} decides on each one. Nothing here changes when you submit or exit.`}
-                </p>
+                {helperText ? (
+                    <p data-testid="roster-recap-helper" className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
+                        {helperText}
+                    </p>
+                ) : null}
                 <ul aria-label="Roster changes" style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                     {rosterChanges.map((itemRow) => (
-                        <li key={itemRow.id} data-testid="roster-recap-change-row" style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                            <span style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minInlineSize: 0 }}>
+                        <li key={itemRow.id} data-testid="roster-recap-change-row" style={{ display: 'flex', flexWrap: isNarrow ? 'wrap' : 'nowrap', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                            {/* Under 768 the words take their own line, over the status and buttons. */}
+                            <span style={{ display: 'flex', flexDirection: 'column', flex: isNarrow ? '1 1 100%' : '1 1 auto', minInlineSize: 0 }}>
                                 <span className="body-default">{itemRow.student}</span>
                                 <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>{itemRow.change}</span>
                             </span>

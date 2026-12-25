@@ -140,7 +140,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/text-and-data-display/Accordion/Accordion.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, DisabledOpen, MotionOpenClose, MotionReduced, KeepsTypedWords, WithSummary, OpenCloseByClickAndKeyboard, Overflow\n",
+					"**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, DisabledOpen, MotionOpenClose, MotionReduced, KeepsTypedWords, WithSummary, OpenCloseByClickAndKeyboard, Overflow, HeaderStaysWhenOneAboveFolds\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/text-and-data-display/Accordion/Accordion.mdx`\n",
 					"\n",
@@ -154,6 +154,7 @@
 					"shape and the headers stay a readable index of what is there. Closing a section\n",
 					"keeps what someone typed or picked in it, so the words are there when it opens again.\n",
 					"A video or a timer in a closed section keeps running, so pause it from `onValueChange`.\n",
+					"A header stays where it was pressed while a section above it folds, as far as the page can scroll.\n",
 					"\n",
 					"It is uncontrolled by default: give it `defaultValue` and it tracks the open\n",
 					"item itself. Pass `value` and `onValueChange` together to control it. `multiple`\n",
@@ -387,6 +388,7 @@
 						"shape and the headers stay a readable index of what is there. Closing a section\n",
 						"keeps what someone typed or picked in it, so the words are there when it opens again.\n",
 						"A video or a timer in a closed section keeps running, so pause it from `onValueChange`.\n",
+						"A header stays where it was pressed while a section above it folds, as far as the page can scroll.\n",
 						"\n",
 						"It is uncontrolled by default: give it `defaultValue` and it tracks the open\n",
 						"item itself. Pass `value` and `onValueChange` together to control it. `multiple`\n",
@@ -13641,7 +13643,7 @@
 			"import": "import { DynamicTable } from '@/components';",
 			"source": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx",
 			"aliasOf": null,
-			"summary": "Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place: its first cell's `content` becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`. A row with no `href` does not react to the pointer. What a row asks of the person is a `RowAction` in the last cell. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row actions. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. While `head` leaves the sorted column out, the default sort stands in. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. A choice whose row leaves `rows`, as a search or a filter hides it, is kept and comes back with the row; until then it isn't counted. A table that holds its own selection reports only keys in `rows`, again whenever the rows change which those are. With `selectedRowKeys` the page gets every key back, hidden ones too, so its actions take only those in its list, and it drops the key of a record that is gone. With `totalRows`, `rows` is one page, so every key counts, and clearing Select all clears the other pages too. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.",
+			"summary": "Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place (and `linkLabel`, which starts with the cell's words, where two rows' first cells read alike): its first cell's `content` becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`. A row with no `href` does not react to the pointer. What a row asks of the person is a `RowAction` in the last cell. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row actions. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. While `head` leaves the sorted column out, the default sort stands in. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. A choice whose row leaves `rows`, as a search or a filter hides it, is kept and comes back with the row; until then it isn't counted. A table that holds its own selection reports only keys in `rows`, again whenever the rows change which those are. With `selectedRowKeys` the page gets every key back, hidden ones too, so its actions take only those in its list, and it drops the key of a record that is gone. With `totalRows`, `rows` is one page, so every key counts, and clearing Select all clears the other pages too. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.",
 			"aliases": [
 				"data table",
 				"interactive table"
@@ -14045,7 +14047,7 @@
 					"\n",
 					"# DynamicTable\n",
 					"\n",
-					"Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place: its first cell's `content` becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`. A row with no `href` does not react to the pointer. What a row asks of the person is a `RowAction` in the last cell. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row actions. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. While `head` leaves the sorted column out, the default sort stands in. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. A choice whose row leaves `rows`, as a search or a filter hides it, is kept and comes back with the row; until then it isn't counted. A table that holds its own selection reports only keys in `rows`, again whenever the rows change which those are. With `selectedRowKeys` the page gets every key back, hidden ones too, so its actions take only those in its list, and it drops the key of a record that is gone. With `totalRows`, `rows` is one page, so every key counts, and clearing Select all clears the other pages too. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.\n",
+					"Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place (and `linkLabel`, which starts with the cell's words, where two rows' first cells read alike): its first cell's `content` becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`. A row with no `href` does not react to the pointer. What a row asks of the person is a `RowAction` in the last cell. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row actions. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. While `head` leaves the sorted column out, the default sort stands in. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. A choice whose row leaves `rows`, as a search or a filter hides it, is kept and comes back with the row; until then it isn't counted. A table that holds its own selection reports only keys in `rows`, again whenever the rows change which those are. With `selectedRowKeys` the page gets every key back, hidden ones too, so its actions take only those in its list, and it drops the key of a record that is gone. With `totalRows`, `rows` is one page, so every key counts, and clearing Select all clears the other pages too. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.\n",
 					"\n",
 					"Also asked as: data table, interactive table.\n",
 					"\n",
@@ -14057,7 +14059,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, PhoneFooter, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, LastColumnStaysOnAPhone, SortableHeadCells, SortableNameOnTextEdge, SortArrowCentered, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, SelectedRowLeaves, SelectAllOnALongPage, RemoveRowsAcrossPages\n",
+					"**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, PhoneFooter, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, LastColumnStaysOnAPhone, SortableHeadCells, SortableNameOnTextEdge, SortArrowCentered, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, SelectedRowLeaves, SelectAllOnALongPage, RemoveRowsAcrossPages, ResizeWiderThanTheLimit, SortByAColumnKeyedZero\n",
 					"\n",
 					"**Motion:** change `spatial.fast` + `appearance.fast` · roster `spatial.fast` + `appearance.fast`, sound `sound.roster`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.\n",
 					"\n",
@@ -14140,7 +14142,7 @@
 					"- **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.\n",
 					"- **Row selection is named and announced.** Each checkbox is \"Select row N\" and the head's is \"Select all rows\", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.\n",
 					"- **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. \"Select all rows\" keeps its own Tab stop.\n",
-					"- **A resize handle is a separator.** It is named \"Resize Student\", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Both limits hold for the width a column starts with too. Each change is announced, like \"Student column, 240 wide.\"\n",
+					"- **A resize handle is a separator.** It is named \"Resize Student\", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). The label limit holds for the width a column starts with too. A column that starts wider than 960 px keeps its width: the widening key leaves it, and the narrowing key takes one step, which the widening key gives back. Each change is announced, like \"Student column, 240 wide.\"\n",
 					"\n",
 					"## Related\n",
 					"\n",
@@ -41981,7 +41983,7 @@
 					"- **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.\n",
 					"- **Row selection is named and announced.** Each checkbox is \"Select row N\" and the head's is \"Select all rows\", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.\n",
 					"- **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. \"Select all rows\" keeps its own Tab stop.\n",
-					"- **A resize handle is a separator.** It is named \"Resize Student\", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Both limits hold for the width a column starts with too. Each change is announced, like \"Student column, 240 wide.\"\n",
+					"- **A resize handle is a separator.** It is named \"Resize Student\", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). The label limit holds for the width a column starts with too. A column that starts wider than 960 px keeps its width: the widening key leaves it, and the narrowing key takes one step, which the widening key gives back. Each change is announced, like \"Student column, 240 wide.\"\n",
 					"\n",
 					"### Tree table accessibility\n",
 					"\n",
@@ -56477,7 +56479,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -56668,7 +56669,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -56763,7 +56763,7 @@
 					"   - **State:** `SessionSwitcherTutor`\n",
 					"   - **Parts:** Student table\n",
 					"\n",
-					"2. Select another session to open it where you left it (such as Get ready). A double press never picks the stage under the menu.\n",
+					"2. Select another session to open it where you left it (such as Get ready). A double press never picks the stage under the menu. From a reflection, a report or a missed session, it opens here too, and the form keeps your answers.\n",
 					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `GetReady`\n",
 					"   - **Parts:** Checklist row\n",
@@ -56831,7 +56831,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57046,7 +57045,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57201,7 +57199,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57411,7 +57408,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57598,7 +57594,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57789,7 +57784,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57949,7 +57943,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -58087,7 +58080,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -58278,7 +58270,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -58493,7 +58484,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -58697,7 +58687,6 @@
 				"IconButton",
 				"Illustration",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -60370,7 +60359,6 @@
 				"Illustration",
 				"Image",
 				"Link",
-				"LinkButton",
 				"Onboarding module card (Lead tutor)",
 				"Onboarding steps table",
 				"Page",
@@ -61076,7 +61064,6 @@
 				"Illustration",
 				"LineChart",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -61365,7 +61352,6 @@
 				"Illustration",
 				"LineChart",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -61564,6 +61550,7 @@
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -61576,7 +61563,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -61761,6 +61747,7 @@
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -61773,7 +61760,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -62067,6 +62053,7 @@
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -62079,7 +62066,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -62242,7 +62228,6 @@
 				"Illustration",
 				"LineChart",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -62459,7 +62444,6 @@
 				"Illustration",
 				"LineChart",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"No-show modal",
 				"Page",
@@ -62660,6 +62644,7 @@
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -62672,7 +62657,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -62853,6 +62837,7 @@
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -62865,7 +62850,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -63005,7 +62989,6 @@
 				"Illustration",
 				"LineChart",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -64190,6 +64173,7 @@
 				"Frame",
 				"FrameToggle",
 				"Page",
+				"Popup",
 				"Section",
 				"Table"
 			],
@@ -64211,9 +64195,9 @@
 				"IconButton",
 				"Illustration",
 				"Image",
-				"LinkButton",
 				"Page",
 				"PageHeader",
+				"Popup",
 				"ProgressBar",
 				"RadioGroup",
 				"Section",
@@ -64270,7 +64254,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64291,7 +64276,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64312,7 +64298,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64333,7 +64320,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64440,7 +64428,8 @@
 			"containers": [
 				"Frame",
 				"FrameToggle",
-				"Page"
+				"Page",
+				"Popup"
 			],
 			"parts": [
 				"AiIcon",
@@ -64455,9 +64444,9 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Page",
 				"PageHeader",
+				"Popup",
 				"RadioGroup",
 				"SectionMessage",
 				"Sidebar",
@@ -64485,7 +64474,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64506,7 +64496,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64568,7 +64559,8 @@
 			"containers": [
 				"Frame",
 				"FrameToggle",
-				"Page"
+				"Page",
+				"Popup"
 			],
 			"parts": [
 				"AiIcon",
@@ -64583,9 +64575,9 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Page",
 				"PageHeader",
+				"Popup",
 				"RadioGroup",
 				"SectionMessage",
 				"Sidebar",
@@ -64613,7 +64605,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64634,7 +64627,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64698,6 +64692,7 @@
 				"Frame",
 				"FrameToggle",
 				"Page",
+				"Popup",
 				"Section",
 				"Table"
 			],
@@ -64719,9 +64714,9 @@
 				"IconButton",
 				"Illustration",
 				"Image",
-				"LinkButton",
 				"Page",
 				"PageHeader",
+				"Popup",
 				"ProgressBar",
 				"RadioGroup",
 				"Section",
@@ -64778,7 +64773,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -70711,6 +70707,7 @@
 				"PanelContainer",
 				"PanelHeader",
 				"PanelOverlay",
+				"Popup",
 				"Section",
 				"Table"
 			],
@@ -70760,6 +70757,7 @@
 				"PanelContainer",
 				"PanelHeader",
 				"PanelOverlay",
+				"Popup",
 				"Profile menu",
 				"ProgressBar",
 				"ProgressRing",
@@ -70983,7 +70981,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -71004,7 +71003,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -72397,7 +72397,6 @@
 				"Button",
 				"FooterActions",
 				"Heading",
-				"LinkButton",
 				"PageHeader",
 				"SectionMessage",
 				"Select",
@@ -72461,7 +72460,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `FooterActions`, `Heading`, `LinkButton`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextArea`\n"
+					"- **Components:** `Button`, `FooterActions`, `Heading`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextArea`\n"
 				]
 			}
 		},
@@ -72488,6 +72487,7 @@
 				"Avatar",
 				"Button",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -72497,7 +72497,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"PageHeader",
 				"ProgressTracker",
 				"RadioGroup",
@@ -72676,7 +72675,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`\n"
+					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `EmptyState`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`\n"
 				]
 			}
 		},
@@ -72840,7 +72839,6 @@
 				"FooterActions",
 				"Heading",
 				"Link",
-				"LinkButton",
 				"PageHeader",
 				"RadioGroup",
 				"SectionMessage",
@@ -72906,7 +72904,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`\n"
+					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`\n"
 				]
 			}
 		},
@@ -72949,7 +72947,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"PageHeader",
 				"ProgressBar",
 				"ProgressTracker",
@@ -73138,7 +73135,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Popup`, `Section`, `Table`\n",
-					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -73547,7 +73544,8 @@
 			"containers": [
 				"Frame",
 				"FrameToggle",
-				"Page"
+				"Page",
+				"Popup"
 			],
 			"components": [
 				"AiIcon",
@@ -73560,7 +73558,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"PageHeader",
 				"RadioGroup",
 				"SectionMessage",
@@ -73658,8 +73655,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Container:** `Frame`, `FrameToggle`, `Page`\n",
-					"- **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`\n"
+					"- **Container:** `Frame`, `FrameToggle`, `Page`, `Popup`\n",
+					"- **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -73797,7 +73794,6 @@
 				"Icon",
 				"Illustration",
 				"Image",
-				"LinkButton",
 				"PageHeader",
 				"SectionMessage",
 				"Sidebar",
@@ -73871,7 +73867,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `FrameToggle`, `Page`\n",
-					"- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`\n"
+					"- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -94271,7 +94267,7 @@
 				"- **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.\n",
 				"- **Row selection is named and announced.** Each checkbox is \"Select row N\" and the head's is \"Select all rows\", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.\n",
 				"- **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. \"Select all rows\" keeps its own Tab stop.\n",
-				"- **A resize handle is a separator.** It is named \"Resize Student\", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Both limits hold for the width a column starts with too. Each change is announced, like \"Student column, 240 wide.\"\n",
+				"- **A resize handle is a separator.** It is named \"Resize Student\", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). The label limit holds for the width a column starts with too. A column that starts wider than 960 px keeps its width: the widening key leaves it, and the narrowing key takes one step, which the widening key gives back. Each change is announced, like \"Student column, 240 wide.\"\n",
 				"\n",
 				"### Tree table accessibility\n",
 				"\n",

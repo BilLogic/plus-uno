@@ -22,3 +22,14 @@ describe('WholeSessionSection', () => {
         expect(screen.getByRole('radiogroup', { name: 'How did it go?' })).toBeInTheDocument();
     });
 });
+
+describe('the Other note on Whole session', () => {
+    it('sits under its group, not inside the option', () => {
+        const answers = { rating: 2, better: ['Other'], betterOther: '', worked: [], workedOther: '', concern: { choices: [], description: '' } };
+        const { container } = render(<WholeSessionSection open answers={answers} onAnswersChange={() => {}} />);
+
+        const field = screen.getByRole('textbox', { name: /Other, please specify/ });
+        expect(container.contains(field)).toBe(true);
+        expect(field.closest('.plus-checkbox-group-item')).toBeNull();
+    });
+});

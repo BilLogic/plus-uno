@@ -143,38 +143,38 @@ const WholeSessionSection = ({
         />
     );
 
-    const options = (list, otherReveal) => list.map((label) => (
-        label === 'Other' && otherReveal ? { ...withTip(label), reveal: otherReveal } : withTip(label)
-    ));
-
     const followUpMissing = showErrors && a.rating > 0 && !followUpAnswered(a);
 
     const workedQuestion = (
-        <CheckboxGroup
-            key="worked"
-            data-testid="whole-session-followup"
-            legend={multiLegend('What worked?')}
-            appearance="soft"
-            orientation="inline"
-            options={options(WORKED_OPTIONS, otherField(a.workedOther, 'workedOther'))}
-            value={a.worked}
-            onValueChange={(worked) => change({ worked })}
-            error={followUpMissing && a.rating !== 3 && !a.worked.length ? MISSING_ANY : undefined}
-        />
+        <div key="worked" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+            <CheckboxGroup
+                data-testid="whole-session-followup"
+                legend={multiLegend('What worked?')}
+                appearance="soft"
+                orientation="inline"
+                options={WORKED_OPTIONS.map(withTip)}
+                value={a.worked}
+                onValueChange={(worked) => change({ worked })}
+                error={followUpMissing && a.rating !== 3 && !a.worked.length ? MISSING_ANY : undefined}
+            />
+            {a.worked.includes('Other') ? otherField(a.workedOther, 'workedOther') : null}
+        </div>
     );
 
     const betterQuestion = (
-        <CheckboxGroup
-            key="better"
-            data-testid="whole-session-followup"
-            legend={multiLegend('What could be better?')}
-            appearance="soft"
-            orientation="inline"
-            options={options(BETTER_OPTIONS, otherField(a.betterOther, 'betterOther'))}
-            value={a.better}
-            onValueChange={(better) => change({ better })}
-            error={followUpMissing && !a.better.length ? MISSING_ANY : undefined}
-        />
+        <div key="better" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+            <CheckboxGroup
+                data-testid="whole-session-followup"
+                legend={multiLegend('What could be better?')}
+                appearance="soft"
+                orientation="inline"
+                options={BETTER_OPTIONS.map(withTip)}
+                value={a.better}
+                onValueChange={(better) => change({ better })}
+                error={followUpMissing && !a.better.length ? MISSING_ANY : undefined}
+            />
+            {a.better.includes('Other') ? otherField(a.betterOther, 'betterOther') : null}
+        </div>
     );
 
     const followUps = [asksWorked(a.rating) ? workedQuestion : null, asksBetter(a.rating) ? betterQuestion : null].filter(Boolean);
@@ -236,7 +236,7 @@ const WholeSessionSection = ({
                         legend={multiLegend('Anything your supervisor should know about this session?')}
                         appearance="soft"
                         orientation="inline"
-                        options={options(CONCERN_OPTIONS)}
+                        options={CONCERN_OPTIONS.map(withTip)}
                         value={a.concern.choices}
                         onValueChange={pickConcern}
                         error={marked(!a.concern.choices.length)}

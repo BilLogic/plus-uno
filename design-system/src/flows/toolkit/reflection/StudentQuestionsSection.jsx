@@ -53,32 +53,31 @@ export const studentItemHeader = (student, done) => ({
     ),
 });
 
-/** A required choice question with an "Other" note revealed under Other. */
+/** A required choice question with an "Other" note shown under the group. */
 export const ChoiceQuestion = ({ legend, options, answer, onChoose, onOther, showErrors }) => {
     const choice = answer?.choice ?? null;
-    const otherMissing = showErrors && choice === 'Other' && blank(answer?.other);
+    const isOther = choice === 'Other';
+    const otherMissing = showErrors && isOther && blank(answer?.other);
     return (
-        <div data-testid="student-questions-options">
+        <div data-testid="student-questions-options" style={stack('--stack-md')}>
             <RadioGroup
                 legend={legend}
                 orientation="inline"
                 value={choice}
                 onValueChange={onChoose}
                 error={showErrors && !choice ? 'Choose one' : undefined}
-                options={options.map((option) => ({
-                    ...tippedOption(option),
-                    reveal: option.value === 'Other' ? (
-                        <TextArea
-                            label="Other, please specify"
-                            rows={1}
-                            value={answer?.other ?? ''}
-                            onChange={(event) => onOther?.(event.target.value)}
-                            invalid={otherMissing}
-                            errorMessage={otherMissing ? 'Add a short note' : undefined}
-                        />
-                    ) : undefined,
-                }))}
+                options={options.map(tippedOption)}
             />
+            {isOther ? (
+                <TextArea
+                    label="Other, please specify"
+                    rows={1}
+                    value={answer?.other ?? ''}
+                    onChange={(event) => onOther?.(event.target.value)}
+                    invalid={otherMissing}
+                    errorMessage={otherMissing ? 'Add a short note' : undefined}
+                />
+            ) : null}
         </div>
     );
 };
@@ -161,6 +160,12 @@ export const Answers = ({ items }) => (
 
 Answers.propTypes = {
     items: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.string.isRequired, value: PropTypes.node })).isRequired,
+};
+
+/** A choice as read back: "Other" with what was written under it. */
+const choiceWithNote = (answer) => {
+    if (typeof answer !== 'object') return answer;
+    return answer?.choice === 'Other' && !blank(answer.other) ? `Other: ${answer.other}` : answer?.choice;
 };
 
 /**
@@ -274,11 +279,16 @@ const StudentQuestionsSection = ({
             />
             <Answers
                 items={[
-                    { label: 'Goal progress this week', value: typeof progress === 'object' ? progress?.choice : progress },
-                    { label: 'Effort', value: typeof effort === 'object' ? effort?.choice : effort },
+                    { label: 'Goal progress this week', value: choiceWithNote(progress) },
+                    { label: 'Effort', value: choiceWithNote(effort) },
                     {
                         label: `Anything your supervisor should know about ${student.firstName}?`,
-                        value: (concern?.choices ?? []).join(', '),
+                        value: concern?.description && !(concern.choices ?? []).includes('No') ? (
+                            <>
+                                {(concern.choices ?? []).join(', ')}
+                                <span style={{ display: 'block' }}>{concern.description}</span>
+                            </>
+                        ) : (concern?.choices ?? []).join(', '),
                     },
                 ]}
             />

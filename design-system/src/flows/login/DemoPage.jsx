@@ -34,25 +34,21 @@ const DemoPage = ({
 }) => {
     const [selectedRole, setSelectedRole] = useState(null);
     const [hasError, setHasError] = useState(false);
-    const reported = useRef(false);
     const formRef = useRef(null);
     const { showFirstField } = useBlockedSubmit(formRef);
 
     const handleRoleChange = (role) => {
         setSelectedRole(role);
         if (hasError) setHasError(false);
-        reported.current = false;
     };
 
     const handleSubmit = (event) => {
         event.preventDefault();
-        if (reported.current) return;
         if (!selectedRole) {
             setHasError(true);
             showFirstField();
             return;
         }
-        reported.current = true;
         onContinue?.(selectedRole);
     };
 

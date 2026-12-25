@@ -127,7 +127,7 @@ describe('SessionsPageBody', () => {
             expect(within(today).getByText('Join opens 3:20 PM').closest('.plus-status')).toHaveClass('plus-status--info');
             const open = within(today).getByRole('button', { name: /^Open session/ });
             expect(open).toHaveAccessibleDescription('Opens at 3:20 PM, 10 minutes before the session');
-            expect(within(today).getByRole('link', { name: 'Thu, Nov 19 Today' })).toHaveAttribute('href');
+            expect(within(today).getByRole('link', { name: /^Thu, Nov 19 Today(,|$)/ })).toHaveAttribute('href');
 
             const canceled = rowFor(table, 'Fri, Nov 20');
             expect(canceled).not.toHaveTextContent('Today');
@@ -145,7 +145,7 @@ describe('SessionsPageBody', () => {
             expect(thursday).not.toHaveTextContent('Today');
             expect(thursday).not.toHaveTextContent('Join opens');
             expect(within(thursday).queryByRole('button', { name: /^Open session/ })).toBeNull();
-            expect(within(thursday).getByRole('link', { name: 'Thu, Nov 19' })).toHaveAttribute('href');
+            expect(within(thursday).getByRole('link', { name: /^Thu, Nov 19(,|$)/ })).toHaveAttribute('href');
         });
 
         it('every Mine Status cell contains a status tag for a scheduled row, today’s row and an exception row', async () => {
@@ -563,7 +563,7 @@ describe('SessionsPageBody', () => {
             expect(reflected.closest('.plus-status')).toHaveClass('plus-status--success');
             expect(reflected.closest('[tabindex="0"]')).toHaveAccessibleDescription('Escalation closed. Sam R.: Called the school counselor; she checked in with Iris’s family that week.');
             expect(within(escalated).queryByText('Escalation · Closed')).toBeNull();
-            const open = within(escalated).getByRole('link', { name: 'Thu, Nov 12' });
+            const open = within(escalated).getByRole('link', { name: /^Thu, Nov 12(,|$)/ });
             expect(open).toHaveAttribute('href');
         });
 
@@ -632,7 +632,7 @@ describe('SessionsPageBody', () => {
             const { unmount } = render(<SessionsPageBody state="earlier" now={SESSIONS_DEFAULT_NOW} {...handlers} />);
             await user.click(screen.getByRole('button', { name: 'Write reflection, Lincoln Middle, Tue, Nov 17' }));
             expect(onStartReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Tue, Nov 17', reflection: 'owed' }));
-            await user.click(screen.getByRole('link', { name: 'Mon, Nov 9' }));
+            await user.click(screen.getByRole('link', { name: /^Mon, Nov 9(,|$)/ }));
             expect(onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 9', reflection: 'reflected' }));
             unmount();
 
@@ -686,7 +686,7 @@ describe('SessionsPageBody', () => {
             expect(fillIn).toHaveTextContent('Lincoln Middle');
             expect(fillIn).toHaveTextContent('Ms. Park, period 5');
             expect(within(fillIn).getByText('Fill-in').closest('.plus-status')).toHaveClass('plus-status--info');
-            expect(within(fillIn).getByRole('link', { name: 'Fri, Nov 20' })).toHaveAttribute('href');
+            expect(within(fillIn).getByRole('link', { name: /^Fri, Nov 20(,|$)/ })).toHaveAttribute('href');
             expect(scheduleCount()).toHaveTextContent('3 sessions');
 
             await user.click(screen.getByRole('tab', { name: 'All sessions' }));
@@ -1360,7 +1360,7 @@ describe('SessionsPageBody', () => {
             // Before the take: the fill-in it takes lands in Mine at Lincoln Middle too.
             await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
             expect(onOpenSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Thu, Nov 19' }));
-            await user.click(screen.getByRole('link', { name: 'Thu, Nov 19 Today' }));
+            await user.click(screen.getByRole('link', { name: /^Thu, Nov 19 Today(,|$)/ }));
             expect(onOpenSession).toHaveBeenCalledTimes(2);
 
             await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));

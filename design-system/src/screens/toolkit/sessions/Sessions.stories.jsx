@@ -162,7 +162,7 @@ const expectMineThisWeek = async (canvas) => {
     await expect(today).toHaveTextContent('Join opens 3:20 PM');
     await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }))
         .toHaveAccessibleDescription('Opens at 3:20 PM, 10 minutes before the session');
-    await expect(within(today).getByRole('link', { name: 'Thu, Nov 19 Today' })).toHaveAttribute('href');
+    await expect(within(today).getByRole('link', { name: /^Thu, Nov 19 Today(,|$)/ })).toHaveAttribute('href');
     const canceled = rowFor(canvas, 'Your sessions', 'Fri, Nov 20');
     const tag = within(canceled).getByText('Canceled by the school').closest('[tabindex="0"]');
     await expect(tag).toHaveAccessibleDescription('No need to call off. It does not count against you.');
@@ -239,7 +239,7 @@ export const Earlier = {
         await expect(within(escalated).queryByText('Escalation · Closed')).toBeNull();
         await expect(within(escalated).getByText('Reflected').closest('[tabindex="0"]'))
             .toHaveAccessibleDescription('Escalation closed. Sam R.: Called the school counselor; she checked in with Iris’s family that week.');
-        await expect(within(escalated).getByRole('link', { name: 'Thu, Nov 12' })).toHaveAttribute('href');
+        await expect(within(escalated).getByRole('link', { name: /^Thu, Nov 12(,|$)/ })).toHaveAttribute('href');
         const owed = rowFor(canvas, 'Your sessions', 'Tue, Nov 17');
         await expect(within(owed).getByText('Reflection owed').closest('[tabindex="0"]'))
             .toHaveAccessibleDescription('Not started. Your session notes are kept until you write it.');
@@ -583,7 +583,7 @@ export const RowActions = {
         // Before the take: the fill-in it takes lands in Mine at Lincoln Middle too.
         await userEvent.click(canvas.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
         await expect(args.onOpenSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Thu, Nov 19' }));
-        await userEvent.click(canvas.getByRole('link', { name: 'Thu, Nov 19 Today' }));
+        await userEvent.click(canvas.getByRole('link', { name: /^Thu, Nov 19 Today(,|$)/ }));
         await expect(args.onOpenSession).toHaveBeenCalledTimes(2);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
@@ -701,7 +701,7 @@ export const EarlierBand = {
             'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19 Today', 'Fri, Nov 20',
         ]);
         await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 16')).toHaveTextContent('Reflected');
-        await userEvent.click(canvas.getByRole('link', { name: 'Mon, Nov 16' }));
+        await userEvent.click(canvas.getByRole('link', { name: /^Mon, Nov 16(,|$)/ }));
         await expect(args.onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 16' }));
         await expectMineThisWeek(canvas);
     },
@@ -733,7 +733,7 @@ export const EarlierActions = {
 
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection, Westview K-8, Mon, Nov 9' }));
         await expect(args.onStartReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 9', reflection: 'owed' }));
-        await userEvent.click(canvas.getByRole('link', { name: 'Tue, Nov 10' }));
+        await userEvent.click(canvas.getByRole('link', { name: /^Tue, Nov 10(,|$)/ }));
         await expect(args.onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Tue, Nov 10', reflection: 'reflected' }));
 
         await expect(rowFor(canvas, 'Your sessions', 'Fri, Nov 13')).toHaveTextContent('Join opens 2:05 PM');

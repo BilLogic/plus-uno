@@ -59,7 +59,7 @@ export const gridColumns = {
 };
 
 /** Under 768 three columns have no room: the name takes its own line, over its two fields. */
-const phoneColumns = { ...gridColumns, gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', rowGap: 'var(--stack-sm)' };
+const phoneColumns = { ...gridColumns, gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 3fr)', rowGap: 'var(--stack-sm)' };
 const wholeLine = { gridColumn: '1 / -1' };
 
 /**
@@ -102,11 +102,14 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
             )}
         >
             <Fieldset aria-labelledby={STUDENTS_TITLE_ID} error={message || undefined}>
-                <div data-testid="session-info-columns" className="body-sm" style={{ ...columns, color: 'var(--ds-text-subtle)' }} aria-hidden="true">
-                    <span style={isNarrow ? wholeLine : undefined}>Student</span>
-                    <span>Attendance</span>
-                    <span>Engagement</span>
-                </div>
+                {/* Under 768 the headings have no columns to head: each menu keeps its own name. */}
+                {isNarrow ? null : (
+                    <div data-testid="session-info-columns" className="body-sm" style={{ ...columns, color: 'var(--ds-text-subtle)' }} aria-hidden="true">
+                        <span>Student</span>
+                        <span>Attendance</span>
+                        <span>Engagement</span>
+                    </div>
+                )}
                 {session.students.map((student) => {
                     const row = attendance[student.id] ?? {};
                     const absent = row.attendance === 'Absent';

@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Heading, PageHeader, Select, Sidebar, TextArea, useBlockedSubmit } from '@/components';
 
 import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
-import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
+import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionSwitcher.js';
 import { formatTimeRange } from '../../shared/sessionTimes.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
@@ -26,6 +26,9 @@ export const NO_SHOW_SCREENS = ['form', 'sent'];
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Common actions', 'Navigation'];
 
+/** Whether the tutor has given any answer: a reason or some text. */
+const anyAnswer = (a) => Boolean(a.reason || a.other?.trim() || a.notes?.trim());
+
 /** The fields Submit finds blank, first to last, by the id of their control. */
 const gapsOf = ({ reason, other }) => [
     !reason ? REASON_ID : null,
@@ -42,6 +45,7 @@ export const NoShowFlowBody = ({
     initialAnswers,
     initialTried = false,
     onLeave,
+    onSwitchSession,
     onSubmit,
     onDraftChange,
     submitStatus,
@@ -58,6 +62,8 @@ export const NoShowFlowBody = ({
     const { showFirstField } = useBlockedSubmit(root);
 
     const supervisor = session.supervisor?.name ?? 'your supervisor';
+    // Saved shows whenever any answer exists, as Report what happened does, including answers the screen opened with.
+    const saved = !sent && anyAnswer(answers);
     const leave = useCallback(() => onLeave?.(), [onLeave]);
     const set = (change) => {
         const next = { ...answers, ...change };
@@ -99,6 +105,8 @@ export const NoShowFlowBody = ({
         [session]
     );
 
+    const switchSession = useSwitchSession(onSwitchSession);
+
     const sidebarInner = useMemo(() => ({
         areaLabel: 'Reflections',
         label: 'Session stages',
@@ -107,6 +115,7 @@ export const NoShowFlowBody = ({
             label: 'Switch session',
             value: session.id,
             options: switcherOptions(sessions),
+            onChange: switchSession,
         },
     }), [session.id, sessions]);
 
@@ -133,7 +142,7 @@ export const NoShowFlowBody = ({
             context="Reflect"
             header={pageHeader}
             actionsLabel="Missed session actions"
-            leadingAction={<SaveAndExit appearance="link" spacing="default" onExit={leave} />}
+            leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
             actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm={`Sends your explanation to ${supervisor}\nAsks for a decision on whether it is excused`} />}
             overlay={sent ? <SentConfirmation supervisor={supervisor} onLeave={leave} /> : null}
         >
@@ -167,6 +176,8 @@ NoShowFlowBody.propTypes = {
     initialTried: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
     onLeave: PropTypes.func,
+    /** `(sessionId)`: the session picked in the Sidebar's switcher, for the page to open. The form's answers are the page's to keep. */
+    onSwitchSession: PropTypes.func,
     /** Called with the answers when Submit sends them, as the confirmation opens. An answer that no longer shows is left out. */
     onSubmit: PropTypes.func,
     /** Called with `{ screen, answers }` each time the tutor changes an answer, so a host can keep the draft and hand it back through `initialAnswers`. */

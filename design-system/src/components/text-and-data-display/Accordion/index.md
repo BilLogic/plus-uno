@@ -12,7 +12,7 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 
 **Source:** `design-system/src/components/text-and-data-display/Accordion/Accordion.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, DisabledOpen, MotionOpenClose, MotionReduced, KeepsTypedWords, WithSummary, OpenCloseByClickAndKeyboard, Overflow
+**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, DisabledOpen, MotionOpenClose, MotionReduced, KeepsTypedWords, WithSummary, OpenCloseByClickAndKeyboard, Overflow, HeaderStaysWhenOneAboveFolds
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Accordion/Accordion.mdx`
 
@@ -26,6 +26,7 @@ Each item is collapsed until asked for, so the page keeps its
 shape and the headers stay a readable index of what is there. Closing a section
 keeps what someone typed or picked in it, so the words are there when it opens again.
 A video or a timer in a closed section keeps running, so pause it from `onValueChange`.
+A header stays where it was pressed while a section above it folds, as far as the page can scroll.
 
 It is uncontrolled by default: give it `defaultValue` and it tracks the open
 item itself. Pass `value` and `onValueChange` together to control it. `multiple`

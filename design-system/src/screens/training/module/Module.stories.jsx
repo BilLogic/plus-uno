@@ -117,7 +117,7 @@ export const BeforeYouStart = {
         await expect(rows.getByRole('button', { name: /Reflect/ })).toHaveAttribute('aria-disabled', 'true');
 
         // Footer: Save and exit and Start module, no Back
-        await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Start module' })).toBeEnabled();
         await expect(canvas.queryByRole('button', { name: 'Back' })).toBeNull();
     },
@@ -236,7 +236,7 @@ export const ModuleDone = {
         await expect(canvasElement.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
         await expect(canvas.getByText('Module 5 of 10 done')).toBeInTheDocument();
         await expect(canvas.getByText('Five modules to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Back' })).toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'Start next module' }));
         await expect(args.onStartNextModule).toHaveBeenCalledWith('tutoring-tools');
@@ -267,7 +267,7 @@ export const DoneModuleReopened = {
         await userEvent.click(canvas.getByText('Only if the lead tutor asks'));
         await expect(canvas.getByRole('radio', { name: 'Right away' })).toBeChecked();
         await expect(args.onAnswer).not.toHaveBeenCalled();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
         // The locked-answer click leaves focus on answer 4; clear it so only the check shows.
@@ -286,7 +286,7 @@ export const Loading = {
         await expect(await canvas.findByText('Loading module…')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Onboarding' })).toBeInTheDocument();
         await expect(canvas.queryByRole('button', { name: /Before you start/ })).toBeNull();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
     },
 };
 
@@ -302,7 +302,7 @@ export const CouldntLoadThisModule = {
         await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 1, name: 'Module' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
     },
 };
 
@@ -340,7 +340,7 @@ export const TestHandlers = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Helping Students' });
 
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expect(args.onSaveAndExit).toHaveBeenCalledTimes(1);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
@@ -632,7 +632,7 @@ export const TestSaveFailsThenSucceeds = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Helping Students' });
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expect(await canvas.findByText("Couldn't save your progress.")).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 1, name: 'Helping Students' })).toBeInTheDocument();
     },
@@ -763,7 +763,7 @@ export const TestSaveFailsTwice = {
     render: (args) => <OnboardingFlow {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const save = await canvas.findByRole('link', { name: 'Save and exit' });
+        const save = await canvas.findByRole('button', { name: 'Save and exit' });
         await userEvent.click(save);
         const first = await canvas.findByRole('alert');
         await userEvent.click(save);

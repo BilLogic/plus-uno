@@ -159,7 +159,7 @@ export const Lesson = {
         await expect(canvas.getByRole('button', { name: 'Get feedback' })).toBeInTheDocument();
 
         // Footer
-        await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         await expect(canvas.getByText('Saved')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -446,7 +446,7 @@ export const Loading = {
         await expect(canvas.queryByRole('button', { name: /Why motivation dips/ })).toBeNull();
 
         // Footer is not drawn
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
     },
 };
 
@@ -477,7 +477,7 @@ export const CouldntLoadThisLesson = {
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
 
         // Footer is not drawn
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
     },
 };
 
@@ -506,7 +506,7 @@ export const SaveAndExitDidntSave = {
         await expect(canvas.queryByText('Saved')).toBeNull();
 
         // Footer actions still present
-        await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
     },
 };
@@ -550,7 +550,7 @@ export const CheckYourself = {
         await expect(modelLine.closest('p')).not.toHaveAttribute('role', 'status');
 
         // Footer
-        await expect(canvas.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         await expect(canvas.getByText('Saved')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -602,7 +602,7 @@ export const DoneLessonReopened = {
         // Footer has Back and Next only
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.queryByText('Saved')).toBeNull();
 
         // No textarea
@@ -628,7 +628,7 @@ export const TestHandlers = {
         await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
 
         // Save and exit
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expect(args.onSaveAndExit).toHaveBeenCalledTimes(1);
 
         // Back
@@ -1086,7 +1086,7 @@ export const TestDoneLessonReadOnly = {
         await expect(canvas.queryByRole('button', { name: /Revise/ })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Get feedback' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Send' })).toBeNull();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.queryByText('Saved')).toBeNull();
         await expect(canvas.queryByRole('group', { name: 'Rate this feedback' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Helpful' })).toBeNull();
@@ -1137,5 +1137,45 @@ export const TestLastSectionReadsFinish = {
         await expect(canvas.getByRole('button', { name: 'Finish' })).toBeInTheDocument();
     },
 };
+
+/** Test: About AI feedback opens the explanation by mouse, keyboard and touch. */
+export const TestAboutAiFeedback = {
+    name: 'Test: About AI feedback opens by mouse, keyboard and touch',
+    tags: TEST,
+    args: {
+        defaultAnswer: DRAWN_ANSWER,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+        const aboutBtn = canvas.getByRole('button', { name: 'About AI feedback' });
+
+        // Touch opens it
+        await userEvent.pointer([{ keys: '[TouchA]', target: aboutBtn }]);
+        const touchDialog = await body.findByRole('dialog', { name: 'About AI feedback' });
+        await expect(touchDialog).toBeInTheDocument();
+        await expect(within(touchDialog).getByText('AI feedback reads your answer and suggests one change.')).toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(body.queryByRole('dialog', { name: 'About AI feedback' })).toBeNull());
+
+        // Mouse click opens it
+        await userEvent.click(aboutBtn);
+        const clickDialog = await body.findByRole('dialog', { name: 'About AI feedback' });
+        await expect(clickDialog).toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(body.queryByRole('dialog', { name: 'About AI feedback' })).toBeNull());
+
+        // Keyboard Space opens it
+        aboutBtn.focus();
+        await userEvent.keyboard(' ');
+        const keyDialog = await body.findByRole('dialog', { name: 'About AI feedback' });
+        await expect(keyDialog).toBeInTheDocument();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(body.queryByRole('dialog', { name: 'About AI feedback' })).toBeNull());
+    },
+};
+
 
 
