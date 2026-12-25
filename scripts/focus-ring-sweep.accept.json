@@ -1,0 +1,6 @@
+{
+  "rings": [
+    { "control": "", "cause": "covered by div.plus-tooltip", "reason": "A tooltip opens over the page on focus and goes on Escape." },
+    { "control": "", "cause": "covered by li.plus-flag", "reason": "A flag sits over the page for a few seconds and leaves." }
+  ]
+}

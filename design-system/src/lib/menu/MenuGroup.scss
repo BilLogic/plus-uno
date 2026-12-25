@@ -68,6 +68,11 @@
 }
 
 .plus-menu-item-label {
+    // The box clips at its padding edge, so it reaches past the text by the ring
+    // of a control a custom row puts here, and takes the same back as margin.
+    --_ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+    padding: var(--_ring-room);
+    margin: calc(-1 * var(--_ring-room));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

@@ -88151,7 +88151,7 @@
 				"\n",
 				"- Spacing never carries meaning alone: name every group with a heading, label or legend.\n",
 				"- Keep one stack tier per context across a container, so the structure reads the same everywhere.\n",
-				"- Leave room for the focus ring: a control never sits flush against an edge that clips it.\n",
+				"- Leave room for the focus ring: a control never sits flush against an edge that clips it. A box that scrolls or clips pads by the ring's reach (`--focus-ring-width` + `--focus-ring-offset`) and takes the same back as margin, so content stays put, a label that ellipsizes included. Scrolling to a focused control already leaves the reach (`scroll-margin`, `_base.scss`). `npm run sweep:focus-rings` finds what is cut.\n",
 				"- Sizes are rem, so every gap grows with the reader’s font setting.\n",
 				"\n",
 				"## Related\n",

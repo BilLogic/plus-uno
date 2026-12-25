@@ -34,6 +34,9 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: var(--focus-ring-width);
   }
+  :where(:focus-visible) {
+    scroll-margin: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+  }
   body {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -23272,6 +23275,9 @@
     text-align: start;
   }
   .plus-menu-item-label {
+    --_ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+    padding: var(--_ring-room);
+    margin: calc(-1 * var(--_ring-room));
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
