@@ -14,6 +14,14 @@
     --plus-scrollbar-color: color-mix(in srgb, var(--ds-text) 28%, var(--ds-surface));
 }
 
+// Measured and set by the scripts in `lib/`: the bar's kept width, and how far
+// a faded box has left to go each way.
+:root {
+    --plus-scrollbar-width: 0px;
+    --plus-fade-start: 0px;
+    --plus-fade-end: 0px;
+}
+
 // `:where` weighs nothing, so a part that draws no bar at all still says so.
 :where(*) {
     scrollbar-color: transparent transparent;
@@ -75,7 +83,7 @@
 ) {
     // A row reached by keyboard stops clear of the fade.
     scroll-padding-block: 28px;
-    animation: plus-fade-found 1ms;
+    animation-name: plus-fade-found;
 }
 
 // The box's own focus ring is drawn whole.
@@ -83,7 +91,7 @@
     mask-image:
         linear-gradient(to bottom, transparent, black var(--plus-fade-start), black calc(100% - var(--plus-fade-end)), transparent),
         linear-gradient(black, black);
-    mask-size: calc(100% - var(--plus-scrollbar-width, 0px)) 100%, var(--plus-scrollbar-width, 0px) 100%;
+    mask-size: calc(100% - var(--plus-scrollbar-width)) 100%, var(--plus-scrollbar-width) 100%;
     mask-position: left, right;
     mask-repeat: no-repeat;
 

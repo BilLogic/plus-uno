@@ -5735,6 +5735,11 @@
   [data-color-mode] {
     --plus-scrollbar-color: color-mix(in srgb, var(--ds-text) 28%, var(--ds-surface));
   }
+  :root {
+    --plus-scrollbar-width: 0px;
+    --plus-fade-start: 0px;
+    --plus-fade-end: 0px;
+  }
   :where(*) {
     scrollbar-color: transparent transparent;
   }
@@ -5781,11 +5786,11 @@
   .plus-search-field__panel,
   .plus-prompt-skills__list) {
     scroll-padding-block: 28px;
-    animation: plus-fade-found 1ms;
+    animation-name: plus-fade-found;
   }
   [data-fade]:not(:focus-visible) {
     mask-image: linear-gradient(to bottom, transparent, black var(--plus-fade-start), black calc(100% - var(--plus-fade-end)), transparent), linear-gradient(black, black);
-    mask-size: calc(100% - var(--plus-scrollbar-width, 0px)) 100%, var(--plus-scrollbar-width, 0px) 100%;
+    mask-size: calc(100% - var(--plus-scrollbar-width)) 100%, var(--plus-scrollbar-width) 100%;
     mask-position: left, right;
     mask-repeat: no-repeat;
   }
@@ -6343,7 +6348,7 @@
     margin-inline: calc(-1 * var(--modal-pad));
     padding-inline: var(--modal-pad);
     scrollbar-gutter: stable;
-    padding-inline-end: calc(var(--modal-pad) - var(--plus-scrollbar-width, 0px));
+    padding-inline-end: calc(var(--modal-pad) - var(--plus-scrollbar-width));
     --plus-scrollbar-ring-offset: calc(-1 * var(--focus-ring-width));
     min-height: calc(var(--modal-body-min-height) + 2 * var(--modal-body-ring-room));
   }
@@ -12390,7 +12395,7 @@
     padding: var(--page-pad);
     overflow: auto;
     scrollbar-gutter: stable;
-    padding-inline-end: calc(var(--page-pad) - var(--plus-scrollbar-width, 0px));
+    padding-inline-end: calc(var(--page-pad) - var(--plus-scrollbar-width));
     background-color: var(--ds-surface);
     box-shadow: 0 0 0 var(--page-border-width) var(--ds-border-surface);
   }
@@ -12910,7 +12915,7 @@
     overflow: auto;
     padding: var(--panel-pad);
     scrollbar-gutter: stable;
-    padding-inline-end: calc(var(--panel-pad) - var(--plus-scrollbar-width, 0px));
+    padding-inline-end: calc(var(--panel-pad) - var(--plus-scrollbar-width));
   }
   .plus-panel-footer {
     display: flex;
