@@ -1890,3 +1890,23 @@ export const Disabled = {
         await expect(tag).not.toHaveFocus();
     },
 };
+
+/** Test walk: the × is drawn in 16 and takes a press anywhere in 24. */
+export const TestRemovePressArea = {
+    name: 'Test: the × takes a press in 24 by 24',
+    tags: ['!dev', '!autodocs'],
+    render: () => <Tag isRemovable onAfterRemoveAction={() => {}}>Fall term</Tag>,
+    play: async ({ canvasElement }) => {
+        // jsdom lays nothing out.
+        if (navigator.userAgent.includes('jsdom')) return;
+        const doc = canvasElement.ownerDocument;
+        const remove = within(canvasElement).getByRole('button', { name: 'Remove Fall term' });
+        const box = remove.getBoundingClientRect();
+        const middle = [box.left + box.width / 2, box.top + box.height / 2];
+        await expect(box.width).toBeCloseTo(16, 0);
+        for (const [across, down] of [[-11.5, 0], [11.5, 0], [0, -11.5], [0, 11.5]]) {
+            const hit = doc.elementFromPoint(middle[0] + across, middle[1] + down);
+            await expect(remove.contains(hit), `a press ${across}, ${down} from the middle reaches the ×`).toBe(true);
+        }
+    },
+};
