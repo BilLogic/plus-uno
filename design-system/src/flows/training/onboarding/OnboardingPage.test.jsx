@@ -102,13 +102,13 @@ describe('Training › OnboardingPage', () => {
             const done = rowOf(table, 'Welcome to PLUS');
             expect(within(done).getByText('Done')).toBeInTheDocument();
             expect(within(done).getByText('15 min')).toBeInTheDocument();
-            fireEvent.click(within(done).getByRole('button', { name: 'Welcome to PLUS' }));
+            fireEvent.click(within(done).getByRole('link', { name: 'Welcome to PLUS' }));
             expect(onOpenModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'welcome-to-plus' }));
 
             const current = rowOf(table, 'Helping Students');
             expect(within(current).getByText('In progress')).toBeInTheDocument();
-            expect(within(current).getAllByRole('button')).toHaveLength(1);
-            fireEvent.click(within(current).getByRole('button', { name: 'Helping Students' }));
+            expect(within(current).queryByRole('button'), 'the module under way has no word').toBeNull();
+            fireEvent.click(within(current).getByRole('link', { name: 'Helping Students' }));
             expect(onOpenModule).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'helping-students' }));
 
             const locked = rowOf(table, 'Tutoring Tools');

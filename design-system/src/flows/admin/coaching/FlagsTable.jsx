@@ -11,6 +11,7 @@ import {
     IconButton,
     Illustration,
     PopupSelect,
+    RowLink,
     SearchField,
     Skeleton,
     StatusTag,
@@ -22,6 +23,7 @@ import {
 import { AREAS, DEFAULT_FILTERS, SEVERITIES } from './fixtures.js';
 import './FlagsTable.scss';
 
+import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { usePageNarrow } from '@/lib/pageWidth';
 
 import { DescribedText } from '@/flows/shared/describedControls.jsx';
@@ -127,8 +129,8 @@ TipTag.propTypes = {
  * row per recording. A title row with More (Export as CSV) and Start
  * reviewing; a View switch (To review, Decided); a search and three filters
  * (Scope, Area, Severity) with a count and Reset filters once filtered; then the table with a pager.
- * A recording's tutor opens it in the page's Panel; its moment opens the full
- * review. Filters, search, sort and page live in memory unless the page owns
+ * A recording's row, and its tutor's name, open it in the page's Panel; the full
+ * review is one press further, in the Panel. Filters, search, sort and page live in memory unless the page owns
  * them.
  */
 const FlagsTable = ({
@@ -151,7 +153,6 @@ const FlagsTable = ({
     onPageChange,
     openId = null,
     onOpenRecording,
-    onReviewRecording,
     onStartReviewing,
     onExport,
     onRetry,
@@ -235,7 +236,7 @@ const FlagsTable = ({
                     {
                         key: r.tutor,
                         content: isDecided ? r.tutor : (
-                            <Button appearance="link" text={r.tutor} data-recording-id={r.id} onClick={open(r)} />
+                            <RowLink href={`#recording-${r.id}`} onOpen={open(r)} data-recording-id={r.id}>{r.tutor}</RowLink>
                         ),
                     },
                     {
@@ -248,15 +249,9 @@ const FlagsTable = ({
                                 <span className="plus-flag-moment__line">
                                     {r.severity === 'High' && <span className="plus-flag-moment__note"><StatusTag appearance="danger">High</StatusTag></span>}
                                     {isNew && <span className="plus-flag-moment__note"><TipTag id={`${id}-${r.id}-new`} tip={`Flagged today, ${today.long}`} appearance="discovery">New</TipTag></span>}
-                                    <Button
-                                        appearance="link"
-                                        className="plus-flag-moment__quote"
-                                        text={r.moment}
-                                        onClick={(event) => {
-                                            event.stopPropagation();
-                                            onReviewRecording?.(r);
-                                        }}
-                                    />
+                                    <ClippedTooltip text={r.moment} plainText>
+                                        {({ measureRef }) => <span ref={measureRef} className="plus-flag-moment__quote">{r.moment}</span>}
+                                    </ClippedTooltip>
                                     {!isDecided && more > 0 && (
                                         <span className="plus-flag-moment__note">
                                             <TipTag id={`${id}-${r.id}-more`} tip={`${r.flags} flags in this recording; you decide them in order`}>
@@ -455,8 +450,6 @@ FlagsTable.propTypes = {
     openId: PropTypes.string,
     /** Called with a recording and its row's tutor button when the row or tutor is pressed. */
     onOpenRecording: PropTypes.func,
-    /** Called with a recording when its first flagged moment is pressed: the full review. */
-    onReviewRecording: PropTypes.func,
     /** Called with the oldest High recording when Start reviewing is pressed. */
     onStartReviewing: PropTypes.func,
     /** Called when Export as CSV is chosen from More actions. */

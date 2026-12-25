@@ -17,6 +17,7 @@ import {
     TextField,
     VisuallyHidden,
     Modal,
+    RowAction,
     useBlockedSubmit,
 } from '@/components';
 
@@ -417,8 +418,14 @@ export default function AddTutorsModal({
         return row.issue;
     };
 
+    // In the table each row asks one word. On a phone the fix sits in its own fold, so it says the whole of it.
+    const rowWord = (word, row, onClick) => (
+        <RowAction word={word} label={`${word === 'Skip' ? 'Skip duplicate' : `Fix: ${row.fixLabel?.replace(/^Use/, 'use') ?? `use ${row.suggestedValue}`}`} for ${row.name}`} width="fill" onClick={onClick} />
+    );
+
     const renderFixControl = (row, isPhone = false) => {
         if (row.fixType === 'skip') {
+            if (!isPhone) return rowWord('Skip', row, () => removeAttentionRow(row.id));
             return (
                 <Button
                     appearance="default"
@@ -451,6 +458,7 @@ export default function AddTutorsModal({
             );
         }
         if (row.fixType === 'replace-university' || row.fixType === 'button') {
+            if (!isPhone) return rowWord('Fix', row, () => handleFixUniversity(row.id, row.suggestedValue, row.university));
             return (
                 <Button
                     appearance="default"
@@ -666,7 +674,7 @@ export default function AddTutorsModal({
                                 headers={[
                                     { text: 'Tutor', width: 'calc(var(--width-500) * 1.5)' },
                                     'Issue',
-                                    { text: <VisuallyHidden>Fix</VisuallyHidden>, align: 'right', width: 'calc(var(--width-500) * 2.5)' },
+                                    { text: <VisuallyHidden>Fix</VisuallyHidden>, width: 'calc(var(--width-500) * 2.5)' },
                                 ]}
                                 rows={attentionRows.map((row) => {
                                     const fixControl = renderFixControl(row);
@@ -683,7 +691,6 @@ export default function AddTutorsModal({
                                             style: row.issueTone === 'subtle' ? { color: 'var(--ds-text-subtle)' } : undefined,
                                         },
                                         {
-                                            align: 'right',
                                             content: fixControl,
                                             overflow: 'wrap',
                                         },

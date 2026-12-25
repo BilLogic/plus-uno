@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { AiNoteCleanup, Button, ButtonItem, Calendar, DateTag, DropdownMenu, Modal, Popup, PromptInput, SearchField, Spotlight, SpotlightAction, SpotlightProvider, SpotlightTarget } from '@/components';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { inTestRunner, pressAt, pressKey, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { focused } from '@/storybook-docs/lib/focused.js';
 
 import Cascader from './Cascader';
 import DatePicker from './DatePicker';
@@ -376,7 +377,7 @@ MenuFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canvasElement }) => {
     await pressKey('End');
     await expectInView(row('Student 30'), 'the last row, by End');
     for (const key of ['s', 't', 'u', 'd', 'e', 'n', 't', ' ', '1', '5']) await pressKey(key === ' ' ? 'Space' : key);
-    await waitFor(() => expect(document.activeElement).toHaveTextContent('Student 15'));
+    await waitFor(() => expect(focused()).toHaveTextContent('Student 15'));
     await expectInView(document.activeElement, 'the row whose name was typed');
 });
 
@@ -392,7 +393,7 @@ MenuWithItsOwnHeightFitsAShortScreen.play = onShortScreen(ZOOMED, async ({ canva
     await pressOn(canvas.getByRole('button', { name: 'Actions' }));
     await expectOnScreen();
     await pressKey('End');
-    await waitFor(() => expect(document.activeElement).toHaveTextContent('Student 30'));
+    await waitFor(() => expect(focused()).toHaveTextContent('Student 30'));
     await expectInView(document.activeElement, 'the last row');
 });
 

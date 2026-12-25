@@ -109,7 +109,7 @@ describe('Flows › Admin › Coaching', () => {
     it('opens a recording in a floating Panel over the list, and Close returns focus to its row', async () => {
         const onReviewRecording = vi.fn();
         render(<CoachingPage {...PROPS} onReviewRecording={onReviewRecording} />);
-        const trigger = within(bodyRows()[0]).getByRole('button', { name: 'Lucas Ferreira' });
+        const trigger = within(bodyRows()[0]).getByRole('link', { name: 'Lucas Ferreira' });
         trigger.focus();
         fireEvent.click(trigger);
         const panel = await screen.findByRole('complementary', { name: 'Lucas Ferreira' });
@@ -122,12 +122,12 @@ describe('Flows › Admin › Coaching', () => {
         const next = await screen.findByRole('complementary', { name: 'Ben Adler' });
         fireEvent.click(within(next).getByRole('button', { name: 'Close' }));
         await waitFor(() => expect(screen.queryByRole('complementary')).toBeNull());
-        await waitFor(() => expect(within(bodyRows()[0]).getByRole('button', { name: 'Lucas Ferreira' })).toHaveFocus());
+        await waitFor(() => expect(within(bodyRows()[0]).getByRole('link', { name: 'Lucas Ferreira' })).toHaveFocus());
     });
 
     it('keeps the recording Panel header to its title and a plain Close, with plain Previous and Next at the start of the footer', async () => {
         render(<CoachingPage {...PROPS} />);
-        fireEvent.click(within(bodyRows()[0]).getByRole('button', { name: 'Lucas Ferreira' }));
+        fireEvent.click(within(bodyRows()[0]).getByRole('link', { name: 'Lucas Ferreira' }));
         const panel = await screen.findByRole('complementary', { name: 'Lucas Ferreira' });
         const header = panel.querySelector('.plus-panel-header');
         const footer = panel.querySelector('.plus-panel-footer');
@@ -146,18 +146,18 @@ describe('Flows › Admin › Coaching', () => {
 
     it('returns focus to the row on Escape', async () => {
         render(<CoachingPage {...PROPS} />);
-        const trigger = within(bodyRows()[4]).getByRole('button', { name: 'Ada Ibrahim' });
+        const trigger = within(bodyRows()[4]).getByRole('link', { name: 'Ada Ibrahim' });
         trigger.focus();
         fireEvent.click(trigger);
         const panel = await screen.findByRole('complementary', { name: 'Ada Ibrahim' });
         fireEvent.keyDown(within(panel).getByRole('button', { name: 'Close' }), { key: 'Escape' });
         await waitFor(() => expect(screen.queryByRole('complementary')).toBeNull());
-        await waitFor(() => expect(within(bodyRows()[4]).getByRole('button', { name: 'Ada Ibrahim' })).toHaveFocus());
+        await waitFor(() => expect(within(bodyRows()[4]).getByRole('link', { name: 'Ada Ibrahim' })).toHaveFocus());
     });
 
     it('moves focus to Previous when Next reaches the last row', async () => {
         render(<CoachingPage {...PROPS} />);
-        fireEvent.click(within(bodyRows()[12]).getByRole('button', { name: 'Nadia Farah' }));
+        fireEvent.click(within(bodyRows()[12]).getByRole('link', { name: 'Nadia Farah' }));
         const panel = await screen.findByRole('complementary', { name: 'Nadia Farah' });
         const next = within(panel).getByRole('button', { name: 'Next' });
         next.focus();
@@ -173,7 +173,7 @@ describe('Flows › Admin › Coaching', () => {
         const sorted = [...OPEN_RECORDINGS.filter((r) => r.supervisor === ME).map((r) => r.tutor)]
             .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
         expect(tutors()).toEqual(sorted);
-        fireEvent.click(within(bodyRows()[0]).getByRole('button', { name: sorted[0] }));
+        fireEvent.click(within(bodyRows()[0]).getByRole('link', { name: sorted[0] }));
         const panel = await screen.findByRole('complementary', { name: sorted[0] });
         expect(bodyRows()[0]).toHaveClass('plus-dynamic-table-row--highlighted');
         fireEvent.click(within(panel).getByRole('button', { name: 'Next' }));
@@ -186,7 +186,7 @@ describe('Flows › Admin › Coaching', () => {
         expect(screen.getByText('1–15 of 70 recordings')).toBeInTheDocument();
         const last = bodyRows()[14];
         const name = last.cells[0].textContent;
-        fireEvent.click(within(last).getByRole('button', { name }));
+        fireEvent.click(within(last).getByRole('link', { name }));
         const panel = await screen.findByRole('complementary', { name });
         fireEvent.click(within(panel).getByRole('button', { name: 'Next' }));
         await waitFor(() => expect(screen.getByText('16–30 of 70 recordings')).toBeInTheDocument());
@@ -332,7 +332,7 @@ describe('Flows › Admin › Coaching', () => {
         const without = (id) => OPEN_RECORDINGS.filter((r) => r.id !== id);
         const openBen = async () => {
             const view = render(<CoachingPage {...PROPS} />);
-            fireEvent.click(screen.getByRole('button', { name: 'Ben Adler' }));
+            fireEvent.click(screen.getByRole('link', { name: 'Ben Adler' }));
             await screen.findByRole('complementary', { name: 'Ben Adler' });
             return view;
         };
@@ -354,13 +354,13 @@ describe('Flows › Admin › Coaching', () => {
 
         it('after stepping to it, leads back to the next row', async () => {
             const { rerender } = render(<CoachingPage {...PROPS} />);
-            fireEvent.click(screen.getByRole('button', { name: 'Lucas Ferreira' }));
+            fireEvent.click(screen.getByRole('link', { name: 'Lucas Ferreira' }));
             const first = await screen.findByRole('complementary', { name: 'Lucas Ferreira' });
             fireEvent.click(within(first).getByRole('button', { name: 'Next' }));
             await screen.findByRole('complementary', { name: 'Ben Adler' });
             rerender(<CoachingPage {...PROPS} recordings={without('m2')} />);
             fireEvent.click(await screen.findByRole('button', { name: 'Back to recordings' }));
-            await waitFor(() => expect(within(table()).getByRole('button', { name: 'Elena Hayes' })).toHaveFocus());
+            await waitFor(() => expect(within(table()).getByRole('link', { name: 'Elena Hayes' })).toHaveFocus());
         });
     });
 

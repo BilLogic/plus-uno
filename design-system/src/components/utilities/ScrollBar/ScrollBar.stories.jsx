@@ -12,7 +12,7 @@ export default {
     parameters: {
         docs: {
             description: {
-                component: 'ScrollBar wraps scrollable content and applies the Design System scrollbar treatment: thin width, border-colored thumb, and a transparent track. Supports vertical (default, with maxHeight) and horizontal orientations.'
+                component: 'ScrollBar wraps scrollable content and turns on its scrolling. The scrollbar is the one every scrolling box has: the system’s own, shown while the region is pointed at, tabbed to or scrolled. Supports vertical (default, with maxHeight) and horizontal orientations.'
             }
         }
     },
@@ -148,7 +148,7 @@ export const Layout = () => (
         <section>
             <DemoLabel>HORIZONTAL</DemoLabel>
             <p className="body-sm" style={{ marginBottom: 'var(--stack-xl)' }}>
-                Wide content scrolls sideways with the same thin, tokenized scrollbar.
+                Wide content scrolls sideways with the same scrollbar.
             </p>
             <div style={demoBox}>
                 <ScrollBar horizontal>
@@ -163,7 +163,7 @@ export const Content = () => (
     <div style={{ width: '100%', maxWidth: '600px' /* token gap: 600px */ }}>
         <DemoLabel>USE CASE EXAMPLE</DemoLabel>
         <p className="body-sm" style={{ marginBottom: 'var(--stack-xl)' }}>
-            A list panel with the Design System scrollbar instead of the browser default.
+            A list panel with its scrollbar hidden until used.
         </p>
         <div style={{ ...demoBox, padding: 0 }}>
             <ScrollBar maxHeight={'220px' /* token gap: 220px */}>
@@ -259,5 +259,46 @@ export const TabStop = {
         at('text').focus();
         await userEvent.tab();
         await expect(at('controls').querySelector('a'), 'Tab goes to the first link, past the region that fits').toHaveFocus();
+    },
+};
+
+/** The scrollbar is the system's own: nothing at rest, shown while used, and always in a menu. */
+export const HiddenUntilUsed = {
+    render: () => (
+        <div style={{ display: 'flex', gap: 'var(--inline-2xl)' }}>
+            <ScrollBar aria-label="Session notes" maxHeight="96px" /* demo frame */>
+                {Array.from({ length: 12 }, (_, i) => <p key={i}>{`Note ${i + 1}`}</p>)}
+            </ScrollBar>
+            <div data-testid="plain" role="group" aria-label="Plain box" tabIndex={0} style={{ overflowY: 'auto', maxHeight: '96px' /* demo frame */ }}>
+                {Array.from({ length: 12 }, (_, i) => <p key={i}>{`Row ${i + 1}`}</p>)}
+            </div>
+            <div role="menu" aria-label="Choices" style={{ overflowY: 'auto', maxHeight: '96px' /* demo frame */ }}>
+                {Array.from({ length: 12 }, (_, i) => <div role="menuitem" tabIndex={-1} key={i}>{`Choice ${i + 1}`}</div>)}
+            </div>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const region = canvasElement.querySelector('.plus-scrollbar');
+        const menu = canvasElement.querySelector('[role="menu"]');
+        const barOf = (el) => getComputedStyle(el).scrollbarColor;
+        const CLEAR = 'rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)';
+        await expect(barOf(region), 'at rest the bar is clear').toBe(CLEAR);
+        await expect(barOf(menu), 'a menu shows its bar at rest').not.toBe(CLEAR);
+        // The bar's size is the system's.
+        await expect(getComputedStyle(region).scrollbarWidth).toBe('auto');
+
+        region.scrollTop = 40;
+        await waitFor(() => expect(barOf(region), 'scrolling shows it').not.toBe(CLEAR));
+        await waitFor(() => expect(barOf(region), 'and a second later it is clear again').toBe(CLEAR), { timeout: 2500 });
+
+        // Any box that scrolls, not only this part (ScrollArea marks its own).
+        const plain = canvasElement.querySelector('[data-testid="plain"]');
+        plain.scrollTop = 40;
+        await waitFor(() => expect(plain).toHaveAttribute('data-scrolling'));
+        await expect(barOf(plain), 'a plain box shows its bar when scrolled').not.toBe(CLEAR);
+
+        await userEvent.tab();
+        await expect(region).toHaveFocus();
+        await expect(barOf(region), 'tabbing to it shows it').not.toBe(CLEAR);
     },
 };

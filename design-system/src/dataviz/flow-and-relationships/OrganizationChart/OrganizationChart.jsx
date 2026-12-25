@@ -9,11 +9,8 @@ import { CHROME } from '@/dataviz/palette';
  * Shows hierarchical organizational structure.
  * Great for team structures, reporting lines, and hierarchies.
  *
- * Accessibility note: In Highcharts organization charts, links are points
- * while individual entities are nodes. Highcharts keyboard navigation natively
- * traverses points (link connections) rather than nodes. Exposing hierarchical
- * entity nodes with tree navigation requires a dedicated accessible tree/treegrid
- * pattern and is split off for a separate product decision.
+ * Keyboard and screen reader: Up and Down walk the reporting lines, and each
+ * is read with both of its names ("Math Lead to Priya S."), so every person is heard.
  */
 const OrganizationChart = ({
     data = [],
@@ -28,6 +25,11 @@ const OrganizationChart = ({
             inverted: true
         },
         title: { text: null },
+        accessibility: {
+            ...chartTheme.accessibility,
+            // A reporting line carries no number, which Highcharts counts as an empty point and steps over.
+            keyboardNavigation: { seriesNavigation: { skipNullPoints: false } },
+        },
         plotOptions: {
             organization: {
                 borderWidth: 0,

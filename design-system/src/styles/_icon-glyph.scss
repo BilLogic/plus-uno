@@ -94,3 +94,15 @@ $icon-classes: '.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab';
         }
     }
 }
+
+// The size whose glyphs ride high, `--icon-sm`, as a number CSS can compare.
+$small-glyph: 12px;
+
+// A 12 glyph, level. At 12 the font's baseline falls between two pixels, and a
+// browser rounds it up, so the drawing rides half a pixel high. It is moved back
+// down by that half. The move shrinks to nothing a pixel either side of 12, so no
+// other size moves, and it changes no layout. `main.scss` includes it on every
+// glyph's `::before`.
+@mixin icon-level {
+    translate: 0 max(0px, min(0.5px, (1em - #{$small-glyph - 1px}) * 0.5, (#{$small-glyph + 1px} - 1em) * 0.5));
+}

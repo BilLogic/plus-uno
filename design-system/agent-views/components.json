@@ -10279,6 +10279,7 @@
         "Names",
         "Styles",
         "Sizes",
+        "DrawsInTheMiddle",
         "WideIcons",
         "SweepFindsBrokenIcons",
         "WidthsMatchTheFont",
@@ -10481,7 +10482,8 @@
         "HoveredState",
         "PressedState",
         "KeyboardFocus",
-        "Interactive"
+        "Interactive",
+        "TestGlyphsSitInTheMiddle"
       ],
       "tokens": [
         "--border-width-default",
@@ -16637,15 +16639,12 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "TabStop"
+        "TabStop",
+        "HiddenUntilUsed"
       ],
       "tokens": [
-        "--ds-border",
-        "--ds-border-bold",
         "--focus-ring-width",
-        "--plus-scrollbar-ring-offset",
-        "--radius-md",
-        "--scroll-bar-size"
+        "--plus-scrollbar-ring-offset"
       ],
       "behavior": {
         "parts": [
@@ -21586,11 +21585,13 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "Disabled"
+        "Disabled",
+        "TestRemovePressArea"
       ],
       "tokens": [
         "--body-sm",
         "--border-width-default",
+        "--control-sm",
         "--ds-background-accent-blue-subtler",
         "--ds-background-accent-blue-subtlest",
         "--ds-background-accent-blue-subtlest-pressed",
@@ -23015,7 +23016,8 @@
         "FieldReadOnly",
         "Overflow",
         "FastTyping",
-        "FirstLetterAfterRequired"
+        "FirstLetterAfterRequired",
+        "TestInfoPressArea"
       ],
       "behavior": {
         "parts": [

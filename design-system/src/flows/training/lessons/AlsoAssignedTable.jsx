@@ -1,22 +1,21 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, DynamicTable, Tile, Table } from '@/components';
+import { DynamicTable, RowLink, Tile, Table } from '@/components';
 import './AlsoAssignedTable.scss';
 
-// Details, Length and Start hold the width their text needs; the lesson takes the rest.
+// Details and Length hold the width their text needs; the lesson takes the rest.
 const HEAD = {
     cells: [
         { key: 'lesson', content: 'Lesson', isSortable: true },
         { key: 'details', content: 'Details', isSortable: true, width: 'calc(var(--width-500) * 2.5)' },
         { key: 'length', content: 'Length', isSortable: true, width: 'calc(var(--width-500) * 1.2)' },
-        { key: 'action', content: 'Action', isLabelHidden: true, align: 'end', width: 'var(--width-500)' },
     ],
 };
 
 /**
  * Also assigned to you: a sortable table paged three rows at a time, listing
- * lessons a supervisor assigned or next in onboarding.
+ * lessons a supervisor assigned or next in onboarding. A row, or its name, opens the lesson.
  */
 export const AlsoAssignedTable = ({ assigned = [], onStart }) => {
     if (!assigned || assigned.length === 0) return null;
@@ -35,6 +34,8 @@ export const AlsoAssignedTable = ({ assigned = [], onStart }) => {
         return {
             key: row.id,
             'data-drill-row': row.id,
+            // The row has no word: it opens, like its name.
+            onClick: () => onStart?.(row.id),
             cells: [
                 {
                     key: row.title,
@@ -46,7 +47,7 @@ export const AlsoAssignedTable = ({ assigned = [], onStart }) => {
                                 label={row.hasAi ? 'AI feedback' : 'Lesson'}
                                 style={{ flexShrink: 0 }}
                             />
-                            <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.title}</span>
+                            <RowLink href={`#lesson-${row.id}`} onOpen={() => onStart?.(row.id)}>{row.title}</RowLink>
                         </div>
                     ),
                 },
@@ -57,16 +58,6 @@ export const AlsoAssignedTable = ({ assigned = [], onStart }) => {
                 {
                     key: sortLength,
                     content: <span style={{ color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>{row.length}</span>,
-                },
-                {
-                    key: 'action',
-                    content: (
-                        <Button
-                            text="Start"
-                            appearance="default"
-                            onClick={() => onStart?.(row.id)}
-                        />
-                    ),
                 },
             ],
         };

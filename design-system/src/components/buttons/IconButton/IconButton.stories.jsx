@@ -2,6 +2,8 @@ import React from 'react';
 import { expect, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
 import IconButton, { ICON_BUTTON_APPEARANCES } from './IconButton';
 import { expectFocusRing, expectHovered, expectNoEdge, expectPressed, expectSelectedDisabled } from '@/storybook-docs/lib/button-states.js';
 
@@ -285,4 +287,31 @@ export const KeyboardFocus = {
 export const Interactive = {
     render: (args) => <IconButton {...args} />,
     parameters: { docs: { source: { language: 'jsx', code: webAppSourceSnippets.iconButton } } },
+};
+
+// Half a pixel is what rounding can add; before the nudges these were 0.75 to 1 off.
+const LEVEL = 0.6;
+const LOPSIDED = ['chevron-up', 'chevron-down', 'chevron-left', 'filter', 'robot', 'star'];
+
+/** Test walk: a glyph Font Awesome draws off its own middle still sits in the middle of the button. */
+export const TestGlyphsSitInTheMiddle = {
+    name: 'Test: glyphs sit in the middle of the button',
+    tags: ['!dev', '!autodocs'],
+    render: () => (
+        <div style={row}>
+            {['default', 'compact'].flatMap((spacing) => LOPSIDED.map((icon) => (
+                <IconButton key={`${icon}-${spacing}`} icon={icon} label={`${icon} ${spacing}`} spacing={spacing} appearance="subtle" />
+            )))}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        // jsdom draws nothing. Without the icon fonts there is no drawing to measure.
+        if (navigator.userAgent.includes('jsdom') || !(await iconFonts(canvasElement.ownerDocument))) return;
+        for (const button of within(canvasElement).getAllByRole('button')) {
+            const { x, y } = inkInBox(button.querySelector('i'), button);
+            const name = button.getAttribute('aria-label');
+            await expect(Math.abs(x), `${name}: ${x.toFixed(2)}px off across`).toBeLessThanOrEqual(LEVEL);
+            await expect(Math.abs(y), `${name}: ${y.toFixed(2)}px off down`).toBeLessThanOrEqual(LEVEL);
+        }
+    },
 };

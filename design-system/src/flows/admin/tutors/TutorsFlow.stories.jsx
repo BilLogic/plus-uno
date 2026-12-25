@@ -522,7 +522,7 @@ export const TestAddTutors = {
         await expect(await within(importModal).findByText('3 rows need attention', {}, { timeout: 3000 })).toBeInTheDocument();
 
         // Skip duplicate row
-        const skipBtn = within(importModal).getByRole('button', { name: 'Skip duplicate' });
+        const skipBtn = within(importModal).getByRole('button', { name: 'Skip duplicate for Leah Park' });
         await userEvent.click(skipBtn);
 
         // Click Import

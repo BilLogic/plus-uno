@@ -701,3 +701,26 @@ export const FirstLetterAfterRequired = {
         }
     },
 };
+
+/** Test walk: the info button takes a press in 24 by 24 and leaves the field below its own. */
+export const TestInfoPressArea = {
+    name: 'Test: the info button takes a press in 24 by 24',
+    tags: ['!dev', '!autodocs'],
+    render: () => <div style={{ padding: 'var(--stack-xl) var(--inline-xl)' }}><TextField id="press-name" label="Full name" info="As it appears on your school ID." /></div>,
+    play: async ({ canvasElement }) => {
+        // jsdom lays nothing out.
+        if (navigator.userAgent.includes('jsdom')) return;
+        const doc = canvasElement.ownerDocument;
+        const canvas = within(canvasElement);
+        const info = canvas.getByRole('button', { name: 'About Full name' });
+        const box = info.getBoundingClientRect();
+        const middle = [box.left + box.width / 2, box.top + box.height / 2];
+        for (const [across, down] of [[-11.5, 0], [11.5, 0], [0, -11.5], [0, 11.5]]) {
+            const hit = doc.elementFromPoint(middle[0] + across, middle[1] + down);
+            await expect(info.contains(hit), `a press ${across}, ${down} from the middle reaches the info button`).toBe(true);
+        }
+        const input = canvas.getByRole('textbox');
+        const field = input.getBoundingClientRect();
+        await expect(doc.elementFromPoint(middle[0], field.top + 2), 'the field keeps its top edge').toBe(input);
+    },
+};
