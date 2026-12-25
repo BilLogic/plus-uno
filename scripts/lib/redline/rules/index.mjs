@@ -14,6 +14,7 @@ import avatarSize from './avatar-size.mjs';
 import cardGutter from './card-gutter.mjs';
 import cardInCard from './card-in-card.mjs';
 import centerLine from './center-line.mjs';
+import closePress from './close-press.mjs';
 import controlHeight from './control-height.mjs';
 import controlPadding from './control-padding.mjs';
 import cornerRadius from './corner-radius.mjs';
@@ -21,6 +22,7 @@ import fourGrid from './four-grid.mjs';
 import groupGap from './group-gap.mjs';
 import headingGap from './heading-gap.mjs';
 import iconBesideText from './icon-beside-text.mjs';
+import iconInButton from './icon-in-button.mjs';
 import iconSize from './icon-size.mjs';
 import innerGap from './inner-gap.mjs';
 import listAxes from './list-axes.mjs';
@@ -63,12 +65,14 @@ export const RULES = [
   innerGap,
   tagSize,
   pointerTarget,
+  closePress,
   iconSize,
   avatarSize,
   // Alignment.
   leftEdge,
   centerLine,
   iconBesideText,
+  iconInButton,
   listAxes,
   rowPitch,
   tableFlush,

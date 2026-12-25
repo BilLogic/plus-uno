@@ -119,6 +119,10 @@ regions: the action's center against the title line's.
 
 ## Compare what people see
 
+Rule ids `icon-in-button` (report: a button's lone icon, across and down, to
+0.7 px) and `close-press` (report: a × takes a press in 24 × 24, however small
+it is drawn).
+
 Judge the middle line by the drawn shape, not its box. An icon's box can be
 centered while its drawing sits high, and a tag's taller line can push its words
 off the icon beside it.
