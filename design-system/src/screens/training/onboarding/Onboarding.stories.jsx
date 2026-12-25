@@ -118,13 +118,15 @@ export const NotStarted = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expectNextStep(canvas, 'Module 1 of 10 · 15 min', 'Welcome to PLUS');
-        // Each "Also before" icon draws on its title's middle line, not the box's top.
-        await expect(await iconFonts(), 'the icon fonts load').toBe(true);
-        for (const name of ['Profile', 'Tutor Slack']) {
-            const title = canvas.getByText(name, { selector: 'span' });
-            const icon = title.closest('li').querySelector('i');
-            if (await letterFont(title)) {
-                await expect(Math.abs(inkInBox(icon, title).y - inkInBox(title, title).y), `${name}'s icon sits level with it`).toBeLessThan(1.25);
+        // Each "Also before" icon draws on its title's middle line, not the box's top. jsdom lays nothing out.
+        if (window.__vitest_browser__) {
+            await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+            for (const name of ['Profile', 'Tutor Slack']) {
+                const title = canvas.getByText(name, { selector: 'span' });
+                const icon = title.closest('li').querySelector('i');
+                if (await letterFont(title)) {
+                    await expect(Math.abs(inkInBox(icon, title).y - inkInBox(title, title).y), `${name}'s icon sits level with it`).toBeLessThan(1.25);
+                }
             }
         }
         await expect(canvas.getByText('0 of 15 steps done')).toBeInTheDocument();
