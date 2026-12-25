@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import { Button, DynamicTable, Tile, Table } from '@/components';
+import './AlsoAssignedTable.scss';
 
 // Details, Length and Start hold the width their text needs; the lesson takes the rest.
 const HEAD = {
@@ -72,7 +73,7 @@ export const AlsoAssignedTable = ({ assigned = [], onStart }) => {
     });
 
     return (
-        <Table title={title} description={countText}>
+        <Table className="plus-also-assigned" title={title} description={countText}>
             <DynamicTable
                 head={HEAD}
                 rows={rows}

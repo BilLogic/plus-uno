@@ -16,10 +16,16 @@
         animation: plus-ai-question-enter var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
     }
 
-    // Clips only past the margin, so focus rings at the edge stay whole.
+    // The room clips while its height moves. It reaches out into the card's own
+    // inset and pads the same back, so the ring of a control that sits out past
+    // the text, as the trail's button does, stays whole (#4325). The height set on
+    // it is the content's.
     &__room {
+        --ai-question-ring-room: calc(2 * var(--stack-md));
+        box-sizing: content-box;
+        margin: calc(-1 * var(--ai-question-ring-room));
+        padding: var(--ai-question-ring-room);
         overflow: clip;
-        overflow-clip-margin: var(--stack-md);
         transition: height var(--ds-motion-spatial-fast-duration) var(--ds-motion-spatial-fast);
     }
 
