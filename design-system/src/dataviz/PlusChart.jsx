@@ -12,6 +12,12 @@ import { useMotionReduced } from '@/lib/motionPreference';
 
 const UPDATE_ARGS = [true, true, false];
 
+/** A category is text, apart from the `<br>` a caller puts between its lines. */
+export const escapeCategory = (category) => String(category)
+    .split(/<br\s*\/?>/i)
+    .map((line) => escapeHtml(unescapeHtml(line)))
+    .join('<br>');
+
 function escapeAxisCategories(axis) {
     if (!axis) return axis;
     if (Array.isArray(axis)) {
@@ -20,7 +26,7 @@ function escapeAxisCategories(axis) {
     if (Array.isArray(axis.categories)) {
         return {
             ...axis,
-            categories: axis.categories.map((c) => (typeof c === 'string' ? escapeHtml(unescapeHtml(c)) : c)),
+            categories: axis.categories.map((c) => (typeof c === 'string' ? escapeCategory(c) : c)),
         };
     }
     return axis;
