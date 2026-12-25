@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
-import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import CheckboxGroup from '../CheckboxGroup';
 import RadioGroup from './RadioGroup';
@@ -139,6 +140,16 @@ export const Orientation = () => (
         <RadioGroup name="rg-inline" legend="Inline" orientation="inline" options={subjects} />
     </div>
 );
+Orientation.play = async ({ canvasElement }) => {
+    const inline = within(canvasElement).getByRole('radiogroup', { name: 'Inline' });
+    const options = inline.querySelector('.plus-radio-group-options');
+    const gap = px(getComputedStyle(options).columnGap);
+    await expect(gap).toBe(tokenLength(canvasElement, '--radio-group-inline-gap'));
+    await expect(gap).toBe(tokenLength(canvasElement, '--inline-xl'));
+    await expect(gap).toBe(tokenLength(canvasElement, '--inline-md') * 2);
+    // A row that is not a scale still wraps.
+    await expect(getComputedStyle(options).flexWrap).toBe('wrap');
+};
 
 /** An inline Radio group with end labels — the reflection form's five-point scale. */
 export const LinearScale = () => (
@@ -166,6 +177,50 @@ LinearScale.play = async ({ canvasElement }) => {
     // A number answer comes back as the number it was given.
     await userEvent.click(canvas.getByRole('radio', { name: '4' }));
     await expect(canvas.getByRole('radio', { name: '4' }).nextElementSibling.checked).toBe(true);
+
+    const options = group.querySelector('.plus-radio-group-options');
+    const scale = group.querySelector('.plus-radio-group-scale');
+    const gap = px(getComputedStyle(scale).columnGap);
+    await expect(gap, 'an end word sits by its end answer').toBe(tokenLength(canvasElement, '--inline-md'));
+    await expect(px(getComputedStyle(options).columnGap)).toBe(tokenLength(canvasElement, '--inline-xl'));
+    await expect(getComputedStyle(options).flexWrap).toBe('nowrap');
+    for (const end of scale.querySelectorAll('.plus-radio-group-scale-end')) {
+        const style = getComputedStyle(end);
+        await expect(px(style.minWidth)).toBe(0);
+        await expect(style.overflowWrap).toBe('break-word');
+    }
+
+    // On a 375 phone, less the page's padding: one row, nothing cut off and no word split.
+    if (navigator.userAgent.includes('jsdom')) return;
+    await withTestViewport(375, 812, async () => {
+        const frame = group.closest('fieldset').parentElement;
+        frame.style.width = '343px';
+        await waitFor(() => expect(px(getComputedStyle(options).columnGap)).toBe(tokenLength(canvasElement, '--inline-lg')));
+        const tops = within(group).getAllByRole('radio').map((radio) => Math.round(radio.getBoundingClientRect().top));
+        await expect(new Set(tops).size).toBe(1);
+        await expect(scale.scrollWidth, 'both end words are inside').toBeLessThanOrEqual(scale.clientWidth);
+        for (const end of scale.querySelectorAll('.plus-radio-group-scale-end')) {
+            const lines = end.getBoundingClientRect().height / px(getComputedStyle(end).lineHeight);
+            await expect(Math.round(lines), `${end.textContent} takes two lines at most`).toBeLessThanOrEqual(2);
+        }
+    });
+
+    // Narrower, the words drop under the answers, each whole.
+    for (const width of [320, 360]) {
+        await withTestViewport(width, 812, async () => {
+            group.closest('fieldset').parentElement.style.width = `${width - 32}px`;
+            const answers = () => options.getBoundingClientRect();
+            const [first, last] = scale.querySelectorAll('.plus-radio-group-scale-end');
+            await waitFor(() => expect(first.getBoundingClientRect().top).toBeGreaterThanOrEqual(answers().bottom));
+            for (const end of [first, last]) {
+                const lines = end.getBoundingClientRect().height / px(getComputedStyle(end).lineHeight);
+                await expect(Math.round(lines), `${end.textContent} is one line at ${width}`).toBe(1);
+            }
+            await expect(Math.abs(first.getBoundingClientRect().left - answers().left)).toBeLessThanOrEqual(1);
+            await expect(Math.abs(last.getBoundingClientRect().right - answers().right)).toBeLessThanOrEqual(1);
+            await expect(scale.scrollWidth).toBeLessThanOrEqual(scale.clientWidth);
+        });
+    }
 };
 
 const described = [

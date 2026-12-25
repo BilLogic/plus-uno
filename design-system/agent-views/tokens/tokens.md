@@ -209,7 +209,7 @@ Tokens one component (including containers) owns, named for it.
 --radio-control-size-10  /* Size of the circle in a RadioGroup with size 10. */
 --radio-control-size-14  /* Size of the circle in a RadioGroup with size 14. */
 --radio-dot-size  /* Size of the dot in a selected radio, in a form or a menu: half of the circle. */
---radio-group-inline-gap  /* Horizontal gap between inline options and between scale ends in a RadioGroup. */
+--radio-group-inline-gap  /* Horizontal gap between inline options in a RadioGroup, twice the gap between a choice and its label (--inline-xl). */
 --range-dot-size-12  /* Thumb size of a Range with size 12. */
 --range-dot-size-16  /* Thumb size of a Range with size 16. */
 --range-dot-size-8  /* Thumb size of a Range with size 8. */

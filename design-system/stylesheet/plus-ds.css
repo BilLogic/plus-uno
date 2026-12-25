@@ -5532,7 +5532,7 @@
     /* Forms and inputs / Field */
     --field-gap: var(--space-0625);
     /* Forms and inputs / Radio group */
-    --radio-group-inline-gap: var(--space-0625);
+    --radio-group-inline-gap: var(--inline-xl);
     /* Forms and inputs / Rating */
     --rating-gap: var(--space-0625);
     /* Forms and inputs / Rich text editor */
@@ -13632,7 +13632,7 @@
   .plus-checkbox-group-inline .plus-checkbox-group-options {
     flex-direction: row;
     flex-wrap: wrap;
-    column-gap: var(--inline-lg);
+    column-gap: var(--inline-xl);
   }
   .plus-checkbox-group-item {
     display: flex;
@@ -14428,7 +14428,7 @@
   }
   .plus-filter-menu__categories {
     display: grid;
-    gap: var(--stack-lg) var(--inline-lg);
+    gap: var(--stack-lg) var(--inline-xl);
     max-height: var(--dropdown-menu-max-height);
     overflow-y: auto;
     min-height: 0;
@@ -15074,12 +15074,42 @@
   .plus-radio-group-scale {
     display: flex;
     align-items: center;
-    gap: var(--radio-group-inline-gap);
+    gap: var(--inline-md);
+  }
+  .plus-radio-group-scale .plus-radio-group-options {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    gap: min(var(--inline-xl), 3.2vw);
   }
   .plus-radio-group-scale-end {
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
     color: var(--_fieldset-text);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .plus-radio-group-scale-box {
+    container-type: inline-size;
+    width: 100%;
+  }
+  @container (max-width: 24em) {
+    .plus-radio-group-scale {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: start;
+      row-gap: var(--stack-sm);
+    }
+    .plus-radio-group-scale .plus-radio-group-options {
+      grid-row: 1;
+      grid-column: 1/-1;
+    }
+    .plus-radio-group-scale-end {
+      grid-row: 2;
+    }
+    .plus-radio-group-scale-end:last-child {
+      justify-self: end;
+      text-align: end;
+    }
   }
   .plus-radio-group-item {
     display: flex;
