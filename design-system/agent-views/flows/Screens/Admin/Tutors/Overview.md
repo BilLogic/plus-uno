@@ -6,7 +6,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 ## Purpose
 
-Admin › Tutors: a supervisor's roster of tutors.
+Admin › Tutors: a supervisor's roster of tutors, listed by last name.
 
 **Summary:** main container `Frame`; 23 states; 0 parts.
 

@@ -957,7 +957,7 @@ const InFrame = ({ width, sidebarDocked }) => {
                 <Frame
                     sidebarDocked={sidebarDocked}
                     header={<Breadcrumb items={[{ text: 'Toolkit', href: '#toolkit' }]} />}
-                    sidebar={<Sidebar user="supervisor" activeTabId="sessions" account={ACCOUNT} countTags={{ 'compliance-monitor': { count: 3, countLabel: '3 open flags' } }} lessonsLeft={2} />}
+                    sidebar={<Sidebar user="supervisor" activeTabId="sessions" account={ACCOUNT} countTags={{ coaching: { count: 3, countLabel: '3 recordings to review' } }} lessonsLeft={2} />}
                     panelStorageKey={null}
                 >
                     <p style={{ margin: 0 }}>Upcoming and past sessions.</p>

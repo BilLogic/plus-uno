@@ -193,7 +193,7 @@ describe('Flows › Admin › Tutor record', () => {
             // Changed field is not wiped
             expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
             // Untouched field receives the new value
-            expect(screen.getByLabelText('University')).toHaveValue('University of Pittsburgh');
+            expect(screen.getByRole('combobox', { name: /University/ })).toHaveTextContent('University of Pittsburgh');
         });
 
         it('shows a change made elsewhere once a save has landed', () => {

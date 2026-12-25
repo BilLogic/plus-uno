@@ -16,12 +16,12 @@ As a supervisor, I want to edit and save a tutor's profile so that their contact
    - **State:** `Record`
    - **Parts:** none
 
-2. Update the profile fields and click Save and update. A blank name, or a bad or taken email, stops the save; anything typed while it saves stays in the open form.
+2. Update the profile fields, picking University from the list Add tutors uses, and click Save and update. A blank name, or a bad or taken email, stops the save; anything typed while it saves stays in the open form.
    - **Screen:** Admin/Tutors/Detail
    - **State:** `EditProfile`
    - **Parts:** none
 
-3. A confirmation Flag shows the profile is saved (or a SectionMessage keeps entries and offers Try again if saving fails).
+3. A confirmation Flag says which field changed and how many more did (or a SectionMessage keeps entries and offers Try again if saving fails).
    - **Screen:** Admin/Tutors/Detail
    - **State:** `Saved`
    - **Parts:** none

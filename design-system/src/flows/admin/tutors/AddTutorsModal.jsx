@@ -31,14 +31,9 @@ import {
     CSV_TEMPLATE_COLUMNS,
     DUPLICATE_EMAIL,
     SAMPLE_DUPLICATE_TUTOR,
+    UNIVERSITY_SELECT_OPTIONS,
     getAssignedSupervisor,
 } from './fixtures.js';
-
-const UNIVERSITY_SELECT_OPTIONS = [
-    { label: 'Carnegie Mellon', value: 'Carnegie Mellon' },
-    { label: 'Pitt', value: 'Pitt' },
-    { label: 'Duquesne', value: 'Duquesne' },
-];
 
 /**
  * AddTutorsModal: The modal that adds tutors to PLUS, one at a time or many from a CSV file.

@@ -878,7 +878,7 @@ export const REVIEW_FLAGGED_RECORDINGS = {
     steps: [
         {
             number: 1,
-            text: 'Open Coaching to see recordings the AI flagged in your scope, High first and then the oldest session first.',
+            text: 'Open Coaching to see recordings the AI flagged for My tutors, High first and then the oldest session first.',
             screen: 'Admin/Coaching/Overview',
             state: 'Mine',
             parts: ['Flags table'],

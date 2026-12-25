@@ -18731,7 +18731,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The trailing slot by row id when using the role config: `{ compliance-monitor: { count: 3, countLabel: '3 open flags' }, lessons: { dot: true } }`",
+          "description": "The trailing slot by row id when using the role config: `{ coaching: { count: 3, countLabel: '3 recordings to review' }, lessons: { dot: true } }`",
           "deprecated": null
         },
         {
