@@ -1,8 +1,9 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { useDisabled } from '@/lib/disabled';
+import { borrowFocus, isFocusNowhere } from '@/lib/focusable';
 import Button from '@/components/buttons/Button';
 import IconButton from '@/components/buttons/IconButton';
 import Icon from '@/components/images-and-icons/Icon';
@@ -159,6 +160,15 @@ const FileItem = ({
     const [confirmOpen, setConfirmOpen] = useState(false);
 
     const resolvedStatus = FILE_ITEM_STATUSES.includes(status) ? status : 'done';
+
+    // Retry goes with the failure it retries. Focus stays on its file, not on the button that removes it.
+    const retried = useRef(null);
+    useLayoutEffect(() => {
+        if (resolvedStatus === 'error' || !retried.current) return;
+        const row = retried.current;
+        retried.current = null;
+        if (row.isConnected && isFocusNowhere()) borrowFocus(row).focus({ preventScroll: true });
+    }, [resolvedStatus]);
     const resolvedKind = FILE_ITEM_KINDS.includes(kind) ? kind : 'file';
     const defaultRemoval = resolvedStatus === 'queued' || resolvedStatus === 'uploading' ? 'cancel' : 'remove';
     const resolvedRemoval = FILE_ITEM_REMOVALS.includes(removal) ? removal : defaultRemoval;
@@ -371,7 +381,11 @@ const FileItem = ({
                         <Button
                             appearance="subtle"
                             spacing="compact"
-                            onClick={onRetry}
+                            onClick={(event) => {
+                                const pressed = event.currentTarget;
+                                if (pressed === document.activeElement) retried.current = pressed.closest('.plus-file-item');
+                                onRetry?.(event);
+                            }}
                         >
                             Retry
                         </Button>

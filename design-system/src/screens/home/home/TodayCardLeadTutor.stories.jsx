@@ -15,7 +15,7 @@ import {
 
 export const ANATOMY = [
     { label: 'Next session card', selector: '[data-testid="next-session-card"]', component: 'Card', description: 'Raised card; its label sits inside it', side: 'top', at: 'start', holds: true },
-    { label: 'Label', selector: '[data-testid="next-session-card"] h2', component: 'Heading, Icon', description: '"Next session", or the day’s name when it is not today', side: 'start', at: 'middle' },
+    { label: 'Label', selector: '[data-testid="next-session-card"] h2', component: 'Heading, Icon', description: '"Next session", or "Next session · <date>" when there is none today', side: 'start', at: 'middle' },
     { label: 'Countdown', selector: '[data-testid="countdown"]', component: 'Page-specific', description: 'Large type: "in 50 min", "34 min left", "Done for today"', side: 'start', at: 'middle' },
     { label: 'Place and time', selector: '[data-testid="next-session-card"] span', component: 'Page-specific', description: 'School and teacher in medium weight, then the time range in subtle text', side: 'start', at: 'middle' },
     { label: 'You lead', selector: '[data-testid="you-lead-tag"]', component: 'StatusTag, info', description: 'Marks the session the lead runs', side: 'end', at: 'middle' },
@@ -118,6 +118,9 @@ export const LeadDoneEarlierToday = {
         session: LEAD_HOME_SESSION,
     },
     render: (args) => <TodayCardLeadTutor {...args} />,
+    play: async ({ canvas }) => {
+        await expect(canvas.getByTestId('session-bar').style.backgroundColor).toBe('var(--ds-background-accent-gray-subtler)');
+    },
 };
 
 export const LeadNoSessionToday = {
@@ -128,6 +131,9 @@ export const LeadNoSessionToday = {
         session: LEAD_SESSION_NO_SESSION_TODAY,
     },
     render: (args) => <TodayCardLeadTutor {...args} />,
+    play: async ({ canvas }) => {
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Next session · Tuesday, Nov 24' })).toBeInTheDocument();
+    },
 };
 
 export const LeadBeforeTheSession = {
