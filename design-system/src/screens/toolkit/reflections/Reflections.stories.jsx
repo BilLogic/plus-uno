@@ -845,6 +845,7 @@ export const JourneyReport = {
         await userEvent.click(within(row).getByRole('link', { name: 'Mon, Nov 9' }));
         await expectFormOpen(canvas, 'Session didn’t happen');
         await expect(canvas.getByText('Zoom failed to connect.')).toBeInTheDocument();
+        await expect(canvas.getByText('Sent to Sam R. on Nov 19')).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Edit report' }));
         await rewrite(canvas.getByRole('textbox', { name: 'What happened?' }), 'The school closed early.');
         await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
