@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { setTestViewport, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { expectFitsPhone } from '../../expectFitsPhone.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { chooseReason } from '@/flows/toolkit/no-show/NoShowFlow.play.js';
@@ -35,6 +35,13 @@ import ReflectionsPage from '@/flows/toolkit/reflections/ReflectionsPage.jsx';
  * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/reflections/Reflections.stories.jsx
  */
 export default {
+    // These stories read every column, so they run on a 1280 screen; narrower ones leave columns out.
+    beforeEach: async () => {
+        if (!window.__vitest_browser__) return undefined;
+        const { innerWidth, innerHeight } = window;
+        await setTestViewport(1280, 900);
+        return () => setTestViewport(innerWidth, innerHeight);
+    },
     title: 'Screens/Toolkit/Reflections/Overview',
     component: ReflectionsPage,
     tags: ['!dev', '!autodocs'],
@@ -1138,5 +1145,28 @@ export const TestSubmitFailsAfterLeaving = {
         await userEvent.click(body.getByRole('button', { name: 'Try again' }));
         await waitFor(() => expect(body.queryByText('Your explanation didn’t submit')).toBeNull());
         await expect(args.onSubmitForm).toHaveBeenCalledTimes(2);
+    },
+};
+
+/** At 768 every row's word is on screen: the table leaves out columns rather than scroll. */
+export const TestActionsOnScreenAt768 = {
+    name: 'Test: row actions on screen at 768 and 1024',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        for (const [width, height] of [[768, 1024], [1024, 768]]) {
+            await withTestViewport(width, height, async () => {
+                for (const label of ['Reflections, owed first']) {
+                    const table = await within(canvasElement).findByRole('table', { name: label });
+                    const region = table.closest('.plus-table-shell-scroll');
+                    await waitFor(() => expect(region.scrollWidth, `${label} scrolls sideways`).toBeLessThanOrEqual(region.clientWidth));
+                    const words = [...table.querySelectorAll('.plus-row-action__word')];
+                    await expect(words.length, label).toBeGreaterThan(0);
+                    await waitFor(() => { for (const word of words) expect(word.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth); });
+                    await waitFor(() => expect(cutCells(table, [...table.tHead.rows[0].cells].map((_, at) => at)), `${label} cuts text`).toEqual([]));
+                }
+            });
+        }
     },
 };

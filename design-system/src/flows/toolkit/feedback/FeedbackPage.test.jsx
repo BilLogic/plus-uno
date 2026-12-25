@@ -183,8 +183,8 @@ describe('FeedbackPageBody', () => {
         it('fills a Try next meter with the warning background', () => {
             render(<FeedbackPageBody />);
             const segments = within(itemRow(SELF_TALK)).getByTestId('feedback-item-meter-bar').children;
-            expect(segments[0].style.background).toBe('var(--ds-background-warning-bold)');
-            expect(segments[7].style.background).toBe('var(--ds-background-neutral)');
+            expect(segments[0].style.background).toBe('var(--chart-warning)');
+            expect(segments[7].style.background).toBe('var(--ds-background-neutral-hovered)');
         });
 
         it('keeps one item open at a time', async () => {

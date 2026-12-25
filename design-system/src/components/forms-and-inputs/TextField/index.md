@@ -2,7 +2,7 @@
 
 # TextField
 
-Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing="compact"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance="subtle"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type="number"` renders ui-sdk's NumberInput with minus/plus PLUS Button steppers (hidden when read-only). `type="password"` renders ui-sdk's PasswordInput with a Show password toggle button.
+Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing="compact"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance="subtle"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type="number"` renders ui-sdk's NumberInput with minus/plus IconButton steppers (hidden when read-only). `type="password"` renders ui-sdk's PasswordInput with a Show password toggle button.
 
 Also asked as: search box, single-line, text box.
 
@@ -184,6 +184,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Radius | 10: `--radius-control-lg`. Compact 8: `--radius-control-md`. |
 | Side padding | `--pad-x-md`; a Button in a slot sits `--pad-x-xs` from the edge. |
 | Slot button | `--control-md` in the 40 field, `--control-sm` in the 32 field. |
+| Number steppers | An `IconButton` each, `--pad-x-xs` apart and from the edge. |
 | Slots | `--ds-text-subtle`, `--stack-sm` inside a slot; `--field-gap` between slot and control. |
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Label and caption | `--body-sm`; label `--ds-text`, caption `--ds-text-subtle`; the count `--ds-text-subtle`, over the limit `--ds-text-danger`. |
@@ -252,7 +253,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/input`, `react/label`, `react/number-input`, `react/password-input`, `react/scroll-area`. Composes: `Button`, `IconButton`.
+ui-sdk: `core`, `react/field`, `react/input`, `react/label`, `react/number-input`, `react/password-input`, `react/scroll-area`. Composes: `IconButton`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onSave`, `onValueChange`, `onChange`, `onFocus`, `onBlur`, `onKeyDown`.
 

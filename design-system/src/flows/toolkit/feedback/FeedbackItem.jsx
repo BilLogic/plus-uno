@@ -34,6 +34,7 @@ const subtle = { color: 'var(--ds-text-subtle)', margin: 0 };
 /** One segment per session, filled for the sessions the item was seen in, with the count beside it. Doing well draws no bar. */
 const Meter = ({ meter, kind }) => {
     const showBar = kind !== 'well';
+    const fill = (meter.tone ?? kind) === 'well' ? 'var(--ds-background-brand-bold)' : 'var(--chart-warning)';
     return (
         <span role="img" aria-label={meter.label} data-testid="feedback-item-meter" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flex: 'none' }}>
             {showBar && (
@@ -45,7 +46,7 @@ const Meter = ({ meter, kind }) => {
                                 inlineSize: 'var(--inline-sm)',
                                 blockSize: 'var(--stack-lg)',
                                 borderRadius: 'var(--radius-full)',
-                                background: index < meter.filled ? 'var(--ds-background-warning-bold)' : 'var(--ds-background-neutral)',
+                                background: index < meter.filled ? fill : 'var(--ds-background-neutral-hovered)',
                                 printColorAdjust: 'exact',
                             }}
                         />

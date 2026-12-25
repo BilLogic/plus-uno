@@ -73,7 +73,7 @@ const marksOf = (chart, resolve) => {
             const painted = point ? point.series.pointAttribs(point, settled(point.state)) : drawn;
             // A series turned off in the legend stays in the drawing, hidden.
             if (drawn.visibility === 'hidden' || typeof painted.fill !== 'string' || painted.fill === 'none') return [];
-            const opacity = Number(painted.opacity ?? 1) * Number(painted['fill-opacity'] ?? painted.fillOpacity ?? 1);
+            const opacity = Number(painted.opacity ?? 1) * Number(painted['fill-opacity'] ?? painted.fillOpacity ?? drawn.fillOpacity ?? 1);
             const box = shape.getBoundingClientRect();
             const matrix = shape.getScreenCTM()?.inverse();
             return matrix && box.width ? [{ shape, box, matrix, fill: resolve(painted.fill), opacity }] : [];

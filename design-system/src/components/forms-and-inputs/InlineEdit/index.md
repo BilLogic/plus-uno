@@ -146,7 +146,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Read view box | `--radius-control-lg`, a `--border-width-default` transparent edge, `--pad-x-md` either side. |
 | Read view text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Read view hovered | `--ds-background-neutral-subtle-hovered`. |
-| Actions | `--ds-surface-overlay` with `--ds-shadow-overlay`, `--radius-md`, `--stack-sm` padding and gap. |
+| Actions | `--ds-surface-overlay` with `--ds-shadow-overlay`, `--popup-radius`, compact 8, `--stack-sm` padding and gap. `--stack-md` below the field, clear of its focus ring. |
 | Gap under the label | `--stack-sm`. |
 
 The edit view takes the field's own tokens: see Text field.
@@ -195,7 +195,7 @@ Events: `onConfirm`, `onCancel`, `onEdit`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-lg` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtlest` · `--pad-x-md` · `--radius-control-lg` · `--radius-md` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--button-radius-compact` · `--control-lg` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtlest` · `--pad-x-md` · `--popup-radius` · `--radius-control-lg` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.scss`. Override these through the token layer, never with a literal.
 

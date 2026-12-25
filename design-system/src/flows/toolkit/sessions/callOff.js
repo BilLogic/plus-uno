@@ -53,12 +53,11 @@ export const isDecided = (callOff) => Boolean(callOff?.decision);
 
 /**
  * Whether a row of Mine offers More actions: a session still ahead of `now`,
- * not today's, not canceled by the school, and not called off and decided.
+ * today's included, not canceled by the school, and not called off and decided.
  */
 export const hasCallOffMenu = (row, now, callOff) => {
     const at = toDate(now);
     return !row.canceled
-        && row.day !== dayOf(at)
         && startOf(row) > at
         && !isDecided(callOff);
 };

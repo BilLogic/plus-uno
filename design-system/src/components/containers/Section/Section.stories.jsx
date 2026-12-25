@@ -576,7 +576,7 @@ export const Spacing = {
         await expect(q('.plus-container-section-content').top - q('.plus-container-section-header').bottom, 'header to body')
             .toBeCloseTo(tokenLength(canvasElement, '--section-stack-md'), 0);
         await expect(q('.plus-section-rows').top - q('.plus-container-section-title-row').bottom, 'title row to header rows')
-            .toBeCloseTo(tokenLength(canvasElement, '--section-stack-sm'), 0);
+            .toBeCloseTo(tokenLength(canvasElement, '--stack-lg'), 0);
         await expect(q('.plus-container-section-description').top - q('.plus-container-section-title').bottom, 'title to description')
             .toBeCloseTo(tokenLength(canvasElement, '--stack-sm'), 0);
     },
@@ -990,9 +990,9 @@ export const ManyFilters = {
     },
 };
 
-/** Wrapped filters: when the triggers no longer fit beside Search they take their own row, end-aligned. */
+/** Folded filters: by the header's own width. When the triggers no longer fit beside Search they fold into one Filter button, and narrower still Search fills up to it. Never a third line. */
 export const WrappedFilters = {
-    name: 'Wrapped filters',
+    name: 'Folded filters',
     render: () => (
         <div data-probe="stage" style={{ inlineSize: 800 }}>
             <Example.WrappedFilters />
@@ -1001,19 +1001,32 @@ export const WrappedFilters = {
     parameters: codeOf('WrappedFilters'),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
+        const page = within(canvasElement.ownerDocument.body);
         const stage = canvasElement.querySelector('[data-probe="stage"]');
-        const triggers = () => canvasElement.querySelector('.plus-section-row__filters');
-        const search = canvasElement.querySelector('.plus-section-row__search');
-        const rowEnd = () => search.parentElement.getBoundingClientRect().right;
+        const row = () => canvasElement.querySelector('.plus-section-row--filters');
+        const search = () => canvasElement.querySelector('.plus-section-row__search').getBoundingClientRect();
+        const oneLine = (node) => expect(node.getBoundingClientRect().top, 'on the Search line').toBeLessThan(search().bottom);
 
-        await waitFor(() => expect(triggers(), 'too wide for one line: the triggers are marked wrapped').toHaveAttribute('data-wrapped'));
-        await expect(triggers().getBoundingClientRect().top, 'on their own row, under Search').toBeGreaterThanOrEqual(search.getBoundingClientRect().bottom);
-        await expect(canvas.getByRole('button', { name: 'Date: All time' }).getBoundingClientRect().right, 'the last trigger meets the end of the row').toBeCloseTo(rowEnd(), 0);
+        await waitFor(() => expect(row()).toHaveAttribute('data-step', 'folded'));
+        const fold = canvas.getByRole('button', { name: 'Filter' });
+        await oneLine(fold);
+        await expect(search().width, 'Search stays 240 wide').toBeCloseTo(240, 0);
+        await expect(canvas.queryByRole('button', { name: 'Date: All time' }), 'the triggers are inside the Filter button').toBeNull();
+        await userEvent.click(fold);
+        await waitFor(() => expect(page.getByRole('button', { name: 'Date: All time' })).toBeVisible());
+        await userEvent.keyboard('{Escape}');
+
+        stage.style.inlineSize = '1300px';
+        await waitFor(() => expect(row()).toHaveAttribute('data-step', 'open'));
+        await oneLine(canvas.getByRole('button', { name: 'Date: All time' }));
+        await expect(canvas.queryByRole('button', { name: 'Filter' })).toBeNull();
+
+        stage.style.inlineSize = '360px';
+        await waitFor(() => expect(row()).toHaveAttribute('data-step', 'tight'));
+        const tight = canvas.getByRole('button', { name: 'Filter' }).getBoundingClientRect();
+        await oneLine(canvas.getByRole('button', { name: 'Filter' }));
+        await expect(tight.right, 'Search fills up to the button at the end').toBeCloseTo(row().getBoundingClientRect().right, 0);
         await expectOneHeight(canvasElement);
-
-        stage.style.inlineSize = '1100px';
-        await waitFor(() => expect(triggers(), 'room again: back beside Search').not.toHaveAttribute('data-wrapped'));
-        await expect(triggers().getBoundingClientRect().top, 'on the Search line').toBeLessThan(search.getBoundingClientRect().bottom);
     },
 };
 
@@ -1061,12 +1074,15 @@ export const Narrow = {
         await expect(canvas.getAllByRole('button', { name: /^Filter/ }), 'one Filter button').toHaveLength(1);
         const clear = canvas.getByRole('button', { name: 'Reset filters' });
         await expect(canvas.getByText('3 of 12'), 'the count stays under 768').toBeInTheDocument();
-        await expect(clear.getBoundingClientRect().right, 'Reset filters ends the Search row').toBeCloseTo(canvasElement.querySelector('.plus-section-row--filters').getBoundingClientRect().right, 0);
+        // Its words sit on the row's edge, so the button hangs past it by its own padding.
+        const words = document.createRange();
+        words.selectNodeContents(clear);
+        await expect(words.getBoundingClientRect().right, 'Reset filters ends the Search row').toBeCloseTo(canvasElement.querySelector('.plus-section-row--filters').getBoundingClientRect().right, 0);
         await expect(clear.getBoundingClientRect().top, 'on the Search line').toBeLessThan(canvasElement.querySelector('.plus-section-row__search').getBoundingClientRect().bottom);
         await expect(canvas.queryByRole('button', { name: 'Status: Upcoming' }), 'the triggers are folded').toBeNull();
         const search = canvasElement.querySelector('.plus-section-row__search');
         const row = search.parentElement;
-        await expect(search.getBoundingClientRect().width, 'Search takes the row').toBeGreaterThan(row.getBoundingClientRect().width / 2);
+        await expect(search.getBoundingClientRect().width, 'Search stays 240 while the row has room').toBeCloseTo(240, 0);
         const views = canvasElement.querySelector('.plus-section-row__views');
         await expect(getComputedStyle(views).overflowX, 'the views scroll sideways').toBe('auto');
     },

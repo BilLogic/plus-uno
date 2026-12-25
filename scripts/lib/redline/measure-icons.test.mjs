@@ -63,6 +63,16 @@ test('icon-beside-text: an icon centered on two lines is left alone, and a check
   assert.equal((await judged(two('<input type="checkbox">'), iconBesideText)).length, 1);
 });
 
+test('icon-beside-text: one icon out of its column is named, and a column that agrees is not', { skip: fontSkip }, async () => {
+  const list = (nudge) => `<ul style="list-style:none;padding:0">${[0, nudge, 0, 0].map((x) => `<li class="row"><i class="fa-solid fa-square" style="position:relative;top:-1px;left:${x}px"></i><span>Sessions</span></li>`).join('')}</ul>`;
+  assert.deepEqual(await judged(list(0), iconBesideText), []);
+  const findings = await judged(list(-3), iconBesideText);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].offset, -3);
+  // A menu split into short lists is still one column.
+  assert.equal((await judged(`<nav>${list(-3).replace('</li><li class="row"><i class="fa-solid fa-square" style="position:relative;top:-1px;left:0px">', '</li></ul><ul style="list-style:none;padding:0"><li class="row"><i class="fa-solid fa-square" style="position:relative;top:-1px;left:0px">')}</nav>`, iconBesideText)).length, 1);
+});
+
 test('center-line: an icon is left to icon-beside-text, whatever its box says', { skip }, async () => {
   assert.deepEqual(await judged('<div class="row"><span>Date</span><i class="fa-solid fa-caret-up" style="position:relative;top:3px"></i></div>', centerLine), []);
 });

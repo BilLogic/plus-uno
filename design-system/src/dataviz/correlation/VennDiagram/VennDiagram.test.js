@@ -36,6 +36,7 @@ describe('VennDiagram options', () => {
             'Math & English',
         ]);
         expect(multi.plotOptions.venn.colorByPoint).toBe(true);
+        expect(multi.chart.className).toBe('plus-venn-diagram');
         expect(multi.tooltip.headerFormat).toBe('');
         expect(multi.tooltip.pointFormat).toContain(CHART_VALUE_CLASS);
         expect(multi.tooltip.pointFormat).not.toMatch(/<b\b/i);

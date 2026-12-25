@@ -306,17 +306,19 @@ export const GrowsToTenLines = {
         const box = area.closest('.plus-field');
         const height = () => Math.round(box.getBoundingClientRect().height);
         const lineHeight = parseFloat(getComputedStyle(area).lineHeight);
+        // The room above and below the words scrolls with them.
+        const wordsHeight = () => area.clientHeight - parseFloat(getComputedStyle(area).paddingTop) - parseFloat(getComputedStyle(area).paddingBottom);
         await expect(height()).toBe(80);
 
         await userEvent.click(area);
         await userEvent.paste(line(6));
-        await expect(area.clientHeight).toBe(Math.round(6 * lineHeight));
+        await expect(wordsHeight()).toBe(Math.round(6 * lineHeight));
 
         await userEvent.clear(area);
         await expect(height()).toBe(80);
 
         await userEvent.paste(line(14));
-        await expect(area.clientHeight).toBe(Math.round(10.5 * lineHeight));
+        await expect(wordsHeight()).toBe(Math.round(10.5 * lineHeight));
         await expect(area.scrollHeight).toBeGreaterThan(area.clientHeight);
     },
 };

@@ -172,6 +172,8 @@
     align-items: center;
     gap: var(--stack-md);
     padding: var(--pad-y-md) var(--pad-x-md);
+    // In line with the options, which the list insets by its own padding as well.
+    padding-inline: calc(var(--pad-x-md) + var(--dropdown-menu-pad));
     color: var(--ds-text-subtle);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);

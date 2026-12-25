@@ -88,9 +88,9 @@ The Sidebar, the app's navigation: the logo row, the groups with their section t
 
 ## State
 
-<ComponentExample of={SidebarStories.TabRest} title="Tab at rest" description="An open tab shows the live dot in its trailing slot and no Close." />
+<ComponentExample of={SidebarStories.TabRest} title="Tab at rest" description="An open tab shows its count or live dot in its trailing slot and no Close. Close takes that place on hover and keyboard focus." />
 
-<ComponentExample of={SidebarStories.TabSelected} title="Tab selected" description="The tab takes the selected fill and shows Close, and its row goes to ink without the fill." />
+<ComponentExample of={SidebarStories.TabSelected} title="Tab selected" description="The tab takes the selected fill, and its row goes to ink without the fill. On touch, which has no hover, the selected tab keeps Close." />
 
 <ComponentExample of={SidebarStories.TabsCollapsedWithSelection} title="Collapsed with a selected tab" description="The row takes the fill and shows its tab count." />
 
@@ -182,7 +182,7 @@ Every part sits on one grid: icon centers on x `32`, labels start on x `48`, tra
 </thead>
 <tbody>
 <tr><td>Rest</td><td>The row in <code>--ds-text-subtle</code>, with no fill.</td></tr>
-<tr><td>Hovered</td><td>The neutral hovered fill and ink text. A row with tabs swaps its icon for the collapse angle and its trailing slot for Close all; a tab swaps its live dot for Close.</td></tr>
+<tr><td>Hovered</td><td>The neutral hovered fill and ink text. A row with tabs swaps its icon for the collapse angle and its trailing slot for Close all; a tab swaps its count or live dot for Close, a small icon in a 24 button, and stays filled while the pointer is on it.</td></tr>
 <tr><td>Pressed</td><td>The neutral pressed fill.</td></tr>
 <tr><td>Focused</td><td>Shows the focus ring inside the row's edge and the same swaps as hover; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
 <tr><td>Disabled</td><td>A step past the person's answers, in <code>--ds-text-disabled</code>, with no hover and no press. It stays in the tab order, and its tooltip says why. Main rows are never disabled: one the person cannot reach yet is locked instead.</td></tr>

@@ -75,8 +75,19 @@ const bodyRows = (canvas) => within(table(canvas)).getAllByRole('row').filter((r
 const tutors = (canvas) => bodyRows(canvas).map((row) => row.cells[0].textContent);
 const body = (canvasElement) => within(canvasElement.ownerDocument.body);
 
+/** A filter's trigger: on the row, or in the Filter button's menu where the header has folded them. */
+const findTrigger = async (canvasElement, name) => {
+    const canvas = within(canvasElement);
+    const inRow = canvas.queryByRole('button', { name });
+    if (inRow) return inRow;
+    const menu = () => body(canvasElement).queryByRole('dialog', { name: 'Filters' });
+    if (!menu()) await userEvent.click(canvas.getByRole('button', { name: /^Filter( \d)?$/ }));
+    await waitFor(() => expect(menu()).toBeVisible());
+    return within(menu()).getByRole('button', { name });
+};
+
 const pickFilter = async (canvasElement, name, option) => {
-    await userEvent.click(within(canvasElement).getByRole('button', { name }));
+    await clickWhenPointable(await findTrigger(canvasElement, name));
     await clickWhenPointable(await body(canvasElement).findByRole('option', { name: option }));
 };
 
@@ -89,7 +100,9 @@ const expectMine = async (canvas) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'Flagged recordings' })).toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Start reviewing' })).toBeEnabled();
     await expect(canvas.getByRole('button', { name: 'View: To review' })).toBeInTheDocument();
-    await expect(canvas.getByRole('button', { name: 'Scope: My tutors' })).toBeInTheDocument();
+    const scope = await findTrigger(canvas.getByRole('main').ownerDocument.body, 'Scope: My tutors');
+    await expect(scope).toBeInTheDocument();
+    if (scope.closest('[role="dialog"]')) await userEvent.keyboard('{Escape}');
     await expect(canvas.queryByRole('status'), 'my tutors is where the page starts, not a filter').toBeNull();
     await expect(tutors(canvas)).toEqual([
         'Lucas Ferreira', 'Ben Adler', 'Elena Hayes', 'Lena Fischer', 'Ada Ibrahim', 'Jonah Kline', 'Andre Daniels',

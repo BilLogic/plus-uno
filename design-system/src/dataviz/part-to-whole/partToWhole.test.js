@@ -247,6 +247,8 @@ describe('TreemapChart', () => {
         const options = capturedOptions.at(-1);
         expect(options.series[0].data.map((d) => d.name)).toEqual(['Math', 'Writing', 'Science']);
         expect(options.series[0].data.map((d) => d.color)).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);
+        expect(options.series[0].borderColor).toBe(CHROME.separator);
+        expect(options.series[0].borderWidth).toBe(CHART_LINE_WIDTH_NUMBER);
         expect(options.tooltip.pointFormat).toContain(CHART_VALUE_CLASS);
         expect(options.tooltip.pointFormat).not.toMatch(/<b\b/i);
 

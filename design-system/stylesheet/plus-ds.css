@@ -10545,6 +10545,7 @@
     position: relative;
   }
   .plus-ai-note__field .plus-field--multiline {
+    --plus-field-pad-bottom: 0px;
     padding-block-end: var(--control-md);
   }
   .plus-ai-note__actions {
@@ -12947,7 +12948,7 @@
   .plus-container-section-header {
     display: flex;
     flex-direction: column;
-    gap: var(--section-stack-sm);
+    gap: var(--stack-lg);
     min-width: 0;
   }
   /* Title row: heading block (or the custom header) + actions slot */
@@ -12961,10 +12962,14 @@
   .plus-container-section-heading,
   .plus-container-section-custom {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     flex-direction: column;
     gap: var(--stack-sm);
-    min-width: 0;
+    min-width: min-content;
+  }
+  /* The title's line centers on the 32 actions beside it. */
+  .plus-container-section-heading {
+    padding-block-start: var(--stack-sm);
   }
   .plus-container-section-title {
     margin: 0;
@@ -13009,7 +13014,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--inline-md);
-    flex-shrink: 0;
+    flex-shrink: 1;
     margin-inline-start: auto;
     max-inline-size: 100%;
   }
@@ -13021,7 +13026,7 @@
   .plus-section-rows {
     display: flex;
     flex-direction: column;
-    gap: var(--section-stack-sm);
+    gap: var(--stack-lg);
     min-width: 0;
   }
   .plus-section-row {
@@ -13050,31 +13055,71 @@
     flex-shrink: 0;
     margin-inline-start: auto;
   }
-  /* Row 3: Search, then the triggers; the applied count and Reset filters end the row. */
+  /*
+   * Row 3, one line that never wraps: Search, then the triggers or the one Filter
+   * button; the applied count and Reset filters end the row. `data-step` is set
+   * from the row's own width (Section.jsx `fitRow`).
+   */
+  .plus-section-row--filters {
+    flex-wrap: nowrap;
+  }
+  .plus-section-row__fold,
+  .plus-section-row__filters {
+    flex: 0 0 auto;
+  }
+  /* Beside the Section's own triggers Search keeps its width. Alone, a page's toolbar may sit here: it shrinks and wraps. */
   .plus-section-row__search {
     flex: 0 1 auto;
     min-width: 0;
   }
-  .plus-section-row__search--fill {
+  .plus-section-row--filters:has(> .plus-section-row__filters) > .plus-section-row__search {
+    flex: 0 0 auto;
+  }
+  .plus-section-row--filters[data-step=tight] > .plus-section-row__search {
     flex: 1 1 0;
+    min-width: 0;
+  }
+  .plus-section-row--filters[data-step=tight] > .plus-section-row__search .plus-search-field {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  /* A lone trigger has no button to fold into, so its value ends in an ellipsis instead. */
+  .plus-section-row--filters[data-step=tight] .plus-section-row__filters {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .plus-section-row--filters[data-step=tight] .plus-section-row__filters > * {
+    min-width: 0;
   }
   .plus-section-row__filters {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: var(--inline-md);
-    min-width: 0;
   }
-  /* Triggers that no longer fit beside Search take their own row, at its end. */
-  .plus-section-row__filters[data-wrapped] {
-    flex: 1 1 100%;
-    justify-content: flex-end;
+  .plus-section-row__filters[hidden],
+  .plus-section-row__fold[hidden] {
+    display: none;
+  }
+  .plus-section-filter-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--stack-md);
   }
   .plus-section-row__applied {
     display: flex;
     align-items: center;
     gap: var(--inline-md);
     margin-inline-start: auto;
+  }
+  /* Reset filters' words, not its padding, sit on the row's edge. */
+  .plus-section-row__reset {
+    display: flex;
+    margin-inline-end: calc(-1 * (var(--pad-x-md) + var(--border-width-default)));
+  }
+  .plus-section-row__reset[hidden] {
+    display: none;
   }
   .plus-section-row__count {
     font: var(--body-sm);
@@ -13087,13 +13132,13 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--section-stack-sm);
+    gap: var(--stack-lg);
     min-width: 0;
   }
   .plus-container-section-loading__shell {
     display: flex;
     flex-direction: column;
-    gap: var(--section-stack-sm);
+    gap: var(--stack-lg);
     min-width: 0;
     visibility: hidden;
     pointer-events: none;
@@ -14658,19 +14703,22 @@
   }
   .plus-inline-edit__actions {
     position: absolute;
-    inset-block-start: var(--stack-sm);
+    inset-block-start: var(--stack-md);
     inset-inline-end: 0;
     z-index: 1;
     display: flex;
     gap: var(--stack-sm);
     padding: var(--stack-sm);
-    border-radius: var(--radius-md);
+    border-radius: var(--popup-radius);
     background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
   }
   .plus-inline-edit--compact .plus-inline-edit__read,
   .plus-inline-edit--compact .plus-field {
     height: var(--control-md);
+  }
+  .plus-inline-edit--compact .plus-inline-edit__actions {
+    border-radius: calc(var(--button-radius-compact) + var(--stack-sm));
   }
   .plus-one-time-code__row {
     display: flex;
@@ -15937,6 +15985,11 @@
     width: auto;
     min-width: 4ch;
   }
+  .plus-select-wrapper:not(.plus-select-nowrap) .plus-select-tags.plus-tag-group--wrap ~ .plus-select-input:not(:focus) {
+    flex-basis: 0;
+    min-width: 0;
+    margin-inline-start: calc(-1 * var(--stack-sm));
+  }
   .plus-select-text {
     display: block;
     overflow: hidden;
@@ -16006,6 +16059,7 @@
   .plus-select-hint {
     display: block;
     padding: var(--pad-x-xs) var(--pad-x-md);
+    padding-inline: calc(var(--pad-x-md) + var(--dropdown-menu-pad));
     color: var(--ds-text-subtle);
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
@@ -16099,6 +16153,9 @@
   }
   .plus-setting-row__end > .plus-switch-wrapper {
     width: auto;
+  }
+  .plus-setting-row__end > .plus-switch-wrapper > .plus-switch-spinner {
+    order: -1;
   }
   .plus-setting-row__end > .plus-field-stack,
   .plus-setting-row__end > .plus-select-wrapper {
@@ -16333,6 +16390,8 @@
   }
   /* The handle drawn on every option row while the list can be reordered. */
   .plus-tag-input__grip-mark {
+    /* 8: as wide as the drawing, two thirds of its size, so 12 before it and 8 after it are what a person sees. */
+    width: calc(var(--icon-sm) * 2 / 3);
     color: var(--ds-icon-subtle);
     /* Under the handle button, which draws the same mark. */
   }
@@ -16343,6 +16402,10 @@
   .plus-tag-input__grip {
     cursor: grab;
     touch-action: none;
+    /* The mark's own size, so it does not grow on the row you point at. */
+  }
+  .plus-tag-input__grip .plus-btn-visual {
+    font-size: var(--icon-sm);
   }
   .plus-tag-input__more {
     margin-left: auto;
@@ -16371,6 +16434,7 @@
   }
   .plus-tag-input__hint {
     padding: var(--pad-x-xs) var(--pad-x-md);
+    padding-inline: calc(var(--pad-x-md) + var(--dropdown-menu-pad));
     color: var(--ds-text-subtle);
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
@@ -16776,6 +16840,7 @@
     align-items: center;
     gap: var(--stack-md);
     padding: var(--pad-y-md) var(--pad-x-md);
+    padding-inline: calc(var(--pad-x-md) + var(--dropdown-menu-pad));
     color: var(--ds-text-subtle);
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
@@ -18694,10 +18759,11 @@
     padding-inline-start: calc(2 * var(--pad-x-xs));
   }
   .plus-container-sidebar__progress {
-    margin-inline-start: var(--inline-sm);
+    margin-inline-end: var(--pad-x-xs);
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
-    color: inherit;
+    color: var(--ds-text-subtle);
+    white-space: nowrap;
   }
   /* ------------------------------------------------------------- section titles */
   .plus-container-sidebar__title {
@@ -18937,10 +19003,6 @@
   .plus-container-sidebar__tab-close {
     inset-inline-end: calc(2 * var(--pad-x-xs));
   }
-  .plus-container-sidebar__close-all i,
-  .plus-container-sidebar__tab-close i {
-    font-size: var(--icon-sm);
-  }
   .plus-container-sidebar__parent:hover > .plus-container-sidebar__close-all, .plus-container-sidebar__parent:focus-within > .plus-container-sidebar__close-all {
     display: inline-flex;
   }
@@ -18984,11 +19046,29 @@
     border-end-start-radius: var(--frame-sidebar-row-radius);
     pointer-events: none;
   }
-  .plus-container-sidebar__tab:hover > .plus-container-sidebar__tab-close, .plus-container-sidebar__tab:focus-within > .plus-container-sidebar__tab-close, .plus-container-sidebar__tab--selected > .plus-container-sidebar__tab-close {
+  .plus-container-sidebar__tab:hover > .plus-container-sidebar__tab-close, .plus-container-sidebar__tab:focus-within:not(:has(> .plus-container-sidebar__row:focus:not(:focus-visible))) > .plus-container-sidebar__tab-close {
     display: inline-flex;
   }
-  .plus-container-sidebar__tab:hover .plus-container-sidebar__end, .plus-container-sidebar__tab:focus-within .plus-container-sidebar__end, .plus-container-sidebar__tab--selected .plus-container-sidebar__end {
+  .plus-container-sidebar__tab:hover .plus-container-sidebar__end, .plus-container-sidebar__tab:focus-within:not(:has(> .plus-container-sidebar__row:focus:not(:focus-visible))) .plus-container-sidebar__end {
     visibility: hidden;
+  }
+  .plus-container-sidebar__tab:hover > .plus-container-sidebar__row:not(:has(.plus-container-sidebar__end)), .plus-container-sidebar__tab:focus-within:not(:has(> .plus-container-sidebar__row:focus:not(:focus-visible))) > .plus-container-sidebar__row:not(:has(.plus-container-sidebar__end)) {
+    padding-inline-end: calc(var(--control-sm) + 2 * var(--pad-x-xs));
+  }
+  .plus-container-sidebar__tab:hover > .plus-container-sidebar__row:not(.plus-container-sidebar__row--selected) {
+    background-color: var(--ds-background-neutral-subtle-hovered);
+    color: var(--ds-text);
+  }
+  @media (hover: none) {
+    .plus-container-sidebar__tab--selected > .plus-container-sidebar__tab-close {
+      display: inline-flex;
+    }
+    .plus-container-sidebar__tab--selected .plus-container-sidebar__end {
+      visibility: hidden;
+    }
+    .plus-container-sidebar__tab--selected > .plus-container-sidebar__row:not(:has(.plus-container-sidebar__end)) {
+      padding-inline-end: calc(var(--control-sm) + 2 * var(--pad-x-xs));
+    }
   }
   .plus-container-sidebar__tab--more .plus-container-sidebar__label {
     color: var(--ds-text-subtlest);
@@ -22711,10 +22791,16 @@
     border-radius: var(--radius-control-lg);
   }
   .plus-field--multiline {
+    --plus-field-pad-top: calc(var(--pad-x-md) - var(--border-width-default));
+    --plus-field-pad-bottom: var(--plus-field-pad-top);
     align-items: flex-start;
     height: auto;
     min-height: var(--field-min-height-sm);
-    padding-block: calc(var(--pad-x-md) - var(--border-width-default));
+    padding-block: 0;
+  }
+  .plus-field--multiline > .plus-field__leading,
+  .plus-field--multiline > .plus-field__trailing {
+    padding-block: var(--plus-field-pad-top) var(--plus-field-pad-bottom);
   }
   .plus-field--grow {
     height: auto;
@@ -22748,9 +22834,7 @@
   .plus-field .plus-field__trailing .plus-btn {
     height: var(--control-md);
   }
-  .plus-field .plus-field__leading .plus-btn.plus-field-stepper,
   .plus-field .plus-field__leading .plus-btn.plus-btn--icon-only,
-  .plus-field .plus-field__trailing .plus-btn.plus-field-stepper,
   .plus-field .plus-field__trailing .plus-btn.plus-btn--icon-only {
     width: var(--control-md);
     padding: 0;
@@ -22763,9 +22847,7 @@
   .plus-field--compact .plus-field__trailing .plus-btn {
     height: var(--control-sm);
   }
-  .plus-field--compact .plus-field__leading .plus-btn.plus-field-stepper,
   .plus-field--compact .plus-field__leading .plus-btn.plus-btn--icon-only,
-  .plus-field--compact .plus-field__trailing .plus-btn.plus-field-stepper,
   .plus-field--compact .plus-field__trailing .plus-btn.plus-btn--icon-only {
     width: var(--control-sm);
   }
@@ -22792,6 +22874,12 @@
   }
   .plus-field--compact .plus-field__trailing > .plus-field-clear:not(:last-child) {
     margin-inline-end: calc((var(--icon-sm) - var(--control-sm)) / 2);
+  }
+  .plus-field .plus-field__trailing > .plus-field-stepper + .plus-field-stepper {
+    margin-inline-start: calc(var(--pad-x-xs) - (var(--control-md) - var(--icon-sm)) / 2);
+  }
+  .plus-field--compact .plus-field__trailing > .plus-field-stepper + .plus-field-stepper {
+    margin-inline-start: calc(var(--pad-x-xs) - (var(--control-sm) - var(--icon-sm)) / 2);
   }
   .plus-field__invalid-icon {
     flex: 0 0 auto;
@@ -22828,8 +22916,10 @@
     resize: none;
   }
   .plus-text-area__control {
-    min-height: calc(var(--text-area-rows) * 1lh - 2 * (var(--pad-x-md) - var(--pad-y-md)));
-    max-height: calc(max(var(--text-area-rows), 10.5) * 1lh);
+    --plus-text-area-pad: calc(var(--plus-field-pad-top) + var(--plus-field-pad-bottom));
+    padding-block: var(--plus-field-pad-top) var(--plus-field-pad-bottom);
+    min-height: calc(var(--text-area-rows) * 1lh - 2 * (var(--pad-x-md) - var(--pad-y-md)) + var(--plus-text-area-pad));
+    max-height: calc(max(var(--text-area-rows), 10.5) * 1lh + var(--plus-text-area-pad));
   }
   .plus-field:hover:not(.plus-field--disabled):not(.plus-field--readonly):not(.plus-field--invalid):not(.plus-field--warning):not(.plus-field--valid) {
     border-color: var(--ds-border-focused);
@@ -22895,7 +22985,7 @@
     min-height: 0;
   }
   .plus-field--subtle .plus-text-area__control {
-    min-height: calc(min(var(--text-area-rows), 2) * 1lh);
+    min-height: calc(min(var(--text-area-rows), 2) * 1lh + var(--plus-text-area-pad));
   }
   .plus-field--subtle .plus-field__trailing {
     visibility: hidden;
@@ -23366,6 +23456,10 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+  }
+  /* A tag with no words before it sits in the row's middle, not on a line of text taller than the tag. */
+  .plus-option-row-label:has(> .plus-tag:first-child) {
+    display: flex;
   }
   .plus-option-row-description {
     color: var(--ds-text-subtle);

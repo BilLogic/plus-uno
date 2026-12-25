@@ -105,7 +105,7 @@ export const ButtonInside = {
         ];
         for (const [i, want] of expected.entries()) {
             const box = boxes[i];
-            const clear = box.querySelector('.plus-search-field__clear');
+            const clear = box.querySelector('.plus-field-clear');
             await expect(box.getBoundingClientRect().height).toBe(want.field);
             await expect(clear.getBoundingClientRect().height).toBe(want.button);
             await expect(getComputedStyle(clear).borderTopLeftRadius).toBe(want.radius);

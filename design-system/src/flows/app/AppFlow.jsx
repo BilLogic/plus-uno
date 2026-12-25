@@ -369,7 +369,7 @@ const AppFlow = ({
         onDone?.(dest);
     };
 
-    const handleSignOut = () => {
+    const doSignOut = () => {
         homeDrillController.climbTo(0);
         reflectionsDrillController.climbTo(0);
         lessonsDrillController.climbTo(0);
@@ -394,13 +394,28 @@ const AppFlow = ({
         onSignOut?.();
     };
 
+    const handleSignOut = () => {
+        if (currentRole === 'supervisor' && tutorsSession.isRecordDirty && area === 'tutors') {
+            tutorsSession.confirmLeave(doSignOut);
+            return;
+        }
+        doSignOut();
+    };
+
     const handleSelect = (rowId) => {
         if (currentRole === 'supervisor') {
             if (rowId === 'home') {
+                if (tutorsSession.isRecordDirty && area === 'tutors') {
+                    tutorsSession.confirmLeave(() => setArea('home'));
+                    return;
+                }
                 setArea('home');
-            } else if (rowId === 'tutors') {
+                return;
+            }
+            if (rowId === 'tutors') {
                 tutorsSession.handleBackToList();
                 setArea('tutors');
+                return;
             }
             // Unbuilt areas do nothing
             return;
