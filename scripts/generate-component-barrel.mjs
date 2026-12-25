@@ -156,7 +156,8 @@ export function artifacts(repoRoot = REPO_ROOT) {
   content += `// from design-system/src/components/<group>/<Name>/index.js — one folder shape, no _internal exports.\n\n`;
   content += `import '../styles/main.scss';\n`;
   content += `import '@/lib/onePress';\n`;
-  content += `import '@/lib/scrollbarReveal';\n\n`;
+  content += `import '@/lib/scrollbarReveal';\n`;
+  content += `import '@/lib/scrollFade';\n\n`;
   for (const group of groups) {
     content += groupBlock(group).join('\n') + '\n\n';
   }

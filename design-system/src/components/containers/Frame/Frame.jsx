@@ -20,6 +20,8 @@ import { useOwnWidth } from './useOwnWidth';
 import { usePageKeys } from './usePageKeys';
 import { ScrollRegion } from '@/lib/ScrollRegion';
 import { FRAME_LAYOUT, clamp, dockedPanelMax, panelCanDock, resolveFrameLayout } from './frameLayout';
+// The bar's measured width, which the end padding gives up (`styles/_scrollbar.scss`).
+import '@/lib/scrollbarReveal';
 import './Frame.scss';
 
 /** How long a peek survives the pointer leaving it, so a pass between toggle and panel does not drop it. */

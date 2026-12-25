@@ -14,6 +14,7 @@ import ClippedTooltip from '../ClippedTooltip';
 import { useAgentLayer } from '../agentLayer';
 import { isPlainClick } from '../plainClick';
 import { menuGroup } from './menuGroupBehavior';
+import '@/lib/scrollFade';
 import './MenuGroup.scss';
 
 /**

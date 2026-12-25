@@ -14,6 +14,14 @@
     --plus-scrollbar-color: color-mix(in srgb, var(--ds-text) 28%, var(--ds-surface));
 }
 
+// Measured and set by the scripts in `lib/`: the bar's kept width, and how far
+// a faded box has left to go each way.
+:root {
+    --plus-scrollbar-width: 0px;
+    --plus-fade-start: 0px;
+    --plus-fade-end: 0px;
+}
+
 // `:where` weighs nothing, so a part that draws no bar at all still says so.
 :where(*) {
     scrollbar-color: transparent transparent;
@@ -49,5 +57,45 @@
 @media (forced-colors: active) {
     :where(*) {
         scrollbar-color: auto;
+    }
+}
+
+// Menus and Modals fade where there is more to scroll: up to 28 at the top and
+// at the bottom, growing with the distance left. The bar's own strip stays whole.
+// `lib/scrollFade.js` measures the distance. It hears of a box from the one-off
+// animation below. A scroll-linked animation would need no script, but it never
+// finishes, and whatever waits for a Modal's motion to end would wait for good.
+@keyframes plus-fade-found {
+    from { opacity: 1; }
+    to { opacity: 1; }
+}
+
+:where(
+    .plus-dialog-body,
+    .plus-menu-group,
+    .plus-listbox-body,
+    .plus-listbox-options,
+    .plus-filter-menu__categories,
+    .plus-navigation-menu__content,
+    .plus-command-menu__list,
+    .plus-search-field__panel,
+    .plus-prompt-skills__list
+) {
+    // A row reached by keyboard stops clear of the fade.
+    scroll-padding-block: 28px;
+    animation-name: plus-fade-found;
+}
+
+// The box's own focus ring is drawn whole.
+[data-fade]:not(:focus-visible) {
+    mask-image:
+        linear-gradient(to bottom, transparent, black var(--plus-fade-start), black calc(100% - var(--plus-fade-end)), transparent),
+        linear-gradient(black, black);
+    mask-size: calc(100% - var(--plus-scrollbar-width)) 100%, var(--plus-scrollbar-width) 100%;
+    mask-position: left, right;
+    mask-repeat: no-repeat;
+
+    &:dir(rtl) {
+        mask-position: right, left;
     }
 }
