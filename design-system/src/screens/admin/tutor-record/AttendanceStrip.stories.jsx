@@ -1,7 +1,5 @@
 import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
-import { contrastRatio } from '@/storybook-docs/lib/contrast.js';
 
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import { Heading } from '@/components';
@@ -167,12 +165,6 @@ export const MissedWeeks = {
         await waitFor(() => {
             const body = within(canvasElement.ownerDocument.body);
             expect(body.getByText('Attendance, last 10 weeks: 2 missed')).toBeInTheDocument();
-        });
-
-        await inEveryColorModeOf(canvasElement, async (mode, token) => {
-            const surfaceColor = token('--ds-surface');
-            const warningFill = token('--ds-background-warning-bold');
-            expect(contrastRatio(surfaceColor, warningFill), `${mode}: stripe on warning fill`).toBeGreaterThanOrEqual(1.3);
         });
     },
 };

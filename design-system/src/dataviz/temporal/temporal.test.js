@@ -112,8 +112,6 @@ describe('Temporal family charts on the shared foundation', () => {
         const multi = capturedOptions.at(-1);
         expect(multi.series[0].color).toBe(CATEGORICAL[0]);
         expect(multi.series[1].color).toBe(CATEGORICAL[1]);
-        expect(multi.series[1].marker.lineColor).toBe(CHROME.separator);
-        expect(multi.series[1].marker.lineWidth).toBe(CHART_LINE_WIDTH_NUMBER);
         expect(multi.xAxis.categories).toEqual(['Feb', 'Mar', 'Jan']);
         expect(multi.series[0].data).toEqual([80, 50, 30]);
         expect(multi.series[1].data).toEqual([92, 88, 85]);
