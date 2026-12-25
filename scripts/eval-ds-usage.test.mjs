@@ -2829,6 +2829,10 @@ test('every pointer a layer cut looks for is found in a copy with nothing cut: a
 });
 
 const RENAMED_WORDING_FILES = [
+  // The row rule points at the Common actions page from the checker's rules, the lookup that carries them and the review patterns; this module cuts those pointers. Drop once main has this module.
+  'design-system/agent-views/ds-index.json',
+  'docs/engineering/ds-usage-rules.md',
+  'skills/uno-review/references/catch-patterns.md',
   'AGENTS.md',
   'design-system/agent-views/components/index.md',
   'design-system/agent-views/ds-index.json',

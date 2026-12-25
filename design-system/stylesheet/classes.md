@@ -29,7 +29,7 @@ and markup come from the component's source and docs
 | `AiMessage` | `.plus-ai-message` | `--thinking` | `__body` `__caret` `__icon` `__markdown` `__part` `__text` `__typing` |
 | `AiNoteCleanup` | `.plus-ai-note` |  | `__actions` `__ai` `__change` `__count` `__dot` `__field` `__label` `__legend` `__mark` `__review` `__separator` `__steps` `__sweep` `__text` `__time` `__was` |
 | `AiQuestionBlock` | `.plus-ai-question` |  | `__ack` `__answer--reveal` `__body` `__card--enter` `__findings` `__header` `__icon` `__optional` `__question` `__question--reveal` `__ready` `__room` `__source` `__status` `__status-text` `__thought` `__title` `__trail--clearing` `__word` |
-| `AiSourceTrail` | `.plus-ai-trail` |  | `__clip` `__finding` `__frame` `__label` `__line` `__line--hit` `__lines` `__mark` `__node` `__playhead` `__preview` `__span` `__step` `__steps` `__sweep` `__text` `__times` `__wave` `__when` `__window` |
+| `AiSourceTrail` | `.plus-ai-trail` |  | `__clip` `__finding` `__frame` `__label` `__layout` `__line` `__line--hit` `__lines` `__mark` `__node` `__playhead` `__preview` `__span` `__step` `__steps` `__sweep` `__text` `__times` `__wave` `__when` `__window` |
 | `Avatar` | `.plus-avatar` | `--128` `--16` `--24` `--32` `--40` `--96` `--blue` `--circle` `--gray` `--green` `--magenta` `--overflow` `--purple` `--square` `--teal` `--yellow` | `-group` `-group--128` `-group--16` `-group--24` `-group--32` `-group--40` `-group--96` `-group__item` `__icon` `__image` `__initials` `__status` `__status--away` `__status--busy` `__status--offline` `__status--online` |
 | `AvatarGroup` | `.plus-avatar-group` | `--128` `--16` `--24` `--32` `--40` `--96` | `__item` |
 | `Banner` | `.plus-banner` | `--announcement` `--danger` `--warning` | `-content` `-icon` |
@@ -91,7 +91,7 @@ and markup come from the component's source and docs
 | `Page` | `.plus-page-header-actions` |  |  |
 | `PageHeader` | `.plus-page-header` |  | `-actions` `-bottom-bar` `-breadcrumbs` `-row` `-title` |
 | `Pagination` | `.plus-pagination` | `--compact` | `__gap` `__item` `__navigator` `__navigator--icon` `__page` `__words` |
-| `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
+| `Panel` | `.plus-panel` | `--hosted` | `-action-group` `-body` `-disclaimer` `-footer` `-header` `-header-actions` `-header-back` `-header-icon` `-header-title` `-overlay` `-overlay--end` `-overlay--start` `-subheader` |
 | `Popup` | `.plus-popup` | `--3-col` `--4-col` | `-body` `-overview-static` `-title` `-trigger` |
 | `PopupSelect` | `.plus-popup-select` |  | `__list` |
 | `ProgressBar` | `.plus-progressbar` | `--empty` `--indeterminate` `--inverse` `--segmented` `--success` | `-fill` `-segment` `-segment--filled` |

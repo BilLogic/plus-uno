@@ -21,6 +21,10 @@ npm run check:ds-usage -- <dir> --json
 
 One checker owns every escape (ADR-039): unknown components, deep imports, unknown props and enum values, raw controls (`<button>`, `<input>`, `<select>`, `<textarea>`, clickable `<div>` outside a ui-sdk component), raw colors, sizes and fonts, unknown and primitive tokens, Font Awesome Pro, retired names, and placement rules. Each finding names its rule ID and what to write instead; the rules, and what each one passes (a `var()` fallback, `0`, unitless numbers), are `docs/engineering/ds-usage-rules.md`.
 
+## Rows people press
+
+`check:ds-usage` warns on a boxed button or a long word in a table row (`ds/row-action`). Judge the rest against `design-system/agent-views/patterns/CommonActions.md`: a word on a row that needs nothing, the same word on every row, a "…" with no menu, a name in link color, a row that opens nothing but reacts to the pointer.
+
 ## Missing key prop in .map()
 
 ```bash

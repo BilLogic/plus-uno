@@ -6,7 +6,6 @@ import {
     Button,
     DynamicTable,
     EmptyState,
-    IconButton,
     SearchField,
     Skeleton,
     StatusTag,
@@ -37,7 +36,6 @@ const ON_TRACK_RANK = 1;
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 const tabular = { fontVariantNumeric: 'tabular-nums' };
-const inline = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0 };
 
 /** A value the caller may hold (`value` with `onChange`), or the list holds itself from `initial`. */
 const useControllable = (value, initial, onChange) => {
@@ -51,11 +49,10 @@ const useControllable = (value, initial, onChange) => {
 };
 
 // Every column but Student sets a width, so the name takes the room left: a
-// tag, a date, and one compact icon button.
+// tag and a date.
 const WIDTH = {
     week: 'var(--width-1400)',
     last: 'calc(var(--width-500) * 1.75)',
-    actions: 'calc(var(--width-500) / 2)',
 };
 
 const headOf = (isSortable) => ({
@@ -63,7 +60,6 @@ const headOf = (isSortable) => ({
         { key: 'student', content: 'Student', isSortable },
         { key: 'week', content: 'This week', isSortable, width: WIDTH.week },
         { key: 'last', content: 'Last session', isSortable, width: WIDTH.last },
-        { key: 'actions', content: 'Actions', isLabelHidden: true, width: WIDTH.actions },
     ],
 });
 
@@ -74,25 +70,21 @@ const SORT_VALUE = {
 };
 
 /**
- * A student's row: initials and name, how their week stands, their last
- * session, and the row action. The row and the name open the student; the
- * row action does not.
+ * A student's row: initials and name, how their week stands and their last
+ * session. The row opens the student. Every row opens the same way, so none
+ * says a word.
  */
-const studentRow = (student, { onOpenStudent, onStudentActions }) => {
+const studentRow = (student, onOpenStudent) => {
     const status = STATUS[student.status];
-    const open = () => onOpenStudent?.(student);
     return {
         key: student.id,
-        onClick: open,
+        href: `#student-${student.id}`,
+        onOpen: () => onOpenStudent?.(student),
         cells: [
             {
                 key: student.name,
-                content: (
-                    <span style={inline}>
-                        <Avatar initials={student.initials} size={24} />
-                        <Button appearance="link" text={student.name} onClick={(event) => { event.stopPropagation(); open(); }} />
-                    </span>
-                ),
+                elemBefore: <Avatar initials={student.initials} size={24} />,
+                content: student.name,
             },
             {
                 key: SORT_VALUE.week(student),
@@ -101,20 +93,6 @@ const studentRow = (student, { onOpenStudent, onStudentActions }) => {
                     : <span className="body-sm" style={subtle}>On track</span>,
             },
             { key: SORT_VALUE.last(student), content: <span className="body-sm" style={tabular}>{student.last}</span> },
-            {
-                key: 'actions',
-                align: 'end',
-                content: (
-                    <IconButton
-                        icon="ellipsis"
-                        label={`Actions for ${student.name}`}
-                        tooltip="Actions"
-                        appearance="subtle"
-                        spacing="compact"
-                        onClick={(event) => { event.stopPropagation(); onStudentActions?.(student); }}
-                    />
-                ),
-            },
         ],
     };
 };
@@ -125,16 +103,11 @@ const SKELETON_ROWS = Array.from({ length: 8 }, (_, index) => ({
     cells: [
         {
             key: 'student',
-            content: (
-                <span style={inline}>
-                    <Skeleton shape="circle" width="var(--control-sm)" />
-                    <Skeleton shape="text" width="var(--width-1400)" />
-                </span>
-            ),
+            elemBefore: <Skeleton shape="circle" width="var(--control-sm)" />,
+            content: <Skeleton shape="text" width="var(--width-1400)" />,
         },
         { key: 'week', content: <Skeleton shape="text" width="var(--width-1000)" /> },
         { key: 'last', content: <Skeleton shape="text" width="var(--width-500)" /> },
-        { key: 'actions', content: null },
     ],
 }));
 
@@ -157,7 +130,6 @@ const StudentsTable = ({
     onPageChange,
     pageSize = STUDENTS_PAGE_SIZE,
     onOpenStudent,
-    onStudentActions,
 }) => {
     const [page, setPage] = useControllable(pageProp, 1, onPageChange);
     // A new view, search or sort starts the list again from its first page.
@@ -194,7 +166,7 @@ const StudentsTable = ({
     const listed = students.filter((s) => view.includes(s) && (!query || s.name.toLowerCase().includes(query)));
     const isNarrowed = view.key !== 'all' || Boolean(query);
     const noMatch = !isLoading && isNarrowed && listed.length === 0;
-    const rows = isLoading ? SKELETON_ROWS : listed.map((s) => studentRow(s, { onOpenStudent, onStudentActions }));
+    const rows = isLoading ? SKELETON_ROWS : listed.map((s) => studentRow(s, onOpenStudent));
 
     // The empty state's Reset filters unmounts as it is pressed, so focus goes to the search field.
     const resetFilters = () => {
@@ -230,7 +202,6 @@ const StudentsTable = ({
         >
             <VisuallyHidden role="status">{status}</VisuallyHidden>
             <DynamicTable
-                isEndFrozen={!isLoading}
                 label="Students"
                 noun="students"
                 head={headOf(!isLoading)}
@@ -288,8 +259,6 @@ StudentsTable.propTypes = {
     pageSize: PropTypes.number,
     /** A row or a student's name: called with the student. */
     onOpenStudent: PropTypes.func,
-    /** A row's Actions button: called with the student. */
-    onStudentActions: PropTypes.func,
 };
 
 export { StudentsTable, StudentsTable as StudentsList };

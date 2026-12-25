@@ -83,10 +83,11 @@ test('the Panel page floats Details at every width, credits Escape to the Frame 
   for (const part of ['backAction', 'titleIcon', 'PanelSubheader', 'PanelDisclaimer']) assert.ok(slots.includes(part), `the Slots table lists ${part}`);
 });
 
-test('the Details demo puts Edit in the title row, where Common actions says, not in the body', () => {
+test('the Details demo puts Edit at the end of the heading of the block it edits, not in the header or the body', () => {
   const demo = read('design-system/src/components/containers/Panel/panelDemo.jsx');
   assert.doesNotMatch(demo, /<div><Button text="Edit"/);
-  assert.match(demo, /actions=\{\(\s*<>\s*\{!editing && onEdit \? <Button text="Edit"/);
+  assert.match(demo, /<Block\s+title="Session"\s+action=\{!editing && onEdit \? <Button text="Edit"/);
+  assert.doesNotMatch(demo, /actions=\{\(\s*<>\s*\{!editing && onEdit/);
 });
 
 test('the Table page names the footer gap its styles use and when the count shows', () => {

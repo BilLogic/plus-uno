@@ -59,7 +59,8 @@ The component has no "no changes" state and no timeout. The page ends the work, 
 ## Accessibility
 
 - **The field is labeled.** While working it is read-only and `aria-busy`.
-- **The review is a group** named "{label}, suggested changes". Each change is a button: hover it, or press Enter on it, to open its popup, which is named for the original words.
+- **The review is a group** named "{label}, suggested changes". Each change is a button: hover it, or press Enter on it, to open its popup, which is named for the original words. It keeps the field's padding so the words do not jump, and draws the PLUS focus ring on focus-visible (with no default outline on script focus).
+- **While working**, the light sweep paints behind the read-only field with no blend mode, so it reads in both light and dark themes.
 - **One status line announces** each step, the changes left to review and "All changes decided".
 - **Focus stays in the component.** It is on the note while working, then moves to the first change, to the next undecided change after Keep or Undo, and back to the note at the end. Focus elsewhere on the page is left alone.
 - **Reduced motion** drops the sweep of light and shortens the review's fade.
@@ -85,7 +86,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiQuestionBlock` · `AiSourc
 | Part | Token |
 | --- | --- |
 | Change | `--ds-background-discovery-subtler`, hovered `--ds-background-discovery-subtler-hovered`. |
-| Review box | `--ds-background-input` inside `--ds-border-input`, at `--radius-control-lg`. |
+| Review box | `--ds-background-input` inside `--ds-border-input`, at `--radius-control-lg`, padded with `--pad-x-md` minus `--border-width-default` to match the field. |
 | Words | `--ds-text` in `--body-default`, the count in `--ds-text-subtle`, `--body-sm`. |
 
 ## Content guidelines

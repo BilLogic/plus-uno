@@ -109,7 +109,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `ChoiceGrid` · `ColorPick
 
 | Part | Token |
 | --- | --- |
-| Options gap | Stacked `--stack-md`; inline and tile gap `--inline-lg`. |
+| Options gap | Stacked `--stack-md`; inline `--inline-xl`, twice the label gap `--inline-md`; tile gap `--inline-lg`. |
 | Soft row | `--ds-background-neutral` fill at rest; selected `--ds-background-selected` fill, `--border-width-default` `--ds-border-selected` edge, and `--icon-md` trailing check in `--ds-icon-selected`. |
 | Choice tile width | `--choice-tile-width` (224px), inline and wrapping. |
 | Tile surface and edge | `--ds-surface` and `--ds-border`; selected `--ds-background-selected` and 2px `--ds-border-selected`; radius `--radius-control-md`. |
@@ -164,7 +164,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--checkbox-control-size` · `--inline-lg` · `--stack-md`
+`--checkbox-control-size` · `--inline-lg` · `--inline-xl` · `--stack-md`
 
 From `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.scss`. Override these through the token layer, never with a literal.
 

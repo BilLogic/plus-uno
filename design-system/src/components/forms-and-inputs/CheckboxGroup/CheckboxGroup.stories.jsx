@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
-import { px, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import CheckboxGroup from './CheckboxGroup';
 import { LONG_SENTENCE, LONG_TOPIC, expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 
@@ -112,6 +112,14 @@ export const Orientation = () => (
         <CheckboxGroup name="cbg-inline" legend="Inline" orientation="inline" options={subjects} defaultValue={['math']} />
     </div>
 );
+Orientation.play = async ({ canvasElement }) => {
+    const inline = within(canvasElement).getByRole('group', { name: 'Inline' });
+    const options = inline.querySelector('.plus-checkbox-group-options');
+    const gap = px(getComputedStyle(options).columnGap);
+    // Side-by-side choices sit twice the gap between a box and its label.
+    await expect(gap).toBe(tokenLength(canvasElement, '--inline-xl'));
+    await expect(gap).toBe(tokenLength(canvasElement, '--inline-md') * 2);
+};
 
 export const Descriptions = () => (
     <div style={stack}>

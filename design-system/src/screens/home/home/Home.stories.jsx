@@ -1477,3 +1477,22 @@ export const TestSupervisorFitsPhone = {
         });
     },
 };
+
+/** Test: Take fill-in that fails is told on Home, with Try again. */
+export const TestTakeFillInFails = {
+    ...Onboarded,
+    name: 'Test: a fill-in that fails is told',
+    tags: ['!dev'],
+    args: { ...Onboarded.args, onTakeFillIn: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        args.onTakeFillIn.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+        args.onTakeFillIn.mockImplementation(() => Promise.resolve());
+        await userEvent.click(await canvas.findByRole('button', { name: 'Take fill-in' }));
+        const flag = (await canvas.findByText('Fill-in wasn’t taken')).closest('.plus-flag');
+        await expect(flag).toHaveTextContent('Check your connection, then Try again.');
+        await userEvent.click(within(flag).getByRole('button', { name: 'Try again' }));
+        await expect(args.onTakeFillIn).toHaveBeenCalledTimes(2);
+        await waitFor(() => expect(canvas.queryByText('Fill-in wasn’t taken')).toBeNull());
+    },
+};

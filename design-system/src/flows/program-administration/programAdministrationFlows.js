@@ -50,7 +50,7 @@ export const FIND_A_TUTOR_AND_OPEN_THEIR_RECORD = {
         },
         {
             number: 2,
-            text: 'Click a tutor name to open their Tutor record with contact facts, university affiliation, role, and term attendance overview.',
+            text: 'Click a tutor’s row to open their Tutor record with contact facts, university affiliation, role, and term attendance overview.',
             screen: 'Admin/Tutors/Detail',
             state: 'Record',
             parts: [],
