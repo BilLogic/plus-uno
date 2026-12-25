@@ -3579,7 +3579,7 @@ export const MultiStepFooterStacked = {
     play: async ({ canvasElement }) => atViewport(320, async () => {
         const frame = canvasElement.querySelector('.plus-frame');
         const bar = canvasElement.querySelector('[data-probe="bar"]');
-        const lead = within(bar).getByRole('link', { name: 'Save and exit' });
+        const lead = within(bar).getByRole('button', { name: 'Save and exit' });
         const [back, finish] = ['Back', 'Finish'].map((name) => within(bar).getByRole('button', { name }));
         // The Sidebar undocks once the viewport lands, and the page takes its width back.
         await waitFor(() => expect(rect(finish).top, 'Back and Finish share a row').toBeCloseTo(rect(back).top, 0));
