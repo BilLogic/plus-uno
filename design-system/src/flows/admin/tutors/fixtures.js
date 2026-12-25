@@ -7,6 +7,8 @@
  * to a backend. A screen or story copies what it needs into memory.
  */
 
+import { SESSION_REPORTS } from '../../shared/sessionReports.js';
+
 export const SUPERVISOR_ACCOUNT = {
     id: 'sam-rivera',
     name: 'Sam Rivera',
@@ -407,6 +409,7 @@ export const BEN_CARTER_RECORD = {
     clearances: 'All on file',
     onboarding: '15 of 15 (10 modules, 5 lessons)',
     attendance: ATTENDANCE_STRIP_BEN_CARTER,
+    sessionReports: SESSION_REPORTS,
     reflectionsOwed: {
         count: 1,
         text: 'From Tue · 12 of 13 submitted',

@@ -2025,8 +2025,52 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(inNav('Home'));
             await waitFor(() => expect(inNav('Home')).toHaveAttribute('aria-current', 'page'));
             await waitFor(() => expect(within(screen.getByRole('main')).queryByText('Ben Carter')).toBeNull());
-            await press(agent, 'Ben Carter');
+            // Home's to-do list names Ben Carter too (a report to read), so the tab is named with its section.
+            await press(agent, 'Admin > Ben Carter');
             await waitFor(() => expect(inNav('Ben Carter')).toHaveAttribute('aria-current', 'page'));
+        });
+    });
+
+    describe('A session that did not happen, on a supervisor\'s Home', { timeout: 30_000 }, () => {
+        const row = () => screen.queryByRole('button', { name: /Read Ben Carter’s report/ });
+
+        it('opens the report, then the tutor\'s page', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow role="supervisor" initialSignedIn />);
+            await user.click(await screen.findByRole('button', { name: /Read Ben Carter’s report/ }));
+            await user.click(await screen.findByRole('button', { name: "Open Ben's page" }));
+            expect(await screen.findByRole('heading', { level: 1, name: 'Ben Carter' }, { timeout: 5000 })).toBeInTheDocument();
+        });
+
+        it('drops the row once it is marked as read', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow role="supervisor" initialSignedIn />);
+            await user.click(await screen.findByRole('button', { name: /Read Ben Carter’s report/ }));
+            await user.click(await screen.findByRole('button', { name: 'Mark as read' }));
+            await waitFor(() => expect(row()).toBeNull());
+        });
+    });
+
+    describe('A report sent from Reflections, seen in Sessions', { timeout: 30_000 }, () => {
+        it('reads Didn’t happen on the session’s Earlier row too', async () => {
+            const user = userEvent.setup();
+            const title = (name) => screen.findByRole('heading', { level: 1, name });
+            const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
+            const row = () => screen.getByRole('link', { name: /^Mon, Nov 9(,|$)/ }).closest('tr');
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" sessionsState="earlier" />);
+            await user.click(await screen.findByRole('button', { name: 'Write the reflection for Mon, Nov 9' }));
+            await title('Session information');
+            await user.click(screen.getByRole('checkbox', { name: 'Session did not happen' }));
+            await user.click(screen.getByRole('checkbox', { name: 'Technical difficulties' }));
+            fireEvent.change(screen.getByRole('textbox', { name: 'What happened?' }), { target: { value: 'No Zoom.' } });
+            await user.click(within(screen.getByRole('radiogroup', { name: 'Is there a recording?' })).getByRole('radio', { name: 'No' }));
+            await user.click(screen.getByRole('button', { name: 'Submit' }));
+            await user.click(await screen.findByRole('button', { name: 'Back to reflections' }));
+            await title('Reflections');
+            await user.click(nav().getByRole('button', { name: 'Sessions' }));
+            await title('Sessions');
+            await user.click(screen.getByRole('radio', { name: 'List' }));
+            await waitFor(() => expect(row()).toHaveTextContent('Didn’t happen'), { timeout: 4000 });
         });
     });
 
@@ -2111,7 +2155,8 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(screen.getByRole('tab', { name: 'To write' }));
             await user.click(within(dateHead()).getByRole('button'));
             await user.click(rowIn('westview-k-8-2026-11-09'));
-            await title('Report what happened');
+            await title('Session information');
+            await user.click(screen.getByRole('checkbox', { name: 'Session did not happen' }));
             // The play helpers above type with Storybook's copy of user-event, and a field takes typing from one copy only.
             fireEvent.change(screen.getByRole('textbox', { name: 'What happened?' }), { target: { value: 'No one came.' } });
             await saveAndExit(user, 'Reflections');
@@ -2124,7 +2169,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await title('Reflections');
             expect(dateHead()).toHaveAttribute('aria-sort', 'ascending');
             await user.click(rowIn('westview-k-8-2026-11-09'));
-            await title('Report what happened');
+            await title('Session information');
             expect(screen.getByRole('textbox', { name: 'What happened?' })).toHaveValue('No one came.');
         });
     });

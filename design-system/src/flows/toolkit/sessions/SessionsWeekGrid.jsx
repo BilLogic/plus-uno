@@ -60,7 +60,7 @@ const actionOf = ({ row, kind: blockKind, day, callOff }, dayLabel, on, today) =
     if (kind === 'past') {
         const left = REFLECTION_LEFT[row.reflection];
         if (left) return { text: left.action.text, label: `${left.action.label}, ${where}`, covers: true, tip: left.action.tip, onClick: () => on[left.action.handler]?.(row) };
-        if (row.reflection) return { label: where, covers: true, tip: 'Open the session\u2019s reflection, read only', onClick: () => on.onOpenReflection?.(row) };
+        if (row.reflection) return { label: where, covers: true, tip: `Open the session\u2019s ${row.reflection === 'didNotHappen' ? 'report' : 'reflection'}, read only`, onClick: () => on.onOpenReflection?.(row) };
         return null;
     }
     if (kind === 'calledOff' && day === today) return null;

@@ -626,9 +626,9 @@ export const TestDrillExplainAbsenceAndWaysOut = {
     },
 };
 
-/** Test walk: Report what happened opens Report form, returns by Sidebar back, Save and exit, and submit confirmation. */
+/** Test walk: a session that did not happen opens the report, returns by Sidebar back, Save and exit, and submit confirmation. */
 export const TestDrillReportAndWaysOut = {
-    name: 'Test: Report what happened opens Report form and returns by each way out',
+    name: 'Test: a session that did not happen is reported and returns by each way out',
     tags: TEST,
     args: {
         role: 'tutor',
@@ -640,8 +640,9 @@ export const TestDrillReportAndWaysOut = {
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
 
         // 1. Open and return via Sidebar back arrow
-        await userEvent.click(canvas.getByRole('button', { name: 'Report what happened for Mon, Nov 9' }));
-        await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Write the reflection for Mon, Nov 9' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        await userEvent.click(canvas.getByRole('checkbox', { name: 'Session did not happen' }));
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
@@ -650,7 +651,7 @@ export const TestDrillReportAndWaysOut = {
 
         // 2. Open again and return via Save and exit
         await userEvent.click(restoredBtn1);
-        await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
         await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
 
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
@@ -659,7 +660,7 @@ export const TestDrillReportAndWaysOut = {
 
         // 3. Open again, fill report, submit, return via Report sent modal
         await userEvent.click(restoredBtn2);
-        await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
         await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: 'Zoom failed to connect.', recording: 'No' });
         await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
 
@@ -961,8 +962,9 @@ export const TestReportKeptThroughAResize = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expectWorkKeptThroughAResize(canvasElement, async () => {
-            await userEvent.click(await canvas.findByRole('button', { name: 'Report what happened for Mon, Nov 9' }));
-            await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+            await userEvent.click(await canvas.findByRole('button', { name: 'Write the reflection for Mon, Nov 9' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+            await userEvent.click(canvas.getByRole('checkbox', { name: 'Session did not happen' }));
             const what = canvas.getByLabelText('What happened?');
             await userEvent.type(what, 'Zoom failed to connect.');
             return fieldKept(what, 'Zoom failed to connect.');
@@ -1554,7 +1556,7 @@ export const TestFormSwitchesSession = {
         const canvas = within(canvasElement);
         const body = within(canvasElement.ownerDocument.body);
         const forms = [
-            { open: 'Report what happened for Mon, Nov 9', title: 'Report what happened', back: 'Mon, Nov 9' },
+            { open: 'Write the reflection for Mon, Nov 9', title: 'Session information', back: null },
             { open: 'Explain absence for Thu, Nov 5', title: 'Missed session', back: 'Thu, Nov 5' },
             { open: 'Write the reflection for Wed, Nov 18', title: 'Session information', back: null },
         ];
