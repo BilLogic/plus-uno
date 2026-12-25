@@ -2137,6 +2137,7 @@ const bodyOf = (canvasElement) => within(canvasElement.ownerDocument.body);
 export const TestTakeSaveFails = {
     name: 'Test: a take that fails is told',
     tags: TEST,
+    args: { onTakeSession: fn() },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const save = slowSave(args.onTakeSession);
@@ -2164,6 +2165,7 @@ export const TestTakeSaveFails = {
 export const TestUndoSaveFails = {
     name: 'Test: an undo that fails is told',
     tags: TEST,
+    args: { onUndoTake: fn() },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const save = slowSave(args.onUndoTake);
@@ -2180,7 +2182,7 @@ export const TestUndoSaveFails = {
 export const TestCallOffSaveFails = {
     name: 'Test: a call-off that fails stays in the Modal',
     tags: TEST,
-    args: CALL_OFF_ARGS,
+    args: { ...CALL_OFF_ARGS, onCallOff: fn() },
     play: async ({ canvasElement, args }) => {
         const save = slowSave(args.onCallOff);
         await pickFromMenu(canvasElement, 'Call off this session');
@@ -2204,7 +2206,7 @@ export const TestCallOffSaveFails = {
 export const TestCallOffFailsAfterClose = {
     name: 'Test: a call-off that fails after Close',
     tags: TEST,
-    args: CALL_OFF_ARGS,
+    args: { ...CALL_OFF_ARGS, onCallOff: fn() },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const save = slowSave(args.onCallOff);
@@ -2223,7 +2225,7 @@ export const TestCallOffFailsAfterClose = {
 export const TestWithdrawSaveFails = {
     name: 'Test: a withdraw that fails is told',
     tags: TEST,
-    args: CALL_OFF_ARGS,
+    args: { ...CALL_OFF_ARGS, onWithdrawCallOff: fn() },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const save = slowSave(args.onWithdrawCallOff);
@@ -2241,6 +2243,7 @@ export const TestWithdrawSaveFails = {
 export const TestSignUpSaveFails = {
     name: 'Test: a sign-up that fails stays in the Modal',
     tags: TEST,
+    args: { onSignUp: fn() },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const save = slowSave(args.onSignUp);
