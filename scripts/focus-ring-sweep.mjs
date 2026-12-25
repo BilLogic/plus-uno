@@ -235,7 +235,7 @@ const main = async () => {
   await browser.close();
   await server.close();
 
-  const accepted = (hit) => accept.some((ring) => hit.control.includes(ring.control) && hit.cause.includes(ring.cause));
+  const accepted = (hit) => accept.some((ring) => hit.control.includes(ring.control) && hit.cause.includes(ring.cause) && (!ring.label || hit.label.startsWith(ring.label)));
   const cuts = hits.filter((hit) => !accepted(hit));
   const byCause = {};
   for (const hit of cuts) {
