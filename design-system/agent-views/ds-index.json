@@ -7220,7 +7220,7 @@
 					"\n",
 					"### Keep each label to one line. {#keep-each-label-to-one-line}\n",
 					"\n",
-					"A short label sits level with the box. A long one wraps, and the box centers on the whole label, away from its first line.\n",
+					"A checkbox lines up with the first line of its label, however many lines follow. Keep each label short so a list of choices is easy to scan.\n",
 					"\n",
 					"Do: One short line.\n",
 					"Don't: A label that wraps into a paragraph.\n",
@@ -7260,7 +7260,7 @@
 					"\n",
 					"### Let a `Checkbox` label longer than its line wrap. {#let-a-checkbox-label-longer-than-its-line-wrap}\n",
 					"\n",
-					"The box keeps its size, centered beside the lines, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
+					"The box keeps its size, level with the first line of the label, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -7369,7 +7369,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--checkbox-control-size` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--plus-choice-indent` · `--radius-control-md` · `--stack-lg` · `--stack-sm` · `--type-weight-medium`\n",
+					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--checkbox-control-size` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--pad-y-sm` · `--plus-choice-indent` · `--radius-control-md` · `--stack-lg` · `--stack-sm` · `--type-weight-medium`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/Checkbox/Checkbox.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -7419,7 +7419,7 @@
 						"\n",
 						"### Keep each label to one line.\n",
 						"\n",
-						"A short label sits level with the box. A long one wraps, and the box centers on the whole label, away from its first line.\n",
+						"A checkbox lines up with the first line of its label, however many lines follow. Keep each label short so a list of choices is easy to scan.\n",
 						"\n",
 						"Do: One short line.\n",
 						"Don't: A label that wraps into a paragraph.\n",
@@ -7459,7 +7459,7 @@
 						"\n",
 						"### Let a `Checkbox` label longer than its line wrap.\n",
 						"\n",
-						"The box keeps its size, centered beside the lines, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs)."
+						"The box keeps its size, level with the first line of the label, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs)."
 					]
 				},
 				"related": {
@@ -31607,7 +31607,7 @@
 					"\n",
 					"### Let a `Radio` label longer than its line wrap. {#let-a-radio-label-longer-than-its-line-wrap}\n",
 					"\n",
-					"The circle keeps its size, centered beside the lines, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
+					"The circle keeps its size, level with the first line of the label, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -31711,7 +31711,7 @@
 					"\n",
 					"## Tokens touched\n",
 					"\n",
-					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--plus-choice-indent` · `--radio-control-size` · `--radius-control-md` · `--stack-sm` · `--type-weight-medium`\n",
+					"`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--card-pad` · `--choice-tile-width` · `--control-sm` · `--ds-background-disabled` · `--ds-background-neutral` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-border` · `--ds-border-brand` · `--ds-border-danger` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-surface` · `--ds-surface-hovered` · `--ds-text` · `--ds-text-disabled` · `--inline-md` · `--pad-x-lg` · `--pad-x-md` · `--pad-y-md` · `--pad-y-sm` · `--plus-choice-indent` · `--radio-control-size` · `--radius-control-md` · `--stack-sm` · `--type-weight-medium`\n",
 					"\n",
 					"From `design-system/src/components/forms-and-inputs/Radio/Radio.scss`. Override these through the token layer, never with a literal.\n",
 					"\n",
@@ -31793,7 +31793,7 @@
 						"\n",
 						"### Let a `Radio` label longer than its line wrap.\n",
 						"\n",
-						"The circle keeps its size, centered beside the lines, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs)."
+						"The circle keeps its size, level with the first line of the label, and the label is never clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs)."
 					]
 				},
 				"related": {
