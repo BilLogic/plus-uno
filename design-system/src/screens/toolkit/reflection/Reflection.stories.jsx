@@ -987,7 +987,9 @@ export const WrapUpUnansweredOnSubmit = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
-        await expect(await canvas.findByRole('link', { name: 'Whole session: 3 questions left' })).toBeInTheDocument();
+        await canvas.findByText('Answer 2 questions to submit');
+        await expect(canvas.getByRole('link', { name: 'How did it go?' })).toBeInTheDocument();
+        await expect(canvas.getByRole('link', { name: 'Anything your supervisor should know about this session?' })).toBeInTheDocument();
         await expect(await group(canvas, 'How did it go?')).toHaveTextContent('Choose one');
         await expect(await group(canvas, /^Anything your supervisor should know about this session\?/)).toHaveTextContent('Select at least one option.');
         await expect(canvas.queryByRole('dialog', { name: 'Reflection submitted' })).toBeNull();
@@ -1001,7 +1003,10 @@ export const WrapUpFollowUpUnansweredOnSubmit = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
-        await expect(await canvas.findByRole('link', { name: 'Whole session: 2 questions left' })).toBeInTheDocument();
+        await canvas.findByText('Answer 2 questions to submit');
+        await userEvent.click(canvas.getByRole('link', { name: 'Anything your supervisor should know about this session?' }));
+        await waitFor(() => expect(within(canvas.getByRole('group', { name: /^Anything your supervisor/ })).getAllByRole('checkbox')[0]).toHaveFocus());
+        await expect(canvas.getByRole('link', { name: 'What worked?' })).toBeInTheDocument();
         await expect(await group(canvas, /^What worked\?/)).toHaveTextContent('Select at least one option.');
         await expect(await group(canvas, 'How did it go?')).not.toHaveTextContent('Choose one');
     },
@@ -1014,7 +1019,9 @@ export const WrapUpConcernNeedsWhatHappened = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
-        await expect(await canvas.findByRole('link', { name: 'Whole session: 1 question left' })).toBeInTheDocument();
+        await canvas.findByText('Answer 1 question to submit');
+        await userEvent.click(canvas.getByRole('link', { name: 'What happened?' }));
+        await waitFor(() => expect(canvas.getByRole('textbox', { name: 'What happened?' })).toHaveFocus());
         await expect(await canvas.findByText('Say what happened so Sam R. can follow up.')).toBeInTheDocument();
         await expect(canvas.getByRole('textbox', { name: 'What happened?' })).toHaveAttribute('aria-invalid', 'true');
     },
@@ -1027,7 +1034,7 @@ export const WrapUpOtherNeedsANote = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
-        await expect(await canvas.findByRole('link', { name: 'You: add a short note for Other' })).toBeInTheDocument();
+        await expect(await canvas.findByRole('link', { name: 'Add a short note for Other' })).toBeInTheDocument();
         await expect(await canvas.findByText('Add a short note')).toBeInTheDocument();
         await expect(canvas.getByRole('textbox', { name: 'Other, please specify' })).toHaveAttribute('aria-invalid', 'true');
     },
@@ -1040,7 +1047,7 @@ export const WrapUpGapLinkOpensItsSection = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Submit' }));
-        const link = await canvas.findByRole('link', { name: 'You: add a short note for Other' });
+        const link = await canvas.findByRole('link', { name: 'Add a short note for Other' });
         await userEvent.click(canvas.getByRole('button', { name: /^You/ }));
         await waitFor(() => expect(canvas.queryByRole('textbox', { name: 'Other, please specify' })).toBeNull());
         await userEvent.click(link);

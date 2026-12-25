@@ -124,7 +124,7 @@ describe('ReflectionFlow, the shell', () => {
         expect(stand.contexts.every((c) => c?.submitTried === false)).toBe(true);
 
         await user.click(screen.getByRole('button', { name: 'Submit' }));
-        expect(await screen.findByRole('alert')).toHaveTextContent('Fix 1 thing to continue');
+        expect(await screen.findByRole('alert')).toHaveTextContent('Answer 1 question to submit');
         expect(stand.contexts[0]?.submitTried).toBe(false);
         expect(stand.contexts.at(-1)?.submitTried).toBe(true);
     });
@@ -151,7 +151,7 @@ describe('ReflectionFlow, the shell', () => {
         await title('Wrap-up');
 
         await user.click(screen.getByRole('button', { name: 'Submit' }));
-        expect(await screen.findByRole('alert')).toHaveTextContent('Fix 1 thing to continue');
+        expect(await screen.findByRole('alert')).toHaveTextContent('Answer 1 question to submit');
         expect(screen.getByRole('alert')).toHaveTextContent('Whole session: 1 question left');
         expect(screen.getByRole('alert')).not.toHaveTextContent('Recording');
 
