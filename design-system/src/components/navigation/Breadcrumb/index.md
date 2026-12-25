@@ -107,7 +107,7 @@ Don't: The trail starts mid-hierarchy, so the top is missing.
 
 ### Keep the trail on one line and truncate each level. {#keep-the-trail-on-one-line-and-truncate-each-level}
 
-A level longer than its room ends in an ellipsis with its full text in a Tooltip while clipped; the trail never wraps. The root takes up to 40% of the row, or all of it when it is the only level. Five or more levels fold the middle into a "…" button named "Show hidden levels", which opens the hidden levels as links, in order; the root and the last two stay. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A level longer than its room ends in an ellipsis with its full text in a Tooltip while clipped; the trail never wraps. The root takes up to 40% of the row, or all of it when it is the only level. Five or more levels fold the middle into a "…" button named "Show hidden levels", which opens the hidden levels as links, in order; the root and the last two stay. If focus is on a level as it folds, it moves to "…"; if it is on "…" as the levels unfold, it moves to the first level that comes back. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Use it for position, not for history. {#use-it-for-position-not-for-history}
 
@@ -191,7 +191,7 @@ Same group: `CommandMenu` · `Link` · `NavigationMenu` · `Pagination` · `Side
 
 ## Behavior
 
-No ui-sdk component of its own, agent layer only. Composes: `DropdownMenu`, `IconButton`.
+ui-sdk: `core`. Composes: `DropdownMenu`, `IconButton`.
 Agent layer `breadcrumb`: state `levels`, `current`; actions `open`.
 
 ## Tokens touched

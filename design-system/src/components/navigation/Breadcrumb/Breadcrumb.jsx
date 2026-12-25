@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { borrowFocus } from '@/lib/focusable';
+import { isFocusNowhere } from '@/lib/personBusy';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { onPlainClick } from '@/lib/plainClick';
 import DropdownMenu, { ButtonItem, LinkItem } from '../../buttons/DropdownMenu';
@@ -47,6 +49,21 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
             ...items.slice(-2).map((item, i) => ({ item, index: items.length - 2 + i })),
         ]
         : items.map((item, index) => ({ item, index }));
+
+    // A level that folds away, or a "…" that unfolds, must not take a keyboard user's place with it.
+    const nav = useRef(null);
+    const hadFocus = useRef(false);
+    // Read before this draw reaches the page, while the level that goes still has focus.
+    hadFocus.current = Boolean(nav.current?.contains(document.activeElement));
+    useLayoutEffect(() => {
+        if (!hadFocus.current || !isFocusNowhere()) return;
+        hadFocus.current = false;
+        const next = nav.current.querySelector('.plus-breadcrumb-fold button')
+            ?? nav.current.querySelectorAll('a')[1]
+            ?? nav.current.querySelector('a');
+        borrowFocus(next ?? nav.current).focus();
+    });
+
     return useAgentLayer(
         {
             name: 'breadcrumb',
@@ -68,6 +85,7 @@ const Breadcrumb = ({ items = [], id, separator = '/', label = 'breadcrumb', cla
         },
         <nav
             {...dataProps}
+            ref={nav}
             aria-label={label}
             className={`plus-breadcrumb ${className}`}
             style={{ ...style, '--plus-breadcrumb-divider': typeof separator === 'string' ? `'${separator}'` : separator }}
