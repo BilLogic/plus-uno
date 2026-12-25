@@ -6,7 +6,7 @@ import { useAgentLayer } from '@/lib/agentLayer';
 import IconButton from '@/components/buttons/IconButton';
 import VisuallyHidden from '@/components/utilities/VisuallyHidden';
 import './NotificationItem.scss';
-import { useHandOn } from '@/lib/useHandOn';
+import { useFocusHandover } from '@/lib/useFocusHandover';
 
 /**
  * `NotificationItem` — one row for an update that arrived over time, shared by
@@ -106,10 +106,12 @@ const NotificationItem = ({
     );
 
     // Mark as read is drawn only while there is something to mark, so focus goes on to the row's link.
-    useHandOn(actionsRef, () => linkRef.current);
+    const rowRef = useRef(null);
+    useFocusHandover(rowRef, () => linkRef.current);
 
     return (
         <div
+            ref={rowRef}
             data-slot="notification-item-row"
             id={id}
             data-testid={testId}

@@ -368,8 +368,3 @@ $-detail-row: '> .plus-container-card-inner > .plus-container-card-content > .pl
     justify-content: flex-end;
     min-width: 0;
 }
-
-// Holds Reset filters without changing how it sits in the row.
-.plus-section-row__reset {
-    display: contents;
-}

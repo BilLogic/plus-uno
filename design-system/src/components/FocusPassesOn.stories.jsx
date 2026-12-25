@@ -158,7 +158,7 @@ const Narrow = () => {
                 sidebar={(
                     <Sidebar
                         user="tutor"
-                        account={{ id: 'sam', name: 'Sam Lee' }}
+                        account={{ id: 'sam', name: 'Sam Lee', role: 'Tutor' }}
                         onProfile={() => setProfile(true)}
                         activeId={active}
                         onSelect={setActive}

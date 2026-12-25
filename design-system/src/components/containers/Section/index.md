@@ -148,6 +148,7 @@ Don't: Two tables share one Section and one header; search and filters no longer
 
 ## Accessibility
 
+- **Reset filters hands focus to the first filter** once the button is gone.
 - The title is a heading whose level follows nesting: h2 for a Section, h3 for a subsection. With a custom header the title stays in the page, hidden from sight.
 - The pill views are a tablist; the selected tab says which rows the body shows. Views swap in place.
 - Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A trigger's selected state is announced as pressed.
