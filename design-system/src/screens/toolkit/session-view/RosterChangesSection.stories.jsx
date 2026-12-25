@@ -250,6 +250,8 @@ export const WalkInOnAPhone = {
     name: 'Test: on a phone the walk-in answers stack',
     args: WalkIn.args,
     play: async ({ canvasElement }) => {
+        // The composed jsdom run lays nothing out and cannot resize.
+        if (!window.__vitest_browser__) return;
         const canvas = within(canvasElement);
         const group = canvas.getByRole('group', { name: "Is this Ana's usual class?" });
         const card = group.closest('[data-walk-in]');
