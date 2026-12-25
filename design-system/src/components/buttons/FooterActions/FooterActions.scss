@@ -13,6 +13,7 @@
     grid-column: 1 / 3;
     justify-self: start;
     inline-size: max-content;
+    max-inline-size: 100%;
 
     // A link has no fill, so its text sits on the content edge.
     &.plus-btn.plus-btn--link,
@@ -53,18 +54,39 @@
     grid-column: 4 / 5;
 }
 
-// Two actions share the row in halves, and stack at full width when either label
-// needs more than its half. Reading order stays: the secondary is on top.
+// Stacked, when a label does not fit in one row: `data-stacked` is set by the
+// component. The last two filled actions share a row in halves, and take a row
+// each when either label needs more than its half. Two actions alone already sit
+// in halves, so they need no measuring. Reading order stays: the primary is last.
+.plus-footer-actions[data-stacked],
 .plus-footer-actions:has(> .plus-footer-actions__track-1-2) {
     display: flex;
     flex-wrap: wrap;
 
-    > .plus-footer-actions__track-1-2,
-    > .plus-footer-actions__track-3-4 {
+    > [class*='plus-footer-actions__track-'] {
         flex: 1 0 max-content;
         min-inline-size: calc((100% - var(--inline-md)) / 2);
         max-inline-size: 100%;
     }
+
+    // Any filled action before the last two takes a row to itself.
+    > .plus-footer-actions__track-1,
+    > .plus-footer-actions__track-2 {
+        flex-basis: 100%;
+    }
+
+    // The leading action hugs the start of a row of its own: half a row of
+    // margin leaves no room beside it for the next action.
+    > .plus-footer-actions__leading {
+        flex: none;
+        margin-inline-end: 50%;
+    }
+}
+
+// While the component measures: each action at its natural width.
+.plus-footer-actions[data-measuring] > :nth-child(n) {
+    inline-size: max-content;
+    max-inline-size: none;
 }
 
 @container (max-width: 400px) {

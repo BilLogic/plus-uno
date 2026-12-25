@@ -59,8 +59,8 @@ export const MultiStepInnerSidebar = () => (
             <Page style={{ flex: '1 1 auto', minBlockSize: 0, overflowY: 'auto' }} header={<PageHeader title="Plan a tutoring term" />}>
                 <Skeleton preset="text" lines={4} />
             </Page>
-            <div className="border-outline-variant" style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', blockSize: 'calc(var(--frame-footer-height) + var(--border-width-default))', paddingInline: 'var(--page-pad)', borderInline: 0, borderBlockEnd: 0 }}>
-                <FooterActions leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" />}>
+            <div className="border-outline-variant" style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', minBlockSize: 'calc(var(--frame-footer-height) + var(--border-width-default))', paddingBlock: 'calc((var(--frame-footer-height) - var(--control-md)) / 2)', paddingInline: 'var(--page-pad)', borderInline: 0, borderBlockEnd: 0 }}>
+                <FooterActions style={{ minBlockSize: 0 }} leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" />}>
                     <Button text="Back" spacing="default" />
                     <Button text="Next" appearance="primary" spacing="default" />
                 </FooterActions>
