@@ -266,7 +266,6 @@ export const CoachingPageBody = ({
                     onPageChange={setPage}
                     openId={open?.id ?? null}
                     onOpenRecording={openRecording}
-                    onReviewRecording={onReviewRecording}
                     onStartReviewing={onStartReviewing}
                     onExport={() => {
                         setExported(true);

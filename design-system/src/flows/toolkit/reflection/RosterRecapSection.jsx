@@ -4,15 +4,18 @@ import PropTypes from 'prop-types';
 import { useWindowNarrow } from '@/lib/pageWidth';
 import {
     Accordion,
-    Button,
+    ButtonItem,
+    DropdownMenu,
     Heading,
+    IconButton,
+    RowAction,
     StatusTag,
     Tile,
 } from '@/components';
 import { ROSTER_CHANGES } from './WrapUpStep.fixtures.js';
 
 /**
- * An optional section on the Wrap-up step listing move requests and preferred-name edits sent during the session, with their status and edit or undo actions.
+ * An optional section on the Wrap-up step listing move requests and preferred-name edits sent during the session, with their status. A move still waiting keeps Edit and Withdraw in its "…" menu; a saved change has Undo.
  */
 const RosterRecapSection = ({
     rosterChanges = ROSTER_CHANGES,
@@ -59,13 +62,26 @@ const RosterRecapSection = ({
                             {itemRow.status === 'pending' ? (
                                 <>
                                     <StatusTag appearance="warning">Pending</StatusTag>
-                                    <Button appearance="subtle" spacing="compact" text="Edit" />
-                                    <Button appearance="subtle" spacing="compact" text="Withdraw" data-agent-confirm={`Withdraws the roster change for ${itemRow.student}\nTakes it back from ${supervisor}`} />
+                                    <span style={{ flex: 'none' }}>
+                                    <RowAction
+                                        menu={(
+                                            <DropdownMenu
+                                                placement="bottom-end"
+                                                trigger={<IconButton icon="ellipsis" label={`More for ${itemRow.student}`} appearance="subtle" spacing="compact" />}
+                                            >
+                                                <ButtonItem>Edit</ButtonItem>
+                                                <ButtonItem data-agent-confirm={`Withdraws the roster change for ${itemRow.student}\nTakes it back from ${supervisor}`}>Withdraw</ButtonItem>
+                                            </DropdownMenu>
+                                        )}
+                                    />
+                                    </span>
                                 </>
                             ) : (
                                 <>
                                     <StatusTag appearance="success">Saved</StatusTag>
-                                    <Button appearance="subtle" spacing="compact" text="Undo" data-agent-confirm={`Undoes the roster change for ${itemRow.student}\nPuts back what tutors saw before`} />
+                                    <span style={{ flex: 'none' }}>
+                                        <RowAction word="Undo" label={`Undo the name change for ${itemRow.student}`} data-agent-confirm={`Undoes the roster change for ${itemRow.student}\nPuts back what tutors saw before`} />
+                                    </span>
                                 </>
                             )}
                         </li>

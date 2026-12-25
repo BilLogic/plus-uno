@@ -22,7 +22,7 @@ export const ANATOMY = [
     { label: 'Locked title', selector: `${LOCKED_ROW} td:nth-child(1)`, component: 'Tooltip', description: 'A later module\'s title in the subtlest text; it takes focus, and its tooltip names the module that unlocks it', side: 'start', at: 'middle' },
     { label: 'Time', selector: `${ROWS} td:nth-child(2)`, component: 'DynamicTable, tabular', description: 'Minutes the step takes, in --ds-text-subtle', side: 'end', at: 'middle' },
     { label: 'Status', selector: `${ROWS} .plus-status`, component: 'StatusTag', description: 'Done (success), In progress (info), Locked or Not started (neutral)', side: 'end', at: 'middle' },
-    { label: 'Action', selector: `${ROWS} td:nth-child(4) button`, component: 'Button, default, compact', description: 'One per row at most: Start on a lesson not started. The current module has none: the card above the tables continues it', side: 'end', at: 'middle' },
+    { label: 'Action', selector: `${ROWS} td:nth-child(4) button`, component: 'RowAction', description: 'One per row at most: Start on a lesson not started. The current module has none: the card above the tables continues it', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
