@@ -3,9 +3,10 @@ import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { PageWidthContext } from '@/lib/pageWidth';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
-import { Button, Card, EmptyState, PANEL_STORAGE_KEY, SearchField, Switch } from '@/components';
+import { Button, Card, EmptyState, PANEL_STORAGE_KEY, SearchField, Switch, TextField } from '@/components';
 import Section, { SECTION_DETAIL_FLOOR } from './';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
+import { expectKeepsTypedWords } from '../../_internal/keepsTypedWords.play';
 import { useOwnWidth } from '../Frame/useOwnWidth';
 import { PAST_SESSIONS, SessionsTable, STUDENT_SESSION_CARDS, UPCOMING_SESSIONS } from '../Page/pageDemo.jsx';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
@@ -642,6 +643,16 @@ export const Detail = {
             getComputedStyle(canvasElement.querySelector('.plus-container-section-detail-panel')).opacity,
         ).toBe('1'));
     },
+};
+
+/** Closing the detail keeps what was typed in it, by mouse, keyboard and touch. */
+export const DetailKeepsTypedWords = {
+    render: () => (
+        <Section title="Session reflections" detail={<TextField label="Note" />} detailTitle="Ava Thompson">
+            <p style={{ margin: 0 }}>Section rows</p>
+        </Section>
+    ),
+    play: ({ canvasElement }) => expectKeepsTypedWords(canvasElement, { trigger: /Ava Thompson/, field: 'Note' }),
 };
 
 /* ------------------------------------------------------ container page */

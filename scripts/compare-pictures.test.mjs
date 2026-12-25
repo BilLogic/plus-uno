@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { pageOf, sort } from './compare-pictures.mjs';
+import { lookAlike, pageOf, sort } from './compare-pictures.mjs';
 import { shardOf } from './lib/redline/runner.mjs';
 
 const still = (text) => ({ png: Buffer.from(text), steady: true });
@@ -26,6 +26,20 @@ test('a story that never holds still is not called changed, and not passed over'
 test('a story that comes out differently on any retake is unsteady, not changed', async () => {
   const found = await sort(side({ a: [still('1'), still('2'), still('1'), still('1')] }), side({ a: [still('3'), still('3'), still('3'), still('3')] }));
   assert.deepEqual([found.changed, found.unsteady], [[], ['a']]);
+});
+
+test('a pair of pictures is decoded once, and two sizes never', async () => {
+  const png = (width, rest) => {
+    const bytes = Buffer.alloc(25, rest);
+    bytes.writeUInt32BE(width, 16);
+    bytes.writeUInt32BE(100, 20);
+    return bytes;
+  };
+  let looks = 0;
+  const alike = lookAlike({ evaluate: async () => { looks += 1; return true; } });
+  const [a, b, wider] = [png(100, 1), png(100, 2), png(200, 1)];
+  assert.deepEqual([await alike(a, b), await alike(a, b), await alike(a, wider)], [true, true, false]);
+  assert.equal(looks, 1);
 });
 
 test('new and gone stories are listed', async () => {

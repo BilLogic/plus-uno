@@ -16,12 +16,12 @@ As a new tutor, I want to finish my onboarding steps and sign up for weekly sess
    - **State:** `NewTutor`
    - **Parts:** To do section
 
-2. Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).
+2. Once onboarding is done, select Sign up for sessions (or Take session to start with a fill-in, or Start lesson toward Certified Tutor).
    - **Screen:** Home/Overview
    - **State:** `Onboarded`
    - **Parts:** To do section
 
-3. Confirm the first session date, time, school, and teacher, or select See it in Sessions or Take fill-in before then.
+3. Confirm the first session date, time, school, and teacher, or select See it in Sessions or Take session before then.
    - **Screen:** Home/Overview
    - **State:** `Waiting`
    - **Parts:** Today card

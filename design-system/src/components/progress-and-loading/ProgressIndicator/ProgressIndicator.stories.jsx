@@ -204,7 +204,8 @@ Timed.play = async ({ canvasElement }) => {
 export const TimedRightToLeft = () => <TimedBars dir="rtl" />;
 TimedRightToLeft.play = async ({ canvasElement }) => {
     const half = timedPill(canvasElement, 'Half');
-    await waitFor(() => expect(half.getBoundingClientRect().width).toBe(tokenLength(canvasElement, '--control-md')));
+    const size = tokenLength(canvasElement, '--control-md');
+    await waitFor(() => expect(half.getBoundingClientRect().width).toBe(size));
     await expect(filled(timedPill(canvasElement, 'Start'))).toBe(0);
     await expect(filled(half)).toBeCloseTo(0.5);
     await expect(filled(timedPill(canvasElement, 'Full'))).toBe(1);

@@ -74,6 +74,7 @@ Least room to most. Pick the lowest step that fits. The picture is on Containers
 - Views and page tabs are a real tab widget: one tab stop, Left and Right move selection, the panel is named by its tab. On a narrow page, pill views are a menu button instead.
 - The breadcrumb is a `nav` around an `ol` of parent links. The current record is the page's heading, so no crumb carries `aria-current`.
 - The Frame does not move focus when a multi-step task closes. The screen does, to the control that opened the task or to the page's title.
+- Moving to another step (Next, Back, a finished step in the tracker, another section or module) puts focus on the new step's title. A change an agent makes leaves the person's focus where it is.
 - A double press on Next or Back moves one step. Give the buttons of each step their own `key`, or the next step's button is the one just pressed and takes the second half too. The rule is in Common actions.
 
 ## Related

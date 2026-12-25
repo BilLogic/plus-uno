@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import Button from '@/components/buttons/Button';
 import IconButton from '@/components/buttons/IconButton';
@@ -15,7 +15,10 @@ const VISIBLE_ACTIONS = 3;
  * `bulkActions`; there is no Clear, since the checkboxes clear the selection.
  * The table announces the count, so this text is not read twice.
  */
-const TableBulkActions = ({ count, actions = [], className = '', ...props }) => {
+const TableBulkActions = ({ count, actions = [], disabled = false, className = '', ...props }) => {
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    // An open menu closes once its actions have to wait.
+    if (disabled && isMenuOpen) setIsMenuOpen(false);
     const shown = actions.slice(0, VISIBLE_ACTIONS);
     const overflow = actions.slice(VISIBLE_ACTIONS);
     return (
@@ -27,19 +30,24 @@ const TableBulkActions = ({ count, actions = [], className = '', ...props }) => 
                     text={action.label}
                     appearance="subtle"
                     spacing="compact"
+                    disabled={disabled}
+                    focusableWhenDisabled
                     onClick={action.onClick}
                     data-agent-confirm={action['data-agent-confirm']}
                 />
             ))}
             {overflow.length > 0 && (
                 <DropdownMenu
-                    trigger={<IconButton icon="ellipsis" label="More actions" spacing="compact" appearance="subtle" />}
+                    trigger={<IconButton icon="ellipsis" label="More actions" spacing="compact" appearance="subtle" disabled={disabled} focusableWhenDisabled />}
+                    open={isMenuOpen}
+                    onOpenChange={setIsMenuOpen}
                     placement="bottom-end"
                 >
                     {overflow.map((action) => (
                         <ButtonItem
                             key={action.label}
-                            onClick={action.onClick}
+                            // The menu takes a moment to close, and its items wait at once.
+                            onClick={disabled ? undefined : action.onClick}
                             data-agent-confirm={action['data-agent-confirm']}
                         >
                             {action.label}
@@ -60,6 +68,8 @@ TableBulkActions.propTypes = {
         onClick: PropTypes.func,
         'data-agent-confirm': PropTypes.string,
     })),
+    /** The rows are on their way, so no action can say what it acts on. */
+    disabled: PropTypes.bool,
     className: PropTypes.string,
 };
 

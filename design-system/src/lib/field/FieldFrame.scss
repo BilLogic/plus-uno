@@ -123,6 +123,12 @@
         line-height: inherit;
     }
 
+    // A button in the message is taller than its line. Its overhang takes no room, so the
+    // line keeps its height and the sign stays level with the words.
+    .plus-btn {
+        margin-block: calc(-1 * var(--stack-sm));
+    }
+
     &--help {
         color: var(--ds-text-subtle);
     }
