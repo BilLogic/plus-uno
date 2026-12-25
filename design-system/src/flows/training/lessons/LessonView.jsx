@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { focusStepTitle } from '@/flows/shared/focusStepTitle';
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 
@@ -96,27 +97,29 @@ export const LessonViewBody = ({
     useEffect(() => {
         if (lastSectionId.current === activeSectionId) return;
         lastSectionId.current = activeSectionId;
-        if (h1Ref.current) {
-            h1Ref.current.tabIndex = -1;
-            h1Ref.current.focus();
-        }
+        focusStepTitle(root.current);
     }, [activeSectionId]);
 
     // Focus management for AI feedback lifecycle, never on first render
     const lastFeedbackStatus = useRef(feedbackStatus);
+    const feedbackSection = useRef(activeSectionId);
     useEffect(() => {
+        // Another section's status is not a change in this one: Next is not Revise.
+        const isSameSection = feedbackSection.current === activeSectionId;
+        feedbackSection.current = activeSectionId;
         if (lastFeedbackStatus.current === feedbackStatus) return;
         const prev = lastFeedbackStatus.current;
         lastFeedbackStatus.current = feedbackStatus;
+        if (!isSameSection) return;
 
         if (feedbackStatus === 'reading') {
             readingStatusRef.current?.focus();
         } else if (feedbackStatus === 'shown' && (prev === 'idle' || prev === 'reading')) {
             feedbackHeadingRef.current?.focus();
-        } else if (feedbackStatus === 'idle' && prev === 'rated') {
+        } else if ((feedbackStatus === 'idle' && prev === 'rated') || feedbackStatus === 'failed') {
             textareaRef.current?.focus();
         }
-    }, [feedbackStatus]);
+    }, [feedbackStatus, activeSectionId]);
 
     const handleSelectSection = useCallback((sectionId) => {
         setInternalSectionId(sectionId);

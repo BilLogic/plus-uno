@@ -279,14 +279,14 @@ export const GET_STARTED_AS_A_NEW_TUTOR = {
         },
         {
             number: 2,
-            text: 'Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).',
+            text: 'Once onboarding is done, select Sign up for sessions (or Take session to start with a fill-in, or Start lesson toward Certified Tutor).',
             screen: 'Home/Overview',
             state: 'Onboarded',
             parts: ['To do section'],
         },
         {
             number: 3,
-            text: 'Confirm the first session date, time, school, and teacher, or select See it in Sessions or Take fill-in before then.',
+            text: 'Confirm the first session date, time, school, and teacher, or select See it in Sessions or Take session before then.',
             screen: 'Home/Overview',
             state: 'Waiting',
             parts: ['Today card'],
@@ -316,7 +316,7 @@ export const FINISH_ONBOARDING_TO_UNLOCK_SIGN_UP = {
         },
         {
             number: 2,
-            text: 'Once onboarding is done, select Sign up for sessions (or Take fill-in to start with a fill-in, or Start lesson toward Certified Tutor).',
+            text: 'Once onboarding is done, select Sign up for sessions (or Take session to start with a fill-in, or Start lesson toward Certified Tutor).',
             screen: 'Home/Overview',
             state: 'Onboarded',
             parts: ['To do section'],

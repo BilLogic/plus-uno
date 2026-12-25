@@ -34,7 +34,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { openStorybook, storySlug } from './redline-stories.mjs';
+import { defaultConcurrency, openStorybook, storySlug } from './redline-stories.mjs';
 import { isEntry } from './lib/findings.mjs';
 import { selectStories, shardOf } from './lib/redline/runner.mjs';
 import { settle } from './lib/redline/settle.mjs';
@@ -54,9 +54,15 @@ const NOISE = [
   { by: 8, pixels: 8 },
 ];
 
-/** How often a story that differs is taken again. Past `FEW` stories the change is broad, and two retakes do. */
-const RETAKES = 5;
+/**
+ * How often a story that differs is taken again, round by round: the first two rounds clear
+ * most of them. Past `FEW` stories after those, the change is broad and two retakes do.
+ */
+const ROUNDS = [1, 1, 3];
 const FEW = 40;
+
+/** Pages open at once. A page mostly waits for its story, so twice the usual number halves the walk. */
+const PAGES = 2 * defaultConcurrency();
 
 /** The same random numbers on every load: a new tag's color is drawn at random. */
 const sameDice = () => {
@@ -67,30 +73,46 @@ const sameDice = () => {
   };
 };
 
-/** For each amount, how many pixels are off by more, or null for two sizes. Runs in the page. */
-const pixelsOff = async ({ pictures, amounts }) => {
+/** Whether fewer pixels are off than `noise` allows, in two pictures of one size. Runs in the page. */
+const withinNoise = async ({ pictures, noise }) => {
   const [a, b] = await Promise.all(
     pictures.map(async (base64) => {
       const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
       const context = new OffscreenCanvas(image.width, image.height).getContext('2d', { willReadFrequently: true });
       context.drawImage(image, 0, 0);
-      return context.getImageData(0, 0, image.width, image.height);
+      return context.getImageData(0, 0, image.width, image.height).data;
     }),
   );
-  if (a.width !== b.width || a.height !== b.height) return null;
-  const off = amounts.map(() => 0);
-  for (let i = 0; i < a.data.length; i += 4) {
-    const most = Math.max(...[0, 1, 2].map((channel) => Math.abs(a.data[i + channel] - b.data[i + channel])));
-    if (most) amounts.forEach((by, n) => { if (most > by) off[n] += 1; });
+  const off = noise.map(() => 0);
+  for (let i = 0; i < a.length; i += 4) {
+    const most = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]));
+    if (!most) continue;
+    for (let n = 0; n < noise.length; n += 1) {
+      if (most > noise[n].by && (off[n] += 1) > noise[n].pixels) return false;
+    }
   }
-  return off;
+  return true;
 };
 
-/** Whether two pictures look the same to a person, asked of a blank page that can decode them. */
-export const lookAlike = (page) => async (a, b) => {
-  if (a.equals(b)) return true;
-  const off = await page.evaluate(pixelsOff, { pictures: [a, b].map((png) => png.toString('base64')), amounts: NOISE.map(({ by }) => by) });
-  return Boolean(off) && NOISE.every(({ pixels }, n) => off[n] <= pixels);
+/** The width and height a PNG gives in its first bytes. */
+const sizeOf = (png) => png.toString('hex', 16, 24);
+
+/**
+ * Whether two pictures look the same to a person, asked of a blank page that can decode
+ * them. Each pair is looked at once, however many rounds ask about it.
+ */
+export const lookAlike = (page) => {
+  const known = new WeakMap();
+  return async (a, b) => {
+    if (a.equals(b)) return true;
+    if (sizeOf(a) !== sizeOf(b)) return false;
+    if (!known.has(a)) known.set(a, new WeakMap());
+    const answers = known.get(a);
+    if (!answers.has(b)) {
+      answers.set(b, await page.evaluate(withinNoise, { pictures: [a, b].map((png) => png.toString('base64')), noise: NOISE }));
+    }
+    return answers.get(b);
+  };
 };
 
 const shoot = (page) => page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
@@ -121,10 +143,6 @@ async function picture(page) {
   }
   return { png: last, steady: false };
 }
-
-/** Every story's picture in one Storybook, by story id. */
-const picturesOf = (stories, base, options) =>
-  walkStories(stories, { base, ...options, prepare: (page) => page.addInitScript(sameDice), visit: (page) => picture(page) });
 
 /**
  * Story ids sorted into what the two sides say about them.
@@ -184,27 +202,34 @@ async function main() {
   const inShard = shardOf(after('--shard', '1/1'));
   const stories = sides.map(({ index }) => selectStories(index, { filter }).filter(inShard));
   const runs = sides.map(() => ({ pictures: new Map(), errors: new Map() }));
-  const take = async (wanted, options) => {
+  /** Takes every wanted story on both sides, `times` each, and adds the pictures to `runs`. */
+  const take = async (wanted, { times = 1, fresh = false } = {}) => {
     for (const [i, { base }] of sides.entries()) {
-      const { results, errors } = await picturesOf(stories[i].filter(wanted), base, { width, ...options });
-      for (const [id, one] of results) runs[i].pictures.set(id, [...(runs[i].pictures.get(id) ?? []), one]);
-      for (const [id, message] of errors) runs[i].errors.set(id, message);
+      const { pictures, errors } = runs[i];
+      const list = stories[i].filter(wanted);
+      const visit = async (page, { id }) => {
+        const one = await picture(page);
+        pictures.set(id, [...(pictures.get(id) ?? []), one]);
+      };
+      const prepare = (page) => page.addInitScript(sameDice);
+      const walk = await walkStories(Array(times).fill(list).flat(), { base, width, concurrency: PAGES, fresh, prepare, visit });
+      for (const [id, message] of walk.errors) errors.set(id, message);
     }
   };
   const { chromium } = await import('playwright');
   const browser = await chromium.launch();
   const alike = lookAlike(await browser.newPage());
   const compared = () => sort(runs[0].pictures, runs[1].pictures, alike);
-  await take(() => true, {});
-  for (let again = 0; again < RETAKES; again += 1) {
-    const { changed, unsteady } = await compared();
-    const suspects = new Set([...changed, ...unsteady]);
-    if (!suspects.size || (again >= 2 && suspects.size > FEW)) break;
-    await take((story) => suspects.has(story.id), { fresh: true });
+  await take(() => true);
+  let sorted = await compared();
+  for (const [round, times] of ROUNDS.entries()) {
+    const suspects = new Set([...sorted.changed, ...sorted.unsteady]);
+    if (!suspects.size || (round >= 2 && suspects.size > FEW)) break;
+    await take(({ id }) => suspects.has(id), { times, fresh: true });
+    sorted = await compared();
   }
   await Promise.all(sides.map(({ close }) => close()));
 
-  const sorted = await compared();
   await browser.close();
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
