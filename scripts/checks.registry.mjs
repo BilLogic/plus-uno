@@ -35,11 +35,12 @@
  *             `.github/workflows/uno-bot-checks.yml` or `design-system-tests.yml`,
  *             which is where an EXCLUDED row can still carry this trigger),
  *             'storybook-gate' (a job of storybook-gate.yml, once per batch),
+ *             'nightly' (a job of nightly.yml, on main),
  *             'deploy' (a gate of the `deploy` chain in agents/uno-bot —
  *             `DEPLOY_CHAIN`, below). A string, or an array when a check
- *             genuinely runs in more than one place. ALL THREE ARE ASSERTED, in
+ *             genuinely runs in more than one place. ALL ARE ASSERTED, in
  *             both directions: a row with a trigger and no step fails, and a
- *             step with no row fails. 'storybook-gate' against
+ *             step with no row fails. 'storybook-gate' and 'nightly' against
  *             `WORKFLOW_STEPS`, 'pull_request' against the run lines of
  *             `PULL_REQUEST_WORKFLOWS`, 'deploy' against `DEPLOY_CHAIN`.
  *   workflow  the one pull-request workflow that runs this row in a step of its
@@ -1069,6 +1070,17 @@ export const EXCLUDED = [
     reason: 'it spawns the Vitest the root `npm ci` installs, which this gate skips, so it runs in the storybook job before check:storybook.',
   },
   {
+    name: 'check:focus-kept',
+    script: 'node scripts/check-focus-kept.mjs',
+    pkg: 'root',
+    trigger: 'nightly',
+    kind: 'spawn',
+    spawnReason: 'it drives a real Chromium over every component story and presses their buttons; see check:storybook.',
+    baseline: 'scripts/baselines/focus-kept-baseline.json',
+    update: 'npm run check:focus-kept -- --update',
+    reason: 'it needs a Storybook build and Playwright Chromium, and about 40 minutes, so it runs nightly on main.',
+  },
+  {
     name: 'check:storybook-links',
     script: 'node scripts/check-storybook-links.mjs',
     pkg: 'root',
@@ -1238,6 +1250,17 @@ export const WORKFLOW_STEPS = [
       "the three browser jobs take about as long as each other.",
     ],
     runs: ["check:storybook-links"],
+  },
+  {
+    workflow: ".github/workflows/nightly.yml",
+    region: "focus-checks",
+    name: "npm run check:focus-kept",
+    note: [
+      "One question of every component, whether or not anyone wrote a test for it: when a",
+      "button is pressed from the keyboard, is focus still on something? Known failures are",
+      "in the baseline, which only shrinks.",
+    ],
+    runs: ["check:focus-kept"],
   },
 ];
 
@@ -1682,7 +1705,7 @@ export const GENERATED = [
     generator: 'scripts/generate-check-scripts.mjs',
     check: 'check:check-registry',
     inputs: ['scripts/checks.registry.mjs', 'scripts/baselines/*.json', '.github/workflows/*.yml', 'agents/uno-bot/package.json', 'design-system/src/lib/tokens*.mjs'],
-    outputs: ['package.json', '.github/workflows/storybook-gate.yml'],
+    outputs: ['package.json', '.github/workflows/storybook-gate.yml', '.github/workflows/nightly.yml'],
     keeps: 'it owns marked blocks inside files people edit, and writes a file only when its block differs.',
   },
   {
