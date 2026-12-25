@@ -343,7 +343,8 @@ export const TestTutorRecord = {
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
 
         // Open Ben Carter
-        const benBtn = canvas.getByRole('link', { name: 'Ben Carter' });
+        const main = canvas.getByRole('main');
+        const benBtn = within(main).getByRole('link', { name: 'Ben Carter' });
         await userEvent.click(benBtn);
 
         const recordH1 = await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });

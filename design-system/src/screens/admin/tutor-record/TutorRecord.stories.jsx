@@ -269,6 +269,31 @@ export const RemoveTutor = {
     },
 };
 
+/** Board: Discard edits (Confirmation modal asking before leaving a record with edits). */
+export const DiscardEdits = {
+    name: 'Discard edits',
+    args: {
+        tab: 'profile',
+        profileStatus: 'editing',
+        removeStatus: 'idle',
+        loadStatus: 'ready',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const preferredInput = await canvas.findByLabelText('Preferred name');
+        await userEvent.type(preferredInput, ' Jr.');
+        const cancelBtn = canvas.getByRole('button', { name: 'Cancel' });
+        await userEvent.click(cancelBtn);
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole('alertdialog', { name: 'Discard edits?' });
+        await expect(dialog).toBeInTheDocument();
+        await expect(within(dialog).getByText(/Your edits to Ben Carter’s record are not saved/)).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Discard' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Back' })).toBeInTheDocument();
+        await expectModalInWindow(canvasElement, () => body.getByRole('alertdialog', { name: 'Discard edits?' }));
+    },
+};
+
 /** Board 8: Remove didn't work (Modal remains open with danger message and Try again button). */
 export const RemoveDidntWork = {
     name: 'Remove didn’t work',

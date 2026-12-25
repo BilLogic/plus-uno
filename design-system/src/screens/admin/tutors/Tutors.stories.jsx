@@ -1330,10 +1330,10 @@ export const TestAddTutorsDismissAndFocus = {
         });
         await waitFor(() => expect(addTutorsBtn).toHaveFocus());
 
-        // 3. Focus starts inside the Modal, and Escape closes it.
+        // 3. Focus starts on First name inside the Modal, and Escape closes it.
         await userEvent.click(addTutorsBtn);
         const dialog3 = await body.findByRole('dialog', { name: 'Add a new tutor' });
-        await waitFor(() => expect(within(dialog3).getByRole('button', { name: 'Close' })).toHaveFocus());
+        await waitFor(() => expect(within(dialog3).getByRole('textbox', { name: 'First name' })).toHaveFocus());
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(body.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull());
         await waitFor(() => expect(addTutorsBtn).toHaveFocus());

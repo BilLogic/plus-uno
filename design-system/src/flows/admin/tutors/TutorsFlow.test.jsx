@@ -1,11 +1,12 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import AttendanceStrip from './AttendanceStrip.jsx';
 import TutorsFlow, { createRecordForTutor, FLOW_PATTERNS } from './TutorsFlow.jsx';
+import { clearOpenTabs, createOpenTabsStore, OpenTabsProvider } from '@/components';
 import {
     ALL_TUTORS,
     DRAWN_TUTOR_RECORDS,
@@ -17,9 +18,16 @@ import * as stories from './TutorsFlow.stories.jsx';
 
 const composed = composeStories(stories);
 
+beforeEach(() => {
+    sessionStorage.clear();
+    clearOpenTabs();
+});
+
 afterEach(() => {
     cleanup();
     document.body.innerHTML = '';
+    sessionStorage.clear();
+    clearOpenTabs();
 });
 
 describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
@@ -450,6 +458,353 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             await user.click(within(nav).getByRole('button', { name: 'Ben Carter' }));
             expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
             expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+        });
+
+        it('two tutors with the same name have distinct records and actions on one do not hit the other', async () => {
+            const user = userEvent.setup();
+            const twoTutors = [
+                {
+                    id: 'alex-cmu',
+                    name: 'Alex Chen',
+                    surname: 'Chen',
+                    firstName: 'Alex',
+                    lastName: 'Chen',
+                    preferredName: 'Alex',
+                    university: 'Carnegie Mellon',
+                    role: 'Tutor',
+                    status: 'Active',
+                    missing: '—',
+                    unexcused: 0,
+                    attendance: 100,
+                    onboardingSteps: 15,
+                    nextSession: 'None booked',
+                    tutoringSince: 'Sep 14',
+                    isMine: true,
+                },
+                {
+                    id: 'alex-pitt',
+                    name: 'Alex Chen',
+                    surname: 'Chen',
+                    firstName: 'Alex',
+                    lastName: 'Chen',
+                    preferredName: 'Alex',
+                    university: 'Pitt',
+                    role: 'Tutor',
+                    status: 'Active',
+                    missing: '—',
+                    unexcused: 0,
+                    attendance: 100,
+                    onboardingSteps: 15,
+                    nextSession: 'None booked',
+                    tutoringSince: 'Sep 14',
+                    isMine: true,
+                },
+            ];
+
+            render(<TutorsFlow tutors={twoTutors} account={SUPERVISOR_ACCOUNT} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            const rows = screen.getAllByRole('row').slice(1);
+            expect(rows).toHaveLength(2);
+
+            // Ticking one row does not tick the other
+            const checkboxes = screen.getAllByRole('checkbox');
+            // checkboxes[0] is select-all, checkboxes[1] is row 0, checkboxes[2] is row 1
+            await user.click(checkboxes[1]);
+            expect(checkboxes[1]).toBeChecked();
+            expect(checkboxes[2]).not.toBeChecked();
+
+            // Opening the second tutor (Pitt) opens Pitt's record
+            const openButtons = screen.getAllByRole('link', { name: 'Alex Chen' });
+            await user.click(openButtons[1]);
+            await screen.findByRole('heading', { level: 1, name: 'Alex Chen' });
+            expect(screen.getByText('Pitt')).toBeInTheDocument();
+
+            // Removing the second tutor removes only the second tutor
+            const moreBtn = screen.getByRole('button', { name: /More actions/i });
+            await user.click(moreBtn);
+            const removeMenuItem = await screen.findByRole('menuitem', { name: 'Remove from PLUS' });
+            await user.click(removeMenuItem);
+            const dialog = await screen.findByRole('alertdialog', { name: 'Remove Alex Chen from PLUS?' });
+            const confirmBtn = within(dialog).getByRole('button', { name: 'Remove tutor' });
+            await user.click(confirmBtn);
+
+            // Back on list, one Alex Chen remains (the Carnegie Mellon one)
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+            const remainingRows = screen.getAllByRole('row').slice(1);
+            expect(remainingRows).toHaveLength(1);
+        });
+
+        it('adding a tutor with an existing name assigns a distinct id', async () => {
+            const user = userEvent.setup();
+            render(<TutorsFlow tutors={MY_TUTORS} account={SUPERVISOR_ACCOUNT} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Add tutor button
+            await user.click(screen.getByRole('button', { name: 'Add tutors' }));
+            const dialog = await screen.findByRole('dialog', { name: 'Add a new tutor' });
+
+            // Fill in the same name as Ben Carter
+            const firstNameInput = within(dialog).getByLabelText('First name');
+            const lastNameInput = within(dialog).getByLabelText('Last name');
+            const emailInput = within(dialog).getByLabelText('PLUS account email');
+
+            await user.type(firstNameInput, 'Ben');
+            await user.type(lastNameInput, 'Carter');
+            await user.type(emailInput, 'ben.carter.2@example.edu');
+
+            await user.click(within(dialog).getByRole('button', { name: 'Add tutor' }));
+
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
+            });
+
+            // Both Ben Carters exist in the list
+            const main = screen.getByRole('main');
+            const benButtons = within(main).getAllByRole('link', { name: 'Ben Carter' });
+            expect(benButtons).toHaveLength(2);
+            const rowId = (link) => link.closest('[data-drill-row]').dataset.drillRow;
+            expect(rowId(benButtons[0])).not.toBe(rowId(benButtons[1]));
+        });
+
+        it('open tutor tabs are kept after a reload', async () => {
+            const user = userEvent.setup();
+            const { unmount } = render(<TutorsFlow tutors={MY_TUTORS} account={SUPERVISOR_ACCOUNT} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Open Ben Carter
+            const main = screen.getByRole('main');
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            expect(within(nav).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+
+            // Simulate reload by unmounting and mounting fresh with a new store reading sessionStorage
+            unmount();
+
+            const reloadedStore = createOpenTabsStore();
+            render(
+                <OpenTabsProvider store={reloadedStore}>
+                    <TutorsFlow tutors={MY_TUTORS} account={SUPERVISOR_ACCOUNT} />
+                </OpenTabsProvider>
+            );
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            const reloadedNav = screen.getByRole('navigation', { name: 'Main' });
+            expect(within(reloadedNav).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+        });
+
+        it('importing tutors actually adds them to the list', async () => {
+            const user = userEvent.setup();
+            const onImportTutorsSuccess = vi.fn();
+            render(
+                <TutorsFlow
+                    tutors={MY_TUTORS}
+                    account={SUPERVISOR_ACCOUNT}
+                    onImportTutorsSuccess={onImportTutorsSuccess}
+                />,
+            );
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Open Add tutors
+            await user.click(screen.getByRole('button', { name: 'Add tutors' }));
+            const dialog = await screen.findByRole('dialog', { name: 'Add a new tutor' });
+
+            // Switch to Multiple tutors tab
+            const multipleTab = within(dialog).getByRole('tab', { name: 'Multiple tutors' });
+            await user.click(multipleTab);
+
+            // Upload CSV file
+            const fileInput = dialog.querySelector('input[type="file"]');
+            fireEvent.change(fileInput, { target: { files: [new File(['name'], 'fall-2026-tutors.csv', { type: 'text/csv' })] } });
+
+            // Wait for attention rows
+            await within(dialog).findByText('3 rows need attention');
+
+            // Skip duplicate
+            await user.click(within(dialog).getByRole('button', { name: 'Skip duplicate' }));
+
+            // Import 21 tutors
+            const importBtn = within(dialog).getByRole('button', { name: 'Import 21 tutors' });
+            await user.click(importBtn);
+
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
+            });
+
+            // Done flag appears
+            expect(await screen.findByText('21 tutors added, 3 rows skipped')).toBeInTheDocument();
+            expect(onImportTutorsSuccess).toHaveBeenCalled();
+
+            // The table has more tutors now: 7 of the 21 imported tutors belong to Sam Rivera (my-tutors)
+            // Aria Hernandez is one of the 7 new tutors for Sam Rivera and appears in the list
+            // The list is by last name, so search rather than assume page 1
+            const main = screen.getByRole('main');
+            await user.type(within(main).getByRole('searchbox'), 'Aria Hernandez');
+            expect(within(main).getByRole('link', { name: 'Aria Hernandez' })).toBeInTheDocument();
+        });
+
+        it('closing Add tutors keeps its entries without opening a confirm Modal', async () => {
+            const user = userEvent.setup();
+            render(<TutorsFlow tutors={MY_TUTORS} account={SUPERVISOR_ACCOUNT} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // 1. Open Add tutors
+            await user.click(screen.getByRole('button', { name: 'Add tutors' }));
+            const dialog = await screen.findByRole('dialog', { name: 'Add a new tutor' });
+
+            // Type values
+            const firstNameInput = within(dialog).getByLabelText('First name');
+            const lastNameInput = within(dialog).getByLabelText('Last name');
+            const emailInput = within(dialog).getByLabelText('PLUS account email');
+
+            await user.type(firstNameInput, 'Sam');
+            await user.type(lastNameInput, 'Taylor');
+            await user.type(emailInput, 'sam.taylor@example.edu');
+
+            // Close via "Not now"
+            const notNowBtn = within(dialog).getByRole('button', { name: 'Not now' });
+            await user.click(notNowBtn);
+
+            // Dialog is closed, never asks in a confirm Modal
+            await waitFor(() => {
+                expect(screen.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull();
+            });
+            expect(screen.queryByRole('alertdialog')).toBeNull();
+
+            // Reopen Add tutors
+            await user.click(screen.getByRole('button', { name: 'Add tutors' }));
+            const reopenedDialog = await screen.findByRole('dialog', { name: 'Add a new tutor' });
+
+            // Entries are kept
+            expect(within(reopenedDialog).getByLabelText('First name')).toHaveValue('Sam');
+            expect(within(reopenedDialog).getByLabelText('Last name')).toHaveValue('Taylor');
+            expect(within(reopenedDialog).getByLabelText('PLUS account email')).toHaveValue('sam.taylor@example.edu');
+        });
+
+        it('closing a tab with unsaved edits asks in confirm Modal', async () => {
+            const user = userEvent.setup();
+            render(<TutorsFlow tutors={MY_TUTORS} account={SUPERVISOR_ACCOUNT} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Open Ben Carter
+            const main = screen.getByRole('main');
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            // Start editing and type
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredInput = screen.getByLabelText('Preferred name');
+            await user.clear(preferredInput);
+            await user.type(preferredInput, 'Benny');
+
+            // Click close tab in sidebar
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            const closeTabBtn = within(nav).getByRole('button', { name: 'Close Ben Carter' });
+            await user.click(closeTabBtn);
+
+            // Confirm modal appears
+            const dialog = await screen.findByRole('alertdialog', { name: 'Discard edits?' });
+            expect(dialog).toBeInTheDocument();
+            expect(within(dialog).getByText(/Your edits to Ben Carter’s record are not saved/)).toBeInTheDocument();
+
+            // Clicking Back keeps tab and edits
+            await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+
+            // Closing tab and confirming Discard closes tab and returns to list
+            await user.click(closeTabBtn);
+            const dialogAgain = await screen.findByRole('alertdialog', { name: 'Discard edits?' });
+            await user.click(within(dialogAgain).getByRole('button', { name: 'Discard' }));
+
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+        });
+
+        it('switching to another tab with unsaved edits asks in confirm Modal', async () => {
+            const user = userEvent.setup();
+            render(<TutorsFlow tutors={MY_TUTORS} account={SUPERVISOR_ACCOUNT} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            const main = screen.getByRole('main');
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // Open Caleb Fox, then back
+            await user.click(within(main).getByRole('link', { name: 'Caleb Fox' }));
+            await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
+            await user.click(screen.getByRole('link', { name: 'Tutors' }));
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Open Ben Carter
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            // Start editing and type
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredInput = screen.getByLabelText('Preferred name');
+            await user.clear(preferredInput);
+            await user.type(preferredInput, 'Benny');
+
+            // Try to switch to Caleb Fox tab
+            await user.click(within(nav).getByRole('button', { name: 'Caleb Fox' }));
+
+            // Confirm modal appears
+            const dialog = await screen.findByRole('alertdialog', { name: 'Discard edits?' });
+            expect(dialog).toBeInTheDocument();
+
+            // Clicking Back keeps Ben Carter in edit mode
+            await user.click(within(dialog).getByRole('button', { name: 'Back' }));
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+
+            // Trying again and confirming Discard opens Caleb Fox
+            await user.click(within(nav).getByRole('button', { name: 'Caleb Fox' }));
+            const dialogAgain = await screen.findByRole('alertdialog', { name: 'Discard edits?' });
+            await user.click(within(dialogAgain).getByRole('button', { name: 'Discard' }));
+
+            await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
+        });
+
+        it('closing an inactive tutor tab from the sidebar does not prompt to discard active record edits', async () => {
+            const user = userEvent.setup();
+            render(<TutorsFlow tutors={MY_TUTORS} account={SUPERVISOR_ACCOUNT} />);
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            const main = screen.getByRole('main');
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            // Open Caleb Fox, creating a tab
+            await user.click(within(main).getByRole('link', { name: 'Caleb Fox' }));
+            await screen.findByRole('heading', { level: 1, name: 'Caleb Fox' });
+
+            // Navigate back to Tutors list
+            await user.click(screen.getByRole('link', { name: 'Tutors' }));
+            await screen.findByRole('heading', { level: 1, name: 'Tutors' });
+
+            // Open Ben Carter (Caleb Fox tab is still in sidebar as an inactive tab)
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
+            await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
+
+            // Start editing Ben Carter and type unsaved changes
+            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredInput = screen.getByLabelText('Preferred name');
+            await user.clear(preferredInput);
+            await user.type(preferredInput, 'Benny');
+
+            // Close Caleb Fox's tab from the sidebar
+            const closeCalebBtn = within(nav).getByRole('button', { name: 'Close Caleb Fox' });
+            await user.click(closeCalebBtn);
+
+            // Should NOT open discard modal
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+
+            // Ben Carter is still active with edits intact
+            expect(screen.getByRole('heading', { level: 1, name: 'Ben Carter' })).toBeInTheDocument();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+
+            // Caleb Fox tab is closed from sidebar
+            expect(within(nav).queryByRole('button', { name: 'Close Caleb Fox' })).toBeNull();
         });
     });
 

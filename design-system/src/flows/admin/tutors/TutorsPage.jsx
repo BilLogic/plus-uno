@@ -296,6 +296,7 @@ export const TutorsPageBody = ({
     };
     // What Add tutors raises while it is open. Newer than the page's own, and gone when it closes.
     const [addTutorsFlags, setAddTutorsFlags] = useState([]);
+    const [addTutorsDraft, setAddTutorsDraft] = useState(null);
     const handleAddTutorsFlag = (flag) => setAddTutorsFlags((prev) => [
         { ...flag, onDismiss: (id) => setAddTutorsFlags((now) => now.filter((other) => other.id !== id)) },
         ...prev,
@@ -307,12 +308,16 @@ export const TutorsPageBody = ({
         setAddTutorsModal((prev) => ({ ...prev, open: true }));
     };
 
-    const handleCloseAddTutors = () => {
+    const handleCloseAddTutors = (event, draft) => {
+        if (draft) {
+            setAddTutorsDraft(draft);
+        }
         setAddTutorsFlags([]);
         setAddTutorsModal((prev) => ({ ...prev, open: false }));
     };
 
     const handleAddTutorSuccess = (data) => {
+        setAddTutorsDraft(null);
         setInternalAddResult({
             type: 'single',
             status: 'success',
@@ -324,6 +329,7 @@ export const TutorsPageBody = ({
     };
 
     const handleImportTutorsSuccess = (data) => {
+        setAddTutorsDraft(null);
         const skippedCount = data.skippedCount ?? 0;
         const addedCount = data.addedCount ?? 0;
         const skippedText = `${skippedCount} ${skippedCount === 1 ? 'row' : 'rows'} skipped`;
@@ -999,13 +1005,15 @@ export const TutorsPageBody = ({
                         defaultStep={addTutorsModal.defaultStep}
                         defaultFailed={addTutorsModal.defaultFailed}
                         defaultTried={addTutorsModal.defaultTried}
-                        initialValues={addTutorsModal.initialValues}
+                        initialValues={addTutorsDraft || addTutorsModal.initialValues}
                         onSuccess={handleAddTutorSuccess}
                         onImport={handleImportTutorsSuccess}
                         onOpenTutor={onOpenTutor}
                         onDownloadTemplate={onDownloadTemplate}
                         onFlag={handleAddTutorsFlag}
                         flagSlot={popUpSlot}
+                        takenEmails={tutors.map((t) => t.plusEmail || t.email).filter(Boolean)}
+                        existingTutors={tutors}
                     />
                 </OverFrame>
             )}

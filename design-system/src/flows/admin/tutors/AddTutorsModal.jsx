@@ -33,7 +33,14 @@ import {
     SAMPLE_DUPLICATE_TUTOR,
     UNIVERSITY_SELECT_OPTIONS,
     getAssignedSupervisor,
+    toIdSlug,
 } from './fixtures.js';
+
+const isValidEmail = (val) => {
+    if (!val) return false;
+    const trimmed = val.trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+};
 
 /**
  * AddTutorsModal: The modal that adds tutors to PLUS, one at a time or many from a CSV file.
@@ -64,6 +71,9 @@ export default function AddTutorsModal({
     onDownloadTemplate,
     onFlag,
     flagSlot,
+    takenEmails = [],
+    existingTutors = [],
+    onDraftChange,
 }) {
     const id = useId();
     const windowNarrow = useWindowNarrow();
@@ -86,6 +96,28 @@ export default function AddTutorsModal({
     const [isFailed, setIsFailed] = useState(defaultFailed ?? failed);
     const individualForm = useRef(null);
     const { showFirstField } = useBlockedSubmit(individualForm);
+
+    const prevInitialValuesRef = useRef(initialValues);
+    useEffect(() => {
+        if (prevInitialValuesRef.current !== initialValues) {
+            prevInitialValuesRef.current = initialValues;
+            setFirstName(initialValues?.firstName ?? '');
+            setLastName(initialValues?.lastName ?? '');
+            setUniversity(initialValues?.university ?? 'Carnegie Mellon');
+            setEmail(initialValues?.email ?? '');
+        }
+    }, [initialValues]);
+
+    // Initial focus on First name field when modal opens on individual tab
+    useEffect(() => {
+        if (show && activeTab === 'individual') {
+            const timer = setTimeout(() => {
+                const input = individualForm.current?.querySelector('input');
+                input?.focus();
+            }, 0);
+            return () => clearTimeout(timer);
+        }
+    }, [show, activeTab]);
 
     // Multiple tutors review state (driven from fixtures)
     const totalRows = CSV_INITIAL_SUMMARY.totalRows;
@@ -139,10 +171,19 @@ export default function AddTutorsModal({
     }, [university, lastName]);
 
     // Validation checks
-    const isDuplicateEmail = email.trim().toLowerCase() === DUPLICATE_EMAIL.toLowerCase();
+    const trimmedEmail = email.trim();
+    const isEmailBad = tried && Boolean(trimmedEmail) && !isValidEmail(trimmedEmail);
+    const matchedTutor = useMemo(() => {
+        if (!trimmedEmail) return null;
+        if (trimmedEmail.toLowerCase() === DUPLICATE_EMAIL.toLowerCase()) return SAMPLE_DUPLICATE_TUTOR;
+        return existingTutors.find((t) => (t.plusEmail || t.email)?.trim().toLowerCase() === trimmedEmail.toLowerCase()) || null;
+    }, [trimmedEmail, existingTutors]);
+    const isDuplicateEmail = Boolean(trimmedEmail) && (
+        Boolean(matchedTutor) || takenEmails.some((e) => e && e.trim().toLowerCase() === trimmedEmail.toLowerCase())
+    );
     const isFirstNameEmpty = tried && !firstName.trim();
     const isLastNameEmpty = tried && !lastName.trim();
-    const isEmailEmpty = tried && !email.trim();
+    const isEmailEmpty = tried && !trimmedEmail;
 
     // Handlers for multiple tutors flow
     const handleFileChosen = () => {
@@ -225,13 +266,18 @@ export default function AddTutorsModal({
     };
 
     // Primary button submission
+    const handleClose = (event) => {
+        onDraftChange?.({ firstName, lastName, university, email });
+        onClose?.(event, { firstName, lastName, university, email });
+    };
+
     const handlePrimaryClick = () => {
         if (activeTab === 'individual') {
             if (isFailed) {
                 setIsFailed(false);
             }
             setTried(true);
-            if (!firstName.trim() || !lastName.trim() || !email.trim() || isDuplicateEmail) {
+            if (!firstName.trim() || !lastName.trim() || !trimmedEmail || !isValidEmail(trimmedEmail) || isDuplicateEmail) {
                 showFirstField();
                 return;
             }
@@ -239,7 +285,7 @@ export default function AddTutorsModal({
                 firstName: firstName.trim(),
                 lastName: lastName.trim(),
                 university,
-                email: email.trim(),
+                email: trimmedEmail,
                 supervisor,
             });
             onClose?.();
@@ -282,6 +328,7 @@ export default function AddTutorsModal({
                     <TextField
                         id={`${id}-first-name`}
                         label="First name"
+                        data-autofocus
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         invalid={isFirstNameEmpty}
@@ -315,28 +362,34 @@ export default function AddTutorsModal({
                             placeholder="name@example.edu"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            invalid={isEmailEmpty || isDuplicateEmail}
+                            invalid={isEmailEmpty || isEmailBad || isDuplicateEmail}
                             errorMessage={
                                 isDuplicateEmail ? (
-                                    <span>
-                                        Use a different email, or{' '}
-                                        <Link
-                                            href="#tutor-marcus-chen"
-                                            onClick={(event) => {
-                                                event.preventDefault();
-                                                onOpenTutor?.(SAMPLE_DUPLICATE_TUTOR);
-                                            }}
-                                        >
-                                            open Marcus Chen’s profile
-                                        </Link>
-                                        .
-                                    </span>
+                                    matchedTutor ? (
+                                        <span>
+                                            Use a different email, or{' '}
+                                            <Link
+                                                href={`#tutor-${matchedTutor.id || toIdSlug(matchedTutor.name || `${matchedTutor.firstName} ${matchedTutor.lastName}`)}`}
+                                                onClick={(event) => {
+                                                    event.preventDefault();
+                                                    onOpenTutor?.(matchedTutor);
+                                                }}
+                                            >
+                                                open {matchedTutor.name || `${matchedTutor.firstName} ${matchedTutor.lastName}`}’s profile
+                                            </Link>
+                                            .
+                                        </span>
+                                    ) : (
+                                        'Use a different email'
+                                    )
+                                ) : isEmailBad ? (
+                                    'Add the domain, like @example.edu'
                                 ) : isEmailEmpty ? (
                                     'Enter an email'
                                 ) : undefined
                             }
                             caption={
-                                !isDuplicateEmail && !isEmailEmpty
+                                !isDuplicateEmail && !isEmailEmpty && !isEmailBad
                                     ? "They'll get an email invite to log in with Google."
                                     : undefined
                             }
@@ -661,13 +714,13 @@ export default function AddTutorsModal({
             inline={inline}
             width="8-col"
             title="Add a new tutor"
-            onOpenChange={(open, details) => !open && onClose?.(details.event)}
+            onOpenChange={(open, details) => !open && handleClose(details.event)}
             footer={(
                 <FooterActions>
                     <Button
                         text="Not now"
                         appearance="default"
-                        onClick={onClose}
+                        onClick={handleClose}
                         className="plus-dialog-button plus-dialog-button-secondary"
                     />
                     <Button
