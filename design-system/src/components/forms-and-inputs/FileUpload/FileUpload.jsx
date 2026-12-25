@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
 import { useDisabled } from '@/lib/disabled';
@@ -72,6 +73,13 @@ const FileUpload = ({
     const [ownController] = useState(createFileInputController);
     const files = controller ?? ownController;
     const folderInput = useRef(null);
+    // A removed file hands focus to the next file's name, and the last one to the button that adds more.
+    const fieldRef = useRef(null);
+    useFocusRecovery(fieldRef, {
+        items: '.plus-file-item',
+        onto: (item) => item.querySelector('a.plus-file-item__name') ?? item,
+        empty: (field) => field.querySelector('.plus-file-upload-button, .plus-file-upload-inline-action'),
+    });
     /** One id for the label and the button it opens: see `useFieldId` (#206). */
     const fieldId = useFieldId(id);
 
@@ -329,6 +337,8 @@ const FileUpload = ({
                         {children}
                     </div>
                 )}
+                {/* Marks the whole field, which stays while files come and go, for handing focus on. */}
+                <span ref={(node) => { fieldRef.current = node?.parentElement ?? null; }} hidden />
 
                 {/* A refusal is already announced, with the files it is about. */}
                 {message && (

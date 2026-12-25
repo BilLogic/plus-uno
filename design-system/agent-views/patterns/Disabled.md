@@ -27,7 +27,7 @@ Try these options in order; disable only when the earlier options do not fit.
 
 - **It blocks the main action.** When the prerequisite blocks the main action or several items, a warning SectionMessage above says how to turn it on. Click Add school to turn them on, or Remove school to reset.
 
-- **Self-evident.** Back on the first step, and the Danger button until the name matches: no reason needed beyond what is on screen.
+- **Self-evident.** The Danger button until the name matches: no reason needed beyond what is on screen.
 
 - **Sending.** The only time a button disables: it swaps its label for a spinner and Cancel stays live. Click Cancel to stop sending and Save session to try again.
 
@@ -48,7 +48,7 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 | A field that waits on another field on this screen | Disabled | The caption: "Choose a school first" |
 | An option that cannot apply | Disabled | The option's description line |
 | A prerequisite that blocks the main action or several items | Disabled, plus a warning `SectionMessage` above | The message says how to turn it on |
-| Back on step one; Danger until the name matches | Disabled | None, or the field caption |
+| Danger until the name matches | Disabled | None, or the field caption |
 | Content this person must read but cannot change | Read-only | The caption |
 | An action this role can never take | Hidden | None |
 | The Toolkit during onboarding | Locked, visible | The line under its title: "Complete your assigned training to unlock the Toolkit" |
@@ -117,7 +117,7 @@ Group waits on School; a time slot waits on a date. Anything blocked by somethin
 
 **Checked:** Automatic
 
-The field caption or the option's description line. When the prerequisite blocks the main action or several items, a warning `SectionMessage` above says how to turn it on. Self-evident cases need no reason: Back on the first step.
+The field caption or the option's description line. When the prerequisite blocks the main action or several items, a warning `SectionMessage` above says how to turn it on. Self-evident cases need no reason: Danger until the name matches. A first step has no Back to disable.
 
 ### Keep the reason in text on the page, never in a tooltip on a control that cannot take focus. {#keep-the-reason-in-text-on-the-page-never-in-a-tooltip-on-a-control-that-cannot-take-focus}
 

@@ -170,6 +170,8 @@ const EXPLAIN_IT_BACK = CLIPS.find((clip) => clip.id === 'explain-it-back');
 export const GET_READY_TIPS = {
     lastFeedback: {
         id: 'last-feedback',
+        // The student the line is about: it shows only in a session with them.
+        studentId: STUDENTS[0].id,
         text: `Next time, try asking ${STUDENTS[0].firstName} to walk you through her work before you move on.`,
         source: `From your Nov 2 to 13 feedback · AI Coach, approved by ${SUPERVISOR.name} · Seen in 3 sessions, ${STUDENTS[0].firstName} is on your likely list`,
         learnMore: {
@@ -412,7 +414,7 @@ export const REPORT_SESSION = {
 export const SESSIONS_DEFAULT_NOW = '2026-11-19T13:52:00';
 
 /** Minutes before a session starts that its Zoom opens to the tutor. */
-export const JOIN_OPENS_MINUTES_BEFORE = 15;
+export const JOIN_OPENS_MINUTES_BEFORE = 10;
 
 /**
  * A session's start on a 24-hour clock, from its time as the boards write it

@@ -4,11 +4,15 @@ name: redline:stories
 # and 768, every night. The rules in PROMOTED_FAIL_RULES gate: an unaccepted finding
 # from one fails the run. Every other rule reports.
 #
-# NIGHTLY, NOT ON PULL REQUESTS. On pull requests it took 17 to 25 minutes a push
-# and never failed on a rule in 131 runs (2026-12-23 to 24), only on stories that
-# failed to load, which the story suite reports too.
+# NOT ON EVERY PUSH, where it took 17 to 25 minutes. Before `main`, the `layout` jobs in
+# `storybook-gate.yml` run the same check on the batch, or on one pull request with the
+# label `full-checks`. This run keeps the whole report, including rules that do not gate.
 # The redline fixture stories are left out of the run: they break rules on
 # purpose, and only the check's own tests measure them.
+#
+# Only a failing story gets an overlay picture. Drawing on a page means loading the next
+# story from scratch, so a picture of every story takes 45 minutes instead of 18.
+# For one on a passing story, run `npm run redline:stories -- --filter <story>`.
 #
 # Spot-run: `gh workflow run redline-stories.yml`, with `--ref <branch>` for a branch.
 
@@ -54,12 +58,8 @@ jobs:
       - name: Run redline across all Storybook stories
         run: |
           set +e
-          overlays_mode="fail"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            overlays_mode="all"
-          fi
           started=$(date +%s)
-          npm run redline:stories -- --dir dist/storybook --out dist/redline --overlays "$overlays_mode"
+          npm run redline:stories -- --dir dist/storybook --out dist/redline --overlays fail
           status=$?
           elapsed=$(( $(date +%s) - started ))
           echo "[redline:stories] CI job step elapsed: ${elapsed}s"

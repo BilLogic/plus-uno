@@ -186,6 +186,28 @@ export const PointWidth = {
     },
 };
 
+/**
+ * Category names containing markup or angle brackets (e.g. `<Fractions>`)
+ * print as text and are not stripped.
+ */
+export const AngleBracketNames = {
+    name: 'Angle bracket names',
+    render: () => (
+        <BarChart
+            horizontal
+            sort={false}
+            showLegend={false}
+            showValueAxis={false}
+            categories={['<Fractions>', 'Algebra', 'Geometry']}
+            series={[{ name: 'Scores', data: [85, 90, 75] }]}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        await drawnChart(canvasElement);
+        await expect(categoryLabels(canvasElement)[0]).toContain('<Fractions>');
+    },
+};
+
 export const Interactive = {
     args: {
         horizontal: false,

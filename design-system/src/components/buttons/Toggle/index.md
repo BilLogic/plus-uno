@@ -8,7 +8,7 @@ Also asked as: pressed button, stays pressed, formatting button.
 
 **Import:** `import { Toggle } from '@/components';`
 
-**Used in:** Frame (`ds guide frame`); Panel (`ds guide panel`)
+**Used in:** Frame (`ds guide frame`); Frame (`ds guide frame`); Frame (`ds guide frame`); Panel (`ds guide panel`)
 
 **Governed by:** Disabled (`ds guide disabled`)
 

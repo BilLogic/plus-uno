@@ -161,7 +161,7 @@ describe('Flows › Toolkit › Session view › Student rows', () => {
         render(<Host status="error" onRetry={onRetry} />);
         expect(within(table()).getAllByRole('columnheader')).toHaveLength(5);
         const alert = screen.getByRole('alert');
-        expect(within(alert).getByRole('heading', { name: 'Could not load students for this session' })).toBeInTheDocument();
+        expect(within(alert).getByRole('heading', { name: 'Couldn’t load students for this session' })).toBeInTheDocument();
         expect(within(alert).getByText('Try again, or reload the page.')).toBeInTheDocument();
         expect(alert.querySelector('.plus-empty-state__image .plus-illustration')).not.toBeNull();
         const retry = within(alert).getByRole('button', { name: 'Try again' });

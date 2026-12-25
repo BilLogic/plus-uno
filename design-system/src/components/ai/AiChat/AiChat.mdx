@@ -280,6 +280,8 @@ Full screen gives long answers room. A docked Panel squeezes them.
 
 ## Accessibility
 
+- **Closing chat hands focus to the AI chat button** once it is back, unless
+  the person has moved on.
 - The button is named by `title`, AI chat by default, and so is the Panel's complementary landmark unless `panelLabel` names it.
 - The conversation is a log. It follows new messages while you are at the end, and stops when you scroll up.
 - "Go to newest message" is one step before the prompt input in the Tab order, and only while you are scrolled up. When it goes while it has focus, focus moves to the prompt input; after a keyboard press on the arrow, Enter in the prompt input is ignored for a double-press window so a second Enter does not send the draft, while typing and Shift+Enter still work. With reduced motion it jumps there at once.

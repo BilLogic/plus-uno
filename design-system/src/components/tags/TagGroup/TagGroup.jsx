@@ -174,6 +174,9 @@ export const TagGroup = ({
     const squeezed = collapses && fit.squeeze;
     const hidden = items.length - shown;
 
+    // The menu closes for good when `+n` goes: it must not open by itself when `+n` comes back.
+    if (!hidden && menuOpen) setMenuOpen(false);
+
     const formatOverflowLabel = (n) => (overflowLabel ? overflowLabel(n) : `+${n}`);
 
     /*

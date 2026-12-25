@@ -28,14 +28,17 @@ const TipRow = ({ tip, onLearnMore }) => {
         onClick: () => onLearnMore?.(tip),
     };
     return (
-        <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--inline-sm)' }}>
+        // The icon stays beside the line; only Learn more wraps under it.
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 'var(--inline-sm)' }} data-tip-row>
             <Icon name="lightbulb" color="warning" />
-            {tip.source
-                ? <DescribedText id={sourceId} tip={tip.source} {...lineProps}>{tip.text}</DescribedText>
-                : <span {...lineProps}>{tip.text}</span>}
-            {tip.learnMore && (tip.learnMore.holds
-                ? <DescribedButton id={holdsId} tip={tip.learnMore.holds} {...learn} />
-                : <Button {...learn} />)}
+            <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: 'var(--inline-sm)', minWidth: 0 }}>
+                {tip.source
+                    ? <DescribedText id={sourceId} tip={tip.source} {...lineProps}>{tip.text}</DescribedText>
+                    : <span {...lineProps}>{tip.text}</span>}
+                {tip.learnMore && (tip.learnMore.holds
+                    ? <DescribedButton id={holdsId} tip={tip.learnMore.holds} {...learn} />
+                    : <Button {...learn} />)}
+            </div>
         </div>
     );
 };
@@ -54,18 +57,25 @@ TipRow.propTypes = {
 
 /**
  * Get ready's content: the tip from the tutor's last feedback, then Join and
- * record, the four steps in Zoom before the students arrive. The third step
+ * record with Join Zoom in its title row, the four steps in Zoom before the students arrive. The third step
  * also checks itself when the lead tutor finishes assignments. What is checked
  * belongs to the session, so the view keeps it; this draws it and reports
  * each change.
  */
-const GetReady = ({ tip, checked = {}, onCheck, onLearnMore }) => {
+const GetReady = ({ tip = null, checked = {}, onCheck, onLearnMore, onJoinZoom, joinOpensAt = null }) => {
     const ids = useId();
     return (
         <div style={stack('--stack-xl')}>
-            <TipRow tip={tip} onLearnMore={onLearnMore} />
-            <Section title="Join and record" named>
+            {tip ? <TipRow tip={tip} onLearnMore={onLearnMore} /> : null}
+            <Section
+                title="Join and record"
+                named
+                actions={onJoinZoom ? <Button text="Join Zoom" spacing="default" onClick={onJoinZoom} /> : undefined}
+            >
                 <div style={stack('--stack-sm')}>
+                    {joinOpensAt ? (
+                        <p className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{`Join Zoom opens at ${joinOpensAt}`}</p>
+                    ) : null}
                     {JOIN_AND_RECORD_STEPS.map((step) => (
                         <ChecklistRow
                             key={step.id}
@@ -83,14 +93,18 @@ const GetReady = ({ tip, checked = {}, onCheck, onLearnMore }) => {
 };
 
 GetReady.propTypes = {
-    /** The tip from the tutor's last feedback (`GET_READY_TIPS`). */
-    tip: tipShape.isRequired,
+    /** The tip from the tutor's last feedback (`GET_READY_TIPS`); none for a session it isn't about. */
+    tip: tipShape,
     /** The steps checked, by step id. */
     checked: PropTypes.objectOf(PropTypes.bool),
     /** Called with a step's id and its new checked value. */
     onCheck: PropTypes.func,
     /** Learn more: called with the tip. */
     onLearnMore: PropTypes.func,
+    /** Join Zoom, in Join and record's title row; left out while the room can't be joined. */
+    onJoinZoom: PropTypes.func,
+    /** "3:20 PM": says when Join Zoom opens, while that is still ahead today. */
+    joinOpensAt: PropTypes.string,
 };
 
 export default GetReady;

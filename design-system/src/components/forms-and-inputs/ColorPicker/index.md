@@ -8,7 +8,7 @@ Form field for choosing a single color from presets or custom controls. ui-sdk m
 
 **Source:** `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.stories.jsx` — InUse, Closed, Presets, Custom, Disabled, Invalid, Focused, Narrow, OwnPresets, Interactive
+**Stories:** `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.stories.jsx` — InUse, Closed, Presets, Custom, EscapeEndsADrag, Disabled, Invalid, Focused, Narrow, OwnPresets, Interactive
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/ColorPicker/ColorPicker.mdx`
 
@@ -73,6 +73,8 @@ const [color, setColor] = useState('#2a6fb0');
 - **Area and hue controls.** In the area, Left and Right change saturation while Up and Down change brightness. On the hue slider, arrow keys step through the spectrum.
 - **Larger steps and jumps.** Holding Shift makes bigger steps, and Page Up, Page Down, Home, and End jump further or to the ends.
 - **Escape behavior.** Pressing Escape in Hex puts the previous valid text back; pressing Escape again closes the popup and returns focus to the field.
+- **Escape during a drag.** The popup closes and the drag ends. The last color stays, and `onValueCommit` gets it once.
+- **The field shows what the page holds.** With `value`, a typed color or a preset the page turns down is not shown, and a screen reader hears that it is not saved.
 - **Invalid entry announcement.** Text that is not an opaque color reverts to the last valid color, and ui-sdk's announcer says so.
 
 ## Related

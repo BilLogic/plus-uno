@@ -244,27 +244,22 @@ const Modal = ({
         onEscape: closeOnEscape,
     });
 
-    // ui-sdk captures focus before opening and returns it to the trigger on close.
-    // A modal opened from a floating sidebar hands focus back to the sidebar toggle
-    // since the trigger unmounts as the sidebar closes.
-    const sidebarFocusFallback = useRef(null);
+    // ui-sdk captures focus before opening and returns it to the trigger on close. A trigger that left with
+    // what held it, such as a floating Sidebar, is reported, and whoever took it away finds focus a place.
     const wasVisible = useRef(false);
     useEffect(() => {
         if (inline) return;
-        if (visible && !wasVisible.current) {
-            const active = triggerRef.current;
-            const inFloatingSidebar = Boolean(active?.closest?.('.plus-sidebar--floating'));
-            sidebarFocusFallback.current = inFloatingSidebar ? document.querySelector('.plus-frame__sidebar-toggle') : null;
-        } else if (!visible && wasVisible.current) {
-            if (triggerRef.current && !triggerRef.current.isConnected) {
-                reportFocusLost();
-            }
-        }
+        if (!visible && wasVisible.current && triggerRef.current && !triggerRef.current.isConnected) reportFocusLost();
         wasVisible.current = visible;
     }, [visible, inline, triggerRef]);
 
     const finalFocus = () => {
-        if (sidebarFocusFallback.current?.isConnected) return sidebarFocusFallback.current;
+        // A row of a menu that went with a floating Sidebar is still in the page, out of reach. Whoever
+        // closed the Sidebar is told, and picks the place.
+        if (triggerRef.current?.closest('[role="menu"][inert], [inert] [role="menu"]')) {
+            reportFocusLost();
+            return false;
+        }
         // A trigger that went with its row hands over to the row that takes its place.
         const successor = focusSuccessor(triggerRef.current);
         if (successor) return successor;

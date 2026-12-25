@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import useFormReset from '../_internal/useFormReset';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { Toolbar, ToolbarButton } from '@ui-sdk/react/toolbar';
@@ -327,6 +328,11 @@ const RichTextEditor = ({
     useEffect(() => {
         show(given ?? String(defaultValue ?? ''));
     }, []);
+
+    // A form's Reset: an editor that keeps its own text goes back to the text it started with.
+    useFormReset(() => containerRef.current, () => {
+        if (given === undefined && editorRef.current) show(String(defaultValue ?? ''));
+    });
 
     /** Follows the page's value, focused or not. */
     const followPage = () => {

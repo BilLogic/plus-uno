@@ -3,8 +3,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import { countProblem, loadMethod, readFreshLoad, renderFinished, staleFreshLoad } from './load.mjs';
+import { storybookId, storyNameFromExport } from '../storybook-id.mjs';
+import { storyMetaTitle } from '../storybook-pages.mjs';
 
 const base = { mode: 'switch', freshLoad: new Set(), storyId: 'a--b', onPreview: true, dirty: false };
 
@@ -75,4 +78,17 @@ test('a fresh-load entry without a story, without a reason, or listed twice is r
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('every fresh-load entry names a story in the source, so a renamed or removed one is caught before the whole run', () => {
+  const root = fileURLToPath(new URL('../../../design-system/src/', import.meta.url));
+  const ids = new Set();
+  for (const file of fs.readdirSync(root, { recursive: true })) {
+    if (!file.endsWith('.stories.jsx')) continue;
+    const source = fs.readFileSync(path.join(root, file), 'utf8');
+    const title = storyMetaTitle(source);
+    if (!title) continue;
+    for (const [, name] of source.matchAll(/^export const (\w+)/gm)) ids.add(storybookId(title, storyNameFromExport(name)));
+  }
+  assert.deepEqual(readFreshLoad().filter((id) => !ids.has(id)), []);
 });

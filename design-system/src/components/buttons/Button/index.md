@@ -8,7 +8,7 @@ Also asked as: cta, submit.
 
 **Import:** `import { Button } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Modal (`ds guide modal`); Page (`ds guide page`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
+**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Frame (`ds guide frame`); Frame (`ds guide frame`); Modal (`ds guide modal`); Page (`ds guide page`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); +4 more
 
@@ -73,7 +73,7 @@ Use `default` spacing in most places, `compact` where Dimensions § Accessibilit
 
 ### Keep an action enabled and explain on press. {#keep-an-action-enabled-and-explain-on-press}
 
-An action that is not ready stays enabled. When pressed, move focus to the first field that needs attention and show the reason there, or in a warning `SectionMessage` above when it blocks the main action. Disable a button only while it is sending (`isLoading`), or when the reason is self-evident, such as Back on the first step. A button for something a role can never do is left out. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+An action that is not ready stays enabled. When pressed, move focus to the first field that needs attention and show the reason there, or in a warning `SectionMessage` above when it blocks the main action. Disable a button only while it is sending (`isLoading`), or when the reason is self-evident, such as Danger until a typed name matches. A button for something a role can never do is left out. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 Do: Enabled, with the reason shown as text when the button is pressed.
 Don't: A disabled submit button gives no direction and leaves the tab order.

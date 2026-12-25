@@ -45,6 +45,9 @@ export const AvatarGroup = ({
     const shapeOf = ({ props }) => props.shape ?? AVATAR_TYPE_LOOKS[props.type ?? 'person']?.shape;
     const overflowShape = shape ?? (members.every((child) => shapeOf(child) === 'square') ? 'square' : 'circle');
 
+    // The menu closes for good when `+n` goes: it must not open by itself when `+n` comes back.
+    if (!overflows && open) setOpen(false);
+
     const count = hidden.length;
     const people = hidden.every(({ props }) => (props.type ?? 'person') === 'person') && (count === 1 ? ' person' : ' people');
     const text = overflowLabel ? overflowLabel(count) : `+${count}`;
