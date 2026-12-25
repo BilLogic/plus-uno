@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -11,6 +11,7 @@ import {
     Table,
 } from '@/components';
 
+import { fitColumns, teacherOf, useNarrowTable } from '../../shared/narrowTable.js';
 import { formatRowTime } from '../../shared/sessionTimes.js';
 import { OWED_KINDS } from '../fixtures.js';
 
@@ -60,7 +61,7 @@ const statusTag = (row) => (row.owed
     : <StatusTag appearance="success">Submitted</StatusTag>);
 
 // One table row: date, time, school, teacher, students, status, and one word while it is owed. The row and its word open the same place.
-const tableRow = (row, onOpen) => {
+const tableRow = (row, onOpen, narrow) => {
     const owed = OWED_ACTIONS[row.owed];
     const open = () => onOpen?.(row, row.owed ?? 'view');
     return {
@@ -72,7 +73,7 @@ const tableRow = (row, onOpen) => {
             { key: row.sortDate, content: row.date },
             { key: row.sortTime, content: formatRowTime(row) },
             { key: row.school, content: row.school },
-            { key: row.period, content: <span style={subtle}>{row.period}</span> },
+            { key: row.period, content: <span style={subtle}>{narrow ? teacherOf(row.period) : row.period}</span> },
             { key: row.students, content: <span style={subtle}>{row.students}</span> },
             {
                 key: statusRank(row),
@@ -100,7 +101,11 @@ const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onVi
         onViewChange?.(nextView);
     };
     const shown = reflections.filter(VIEWS.find((v) => v.key === view).keep);
+    const box = useRef(null);
+    const narrow = useNarrowTable(box);
+    const table = fitColumns(HEAD, shown.map((row) => tableRow(row, onOpen, narrow)), narrow ? ['students'] : []);
     return (
+        <div ref={box}>
         <Table
             data-testid="reflections-table"
             title="All reflections"
@@ -113,8 +118,8 @@ const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onVi
             <DynamicTable
                 label="Reflections, owed first"
                 isEndFrozen
-                head={HEAD}
-                rows={shown.map((row) => tableRow(row, onOpen))}
+                head={table.head}
+                rows={table.rows}
                 defaultSortKey="status"
                 defaultSortOrder="ascending"
                 sortKey={sort && (sort.key ?? null)}
@@ -126,6 +131,7 @@ const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onVi
                 emptyView={<EmptyState spacing="compact" header="All done" description="No reflections to write right now." />}
             />
         </Table>
+        </div>
     );
 };
 

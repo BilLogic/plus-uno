@@ -1,12 +1,14 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
     Button,
     CountTag,
+    ROW_ACTION_MENU_WIDTH,
+    ROW_ACTION_WIDTH,
+    RowAction,
     DynamicTable,
     EmptyState,
-    IconButton,
     PopupSelect,
     SearchField,
     SegmentedControl,
@@ -21,10 +23,11 @@ import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
 import { takeConfirm } from './takeConfirm.js';
 import { dayOf, toDate } from './slotDates.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
+import { fitColumns, teacherOf, useNarrowTable } from '../../shared/narrowTable.js';
 import { closedEscalationTip } from '../reflection/escalations.js';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import CallOffMenu from './CallOffMenu.jsx';
-import { DescribedButton, DescribedText, TipTag } from '@/flows/shared/describedControls.jsx';
+import { DescribedText, TipTag } from '@/flows/shared/describedControls.jsx';
 import SessionsWeekGrid, { WeekNav } from './SessionsWeekGrid.jsx';
 import { scheduleOf, shiftWeek, weekOfNow } from './weekGrid.js';
 
@@ -130,14 +133,15 @@ export const actionLabel = (row) => {
 };
 
 /**
- * The one Button an open row offers. Its name adds the school and date, and
- * its callback says which table it was pressed in, `from`: `open` or `all`.
+ * The one word an open row offers: Take or Sign up. Its name is the full
+ * action with the school and date, and its callback says which table it was
+ * pressed in, `from`: `open` or `all`.
  */
 const rowAction = (row, { onTakeSession, onSignUp }, from) => {
-    const text = actionText(row);
-    if (!text) return null;
-    const onClick = row.kind === 'fill-in' ? () => onTakeSession?.(row, { from }) : () => onSignUp?.(row, { from });
-    return <Button text={text} spacing="compact" aria-label={actionLabel(row)} onClick={onClick} data-agent-confirm={takeConfirm(row)} />;
+    if (!actionText(row)) return null;
+    const isFillIn = row.kind === 'fill-in';
+    const onClick = isFillIn ? () => onTakeSession?.(row, { from }) : () => onSignUp?.(row, { from });
+    return <RowAction word={isFillIn ? 'Take' : 'Sign up'} label={actionLabel(row)} onClick={onClick} data-agent-confirm={takeConfirm(row)} />;
 };
 
 // The columns. Every column but School sets a width, so the school name takes
@@ -156,7 +160,16 @@ const WIDTH = {
     tutors: 'calc(var(--width-500) * 1.125)',
     tag: 'calc(var(--width-500) * 1.875)',
     longTag: 'var(--width-1400)',
-    action: 'calc(var(--width-500) * 1.625)',
+    // A narrow table's: no tutor count or class period, and shorter tags.
+    narrow: {
+        date: 'calc(var(--width-500) * 1.6)',
+        mineDate: 'calc(var(--width-500) * 1.75)',
+        time: 'calc(var(--width-500) * 1.5)',
+        school: 'calc(var(--width-500) * 1.55)',
+        period: 'calc(var(--width-500) * 1.35)',
+        tag: 'calc(var(--width-500) * 1.3)',
+        longTag: 'calc(var(--width-500) * 1.55)',
+    },
 };
 const OPEN_HEAD = {
     cells: [
@@ -166,7 +179,7 @@ const OPEN_HEAD = {
         { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
         { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
         { key: 'kind', content: 'Type', isSortable: true, width: WIDTH.tag },
-        { key: 'action', content: 'Action', width: WIDTH.action },
+        { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH },
     ],
 };
 const ALL_HEAD = {
@@ -177,7 +190,7 @@ const ALL_HEAD = {
         { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
         { key: 'tutors', content: 'Tutors', isSortable: true, width: WIDTH.tutors },
         { key: 'kind', content: 'Status', isSortable: true, width: WIDTH.tag },
-        { key: 'action', content: 'Action', width: WIDTH.action },
+        { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH },
     ],
 };
 const MINE_HEAD = {
@@ -187,7 +200,7 @@ const MINE_HEAD = {
         { key: 'school', content: 'School', isSortable: true, minWidth: WIDTH.school },
         { key: 'period', content: 'Teacher', isSortable: true, width: WIDTH.period },
         { key: 'status', content: 'Status', isSortable: true, width: WIDTH.longTag },
-        { key: 'action', content: 'Action', width: WIDTH.action },
+        { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_MENU_WIDTH },
     ],
 };
 
@@ -198,8 +211,28 @@ const MINE_HEAD = {
 const NO_ELLIPSIS = { overflow: 'wrap' };
 
 
+/** The columns at their narrow widths. A narrow table has no Tutors column. */
+const narrowHead = (head) => ({
+    cells: head.cells.map((cell) => {
+        const name = cell.key === 'date' && head === MINE_HEAD ? 'mineDate'
+            : cell.key === 'kind' ? 'tag'
+                : cell.key === 'status' ? 'longTag' : cell.key;
+        const width = WIDTH.narrow[name];
+        if (!width) return cell;
+        return cell.width ? { ...cell, width } : { ...cell, minWidth: width };
+    }),
+});
+
+/** A narrow table's shorter tag text, by the tag it stands for. */
+const shortTag = (tag, row) => {
+    if (row.kind === 'fill-in' && tag.text === KIND_TAGS['fill-in'].text) return 'Fill-in';
+    if (row.kind === 'weekly' && !row.full) return `Weekly · ${row.sessions}`;
+    if (tag.text === KIND_TAGS.mine.text) return 'You’re on';
+    return tag.text;
+};
+
 /** A row of Open to you or All sessions (`from`: `open` or `all`): date, time, school, teacher, tutors, its tag, and its action if it has one. */
-const openRow = (row, handlers, from) => {
+const openRow = (row, handlers, from, narrow) => {
     const tag = tagOf(row);
     const time = formatRowTime(row);
     return {
@@ -209,10 +242,23 @@ const openRow = (row, handlers, from) => {
             { key: row.sortDate, 'data-row-id': row.id, tabIndex: -1, content: <span style={medium}>{row.date}</span> },
             { key: row.sortTime, content: time },
             { key: row.school, content: row.school },
-            { key: row.period, content: row.period },
+            { key: row.period, content: narrow ? teacherOf(row.period) : row.period },
             { key: row.tutors, content: <span style={subtle}>{row.tutors}</span> },
-            { key: tag.text, content: <StatusTag appearance={tag.appearance}>{tag.text}</StatusTag> },
-            { key: 'action', align: 'end', content: rowAction(row, handlers, from) },
+            {
+                key: tag.text,
+                // What a narrow table leaves out has no page to open here, so the tag's tip says it.
+                content: narrow ? (
+                    <TipTag
+                        id={`${from}-${row.id}-kind`}
+                        tip={`${row.period}. ${row.tutors} tutors.`}
+                        status={tag.text}
+                        appearance={tag.appearance}
+                    >
+                        {shortTag(tag, row)}
+                    </TipTag>
+                ) : <StatusTag appearance={tag.appearance}>{tag.text}</StatusTag>,
+            },
+            { key: 'action', content: rowAction(row, handlers, from) },
         ],
     };
 };
@@ -232,7 +278,7 @@ const mineSearchText = (row, callOff) => [
  * sent its status says so, with a tip, and the menu offers only Withdraw
  * call-off, until the supervisor decides it.
  */
-const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { now, callOff, supervisor }) => {
+const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { now, callOff, supervisor, narrow }) => {
     const isToday = row.day === today;
     const canceled = Boolean(row.canceled);
     const join = joinTime(row.start);
@@ -242,11 +288,19 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
     let statusKey;
     if (canceled) {
         // First, over a call-off too: the school's own cancellation needs none.
-        status = <TipTag id={`${row.id}-canceled`} tip={row.canceled} appearance="warning">Canceled by the school</TipTag>;
+        status = (
+            <TipTag id={`${row.id}-canceled`} tip={row.canceled} status={narrow ? 'Canceled by the school' : undefined} appearance="warning">
+                {narrow ? 'Canceled' : 'Canceled by the school'}
+            </TipTag>
+        );
         statusKey = 'Canceled by the school';
     } else if (calledOff) {
         status = <TipTag id={`${row.id}-call-off`} tip={calledOff.tip} appearance={calledOff.appearance}>{calledOff.text}</TipTag>;
         statusKey = calledOff.text;
+    } else if (row.tag && narrow && row.tag.text.startsWith('Moved from ')) {
+        // The time it moved from is read in the tip, which starts with the full tag.
+        status = <TipTag id={`${row.id}-tag`} tip={row.tag.tip ?? `${row.tag.text}.`} status={row.tag.text} appearance={row.tag.appearance}>Moved</TipTag>;
+        statusKey = row.tag.text;
     } else if (row.tag) {
         // A tag with something more to say takes focus for its tip; a fill-in's Fill-in tag says it all.
         status = row.tag.tip
@@ -254,31 +308,32 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
             : <StatusTag appearance={row.tag.appearance}>{row.tag.text}</StatusTag>;
         statusKey = row.tag.text;
     } else if (isToday) {
-        status = <StatusTag appearance="info">{`Join opens ${join}`}</StatusTag>;
+        // The row's Open says "Opens at" in full, in its tip.
+        status = <StatusTag appearance="info">{narrow ? `Opens ${join}` : `Join opens ${join}`}</StatusTag>;
         statusKey = 'Scheduled';
     } else {
         status = <StatusTag appearance="neutral">Scheduled</StatusTag>;
         statusKey = 'Scheduled';
     }
-    const rowActionOf = () => {
-        if (isToday && !canceled) {
-            return (
-                <DescribedButton
-                    id={`${row.id}-join-tip`}
-                    tip={`Opens at ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`}
-                    text="Open session"
-                    spacing="compact"
-                    aria-label={`Open session, ${row.school}, ${row.date}`}
-                    onClick={() => onOpenSession?.(row)}
-                />
-            );
-        }
-        if (!hasCallOffMenu(row, now, callOff)) return null;
-        return <CallOffMenu row={row} isSent={Boolean(callOff)} onCallOff={onCallOff} onWithdraw={onWithdrawCallOff} />;
-    };
+    const menu = hasCallOffMenu(row, now, callOff)
+        ? <CallOffMenu row={row} isSent={Boolean(callOff)} onCallOff={onCallOff} onWithdraw={onWithdrawCallOff} />
+        : undefined;
+    const isOpenable = isToday && !canceled;
+    const action = (
+        <RowAction
+            width="narrow"
+            word={isOpenable ? 'Open' : undefined}
+            label={isOpenable ? `Open session, ${row.school}, ${row.date}` : undefined}
+            tip={isOpenable ? `Opens at ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session` : undefined}
+            onClick={() => onOpenSession?.(row)}
+            menu={menu}
+        />
+    );
     const time = formatRowTime(row);
     return {
         key: row.id,
+        // The whole row opens the session; a canceled one has nothing to open.
+        ...(canceled ? {} : { href: `#session-${row.id}`, onOpen: () => onOpenSession?.(row), 'data-drill-row': row.id }),
         cells: [
             {
                 key: `${row.day} ${row.start}`,
@@ -286,7 +341,8 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
                 content: (
                     <span style={dateAndTag}>
                         {row.date}
-                        {isToday ? <StatusTag appearance="info">Today</StatusTag> : null}
+                        {/* The space is for the link's name; the gap draws it. */}
+                        {isToday ? <>{' '}<StatusTag appearance="info">Today</StatusTag></> : null}
                     </span>
                 ),
             },
@@ -296,30 +352,10 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
                     ? <span style={{ color: 'var(--ds-text-subtlest)', textDecoration: 'line-through' }}>{time}</span>
                     : time,
             },
-            {
-                key: row.school,
-                content: canceled ? (
-                    <span style={subtle}>{row.school}</span>
-                ) : (
-                    <DescribedButton
-                        id={`${row.id}-open-tip`}
-                        tip={openTip}
-                        appearance="link"
-                        text={row.school}
-                        onClick={() => onOpenSession?.(row)}
-                    />
-                ),
-            },
-            { key: row.period, content: row.period },
+            { key: row.school, content: canceled ? <span style={subtle}>{row.school}</span> : row.school },
+            { key: row.period, content: narrow ? teacherOf(row.period) : row.period },
             { key: statusKey, ...NO_ELLIPSIS, content: status },
-            // Where the session view opened from: climbing back out returns focus to this cell's Button.
-            {
-                key: 'action',
-                align: 'end',
-                ...NO_ELLIPSIS,
-                'data-drill-row': row.id,
-                content: rowActionOf(),
-            },
+            { key: 'action', ...NO_ELLIPSIS, content: action },
         ],
     };
 };
@@ -372,49 +408,33 @@ const earlierStatus = (row) => {
  * Reflection owed or Upload stopped with the Button that finishes it), its
  * escalation if one was raised, and, once reflected, the reflection to read.
  */
-const earlierRow = (row, handlers) => {
+const earlierRow = (row, handlers, narrow) => {
     const left = REFLECTION_LEFT[row.reflection];
     const status = earlierStatus(row);
     const time = formatRowTime(row);
-    let action;
-    if (left) {
-        action = (
-            <DescribedButton
-                id={`${row.id}-action-tip`}
-                tip={left.action.tip}
-                text={left.action.text}
-                appearance={left.action.appearance}
-                spacing="compact"
-                aria-label={`${left.action.text}, ${row.school}, ${row.date}`}
-                onClick={() => handlers[left.action.handler]?.(row)}
-            />
-        );
-    } else {
-        action = (
-            <>
-                <IconButton
-                    icon="chevron-right"
-                    label={`Open the ${row.date} reflection`}
-                    tooltip="Open the session’s reflection, read only"
-                    appearance="subtle"
-                    spacing="compact"
-                    aria-describedby={`${row.id}-open-tip`}
-                    onClick={() => handlers.onOpenReflection?.(row)}
-                />
-                <span id={`${row.id}-open-tip`} className="visually-hidden">Open the session’s reflection, read only</span>
-            </>
-        );
-    }
+    // The row opens what its word does; a reflected session's row opens the reflection, read only.
+    const open = () => handlers[left ? left.action.handler : 'onOpenReflection']?.(row);
+    const action = left ? (
+        <RowAction
+            width="narrow"
+            word={left.action.text}
+            label={`${left.action.label}, ${row.school}, ${row.date}`}
+            tip={left.action.tip}
+            onClick={open}
+        />
+    ) : null;
     return {
         key: row.id,
+        href: `#session-${row.id}`,
+        onOpen: open,
+        'data-drill-row': row.id,
         cells: [
-            { key: `${row.day} ${row.start}`, content: <span style={medium}>{row.date}</span> },
+            { key: `${row.day} ${row.start}`, content: row.date },
             { key: row.start, content: time },
             { key: row.school, content: row.school },
-            { key: row.period, content: row.period },
+            { key: row.period, content: narrow ? teacherOf(row.period) : row.period },
             { key: status.text, ...NO_ELLIPSIS, content: status.content },
-            // Where a reflection opened from: climbing back out returns focus to this cell's Button, past the row's tags.
-            { key: 'action', align: 'end', ...NO_ELLIPSIS, 'data-drill-row': row.id, content: action },
+            { key: 'action', ...NO_ELLIPSIS, content: action },
         ],
     };
 };
@@ -556,6 +576,10 @@ const SessionsTable = ({
         setPage(1);
     };
     const rangeMenuId = useId();
+    const openBox = useRef(null);
+    const scheduleBox = useRef(null);
+    const openNarrow = useNarrowTable(openBox);
+    const narrow = useNarrowTable(scheduleBox);
     const handlers = {
         onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection, onCallOff, onWithdrawCallOff,
     };
@@ -593,17 +617,28 @@ const SessionsTable = ({
     if (earlierMatches.length > 0) {
         groups.push({
             band: showEarlierBand ? earlierBandRow(earlier, earlierMatches.length) : null,
-            rows: sortGroup(earlierMatches.map((row) => earlierRow(row, handlers)), sort),
+            rows: sortGroup(earlierMatches.map((row) => earlierRow(row, handlers, narrow)), sort),
         });
     }
     weeksInOrder.forEach((week) => {
         groups.push({
             band: showWeekBands ? bandRow(week.band) : null,
-            rows: sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor })), sort),
+            rows: sortGroup(week.rows.map((row) => mineRow(row, today, handlers, { now, callOff: callOffs[row.id], supervisor, narrow })), sort),
         });
     });
 
     const mineRows = noMatch ? [] : pageOfGroups(groups, startIndex, endIndex);
+
+    const openTable = fitColumns(
+        openNarrow ? narrowHead(OPEN_HEAD) : OPEN_HEAD,
+        open.map((row) => openRow(row, handlers, 'open', openNarrow)),
+        openNarrow ? ['tutors'] : [],
+    );
+    const allTable = fitColumns(
+        narrow ? narrowHead(ALL_HEAD) : ALL_HEAD,
+        all.map((row) => openRow(row, handlers, 'all', narrow)),
+        narrow ? ['tutors'] : [],
+    );
 
     const isCalendar = format === 'calendar';
     const weekNav = <WeekNav monday={week} onToday={() => setWeek(weekOfNow(now))} onShift={(by) => setWeek(shiftWeek(week, by))} />;
@@ -634,13 +669,14 @@ const SessionsTable = ({
 
     return (
         <>
+            <div ref={openBox}>
             <Table data-testid="sessions-open" title={<OpenTitle count={open.length} />}>
                 <DynamicTable
                     isFrozen
                     isEndFrozen
                     label="Open to you"
-                    head={OPEN_HEAD}
-                    rows={open.map((row) => openRow(row, handlers, 'open'))}
+                    head={openTable.head}
+                    rows={openTable.rows}
                     defaultSortKey="date"
                     defaultSortOrder="ascending"
                     rowsPerPage={4}
@@ -653,6 +689,8 @@ const SessionsTable = ({
                     )}
                 />
             </Table>
+            </div>
+            <div ref={scheduleBox}>
             <Table
                 data-testid="sessions-schedule"
                 title="Schedule"
@@ -695,8 +733,8 @@ const SessionsTable = ({
                         isFrozen
                         isEndFrozen
                         label="All sessions"
-                        head={ALL_HEAD}
-                        rows={all.map((row) => openRow(row, handlers, 'all'))}
+                        head={allTable.head}
+                        rows={allTable.rows}
                         defaultSortKey="date"
                         defaultSortOrder="ascending"
                         rowsPerPage={25}
@@ -709,7 +747,7 @@ const SessionsTable = ({
                         isFrozen
                         isEndFrozen
                         label="Your sessions"
-                        head={MINE_HEAD}
+                        head={narrow ? narrowHead(MINE_HEAD) : MINE_HEAD}
                         rows={mineRows}
                         totalRows={totalSessions}
                         sortKey={sort.key}
@@ -730,6 +768,7 @@ const SessionsTable = ({
                     />
                 )}
             </Table>
+            </div>
         </>
     );
 };

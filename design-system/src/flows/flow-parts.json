@@ -1080,6 +1080,7 @@
           "IconButton",
           "Illustration",
           "PopupSelect",
+          "RowAction",
           "ScrollBar",
           "SearchField",
           "SegmentedControl",

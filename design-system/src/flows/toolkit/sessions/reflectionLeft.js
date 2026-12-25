@@ -7,10 +7,10 @@ export const REFLECTION_LEFT = {
     owed: {
         tag: 'Reflection owed',
         tip: 'Not started. Your session notes are kept until you write it.',
-        action: { text: 'Start reflection', appearance: 'primary', tip: 'Opens the session at its Reflection', handler: 'onStartReflection' },
+        action: { text: 'Write', label: 'Write reflection', appearance: 'primary', tip: 'Opens the session at its Reflection', handler: 'onStartReflection' },
     },
     upload: {
         tag: 'Upload stopped',
-        action: { text: 'Upload', appearance: 'default', tip: 'Opens the session’s Reflection at the recording', handler: 'onUpload' },
+        action: { text: 'Upload', label: 'Upload', appearance: 'default', tip: 'Opens the session’s Reflection at the recording', handler: 'onUpload' },
     },
 };

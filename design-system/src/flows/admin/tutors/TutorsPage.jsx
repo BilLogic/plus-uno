@@ -30,7 +30,9 @@ import {
     Page,
     Section,
     Table,
+    useOwnWidth,
 } from '@/components';
+import { NARROW_TABLE_BELOW, fitColumns } from '@/flows/shared/narrowTable.js';
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
 import { useFlagHome } from './useFlagHome.js';
@@ -53,6 +55,8 @@ import {
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation', 'Indicators', 'Notifications', 'Common actions'];
 
+// The page's padding left and right of its table.
+const PAGE_SIDE_PADDING = 48;
 const statusTagAppearance = (status) => {
     switch (status) {
         case 'Inactive':
@@ -237,6 +241,9 @@ export const TutorsPageBody = ({
     const moreButtonRef = useRef(null);
     const addTutorsButtonRef = useRef(null);
     const tableRef = useRef(null);
+    // Measured on the page's own box, which is drawn while the list loads too; its side padding is the difference.
+    const pageRef = useRef(null);
+    const narrow = useOwnWidth(pageRef) < NARROW_TABLE_BELOW + PAGE_SIDE_PADDING;
 
     // Add tutors modal state
     const [addTutorsModal, setAddTutorsModal] = useState({
@@ -694,6 +701,9 @@ export const TutorsPageBody = ({
         });
     }, [filteredTutors, status, isOnboardingView, onOpenTutor, onRemind, sendOnce]);
 
+    // A narrow page leaves out what the tutor's record says anyway, so Remind stays on screen.
+    const table = fitColumns(head, rows, narrow ? ['role', 'nextSession'] : []);
+
     // Filter controls in Row 3
     const sectionFilters = [
         {
@@ -881,7 +891,7 @@ export const TutorsPageBody = ({
     };
 
     return (
-        <div style={{ position: 'relative', blockSize: '100%' }}>
+        <div ref={pageRef} style={{ position: 'relative', blockSize: '100%' }}>
             <div style={{ blockSize: '100%' }}>
                 <Page title="Tutors">
                         <Section
@@ -918,8 +928,8 @@ export const TutorsPageBody = ({
                                 <Table>
                                     <DynamicTable
                                         key={currentView}
-                                        head={head}
-                                        rows={rows}
+                                        head={table.head}
+                                        rows={table.rows}
                                         label="Tutor list"
                                         isSelectable={status === 'ready'}
                                         selectedRowKeys={selectedRowKeys}

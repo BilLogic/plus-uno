@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { findEscapes } from '@/storybook-docs/lib/contained-demos.js';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { setTestViewport, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 
 import { SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE } from '@/flows/toolkit/fixtures.js';
@@ -62,6 +62,13 @@ import { expectFitsPhone } from '../../expectFitsPhone.js';
  * Run: npx vitest run --project=storybook design-system/src/screens/toolkit/sessions/Sessions.stories.jsx
  */
 export default {
+    // These stories read every column, so they run on a 1280 screen; narrower ones leave columns out.
+    beforeEach: async () => {
+        if (!window.__vitest_browser__) return undefined;
+        const { innerWidth, innerHeight } = window;
+        await setTestViewport(1280, 900);
+        return () => setTestViewport(innerWidth, innerHeight);
+    },
     title: 'Screens/Toolkit/Sessions/Overview',
     component: SessionsPage,
     tags: ['!dev', '!autodocs'],
@@ -145,7 +152,7 @@ const expectMineThisWeek = async (canvas) => {
     await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
     await expect(scheduleCount(canvas)).toHaveTextContent('2 sessions');
     await expect(dates(canvas, 'Your sessions')).toEqual([
-        'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
+        'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19 Today', 'Fri, Nov 20',
     ]);
     await expect(canvas.queryByRole('button', { name: /^Earlier/ })).toBeNull();
     const today = rowFor(canvas, 'Your sessions', 'Thu, Nov 19');
@@ -154,8 +161,7 @@ const expectMineThisWeek = async (canvas) => {
     await expect(today).toHaveTextContent('Join opens 3:20 PM');
     await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }))
         .toHaveAccessibleDescription('Opens at 3:20 PM, 10 minutes before the session');
-    await expect(within(today).getByRole('button', { name: 'Lincoln Middle' }))
-        .toHaveAccessibleDescription('Open the session: Get ready, then Join Zoom');
+    await expect(within(today).getByRole('link', { name: 'Thu, Nov 19 Today' })).toHaveAttribute('href');
     const canceled = rowFor(canvas, 'Your sessions', 'Fri, Nov 20');
     const tag = within(canceled).getByText('Canceled by the school').closest('[tabindex="0"]');
     await expect(tag).toHaveAccessibleDescription('No need to call off. It does not count against you.');
@@ -179,7 +185,7 @@ export const OpenToYouSchedule = {
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('7');
         await expect(dates(canvas, 'Open to you')).toEqual(['Fri, Nov 20', 'Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2']);
         const actions = bodyRows(canvas, 'Open to you').map((row) => within(row).getByRole('button').textContent);
-        await expect(actions).toEqual(['Take session', 'Take session', 'Sign up', 'Sign up']);
+        await expect(actions).toEqual(['Take', 'Take', 'Sign up', 'Sign up']);
         await expect(rowFor(canvas, 'Open to you', 'Tue from Dec 1')).toHaveTextContent('Westview K-8');
         await expect(rowFor(canvas, 'Open to you', 'Tue from Dec 1')).toHaveTextContent('Ms. Adeyemi, period 6');
         await expect(rowFor(canvas, 'Open to you', 'Tue from Dec 1')).toHaveTextContent('Weekly · 22 sessions');
@@ -226,18 +232,17 @@ export const Earlier = {
         await expect(dates(canvas, 'Your sessions')).toEqual([
             'Earlier · last 2 weeks 1 need you',
             'Mon, Nov 9', 'Tue, Nov 10', 'Thu, Nov 12', 'Fri, Nov 13', 'Mon, Nov 16', 'Tue, Nov 17',
-            'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
+            'This week', 'Thu, Nov 19 Today', 'Fri, Nov 20',
         ]);
         const escalated = rowFor(canvas, 'Your sessions', 'Thu, Nov 12');
         await expect(within(escalated).queryByText('Escalation · Closed')).toBeNull();
         await expect(within(escalated).getByText('Reflected').closest('[tabindex="0"]'))
             .toHaveAccessibleDescription('Escalation closed. Sam R.: Called the school counselor; she checked in with Iris’s family that week.');
-        await expect(within(escalated).getByRole('button', { name: 'Open the Thu, Nov 12 reflection' }))
-            .toHaveAccessibleDescription('Open the session’s reflection, read only');
+        await expect(within(escalated).getByRole('link', { name: 'Thu, Nov 12' })).toHaveAttribute('href');
         const owed = rowFor(canvas, 'Your sessions', 'Tue, Nov 17');
         await expect(within(owed).getByText('Reflection owed').closest('[tabindex="0"]'))
             .toHaveAccessibleDescription('Not started. Your session notes are kept until you write it.');
-        await expect(within(owed).getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' }))
+        await expect(within(owed).getByRole('button', { name: 'Write reflection, Lincoln Middle, Tue, Nov 17' }))
             .toHaveAccessibleDescription('Opens the session at its Reflection');
         await expect(canvas.getByText('1–8 of 8')).toBeInTheDocument();
     },
@@ -272,7 +277,7 @@ export const Taken = {
         await expect(canvas.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
         await expect(dates(canvas, 'Open to you')).toEqual(['Wed, Nov 25', 'Tue from Dec 1', 'Wed from Dec 2', 'Mon, Dec 7']);
         await expect(dates(canvas, 'Your sessions')).toEqual([
-            'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20', 'Fri, Nov 20',
+            'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19 Today', 'Fri, Nov 20', 'Fri, Nov 20',
         ]);
         const fillIn = rowFor(canvas, 'Your sessions', 'Ms. Park, period 5');
         await expect(fillIn).toHaveTextContent('12:30–1:30 PM');
@@ -520,7 +525,7 @@ export const SwitchToAllSessions = {
             'Weekly · 22 sessions', 'Weekly · 22 sessions', 'Weekly · Full',
         ]);
         await expect(rows.map((row) => within(row).queryAllByRole('button').map((b) => b.textContent).join(''))).toEqual([
-            '', 'Take session', '', 'Take session', 'Sign up', 'Sign up', '',
+            '', 'Take', '', 'Take', 'Sign up', 'Sign up', '',
         ]);
         await expect(canvas.getByText('1–7 of 7')).toBeInTheDocument();
 
@@ -577,7 +582,7 @@ export const RowActions = {
         // Before the take: the fill-in it takes lands in Mine at Lincoln Middle too.
         await userEvent.click(canvas.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
         await expect(args.onOpenSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Thu, Nov 19' }));
-        await userEvent.click(canvas.getByRole('button', { name: 'Lincoln Middle' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Thu, Nov 19 Today' }));
         await expect(args.onOpenSession).toHaveBeenCalledTimes(2);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
@@ -632,7 +637,7 @@ export const ChangeRange = {
         await chooseRange(canvasElement, 'This month');
         await expect(dates(canvas, 'Your sessions')).toEqual([
             'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17',
-            'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
+            'This week', 'Thu, Nov 19 Today', 'Fri, Nov 20',
             'Nov 23 to 27', 'Mon, Nov 23', 'Tue, Nov 24', 'Nov 26 and 27',
             'Nov 30', 'Mon, Nov 30',
         ]);
@@ -692,10 +697,10 @@ export const EarlierBand = {
         const canvas = within(canvasElement);
         await expect(canvas.queryByRole('button', { name: /^Earlier/ })).toBeNull();
         await expect(dates(canvas, 'Your sessions')).toEqual([
-            'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
+            'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19 Today', 'Fri, Nov 20',
         ]);
         await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 16')).toHaveTextContent('Reflected');
-        await userEvent.click(canvas.getByRole('button', { name: 'Open the Mon, Nov 16 reflection' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Mon, Nov 16' }));
         await expect(args.onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 16' }));
         await expectMineThisWeek(canvas);
     },
@@ -725,9 +730,9 @@ export const EarlierActions = {
         await userEvent.click(within(upload).getByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' }));
         await expect(args.onUpload).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Thu, Nov 12', reflection: 'upload' }));
 
-        await userEvent.click(canvas.getByRole('button', { name: 'Start reflection, Westview K-8, Mon, Nov 9' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Write reflection, Westview K-8, Mon, Nov 9' }));
         await expect(args.onStartReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 9', reflection: 'owed' }));
-        await userEvent.click(canvas.getByRole('button', { name: 'Open the Tue, Nov 10 reflection' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Tue, Nov 10' }));
         await expect(args.onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Tue, Nov 10', reflection: 'reflected' }));
 
         await expect(rowFor(canvas, 'Your sessions', 'Fri, Nov 13')).toHaveTextContent('Join opens 2:05 PM');
@@ -1114,34 +1119,6 @@ export const TestTablesFitAt1280 = {
     },
 };
 
-/**
- * What a table gets wrong on a screen its columns do not fit: everything `tableFaults` names except scrolling
- * sideways, which it must now do, with its first column frozen.
- */
-const tableScrollFaults = (tableEl) => {
-    const faults = tableFaults(tableEl);
-    const shell = tableEl.closest('.plus-table-shell');
-    const firstCells = [tableEl.querySelector('thead th:first-child'), tableEl.querySelector('tbody td:first-child')];
-    const frozen = shell?.classList.contains('plus-table-shell--sticky-column')
-        && firstCells.every((cell) => cell && getComputedStyle(cell).position === 'sticky');
-    // A region that scrolls is named for its table, and the arrow keys reach the columns out of view: from a
-    // control inside it, or from the region itself when it holds none.
-    const scroll = tableEl.closest('.plus-table-shell-scroll');
-    const reachable = Boolean(scroll) && (scroll.tabIndex === 0 || Boolean(scroll.querySelector('button:not(:disabled), a[href]'))) && scroll.getAttribute('role') === 'region'
-        && Boolean(scroll.getAttribute('aria-label') || scroll.getAttribute('aria-labelledby'));
-    return [
-        ...(faults.includes(SCROLLS) ? [] : ['table does not scroll sideways']),
-        ...(reachable ? [] : ['scroll region has no name or no way in from the keyboard']),
-        ...(frozen ? [] : ['first column is not frozen']),
-        ...faults.filter((fault) => fault !== SCROLLS),
-    ];
-};
-
-const pageScrollFaults = (canvas, schedule) => ({
-    'Open to you': tableScrollFaults(table(canvas, 'Open to you')),
-    [schedule]: tableScrollFaults(table(canvas, schedule)),
-});
-
 /** Measures on a 1024 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
 const AT_1024 = {
     tags: [...TEST, 'measures-layout'],
@@ -1154,9 +1131,8 @@ const AT_1024 = {
 };
 
 /**
- * On a 1024 screen with the Sidebar open: every table's scroll region scrolls
- * sideways, no header is on more than one line, no cell or tag or Button is
- * cut, and the first column is frozen.
+ * On a 1024 screen with the Sidebar open: no table scrolls sideways, and every
+ * cell, tag and word shows whole, the narrow table leaving out what it can.
  */
 export const TestTablesFitAt1024 = {
     ...AT_1024,
@@ -1165,10 +1141,10 @@ export const TestTablesFitAt1024 = {
         const canvas = await readyToMeasure(canvasElement);
         for (const label of ['This week', 'Next week', 'This month', 'Semester']) {
             if (label !== 'This week') await chooseRange(canvasElement, label);
-            await expect(pageScrollFaults(canvas, 'Your sessions'), `Mine, ${label}`).toEqual(NO_FAULTS('Your sessions'));
+            await expect(pageFaults(canvas, 'Your sessions'), `Mine, ${label}`).toEqual(NO_FAULTS('Your sessions'));
         }
         await userEvent.click(pill(canvas, 'All sessions'));
-        await expect(pageScrollFaults(canvas, 'All sessions'), 'All sessions').toEqual(NO_FAULTS('All sessions'));
+        await expect(pageFaults(canvas, 'All sessions'), 'All sessions').toEqual(NO_FAULTS('All sessions'));
     },
 };
 
@@ -1634,7 +1610,7 @@ export const TestBlockIsOneTarget = calendarStory({
         await userEvent.click(pill(canvas, 'All sessions'));
         await readyToMeasure(canvasElement);
         const buttons = [...canvasElement.querySelectorAll('.plus-week-block__action .plus-btn')];
-        await expect(buttons.map((button) => button.textContent)).toEqual(expect.arrayContaining(['Open session', 'Take session']));
+        await expect(buttons.map((button) => button.textContent)).toEqual(expect.arrayContaining(['Open', 'Take']));
         for (const button of buttons) {
             const lines = button.closest('.plus-week-block').querySelector('.plus-week-block__lines');
             await expect(Math.abs(button.getBoundingClientRect().width - lines.getBoundingClientRect().width), `${button.textContent} fills its block`).toBeLessThan(1);
@@ -2124,3 +2100,23 @@ export const TestNewCallOffOverWithdrawn = liveStory({
         await expect(wednesday()).toHaveTextContent('Pending · Sam R.');
     },
 });
+
+/** At 768 every row's word is on screen: the table leaves out columns rather than scroll. */
+export const TestActionsOnScreenAt768 = {
+    name: 'Test: row actions on screen at 768',
+    tags: TEST,
+    args: { defaultFormat: 'list' },
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(768, 1024, async () => {
+            for (const label of ['Open to you', 'Your sessions']) {
+                const table = await within(canvasElement).findByRole('table', { name: label });
+                await waitFor(() => expect(table.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth));
+                const words = [...table.querySelectorAll('.plus-row-action__word')];
+                await expect(words.length, label).toBeGreaterThan(0);
+                for (const word of words) await expect(word.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+            }
+        });
+    },
+};

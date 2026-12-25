@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import Button from '@/components/buttons/Button';
+import Tooltip from '@/components/messaging/Tooltip';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { devWarn } from '@/lib/devWarn';
 import { isSelectingText, openRow } from './rowPress';
@@ -76,6 +77,7 @@ export const RowAction = ({
     word,
     label,
     onClick,
+    tip,
     menu,
     width = 'default',
     className,
@@ -84,20 +86,24 @@ export const RowAction = ({
     if (word && !label?.toLowerCase().includes(word.toLowerCase())) {
         warn(`the label "${label ?? ''}" leaves out the word people see, "${word}". Someone who says the word aloud could not press it.`);
     }
+    const tipId = useId();
     if (!word && !menu) return null;
+    const button = word && (
+        <Button
+            appearance="link"
+            spacing="compact"
+            text={word}
+            aria-label={label}
+            aria-describedby={tip ? tipId : undefined}
+            onClick={onClick}
+            className="plus-row-action__word"
+            {...props}
+        />
+    );
     return (
         <span className={clsx('plus-row-action', `plus-row-action--${width}`, className)}>
-            {word && (
-                <Button
-                    appearance="link"
-                    spacing="compact"
-                    text={word}
-                    aria-label={label}
-                    onClick={onClick}
-                    className="plus-row-action__word"
-                    {...props}
-                />
-            )}
+            {tip && word ? <Tooltip text={tip}>{button}</Tooltip> : button}
+            {tip && word && <span id={tipId} className="visually-hidden">{tip}</span>}
             {menu && <span className="plus-row-action__menu">{menu}</span>}
         </span>
     );
@@ -110,6 +116,8 @@ RowAction.propTypes = {
     label: PropTypes.string,
     /** Called when the word is pressed. It never opens the row too. */
     onClick: PropTypes.func,
+    /** Where the word leads or when it opens, shown on hover and focus and read as its description. */
+    tip: PropTypes.string,
     /** The row's other actions: a `DropdownMenu` whose trigger is a compact, subtle `ellipsis` `IconButton`. It sits at the row's end whether or not the row has a word. */
     menu: PropTypes.node,
     /** The word's box: `default` is 80 wide, `narrow` 64, for a word beside a menu, and `fill` the whole cell, for words that share a column with a field. */

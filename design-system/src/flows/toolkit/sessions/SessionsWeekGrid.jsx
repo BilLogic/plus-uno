@@ -43,7 +43,7 @@ const idOf = (block) => `week-${block.key.replace(/[^a-z0-9]+/gi, '-')}`;
 const actionOf = ({ row, kind, day }, dayLabel, on, today) => {
     const where = `${row.school}, ${dayLabel}`;
     if (kind === 'open') {
-        return { text: 'Take session', appearance: 'primary', label: `Take session, ${row.school}, ${row.date}`, covers: false, confirm: takeConfirm(row), onClick: () => on.onTakeSession?.(row, { from: 'calendar' }) };
+        return { text: 'Take', appearance: 'primary', label: `Take session, ${row.school}, ${row.date}`, covers: false, confirm: takeConfirm(row), onClick: () => on.onTakeSession?.(row, { from: 'calendar' }) };
     }
     if (kind === 'sign') {
         return { text: 'Sign up', label: `Sign up, ${row.school}, ${row.date}`, covers: true, onClick: () => on.onSignUp?.(row, { from: 'calendar' }) };
@@ -51,12 +51,12 @@ const actionOf = ({ row, kind, day }, dayLabel, on, today) => {
     if (kind === 'today') {
         const join = formatJoinTime(row.start ?? row.sortTime, JOIN_OPENS_MINUTES_BEFORE);
         return {
-            text: 'Open session', label: `Open session, ${where}`, covers: true, showsTip: true, tip: `Join opens ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`, onClick: () => on.onOpenSession?.(row),
+            text: 'Open', label: `Open session, ${where}`, covers: true, showsTip: true, tip: `Join opens ${join}, ${JOIN_OPENS_MINUTES_BEFORE} minutes before the session`, onClick: () => on.onOpenSession?.(row),
         };
     }
     if (kind === 'past') {
         const left = REFLECTION_LEFT[row.reflection];
-        if (left) return { text: left.action.text, label: `${left.action.text}, ${where}`, covers: true, tip: left.action.tip, onClick: () => on[left.action.handler]?.(row) };
+        if (left) return { text: left.action.text, label: `${left.action.label}, ${where}`, covers: true, tip: left.action.tip, onClick: () => on[left.action.handler]?.(row) };
         if (row.reflection) return { label: where, covers: true, tip: 'Open the session\u2019s reflection, read only', onClick: () => on.onOpenReflection?.(row) };
         return null;
     }

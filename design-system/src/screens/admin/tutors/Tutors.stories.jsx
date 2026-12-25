@@ -1332,3 +1332,21 @@ export const TestAddTutorsDismissAndFocus = {
     },
 };
 
+/** At 768 every row's word is on screen: the table leaves out columns rather than scroll. */
+export const TestActionsOnScreenAt768 = {
+    name: 'Test: row actions on screen at 768',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(768, 1024, async () => {
+            for (const label of ['Tutor list']) {
+                const table = await within(canvasElement).findByRole('table', { name: label });
+                await waitFor(() => expect(table.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth));
+                const words = [...table.querySelectorAll('.plus-row-action__word')];
+                await expect(words.length, label).toBeGreaterThan(0);
+                for (const word of words) await expect(word.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+            }
+        });
+    },
+};
