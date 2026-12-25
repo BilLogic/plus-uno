@@ -148,10 +148,18 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
         if (details?.source === 'agent' && isPersonBusy({ removes: () => true })) return;
         if (questionsLeft(now, studentId) > 0 && questionsLeft(next, studentId) === 0) {
             const following = students[students.findIndex((student) => student.id === studentId) + 1]?.id;
-            setOpen(following ?? null);
-            setFocusOn(following ?? studentId);
+            setFinished({ open: following ?? null, focusOn: following ?? studentId });
         }
     };
+
+    // The section closes once its last pick is drawn. A folding section keeps its last look, so closing with the pick would fold it unticked.
+    const [finished, setFinished] = useState(null);
+    useLayoutEffect(() => {
+        if (!finished) return;
+        setFinished(null);
+        setOpen(finished.open);
+        setFocusOn(finished.focusOn);
+    }, [finished]);
 
     // The gap summary's link to a student opens their section and moves focus to its header.
     const studentIds = students.map((student) => student.id).join(' ');
