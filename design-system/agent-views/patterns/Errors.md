@@ -17,7 +17,7 @@ Give each failure one home near its cause. Key cases shows the two submit failur
 - **No access.** The same slot, saying who can help. No action the person cannot take.
 - **A background job.** A danger Flag that stays, with Try again.
 - **The whole page.** A danger Banner for a condition that applies to everything on the page, for as long as it holds.
-- **A menu's options.** A "Options didn't load" row with Retry, in the menu itself.
+- **A menu's options.** An "Options didn't load" row with Retry, in the menu itself.
 
 ## Key cases
 
@@ -50,7 +50,7 @@ Use Errors whenever something failed and the person needs to know. Put the messa
 | This person has no access | The empty-state slot | Access changes | Who can help |
 | A job in the background | Danger `Flag`, top right, no autohide | Try again resolves it | Try again |
 | A condition on the whole page | Danger `Banner` at its tier | The condition ends | A link if there is one |
-| A menu's options | A "Options didn't load" row in the menu | Retry succeeds | Retry |
+| A menu's options | An "Options didn't load" row in the menu | Retry succeeds | Retry |
 | An AI chat reply | Where the reply would be, in the conversation | Try again gets a reply | Try again |
 
 ## Alternatives
