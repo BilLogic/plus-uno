@@ -50,7 +50,7 @@ describe('Flows › Toolkit › Session view', () => {
         renderFlow();
         await title('Get ready');
         expect(within(footer()).getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
-        expect(within(footer()).getByRole('button', { name: 'Back' })).toBeDisabled();
+        expect(within(footer()).queryByRole('button', { name: /^Back/ })).toBeNull();
 
         await user.click(within(footer()).getByRole('button', { name: 'Next: Work with students' }));
         const work = await title('Work with students');
@@ -75,7 +75,7 @@ describe('Flows › Toolkit › Session view', () => {
         expect(stage('Reflect')).toHaveAttribute('aria-current', 'page');
         expect(stage('Get ready')).toHaveTextContent('Done');
         expect(stage('Work with students')).toHaveTextContent('Done');
-        expect(screen.queryByRole('button', { name: 'More' }), 'the menu is hidden on Reflect').toBeNull();
+        expect(screen.queryByRole('button', { name: 'Need help?' }), 'Reflect has no Need help?').toBeNull();
 
         await user.click(stage('Work with students'));
         await title('Work with students');
@@ -105,31 +105,25 @@ describe('Flows › Toolkit › Session view', () => {
         expect(stage('Get ready')).toHaveTextContent('Done');
     });
 
-    it('asks for a lead tutor from the More menu: Not now changes nothing, Request lead tutor leaves the tag', async () => {
+    it('asks for a lead tutor with Need help?: Not now changes nothing, Request lead tutor leaves the tag', async () => {
         const user = userEvent.setup();
         const onRequestLead = vi.fn();
         renderFlow({ onRequestLead });
         await title('Get ready');
 
-        await user.click(screen.getByRole('button', { name: 'More' }));
-        const items = await screen.findAllByRole('menuitem');
-        expect(items.map((i) => i.textContent)).toEqual(['Request lead tutor']);
-        await user.click(items[0]);
+        await user.click(screen.getByRole('button', { name: 'Need help?' }));
 
         const help = await screen.findByRole('dialog', { name: 'Need help?' });
         expect(help).toHaveTextContent('Ask in the room first');
         expect(help).toHaveTextContent('Ask the lead in the main room or in the Zoom chat. They can see you there.');
-        expect(help).toHaveTextContent('#in-session-support');
-        expect(help).toHaveTextContent('Ask in the Slack channel. Leads and supervisors read it.');
         expect(help).toHaveTextContent('No lead on the call?');
-        expect(help).toHaveTextContent('This posts to #in-session-support in Slack.');
+        expect(help).toHaveTextContent('This posts to #in-session-support in Slack. Leads and supervisors read it.');
         await user.click(within(help).getByRole('button', { name: 'Not now' }));
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Need help?' })).toBeNull());
         expect(screen.queryByText(/Lead tutor requested/)).toBeNull();
         expect(onRequestLead).not.toHaveBeenCalled();
 
-        await user.click(screen.getByRole('button', { name: 'More' }));
-        await user.click(await screen.findByRole('menuitem', { name: 'Request lead tutor' }));
+        await user.click(screen.getByRole('button', { name: 'Need help?' }));
         const again = await screen.findByRole('dialog', { name: 'Need help?' });
         await user.click(within(again).getByRole('button', { name: 'Request lead tutor' }));
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Need help?' })).toBeNull());
@@ -137,7 +131,7 @@ describe('Flows › Toolkit › Session view', () => {
         const tag = screen.getByText('Lead tutor requested · 3:58 PM').closest('[tabindex="0"]');
         expect(tag).toHaveAccessibleDescription('Posted to #in-session-support at 3:58 PM.');
         await waitFor(() => expect(tag).toHaveFocus());
-        expect(screen.queryByRole('button', { name: 'More' }), 'nothing is left to ask for').toBeNull();
+        expect(screen.queryByRole('button', { name: 'Need help?' }), 'nothing is left to ask for').toBeNull();
         expect(onRequestLead).toHaveBeenCalledTimes(1);
 
         await user.click(within(footer()).getByRole('button', { name: 'Next: Work with students' }));

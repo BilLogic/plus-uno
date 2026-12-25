@@ -61,7 +61,7 @@ Try these options in order; disable only when the earlier options do not fit.
 
 <ComponentExample of={DisabledStories.KeyBlocksAction} title="It blocks the main action" description="When the prerequisite blocks the main action or several items, a warning SectionMessage above says how to turn it on. Click Add school to turn them on, or Remove school to reset." />
 
-<ComponentExample of={DisabledStories.KeySelfEvident} title="Self-evident" description="Back on the first step, and the Danger button until the name matches: no reason needed beyond what is on screen." />
+<ComponentExample of={DisabledStories.KeySelfEvident} title="Self-evident" description="The Danger button until the name matches: no reason needed beyond what is on screen." />
 
 <ComponentExample of={DisabledStories.KeySending} title="Sending" description="The only time a button disables: it swaps its label for a spinner and Cancel stays live. Click Cancel to stop sending and Save session to try again." />
 
@@ -105,7 +105,7 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 <tr><td>A field that waits on another field on this screen</td><td>Disabled</td><td>The caption: "Choose a school first"</td></tr>
 <tr><td>An option that cannot apply</td><td>Disabled</td><td>The option's description line</td></tr>
 <tr><td>A prerequisite that blocks the main action or several items</td><td>Disabled, plus a warning `SectionMessage` above</td><td>The message says how to turn it on</td></tr>
-<tr><td>Back on step one; Danger until the name matches</td><td>Disabled</td><td>None, or the field caption</td></tr>
+<tr><td>Danger until the name matches</td><td>Disabled</td><td>None, or the field caption</td></tr>
 <tr><td>Content this person must read but cannot change</td><td>Read-only</td><td>The caption</td></tr>
 <tr><td>An action this role can never take</td><td>Hidden</td><td>None</td></tr>
 <tr><td>The Toolkit during onboarding</td><td>Locked, visible</td><td>The line under its title: "Complete your assigned training to unlock the Toolkit"</td></tr>
@@ -144,7 +144,7 @@ Group waits on School; a time slot waits on a date. Anything blocked by somethin
 
 <RuleTag kind="automatic" />
 
-The field caption or the option's description line. When the prerequisite blocks the main action or several items, a warning `SectionMessage` above says how to turn it on. Self-evident cases need no reason: Back on the first step.
+The field caption or the option's description line. When the prerequisite blocks the main action or several items, a warning `SectionMessage` above says how to turn it on. Self-evident cases need no reason: Danger until the name matches. A first step has no Back to disable.
 
 ### Keep the reason in text on the page, never in a tooltip on a control that cannot take focus.
 

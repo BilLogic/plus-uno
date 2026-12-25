@@ -144,7 +144,7 @@ export const InteractionStates = () => (
             </div>
             <div>
                 <DemoLabel>WITH VALUE</DemoLabel>
-                <DatePicker aria-label="Session date" value="2023-10-25" placeholder="MM/DD/YYYY" />
+                <DatePicker aria-label="Session date" defaultValue="2023-10-25" placeholder="MM/DD/YYYY" />
             </div>
             <div>
                 <DemoLabel>DISABLED</DemoLabel>
@@ -315,7 +315,7 @@ export const Default = {
 };
 
 export const WithValue = {
-    render: () => <div style={wrap}><DatePicker aria-label="Session date" value="2026-10-25" /></div>,
+    render: () => <div style={wrap}><DatePicker aria-label="Session date" defaultValue="2026-10-25" /></div>,
     play: async ({ canvasElement }) => {
         await expect(field(canvasElement)).toHaveValue('10/25/2026');
     },
@@ -329,7 +329,7 @@ export const Compact = {
 };
 
 export const Invalid = {
-    render: () => <div style={wrap}><DatePicker aria-label="Session date" invalid value="2026-10-25" /></div>,
+    render: () => <div style={wrap}><DatePicker aria-label="Session date" invalid defaultValue="2026-10-25" /></div>,
     play: async ({ canvasElement }) => {
         await expectFieldInvalid(canvasElement, fieldBox(canvasElement), 'date picker');
         await expect(field(canvasElement)).toHaveAttribute('aria-invalid', 'true');
@@ -408,7 +408,7 @@ const box = (input) => input.closest('.plus-field').getBoundingClientRect();
 /** The calendar opens 4px under the field, its left edge on the field's. */
 export const CalendarOpensFourPixelsBelow = () => (
     <div style={{ maxWidth: '296px' /* token gap: 296px */, marginLeft: 'var(--pad-x-lg)' }}>
-        <DatePicker aria-label="Session date" value="2026-10-21" />
+        <DatePicker aria-label="Session date" defaultValue="2026-10-21" />
     </div>
 );
 CalendarOpensFourPixelsBelow.parameters = { docs: { disable: true } };
@@ -426,7 +426,7 @@ CalendarOpensFourPixelsBelow.play = async ({ canvasElement }) => {
 /** With no room below, the calendar opens above, the same 4px away. */
 export const CalendarFlipsAboveNearTheBottom = () => (
     <div style={{ position: 'fixed', left: 'var(--pad-x-lg)', bottom: 'var(--stack-xl)', width: '296px' /* token gap: 296px */ }}>
-        <DatePicker aria-label="Session date" value="2026-10-21" />
+        <DatePicker aria-label="Session date" defaultValue="2026-10-21" />
     </div>
 );
 CalendarFlipsAboveNearTheBottom.parameters = { docs: { disable: true } };
@@ -478,7 +478,7 @@ RangePicksASpan.play = async ({ args, canvasElement }) => {
 /** Days before the earliest date or after the latest can't be picked. */
 export const BoundedDatesBehavior = () => (
     <div style={{ maxWidth: '296px' }}>
-        <DatePicker aria-label="Session date" value="2026-10-21" minDate="2026-10-12" maxDate="2026-10-25" />
+        <DatePicker aria-label="Session date" defaultValue="2026-10-21" minDate="2026-10-12" maxDate="2026-10-25" />
     </div>
 );
 BoundedDatesBehavior.parameters = { docs: { disable: true } };
@@ -687,7 +687,7 @@ ClearControl.play = async ({ args, canvasElement }) => {
 /** Turning a month inside the DatePicker popup keeps the popup height unchanged mid-turn and after. */
 export const MonthTurnKeepsPopupHeight = () => (
     <div style={{ maxWidth: '296px' }}>
-        <DatePicker aria-label="Session date" value="2026-10-21" />
+        <DatePicker aria-label="Session date" defaultValue="2026-10-21" />
     </div>
 );
 MonthTurnKeepsPopupHeight.parameters = { docs: { disable: true } };

@@ -170,6 +170,8 @@ const EXPLAIN_IT_BACK = CLIPS.find((clip) => clip.id === 'explain-it-back');
 export const GET_READY_TIPS = {
     lastFeedback: {
         id: 'last-feedback',
+        // The student the line is about: it shows only in a session with them.
+        studentId: STUDENTS[0].id,
         text: `Next time, try asking ${STUDENTS[0].firstName} to walk you through her work before you move on.`,
         source: `From your Nov 2 to 13 feedback · AI Coach, approved by ${SUPERVISOR.name} · Seen in 3 sessions, ${STUDENTS[0].firstName} is on your likely list`,
         learnMore: {
