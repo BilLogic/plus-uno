@@ -245,6 +245,14 @@ time {
     justify-content: center;
 }
 
+// At 12 the font's baseline falls between two pixels, and a browser rounds it up,
+// so every small glyph rides half a pixel high. It is moved back down here, once,
+// whatever set it at 12. The move shrinks to nothing by 11 and by 13, so no other
+// size moves, and it changes no layout.
+:is(#{$icon-classes})::before {
+    translate: 0 max(0px, min(0.5px, (1em - 11px) * 0.5, (13px - 1em) * 0.5));
+}
+
 // `icon-fit` for a colored ground drawn with inline styles.
 .plus-icon-fit {
     @include icon-fit;

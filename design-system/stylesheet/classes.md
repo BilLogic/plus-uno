@@ -72,7 +72,7 @@ and markup come from the component's source and docs
 | `Frame` | `.plus-frame` | `--narrow` | `__content` `__content--full` `__content--reading` `__edge` `__head` `__head--reading` `__panel` `__panel--docked` `__panel--narrow` `__panel--overlay` `__panel--peek` `__panel-edge` `__row` `__sidebar` `__sidebar--docked` `__sidebar--raised` `__sidebar-host` `__splitter` `__surface` `__toggle` |
 | `GenerativeBorder` | `.plus-generative-border` |  | `__ring` |
 | `Heading` | `.plus-heading` |  |  |
-| `Icon` | `.plus-icon` | `--color-brand` `--color-danger` `--color-default` `--color-disabled` `--color-discovery` `--color-information` `--color-inverse` `--color-selected` `--color-subtle` `--color-subtlest` `--color-success` `--color-warning` `--color-warning-inverse` `--size-12` |  |
+| `Icon` | `.plus-icon` | `--color-brand` `--color-danger` `--color-default` `--color-disabled` `--color-discovery` `--color-information` `--color-inverse` `--color-selected` `--color-subtle` `--color-subtlest` `--color-success` `--color-warning` `--color-warning-inverse` `--size-12` `--size-16` |  |
 | `IconButton` | `.plus-btn` | `--ai` `--circle` `--compact` `--danger` `--danger-link` `--default` `--discovery` `--fit-container` `--icon-only` `--link` `--loading` `--primary` `--selected` `--spacious` `--subtle` `--warning` |  |
 | `Illustration` | `.plus-illustration` |  | `__scene` |
 | `Image` | `.plus-image` | `--container` `--dark` `--light` `--natural` |  |

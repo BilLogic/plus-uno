@@ -79,7 +79,6 @@
     > i {
         font-size: var(--icon-sm);
         line-height: 1;
-        @include icon-level;
     }
 }
 
@@ -180,7 +179,6 @@ $status-state: (
     > i {
         font-size: var(--icon-sm);
         line-height: 1;
-        @include icon-level;
     }
 }
 
