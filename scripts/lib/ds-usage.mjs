@@ -18,7 +18,7 @@ import { SHARED_UI_ROOTS } from './ds-facts.mjs';
 import { TOKEN_NAME, varReferencePattern } from '../../design-system/src/lib/tokens.mjs';
 import { EXTERNAL, isInterpolated } from '../undefined-tokens.mjs';
 import { handMadeEscapes, twinEscapes } from './ds-twins.mjs';
-import { blankComments, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf, topLevelParts } from './jsx-scan.mjs';
+import { blankComments, builtStyleObjectsOf, closeOf, importsOf, jsxElementsOf, literalOf, positionAt, styleObjectsOf, topLevelParts } from './jsx-scan.mjs';
 import { newNameOf } from './renamed-prop-table.mjs';
 
 export const RULES_DOC = 'docs/engineering/ds-usage-rules.md';
@@ -475,7 +475,7 @@ function scriptEscapes(text, ctx, add, fragment, path) {
   twinEscapes(text, path, imports, elements, ctx, add);
   handMadeEscapes(text, path, elements, imports.some(buildsOnUiSdk), add);
 
-  for (const obj of styleObjectsOf(text)) {
+  for (const obj of [...styleObjectsOf(text), ...builtStyleObjectsOf(text)]) {
     for (const { key, value, index } of obj.properties) {
       const reason = rawInJsxStyle(key, value);
       if (reason) add('ds/no-raw-literal', index, `\`${key}: ${value}\` is a raw ${reason}`, rawFix(reason, key, literalOf(value).text, ctx));
@@ -839,6 +839,10 @@ function withoutVars(value) {
   return out;
 }
 
+/** A blend paints a mix no token holds, and `multiply` turns black in dark mode. `plus-lighter` only evens a cross-fade. */
+const BLEND = /^mix-?blend-?mode$/i;
+const BLENDS = /^['"]?(?:multiply|screen|overlay|darken|lighten|color(?:-dodge|-burn)?|hard-light|soft-light|difference|exclusion|hue|saturation|luminosity|plus-darker)\b/;
+
 /**
  * Whether a CSS value types a fixed color: hex, a color function, or one of
  * CSS's named colors where the property can paint one. `transparent` and
@@ -847,6 +851,7 @@ function withoutVars(value) {
 function rawColor(property, value) {
   // A mask reads only opacity: its black or white never paints.
   if (MASK.test(property)) return false;
+  if (BLEND.test(property)) return BLENDS.test(value.trim());
   const bare = withoutVars(value).replace(/(['"])(?:\\.|(?!\1).)*\1/g, '');
   return COLOR.test(bare) || (PAINTS.test(property) && NAMED_COLOR.test(bare));
 }
@@ -886,6 +891,7 @@ const ROLE_WORDS = [
 ];
 
 function rawFix(reason, property, literal, ctx) {
+  if (BLEND.test(property)) return 'drop the blend and layer a --ds-* color under the content';
   const exact = ctx.tokensByValue.get(normalizeValue(literal));
   if (exact) {
     const words = ROLE_WORDS.find(([prop]) => prop.test(property))?.[1];

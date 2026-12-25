@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REPO_ROOT, contextOf, escapes, expandPaths, fixFiles, inScope, judge, scopeFiles, tally, unusedKept } from './check-ds-usage.mjs';
+import { BASELINE, REPO_ROOT, contextOf, escapes, expandPaths, fixFiles, inScope, judge, run, scopeFiles, tally, unusedKept } from './check-ds-usage.mjs';
 import { loadExceptions } from './lib/exceptions.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -441,5 +441,25 @@ test('flags old open/close prop names passed to Modal, Popup, and Tooltip, and s
     const findings = escapesIn({ path: 'prototypes/demo/src/App.jsx', text: code }, ctx);
     const propFindings = findings.filter((f) => f.rule === 'ds/no-unknown-prop');
     assert.deepEqual(propFindings, [], `expected no unknown-prop findings in: ${code}`);
+  }
+});
+
+test('a recorded escape with no reason fails, and one with a reason passes', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ds-reason-'));
+  try {
+    const file = 'prototypes/one/src/a.css';
+    for (const dir of ['design-system', 'scripts/baselines', path.dirname(file)]) fs.mkdirSync(path.join(root, dir), { recursive: true });
+    // The facts are this repo's; the code and the record are the fixture's.
+    for (const facts of ['design-system/agent-views', 'docs']) fs.symlinkSync(path.join(ROOT, facts), path.join(root, facts));
+    fs.writeFileSync(path.join(root, file), '.a { padding: 13px; }\n');
+    const verdict = (entry) => {
+      fs.writeFileSync(path.join(root, BASELINE), JSON.stringify({ why: 'x', sets: { main: { reasons: 'required', entries: { [`ds/no-raw-literal ${file}`]: { count: 1, ...entry } } } } }));
+      return run({ repoRoot: root }).map((f) => f.message).filter((message) => !/kept color/.test(message));
+    };
+    assert.deepEqual(verdict({ reason: '#1: gets a token.' }), []);
+    assert.match(verdict({}).join('\n'), /the baseline gives no reason; name the ticket/);
+    assert.equal(verdict({}).length, 1);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });

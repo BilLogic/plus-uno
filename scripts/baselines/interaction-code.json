@@ -1,0 +1,78 @@
+{
+  "why": "Faults check:interaction-code found on the day it landed, as `<rule> <path>` -> count, each with a reason. A count may fall and never rise, and a file not here starts at zero. `npm run regenerate` takes a fixed one off; only a person adds one, with the ticket that fixes it, or `not a fault:` and why where the check can't tell good code.",
+  "sets": {
+    "main": {
+      "reasons": "required",
+      "entries": {
+        "dead-class design-system/src/lib/menu/TreeRows.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: `.plus-tree-select` is a leftover selector; the same lookup also takes `.plus-tree` and `[role=\"tree\"]`."
+        },
+        "flag-off-screen design-system/src/flows/admin/coaching/CoachingPage.jsx": {
+          "count": 1,
+          "reason": "#4310: its Flags move to the screen."
+        },
+        "flag-off-screen design-system/src/flows/admin/sessions/ApprovalsTable.jsx": {
+          "count": 1,
+          "reason": "#4310: its Flags move to the screen."
+        },
+        "flag-off-screen design-system/src/flows/admin/tutors/TutorRecordPage.jsx": {
+          "count": 1,
+          "reason": "#4310: its Flags move to the screen."
+        },
+        "flag-off-screen design-system/src/flows/toolkit/session/SessionFlow.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: #4310 moves the supervisor's Flags to the screen and doesn't name this one."
+        },
+        "flag-off-screen design-system/src/flows/training/lessons/LessonsPage.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: #4310 moves the supervisor's Flags to the screen and doesn't name this one."
+        },
+        "half-word design-system/src/flows/admin/tutors/AddTutorsModal.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: the Enter that finishes a word in the email fix submits it."
+        },
+        "held-click design-system/src/flows/admin/sessions/ApprovalsTable.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: the link to a tutor's page opens no new tab on a Ctrl or Cmd click."
+        },
+        "held-click design-system/src/flows/admin/tutors/AddTutorsModal.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: the link to the tutor who has this email opens no new tab on a Ctrl or Cmd click."
+        },
+        "held-click design-system/src/flows/home/InboxPanel.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: an update opens no new tab on a Ctrl or Cmd click."
+        },
+        "held-click design-system/src/flows/shared/SaveAndExit.jsx": {
+          "count": 1,
+          "reason": "#4313: Save and exit becomes a Button."
+        },
+        "held-click design-system/src/storybook-docs/lib/inbox-demo.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: the docs copy of the Inbox does what InboxPanel does."
+        },
+        "held-click design-system/src/storybook-docs/lib/multi-step-task.jsx": {
+          "count": 1,
+          "reason": "#4313: the docs copy of Save and exit becomes a Button with it."
+        },
+        "refilled-form design-system/src/flows/toolkit/reflection/StudentsStep.jsx": {
+          "count": 1,
+          "reason": "not a fault: `finished` is this step’s own note of which section to open next, not a fresh copy of a record."
+        },
+        "silent-failure design-system/src/flows/shared/useSaves.js": {
+          "count": 1,
+          "reason": "not a fault: `save` already keeps the failure as `status: 'failed'` for the screen to show, so this catch only stops the rejection from being unhandled."
+        },
+        "silent-failure design-system/src/flows/toolkit/session/SessionFlow.jsx": {
+          "count": 1,
+          "reason": "not a fault: the save goes through `saves.save`, which tells the person when it fails."
+        },
+        "silent-failure design-system/src/flows/toolkit/session/StudentModal.jsx": {
+          "count": 1,
+          "reason": "#4287: a note sent as the pop-up closes says when it didn't save."
+        }
+      }
+    }
+  }
+}
