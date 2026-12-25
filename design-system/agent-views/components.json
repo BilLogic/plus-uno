@@ -18332,6 +18332,7 @@
         "--body-sm",
         "--body-sm-tracking",
         "--border-width-default",
+        "--control-sm",
         "--dropdown-menu-pad",
         "--ds-background-neutral-subtle-hovered",
         "--ds-border",

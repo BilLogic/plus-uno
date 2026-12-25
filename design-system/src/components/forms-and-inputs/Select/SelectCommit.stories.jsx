@@ -380,6 +380,16 @@ CollapsedTagsShowPlusN.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() => expect(canvas.getByRole('button', { name: /^\+\d+ more tags$/ })).toBeInTheDocument());
 
+    // The field clips its row, and the × still takes a press above and below its tag. jsdom lays nothing out.
+    if (!navigator.userAgent.includes('jsdom')) {
+        const remove = canvas.getByRole('button', { name: 'Remove Lincoln Middle' });
+        const box = remove.getBoundingClientRect();
+        const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+        for (const down of [-11, 11]) {
+            await expect(remove.contains(canvasElement.ownerDocument.elementFromPoint(x, y + down)), `a press ${down} from the middle reaches the ×`).toBe(true);
+        }
+    }
+
     await userEvent.click(canvas.getByRole('combobox', { name: 'Sites' }));
     await waitFor(() => expect(canvas.queryByRole('button', { name: /more tags$/ })).toBeNull());
     await userEvent.keyboard('{Escape}');

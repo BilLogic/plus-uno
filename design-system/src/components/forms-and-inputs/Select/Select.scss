@@ -116,6 +116,14 @@
     }
 }
 
+// A content box that clips its row leaves a tag's × its 24 by 24 press area,
+// which reaches past the tag above and below. The margin gives the room back.
+.plus-select-multi .plus-field__content:has(> .plus-tag-group--collapse),
+.plus-select-nowrap .plus-field__content:has(> .plus-select-tags) {
+    padding-block: calc((var(--control-sm) - #{label.$tag-height}) / 2);
+    margin-block: calc((#{label.$tag-height} - var(--control-sm)) / 2);
+}
+
 // A field that grows keeps the clear × and the caret on its first row, as a
 // text field's trailing slot sits on its one line.
 .plus-select-multi .plus-field--grow {
