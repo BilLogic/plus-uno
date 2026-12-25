@@ -62247,7 +62247,6 @@
 				"Table",
 				"Tabs",
 				"TextArea",
-				"Tile",
 				"Tooltip",
 				"VisuallyHidden"
 			],
@@ -72843,8 +72842,7 @@
 				"RadioGroup",
 				"SectionMessage",
 				"Sidebar",
-				"TextArea",
-				"Tile"
+				"TextArea"
 			],
 			"patterns": [
 				"Forms",
@@ -72904,7 +72902,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`\n"
+					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`\n"
 				]
 			}
 		},

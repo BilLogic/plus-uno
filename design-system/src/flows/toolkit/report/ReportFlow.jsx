@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Link, PageHeader, SectionMessage, Sidebar, useBlockedSubmit } from '@/components';
+import { Button, Link, SectionMessage, Sidebar, useBlockedSubmit } from '@/components';
 
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionSwitcher.js';
@@ -9,6 +9,7 @@ import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import ReportCard, { EMPTY_ANSWERS, REPORT_ID, questionsLeft, recordingMissing, sentAnswers } from './ReportCard.jsx';
 import ReportSent from './ReportSent.jsx';
+import FormTitle from '../FormTitle.jsx';
 import SubmitFailedMessage from '../SubmitFailedMessage.jsx';
 import useSubmit from '../useSubmit.js';
 
@@ -131,7 +132,7 @@ export const ReportFlowBody = ({
             hasOwnFrame={hasOwnFrame}
             sidebar={sidebar}
             context={`Reflect${sent ? '' : ` · due ${session.due}`}`}
-            header={<PageHeader title="Report what happened" />}
+            header={<FormTitle title="Report what happened" session={session} />}
             actionsLabel="Report actions"
             leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
             actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm="Sends the report to your supervisor" />}

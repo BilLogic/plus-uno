@@ -143,7 +143,7 @@ export const MISSED_SESSION = {
     id: 'lincoln-middle-nov-5',
     school: 'Lincoln Middle',
     teacher: 'Ms. Whitaker',
-    date: 'Thu Nov 5',
+    date: 'Thu, Nov 5',
     time: '3:30 to 4:30',
     startLabel: 'Thu Nov 5 3:30 PM',
     supervisor: SUPERVISOR,

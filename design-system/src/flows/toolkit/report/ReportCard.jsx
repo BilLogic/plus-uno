@@ -3,10 +3,10 @@ import PropTypes from 'prop-types';
 
 import {
     CheckboxGroup,
-    Heading,
+   
     RadioGroup,
     TextArea,
-    Tile,
+   
     Card,
 } from '@/components';
 
@@ -97,14 +97,6 @@ const ReportCard = ({ id, session, answers, onAnswersChange, showErrors, showRec
         <Card
             data-testid="report-form"
             surface="default"
-            header={(
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
-                    <Tile icon="calendar-xmark" size={32} />
-                    <div style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minInlineSize: 0 }}>
-                        <Heading as="h2" size="xs">{session.date}</Heading>
-                    </div>
-                </div>
-            )}
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
                 <CheckboxGroup
