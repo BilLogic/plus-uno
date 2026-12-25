@@ -8,7 +8,7 @@ Also asked as: field error, helper error, inline error, form validation.
 
 **Import:** `import { InlineMessage } from '@/components';`
 
-**Governed by:** Forms (`ds guide forms`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`)
+**Governed by:** Forms (`ds guide forms`); Notifications (`ds guide notifications`)
 
 **Source:** `design-system/src/components/messaging/InlineMessage/InlineMessage.jsx`
 

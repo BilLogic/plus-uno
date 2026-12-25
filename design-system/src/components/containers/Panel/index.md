@@ -16,7 +16,7 @@ Also asked as: right panel, detail panel, side pane, slide-over, sheet, side she
 
 **Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Modal (`ds guide modal`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); +4 more
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/containers/Panel/Panel.jsx`
 

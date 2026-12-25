@@ -6,7 +6,7 @@
 
 **Import:** `import { NotificationItem } from '@/components';`
 
-**Governed by:** Notifications (`ds guide notifications`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`)
+**Governed by:** Notifications (`ds guide notifications`)
 
 **Source:** `design-system/src/components/messaging/NotificationItem/NotificationItem.jsx`
 

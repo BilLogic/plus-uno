@@ -10,7 +10,7 @@ Also asked as: heading with buttons, header actions, page heading.
 
 **Used in:** Frame (`ds guide frame`); Page (`ds guide page`); Section (`ds guide section`)
 
-**Governed by:** Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`)
+**Governed by:** Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`)
 
 **Source:** `design-system/src/components/containers/Page/PageHeader/PageHeader.jsx`
 
