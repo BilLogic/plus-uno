@@ -481,7 +481,7 @@ export const SEE_WHEN_THE_SESSION_I_LEAD_STARTS = {
         },
         {
             number: 4,
-            text: 'Select Open session before the join window opens; 15 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
+            text: 'Select Open session before the join window opens; 10 minutes before start, select Join Zoom, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Lead',
             parts: ['Today card (Lead tutor)'],

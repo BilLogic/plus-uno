@@ -22,6 +22,7 @@ import {
     toDate,
 } from './fixtures.js';
 import { isOver, sessionToShow } from './homeSession.js';
+import { JOIN_OPENS_MINUTES_BEFORE } from '../toolkit/fixtures.js';
 import { useWindowNarrow } from '@/lib/pageWidth';
 import { formatHour } from '../shared/sessionTimes.js';
 import './TodayCard.scss';
@@ -304,7 +305,7 @@ const TodayCard = ({
         }
     } else if (diffStartMin <= 0) {
         state = 'starting-now';
-    } else if (diffStartMin <= 15) {
+    } else if (diffStartMin <= JOIN_OPENS_MINUTES_BEFORE) {
         state = 'starts-soon';
     } else {
         state = 'before';

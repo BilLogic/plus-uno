@@ -32,7 +32,7 @@ import { reportChangeText, reportErrors, reportToSend, RosterOutcomes, rosterTag
 import StudentModal, { NOTE_MAX } from './StudentModal.jsx';
 import StudentTable, { recordedShape } from './StudentTable.jsx';
 import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
-import { isRoomOpen } from './joinWindow.js';
+import { isRoomOpen, roomOpensLater } from './joinWindow.js';
 
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Common actions'];
@@ -728,6 +728,7 @@ export const SessionFlowBody = ({
                     onCheck={checkStep}
                     onLearnMore={onLearnMore}
                     onJoinZoom={isOpened && isRoomOpen(shown, now) ? () => onJoinZoom?.(shown) : undefined}
+                    joinOpensAt={isOpened ? roomOpensLater(shown, now) : null}
                 />
             ) : null}
             {stage.id === WORK ? (
