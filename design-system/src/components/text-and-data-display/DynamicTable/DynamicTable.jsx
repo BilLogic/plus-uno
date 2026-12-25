@@ -11,6 +11,7 @@ import { useWindowNarrow } from '@/lib/pageWidth';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
+import { isFocusNowhere } from '@/lib/personBusy';
 import { dynamicTable, MAX_COLUMN_WIDTH } from '../Table/tableBehavior';
 import { RowLink } from '../Table/RowParts';
 import { isRowPress } from '../Table/rowPress';
@@ -316,6 +317,26 @@ const DynamicTable = ({
     const [hasShownBulkBar, setHasShownBulkBar] = useState(false);
     if (showsBulkBar && !hasShownBulkBar) setHasShownBulkBar(true);
 
+    // The sort buttons and the bar replace each other. Whoever stood on one, or in the bar's
+    // menu, goes on to Select all, which is there either way. A row that takes focus wins.
+    const headRef = useRef(null);
+    const drawnBar = useRef(showsBulkBar);
+    const headHadFocus = useRef(false);
+    if (drawnBar.current !== showsBulkBar && typeof document !== 'undefined') {
+        // Read while drawing: once drawn, what held focus is gone.
+        const active = document.activeElement;
+        headHadFocus.current = Boolean(headRef.current?.contains(active) || active?.closest('[role="menu"]'));
+    }
+    useLayoutEffect(() => {
+        drawnBar.current = showsBulkBar;
+        if (!headHadFocus.current) return;
+        headHadFocus.current = false;
+        // Two frames: the rows' own recovery has moved focus by then, if a row went.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (isFocusNowhere()) headRef.current?.querySelector('[aria-label="Select all rows"]')?.focus({ preventScroll: true });
+        }));
+    }, [showsBulkBar]);
+
     const highlighted = [].concat(highlightedRowIndex ?? []);
 
     const isEmptyState = bodyState === 'empty' || bodyState === 'no results';
@@ -482,7 +503,7 @@ const DynamicTable = ({
                         />
                     ))}
                 </colgroup>
-                <thead>
+                <thead ref={headRef}>
                     <tr className={classes(showsBulkBar && 'plus-dynamic-table-head--bulk', !showsBulkBar && hasShownBulkBar && 'plus-dynamic-table-head--returned')}>
                         {isSelectable && (
                             <th scope="col" className="plus-table-head-cell plus-table-cell--align-icon plus-dynamic-table-select">
