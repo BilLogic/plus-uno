@@ -121,7 +121,7 @@ const isThenable = (value) => typeof value?.then === 'function';
  *   Date the host keeps on its record. Returns the Flag's id and whether it
  *   was late.
  * - `withdraw(row)`: takes a call-off back, and its Flag with it; the row
- *   reads as before. `onWithdrawCallOff` hears it.
+ *   reads as before and a Flag says the tutor is back on. `onWithdrawCallOff` hears it.
  * - `earlier` is the Earlier group with each session reflected this visit
  *   reading Reflected; `reflect(row)` marks one, as its reflection is sent.
  * - `reset()`: forgets everything this visit took, signed up for and called
@@ -348,7 +348,7 @@ export const useSessionsSession = (data, {
                 setSent((all) => ({ ...all, [row.id]: { mode, reason, sentAt } }));
                 // Only a record of this very moment is this new one; the others stay taken back while the host still holds them.
                 setWithdrawn((was) => ({ ...was, [row.id]: (was[row.id] ?? []).filter((record) => !sameMoment(record.sentAt, sentAt)) }));
-                queue.push({ id, result: late ? 'calledOffLate' : 'calledOff', session: row, supervisor });
+                queue.push({ id, result: late ? 'calledOffLate' : 'calledOff', mode, session: row, supervisor });
                 onDone?.();
             },
         );
@@ -362,6 +362,8 @@ export const useSessionsSession = (data, {
             () => onWithdrawCallOff?.(row),
             () => {
                 forgetCallOff(row.id);
+                seq.current += 1;
+                queue.push({ id: `withdrawn-${row.id}-${seq.current}`, result: 'withdrawn', session: row });
                 onDone?.();
             },
         ),

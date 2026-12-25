@@ -2,7 +2,7 @@
 
 # Call-off modal
 
-Can’t make it? One 8-column Modal for a session the tutor cannot make, opened from the row's More actions. It names the session (its date, or "Today", the time, the school and teacher), asks What do you need? (Ask for a swap or Call off, each with one line on what happens; the menu item the tutor picked comes chosen) and a Reason. Under 12 hours before the session, read from `now`, a warning says the supervisor records Excused or Unexcused.
+Can’t make it? One 8-column Modal for a session the tutor cannot make, opened from the row's More actions. It names the session (its date, or "Today", the time, the school and teacher), asks What do you need? (Ask for a swap or Call off, each with one line on what happens; the menu item the tutor picked comes chosen) and a Reason. Under 12 hours before the session, read from `now`, a warning says the supervisor records Excused or Unexcused. When the school cancels the session while it is open (`canceled`, the school's line), it says "Canceled by the school" in place of the choices, and Close is all it offers.
 
 - **Screen:** Sessions/Overview
 - **Story file:** `design-system/src/screens/toolkit/sessions/CallOffModal.stories.jsx`

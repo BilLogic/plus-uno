@@ -57,8 +57,9 @@ const factsOf = (slot, { filled, week }) => {
             value: `${monthDay(slot.sortDate)} to ${monthDay(slot.lastDay)} · ${slot.sessions} sessions${slot.skipsBreaks ? ', skipping school breaks' : ''}`,
         },
         { label: 'Tutors', value: tutorsLine(slot, filled) },
-        ...(fit ? [{ label: `Your ${days}`, value: fit }] : []),
-        { label: 'Students and Zoom', value: 'Shown after you sign up' },
+        // Filled, neither will happen.
+        ...(fit && !filled ? [{ label: `Your ${days}`, value: fit }] : []),
+        ...(filled ? [] : [{ label: 'Students and Zoom', value: 'Shown after you sign up' }]),
     ];
 };
 
@@ -71,7 +72,8 @@ const factsOf = (slot, { filled, week }) => {
  *
  * When the last spot fills while the tutor is deciding (`filled`, which can
  * turn on while the Modal is open), the same Modal says "This slot just
- * filled" above the same facts, Tutors reads every spot taken, and the primary
+ * filled" above the facts, Tutors reads every spot taken, the fit line and
+ * what shows after sign-up go, and the primary
  * Button becomes See other slots: the tutor is not signed up. The warning is
  * an alert, so a screen reader hears it.
  *
@@ -110,7 +112,7 @@ const SignUpModal = ({
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 {filled ? (
-                    <SectionMessage appearance="warning" title="This slot just filled">
+                    <SectionMessage appearance="warning" title="This slot just filled" dismissible={false}>
                         Another tutor took the last spot while you were deciding. You are not signed up.
                     </SectionMessage>
                 ) : null}

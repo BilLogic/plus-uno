@@ -82,8 +82,8 @@ export const sessionLine = (row, now) => {
 };
 
 /**
- * What a row's status reads once a call-off is sent, with its tip: Called
- * off · Auto 12 or more hours out, Pending · the supervisor under 12 hours,
+ * What a row's status reads once a call-off is sent, with its tip: Swap
+ * requested for a swap; otherwise Called off · Auto 12 or more hours out, Pending · the supervisor under 12 hours,
  * then Called off · Excused or Called off · Unexcused once the supervisor
  * records it. All but Auto come with `short`, the one word that says it where
  * the whole status doesn't fit. Null for a row with no call-off.
@@ -98,6 +98,15 @@ export const callOffTag = (row, callOff, supervisor) => {
         return { text: 'Called off · Unexcused', short: 'Unexcused', appearance: 'warning', tip: `${supervisor} recorded it as Unexcused ${stampOf(decision.at)}.` };
     }
     const sent = `Sent ${stampOf(callOff.sentAt)}.`;
+    // A swap the supervisor hasn't decided: nobody has taken it yet, so the tutor may still have to teach.
+    if (callOff.mode === 'swap') {
+        return {
+            text: 'Swap requested',
+            short: 'Swap',
+            appearance: 'neutral',
+            tip: `${sent} Other tutors see it. ${supervisor} still reviews it if someone fills in.`,
+        };
+    }
     if (isLate(row, callOff.sentAt)) {
         return {
             text: `Pending · ${supervisor}`,

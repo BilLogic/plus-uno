@@ -684,7 +684,8 @@ const SessionsTable = ({
             ),
         },
     ] : undefined;
-    const count = isMineList ? `${sessionCount} ${sessionCount === 1 ? 'session' : 'sessions'}` : undefined;
+    // Every row under it, the Earlier group's included, as the pagination counts them.
+    const count = isMineList ? `${totalSessions} ${totalSessions === 1 ? 'session' : 'sessions'}` : undefined;
 
     return (
         <>
@@ -745,6 +746,8 @@ const SessionsTable = ({
                         onStartReflection={onStartReflection}
                         onUpload={onUpload}
                         onOpenReflection={onOpenReflection}
+                        onCallOff={onCallOff}
+                        onWithdrawCallOff={onWithdrawCallOff}
                     />
                 ) : view === 'all' ? (
                     <DynamicTable
