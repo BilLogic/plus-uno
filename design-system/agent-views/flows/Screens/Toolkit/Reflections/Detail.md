@@ -38,7 +38,7 @@ WholeFlow, SessionInformation, SessionInformationUploading, SessionInformationUp
 - [Say I did not record the session](../../../Post-session/Say I did not record the session.md) — Exception; 2 steps
 - [Flag a concern about a student](../../../Post-session/Flag a concern about a student.md) — Happy path; 3 steps
 - [Fix a student I could not find on the roster](../../../Post-session/Fix a student I could not find on the roster.md) — Exception; 1 step
-- [Edit a reflection I submitted](../../../Post-session/Edit a reflection I submitted.md) — Variant; 2 steps
+- [Edit a reflection I submitted](../../../Post-session/Edit a reflection I submitted.md) — Variant; 3 steps
 - [Move between areas of the app](../../../Program-administration/Move between areas of the app.md) — Happy path; 13 steps
 
 ## Screen frame

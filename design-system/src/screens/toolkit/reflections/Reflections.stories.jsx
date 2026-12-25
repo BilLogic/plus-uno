@@ -1056,11 +1056,10 @@ export const KeepsEditsOfASubmittedReflection = {
         await openRow(canvasElement, NOV_17, title);
         await expect(await consistent()).toBeChecked();
         await expect(canvas.queryByText(/· due /), 'still a submitted reflection').toBeNull();
-        await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
-        await canvas.findByRole('heading', { level: 1, name: 'Wrap-up' });
-        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
-        const sent = within(await canvas.findByRole('dialog', { name: 'Reflection submitted' }));
-        await userEvent.click(sent.getByRole('button', { name: 'Back to reflections' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
+        await canvas.findByRole('button', { name: 'Edit reflection' });
+        await expect(await iris(), 'the view shows what was saved').toHaveTextContent('Consistent');
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
         await expectOnList(canvas);
 
         await openRow(canvasElement, NOV_17, title);
