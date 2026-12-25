@@ -1,6 +1,7 @@
 {
   "rings": [
     { "control": "", "cause": "covered by div.plus-tooltip", "reason": "A tooltip opens over the page on focus and goes on Escape." },
+    { "control": "highcharts-exit-anchor", "cause": "", "reason": "Highcharts’ own focus helper past the last point; it has no box to draw a ring on." },
     { "control": "", "cause": "covered by li.plus-flag", "reason": "A flag sits over the page for a few seconds and leaves." }
   ]
 }
