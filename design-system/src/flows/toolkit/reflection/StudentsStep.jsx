@@ -328,7 +328,7 @@ StudentsScreen.propTypes = {
  * A submitted reflection's Students step, read-only: every student's section
  * open, what the session recorded with the session note and its time, then
  * Goal progress, Effort and the supervisor question, each answer as text (an
- * Other answer reads "Other", as the boards draw it). Nothing here takes an
+ * Other answer with what was written under it). Nothing here takes an
  * answer; Edit reflection in the footer makes the step editable with the same
  * answers.
  */
@@ -359,8 +359,8 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
                         recorded={recorded}
                         note={note}
                         noteAsRecorded={noteAsRecorded}
-                        progress={progress}
-                        effort={effort}
+                        progress={answers.progress?.[id]}
+                        effort={answers.effort?.[id]}
                         concern={answers.concerns?.[id]}
                         summary={summary}
                         readOnly

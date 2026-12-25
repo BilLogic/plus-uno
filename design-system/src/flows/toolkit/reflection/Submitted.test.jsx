@@ -1,4 +1,7 @@
 import { composeStories } from '@storybook/react';
+import { REFLECTION_SESSION } from '../fixtures.js';
+import { SUBMITTED_REFLECTION_ANSWERS } from './ReflectionFlow.fixtures.js';
+import StudentsStep from './StudentsStep.jsx';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -30,4 +33,24 @@ describe('Flows › Toolkit › Reflection › Submitted', () => {
     for (const [key, Story] of Object.entries(composed)) {
         if (key.startsWith("Submitted") && Story.play) it(Story.storyName ?? key, async () => { await Story.run(); }, 20000);
     }
+});
+
+describe('a submitted answer is shown whole', () => {
+    it('keeps the note under Other and what happened under a concern', () => {
+        const id = 'iris-calloway';
+        render(
+            <StudentsStep.View
+                session={REFLECTION_SESSION}
+                flowAnswers={SUBMITTED_REFLECTION_ANSWERS}
+                answers={{
+                    ...SUBMITTED_REFLECTION_ANSWERS.students,
+                    progress: { ...SUBMITTED_REFLECTION_ANSWERS.students.progress, [id]: { choice: 'Other', other: 'Worked on fractions instead' } },
+                    concerns: { ...SUBMITTED_REFLECTION_ANSWERS.students.concerns, [id]: { choices: ['Well-being concern'], description: 'Said they had not slept.' } },
+                }}
+            />,
+        );
+
+        expect(screen.getByText('Other: Worked on fractions instead')).toBeInTheDocument();
+        expect(screen.getByText('Said they had not slept.')).toBeInTheDocument();
+    });
 });

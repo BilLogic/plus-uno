@@ -28,13 +28,14 @@ const fileRows = (files, recording) => {
  * information's "I did not record this session"), then every file with its
  * own status. Session information and Report what happened both draw it.
  *
- * The recording's answer is `{ state, percent }`: `state` is `none`,
+ * The recording's answer is `{ state, percent, removed }`, `removed` naming the
+ * files taken out: `state` is `none`,
  * `uploading`, `failed` (one file stopped), `uploaded`, or a caller's own
  * state the group shows no files for (`not-recorded`); `percent` is the
  * overall upload percent. The upload is simulated: a pick walks the
  * fixture's percents to done, and an upload left mid-way picks up again when
- * the group shows. Remove on any file takes the whole recording out; Retry
- * finishes it.
+ * the group shows. Remove takes that file out, and the recording with the last
+ * one; Retry finishes it.
  */
 const RecordingUploadSection = ({
     id,
@@ -47,11 +48,13 @@ const RecordingUploadSection = ({
     children,
     ...fieldProps
 }) => {
-    const latest = useRef(onChange);
+    const { state, percent, removed } = recording;
+    // A next step of the upload, keeping the files already taken out.
+    const step = (next) => onChange(removed ? { ...next, removed } : next);
+    const latest = useRef(step);
     useEffect(() => {
-        latest.current = onChange;
+        latest.current = step;
     });
-    const { state, percent } = recording;
 
     useEffect(() => {
         if (state !== 'uploading' || UPLOAD.paused) return undefined;
@@ -74,7 +77,14 @@ const RecordingUploadSection = ({
     const pick = (_, { added }) => {
         if (added.length) onChange({ state: 'uploading', percent: UPLOAD.percents[0].overall });
     };
-    const remove = () => {
+    const remove = (name) => {
+        const out = [...(removed ?? []), name];
+        if (files.some((file) => !out.includes(file.name))) {
+            // With the file that stopped gone, the rest are up: nothing is left to retry.
+            const stopped = state === 'failed' && name === files[UPLOAD.failedFile]?.name;
+            onChange({ ...recording, ...(stopped ? { state: 'uploaded', percent: 100 } : null), removed: out });
+            return;
+        }
         field.clear();
         onChange({ state: 'none', percent: 0 });
     };
@@ -96,14 +106,14 @@ const RecordingUploadSection = ({
             {children}
             {hasFiles ? (
                 <div role="group" aria-label="Files in this folder" style={{ display: 'flex', flexDirection: 'column' }}>
-                    {fileRows(files, recording).map(({ file, ...row }) => (
+                    {fileRows(files, recording).filter(({ file }) => !removed?.includes(file.name)).map(({ file, ...row }) => (
                         <FileItem
                             key={file.name}
                             name={file.name}
                             fileType={file.kind === 'transcript' || file.kind === 'chat' ? 'text' : file.kind}
                             removal="remove"
-                            onRemove={remove}
-                            onRetry={() => onChange({ state: 'uploaded', percent: 100 })}
+                            onRemove={() => remove(file.name)}
+                            onRetry={() => step({ state: 'uploaded', percent: 100 })}
                             {...row}
                         />
                     ))}
@@ -118,9 +128,9 @@ RecordingUploadSection.propTypes = {
     id: PropTypes.string,
     /** The files Zoom saved for the session, as `RECORDING_FILES` lists them. */
     files: PropTypes.arrayOf(PropTypes.shape({ kind: PropTypes.string, name: PropTypes.string, size: PropTypes.string })).isRequired,
-    /** The recording's answer: `{ state, percent }`. */
-    recording: PropTypes.shape({ state: PropTypes.string, percent: PropTypes.number }).isRequired,
-    /** Receives the next `{ state, percent }`. */
+    /** The recording's answer: `{ state, percent, removed }`. */
+    recording: PropTypes.shape({ state: PropTypes.string, percent: PropTypes.number, removed: PropTypes.arrayOf(PropTypes.string) }).isRequired,
+    /** Receives the next answer. */
     onChange: PropTypes.func.isRequired,
     /** Turns the field off, as "I did not record this session" does. */
     disabled: PropTypes.bool,
