@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import AiQuestionBlock from '@/components/ai/AiQuestionBlock';
+import Button from '@/components/buttons/Button';
 import DynamicTable from '@/components/text-and-data-display/DynamicTable';
 
 /** The bulk bar and a rewritten question take their own controls away; focus goes where work continues. */
@@ -77,7 +78,7 @@ const Rewriting = ({ changes = 'status' }) => {
     return (
         <>
             <AiQuestionBlock {...state} question="What helped today?" />
-            <button type="button">Elsewhere</button>
+            <Button text="Elsewhere" />
         </>
     );
 };
