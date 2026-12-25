@@ -257,7 +257,7 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | `views` | node | — | Row 2, at the start: the views, Tabs in the pill appearance, two or more of them; with one view leave the slot empty. Under page tabs there is no views row: a switch such as Status is a quick filter after Search. It scrolls sideways when it does not fit. |
 | `format` | node | — | Row 2, at the end: the format switch (Table / Cards), a `SegmentedControl`. With no `views` it moves to the end of row 3. |
 | `search` | node | — | Row 3, at the start: the Search field at compact spacing, which draws 32. |
-| `filters` | arrayOf | — | Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads "label: text". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button that calls `onOpenFilters`, never three and a "More filters". Under 768 two or more fold the same way. When they do not fit beside Search they wrap to their own row, end-aligned. |
+| `filters` | arrayOf | — | Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads "label: text". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button, never three and a "More filters". Two or more fold the same way under 768, or when they do not fit beside Search; the button calls `onOpenFilters` if given, and otherwise opens these same triggers in a menu. |
 | `filterMenu` | node | — | Row 3, after Search, in place of `filters`: one `FilterMenu`, for four or more filter categories. Its Filter icon button is the one trigger at every width. The Section cannot see what the menu applies, so pass `count` once a value is applied: the row then ends with the count and Reset filters. |
 | `count` | node | — | Row 3, at the end: how many rows match, such as "3 of 12". The count ends the Search row whenever Search is present, zero included; Reset filters joins it once a filter is applied. |
 | `onClearAll` | func | — | Runs when "Reset filters" is pressed. The button shows once a filter is applied. |
@@ -296,13 +296,13 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/collapsible`. Composes: `Button`, `Card`, `FilterButton`, `Icon`, `IconButton`, `Skeleton`.
+ui-sdk: `core`, `react/collapsible`. Composes: `Button`, `Card`, `FilterButton`, `Icon`, `IconButton`, `Popup`, `Skeleton`.
 States: `isLoading`.
 Events: `onClearAll`, `onOpenFilters`, `onDetailOpenChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--card-stack-md` · `--control-md` · `--ds-icon-subtle` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--grid-gutter` · `--heading-md` · `--heading-md-tracking` · `--heading-sm` · `--heading-sm-tracking` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxl-tracking` · `--inline-md` · `--section-min-width-main` · `--section-min-width-side` · `--section-stack-lg` · `--section-stack-md` · `--section-stack-sm` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-stack-md` · `--control-md` · `--ds-icon-subtle` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--grid-gutter` · `--heading-md` · `--heading-md-tracking` · `--heading-sm` · `--heading-sm-tracking` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxl-tracking` · `--inline-md` · `--pad-x-md` · `--section-min-width-main` · `--section-min-width-side` · `--section-stack-lg` · `--section-stack-md` · `--section-stack-sm` · `--stack-lg` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/containers/Section/Section.scss`. Override these through the token layer, never with a literal.
 

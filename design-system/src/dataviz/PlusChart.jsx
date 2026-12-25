@@ -44,11 +44,37 @@ const withHoverState = (states, hoverColor) => ({
     },
 });
 
-const resolvePointStates = (pt, paletteColors) => {
+const resolvePointStates = (pt, idx, { paletteColors, hasUpColor, upColor, downColor, isColorByPoint } = {}) => {
+    if (hasUpColor) {
+        const isSum = pt && typeof pt === 'object' && !Array.isArray(pt) && (pt.isSum || pt.isIntermediateSum);
+        const ptY = typeof pt === 'number' ? pt : (pt && typeof pt === 'object' && !Array.isArray(pt) ? pt.y : undefined);
+        const explicitColor = pt && typeof pt === 'object' && !Array.isArray(pt) ? pt.color : undefined;
+        const assignedColor = explicitColor ?? (isSum ? downColor : (ptY !== undefined ? (ptY < 0 ? downColor : upColor) : undefined));
+        const ptHover = hoveredColor(assignedColor);
+        if (!ptHover) return pt;
+        if (typeof pt === 'number') return { y: pt, states: withHoverState(undefined, ptHover) };
+        if (pt && typeof pt === 'object' && !Array.isArray(pt)) return { ...pt, states: withHoverState(pt.states, ptHover) };
+        return pt;
+    }
+
+    if (isColorByPoint) {
+        const explicitColor = pt && typeof pt === 'object' && !Array.isArray(pt) ? pt.color : undefined;
+        const assignedColor =
+            explicitColor ??
+            (typeof pt?.colorIndex === 'number' && paletteColors?.length > 0
+                ? paletteColors[pt.colorIndex % paletteColors.length]
+                : (paletteColors?.length > 0 ? paletteColors[idx % paletteColors.length] : undefined));
+        const ptHover = hoveredColor(assignedColor);
+        if (!ptHover) return pt;
+        if (typeof pt === 'number') return { y: pt, states: withHoverState(undefined, ptHover) };
+        if (pt && typeof pt === 'object' && !Array.isArray(pt)) return { ...pt, states: withHoverState(pt.states, ptHover) };
+        return pt;
+    }
+
     if (!pt || typeof pt !== 'object' || Array.isArray(pt)) return pt;
     const assignedColor =
         pt.color ??
-        (typeof pt.colorIndex === 'number' && paletteColors.length > 0
+        (typeof pt.colorIndex === 'number' && paletteColors?.length > 0
             ? paletteColors[pt.colorIndex % paletteColors.length]
             : undefined);
     const ptHover = hoveredColor(assignedColor);
@@ -340,29 +366,66 @@ const PlusChart = forwardRef(function PlusChart(
                   if (!s || typeof s !== 'object') return s;
                   const needsAnimReset = (entered || reduced) && s.animation !== undefined;
                   const type = s.type ?? chartType;
-                  const ownColor = s.color;
+                  const typePlot = type ? options.plotOptions?.[type] : undefined;
+                  const ownColor = s.color ?? typePlot?.color;
                   const paletteColor =
                       ownColor === undefined && paletteColors.length > 0
                           ? paletteColors[paletteSlot++ % paletteColors.length]
                           : undefined;
+                  const hasLevels = Boolean(s.levels || typePlot?.levels);
+                  const hasUpColor = Boolean(s.upColor || typePlot?.upColor);
+                  const upColor = s.upColor ?? typePlot?.upColor;
+                  const downColor = ownColor;
+                  const isColorByPoint =
+                      (s.colorByPoint ?? typePlot?.colorByPoint ?? seriesPlot.colorByPoint) === true;
                   const byValueOrPoint =
                       options.colorAxis !== undefined ||
                       VALUE_COLORED_TYPES.has(type) ||
-                      (s.colorByPoint ?? options.plotOptions?.[type]?.colorByPoint ?? seriesPlot.colorByPoint) === true;
+                      isColorByPoint ||
+                      hasLevels ||
+                      hasUpColor;
                   const hoverColor = byValueOrPoint ? null : hoveredColor(ownColor ?? paletteColor);
+                  const nextLevels = Array.isArray(s.levels)
+                      ? s.levels.map((lvl) => {
+                            if (!lvl || typeof lvl !== 'object') return lvl;
+                            const lvlHover = hoveredColor(lvl.color);
+                            return lvlHover ? { ...lvl, states: withHoverState(lvl.states, lvlHover) } : lvl;
+                        })
+                      : s.levels;
+                  const nextNodes = Array.isArray(s.nodes)
+                      ? s.nodes.map((node) => {
+                            if (!node || typeof node !== 'object') return node;
+                            const nodeHover = hoveredColor(node.color);
+                            return nodeHover ? { ...node, states: withHoverState(node.states, nodeHover) } : node;
+                        })
+                      : s.nodes;
                   const nextData = Array.isArray(s.data)
-                      ? s.data.map((pt) => resolvePointStates(pt, paletteColors))
+                      ? s.data.map((pt, idx) =>
+                            resolvePointStates(pt, idx, {
+                                paletteColors,
+                                hasUpColor,
+                                upColor,
+                                downColor,
+                                isColorByPoint,
+                            }),
+                        )
                       : s.data;
                   const dataChanged =
                       Array.isArray(s.data) && nextData.some((pt, idx) => pt !== s.data[idx]);
+                  const levelsChanged =
+                      Array.isArray(s.levels) && nextLevels.some((lvl, idx) => lvl !== s.levels[idx]);
+                  const nodesChanged =
+                      Array.isArray(s.nodes) && nextNodes.some((node, idx) => node !== s.nodes[idx]);
 
-                  if (!needsAnimReset && !hoverColor && !dataChanged) {
+                  if (!needsAnimReset && !hoverColor && !dataChanged && !levelsChanged && !nodesChanged) {
                       return s;
                   }
                   return {
                       ...s,
                       ...(needsAnimReset ? { animation: false } : {}),
                       ...(dataChanged ? { data: nextData } : {}),
+                      ...(levelsChanged ? { levels: nextLevels } : {}),
+                      ...(nodesChanged ? { nodes: nextNodes } : {}),
                       ...(hoverColor ? { states: withHoverState(s.states, hoverColor) } : {}),
                   };
               })

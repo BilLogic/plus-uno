@@ -7096,7 +7096,7 @@
       "import": "import { DynamicTable } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx",
-      "summary": "Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place: its first cell's `content` becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`. A row with no `href` does not react to the pointer. What a row asks of the person is a `RowAction` in the last cell. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row actions. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. A choice whose row leaves `rows`, as a search or a filter hides it, is kept and comes back with the row; until then it isn't counted. A table that holds its own selection reports only keys in `rows`, again whenever the rows change which those are. With `selectedRowKeys` the page gets every key back, hidden ones too, so its actions take only those in its list, and it drops the key of a record that is gone. With `totalRows`, `rows` is one page, so every key counts, and clearing Select all clears the other pages too. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.",
+      "summary": "Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place: its first cell's `content` becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`. A row with no `href` does not react to the pointer. What a row asks of the person is a `RowAction` in the last cell. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row actions. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. While `head` leaves the sorted column out, the default sort stands in. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. A choice whose row leaves `rows`, as a search or a filter hides it, is kept and comes back with the row; until then it isn't counted. A table that holds its own selection reports only keys in `rows`, again whenever the rows change which those are. With `selectedRowKeys` the page gets every key back, hidden ones too, so its actions take only those in its list, and it drops the key of a record that is gone. With `totalRows`, `rows` is one page, so every key counts, and clearing Select all clears the other pages too. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.",
       "props": [
         {
           "name": "head",
@@ -11159,6 +11159,7 @@
         "--body-default",
         "--body-default-tracking",
         "--border-width-default",
+        "--button-radius-compact",
         "--control-lg",
         "--control-md",
         "--ds-background-neutral-subtle-hovered",
@@ -11169,8 +11170,9 @@
         "--ds-text",
         "--ds-text-subtlest",
         "--pad-x-md",
+        "--popup-radius",
         "--radius-control-lg",
-        "--radius-md",
+        "--stack-md",
         "--stack-sm"
       ],
       "behavior": {
@@ -17153,7 +17155,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads \"label: text\". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button that calls `onOpenFilters`, never three and a \"More filters\". Under 768 two or more fold the same way. When they do not fit beside Search they wrap to their own row, end-aligned.",
+          "description": "Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads \"label: text\". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button, never three and a \"More filters\". Two or more fold the same way under 768, or when they do not fit beside Search; the button calls `onOpenFilters` if given, and otherwise opens these same triggers in a menu.",
           "deprecated": null
         },
         {
@@ -17432,6 +17434,7 @@
         "--body-default-tracking",
         "--body-sm",
         "--body-sm-tracking",
+        "--border-width-default",
         "--card-stack-md",
         "--control-md",
         "--ds-icon-subtle",
@@ -17451,11 +17454,14 @@
         "--heading-xxl",
         "--heading-xxl-tracking",
         "--inline-md",
+        "--pad-x-md",
         "--section-min-width-main",
         "--section-min-width-side",
         "--section-stack-lg",
         "--section-stack-md",
         "--section-stack-sm",
+        "--stack-lg",
+        "--stack-md",
         "--stack-sm"
       ],
       "behavior": {
@@ -17469,6 +17475,7 @@
           "FilterButton",
           "Icon",
           "IconButton",
+          "Popup",
           "Skeleton"
         ],
         "agent": [],
@@ -18961,6 +18968,7 @@
         "--body-sm-tracking",
         "--border-width-default",
         "--control-md",
+        "--control-sm",
         "--ds-background-neutral-subtle-hovered",
         "--ds-background-neutral-subtle-pressed",
         "--ds-background-selected",
@@ -22205,6 +22213,7 @@
         "--ds-icon-subtle",
         "--ds-text-subtle",
         "--focus-ring-width",
+        "--icon-sm",
         "--option-menu-width",
         "--pad-x-md",
         "--pad-x-sm",
@@ -22615,7 +22624,7 @@
       "import": "import { TextField } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TextField/TextField.jsx",
-      "summary": "Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing=\"compact\"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance=\"subtle\"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type=\"number\"` renders ui-sdk's NumberInput with minus/plus PLUS Button steppers (hidden when read-only). `type=\"password\"` renders ui-sdk's PasswordInput with a Show password toggle button.",
+      "summary": "Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing=\"compact\"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance=\"subtle\"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type=\"number\"` renders ui-sdk's NumberInput with minus/plus IconButton steppers (hidden when read-only). `type=\"password\"` renders ui-sdk's PasswordInput with a Show password toggle button.",
       "props": [
         {
           "name": "id",
@@ -23007,7 +23016,6 @@
           "react/scroll-area"
         ],
         "uses": [
-          "Button",
           "IconButton"
         ],
         "agent": [],

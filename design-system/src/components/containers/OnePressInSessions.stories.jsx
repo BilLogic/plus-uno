@@ -5,7 +5,7 @@ import { listen } from '@/lib/heard';
 import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
 import { SESSIONS_DEFAULT_NOW } from '@/flows/toolkit/fixtures.js';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
-import { holdKey, inTestRunner, pressAt, pressKey, pressTwice, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { holdKey, inTestRunner, pressAt, pressKey, pressTwice, setTestViewport, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
  * One press does one thing on Sessions: a double press or a held Enter takes
@@ -188,29 +188,46 @@ export const SmallScreenShowsEachStackedFlag = {
     ]),
 };
 
-/** By keyboard: the news is said, F6 goes to the Flag, Undo is the next Tab, and Undo's own Enter does nothing more. */
-export const UndoByKeyboard = {
-    play: pressed(async ({ canvas, args }) => {
-        const { said, stop } = listen();
-        await newPress(300);
-        button(canvas, TAKE_LINCOLN).focus();
-        await pressKey('Enter');
-        await waitFor(() => expect(said.join(' ')).toContain('You\'re on Lincoln Middle, Fri Nov 20'));
-        await expect(said.join(' ')).toContain('Added to your schedule.');
-        await expect(said.join(' ')).toContain('Press F6 for Undo.');
-        stop();
-        await expect(openTable(canvas).getByRole('cell', { name: 'Wed, Nov 25' })).toHaveFocus();
-        await pressKey('F6');
+/**
+ * Below 976px an open row leaves out its teacher period and tutor count, and the
+ * type tag's tip says them, so the tag is the row's first tab stop.
+ */
+const undoByKeyboard = (tagFirst) => pressed(async ({ canvas, args }) => {
+    const { said, stop } = listen();
+    await newPress(300);
+    button(canvas, TAKE_LINCOLN).focus();
+    await pressKey('Enter');
+    await waitFor(() => expect(said.join(' ')).toContain('You\'re on Lincoln Middle, Fri Nov 20'));
+    await expect(said.join(' ')).toContain('Added to your schedule.');
+    await expect(said.join(' ')).toContain('Press F6 for Undo.');
+    stop();
+    await expect(openTable(canvas).getByRole('cell', { name: 'Wed, Nov 25' })).toHaveFocus();
+    await pressKey('F6');
+    await pressKey('Tab');
+    await expect(button(canvas, 'Undo')).toHaveFocus();
+    await twice(button(canvas, 'Undo'), 'key', SLOWLY);
+    await expect(args.onUndoTake).toHaveBeenCalledTimes(1);
+    await expect(args.onTakeSession, 'it is not taken again').toHaveBeenCalledTimes(1);
+    await expect(openTable(canvas).getByRole('cell', { name: 'Fri, Nov 20' })).toHaveFocus();
+    if (tagFirst) {
         await pressKey('Tab');
-        await expect(button(canvas, 'Undo')).toHaveFocus();
-        await twice(button(canvas, 'Undo'), 'key', SLOWLY);
-        await expect(args.onUndoTake).toHaveBeenCalledTimes(1);
-        await expect(args.onTakeSession, 'it is not taken again').toHaveBeenCalledTimes(1);
-        await expect(openTable(canvas).getByRole('cell', { name: 'Fri, Nov 20' })).toHaveFocus();
-        await pressKey('Tab');
-        await expect(button(canvas, TAKE_LINCOLN)).toHaveFocus();
-    }),
+        await expect(document.activeElement, 'the tag that says what the row leaves out').toHaveAccessibleDescription(/tutors\./);
+    }
+    await pressKey('Tab');
+    await expect(button(canvas, TAKE_LINCOLN)).toHaveFocus();
+});
+
+/** Sizes the window before the page draws, so the tables never change shape mid-play. */
+const atWidth = (width) => async () => {
+    if (!inTestRunner()) return undefined;
+    const { innerWidth, innerHeight } = window;
+    await setTestViewport(width, 900);
+    return () => setTestViewport(innerWidth, innerHeight);
 };
+
+/** By keyboard: the news is said, F6 goes to the Flag, Undo is the next Tab, and Undo's own Enter does nothing more. */
+export const UndoByKeyboard = { beforeEach: atWidth(1280), play: undoByKeyboard(false) };
+export const UndoByKeyboardNarrow = { beforeEach: atWidth(768), play: undoByKeyboard(true) };
 
 /** F6 goes to the Flag and back to where focus was, as often as it is pressed. */
 const goesAndComesBack = (table, place) => pressed(async ({ canvas }) => {

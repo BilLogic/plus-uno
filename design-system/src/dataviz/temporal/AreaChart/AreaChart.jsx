@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme, { CHART_MARKER_RADIUS } from '@/dataviz/chartTheme';
+import chartTheme, { CHART_FILL_OPACITY, CHART_MARKER_RADIUS } from '@/dataviz/chartTheme';
 import { seriesColor, sortCategories } from '@/dataviz/palette';
 
 /**
@@ -61,6 +61,7 @@ const AreaChart = ({
         plotOptions: {
             area: {
                 stacking: stacking,
+                fillOpacity: CHART_FILL_OPACITY,
                 marker: {
                     enabled: false,
                     symbol: 'circle',

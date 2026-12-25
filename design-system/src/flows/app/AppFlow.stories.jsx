@@ -1226,6 +1226,8 @@ export const TestSupervisorRecordJourney = {
         await expect(persistentTab).toHaveAttribute('aria-current', 'page');
 
         // 6. Close the tab removes it and climbs back to list (assert where focus lands)
+        // Close takes the count's place on hover and keyboard focus, so reach the tab first.
+        within(nav).getByRole('button', { name: 'Ben Carter' }).focus();
         const closeBtn = within(nav).getByRole('button', { name: 'Close Ben Carter' });
         await userEvent.click(closeBtn);
 

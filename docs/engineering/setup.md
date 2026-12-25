@@ -464,7 +464,8 @@ Every pull request runs `.github/workflows/design-system-tests.yml`: the unit
 suite, `npm run test:design-system` (vitest on jsdom, no browser), split over
 three `design-system-part` jobs, with `design-system` red unless every part
 passed; and `changed-stories`, `npm run test:changed-stories`, the stories beside
-the files the pull request touches. The merge rule does not wait for
+the files the pull request touches, and those elsewhere that import the flow or
+screen it changes. The merge rule does not wait for
 `changed-stories`, and its summary names the changed files it could not cover.
 
 **`jsdom` is pinned to an exact version in `package.json`** (JSON holds no

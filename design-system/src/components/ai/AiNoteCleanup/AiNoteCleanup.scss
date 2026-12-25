@@ -32,8 +32,10 @@
     &__field {
         position: relative;
 
-        // Room under the words for the action or the steps.
+        // Room under the words for the action or the steps. The words stop above it.
         .plus-field--multiline {
+            --plus-field-pad-bottom: 0px;
+
             padding-block-end: var(--control-md);
         }
     }

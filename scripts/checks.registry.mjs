@@ -397,6 +397,16 @@ export const CHECKS = [
     guards: 'every interactive component having a ui-sdk agent layer, with a component that only draws another one listed in scripts/exceptions.json with its reason.',
   },
   {
+    name: 'check:interaction-code',
+    script: 'node scripts/check-interaction-code.mjs',
+    pkg: 'root',
+    trigger: 'pull_request',
+    module: 'scripts/check-interaction-code.mjs',
+    baseline: 'scripts/baselines/interaction-code.json',
+    update: 'node scripts/check-interaction-code.mjs --update',
+    guards: 'no class nothing sets, link that blocks held keys, unheard failure, Enter taken mid-word, form an effect refills, or Flag off the screen.',
+  },
+  {
     name: 'check:old-system',
     script: 'node scripts/check-old-system.mjs',
     pkg: 'root',

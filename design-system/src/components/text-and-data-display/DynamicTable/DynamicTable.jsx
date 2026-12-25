@@ -131,7 +131,8 @@ const deriveState = (state, isLoading, rowCount) => {
  *   column of row actions. The cell keeps its width. A sortable column stays
  *   operable: its sort arrow shows and the button is named by the hidden text.
  * - **Stateful or stateless.** Left alone it holds its own sort and page,
- *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass
+ *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. While
+ *   `head` leaves the sorted column out, the default sort stands in. Pass
  *   `sortKey` and `sortOrder`, or `page`, and the page owns that state: the
  *   table reports a press through `onSort` or `onPageChange` and draws only what
  *   it is given. With `totalRows`, `rows` is already the current page (paged
@@ -225,9 +226,15 @@ const DynamicTable = ({
     // The key and the order are each the page's once it passes them, and the table's until then.
     const keyControlled = sortKeyProp !== undefined;
     const orderControlled = sortOrderProp !== undefined;
-    const [ownSort, setOwnSort] = useState({ key: defaultSortKey, order: (defaultSortKey ?? '') === '' ? 'none' : defaultSortOrder });
-    const sortKey = keyControlled ? sortKeyProp : ownSort.key;
-    const sortOrder = orderControlled ? sortOrderProp : ownSort.order;
+    // A column keyed 0 is a column too.
+    const hasDefault = (defaultSortKey ?? '') !== '';
+    const [ownSort, setOwnSort] = useState({ key: defaultSortKey, order: hasDefault ? defaultSortOrder : 'none' });
+    const askedKey = keyControlled ? sortKeyProp : ownSort.key;
+    const askedOrder = orderControlled ? sortOrderProp : ownSort.order;
+    // A head can lose the sorted column, as on a narrow screen: the default sort stands in until it returns.
+    const lost = askedKey !== undefined && askedKey !== null && !head.cells.some((cell) => cell.key === askedKey);
+    const sortKey = lost ? defaultSortKey : askedKey;
+    const sortOrder = lost ? (hasDefault ? defaultSortOrder : 'none') : askedOrder;
 
     const pageControlled = pageProp !== undefined;
     const [ownPage, setOwnPage] = useState(defaultPage);

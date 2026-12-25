@@ -30,4 +30,16 @@ describe('Flows › Toolkit › Feedback Parts', () => {
         expect(document.querySelector('section[aria-labelledby="heading-the-part"] [data-testid="feedback-streak"]')).toBeInTheDocument();
         expectAnatomyResolves(StreakAnatomy);
     });
+
+    it('renders FeedbackItem meter with --chart-warning for try items and --ds-background-neutral-hovered for track', () => {
+        render(<ItemStory.render />);
+        const meters = document.querySelectorAll('[data-testid="feedback-item-meter"]');
+        expect(meters.length).toBeGreaterThan(0);
+        // Find a try meter (with unfilled segments)
+        const trySegments = [...document.querySelectorAll('[data-testid="feedback-item-meter"] span[aria-hidden="true"] span')];
+        const warningSegments = trySegments.filter((s) => s.style.background === 'var(--chart-warning)');
+        const trackSegments = trySegments.filter((s) => s.style.background === 'var(--ds-background-neutral-hovered)');
+        expect(warningSegments.length).toBeGreaterThan(0);
+        expect(trackSegments.length).toBeGreaterThan(0);
+    });
 });
