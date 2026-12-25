@@ -177,7 +177,7 @@ const AppFlow = ({
     const reflectionsDrillController = useDrillStack({ key: 'reflections' });
     const lessonsDrillController = useDrillStack({ key: 'lessons' });
     const sessionsDrillController = useDrillStack({ key: 'sessions' });
-    const sessionsSession = useSessionsSession(SESSIONS_PAGE[sessionsState]);
+    const sessionsSession = useSessionsSession(SESSIONS_PAGE[sessionsState], { didNotHappen: sessionForms.didNotHappen });
     // Home's day is read from Sessions on every render, never kept beside it.
     const homeDay = homeSession ?? homeSessionOf(sessionsSession, now);
     // Joined into a string so `useMemo` tracks the ids themselves, not the new array each render builds.

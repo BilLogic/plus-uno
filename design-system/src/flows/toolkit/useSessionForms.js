@@ -40,6 +40,7 @@ const isThenable = (value) => typeof value?.then === 'function';
  *   failures: { id: string, title: string, retry: () => void, dismiss: () => void }[],
  *   propsOf: (action: 'write' | 'upload' | 'view' | 'report' | 'explain-absence', sessionId: string, onSubmit?: (answers: object) => void) => object,
  *   listed: (rows: object[]) => object[],
+ *   didNotHappen: (sessionId: string) => boolean,
  *   reset: () => void,
  * }} `listed` marks the list's rows whose report was sent this visit; `propsOf` gives the props that tie the form an action opens to what is kept of it; `onSubmit` also hears what was sent
  */
@@ -116,6 +117,7 @@ const useSessionForms = ({ onSend } = {}) => {
             const report = sent[`reflection/${row.session?.id ?? row.id}`]?.['session-information']?.report;
             return report ? { ...row, owed: null, due: null, didNotHappen: true, report } : row;
         }),
+        didNotHappen: (sessionId) => Boolean(sent[`reflection/${sessionId}`]?.['session-information']?.didNotHappen),
         reset: () => {
             visit.current += 1;
             saves.reset();

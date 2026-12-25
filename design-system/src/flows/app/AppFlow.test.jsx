@@ -2051,6 +2051,29 @@ describe('Flows › App › App journey (AppFlow)', () => {
         });
     });
 
+    describe('A report sent from Reflections, seen in Sessions', { timeout: 30_000 }, () => {
+        it('reads Didn’t happen on the session’s Earlier row too', async () => {
+            const user = userEvent.setup();
+            const title = (name) => screen.findByRole('heading', { level: 1, name });
+            const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
+            const row = () => screen.getByRole('link', { name: /^Mon, Nov 9(,|$)/ }).closest('tr');
+            render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="reflections" sessionsState="earlier" />);
+            await user.click(await screen.findByRole('button', { name: 'Write the reflection for Mon, Nov 9' }));
+            await title('Session information');
+            await user.click(screen.getByRole('checkbox', { name: 'Session did not happen' }));
+            await user.click(screen.getByRole('checkbox', { name: 'Technical difficulties' }));
+            fireEvent.change(screen.getByRole('textbox', { name: 'What happened?' }), { target: { value: 'No Zoom.' } });
+            await user.click(within(screen.getByRole('radiogroup', { name: 'Is there a recording?' })).getByRole('radio', { name: 'No' }));
+            await user.click(screen.getByRole('button', { name: 'Submit' }));
+            await user.click(await screen.findByRole('button', { name: 'Back to reflections' }));
+            await title('Reflections');
+            await user.click(nav().getByRole('button', { name: 'Sessions' }));
+            await title('Sessions');
+            await user.click(screen.getByRole('radio', { name: 'List' }));
+            await waitFor(() => expect(row()).toHaveTextContent('Didn’t happen'), { timeout: 4000 });
+        });
+    });
+
     describe('What a tutor wrote about a session', { timeout: 30_000 }, () => {
         const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
         const title = (name) => screen.findByRole('heading', { level: 1, name });

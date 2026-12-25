@@ -266,7 +266,7 @@ const reflection = (base, date, sortDate, extra = {}) => ({
  */
 const WESTVIEW_NOV_9 = {
     ...REFLECTION_SESSION,
-    id: 'westview-k-8-nov-9',
+    id: 'westview-2026-11-09',
     school: WESTVIEW_CLASS.school,
     teacher: WESTVIEW_CLASS.teacher,
     date: 'Mon, Nov 9',
@@ -652,7 +652,7 @@ const MY_RANGES = {
 
 /**
  * One of the tutor's earlier sessions. `reflection` is what is left of it:
- * `reflected`, `owed` (not started) or `upload` (the reflection is in and the
+ * `reflected`, `didNotHappen` (reported instead), `owed` (not started) or `upload` (the reflection is in and the
  * recording upload stopped). `uploadTip` says where an upload stopped.
  * `escalation` is a concern raised in it, `{ state, tip }` with `state`
  * `review` or `closed`. Westview K-8 had Omar; Lincoln Middle had Iris and
