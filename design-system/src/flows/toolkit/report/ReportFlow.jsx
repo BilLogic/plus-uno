@@ -134,12 +134,12 @@ export const ReportFlowBody = ({
             header={<PageHeader title="Report what happened" />}
             actionsLabel="Report actions"
             leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
-            actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm={'Sends the report to your supervisor\nYou can’t edit it after this'} />}
+            actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm="Sends the report to your supervisor" />}
             overlay={sent ? <ReportSent session={session} onLeave={leave} /> : null}
         >
             {!sent ? (
                 <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
-                    {`This goes to ${toSupervisor} You can’t edit it after you submit.`}
+                    {`This goes to ${toSupervisor}`}
                 </p>
             ) : null}
             {hasFailed ? <SubmitFailedMessage title="Your report didn’t submit" /> : null}

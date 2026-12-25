@@ -6,6 +6,7 @@ import { FileItem, FileUpload } from '@/components';
 import { useFocusRecovery } from '@/lib/useFocusRecovery';
 
 import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.js';
+import { announce } from '@ui-sdk/core';
 
 const { upload: UPLOAD } = SESSION_INFORMATION_FIXTURES;
 
@@ -65,6 +66,13 @@ const RecordingUploadSection = ({
         }, UPLOAD.tickMs);
         return () => clearTimeout(timer);
     }, [state, percent]);
+
+    // The end of an upload is said, a retried one too; the field says only that files were added.
+    const before = useRef(state);
+    useEffect(() => {
+        if (state === 'uploaded' && (before.current === 'uploading' || before.current === 'failed')) announce('Recording uploaded');
+        before.current = state;
+    }, [state]);
 
     // Retry and Remove take their own row's button away: focus stays in the list, or goes back to the field.
     const group = useRef(null);

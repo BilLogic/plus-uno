@@ -178,13 +178,13 @@ describe('Training › OnboardingPage', () => {
             expect(within(nav).getByText('Complete your assigned training to unlock the Toolkit')).toBeInTheDocument();
         });
 
-        it('keeps the status region mounted with no text once loaded', () => {
+        it('keeps the status region mounted and says when the page is in', () => {
             const { rerender } = render(<OnboardingPage state="loading" />);
             const status = screen.getByRole('status');
             expect(status).toHaveTextContent('Loading onboarding…');
             rerender(<OnboardingPage state="modules" />);
             expect(screen.getByRole('status')).toBe(status);
-            expect(status).toHaveTextContent('');
+            expect(status).toHaveTextContent('Onboarding loaded');
         });
     });
 

@@ -24,6 +24,7 @@ import {
     followUpFor,
     noteTime,
 } from './StudentsStep.fixtures.js';
+import { raisesConcern } from './escalations.js';
 
 export const blank = (text) => !(text ?? '').trim();
 export const stack = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
@@ -142,26 +143,6 @@ ConcernQuestion.propTypes = {
     showErrors: PropTypes.bool,
 };
 
-/**
- * The view's answers as the boards draw them: each question's label over its
- * answer, in one description list. The session record above stays on Facts,
- * which sets label and value side by side.
- */
-export const Answers = ({ items }) => (
-    <dl style={{ ...stack('--stack-2xl'), margin: 0 }}>
-        {items.map(({ label, value }) => (
-            <div key={label} style={stack('--stack-sm')}>
-                <dt className="body-default" style={{ color: 'var(--ds-text)' }}>{label}</dt>
-                <dd className="body-default" style={{ margin: 0, color: 'var(--ds-text)' }}>{value}</dd>
-            </div>
-        ))}
-    </dl>
-);
-
-Answers.propTypes = {
-    items: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.string.isRequired, value: PropTypes.node })).isRequired,
-};
-
 /** A choice as read back: "Other" with what was written under it. */
 const choiceWithNote = (answer) => {
     if (typeof answer !== 'object') return answer;
@@ -224,6 +205,7 @@ const StudentQuestionsSection = ({
     supervisor = 'Sam R.',
     showErrors = false,
     readOnly = false,
+    closingNote,
     inAccordion = false,
     summary: summaryProp,
     onNoteChange,
@@ -256,43 +238,41 @@ const StudentQuestionsSection = ({
         }
     }
 
+    const concernChoices = (concern?.choices ?? []).join(', ');
+    // A submitted reflection is one list: every answer is a short label and its value on one row.
     const content = readOnly ? (
-        <div style={stack('--stack-2xl')}>
-            <Facts
-                items={[
-                    { label: 'Attendance', value: recorded.attendance },
-                    { label: 'Engagement', value: engagementLine(recorded, student) },
-                    ...(note ? [{
-                        label: 'Session note',
-                        value: (
-                            <>
-                                {note}
-                                {noteAsRecorded ? (
-                                    <span style={{ color: 'var(--ds-text-subtle)' }}>
-                                        {` · ${noteTime(student.note?.time)}`}
-                                    </span>
-                                ) : null}
-                            </>
-                        ),
-                    }] : []),
-                ]}
-            />
-            <Answers
-                items={[
-                    { label: 'Goal progress this week', value: choiceWithNote(progress) },
-                    { label: 'Effort', value: choiceWithNote(effort) },
-                    {
-                        label: `Anything your supervisor should know about ${student.firstName}?`,
-                        value: concern?.description && !(concern.choices ?? []).includes('No') ? (
-                            <>
-                                {(concern.choices ?? []).join(', ')}
-                                <span style={{ display: 'block' }}>{concern.description}</span>
-                            </>
-                        ) : (concern?.choices ?? []).join(', '),
-                    },
-                ]}
-            />
-        </div>
+        <Facts
+            items={[
+                { label: 'Attendance', value: recorded.attendance },
+                { label: 'Engagement', value: engagementLine(recorded, student) },
+                ...(note ? [{
+                    label: 'Session note',
+                    value: (
+                        <>
+                            {note}
+                            {noteAsRecorded ? (
+                                <span style={{ color: 'var(--ds-text-subtle)' }}>
+                                    {` · ${noteTime(student.note?.time)}`}
+                                </span>
+                            ) : null}
+                        </>
+                    ),
+                }] : []),
+                { label: 'Goal progress', value: choiceWithNote(progress) },
+                { label: 'Effort', value: choiceWithNote(effort) },
+                {
+                    label: 'Concern',
+                    value: concern?.description && raisesConcern(concern) ? (
+                        <>
+                            {concernChoices}
+                            <span style={{ display: 'block' }}>{concern.description}</span>
+                        </>
+                    ) : concernChoices,
+                },
+                // The supervisor's closing note, under the concern it answers.
+                ...(closingNote && raisesConcern(concern) ? [{ label: 'Escalation closed', value: closingNote }] : []),
+            ]}
+        />
     ) : (
         <div style={stack('--stack-2xl')}>
             <Facts
@@ -403,6 +383,8 @@ StudentQuestionsSection.propTypes = {
     supervisor: PropTypes.string,
     showErrors: PropTypes.bool,
     readOnly: PropTypes.bool,
+    /** The supervisor's closing note, with their name: shown on a submitted reflection under the concern it answers. */
+    closingNote: PropTypes.string,
     inAccordion: PropTypes.bool,
     summary: PropTypes.node,
     onNoteChange: PropTypes.func,

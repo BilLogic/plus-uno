@@ -234,9 +234,10 @@ describe('SortableList', () => {
         const said = Array.from(document.querySelectorAll('[aria-live]'), (el) => el.textContent).join(' ');
         expect(said).toContain(text);
       });
-    render(
-      <SortableList items={sampleItems} label="Lessons" onValueChange={onValueChange} onRemove={vi.fn()} />,
+    const list = (items) => (
+      <SortableList items={items} label="Lessons" onValueChange={onValueChange} onRemove={vi.fn()} />
     );
+    const { rerender } = render(list(sampleItems));
     const texts = () => screen.getAllByRole('listitem').map((row) => row.textContent);
     act(() => screen.getByRole('button', { name: 'Move Getting to Know Students' }).focus());
 
@@ -254,6 +255,7 @@ describe('SortableList', () => {
     expect(onValueChange).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Remove Generating Trust' }));
+    rerender(list(sampleItems.slice(0, 2)));
     await spoken('Generating Trust removed');
   });
 

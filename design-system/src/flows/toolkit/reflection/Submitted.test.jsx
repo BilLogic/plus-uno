@@ -54,3 +54,19 @@ describe('a submitted answer is shown whole', () => {
         expect(screen.getByText('Said they had not slept.')).toBeInTheDocument();
     });
 });
+
+describe('a submitted answer whose escalation the supervisor closed', () => {
+    it('shows the closing note once, under the first concern raised', () => {
+        const raised = { choices: ['Well-being concern'], description: 'Said they had not slept.' };
+        render(
+            <StudentsStep.View
+                session={{ ...REFLECTION_SESSION, closingNote: 'Sam R.: Called the school counselor.' }}
+                flowAnswers={SUBMITTED_REFLECTION_ANSWERS}
+                answers={{ ...SUBMITTED_REFLECTION_ANSWERS.students, concerns: { 'iris-calloway': raised, 'mateo-brandt': raised } }}
+            />,
+        );
+
+        expect(screen.getAllByText('Escalation closed')).toHaveLength(1);
+        expect(screen.getByText('Sam R.: Called the school counselor.')).toBeInTheDocument();
+    });
+});
