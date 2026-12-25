@@ -49,15 +49,16 @@ export function acceptsExpandedState(element) {
     return isButtonLike(element);
 }
 
-/** The triggers of the Popups this one is inside, outermost first. */
+/** What opens each Popup this one is inside, outermost first: functions, read at the press. */
 const OuterTriggers = React.createContext([]);
 
 const tabbablesIn = (scope) => [...scope.querySelectorAll(FOCUSABLE)]
     .filter((el) => el.tabIndex >= 0 && canFocus(el) && !el.hasAttribute('data-ui-sdk-focus-guard'));
 
 /** What Tab reaches after a Popup inside a Popup: what follows its trigger, else what follows the trigger around that. */
-const afterTriggers = (triggers) => {
-    for (const trigger of [...triggers].reverse()) {
+const afterTriggers = (openers) => {
+    // A Popup driven by `open` may have neither a trigger nor an anchor on the page.
+    for (const trigger of openers.map((opener) => opener()).filter((el) => el instanceof Element).reverse()) {
         const around = trigger.closest('.plus-popup, [role="dialog"]');
         const scope = around ?? trigger.ownerDocument.body;
         const next = tabbablesIn(scope).find((el) => !trigger.contains(el)
@@ -108,7 +109,8 @@ const Popup = ({
 
     const [triggerNode, setTriggerNode] = useState(null);
     const outer = React.useContext(OuterTriggers);
-    const triggers = React.useMemo(() => [...outer, triggerNode], [outer, triggerNode]);
+    // Without a trigger, the control it points at stands for it.
+    const triggers = React.useMemo(() => [...outer, () => triggerNode ?? anchor?.current ?? anchor], [outer, triggerNode, anchor]);
 
     const handleOpenChange = (next, details) => {
         onOpenChange?.(next, details);

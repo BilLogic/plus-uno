@@ -148,6 +148,36 @@ export const TabOutOfPopupsInAModal = {
     },
 };
 
+const Anchored = () => {
+    const [node, setNode] = useState(null);
+    return (
+        <div className="d-flex gap-3">
+            <Popup trigger={<Button text="One" />}>
+                <span ref={setNode}><Button text="Beside" /></span>
+                <Button text="Next" />
+                <Popup open anchor={node} label="Pointed"><Button text="Pointed" /></Popup>
+                <Popup open label="Loose"><Button text="Loose" /></Popup>
+            </Popup>
+        </div>
+    );
+};
+
+/** A Popup driven by \`open\` has no trigger: the control it points at stands for one, and with none the Popup around it does. */
+export const TabOutOfPopupsWithNoTrigger = {
+    render: () => <Anchored />,
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement.ownerDocument.body);
+        await press(await page.findByRole('button', { name: 'One' }));
+        const pointed = await page.findByRole('button', { name: 'Pointed' });
+        pointed.focus();
+        await userEvent.tab();
+        await expect(page.getByRole('button', { name: 'Next' })).toHaveFocus();
+        const loose = await page.findByRole('button', { name: 'Loose' });
+        loose.focus();
+        await userEvent.tab();
+    },
+};
+
 const Narrow = () => {
     const [active, setActive] = useState('home');
     const [area, setArea] = useState('a');
