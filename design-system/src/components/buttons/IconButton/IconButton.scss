@@ -45,3 +45,26 @@
     from { opacity: 0; }
     to { opacity: 1; }
 }
+
+// Glyphs Font Awesome draws off the middle of its own square, which a square
+// button shows. Each is moved back by what its drawing misses by, in em, so the
+// move follows the icon's size. `top` and `left`, because `icon-level` already
+// uses `translate`. A caret or a play triangle stays put: its box leans toward
+// the point on purpose, so that its weight reads centered.
+$glyph-nudges: (
+    'chevron-up': (top: 0.0625em, left: 0),
+    'chevron-down': (top: -0.0625em, left: 0),
+    // Half a pixel at 12: the icon check allows the glyph's own square no more.
+    'chevron-left': (top: 0, left: calc(1em / 24)),
+    'filter': (top: -0.0625em, left: 0),
+    'robot': (top: 0.0625em, left: 0),
+    'star': (top: 0.03125em, left: 0),
+);
+
+@each $glyph, $nudge in $glyph-nudges {
+    .plus-btn--icon-only .fa-#{$glyph}::before {
+        position: relative;
+        top: map-get($nudge, top);
+        left: map-get($nudge, left);
+    }
+}
