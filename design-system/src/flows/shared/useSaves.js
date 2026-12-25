@@ -19,7 +19,7 @@ const call = (run) => {
  * calls `run` (at once when nothing else is on its way for the key) and
  * returns its promise. `run` does everything a successful save does, so
  * `retry(key)`, which calls the newest `run` again, does it too. `dismiss`
- * keeps the failure and marks it told. `reset` forgets everything, as Log out does.
+ * keeps the failure and marks it told, `forget(key)` drops it. `reset` forgets everything, as Log out does.
  */
 const useSaves = () => {
     const [entries, setEntries] = useState({});
@@ -60,12 +60,18 @@ const useSaves = () => {
         all[key] ? { ...all, [key]: { ...all[key], dismissed: true } } : all
     )), []);
 
+    const forget = useCallback((key) => {
+        if (!jobs.current.has(key)) return;
+        jobs.current.delete(key);
+        put(key, null);
+    }, [put]);
+
     const reset = useCallback(() => {
         jobs.current.clear();
         setEntries({});
     }, []);
 
-    return useMemo(() => ({ entries, save, retry, dismiss, reset }), [dismiss, entries, reset, retry, save]);
+    return useMemo(() => ({ entries, save, retry, dismiss, forget, reset }), [dismiss, entries, forget, reset, retry, save]);
 };
 
 export default useSaves;
