@@ -121,7 +121,7 @@ const deriveState = (state, isLoading, rowCount) => {
  *   cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }`
  *   per column. A column sorts by its cells' `key`. A head cell's `shortLabel`
  *   is drawn in place of `content`, which stays the full name for the tooltip and screen readers.
- * - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place:
+ * - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place (and `linkLabel`, which starts with the cell's words, where two rows' first cells read alike):
  *   its first cell's `content` becomes the row's one link, and a press anywhere
  *   on the row is a press on it. An avatar goes in that cell's `elemBefore`. A
  *   row with no `href` does not react to the pointer. What a row asks of the
@@ -644,7 +644,7 @@ const DynamicTable = ({
                                             {...rest}
                                         >
                                             {row.href && cellIndex === 0
-                                                ? <RowLink href={row.href} onOpen={row.onOpen}>{content}</RowLink>
+                                                ? <RowLink href={row.href} onOpen={row.onOpen} aria-label={row.linkLabel}>{content}</RowLink>
                                                 : content}
                                         </TableCell>
                                     );
@@ -706,7 +706,7 @@ DynamicTable.propTypes = {
             isResizable: PropTypes.bool,
         })).isRequired,
     }).isRequired,
-    /** One `{ key, cells, href, onOpen }` per row; `href` makes the row open, by its first cell's name. Each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
+    /** One `{ key, cells, href, onOpen }` per row; `href` makes the row open, by its first cell's name, and `linkLabel` names the link where two rows' first cells read alike. Each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
     rows: PropTypes.arrayOf(PropTypes.shape({
         key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         cells: PropTypes.arrayOf(PropTypes.object).isRequired,

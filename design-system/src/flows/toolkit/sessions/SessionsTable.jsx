@@ -126,6 +126,9 @@ const actionText = (row) => {
     return null;
 };
 
+/** A date is a row's one link, and two sessions can share it, so the link's name goes on to the school. */
+const linkName = (date, school) => `${date}, ${school}`;
+
 /** The accessible name of an open row's action: its text, then the school and date. Null when the row has none. */
 export const actionLabel = (row) => {
     const text = actionText(row);
@@ -348,7 +351,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
     return {
         key: row.id,
         // The whole row opens the session; a canceled one, or one they left, has nothing to open.
-        ...(canceled || hasLeft ? {} : { href: `#session-${row.id}`, onOpen: () => onOpenSession?.(row), 'data-drill-row': row.id }),
+        ...(canceled || hasLeft ? {} : { href: `#session-${row.id}`, linkLabel: linkName(isToday ? `${row.date} Today` : row.date, row.school), onOpen: () => onOpenSession?.(row), 'data-drill-row': row.id }),
         cells: [
             {
                 key: `${row.day} ${row.start}`,
@@ -441,6 +444,7 @@ const earlierRow = (row, handlers, narrow) => {
     return {
         key: row.id,
         href: `#session-${row.id}`,
+        linkLabel: linkName(row.date, row.school),
         onOpen: open,
         'data-drill-row': row.id,
         cells: [
