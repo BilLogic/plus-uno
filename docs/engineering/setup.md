@@ -173,7 +173,9 @@ fails the harness gate on drift.
 ## The harness gate
 
 Three workflows run on every `pull_request`, concurrently: this one, the
-Worker checks below it, and the Storybook gate further down.
+Worker checks below it, and the design-system tests. The Storybook gate further
+down runs once per batch. [`testing.md`](testing.md) says why, and what a test
+here has to prove.
 
 `npm run check:harness` is the command to run before opening a PR
 (`.github/workflows/check-harness.yml`). It composes the deterministic guards
@@ -340,15 +342,19 @@ Run them locally with `npm --prefix agents/uno-bot run typecheck`,
 ## The Storybook gate
 
 `npm run check:storybook` runs the browser suite — every story rendered in
-headless chromium, any `play` block executed, axe run over the result
-(`.github/workflows/storybook-gate.yml`). It is a separate workflow because it
-needs `npm ci` and a Playwright browser and takes about seven minutes;
-`check:harness` needs neither and takes ~14s, and merging them would make the
-fast answer slow.
+headless chromium, any `play` block executed, axe run over the result.
 
-The workflow's browser jobs run side by side in the Playwright container:
-`storybook` (the suite), `docs-chrome`, and `docs-fit-links` (the redline
-measure test, hero fit, then the link check). `npm run check:playwright-image`
+In CI it runs once per batch: `.github/workflows/storybook-gate.yml` starts on a
+push to a `ci/**` branch. Merge the latest `main` into the batch before the push
+that counts, since a push tests the branch as it stands. A single pull request
+shows `storybook`, `docs-chrome` and `docs-fit-links` as waiting and lands in a
+batch. To land one alone, add the label `full-checks`: they run on its branch
+then and after each later push (`.github/workflows/full-checks.yml`).
+
+The browser jobs run side by side in the Playwright container: the suite in
+`storybook-part` jobs, `docs-chrome`, and `docs-fit-links` (the redline
+measure test, hero fit, then the link check). `storybook` is red unless every part
+passed and together they reach the suite-size floor. `npm run check:playwright-image`
 holds the container's tag to the Playwright version in `package-lock.json`.
 
 The redline check runs both on a single page and across the full Storybook
@@ -394,16 +400,16 @@ corpus:
   avatar and flag labels, and `control-height` skips only its one-height-per-row
   check there. Part pages (`PartPageStory`) and the size and
   appearance galleries set it.
+- **Phones (`parameters.redline.phone`):** a story of a page that keeps its
+  basics on a phone (the Grid page, Below 768) sets `phone: true`, and is also
+  measured at 375 and 320, by the rules marked `phone` (`page-fits`) alone.
+  `--widths` leaves those two out unless it names them.
 - **CI job (`.github/workflows/redline-stories.yml`):** runs
-  `npm run redline:stories` on pull requests touching `design-system/**`,
-  `scripts/redline*.mjs`, `scripts/lib/redline/**`, `.storybook/**`,
-  `package.json`, `package-lock.json` or the workflow file itself (and on
-  `workflow_dispatch`). It skips drafts and starts when a pull request is marked
-  ready, so open unfinished work as a draft, and wait for that run before
-  merging. It writes elapsed time and the formatted summary to
-  `$GITHUB_STEP_SUMMARY` and uploads `summary.json` and `stories/` with a 3-day
-  retention (plus overlays on `workflow_dispatch` or for stories with fail
-  findings).
+  `npm run redline:stories` on `main` every night, and on any branch by
+  `gh workflow run redline-stories.yml --ref <branch>`. It writes elapsed time and
+  the formatted summary to `$GITHUB_STEP_SUMMARY` and uploads `summary.json` and
+  `stories/` with a 3-day retention (plus overlays on `workflow_dispatch` or for
+  stories with fail findings).
 - **Story exceptions (`parameters.redline.accept`):** a story accepts a finding
   with `{ rule, selector?, label?, widths?, reason }`, requiring `rule`, a
   non-empty `reason`, and at least one of an exact `selector` or an exact
@@ -450,10 +456,12 @@ more than a low estimate: see "Promoting a rule to fail" above.
 | one-primary | 33% | 33% | report-only: the fixture's two primaries stay |
 | shadow-floats | 100% of 12 | too few | report-only: the lifts are the Range thumb, the current Carousel slide, an elevated Tag, a Flag and a Dialog |
 
-The same workflow runs the design system's unit suite, `npm run
-test:design-system` (vitest on jsdom, no browser), split over three
-`design-system-part` jobs; `design-system` is red unless every part passed. The
-row's `reason` in `scripts/checks.registry.mjs` says why it lives there.
+Every pull request runs `.github/workflows/design-system-tests.yml`: the unit
+suite, `npm run test:design-system` (vitest on jsdom, no browser), split over
+three `design-system-part` jobs, with `design-system` red unless every part
+passed; and `changed-stories`, `npm run test:changed-stories`, the stories beside
+the files the pull request touches. The merge rule does not wait for
+`changed-stories`, and its summary names the changed files it could not cover.
 
 **`jsdom` is pinned to an exact version in `package.json`** (JSON holds no
 comment, so the reason is here). A later minor of it breaks Carousel drag,

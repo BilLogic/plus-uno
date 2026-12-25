@@ -12,7 +12,7 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
 
 ## Steps
 
-1. Take the ten modules in strict order and the five lessons open beside them, behind one progress gate: choose Continue module on the current module or Start on a lesson not started; later modules stay locked until the module before them is done.
+1. See your next step on the card at the top, with how many of the 15 steps are done and the time left to unlock the Toolkit. Choose Continue (Start on a step not started) to open it. Modules go in strict order, so later ones stay locked until the one before is done; the five lessons are open beside them, each with its own Start. Once every module is done, the card shows the next lesson.
    - **Screen:** Training/Onboarding/Overview
    - **State:** `Onboarding`
    - **Parts:** Onboarding steps table
@@ -22,12 +22,12 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
    - **State:** `BeforeYouStart`
    - **Parts:** none
 
-3. Read each section and choose Next; the Sidebar ticks each one passed. Content that depends on the tutor's profile shows only the version that fits.
+3. Read each section and choose Next; the Sidebar ticks each one passed and keeps it open to go back to; steps past your answers are off. If Save and exit fails, a warning says so and you stay on the module; if it fails again, the message is announced again. Content that depends on the tutor's profile shows only the version that fits.
    - **Screen:** Training/Onboarding/Detail
    - **State:** `BeforeStudentsJoin`
    - **Parts:** none
 
-4. Answer each quiz question; a pick is judged at once, a wrong pick can be changed, and Next waits for a right answer.
+4. Answer each quiz question; a pick is judged at once, and a wrong pick can be changed. Next goes on once the answer is right; chosen before that, it goes to the question's answers and says what is missing there.
    - **Screen:** Training/Onboarding/Detail
    - **State:** `QuizNotQuite`
    - **Parts:** none
@@ -37,7 +37,7 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
    - **State:** `QuizDone`
    - **Parts:** none
 
-6. Reflect asks today's reflection question as a plain written answer your supervisor can read. Choose Finish module once it is written; there is no AI feedback.
+6. Reflect asks today's reflection question as a plain written answer your supervisor can read. Choose Finish module once it is written; there is no AI feedback. A double press on Next or Finish module moves one step.
    - **Screen:** Training/Onboarding/Detail
    - **State:** `Reflect`
    - **Parts:** none
@@ -47,12 +47,12 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
    - **State:** `ModuleDone`
    - **Parts:** none
 
-8. Onboarding now shows the module done and the next module open; the progress gate counts it.
+8. Onboarding now shows the module done and counts it, and the card moves on to the next module.
    - **Screen:** Training/Onboarding/Overview
    - **State:** `FinishedModule`
    - **Parts:** Onboarding steps table
 
-9. Once all 15 steps are done, the certificate of onboarding takes the progress gate's place with one next step, Pick your first session, and the finished modules and lessons fold away under it.
+9. Once all 15 steps are done, the certificate of onboarding takes the card's place with one next step, Pick your first session, and the finished modules and lessons fold away under it.
    - **Screen:** Training/Onboarding/Overview
    - **State:** `Done`
    - **Parts:** Certificate card
@@ -69,4 +69,4 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
 
 ## Done when
 
-Done when the certificate of onboarding replaces the progress gate with Pick your first session.
+Done when the certificate of onboarding replaces the next-step card with Pick your first session.

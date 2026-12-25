@@ -5,7 +5,6 @@
  * disabled) are `_Field`'s. This file only lays out what Select puts in the
  * box: the tags, the combobox, the clear × and the caret.
  */
-@use '../../../styles/icon-glyph' as *;
 @use '../../../styles/state' as *;
 @use '../../../styles/label-heights' as label;
 
@@ -167,27 +166,6 @@
     );
 }
 
-// Drawn as OptionRow draws a checkbox mark.
-.plus-select-all-mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--select-check-size);
-    height: var(--select-check-size);
-    border: var(--border-width-default) solid var(--ds-border-input);
-    background-color: var(--ds-background-input);
-    border-radius: var(--radius-md);
-    font-size: var(--icon-sm);
-
-    @include icon-fit;
-
-    &.is-checked {
-        border-color: var(--ds-border-selected);
-        background-color: var(--ds-background-selected-bold);
-        color: var(--ds-icon-inverse);
-    }
-}
-
 .plus-select-hint {
     display: block;
     padding: var(--pad-x-xs) var(--pad-x-md);
@@ -208,13 +186,5 @@
 .plus-select-truncate {
     .plus-field__content {
         overflow: hidden;
-    }
-}
-
-@media (forced-colors: active) {
-    .plus-select-all-mark.is-checked {
-        forced-color-adjust: none;
-        background-color: Highlight;
-        color: HighlightText;
     }
 }

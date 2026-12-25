@@ -21,7 +21,9 @@
     overflow-x: auto;
 
     // A tab stop while it overflows; the ring sits inside, where a frame cannot clip it.
+    // It is square, as the table in it is.
     &:focus-visible {
+        border-radius: 0;
         @include plus-ring(calc(-1 * var(--focus-ring-width)), --ds-border-focused, false, var(--focus-ring-width));
     }
 
@@ -257,7 +259,7 @@
 @include plus-state(
     (
         hovered: (background-color: var(--ds-background-neutral-subtle-hovered)),
-        pressed: (background-color: var(--ds-background-neutral-subtle-pressed)),
+        pressed: (background-color: var(--ds-background-neutral-subtle-pressed), --plus-choice-mark-edge: var(--ds-border-brand)),
     ),
     $ring: false,
     $hovered-selector: '.plus-table-hover tbody tr:hover, .plus-table tbody tr.plus-table-row--clickable:hover',
@@ -445,6 +447,12 @@
     text-align: center;
 }
 
+// `sort-up` and `sort-down` each draw half of the `sort` pair and leave the other
+// half of the glyph's box empty: on Font Awesome's 512 grid the arrow's middle is
+// 144 off the box's. Moved back by that much, the arrow itself is centered on the name.
+.plus-table-head-cell[aria-sort='ascending'] .plus-table-head-cell-sort { translate: 0 calc(144em / 512); }
+.plus-table-head-cell[aria-sort='descending'] .plus-table-head-cell-sort { translate: 0 calc(-144em / 512); }
+
 // A label keeps its whole width, so a column is never narrower than its label,
 // the icons and the padding. Only a truncating label may shrink.
 .plus-table-head-cell-label {
@@ -519,6 +527,7 @@
     );
 
     &:focus-visible {
+        border-radius: 0;
         outline: var(--focus-ring-width) solid var(--ds-border-focused);
         outline-offset: calc(-1 * var(--focus-ring-width));
     }

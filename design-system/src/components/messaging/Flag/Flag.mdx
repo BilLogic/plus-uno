@@ -64,7 +64,7 @@ reply. It appears over the page and goes away on its own or when dismissed.
 
 <ComponentExample of={FlagStories.BackgroundFailure} title="Background failure" description="Work that fails out of sight, such as a sync, stays until Try again resolves it." />
 
-<ComponentExample of={FlagStories.Bold} title="Bold controls" description="The chevron takes the inverse icon and sits on the title's line; actions are buttons." />
+<ComponentExample of={FlagStories.Bold} title="Bold controls" description="The chevron takes the inverse icon and sits on the title's line; actions are buttons whose words start on the description's edge." />
 
 </div>
 
@@ -181,11 +181,11 @@ A flag plays a sound as it lands: Error for an error flag, Notify for every othe
 
 ## Parts
 
-1. **Icon.** On a default flag the `icon` (the information icon unless set); on a bold flag the appearance glyph. Decorative.
+1. **Icon.** On a default flag the `icon` (the information icon unless set); on a bold flag the appearance glyph, always a filled shape. Decorative.
 2. **Title.** What happened, in a few words, in `--heading-xs` whatever level the page around it is at.
 3. **Timestamp.** Optional, subtle, after the title.
 4. **Description.** Keep it to one line; longer text wraps.
-5. **Actions.** At most two, under the description: links on a default flag, compact `Button`s on a bold one; an action with an `href` navigates either way.
+5. **Actions.** At most two, under the description: links on a default flag, compact `Button`s on a bold one, whose words start on the description's edge while the hover fill hangs outside it; an action with an `href` navigates either way.
 6. **Expand toggle.** Only on a bold flag that has a description or actions; it starts collapsed to its title.
 7. **Dismiss.** The shared `CloseButton`, named "Dismiss flag", on default flags only.
 
@@ -329,7 +329,9 @@ The × is on default flags only, so a stack is all default flags or all bold.
   appearance waits for the screen reader to finish what it is saying. A flag's title and
   description are read once, as one message, and flags that arrive together are read together.
 - **The keyboard reaches a flag.** F6 moves focus to the newest flag, and F6 again goes back.
-  Escape closes a focused default flag; focus then moves to the next flag, or back.
+  Escape closes a focused default flag; focus then moves to the next flag, or back. It goes back
+  when the whole group leaves the page too. If the place it came from is gone, or isn't the right
+  one, `FlagGroup`'s `finalFocus` says where, as the group leaves.
 - **A group over the page is a landmark.** It is named "Notifications" while it holds a flag. Give
   each group its own `aria-label` when a page has two. A `static` group is a named group instead.
 - **The timeout is a timing limit.** Content that disappears on its own has to

@@ -1,0 +1,97 @@
+name: design-system tests
+
+# What a design-system pull request gets on every push: the unit suite, in parts,
+# and the stories beside the files it changed. The whole story suite and the docs
+# pages run once per batch, in `storybook-gate.yml`.
+
+on:
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-system-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  design-system-part:
+    name: design-system-part (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    # The whole suite takes 6 to 10 minutes on one runner, some runners being 1.5
+    # times slower than others; a third of it takes 2 to 5. `AppFlow.test.jsx` alone
+    # takes 2 to 4 and a file is never split, so more parts would not end sooner.
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      # The design system's unit and contract tests: vitest on jsdom, no browser.
+      # Vitest's own sharding gives each part its share of the files; the total is
+      # the matrix's length, so adding a part cannot leave files out.
+      - name: npm run test:design-system
+        run: npm run test:design-system -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
+
+  # The check to wait on: red unless every part passed. `!cancelled()` runs it when
+  # a part failed, timed out or was skipped; with no `if` this job would be skipped
+  # then, and a skipped check reads as a pass. When the whole run is canceled, by a
+  # newer push or by hand, GitHub marks this job canceled with the rest: no failure
+  # nobody caused, and still no pass, so the merge rule keeps waiting.
+  design-system:
+    needs: design-system-part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.design-system-part.result }}
+        run: |
+          echo "design-system-part: $RESULT"
+          test "$RESULT" = success
+
+  # Fast feedback, not a gate: the merge rule does not wait for it, and it says in
+  # its summary which changed files it could not cover.
+  changed-stories:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001 --ipc=host
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+          # The merge commit and its parents: the first parent is the base to compare with.
+          fetch-depth: 2
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+
+      - name: npm ci
+        run: npm ci
+
+      - name: npm run test:changed-stories
+        run: npm run test:changed-stories -- --base HEAD^1

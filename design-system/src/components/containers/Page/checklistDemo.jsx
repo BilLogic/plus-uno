@@ -5,6 +5,7 @@ import Page from './';
 import { BrowserWindow } from '@/storybook-docs/lib/docs-page-parts.jsx';
 import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import { typeStyle } from '../../../storybook-docs/lib/type-style.js';
+import { AgentLabel } from '@/lib/agentLayer';
 
 /**
  * The checklist: setup or compliance steps in three layouts (a
@@ -295,6 +296,7 @@ export const CompactChecklist = ({
     const allDone = totalCount > 0 && doneCount === totalCount;
     const percent = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
     const nextStep = ordered.find((step) => !step.done);
+    const titleText = <span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>{title}</span>;
 
     return (
         <Card gap="sm" onClick={onOpen} data-checklist-compact="">
@@ -307,7 +309,8 @@ export const CompactChecklist = ({
                         gap: 'var(--card-inline-sm)',
                     }}
                 >
-                    <span style={{ ...typeStyle('body-sm'), color: 'var(--ds-text)' }}>{title}</span>
+                    {/* The card opens the checklist on a click, so an agent lists it by its title. */}
+                    {onOpen ? <AgentLabel render={titleText} /> : titleText}
                     <span
                         className="body-sm"
                         style={{
@@ -329,10 +332,7 @@ export const CompactChecklist = ({
                     spacing="compact"
                     shouldFitContainer
                     iconAfter={<Icon name="angle-right" size={12} />}
-                    onClick={(event) => {
-                        event.stopPropagation();
-                        onOpen?.(event);
-                    }}
+                    onClick={onOpen}
                 >
                     {nextStep ? nextStep.title : 'All steps completed'}
                 </Button>

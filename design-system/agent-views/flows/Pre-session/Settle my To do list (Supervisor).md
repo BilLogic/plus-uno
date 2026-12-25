@@ -22,7 +22,7 @@ As a supervisor, I want to filter my To do list and settle call-offs, weekly cha
    - **State:** `SupervisorFilter`
    - **Parts:** To do section (Supervisor)
 
-3. Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet.
+3. Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet. A double press on an action acts once.
    - **Screen:** Home/Overview
    - **State:** `SupervisorFilter`
    - **Parts:** To do section (Supervisor)

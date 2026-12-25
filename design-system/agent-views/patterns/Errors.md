@@ -21,7 +21,7 @@ Give each failure one home near its cause. Key cases shows the two submit failur
 
 ## Key cases
 
-- **Blocked submit.** Missing fields keep the Modal open and focus the first error. Fill Student and Site, then click Save session to clear them.
+- **Blocked submit.** Missing fields keep the Modal open, and the first comes into view with focus on it. Fill Student and Site, then click Save session to clear them.
 
 - **Rejected submit.** A server refusal sits in a danger SectionMessage above the fields. Edit and click Save session to retry.
 
@@ -42,13 +42,14 @@ Use Errors whenever something failed and the person needs to know. Put the messa
 | What failed | Where it shows | Stays until | Offers |
 | --- | --- | --- | --- |
 | One field's value | On the field, after blur | The rule is met | What to fix |
-| A submit with fields missing | On each field; focus moves to the first; a Modal stays open | The fields are fixed | What to fix |
+| A submit with fields missing | On each field; the first comes into view with focus on it; a Modal stays open | The fields are fixed | What to fix |
 | A submit the server rejected | Danger `SectionMessage` at the top of the form, plus field errors | Dismissed or fixed | What happened, what to do |
 | A view's content could not load | The empty-state slot | It loads | Try again |
 | This person has no access | The empty-state slot | Access changes | Who can help |
 | A job in the background | Danger `Flag`, top right, no autohide | Try again resolves it | Try again |
 | A condition on the whole page | Danger `Banner` at its tier | The condition ends | A link if there is one |
 | A menu's options | A "Couldn't load options" row in the menu | Retry succeeds | Retry |
+| An AI chat reply | Where the reply would be, in the conversation | Try again gets a reply | Try again |
 
 ## Alternatives
 
@@ -69,9 +70,9 @@ Use Errors whenever something failed and the person needs to know. Put the messa
 
 ## Accessibility
 
-- A field error is announced and sets `aria-invalid`; a group's one error is announced once.
+- A field error sets `aria-invalid` and is announced when it appears, unless a blocked submit drew it: then the first field reads its own as focus lands. A group's one error is read once.
 - A `SectionMessage` announces assertively when it appears; a danger `Flag` is announced as an urgent message. A `Banner` is a status.
-- Move focus to the first field that needs fixing when a submit is blocked.
+- When a submit is blocked, focus goes to the first field that needs fixing, in view with its label and message.
 - The error icon is decorative; the words say "couldn't", "missing" or "failed".
 
 ## Related
@@ -114,13 +115,13 @@ Don't: A red border alone, with its words in a tooltip.
 
 **Checked:** Automatic
 
-Mark the field and move focus to it; never a second dialog for the error. Forms holds the whole rule.
+Mark each field and bring the first into view with its label and message, focus on it; never a second dialog for the error. Forms holds the whole rule.
 
 ### Show a rejected submit as a danger SectionMessage at the top of the form. {#show-a-rejected-submit-as-a-danger-sectionmessage-at-the-top-of-the-form}
 
 **Checked:** Automatic
 
-It says what happened and what to do, and the field errors it names sit on their fields. It is announced when it appears.
+It says what happened and what to do, and the field errors it names sit on their fields. It is announced when it appears, and `showMessage()` from `useBlockedSubmit` scrolls it into view: Forms.
 
 ### Put a load failure in the empty-state slot with Try again. {#put-a-load-failure-in-the-empty-state-slot-with-try-again}
 

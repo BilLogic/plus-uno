@@ -12,7 +12,7 @@ Also asked as: multi-line, multiline text, long text input, notes field, comment
 
 **Source:** `design-system/src/components/forms-and-inputs/TextArea/TextArea.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/TextArea/TextArea.stories.jsx` — Overview, Rows, Spacing, Rows1, Rows3, Rows6, SpacingDefault, SpacingCompact, Filled, Success, Warning, FocusRing, Count, Subtle, Interactive, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, GrowsToTenLines, SubtleLongNote, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/TextArea/TextArea.stories.jsx` — Overview, Rows, Spacing, Rows1, Rows3, Rows6, SpacingDefault, SpacingCompact, Filled, Success, Warning, FocusRing, Count, Subtle, Interactive, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, GrowsToTenLines, SubtleLongNote, Overflow, FastTyping, FirstLetterAfterRequired
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/TextArea/TextArea.mdx`
 
@@ -64,9 +64,22 @@ One or three rows fit a short note; six rows fit a longer paragraph. The box sta
 
 Set `maxLength` when something downstream truncates; do not add a limit just to show a count.
 
+### Hold the text through one callback. {#hold-the-text-through-one-callback}
+
+A page that holds the text can take it from `onValueChange` or from `onChange`. Every letter arrives either way, however fast they come: from a quick typist, a slow computer or a text expander. Don't keep the text in one and other state in the other. `onValueChange` runs first, so what it sets is drawn before `onChange` brings the new text, and the field goes back to its old text.
+
 ### Use subtle for editing in place. {#use-subtle-for-editing-in-place}
 
 `appearance="subtle"` shows Save and Cancel while editing and does not save when focus leaves the field, so a click elsewhere in the middle of a paragraph does not publish half a thought.
+
+Return the promise from `onSave`, so the field knows when the save is done. Until then typing goes on, and if more was typed, the field stays open with it. The same text is never sent twice; confirming newer text queues it to go out one at a time, in order, with the handler captured when confirmed, and a failed save is reported even when a newer one is waiting. Escape and Cancel do nothing until the save is done.
+
+Remount with a React `key` per record (`key={student.id}`) when one field shows one record after another — that is the only supported way to switch records (not guessed from `id`, handler, or value). Without a `key`:
+
+- **Unsaved text stays** when the record changes, and saving then writes it to the new record.
+- **A save that fails late** shows its message, and the text it was for, on the new record.
+
+With a `key`, unsaved text goes with its record, so save it or ask before moving on. Waiting saves still go out after unmount with their captured handler, and failures still report. A save handler must say which record it saves when created; reading a ref or store inside it writes waiting text to the wrong record. A save that never settles holds later saves and keeps Escape and Cancel waiting, so give its request a timeout.
 
 ### Let a warning accept the value. {#let-a-warning-accept-the-value}
 
@@ -87,7 +100,7 @@ The field keeps its width and grows with the text to its tallest, given under Pa
 
 - **The label is associated whether you pass `id` or not**, and `isLabelHidden`
   clips it out of sight without removing the name.
-- **`required` sets `required` and `aria-required`.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid until it is typed in.
+- **`required` sets `required` and `aria-required`.** An empty required field fails the form's own check: submit is blocked and the field draws itself invalid. The first letter clears the message and stays in the field.
 - **An error is announced.** `invalid` sets `aria-invalid` and renders the
   message with `role="alert"`; a warning, a success message and standing help are
   described. A count is part of the description.
@@ -192,7 +205,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/field`, `react/label`, `react/textarea`. Composes: `Button`.
+ui-sdk: `core`, `react/field`, `react/label`, `react/scroll-area`, `react/textarea`. Composes: `Button`.
 States: `required`, `disabled`, `readOnly`, `invalid`.
 Events: `onSave`, `onValueChange`, `onChange`, `onFocus`, `onBlur`, `onKeyDown`.
 

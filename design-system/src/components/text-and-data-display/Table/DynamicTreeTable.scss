@@ -193,6 +193,7 @@
 
     // Inset, like the sort button's ring.
     &:focus-visible {
+        border-radius: 0;
         @include plus-ring(calc(-1 * var(--focus-ring-width)), $ring-width: var(--focus-ring-width));
     }
 }
@@ -280,9 +281,15 @@ $edge-shadow: inset calc(-1 * var(--border-width-default)) 0 0 var(--ds-border-b
     box-shadow: $edge-shadow;
 }
 
+// The last column pinned at the end: the same divider, on its other side, while more columns lie under it.
+.plus-table-shell--sticky-end .plus-table-shell-scroll[data-overflow-x]:not([data-at-x-end]) :is(th, td):last-child:not(.plus-table-shell-message, [colspan]) {
+    box-shadow: inset var(--border-width-default) 0 0 var(--ds-border-bold), var(--ds-shadow-overflow);
+    clip-path: inset(0 0 0 calc(-1 * var(--table-shell-overflow-reach)));
+}
+
 // A cell spanning every column is wider than the scroll region and cannot stay put as a whole: its content
 // does, at the cell's own inset. With checkboxes the cell sits one row-height in, like the frozen pair.
-.plus-dynamic-table .plus-table-shell--sticky-column td[colspan]:first-child > .plus-table-cell-inner {
+.plus-dynamic-table :is(.plus-table-shell--sticky-column, .plus-table-shell--sticky-end) td[colspan]:first-child > .plus-table-cell-inner {
     position: sticky;
     left: var(--table-pad-x-cell);
     width: fit-content;

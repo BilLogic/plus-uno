@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -10,6 +10,7 @@ import {
     Sidebar,
     Skeleton,
     Tabs,
+    VisuallyHidden,
     Card,
     Frame,
     Page,
@@ -74,6 +75,22 @@ LessonsSidebar.propTypes = {
     }),
 };
 
+/** The load's hidden status, always mounted, its text set after mount: "Loading lessons…", then "Lessons loaded". */
+const useLoadStatus = (status) => {
+    const [loadStatus, setLoadStatus] = useState('');
+    const wasLoading = useRef(false);
+    useEffect(() => {
+        if (status === 'loading') {
+            wasLoading.current = true;
+            setLoadStatus('Loading lessons…');
+        } else if (wasLoading.current) {
+            wasLoading.current = false;
+            setLoadStatus(status === 'ready' ? 'Lessons loaded' : '');
+        }
+    }, [status]);
+    return loadStatus;
+};
+
 /**
  * The body of the Lessons page (everything inside the Frame):
  * Top card, Also assigned table, and All lessons with status filters and grouped cards.
@@ -92,6 +109,7 @@ export const LessonsPageBody = ({
     onRetry,
     onFilterChange,
 }) => {
+    const loadStatus = useLoadStatus(status);
     const [localFilter, setLocalFilter] = useState('all');
     const [flagVisible, setFlagVisible] = useState(true);
 
@@ -119,7 +137,8 @@ export const LessonsPageBody = ({
         const inProgress = lessons.find((l) => l.status === 'in-progress' || (l.progress != null && l.progress > 0 && l.status !== 'done'));
         if (inProgress) {
             topLesson = { ...inProgress, eyebrow: 'Continue' };
-            tableLessons = assigned;
+            // The lesson on the top card is not listed a second time.
+            tableLessons = assigned.filter((l) => l.id !== inProgress.id);
         } else if (assigned && assigned.length > 0) {
             topLesson = assigned[0];
             tableLessons = assigned.slice(1);
@@ -166,6 +185,7 @@ export const LessonsPageBody = ({
 
     return (
         <Page title="Lessons">
+            <VisuallyHidden role="status">{status === 'error' ? '' : loadStatus}</VisuallyHidden>
             {justCompleted && flagVisible ? (
                 <FlagGroup position="top-end" containerPosition="absolute">
                     <Flag
@@ -239,6 +259,7 @@ export const LessonsPageBody = ({
                         )}
                     >
                         <EmptyState
+                            role="alert"
                             image={<Illustration scene="couldnt-load" size={240} />}
                             header="Couldn't load lessons"
                             description="Check your connection and try again."
@@ -330,7 +351,6 @@ LessonsPageBody.propTypes = {
         title: PropTypes.string.isRequired,
         tagline: PropTypes.string,
         color: PropTypes.string,
-        clipHref: PropTypes.string,
     })),
     onResume: PropTypes.func,
     onStart: PropTypes.func,
@@ -352,7 +372,8 @@ export const deriveLessonsCount = ({ lessons = [], assigned = [], status = 'read
     } else if (everyLessonDone) {
         derivedLessonsCount = 0;
     } else if (assigned && assigned.length > 0) {
-        const inProgressCount = lessons.some((l) => l.status === 'in-progress') ? 1 : 0;
+        // An assigned lesson in progress is already counted.
+        const inProgressCount = lessons.some((l) => l.status === 'in-progress' && !assigned.some((a) => a.id === l.id)) ? 1 : 0;
         derivedLessonsCount = assigned.length + inProgressCount;
     }
     return derivedLessonsCount;

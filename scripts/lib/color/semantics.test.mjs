@@ -16,10 +16,10 @@ const refs = (key, name) => {
 };
 const hex = (key, name, mode = 'light') => buildPlan(key).semantics.rows.find((row) => row.name === name)[mode];
 
-test('562 tokens, every value a primitive reference', () => {
+test('564 tokens, every value a primitive reference', () => {
   const { rows } = buildPlan('A').semantics;
-  assert.equal(rows.length, 562);
-  assert.equal(new Set(rows.map((r) => r.name)).size, 562);
+  assert.equal(rows.length, 564);
+  assert.equal(new Set(rows.map((r) => r.name)).size, 564);
   for (const r of rows) {
     for (const m of ['light', 'dark', 'light_ic', 'dark_ic']) {
       assert.match(r[`${m}_ref`], /^(transparent|[a-zA-Z]+\.[0-9]+(a[0-9]+)?)$/, `${r.name} ${m}`);
@@ -48,6 +48,15 @@ test('surface-container tokens are retired and dark raised equals dark surface',
     assert.equal(hex(key, 'elevation.surface.raised', 'dark_ic'), hex(key, 'elevation.surface', 'dark_ic'));
   }
   assert.equal(hex('A', 'elevation.surface.raised', 'dark'), '#191919');
+});
+
+test('a disabled fill is the neutral fill in every mode, so it is never the brightest', () => {
+  for (const key of ['A', 'B']) {
+    assert.deepEqual(refs(key, 'color.background.disabled'), refs(key, 'color.background.neutral'), `Plan ${key}`);
+    // Light keeps the reference's value; only dark departs from it.
+    const [light, , lightMoreContrast] = refs(key, 'color.background.disabled');
+    assert.deepEqual([light, lightMoreContrast], ['neutralAlpha.200', 'neutralAlpha.200'], `Plan ${key}, light`);
+  }
 });
 
 test("Atlassian's neutrals and hues resolve onto PLUS steps", () => {

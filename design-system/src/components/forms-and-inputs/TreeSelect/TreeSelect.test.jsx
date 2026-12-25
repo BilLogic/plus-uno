@@ -345,3 +345,32 @@ describe('TreeSelect, invalid icon', () => {
         expect(icons[0].closest('.plus-field__trailing')).not.toBeNull();
     });
 });
+
+describe('TreeSelect popup, to an agent', () => {
+    const options = [
+        { value: 'middle', label: 'Middle schools', children: [{ value: 'lincoln', label: 'Lincoln Middle' }] },
+        { value: 'high', label: 'High schools' },
+    ];
+
+    const popupOf = (agent) => agent.snapshot().find((entry) => entry.component === 'popover');
+
+    it.each([
+        ['a visible label', { label: 'School' }],
+        ['a label that is not plain text', { label: <b>School</b> }],
+        ['an aria-label', { 'aria-label': 'School' }],
+        ['a heading', { 'aria-labelledby': 'school-heading' }],
+    ])('opens and closes by the field name with %s, and the popup has a name of its own', async (_, naming) => {
+        const agent = createAgent();
+        const step = (open) => agent.act({ steps: [{ ref: 'School', action: 'setOpen', args: [open] }] });
+        render(<><h2 id="school-heading">School</h2><TreeSelect options={options} {...naming} /></>);
+
+        expect(await step(true)).toMatchObject({ ok: true });
+        await screen.findByRole('tree', { name: 'School' });
+        const popupName = popupOf(agent)?.label;
+        expect(screen.queryByRole('dialog')).toBeNull();
+
+        expect(await step(false)).toMatchObject({ ok: true });
+        await waitFor(() => expect(screen.queryByRole('tree')).toBeNull());
+        expect(popupName).toBe('Options');
+    });
+});

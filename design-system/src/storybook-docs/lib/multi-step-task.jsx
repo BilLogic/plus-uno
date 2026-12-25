@@ -42,7 +42,7 @@ export const taskRows = (labels, at, furthest) => labels.map((label, i) => ({
     text: label,
     done: i < furthest,
     disabled: i > furthest,
-    disabledText: 'Answer the steps before it first.',
+    disabledText: 'Finish the earlier steps first.',
 }));
 
 /**

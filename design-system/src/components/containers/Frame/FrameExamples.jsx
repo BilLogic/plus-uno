@@ -38,7 +38,7 @@ export const BarScrambled = () => (
 const STEP_ROWS = [
     { id: 'student', text: 'Student', done: true },
     { id: 'schedule', text: 'Schedule' },
-    { id: 'goals', text: 'Goals', disabled: true, disabledText: 'Answer the steps before it first.' },
+    { id: 'goals', text: 'Goals', disabled: true, disabledText: 'Finish the earlier steps first.' },
 ];
 
 export const MultiStepInnerSidebar = () => (

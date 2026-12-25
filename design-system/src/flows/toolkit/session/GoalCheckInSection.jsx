@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -9,6 +9,7 @@ import {
     SectionMessage,
     Select,
     TextField,
+    useBlockedSubmit,
 } from '@/components';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -148,8 +149,13 @@ export const strategySentence = (firstName, strategy) => {
  * goal. `start` begins again from the student's goals. `initial`
  * (`{ step, draft, tried, listOpen }`) is where it first opens, as a drawn
  * state's story shows it.
+ *
+ * A check-in not finished is kept: `onKeep` is told what has been chosen
+ * and the step reached on every change the tutor makes, and `start` picks up
+ * `kept` again. `saving` and `saveFailedBefore` are a save the host knows of
+ * from before this pop-up opened.
  */
-export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, onFinish }) => {
+export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, kept: resume, saving = false, saveFailedBefore = false, onKeep, onBack, onFinish }) => {
     const steps = checkinSteps(goals, cycle);
     const opening = Math.max(0, steps.indexOf(initial.step));
     const [at, setAt] = useState(opening);
@@ -157,24 +163,44 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     const [draft, setDraft] = useState(() => ({ ...draftOf(goals), ...initial.draft }));
     const [held, setHeld] = useState(() => heldOf({ ...draftOf(goals), ...initial.draft }));
     const [tried, setTried] = useState(Boolean(initial.tried));
-    const [saveFailed, setSaveFailed] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
+    const [saveFailedHere, setSaveFailed] = useState(false);
+    const [isSavingHere, setIsSaving] = useState(false);
+    const saveFailed = saveFailedHere || saveFailedBefore;
+    const isSaving = isSavingHere || saving;
+    // Set once the tutor changes or moves, so opening alone keeps nothing.
+    const touched = useRef(false);
     const step = steps[Math.min(at, steps.length - 1)];
     const isLast = at >= steps.length - 1;
+    const form = useRef(null);
+    const { showFirstField, showMessage } = useBlockedSubmit(form);
     // A check keeps the student's goals; any other cycle saves the ones chosen here.
     const kept = cycle === 'check' ? goals : held;
 
+    const keep = useRef(onKeep);
+    keep.current = onKeep;
+    useEffect(() => {
+        if (!touched.current) return;
+        const strategy = steps.includes('strategy') ? strategyOf(draft) : goals.strategy;
+        // `result` is what Finish would save now, or null while the strategy is missing a side.
+        const result = steps.includes('strategy') && !isComplete(strategy)
+            ? null
+            : { effort: (cycle === 'check' ? goals : held).effort, progress: (cycle === 'check' ? goals : held).progress, strategy };
+        keep.current?.({ at, furthest, draft, held, result });
+    }, [at, furthest, draft, held]);
+
     const start = () => {
-        const fresh = draftOf(goals);
-        setAt(0);
-        setFurthest(0);
+        const fresh = resume?.draft ?? draftOf(goals);
+        touched.current = false;
+        setAt(resume?.at ?? 0);
+        setFurthest(resume?.furthest ?? 0);
         setDraft(fresh);
-        setHeld(heldOf(fresh));
+        setHeld(resume?.held ?? heldOf(fresh));
         setTried(false);
         setSaveFailed(false);
     };
 
     const goTo = (index) => {
+        touched.current = true;
         setAt(index);
         setFurthest((was) => Math.max(was, index));
     };
@@ -182,7 +208,10 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     const back = () => {
         setTried(false);
         if (at === 0) onBack?.();
-        else setAt(at - 1);
+        else {
+            touched.current = true;
+            setAt(at - 1);
+        }
     };
 
     const finish = async () => {
@@ -190,6 +219,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
         const strategy = steps.includes('strategy') ? strategyOf(draft) : goals.strategy;
         if (steps.includes('strategy') && !isComplete(strategy)) {
             setTried(true);
+            showFirstField();
             return;
         }
         setSaveFailed(false);
@@ -202,12 +232,14 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
             });
         } catch {
             setSaveFailed(true);
+            showMessage();
         } finally {
             setIsSaving(false);
         }
     };
 
     const changeDraft = (patch) => {
+        touched.current = true;
         setDraft((was) => ({ ...was, ...patch }));
         const typed = Object.fromEntries(['effort', 'progress']
             .filter((key) => key in patch && numberOf(key, patch[key]) != null)
@@ -218,6 +250,7 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
     return {
         start,
         props: {
+            formRef: form,
             firstName,
             goals,
             cycle,
@@ -231,10 +264,11 @@ export const useGoalCheckin = ({ goals, cycle, firstName, initial = {}, onBack, 
             onStepChange: (key) => goTo(steps.indexOf(key)),
             onDraftChange: changeDraft,
         },
-        secondaryButton: { text: 'Back', onClick: back },
+        // A key for each step's action, so the rest of a double press never lands on the next step's.
+        secondaryButton: { key: `back-${step}`, text: 'Back', onClick: back },
         primaryButton: isLast
-            ? { text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving, 'data-agent-confirm': `Saves goals for ${firstName}\nSets ${kept.progress} ${kept.progress === 1 ? 'skill' : 'skills'} and ${kept.effort} minutes a week` }
-            : { text: 'Next', onClick: () => goTo(at + 1) },
+            ? { key: 'finish', text: saveFailed ? 'Try again' : 'Finish goal check-in', onClick: finish, isLoading: isSaving, 'data-agent-confirm': `Saves goals for ${firstName}\nSets ${kept.progress} ${kept.progress === 1 ? 'skill' : 'skills'} and ${kept.effort} minutes a week` }
+            : { key: `next-${step}`, text: 'Next', onClick: () => goTo(at + 1) },
     };
 };
 
@@ -320,6 +354,9 @@ CheckStep.propTypes = {
 
 const toOptions = (list) => list.map((text) => ({ value: text, label: text }));
 
+/** What the Strategy step asks, in order. */
+const ANSWERS = ['if', 'ifOwn', 'then', 'thenOwn'];
+
 /** The Strategy step: "If I…" and "Then I will…", Other opening Write your own, and the plan read back once both are chosen. */
 const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
     const strategy = strategyOf(draft);
@@ -331,8 +368,13 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
         then: tried && !draft.then,
         thenOwn: tried && draft.then === OTHER && !strategy.then,
     };
-    const lastMissing = ['thenOwn', 'then', 'ifOwn', 'if'].find((key) => missing[key]);
+    const firstMissing = ANSWERS.find((key) => missing[key]);
+    const lastMissing = ANSWERS.findLast((key) => missing[key]);
     const errorOf = (key) => (key === lastMissing ? STRATEGY_CAPTION : undefined);
+    // Finish focuses the first of them, which reads the one error even when it is drawn under the last.
+    const ids = useId();
+    const fieldId = (key) => `${ids}-${key}`;
+    const errorFor = (key) => (key === firstMissing && key !== lastMissing ? `${fieldId(lastMissing)}-message` : undefined);
     return (
         <div style={STEP} data-step="strategy">
             <Heading ref={headingRef} as="h2" size="lg">How will you reach your goals?</Heading>
@@ -345,6 +387,8 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                 clearable={false}
                 invalid={missing.if}
                 errorMessage={errorOf('if')}
+                id={fieldId('if')}
+                aria-describedby={errorFor('if')}
                 defaultOpen={listOpen === 'if'}
                 onValueChange={(value) => onChange({ if: value ?? '' })}
             />
@@ -356,6 +400,8 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                     value={draft.ifOwn}
                     invalid={missing.ifOwn}
                     errorMessage={errorOf('ifOwn')}
+                    id={fieldId('ifOwn')}
+                    aria-describedby={errorFor('ifOwn')}
                     onChange={(event) => onChange({ ifOwn: event.target.value })}
                 />
             ) : null}
@@ -369,6 +415,8 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                 caption={complete || lastMissing ? undefined : STRATEGY_CAPTION}
                 invalid={missing.then}
                 errorMessage={errorOf('then')}
+                id={fieldId('then')}
+                aria-describedby={errorFor('then')}
                 defaultOpen={listOpen === 'then'}
                 onValueChange={(value) => onChange({ then: value ?? '' })}
             />
@@ -380,6 +428,7 @@ const StrategyStep = ({ draft, tried, listOpen, headingRef, onChange }) => {
                     value={draft.thenOwn}
                     invalid={missing.thenOwn}
                     errorMessage={errorOf('thenOwn')}
+                    id={fieldId('thenOwn')}
                     onChange={(event) => onChange({ thenOwn: event.target.value })}
                 />
             ) : null}
@@ -426,6 +475,7 @@ const GoalCheckInSection = ({
     onStepChange,
     onDraftChange,
     onHideShare,
+    formRef,
 }) => {
     const heading = useRef(null);
     const drawn = useRef(false);
@@ -493,7 +543,7 @@ const GoalCheckInSection = ({
     }
 
     return (
-        <div style={COLUMN} data-goal-checkin>
+        <div ref={formRef} style={COLUMN} data-goal-checkin>
             {failed && isLast ? (
                 <SectionMessage
                     appearance="danger"
@@ -575,6 +625,8 @@ GoalCheckInSection.propTypes = {
     onDraftChange: PropTypes.func,
     /** Don't show again, on the share message. */
     onHideShare: PropTypes.func,
+    /** The ref `useGoalCheckin` returns, on the view: Finish brings a missing choice or a failed save into view inside it. */
+    formRef: PropTypes.shape({ current: PropTypes.any }),
 };
 
 export { GoalCheckInSection, GoalCheckInSection as GoalCheckin };

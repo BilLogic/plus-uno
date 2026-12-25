@@ -54,7 +54,7 @@ Pick the role for the intention, then the emphasis. Never pick a role by how the
 | `success` | `--ds-background-success-bold` | `--ds-text-success` | A completed or favorable outcome, such as a booked session. |
 | `warning` | `--ds-background-warning-bold` | `--ds-text-warning` | Caution before a mistake happens. Bold warning uses --ds-text-warning-inverse. |
 | `danger` | `--ds-background-danger-bold` | `--ds-text-danger` | Errors or destructive actions, such as a failed payment. |
-| `discovery` | `--ds-background-discovery-bold` | `--ds-text-discovery` | New features, onboarding or a Suggestion. |
+| `discovery` | `--ds-background-discovery-bold` | `--ds-text-discovery` | New features, onboarding, a Suggestion, or an agent’s changes waiting for a person’s decision. |
 | `accent` | `--ds-background-accent-teal-subtle` | `--ds-text-accent-teal` | Categorization without status meaning. |
 | `inverse` | — | `--ds-text-inverse` | Text, icons and borders on bold backgrounds. |
 | `input` | `--ds-background-input` | `--ds-text` | Form fields. |
@@ -120,7 +120,7 @@ Charts use `--chart-*` tokens (`chartPalette` from `@/components`). Never reach 
 | --- | --- | --- |
 | One series | Single measure | `--chart-brand`; reference line takes `--chart-neutral` |
 | Categorical | Distinct series | `--chart-categorical-1` to `-8`, in order |
-| Sequential | Magnitude | One hue from `subtler` to `bold`, `bolder`, `boldest` (darkest = largest) |
+| Sequential | Magnitude | One hue from `subtler` to `bold`, `bolder`, `boldest` (darkest = largest); bars toned by rank start at `subtle` |
 | Diverging | Direction from a baseline | Two hues around `--ds-background-accent-gray-subtler` (orange and blue by default; never red and green) |
 | Status | On track, at risk, off track | `--chart-success`, `-warning`, `-danger`, `-information`, `-discovery` (plus `-bold` for the more extreme level) |
 | SMART subject | SMART area | `--chart-smart-&lt;subject&gt;` |
@@ -154,7 +154,7 @@ Three rules govern this sequence:
 ### Separators, ramps, SMART subjects and hover
 
 - **Separators:** keep a gap or `--ds-border-inverse` line where marks touch (stacked bars, histogram bins, waterfall steps). Lightness alternation identifies the series; the separator marks the boundary.
-- **Sequential and diverging ramps:** sequential runs `--ds-background-accent-<hue>-subtler` through `--chart-<hue>-bold`, `-bolder` and `-boldest` (strongest tone = largest value). Diverging runs two hues around `--ds-background-accent-gray-subtler` (orange and blue by default; never red and green).
+- **Sequential and diverging ramps:** sequential runs `--ds-background-accent-<hue>-subtler` through `--chart-<hue>-bold`, `-bolder` and `-boldest` (strongest tone = largest value). Bars toned by rank start at `-subtle` instead of `-subtler`, which is easier to see on a card except in dark with increased contrast. Diverging runs two hues around `--ds-background-accent-gray-subtler` (orange and blue by default; never red and green).
 - **SMART subjects:** each subject uses the emphasis that keeps S-M-A-R-T neighbors apart: social-emotional orange (`bold`), mastering content teal (`boldest`), advocacy lime (`bold`), relationship magenta (`boldest`), technology tools brown (`bold`). Label directly or keep the legend beside the chart.
 - **Labels and hover:** place labels beside marks; when a label must sit on a fill (heatmap cell, stacked segment), use `--ds-text` or `--ds-text-inverse`. Hovered marks take their `-hovered` token, and unselected series fade with `--ds-opacity-disabled`.
 
@@ -178,7 +178,7 @@ Don't: A shaded band and a value beside the bar; the band hides the bar's own en
 
 ## Disabled
 
-Disabled is a dedicated color token (`color/text/disabled`, `color/background/disabled`, `color/border/disabled`), not an opacity fade. `--ds-opacity-disabled` is reserved for dimmed images and de-emphasized chart series. A control that is on keeps a mark while disabled, so its state does not rest on color alone: the check, the thumb, or a `color/border/bold` edge on a tag or button. State the reason a control is disabled in nearby text (see Accessibility).
+Disabled is a dedicated color token (`color/text/disabled`, `color/background/disabled`, `color/border/disabled`), not an opacity fade. `--ds-opacity-disabled` is reserved for dimmed images and de-emphasized chart series. The disabled fill is the same as the neutral one, in light and dark, so a control nobody can use never stands out more than one they can. A control that is on keeps a mark while disabled, so its state does not rest on color alone: the check, the thumb, or a `color/border/bold` edge on a tag or button. State the reason a control is disabled in nearby text (see Accessibility).
 
 ### Disable with color tokens
 

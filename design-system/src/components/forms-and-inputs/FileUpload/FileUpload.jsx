@@ -1,21 +1,24 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
+import { mergeProps } from '@ui-sdk/react/primitive';
 import {
     createFileInputController,
     FileInput,
     FileInputDropzone,
+    FileInputList,
     FileInputTrigger,
 } from '@ui-sdk/react/file-input';
-import { Label } from '@ui-sdk/react/label';
 import { acceptedTypes, announceFiles, describeRejection, isSystemFile } from '@/lib/files';
 import Button from '@/components/buttons/Button';
 import useFieldId from '../useFieldId';
-import { LabelMarker } from '@/lib/field';
+import { FieldCaption, FieldLabel } from '@/lib/field';
 import useWrongFileDrop from '@/lib/useWrongFileDrop';
-import Icon from '../../images-and-icons/Icon';
 import FileUploadContext from '../_internal/FileUploadContext';
 import './FileUpload.scss';
+
+const NO_FILES = [];
 
 function collectFileItemStatuses(children, out = []) {
     React.Children.forEach(children, (child) => {
@@ -45,7 +48,7 @@ const FileUpload = ({
     maxFiles,
     maxSize,
     minSize,
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     validation = 'none',
     validationMessage,
@@ -62,6 +65,7 @@ const FileUpload = ({
     'aria-describedby': describedBy,
     ...props
 }) => {
+    const [isDisabled, groupRef] = useDisabled(disabledProp);
     const [isFocused, setIsFocused] = useState(false);
     const [refusal, setRefusal] = useState(null);
     const wrongDrop = useWrongFileDrop();
@@ -76,7 +80,7 @@ const FileUpload = ({
 
     // A refusal is about the last files offered. It goes once the field moves on: the caller has something
     // newer to say, a file made room, or the field was turned off or reset.
-    const now = { validation, validationMessage, disabled, readOnly, held: props.value?.length ?? 0 };
+    const now = { validation, validationMessage, disabled: isDisabled, readOnly, held: props.value?.length ?? 0 };
     const [seen, setSeen] = useState(now);
     if (Object.keys(now).some((key) => now[key] !== seen[key])) {
         setSeen(now);
@@ -103,6 +107,19 @@ const FileUpload = ({
     // What names the field: the caller's own reference, else the caller's words, else the visible label.
     const namedBy = labelledBy ?? (label && !ariaLabel ? labelId : undefined);
     const actionId = `${fieldId}-action`;
+    // Words that are only on the page: what a caller's `aria-labelledby` points to, or a label that is not plain text.
+    // Read after every render, so an agent follows a heading that changes with it.
+    const labelWordsId = `${labelId}-words`;
+    const [wordsOnPage, setWordsOnPage] = useState(null);
+    useLayoutEffect(() => {
+        const words = (labelledBy ?? labelWordsId).split(/\s+/).filter(Boolean)
+            .map((ref) => document.getElementById(ref)?.textContent?.trim())
+            .filter(Boolean)
+            .join(' ');
+        setWordsOnPage(words || null);
+    });
+    // The same order as `namedBy`, else the drop area's own name.
+    const agentName = (labelledBy && wordsOnPage) || ariaLabel || (typeof label === 'string' && label) || wordsOnPage || 'File upload';
     const action = allowFolders ? 'Choose files' : buttonText;
     const descriptionId = descriptionText ? `${fieldId}-description` : undefined;
     const requiredId = required ? `${fieldId}-required` : undefined;
@@ -120,8 +137,8 @@ const FileUpload = ({
     }, [fileItems]);
 
     const contextValue = useMemo(
-        () => ({ disabled, readOnly }),
-        [disabled, readOnly]
+        () => ({ disabled: isDisabled, readOnly }),
+        [isDisabled, readOnly]
     );
 
     const handleFocus = (e) => {
@@ -150,12 +167,6 @@ const FileUpload = ({
         onReject?.(rejected, details);
     };
 
-    const validationIcon = state === 'invalid' ? (
-        <Icon name="triangle-exclamation" />
-    ) : state === 'valid' ? (
-        <Icon name="circle-check" />
-    ) : null;
-
     // The button is the field's control: the label names it together with its own words, and opens it when pressed.
     const control = {
         id: fieldId,
@@ -180,7 +191,6 @@ const FileUpload = ({
         'aria-describedby': descriptions,
     } : {};
 
-    const LabelPart = readOnly ? 'span' : Label;
     const Zone = readOnly ? 'div' : FileInputDropzone;
 
     // While it holds files it would turn away, everything in it looks off and says so. The buttons stay enabled, so focus stays put.
@@ -205,7 +215,7 @@ const FileUpload = ({
                             appearance="subtle"
                             spacing="compact"
                             className="plus-file-upload-inline-action"
-                            disabled={disabled}
+                            disabled={isDisabled}
                             {...off}
                             onClick={() => folderInput.current.click()}
                         >
@@ -217,7 +227,7 @@ const FileUpload = ({
                             webkitdirectory=""
                             multiple
                             hidden
-                            disabled={disabled}
+                            disabled={isDisabled}
                             onChange={(event) => {
                                 files.addFiles([...event.target.files].filter((file) => !isSystemFile(file)), { reason: 'picker', event: event.nativeEvent });
                                 event.target.value = '';
@@ -245,12 +255,12 @@ const FileUpload = ({
         {
             name: 'file-upload',
             state: {
-                label: typeof label === 'string' ? label : ariaLabel ?? null,
+                label: agentName,
                 accept: types.length ? types.join(', ') : null,
                 required,
                 invalid: state === 'invalid',
                 message,
-                disabled,
+                disabled: isDisabled,
                 readOnly,
             },
         },
@@ -261,7 +271,7 @@ const FileUpload = ({
             onBlur={handleBlur}
             className={[
                 'plus-file-upload-container',
-                disabled ? 'plus-file-upload-disabled' : '',
+                isDisabled ? 'plus-file-upload-disabled' : '',
                 readOnly ? 'plus-file-upload-readonly' : '',
                 state !== 'none' ? `plus-file-upload-${state}` : '',
                 isFocused ? 'plus-file-upload-focused' : '',
@@ -279,24 +289,28 @@ const FileUpload = ({
                 maxFiles={maxFiles}
                 maxSize={maxSize}
                 minSize={minSize}
-                disabled={disabled}
+                disabled={isDisabled}
                 controller={files}
                 onValueChange={handleValueChange}
                 onReject={handleReject}
                 announcement={(change) => (readOnly || wrongDrop.ignores(change.reason, change.rejected) ? null : announceFiles(change, rules))}
-                {...props}
+                {...mergeProps(props, { ref: groupRef })}
+                // `null` is an empty value, as it is in every field.
+                {...(props.value === null ? { value: NO_FILES } : null)}
                 className={`plus-file-upload-wrapper ${className}`.trim()}
             >
                 {(label || batchStatus) && (
                     <div className="plus-file-upload-label-row">
                         {label && (
-                            <LabelPart
+                            <FieldLabel
                                 id={labelId}
                                 htmlFor={readOnly ? undefined : fieldId}
-                                className={`plus-file-upload-label ${disabled ? 'plus-file-upload-label-disabled' : ''}`}
+                                labelMarker={labelMarker}
+                                required={required}
+                                disabled={isDisabled}
                             >
-                                {label}<LabelMarker marker={labelMarker} required={required} />
-                            </LabelPart>
+                                {typeof label === 'string' ? label : <span id={labelWordsId}>{label}</span>}
+                            </FieldLabel>
                         )}
                         {batchStatus && (
                             <span className="plus-file-upload-batch-status" role="status" aria-live="polite">
@@ -306,6 +320,8 @@ const FileUpload = ({
                     </div>
                 )}
 
+                {/* Read-only, no trigger carries the field's name to an agent, so this does. Hidden, so nothing is heard twice. */}
+                {readOnly && <FileInputList hidden aria-label={agentName} />}
                 {dropzone}
 
                 {children && (
@@ -314,14 +330,14 @@ const FileUpload = ({
                     </div>
                 )}
 
+                {/* A refusal is already announced, with the files it is about. */}
                 {message && (
-                    <div
-                        id={validationId}
-                        className={`plus-file-upload-validation plus-file-upload-validation-${state}`}
-                    >
-                        {validationIcon}
-                        <span className="plus-file-upload-validation-message">{message}</span>
-                    </div>
+                    <FieldCaption
+                        messageId={validationId}
+                        message={message}
+                        tone={state === 'valid' ? 'success' : 'invalid'}
+                        announced={!refusal}
+                    />
                 )}
             </FileInput>
         </FileUploadContext.Provider>

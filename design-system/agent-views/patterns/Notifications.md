@@ -84,7 +84,7 @@ Notify someone when an action finishes, a condition applies or a decision is nee
 - A `Banner` is a status that never traps focus and sits in the reading order.
 - The timeout on a Flag is a timing limit; the dismiss × on a default Flag satisfies it (see the Flag page).
 - The appearance icon is decorative; the words carry the severity.
-- Each `NotificationItem` in the Inbox is one link whose accessible name announces `"Unread"` while unread, with `"Mark as read"` as a sibling button outside the link.
+- Each `NotificationItem` in the Inbox is one link whose accessible name announces `"Unread"` while unread. The app's Inbox has no `"Mark as read"` button on each update. Where `NotificationItem` is given one, as in the demo, it is a sibling button outside the link.
 
 ## Related
 
@@ -121,7 +121,7 @@ A title that names the event and one line for the next step. A `FlagGroup` stack
 
 **Checked:** Review
 
-An archive or a delete confirms with a Flag that has `timer` and Undo as its first action, instead of a confirmation dialog first. The change commits in `onOpenChange`, once. Pressing Undo replaces the Flag with a plain "restored" Flag. Hovering or focusing the Flag pauses the countdown, so reading it never costs the chance to undo.
+An archive or a delete confirms with a Flag that has `timer` and Undo as its first action, instead of a confirmation dialog first. Undo comes first, unless another action is more urgent than the decision itself, such as giving a lead to a session that starts in minutes. The change commits in `onOpenChange`, once. Leaving the page before then commits it too: only Undo takes it back. Pressing Undo replaces the Flag with a plain "restored" Flag. Hovering or focusing the Flag pauses the countdown, so reading it never costs the chance to undo.
 
 ### Put nothing important only in a Flag. {#put-nothing-important-only-in-a-flag}
 

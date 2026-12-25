@@ -15,13 +15,18 @@ import {
     Tile,
     Section,
 } from '@/components';
+import { useWindowNarrow } from '@/lib/pageWidth';
 
 import {
     DEFAULT_SUPERVISOR_TODO_ITEMS,
     SUPERVISOR_TODO_KINDS,
 } from './fixtures.js';
+import { useSendOnce } from '../shared/useSendOnce.js';
 
 export const PART_PATTERNS = ['Filtering', 'Common actions'];
+
+const personOf = (item) => item.avatar?.name || (item.title?.includes(' · ') ? item.title.split(' · ')[0] : item.title) || '';
+const sessionOf = (item) => (item.title?.includes(' · ') ? item.title.split(' · ').slice(1).join(' · ') : '');
 
 /** What a row action does when it decides a request or messages tutors: an agent needs a person for these. */
 const actionConfirm = (value, { avatar, tutorCount }) => {
@@ -55,6 +60,8 @@ const ToDoSectionSupervisor = ({
     seeAllLabel,
     onSeeAll,
 }) => {
+    const isNarrow = useWindowNarrow();
+    const sendOnce = useSendOnce();
     const isControlled = activeKindProp !== undefined;
     const [internalKind, setInternalKind] = useState(defaultKind);
     const activeKind = isControlled ? activeKindProp : internalKind;
@@ -106,7 +113,6 @@ const ToDoSectionSupervisor = ({
                 <Avatar
                     initials={item.avatar.initials}
                     name={item.avatar.name}
-                    color={item.avatar.color || 'blue'}
                     size={32}
                 />
             );
@@ -123,17 +129,34 @@ const ToDoSectionSupervisor = ({
         return null;
     };
 
+    const personCounts = items.reduce((acc, it) => {
+        const p = personOf(it);
+        if (p) acc[p] = (acc[p] || 0) + 1;
+        return acc;
+    }, {});
+
     const renderActions = (item) => {
         if (item.actions && item.actions.length > 0) {
             return (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
                     {item.actions.map((act) => {
+                        const isExcuseAction = act.value === 'excuse' || act.value === 'unexcused' || act.label === 'Excuse' || act.label === 'Unexcused';
+                        let actionAriaLabel;
+                        if (isExcuseAction) {
+                            const person = personOf(item);
+                            const session = sessionOf(item);
+                            const repeats = (personCounts[person] ?? 0) > 1;
+                            if (person) {
+                                actionAriaLabel = repeats && session ? `${act.label}: ${person}, ${session}` : `${act.label}: ${person}`;
+                            }
+                        }
                         // Menu waits on its drawn items.
                         return (
                             <Button
                                 key={act.value}
                                 appearance={act.appearance || 'default'}
-                                onClick={() => onAction?.(act.value, item)}
+                                aria-label={actionAriaLabel}
+                                onClick={(event) => sendOnce(event, `${item.id}:${act.value}`, () => onAction?.(act.value, item))}
                                 data-agent-confirm={actionConfirm(act.value, item)}
                             >
                                 {act.label}
@@ -253,19 +276,20 @@ const ToDoSectionSupervisor = ({
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
+                                    flexWrap: isNarrow ? 'wrap' : undefined,
                                     paddingBlock: 'var(--pad-y-md)',
                                     borderBlockEnd: idx < 4 ? 'var(--border-width-default) solid var(--ds-border)' : 'none',
                                     gap: 'var(--inline-md)',
                                 }}
                             >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flex: '1 1 auto' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', ...(isNarrow ? { flex: '1 1 0', minInlineSize: 'min(100%, var(--width-1000))' } : { flex: '1 1 auto' }) }}>
                                     <Skeleton shape="circle" width="var(--control-md)" height="var(--control-md)" />
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: '1 1 auto' }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: '1 1 auto', minInlineSize: isNarrow ? 0 : undefined }}>
                                         <Skeleton shape="text" width="var(--width-1400)" height="var(--control-sm)" />
                                         <Skeleton shape="text" width="var(--width-2500)" height="var(--control-sm)" />
                                     </div>
                                 </div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)', marginInlineStart: 'auto' }}>
                                     <Skeleton shape="rect" width="var(--width-500)" height="var(--control-sm)" />
                                     <Skeleton shape="rect" width="var(--width-500)" height="var(--control-md)" />
                                 </div>
@@ -283,6 +307,7 @@ const ToDoSectionSupervisor = ({
                                         display: 'flex',
                                         alignItems: 'center',
                                         justifyContent: 'space-between',
+                                        flexWrap: 'wrap',
                                         gap: 'var(--inline-md)',
                                         paddingBlock: 'var(--pad-y-md)',
                                         borderBlockEnd: isLast ? 'none' : 'var(--border-width-default) solid var(--ds-border)',
@@ -293,8 +318,9 @@ const ToDoSectionSupervisor = ({
                                             display: 'flex',
                                             alignItems: 'center',
                                             gap: 'var(--inline-md)',
-                                            minInlineSize: 0,
-                                            flex: '1 1 auto',
+                                            // With no room left for the text, the due date and the actions wrap under it.
+                                            minInlineSize: 'min(100%, var(--width-1000))',
+                                            flex: '1 1 0',
                                         }}
                                     >
                                         <div style={{ flexShrink: 0 }}>
@@ -344,7 +370,11 @@ const ToDoSectionSupervisor = ({
                                             display: 'flex',
                                             alignItems: 'center',
                                             gap: 'var(--inline-sm)',
-                                            flexShrink: 0,
+                                            flexWrap: 'wrap',
+                                            justifyContent: 'flex-end',
+                                            flex: '0 0 auto',
+                                            maxInlineSize: '100%',
+                                            marginInlineStart: 'auto',
                                         }}
                                     >
                                         {item.due && (
@@ -400,7 +430,6 @@ ToDoSectionSupervisor.propTypes = {
             avatar: PropTypes.shape({
                 initials: PropTypes.string,
                 name: PropTypes.string,
-                color: PropTypes.string,
             }),
             tile: PropTypes.shape({
                 icon: PropTypes.string,

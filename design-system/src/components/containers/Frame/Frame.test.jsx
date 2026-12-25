@@ -441,6 +441,14 @@ describe('Frame raised Sidebar on ui-sdk', () => {
     };
     const sidebarGone = () => waitFor(() => expect(screen.queryByRole('navigation', { name: 'Primary' })).toBeNull());
 
+    it("goes by its navigation's name to an agent, and stays a box with no role", async () => {
+        const agent = createAgent();
+        drawRaised();
+        await openSidebar();
+        await waitFor(() => expect(agent.snapshot().find((entry) => entry.component === 'dialog')?.label).toBe('Primary'));
+        expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
     it('closes on a real press on the page', async () => {
         drawRaised();
         await openSidebar();

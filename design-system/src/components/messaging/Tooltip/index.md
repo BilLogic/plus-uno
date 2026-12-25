@@ -14,7 +14,7 @@ Also asked as: hover hint, hover text, hint.
 
 **Source:** `design-system/src/components/messaging/Tooltip/Tooltip.jsx`
 
-**Stories:** `design-system/src/components/messaging/Tooltip/Tooltip.stories.jsx` — Placements, Interactive, Overview, Rest, Hovered, Pressed, Focused, Disabled, ShowHandedBack, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, Overflow, MotionOpenClose, MotionReduced, SayWhatControlDoes, Toggletip, KeepToOneLine, InteractiveContentInPopup
+**Stories:** `design-system/src/components/messaging/Tooltip/Tooltip.stories.jsx` — Placements, Interactive, Overview, Rest, Hovered, Pressed, Focused, Disabled, ShowHandedBack, PlacementTop, PlacementBottom, PlacementLeft, PlacementRight, Overflow, MotionOpenClose, MotionReduced, SayWhatControlDoes, Toggletip, ToggletipFocus, KeepToOneLine, InteractiveContentInPopup
 
 **Storybook page:** `design-system/src/components/messaging/Tooltip/Tooltip.mdx`
 
@@ -179,9 +179,9 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 | State | What changes |
 | --- | --- |
 | Hidden | Only the trigger shows. |
-| Shown | After `delayShow` of hover, or at once on keyboard focus; hides after `delayHide` once both leave. |
+| Shown | After `delayShow` of hover, or at once on keyboard focus; hides after `delayHide` once both leave. Stays shut on the focus a blocked submit makes, where it would cover the question. |
 | Hovered, pressed | The tooltip does not react. |
-| Focused | The trigger shows the focus ring; the tooltip is never a focus stop. |
+| Focused | The trigger shows the focus ring, a toggletip’s text or tag included; the tooltip is never a focus stop. |
 | Disabled | An empty `trigger` list turns it off, for a trigger that only needs one when its text is truncated. |
 
 ### Tokens

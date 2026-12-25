@@ -8,7 +8,7 @@ import { HOME_NOTICES } from '@/flows/home/fixtures.js';
 
 export const ANATOMY = [
     { label: 'Message', selector: '[data-testid="home-notice"] .plus-section-message', component: 'SectionMessage', description: 'Primary, success or warning appearance; the fill and icon carry it, with no border', side: 'top', at: 'start', holds: true },
-    { label: 'Icon', selector: '[data-testid="home-notice"] .plus-section-message-leading-icon', component: 'Icon', description: 'Set per notice to match the update (fill-in, feedback, clip, confirmation, or cancellation)', side: 'start', at: 'middle' },
+    { label: 'Icon', selector: '[data-testid="home-notice"] .plus-section-message-leading-icon', component: 'Icon', description: 'Set per notice to match the update (fill-in, feedback, clip, or cancellation); a confirmation takes the filled success check', side: 'start', at: 'middle' },
     { label: 'Title', selector: '[data-testid="home-notice"] h2', component: 'Heading', description: 'What and when, such as the date and time', side: 'top', at: 'middle' },
     { label: 'Description', selector: '[data-testid="home-notice"] .plus-section-message-text', component: 'Page-specific', description: 'Which kind of notice, and where', side: 'bottom', at: 'middle' },
     { label: 'Action', selector: '[data-testid="home-notice"] .plus-section-message-action', component: 'Link', description: 'One link to where it is handled', side: 'end', at: 'middle' },
@@ -17,6 +17,7 @@ export const ANATOMY = [
 
 export const RULES = [
     'The warning after a cancellation shows at the next login.',
+    'While Take fill-in is sending, another press does nothing.',
 ];
 
 const renderPage = () => (
@@ -85,6 +86,11 @@ export const FillInTaken = {
         notice: HOME_NOTICES.filltaken,
     },
     render: (args) => <NoticeMessage {...args} />,
+    play: async ({ canvasElement }) => {
+        const icon = canvasElement.querySelector('.plus-section-message-leading-icon');
+        await expect(icon).toHaveClass('fa-circle-check');
+        await expect(getComputedStyle(icon).fontWeight, 'the check is a filled shape').toBe('900');
+    },
 };
 
 export const FillInsThisWeek = {

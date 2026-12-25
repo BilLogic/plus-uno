@@ -15,7 +15,6 @@ export const AI_NOTE_STATUSES = ['idle', 'working', 'review'];
 /** The two things a tidy does, named while it works. */
 export const AI_NOTE_STEPS = ['Reading your note', 'Fixing wording only'];
 
-/** One array for every render, so the review's reset effect runs only when a review arrives. */
 const NO_SEGMENTS = [];
 
 /** The note with every change decided: kept changes take the new words, the rest the old. */
@@ -41,7 +40,8 @@ const resolve = (segments, decisions) => segments
  *
  * `segments` is the tidied note in order: plain strings, and changes as
  * `{ id, from, to }`. When the last change is decided, `onResolve` gets the
- * note as it now reads and the page goes back to `idle` with it.
+ * note as it now reads and the page goes back to `idle` with it. When it
+ * returns a promise that rejects, every change can be decided again.
  *
  * Focus that is inside the component stays inside: on the note while it works,
  * on the first change when the review arrives, on the next change after Keep or
@@ -63,17 +63,24 @@ const AiNoteCleanup = ({
     rows = 2,
     className = '',
 }) => {
-    const [ownValue, setOwnValue] = useState(defaultValue);
+    const [ownValue, setOwnValue] = useState(defaultValue ?? '');
     const [decisions, setDecisions] = useState({});
     const [finished, setFinished] = useState(false);
     const fieldId = useId();
     const rootRef = useRef(null);
     const reviewRef = useRef(null);
     const controlled = value !== undefined;
-    const text = controlled ? value : ownValue;
+    // `null` is an empty value, as it is in every field.
+    const text = controlled ? value ?? '' : ownValue;
 
-    // A new review starts with nothing decided.
-    useEffect(() => { setDecisions({}); }, [segments]);
+    // A new review starts with nothing decided: other changes, or the same ones once `status` has left the review.
+    // By their words, since a page may write the list where it uses it, a new array each time it draws.
+    const changesKey = JSON.stringify(segments);
+    const review = useRef(0);
+    useEffect(() => {
+        review.current += 1;
+        setDecisions({});
+    }, [status, changesKey]);
     // A new tidy has not finished yet.
     useEffect(() => { if (status !== 'idle') setFinished(false); }, [status]);
 
@@ -116,6 +123,8 @@ const AiNoteCleanup = ({
     };
 
     const decide = (ids, decision) => {
+        // Every change is decided already, and the note went out then.
+        if (ids.length === 0) return;
         const next = { ...decisions };
         ids.forEach((id) => { next[id] = decision; });
         setDecisions(next);
@@ -129,7 +138,16 @@ const AiNoteCleanup = ({
             setFinished(true);
             const note = resolve(segments, next);
             update(note);
-            onResolve?.(note);
+            const current = review.current;
+            const saving = onResolve?.(note);
+            // A save that fails leaves nothing decided, unless the page has moved on.
+            if (typeof saving?.then === 'function') {
+                saving.then(null, () => {
+                    if (review.current !== current) return;
+                    setFinished(false);
+                    setDecisions({});
+                });
+            }
         }
     };
     const undecided = () => changes.filter((change) => !decisions[change.id]).map((change) => change.id);
@@ -170,14 +188,14 @@ const AiNoteCleanup = ({
                     <div ref={reviewRef} className="plus-ai-note__review" role="group" aria-label={`${label}, suggested changes`} tabIndex={-1}>
                         <p className="plus-ai-note__text">
                             {segments.map((segment, index) => {
-                                if (typeof segment === 'string') return <React.Fragment key={index}>{segment}</React.Fragment>;
+                                if (typeof segment === 'string') return <React.Fragment key={`text-${index}`}>{segment}</React.Fragment>;
                                 const decision = decisions[segment.id];
                                 if (decision) {
-                                    return <React.Fragment key={segment.id}>{decision === 'kept' ? segment.to : segment.from}</React.Fragment>;
+                                    return <React.Fragment key={`change-${segment.id}`}>{decision === 'kept' ? segment.to : segment.from}</React.Fragment>;
                                 }
                                 return (
                                     <Popup
-                                        key={segment.id}
+                                        key={`change-${segment.id}`}
                                         triggerType={['hover', 'focus', 'click']}
                                         placement="top"
                                         label={`Change from ${segment.from}`}
@@ -278,7 +296,7 @@ AiNoteCleanup.propTypes = {
     ])),
     /** Called by "Tidy up": the page's cue to start. */
     onTidy: PropTypes.func,
-    /** Called with the final note once every change is decided. */
+    /** Called with the final note, once, when every change is decided. Return a promise of the save: if it rejects, every change can be decided again, and the page says what failed. */
     onResolve: PropTypes.func,
     /** The field's height in rows. */
     rows: PropTypes.number,

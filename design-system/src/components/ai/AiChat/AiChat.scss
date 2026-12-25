@@ -2,6 +2,7 @@
  * AI chat: the floating action button, the popup it anchors, the Panel
  * surface and full screen. Every length is a token.
  */
+@use '../../../styles/state' as *;
 
 // The one entry point, at the bottom right of the Page. Under the Sidebar's
 // layer so an overlay Sidebar and the Blanket cover it.
@@ -65,6 +66,11 @@
 }
 
 .plus-ai-chat {
+    // How far the conversation runs on behind the message box: past its rounded corners, and short of its bottom edge.
+    --_ai-chat-behind-box: var(--stack-2xl);
+    // How far the arrow floats above the box.
+    --_ai-chat-to-end-gap: var(--stack-xl);
+
     display: flex;
     flex-direction: column;
     flex: 1 1 auto;
@@ -81,7 +87,13 @@
     }
 }
 
-.plus-ai-chat__body {
+// The conversation runs from the header to behind the message box, and is cut
+// off there. The box is in the flow under it, so a box that grows takes the room
+// from the conversation, and the newest message stays above it.
+.plus-ai-chat .plus-ai-chat__body {
+    margin-block-end: calc(-1 * var(--_ai-chat-behind-box));
+    padding: 0;
+    overflow: hidden;
     display: flex;
     flex: 1 1 auto;
     min-height: 0;
@@ -100,9 +112,43 @@
     min-height: 0;
     overflow-y: auto;
     box-sizing: border-box;
+    // A link or button reached with the keyboard stops clear of the box and of the arrow over it.
+    scroll-padding-block: var(--panel-pad) calc(var(--_ai-chat-behind-box) + var(--_ai-chat-to-end-gap) * 2 + var(--control-md));
+}
+
+// Opaque, because messages pass behind it. ui-sdk makes it inert while it is hidden.
+.plus-ai-chat__to-end.plus-btn {
+    position: absolute;
+    z-index: 1;
+    inset-block-end: calc(var(--_ai-chat-behind-box) + var(--_ai-chat-to-end-gap));
+    inset-inline: 0;
+    margin-inline: auto;
+    background-color: var(--ds-surface-overlay);
+    box-shadow: var(--ds-shadow-overlay);
+    transition:
+        background-color var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast),
+        opacity var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast),
+        visibility var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
+
+    // The ring stays Button's own.
+    @include plus-state(
+        $states: (
+            hovered: (background-color: var(--ds-surface-overlay-hovered)),
+            pressed: (background-color: var(--ds-surface-overlay-pressed)),
+        ),
+        $ring: false
+    );
+
+    &:not([data-visible]) {
+        opacity: 0;
+        visibility: hidden;
+    }
 }
 
 .plus-ai-chat__list {
+    // Its last pad is the room the box takes, so the newest message rests whole above it.
+    padding: var(--panel-pad);
+    padding-block-end: calc(var(--_ai-chat-behind-box) + var(--panel-pad));
     display: flex;
     flex-direction: column;
     gap: var(--stack-md);
@@ -143,17 +189,43 @@
         padding: var(--pad-y-sm) var(--pad-x-md);
         border-radius: var(--radius-md);
         background-color: var(--ds-surface-sunken);
+
+        // Focus lands on the question that Try again asks.
+        &:focus-visible { @include plus-ring; }
     }
 }
 
+// In place of a reply that failed: the words, then Try again a line-gap under them.
+.plus-ai-chat__failed {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--stack-sm);
+}
+
+// A button under a reply lines up with its text, past its icon.
+.plus-ai-chat__page-notice,
+.plus-ai-chat__failed > .plus-btn { margin-inline-start: calc(var(--icon-md) + var(--inline-md)); }
+
 // The footer is a PanelFooter, which centers a button row; the chat's footer
 // is a stack (compose, disclaimer), so each part takes the full width. The
-// disclaimer belongs to the input, so it sits a tight gap under it.
+// disclaimer belongs to the input, so it sits a tight gap under it. It starts
+// with the message box, which floats over the end of the conversation: no line
+// or pad above it, and the scrollbar beside it still takes a press.
 .plus-ai-chat .plus-ai-chat__footer {
+    position: relative;
+    z-index: 1;
+    padding-block-start: 0;
+    border-block-start: 0;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: var(--stack-sm);
+
+    > * { pointer-events: auto; }
+
+    .plus-prompt-input__field.plus-field { box-shadow: var(--ds-shadow-overlay); }
 }
 
 // The prompt input and anything composed with it, such as attachments.

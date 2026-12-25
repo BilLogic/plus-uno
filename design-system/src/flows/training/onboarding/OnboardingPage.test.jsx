@@ -2,8 +2,9 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import OnboardingFlow from './OnboardingFlow.jsx';
 import OnboardingPage from './OnboardingPage.jsx';
-import { formatMinutes, LESSONS, MODULES, moduleRowsOf, progressOf } from './fixtures.js';
+import { formatMinutes, LESSONS, MODULES, moduleRowsOf, modulesPageOf, progressOf } from './fixtures.js';
 
 import { actionsIn } from '@/flows/shared/describedControls.jsx';
 afterEach(() => {
@@ -20,20 +21,32 @@ describe('Training › Onboarding fixtures', () => {
         expect(formatMinutes(180)).toBe('3 hr');
     });
 
-    it('counts the progress gate from modules and lessons done', () => {
+    it('counts the progress line from modules and lessons done', () => {
         expect(progressOf(4, 2)).toMatchObject({
-            done: '6 of 15',
-            label: 'done · about 2 hr 10 min left',
-            lockLine: 'Sessions, Students, Reflections and Feedback open after all 15 steps.',
+            done: '6 of 15 steps done',
+            left: 'About 2 hr 10 min left to unlock the Toolkit',
             percent: 40,
         });
-        expect(progressOf(10, 4).lockLine).toBe('Sessions, Students, Reflections and Feedback open after this last step.');
-        expect(progressOf(10, 5)).toMatchObject({ label: 'done', lockLine: '' });
     });
 
     it('does not call the first module in progress before any module is done', () => {
-        expect(moduleRowsOf(0)[0]).toMatchObject({ status: 'not-started', action: 'Start module' });
-        expect(moduleRowsOf(4)[4]).toMatchObject({ status: 'in-progress', action: 'Continue module' });
+        expect(moduleRowsOf(0)[0]).toMatchObject({ status: 'not-started' });
+        expect(moduleRowsOf(4)[4]).toMatchObject({ status: 'in-progress' });
+    });
+
+    it('names one next step in every state, and that step has no button of its own in its table', () => {
+        const at = (modules, lessons) => {
+            const page = modulesPageOf(modules, lessons);
+            const row = [...page.modules.rows, ...page.lessons.rows].find((step) => step.title === page.next?.step.title);
+            expect(row?.action).toBeUndefined();
+            return page.next && [page.next.detail, page.next.step.title, page.next.action, page.progress.done, page.progress.left];
+        };
+        expect(at(0, 0)).toEqual(['Module 1 of 10 · 15 min', 'Welcome to PLUS', 'Start', '0 of 15 steps done', 'About 3 hr 36 min left to unlock the Toolkit']);
+        expect(at(4, 2)).toEqual(['Module 5 of 10 · 15 min', 'Helping Students', 'Continue', '6 of 15 steps done', 'About 2 hr 10 min left to unlock the Toolkit']);
+        expect(at(9, 5)).toEqual(['Module 10 of 10 · 15 min', 'Handling Difficult Situations', 'Continue', '14 of 15 steps done', 'About 15 min left to unlock the Toolkit']);
+        expect(at(10, 2)).toEqual(['Lesson 3 of 5 · 14 min', 'Using Motivational Strategies', 'Start', '12 of 15 steps done', 'About 35 min left to unlock the Toolkit']);
+        expect(at(10, 4)).toEqual(['Lesson 5 of 5 · 10 min', 'Generating Trust', 'Start', '14 of 15 steps done', 'About 10 min left to unlock the Toolkit']);
+        expect(at(10, 5)).toBeNull();
     });
 });
 
@@ -48,19 +61,39 @@ describe('Training › OnboardingPage', () => {
     });
 
     describe('in progress', () => {
-        it('shows the progress gate: steps done, time left, and what opens after', () => {
-            render(<OnboardingPage />);
-            expect(screen.getByRole('heading', { level: 2, name: 'Progress' })).toBeInTheDocument();
-            expect(screen.getByText('6 of 15')).toBeInTheDocument();
-            expect(screen.getByText('done · about 2 hr 10 min left')).toBeInTheDocument();
+        it('opens on one card: the next step with the page’s one Continue, steps done, and what the time left unlocks', () => {
+            const onContinueModule = vi.fn();
+            render(<OnboardingPage onContinueModule={onContinueModule} />);
+            expect(screen.queryByRole('heading', { name: 'Progress' })).toBeNull();
+            expect(screen.getByRole('heading', { level: 2, name: /^Module 5 of 10 · 15 min\s*Helping Students$/ })).toBeInTheDocument();
+            fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+            expect(onContinueModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'helping-students' }));
+            expect(screen.getByText('6 of 15 steps done')).toBeInTheDocument();
+            expect(screen.getByText('About 2 hr 10 min left to unlock the Toolkit')).toBeInTheDocument();
             expect(screen.getByRole('progressbar', { name: '4 of 10 modules and 2 of 5 lessons done' })).toBeInTheDocument();
-            expect(screen.getByText('Sessions, Students, Reflections and Feedback open after all 15 steps.')).toBeInTheDocument();
+            expect(screen.queryByText(/open after all 15 steps/)).toBeNull();
         });
 
-        it('lists the ten modules in order: done, in progress with Continue module, then locked', () => {
-            const onContinueModule = vi.fn();
+        it('shows the next lesson once every module is done, and only the other lessons keep their Start', () => {
+            const onStartLesson = vi.fn();
+            render(<OnboardingPage modulesDone={10} onStartLesson={onStartLesson} />);
+            const card = screen.getByRole('heading', { level: 2, name: /Lesson 3 of 5 · 14 min/ }).closest('.plus-container-card');
+            fireEvent.click(within(card).getByRole('button', { name: 'Start' }));
+            expect(onStartLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'using-motivational-strategies' }));
+            const table = screen.getByRole('table', { name: 'Lessons' });
+            expect(within(rowOf(table, 'Using Motivational Strategies')).queryByRole('button', { name: /^Start/ })).toBeNull();
+            expect(within(rowOf(table, 'Generating Trust')).getByRole('button', { name: 'Start: Generating Trust' })).toBeInTheDocument();
+        });
+
+        it('gives way to the certificate once all 15 steps are done', () => {
+            render(<OnboardingPage modulesDone={10} lessonsDone={5} />);
+            expect(screen.getByText('Certificate of onboarding')).toBeInTheDocument();
+            expect(screen.queryByText('15 of 15 steps done')).toBeNull();
+        });
+
+        it('lists the ten modules in order: done, in progress, then locked, none with a button of its own', () => {
             const onOpenModule = vi.fn();
-            render(<OnboardingPage onContinueModule={onContinueModule} onOpenModule={onOpenModule} />);
+            render(<OnboardingPage onOpenModule={onOpenModule} />);
             expect(screen.getByRole('heading', { level: 2, name: 'Onboarding modules' })).toBeInTheDocument();
             expect(screen.getByText('4 of 10 done')).toBeInTheDocument();
             const table = screen.getByRole('table', { name: 'Onboarding modules' });
@@ -74,8 +107,9 @@ describe('Training › OnboardingPage', () => {
 
             const current = rowOf(table, 'Helping Students');
             expect(within(current).getByText('In progress')).toBeInTheDocument();
-            fireEvent.click(within(current).getByRole('button', { name: 'Continue module' }));
-            expect(onContinueModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'helping-students' }));
+            expect(within(current).getAllByRole('button')).toHaveLength(1);
+            fireEvent.click(within(current).getByRole('button', { name: 'Helping Students' }));
+            expect(onOpenModule).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'helping-students' }));
 
             const locked = rowOf(table, 'Tutoring Tools');
             expect(within(locked).getByText('Locked')).toBeInTheDocument();
@@ -93,8 +127,18 @@ describe('Training › OnboardingPage', () => {
             expect(within(rowOf(table, 'Getting to Know Students')).getByText('Done')).toBeInTheDocument();
             const next = rowOf(table, 'Using Motivational Strategies');
             expect(within(next).getByText('Not started')).toBeInTheDocument();
-            fireEvent.click(within(next).getByRole('button', { name: 'Start' }));
+            fireEvent.click(within(next).getByRole('button', { name: 'Start: Using Motivational Strategies' }));
             expect(onStartLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'using-motivational-strategies' }));
+        });
+
+        it('names each Start button for its lesson row so none share a name', () => {
+            render(<OnboardingPage />);
+            const startButtons = screen.getAllByRole('button', { name: /^Start/ });
+            expect(startButtons.length).toBeGreaterThan(1);
+            const names = startButtons.map((btn) => btn.getAttribute('aria-label') || btn.textContent);
+            const unique = new Set(names);
+            expect(unique.size).toBe(startButtons.length);
+            expect(screen.getByRole('button', { name: 'Start: Using Motivational Strategies' })).toBeInTheDocument();
         });
 
         it('shows a cover on every module and lesson row', () => {
@@ -127,6 +171,13 @@ describe('Training › OnboardingPage', () => {
             expect(within(nav).queryByText(/onboarding modules? left/)).toBeNull();
         });
 
+        it('keeps the Toolkit locked while only lessons are left, as the card says', () => {
+            render(<OnboardingPage modulesDone={10} />);
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+            expect(within(nav).getByRole('button', { name: 'Sessions' })).toHaveAttribute('aria-disabled', 'true');
+            expect(within(nav).getByText('Complete your assigned training to unlock the Toolkit')).toBeInTheDocument();
+        });
+
         it('keeps the status region mounted with no text once loaded', () => {
             const { rerender } = render(<OnboardingPage state="loading" />);
             const status = screen.getByRole('status');
@@ -138,7 +189,7 @@ describe('Training › OnboardingPage', () => {
     });
 
     describe('done', () => {
-        it('shows the certificate with one next step in place of the progress gate', () => {
+        it('shows the certificate with one next step in place of the next-step card', () => {
             const onPickFirstSession = vi.fn();
             render(<OnboardingPage state="done" onPickFirstSession={onPickFirstSession} />);
             expect(screen.queryByRole('heading', { name: 'Progress' })).toBeNull();
@@ -192,14 +243,26 @@ describe('Training › OnboardingPage', () => {
     });
 
     describe('loading', () => {
-        it('keeps the section headings, Progress included, and says it is loading', () => {
+        it('keeps the section headings and says it is loading', () => {
             render(<OnboardingPage state="loading" />);
             expect(screen.getByRole('status')).toHaveTextContent('Loading onboarding…');
             expect(screen.getByRole('heading', { level: 2, name: 'Onboarding modules' })).toBeInTheDocument();
             expect(screen.getByRole('heading', { level: 2, name: 'Lessons' })).toBeInTheDocument();
             expect(screen.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
             expect(screen.queryByText('Welcome to PLUS')).toBeNull();
-            expect(screen.getByRole('heading', { level: 2, name: 'Progress' })).toBeInTheDocument();
         });
+    });
+});
+
+describe('Training › OnboardingFlow', () => {
+    it('reports the lesson that Start names, from the card and from its row', () => {
+        const onStartLesson = vi.fn();
+        render(<OnboardingFlow initialModulesDone={10} onStartLesson={onStartLesson} />);
+        const card = screen.getByRole('heading', { level: 2, name: /Lesson 3 of 5/ }).closest('.plus-container-card');
+        fireEvent.click(within(card).getByRole('button', { name: 'Start' }));
+        expect(onStartLesson).toHaveBeenLastCalledWith('using-motivational-strategies');
+        const table = screen.getByRole('table', { name: 'Lessons' });
+        fireEvent.click(within(rowOf(table, 'Generating Trust')).getByRole('button', { name: 'Start: Generating Trust' }));
+        expect(onStartLesson).toHaveBeenLastCalledWith('generating-trust');
     });
 });

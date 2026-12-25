@@ -2,6 +2,7 @@ import React, { createContext, useContext, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { Avatar, AvatarFallback, AvatarImage } from '@ui-sdk/react/avatar';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
+import { AVATAR_TYPE_LOOKS } from '../../../lib/avatarTypes';
 import { devWarn } from '../../../lib/devWarn';
 import CountTag from '../CountTag';
 import Tooltip from '../../messaging/Tooltip';
@@ -25,14 +26,15 @@ import './Tag.scss';
  * TWO OPT-IN LEADS. A plain tag leads with nothing. `swatchBefore` adds a 10
  * color square for a tag that uses color to find its way around, such as a chart
  * legend entry: `true` takes the tag's own color, and a background color token
- * names another. `elemBefore` adds any element in front of the text, for when it
- * carries meaning. Both can sit on one tag, the swatch first.
+ * names another. `elemBefore` adds an icon, only when it means something: a skill
+ * area, a date, AI. It is 12, in the tag's own color. Both can sit on one tag, the
+ * swatch first.
  *
  * FOUR TYPES. A plain tag is the default. A person, an agent or a team leads
- * with a 16 avatar, shaped so the three never read as one
- * another: a person is round (and so is the whole tag, and its ×), an agent is
- * a hexagon, a team is a square with radius-2 corners. The tag stays 20 tall and pads
- * 4 on the avatar side, as a plain tag does on its leading side.
+ * with a 16 avatar in the shape and color `Avatar` gives that type
+ * (`lib/avatarTypes.js`): a person is round and blue (and so round is the whole
+ * tag, and its ×), an agent is a purple square with a robot, a team a teal square.
+ * The tag stays 20 tall, with an even 1 between its border and the avatar.
  *
  * ON AN IMAGE. `isElevated` lifts a read-only or link tag onto a photo or a
  * video: a solid surface fill, no border, the Elevation 2 shadow, neutral text,
@@ -122,20 +124,16 @@ const swatchTokenOf = (value) => {
 const warn = devWarn('Tag');
 
 /**
- * What stands in for a missing avatar. A person gets the first letters of the
- * first and last words ("Rosa Chen" is RC); an agent or a team gets one letter,
- * since a team name's second word is usually "team".
+ * What stands in for a missing avatar: the first letter of the name, large
+ * enough to read at this size. An agent shows its robot instead.
  */
-const initialsOf = (label, type) => {
+const initialOf = (label) => {
     if (typeof label !== 'string') return '';
-    const words = label.trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return '';
-    // Whole characters, not UTF-16 halves, so an emoji is never split.
-    const firstChar = (word) => Array.from(word)[0];
-    const first = firstChar(words[0]);
-    const last = type === 'person' && words.length > 1 ? firstChar(words[words.length - 1]) : '';
-    // Capped after upper-casing, since one letter can become two (ß is SS).
-    return Array.from(`${first}${last}`.toUpperCase()).slice(0, 2).join('');
+    // Whole characters, not UTF-16 halves, so an emoji is never split. Cut again
+    // after upper-casing, since one letter can become two (ß is SS).
+    const [first = ''] = label.trim();
+    const [letter = ''] = first.toUpperCase();
+    return letter;
 };
 
 /*
@@ -158,29 +156,31 @@ const AvatarSpinner = () => (
 /**
  * The 16 avatar of a person, agent or team tag. An image source renders as an
  * image once it loads, any other node as itself, and a missing, loading or
- * broken source as initials.
+ * broken source as one letter, or an agent's robot.
  * While saving, the box holds the spinner instead. The box is the same size in
  * every case, so a photo that fails to load never moves the tag. Decorative:
  * the tag's words already name who it is.
  *
  * The image stays mounted through a save, so the tag goes back to its photo or
- * its initials without fetching again.
+ * its letter without fetching again.
  */
 const TagAvatar = ({ type, avatar, label, isLoading }) => {
     const isNode = Boolean(avatar) && typeof avatar !== 'string';
 
-    // Saving drops the shape modifier: the box is clear and holds only the
-    // spinner, so there is no shape to draw.
     return (
         <Avatar
-            className={`plus-tag__avatar ${isLoading ? 'plus-tag__avatar--saving' : `plus-tag__avatar--${type}`}`}
+            className={`plus-tag__avatar${isLoading ? ' plus-tag__avatar--saving' : ''}`}
             aria-hidden="true"
         >
             {avatar && !isNode && <AvatarImage className="plus-tag__avatar-img" src={avatar} alt="" />}
             {isLoading && <AvatarSpinner />}
             {!isLoading && (isNode
                 ? avatar
-                : <AvatarFallback className="plus-tag__initials">{initialsOf(label, type)}</AvatarFallback>)}
+                : (
+                    <AvatarFallback className={type === 'agent' ? undefined : 'plus-tag__initials'}>
+                        {type === 'agent' ? <Icon name={AVATAR_TYPE_LOOKS.agent.icon} /> : initialOf(label)}
+                    </AvatarFallback>
+                ))}
         </Avatar>
     );
 };
@@ -192,7 +192,7 @@ const TagAgent = ({ state, actions, children, ...props }) => useAgentLayer({ nam
 export const Tag = ({
     text,
     children,
-    color = 'gray',
+    color,
     type = 'plain',
     avatar,
     trailingMetric,
@@ -225,9 +225,10 @@ export const Tag = ({
     const truncated = useIsTruncated(labelRef, [label, maxWidth]);
 
     const resolved = resolveTagKind({ href, isSelected, isRemovable });
-    const resolvedColor = TAG_COLORS.includes(color) ? color : 'gray';
-
     const hasAvatar = AVATAR_TAG_TYPES.includes(type);
+    const look = AVATAR_TYPE_LOOKS[type];
+    // With no color set, an avatar takes its type's and a plain tag is gray.
+    const resolvedColor = TAG_COLORS.includes(color) ? color : look?.color ?? 'gray';
     if (!hasAvatar && avatar) {
         warn('`avatar` is only shown on type="person", "agent" or "team"; a plain tag has no avatar.');
     }
@@ -241,10 +242,10 @@ export const Tag = ({
     if (hasAvatar && swatchBefore) {
         warn(`\`swatchBefore\` is ignored on type="${type}"; an avatar type leads with its avatar.`);
     }
-    // Initials come from the words, so a label that is not text leaves the
-    // avatar blank.
-    if (hasAvatar && !avatar && typeof label !== 'string') {
-        warn(`the label is not text, so a type="${type}" tag has no initials to fall back on. Pass \`avatar\`.`);
+    // The letter comes from the words, so a label that is not text leaves the
+    // avatar blank. An agent has its robot.
+    if (hasAvatar && type !== 'agent' && !avatar && typeof label !== 'string') {
+        warn(`the label is not text, so a type="${type}" tag has no letter to fall back on. Pass \`avatar\`.`);
     }
 
     const isSelectable = resolved === 'selectable';
@@ -295,7 +296,7 @@ export const Tag = ({
     const classes = [
         'plus-tag',
         `plus-tag--${resolvedColor}`,
-        hasAvatar ? `plus-tag--${type}` : '',
+        hasAvatar ? `plus-tag--avatar plus-tag--${look.shape}` : '',
         disabled ? 'plus-tag--disabled' : `plus-tag--${resolved}`,
         isSelectable && isSelected ? 'plus-tag--selected' : '',
         isLoading ? 'plus-tag--loading' : '',
@@ -310,14 +311,16 @@ export const Tag = ({
         ? { '--plus-tag-max': typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth, ...styleProp }
         : styleProp;
 
-    // Saving swaps the swatch, icon or avatar for a spinner in the same box, so
-    // a tag that leads with something keeps its width. The overflow `+n` is a
-    // count of hidden tags, not a category, so it carries no swatch.
+    // Saving swaps the avatar, the icon, or a swatch with no icon beside it, for a
+    // spinner in the same box, so a tag that leads with something keeps its width.
+    // The overflow `+n` is a count of hidden tags, not a category, so it carries
+    // no swatch.
+    const spinner = <span className="plus-tag__spinner" aria-hidden="true" />;
     let lead = null;
     if (hasAvatar) {
         lead = <TagAvatar type={type} avatar={avatar} label={label} isLoading={isLoading} />;
-    } else if (isLoading) {
-        lead = <span className="plus-tag__spinner" aria-hidden="true" />;
+    } else if (isLoading && !elemBefore) {
+        lead = spinner;
     } else if (swatchBefore || elemBefore) {
         lead = (
             <>
@@ -329,7 +332,7 @@ export const Tag = ({
                         aria-hidden="true"
                     />
                 )}
-                {elemBefore && <span className="plus-tag__elem-before">{elemBefore}</span>}
+                {elemBefore && <span className="plus-tag__elem-before">{isLoading ? spinner : elemBefore}</span>}
             </>
         );
     }
@@ -534,15 +537,15 @@ Tag.propTypes = {
     text: PropTypes.string,
     /** The label (takes precedence over `text`). */
     children: PropTypes.node,
-    /** A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. On an avatar type the border is neutral and the color fills the avatar; gray agents fill discovery (the AI purple) and gray teams the lightest blue. */
+    /** A category color: an accent family, on the border (and on the swatch when `swatchBefore` is on). Never a status. A plain tag is gray by default. On an avatar type the border is neutral and the color fills the avatar; left out, the avatar takes its type's own: blue for a person, purple for an agent, teal for a team. */
     color: PropTypes.oneOf(TAG_COLORS),
-    /** What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round), `agent` (hexagon) and `team` (square) lead with a 16 avatar. */
+    /** What the tag names. `plain` leads with nothing unless `swatchBefore` or `elemBefore` is set; `person` (round and blue), `agent` (square and purple, with a robot) and `team` (square and teal) lead with a 16 avatar. */
     type: PropTypes.oneOf(TAG_TYPES),
-    /** The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to initials. Decorative. */
+    /** The avatar of a person, agent or team tag: an image source, or a node. Missing or broken, it falls back to one letter, or to an agent's robot. Decorative. */
     avatar: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
     /** Selectable tags only: a neutral Count tag after the label, such as a filter's result count. Ignored with a warning elsewhere. */
     trailingMetric: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-    /** The leading icon slot, empty by default: an icon in front of the text, for when the icon carries meaning. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. */
+    /** The leading icon slot, empty by default: an icon in front of the text, only when it means something, such as a skill area, a date or AI. Drawn at 12 in the tag's own color, whatever size it is given. Plain tags only: an avatar type leads with its avatar. Sits after `swatchBefore` when both are set. */
     elemBefore: PropTypes.node,
     /** A 10 color square in front of the text, off by default, for a tag that uses color for wayfinding such as a chart legend entry. `true` draws it in the tag's own color; a background color token (`background-accent-blue-bolder`, or `--ds-background-accent-blue-bolder`) draws a custom one. Never a raw CSS color. Plain tags only. */
     swatchBefore: PropTypes.oneOfType([PropTypes.bool, PropTypes.string]),
@@ -558,7 +561,7 @@ Tag.propTypes = {
     isRemovable: PropTypes.bool,
     /** Disables this tag. A field disables all of its tags through `TagContext`. */
     disabled: PropTypes.bool,
-    /** Saving: a spinner replaces the swatch, icon or avatar and the tag ignores presses until it is done. */
+    /** Saving: a spinner replaces the avatar, the icon, or a swatch with no icon beside it, and the tag ignores presses until it is done. */
     isLoading: PropTypes.bool,
     /** For a tag on an image or video: a solid surface fill, no border and the Elevation 2 shadow, with the hue kept on the swatch, when there is one, or the avatar's own fill. Disabled keeps the ground and shadow and turns the content Secondary (Text). Focus on the tag or a link's × has a surface gap inside the ring. Read-only and link tags only; ignored with a warning on removable and selectable ones. */
     isElevated: PropTypes.bool,

@@ -2,6 +2,8 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
+import { glyphOf, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { inkOf } from '@/storybook-docs/lib/drawn-pixels.js';
 import {
     Avatar,
     Button,
@@ -810,6 +812,40 @@ export const StickyHeaderAndFrozenColumn = {
     }
 };
 
+/** On a phone the last column, each row's action, stays put while the rest scrolls under it; the first column scrolls. From 768 up the first one stays. */
+export const LastColumnStaysOnAPhone = {
+    args: {
+        head: { cells: [...head.cells, { key: 'school', content: 'School' }, { key: 'action', content: 'Action' }] },
+        rows: ROSTER.map((r) => {
+            const row = toRow(r);
+            return { ...row, cells: [...row.cells, { content: 'Lincoln Middle School' }, { key: 'action', content: <Button spacing="compact" text="Open" /> }] };
+        }),
+        label: 'Students',
+        isFrozen: true,
+        isEndFrozen: true,
+    },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        const scroll = canvasElement.querySelector('.plus-table-shell-scroll');
+        const cell = (at) => canvasElement.querySelector(`tbody tr td:${at}-child`);
+        await withTestViewport(375, 812, async () => {
+            await waitFor(() => expect(getComputedStyle(cell('last')).position).toBe('sticky'));
+            await expect(getComputedStyle(cell('first')).position, 'the first column scrolls').not.toBe('sticky');
+            const end = () => Math.round(cell('last').getBoundingClientRect().right - scroll.getBoundingClientRect().right);
+            await expect(end(), 'in view before a scroll').toBe(0);
+            await waitFor(() => expect(getComputedStyle(cell('last')).boxShadow, 'its edge shows while more lies under it').not.toBe('none'));
+            scroll.scrollLeft = 80;
+            await expect(end(), 'and it does not move').toBe(0);
+            scroll.scrollLeft = scroll.scrollWidth;
+            await waitFor(() => expect(getComputedStyle(cell('last')).boxShadow, 'no edge at the end').toBe('none'));
+        });
+        await withTestViewport(768, 812, async () => {
+            await waitFor(() => expect(getComputedStyle(cell('first')).position, 'from 768 up the first column stays').toBe('sticky'));
+            await expect(getComputedStyle(cell('last')).position).not.toBe('sticky');
+        });
+    },
+};
+
 const HeadRow = ({ children }) => (
     <table className="plus-table plus-table-40" style={{ tableLayout: 'fixed' }}>
         <thead><tr>{children}</tr></thead>
@@ -838,7 +874,7 @@ const SortableHeads = () => {
 
 export const SortableHeadCells = {
     render: () => <SortableHeads />,
-    parameters: { docs: { description: { story: 'A sortable column puts `aria-sort` on the header and a real button inside it. A press asks for ascending, then descending, then no sort; the page owns the sort. The unsorted arrow shows on hover and focus and a sorted column keeps its arrow, always 12 tall. Focus is a ring inset in the cell, never a fill.' } } },
+    parameters: { docs: { description: { story: 'A sortable column puts `aria-sort` on the header and a real button inside it. A press asks for ascending, then descending, then no sort; the page owns the sort. The unsorted arrow shows on hover and focus and a sorted column keeps its arrow, centered on the name, always 12 tall. Focus is a ring inset in the cell, never a fill.' } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         const th = canvas.getByRole('columnheader', { name: /Student/ });
@@ -919,6 +955,77 @@ export const SortableNameOnTextEdge = {
                 const button = within(th).getByRole('button').getBoundingClientRect();
                 for (const side of ['left', 'right', 'top', 'bottom']) {
                     await expect(Math.abs(button[side] - cell[side]), `${at}: the sort button reaches the cell's ${side} edge`).toBeLessThanOrEqual(0.5);
+                }
+            }
+        }
+    },
+};
+
+/** Where the line under an element's text sits, read from the page: the browser moves it to a whole pixel, so the font's own numbers can be half a pixel off. */
+const baselineOf = (element) => {
+    const mark = document.createElement('span');
+    Object.assign(mark.style, { display: 'inline-block', width: '0', height: '0' });
+    element.append(mark);
+    const { bottom } = mark.getBoundingClientRect();
+    mark.remove();
+    return bottom;
+};
+
+/** How wide the sort arrow is drawn and where its middle is. `::before` draws it and has no box to ask for, so a span with the same glyph stands in for one measurement. */
+const arrowInk = (th) => {
+    const icon = th.querySelector('.plus-table-head-cell-sort');
+    const glyph = glyphOf(icon);
+    const style = getComputedStyle(icon, '::before');
+    const { fontSize, lineHeight } = style;
+    const ink = inkOf(glyph, style);
+    const standIn = document.createElement('span');
+    standIn.textContent = glyph;
+    Object.assign(standIn.style, { font: 'inherit', fontSize, lineHeight });
+    icon.style.setProperty('--fa', '""');
+    icon.append(standIn);
+    const baseline = baselineOf(standIn);
+    standIn.remove();
+    icon.style.removeProperty('--fa');
+    return { width: ink.width * px(fontSize), middle: baseline - ink.middle * px(fontSize) };
+};
+
+/** The middle of a name's capital, which is what the eye reads as the middle of the name. */
+const nameMiddle = (label) => {
+    const style = getComputedStyle(label);
+    return baselineOf(label) - inkOf(label.textContent[0], style).middle * px(style.fontSize);
+};
+
+/** Sort arrow: centered on the column's name while the column is sorted, either way, at every size and alignment. It is as wide as the unsorted pair, and the column keeps its width. */
+export const SortArrowCentered = {
+    args: {
+        head: {
+            cells: [
+                ...head.cells,
+                { key: 'missed', content: 'Missed', isSortable: true, align: 'number' },
+                { key: 'flagged', content: 'Flagged', isSortable: true, align: 'icon' },
+            ],
+        },
+        rows: rows.slice(0, 2).map((row) => ({ ...row, cells: [...row.cells, { key: 1, content: '1' }, { key: 0, content: 'No' }] })),
+    },
+    render: SortableNameOnTextEdge.render,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+        await document.fonts.ready;
+        for (const size of EDGE_SIZES) {
+            const table = canvas.getByRole('table', { name: `Students at ${size}` });
+            for (const th of within(table).getAllByRole('columnheader')) {
+                const label = th.querySelector('.plus-table-head-cell-label');
+                const pair = arrowInk(th);
+                const { width } = th.getBoundingClientRect();
+                for (const sort of ['ascending', 'descending']) {
+                    await userEvent.click(within(th).getByRole('button'));
+                    await expect(th).toHaveAttribute('aria-sort', sort);
+                    const at = `${label.textContent} ${sort} at ${size}`;
+                    const arrow = arrowInk(th);
+                    await expect(Math.abs(arrow.middle - nameMiddle(label)), `${at}: the arrow is level with the name`).toBeLessThanOrEqual(0.5);
+                    await expect(arrow.width, `${at}: the arrow is as wide as the unsorted pair`).toBeCloseTo(pair.width, 1);
+                    await expect(th.getBoundingClientRect().width, `${at}: the column keeps its width`).toBeCloseTo(width, 1);
                 }
             }
         }

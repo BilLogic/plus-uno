@@ -42,7 +42,7 @@ export const figmaMeta = {
 <Meta of={ChangeTagStories} tags={['dev']} />
 
 <Title />
-Change over time, such as "+3 vs last week": the arrow follows the sign, the
+Change over time, such as "▲ 3 vs last week": a caret says up or down, the
 tone follows which way is good, and the change is spoken in words.
 
 <DocsTabs of={ChangeTagStories}>
@@ -60,11 +60,13 @@ tone follows which way is good, and the change is spoken in words.
 
 ## Appearance
 
-<ComponentExample of={ChangeTagStories.Overview} title="Direction and tone" description={<>The sign sets the arrow; <code>goodDirection</code> sets the tone. Sessions held going up is success, no-shows going up is danger, hours tutored stays neutral.</>} />
+<ComponentExample of={ChangeTagStories.Overview} title="Direction and tone" description={<>The sign of <code>value</code> sets the caret; <code>goodDirection</code> sets the tone. Sessions held going up is success, no-shows going up is danger, hours tutored stays neutral.</>} />
 
-<ComponentExample of={ChangeTagStories.Formats} title="Formats" description="A count, a percent or points, always signed." />
+<ComponentExample of={ChangeTagStories.Formats} title="Formats" description="A count, a percent or points. The caret says the direction, so there is no plus or minus." />
 
-<ComponentExample of={ChangeTagStories.CustomIcon} title="Custom icon" description={<>Pass <code>iconBefore</code> to replace the direction arrow. It stays decorative: the words carry the direction.</>} />
+<ComponentExample of={ChangeTagStories.NoChangeAndNoData} title="No change and no data" description={<>Zero is a dash in the box. <code>null</code> says "No data" with no box, so a missing number can't be read as no change.</>} />
+
+<ComponentExample of={ChangeTagStories.CustomIcon} title="Custom icon" description={<>Pass <code>iconBefore</code> to replace the caret. The value then shows its plus or minus, since another icon may not say up or down. No change keeps its dash.</>} />
 
 </div>
 
@@ -72,7 +74,9 @@ tone follows which way is good, and the change is spoken in words.
 
 ## Size and layout
 
-<ComponentExample of={ChangeTagStories.Styles} title="Tones" description="Every tone, 16 tall. The comparison sits after the pill, outside its fill." />
+<ComponentExample of={ChangeTagStories.Styles} title="Tones" description="Every tone, 16 tall. The comparison sits after the box, outside its fill." />
+
+<ComponentExample of={ChangeTagStories.CaretAndNumber} title="Caret and number" description="The caret is about as wide as a digit and level with the number, with about the same space at both ends. A number with no % has a little more after it." />
 
 </div>
 
@@ -80,7 +84,7 @@ tone follows which way is good, and the change is spoken in words.
 
 ## Behavior
 
-<ComponentExample of={ChangeTagStories.ValueChange} title="A new value" description="A new value fades in while the pill's color moves to its new tone. Reduced motion makes both instant." />
+<ComponentExample of={ChangeTagStories.ValueChange} title="A new value" description="A new value fades in while the box's color moves to its new tone. Reduced motion makes both instant." />
 
 </div>
 
@@ -88,7 +92,7 @@ tone follows which way is good, and the change is spoken in words.
 
 ## State
 
-<ComponentExample of={ChangeTagStories.Rest} title="Rest" description="The only state: a filled pill with an arrow and a signed value." />
+<ComponentExample of={ChangeTagStories.Rest} title="Rest" description="The only state: a filled box with a caret and a value." />
 
 <ComponentExample of={ChangeTagStories.Hovered} title="Hovered" description="No change: a change tag is not a control." />
 
@@ -137,7 +141,7 @@ a card header, a table cell or a chart tooltip. For the number itself, use plain
 ### Good direction
 
 `goodDirection` says which way is good for this metric. The tone follows from
-it, never from the arrow alone.
+it, never from the caret alone.
 
 <DocsTable>
 <thead>
@@ -165,10 +169,10 @@ it, never from the arrow alone.
 
 ## Parts
 
-1. **Arrow.** Up, down or flat, from the sign of `value`. `iconBefore` replaces it. It is decoration; the value and the spoken text say the direction.
-2. **Value.** Signed: "+3", "−12%", "+4.5 pts". An em dash when there is nothing to compare.
-3. **Pill.** A filled ground in the tone, with an inset border so the height stays exact.
-4. **Comparison.** Optional, such as "vs last week", in subtle text after the pill.
+1. **Caret.** Up or down, from the sign of `value`. Zero draws a dash alone. `iconBefore` replaces the caret and brings the plus or minus back.
+2. **Value.** The amount with no sign: "3", "12%", "4.5 pts". "No data", with no box, when there is nothing to compare. An amount that rounds to 0 still shows its direction: 0.04 draws "▲ 0" and says "Up 0".
+3. **Box.** A filled ground in the tone, with an inset border so the height stays exact.
+4. **Comparison.** Optional, such as "vs last week", in subtle text after the box.
 
 ### States
 
@@ -192,12 +196,13 @@ it, never from the arrow alone.
 </thead>
 <tbody>
 <tr><td>Height</td><td><code>--label-height-sm</code> (16).</td></tr>
-<tr><td>Padding and gap</td><td><code>--pad-x-xs</code> on both sides, <code>--tag-gap-compact</code> between arrow and value, <code>--inline-sm</code> before the comparison.</td></tr>
+<tr><td>Padding and gap</td><td><code>--pad-x-xs</code> on both sides, <code>--tag-gap-compact</code> between caret and value, <code>--inline-sm</code> before the comparison.</td></tr>
+<tr><td>Caret and dash</td><td><code>--icon-sm</code>. The caret's slot is two thirds of it wide (8); the dash's is as wide as its drawing.</td></tr>
 <tr><td>Corner</td><td><code>--radius-md</code>.</td></tr>
-<tr><td>Neutral</td><td><code>--ds-background-neutral</code> fill, <code>--ds-text</code> words, <code>--ds-background-neutral-pressed</code> edge.</td></tr>
+<tr><td>Neutral</td><td><code>--ds-background-neutral</code> fill, <code>--ds-text</code> words, <code>--ds-background-neutral-hovered</code> edge, as soft as the colored ones.</td></tr>
 <tr><td>Success</td><td><code>--ds-background-success</code> fill, <code>--ds-text-success</code> words, <code>--ds-background-success-pressed</code> edge.</td></tr>
 <tr><td>Danger</td><td><code>--ds-background-danger</code> fill, <code>--ds-text-danger</code> words, <code>--ds-background-danger-pressed</code> edge.</td></tr>
-<tr><td>Comparison</td><td><code>--ds-text-subtle</code>.</td></tr>
+<tr><td>Comparison, "No data"</td><td><code>--ds-text-subtle</code>.</td></tr>
 <tr><td>Motion</td><td><code>--ds-motion-appearance-default</code> for both the value and the color.</td></tr>
 </tbody>
 </DocsTable>
@@ -208,7 +213,7 @@ it, never from the arrow alone.
 
 ## Best practices
 
-### Set the tone from the metric, not the arrow.
+### Set the tone from the metric, not the caret.
 
 Pass the signed change as a number and set `goodDirection` once per metric. When less is better, up is bad: say so with `goodDirection="down"`.
 
@@ -248,7 +253,7 @@ It renders a `span` with no role and no click handler: `onClick`, `role` and
 <tbody>
 <tr><td>Name the period: "vs last week", "vs last term".</td><td>Leave a change with no baseline when the period is not clear from the page.</td></tr>
 <tr><td>Pass the raw signed number: <code>value={'{-12}'}</code> with <code>format="percent"</code>.</td><td>Pass a formatted string such as "-12%".</td></tr>
-<tr><td>Use <code>null</code> when there is nothing to compare.</td><td>Show 0 for a missing comparison: 0 means no change.</td></tr>
+<tr><td>Use <code>null</code> when there is nothing to compare.</td><td>Pass 0 for a missing comparison: 0 means no change.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -259,10 +264,10 @@ It renders a `span` with no role and no click handler: `onClick`, `role` and
 ## Accessibility
 
 - **The change is spoken in words.** A screen reader hears "Up 3 vs last
-  week" or "Down 12% vs last month"; the visible pill and comparison are
+  week" or "Down 12% vs last month"; the visible box and comparison are
   `aria-hidden`, so nothing is read twice.
-- **Color never carries it alone.** The arrow and the sign say the direction;
-  the tone only reinforces it.
+- **Color never carries it alone.** The caret points up or down, and an icon in
+  its place brings the plus or minus back; the tone only reinforces it.
 - **Not a control.** No role, no tab stop, no click handler.
 - **Reduced motion.** The fade and the color change read the motion duration
   tokens, which drop to 0ms when reduced motion is on.

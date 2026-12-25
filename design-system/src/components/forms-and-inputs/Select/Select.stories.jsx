@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { holdFor } from '../_internal/heldKeyPlay';
 import { expectRest, expectHovered, expectFocused, expectDisabled, expectInvalid, expectReadOnly } from '../_internal/fieldStatePlays';
 import { computedShadow } from '@/storybook-docs/lib/style-probes.js';
 import Select from './Select';
@@ -11,6 +12,7 @@ import { Button, Skeleton } from '@/components';
 import { LONG_SCHOOL, expectNoSilentClip, expectInsideWell, expectTrailingKept, expectFullTextReachable, expectReachableByFocus } from '../../_internal/overflowPlays';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 import { readPopupOffset } from '@/lib/popupPlacement';
+import { inTestRunner } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
  * Select — pick one value, or several, from a list. The field is `_Field`
@@ -276,6 +278,21 @@ export const OverflowNowrap = {
         await expect(content.scrollWidth).toBeGreaterThan(content.clientWidth);
         const tops = new Set(tagsIn(box).map((t) => Math.round(t.getBoundingClientRect().top)));
         await expect(tops.size).toBe(1);
+    },
+};
+
+/** Disabled, the row still scrolls, by the pointer or with the arrow keys once Tab reaches it, and it goes by the field's name. */
+export const OverflowNowrapDisabled = {
+    name: 'Overflow: nowrap, disabled',
+    render: () => <OverflowSet lineWrap={false} disabled />,
+    play: async ({ canvasElement }) => {
+        const row = await within(canvasElement).findByRole('group', { name: 'Many sites' });
+        await userEvent.tab();
+        await expect(row).toHaveFocus();
+        // One ring: the box's.
+        await expect(getComputedStyle(row).outlineStyle).toBe('none');
+        await expect(getComputedStyle(row.closest('.plus-field')).outlineStyle).toBe('solid');
+        await expect(boxOf(canvasElement, 'Many sites').getBoundingClientRect().height).toBe(40);
     },
 };
 
@@ -695,7 +712,7 @@ export const Colors = {
             if (!el) throw new Error('the list has not opened');
             return el;
         });
-        const mark = all.querySelector('.plus-select-all-mark');
+        const mark = all.querySelector('.plus-option-row-check');
         const picked = document.querySelector('.plus-option-row.is-selected');
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
             await expect(getComputedStyle(subject, '::placeholder').color, `${mode}: placeholder`).toBe(token('--ds-text-subtlest'));
@@ -711,7 +728,7 @@ export const Colors = {
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
             await expect(getComputedStyle(mark).backgroundColor, `${mode}: checked mark fill`).toBe(token('--ds-background-selected-bold'));
             await expect(getComputedStyle(mark).borderTopColor, `${mode}: checked mark edge`).toBe(token('--ds-border-selected'));
-            await expect(getComputedStyle(mark).color, `${mode}: checked mark`).toBe(token('--ds-icon-inverse'));
+            await expect(getComputedStyle(mark, '::before').backgroundColor, `${mode}: checked mark`).toBe(token('--ds-icon-inverse'));
         });
         await userEvent.keyboard('{Escape}');
     },
@@ -957,5 +974,36 @@ export const OverflowNotSearchable = {
         await expect(text).toHaveTextContent(LONG_SCHOOL);
         await expectTrailingKept(box, box.querySelector('.plus-select-caret'));
         await expectFullTextReachable(canvasElement, control, LONG_SCHOOL);
+    },
+};
+
+const FIVE = ['Ada', 'Ben', 'Cam', 'Dee', 'Eli'];
+
+/** Backspace held to clear the typed text stops at the text, with picks as Tags or as text. A new press removes one. */
+export const HeldBackspaceKeepsThePicks = {
+    render: () => (
+        <div style={{ display: 'grid', gap: 'var(--stack-xl)', maxWidth: '400px' /* demo frame */ }}>
+            <Select multiple label="Tags" options={FIVE} defaultValue={FIVE} />
+            <Select multiple displayMode="text" label="Text" options={FIVE} defaultValue={FIVE} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        const canvas = within(canvasElement);
+        for (const label of ['Tags', 'Text']) {
+            const input = canvas.getByRole('combobox', { name: label });
+            const picked = async () => {
+                const listbox = await within(document.body).findByRole('listbox', { name: label });
+                return within(listbox).getAllByRole('option').filter((row) => row.getAttribute('aria-selected') === 'true').length;
+            };
+            await userEvent.click(input);
+            await userEvent.keyboard('zzz');
+            // Three repeats at most clear the text, so the rest reach the empty entry.
+            await holdFor('Backspace', 6);
+            await expect(await picked(), `${label}: held`).toBe(5);
+            await holdFor('Backspace', 3);
+            await expect(await picked(), `${label}: a new press`).toBe(4);
+            await userEvent.keyboard('{Escape}');
+        }
     },
 };

@@ -10,7 +10,11 @@ import {
     SectionMessage,
     Sidebar,
     StepStage,
+    useBlockedSubmit,
 } from '@/components';
+import { useWindowNarrow } from '@/lib/pageWidth';
+
+import { isTypedIn } from '@/lib/personBusy.js';
 
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
@@ -26,9 +30,6 @@ const ENTRIES = {
     home: { backLabel: 'Home', leaveLabel: 'Back to Home' },
 };
 
-/** The gap summary's id, for focus. */
-const GAPS_ID = 'reflection-gaps';
-
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Notifications', 'Common actions', 'Navigation'];
 
@@ -37,6 +38,17 @@ const startAnswers = (session, given = {}) => Object.fromEntries(
 );
 
 const indexOfStep = (id) => REFLECTION_STEPS.findIndex((step) => step.id === id);
+
+/** What Submit sends: every step's answers without the ones that no longer show. */
+const sentAnswers = (answers, session) => Object.fromEntries(REFLECTION_STEPS.map((step) => [
+    step.id,
+    step.sent?.(answers[step.id], { session, flowAnswers: answers }) ?? answers[step.id],
+]));
+
+/** Holds back an agent's change of step while the tutor is typing: the field would go, and their words with it. */
+const refuseWhileTyping = () => {
+    if (isTypedIn(document.activeElement)) throw new Error('The person is typing on this step. Change step once they have finished.');
+};
 
 /**
  * The body of the Reflection flow (everything inside the Frame):
@@ -50,6 +62,7 @@ export const ReflectionFlowBody = ({
     initialTried = [],
     from = 'sessions',
     readOnly = false,
+    initialEditing = false,
     onLeave,
     onSubmit,
     onDraftChange,
@@ -66,11 +79,15 @@ export const ReflectionFlowBody = ({
     const [focusTarget, setFocusTarget] = useState(null);
     const [submitTried, setSubmitTried] = useState(false);
     // A submitted reflection opened again, on a step that draws a View. It stays a submitted one after Edit reflection.
-    const [reopened] = useState(() => readOnly && initialScreen !== SUBMITTED && Boolean(REFLECTION_STEPS[startAt].View));
+    const [reopened] = useState(() => readOnly && initialScreen !== SUBMITTED && (initialEditing || Boolean(REFLECTION_STEPS[startAt].View)));
     // Its step shows read-only until Edit reflection makes the same step editable.
-    const [inView, setInView] = useState(reopened);
+    const [inView, setInView] = useState(reopened && !initialEditing);
     const root = useRef(null);
     const submitButton = useRef(null);
+    const backButton = useRef(null);
+    const { showFirstField } = useBlockedSubmit(root);
+    // Counts the presses the gaps held back, so a step can open the section that holds the first one, each time.
+    const [blocked, setBlocked] = useState(0);
 
     const entry = ENTRIES[from] ?? ENTRIES.sessions;
     const step = REFLECTION_STEPS[at];
@@ -97,8 +114,19 @@ export const ReflectionFlowBody = ({
     useEffect(() => {
         if (!focusTarget) return;
         const doc = root.current?.ownerDocument;
+        const focusTitle = () => {
+            const title = root.current?.querySelector('h1');
+            if (!title) return;
+            title.tabIndex = -1;
+            title.focus();
+        };
         if (focusTarget.kind === 'submit') submitButton.current?.focus();
-        else doc?.getElementById(focusTarget.id)?.focus();
+        // Past the first step the new Back takes the focus. On the first step the footer button or the title does.
+        else if (focusTarget.kind === 'back') {
+            const next = backButton.current ?? submitButton.current;
+            if (next) next.focus();
+            else focusTitle();
+        } else doc?.getElementById(focusTarget.id)?.focus();
         setFocusTarget(null);
     }, [focusTarget]);
 
@@ -107,30 +135,28 @@ export const ReflectionFlowBody = ({
         if (!gaps.length) {
             if (isLast) {
                 setSubmitted(true);
-                onSubmit?.(answers);
-            } else setAt(at + 1);
+                onSubmit?.(sentAnswers(answers, session));
+            } else {
+                // The next step's button is a new one, so it takes the focus this one holds.
+                if (submitButton.current?.matches(':focus')) setFocusTarget({ kind: 'submit' });
+                setAt(at + 1);
+            }
             return;
         }
         // Submit found a gap: from here on, steps may list their gaps in the summary.
-        const nextSubmitTried = submitTried || isLast;
         if (isLast) setSubmitTried(true);
         // Gaps here come first; otherwise go to the step the first gap names.
         const target = gaps.some((gap) => (gap.step ?? step.id) === step.id) ? step.id : gaps[0].step;
-        const targetStep = REFLECTION_STEPS[indexOfStep(target)];
-        const targetGaps = targetStep.validate(answers[target], {
-            session,
-            flowAnswers: answers,
-            submitTried: nextSubmitTried,
-        }).filter((gap) => (gap.step ?? target) === target);
-        const targetSummaryGaps = targetGaps.filter((gap) => gap.summary !== false);
-
         setTried((t) => ({ ...t, [target]: true }));
         if (target !== step.id) setAt(indexOfStep(target));
-        if (targetSummaryGaps.length > 0) {
-            setFocusTarget({ kind: 'id', id: GAPS_ID });
-        } else if (targetGaps.length > 0) {
-            setFocusTarget({ kind: 'id', id: targetGaps[0].id });
-        }
+        setBlocked(blocked + 1);
+        showFirstField();
+    };
+
+    const goBack = () => {
+        // The step before has a new Back, so it takes the focus this one holds. On the first step the footer button or the title does.
+        if (backButton.current?.matches(':focus')) setFocusTarget({ kind: 'back' });
+        setAt(at - 1);
     };
 
     const editSubmitted = () => {
@@ -151,9 +177,19 @@ export const ReflectionFlowBody = ({
             id: s.id,
             label: s.label,
             status: doneHere ? 'visited-current' : done ? 'visited' : i === at ? 'current' : 'unvisited',
-            ...(done && !submitted && !viewing ? { onClick: () => setAt(i) } : {}),
+            ...(done && !submitted && !viewing ? {
+                onClick: (event) => {
+                    // An agent's change comes with no event.
+                    if (!event) refuseWhileTyping();
+                    setAt(i);
+                },
+            } : {}),
         };
     });
+
+    // A row of three steps cuts their names under 768, so they stack there and keep their width.
+    const isNarrow = useWindowNarrow();
+    const tracker = <ProgressTracker items={stepItems} spacing="compact" orientation={isNarrow ? 'vertical' : 'horizontal'} label="Reflection steps" />;
 
     const pageHeader = step.titleAside ? (
         <PageHeader
@@ -210,20 +246,28 @@ export const ReflectionFlowBody = ({
             hasOwnFrame={hasOwnFrame}
             sidebar={sidebar}
             context={`Reflect${submitted || reopened ? '' : ` · due ${session.due}`}`}
-            trailing={<ProgressTracker items={stepItems} spacing="compact" label="Reflection steps" />}
+            trailing={isNarrow ? <div style={{ flexShrink: 0 }}>{tracker}</div> : tracker}
             header={pageHeader}
             actionsLabel="Reflection actions"
             leadingAction={viewing
                 ? <SavedStatus />
                 : <SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
+            // A key for each step's action, so the rest of a double press never lands on the next step's (`@/lib/onePress`).
             actions={viewing ? (
                 <Button text="Edit reflection" appearance="primary" spacing="default" onClick={editSubmitted} />
             ) : [
                 at > 0 ? (
-                    <Button key="back" text="Back" spacing="default" disabled={submitted} onClick={() => setAt(at - 1)} />
+                    <Button
+                        key={`back-${step.id}`}
+                        ref={backButton}
+                        text="Back"
+                        spacing="default"
+                        disabled={submitted}
+                        onClick={goBack}
+                    />
                 ) : null,
                 <Button
-                    key="next"
+                    key={`next-${step.id}`}
                     ref={submitButton}
                     text={isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`}
                     appearance="primary"
@@ -247,8 +291,6 @@ export const ReflectionFlowBody = ({
             ) : null}
             {summaryGaps.length ? (
                 <SectionMessage
-                    id={GAPS_ID}
-                    tabIndex={-1}
                     appearance="danger"
                     dismissible={false}
                     title={`Fix ${summaryGaps.length} thing${summaryGaps.length === 1 ? '' : 's'} to continue`}
@@ -278,6 +320,7 @@ export const ReflectionFlowBody = ({
                     onAnswersChange={(next) => setAnswers((all) => ({ ...all, [step.id]: next }))}
                     flowAnswers={answers}
                     showErrors={Boolean(tried[step.id])}
+                    blocked={blocked}
                 />
             </StepStage>
         </FlowShell>
@@ -301,9 +344,11 @@ ReflectionFlowBody.propTypes = {
      * opens this way; on any other step it does nothing.
      */
     readOnly: PropTypes.bool,
+    /** With `readOnly`: opens on `initialScreen` as Edit reflection leaves it, for edits the tutor has not sent yet. */
+    initialEditing: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
     onLeave: PropTypes.func,
-    /** Called with the answers when Submit sends the reflection, as the confirmation opens. */
+    /** Called with the answers when Submit sends the reflection, as the confirmation opens. An answer that no longer shows, such as a description under No, is left out. */
     onSubmit: PropTypes.func,
     /**
      * Optional: called with `{ screen, answers }` each time the tutor moves or
@@ -326,8 +371,9 @@ ReflectionFlowBody.propTypes = {
  *
  * It owns where the tutor is, every answer and which steps show their gaps,
  * all in memory; each step's page body is the step's own (`steps.js` holds
- * the contract). Nothing changes the URL and nothing is kept, so a reload
- * starts over.
+ * the contract). A host that passes `onDraftChange` keeps them while the flow
+ * is closed. Nothing changes the URL, so a reload starts over. Submit sends
+ * only the answers that show.
  */
 const ReflectionFlow = (props) => (
     <ReflectionFlowBody {...props} hasOwnFrame={true} />
@@ -350,6 +396,8 @@ ReflectionFlow.propTypes = {
      * opens this way; on any other step it does nothing.
      */
     readOnly: PropTypes.bool,
+    /** With `readOnly`: opens on `initialScreen` as Edit reflection leaves it, for edits the tutor has not sent yet. */
+    initialEditing: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
     onLeave: PropTypes.func,
 };

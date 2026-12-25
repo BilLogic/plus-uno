@@ -85,7 +85,9 @@ export const MIN_FILES = 100;
 // Lowered from 40 to 39: AiLabel was deleted, and its explain button's ring
 // rule went with it.
 // Lowered from 39 to 34 when the Specs code, the root app and the specs prototypes left main (kept on archive/legacy-ds), then to 33 when a retired drawer pattern left, then to 32 when the Modal close button became an IconButton.
-export const MIN_RULES = 32;
+// Lowered from 32 to 30: Checkbox and Radio draw their ring through plus-state inside
+// the shared choice mark, and the brand edge they each added under it is gone.
+export const MIN_RULES = 30;
 
 export const REMEDY =
   `  -> A focus indicator is held to ${NON_TEXT}:1 against what it sits on (WCAG 1.4.11),\n` +

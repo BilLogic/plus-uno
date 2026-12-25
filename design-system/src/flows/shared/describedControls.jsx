@@ -31,12 +31,14 @@ DescribedButton.propTypes = {
  * show it too, and a press does nothing else. It carries any other props
  * (`style`). A span would take focus with no role, so a screen reader would read
  * neither its name nor the tip. For text or a tag; never around a control,
- * which would nest one focus stop in another.
+ * which would nest one focus stop in another. Where the text on screen is
+ * shortened, `status` is what it says in full: the shown tip starts with it,
+ * and a screen reader, which hears it in the name, does not hear it again.
  */
-export const DescribedText = ({ id, tip, children, ...textProps }) => (
+export const DescribedText = ({ id, tip, status, children, ...textProps }) => (
     <>
         <Tooltip
-            text={tip}
+            text={status ? <><span aria-hidden="true">{`${status.replace(/\.$/, '')}. `}</span>{tip}</> : tip}
             toggleable
             tabIndex={0}
             aria-describedby={id}
@@ -61,12 +63,13 @@ export const actionsIn = (element) => [...element.querySelectorAll('button, [rol
 DescribedText.propTypes = {
     id: PropTypes.string.isRequired,
     tip: PropTypes.string.isRequired,
+    status: PropTypes.string,
     children: PropTypes.node.isRequired,
 };
 
 /** A StatusTag that takes focus, with a tooltip that is also its accessible description. */
-export const TipTag = ({ id, tip, appearance, children }) => (
-    <DescribedText id={id} tip={tip}>
+export const TipTag = ({ id, tip, status, appearance, children }) => (
+    <DescribedText id={id} tip={tip} status={status}>
         <StatusTag appearance={appearance}>{children}</StatusTag>
     </DescribedText>
 );
@@ -74,6 +77,7 @@ export const TipTag = ({ id, tip, appearance, children }) => (
 TipTag.propTypes = {
     id: PropTypes.string.isRequired,
     tip: PropTypes.string.isRequired,
+    status: PropTypes.string,
     appearance: PropTypes.string,
     children: PropTypes.node.isRequired,
 };

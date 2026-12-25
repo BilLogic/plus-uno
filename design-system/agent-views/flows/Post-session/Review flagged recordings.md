@@ -17,7 +17,7 @@ As a supervisor, I want to inspect AI-flagged session recordings in my scope so 
    - **State:** `Mine`
    - **Parts:** Flags table
 
-2. Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. The full recording review screen is not built yet.
+2. Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. If another supervisor decides the open recording first, the Panel says so and leads back to the list. The full recording review screen is not built yet.
    - **Screen:** Admin/Coaching/Overview
    - **State:** `RecordingOpen`
    - **Parts:** Flags table

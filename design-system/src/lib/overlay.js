@@ -1,6 +1,7 @@
 import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useLayoutEffect } from 'react';
 import { mergeProps } from '@ui-sdk/react/primitive';
 import { isComposing } from '@ui-sdk/core';
+import { useOpenUnlessDisabled } from './disabled';
 
 /**
  * The shared overlay module: owns the portal container, the document-wide
@@ -16,6 +17,8 @@ import { isComposing } from '@ui-sdk/core';
  *   `DropdownMenu` use `useLayer` for placement, bounded docs previews,
  *   Escape coordination (`escapeIsTaken`), and keeping open while a child
  *   listbox is open.
+ * - **A disabled trigger closes what it opened.** `useLayer({ disabled })` closes the layer, keeps
+ *   focus near the trigger if it was there, and leaves it closed when the trigger is enabled again.
  * - **Order is ui-sdk's.** Popups, Modals, the full-screen AI chat and Flags open in the browser's
  *   top layer: the last one opened is on top, and Flags stay above them all. A floating Panel, a
  *   raised Sidebar and an in-place Modal are ui-sdk's `inline`: parts of the page on the
@@ -85,21 +88,24 @@ export function openOverlay({ keepsSidebar = false } = {}) {
 export const openOverlayCount = () => count;
 
 // Surfaces a person is in the middle of: menus, popups, floating Panels and Sidebars.
-// A Tooltip, a docked Panel and an AI chat that stays open beside the page are not.
+// A Tooltip, a docked Panel and an AI chat docked in it are not.
 const openSurfaces = new Set();
 
-/** Counts a surface as open for `isAnythingOpen` while `isOpen`. An in-place Modal calls it, since it takes no Modal slot. */
-export function useOpenSurface(isOpen, node) {
+/** Counts a surface as open for `isAnythingOpen` while `isOpen`. An in-place Modal and an AI chat over the page call it, since they take no Modal slot. `coversPage` says what is under it can't be used. */
+export function useOpenSurface(isOpen, node, coversPage = false) {
     useEffect(() => {
         if (!isOpen) return undefined;
-        const surface = { node };
+        const surface = { node, coversPage };
         openSurfaces.add(surface);
         return () => { openSurfaces.delete(surface); };
-    }, [isOpen, node]);
+    }, [isOpen, node, coversPage]);
 }
 
 /** Whether a Modal, menu, popup, floating Panel or floating Sidebar is open anywhere on the page, other than the Panel `except`. */
 export const isAnythingOpen = (except) => count > 0 || [...openSurfaces].some(({ node }) => !except || node !== except);
+
+/** Whether a Modal is over the page, or an AI chat as a popup or full screen. */
+export const isPageCovered = () => count > 0 || [...openSurfaces].some(({ coversPage }) => coversPage);
 
 // The agent's question that is up: its panel, when the Modal it is asked in opened, and whether that Modal is in place.
 let question = null;
@@ -481,6 +487,9 @@ export const isPressSpent = (event) => pressOf(event).isSpent;
 // and the Sidebar know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
 
+/** Whether the layer was opened from a control inside `surface`, or is drawn in it. */
+const isFromInside = (entry, surface) => surface.contains(entry.owner) || surface.contains(entry.surface);
+
 const holds = (entry, target) => Boolean(entry.owner?.contains?.(target) || entry.surface?.contains(target));
 
 /**
@@ -499,12 +508,26 @@ export function escapeIsTaken(event, surface) {
     return layerTakesEscape(event, surface, null);
 }
 
+/**
+ * True while a list, menu or popup opened from inside `surface` is open, so an
+ * Escape is for that and not for `surface`. For something that is not a layer
+ * itself, such as an inline edit. A Modal or popup around it does not count.
+ * Neither does a layer that focus never enters: a Tooltip closes with the edit,
+ * and Prompt input's lists take their own Escape before it gets this far.
+ * Search field's list is placed by ui-sdk alone, so its open field says so.
+ *
+ * @param {Element} surface
+ * @returns {boolean}
+ */
+export const hasPopupOpenInside = (surface) => [...openDismissibleLayers].some((entry) => entry.takesFocus && !entry.isHidden?.()
+    && isFromInside(entry, surface)) || Boolean(surface.querySelector('[role="combobox"][aria-expanded="true"]'));
+
 /** Whether an open layer other than `skip` holds the event's target or was opened from inside `surface`. */
 function layerTakesEscape(event, surface, skip) {
     return [...openDismissibleLayers].some((entry) => entry !== skip && !entry.isHidden?.()
         && !(entry.isHost && surface && entry.surface?.contains(surface))
         && ((event?.target && holds(entry, event.target))
-            || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface)))));
+            || (surface && isFromInside(entry, surface))));
 }
 
 /**
@@ -709,6 +732,8 @@ export function useResolvedElement(value) {
  * movers. Returns `open` for the ui-sdk root (false while it waits for an agent's question), `container`, `contentProps` for the ui-sdk content part, a
  * guarded `onOpenChange`, and `onDismissAttempt` for a root that can be pinned.
  * `takesFocus={false}` is for a layer focus never enters, such as a Tooltip.
+ * `disabled` is the trigger's or the field's own answer from `useDisabled`: it closes an open layer
+ * through `onOpenChange` with the reason `disabled`, so the layer does not come back by itself.
  */
 export function useLayer({
     placement,
@@ -719,13 +744,21 @@ export function useLayer({
     dismissible = true,
     takesFocus = true,
     flip = true,
+    disabled = false,
     open: asksToOpen = false,
     onOpenChange,
 } = {}) {
     const anchorElement = useResolvedElement(anchor);
     const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
     const [surfaceNode, setSurfaceNode] = useState(null);
-    const [open, , isHidden] = useHeldOpen(asksToOpen, { owner: fromNode, surface: surfaceNode });
+    const isWanted = useOpenUnlessDisabled({
+        disabled,
+        open: asksToOpen,
+        onClose: () => onOpenChange?.(false, changeDetails('disabled')),
+        control: () => fromNode,
+        holdsFocus: (focused) => isInPopupsOf(surfaceNode, focused),
+    });
+    const [open, , isHidden] = useHeldOpen(isWanted, { owner: fromNode, surface: surfaceNode });
     const gap = useMemo(() => (open ? readScreenGap() : SCREEN_GAP), [open]);
     const ownOffset = useMemo(() => (open ? readPopupOffset() : POPUP_OFFSET), [open]);
     const sideOffset = askedOffset ?? ownOffset;
@@ -759,6 +792,11 @@ export function useLayer({
     const handleOpenChange = (next, details) => {
         const owner = fromNode;
         if (!next) {
+            // A disabled layer closes once, as `disabled`: moving its focus aside is not a second close.
+            if (disabled && details?.reason !== 'disabled') {
+                details?.cancel?.();
+                return;
+            }
             // Hidden while a question is up, it stays as it was: nothing the person does there is about it.
             if (isHidden() || (!dismissible && DISMISS_REASONS.has(details?.reason))) {
                 if (details?.reason === 'escape-key' && details?.event) letGoEscapes.add(details.event);

@@ -1,63 +1,42 @@
 name: check:storybook
 
-# The Storybook browser suite, on every PR, and the design system's unit suite
-# beside it. What it asserts and why the a11y half
-# is a ratchet rather than a threshold is written once, in
-# `scripts/check-storybook.mjs` — never restate it here.
+# The browser checks, once per batch. What each asserts is written in its own
+# script; never restate it here.
 #
-# WHY A SECOND WORKFLOW INSTEAD OF A SUB-CHECK OF `check-harness.yml`. That
-# gate's composite runs in ~14s, ~40s for its job once the one `npm ci` it needs
-# is counted, and its own header says that number is what keeps it switched on.
-# These jobs need `npm ci` inside a browser container before they can run a
-# browser suite of about seven minutes and docs checks of about as long. Folding it in would turn the number people wait on from
-# seconds into minutes, and a gate people wait on is a gate people route around.
-# THREE workflows now share the `pull_request` trigger and run concurrently —
-# this one, `check-harness.yml`, and `uno-bot-checks.yml` (the Worker's typecheck
-# and its suite, named separately so the two reds read apart, #580) — so a PR
-# waits `max(fast, …, slow)`, the same wall clock as putting them together, with
-# every fast answer still arriving fast. A third fast job strengthens that
-# arithmetic rather than weakening it: the slow one is still the only one anybody
-# waits on. The decision is recorded where composition decisions live: `EXCLUDED`
-# in `scripts/check-harness.mjs`.
+# WHEN IT RUNS. On a push to a batch branch (`ci/**`), the usual way work reaches
+# `main`: reviewed pull requests are merged into one batch branch, tested together
+# there, and land with it. These jobs used to run on every push to every pull
+# request, about 40 runner minutes each time, so jobs queued behind one another
+# and a one-line change waited up to an hour for a runner.
 #
-# NOT NIGHTLY, DELIBERATELY. A nightly run observes `main` after the merge, which
-# is the exact defect #155 was opened to fix. A `play` function that a PR breaks
-# should block that PR, not appear in tomorrow's cron against a tree that four
-# people have already built on.
+# A PULL REQUEST SHOWS THESE CHECKS AS WAITING, NOT GREEN. The merge rule needs
+# `storybook`, `docs-chrome` and `docs-fit-links`. A job skipped with `if` would
+# report a pass for work nobody tested; a workflow that never started reports
+# nothing, and the pull request stays closed to merging on its own. The batch's
+# push reports them on its commit, which is what opens the batch to merging.
 #
-# NOT PATHS-FILTERED. The stories render the design system, which is imported
-# through aliases, tokens, SCSS load paths and `.storybook/preview.jsx` — a filter
-# narrow enough to save time is a filter that misses the break.
+# TO LAND ONE PULL REQUEST ALONE: add the label `full-checks` (`full-checks.yml`), or
+# `gh workflow run storybook-gate.yml --ref <branch>`. `report-started-run` hands the
+# results to the merge rule, which does not read a started run's jobs.
 #
-# THE BROWSER COMES WITH THE CONTAINER. The `storybook` job runs inside
-# Microsoft's Playwright image, which ships chromium and every system library it
-# needs, so there is no install step and no browser cache. The download that step
-# made could stall for the length of the job. The image tag must name the
-# Playwright version in package-lock.json; `npm run check:playwright-image` holds
-# the two together, so a dependency bump fails there until the tag follows.
+# THE BATCH HOLDS THE LATEST `main`. A push tests the branch as pushed, not the
+# result of merging it, so merge `main` into the batch before the push that counts.
 #
-# THREE BROWSER JOBS, SIDE BY SIDE. `storybook` runs the story suite,
-# `docs-chrome` the docs-page chrome check, `docs-fit-links` the hero fit and
-# the link check. Each takes five to seven minutes and each starts or builds its
-# own Storybook, so in one job they ran for about twenty minutes end to end;
-# apart, a PR waits for the slowest one. The container makes a job cheap to
-# start (no browser install), which is what made one job the right call before.
-# A red names the check that failed, and none hides behind another.
+# What a pull request does get is in `design-system-tests.yml`: the unit suite, and
+# the stories beside the files it changed.
 #
-# THE UNIT SUITE, IN PARTS. `design-system-part` runs the design system's unit
-# suite split over parallel jobs, and `design-system` is the one answer for all of
-# them; why it lives in this workflow is its row's `reason` in
-# `scripts/checks.registry.mjs`. These are jobs rather than steps of the browser
-# job so each red reads apart in the check list and each suite runs whatever the
-# other does.
-#
-# Spot-run: `gh workflow run storybook-gate.yml`.
+# THE BROWSER COMES WITH THE CONTAINER. Microsoft's Playwright image ships chromium
+# and every system library it needs, so there is no install step to stall. The image
+# tag must name the Playwright version in package-lock.json; `npm run
+# check:playwright-image` holds the two together.
 
 on:
-  pull_request:
+  push:
+    branches: ['ci/**']
   workflow_dispatch: {}
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -65,16 +44,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  storybook:
+  # The story suite, split over parallel jobs: about 17 minutes in one, and a file is
+  # never split. Each part judges its own stories and hands its report on.
+  storybook-part:
+    name: storybook-part (${{ matrix.part }})
     runs-on: ubuntu-latest
     # User 1001 is the runner's own user, so the checkout and the npm cache stay
     # writable; --ipc=host gives chromium the shared memory it needs.
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --user 1001 --ipc=host
-    # About eight minutes measured; 20 lets a slow runner through without
-    # letting a hang burn an hour.
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
 
     steps:
       - name: Checkout repository
@@ -100,11 +84,57 @@ jobs:
       # One command, one exit code. A `play` failure or a render error fails the
       # job outright; an accessibility violation fails it only if the story did
       # not already carry that rule in `scripts/baselines/a11y-baseline.json`.
+      # The total is the matrix's length, so adding a part cannot leave files out.
       - name: npm run check:storybook
-        run: npm run check:storybook
+        run: npm run check:storybook -- --shard=${{ matrix.part }}/${{ strategy.job-total }} --report=dist/storybook-report.json
       # <<< END GENERATED (storybook-checks)
 
-  # Same container and setup as `storybook`; see that job for why.
+      - name: Hand the report on
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: storybook-report-${{ matrix.part }}
+          path: dist/storybook-report.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  # The check the merge rule waits for: red unless every part passed and, together,
+  # they ran at least as many stories as the baseline records. `!cancelled()` runs it
+  # when a part failed or was skipped; with no `if` this job would be skipped then,
+  # and a skipped check reads as a pass.
+  storybook:
+    needs: storybook-part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.storybook-part.result }}
+        run: |
+          echo "storybook-part: $RESULT"
+          test "$RESULT" = success
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      # Reads the reports and nothing else, so it needs no install.
+      - name: The parts add up to the whole suite
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --pattern 'storybook-report-*' --dir reports
+          node scripts/check-storybook.mjs --json reports/*/storybook-report.json
+
+  # Same container and setup as the stories; see `storybook-part` for why.
   docs-chrome:
     runs-on: ubuntu-latest
     container:
@@ -135,7 +165,7 @@ jobs:
         run: npm run check:docs-chrome
       # <<< END GENERATED (docs-chrome-checks)
 
-  # Same container and setup as `storybook`; see that job for why.
+  # Same container and setup as the stories; see `storybook-part` for why.
   docs-fit-links:
     runs-on: ubuntu-latest
     container:
@@ -178,56 +208,27 @@ jobs:
         run: npm run check:storybook-links
       # <<< END GENERATED (docs-fit-links-checks)
 
-  design-system-part:
-    name: design-system-part (${{ matrix.part }})
-    runs-on: ubuntu-latest
-    # The whole suite takes 6 to 10 minutes on one runner, some runners being 1.5
-    # times slower than others; a third of it takes 2 to 5. `AppFlow.test.jsx` alone
-    # takes 2 to 4 and a file is never split, so more parts would not end sooner.
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3]
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: ".nvmrc"
-          cache: npm
-
-      - name: npm ci
-        run: npm ci
-
-      # >>> GENERATED (design-system-checks) by scripts/generate-check-scripts.mjs from scripts/checks.registry.mjs — do not edit between the markers; run `npm run generate:check-registry`.
-      # The design system's unit and contract tests: vitest on jsdom, over
-      # design-system/src/**/*.test.* and design-system/tests/. No browser.
-      # Vitest's own sharding gives each part its share of the files; the total is
-      # the matrix's length, so adding a part cannot leave files out.
-      - name: npm run test:design-system
-        run: npm run test:design-system -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
-      # <<< END GENERATED (design-system-checks)
-
-  # The check to wait on: red unless every part passed. `!cancelled()` runs it when
-  # a part failed, timed out or was skipped; with no `if` this job would be skipped
-  # then, and a skipped check reads as a pass. When the whole run is canceled, by a
-  # newer push or by hand, GitHub marks this job canceled with the rest: no failure
-  # nobody caused, and still no pass, so the merge rule keeps waiting.
-  design-system:
-    needs: design-system-part
-    if: ${{ !cancelled() }}
+  # GitHub's merge rule reads job results from a push or a pull request and ignores the
+  # same results from a started-by-hand run, so a started run (`full-checks.yml`) says
+  # them again as commit statuses. Each repeats its own job's result, red included.
+  report-started-run:
+    needs: [storybook, docs-chrome, docs-fit-links]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions:
+      statuses: write
 
     steps:
-      - name: Every part passed
+      - name: Repeat each result where the merge rule reads it
         env:
-          RESULT: ${{ needs.design-system-part.result }}
+          GH_TOKEN: ${{ github.token }}
+          RESULTS: storybook=${{ needs.storybook.result }} docs-chrome=${{ needs.docs-chrome.result }} docs-fit-links=${{ needs.docs-fit-links.result }}
         run: |
-          echo "design-system-part: $RESULT"
-          test "$RESULT" = success
+          for pair in $RESULTS; do
+            state=failure
+            test "${pair#*=}" = success && state=success
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent \
+              -f state="$state" -f context="${pair%%=*}" -f description="${pair#*=}" \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          done

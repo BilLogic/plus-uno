@@ -80,7 +80,7 @@ Small parts keep the two smallest steps wherever they sit. A tight grid, such as
 
 | Radius (px) | Token | Examples |
 | --- | --- | --- |
-| 2 | `--radius-sm` | Logo in a Tile, team avatar in a Tag |
+| 2 | `--radius-sm` | Logo in a Tile, agent or team avatar in a Tag |
 | 4 | `--radius-md` | Count tag, Status tag, Checkbox, Link, Calendar day, Table loading bar |
 
 ## Focus ring
@@ -88,6 +88,8 @@ Small parts keep the two smallest steps wherever they sit. A tight grid, such as
 The focus ring is a nested case read from the outside. The ring is the outer shape, the element is the inner one, and the 2 px offset (`--focus-ring-width`) is the gap between them. As in [Nesting](#foundation-nesting), the gap stays even only when outer = inner + gap, so the ring's radius is the element's radius + 2. The ring takes no radius token of its own: it follows the element's, as a nested shape follows its parent's. [Border](?path=/docs/foundations-visual-border--docs#foundation-focus-ring) owns the ring's color and width.
 
 One exception: a row inside a scrolling Popup or list (a menu row, an option row), and a part flush inside a clipping track or head row (a segmented item, a pagination page, a table head button), draws its ring 2 px inside its box, so the clip of the scroller, track or head never cuts it. The ring there keeps the part's own radius.
+
+In a small space (a button inside a field, the × on a tag) the ring sits on the control's edge with no gap, so its inner corner is the control's own.
 
 | Element | Radius (px) | Focus ring radius (px) |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@ui-sdk/react/dialog';
 import { ariaKeyshortcuts, registerShortcut } from '@ui-sdk/core/shortcuts';
 import { openOverlayCount, useHeldOpen, isPressSpent, subscribeOverlays, useSurfaceLayer, giveEscapeToInner } from '@/lib/overlay';
 import { AgentLabel, useAgentLayer } from '@/lib/agentLayer';
@@ -81,7 +81,7 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  *   it never docks.
  * - Docked, the Sidebar sits on the sunken fill with a 1px `--ds-border` on
  *   its Page-facing edge. Floating (a peek, or opened by hand under 1024) it
- *   lies over the Page on `--ds-surface-material-overlay` with `--ds-shadow-overlay`
+ *   lies over the Page on `--ds-surface-overlay` with `--ds-shadow-overlay`
  *   and no Blanket.
  * - Hovering the left edge peeks a closed Sidebar. An outside press, Escape,
  *   or the pointer leaving closes the peek. Floating, the Sidebar is a
@@ -101,7 +101,7 @@ const canFocus = (el) => Boolean(el?.isConnected && !el.closest('[inert]'));
  *   the AI chat panel (`panelKind="ai"`) docks beside the Page at a hairline
  *   when the content keeps 720, collapsing a default Sidebar first (and
  *   restoring it when the Panel closes). As an overlay, either Panel floats over
- *   the Page on the overlay material and shadow, with no Blanket, and a press
+ *   the Page on the overlay surface and shadow, with no Blanket, and a press
  *   outside or Escape closes it (a press on a trigger with `aria-controls`
  *   leaves it open to swap or toggle). Under 1024 it is capped at 320, and only
  *   one overlay is open at a time; under 768 it is full width. From 768 up a
@@ -163,9 +163,17 @@ const Frame = ({
     const closeRef = useRef(null);
     // Set by a toggle press or the shortcut: focus follows to the toggle that is left.
     const refocusToggle = useRef(false);
+    // Where the shortcut was pressed, outside the Sidebar: focus stays there, or comes back once a floating Sidebar closes.
+    const pressedFrom = useRef(null);
     const raisedRef = useRef(null);
     // The floating Sidebar's box and the Panel's, as state, so effects run when they mount.
     const [raisedNode, setRaisedNodeState] = useState(null);
+    // The raised Sidebar's navigation name, read from its `nav`: an agent lists the floating box by it.
+    const [raisedName, setRaisedName] = useState(null);
+    useLayoutEffect(() => {
+        const name = raisedNode?.querySelector('nav[aria-label]')?.getAttribute('aria-label') || null;
+        setRaisedName((current) => (current === name ? current : name));
+    });
     const [panelNode, setPanelNodeState] = useState(null);
     const leaveTimer = useRef(null);
     const sidebarId = useId();
@@ -326,7 +334,7 @@ const Frame = ({
     stateRef.current = layout.sidebar;
 
     const panelOpenerCapturedRef = useRef(false);
-    const setPanelOpen = useCallback((next) => {
+    const setPanelOpen = useCallback((next, details) => {
         const doc = frameRef.current?.ownerDocument ?? document;
         if (next) {
             const active = doc.activeElement;
@@ -339,7 +347,7 @@ const Frame = ({
         }
         setPanelPeeking(false);
         if (panelOpenProp === undefined) setPanelOpenState(next);
-        onPanelOpenChange?.(next);
+        if (details) onPanelOpenChange?.(next, details); else onPanelOpenChange?.(next);
     }, [panelOpenProp, onPanelOpenChange, setHand]);
 
     const toggle = useCallback(() => {
@@ -378,11 +386,19 @@ const Frame = ({
         if (layout.sidebar === 'docked' || layout.sidebar === 'overlay') setPeek(false);
     }, [layout.sidebar]);
 
-    // Focus follows a toggle press or the shortcut to the toggle that is left.
+    // Focus follows a toggle press or the shortcut to the toggle that is left. The shortcut pressed outside the Sidebar
+    // leaves it there, unless a floating Sidebar opens: that takes focus, and gives it back when it closes.
     // A floating Sidebar mounts after the state change, so this runs again when its box arrives.
     useEffect(() => {
-        if (!refocusToggle.current) return;
-        const visible = [closeRef.current, toggleRef.current].find(canFocus);
+        const back = layout.sidebar === 'overlay' ? null : pressedFrom.current;
+        if (layout.sidebar !== 'overlay') pressedFrom.current = null;
+        if (!refocusToggle.current) {
+            // Docking takes a floating Sidebar away with any focus in it.
+            const at = document.activeElement;
+            if (layout.sidebar === 'docked' && canFocus(back) && (at === document.body || raisedRef.current?.contains(at))) back.focus({ preventScroll: true });
+            return;
+        }
+        const visible = [back, closeRef.current, toggleRef.current].find(canFocus);
         if (!visible && layout.sidebar === 'overlay') return;
         refocusToggle.current = false;
         visible?.focus({ preventScroll: true });
@@ -391,7 +407,12 @@ const Frame = ({
     // Ctrl+[ (Cmd+[ on a Mac) toggles the Sidebar.
     useEffect(() => {
         if (!hasSidebar) return undefined;
-        return registerShortcut(SIDEBAR_SHORTCUT, toggle, {
+        return registerShortcut(SIDEBAR_SHORTCUT, () => {
+            const active = document.activeElement;
+            const goesWithIt = [toggleRef, raisedRef, dockedRef].some((ref) => ref.current?.contains(active));
+            if (active !== document.body && !goesWithIt) pressedFrom.current = active;
+            toggle();
+        }, {
             description: 'Show or hide the Sidebar',
             // A modal pauses the page's shortcuts. The Panel's own modal state keeps this one: the Sidebar takes its place.
             layer: () => (panelModalRef.current ? panelRef.current : frameRef.current),
@@ -694,6 +715,7 @@ const Frame = ({
         'plus-frame',
         docked ? 'plus-frame--sidebar-docked' : '',
         hasSidebar ? 'plus-frame--with-sidebar' : '',
+        pageWidth.narrow ? 'plus-frame--narrow' : '',
         className,
     ].filter(Boolean).join(' ');
 
@@ -717,6 +739,8 @@ const Frame = ({
                 onPointerEnter={isRaised && !leaving ? cancelLeave : undefined}
                 onPointerLeave={isRaised && !leaving ? leave : undefined}
             >
+                {/* Hidden, and the box has no role, so a screen reader hears nothing new. */}
+                {isRaised && !leaving && raisedName && <DialogTitle hidden aria-label={raisedName} />}
                 {sidebar}
             </div>
         );
@@ -725,6 +749,8 @@ const Frame = ({
     // The Page's toggle, drawn while the Sidebar is closed (or only peeking): it opens it.
     const toggleProps = useMemo(() => ({
         ref: toggleRef,
+        // Each press swaps this button for the other, and a quick second one still counts.
+        'data-press-as': 'sidebar-toggle',
         'aria-controls': raised ? sidebarId : undefined,
         'aria-keyshortcuts': ariaKeyshortcuts(SIDEBAR_SHORTCUT),
         onClick: toggle,
@@ -733,6 +759,7 @@ const Frame = ({
     // The Sidebar's own toggle, at the end of its logo row: it closes it.
     const closeProps = useMemo(() => ({
         ref: closeRef,
+        'data-press-as': 'sidebar-toggle',
         'aria-controls': sidebarId,
         'aria-keyshortcuts': ariaKeyshortcuts(SIDEBAR_SHORTCUT),
         onClick: toggle,
@@ -779,8 +806,9 @@ const Frame = ({
         if (!hasPanel || typeof next !== 'boolean') return;
         if (!next) refuseAgentClose();
         if (next !== panelOpen) {
+            // The page may refuse it, by a throw.
+            setPanelOpen(next, { source: 'agent' });
             panelOpenedQuietlyRef.current = next;
-            setPanelOpen(next);
         } else if (!next) setPanelPeeking(false);
     };
 
@@ -836,8 +864,9 @@ const Frame = ({
                                 </Content>
                             );
                             if (areaKey === undefined) return <>{pageHead}{body}</>;
-                            if (ownToggle) return <>{pageHead}<AreaStage areaKey={areaKey}>{body}</AreaStage></>;
-                            return <AreaStage areaKey={areaKey}>{pageHead}{body}</AreaStage>;
+                            // One structure whether or not the toggle shows, so a narrower window or a closed Sidebar never builds the page again.
+                            // With the toggle in it, the header row stays put while the areas change under it.
+                            return <AreaStage areaKey={areaKey} head={pageHead} headStays={Boolean(ownToggle)}>{body}</AreaStage>;
                         })()}
                     </ScrollRegion>
                     {/* The row's last child in every state, so docking or overlaying never remounts the Panel's content. */}
@@ -885,7 +914,7 @@ export const FrameToggle = () => {
 Frame.propTypes = {
     /** Id set on the frame element. */
     id: PropTypes.string,
-    /** Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. */
+    /** Current Sidebar area key: changing it fades the old page out on `appearance.fast`, then fades the new page in on `appearance.default`. Pass it from the first render or never: adding or removing it starts the page again. */
     areaKey: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     /** The Page's header row, the top band (36 high, y 24 to 60), level with the logo row: the breadcrumb. While the Sidebar is closed it follows the toggle.
      * @ds-context Used in: Frame.header (ds guide frame)
@@ -909,7 +938,7 @@ Frame.propTypes = {
     panelOpen: PropTypes.bool,
     /** Uncontrolled: whether the Panel starts open when the tab has nothing remembered. */
     defaultPanelOpen: PropTypes.bool,
-    /** Called with the next open state whenever the Panel opens or closes. */
+    /** Called with the next open state whenever the Panel opens or closes. When an agent does it, `{ source: 'agent' }` comes second, and a throw refuses it with those words. */
     onPanelOpenChange: PropTypes.func,
     /** The width (px) the Panel opens at when the tab has nothing remembered: 320 to 640, default 400. */
     panelDefaultWidth: PropTypes.number,

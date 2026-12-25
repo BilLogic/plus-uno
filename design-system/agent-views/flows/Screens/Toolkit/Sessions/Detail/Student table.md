@@ -2,7 +2,7 @@
 
 # Student table
 
-The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. The list keeps the session's fixed order: no sorting, selection, search or pages. Its "Students" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways. An agent's changes to this list are reviewed in its own rows, through `review`.
+The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. The list keeps the session's fixed order: no sorting, selection, search or pages. Its "Students" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.
 
 - **Screen:** Sessions/Detail
 - **Story file:** `design-system/src/screens/toolkit/session-view/StudentTable.stories.jsx`
@@ -10,8 +10,8 @@ The Students list in Work with students: one row per student to mark attendance 
 
 ## Built from
 
-- **Containers:** `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelHeader`, `Table`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `SectionMessage`, `Skeleton`, `StatusTag`, `Tooltip`, `VisuallyHidden`
+- **Containers:** `Table`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DynamicTable`, `EmptyState`, `IconButton`, `Illustration`, `Skeleton`, `StatusTag`, `Tooltip`, `VisuallyHidden`
 - **Patterns:** `Empty`, `Errors`, `Loading`
 
 ## Where used

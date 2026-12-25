@@ -1,11 +1,13 @@
 import React, { useCallback, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { AgentControl, useAgentLayer } from '@/lib/agentLayer';
+import { Button as SdkButton } from '@ui-sdk/react/button';
+import { AgentControl, AgentLabel, useAgentLayer } from '@/lib/agentLayer';
 import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
+import { reportFailure } from '@/lib/reportFailure';
 import CloseButton from '@/components/buttons/CloseButton';
 import { headingTag } from '@/lib/headingLevel';
-import { messageIcon } from '../messageAppearance';
+import { MESSAGE_ICON_STYLE, messageIcon } from '../messageAppearance';
 import Icon from '../../images-and-icons/Icon';
 import './SectionMessage.scss';
 
@@ -81,7 +83,7 @@ const SectionMessage = ({
     const strut = <span className={`plus-section-message-strut ${firstLineClass}`} aria-hidden="true">{'​'}</span>;
 
     // `true` (the default) is the style's own icon; a string is a Font Awesome
-    // solid name, as Button and Status take it; a node renders as given.
+    // Free name, drawn regular where Free has a regular; a node renders as given.
     const visual = icon === true ? (SECTION_MESSAGE_ICONS[sectionMessageAppearance] ?? SECTION_MESSAGE_ICONS.primary) : icon;
 
     const actionElement = (text) => {
@@ -93,7 +95,6 @@ const SectionMessage = ({
         {
             name: 'section-message',
             state: {
-                label: typeof title === 'string' ? title : null,
                 appearance: sectionMessageAppearance,
                 choices: (actions ?? []).map((a) => a.text),
                 dismissible,
@@ -115,35 +116,35 @@ const SectionMessage = ({
                 <div className="plus-section-message-leading" aria-hidden="true">
                     {strut}
                     {typeof visual === 'string'
-                        ? <Icon name={visual} className="plus-section-message-leading-icon" />
+                        ? <Icon name={visual} iconStyle={icon === true ? MESSAGE_ICON_STYLE : undefined} className="plus-section-message-leading-icon" />
                         : <span className="plus-section-message-leading-icon">{visual}</span>}
                 </div>
             )}
 
             <div className="plus-section-message-content">
-                {title && <HeadingTag className="plus-section-message-title">{title}</HeadingTag>}
-                <div className="plus-section-message-text">{children}</div>
+                {/* An agent lists the message by its title, or by its text when it has none. */}
+                {title && <AgentLabel render={<HeadingTag className="plus-section-message-title">{title}</HeadingTag>} />}
+                {title
+                    ? <div className="plus-section-message-text">{children}</div>
+                    : <AgentLabel render={<div className="plus-section-message-text">{children}</div>} />}
                 {actions && actions.length > 0 && (
                     <div className="plus-section-message-actions" ref={actionsRef}>
                         {actions.map((action, index) => {
-                            const ActionTag = action.href ? 'a' : 'button';
                             return (
-                                <React.Fragment key={action.text}>
+                                <React.Fragment key={action.id ?? action.text}>
                                     {index > 0 && <span className="plus-section-message-actions-divider" aria-hidden="true" />}
                                     {/* `choose` presses the action it names, so that action's mark covers it. */}
                                     <AgentControl
                                         value={action.text}
                                         render={(
-                                            <ActionTag
-                                                type={action.href ? undefined : 'button'}
+                                            <SdkButton
+                                                render={action.href ? <a href={action.href} target={action.target} /> : undefined}
                                                 className="plus-section-message-action"
-                                                href={action.href}
-                                                target={action.target}
-                                                onClick={action.onClick}
+                                                onClick={reportFailure(action.onClick)}
                                                 data-agent-confirm={action['data-agent-confirm']}
                                             >
                                                 {action.text}
-                                            </ActionTag>
+                                            </SdkButton>
                                         )}
                                     />
                                 </React.Fragment>
@@ -187,10 +188,11 @@ SectionMessage.propTypes = {
     headingLevel: PropTypes.oneOf([1, 2, 3, 4, 5, 6]),
     /** Message content - supports text, JSX, or React components */
     children: PropTypes.node.isRequired,
-    /** Leading icon on the first line: `true` for the style's default, a Font Awesome solid name or a node to replace it, `false` to remove it. Always decorative. */
+    /** Leading icon on the first line: `true` for the style's default, a Font Awesome Free name (drawn regular where Free has a regular) or a node to replace it, `false` to remove it. Always decorative. */
     icon: PropTypes.oneOfType([PropTypes.bool, PropTypes.string, PropTypes.node]),
-    /** Link-button actions after the body, in the order given. Avoid more than two. `data-agent-confirm` says what an action does when only a person may press it. */
+    /** Link-button actions after the body, in the order given. Avoid more than two. An `id` tells apart two actions with the same text when one message takes another's place. While `onClick`'s promise runs, the action is announced as busy and another press on it does nothing. `data-agent-confirm` says what an action does when only a person may press it. */
     actions: PropTypes.arrayOf(PropTypes.shape({
+        id: PropTypes.string,
         text: PropTypes.string.isRequired,
         href: PropTypes.string,
         target: PropTypes.string,

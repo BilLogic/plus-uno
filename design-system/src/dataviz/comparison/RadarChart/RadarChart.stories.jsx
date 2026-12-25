@@ -86,6 +86,56 @@ export const Overview = {
     },
 };
 
+export const Phone = {
+    render: () => (
+        <div style={{ width: 343 }}>
+            <RadarChart {...competencyData} />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => {
+            expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
+        });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const chartBox = container.getBoundingClientRect();
+        expect(chartBox.width).toBe(343);
+
+        const plotBox = container.querySelector('.highcharts-plot-background').getBoundingClientRect();
+        const legendBox = container.querySelector('.highcharts-legend').getBoundingClientRect();
+
+        // The legend sits below the plot
+        expect(legendBox.top).toBeGreaterThanOrEqual(plotBox.bottom);
+
+        // Every axis name is fully inside the chart
+        const normalize = (str) => str?.replace(/-\u200B/g, '-').replace(/\u200B/g, ' ').trim();
+        for (const name of competencyData.categories) {
+            const labelEl = [...container.querySelectorAll('.highcharts-xaxis-labels text')].find(
+                (el) => normalize(el.textContent) === name,
+            );
+            expect(labelEl, `axis label for ${name} should exist`).toBeDefined();
+            const matrix = labelEl.getScreenCTM();
+            const numChars = labelEl.getNumberOfChars();
+            for (let i = 0; i < numChars; i++) {
+                const ext = labelEl.getExtentOfChar(i);
+                if (ext.width === 0 && ext.height === 0) continue;
+                const p1 = new DOMPoint(ext.x, ext.y).matrixTransform(matrix);
+                const p2 = new DOMPoint(ext.x + ext.width, ext.y).matrixTransform(matrix);
+                const p3 = new DOMPoint(ext.x, ext.y + ext.height).matrixTransform(matrix);
+                const p4 = new DOMPoint(ext.x + ext.width, ext.y + ext.height).matrixTransform(matrix);
+                const left = Math.min(p1.x, p2.x, p3.x, p4.x);
+                const right = Math.max(p1.x, p2.x, p3.x, p4.x);
+                const top = Math.min(p1.y, p2.y, p3.y, p4.y);
+                const bottom = Math.max(p1.y, p2.y, p3.y, p4.y);
+
+                expect(left, `${name} char ${i} left inside chart`).toBeGreaterThanOrEqual(chartBox.left);
+                expect(right, `${name} char ${i} right inside chart`).toBeLessThanOrEqual(chartBox.right);
+                expect(top, `${name} char ${i} top inside chart`).toBeGreaterThanOrEqual(chartBox.top);
+                expect(bottom, `${name} char ${i} bottom inside chart`).toBeLessThanOrEqual(chartBox.bottom);
+            }
+        }
+    },
+};
+
 export const Interactive = {
     args: {
         categories: ['Problem solving', 'Concept clarity', 'Session engagement', 'Attendance rate', 'Homework completion'],

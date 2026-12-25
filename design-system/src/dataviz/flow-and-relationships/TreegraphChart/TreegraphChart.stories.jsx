@@ -60,6 +60,16 @@ export const Overview = {
         await waitFor(() => {
             expect(getNodeBoxes().length).toBe(curriculumTree.length);
         });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const Highcharts = (await import('@/dataviz/highchartsModules')).default;
+        const chart = Highcharts.charts.find((c) => c && c.container === container);
+        const series = chart.series[0];
+        const math = series.points.find((p) => p.id === 'math');
+        const ratios = series.points.find((p) => p.id === 'ratios');
+        const unitRates = series.points.find((p) => p.id === 'unit-rates');
+        expect(math.color).toBe('var(--chart-categorical-1)');
+        expect(ratios.color).toBe('var(--chart-categorical-2)');
+        expect(unitRates.color).toBe('var(--chart-categorical-3)');
         for (const nodeBox of getNodeBoxes()) {
             expect(Math.round(nodeBox.getBBox().height)).toBe(32);
             expect(nodeBox.getAttribute('d') ?? '').toMatch(/A\s*8[\s,]+8/);

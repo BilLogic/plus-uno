@@ -15,7 +15,9 @@ import {
     WALK_IN,
     WORKING_RECORDED,
 } from '@/flows/toolkit/fixtures.js';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { alpha, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
+import { pressKey, pressTwice, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import SessionFlow from '@/flows/toolkit/session/SessionFlow.jsx';
 import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flows/toolkit/session/studentRowsTesting.js';
 
@@ -481,6 +483,10 @@ export const TestReflectCarriesRecorded = {
 
 /* ---------- The student pop-up ---------- */
 
+/** Test stories: run by the test runners, kept out of the sidebar. */
+const TEST = ['!dev'];
+/** A story that needs a real browser: jsdom lays nothing out and has no real mouse. */
+const MEASURES = { tags: [...TEST, 'measures-layout'] };
 const POPUP_ARGS = { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED };
 
 /** Presses a row's Notes and goals on Work with students; resolves to the pop-up it opens. */
@@ -698,7 +704,8 @@ export const GoalCheckinReview = {
 /**
  * Goal check-in, update: Start goal check-in switches Iris's pop-up to the
  * check-in in the same Modal, named "Iris C.": the share message, the steps
- * Progress, Effort and Strategy, and her progress goal with last week.
+ * Progress, Effort and Strategy, and her progress goal with last week. The
+ * page behind is covered, so no classmate's name shows on a shared screen.
  */
 export const GoalCheckinUpdate = {
     name: 'Goal check-in: update',
@@ -808,6 +815,88 @@ export const TestGoalCheckinSaveRetry = {
     },
 };
 
+/** The Blanket behind the pop-up: how far it has faded in, how opaque its fill is, whether that is the page's own Blanket fill, and whether it covers the whole session view. */
+const blanketOf = (canvasElement, dialog, pageFill) => {
+    const blanket = dialog.closest('.plus-modal-blanket');
+    const { backgroundColor, opacity } = getComputedStyle(blanket);
+    const box = blanket.getBoundingClientRect();
+    const view = canvasElement.querySelector('.plus-frame').getBoundingClientRect();
+    const isWhole = box.left <= view.left && box.top <= view.top && box.right >= view.right && box.bottom >= view.bottom;
+    return {
+        opacity: Number(opacity),
+        alpha: alpha(backgroundColor),
+        isPageFill: backgroundColor === pageFill,
+        isWhole,
+    };
+};
+// Both wait for the fade in to end: on its way in, any fill is see-through.
+const COVERED = { opacity: 1, alpha: 1, isWhole: true };
+const SEEN_THROUGH = { opacity: 1, isPageFill: true, isWhole: true };
+
+/**
+ * Test: the page and every classmate's name stay covered at each step of a
+ * check-in, whichever way it opens, and the Blanket is see-through again
+ * however the tutor leaves it.
+ */
+export const TestCheckinCoversPage = {
+    name: 'Test: a goal check-in covers the page',
+    tags: ['!dev'],
+    args: { ...POPUP_ARGS, fails: ['goal'] },
+    play: async ({ canvasElement }) => {
+        const named = (name) => page(canvasElement).findByRole('dialog', { name });
+        // Read once, outside `waitFor`: the probe changes the page, which would set `waitFor` off again.
+        const pageFill = tokenColor(canvasElement, '--ds-blanket');
+        const expectBlanket = async (name, expected, when) => {
+            const dialog = await named(name);
+            // Read where there is layout (the browser run); jsdom draws nothing.
+            if (dialog.getBoundingClientRect().width) {
+                await waitFor(() => expect(blanketOf(canvasElement, dialog, pageFill), when).toMatchObject(expected));
+            }
+            return dialog;
+        };
+        const start = async (name, text = 'Start goal check-in') => {
+            await press(await named(name), text);
+            const [first, last] = name.split(' ');
+            return expectBlanket(`${first} ${last[0]}.`, COVERED, `${text}: the first step`);
+        };
+
+        await openPopup(canvasElement, 'Iris Calloway');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'the pop-up before a check-in');
+        let checkin = await start('Iris Calloway');
+        await press(checkin, 'Next');
+        await expectBlanket('Iris C.', COVERED, 'the Effort step');
+        await press(checkin, 'Next');
+        await expect(currentStep(checkin)).toBe('Strategy');
+        await expectBlanket('Iris C.', COVERED, 'the Strategy step');
+        for (const step of ['Effort', 'Progress']) {
+            await press(checkin, 'Back');
+            await expect(currentStep(checkin)).toBe(step);
+        }
+        await press(checkin, 'Back');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Back on the first step');
+
+        await start('Iris Calloway');
+        await userEvent.keyboard('{Escape}');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Escape');
+
+        checkin = await start('Iris Calloway');
+        await press(checkin, 'Close check-in');
+        const popup = await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Close');
+        await press(popup, 'Close');
+        await waitFor(() => expect(page(canvasElement).queryByRole('dialog')).toBeNull());
+
+        await openPopup(canvasElement, 'Tobias Kerr');
+        checkin = await start('Tobias Kerr');
+        await press(checkin, 'Next');
+        await press(checkin, 'Finish goal check-in');
+        await within(checkin).findByText('Goal check-in didn’t save');
+        await expectBlanket('Tobias K.', COVERED, 'the save failed');
+        await press(checkin, 'Try again');
+        await expectBlanket('Tobias Kerr', SEEN_THROUGH, 'after Finish');
+        await start('Tobias Kerr', 'Edit goals');
+    },
+};
+
 /** Test: Back on the first step returns to the pop-up, focus on Start goal check-in. */
 export const TestCheckinBack = {
     name: 'Test: Back leaves the goal check-in',
@@ -822,6 +911,27 @@ export const TestCheckinBack = {
     },
 };
 
+/** Test: a double press on Back at the second step goes back one step, and the check-in stays open. */
+export const TestCheckinDoubleBack = {
+    name: 'Test: a double press on Back stays in the goal check-in',
+    ...MEASURES,
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Iris Calloway');
+        await newPress();
+        await press(dialog, 'Next');
+        await newPress();
+        const { left, top, width, height } = within(dialog).getByRole('button', { name: 'Back' }).getBoundingClientRect();
+        // Plain Storybook has no real mouse to press with.
+        if (!(await pressTwice('mouse', 150, left + width / 2, top + height / 2))) return;
+        // A key after it: the browser then draws focus rings again, which later stories here measure.
+        await pressKey('Tab');
+        await newPress();
+        await expect(currentStep(dialog)).toBe(stepsOf(dialog)[0]);
+        await expect(within(dialog).getByRole('button', { name: 'Close check-in' })).toBeInTheDocument();
+    },
+};
+
 /** Test: Finish with the strategy missing turns the caption into an error and marks both choices. */
 export const TestStrategyMissing = {
     name: 'Test: the strategy is missing',
@@ -832,12 +942,9 @@ export const TestStrategyMissing = {
         await press(dialog, 'Next');
         await press(dialog, 'Next');
         await press(dialog, 'Finish goal check-in');
-        // Wait for the field alert; a live region / info message may also use role=alert.
-        await waitFor(() => {
-            expect(
-                within(dialog).getAllByText('Pick one for each to finish').some((el) => el.closest('[role="alert"]')),
-            ).toBe(true);
-        });
+        const first = within(dialog).getByRole('combobox', { name: 'If I…' });
+        await waitFor(() => expect(first, 'focus goes to the first choice missing').toHaveFocus());
+        await waitFor(() => expect(first, 'which reads the error').toHaveAccessibleDescription('Pick one for each to finish'));
         await expect(within(dialog).getByRole('combobox', { name: 'If I…' })).toHaveAttribute('aria-invalid', 'true');
         await expect(within(dialog).getByRole('combobox', { name: 'Then I will…' })).toHaveAttribute('aria-invalid', 'true');
         await expect(currentStep(dialog), 'it stays on Strategy').toBe('Strategy');
@@ -964,12 +1071,6 @@ const pageFaults = (canvasElement, canvas) => {
     const learnFaults = learn && (learn.scrollWidth > learn.clientWidth || linesOf(learn) > 1) ? ['Learn more clipped'] : [];
     return [...clipped, ...row, ...wide, ...rows, ...learnFaults, ...(linesOf(title) > 1 ? ['title on more than one line'] : [])];
 };
-
-/** Test stories: run by the test runners, kept out of the sidebar. */
-const TEST = ['!dev'];
-
-/** A story that measures the layout: it runs in the browser only, since jsdom lays nothing out. */
-const MEASURES = { tags: [...TEST, 'measures-layout'] };
 
 /** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
 const AT_1280 = {
@@ -1659,5 +1760,346 @@ export const TestRosterFocusRings = {
         const flags = [...canvasElement.ownerDocument.querySelectorAll('.plus-flag')].map((f) => f.getBoundingClientRect());
         const covered = within(again).getAllByRole('button').filter((b) => flags.some((f) => overlaps(f, b.getBoundingClientRect())));
         await expect(covered.map((b) => b.getAttribute('aria-label') ?? b.textContent), 'no Flag covers the pop-up').toEqual([]);
+    },
+};
+
+/*
+ * Saves and drafts on a slow or failing connection: a save that lands late leaves what is open alone, one
+ * that fails is said in the pop-up or by a Flag, and nothing half written is lost.
+ */
+const WORKING = { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED };
+
+/** The whole document, where the pop-up and the Flags draw. */
+const all = () => within(document.body);
+
+/** A host that answers only when told: `land(n)` and `fail(n)` settle its nth call. */
+const gate = (send) => {
+    const calls = [];
+    send.mockImplementation(() => new Promise((resolve, reject) => calls.push({ resolve, reject })));
+    return { send, land: (index) => calls[index].resolve(), fail: (index) => calls[index].reject(new Error('offline')) };
+};
+
+const start = async () => {
+    await all().findByRole('heading', { level: 1, name: 'Work with students' });
+    return userEvent.setup();
+};
+const open = async (user, name) => {
+    await user.click(all().getByRole('button', { name: `Notes and goals, ${name}` }));
+    return all().findByRole('dialog', { name });
+};
+const close = (user, dialog) => user.click(within(dialog).getByRole('button', { name: 'Close' }));
+const menu = async (user, dialog, item) => {
+    await user.click(within(dialog).getByRole('button', { name: 'More' }));
+    await user.click(await all().findByRole('menuitem', { name: item }));
+};
+const sendLeft = async (user, name) => {
+    await menu(user, await open(user, name), 'Report a roster change');
+    const report = all().getByRole('dialog', { name: `Report a roster change: ${name}` });
+    await user.click(within(report).getByRole('radio', { name: 'Left the school' }));
+    await user.click(within(report).getByRole('button', { name: 'Send to Sam R.' }));
+    return report;
+};
+const flag = (text) => all().findByText(text);
+
+/** A report that lands late leaves the next student’s pop-up open, with what was typed. */
+export const TestAReportThatLandsLateLeavesTheNextStudentsPopupOpenWithWhatWasTyped = {
+    name: 'Test: a report that lands late leaves the next student’s pop-up open, with what was typed',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    const next = await open(user, 'Iris Calloway');
+    const note = within(next).getByRole('textbox', { name: 'Today’s note' });
+    await user.type(note, 'Half a thought');
+    await host.land(0);
+    expect(all().getByRole('dialog', { name: 'Iris Calloway' })).toBeInTheDocument();
+    expect(note).toHaveValue('Half a thought');
+    // The confirmation waits for the pop-up to close, so it never names one student over another.
+    expect(all().queryByText('Sent to Sam R.')).toBeNull();
+    await close(user, next);
+    expect(await flag('Sent to Sam R.')).toBeInTheDocument();
+    },
+};
+
+/** A report that fails after its pop-up closed raises a Flag with Try again, and keeps the report. */
+export const TestAReportThatFailsAfterItsPopupClosedRaisesAFlagWithTryAgainAndKeepsTheReport = {
+    name: 'Test: a report that fails after its pop-up closed raises a Flag with Try again, and keeps the report',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    await host.fail(0);
+    expect(await flag('Lena’s report wasn’t sent')).toBeInTheDocument();
+
+    const again = await open(user, 'Lena Duarte');
+    expect(all().queryByText('Lena’s report wasn’t sent')).toBeNull();
+    await menu(user, again, 'Report a roster change');
+    const report = all().getByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
+    expect(within(report).getByRole('radio', { name: 'Left the school' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(report).getByText('Report wasn’t sent')).toBeInTheDocument();
+    await close(user, report);
+
+    await user.click(all().getByRole('button', { name: 'Try again' }));
+    expect(host.send).toHaveBeenCalledTimes(2);
+    await host.land(1);
+    expect(await flag('Sent to Sam R.')).toBeInTheDocument();
+    expect(all().queryByText('Lena’s report wasn’t sent')).toBeNull();
+    },
+};
+
+/** A note that fails after its pop-up closed is told, and opened again it says so. */
+export const TestANoteThatFailsAfterItsPopupClosedIsToldAndOpenedAgainItSaysSo = {
+    name: 'Test: a note that fails after its pop-up closed is told, and opened again it says so',
+    tags: ['!dev'],
+    args: { ...WORKING, onSaveNote: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSaveNote);
+    const user = await start();
+    const dialog = await open(user, 'Iris Calloway');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Today’s note' }), 'Added fractions');
+    await close(user, dialog);
+    await waitFor(() => expect(host.send).toHaveBeenCalledTimes(1));
+    await host.fail(0);
+    expect(await flag('Iris’s note didn’t save')).toBeInTheDocument();
+    const again = await open(user, 'Iris Calloway');
+    expect(within(again).getByRole('textbox', { name: 'Today’s note' })).toHaveValue('Added fractions');
+    expect(within(again).getByText(/Didn’t save/)).toBeInTheDocument();
+    },
+};
+
+/** Two saves of one note go one at a time, newest last. */
+export const TestTwoSavesOfOneNoteGoOneAtATimeNewestLast = {
+    name: 'Test: two saves of one note go one at a time, newest last',
+    tags: ['!dev'],
+    args: { ...WORKING, onSaveNote: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSaveNote);
+    const user = await start();
+    const dialog = await open(user, 'Iris Calloway');
+    const note = within(dialog).getByRole('textbox', { name: 'Today’s note' });
+    await user.type(note, 'One');
+    await waitFor(() => expect(host.send).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    await user.type(note, ' two');
+    await close(user, dialog);
+    expect(host.send).toHaveBeenCalledTimes(1);
+    await host.land(0);
+    await waitFor(() => expect(host.send).toHaveBeenCalledTimes(2));
+    expect(host.send.mock.calls[1]).toEqual(['iris-calloway', 'One two']);
+    },
+};
+
+/** Undo on a preferred name is sent to everyone. */
+export const TestUndoOnAPreferredNameIsSentToEveryone = {
+    name: 'Test: Undo on a preferred name is sent to everyone',
+    tags: ['!dev'],
+    args: { ...WORKING, onSavePreferredName: fn() },
+    play: async ({ args }) => {
+    const save = args.onSavePreferredName;
+    const user = await start();
+    await menu(user, await open(user, 'Iris Calloway'), 'Edit preferred name');
+    const field = all().getByRole('textbox', { name: 'Preferred name' });
+    await user.clear(field);
+    await user.type(field, 'Izzy{Enter}');
+    await user.click(await all().findByRole('button', { name: 'Undo' }));
+    expect(save.mock.calls).toEqual([['iris-calloway', 'Izzy'], ['iris-calloway', 'Iris']]);
+    },
+};
+
+/** The Enter that finishes a composed word does not save the name. */
+export const TestTheEnterThatFinishesAComposedWordDoesNotSaveTheName = {
+    name: 'Test: the Enter that finishes a composed word does not save the name',
+    tags: ['!dev'],
+    args: { ...WORKING, onSavePreferredName: fn() },
+    play: async ({ args }) => {
+    const save = args.onSavePreferredName;
+    const user = await start();
+    await menu(user, await open(user, 'Iris Calloway'), 'Edit preferred name');
+    const field = all().getByRole('textbox', { name: 'Preferred name' });
+    await user.clear(field);
+    await user.type(field, 'Izz');
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }));
+    expect(save).not.toHaveBeenCalled();
+    },
+};
+
+/** While a report is on its way, Not now takes no press and Send is not sent twice. */
+export const TestWhileAReportIsOnItsWayNotNowTakesNoPressAndSendIsNotSentTwice = {
+    name: 'Test: while a report is on its way, Not now takes no press and Send is not sent twice',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    const report = await sendLeft(user, 'Lena Duarte');
+    expect(within(report).getByRole('button', { name: 'Not now' })).toBeDisabled();
+    await close(user, report);
+    const dialog = await open(user, 'Lena Duarte');
+    await menu(user, dialog, 'Report a roster change');
+    // A button that is loading takes no pointer, so the press is forced past that to show nothing is sent.
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(all().getByRole('button', { name: /Send to Sam R\./ }));
+    expect(host.send).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Closing a check-in keeps the answers and the step reached. */
+export const TestClosingACheckinKeepsTheAnswersAndTheStepReached = {
+    name: 'Test: closing a check-in keeps the answers and the step reached',
+    tags: ['!dev'],
+    args: { ...WORKING },
+    play: async () => {
+    const user = await start();
+    const dialog = await open(user, 'Iris Calloway');
+    await user.click(within(dialog).getByRole('button', { name: 'Start goal check-in' }));
+    const field = () => all().getByLabelText('Progress goal, skills a week');
+    await user.clear(field());
+    await user.type(field(), '4');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await user.click(all().getByRole('button', { name: 'Next' }));
+    await user.click(all().getByRole('button', { name: 'Close check-in' }));
+    await close(user, all().getByRole('dialog', { name: 'Iris Calloway' }));
+    const again = await open(user, 'Iris Calloway');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await user.click(within(again).getByRole('button', { name: 'Start goal check-in' }));
+    expect(all().getByRole('heading', { level: 2, name: /minutes/ })).toBeInTheDocument();
+    await user.click(all().getByRole('button', { name: 'Back' }));
+    expect(field()).toHaveDisplayValue('4');
+    },
+};
+
+/** Try again sends the report as it stands now, not the one that failed. */
+export const TestTryAgainSendsTheReportAsItStandsNowNotTheOneThatFailed = {
+    name: 'Test: Try again sends the report as it stands now, not the one that failed',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    await host.fail(0);
+    await flag('Lena’s report wasn’t sent');
+    const again = await open(user, 'Lena Duarte');
+    await menu(user, again, 'Report a roster change');
+    const report = all().getByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
+    await user.click(within(report).getByRole('radio', { name: 'Moved to another class' }));
+    await user.type(within(report).getByRole('textbox', { name: 'Which class now?' }), "Mr. Osei's class");
+    await close(user, report);
+    await user.click(await all().findByRole('button', { name: 'Try again' }));
+    expect(host.send.mock.calls[1][1]).toMatchObject({ change: 'moved', detail: "Mr. Osei's class" });
+    },
+};
+
+/** Try again on a report no longer complete opens it instead of sending. */
+export const TestTryAgainOnAReportNoLongerCompleteOpensItInsteadOfSending = {
+    name: 'Test: Try again on a report no longer complete opens it instead of sending',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    await host.fail(0);
+    await flag('Lena’s report wasn’t sent');
+    await menu(user, await open(user, 'Lena Duarte'), 'Report a roster change');
+    const report = all().getByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
+    await user.click(within(report).getByRole('radio', { name: 'Moved to another class' }));
+    await close(user, report);
+    await user.click(await all().findByRole('button', { name: 'Try again' }));
+    expect(await all().findByRole('dialog', { name: 'Report a roster change: Lena Duarte' })).toBeInTheDocument();
+    expect(host.send).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Try again sends the goals as they stand now. */
+export const TestTryAgainSendsTheGoalsAsTheyStandNow = {
+    name: 'Test: Try again sends the goals as they stand now',
+    tags: ['!dev'],
+    args: { ...WORKING, onFinishGoalCheckin: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onFinishGoalCheckin);
+    const user = await start();
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 600));
+    const press = async (name) => { await pause(); await user.click(all().getByRole('button', { name })); };
+    const field = () => all().getByLabelText('Progress goal, skills a week');
+    await open(user, 'Iris Calloway');
+    await press('Start goal check-in');
+    await press('Next');
+    await press('Next');
+    const pick = async (label, option) => {
+        await user.click(all().getByRole('combobox', { name: new RegExp(label) }));
+        await user.click(await all().findByRole('option', { name: option }));
+    };
+    await pick('If I', 'feel tired or low on energy');
+    await pick('Then I will', 'take a short break, then come back to it');
+    await press('Finish goal check-in');
+    await host.fail(0);
+    await press('Back');
+    await press('Back');
+    await user.clear(field());
+    await user.type(field(), '5');
+    await press('Close check-in');
+    await press('Close');
+    await pause();
+    await press('Try again');
+    expect(host.send).toHaveBeenCalledTimes(2);
+    expect(host.send.mock.calls[1][1]).toMatchObject({ progress: 5 });
+    },
+};
+
+/** Over another student’s pop-up a failed save says only that a save failed, and names it once that closes. */
+export const TestOverAnotherStudentsPopupAFailedSaveSaysOnlyThatASaveFailedAndNamesItOnceThatCloses = {
+    name: 'Test: over another student’s pop-up a failed save says only that a save failed, and names it once that closes',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    const next = await open(user, 'Iris Calloway');
+    await host.fail(0);
+    // Looked for inside the pop-up: the screen reader's announcement carries the same words.
+    expect(await within(next).findByText('A save failed')).toBeInTheDocument();
+    expect(all().queryByText(/Lena’s/)).toBeNull();
+    await close(user, next);
+    expect(await flag('Lena’s report wasn’t sent')).toBeInTheDocument();
+    // The unnamed notice may still be leaving.
+    await waitFor(() => expect(all().queryByRole('dialog')).toBeNull());
+    },
+};
+
+/** A failure the open pop-up already says raises no second notice. */
+export const TestAFailureTheOpenPopupAlreadySaysRaisesNoSecondNotice = {
+    name: 'Test: a failure the open pop-up already says raises no second notice',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    const report = await sendLeft(user, 'Lena Duarte');
+    await host.fail(0);
+    expect(await within(report).findByText('Report wasn’t sent')).toBeInTheDocument();
+    expect(within(report).queryByText('A save failed')).toBeNull();
+    },
+};
+
+/** A failure from elsewhere waits while a check-in is up, then says only that a save failed. */
+export const TestAFailedSaveWaitsForTheCheckinToEnd = {
+    name: 'Test: a failed save from elsewhere waits until the check-in ends',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+        const host = gate(args.onSendReport);
+        const user = await start();
+        await close(user, await sendLeft(user, 'Lena Duarte'));
+        const next = await open(user, 'Iris Calloway');
+        await user.click(within(next).getByRole('button', { name: 'Start goal check-in' }));
+        await host.fail(0);
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        expect(within(next).queryByText('A save failed')).toBeNull();
+        await user.click(within(next).getByRole('button', { name: 'Close check-in' }));
+        expect(await within(next).findByText('A save failed')).toBeInTheDocument();
     },
 };

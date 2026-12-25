@@ -405,7 +405,7 @@ test('a sentinel the check enforces but the row does not declare is a finding', 
     messages.join('\n'),
   );
   assert.ok(
-    messages.some((m) => /MIN_RULES = 32 as a private constant/.test(m)),
+    messages.some((m) => /MIN_RULES = 30 as a private constant/.test(m)),
     messages.join('\n'),
   );
 });
@@ -584,7 +584,7 @@ test('the harness job passes the flag, so no uno-bot suite runs twice', () => {
   const text = fs.readFileSync(path.join(REPO_ROOT, HARNESS_YML), 'utf8');
   assert.ok(text.includes(`        run: npm run check:harness -- ${CI_FLAG}\n`));
   assert.deepEqual(
-    ALL.filter((row) => row.workflow).map((row) => [row.name, row.workflow]),
+    ALL.filter((row) => row.workflow && row.pkg === 'bot').map((row) => [row.name, row.workflow]),
     ['typecheck', 'test:bundle', 'test', 'test:workerd'].map((name) => [name, BOT_YML]),
   );
 });

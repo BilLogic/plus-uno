@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
+import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { Button, Image, Modal } from '@/components';
 import tutor from '@/assets/images/lessons/banners/prompting-students-to-explain.webp';
 import lesson from '@/assets/images/lessons/banners/generating-trust.webp';
@@ -26,6 +28,18 @@ const drag = async (target, dx, dy, { release = true, user = userEvent } = {}) =
     }
     await user.pointer(steps);
     return { endX: startX + dx, endY: startY + dy };
+};
+
+/** The two magnifiers beside the Zoom slider look as usable as the slider is. */
+const expectZoomIcons = async (canvasElement, { disabled }) => {
+    const slider = within(canvasElement).getByRole('slider', { name: 'Zoom' });
+    await waitFor(() => (disabled ? expect(slider).toBeDisabled() : expect(slider).toBeEnabled()));
+    const icons = canvasElement.querySelectorAll('.plus-image-cropper__toolbar > .plus-icon');
+    await expect(icons).toHaveLength(2);
+    await inEveryColorModeOf(canvasElement, async (mode, token) => {
+        const color = token(disabled ? '--ds-icon-disabled' : '--ds-icon-subtle');
+        for (const icon of icons) await expect(getComputedStyle(icon).color, `${mode}: zoom icon`).toBe(color);
+    });
 };
 
 export default {
@@ -104,6 +118,7 @@ export const ProfilePhoto = {
         const canvas = within(canvasElement);
         const crop = await canvas.findByRole('slider', { name: 'Crop' });
         await waitFor(() => expect(crop).toBeVisible());
+        await expectZoomIcons(canvasElement, { disabled: false });
 
         const viewport = canvasElement.querySelector('.plus-image-cropper__viewport');
         const grid = canvasElement.querySelector('.plus-image-cropper__grid');
@@ -306,6 +321,7 @@ export const Loading = {
             <ImageCropper label="Profile photo" shape="circle" />
         </div>
     ),
+    play: ({ canvasElement }) => expectZoomIcons(canvasElement, { disabled: true }),
 };
 
 export const Failed = {
@@ -327,6 +343,7 @@ export const Failed = {
 
         const group = canvas.getByRole('group', { name: 'Profile photo' });
         await expect(group.contains(document.activeElement)).toBe(true);
+        await expectZoomIcons(canvasElement, { disabled: true });
     },
 };
 
@@ -408,6 +425,7 @@ export const Disabled = {
             />
         </div>
     ),
+    play: ({ canvasElement }) => expectZoomIcons(canvasElement, { disabled: true }),
 };
 
 export const DisabledBox = {
@@ -421,6 +439,22 @@ export const DisabledBox = {
             />
         </div>
     ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const crop = await canvas.findByRole('slider', { name: 'Crop' });
+        await waitFor(() => expect(crop).toBeVisible());
+
+        const handles = Array.from(canvasElement.querySelectorAll('.plus-image-cropper__handle'));
+        expect(handles).toHaveLength(8);
+        await inEveryColorModeOf(canvasElement, async (mode) => {
+            for (const handle of handles) {
+                expect(handle).toHaveAttribute('data-disabled');
+                const style = getComputedStyle(handle);
+                expect(style.backgroundColor, `${mode}: disabled handle fill`).toBe(tokenColor(handle, '--ds-background-disabled'));
+                expect(style.borderTopColor, `${mode}: disabled handle border`).toBe(tokenColor(handle, '--ds-border-disabled'));
+            }
+        });
+    },
 };
 
 export const Narrow = {

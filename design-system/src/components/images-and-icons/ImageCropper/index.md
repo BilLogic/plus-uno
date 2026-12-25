@@ -104,11 +104,11 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 
 | State | What changes |
 | --- | --- |
-| Loading | Covers the viewport with a spinner and status text; toolbar controls are disabled. |
+| Loading | Covers the viewport with a spinner and status text; toolbar controls are disabled, and the zoom icons gray out with them. |
 | Ready | Shows the picture, selection, and any handles or toolbar controls for editing. |
 | Dragging | Lines in thirds fade in over the kept area. |
-| Error | Shows an error message and a Try again button that remounts and reloads the picture. |
-| Disabled | Prevents focus and input on the selection, handles, and toolbar controls. |
+| Error | Shows an error message and a Try again button that remounts and reloads the picture; the toolbar looks as it does while loading. |
+| Disabled | Prevents focus and input on the selection, handles, and toolbar controls. The zoom icons gray out with the slider between them. |
 
 ### Tokens
 
@@ -120,9 +120,9 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | Corners | `--cropper-radius`, `--radius-full` |
 | Maximum height | `--cropper-max-height` |
 | Surface and shade | `--ds-surface-sunken`, `--ds-blanket` |
-| Selection and handles | `--border-width-selected`, `--border-width-default`, `--ds-icon-inverse`, `--ds-border-selected`, `--ds-border-disabled`, `--focus-ring-width` |
+| Selection and handles | `--border-width-selected`, `--border-width-default`, `--ds-icon-inverse`, `--ds-background-disabled`, `--ds-border-selected`, `--ds-border-disabled`, `--focus-ring-width` |
 | Grid motion | `--ds-motion-appearance-fast-duration`, `--ds-motion-appearance-fast` |
-| Status and toolbar | `--stack-xl`, `--stack-md`, `--inline-xl`, `--pad-x-sm`, `--ds-text-subtle`, `--ds-icon-subtle`, `--body-default`, `--body-default-tracking` |
+| Status and toolbar | `--stack-xl`, `--stack-md`, `--inline-xl`, `--pad-x-sm`, `--ds-text-subtle`, `--ds-icon-subtle`, `--ds-icon-disabled`, `--body-default`, `--body-default-tracking` |
 
 ## Content guidelines
 
@@ -150,7 +150,7 @@ Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · 
 | `maxZoom` | number | `5` | How far a person can zoom in. In a box it also sets the smallest box: 5 allows a fifth of the picture. |
 | `showReset` | bool | `false` | Shows a Reset button in the toolbar that restores the starting crop. |
 | `controller` | object | — | External controller created with `createImageCropperController()` for imperative updates. |
-| `disabled` | bool | `false` | Disables dragging, resizing, zooming, rotating, and resetting. |
+| `disabled` | bool | — | Disables dragging, resizing, zooming, rotating, and resetting. |
 | `className` | string | `''` | Extra class on the root element, beside `plus-image-cropper`. |
 | `style` | object | — | Inline style on the root element. |
 | `testId` | string | — | Maps to `data-testid` on the root element. |
@@ -172,7 +172,7 @@ Events: `onCropChange`, `onCropCommit`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--cropper-edge` · `--cropper-frame-pad` · `--cropper-handle-radius` · `--cropper-handle-size` · `--cropper-max-height` · `--cropper-radius` · `--ds-blanket` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface-sunken` · `--ds-text-subtle` · `--focus-ring-width` · `--image-cropper-aspect-ratio` · `--inline-xl` · `--pad-x-sm` · `--radius-full` · `--stack-md` · `--stack-xl`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-sm` · `--cropper-edge` · `--cropper-frame-pad` · `--cropper-handle-radius` · `--cropper-handle-size` · `--cropper-max-height` · `--cropper-radius` · `--ds-background-disabled` · `--ds-blanket` · `--ds-border-disabled` · `--ds-border-selected` · `--ds-icon-inverse` · `--ds-icon-subtle` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-surface-sunken` · `--ds-text-subtle` · `--focus-ring-width` · `--image-cropper-aspect-ratio` · `--inline-xl` · `--pad-x-sm` · `--radius-full` · `--stack-md` · `--stack-xl`
 
 From `design-system/src/components/images-and-icons/ImageCropper/ImageCropper.scss`. Override these through the token layer, never with a literal.
 

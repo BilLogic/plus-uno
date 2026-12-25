@@ -18,7 +18,7 @@
  * the one time the token is missing, which is exactly when nothing else checks
  * it. `inherit`, `initial`, `unset` and `revert` are not literals: they take
  * the parent's size, which a token already set. Nor is a `calc()` that scales
- * a token (`calc(var(--icon-md) * 7 / 16)`, a tag's initials in its 16 disc):
+ * a token (`calc(var(--image-xxs) * 10 / 16)`, a tag's letter in its 16 avatar):
  * the size moves when the token does.
  *
  * WHAT IT CANNOT SEE. A JSX value that is an identifier (`fontSize: size`) is

@@ -30,6 +30,7 @@ export const RULES = [
     'A call-off row shows unexcused late call-offs this term, and its decision says what it counts: Excuse adds none, Unexcused adds one.',
     'Due dates are DateTags, so urgency does not rest on color alone.',
     'Only one row takes the primary button (Common actions pattern).',
+    'One press acts once: the second half of a double press does nothing, and while an action’s promise is running another press on it does nothing.',
 ];
 
 const renderPage = () => (

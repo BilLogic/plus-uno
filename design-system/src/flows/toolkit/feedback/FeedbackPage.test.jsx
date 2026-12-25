@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { heard } from '@/lib/heard';
-import FeedbackPage, { FeedbackPageBody } from './FeedbackPage.jsx';
+import FeedbackPage, { FeedbackItem, FeedbackPageBody, FeedbackStreak } from './FeedbackPage.jsx';
+import { FEEDBACK_ITEMS } from './fixtures.js';
 
 afterEach(() => {
     cleanup();
@@ -20,6 +21,37 @@ const SELF_TALK = 'Next time a student says “I’m bad at this,” ask what th
 const FIRST_STEP = 'Plan one step to name when a student says “I can’t do this.”';
 const GREETED = 'You greeted Kiera by name, as we suggested last time.';
 
+describe('FeedbackStreak', () => {
+    it('current period headlines: N, 1, 0 on-time reflections', () => {
+        const { rerender } = render(<FeedbackStreak count={6} sessions={[true, false, true, true, true, true, true, true]} />);
+        expect(screen.getByRole('heading', { level: 2, name: 'You have 6 on-time reflections in a row' })).toBeInTheDocument();
+
+        rerender(<FeedbackStreak count={1} sessions={[false, true]} />);
+        expect(screen.getByRole('heading', { level: 2, name: 'Your latest reflection was on time' })).toBeInTheDocument();
+
+        rerender(<FeedbackStreak count={0} sessions={[false, false]} />);
+        expect(screen.getByRole('heading', { level: 2, name: 'No on-time reflections in a row yet' })).toBeInTheDocument();
+    });
+
+    it('earlier period headlines: N, 1, 0 on-time reflections', () => {
+        const { rerender } = render(<FeedbackStreak isEarlier count={4} sessions={[true, true, false, true, true, true, true]} />);
+        expect(screen.getByRole('heading', { level: 2, name: 'You ended with 4 on-time reflections in a row' })).toBeInTheDocument();
+
+        rerender(<FeedbackStreak isEarlier count={1} sessions={[false, true]} />);
+        expect(screen.getByRole('heading', { level: 2, name: 'Your last reflection was on time' })).toBeInTheDocument();
+
+        rerender(<FeedbackStreak isEarlier count={0} sessions={[false, false]} />);
+        expect(screen.getByRole('heading', { level: 2, name: 'You ended without an on-time reflection' })).toBeInTheDocument();
+    });
+});
+
+describe('FeedbackItem', () => {
+    it('mounting with an item already rated does not move focus', () => {
+        render(<FeedbackItem item={FEEDBACK_ITEMS.selfTalk} ratedAs="helpful" />);
+        expect(document.body).toHaveFocus();
+    });
+});
+
 describe('FeedbackPageBody', () => {
     describe('the current period', () => {
         it('opens on the period, the streak and the two lists, every item closed', () => {
@@ -28,12 +60,12 @@ describe('FeedbackPageBody', () => {
             expect(screen.getByRole('heading', { level: 1, name: 'Feedback' })).toBeInTheDocument();
             expect(screen.getByRole('button', { name: /^Period: / })).toHaveTextContent('Period: Nov 2 to 13');
 
-            expect(screen.getByRole('heading', { level: 2, name: 'You’re on a 6-session streak' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'You have 6 on-time reflections in a row' })).toBeInTheDocument();
             expect(screen.getByRole('img', { name: '7 of 8 sessions had a reflection on time' })).toBeInTheDocument();
             expect(screen.getByText(/sessions · /)).toHaveTextContent('8 sessions · 7 reflections on time · you tried last time’s tip with Kiera');
 
             const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
-            expect(headings).toEqual(['You’re on a 6-session streak', 'Doing well', 'Try next']);
+            expect(headings).toEqual(['You have 6 on-time reflections in a row', 'Doing well', 'Try next']);
 
             const well = within(group('Doing well')).getAllByRole('button');
             expect(well).toHaveLength(1);
@@ -47,9 +79,10 @@ describe('FeedbackPageBody', () => {
 
             const ai = itemRow(SELF_TALK);
             expect(ai.closest('h3')).not.toBeNull();
-            expect(ai).toHaveTextContent('3 of 8 sessions');
+            expect(ai).toHaveTextContent('Seen in 3 of 8 sessions');
             expect(within(ai).getByRole('img', { name: 'Seen in 3 of 8 sessions this period' })).toBeInTheDocument();
             expect(ai).toHaveTextContent('AI');
+            expect(ai.querySelector('.plus-tag .fa-robot'), 'the AI is an agent').toBeInTheDocument();
             expect(within(ai).getByRole('img', { name: 'Approved by Sam R.' })).toBeInTheDocument();
 
             const supervisor = itemRow(FIRST_STEP);
@@ -57,7 +90,10 @@ describe('FeedbackPageBody', () => {
             expect(supervisor).not.toHaveTextContent(/sessions/);
             expect(within(supervisor).queryByRole('img', { name: /Approved/ })).toBeNull();
 
-            expect(itemRow(GREETED)).toHaveTextContent('missed in 2 of 7 last period');
+            const greetedRow = itemRow(GREETED);
+            expect(greetedRow).toHaveTextContent('Missed in 2 of 7 last period');
+            expect(within(greetedRow).queryByTestId('feedback-item-meter-bar')).toBeNull();
+            expect(within(ai).getByTestId('feedback-item-meter-bar')).toBeInTheDocument();
         });
     });
 
@@ -137,7 +173,7 @@ describe('FeedbackPageBody', () => {
 
         it('fills a Try next meter with the warning background', () => {
             render(<FeedbackPageBody />);
-            const segments = within(itemRow(SELF_TALK)).getByTestId('feedback-item-meter').firstElementChild.children;
+            const segments = within(itemRow(SELF_TALK)).getByTestId('feedback-item-meter-bar').children;
             expect(segments[0].style.background).toBe('var(--ds-background-warning-bold)');
             expect(segments[7].style.background).toBe('var(--ds-background-neutral)');
         });
@@ -251,7 +287,7 @@ describe('FeedbackPageBody', () => {
 
             expect(onPeriodChange).toHaveBeenCalledWith('oct-19');
             expect(screen.getByRole('button', { name: /^Period: / })).toHaveTextContent('Period: Oct 19 to 30');
-            expect(screen.getByRole('heading', { level: 2, name: 'You’re on a 4-session streak' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'You ended with 4 on-time reflections in a row' })).toBeInTheDocument();
             expect(screen.getByText(/sessions · /)).toHaveTextContent('7 sessions · 6 reflections on time');
             expect(screen.getByText(/sessions · /)).not.toHaveTextContent('tip');
         });
@@ -262,11 +298,11 @@ describe('FeedbackPageBody', () => {
             render(<FeedbackPageBody state="earlier" />);
             expect(screen.getByRole('button', { name: /^Period: / })).toHaveTextContent('Period: Oct 19 to 30');
             expect(within(group('Try next')).getAllByRole('button').map((b) => b.textContent)).toEqual([
-                expect.stringMatching(/^Greet each student by name when they join\.2 of 7 sessionsAI/),
+                expect.stringMatching(/^Greet each student by name when they join\.Seen in 2 of 7 sessionsAI/),
             ]);
             expect(within(group('Doing well')).getAllByRole('button').map((b) => b.textContent)).toEqual([
-                expect.stringMatching(/^You asked students to explain their steps\.\s*SRSam R\./),
-                expect.stringMatching(/^You checked in with every student within 5 minutes\.\s*SRSam R\./),
+                expect.stringMatching(/^You asked students to explain their steps\.\s*SSam R\./),
+                expect.stringMatching(/^You checked in with every student within 5 minutes\.\s*SSam R\./),
             ]);
         });
 
@@ -279,10 +315,16 @@ describe('FeedbackPageBody', () => {
             expect(screen.queryByText(/streak/)).toBeNull();
 
             const example = itemRow('Next time, try asking the student to walk you through their work before you move on.');
-            expect(example).toHaveTextContent('3 of 8 sessions');
+            expect(example).toHaveTextContent('Seen in 3 of 8 sessions');
             expect(example).not.toHaveTextContent(', example');
             expect(example).toHaveTextContent('Example');
             expect(within(example).queryByRole('img', { name: /Approved/ })).toBeNull();
+
+            const greetedExample = itemRow('You greeted students by name.');
+            expect(greetedExample).toHaveTextContent('Seen in 6 of 8 sessions');
+            expect(within(greetedExample).queryByTestId('feedback-item-meter-bar')).toBeNull();
+            expect(within(example).getByTestId('feedback-item-meter-bar')).toBeInTheDocument();
+
             await user.click(example);
             expect(screen.getByText('This is an example, not about your sessions.')).toBeInTheDocument();
             expect(screen.queryByRole('group', { name: 'Rate this item' })).toBeNull();
@@ -303,6 +345,46 @@ describe('FeedbackPageBody', () => {
             expect(screen.getByRole('status')).toHaveTextContent('Loading feedback…');
             expect(screen.getByRole('button', { name: /^Period: / })).toHaveTextContent('Period: Nov 2 to 13');
             expect(screen.queryByRole('region', { name: 'Doing well' })).toBeNull();
+        });
+
+        it('loading: row skeletons are full width (100%)', () => {
+            const { container } = render(<FeedbackPageBody state="loading" />);
+            const busy = container.querySelector('[aria-busy="true"]');
+            const rowSkeletons = busy.querySelectorAll('.plus-skeleton--rect');
+            expect(rowSkeletons).toHaveLength(3);
+            for (const skeleton of rowSkeletons) {
+                expect(skeleton.style.getPropertyValue('--plus-skeleton-width')).toBe('100%');
+            }
+        });
+
+        it('works alone, holding its own ratings across period switches without moving focus on remount', async () => {
+            const user = userEvent.setup();
+            render(<FeedbackPageBody />);
+
+            await user.click(itemRow(SELF_TALK));
+            await user.click(screen.getByRole('button', { name: 'Helpful' }));
+            expect(itemRow(SELF_TALK)).toHaveTextContent('Rated Helpful');
+            expect(itemRow(SELF_TALK)).toHaveFocus();
+
+            await user.click(screen.getByRole('button', { name: /^Period: / }));
+            await user.click(await screen.findByRole('option', { name: 'Oct 19 to 30' }));
+
+            await user.click(screen.getByRole('button', { name: /^Period: / }));
+            await user.click(await screen.findByRole('option', { name: 'Nov 2 to 13' }));
+
+            expect(itemRow(SELF_TALK)).toHaveTextContent('Rated Helpful');
+            expect(itemRow(SELF_TALK)).not.toHaveFocus();
+        });
+
+        it('controlled ratings: does not update internal state when onRate fires without parent update', async () => {
+            const user = userEvent.setup();
+            const onRate = vi.fn();
+            render(<FeedbackPageBody ratings={{}} onRate={onRate} />);
+
+            await user.click(itemRow(SELF_TALK));
+            await user.click(screen.getByRole('button', { name: 'Helpful' }));
+            expect(onRate).toHaveBeenCalled();
+            expect(itemRow(SELF_TALK)).not.toHaveTextContent('Rated Helpful');
         });
 
         it('error: says the feedback did not load and offers Try again', async () => {
@@ -328,17 +410,69 @@ describe('FeedbackPage', () => {
         expect(feedbackRow()).toHaveTextContent(/^Feedback, 2/);
     });
 
-    it('counts from the period’s items: one to rate earlier, none with no recordings', () => {
+    it('shows the current period’s count whatever period the page shows: 2 for earlier, none with no recordings', () => {
         render(<FeedbackPage state="earlier" />);
-        expect(feedbackRow()).toHaveTextContent(/^Feedback, 1/);
-        expect(feedbackRow()).toHaveTextContent('1 unseen feedback item');
+        expect(feedbackRow()).toHaveTextContent(/^Feedback, 2/);
+        expect(feedbackRow()).toHaveTextContent('2 unseen feedback items');
         cleanup();
         render(<FeedbackPage state="noRecordings" />);
         expect(feedbackRow()).not.toHaveTextContent(/\d/);
     });
 
+    it('decreases the sidebar feedback count when an item is rated and removes it at 0', async () => {
+        const user = userEvent.setup();
+        render(<FeedbackPage />);
+        expect(feedbackRow()).toHaveTextContent(/^Feedback, 2/);
+
+        // Rate first item
+        await user.click(itemRow(SELF_TALK));
+        await user.click(screen.getByRole('button', { name: 'Helpful' }));
+        expect(feedbackRow()).toHaveTextContent(/^Feedback, 1/);
+        expect(feedbackRow()).toHaveTextContent('1 unseen feedback item');
+
+        // Rate second item
+        await user.click(itemRow(GREETED));
+        await user.click(screen.getByRole('button', { name: 'Helpful' }));
+        expect(feedbackRow()).not.toHaveTextContent(/\d/);
+    });
+
+    it('keeps ratings and agreement between sidebar count and rating tags across period switching', async () => {
+        const user = userEvent.setup();
+        render(<FeedbackPage />);
+        expect(feedbackRow()).toHaveTextContent(/^Feedback, 2/);
+
+        // Rate SELF_TALK in current period
+        await user.click(itemRow(SELF_TALK));
+        await user.click(screen.getByRole('button', { name: 'Helpful' }));
+        expect(itemRow(SELF_TALK)).toHaveTextContent('Rated Helpful');
+        expect(feedbackRow()).toHaveTextContent(/^Feedback, 1/);
+
+        // Switch to earlier period
+        await user.click(screen.getByRole('button', { name: /^Period: / }));
+        await user.click(await screen.findByRole('option', { name: 'Oct 19 to 30' }));
+        // Sidebar count is for the current period, whatever period the page shows
+        expect(feedbackRow()).toHaveTextContent(/^Feedback, 1/);
+
+        // Switch back to current period
+        await user.click(screen.getByRole('button', { name: /^Period: / }));
+        await user.click(await screen.findByRole('option', { name: 'Nov 2 to 13' }));
+
+        // Item still shows its rating tag and is not ratable again
+        const ratedItem = itemRow(SELF_TALK);
+        expect(ratedItem).toHaveTextContent('Rated Helpful');
+        await user.click(ratedItem);
+        expect(screen.queryByRole('group', { name: 'Rate this item' })).toBeNull();
+        expect(feedbackRow()).toHaveTextContent(/^Feedback, 1/);
+    });
+
     it('drops the count for a new tutor, whose example items are not rated', () => {
         render(<FeedbackPage state="new" />);
         expect(feedbackRow()).not.toHaveTextContent(/\d/);
+    });
+
+    it('holds its own state and ignores any ratings prop passed to it', () => {
+        render(<FeedbackPage ratings={{ 'self-talk': 'helpful' }} />);
+        expect(feedbackRow()).toHaveTextContent(/^Feedback, 2/);
+        expect(within(group('Try next')).getByRole('button', { name: new RegExp(`^${SELF_TALK.slice(0, 20)}`) })).not.toHaveTextContent('Rated Helpful');
     });
 });

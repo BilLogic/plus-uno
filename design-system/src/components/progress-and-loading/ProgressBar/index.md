@@ -12,7 +12,7 @@ Also asked as: percent complete, determinate loading.
 
 **Source:** `design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.jsx`
 
-**Stories:** `design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.stories.jsx` — Overview, Appearances, Default, Success, Inverse, WithACaption, Indeterminate, JustStarted, Measurement, Interactive, Rest, Hovered, Pressed, Focused
+**Stories:** `design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.stories.jsx` — Overview, Appearances, Default, Success, Inverse, WithACaption, Indeterminate, JustStarted, Measurement, Segments, Interactive, Rest, Hovered, Pressed, Focused
 
 **Storybook page:** `design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.mdx`
 
@@ -30,6 +30,9 @@ tutored out of 60, storage used, or capacity. `isIndeterminate` has no meaning
 for a measurement and is ignored. Set `min` and `max` (defaulting to `0` and
 `100`) to match the real scale, and pass `getValueLabel(value, details)` to
 announce the value in words, such as `"35 of 60 minutes"`, instead of a percent.
+
+Set `segments` to divide the bar into equal pieces for a few countable steps,
+such as modules, up to about 8.
 
 ### Appearance guidance
 
@@ -54,6 +57,7 @@ ProgressBar reads these motion tokens and no literal duration or curve.
 - For a compact determinate ring beside a title or a file row, use `ProgressRing`.
 - For the outcome when a task finishes, use `Flag` or `SectionMessage`.
 - For position in a hierarchy rather than progress through a task, use `Breadcrumb`.
+- Rating segments in Feedback and the Range slider are not progress and are drawn by their own parts.
 
 ## Best practices
 
@@ -158,6 +162,7 @@ Same group: `ProgressIndicator` · `ProgressRing` · `ProgressTracker` · `Skele
 | `type` | enum | `'progress'` | progress tracks a task toward completion; measurement shows a reading in a known range |
 | `appearance` | enum | `'default'` | success marks completion; inverse reads on a bold background |
 | `isIndeterminate` | bool | `false` | The duration is unknown |
+| `segments` | number | — | Countable equal pieces (2 or more) |
 | `getValueLabel` | func | — | Returns the words a screen reader hears for the value, such as "35 of 60 minutes". |
 | `ariaLabel` | string | `'Progress'` | Names what the bar measures. "Progress" says nothing when a page has two bars. |
 | `className` | string | `''` | — |
@@ -178,7 +183,7 @@ States: `isIndeterminate`.
 
 ## Tokens touched
 
-`--ds-background-brand-bold` · `--ds-background-inverse-subtle` · `--ds-background-neutral-hovered` · `--ds-background-success-bold` · `--ds-icon-inverse` · `--ds-motion-linear` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-motion-spatial-fast-duration` · `--plus-progressbar-fill-color` · `--progress-bar-height` · `--radius-full`
+`--ds-background-brand-bold` · `--ds-background-inverse-subtle` · `--ds-background-neutral-hovered` · `--ds-background-success-bold` · `--ds-icon-inverse` · `--ds-motion-linear` · `--ds-motion-loop` · `--ds-motion-loop-duration` · `--ds-motion-spatial-fast-duration` · `--inline-sm` · `--plus-progressbar-fill-color` · `--plus-progressbar-track-color` · `--progress-bar-height` · `--radius-full`
 
 From `design-system/src/components/progress-and-loading/ProgressBar/ProgressBar.scss`. Override these through the token layer, never with a literal.
 

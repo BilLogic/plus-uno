@@ -120,20 +120,20 @@ function AccordionVariantsDemos() {
                 <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                     Separated accordion: each item is its own container, with one open at a time.
                 </p>
-                <Accordion items={sampleItems} defaultValue="0" />
+                <Accordion label="Separated accordion" items={sampleItems} defaultValue="0" />
             </section>
             <section>
                 <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                     Grouped accordion: one bordered box with dividers between items.
                 </p>
-                <Accordion items={groupedSampleItems} defaultValue="0" appearance="grouped" />
+                <Accordion label="Grouped accordion" items={groupedSampleItems} defaultValue="0" appearance="grouped" />
             </section>
             <section>
                 <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                     Borderless accordion for seamless integration with surrounding content.
                 </p>
                 <div style={{ border: 'var(--border-width-default) dashed var(--ds-border)', padding: 0 }}>
-                    <Accordion items={flushSampleItems} defaultValue="0" flush />
+                    <Accordion label="Borderless accordion" items={flushSampleItems} defaultValue="0" flush />
                 </div>
             </section>
         </>
@@ -148,14 +148,14 @@ function AccordionBehaviorDemos() {
                 <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                     Multiple accordion items can be open simultaneously.
                 </p>
-                <Accordion items={sampleItems} defaultValue={['0', '1']} multiple />
+                <Accordion label="Always open" items={sampleItems} defaultValue={['0', '1']} multiple />
             </section>
             <section>
                 <DemoLabel>ALL COLLAPSED</DemoLabel>
                 <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                     Accordion with no default expanded item.
                 </p>
-                <Accordion items={sampleItems} />
+                <Accordion label="All collapsed" items={sampleItems} />
             </section>
         </>
     );
@@ -169,6 +169,7 @@ function AccordionInteractionDemos() {
                 Individual items can be disabled to prevent interaction.
             </p>
             <Accordion
+                label="With disabled item"
                 items={[
                     { value: '0', header: 'Session notes', body: 'Worked through two-step equations with Maya K. at Lincoln Middle.' },
                     { value: '1', header: 'Parent summary', body: 'Available once your session reflection is submitted.', disabled: true },
@@ -187,7 +188,7 @@ function AccordionContentDemos() {
             <p className="body-default" style={{ marginBottom: 'var(--stack-xl)' }}>
                 Accordion supports both the <code>items</code> array prop and direct child components.
             </p>
-            <Accordion defaultValue="custom-1">
+            <Accordion label="Using children" defaultValue="custom-1">
                 <Accordion.Item value="custom-1" header="Session plan">
                     <p>Review the warm-up problems and target goal before starting the call.</p>
                     <Button appearance="primary" spacing="compact">
@@ -232,7 +233,7 @@ export const Content = () => (
 
 export const Overview = () => (
     <div style={{ width: '100%' }}>
-        <Accordion items={sampleItems} defaultValue="0" />
+        <Accordion label="Session details" items={sampleItems} defaultValue="0" />
     </div>
 );
 Overview.parameters = {
@@ -284,6 +285,7 @@ export const Interactive = (args) => {
     return (
         <div style={{ maxWidth: '800px' /* token gap: 800px */ }}>
             <Accordion
+                label="Session details"
                 appearance={args.appearance}
                 flush={args.flush}
                 multiple={args.multiple}
@@ -305,7 +307,7 @@ Interactive.args = {
 
 const Sections = ({ defaultValue, disabled = false, appearance }) => (
     <div style={{ maxWidth: '520px' }}>
-        <Accordion defaultValue={defaultValue} appearance={appearance}>
+        <Accordion label="Session details" defaultValue={defaultValue} appearance={appearance}>
             <Accordion.Item value="0" header="Session notes" disabled={disabled}>
                 <p>Notes from the last session.</p>
             </Accordion.Item>
@@ -420,7 +422,7 @@ export const DisabledOpen = {
     render: () => (
         <div style={{ maxWidth: '520px' /* demo frame */ }}>
             {[['separated', 'Session notes'], ['grouped', 'Parent summary']].map(([appearance, header]) => (
-                <Accordion key={appearance} appearance={appearance} defaultValue="0" style={{ marginBottom: 'var(--stack-lg)' }}>
+                <Accordion key={appearance} label={header} appearance={appearance} defaultValue="0" style={{ marginBottom: 'var(--stack-lg)' }}>
                     <Accordion.Item value="0" header={header} summary="Submitted" elemBefore={<Icon name="lock" size={16} />} disabled>
                         <p>Notes from the last session.</p>
                     </Accordion.Item>
@@ -491,7 +493,7 @@ const reflectionItems = reflectionStudents.map(({ name, ...item }) => ({
 export const WithSummary = {
     render: () => (
         <div style={{ maxWidth: '520px' }}>
-            <Accordion items={reflectionItems} defaultValue="maya" />
+            <Accordion label="Students" items={reflectionItems} defaultValue="maya" />
         </div>
     ),
     play: async ({ canvasElement }) => {
@@ -519,7 +521,7 @@ export const WithSummary = {
 export const OpenCloseByClickAndKeyboard = {
     render: () => (
         <div style={{ maxWidth: '520px' }}>
-            <Accordion items={reflectionItems} />
+            <Accordion label="Students" items={reflectionItems} />
         </div>
     ),
     play: async ({ canvasElement }) => {

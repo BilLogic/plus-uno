@@ -4,6 +4,7 @@ import { Tree as SdkTree, toggleTreeChecked, visibleTreeRows } from '@ui-sdk/rea
 import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import useFieldId from '../useFieldId';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import TreeRows, { useTreeChecks } from '@/lib/menu/TreeRows';
@@ -80,7 +81,7 @@ const TreeSelect = ({
     multiple = false,
     placeholder = 'Please select',
     spacing = 'default',
-    disabled = false,
+    disabled: disabledProp = false,
     labelMarker,
     required = false,
     invalid = false,
@@ -89,7 +90,7 @@ const TreeSelect = ({
     style,
     ...props
 }) => {
-
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const [isOpen, setIsOpen] = useState(false);
     const [expanded, setExpanded] = useState([]);
     const wrapperRef = useRef(null);
@@ -263,7 +264,7 @@ const TreeSelect = ({
      * `label` pointing at it names the combobox.
      */
     return (
-        <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
+        <FieldFrame ref={groupRef} disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
             {label && (
                 <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}
@@ -314,10 +315,12 @@ const TreeSelect = ({
                 </FieldBox>
 
                 <AnchoredListboxSurface
+                    agentName="Options"
                     open={isOpen}
                     anchorRef={wrapperRef}
                     onClose={close}
                     controlRef={inputRef}
+                    disabled={disabled}
                     initialFocus={pickedRow}
                     className="plus-tree-select-menu"
                 >

@@ -3,19 +3,10 @@
   "sets": {
     "main": {
       "entries": {
-        "design-system/src/components/forms-and-inputs/Checkbox/Checkbox.scss|--radius-md": {
-          "count": 1
-        },
-        "design-system/src/components/forms-and-inputs/Select/Select.scss|--radius-md": {
-          "count": 1
-        },
         "design-system/src/components/forms-and-inputs/_internal/Calendar.scss|--radius-md": {
           "count": 1
         },
         "design-system/src/lib/field/FieldFrame.scss|--radius-md": {
-          "count": 1
-        },
-        "design-system/src/lib/menu/OptionRow.scss|--radius-md": {
           "count": 1
         },
         "design-system/src/components/images-and-icons/Avatar/Avatar.scss|--radius-xxl": {

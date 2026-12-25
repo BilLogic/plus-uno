@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -35,7 +35,20 @@ describe('Training › module steps', () => {
         expect(rowsFor([]).map((row) => row.id)).toEqual(['before-you-start', 'before-students-join', 'getting-started', 'tutoring', 'tools-for-supporting-students', 'quiz', 'reflect']);
         expect(rowsFor(quizIds.slice(1)).find((row) => row.id === 'quiz').done).toBe(false);
         expect(rowsFor(quizIds).find((row) => row.id === 'quiz').done).toBe(true);
-        expect(rowsFor([]).find((row) => row.id === 'reflect')).toMatchObject({ disabled: false });
+    });
+
+    it('turns off the rows past the tutor’s answers, says why, and keeps a done one open', () => {
+        const steps = stepsOf({ ...HELPING_STUDENTS, upcoming: [{ id: 'later', title: 'Later' }] });
+        const ids = steps.map((step) => step.id);
+        const off = (done, current) => rows(steps, done, current).filter((row) => row.disabled).map((row) => row.id);
+        expect(off([], 'before-you-start')).toEqual(['before-students-join', 'getting-started', 'tutoring', 'tools-for-supporting-students', 'quiz', 'reflect', 'later']);
+        // Partway through the quiz, back on the cover: the Quiz row is still open and Reflect is not
+        expect(off(ids.slice(0, ids.indexOf('quiz-2')), 'before-you-start')).toEqual(['reflect', 'later']);
+        expect(off(ids, 'before-you-start')).toEqual(['later']);
+        const text = (id) => rows(steps, [], 'before-you-start').find((row) => row.id === id).disabledText;
+        expect(text('before-you-start')).toBeUndefined();
+        expect(text('reflect')).toBe('Finish the earlier steps first.');
+        expect(text('later')).toBe('Opens after the reading');
     });
 
     it('keeps one Reflect row for Reflect and Module done, ticked once both are done', () => {
@@ -92,14 +105,18 @@ describe('Training › OnboardingModuleView quiz', () => {
     const open = (props) => render(<OnboardingModuleView module={HELPING_STUDENTS} {...props} />);
     const next = () => screen.getByRole('button', { name: 'Next' });
 
-    it('says Not quite at once on a wrong pick, keeps Next waiting, and lets the tutor change it', async () => {
+    it('says Not quite at once on a wrong pick, keeps Next on the question, and lets the tutor change it', async () => {
         const user = userEvent.setup();
         const onAnswer = vi.fn();
         open({ currentStepId: 'quiz-1', onAnswer });
         expect(screen.getByText(`Quiz · question 1 of ${HELPING_STUDENTS.quiz.length}`)).toBeInTheDocument();
         await user.click(screen.getByRole('radio', { name: 'When their turn comes on the dashboard' }));
         expect(screen.getByRole('status', { name: 'Your answer' })).toHaveTextContent('Not quite. Help requests come first, even mid-rotation. Pick again.');
-        expect(next()).toBeDisabled();
+        await user.click(next());
+        expect(screen.getByText(`Quiz · question 1 of ${HELPING_STUDENTS.quiz.length}`)).toBeInTheDocument();
+        const wrong = screen.getByRole('radio', { name: 'When their turn comes on the dashboard' });
+        await waitFor(() => expect(wrong).toHaveFocus());
+        expect(wrong).toHaveAccessibleDescription(/^Not quite\..*Pick again\.$/);
         await user.click(screen.getByRole('radio', { name: 'Right away' }));
         expect(screen.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Right\./);
         expect(next()).toBeEnabled();
@@ -114,8 +131,10 @@ describe('Training › OnboardingModuleView quiz', () => {
         open({ currentStepId: 'quiz-2', onAnswer });
         await user.click(screen.getByRole('checkbox', { name: 'Needs motivation' }));
         expect(screen.getByRole('status', { name: 'Your answer' })).toBeEmptyDOMElement();
-        expect(next()).toBeDisabled();
+        await user.click(next());
+        expect(screen.getByText('Select all that apply.')).toBeInTheDocument();
         await user.click(screen.getByRole('checkbox', { name: 'Needs content help' }));
+        expect(screen.queryByText('Select all that apply.')).toBeNull();
         expect(screen.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Right\./);
         expect(next()).toBeEnabled();
         expect(onAnswer).toHaveBeenCalledWith('needs-you-soon', ['needs-motivation', 'needs-content-help']);
@@ -160,9 +179,15 @@ describe('Training › OnboardingModuleView Reflect and Module done', () => {
     it('finishes with the written answer, then shows Module done with counts from the module list', async () => {
         const user = userEvent.setup();
         const onComplete = vi.fn();
-        open({ currentStepId: undefined, initialReflection: ANSWER, onComplete });
-        await user.click(screen.getByRole('button', { name: 'Quiz' }));
-        await user.click(screen.getByRole('button', { name: /Reflect/ }));
+        const initialAnswers = Object.fromEntries(HELPING_STUDENTS.quiz.map(({ id, kind, correct }) => {
+            const selected = kind === 'multiple' ? correct : correct[0];
+            return [id, { picks: [selected], selected }];
+        }));
+        open({ currentStepId: undefined, initialReflection: ANSWER, initialAnswers, onComplete });
+        await user.click(screen.getByRole('button', { name: 'Start module' }));
+        while (!screen.queryByRole('button', { name: 'Finish module' })) {
+            await user.click(screen.getByRole('button', { name: 'Next' }));
+        }
         await user.click(screen.getByRole('button', { name: 'Finish module' }));
         expect(onComplete).toHaveBeenCalledTimes(1);
         expect(onComplete).toHaveBeenCalledWith(ANSWER);

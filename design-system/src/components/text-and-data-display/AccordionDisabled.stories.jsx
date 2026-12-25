@@ -31,7 +31,7 @@ export default {
 
 export const DisabledSectionsStayShut = () => (
     <div style={{ maxWidth: '520px' }}>
-        <Accordion>
+        <Accordion label="Sections">
             <Accordion.Item value="0" header="Available">
                 <p>Anyone can open this one.</p>
             </Accordion.Item>

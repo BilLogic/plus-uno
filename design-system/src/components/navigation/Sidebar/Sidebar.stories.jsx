@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
 
 import { Breadcrumb, Button, Frame } from '@/components';
 import Sidebar, {
@@ -659,6 +660,33 @@ export const TabsMany = {
     },
 };
 
+/**
+ * Each tab draws its own piece of the thread, and the line is see-through: two
+ * pieces that overlap show as a darker dot, two that miss leave a gap.
+ */
+export const ThreadOneShade = {
+    name: 'Test: The thread is one line, with no dots and no gaps',
+    tags: ['!dev'],
+    args: { tabSet: 'many', activeId: 't-s1' },
+    play: async ({ canvasElement }) => {
+        const lists = within(nav(canvasElement)).getAllByRole('list', { name: /^Open/ });
+        await expect(lists.length).toBeGreaterThan(1);
+        for (const list of lists) {
+            const pieces = [...list.querySelectorAll(':scope > li')].map((tab) => {
+                const slot = tab.querySelector('.plus-container-sidebar__slot');
+                const line = getComputedStyle(slot, tab.matches('.plus-container-sidebar__tab--last') ? '::after' : '::before');
+                const top = rect(slot).top + px(line.top);
+                return { top, bottom: top + px(line.height) };
+            });
+            const row = list.parentElement.querySelector('.plus-container-sidebar__row');
+            const starts = [rect(row).bottom, ...pieces.slice(0, -1).map((piece) => piece.bottom)];
+            for (const [i, piece] of pieces.entries()) {
+                await expect(piece.top - starts[i], `piece ${i + 1} starts where the one above ends`).toBeCloseTo(0, 1);
+            }
+        }
+    },
+};
+
 /** Test: "Show n more" and "Show less" say how many tabs show, once a press, by keyboard, mouse and touch, and keep focus. */
 export const TabsManyHeard = {
     name: 'Test: Show n more says the count',
@@ -989,7 +1017,7 @@ export const SidebarFloating = {
             return el;
         });
         await expect(getComputedStyle(aside).position).toBe('absolute');
-        await expect(getComputedStyle(aside).backgroundColor, 'the overlay material').toBe(tokenColor(canvasElement, '--ds-surface-material-overlay'));
+        await expect(getComputedStyle(aside).backgroundColor, 'the overlay surface').toBe(tokenColor(canvasElement, '--ds-surface-overlay'));
         await expect(getComputedStyle(aside).boxShadow, 'the overlay shadow').not.toBe('none');
         await expect(canvas.getByRole('button', { name: 'Close sidebar' })).toHaveFocus();
         // The first Escape may close the focused toggle's tooltip; the next closes the Sidebar.
@@ -1125,6 +1153,11 @@ export const InnerSidebar = {
         }
         await expect(rows[0], 'the current stage is selected').toHaveAttribute('aria-current', 'page');
         await expect(selectedRows(canvasElement)).toHaveLength(1);
+        for (const [row, name] of [[back, 'Back'], [switcher, 'the context dropdown']]) {
+            row.focus({ focusVisible: true });
+            await expectWholeRing(canvasElement, row, name, { offset: -2, radius: 8 });
+            row.blur();
+        }
     },
 };
 
@@ -1234,7 +1267,7 @@ export const StudentBreadcrumb = {
     },
 };
 
-/** A task's steps: done ones tick and stay pressable; steps past the answers are dimmed, explain why, and do nothing. */
+/** A task's steps: done ones tick and stay pressable; steps past the answers take the disabled color, explain why, and do nothing. */
 export const InnerStepsDoneAndOff = {
     render: () => {
         const [step, setStep] = useState('step-availability');
@@ -1244,7 +1277,7 @@ export const InnerStepsDoneAndOff = {
             ...row,
             done: i < at,
             disabled: i > at,
-            disabledText: 'Answer the steps before it first.',
+            disabledText: 'Finish the earlier steps first.',
         }));
         return (
             <Box height={520}>
@@ -1268,6 +1301,19 @@ export const InnerStepsDoneAndOff = {
         await expect(rowOf('Your profile'), 'and stays pressable').not.toHaveAttribute('aria-disabled');
         await expect(rowOf('Availability'), 'the current step is marked').toHaveAttribute('aria-current', 'page');
         await expect(rowOf('Agreements'), 'a step past the answers is off').toHaveAttribute('aria-disabled', 'true');
+        const colorOf = (token) => {
+            const probe = canvasElement.ownerDocument.createElement('span');
+            probe.style.color = `var(${token})`;
+            canvasElement.append(probe);
+            const { color } = getComputedStyle(probe);
+            probe.remove();
+            return color;
+        };
+        await expect(getComputedStyle(rowOf('Agreements')).color, 'in the disabled text color, unlike an open row').toBe(colorOf('--ds-text-disabled'));
+        rowOf('Availability').focus();
+        await userEvent.tab();
+        await expect(rowOf('Agreements'), 'an off step stays in the tab order').toHaveFocus();
+        await expect(await within(document.body).findByText('Finish the earlier steps first.'), 'and says why on focus').toBeInTheDocument();
         await userEvent.click(rowOf('Agreements'));
         await expect(rowOf('Availability'), 'pressing an off step does nothing').toHaveAttribute('aria-current', 'page');
         await userEvent.click(rowOf('Your profile'));

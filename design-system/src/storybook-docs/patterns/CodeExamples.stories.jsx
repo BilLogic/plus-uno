@@ -18,6 +18,7 @@ import {
     Page,
     Section,
     Table,
+    useBlockedSubmit,
 } from '@/components';
 import { expect } from 'storybook/test';
 import { ACCOUNT } from '@/storybook-docs/lib/docs-demo-parts.jsx';
@@ -87,22 +88,23 @@ export const Forms = {
     render: function FormExample() {
         const [name, setName] = useState('');
         const [error, setError] = useState(null);
-        const input = useRef(null);
+        const form = useRef(null);
+        const { showFirstField } = useBlockedSubmit(form);
         const check = (value) => (value.trim() ? null : 'Enter the student’s name.');
         const submit = (event) => {
             event.preventDefault();
             const problem = check(name);
             setError(problem);
-            if (problem) input.current?.focus();
+            if (problem) showFirstField();
         };
         // A page that is one form: the page-level Section header is its title, with no PageHeader.
         return (
             <Frame sidebar={<Sidebar user="tutor" activeId="students" account={ACCOUNT} />}>
                 <Page>
                     <Section level="page" title="Add a student">
-                        <form noValidate onSubmit={submit}>
+                        <form ref={form} noValidate onSubmit={submit}>
                             <Fieldset legend="Student details">
-                                <TextField label="Student name" value={name} inputRef={input} required
+                                <TextField label="Student name" value={name} required
                                     invalid={Boolean(error)} errorMessage={error}
                                     onChange={(event) => { setName(event.target.value); if (error) setError(check(event.target.value)); }}
                                     onBlur={() => setError(check(name))}

@@ -28,15 +28,20 @@ No breakpoint sits above 1440 or below 768, and 768 is the narrowest width to de
 
 ### Below 768
 
-Some components still change form below 768, so a small window or a zoomed page stays usable. They do this themselves; there is no phone layout to draw.
+Home, Onboarding, Lessons, Clips, Sessions, Students, Reflections and Feedback keep the basics on a phone, at 375 and down to 320: the page does not scroll sideways, and its main action is in view. That is all 375 promises. It is not a width to design for, and there is no phone layout to draw.
+
+The Frame and the components do the work themselves, so a small window or a zoomed page stays usable too.
 
 | Component | Below 768 |
 | --- | --- |
+| Frame | The content lets go of its 720 minimum and takes the width the page has |
 | Panel | Fills the width of the page, and keeps keyboard focus inside until it closes |
 | AI chat | The popup opens full screen |
 | Tabs | Page tabs scroll sideways; pill views become one menu |
+| Card | Actions that leave the title less than 160 drop under it, still at the end |
 | Section | A Primary with an icon shows the icon alone; two or more filters fold into one Filter button |
 | Pagination | The page numbers become words: “Page 1 of 10” |
+| Table | Scrolls sideways in its own box. With `isEndFrozen` the last column, each row’s action, stays in view |
 
 ## Two grids
 
@@ -44,7 +49,7 @@ Both grids have 12 columns and a 16 gutter. They never show together: the conten
 
 ### Content grid: the Page
 
-Sits inside the Page, after the Sidebar, a docked Panel and the Page pad. Cards, tables, forms and text align to it. Its width is what the frame leaves, never under 720.
+Sits inside the Page, after the Sidebar, a docked Panel and the Page pad. Cards, tables, forms and text align to it. Its width is what the frame leaves, never under 720 from 768 up.
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
@@ -74,7 +79,7 @@ Page content stops growing at a cap. Pick the cap by what the page holds.
 | Fixed-wide (default) | 1232 | `--content-max-width` | Dashboards, directories, tables |
 | Fixed-narrow | 864 | `--content-max-width-reading` | Long-form reading |
 | Fluid | no cap | — | Canvases, boards, timelines |
-| Minimum | 720 | `--content-min-width` | Narrower than this, the page scrolls sideways |
+| Minimum | 720 | `--content-min-width` | The least from 768 up. Below 768 the content takes the page’s width, and a wide table scrolls in its own box |
 
 ## The frame
 
@@ -156,7 +161,7 @@ Don't: Design a phone layout on 2 columns.
 - Content never sits under the Sidebar. Below 1024 the Sidebar opens over the page, closes on an outside click or Escape, and returns focus to its toggle.
 - Cap long-form text at 864, so a line stays readable.
 - Keep DOM order the same as visual order on the grid.
-- Content holds a 720 minimum; narrower than that, the page scrolls sideways instead of squeezing columns. Page content does not reflow to a single column at 400% zoom, a known exception to WCAG 1.4.10 Reflow; the components listed under [Breakpoints](#foundation-breakpoints) do adapt.
+- Below 768, which is also what zoom leaves of a wide screen, content wraps to the page instead of scrolling it sideways. The eight pages named under [Breakpoints](#foundation-breakpoints) are checked down to 320, the width 400% zoom leaves of 1280 (WCAG 1.4.10 Reflow). Other pages are not checked there yet.
 
 ## Related
 
