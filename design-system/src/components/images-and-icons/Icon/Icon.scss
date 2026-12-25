@@ -13,29 +13,12 @@
     line-height: 1;
 }
 
-// At 12 the font's baseline falls between two pixels, and a browser rounds the half
-// away, so the drawing rides high. It is set at twice its size and drawn at half,
-// from the middle out, as `avatar-glyph` does. 16 needs nothing.
-.plus-icon--size-12 {
-    justify-content: flex-start;
-
-    &::before {
-        position: relative;
-        left: 50%;
-        font-size: calc(var(--icon-sm) * 2);
-        scale: calc(var(--plus-icon-fit, 1) / 2);
-        translate: -50%;
-    }
-}
-
-.plus-icon--size-16 {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--icon-md);
-    height: var(--icon-md);
-    font-size: var(--icon-md);
-    line-height: 1;
+// At 12 the font's baseline falls between two pixels, and a browser rounds it up,
+// so the drawing rides half a pixel high. It is moved back down by what the rounding
+// took. The move is nothing at 16, and changes no layout.
+.plus-icon--size-12::before {
+    display: inline-block;
+    translate: 0 calc(.875em - round(down, .875em, 1px));
 }
 
 .plus-icon--color-default {
