@@ -16,7 +16,7 @@ Also asked as: page section, section header, card group, block, region.
 
 **Source:** `design-system/src/components/containers/Section/Section.jsx`
 
-**Stories:** `design-system/src/components/containers/Section/Section.stories.jsx` — Overview, HeaderDefault, HeaderCustom, LayoutSingle, LayoutSplit, LayoutSubsections, SunkenCard, DetailIsSunkenCard, DetailLifts, CardNesting, NoSurfaceNoPad, Footer, Anatomy, Levels, SearchInHeader, CountBesideSearch, LoadingDefault, LoadingSearchAndFilters, LoadingFullHeader, LoadingScaled, LoadingViews, Interactive, ColorModes, SplitLayout, Spacing, Detail, TypeList, TypeQueue, TypeCards, TypeStats, TypeDetails, TypeMainAndSide, TypeForm, TypeSubsections, Full, FiltersApplied, NoViews, TitleHidden, ViewsOnly, ManyFilters, WrappedFilters, RowsSelected, Narrow, Subsection, SideAtEnd, FilterSideAtStart, ResponsiveWidth, WithTable, EmptyInTable, AnatomyQueue
+**Stories:** `design-system/src/components/containers/Section/Section.stories.jsx` — Overview, HeaderDefault, HeaderCustom, LayoutSingle, LayoutSplit, LayoutSubsections, SunkenCard, DetailIsSunkenCard, DetailLifts, CardNesting, NoSurfaceNoPad, Footer, Anatomy, Levels, SearchInHeader, CountBesideSearch, LoadingDefault, LoadingSearchAndFilters, LoadingFullHeader, LoadingScaled, LoadingViews, Interactive, ColorModes, SplitLayout, Spacing, Detail, DetailKeepsTypedWords, TypeList, TypeQueue, TypeCards, TypeStats, TypeDetails, TypeMainAndSide, TypeForm, TypeSubsections, Full, FiltersApplied, NoViews, TitleHidden, ViewsOnly, ManyFilters, WrappedFilters, RowsSelected, Narrow, Subsection, SideAtEnd, FilterSideAtStart, ResponsiveWidth, WithTable, EmptyInTable, AnatomyQueue
 
 **Storybook page:** `design-system/src/components/containers/Section/Section.mdx`
 
@@ -153,7 +153,7 @@ Don't: Two tables share one Section and one header; search and filters no longer
 - The pill views are a tablist; the selected tab says which rows the body shows. Views swap in place.
 - Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A filter that is on is heard in its name.
 - The table announces a selection politely, "2 selected", and the bulk bar's actions follow the select-all checkbox in the tab order.
-- The detail is a collapsible region named by its title: the disclosure button toggles it with Enter or Space, and Escape inside the open detail closes it and returns focus to the button.
+- The detail is a collapsible region named by its title: the disclosure button toggles it with Enter or Space, and Escape inside the open detail closes it and returns focus to the button. Closing keeps what was typed in it, hidden and out of reach until it opens again.
 
 ## Related
 
@@ -217,7 +217,7 @@ Loading, errors and the search field follow their patterns and components: Loadi
 | `spacing` | `compact`, `default` or `spacious`: the space between the header, the body and the footer. |
 | `children` | The body: a Table, a card grid, a list, a form or subsections. |
 | `layout="split"` · `side` | A second column at the end, for a summary. |
-| `detail` · `detailTitle` · `detailDescription` · `detailFooter` | An inline expand that opens in place inside the Section and pushes the content below it down. Never use it for a queue page, which opens a floating `Panel`. |
+| `detail` · `detailTitle` · `detailDescription` · `detailFooter` | An inline expand that opens in place inside the Section and pushes the content below it down. Closing it keeps what was typed inside; when the same detail shows another record, give it that record's `key` so the words don't follow. Never use it for a queue page, which opens a floating `Panel`. |
 | `detailOpen` · `defaultDetailOpen` · `onDetailOpenChange` | Open state of the inline detail expand. |
 | `footer` | Paging or "View all". |
 
@@ -267,7 +267,7 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | `layout` | enum | `'single'` | Body layout: the content alone, content beside `side`, or stacked subsections |
 | `side` | node | — | Side column of `layout="split"` |
 | `footer` | node | — | Footer, for "View all" or paging only; aligned to the end |
-| `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down |
+| `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down. Closing keeps what was typed inside; give it the record's `key` when it can show another record. |
 | `detailTitle` | node | — | Title on the detail disclosure button; also names the detail region |
 | `detailDescription` | node | — | Optional description on the detail disclosure button |
 | `detailFooter` | node | — | Detail footer, such as "Open full review" |

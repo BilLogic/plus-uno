@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { createFileInputController } from '@ui-sdk/react/file-input';
 
 import { FileItem, FileUpload } from '@/components';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 
 import { SESSION_INFORMATION_FIXTURES } from './SessionInformationStep.fixtures.js';
 
@@ -62,6 +63,13 @@ const RecordingUploadSection = ({
         return () => clearTimeout(timer);
     }, [state, percent]);
 
+    // Retry and Remove take their own row's button away: focus stays in the list, or goes back to the field.
+    const group = useRef(null);
+    useFocusRecovery(group, {
+        items: '.plus-file-item',
+        onto: (item) => item.querySelector('a.plus-file-item__name') ?? item,
+        empty: (root) => root.querySelector('.plus-file-upload-button, .plus-file-upload-inline-action'),
+    });
     const [field] = useState(createFileInputController);
     const pick = (_, { added }) => {
         if (added.length) onChange({ state: 'uploading', percent: UPLOAD.percents[0].overall });
@@ -73,7 +81,7 @@ const RecordingUploadSection = ({
     const hasFiles = ['uploading', 'failed', 'uploaded'].includes(state);
 
     return (
-        <div data-testid="recording-upload" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+        <div ref={group} data-testid="recording-upload" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
             <FileUpload
                 {...fieldProps}
                 id={id}

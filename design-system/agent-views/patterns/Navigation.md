@@ -73,7 +73,8 @@ Least room to most. Pick the lowest step that fits. The picture is on Containers
 - The Sidebar is a navigation landmark; the selected item carries `aria-current="page"`. The selected row is a fill, not color on the icon alone.
 - Views and page tabs are a real tab widget: one tab stop, Left and Right move selection, the panel is named by its tab. On a narrow page, pill views are a menu button instead.
 - The breadcrumb is a `nav` around an `ol` of parent links. The current record is the page's heading, so no crumb carries `aria-current`.
-- The screen moves focus, not the Frame. When the step, record or module changes, by Next, Back or a row, it goes to the new title. When a task closes, it goes to what opened it, or to the page's title. The rule: [Accessibility](?path=/docs/foundations-accessibility--docs#foundation-focus).
+- The Frame does not move focus when a multi-step task closes. The screen does, to the control that opened the task or to the page's title.
+- Moving to another step (Next, Back, a finished step in the tracker, another section or module) puts focus on the new step's title. A change an agent makes leaves the person's focus where it is.
 - A double press on Next or Back moves one step. Give the buttons of each step their own `key`, or the next step's button is the one just pressed and takes the second half too. The rule is in Common actions.
 
 ## Related
@@ -82,6 +83,8 @@ Least room to most. Pick the lowest step that fits. The picture is on Containers
 - Search: use for narrowing as you type inside a view.
 - Filtering: use for narrowing a view by attributes.
 - Indicators: use for counts on Sidebar items.
+- Frame, Page, Section: use for the drawn shells.
+- `Sidebar`, `Breadcrumb`, `Tabs`, `PageHeader`, `PopupSelect`: the components.
 
 ## Motion
 
@@ -120,19 +123,13 @@ Don't: Page tabs and pill views on the same page: two tab systems.
 
 **Checked:** Review
 
-Two to five views of the same rows, named by short parallel nouns. Nobody adds or edits views. Views need two or more: with one view the Section has no views row, and no lone pill. Every view and format shows the same status for the same row: a missed session is Missed in the Calendar too. Each offers the same main actions.
+Two to five views of the same rows, named by short parallel nouns. Nobody adds or edits views. Views need two or more: with one view the Section has no views row, and no lone pill.
 
 ### Swap content in place between views and tabs. {#swap-content-in-place-between-views-and-tabs}
 
 **Checked:** Automatic
 
 Only the selected indicator glides. Nothing slides between views.
-
-### Bring a list back as it was. {#bring-a-list-back-as-it-was}
-
-**Checked:** Review
-
-Its view, filters, search, sort and page, with focus on the row that was opened.
 
 ### Open a record at the lowest step that fits. {#open-a-record-at-the-lowest-step-that-fits}
 
@@ -150,7 +147,7 @@ The steps replace the Sidebar's rows and Back returns to them; no breadcrumb. Th
 
 **Checked:** Automatic
 
-"4:00 PM · Ms. Ortiz", with the school in the Tooltip, in the Sidebar and in every menu. Three show, then "Show n more". Removing one is Add and remove; opening one is Go to.
+"4:00 PM · Ms. Ortiz", with the school in the Tooltip. Three show, then "Show n more". Removing one is Add and remove; opening one is Go to.
 
 Do: Each item names the session by its time and the tutor.
 Don't: Each item carries everything, and the time it is found by is cut off.

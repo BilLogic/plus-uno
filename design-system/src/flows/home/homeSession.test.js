@@ -6,7 +6,7 @@ import useSessionsSession from '../toolkit/sessions/useSessionsSession.js';
 import {
     DEFAULT_NOW, HOME_SESSION_DEFAULT, HOME_SESSION_FREE_DAY, HOME_SESSION_TWO_SESSIONS,
 } from './fixtures.js';
-import { homeSessionOf } from './homeSession.js';
+import { homeSessionOf, isOver, sessionToShow } from './homeSession.js';
 
 const sessionsOf = (state = 'open') => renderHook(() => useSessionsSession(SESSIONS_PAGE[state])).result;
 const rowIn = (session, id) => Object.values(session.mine).flat().flatMap((week) => week.rows).find((row) => row.id === id);
@@ -104,5 +104,48 @@ describe('homeSessionOf, Home read from Sessions', () => {
         expect(onTheDay).toMatchObject({ isTodayCanceled: true, countdown: 'tomorrow' });
         expect(onTheDay.days[0]).toMatchObject({ isToday: true, status: 'Called off' });
         expect(onTheDay.days.map((d) => d.time)).toEqual(['1:45 PM', '3:30 PM', '—', 'Break', 'Break']);
+    });
+
+    it('computes evening session end times past 8 PM without marking them over early', () => {
+        const evening = {
+            id: 'evening-session',
+            school: 'Lincoln Middle',
+            period: 'Ms. Whitaker, period 8',
+            day: '2026-11-19',
+            start: '19:00',
+            time: '7:00 to 8:30',
+        };
+        const home = homeSessionOf({ mine: { week: [{ band: 'This week', rows: [evening] }] } }, '2026-11-19T18:00:00');
+        expect(home.endTime).toBe('20:30');
+        expect(home.time).toBe('7:00–8:30 PM');
+        expect(isOver(home, '2026-11-19T18:00:00')).toBe(false);
+        expect(isOver(home, '2026-11-19T20:29:00')).toBe(false);
+        expect(isOver(home, '2026-11-19T20:30:00')).toBe(true);
+    });
+
+    it('ends the day on the session that ended last when a shorter one sits inside it', () => {
+        const longer = {
+            id: 'long-session',
+            school: 'Lincoln Middle',
+            period: 'Ms. Whitaker, period 1',
+            day: '2026-11-19',
+            start: '13:00',
+            time: '1:00 to 4:00',
+        };
+        const shorter = {
+            id: 'short-session',
+            school: 'Lincoln Middle',
+            period: 'Alvarez, period 2',
+            day: '2026-11-19',
+            start: '14:00',
+            time: '2:00 to 3:00',
+        };
+        const home = homeSessionOf({ mine: { week: [{ band: 'This week', rows: [longer, shorter] }] } }, '2026-11-19T17:00:00');
+        expect(home.id).toBe('long-session');
+        expect(home.days[0]).toMatchObject({ time: '1:00 PM', status: 'Today' });
+        expect(sessionToShow([
+            { id: 'long', endTime: '16:00' },
+            { id: 'short', endTime: '15:00' },
+        ], '2026-11-19T17:00:00').id).toBe('long');
     });
 });

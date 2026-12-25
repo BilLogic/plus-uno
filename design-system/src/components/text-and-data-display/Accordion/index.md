@@ -2,7 +2,7 @@
 
 # Accordion
 
-Accordion: stacked headings that each open to show their content.
+Accordion: stacked headings that each open to show their content. Closing a section keeps what was typed or picked in it.
 
 Also asked as: collapsible, expand collapse, disclosure, expandable sections, faq, expand.
 
@@ -12,7 +12,7 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 
 **Source:** `design-system/src/components/text-and-data-display/Accordion/Accordion.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, DisabledOpen, MotionOpenClose, MotionReduced, WithSummary, OpenCloseByClickAndKeyboard, Overflow
+**Stories:** `design-system/src/components/text-and-data-display/Accordion/Accordion.stories.jsx` — Styles, Behavior, InteractionStates, Content, Overview, Interactive, Rest, Hovered, Pressed, Focused, Expanded, ExpandedGrouped, Disabled, DisabledOpen, MotionOpenClose, MotionReduced, KeepsTypedWords, WithSummary, OpenCloseByClickAndKeyboard, Overflow
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Accordion/Accordion.mdx`
 
@@ -21,9 +21,11 @@ Also asked as: collapsible, expand collapse, disclosure, expandable sections, fa
 ## Usage
 
 Use `Accordion` when a page carries several long, independent sections and only
-one of them matters at a time — a settings page or an FAQ. Required fields go inside only when each section is one person or item.
+one of them matters at a time — a settings page or an FAQ. Fields inside can be optional, never required.
 Each item is collapsed until asked for, so the page keeps its
-shape and the headers stay a readable index of what is there.
+shape and the headers stay a readable index of what is there. Closing a section
+keeps what someone typed or picked in it, so the words are there when it opens again.
+A video or a timer in a closed section keeps running, so pause it from `onValueChange`.
 
 It is uncontrolled by default: give it `defaultValue` and it tracks the open
 item itself. Pass `value` and `onValueChange` together to control it. `multiple`
@@ -50,7 +52,8 @@ Accordion reads these motion tokens and no literal duration or curve.
 ### Put only content people can skip in a body. {#put-only-content-people-can-skip-in-a-body}
 
 - Allowed: body text, short lists, links, small read-only groups of facts.
-- Not allowed: anything needed to finish the task: errors, the main action, the only copy of a key fact, and required fields, except with one section for each person or item. There, Next opens the first section with a gap and puts focus on it.
+- Not allowed: anything needed to finish the task: errors, required fields, the main action, the only copy of a key fact.
+- If a form does put a required field in a section, don't leave it to the browser: a native `required` field in a closed section stops the submit and shows nothing. Set `noValidate` on the form, and on a submit with a gap open its section and move focus to the first field left, as the reflection's Wrap-up step does.
 - Never an accordion inside an accordion, and never mixed with Tabs; hierarchy goes in a Tree table.
 - A few lines to a short section; never a body that scrolls inside itself. A one-line body goes inline; one that needs subsections becomes its own page.
 - A link or secondary button is fine, kept clear of the header; the main action never goes in a body.
@@ -126,12 +129,15 @@ as a card. On the bare page, keep the default separated look.
   becomes a named group, so a screen reader and an agent hear one name for its
   items. Where a heading sits right above, pass `aria-labelledby` with the
   heading's id instead.
+- **A closed body is out of reach.** It is hidden, skipped by Tab and not read,
+  though what was typed in it is kept.
 - **Focus stays on the header after a toggle.** Opening an item does not move
-  focus into the body, and the header stays where it was on screen, also when a
-  long section above it folds.
+  focus into the body and does not scroll it into view, so the user keeps their
+  place.
 
 ## Related
 
+- `Tabs`: use when switching between mutually exclusive views of the same area.
 - [Section](?path=/docs/components-containers-section--docs): use when every section should stay visible at once so people can compare them without opening and closing rows.
 
 Same group: `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`

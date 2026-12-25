@@ -12,6 +12,7 @@ import { LESSONS_27 } from '../training/lessons/fixtures.js';
 import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
 import { TUTOR_STUDENTS } from './students/fixtures.js';
 import { formatRowTime, formatTime } from '../shared/sessionTimes.js';
+import { teacherOfPeriod } from '../shared/teacher.js';
 
 /** Attendance as the session records it, in the order the boards list it. */
 export const ATTENDANCE_OPTIONS = ['Present', 'Late', 'Absent'];
@@ -676,7 +677,7 @@ export const reflectionSessionOf = (row) => {
         ...REFLECTION_SESSION,
         id: row.id,
         school: row.school,
-        teacher: row.period?.split(',')[0] ?? (westview ? WESTVIEW_CLASS.teacher : REFLECTION_SESSION.teacher),
+        teacher: teacherOfPeriod(row.period) || (westview ? WESTVIEW_CLASS.teacher : REFLECTION_SESSION.teacher),
         date: row.date,
         time: row.time,
         startLabel: `${row.date.replace(',', '')} ${formatTime(row.start ?? row.time.split(' to ')[0])}`,
