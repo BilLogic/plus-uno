@@ -95,6 +95,9 @@ The date and the time keep one line each, the fields are typed in, so focus reac
 
 ## Accessibility
 
+- **A form's Reset puts the starting date and time back** in a field that keeps
+  its own (`defaultDateValue`, `defaultTimeValue`). With `dateValue` or
+  `timeValue`, the page resets it.
 - **One group, two named inputs.** The wrapper is `role="group"` named by `label`; the date and time inputs are each named by that label plus their own section heading, so a screen reader announces "Session start, Date" and "Session start, Time".
 - **Validation and the time-zone caption are both wired through `aria-describedby`**, composed with anything already passed in rather than overwriting it.
 - **`isLabelHidden` never removes the accessible name**, only its visible text.
@@ -161,8 +164,10 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `showDate` | bool | `true` | — |
 | `datePlaceholder` | string | `'MM/DD/YYYY'` | Placeholder text for the date input |
 | `timePlaceholder` | string | `'__ : __'` | Placeholder text for the time input |
-| `dateValue` | string | — | — |
-| `timeValue` | string | — | — |
+| `dateValue` | string | — | The date the page holds. The field shows it, whatever is picked, until the page passes another. |
+| `timeValue` | string | — | The time the page holds, such as `02:30 PM`. |
+| `defaultDateValue` | string | — | The date the field starts with when the page does not hold it. |
+| `defaultTimeValue` | string | — | The time the field starts with when the page does not hold it. |
 | `spacing` | enum | `'default'` | Field height: 40 default, 32 compact |
 | `disabled` | bool | `false` | Disable the date and time picker component |
 | `readOnly` | bool | `false` | Make the component read-only |
@@ -195,7 +200,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/date`, `react/field`, `react/label`. Composes: `DatePicker`, `TimePicker`.
+ui-sdk: `core`, `react/date`, `react/field`, `react/label`. Composes: `DatePicker`, `TimePicker`.
 States: `required`, `disabled`, `readOnly`, `invalid`, `isValid`.
 Events: `onValueChange`, `onFocus`, `onBlur`.
 

@@ -131,6 +131,8 @@ Attendance.propTypes = {
 const studentRow = (student, row, { onRecord, onOpenStudent }) => {
     const { attendance = null, engagement = null } = row;
     const absent = attendance === 'Absent';
+    // The name opens the student, as the pencil at the row's end does.
+    const name = <Button appearance="link" text={student.name} onClick={() => onOpenStudent?.(student)} />;
     return {
         key: student.id,
         cells: [
@@ -142,12 +144,12 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
                         {student.tag ? (
                             // With a roster tag the name stays whole: the tag drops under it when the column is narrow.
                             <span style={nameAndTag}>
-                                <span className="body-default">{student.name}</span>
+                                <span data-student-name>{name}</span>
                                 <span data-roster-tag={student.id}>
                                     <TipTag id={`${student.id}-roster-tag`} tip={student.tag.tip} appearance={student.tag.appearance}>{student.tag.text}</TipTag>
                                 </span>
                             </span>
-                        ) : <span className="body-default" style={truncate}>{student.name}</span>}
+                        ) : <span style={truncate} data-student-name>{name}</span>}
                     </span>
                 ),
             },
@@ -225,7 +227,7 @@ const LoadError = ({ onRetry }) => (
         role="alert"
         spacing="compact"
         image={<Illustration scene="couldnt-load" size={160} />}
-        header="Could not load students for this session"
+        header="Couldn’t load students for this session"
         description="Try again, or reload the page."
         primaryAction={<Button appearance="primary" text="Try again" onClick={() => onRetry?.()} />}
     />

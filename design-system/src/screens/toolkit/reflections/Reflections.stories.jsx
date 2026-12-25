@@ -239,7 +239,8 @@ const expectNeedsSupport = async (canvas, students) => {
 /** The words the charts leave to their hover text and their screen-reader summaries. */
 const expectQuietCards = async (canvas, answers) => {
     const summaries = ['Your answer to "How did it go?" 1 is Rough, 5 is Great.', `"Goal progress this week", one answer per student. ${answers}.`, 'Same goal question, by student. Everyone else: on track or ahead.'];
-    for (const words of summaries) await expect(await canvas.findByText(words)).toBeInTheDocument();
+    // A chart can redraw and replace its summary right after it is found, so the query and the check retry together.
+    for (const words of summaries) await waitFor(() => expect(canvas.getByText(words)).toBeInTheDocument());
     const captions = [...canvas.getByTestId('charts-section').querySelectorAll('.plus-container-card-description')].map((caption) => caption.textContent);
     await expect(captions).toEqual(['By session']);
 };

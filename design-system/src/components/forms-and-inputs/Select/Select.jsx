@@ -29,6 +29,9 @@ export const SELECT_SPACINGS = ['default', 'compact'];
 
 const LOAD_FAILED = "Couldn't load options";
 
+/** What ui-sdk says while the last load is a failure: it knows only that no rows came, and would say "No results". */
+const announceAfterFailure = (change) => (change.type === 'removed' ? `${change.label} removed` : null);
+
 /** The closes and query changes that end a typed text; leaving the field reads it instead (`readTyped`). */
 const ENDS_TYPING = new Set(['item-press', 'escape-key', 'clear-press', 'reset']);
 
@@ -176,9 +179,20 @@ const Select = ({
     });
     const shown = isOpen && live;
 
+    // Turning read-only, or back, draws another control. A person in the field stays in it.
+    const hadFocus = useRef(false);
+    hadFocus.current = typeof document !== 'undefined' && document.activeElement?.id === fieldId;
+    useLayoutEffect(() => {
+        if (hadFocus.current && document.activeElement === document.body) controlRef.current?.focus({ preventScroll: true });
+    }, [readOnly]);
+
     /* ---------- options: given, created, loaded ---------- */
     const source = useOptionSource({ options, loadOptions, filter, composing, shown });
     const { all, optionFor, textFor, paging } = source;
+
+    // A failed load is heard as it is seen, on every try, whether or not anything was typed.
+    const failure = shown && paging.failed ? `${LOAD_FAILED}.${paging.firstFailed ? ' Press Enter to try again.' : ''}` : null;
+    useEffect(() => { if (failure) announce(failure); }, [failure]);
 
     /* ---------- what the list shows ---------- */
     const {
@@ -674,6 +688,7 @@ const Select = ({
         onLoadMore: paging.loadMore,
         // ui-sdk marks the list busy and waits for the rows before it says how many there are.
         status: listLoading || paging.busy ? 'loading' : (paging.failed ? 'error' : 'idle'),
+        announcement: paging.failed ? announceAfterFailure : undefined,
         onHighlight: (highlighted, details) => {
             if (details.event?.type === 'keydown') movedTo.current = highlighted;
             optionListRef.current?.reveal(details.index);

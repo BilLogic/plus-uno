@@ -22,14 +22,14 @@ As a tutor, I want to edit a student's preferred name from their Student modal s
    - **State:** `RosterEditName`
    - **Parts:** Student modal, Roster changes section
 
-3. Confirm the updated name on the Student table row and the "Preferred name saved." Flag offering Undo.
+3. Confirm the updated name on the Student table row and the "Preferred name saved" Flag offering Undo.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterNameSaved`
    - **Parts:** Student modal, Roster changes section
 
 ## Done when
 
-Done when the "Preferred name saved." Flag appears and the updated name shows on the roster.
+Done when the "Preferred name saved" Flag appears and the updated name shows on the roster.
 
 ## Walk
 

@@ -70,7 +70,25 @@ export const confidenceOf = ({ tutors, sessions }) => {
     return 'Low';
 };
 
+/**
+ * Scrolls the pop-up's own scroll area until the foot of `element` shows.
+ * `scrollIntoView` would scroll the page around the pop-up too, as on a docs
+ * page where the pop-up is drawn open.
+ */
+const showInPopup = (element) => {
+    const dialog = element?.closest('[role="dialog"], [role="alertdialog"]');
+    for (let area = element?.parentElement; area && dialog?.contains(area); area = area.parentElement) {
+        if (area.scrollHeight > area.clientHeight && /auto|scroll/.test(getComputedStyle(area).overflowY)) {
+            const past = element.getBoundingClientRect().bottom - area.getBoundingClientRect().bottom;
+            if (past > 0) area.scrollTop += past;
+            return;
+        }
+    }
+};
+
 const NO_ERRORS = {};
+/** A count with its noun: "1 session", "3 sessions". */
+const countOf = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 const NO_SAVES = {};
 const UNSAVED_TITLES = {
     note: 'Today’s note didn’t save',
@@ -96,7 +114,7 @@ const STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--modal-stac
 const AI_LINE = { display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' };
 // The kind takes a fixed column so the three tips' lines start together.
 const TIP_HEAD = { display: 'grid', gridTemplateColumns: 'calc(var(--width-500) * 3 / 4) minmax(0, 1fr)', columnGap: 'var(--inline-md)', alignItems: 'center', minWidth: 0 };
-const TRUNCATE = { minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
+const TIP_TEXT = { minWidth: 0, overflowWrap: 'anywhere' };
 const TIP_BODY = { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-md)' };
 const PARAGRAPH = { margin: 0 };
 const INLINE = { display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flexWrap: 'wrap' };
@@ -105,7 +123,8 @@ const NOTES = { display: 'flex', flexDirection: 'column' };
 const AROUND = { display: 'contents' };
 // The student can see a check-in, so its Blanket is opaque: no classmate's name shows beside the Modal or through it.
 const AROUND_CHECKIN = { ...AROUND, '--ds-blanket': 'var(--ds-surface-sunken)' };
-const GOAL_COLUMNS = { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', columnGap: 'var(--grid-gutter)' };
+// Side by side while each chart gets 280px, where its week labels stay level; stacked under that.
+const GOAL_COLUMNS = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, calc(var(--width-2000) - var(--width-500))), 1fr))', columnGap: 'var(--grid-gutter)', rowGap: 'var(--section-stack-lg)' };
 
 /** The goal history caption, naming the table screen readers read the charts from. */
 export const GOAL_HISTORY_CAPTION = 'Goal history: achieved and target each week';
@@ -402,7 +421,7 @@ const tipItem = (tip, index, idPrefix) => {
         header: (
             <span style={TIP_HEAD} data-tip={tip.kind}>
                 <span>{tip.kind}</span>
-                <span style={TRUNCATE}>{tip.text}</span>
+                <span style={TIP_TEXT}>{tip.text}</span>
             </span>
         ),
         body: (
@@ -410,7 +429,7 @@ const tipItem = (tip, index, idPrefix) => {
                 <p className="body-default" style={PARAGRAPH}>{tip.why}</p>
                 <DescribedText
                     id={`${idPrefix}-tip-${index}`}
-                    tip={`${tip.tutors} tutors, ${tip.sessions} sessions · last seen ${tip.lastSeen}`}
+                    tip={`${countOf(tip.tutors, 'tutor')}, ${countOf(tip.sessions, 'session')} · last seen ${tip.lastSeen}`}
                     data-confidence={level}
                 >
                     <Tag text={`${level} confidence`} />
@@ -502,6 +521,7 @@ const StudentModal = ({
     const [checkinFocus, setCheckinFocus] = useState(false);
     const [shareHiddenHere, setShareHiddenHere] = useState(false);
     const tipsPanel = useRef(null);
+    const noteField = useRef(null);
     const notesView = useRef(null);
     const focusNext = useRef(null);
 
@@ -686,9 +706,16 @@ const StudentModal = ({
             </span>
         );
     }
-    let caption;
-    if (saved) caption = <span style={INLINE}><Icon name="check" size={12} color="success" />Saved</span>;
-    else if (!note) caption = 'Notes save as you type';
+    // The line under the field always holds something, so the page below never jumps as a note saves.
+    const caption = saved
+        ? <span style={INLINE}><Icon name="check" size={12} color="success" />Saved</span>
+        : 'Notes save as you type';
+
+    // What went wrong with the note comes into view, over the pop-up's footer in a short window.
+    const noteProblem = long || failed;
+    useEffect(() => {
+        if (noteProblem) showInPopup(noteField.current);
+    }, [noteProblem]);
 
     const authors = new Set(notes.map((n) => n.author)).size;
     const hasTips = tips.length > 0;
@@ -721,7 +748,7 @@ const StudentModal = ({
             {nameEdit || inCheckin || view === 'report' ? null : (
                 <span style={TAGS}>
                     {student.goalStatus ? <StatusTag appearance={goalTone(student.goalStatus)}>{student.goalStatus}</StatusTag> : null}
-                    {sessionsLeft != null ? <Tag text={`${sessionsLeft} sessions left`} /> : null}
+                    {sessionsLeft != null ? <Tag text={countOf(sessionsLeft, 'session') + ' left'} /> : null}
                 </span>
             )}
             <span style={nameEdit ? END_EDITING : END}>
@@ -794,7 +821,7 @@ const StudentModal = ({
                 description={hasTips ? (
                     <span style={AI_LINE} data-ai-summary>
                         <AiIcon name="generate" size={12} />
-                        {`AI summary of ${notes.length} notes from ${authors} tutors · Updated ${updated}`}
+                        {`AI summary of ${countOf(notes.length, 'note')} from ${countOf(authors, 'tutor')} · Updated ${updated}`}
                     </span>
                 ) : undefined}
                 actions={<Visibility id={`${idPrefix}-visibility`} />}
@@ -819,22 +846,24 @@ const StudentModal = ({
                 title="Notes"
                 actions={notes.length ? <Button text="See all notes" appearance="subtle" spacing="compact" onClick={seeAll} /> : undefined}
             >
-                <TextArea
-                    // Open, focus goes here, the first field, unless a story opens on the name editor or the More menu.
-                    data-autofocus={initialNameEdit || initialMoreOpen ? undefined : true}
-                    label="Today’s note"
-                    isLabelHidden
-                    placeholder="Add notes about this student. They show up in your session reflection."
-                    rows={3}
-                    value={note}
-                    onChange={(event) => {
-                        onNoteChange?.(event.target.value);
-                        change(event.target.value);
-                    }}
-                    caption={caption}
-                    invalid={long || failed}
-                    errorMessage={errorMessage}
-                />
+                <div ref={noteField}>
+                    <TextArea
+                        // Open, focus goes here, the first field, unless a story opens on the name editor or the More menu.
+                        data-autofocus={initialNameEdit || initialMoreOpen ? undefined : true}
+                        label="Today’s note"
+                        isLabelHidden
+                        placeholder="Add notes about this student. They show up in your session reflection."
+                        rows={3}
+                        value={note}
+                        onChange={(event) => {
+                            onNoteChange?.(event.target.value);
+                            change(event.target.value);
+                        }}
+                        caption={caption}
+                        invalid={long || failed}
+                        errorMessage={errorMessage}
+                    />
+                </div>
                 <PastNotes
                     notes={notes}
                     defaultOpen={initialPastNotes === 'open' || initialPastNotes === 'all'}

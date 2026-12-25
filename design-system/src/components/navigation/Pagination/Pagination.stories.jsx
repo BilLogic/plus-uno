@@ -4,6 +4,7 @@ import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { expectInk, expectInsetRing } from '@/storybook-docs/lib/navigation-states.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { Button } from '@/components';
 import Pagination from './Pagination';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 
@@ -418,5 +419,33 @@ export const PhoneWidth = {
         await withTestViewport(768, 1024, async () => {
             await expect(canvas.getByRole('button', { name: 'Page 11' }), 'the numbers are back at 768').toHaveAttribute('aria-current', 'page');
         });
+    },
+};
+
+const FocusRecoveryDemo = () => {
+    const [pageCount, setPageCount] = useState(10);
+    const [page, setPage] = useState(10);
+    return (
+        <div>
+            <Button onClick={() => { setPageCount(5); setPage(5); }}>
+                Reduce pages
+            </Button>
+            <Pagination page={page} pageCount={pageCount} onPageChange={setPage} />
+        </div>
+    );
+};
+
+/** When the page someone is on goes, focus moves to what took its place. */
+export const FocusRecovery = {
+    render: () => <FocusRecoveryDemo />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const page10 = canvas.getByRole('button', { name: 'Page 10' });
+        page10.focus();
+        await expect(page10).toHaveFocus();
+        const reduceButton = canvas.getByRole('button', { name: 'Reduce pages' });
+        reduceButton.click();
+        const page5 = await canvas.findByRole('button', { name: 'Page 5' });
+        await expect(page5).toHaveFocus();
     },
 };
