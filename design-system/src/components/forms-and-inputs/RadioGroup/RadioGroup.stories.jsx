@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -191,11 +191,14 @@ LinearScale.play = async ({ canvasElement }) => {
     }
 
     // On a 375 phone, less the page's padding: one row, nothing cut off and no word split.
-    if (navigator.userAgent.includes('jsdom')) return;
+    // Only the test runner can resize the page.
+    if (navigator.userAgent.includes('jsdom') || !inTestRunner()) return;
     await withTestViewport(375, 812, async () => {
         const frame = group.closest('fieldset').parentElement;
         frame.style.width = '343px';
-        await waitFor(() => expect(px(getComputedStyle(options).columnGap)).toBe(tokenLength(canvasElement, '--inline-lg')));
+        // Read once, outside: it adds an element to the page, and `waitFor` looks again after every change to it.
+        const drawnIn = tokenLength(canvasElement, '--inline-lg');
+        await waitFor(() => expect(px(getComputedStyle(options).columnGap)).toBe(drawnIn));
         const tops = within(group).getAllByRole('radio').map((radio) => Math.round(radio.getBoundingClientRect().top));
         await expect(new Set(tops).size).toBe(1);
         await expect(scale.scrollWidth, 'both end words are inside').toBeLessThanOrEqual(scale.clientWidth);
