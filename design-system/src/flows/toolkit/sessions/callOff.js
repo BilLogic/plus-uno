@@ -102,7 +102,7 @@ export const callOffTag = (row, callOff, supervisor) => {
         return { text: 'Called off · Excused', short: 'Excused', appearance: 'neutral', tip: `${supervisor} recorded it as Excused ${stampOf(decision.at)}.` };
     }
     if (decision?.outcome === 'unexcused') {
-        return { text: 'Called off · Unexcused', short: 'Unexcused', appearance: 'danger', tip: `${supervisor} recorded it as Unexcused ${stampOf(decision.at)}.` };
+        return { text: 'Called off · Unexcused', short: 'Unexcused', appearance: 'warning', tip: `${supervisor} recorded it as Unexcused ${stampOf(decision.at)}.` };
     }
     const sent = `Sent ${stampOf(callOff.sentAt)}.`;
     if (isLate(row, callOff.sentAt)) {

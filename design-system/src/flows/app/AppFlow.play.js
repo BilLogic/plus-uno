@@ -362,11 +362,11 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
         expect(onBackToList).toHaveBeenCalled();
     }
 
-    // 5. Open a second tutor (Dev Kapoor) (Drill into)
-    const devRowBtn = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Dev Kapoor' });
+    // 5. Open a second tutor (Hugo Baker) (Drill into)
+    const devRowBtn = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Hugo Baker' });
     await userEvent.click(devRowBtn);
 
-    const devH1 = await canvas.findByRole('heading', { level: 1, name: 'Dev Kapoor' });
+    const devH1 = await canvas.findByRole('heading', { level: 1, name: 'Hugo Baker' });
     await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
     expect(drillStage).toHaveAttribute('data-drill-mode', reduced ? 'fade' : 'grow');
     if (reduced) {
@@ -376,7 +376,7 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
 
     // 6. See two session tabs
     const firstTab = within(nav).getByRole('button', { name: 'Ben Carter' });
-    const secondTab = within(nav).getByRole('button', { name: 'Dev Kapoor' });
+    const secondTab = within(nav).getByRole('button', { name: 'Hugo Baker' });
     expect(firstTab).toBeInTheDocument();
     expect(secondTab).toBeInTheDocument();
     expect(secondTab).toHaveAttribute('aria-current', 'page');
@@ -405,9 +405,9 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
         expect(drillStage.querySelector('[data-drill-shell]')).toBeNull();
     }
     expect(within(nav).queryByRole('button', { name: 'Ben Carter' })).toBeNull();
-    expect(within(nav).getByRole('button', { name: 'Dev Kapoor' })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: 'Hugo Baker' })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
-    const restoredRowAfterClose = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Dev Kapoor' });
+    const restoredRowAfterClose = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Hugo Baker' });
     await waitFor(() => expect(restoredRowAfterClose).toHaveFocus(), { timeout: 4000 });
 
     // 9. Go back to Home via the Sidebar

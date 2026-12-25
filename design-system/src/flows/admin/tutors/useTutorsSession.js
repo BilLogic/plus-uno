@@ -205,8 +205,8 @@ export function useTutorsSession({
     }));
     const [search, setSearch] = useState(defaultSearch);
     const [sort, setSort] = useState({
-        key: initialView === 'all-tutors' ? 'name' : undefined,
-        order: initialView === 'all-tutors' ? 'ascending' : undefined,
+        key: 'name',
+        order: 'ascending',
     });
     const [page, setPage] = useState(1);
     const [selectedRowKeys, setSelectedRowKeys] = useState(defaultSelectedRowKeys);
@@ -359,11 +359,7 @@ export function useTutorsSession({
         setView(v);
         setPage(1);
         setSelectedRowKeys([]);
-        if (v === 'all-tutors') {
-            setSort({ key: 'name', order: 'ascending' });
-        } else {
-            setSort({ key: undefined, order: undefined });
-        }
+        setSort({ key: 'name', order: 'ascending' });
     };
 
     const handleFilterChange = (newFilters) => {
@@ -490,10 +486,7 @@ export function useTutorsSession({
         setSearch(defaultSearch);
         setView(initialView);
         setFilters({ ...ALL_FILTERS, ...defaultFilters });
-        setSort({
-            key: initialView === 'all-tutors' ? 'name' : undefined,
-            order: initialView === 'all-tutors' ? 'ascending' : undefined,
-        });
+        setSort({ key: 'name', order: 'ascending' });
         setSelectedRowKeys(defaultSelectedRowKeys);
         setPage(1);
         setListStatus(initialListStatus);

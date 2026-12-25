@@ -1244,13 +1244,13 @@ export const TestSupervisorRecordJourney = {
         await userEvent.click(breadcrumbBack2);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
 
-        const devRowBtn = within(main).getByRole('link', { name: 'Dev Kapoor' });
+        const devRowBtn = within(main).getByRole('link', { name: 'Hugo Baker' });
         await userEvent.click(devRowBtn);
-        await canvas.findByRole('heading', { level: 1, name: 'Dev Kapoor' });
+        await canvas.findByRole('heading', { level: 1, name: 'Hugo Baker' });
         await waitFor(() => expect(drillStage).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
 
         await expect(within(nav).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
-        await expect(within(nav).getByRole('button', { name: 'Dev Kapoor' })).toBeInTheDocument();
+        await expect(within(nav).getByRole('button', { name: 'Hugo Baker' })).toBeInTheDocument();
     },
 };
 

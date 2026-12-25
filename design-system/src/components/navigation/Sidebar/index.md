@@ -184,7 +184,7 @@ Docked, collapsed, peeking and overlay are the Frame's states (peeking or overla
 | `onCloseAllTabs` | func | — | Called with `(item)` by a row's Close all |
 | `modulesLeft` | number | `0` | Onboarding modules a tutor has left. Above 0, groups marked `lockedDuringOnboarding` lock, and the `modules` row counts it. Supervisors are never locked. |
 | `lessonsLeft` | number | `0` | Assigned lessons a tutor has left; the `lessons` row counts it |
-| `countTags` | objectOf | — | The trailing slot by row id when using the role config: `{ compliance-monitor: { count: 3, countLabel: '3 open flags' }, lessons: { dot: true } }` |
+| `countTags` | objectOf | — | The trailing slot by row id when using the role config: `{ coaching: { count: 3, countLabel: '3 recordings to review' }, lessons: { dot: true } }` |
 | `account` | shape | — | The signed-in person, for the account row. Their `id` keys the remembered sections. |
 | `onProfile` | func | — | The account menu's Profile |
 | `onSignOut` | func | — | The account menu's Log out, after open tabs are cleared when using `useOpenTabs()` |
