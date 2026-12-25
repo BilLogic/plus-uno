@@ -1,8 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { Flag, FlagGroup } from '@/components';
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import RosterChangesSection, { RosterOutcomes, rosterTagOf, shownAs, WalkInPrompt } from '@/flows/toolkit/session/RosterChangesSection.jsx';
 import StudentModal from '@/flows/toolkit/session/StudentModal.jsx';
@@ -240,6 +241,35 @@ export const WalkIn = {
         await expect(canvas.getByRole('heading', { name: "Is this Ana's usual class?" })).toBeInTheDocument();
         await expect(canvas.getByText("Helps your supervisor keep Ms. Whitaker's roster right.")).toBeInTheDocument();
         await expect(within(canvas.getByRole('group', { name: "Is this Ana's usual class?" })).getAllByRole('button')).toHaveLength(3);
+    },
+};
+
+/** Test: on a phone the three answers stack, each read whole and inside its card; with room they keep one row. */
+export const WalkInOnAPhone = {
+    tags: ['!dev', '!autodocs', 'measures-layout'],
+    name: 'Test: on a phone the walk-in answers stack',
+    args: WalkIn.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const group = canvas.getByRole('group', { name: "Is this Ana's usual class?" });
+        const card = group.closest('[data-walk-in]');
+        const answers = within(group).getAllByRole('button');
+        const rows = () => new Set(answers.map((answer) => Math.round(answer.getBoundingClientRect().top))).size;
+        const cut = () => answers.filter((answer) => {
+            const label = answer.querySelector('.plus-btn-text');
+            return label.scrollWidth > label.clientWidth;
+        }).map((answer) => answer.textContent);
+        await withTestViewport(375, 812, async () => {
+            await waitFor(() => expect(rows()).toBe(3));
+            await expect(cut()).toEqual([]);
+            for (const answer of answers) {
+                await expect(answer.getBoundingClientRect().right).toBeLessThanOrEqual(card.getBoundingClientRect().right);
+            }
+        });
+        await withTestViewport(1024, 768, async () => {
+            await waitFor(() => expect(rows()).toBe(1));
+            await expect(cut()).toEqual([]);
+        });
     },
 };
 

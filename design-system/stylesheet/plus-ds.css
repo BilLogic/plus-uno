@@ -6106,6 +6106,20 @@
   .plus-button-group > .plus-btn {
     min-width: 0;
   }
+  .plus-button-group[data-stack] {
+    display: grid;
+    inline-size: 100%;
+    flex-shrink: 1;
+    justify-content: start;
+  }
+  .plus-button-group[data-stacked] {
+    grid-auto-flow: row;
+    grid-auto-columns: minmax(0, 1fr);
+    justify-content: stretch;
+  }
+  .plus-button-group[data-measuring] {
+    grid-auto-columns: max-content;
+  }
   /**
    * PLUS Dialog component styles.
    * Used by the Dialog component (components/messaging/Dialog/Dialog.jsx).
