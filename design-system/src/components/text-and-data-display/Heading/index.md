@@ -8,7 +8,7 @@ Also asked as: title, headline.
 
 **Import:** `import { Heading } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Page (`ds guide page`); Popup (`ds guide popup`); Section (`ds guide section`)
+**Used in:** Card (`ds guide card`); Page (`ds guide page`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Empty (`ds guide empty`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`)
 

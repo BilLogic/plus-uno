@@ -124,6 +124,25 @@ describe('Flows › Admin › Coaching', () => {
         await waitFor(() => expect(within(bodyRows()[0]).getByRole('button', { name: 'Lucas Ferreira' })).toHaveFocus());
     });
 
+    it('keeps the recording Panel header to its title and a plain Close, with plain Previous and Next at the start of the footer', async () => {
+        render(<CoachingPage {...PROPS} />);
+        fireEvent.click(within(bodyRows()[0]).getByRole('button', { name: 'Lucas Ferreira' }));
+        const panel = await screen.findByRole('complementary', { name: 'Lucas Ferreira' });
+        const header = panel.querySelector('.plus-panel-header');
+        const footer = panel.querySelector('.plus-panel-footer');
+
+        expect(within(header).getByRole('heading', { name: 'Lucas Ferreira' })).toBeInTheDocument();
+        expect(within(header).getAllByRole('button')).toHaveLength(1);
+        expect(within(header).getByRole('button', { name: 'Close' })).toHaveClass('plus-btn--subtle');
+        expect(within(header).queryByRole('button', { name: 'Previous' })).toBeNull();
+        expect(within(header).queryByRole('button', { name: 'Next' })).toBeNull();
+
+        const buttons = within(footer).getAllByRole('button');
+        expect(buttons.map((b) => b.getAttribute('aria-label') || b.textContent)).toEqual(['Previous', 'Next', 'Review recording']);
+        expect(buttons[0]).toHaveClass('plus-btn--subtle');
+        expect(buttons[1]).toHaveClass('plus-btn--subtle');
+    });
+
     it('returns focus to the row on Escape', async () => {
         render(<CoachingPage {...PROPS} />);
         const trigger = within(bodyRows()[4]).getByRole('button', { name: 'Ada Ibrahim' });
