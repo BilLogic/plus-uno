@@ -14,7 +14,7 @@ Also asked as: icon only button, icon action.
 
 **Source:** `design-system/src/components/buttons/IconButton/IconButton.jsx`
 
-**Stories:** `design-system/src/components/buttons/IconButton/IconButton.stories.jsx` — Overview, Appearances, Spacing, Shapes, States, Default, Subtle, Primary, Discovery, Compact, Circle, Selected, Disabled, SelectedDisabled, DisabledWithReason, Loading, FilterCount, HoveredState, PressedState, KeyboardFocus, Interactive
+**Stories:** `design-system/src/components/buttons/IconButton/IconButton.stories.jsx` — Overview, Appearances, Spacing, Shapes, States, Default, Subtle, Primary, Discovery, Compact, Circle, Selected, Disabled, SelectedDisabled, DisabledWithReason, Loading, FilterCount, HoveredState, PressedState, KeyboardFocus, Interactive, TestGlyphsSitInTheMiddle
 
 **Storybook page:** `design-system/src/components/buttons/IconButton/IconButton.mdx`
 
