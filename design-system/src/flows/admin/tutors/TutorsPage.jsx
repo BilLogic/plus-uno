@@ -31,6 +31,7 @@ import {
     Section,
     Table,
 } from '@/components';
+import { fitColumns, useNarrowTable } from '@/flows/shared/narrowTable.js';
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
 import { useFlagHome } from './useFlagHome.js';
@@ -53,6 +54,7 @@ import {
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation', 'Indicators', 'Notifications', 'Common actions'];
 
+// The page's padding left and right of its table.
 const statusTagAppearance = (status) => {
     switch (status) {
         case 'Inactive':
@@ -237,6 +239,9 @@ export const TutorsPageBody = ({
     const moreButtonRef = useRef(null);
     const addTutorsButtonRef = useRef(null);
     const tableRef = useRef(null);
+    // Measured on the page's own box, which is drawn while the list loads too; its side padding is the difference.
+    const pageRef = useRef(null);
+    const narrow = useNarrowTable(pageRef);
 
     // Add tutors modal state
     const [addTutorsModal, setAddTutorsModal] = useState({
@@ -587,17 +592,17 @@ export const TutorsPageBody = ({
             { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 1.2)' },
             { key: 'role', content: 'Role', isSortable: true, width: 'var(--width-500)' },
             { key: 'missing', content: 'Missing', isSortable: true, width: 'calc(var(--width-500) * 1.25)' },
-            { key: 'unexcused', content: 'Unexcused this term', shortLabel: 'Unexcused', isSortable: true, width: 'calc(var(--width-500) * 1.45)' },
+            { key: 'unexcused', content: 'Unexcused this term', shortLabel: 'Unexcused', isSortable: true, width: `calc(var(--width-500) * ${narrow ? 1.3 : 1.4})` },
             {
                 key: isOnboardingView ? 'onboardingSteps' : 'attendance',
                 content: isOnboardingView ? 'Onboarding steps' : 'Attendance',
                 isSortable: true,
-                width: isOnboardingView ? 'calc(var(--width-500) * 2.1)' : 'calc(var(--width-500) * 1.55)',
+                width: `calc(var(--width-500) * ${narrow ? (isOnboardingView ? 1.65 : 1.4) : (isOnboardingView ? 2.1 : 1.5)})`,
             },
-            { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.4)' },
+            { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.45)' },
             { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: ROW_ACTION_WIDTH },
         ],
-    }), [isOnboardingView]);
+    }), [isOnboardingView, narrow]);
 
     // Table rows
     const rows = useMemo(() => {
@@ -702,6 +707,9 @@ export const TutorsPageBody = ({
             };
         });
     }, [filteredTutors, status, isOnboardingView, onOpenTutor, onRemind, sendOnce]);
+
+    // A narrow page leaves out what the tutor's record says anyway, so Remind stays on screen.
+    const table = fitColumns(head, rows, narrow ? ['role', 'nextSession'] : []);
 
     // Filter controls in Row 3
     const sectionFilters = [
@@ -890,7 +898,7 @@ export const TutorsPageBody = ({
     };
 
     return (
-        <div style={{ position: 'relative', blockSize: '100%' }}>
+        <div ref={pageRef} style={{ position: 'relative', blockSize: '100%' }}>
             <div style={{ blockSize: '100%' }}>
                 <Page title="Tutors">
                         <Section
@@ -927,8 +935,8 @@ export const TutorsPageBody = ({
                                 <Table>
                                     <DynamicTable
                                         key={currentView}
-                                        head={head}
-                                        rows={rows}
+                                        head={table.head}
+                                        rows={table.rows}
                                         label="Tutor list"
                                         isSelectable={status === 'ready'}
                                         selectedRowKeys={keptRowKeys}

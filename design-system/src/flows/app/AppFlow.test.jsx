@@ -1623,14 +1623,14 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await showFormat(user, 'List');
             const sidebarBefore = nav();
 
-            await user.click(screen.getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' }));
+            await user.click(screen.getByRole('button', { name: 'Write reflection, Lincoln Middle, Tue, Nov 17' }));
             const formH1 = await screen.findByRole('heading', { level: 1, name: 'Session information' });
             await waitFor(() => expect(formH1).toHaveFocus(), { timeout: 4000 });
             expect(nav()).toBe(sidebarBefore);
 
             await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
             await screen.findByRole('heading', { level: 1, name: 'Sessions' });
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' })).toHaveFocus());
+            await waitFor(() => expect(screen.getByRole('link', { name: 'Tue, Nov 17' })).toHaveFocus());
         });
 
         it('Upload opens the reflection at its recording, and Save and exit returns focus to the row', async () => {
@@ -1644,7 +1644,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await user.click(screen.getByRole('link', { name: 'Save and exit' }));
             await screen.findByRole('heading', { level: 1, name: 'Sessions' });
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' })).toHaveFocus());
+            await waitFor(() => expect(screen.getByRole('link', { name: 'Thu, Nov 12' })).toHaveFocus());
         });
 
         it('a reflected session opens its reflection read-only and the Sidebar back returns focus to the row', async () => {
@@ -1652,13 +1652,13 @@ describe('Flows › App › App journey (AppFlow)', () => {
             render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" sessionsState="earlier" />);
             await showFormat(user, 'List');
 
-            await user.click(screen.getByRole('button', { name: 'Open the Thu, Nov 12 reflection' }));
+            await user.click(screen.getByRole('link', { name: 'Thu, Nov 12' }));
             await screen.findByRole('heading', { level: 1, name: 'How did each student do?' });
             expect(screen.getByRole('button', { name: 'Edit reflection' })).toBeInTheDocument();
 
             await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
             await screen.findByRole('heading', { level: 1, name: 'Sessions' });
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Open the Thu, Nov 12 reflection' })).toHaveFocus());
+            await waitFor(() => expect(screen.getByRole('link', { name: 'Thu, Nov 12' })).toHaveFocus());
         });
 
         it('keeps today\'s session as a tab under Sessions; Close takes it away', async () => {
@@ -1703,7 +1703,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await openSessions(user);
             expect(within(nav()).getByText('1 reflection to file')).toBeInTheDocument();
 
-            await user.click(screen.getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' }));
+            await user.click(screen.getByRole('button', { name: 'Write reflection, Lincoln Middle, Tue, Nov 17' }));
             await screen.findByRole('heading', { level: 1, name: 'Session information' });
             const canvas = within(document.body);
             await answerSessionInformation(canvas);
@@ -1718,15 +1718,15 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(within(confirmation).getByRole('button', { name: 'Back to sessions' }));
 
             await screen.findByRole('heading', { level: 1, name: 'Sessions' });
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Open the Tue, Nov 17 reflection' })).toBeInTheDocument());
-            expect(screen.queryByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' })).toBeNull();
+            await waitFor(() => expect(screen.getByRole('link', { name: 'Tue, Nov 17' })).toBeInTheDocument());
+            expect(screen.queryByRole('button', { name: 'Write reflection, Lincoln Middle, Tue, Nov 17' })).toBeNull();
             expect(within(nav()).queryByText(/reflections? to file/)).toBeNull();
             expect(within(nav()).getByRole('button', { name: 'Reflections' })).toBeInTheDocument();
 
             await signOutAndIn(user);
             expect(within(nav()).getByText('1 reflection to file')).toBeInTheDocument();
             await openSessions(user);
-            expect(screen.getByRole('button', { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Write reflection, Lincoln Middle, Tue, Nov 17' })).toBeInTheDocument();
         });
 
         it('a new drawn state starts the app\'s Sessions afresh', async () => {
@@ -1851,16 +1851,16 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
             await sessionsTitle();
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' })).toHaveFocus());
+            await waitFor(() => expect(screen.getByRole('link', { name: 'Thu, Nov 19 Today' })).toHaveFocus());
         });
 
-        it('the school link opens the same session, and Save and exit returns to Sessions', async () => {
+        it('the date link opens the same session, and Save and exit returns to Sessions', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="sessions" />);
             await openList(user);
 
             const today = within(screen.getByRole('table', { name: 'Your sessions' })).getAllByRole('row').find((r) => within(r).queryByText('Thu, Nov 19'));
-            await user.click(within(today).getByRole('button', { name: 'Lincoln Middle' }));
+            await user.click(within(today).getByRole('link', { name: 'Thu, Nov 19 Today' }));
             await getReady();
             expect(within(nav()).getByRole('button', { name: 'Switch session: Ms. Whitaker · 3:30 PM' })).toBeInTheDocument();
 
@@ -2075,7 +2075,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
                 await waitFor(() => expect(list()).toHaveAttribute('aria-checked', 'true'));
             };
             await showList();
-            const start = { name: 'Start reflection, Lincoln Middle, Tue, Nov 17' };
+            const start = { name: 'Write reflection, Lincoln Middle, Tue, Nov 17' };
             await user.click(screen.getByRole('button', start));
             await title('Session information');
             await user.click(noRecording());
@@ -2096,7 +2096,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await title('Sessions');
             await settled();
 
-            await user.click(await screen.findByRole('button', { name: 'Open the Tue, Nov 17 reflection' }));
+            await user.click(await screen.findByRole('link', { name: 'Tue, Nov 17' }));
             await title('How did each student do?');
             const iris = await screen.findByRole('region', { name: /^Iris Calloway/ });
             expect(iris, 'the answer that was sent, not the sample').toHaveTextContent('On track');

@@ -14,7 +14,9 @@ const TEST = ['!dev'];
 const expectNoCutCells = async (getTable) => {
     if (navigator.userAgent.includes('jsdom')) return;
     await withTestViewport(1280, 800, async () => {
-        await waitFor(() => expect(cutCells(getTable(), [0, 1])).toEqual([]));
+        // Every column but the action, whose press area reaches past its cell.
+        const columns = () => [...getTable().tHead.rows[0].cells].slice(0, -1).map((_, at) => at);
+        await waitFor(() => expect(cutCells(getTable(), columns())).toEqual([]));
     });
 };
 
@@ -1340,3 +1342,34 @@ export const TestAddTutorsDismissAndFocus = {
     },
 };
 
+/** At 768 every row's word is on screen: the table leaves out columns rather than scroll. */
+export const TestActionsOnScreenAt768 = {
+    name: 'Test: row actions on screen at 768 and 1024',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        for (const [width, height] of [[768, 1024], [1024, 768]]) {
+            await withTestViewport(width, height, async () => {
+                for (const label of ['Tutor list']) {
+                    const table = await within(canvasElement).findByRole('table', { name: label });
+                    const region = table.closest('.plus-table-shell-scroll');
+                    await waitFor(() => expect(region.scrollWidth, `${label} scrolls sideways`).toBeLessThanOrEqual(region.clientWidth));
+                    const words = [...table.querySelectorAll('.plus-row-action__word')];
+                    // No one in the onboarding view is behind on anything to be reminded of.
+                    if (!args.view || args.view === 'my-tutors') await expect(words.length, label).toBeGreaterThan(0);
+                    await waitFor(() => { for (const word of words) expect(word.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth); });
+                    // The action column holds only the word, checked above; its press area reaches past the cell.
+                    await waitFor(() => expect(cutCells(table, [...table.tHead.rows[0].cells].slice(0, -1).map((_, at) => at)), `${label} cuts text`).toEqual([]));
+                }
+            });
+        }
+    },
+};
+
+/** The same in the Onboarding view, whose progress column is the wider one. */
+export const TestOnboardingActionsOnScreenAt768 = {
+    ...TestActionsOnScreenAt768,
+    name: 'Test: onboarding row actions on screen at 768 and 1024',
+    args: { view: 'onboarding' },
+};
