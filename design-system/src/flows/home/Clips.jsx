@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Icon, LinkButton, Skeleton, Card, Section } from '@/components';
 import { DEFAULT_CLIPS } from './fixtures.js';
+import { LINK_OUTDENT } from '../shared/linkOutdent.js';
 
 /**
  * Clips: section showing recent clips with title, length, and centered play mark.
@@ -45,11 +46,13 @@ const Clips = ({
             <Section
                 title="Clips"
                 actions={(
-                    <LinkButton
-                        appearance="link"
-                        text="See all"
-                        onClick={onSeeAll}
-                    />
+                    <div style={{ display: 'flex', marginInlineEnd: LINK_OUTDENT }}>
+                        <LinkButton
+                            appearance="link"
+                            text="See all"
+                            onClick={onSeeAll}
+                        />
+                    </div>
                 )}
             >
                 <div
@@ -73,7 +76,7 @@ const Clips = ({
                                     <div
                                         aria-hidden="true"
                                         style={{
-                                            backgroundColor: 'var(--ds-background-neutral-bold)',
+                                            backgroundColor: 'var(--ds-background-accent-gray-bolder)',
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',

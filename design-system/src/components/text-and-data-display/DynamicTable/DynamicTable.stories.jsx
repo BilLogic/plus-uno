@@ -14,6 +14,7 @@ import {
     EmptyState,
     HeadCell,
     Modal,
+    SearchField,
     StaticTable,
     StatusTag,
     Section,
@@ -1564,6 +1565,102 @@ export const RemoveOneSelectedRow = {
         listener.disconnect();
         await expect(said, 'announced once').toEqual(['3 selected']);
         await expect(nameCellOf(canvas, 'Morgan Lee')).toHaveFocus();
+    }
+};
+
+const TUTOR_NAMES = ['Casey Rivera', 'Morgan Lee', 'Priya Shah', 'Theo Grant'];
+
+const SearchableTutors = () => {
+    const [query, setQuery] = React.useState('');
+    return (
+        <>
+            <SearchField label="Search tutors" value={query} onValueChange={setQuery} />
+            <DynamicTable
+                label="Tutors"
+                isSelectable
+                bulkActions={[{ label: 'Message', onClick: () => {} }]}
+                head={{ cells: [{ key: 'name', content: 'Name', isSortable: true }] }}
+                rows={TUTOR_NAMES.filter((name) => name.toLowerCase().includes(query)).map((name) => ({ key: name, cells: [{ content: name }] }))}
+            />
+        </>
+    );
+};
+
+/** A selected row that a search hides stops counting: the bulk bar closes and the sort buttons come back. The choice returns with the row. By mouse, keyboard and touch. */
+export const SelectedRowLeaves = {
+    render: () => <SearchableTutors />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const box = (name) => within(canvas.getByText(name).closest('tr')).getByRole('checkbox');
+        const search = canvas.getByRole('searchbox', { name: 'Search tutors' });
+        const sort = () => canvas.queryByRole('button', { name: /^Name/ });
+        const ways = {
+            mouse: (el) => userEvent.click(el),
+            keyboard: async (el) => { el.focus(); await userEvent.keyboard(' '); },
+            touch: (el) => userEvent.pointer({ keys: '[TouchA]', target: el }),
+        };
+        for (const [way, press] of Object.entries(ways)) {
+            await press(box('Casey Rivera'));
+            await press(box('Morgan Lee'));
+            await expect(canvas.getByText('2 selected'), `${way}: both count`).toBeInTheDocument();
+            await expect(sort()).toBeNull();
+            await userEvent.type(search, 'morgan');
+            await waitFor(() => expect(canvas.getByText('1 selected'), `${way}: the hidden row does not`).toBeInTheDocument());
+            await userEvent.clear(search);
+            await userEvent.type(search, 'priya');
+            await waitFor(() => expect(sort(), `${way}: the sort button is back`).toBeVisible());
+            await expect(canvas.queryByText(/selected/)).toBeNull();
+            await userEvent.clear(search);
+            await waitFor(() => expect(canvas.getByText('2 selected'), `${way}: the choice comes back with its row`).toBeInTheDocument());
+            await press(box('Casey Rivera'));
+            await press(box('Morgan Lee'));
+        }
+    }
+};
+
+let tableDraws = 0;
+const LONG_PAGE = Array.from({ length: 500 }, (_, index) => ({ key: `s${index}`, cells: [{ content: `Student ${index + 1}` }] }));
+/** A press draws the table once for the change, and a few times more for focus and the bar, however many rows it has. */
+const MOST_DRAWS_PER_PRESS = 6;
+
+/** Select all on 500 rows in one page answers at once: the table is drawn a few times at most, no box asks the browser for running animations, and none starts a fade. */
+export const SelectAllOnALongPage = {
+    render: () => (
+        <React.Profiler id="long-page" onRender={() => { tableDraws += 1; }}>
+            <DynamicTable label="Students" isSelectable maxHeight={320} head={{ cells: [{ key: 'name', content: 'Name' }] }} rows={LONG_PAGE} />
+        </React.Profiler>
+    ),
+    parameters: { docs: { disable: true } },
+    play: async ({ canvasElement }) => {
+        const all = within(canvasElement).getByRole('checkbox', { name: 'Select all rows' });
+        const real = Element.prototype.getAnimations;
+        let asks = 0;
+        Element.prototype.getAnimations = function getAnimations(...args) {
+            asks += 1;
+            return real.apply(this, args);
+        };
+        try {
+            const ways = {
+                mouse: () => userEvent.click(all),
+                keyboard: async () => { all.focus(); await userEvent.keyboard(' '); },
+                touch: () => userEvent.pointer({ keys: '[TouchA]', target: all }),
+            };
+            let checked = false;
+            for (const [way, press] of Object.entries(ways)) {
+                asks = 0;
+                tableDraws = 0;
+                checked = !checked;
+                await press();
+                await waitFor(() => expect(all).toHaveAttribute('aria-checked', String(checked)));
+                const fades = canvasElement.querySelector('tbody').getAnimations({ subtree: true }).length;
+                await expect(asks, `${way}: asks do not grow with the rows`).toBeLessThan(LONG_PAGE.length / 10);
+                await expect(tableDraws, `${way}: draws do not grow with the rows`).toBeLessThanOrEqual(MOST_DRAWS_PER_PRESS);
+                await expect(fades, `${way}: no box fades`).toBe(0);
+                await expect(canvasElement.querySelectorAll('tbody [role="checkbox"][aria-checked="true"]')).toHaveLength(checked ? LONG_PAGE.length : 0);
+            }
+        } finally {
+            Element.prototype.getAnimations = real;
+        }
     }
 };
 
