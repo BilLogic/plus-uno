@@ -108,7 +108,7 @@ export default function AddTutorsModal({
         }
     }, [initialValues]);
 
-    // Initial focus on First name field when modal opens on individual tab
+    // Focus First name when the modal opens on the Individual tab, not on a tab switch.
     useEffect(() => {
         if (show && activeTab === 'individual') {
             const timer = setTimeout(() => {
@@ -117,7 +117,7 @@ export default function AddTutorsModal({
             }, 0);
             return () => clearTimeout(timer);
         }
-    }, [show, activeTab]);
+    }, [show]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Multiple tutors review state (driven from fixtures)
     const totalRows = CSV_INITIAL_SUMMARY.totalRows;

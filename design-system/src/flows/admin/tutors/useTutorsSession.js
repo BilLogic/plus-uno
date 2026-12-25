@@ -127,6 +127,14 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
     };
 }
 
+/** `id`, or `id-2`, `id-3`… until one is free. */
+const freeId = (id, taken) => {
+    if (!taken.has(id)) return id;
+    let count = 2;
+    while (taken.has(`${id}-${count}`)) count += 1;
+    return `${id}-${count}`;
+};
+
 export function useTutorsSession({
     tutors = MY_TUTORS,
     records = {},
@@ -163,6 +171,8 @@ export function useTutorsSession({
     const singleRemindAttemptsRef = useRef(0);
     const bulkRemindAttemptsRef = useRef(0);
     const recordsCacheRef = useRef({});
+    // Removed ids stay taken, so a tutor added again never opens the old record.
+    const removedIdsRef = useRef(new Set());
 
     const initialStack = useMemo(() => {
         if (initialScreen === 'record') {
@@ -239,6 +249,14 @@ export function useTutorsSession({
             }
         }
     }, [initialScreen, initialActiveTutorId]);
+
+    // A tab outlives a reload, but a tutor added before it does not: close what has no record.
+    useEffect(() => {
+        if (initialListStatus !== 'ready' || !tutors.length) return;
+        (openTabs.byParent['tutors'] || [])
+            .filter((tab) => !tutors.some((t) => t.id === tab.recordId) && !records[tab.recordId] && tab.recordId !== initialActiveTutorId)
+            .forEach((tab) => openTabs.close(tab.id));
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     const handleOpenTutor = (tutorOrId) => {
         let tutorId = typeof tutorOrId === 'string' ? tutorOrId : tutorOrId?.id;
@@ -338,6 +356,10 @@ export function useTutorsSession({
         if (tab) {
             openTabs.close(tab.id);
         }
+        removedIdsRef.current.add(tutorId);
+        // The record is gone, so there are no edits left to keep.
+        setIsRecordDirty(false);
+        setProfileStatus('view');
         setTutorsList((prev) => prev.filter((t) => t.id !== tutorId));
         drillController.climb();
         onRemoveTutor?.(tutorId);
@@ -407,15 +429,10 @@ export function useTutorsSession({
         setRecordLoadStatus('ready');
     };
 
+    const takenIds = () => new Set([...tutorsList.map((t) => t.id), ...removedIdsRef.current]);
+
     const handleAddTutorSuccess = (data) => {
-        let id = data.id || toIdSlug(`${data.firstName} ${data.lastName}`);
-        if (tutorsList.some((t) => t.id === id)) {
-            let count = 2;
-            while (tutorsList.some((t) => t.id === `${id}-${count}`)) {
-                count++;
-            }
-            id = `${id}-${count}`;
-        }
+        const id = freeId(data.id || toIdSlug(`${data.firstName} ${data.lastName}`), takenIds());
         const newTutor = {
             id,
             name: `${data.firstName} ${data.lastName}`,
@@ -449,7 +466,14 @@ export function useTutorsSession({
     const handleImportTutorsSuccess = (data) => {
         const count = data?.addedCount ?? 21;
         const imported = data?.tutors || createImportedTutors(count);
-        setTutorsList((prev) => [...imported, ...prev]);
+        const taken = takenIds();
+        const added = imported.map((tutor) => {
+            const id = freeId(tutor.id, taken);
+            taken.add(id);
+            // An address made from the id follows the id, so no two people share one.
+            return id === tutor.id ? tutor : { ...tutor, id, plusEmail: tutor.plusEmail === `${tutor.id}@example.edu` ? `${id}@example.edu` : tutor.plusEmail };
+        });
+        setTutorsList((prev) => [...added, ...prev]);
         onImportTutorsSuccess?.(data);
     };
 
@@ -572,6 +596,7 @@ export function useTutorsSession({
         setTutorsList(tutors);
         setRecordsMap({ ...records });
         recordsCacheRef.current = {};
+        removedIdsRef.current = new Set();
         singleRemindAttemptsRef.current = 0;
         bulkRemindAttemptsRef.current = 0;
         saveAttemptsRef.current = 0;
@@ -599,13 +624,17 @@ export function useTutorsSession({
         const tutorTabs = openTabs.byParent['tutors'] || [];
         if (!tutorTabs.length) return undefined;
         return {
-            tutors: tutorTabs.map((tab) => ({
-                id: tab.recordId || tab.id,
-                label: tab.title,
-                tooltip: tab.tooltip,
-            })),
+            tutors: tutorTabs.map((tab) => {
+                // A saved name shows on the tab at once; until then it keeps the name it opened with.
+                const saved = recordsMap[tab.recordId];
+                return {
+                    id: tab.recordId || tab.id,
+                    label: saved?.name || tab.title,
+                    tooltip: saved?.name ? `${saved.name}, ${saved.role || 'Tutor'}` : tab.tooltip,
+                };
+            }),
         };
-    }, [openTabs.byParent]);
+    }, [openTabs.byParent, recordsMap]);
 
     const sidebarActiveId = drillController.depth > 0 && drillController.current?.tutorId
         ? drillController.current.tutorId
