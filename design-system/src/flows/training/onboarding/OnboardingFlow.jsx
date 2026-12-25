@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import { useToldAgain } from '../../shared/useToldAgain.js';
 import OnboardingModuleView from './OnboardingModuleView.jsx';
 import OnboardingPage from './OnboardingPage.jsx';
-import { MODULES_DONE } from './fixtures.js';
+import { MODULES_DONE, ONBOARDING_PAGE } from './fixtures.js';
 import { COVER_STEP_ID } from './moduleSteps.js';
 
 /** The patterns the Onboarding journey follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -140,6 +140,7 @@ const OnboardingFlow = ({
                     onOpenStep={(stepId) => moveTo(stepId)}
                     onSaveAndExit={saveAndExit}
                     onExitToOnboarding={exitToOnboarding}
+                    lessonsLeft={ONBOARDING_PAGE[state].lessonsLeft}
                 />
             ) : (
                 <OnboardingPage state={state} modulesDone={state === 'modules' ? modulesDone : undefined} onOpenModule={open} onContinueModule={open} onStartLesson={(row) => onStartLesson?.(row.id)} />
