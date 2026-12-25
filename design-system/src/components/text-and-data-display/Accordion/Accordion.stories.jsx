@@ -576,7 +576,7 @@ export const Overflow = {
     },
 };
 
-const LONG_BODY = Array.from({ length: 12 }, (_, line) => <p key={line} className="body1-txt">Question {line + 1}</p>);
+const LONG_BODY = Array.from({ length: 12 }, (_, line) => <p key={line} className="body-default">Question {line + 1}</p>);
 
 export const HeaderStaysWhenOneAboveFolds = {
     name: 'The pressed header stays put (test)',
