@@ -10,6 +10,7 @@ import {
     AccordionTrigger as SdkAccordionTrigger,
 } from '@ui-sdk/react/accordion';
 import { headingTag, useHeadingLevel } from '@/lib/headingLevel';
+import { holdInPlace } from '@/lib/holdInPlace';
 import './Accordion.scss';
 
 // ui-sdk's `value` is always an array of string item keys; the public API
@@ -149,6 +150,8 @@ const AccordionItem = ({
             >
                 <SdkAccordionTrigger
                     className="plus-accordion-trigger"
+                    // A section that folds above takes the page up with it: the header just pressed stays where it was.
+                    onClick={(event) => holdInPlace(event.currentTarget)}
                 >
                     {elemBefore && <span className="plus-accordion-elem">{elemBefore}</span>}
                     <span className="plus-accordion-text">

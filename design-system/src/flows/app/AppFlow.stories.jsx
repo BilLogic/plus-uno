@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { MotionPreferenceContext } from '@/lib/motionPreference';
-import { chooseReason } from '../toolkit/no-show/NoShowFlow.play.js';
+import { chooseReason, reasonField } from '../toolkit/no-show/NoShowFlow.play.js';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
 import { answerStudents, openSection } from '../toolkit/reflection/StudentsStep.play.js';
 import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
@@ -1540,3 +1540,47 @@ export const TestTutorInboxOpenUpdateMarksRead = {
     },
 };
 
+
+/** Test walk: Switch session on a form opens the session picked, and the form keeps its answers. */
+export const TestFormSwitchesSession = {
+    name: 'Test: Switch session on a form opens the other session and keeps the draft',
+    tags: TEST,
+    args: {
+        role: 'tutor',
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const forms = [
+            { open: 'Report what happened for Mon, Nov 9', title: 'Report what happened', back: 'Mon, Nov 9' },
+            { open: 'Explain absence for Thu, Nov 5', title: 'Missed session', back: 'Thu, Nov 5' },
+            { open: 'Write the reflection for Wed, Nov 18', title: 'Session information', back: null },
+        ];
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        for (const form of forms) {
+            await userEvent.click(canvas.getByRole('button', { name: form.open }));
+            await canvas.findByRole('heading', { level: 1, name: form.title });
+            if (form.title === 'Missed session') await chooseReason(canvasElement, 'Illness');
+            await userEvent.click(canvas.getByRole('button', { name: /^Switch session/ }));
+            await userEvent.click((await body.findAllByRole('menuitem', { name: /2:15 PM/ })).at(-1));
+
+            // The other session's view, in Sessions, with its own name on the switcher.
+            await waitFor(() => expect(canvas.queryByRole('heading', { level: 1, name: form.title })).toBeNull());
+            await waitFor(() => expect(canvas.getByRole('button', { name: /^Switch session: .*2:15 PM/ })).toBeVisible());
+
+            await userEvent.click(within(canvas.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Sessions' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+            await userEvent.click(within(canvas.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: /^Reflections/ }));
+            await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+            if (form.title === 'Missed session') {
+                await userEvent.click(canvas.getByRole('link', { name: form.back }));
+                await canvas.findByRole('heading', { level: 1, name: form.title });
+                await expect(reasonField(canvas), 'the draft is kept').toHaveTextContent('Illness');
+                await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+                await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+            }
+        }
+    },
+};

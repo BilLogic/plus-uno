@@ -19,7 +19,7 @@ import { useWindowNarrow } from '@/lib/pageWidth';
 import { isTypedIn } from '@/lib/personBusy.js';
 
 import { REFLECTION_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
-import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
+import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit, { SavedStatus } from '../../shared/SaveAndExit.jsx';
 import SubmittedModal from './SubmittedModal.jsx';
@@ -68,6 +68,7 @@ export const ReflectionFlowBody = ({
     readOnly = false,
     initialEditing = false,
     onLeave,
+    onSwitchSession,
     onSubmit,
     onDraftChange,
     submitStatus,
@@ -215,6 +216,8 @@ export const ReflectionFlowBody = ({
         [session]
     );
 
+    const switchSession = useSwitchSession(onSwitchSession);
+
     const sidebarInner = useMemo(() => ({
         areaLabel: entry.backLabel,
         label: 'Session stages',
@@ -223,6 +226,7 @@ export const ReflectionFlowBody = ({
             label: 'Switch session',
             value: session.id,
             options: switcherOptions(sessions),
+            onChange: switchSession,
         },
     }), [entry.backLabel, reopened, session.id, sessions, submitted]);
 
@@ -356,6 +360,8 @@ ReflectionFlowBody.propTypes = {
     initialEditing: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's way back. */
     onLeave: PropTypes.func,
+    /** `(sessionId)`: the session picked in the Sidebar's switcher, for the page to open. The form's answers are the page's to keep. */
+    onSwitchSession: PropTypes.func,
     /** Called with the answers when Submit sends the reflection, as the confirmation opens. An answer that no longer shows, such as a description under No, is left out. */
     onSubmit: PropTypes.func,
     /**

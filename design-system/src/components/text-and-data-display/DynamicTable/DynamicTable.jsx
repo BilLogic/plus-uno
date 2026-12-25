@@ -13,7 +13,7 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
 import { isFocusNowhere } from '@/lib/personBusy';
-import { dynamicTable, MAX_COLUMN_WIDTH } from '../Table/tableBehavior';
+import { dynamicTable } from '../Table/tableBehavior';
 import { RowLink } from '../Table/RowParts';
 import { isRowPress } from '../Table/rowPress';
 import { TableCell, TableRow, TableFooter, TableShell } from '../Table/TableParts';
@@ -66,7 +66,6 @@ const ResizeHandle = ({ handle, id, label }) => usePart(
                 tabIndex={0}
                 aria-orientation="vertical"
                 aria-label={`Resize ${label}`}
-                aria-valuemax={MAX_COLUMN_WIDTH}
                 className="plus-table-head-cell-resize"
             />
         ),
@@ -93,7 +92,8 @@ const compare = (a, b) => {
 
 /** The rows ordered by the column whose head cell has `sortKey`. A stable sort, so ties keep their order. */
 export const sortRows = (head, rows, sortKey, sortOrder) => {
-    if (!sortKey || sortOrder === 'none' || !sortOrder) return rows;
+    // A column keyed 0 is a column too.
+    if (sortKey === undefined || sortKey === null || sortOrder === 'none' || !sortOrder) return rows;
     const column = head.cells.findIndex((cell) => cell.key === sortKey);
     if (column < 0) return rows;
     const direction = sortOrder === 'descending' ? -1 : 1;
@@ -226,13 +226,15 @@ const DynamicTable = ({
     // The key and the order are each the page's once it passes them, and the table's until then.
     const keyControlled = sortKeyProp !== undefined;
     const orderControlled = sortOrderProp !== undefined;
-    const [ownSort, setOwnSort] = useState({ key: defaultSortKey, order: defaultSortKey ? defaultSortOrder : 'none' });
+    // A column keyed 0 is a column too.
+    const hasDefault = (defaultSortKey ?? '') !== '';
+    const [ownSort, setOwnSort] = useState({ key: defaultSortKey, order: hasDefault ? defaultSortOrder : 'none' });
     const askedKey = keyControlled ? sortKeyProp : ownSort.key;
     const askedOrder = orderControlled ? sortOrderProp : ownSort.order;
     // A head can lose the sorted column, as on a narrow screen: the default sort stands in until it returns.
     const lost = askedKey !== undefined && askedKey !== null && !head.cells.some((cell) => cell.key === askedKey);
     const sortKey = lost ? defaultSortKey : askedKey;
-    const sortOrder = lost ? (defaultSortKey ? defaultSortOrder : 'none') : askedOrder;
+    const sortOrder = lost ? (hasDefault ? defaultSortOrder : 'none') : askedOrder;
 
     const pageControlled = pageProp !== undefined;
     const [ownPage, setOwnPage] = useState(defaultPage);

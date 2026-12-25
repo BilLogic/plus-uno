@@ -5,7 +5,7 @@ import { Sidebar, AreaStage, DrillStack, Frame, PanelOverlay, useDrillStack } fr
 
 import { LOGIN_USER } from '../login/fixtures.js';
 import LoginFlow from '../login/LoginFlow.jsx';
-import { reflectionSessionOf, sessionViewOf, SESSIONS_PAGE, todaysSessionsWith } from '../toolkit/fixtures.js';
+import { reflectionSessionOf, sessionViewOf, SESSIONS_PAGE, todaysSessionsWith, TUTOR_SESSIONS } from '../toolkit/fixtures.js';
 import { BANNER, ReflectionsPageBody, REFLECTIONS_SIDEBAR_GROUPS } from '../toolkit/reflections/ReflectionsPage.jsx';
 import {
     owedReflectionsLabel, owedReflectionsOf, RANGES, SessionsPageBody, todaysSessionTabs, useSessionsSession, VIEWS,
@@ -466,6 +466,14 @@ const AppFlow = ({
         openSessionView(row ?? shown);
     };
 
+    // A form's session switcher opens the session picked, as the session view does. The form's draft stays in `sessionForms`.
+    const switchSession = (id) => {
+        // The form's area is left at its list, so coming back to it does not open the form again.
+        reflectionsDrillController.climbTo(0);
+        homeDrillController.climbTo(0);
+        openHomeSession(TUTOR_SESSIONS.find((s) => s.id === id) ?? { id });
+    };
+
     // Every way out of the session view lands on Sessions; one opened with no row to return to puts focus on its title.
     const climbOutOfSessionView = (entry) => {
         sessionsDrillController.climb();
@@ -716,6 +724,7 @@ const AppFlow = ({
                                                             {...sessionForms.propsOf('write', row.session?.id ?? row.id)}
                                                             session={row.session}
                                                             onLeave={() => controller.climb()}
+                                                            onSwitchSession={switchSession}
                                                             onSidebarChange={setFormSidebar}
                                                         />
                                                     </div>
@@ -808,6 +817,7 @@ const AppFlow = ({
                                                             {...sessionForms.propsOf(form, reflectionSession.id, () => sessionsSession.reflect(row))}
                                                             session={reflectionSession}
                                                             onLeave={() => controller.climb()}
+                                                            onSwitchSession={switchSession}
                                                             onSidebarChange={setFormSidebar}
                                                         />
                                                     </div>
@@ -847,6 +857,7 @@ const AppFlow = ({
                                                 ...sessionForms.propsOf(form, row.session?.id ?? row.id),
                                                 session: row.session,
                                                 onLeave: () => controller.climb(),
+                                                onSwitchSession: switchSession,
                                                 onSidebarChange: setFormSidebar,
                                             };
                                             const formView = (() => {
