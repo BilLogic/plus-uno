@@ -435,6 +435,20 @@ describe('Flows › Admin › Tutor record', () => {
             expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
         });
 
+        it('names only what this save changed after the record was refreshed by someone else', () => {
+            const { rerender } = render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+            const save = (label, value) => {
+                fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+                fireEvent.change(screen.getByLabelText(label), { target: { value } });
+                fireEvent.click(screen.getByRole('button', { name: 'Save and update' }));
+            };
+            save('Languages', 'French');
+            rerender(<TutorRecordPage tutor={{ ...BEN_CARTER_RECORD, languages: 'French', year: 'Senior', graduates: 'Fall 2027' }} />);
+            save('Pronouns', 'they/them');
+            const flag = screen.getByRole('listitem', { name: 'Profile saved' });
+            expect(within(flag).getByText('Pronouns is now they/them')).toBeInTheDocument();
+        });
+
         it('says the profile is saved in a Flag, with exact quotes', () => {
             render(<TutorRecordPage tutor={BEN_CARTER_SAVED_RECORD} profileStatus="saved" />);
 
