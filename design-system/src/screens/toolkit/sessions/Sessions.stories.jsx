@@ -151,7 +151,7 @@ const expectMineThisWeek = async (canvas) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'Schedule' })).toBeInTheDocument();
     await expect(pill(canvas, 'Mine')).toHaveAttribute('aria-selected', 'true');
     await expect(canvas.getByRole('button', { name: /^Show: / })).toHaveTextContent('Show: This week');
-    await expect(scheduleCount(canvas)).toHaveTextContent('2 sessions');
+    await expect(scheduleCount(canvas)).toHaveTextContent('4 sessions');
     await expect(dates(canvas, 'Your sessions')).toEqual([
         'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19 Today', 'Fri, Nov 20',
     ]);
@@ -283,7 +283,7 @@ export const Taken = {
         const fillIn = rowFor(canvas, 'Your sessions', 'Ms. Park, period 5');
         await expect(fillIn).toHaveTextContent('12:30–1:30 PM');
         await expect(within(fillIn).getByText('Fill-in')).toBeInTheDocument();
-        await expect(scheduleCount(canvas)).toHaveTextContent('3 sessions');
+        await expect(scheduleCount(canvas)).toHaveTextContent('5 sessions');
     },
 };
 
@@ -367,6 +367,10 @@ export const SlotFilledWhileDeciding = {
 
         const message = await within(dialog).findByRole('alert');
         await expect(message).toHaveTextContent('This slot just filled');
+        // It stays until the Modal closes: no × to hide the only words that explain it.
+        await expect(within(message).queryByRole('button')).toBeNull();
+        // Signed up for nothing, so no fit line and nothing to show after.
+        await expect(factsOf(dialog).filter((fact) => /^(Your |Students and Zoom)/.test(fact))).toEqual([]);
         await expect(message).toHaveTextContent('Another tutor took the last spot while you were deciding. You are not signed up.');
         await expect(factsOf(dialog)).toContain('Tutors: 5 of 5 · full');
         await expect(within(dialog).getByRole('button', { name: 'See other slots' })).toBeInTheDocument();
@@ -642,12 +646,12 @@ export const ChangeRange = {
             'Nov 23 to 27', 'Mon, Nov 23', 'Tue, Nov 24', 'Nov 26 and 27',
             'Nov 30', 'Mon, Nov 30',
         ]);
-        await expect(canvas.getByText('6 sessions')).toBeInTheDocument();
+        await expect(canvas.getByText('8 sessions')).toBeInTheDocument();
 
         await chooseRange(canvasElement, 'Semester');
         await expect(dates(canvas, 'Your sessions').filter((text) => /^(This week|Nov 23 to 27|Nov 30 to Dec 4|Dec 7 to 11)$/.test(text)))
             .toEqual(['This week', 'Nov 23 to 27', 'Nov 30 to Dec 4', 'Dec 7 to 11']);
-        await expect(canvas.getByText('13 sessions')).toBeInTheDocument();
+        await expect(canvas.getByText('15 sessions')).toBeInTheDocument();
 
         await chooseRange(canvasElement, 'This week');
         await expectMineThisWeek(canvas);
@@ -673,7 +677,7 @@ export const SearchSchedule = {
         await expect(dates(canvas, 'Your sessions')).toEqual([
             'Earlier this week 11 session', 'Mon, Nov 16', 'This week', 'Fri, Nov 20', 'Nov 23 to 27', 'Mon, Nov 23', 'Nov 30', 'Mon, Nov 30',
         ]);
-        await expect(canvas.getByText('3 sessions')).toBeInTheDocument();
+        await expect(canvas.getByText('4 sessions')).toBeInTheDocument();
 
         await userEvent.clear(field);
         await userEvent.type(field, 'Carver');
@@ -883,6 +887,7 @@ export const CallOffLate = {
         await expect(dialog).toHaveTextContent('Wed, Nov 25 · 10:00–11:00 AM · Roosevelt Middle, Mr. Haddad');
         const notice = within(dialog).getByText('Starts in under 12 hours').closest('.plus-section-message');
         await expect(notice).toHaveTextContent('Sam R. records Excused or Unexcused.');
+        await expect(within(notice.closest('.plus-section-message')).queryByRole('button'), 'the warning has no ×').toBeNull();
         await expect(within(dialog).getByRole('radio', { name: /^Ask for a swap/ })).toHaveAttribute('aria-checked', 'true');
         await chooseIllness(canvasElement, dialog);
         await expect(within(dialog).getByRole('button', { name: 'Ask for a swap' })).toBeEnabled();
@@ -931,6 +936,7 @@ export const CallOffWithdraw = {
         await pickFromMenu(canvasElement, 'Withdraw call-off');
         await expect(args.onWithdrawCallOff).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }));
         await expectFlagLeaving(canvas, 'Call-off approved');
+        await expect(await flagOf(canvas, "You're back on Westview K-8, Mon Nov 23")).toHaveTextContent('Added to your schedule.');
         await expect(rowFor(canvas, 'Your sessions', 'Mon, Nov 23')).toHaveTextContent('Moved from 2:15 PM');
     },
 };
@@ -1202,7 +1208,7 @@ export const TestCallOffFitsAt1280 = {
                 sentAt: '2026-11-23T08:00:00',
                 decision: { outcome: 'unexcused', at: '2026-11-23T10:05:00' },
             },
-            'lincoln-middle-whitaker-nov-24': { mode: 'swap', reason: 'illness', sentAt: '2026-11-24T09:00:00' },
+            'lincoln-middle-whitaker-nov-24': { mode: 'calloff', reason: 'illness', sentAt: '2026-11-24T09:00:00' },
         },
     },
     play: async ({ canvasElement }) => {
@@ -1267,7 +1273,7 @@ export const ScheduleCalendar = calendarStory({
         const today = within(grid).getByRole('list', { name: 'Thu, Nov 19' });
         await expect(today).toHaveTextContent('Join opens 3:20 PM');
         await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' })).toBeInTheDocument();
-        await expect(within(grid).getByText('Westview K-8 canceled').closest('[tabindex="0"]'))
+        await expect(within(grid).getByRole('button', { name: 'Westview K-8 Canceled' }))
             .toHaveAccessibleDescription('The school is closed. No need to call off; it does not count against you.');
         await expect(within(grid).queryByRole('button', { name: /^Take session/ })).toBeNull();
     },
@@ -1599,7 +1605,8 @@ export const TestCalledOffFollowsItsRoom = {
 /**
  * A block is one target: a click on its empty corner does its one action.
  * A fill-in is the exception, since taking it puts the tutor on the session:
- * only its Button does. Every block's Button fills the block's width.
+ * only its Button does. Every block's Button fills the block's width, but for
+ * More actions beside it on a session of the tutor's own.
  */
 export const TestBlockIsOneTarget = calendarStory({
     name: 'Test: a click anywhere on a block does its action',
@@ -1610,11 +1617,16 @@ export const TestBlockIsOneTarget = calendarStory({
         await canvas.findByRole('group', { name: 'Calendar, Nov 16 to 20' });
         await userEvent.click(pill(canvas, 'All sessions'));
         await readyToMeasure(canvasElement);
-        const buttons = [...canvasElement.querySelectorAll('.plus-week-block__action .plus-btn')];
+        const buttons = [...canvasElement.querySelectorAll('.plus-week-block__go .plus-btn')];
         await expect(buttons.map((button) => button.textContent)).toEqual(expect.arrayContaining(['Open', 'Take']));
         for (const button of buttons) {
-            const lines = button.closest('.plus-week-block').querySelector('.plus-week-block__lines');
-            await expect(Math.abs(button.getBoundingClientRect().width - lines.getBoundingClientRect().width), `${button.textContent} fills its block`).toBeLessThan(1);
+            const block = button.closest('.plus-week-block');
+            const lines = block.querySelector('.plus-week-block__lines').getBoundingClientRect();
+            const more = block.querySelector('.plus-week-block__more')?.getBoundingClientRect();
+            // More actions ends where the lines do, and the Button stops short of it.
+            const end = more ? more.left - parseFloat(getComputedStyle(button.closest('.plus-week-block__action')).columnGap) : lines.right;
+            await expect(Math.abs(button.getBoundingClientRect().left - lines.left), `${button.textContent} starts with its lines`).toBeLessThan(1);
+            await expect(Math.abs(button.getBoundingClientRect().right - end), `${button.textContent} fills its block`).toBeLessThan(1);
         }
         const corner = (kind) => {
             const block = canvasElement.querySelector(`[data-block-kind="${kind}"]`);
@@ -1840,17 +1852,28 @@ export const TestSlotChangesUnderTheModal = liveStory({
     },
 });
 
-/** The school cancels the session while the call-off Modal is open: it closes, nothing is sent, and focus is on the status that says why. */
+/**
+ * The school cancels the session while the call-off Modal is open: the Modal
+ * stays and says so, with only a way to close. Nothing is sent, and closing it
+ * puts focus on the status that says why.
+ */
 export const TestSchoolCancelsUnderTheModal = liveStory({
     name: 'Test: the school cancels while the call-off Modal is open',
     args: CALL_OFF_ARGS,
     play: async ({ canvasElement, args, host }) => {
         const canvas = within(canvasElement);
         const sent = args.onCallOff.mock.calls.length;
-        await readyToCallOffMonday(canvasElement);
+        const dialog = await readyToCallOffMonday(canvasElement);
         host.refresh(withMyRow(OKAFOR_MON_23, (row) => ({ ...row, canceled: 'No need to call off. It does not count against you.' })));
+        await waitFor(() => expect(dialog).toHaveTextContent('Canceled by the school'));
+        await expect(dialog).toHaveTextContent('No need to call off. It does not count against you.');
+        await expect(within(dialog).queryByRole('radio')).toBeNull();
+        await expect(within(dialog).queryByRole('button', { name: /^(Call off session|Ask for a swap|Keep session)$/ })).toBeNull();
+        // Two ways to close: the header's × and the Button under the message.
+        const closers = within(dialog).getAllByRole('button', { name: 'Close' });
+        await waitFor(() => expect(closers.at(-1), 'focus is on the way out').toHaveFocus());
+        await userEvent.click(closers.at(-1));
         await noModal(canvasElement);
-        // The page behind can be read again once the Modal has let go of it.
         await canvas.findByRole('table', { name: 'Your sessions' });
         const tag = tipTagOf(rowFor(canvas, 'Your sessions', 'Mon, Nov 23'), 'Canceled by the school');
         await waitFor(() => expect(tag).toHaveFocus());
@@ -2052,7 +2075,7 @@ export const TestCanceledWinsOverCalledOff = liveStory({
         await userEvent.click(canvas.getByRole('radio', { name: 'Calendar' }));
         await userEvent.click(canvas.getByRole('button', { name: 'Next week' }));
         const day = (label) => within(calendarOf(canvas)).getByRole('list', { name: label });
-        await expect(day('All day, Mon, Nov 23')).toHaveTextContent('Canceled by the school');
+        await expect(within(day('All day, Mon, Nov 23')).getByRole('button', { name: 'Westview K-8 Canceled' })).toBeInTheDocument();
         await expect(day('Mon, Nov 23')).not.toHaveTextContent('Westview K-8');
     },
 });
@@ -2098,7 +2121,7 @@ export const TestNewCallOffOverWithdrawn = liveStory({
         await userEvent.click(within(dialog).getByRole('button', { name: 'Ask for a swap' }));
         await noModal(canvasElement);
         await canvas.findByRole('table', { name: 'Your sessions' });
-        await expect(wednesday()).toHaveTextContent('Pending · Sam R.');
+        await expect(wednesday()).toHaveTextContent('Swap requested');
     },
 });
 
@@ -2293,3 +2316,35 @@ export const TestSignUpSaveFails = {
         await waitFor(() => expect(bodyOf(canvasElement).queryByRole('alertdialog')).toBeNull());
     },
 };
+
+/**
+ * Call off from the Calendar: a block of the tutor's own to come offers More
+ * actions, as its row does. A swap asked there is confirmed as a swap, the
+ * block says "Swap requested" and keeps its time, since the tutor may still
+ * teach it, and focus is on the block.
+ */
+export const CalendarSwap = liveStory({
+    name: 'Test: ask for a swap from the Calendar',
+    args: { ...CALL_OFF_ARGS, defaultFormat: 'calendar', week: '2026-11-23' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap']);
+        await pickFromMenu(canvasElement, 'Ask for a swap');
+        const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await chooseIllness(canvasElement, dialog);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Ask for a swap' }));
+        await noModal(canvasElement);
+        await expect(args.onCallOff).toHaveBeenLastCalledWith(
+            expect.objectContaining({ school: 'Westview K-8', date: 'Mon, Nov 23' }),
+            expect.objectContaining({ mode: 'swap' }),
+        );
+        await expect(await flagOf(canvas, 'Swap request sent'))
+            .toHaveTextContent('Other tutors see it. Sam R. still reviews it if someone fills in.');
+        const monday = calendarOf(canvas).querySelector('[data-row-id="westview-k-8-okafor-nov-23"]');
+        await expect(monday).toHaveTextContent('Swap requested');
+        await expect(within(monday).queryByRole('button', { name: MORE_MONDAY })).toBeNull();
+        await expect(getComputedStyle(monday.querySelector('[data-block-time]')).textDecorationLine).not.toBe('line-through');
+        await waitFor(() => expect(monday).toHaveFocus());
+    },
+});
+

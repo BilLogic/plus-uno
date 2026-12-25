@@ -59,12 +59,12 @@ describe('weekOf', () => {
             ['Westview K-8 past'], ['Lincoln Middle past'], [], ['Lincoln Middle today'], ['Lincoln Middle open'],
         ]);
         expect(all.range).toEqual({ from: 12, to: 17 });
-        expect(all.days[4].notes.map((n) => n.text)).toEqual(['Westview K-8 canceled']);
+        expect(all.days[4].notes.map((n) => [n.school, n.text])).toEqual([['Westview K-8', 'Canceled']]);
 
         const mine = weekOf(schedule, '2026-11-16', 'mine');
         expect(shown(mine)[4]).toEqual([]);
         expect(mine.range).toEqual(all.range);
-        expect(mine.days[4].notes.map((n) => n.text)).toEqual(['Westview K-8 canceled']);
+        expect(mine.days[4].notes.map((n) => [n.school, n.text])).toEqual([['Westview K-8', 'Canceled']]);
     });
 
     it('reads a called-off session as called off in both views, whatever its day', () => {

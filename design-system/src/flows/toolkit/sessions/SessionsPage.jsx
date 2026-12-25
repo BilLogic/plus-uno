@@ -143,11 +143,13 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * call-off Modal on that choice. Keep session, Close or Escape sends nothing;
  * its primary Button, with a reason, sends the call-off at "now": its Flag
  * joins the stack, the row's status shows it, and the menu keeps only
- * Withdraw call-off, which restores the row and takes the Flag away. Focus
+ * Withdraw call-off, which restores the row, takes the Flag away and says the
+ * tutor is back on. Focus
  * goes back to the row's More actions each time. The Modal reads the session
- * as it stands now. When the school cancels it, or it is called off
- * elsewhere, the Modal closes, nothing is sent and focus goes to the row's
- * status, whose tip says why; when the session leaves the Schedule, to the
+ * as it stands now. When the school cancels it, the Modal stays open and says
+ * so, with only a way to close; closing it, or the session being called off
+ * elsewhere (which closes the Modal at once), sends nothing and puts focus on
+ * the row's status, whose tip says why; when the session leaves the Schedule, to the
  * Open to you title.
  *
  * A host may answer any of these later (a promise). Until it does, nothing on
@@ -192,15 +194,18 @@ const SessionsPageContent = ({
         ? inList(Object.values(session.mine).flatMap((weeks) => weeks.flatMap((w) => w.rows)), callingOff)
         : callingOff?.row;
     const canSendCallOff = Boolean(callingOff?.open && leaving && canCallOff(leaving, pageNow, session.callOffs[leaving.id]));
+    // Canceled by the school under the open Modal: it stays and says so, with only a way to close.
+    const schoolCanceled = (callingOff?.open && leaving?.canceled) || null;
 
     // What each Modal's send is doing. It reports a failure itself while it is open; closed, its Flag does.
     const callOffKey = callingOff ? `call-off:${callingOff.row.id}` : null;
     const signUpKey = signing ? `sign-up:${signing.row.id}` : null;
     const callOffSending = Boolean(callingOff?.open && session.saveOf(callOffKey) === 'saving');
     const signUpSending = Boolean(signing?.open && session.saveOf(signUpKey) === 'saving');
-    const callOffFailed = Boolean(callingOff?.open && callingOff.tried && session.saveOf(callOffKey) === 'failed');
+    const callOffFailed = Boolean(callingOff?.open && !schoolCanceled && callingOff.tried && session.saveOf(callOffKey) === 'failed');
     const signUpFailed = Boolean(signing?.open && signing.tried && session.saveOf(signUpKey) === 'failed');
-    const saidInModal = [callOffFailed && callOffKey, signUpFailed && signUpKey];
+    // A Modal that says the school canceled keeps the failed send quiet too: there is nothing left to retry.
+    const saidInModal = [(callOffFailed || schoolCanceled) && callOffKey, signUpFailed && signUpKey];
     const results = [
         ...session.failures
             .filter((failure) => !failure.dismissed && !saidInModal.includes(failure.key))
@@ -301,7 +306,12 @@ const SessionsPageContent = ({
     );
 
     // A row's More actions in the Schedule, where focus goes back after the call-off Modal or Withdraw.
-    const focusMore = (row) => () => focusFirst(buttonNamed(byTestId(TABLE_OF.all), moreLabel(row)), openTitle());
+    const focusMore = (row) => () => focusFirst(
+        buttonNamed(byTestId(TABLE_OF.all), moreLabel(row)),
+        // The Calendar's called-off block has no menu: the block itself takes focus.
+        byTestId(TABLE_OF.all)?.querySelector(`[data-block-kind][data-row-id="${row.id}"]`),
+        openTitle(),
+    );
 
     // Reopened while its call-off is still on its way, the Modal shows what is being sent, not an empty form
     // whose new choice would be dropped.
@@ -315,8 +325,9 @@ const SessionsPageContent = ({
     // Keep session, Close or Escape: nothing is sent. Closed while a call-off is on its way, it reports by Flag.
     const closeCallOff = () => {
         if (!callingOff?.open) return;
-        if (callOffFailed) session.forget(callOffKey);
-        focusAfterRender.current = focusMore(callingOff.row);
+        // A send that failed for a session since canceled has nothing left to retry.
+        if (callOffFailed || (schoolCanceled && session.saveOf(callOffKey) === 'failed')) session.forget(callOffKey);
+        focusAfterRender.current = schoolCanceled ? focusStatus(callingOff.row) : focusMore(callingOff.row);
         setCallingOff({ ...callingOff, row: leaving ?? callingOff.row, open: false });
     };
 
@@ -391,7 +402,7 @@ const SessionsPageContent = ({
             focusAfterRender.current = () => focusFirst(openTitle());
             setSigning({ ...signing, open: false });
         }
-        if (callingOff?.open && !canSendCallOff) {
+        if (callingOff?.open && !canSendCallOff && !schoolCanceled) {
             focusAfterRender.current = focusStatus(callingOff.row);
             setCallingOff({ ...callingOff, open: false });
         }
@@ -436,7 +447,8 @@ const SessionsPageContent = ({
     const callOffModal = (
         <CallOffModal
             session={leaving ?? callingOff?.row}
-            show={canSendCallOff}
+            show={canSendCallOff || Boolean(schoolCanceled)}
+            canceled={schoolCanceled}
             mode={callingOff?.mode}
             defaultReason={callingOff?.reason}
             now={pageNow}

@@ -11,7 +11,7 @@ To do section: the tutor To do list: open items first, then items done this week
 ## Built from
 
 - **Containers:** `Section`
-- **Components:** `Button`, `Icon`, `LinkButton`, `ProgressRing`, `Skeleton`, `Tabs`, `Tile`
+- **Components:** `Icon`, `LinkButton`, `ListRow`, `ProgressRing`, `RowAction`, `RowLink`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`
 - **Patterns:** `Navigation`
 
 ## Where used

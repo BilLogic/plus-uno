@@ -17,19 +17,17 @@ export const ANATOMY = [
     { label: 'List', selector: '[data-testid="supervisor-todo-list"]', component: 'Page-specific', description: 'One row per decision or job', side: 'bottom', at: 'middle' },
     { label: 'Person', selector: '[data-testid="supervisor-todo-list"] .plus-avatar', component: 'Avatar', description: 'Leads a row about one tutor', side: 'start', at: 'top' },
     { label: 'Kind icon', selector: '[data-testid="supervisor-todo-list"] .plus-tile', component: 'Tile', description: 'Leads a row that is about a job, not a person', side: 'start', at: 'middle' },
-    { label: 'Type and title', selector: '[data-testid="supervisor-todo-list"] .plus-tag', component: 'Tag', description: 'Type first (Call-off, Weekly change, Debrief, Onboarding, Reflections, Flags), then who and when', side: 'start', at: 'middle' },
-    { label: 'Detail line', selector: '[data-testid="supervisor-todo-list"] [role="listitem"] p', component: 'Page-specific', description: 'Small subtle text: the cause and what follows', side: 'start', at: 'middle' },
-    { label: 'Decision', selector: '[data-testid="supervisor-todo-list"] .plus-btn', component: 'Button, default', description: 'Excuse and Unexcused, or Approve and Decline: two separate buttons, not a group', side: 'end', at: 'top' },
-    { label: 'Primary action', selector: '[data-testid="supervisor-todo-list"] .plus-btn--primary', component: 'Button, primary', description: 'Prep debrief, the one job that takes the primary', side: 'end', at: 'middle' },
-    { label: 'Remind on Slack', selector: '[data-testid="supervisor-todo-row-reflections-remind-tutors"] .plus-btn', component: 'Button, default', description: 'Reminds on Slack; menu waits on drawn items', side: 'end', at: 'bottom' },
-    { label: 'Due date', selector: '.plus-date-tag', component: 'DateTag', description: 'Outlined; near dates take the warning appearance', side: 'end', at: 'top' },
+    { label: 'What happened', selector: '.plus-todo-row__title .plus-row-link', component: 'RowLink', description: 'The row opens where the job is done; a call-off opens the decision Panel', side: 'start', at: 'middle' },
+    { label: 'Fact', selector: '.plus-todo-row__fact', component: 'Page-specific', description: 'The one fact that matters, in subtle text', side: 'start', at: 'bottom' },
+    { label: 'When', selector: '.plus-todo-row__due', component: 'Page-specific', description: 'Plain text; only what is due within the hour takes a warning StatusTag', side: 'end', at: 'top' },
+    { label: 'Word', selector: '.plus-row-action__word', component: 'RowAction', description: 'One word: Decide, Prep, See, Remind or Review', side: 'end', at: 'middle' },
 ];
 
 export const RULES = [
-    'Each row ends in the action that settles it: two decision buttons or one button.',
-    'A call-off row shows unexcused late call-offs this term, and its decision says what it counts: Excuse adds none, Unexcused adds one.',
-    'Due dates are DateTags, so urgency does not rest on color alone.',
-    'Only one row takes the primary button (Common actions pattern).',
+    'One line each: what happened, the one fact that matters, when, and one word. Under 560 of width, when and the fact take a second line.',
+    'Only what is due within the hour, or overdue, takes a color.',
+    'Decide opens the same decision Panel as in Sessions, with the same Flag and Undo. Nothing is answered on the list.',
+    'Remind sends at once; pressing its row only opens the tutors who owe.',
     'One press acts once: the second half of a double press does nothing, and while an action’s promise is running another press on it does nothing.',
 ];
 

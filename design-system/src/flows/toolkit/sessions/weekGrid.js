@@ -68,8 +68,8 @@ export const scheduleOf = ({ mine = {}, earlier, all = [], today, callOffs = {} 
     Object.values(mine).flat().flatMap((week) => week.rows).forEach((row) => {
         inMine.add(row.id);
         if (row.canceled) {
-            const note = row.allDay ?? { text: 'Canceled by the school', tip: row.canceled };
-            (note.days ?? [row.day]).forEach((day) => notes.set(`${day} ${note.text}`, { key: `${row.id}-${day}`, day, text: note.text, tip: note.tip }));
+            const note = row.allDay ?? { school: row.school, text: 'Canceled', tip: row.canceled };
+            (note.days ?? [row.day]).forEach((day) => notes.set(`${day} ${note.school} ${note.text}`, { key: `${row.id}-${day}`, day, school: note.school, text: note.text, tip: note.tip }));
             return;
         }
         const callOff = callOffs[row.id];

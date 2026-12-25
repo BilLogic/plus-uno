@@ -710,6 +710,7 @@ const AppFlow = ({
                                         onCoaching={onCoaching}
                                         onOpenSchedule={onOpenSchedule}
                                         onAction={onAction}
+                                        panelContainer={modalHost}
                                     />
                                 ) : (
                                     <DrillStack

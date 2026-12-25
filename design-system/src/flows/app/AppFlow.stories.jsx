@@ -1368,7 +1368,7 @@ export const TestClaimCertificateFromHome = {
 
         const canvas = within(canvasElement);
         const claim = canvas.getByRole('button', { name: 'Claim certificate' });
-        await expect(claim).toHaveClass('plus-btn--primary');
+        await expect(claim).toHaveTextContent(/^Claim$/);
         await userEvent.click(claim);
 
         const dialog = await canvas.findByRole('dialog', { name: 'You earned your certificate' });
