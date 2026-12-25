@@ -6,6 +6,7 @@ import {
     Heading,
     Icon,
     IconButton,
+    Popup,
     RadioGroup,
     SectionMessage,
     TextArea,
@@ -23,7 +24,7 @@ import AiFeedbackCard from './AiFeedbackCard.jsx';
  *
  * In idle or failed state (free-text):
  * - Free-text TextArea for answering
- * - Counter row with info icon and "Get feedback" (or "Try again" on failure)
+ * - Counter row with "About AI feedback" Popup and "Get feedback" (or "Try again" on failure)
  * - Error SectionMessage when feedback fails to arrive
  *
  * In reading, shown, or rated states (free-text):
@@ -310,12 +311,18 @@ const QuestionBlock = ({
                 <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
                     {countText}
                 </span>
-                <IconButton
-                    appearance="subtle"
-                    icon="circle-info"
-                    label="About AI feedback"
-                    tooltip="AI feedback reads your answer and suggests one change."
-                />
+                <Popup
+                    title="About AI feedback"
+                    trigger={(
+                        <IconButton
+                            appearance="subtle"
+                            icon="circle-info"
+                            label="About AI feedback"
+                        />
+                    )}
+                >
+                    AI feedback reads your answer and suggests one change.
+                </Popup>
                 {isFailed ? (
                     <Button
                         appearance="default"

@@ -599,7 +599,7 @@ export const TestSaveAndExit = {
         const lessonH1 = await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
         await waitFor(() => expect(lessonH1).toHaveFocus());
 
-        const saveAndExitLink = canvas.getByRole('link', { name: 'Save and exit' });
+        const saveAndExitLink = canvas.getByRole('button', { name: 'Save and exit' });
         await userEvent.click(saveAndExitLink);
 
         await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
@@ -702,7 +702,7 @@ export const TestFeedbackFailurePath = {
         const nextBtn = canvas.getByRole('button', { name: 'Next' });
         await expect(nextBtn).toBeEnabled();
 
-        const saveAndExitLink = canvas.getByRole('link', { name: 'Save and exit' });
+        const saveAndExitLink = canvas.getByRole('button', { name: 'Save and exit' });
         await userEvent.click(saveAndExitLink);
 
         await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
@@ -735,7 +735,7 @@ export const TestSaveFailure = {
         await userEvent.clear(textbox);
         await userEvent.type(textbox, 'This answer should remain after save failure.');
 
-        const saveAndExitLink = canvas.getByRole('link', { name: 'Save and exit' });
+        const saveAndExitLink = canvas.getByRole('button', { name: 'Save and exit' });
         await userEvent.click(saveAndExitLink);
 
         // Stays in lesson
@@ -820,7 +820,7 @@ export const TestResumeKeepsWork = {
         await openFromTopCard(canvas);
         await writeAnswer(canvas, MY_ANSWER);
         await expect(canvas.getByText('Saved')).toBeInTheDocument();
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
 
         // Nothing was finished, so the progress is as it was
         await expect(await canvas.findByText('40% · about 9 min left')).toBeInTheDocument();
@@ -830,7 +830,7 @@ export const TestResumeKeepsWork = {
         // One more section finished: Resume opens the next one, and the lists say how far along it is
         await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
         await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expect(await canvas.findByText('60% · about 6 min left')).toBeInTheDocument();
         await expect(within(canvas.getByRole('button', { name: /Using Motivational Strategies/ })).getByText('60% done')).toBeInTheDocument();
         await openFromTopCard(canvas);
@@ -903,7 +903,7 @@ export const TestLeaveWhileAiReads = {
         await userEvent.click(await canvas.findByRole('button', { name: /Revise/ }));
         await writeAnswer(canvas, MY_ANSWER);
         await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
         asked[1].reject(new Error('Service unavailable'));
         await settled(asked[1].reply);
@@ -930,7 +930,7 @@ export const TestResumeEndsTheWait = {
         await openFromTopCard(canvas);
         await userEvent.click(canvas.getByRole('button', { name: 'Get feedback' }));
         await canvas.findByText('Reading your answer…');
-        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
 
         await openFromTopCard(canvas);
         await expect(canvas.queryByText('Reading your answer…')).toBeNull();
@@ -1058,7 +1058,7 @@ export const TestSaveFailsTwice = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await openFromTopCard(canvas);
-        const save = canvas.getByRole('link', { name: 'Save and exit' });
+        const save = canvas.getByRole('button', { name: 'Save and exit' });
         await userEvent.click(save);
         const first = await canvas.findByRole('alert');
         await expect(first).toHaveTextContent("Couldn't save your answer.");

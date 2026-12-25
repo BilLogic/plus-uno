@@ -56,6 +56,7 @@ const LessonsFlow = ({
     onFeedbackError,
 }) => {
     const [screen, setScreen] = useState(initialScreen);
+    const [filter, setFilter] = useState('all');
     const rootRef = useRef(null);
     const returnToOpenerRef = useRef(null);
     const prevScreenRef = useRef(screen);
@@ -142,6 +143,8 @@ const LessonsFlow = ({
                     lessons={session.lessonsList}
                     assigned={session.assignedList}
                     groups={groups}
+                    filter={filter}
+                    onFilterChange={setFilter}
                     account={account}
                     inboxCount={inboxCount}
                     modulesLeft={modulesLeft}

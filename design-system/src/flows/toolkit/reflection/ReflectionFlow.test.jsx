@@ -241,7 +241,7 @@ describe('ReflectionFlow, the shell', () => {
         expect(screen.getByRole('button', { name: 'Attach the recording' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Edit reflection' })).toBeNull();
         expect(screen.getByRole('button', { name: 'Next: Students' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         expect(screen.getByText(/· due /)).toBeInTheDocument();
     });
 

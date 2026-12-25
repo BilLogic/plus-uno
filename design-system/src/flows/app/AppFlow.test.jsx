@@ -514,7 +514,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await screen.findByRole('heading', { level: 1, name: 'Session information' });
 
-            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            const saveAndExit = screen.getByRole('button', { name: 'Save and exit' });
             await user.click(saveAndExit);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
@@ -533,7 +533,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await screen.findByRole('heading', { level: 1, name: 'Session information' });
 
-            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            const saveAndExit = screen.getByRole('button', { name: 'Save and exit' });
             await user.click(saveAndExit);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
@@ -555,7 +555,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const sidebarDuring = screen.getByRole('navigation', { name: 'Main' });
             expect(sidebarDuring).toBe(sidebarBefore);
 
-            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            const saveAndExit = screen.getByRole('button', { name: 'Save and exit' });
             await user.click(saveAndExit);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
@@ -574,7 +574,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await screen.findByRole('heading', { level: 1, name: 'Session information' });
 
-            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            const saveAndExit = screen.getByRole('button', { name: 'Save and exit' });
             await user.click(saveAndExit);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
@@ -612,7 +612,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(lessonH1).toBeInTheDocument();
             await waitFor(() => expect(lessonH1).toHaveFocus());
 
-            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            const saveAndExit = screen.getByRole('button', { name: 'Save and exit' });
             await user.click(saveAndExit);
 
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
@@ -704,7 +704,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             // Read-only state
             expect(screen.queryByRole('textbox')).toBeNull();
             expect(screen.queryByRole('button', { name: 'Get feedback' })).toBeNull();
-            expect(screen.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+            expect(screen.queryByRole('button', { name: 'Save and exit' })).toBeNull();
             expect(screen.getByText('Rating submitted: Helpful')).toBeInTheDocument();
 
             // Next through sections
@@ -757,7 +757,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const sidebarDuring = screen.getByRole('navigation', { name: 'Main' });
             expect(sidebarDuring).toBe(sidebarBefore);
 
-            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            const saveAndExit = screen.getByRole('button', { name: 'Save and exit' });
             await user.click(saveAndExit);
 
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
@@ -776,7 +776,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
 
-            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            const saveAndExit = screen.getByRole('button', { name: 'Save and exit' });
             await user.click(saveAndExit);
 
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
@@ -833,7 +833,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
 
-            const saveAndExit = screen.getByRole('link', { name: 'Save and exit' });
+            const saveAndExit = screen.getByRole('button', { name: 'Save and exit' });
             await user.click(saveAndExit);
 
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
@@ -1560,7 +1560,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await screen.findByRole('heading', { level: 1, name: 'Session information' });
             expect(screen.getByText('Upload failed')).toBeInTheDocument();
 
-            await user.click(screen.getByRole('link', { name: 'Save and exit' }));
+            await user.click(screen.getByRole('button', { name: 'Save and exit' }));
             await screen.findByRole('heading', { level: 1, name: 'Sessions' });
             await waitFor(() => expect(screen.getByRole('button', { name: 'Upload, Lincoln Middle, Thu, Nov 12' })).toHaveFocus());
         });
@@ -1782,7 +1782,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await getReady();
             expect(within(nav()).getByRole('button', { name: 'Switch session: Ms. Whitaker · 3:30 PM' })).toBeInTheDocument();
 
-            await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
+            await user.click(within(footer()).getByRole('button', { name: 'Save and exit' }));
             await sessionsTitle();
         });
 
@@ -1843,7 +1843,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(within(await screen.findByRole('dialog', { name: 'Need help?' })).getByRole('button', { name: 'Request lead tutor' }));
             await screen.findByText('Lead tutor requested · 3:58 PM');
 
-            await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
+            await user.click(within(footer()).getByRole('button', { name: 'Save and exit' }));
             await sessionsTitle();
             await openTab(user);
             await screen.findByRole('heading', { level: 1, name: 'Work with students' });
@@ -1878,7 +1878,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const noRecording = () => screen.getByRole('switch', { name: 'I did not record this session' });
             await user.click(noRecording());
 
-            await user.click(screen.getByRole('link', { name: 'Save and exit' }));
+            await user.click(screen.getByRole('button', { name: 'Save and exit' }));
             await sessionsTitle();
 
             await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
@@ -1954,7 +1954,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
         // A view that is leaving stays mounted until its motion ends.
         const settled = () => waitFor(() => expect(document.querySelector('[data-drill-record]')).toBeNull(), { timeout: 4000 });
         const saveAndExit = async (user, list) => {
-            await user.click(screen.getByRole('link', { name: 'Save and exit' }));
+            await user.click(screen.getByRole('button', { name: 'Save and exit' }));
             await title(list);
             await settled();
         };

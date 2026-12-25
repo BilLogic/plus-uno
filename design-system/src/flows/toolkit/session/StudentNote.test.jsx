@@ -99,7 +99,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         await title('Get ready');
         await switchTo(user, 'Ms. Whitaker · 3:30 PM');
         await title('Get ready');
-        await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
+        await user.click(within(footer()).getByRole('button', { name: 'Save and exit' }));
         await user.click(screen.getByRole('button', { name: 'Open session' }));
         await title('Get ready');
         await user.click(stage('Work with students'));

@@ -6,6 +6,7 @@ import {
     AiNoteCleanup,
     AiQuestionBlock,
     Avatar,
+    EmptyState,
     Icon,
     IconButton,
 } from '@/components';
@@ -95,7 +96,8 @@ const withAnswer = (answers, key, studentId, value) => ({ ...answers, [key]: { .
  * asks; every other student's arrives written. Both are optional and neither
  * blocks Next. A follow-up answer belongs to its question: a new Goal progress
  * that changes the question starts a blank answer, and the first one comes
- * back with its question.
+ * back with its question. When everyone was absent, an empty state is shown and
+ * Next continues to Wrap-up.
  */
 export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers, showErrors, blocked = 0 }) => {
     // Timers and async updates write to the answers as they are now, not as they were.
@@ -236,6 +238,15 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
     const attendance = flowAnswers['session-information']?.attendance ?? {};
     const supervisor = session?.supervisor?.name ?? '';
 
+    if (students.length === 0) {
+        return (
+            <EmptyState
+                header="Everyone was absent"
+                description="No students attended this session."
+            />
+        );
+    }
+
     return (
         <div
             ref={listRef}
@@ -336,6 +347,15 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
     const students = reflectedStudents(flowAnswers, session);
     const [open, setOpen] = useState(() => students.map((student) => student.id));
     const attendance = flowAnswers['session-information']?.attendance ?? {};
+
+    if (students.length === 0) {
+        return (
+            <EmptyState
+                header="Everyone was absent"
+                description="No students attended this session."
+            />
+        );
+    }
 
     return (
         <Accordion label={students.length > 1 ? TITLE : undefined} multiple value={open} onValueChange={setOpen}>

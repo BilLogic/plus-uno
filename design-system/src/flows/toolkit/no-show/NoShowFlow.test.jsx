@@ -30,7 +30,7 @@ describe('NoShowFlow, the shell', () => {
     it('gives the Save and exit link the leading footer class', async () => {
         render(<NoShowFlow />);
         await screen.findByRole('heading', { level: 1, name: 'Missed session' });
-        const link = screen.getByRole('link', { name: 'Save and exit' });
+        const link = screen.getByRole('button', { name: 'Save and exit' });
         expect(link).toHaveClass('plus-footer-actions__leading');
         expect(link).toHaveClass('plus-btn--link');
     });

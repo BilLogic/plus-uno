@@ -91,7 +91,7 @@ describe('Flows › Training › Lessons journey (LessonsFlow)', () => {
             expect(screen.getAllByText('Reading your answer…').length).toBeGreaterThan(0);
 
             // Leave the lesson via Save and exit
-            await user.click(screen.getByRole('link', { name: 'Save and exit' }));
+            await user.click(screen.getByRole('button', { name: 'Save and exit' }));
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
 
             // Late reply lands after leaving
@@ -211,6 +211,36 @@ describe('Flows › Training › Lessons journey (LessonsFlow)', () => {
 
             // In-memory progress preserved: still 19 of 27 done
             expect(screen.getByText('19 of 27 done')).toBeInTheDocument();
+        });
+
+        it('remembers the picked tab when returning from a lesson', async () => {
+            const user = userEvent.setup();
+            render(
+                <LessonsFlow
+                    lessons={JOURNEY_LESSONS}
+                    assigned={JOURNEY_ASSIGNED}
+                    groups={SKILL_GROUPS}
+                    account={TUTOR}
+                    lessonContent={JOURNEY_LESSON_CONTENT}
+                />,
+            );
+
+            // Change tab to Done
+            const doneTab = screen.getByRole('tab', { name: /Done/i });
+            await user.click(doneTab);
+            expect(doneTab).toHaveAttribute('aria-selected', 'true');
+
+            // Open a lesson
+            const firstButton = screen.getAllByRole('button', { name: /Start|Resume|Review/i })[0];
+            await user.click(firstButton);
+            await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
+
+            // Leave the lesson via Save and exit
+            await user.click(screen.getByRole('button', { name: 'Save and exit' }));
+            await screen.findByRole('heading', { level: 1, name: 'Lessons' });
+
+            // Done tab should still be selected
+            expect(screen.getByRole('tab', { name: /Done/i })).toHaveAttribute('aria-selected', 'true');
         });
     });
 
