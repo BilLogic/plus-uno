@@ -186,7 +186,8 @@ const SectionHeaderRows = ({ views, format, search, filters = [], filterMenu, co
                             text="Filter"
                             iconBefore="filter"
                             hasChevronDown={false}
-                            trailingMetric={applied}
+                            // No number until a filter is on.
+                            trailingMetric={applied || undefined}
                             isSelected={applied > 0}
                             onClick={onOpenFilters}
                         />
