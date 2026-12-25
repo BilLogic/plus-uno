@@ -8,13 +8,13 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Tutor record: a supervisor's view of an individual tutor record.
 
-**Summary:** main container `Frame`; 10 states; 1 part.
+**Summary:** main container `Frame`; 11 states; 1 part.
 
 **Source:** `design-system/src/flows/admin/tutors/`
 
 ## States
 
-Record, EditProfile, Saved, SaveDidntWork, Status, Schedule, RemoveTutor, RemoveDidntWork, Loading, CouldntLoad
+Record, EditProfile, Saved, SaveDidntWork, Status, Schedule, RemoveTutor, DiscardEdits, RemoveDidntWork, Loading, CouldntLoad
 
 ## Parts
 

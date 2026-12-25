@@ -552,3 +552,65 @@ export function getAssignedSupervisor(university, lastName) {
     return '';
 }
 
+export const createImportedTutors = (count = 21) => {
+    const list = [
+        // 7 CMU for Sam Rivera (surnames A-K)
+        ['Aria Hernandez', 'Carnegie Mellon', true],
+        ['Lucas Hill', 'Carnegie Mellon', true],
+        ['Elena Hoffman', 'Carnegie Mellon', true],
+        ['Miles Holmes', 'Carnegie Mellon', true],
+        ['Nora Hughes', 'Carnegie Mellon', true],
+        ['Julian Hunt', 'Carnegie Mellon', true],
+        ['Hannah Keller', 'Carnegie Mellon', true],
+        // 5 CMU other surnames
+        ['Chloe Johnson', 'Carnegie Mellon', false],
+        ['Gabriel Jones', 'Carnegie Mellon', false],
+        ['Leo Kelly', 'Carnegie Mellon', false],
+        ['Stella King', 'Carnegie Mellon', false],
+        ['Oliver Klein', 'Carnegie Mellon', false],
+        // 6 Pitt
+        ['Zoe Lang', 'Pitt', false],
+        ['Ethan Lee', 'Pitt', false],
+        ['Hazel Lewis', 'Pitt', false],
+        ['Asher Long', 'Pitt', false],
+        ['Ruby Lopez', 'Pitt', false],
+        ['Liam Mason', 'Pitt', false],
+        // 3 Duquesne
+        ['Emma Miller', 'Duquesne', false],
+        ['Noah Moore', 'Duquesne', false],
+        ['Ava Nelson', 'Duquesne', false],
+    ];
+
+    return list.slice(0, count).map(([name, university, isMine]) => {
+        const id = toIdSlug(name);
+        const firstName = name.split(' ')[0];
+        const surname = name.split(' ').pop();
+        return {
+            id,
+            name,
+            surname,
+            firstName,
+            lastName: surname,
+            preferredName: firstName,
+            pronouns: 'they/them',
+            plusEmail: `${id}@example.edu`,
+            slackEmail: `${firstName[0].toLowerCase()}${surname.toLowerCase()}@example.edu`,
+            graduates: 'Spring 2027',
+            languages: 'English',
+            year: 'Junior',
+            initials: `${firstName[0]}${surname[0]}`,
+            university,
+            role: 'Tutor',
+            status: 'Pending',
+            missing: '—',
+            unexcused: 0,
+            attendance: null,
+            onboardingSteps: ONBOARDING_STEPS_TOTAL,
+            nextSession: 'None booked',
+            tutoringSince: 'Sep 14',
+            clearances: 'All on file',
+            isMine,
+        };
+    });
+};
+
