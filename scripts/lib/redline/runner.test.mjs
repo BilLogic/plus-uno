@@ -272,7 +272,10 @@ test('exitCodeOf returns 1 when an unaccepted finding has severity fail or any s
 
 test('only the promoted rules run at fail severity; every other runner rule is report-only', () => {
   const runnerRules = rulesForRunner(RULES);
-  assert.equal(runnerRules.length, RULES.length);
+  // An opt-in rule is left out until it is named.
+  assert.deepEqual(RULES.filter((r) => r.optIn).map((r) => r.id), ['four-grid', 'left-edge']);
+  assert.equal(runnerRules.length, RULES.length - 2);
+  assert.equal(rulesForRunner(RULES, new Set(['left-edge'])).find((r) => r.id === 'left-edge')?.severity, 'fail');
   assert.ok([...PROMOTED_FAIL_RULES].every((id) => RULES.some((r) => r.id === id)), 'every promoted id is a rule');
   for (const r of runnerRules) assert.equal(r.severity, PROMOTED_FAIL_RULES.has(r.id) ? 'fail' : 'report', r.id);
 });

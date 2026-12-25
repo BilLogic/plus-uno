@@ -33,7 +33,7 @@ has no stories of its own: name what to measure, as in
 
 ## Text edge
 
-Rule id `left-edge` (report).
+Rule id `left-edge` (opt-in: most of its hits were not faults).
 
 Text and icons share one left edge, and the highlight of an interactive row or
 pill hangs outside it: the Sidebar's titles, icons and text-only labels start
@@ -129,7 +129,9 @@ off the icon beside it.
 A nudge that has to stay is a named value with its reason. Fix the cause in the
 part that draws it, not in each place it shows. `icon-beside-text` reads the
 drawn icon against the words' capitals and leaves about a pixel, because a
-lopsided icon can read level while its drawn middle is not. `center-line` reads
+lopsided icon can read level while its drawn middle is not. An icon centered on
+a row of two or more lines is right; a checkbox or radio lines up with its
+label's first line. `center-line` reads
 boxes. So look at the picture too, enlarged and at real size.
 
 ## Both axes
@@ -139,8 +141,8 @@ axis can still be wrong on the other.
 
 | Pass | Read | Rules |
 |---|---|---|
-| Across (horizontal) | Left edges, the three list axes, side padding, gaps between cards, sideways scroll | `left-edge`, `list-axes`, `text-inset`, `card-gutter`, `page-fits` |
-| Down (vertical) | Middle lines on a row, row pitch and height, control heights, space between sections, groups and headings | `center-line`, `icon-beside-text`, `row-pitch`, `control-height`, `section-gap`, `group-gap`, `heading-gap`, `four-grid` |
+| Across (horizontal) | Left edges, the three list axes, side padding, gaps between cards, sideways scroll | `left-edge` (opt-in), `list-axes`, `text-inset`, `card-gutter`, `page-fits` |
+| Down (vertical) | Middle lines on a row, row pitch and height, control heights, space between sections, groups and headings | `center-line`, `icon-beside-text`, `row-pitch`, `control-height`, `section-gap`, `group-gap`, `heading-gap`, `four-grid` (opt-in) |
 
 ## Gaps
 

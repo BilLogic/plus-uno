@@ -885,6 +885,14 @@ export function measure(parts = {}) {
     }
     return null;
   };
+  /** Whether a mark sits on the middle of the block of lines beside it, the branch of their shared parent that holds its words. */
+  const centeredOnBlock = (mark, box, holder) => {
+    let block = holder;
+    while (block.parentElement && !block.parentElement.contains(mark)) block = block.parentElement;
+    if (block.contains(mark) || linesOf(block) < 2) return false;
+    const r = block.getBoundingClientRect();
+    return Math.abs(box.top + box.height / 2 - (r.top + r.height / 2)) <= 2;
+  };
   function iconPairs() {
     const found = [];
     for (const mark of document.body.querySelectorAll(MARK)) {
@@ -896,6 +904,8 @@ export function measure(parts = {}) {
       // A mark in a tile or a disc taller than the line is centered on its block by design, not on a line.
       const tile = mark.parentElement;
       if (paints(tile) && tile.getBoundingClientRect().height > words.rect.height * 1.5) continue;
+      // So is an icon centered on a row of two or more lines. A checkbox or radio still takes its label's first line.
+      if (mark.tagName !== 'INPUT' && centeredOnBlock(mark, box, words.holder)) continue;
       const drawnMiddle = mark.tagName === 'INPUT' ? box.top + box.height / 2 : iconMiddle(mark);
       if (drawnMiddle === null) continue;
       const cs = getComputedStyle(words.holder);

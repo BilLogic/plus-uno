@@ -57,6 +57,12 @@ test('icon-beside-text: a row too narrow for a second glyph is still read where 
   assert.deepEqual(await judged(row, iconBesideText), []);
 });
 
+test('icon-beside-text: an icon centered on two lines is left alone, and a checkbox there is not', { skip: fontSkip }, async () => {
+  const two = (mark) => `<div class="row">${mark}<div><div>Reflection</div><div>Westview K-8</div></div></div>`;
+  assert.deepEqual(await judged(two('<i class="fa-solid fa-square"></i>'), iconBesideText), []);
+  assert.equal((await judged(two('<input type="checkbox">'), iconBesideText)).length, 1);
+});
+
 test('center-line: an icon is left to icon-beside-text, whatever its box says', { skip }, async () => {
   assert.deepEqual(await judged('<div class="row"><span>Date</span><i class="fa-solid fa-caret-up" style="position:relative;top:3px"></i></div>', centerLine), []);
 });

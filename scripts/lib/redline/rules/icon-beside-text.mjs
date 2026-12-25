@@ -4,7 +4,8 @@
  * A box can be centered while its drawing sits high, and a taller line can push
  * words off the icon beside them, so this compares the middle of the icon's glyph
  * (of a checkbox's or radio's box) with the middle of the capitals on the first
- * line of the words.
+ * line of the words. An icon centered on a row of two or more lines is left
+ * alone: that is how rows are drawn.
  */
 
 import { round } from './shared.mjs';

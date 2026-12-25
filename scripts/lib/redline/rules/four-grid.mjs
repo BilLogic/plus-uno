@@ -13,6 +13,8 @@ export default {
   id: 'four-grid',
   description: 'Line heights, controls, rows and fixed boxes land on a 4 px grid.',
   severity: 'report',
+  // Judged from pictures, almost none of its hits were real, so a run includes it only when asked.
+  optIn: true,
   source: 'design-system/src/styles/Dimensions.mdx § Heights snap to 4 px (025)',
   text: true,
   judge({ elements }) {

@@ -97,6 +97,8 @@ export default {
   id: 'left-edge',
   description: 'Lists and navigation share one text-and-icon edge with highlights hanging outside; the blocks in a static container share one box edge; outliers named.',
   severity: 'report',
+  // Judged from pictures, almost none of its hits were real, so a run includes it only when asked.
+  optIn: true,
   source: 'design-system/src/components/navigation/Sidebar/Sidebar.mdx § Parts',
   judge({ elements }) {
     const nav = navigation(elements);
