@@ -53,32 +53,31 @@ export const studentItemHeader = (student, done) => ({
     ),
 });
 
-/** A required choice question with an "Other" note revealed under Other. */
+/** A required choice question with an "Other" note shown under the group. */
 export const ChoiceQuestion = ({ legend, options, answer, onChoose, onOther, showErrors }) => {
     const choice = answer?.choice ?? null;
-    const otherMissing = showErrors && choice === 'Other' && blank(answer?.other);
+    const isOther = choice === 'Other';
+    const otherMissing = showErrors && isOther && blank(answer?.other);
     return (
-        <div data-testid="student-questions-options">
+        <div data-testid="student-questions-options" style={stack('--stack-md')}>
             <RadioGroup
                 legend={legend}
                 orientation="inline"
                 value={choice}
                 onValueChange={onChoose}
                 error={showErrors && !choice ? 'Choose one' : undefined}
-                options={options.map((option) => ({
-                    ...tippedOption(option),
-                    reveal: option.value === 'Other' ? (
-                        <TextArea
-                            label="Other, please specify"
-                            rows={1}
-                            value={answer?.other ?? ''}
-                            onChange={(event) => onOther?.(event.target.value)}
-                            invalid={otherMissing}
-                            errorMessage={otherMissing ? 'Add a short note' : undefined}
-                        />
-                    ) : undefined,
-                }))}
+                options={options.map(tippedOption)}
             />
+            {isOther ? (
+                <TextArea
+                    label="Other, please specify"
+                    rows={1}
+                    value={answer?.other ?? ''}
+                    onChange={(event) => onOther?.(event.target.value)}
+                    invalid={otherMissing}
+                    errorMessage={otherMissing ? 'Add a short note' : undefined}
+                />
+            ) : null}
         </div>
     );
 };

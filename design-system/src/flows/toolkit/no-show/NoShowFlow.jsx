@@ -26,6 +26,9 @@ export const NO_SHOW_SCREENS = ['form', 'sent'];
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Common actions', 'Navigation'];
 
+/** Whether the tutor has given any answer: a reason or some text. */
+const anyAnswer = (a) => Boolean(a.reason || a.other?.trim() || a.notes?.trim());
+
 /** The fields Submit finds blank, first to last, by the id of their control. */
 const gapsOf = ({ reason, other }) => [
     !reason ? REASON_ID : null,
@@ -58,6 +61,8 @@ export const NoShowFlowBody = ({
     const { showFirstField } = useBlockedSubmit(root);
 
     const supervisor = session.supervisor?.name ?? 'your supervisor';
+    // Saved shows whenever any answer exists, as Report what happened does, including answers the screen opened with.
+    const saved = !sent && anyAnswer(answers);
     const leave = useCallback(() => onLeave?.(), [onLeave]);
     const set = (change) => {
         const next = { ...answers, ...change };
@@ -133,7 +138,7 @@ export const NoShowFlowBody = ({
             context="Reflect"
             header={pageHeader}
             actionsLabel="Missed session actions"
-            leadingAction={<SaveAndExit appearance="link" spacing="default" onExit={leave} />}
+            leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
             actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm={`Sends your explanation to ${supervisor}\nAsks for a decision on whether it is excused`} />}
             overlay={sent ? <SentConfirmation supervisor={supervisor} onLeave={leave} /> : null}
         >
