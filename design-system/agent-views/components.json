@@ -10480,7 +10480,8 @@
         "HoveredState",
         "PressedState",
         "KeyboardFocus",
-        "Interactive"
+        "Interactive",
+        "TestGlyphsSitInTheMiddle"
       ],
       "tokens": [
         "--border-width-default",
@@ -21585,11 +21586,13 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "Disabled"
+        "Disabled",
+        "TestRemovePressArea"
       ],
       "tokens": [
         "--body-sm",
         "--border-width-default",
+        "--control-sm",
         "--ds-background-accent-blue-subtler",
         "--ds-background-accent-blue-subtlest",
         "--ds-background-accent-blue-subtlest-pressed",
