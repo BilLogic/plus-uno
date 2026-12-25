@@ -23012,7 +23012,8 @@
         "FieldReadOnly",
         "Overflow",
         "FastTyping",
-        "FirstLetterAfterRequired"
+        "FirstLetterAfterRequired",
+        "TestInfoPressArea"
       ],
       "behavior": {
         "parts": [

@@ -12,7 +12,7 @@ Also asked as: search box, single-line, text box.
 
 **Source:** `design-system/src/components/forms-and-inputs/TextField/TextField.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/TextField/TextField.stories.jsx` — Overview, ElementBefore, TextAffix, HelperText, Filled, Success, SpacingDefault, SpacingCompact, Spacing, FocusRing, Interactive, Anatomy, ErrorAndCount, Warning, Autofill, Search, ButtonsInside, Subtle, CaptionColors, NumberSteppers, NumberEmptyIsNotZero, NumberClampOnBlur, NumberWheelLeavesTheValue, NumberReadOnly, Password, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, Overflow, FastTyping, FirstLetterAfterRequired
+**Stories:** `design-system/src/components/forms-and-inputs/TextField/TextField.stories.jsx` — Overview, ElementBefore, TextAffix, HelperText, Filled, Success, SpacingDefault, SpacingCompact, Spacing, FocusRing, Interactive, Anatomy, ErrorAndCount, Warning, Autofill, Search, ButtonsInside, Subtle, CaptionColors, NumberSteppers, NumberEmptyIsNotZero, NumberClampOnBlur, NumberWheelLeavesTheValue, NumberReadOnly, Password, Rest, Hovered, Focused, FieldDisabled, FieldInvalid, FieldReadOnly, Overflow, FastTyping, FirstLetterAfterRequired, TestInfoPressArea
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/TextField/TextField.mdx`
 
