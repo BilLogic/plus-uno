@@ -277,11 +277,14 @@
       "storyFile": "design-system/src/screens/home/home/ToDoSection.stories.jsx",
       "builtFrom": {
         "components": [
-          "Button",
           "Icon",
           "LinkButton",
+          "ListRow",
           "ProgressRing",
+          "RowAction",
+          "RowLink",
           "Skeleton",
+          "StatusTag",
           "Tabs",
           "Tile"
         ],
@@ -309,7 +312,7 @@
       "name": "To do section (Supervisor)",
       "componentName": "ToDoSectionSupervisor",
       "flow": "Home",
-      "description": "To do section (Supervisor): the supervisor's list of decisions and jobs, each row ending in the action that settles it. Kind filters the list and shows a count per kind in its menu.",
+      "description": "To do section (Supervisor): the supervisor's decisions and jobs, one line each. A call-off's word, Decide, opens the same Panel as in Sessions; Remind sends at once; any other row opens where its job is done. Kind filters the list and shows a count per kind in its menu.",
       "source": "design-system/src/flows/home/ToDoSectionSupervisor.jsx",
       "storyFile": "design-system/src/screens/home/home/ToDoSectionSupervisor.stories.jsx",
       "builtFrom": {
@@ -317,14 +320,23 @@
           "Avatar",
           "Button",
           "ButtonItem",
-          "DateTag",
           "DropdownMenu",
+          "EmptyState",
+          "FlagGroup",
+          "ListRow",
+          "RowAction",
+          "RowLink",
           "SectionMessage",
           "Skeleton",
-          "Tag",
+          "StatusTag",
           "Tile"
         ],
         "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelHeader",
+          "PanelOverlay",
           "Section"
         ],
         "patterns": [
