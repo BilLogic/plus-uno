@@ -62589,6 +62589,7 @@
 				"Reflection due card",
 				"Reflections table",
 				"Section",
+				"SectionMessage",
 				"Select",
 				"Sidebar",
 				"Skeleton",
@@ -72465,6 +72466,7 @@
 				"Heading",
 				"LinkButton",
 				"PageHeader",
+				"SectionMessage",
 				"Select",
 				"Sidebar",
 				"TextArea"
@@ -72526,7 +72528,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `FooterActions`, `Heading`, `LinkButton`, `PageHeader`, `Select`, `Sidebar`, `TextArea`\n"
+					"- **Components:** `Button`, `FooterActions`, `Heading`, `LinkButton`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextArea`\n"
 				]
 			}
 		},
