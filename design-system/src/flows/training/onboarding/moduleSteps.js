@@ -89,9 +89,3 @@ export const leftAfter = (module) => ({
     left: Math.max(0, module.total - module.number),
     next: module.next ?? null,
 });
-
-/** A count in words with its first letter capital. */
-export const capitalCount = (n) => {
-    const word = countWord(n);
-    return word.charAt(0).toUpperCase() + word.slice(1);
-};

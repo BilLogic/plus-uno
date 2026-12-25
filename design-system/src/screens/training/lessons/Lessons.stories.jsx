@@ -696,7 +696,7 @@ export const TestFeedbackFailurePath = {
         await userEvent.click(getFeedbackBtn);
 
         await canvas.findByText('Feedback didn’t come through.');
-        await expect(canvas.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
+        await expect(canvas.getByText('Your answer is saved.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
 
         const nextBtn = canvas.getByRole('button', { name: 'Next' });

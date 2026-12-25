@@ -130,7 +130,7 @@ describe('Flows › Training › Lessons journey (LessonsFlow)', () => {
 
             // Status becomes failed immediately
             expect(screen.getByText('Feedback didn’t come through.')).toBeInTheDocument();
-            expect(screen.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
+            expect(screen.getByText('Your answer is saved.')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
             expect(onFeedbackError).toHaveBeenCalledWith(expect.any(Error));
         });

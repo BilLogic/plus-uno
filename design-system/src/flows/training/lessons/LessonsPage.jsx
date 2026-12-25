@@ -288,9 +288,9 @@ export const LessonsPageBody = ({
                     >
                         {filteredLessons.length === 0 ? (
                             currentFilter === 'done' ? (
-                                // Copy awaiting a design ruling.
                                 <EmptyState
                                     header="No lessons done yet"
+                                    description="Lessons show up here once you finish them."
                                     primaryAction={<Button appearance="primary" text="Show all" onClick={() => handleFilterChange('all')} />}
                                 />
                             ) : (
