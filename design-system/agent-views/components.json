@@ -3770,6 +3770,7 @@
         "--pad-x-lg",
         "--pad-x-md",
         "--pad-y-md",
+        "--pad-y-sm",
         "--plus-choice-indent",
         "--radius-control-md",
         "--stack-lg",
@@ -8667,6 +8668,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field",
           "react/file-input",
           "react/label"
@@ -12819,7 +12821,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "IconButton",
           "VisuallyHidden"
@@ -15510,6 +15514,7 @@
         "--pad-x-lg",
         "--pad-x-md",
         "--pad-y-md",
+        "--pad-y-sm",
         "--plus-choice-indent",
         "--radio-control-size",
         "--radius-control-md",

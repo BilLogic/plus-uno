@@ -7,9 +7,30 @@ import chartTheme, { CHART_ANIMATION_DURATION_MS, lyingValueAxis } from '@/datav
 import { ChartMotionContext, chartEntrance, chartStateTransition, fadeChartElement } from '@/dataviz/chartMotion';
 import { useColorModeKey } from '@/dataviz/colorMode';
 import { hoveredColor } from '@/dataviz/palette';
+import { escapeHtml, unescapeHtml } from '@/dataviz/chartFormat';
 import { useMotionReduced } from '@/lib/motionPreference';
 
 const UPDATE_ARGS = [true, true, false];
+
+/** A category is text, apart from the `<br>` a caller puts between its lines. */
+export const escapeCategory = (category) => String(category)
+    .split(/<br\s*\/?>/i)
+    .map((line) => escapeHtml(unescapeHtml(line)))
+    .join('<br>');
+
+function escapeAxisCategories(axis) {
+    if (!axis) return axis;
+    if (Array.isArray(axis)) {
+        return axis.map(escapeAxisCategories);
+    }
+    if (Array.isArray(axis.categories)) {
+        return {
+            ...axis,
+            categories: axis.categories.map((c) => (typeof c === 'string' ? escapeCategory(c) : c)),
+        };
+    }
+    return axis;
+}
 
 /** Series types Highcharts colors per point or by value, never by series. */
 const VALUE_COLORED_TYPES = new Set(['heatmap', 'tilemap', 'treemap', 'sunburst', 'solidgauge', 'gauge']);
@@ -123,6 +144,11 @@ function remeasureText(chart) {
  *   when a face of its own font arrives after it was drawn.
  * - **Opt-out:** preserves an explicit `animation: false` (such as Sparkline,
  *   or Donut when `animate` is false).
+ * - **Focus recovery on point removal:** When dynamic data updates remove a
+ *   point that currently holds keyboard focus, Highcharts destroys the SVG DOM
+ *   element, causing browser focus to drop to the document body. Safely recovering
+ *   focus (e.g. to the chart container vs. an adjacent point) requires product-level
+ *   UX rules and shared focus state, split off for a separate decision.
  *
  * Expressive entrances come from the surrounding `ChartMotionArea expressive`.
  */
@@ -343,10 +369,12 @@ const PlusChart = forwardRef(function PlusChart(
             : options.series;
 
         const liesFlat = chartType === 'bar' || options.chart?.inverted === true;
+        const yAxis = liesFlat && options.yAxis ? withLyingAxis(options.yAxis) : options.yAxis;
 
         return {
             ...options,
-            ...(liesFlat && options.yAxis ? { yAxis: withLyingAxis(options.yAxis) } : {}),
+            ...(options.xAxis !== undefined ? { xAxis: escapeAxisCategories(options.xAxis) } : {}),
+            ...(yAxis !== undefined ? { yAxis: escapeAxisCategories(yAxis) } : {}),
             chart: {
                 ...options.chart,
                 animation: chartEntranceAnim,

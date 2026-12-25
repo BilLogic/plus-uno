@@ -197,6 +197,9 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 
 ## Accessibility
 
+- **`details.cancel()` in `onOpenChange` keeps the Popup open.**
+- **Tab from the last control of a Popup inside a Popup goes on** to what
+  follows the triggers.
 - A Filter icon's name says what is on: "Filters, 2 applied".
 - A menu moves focus to its first row; Up and Down move, and Escape closes and returns focus to the trigger.
 - A select list is a listbox or a group of checkboxes, and the chosen state is announced. The labeled view trigger reads "Status, Upcoming".

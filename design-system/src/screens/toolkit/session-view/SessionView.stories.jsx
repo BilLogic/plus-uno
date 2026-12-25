@@ -2140,6 +2140,7 @@ export const TestJoinZoomNotOpen = {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Get ready');
         await expect(canvas.queryByRole('button', { name: 'Join Zoom' })).toBeNull();
+        await expect(canvas.getByText('Join Zoom opens at 3:20 PM')).toBeVisible();
     },
 };
 

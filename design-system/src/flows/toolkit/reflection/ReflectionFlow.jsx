@@ -21,6 +21,8 @@ import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit, { SavedStatus } from '../../shared/SaveAndExit.jsx';
 import SubmittedModal from './SubmittedModal.jsx';
+import SubmitFailedMessage from '../SubmitFailedMessage.jsx';
+import useSubmit from '../useSubmit.js';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
 
 /** Where the tutor opened Reflect from: the area the Sidebar's Back returns to, and the confirmation's way back. */
@@ -66,6 +68,8 @@ export const ReflectionFlowBody = ({
     onLeave,
     onSubmit,
     onDraftChange,
+    submitStatus,
+    onShownChange,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
@@ -105,6 +109,9 @@ export const ReflectionFlowBody = ({
         draftChange.current?.({ screen, answers });
     }, [answers, initialScreen, screen, start]);
 
+    const sent = useCallback(() => setSubmitted(true), []);
+    const { isSending, hasFailed, submit } = useSubmit({ onSubmit, onSent: sent, submitStatus, onShownChange });
+
     const gapsOf = (s) => s.validate(answers[s.id], { session, flowAnswers: answers, submitTried });
     const ownGaps = (s) => gapsOf(s).filter((gap) => (gap.step ?? s.id) === s.id);
     const shownGaps = tried[step.id] ? ownGaps(step) : [];
@@ -133,15 +140,13 @@ export const ReflectionFlowBody = ({
     const goOn = () => {
         const gaps = gapsOf(step);
         if (!gaps.length) {
-            if (isLast) {
-                setSubmitted(true);
-                onSubmit?.(sentAnswers(answers, session));
-            } else {
+            if (isLast) return submit(sentAnswers(answers, session));
+            else {
                 // The next step's button is a new one, so it takes the focus this one holds.
                 if (submitButton.current?.matches(':focus')) setFocusTarget({ kind: 'submit' });
                 setAt(at + 1);
             }
-            return;
+            return undefined;
         }
         // Submit found a gap: from here on, steps may list their gaps in the summary.
         if (isLast) setSubmitTried(true);
@@ -151,6 +156,7 @@ export const ReflectionFlowBody = ({
         if (target !== step.id) setAt(indexOfStep(target));
         setBlocked(blocked + 1);
         showFirstField();
+        return undefined;
     };
 
     const goBack = () => {
@@ -177,7 +183,7 @@ export const ReflectionFlowBody = ({
             id: s.id,
             label: s.label,
             status: doneHere ? 'visited-current' : done ? 'visited' : i === at ? 'current' : 'unvisited',
-            ...(done && !submitted && !viewing ? {
+            ...(done && !submitted && !viewing && !isSending ? {
                 onClick: (event) => {
                     // An agent's change comes with no event.
                     if (!event) refuseWhileTyping();
@@ -262,14 +268,15 @@ export const ReflectionFlowBody = ({
                         ref={backButton}
                         text="Back"
                         spacing="default"
-                        disabled={submitted}
+                        disabled={submitted || isSending}
                         onClick={goBack}
                     />
                 ) : null,
                 <Button
                     key={`next-${step.id}`}
                     ref={submitButton}
-                    text={isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`}
+                    text={isLast ? (hasFailed ? 'Try again' : 'Submit') : `Next: ${REFLECTION_STEPS[at + 1].label}`}
+                    isLoading={isLast && isSending}
                     appearance="primary"
                     spacing="default"
                     onClick={goOn}
@@ -289,6 +296,7 @@ export const ReflectionFlowBody = ({
             {step.help && !submitted ? (
                 <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{step.help}</p>
             ) : null}
+            {hasFailed && isLast ? <SubmitFailedMessage title="Your reflection didn’t submit" /> : null}
             {summaryGaps.length ? (
                 <SectionMessage
                     appearance="danger"
@@ -313,6 +321,8 @@ export const ReflectionFlowBody = ({
                     </ul>
                 </SectionMessage>
             ) : null}
+            {/* Answers on their way are not for changing: what lands is what shows. */}
+            <div inert={isSending} style={{ display: 'contents' }}>
             <StepStage step={at} axis="across" maxSteps={REFLECTION_STEPS.length} labels={REFLECTION_STEPS.map((s) => s.label)}>
                 <Body
                     session={session}
@@ -323,6 +333,7 @@ export const ReflectionFlowBody = ({
                     blocked={blocked}
                 />
             </StepStage>
+            </div>
         </FlowShell>
     );
 };
@@ -356,6 +367,10 @@ ReflectionFlowBody.propTypes = {
      * hand it back through `initialScreen` and `initialAnswers`.
      */
     onDraftChange: PropTypes.func,
+    /** Where the send stands, from a host that keeps it (`useSessionForms`): `saving`, `failed` or null. */
+    submitStatus: PropTypes.oneOf(['saving', 'failed']),
+    /** Called with true as the form opens and false as it closes. */
+    onShownChange: PropTypes.func,
     /** Optional: called with `{ inner }`, the inner Sidebar config, when hosted in an outer Frame (null on leaving). */
     onSidebarChange: PropTypes.func,
     /** Whether the flow renders its own Frame (default false for body). */
@@ -367,7 +382,9 @@ ReflectionFlowBody.propTypes = {
  * Sidebar's inner mode lists the session's stages; the page header holds the
  * step's title with the due line and the ProgressTracker under it; the step's
  * page body follows, then Save and exit, Back and Next along the foot. Submit
- * on the last step opens the confirmation.
+ * on the last step opens the confirmation. When the send takes time, Submit
+ * shows it and the answers hold still; one that fails keeps the step, says so
+ * at the top and offers Try again.
  *
  * It owns where the tutor is, every answer and which steps show their gaps,
  * all in memory; each step's page body is the step's own (`steps.js` holds

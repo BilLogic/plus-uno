@@ -109,6 +109,8 @@ Elevation and fills follow Elevation.
 
 ## Accessibility
 
+- **Picking a page or area closes a floating Sidebar** and puts focus on the
+  page. A docked Sidebar stays.
 - The Page is the `main` landmark, and the `nav` inside the Sidebar is the navigation landmark. Pass `contentAs="div"` when the page supplies its own `main`.
 - The toggle is a button. Open, it ends the Sidebar's logo row as "Close sidebar"; closed, it sits at the Page's top left as "Open sidebar". It reports whether the Sidebar is showing and announces its shortcut, Ctrl+[ (Cmd+[ on a Mac).
 - Ctrl+[ leaves focus where the person was working while the Sidebar docks or closes. A floating Sidebar takes focus as it opens, and gives it back when it closes. After a press on a toggle, focus goes to the toggle that is left.

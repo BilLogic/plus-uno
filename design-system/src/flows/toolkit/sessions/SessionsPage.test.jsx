@@ -111,10 +111,10 @@ describe('SessionsPageBody', () => {
             expect(today).toHaveTextContent('3:30–4:30 PM');
             expect(today).toHaveTextContent('Lincoln Middle');
             expect(today).toHaveTextContent('Ms. Whitaker, period 8');
-            expect(today).toHaveTextContent('Join opens 3:15 PM');
-            expect(within(today).getByText('Join opens 3:15 PM').closest('.plus-status')).toHaveClass('plus-status--info');
+            expect(today).toHaveTextContent('Join opens 3:20 PM');
+            expect(within(today).getByText('Join opens 3:20 PM').closest('.plus-status')).toHaveClass('plus-status--info');
             const open = within(today).getByRole('button', { name: /^Open session/ });
-            expect(open).toHaveAccessibleDescription('Opens at 3:15 PM, 15 minutes before the session');
+            expect(open).toHaveAccessibleDescription('Opens at 3:20 PM, 10 minutes before the session');
             const school = within(today).getByRole('button', { name: 'Lincoln Middle' });
             expect(school).toHaveAccessibleDescription('Open the session: Get ready, then Join Zoom');
 
@@ -143,7 +143,7 @@ describe('SessionsPageBody', () => {
             const table = screen.getByRole('table', { name: 'Your sessions' });
 
             const today = rowFor(table, 'Thu, Nov 19');
-            expect(within(today).getByText('Join opens 3:15 PM').closest('.plus-status')).toHaveClass('plus-status--info');
+            expect(within(today).getByText('Join opens 3:20 PM').closest('.plus-status')).toHaveClass('plus-status--info');
 
             const canceled = rowFor(table, 'Fri, Nov 20');
             expect(within(canceled).getByText('Canceled by the school').closest('.plus-status')).toHaveClass('plus-status--warning');
@@ -583,7 +583,7 @@ describe('SessionsPageBody', () => {
 
             const today = rowFor(mine(), 'Fri, Nov 13');
             expect(today).toHaveTextContent('Today');
-            expect(today).toHaveTextContent('Join opens 2:00 PM');
+            expect(today).toHaveTextContent('Join opens 2:05 PM');
         });
 
         it('reads Today on Fri, Nov 13 when only the state is given, and an explicit now still wins', () => {
@@ -1796,11 +1796,11 @@ describe('Schedule, Calendar', () => {
         expect(day('Mon, Nov 16')).toHaveTextContent(/Westview K-8.*Mr\. Okafor.*2:15–3:15 PM/);
         expect(day('Tue, Nov 17')).toHaveTextContent(/Lincoln Middle.*Ms\. Whitaker, period 8.*3:30–4:30 PM/);
         const today = day('Thu, Nov 19');
-        expect(today).toHaveTextContent('Join opens 3:15 PM');
+        expect(today).toHaveTextContent('Join opens 3:20 PM');
         // One action per block: today's is its Button, a past session's is its reflection.
         expect(within(today).getAllByRole('button')).toHaveLength(1);
         expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }))
-            .toHaveAccessibleDescription('Join opens 3:15 PM, 15 minutes before the session');
+            .toHaveAccessibleDescription('Join opens 3:20 PM, 10 minutes before the session');
         expect(within(day('Mon, Nov 16')).getByRole('button', { name: 'Westview K-8, Mon, Nov 16' }))
             .toHaveAccessibleDescription('Open the session’s reflection, read only');
     });
