@@ -348,7 +348,7 @@ export const TestAgreementSaveRejected = {
         await waitFor(() => {
             expect(canvas.getByRole('alert')).toBeInTheDocument();
         });
-        await expect(canvas.getByText("Couldn't save your agreements. Try again.")).toBeInTheDocument();
+        await expect(canvas.getByText("Your agreements didn’t save. Try again.")).toBeInTheDocument();
         await waitFor(() => expect(submitBtn).toHaveFocus());
 
         // Press 2: fails again
@@ -356,7 +356,7 @@ export const TestAgreementSaveRejected = {
         await waitFor(() => {
             expect(canvas.getByRole('alert')).toBeInTheDocument();
         });
-        await expect(canvas.getByText("Couldn't save your agreements. Try again.")).toBeInTheDocument();
+        await expect(canvas.getByText("Your agreements didn’t save. Try again.")).toBeInTheDocument();
         await waitFor(() => expect(submitBtn).toHaveFocus());
 
         // Press 3: fails a third time
@@ -364,7 +364,7 @@ export const TestAgreementSaveRejected = {
         await waitFor(() => {
             expect(canvas.getByRole('alert')).toBeInTheDocument();
         });
-        await expect(canvas.getByText("Couldn't save your agreements. Try again.")).toBeInTheDocument();
+        await expect(canvas.getByText("Your agreements didn’t save. Try again.")).toBeInTheDocument();
         await waitFor(() => expect(submitBtn).toHaveFocus());
 
         await expect(canvas.getByRole('heading', { level: 1, name: 'Before you start' })).toBeInTheDocument();

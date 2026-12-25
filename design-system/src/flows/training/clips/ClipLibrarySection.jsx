@@ -231,7 +231,7 @@ export const ClipLibrarySection = ({
                         image={<Illustration scene="couldnt-load" size={240} />}
                         header="Clips didn’t load"
                         description="Check your connection, then try again."
-                        primaryAction={<Button appearance="default" text="Try again" onClick={onRetry} />}
+                        primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
                     />
                 </div>
             );

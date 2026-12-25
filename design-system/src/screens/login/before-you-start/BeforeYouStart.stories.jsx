@@ -83,7 +83,7 @@ export const DidNotSave = {
         await waitFor(() => {
             expect(canvas.getByRole('alert')).toBeInTheDocument();
         });
-        await expect(canvas.getByText("Couldn't save your agreements. Try again.")).toBeInTheDocument();
+        await expect(canvas.getByText("Your agreements didn’t save. Try again.")).toBeInTheDocument();
         const acceptBox = canvas.getByRole('checkbox', { name: /I accept the Terms of use and tutor agreements/i });
         await expect(acceptBox).toBeChecked();
         const button = canvas.getByRole('button', { name: 'Continue to PLUS' });

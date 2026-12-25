@@ -111,7 +111,7 @@ export const UndoFromAnotherSession = {
         // The other session has other students, so the renamed one's row is not there to go back to.
         await rename(canvas, /^Notes and goals, /, 0);
         await userEvent.click(canvas.getByRole('button', { name: /^Switch session/ }));
-        await userEvent.click(await page().findByRole('menuitem', { name: 'Mr. Okafor · 2:15 PM' }));
+        await userEvent.click(await page().findByRole('menuitem', { name: '2:15 PM · Mr. Okafor' }));
         await enter(await page().findByRole('button', { name: 'Undo' }));
         await waitFor(() => expect(canvas.getByRole('heading', { level: 1 })).toHaveFocus());
     },

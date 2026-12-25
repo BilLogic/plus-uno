@@ -273,14 +273,14 @@ export const TestOpenTheSessionHomeShows = {
         await userEvent.click(await canvas.findByRole('button', { name: 'Alvarez' }));
         await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
         await canvas.findByRole('heading', { level: 1, name: 'Get ready' });
-        await waitFor(() => expect(nav.getByRole('button', { name: /^Switch session/ })).toHaveAccessibleName('Switch session: Alvarez · 1:40 PM'));
+        await waitFor(() => expect(nav.getByRole('button', { name: /^Switch session/ })).toHaveAccessibleName('Switch session: 1:40 PM · Alvarez'));
 
         await openSessions(canvasElement);
         await goHome(canvasElement, GREETING);
         await userEvent.click(canvas.getByRole('button', { name: 'Whitaker' }));
         await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
         await canvas.findByRole('heading', { level: 1, name: 'Get ready' });
-        await waitFor(() => expect(nav.getByRole('button', { name: /^Switch session/ })).toHaveAccessibleName('Switch session: Ms. Whitaker · 3:30 PM'));
+        await waitFor(() => expect(nav.getByRole('button', { name: /^Switch session/ })).toHaveAccessibleName('Switch session: 3:30 PM · Ms. Whitaker'));
     },
 };
 
