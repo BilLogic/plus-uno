@@ -546,7 +546,7 @@ export const NewTutor = {
         await expect(canvas.getByText('Assigned lessons')).toBeInTheDocument();
         await expect(canvas.getByText('2 of 5 done')).toBeInTheDocument();
         await expect(canvas.getByText('Using Motivational Strategies')).toBeInTheDocument();
-        await expect(canvas.getByText('12 min')).toBeInTheDocument();
+        await expect(canvas.getByText('14 min')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Start lesson: Using Motivational Strategies' })).toBeInTheDocument();
 
         // Certified tutor row
@@ -605,8 +605,8 @@ export const Onboarded = {
         await expect(canvas.getByText('One slot a week, all semester')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Sign up for sessions' })).toBeInTheDocument();
         await expect(canvas.getByText('Certified Tutor · 5 of 27 lessons')).toBeInTheDocument();
-        await expect(canvas.getByText('Next: Building Cultural Competence · 12 min')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Start lesson: Building Cultural Competence' })).toBeInTheDocument();
+        await expect(canvas.getByText('Next: Supporting a Growth Mindset · 13 min')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Start lesson: Supporting a Growth Mindset' })).toBeInTheDocument();
 
         // Fill-in
         await expect(canvas.getByText('Or start with a fill-in')).toBeInTheDocument();

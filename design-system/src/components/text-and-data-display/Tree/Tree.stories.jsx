@@ -241,7 +241,7 @@ export const FailedToLoad = () => (
 FailedToLoad.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('treeitem', { name: /^Build Relationships/ }));
-    await waitFor(() => expect(canvas.getByText('Couldn’t load.')).toBeVisible());
+    await waitFor(() => expect(canvas.getByText('Didn’t load.')).toBeVisible());
 };
 
 export const WithCheckboxes = () => (
