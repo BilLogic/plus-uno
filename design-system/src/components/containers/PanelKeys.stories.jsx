@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import { Button, Frame, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Sidebar, usePanelControl } from '@/components';
+import { Button, ButtonItem, DropdownMenu, Frame, Modal, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Select, Sidebar, usePanelControl } from '@/components';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { inTestRunner, pressAt, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
@@ -282,3 +282,68 @@ const overlayed = (width, covers) => ({
 
 export const PanelOverlayCoveringThePageTakesItAway = overlayed(375, true);
 export const PanelOverlayBesideThePageLeavesIt = overlayed(1024, false);
+
+/** A covering Panel with a menu, a select and a Modal of its own, each mounted beside it, not in it. */
+const Busy = () => {
+    const [host, setHost] = useState(null);
+    const [isOpen, setIsOpen] = useState(false);
+    const [isModal, setIsModal] = useState(false);
+    const [site, setSite] = useState('north');
+    const [done, setDone] = useState([]);
+    const did = (what) => () => setDone((now) => [...now, what]);
+    return (
+        <div ref={setHost} style={{ position: 'relative', blockSize: '100vh' }}>
+            <Button text="Open panel" onClick={() => setIsOpen(true)} />
+            <output>{done.join(' ')}</output>
+            {host ? (
+                <PanelOverlay open={isOpen} onOpenChange={setIsOpen} placement="end" label="Details" container={host}>
+                    <PanelContainer>
+                        <PanelHeader title="Details" actions={<PanelCloseAction onClick={() => setIsOpen(false)} />} />
+                        <PanelBody>
+                            <DropdownMenu trigger={<Button>Menu</Button>}><ButtonItem onClick={did('copied')}>Copy link</ButtonItem></DropdownMenu>
+                            <Select aria-label="Site" value={site} onValueChange={(next) => { setSite(next); did('picked')(); }} options={[{ value: 'north', label: 'North' }, { value: 'south', label: 'South' }]} />
+                            <Button text="Edit" onClick={() => setIsModal(true)} />
+                        </PanelBody>
+                    </PanelContainer>
+                </PanelOverlay>
+            ) : null}
+            <Modal open={isModal} onOpenChange={setIsModal} title="Edit session"><Button text="Keep" onClick={did('kept')} /></Modal>
+        </div>
+    );
+};
+
+/** Real presses reach what a covering Panel opens, the second time it opens too. */
+export const PanelOverlayCoveringThePageKeepsItsPopups = {
+    render: () => <Busy />,
+    play: async ({ canvasElement }) => {
+        if (!inTestRunner()) return;
+        await withTestViewport(375, 900, async () => {
+            const page = within(canvasElement.ownerDocument.body);
+            const press = async (find) => {
+                const control = await waitFor(find);
+                await newPress();
+                // Real pointer input: an inert target takes none of it.
+                await waitFor(() => {
+                    const { x, y, width, height } = control.getBoundingClientRect();
+                    expect(control.contains(document.elementFromPoint(x + width / 2, y + height / 2))).toBe(true);
+                });
+                await byMouse(control);
+            };
+            const output = () => canvasElement.querySelector('output');
+            for (const round of [1, 2]) {
+                await press(() => page.getByRole('button', { name: 'Open panel' }));
+                await press(() => page.getByRole('button', { name: 'Menu' }));
+                await press(() => page.getByRole('menuitem', { name: 'Copy link' }));
+                await press(() => page.getByRole('combobox', { name: 'Site' }));
+                await press(() => page.getByRole('option', { name: round === 1 ? 'South' : 'North' }));
+                await press(() => page.getByRole('button', { name: 'Edit' }));
+                await press(() => page.getByRole('button', { name: 'Keep' }));
+                await waitFor(() => expect(output()).toHaveTextContent(Array(round).fill('copied picked kept').join(' ')));
+                await pressKey('Escape');
+                await waitFor(() => expect(page.queryByRole('dialog', { name: 'Edit session' })).toBeNull());
+                await press(() => page.getByRole('button', { name: 'Close' }));
+                await waitFor(() => expect(page.queryByRole('complementary')).toBeNull());
+            }
+        });
+    },
+};
