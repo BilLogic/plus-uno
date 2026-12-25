@@ -8,7 +8,7 @@ Also asked as: single choice, radio buttons, single select, multiple choice, rad
 
 **Import:** `import { RadioGroup } from '@/components';`
 
-**Governed by:** Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Forms (`ds guide forms`); Read-only (`ds guide read-only`)
+**Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Read-only (`ds guide read-only`)
 
 **Source:** `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.jsx`
 
@@ -91,6 +91,10 @@ Don't: The error state with no explanation.
 />
 ```
 
+### Answer a checked question in words. {#answer-a-checked-question-in-words}
+
+When the page checks the pick, as in a lesson, say whether it was right and why, for a wrong pick too, and announce it.
+
 ### Reserve choice tiles for one big question with two to four pictured options. {#reserve-choice-tiles-for-one-big-question-with-two-to-four-pictured-options}
 
 Use `appearance="tile"` when a step asks one focal question with two to four options and every option carries a short `description`. Keep ordinary form lists and sets of five or more options in `plain` or `card`.
@@ -100,11 +104,11 @@ Don't: An ordinary five-item list drawn as tiles.
 
 ### Use `reveal` instead of a separate conditional field. {#use-reveal-instead-of-a-separate-conditional-field}
 
-When choosing one option should show an extra field, such as "Other, please specify", pass that field as the option's `reveal` rather than rendering it outside the group. It stays scoped to the option that triggers it and disappears when another option is chosen.
+When choosing one option should show an extra field, such as "Other, please specify", pass that field as the option's `reveal`. It opens under the option and hides when another is chosen, keeping what was typed. In an `inline` group the option is too narrow for a field, so put the field under the group, at full width.
 
 ### Let a `RadioGroup` legend and options longer than their line wrap. {#let-a-radiogroup-legend-and-options-longer-than-their-line-wrap}
 
-The group grows by lines and nothing in it is clipped. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The group grows by lines and nothing in it is clipped. In a scale the numbers stay on one row, and the words at its ends wrap. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
@@ -115,9 +119,6 @@ The group grows by lines and nothing in it is clipped. See [Overflow](?path=/doc
 
 ## Related
 
-- `CheckboxGroup`: use when any number of options may be chosen.
-- `Radio`: use when placing individual radio controls in a custom layout.
-- `Select`: use when choosing from six or more options.
 - `Fieldset`: use when grouping mixed controls under a legend.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`

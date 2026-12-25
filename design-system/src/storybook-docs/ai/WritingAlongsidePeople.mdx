@@ -3,7 +3,7 @@ import {
     AiIcon,
     Button,
     FeedbackRating,
-    IconButton,
+    InlineMessage,
     ProvenanceIndicator,
     Card,
     Section,
@@ -143,16 +143,13 @@ A Training lesson says where it came from.
 
 <FoundationSection title="Visibility">
 
-Who can see what is explained in an info tooltip, never in a banner on the list. A banner on every Feedback page tells the tutor the same thing each time and pushes the items down.
+Who can see what opens on a press, in an `InlineMessage`, so it works on touch too. A banner on every Feedback page would tell the tutor the same thing each time and push the items down.
 
 <FigureRow gap="sm" justify="start">
-    <IconButton
-        icon="circle-info"
-        label="Who can see this"
-        appearance="subtle"
-        spacing="compact"
-        tooltip="Notes are visible to everyone. Written reflections are visible to the tutor, their supervisor and the AI."
-    />
+    <span>Your reflection</span>
+    <InlineMessage label="Who can see this">
+        Notes are visible to everyone. Written reflections are visible to the tutor, their supervisor and the AI.
+    </InlineMessage>
 </FigureRow>
 
 </FoundationSection>
@@ -164,7 +161,6 @@ Who can see what is explained in an info tooltip, never in a banner on the list.
 - **Approved or edited, never erased.** A supervisor's decision adds a note and doesn't hide that the AI wrote it.
 - **Any item can be rated and answered.** The tutor's rating and response work the same on both sources.
 - **Same mark everywhere.** The Home line and Training use the mark Feedback uses.
-- **Visibility in a tooltip.** No banners. See <DocsLink id="ai-ui-ai-interaction-guidelines">AI interaction guidelines</DocsLink>.
 
 </FoundationSection>
 

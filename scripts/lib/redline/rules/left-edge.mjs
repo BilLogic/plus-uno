@@ -27,7 +27,7 @@ const LEFT_ALIGNED = new Set(['normal', 'stretch', 'flex-start', 'start', 'self-
 function navigation(elements) {
   // A prose bullet list sets its text by the reader's eye, not a row edge.
   const listed = elements.filter((e) => e.nav?.region && e.lead !== null && e.lead !== undefined && !e.bullets);
-  const sets = groupBy(listed, (e) => `${e.nav.region}|${e.nav.depth}`);
+  const sets = groupBy(listed, (e) => `${e.nav.region}|${e.nav.depth}|${e.inPopup ? 'popup' : ''}`);
   const findings = [];
   const passes = [];
   for (const all of sets.values()) {
@@ -97,6 +97,8 @@ export default {
   id: 'left-edge',
   description: 'Lists and navigation share one text-and-icon edge with highlights hanging outside; the blocks in a static container share one box edge; outliers named.',
   severity: 'report',
+  // Judged from pictures, almost none of its hits were real, so a run includes it only when asked.
+  optIn: true,
   source: 'design-system/src/components/navigation/Sidebar/Sidebar.mdx § Parts',
   judge({ elements }) {
     const nav = navigation(elements);

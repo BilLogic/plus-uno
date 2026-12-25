@@ -6,7 +6,7 @@ An inline snippet for a short piece of code inside a sentence. It is a `code` el
 
 **Import:** `import { Code } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Page (`ds guide page`)
+**Used in:** Card (`ds guide card`); Page (`ds guide page`); Popup (`ds guide popup`)
 
 **Governed by:** Empty (`ds guide empty`); Errors (`ds guide errors`); Overflow (`ds guide overflow`)
 

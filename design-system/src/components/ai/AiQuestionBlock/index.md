@@ -61,7 +61,6 @@ Don't: A failure dressed up as a question.
 
 - `AiSourceTrail`: use when you need the reading list on its own.
 - `AiIcon`: use when you need to mark something else as the AI's.
-- `TextArea`: use when the field has no AI question.
 - `EmptyState`: use when you need a quiet fallback elsewhere.
 
 Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`

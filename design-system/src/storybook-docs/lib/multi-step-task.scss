@@ -1,0 +1,11 @@
+@use '../../styles/state' as *;
+
+// The task's title takes focus as a step opens, so it shows the PLUS ring around its words.
+.plus-task-title {
+    inline-size: fit-content;
+    border-radius: var(--radius-md);
+
+    &:focus-visible {
+        @include plus-ring;
+    }
+}

@@ -109,7 +109,7 @@ const DropdownMenu = ({
                 <MenuRowsProvider>
                     {hasError && !isLoading ? (
                         <MenuGroup spacing={spacing} minWidth={minWidth}>
-                            <CustomItem elemBefore={<Icon name="circle-exclamation" size={12} />}>Couldn't load options</CustomItem>
+                            <CustomItem elemBefore={<Icon name="circle-exclamation" size={12} />}>Options didn't load</CustomItem>
                             <ButtonItem onClick={onRetry} closeOnSelect={false}>Retry</ButtonItem>
                         </MenuGroup>
                     ) : isLoading ? (
@@ -150,7 +150,7 @@ DropdownMenu.propTypes = {
     spacing: PropTypes.oneOf(['default', 'compact']),
     /** Shows one "Loading options" row, with a spinner, in place of the menu's rows while its options load. Never skeleton rows. */
     isLoading: PropTypes.bool,
-    /** Shows "Couldn't load options" with a Retry row in place of the menu's rows, after loading failed. */
+    /** Shows "Options didn't load" with a Retry row in place of the menu's rows, after loading failed. */
     hasError: PropTypes.bool,
     /** Called when Retry is pressed. The menu stays open. */
     onRetry: PropTypes.func,

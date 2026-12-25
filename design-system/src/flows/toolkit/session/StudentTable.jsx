@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -17,6 +17,7 @@ import {
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtures.js';
 import { TipTag } from '@/flows/shared/describedControls.jsx';
+import { borrowFocus } from '@/lib/focusable';
 
 /** Each attendance value's tone; "Not set" is neutral. */
 export const ATTENDANCE_TONE = { Present: 'success', Late: 'warning', Absent: 'danger' };
@@ -185,6 +186,7 @@ const studentRow = (student, row, { onRecord, onOpenStudent }) => {
                         icon="pen-to-square"
                         label={`Notes and goals, ${student.name}`}
                         tooltip="Notes and goals"
+                        data-student-action={student.id}
                         appearance="subtle"
                         spacing="compact"
                         onClick={() => onOpenStudent?.(student)}
@@ -222,16 +224,30 @@ export const recordedShape = PropTypes.shape({
 });
 
 /** The load error, drawn across the whole table under the head row, and announced as it appears. */
-const LoadError = ({ onRetry }) => (
-    <EmptyState
-        role="alert"
-        spacing="compact"
-        image={<Illustration scene="couldnt-load" size={160} />}
-        header="Couldn’t load students for this session"
-        description="Try again, or reload the page."
-        primaryAction={<Button appearance="primary" text="Try again" onClick={() => onRetry?.()} />}
-    />
-);
+const LoadError = ({ onRetry }) => {
+    const action = useRef(null);
+    useLayoutEffect(() => {
+        const node = action.current;
+        // Runs before the message is taken out. Focus on its button stays with the list.
+        return () => {
+            if (node?.contains(document.activeElement)) borrowFocus(node.closest('table')).focus({ preventScroll: true });
+        };
+    }, []);
+    return (
+        <EmptyState
+            role="alert"
+            spacing="compact"
+            image={<Illustration scene="couldnt-load" size={160} />}
+            header="Students for this session didn’t load"
+            description="Try again, or reload the page."
+            primaryAction={(
+                <span ref={action} style={{ display: 'contents' }}>
+                    <Button appearance="primary" text="Try again" onClick={() => onRetry?.()} />
+                </span>
+            )}
+        />
+    );
+};
 
 LoadError.propTypes = { onRetry: PropTypes.func };
 

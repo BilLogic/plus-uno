@@ -103,7 +103,7 @@ defaults to 500; `splitSeries` defaults to `true`.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={500} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No enrollment yet" description="Courses appear once students enroll." />
     : <PackedBubbleChart data={data} />}
 ```

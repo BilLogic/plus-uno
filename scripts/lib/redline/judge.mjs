@@ -26,7 +26,7 @@ export function judge(measurement, options) {
  * @param {object} options
  * @returns {{ findings: object[], passes: object[] }}
  */
-export function judgeWithPasses(measurement, { rules = RULES, ...values }) {
+export function judgeWithPasses(measurement, { rules = RULES.filter((r) => !r.optIn), ...values }) {
   const findings = [];
   const passes = [];
   const layout = { ...measurement, elements: measurement.elements.filter((e) => !e.textOnly) };

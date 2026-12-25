@@ -144,7 +144,7 @@ export const LoadFailed = () => (
 
 LoadFailed.play = async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    await expect(await body.findByText("Couldn't load options")).toBeInTheDocument();
+    await expect(await body.findByText("Options didn't load")).toBeInTheDocument();
     await userEvent.click(body.getByRole('menuitem', { name: 'Retry' }));
     await expect(onRetry).toHaveBeenCalledTimes(1);
 };

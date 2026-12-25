@@ -297,7 +297,7 @@ describe('Training › LessonView', () => {
             expect(screen.queryByRole('button', { name: /Why motivation dips/ })).not.toBeInTheDocument();
 
             // EmptyState header is h2
-            expect(screen.getByRole('heading', { level: 2, name: "Couldn't load this lesson" })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: "This lesson didn't load" })).toBeInTheDocument();
             expect(screen.getByText('Check your connection and try again.')).toBeInTheDocument();
 
             // VisuallyHidden h1 "Lesson"

@@ -2,7 +2,7 @@
 
 # ProgressRing
 
-`ProgressRing` — a determinate ring for a known amount of progress in a small slot. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.
+`ProgressRing` — a determinate ring for a known amount of progress in a small slot, on ui-sdk's `progress`. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.
 
 **Import:** `import { ProgressRing } from '@/components';`
 
@@ -78,8 +78,8 @@ Don't: Default appearance lost against a brand-bold fill.
 
 ## Accessibility
 
-- **Announced as a determinate progressbar.** Renders `role="progressbar"` with
-  `aria-label` set from the required `label` prop, `aria-valuemin="0"`,
+- **Announced as a determinate progressbar.** ui-sdk's `progress` gives it
+  `role="progressbar"`, with `aria-label` from the required `label` prop, `aria-valuemin="0"`,
   `aria-valuemax="100"`, and `aria-valuenow` clamped to `0`–`100` together with
   the drawn arc.
 - **Name each ring distinctly in a list.** When several file rows upload at the
@@ -93,8 +93,6 @@ Don't: Default appearance lost against a brand-bold fill.
 
 ## Related
 
-- `ProgressBar`: use when there is horizontal space for a full-width track, such as a card header or a multi-step flow.
-- `Spinner`: use when a wait has no known duration or percent to report.
 - `Flag`: use when a background upload completes and needs a brief confirmation notice.
 
 Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skeleton` · `Spinner`
@@ -142,6 +140,7 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skelet
 | `appearance` | enum | `'default'` | default draws a brand fill on a neutral track; inverse reads on a bold background |
 | `className` | string | `''` | Extra class names on the root element. |
 | `id` | string | — | Element id on the root progressbar. |
+| `data-agent-hidden` | string | — | Set to `""` to leave the ring out of an agent's list, where the control around it already gives its progress. |
 
 ## Variants
 
@@ -150,6 +149,10 @@ Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skelet
 **`appearance`** — `default` · `inverse`
 
 The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
+
+## Behavior
+
+ui-sdk: `react/progress`.
 
 ## Tokens touched
 

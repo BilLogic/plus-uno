@@ -22,7 +22,7 @@ As a tutor, I want to finish my onboarding modules so that all 15 onboarding ste
    - **State:** `BeforeYouStart`
    - **Parts:** none
 
-3. Read each section and choose Next; the Sidebar ticks each one passed and keeps it open to go back to; steps past your answers are off. If Save and exit fails, a warning says so and you stay on the module; if it fails again, the message is announced again. Content that depends on the tutor's profile shows only the version that fits.
+3. Read each section and choose Next; the Sidebar ticks each one passed and keeps it open to go back to; steps past your answers are off. If Save and exit fails, a message at the top of the step says so and you stay on the module; if it fails again, the message is announced again. Content that depends on the tutor's profile shows only the version that fits.
    - **Screen:** Training/Onboarding/Detail
    - **State:** `BeforeStudentsJoin`
    - **Parts:** none
