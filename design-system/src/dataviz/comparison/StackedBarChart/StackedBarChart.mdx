@@ -133,7 +133,7 @@ its date. Words the card leaves out, such as what one count stands for, go in
 
 - **Color by stack position.** Segments without `color` take the [categorical order](?path=/docs/data-visualizations-color--docs) by index (bottom segment slot 1, next slot 2). Keep segment colors consistent across columns.
 - **Automatic label ink.** Segment labels are white or near-black, whichever reads better on their fill in the active color mode, unless overridden by `textColor`.
-- **Name the segments.** Without a segment `name`, series announce as `"Segment 1"`, `"Segment 2"`. Name them, and either turn on `showLegend` or name each segment in the surrounding header or caption, since color alone distinguishes them.
+- **Name the segments.** Without a segment `name`, series announce as `"Segment 1"`, `"Segment 2"`. Name them, and either turn on `showLegend` or name each segment in the surrounding header or legend, since color alone distinguishes them.
 - **Upper segments are hard to compare.** When comparing parts matters more than the total, use a grouped `BarChart`.
 - **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
 - **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
