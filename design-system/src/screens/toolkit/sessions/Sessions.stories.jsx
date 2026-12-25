@@ -2233,7 +2233,7 @@ export const TestWithdrawSaveFails = {
         await pickFromMenu(canvasElement, 'Withdraw call-off');
         save.fail();
         await flagOf(canvas, 'Call-off wasn’t withdrawn');
-        const menu = await menuItemsOf(await moreButton(canvasElement, MORE_MONDAY));
+        const menu = await openMenu(canvasElement);
         await expect(menu).toEqual(['Withdraw call-off']);
         await closeMenu(canvasElement);
     },
