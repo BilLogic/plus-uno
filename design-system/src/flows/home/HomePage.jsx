@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 
 import {
     Button,
+    RowAction,
     Heading,
     Icon,
     FlagGroup,
@@ -81,6 +82,7 @@ const HomeStageRow = ({
     title,
     subtitle,
     actionLabel,
+    actionName = actionLabel,
     actionAppearance = 'default',
     onAction,
     elemAfter,
@@ -90,11 +92,14 @@ const HomeStageRow = ({
         <Tile content="icon" icon={icon} hasBorder appearance="subtle" size={32} />
     ) : null);
 
-    const trailingNode = elemAfter || (actionLabel ? (
-        <Button appearance={actionAppearance} onClick={onAction}>
-            {actionLabel}
-        </Button>
-    ) : null);
+    // The page's one main button stays filled; every other row asks one word.
+    let asks = null;
+    if (actionLabel) {
+        asks = actionAppearance === 'primary'
+            ? <Button appearance="primary" onClick={onAction}>{actionLabel}</Button>
+            : <RowAction word={actionLabel} label={actionName} onClick={onAction} width="narrow" />;
+    }
+    const trailingNode = elemAfter || asks;
 
     return (
         <div
@@ -128,6 +133,8 @@ const HomeStageRow = ({
 HomeStageRow.propTypes = {
     actionAppearance: PropTypes.oneOf(['default', 'primary']),
     actionLabel: PropTypes.string,
+    /** The full sentence the word is named by, with the word in it. */
+    actionName: PropTypes.string,
     elemAfter: PropTypes.node,
     elemBefore: PropTypes.node,
     icon: PropTypes.string,
@@ -233,7 +240,6 @@ export const HomePageBody = ({
     status = 'ready',
     sessionsStatus,
     onRetry,
-    isReflectionsOwed,
     asOf,
     failureAsOf,
     stage = 'established',
@@ -417,6 +423,7 @@ export const HomePageBody = ({
                                             title={newTodo.lessons.currentTitle}
                                             subtitle={newTodo.lessons.currentSubtitle}
                                             actionLabel={newTodo.lessons.actionLabel}
+                                            actionName={`Start lesson: ${newTodo.lessons.currentTitle}`}
                                             actionAppearance="default"
                                             onAction={() => onStartLesson?.(lesson.id, lesson)}
                                         />
@@ -444,6 +451,7 @@ export const HomePageBody = ({
                                     title={newOptional.profile.title}
                                     subtitle={newOptional.profile.subtitle}
                                     actionLabel={newOptional.profile.actionLabel}
+                                    actionName="Edit profile"
                                     actionAppearance="default"
                                     onAction={onEditProfile}
                                     style={{ paddingBlockEnd: 'var(--stack-md)' }}
@@ -454,6 +462,7 @@ export const HomePageBody = ({
                                     title={newOptional.slack.title}
                                     subtitle={newOptional.slack.subtitle}
                                     actionLabel={newOptional.slack.actionLabel}
+                                    actionName="Open Tutor Slack"
                                     actionAppearance="default"
                                     onAction={onOpenSlack}
                                     style={{ paddingBlockStart: 'var(--stack-md)' }}
@@ -503,6 +512,7 @@ export const HomePageBody = ({
                                         title={onboardedTodo.certified.title}
                                         subtitle={onboardedTodo.certified.subtitle}
                                         actionLabel={onboardedTodo.certified.actionLabel}
+                                        actionName={`Start lesson: ${onboardedTodo.certified.lesson.title}`}
                                         actionAppearance="default"
                                         onAction={() => onStartLesson?.(lesson.id, lesson)}
                                         style={{ paddingBlockStart: 'var(--stack-md)' }}
@@ -618,7 +628,6 @@ export const HomePageBody = ({
                 onClaimCertificate={onClaimCertificate}
                 onAction={onTodoAction}
                 onSeeAllSessions={onSeeAllSessions}
-                isReflectionsOwed={isReflectionsOwed ?? (activeSessionsStatus === 'error')}
                 status={status}
                 hasTabs={!resolved.isLead}
             />
@@ -735,7 +744,6 @@ HomePageBody.propTypes = {
     /** Called with `sessions` on Try again. The host loads them and moves `sessionsStatus`; the card keeps its message until then, and after another failure. */
     onRetry: PropTypes.func,
     /** Whether reflection items in To do are owed (promotes first action to primary). */
-    isReflectionsOwed: PropTypes.bool,
     /** As of note displayed at the right of Next 5 days heading in error state. */
     asOf: PropTypes.string,
     /** As of note displayed when sessions fail to load, if asOf override is not provided. */
@@ -886,7 +894,6 @@ const HomePage = ({
     status,
     sessionsStatus,
     onRetry,
-    isReflectionsOwed,
     asOf,
     failureAsOf,
     isLead,
@@ -1007,7 +1014,6 @@ const HomePage = ({
                         status={status}
                         sessionsStatus={sessionsStatus}
                         onRetry={onRetry}
-                        isReflectionsOwed={isReflectionsOwed}
                         asOf={asOf}
                         failureAsOf={resolved.failureAsOf}
                         stage={stage}

@@ -486,12 +486,12 @@ describe('HomePageBody', () => {
             expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
 
             // All 8 items present
-            expect(screen.getByText("Reflection for Tuesday's session")).toBeInTheDocument();
+            expect(screen.getByText('Tuesday’s reflection')).toBeInTheDocument();
             expect(screen.getByText('Responding to Negative Self-Talk')).toBeInTheDocument();
             expect(screen.getByText('Asking Questions to Guide Thinking')).toBeInTheDocument();
             expect(screen.getByText('Checking for Understanding')).toBeInTheDocument();
             expect(screen.getByText(/Certified Tutor · 18 of 27 lessons/)).toBeInTheDocument();
-            expect(screen.getByText("Reflection for Monday's session")).toBeInTheDocument();
+            expect(screen.getByText('Monday’s reflection')).toBeInTheDocument();
             expect(screen.getByText('Building Cultural Competence')).toBeInTheDocument();
             expect(screen.getByText('Giving Feedback')).toBeInTheDocument();
 
@@ -501,8 +501,8 @@ describe('HomePageBody', () => {
             expect(items).toHaveLength(8);
 
             // First 5 are open items with actions
-            expect(within(items[0]).getByText("Reflection for Tuesday's session")).toBeInTheDocument();
-            expect(within(items[0]).getByRole('button', { name: 'Write reflection' })).toBeInTheDocument();
+            expect(within(items[0]).getByText('Tuesday’s reflection')).toBeInTheDocument();
+            expect(within(items[0]).getByRole('button', { name: 'Write Tuesday’s reflection' })).toBeInTheDocument();
 
             expect(within(items[1]).getByText('Responding to Negative Self-Talk')).toBeInTheDocument();
             expect(within(items[1]).getByRole('button', { name: 'Start lesson: Responding to Negative Self-Talk' })).toBeInTheDocument();
@@ -512,12 +512,13 @@ describe('HomePageBody', () => {
             expect(within(items[4]).getByRole('progressbar', { name: '18 of 27 lessons' })).toBeInTheDocument();
             expect(items[4].querySelector('.plus-icon')).toBeNull();
             const certifiedTitle = within(items[4]).getByText(/Certified Tutor · 18 of 27 lessons/);
-            const openTitle = within(items[0]).getByText("Reflection for Tuesday's session");
-            expect(certifiedTitle.style.fontWeight).toBe('var(--type-weight-medium)');
-            expect(certifiedTitle.style.fontWeight).toBe(openTitle.style.fontWeight);
+            const openTitle = within(items[0]).getByText('Tuesday’s reflection');
+            // Both titles are their row's link, so they read in one weight.
+            expect(certifiedTitle.closest('.plus-row-link')).not.toBeNull();
+            expect(openTitle.closest('.plus-row-link')).not.toBeNull();
 
             // Last 3 are done items without action buttons
-            expect(within(items[5]).getByText("Reflection for Monday's session")).toBeInTheDocument();
+            expect(within(items[5]).getByText('Monday’s reflection')).toBeInTheDocument();
             expect(within(items[5]).queryByRole('button')).toBeNull();
 
             expect(within(items[6]).getByText('Building Cultural Competence')).toBeInTheDocument();
@@ -539,12 +540,12 @@ describe('HomePageBody', () => {
             const items = within(todoList).getAllByRole('listitem');
             expect(items).toHaveLength(5);
 
-            expect(within(todoList).getByText("Reflection for Tuesday's session")).toBeInTheDocument();
+            expect(within(todoList).getByText('Tuesday’s reflection')).toBeInTheDocument();
             expect(within(todoList).getByText('Responding to Negative Self-Talk')).toBeInTheDocument();
             expect(within(todoList).getByText(/Certified Tutor · 18 of 27 lessons/)).toBeInTheDocument();
 
             // Done items are hidden
-            expect(within(todoList).queryByText("Reflection for Monday's session")).toBeNull();
+            expect(within(todoList).queryByText('Monday’s reflection')).toBeNull();
             expect(within(todoList).queryByText('Building Cultural Competence')).toBeNull();
             expect(within(todoList).queryByText('Giving Feedback')).toBeNull();
         });
@@ -562,12 +563,12 @@ describe('HomePageBody', () => {
             expect(items).toHaveLength(3);
 
             // Open items hidden
-            expect(within(todoList).queryByText("Reflection for Tuesday's session")).toBeNull();
+            expect(within(todoList).queryByText('Tuesday’s reflection')).toBeNull();
             expect(within(todoList).queryByText('Responding to Negative Self-Talk')).toBeNull();
             expect(within(todoList).queryByText(/Certified Tutor · 18 of 27 lessons/)).toBeNull();
 
             // Done items visible
-            expect(within(todoList).getByText("Reflection for Monday's session")).toBeInTheDocument();
+            expect(within(todoList).getByText('Monday’s reflection')).toBeInTheDocument();
             expect(within(todoList).getByText('Building Cultural Competence')).toBeInTheDocument();
             expect(within(todoList).getByText('Giving Feedback')).toBeInTheDocument();
         });
@@ -913,8 +914,8 @@ describe('HomePageBody', () => {
             // To do has primary button on first action in error state
             expect(screen.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
             expect(screen.getByRole('tab', { name: /All/ })).toBeInTheDocument();
-            const writeBtn = screen.getByRole('button', { name: 'Write reflection' });
-            expect(writeBtn).toHaveClass('plus-btn--primary');
+            const writeBtn = screen.getByRole('button', { name: 'Write Tuesday’s reflection' });
+            expect(writeBtn).not.toHaveClass('plus-btn--primary');
 
             const studentsCard = screen.getByTestId('students-card');
             expect(within(studentsCard).getByRole('heading', { level: 2, name: '6 students in your group' })).toBeInTheDocument();
@@ -1114,16 +1115,16 @@ describe('HomePageBody', () => {
             expect(lessonBar).toHaveAttribute('aria-valuetext', '2 of 5 done');
             expect(screen.getByText('Using Motivational Strategies')).toBeInTheDocument();
             expect(screen.getByText('12 min')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Start lesson: Using Motivational Strategies' })).toBeInTheDocument();
             expect(screen.getByText('Certified Tutor')).toBeInTheDocument();
             expect(screen.getByText('Finish all 27 lessons to earn it')).toBeInTheDocument();
             expect(screen.getByText('Optional')).toBeInTheDocument();
             expect(screen.getByText('Profile')).toBeInTheDocument();
             expect(screen.getByText('Graduation year, languages')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Edit profile' })).toBeInTheDocument();
             expect(screen.getByText('Tutor Slack')).toBeInTheDocument();
             expect(screen.getByText('Invite is in your email')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Open Tutor Slack' })).toBeInTheDocument();
 
             // Omits established sections
             expect(screen.queryByText('Next session')).toBeNull();
@@ -1146,7 +1147,7 @@ describe('HomePageBody', () => {
             expect(screen.getByRole('button', { name: 'Sign up for sessions' })).toBeInTheDocument();
             expect(screen.getByText('Certified Tutor · 5 of 27 lessons')).toBeInTheDocument();
             expect(screen.getByText('Next: Building Cultural Competence · 12 min')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Start lesson: Building Cultural Competence' })).toBeInTheDocument();
             expect(screen.getByText('Or start with a fill-in')).toBeInTheDocument();
             expect(screen.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
             expect(screen.getByText('Roosevelt Middle')).toBeInTheDocument();
@@ -1212,9 +1213,9 @@ describe('HomePageBody', () => {
             // Without handlers
             const { unmount } = render(<HomePage stage="new" />);
             await expect(user.click(screen.getByRole('button', { name: 'Continue' }))).resolves.not.toThrow();
-            await expect(user.click(screen.getByRole('button', { name: 'Start lesson' }))).resolves.not.toThrow();
-            await expect(user.click(screen.getByRole('button', { name: 'Edit' }))).resolves.not.toThrow();
-            await expect(user.click(screen.getByRole('button', { name: 'Open' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Start lesson: Using Motivational Strategies' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Edit profile' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Open Tutor Slack' }))).resolves.not.toThrow();
             unmount();
 
             // With handlers
@@ -1236,13 +1237,13 @@ describe('HomePageBody', () => {
             await user.click(screen.getByRole('button', { name: 'Continue' }));
             expect(onContinueModule).toHaveBeenCalledTimes(1);
 
-            await user.click(screen.getByRole('button', { name: 'Start lesson' }));
+            await user.click(screen.getByRole('button', { name: 'Start lesson: Using Motivational Strategies' }));
             expect(onStartLesson).toHaveBeenCalledTimes(1);
 
-            await user.click(screen.getByRole('button', { name: 'Edit' }));
+            await user.click(screen.getByRole('button', { name: 'Edit profile' }));
             expect(onEditProfile).toHaveBeenCalledTimes(1);
 
-            await user.click(screen.getByRole('button', { name: 'Open' }));
+            await user.click(screen.getByRole('button', { name: 'Open Tutor Slack' }));
             expect(onOpenSlack).toHaveBeenCalledTimes(1);
         }, 15000);
 

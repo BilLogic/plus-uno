@@ -2047,7 +2047,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} hasAccepted={true} />);
             const open = async () => {
-                await user.click(screen.getByRole('button', { name: /^Write reflection/ }));
+                await user.click(screen.getByRole('button', { name: /^Write .*reflection/ }));
                 await title('Session information');
             };
             await open();

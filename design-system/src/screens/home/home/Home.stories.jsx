@@ -151,7 +151,7 @@ export const Tutor = {
 
         // To do
         await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
-        await expect(canvas.getByText("Reflection for Tuesday's session")).toBeInTheDocument();
+        await expect(canvas.getByText('Tuesday’s reflection')).toBeInTheDocument();
         await expect(canvas.getByText(/Certified Tutor · 18 of 27 lessons/)).toBeInTheDocument();
 
         // Students card
@@ -304,9 +304,9 @@ export const TutorError = {
         // To do
         await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
         await expect(canvas.getByRole('tab', { name: /All/ })).toBeInTheDocument();
-        await expect(canvas.getByText("Reflection for Tuesday's session")).toBeInTheDocument();
-        const writeReflectionBtn = canvas.getByRole('button', { name: 'Write reflection' });
-        await expect(writeReflectionBtn).toHaveClass('plus-btn--primary');
+        await expect(canvas.getByText('Tuesday’s reflection')).toBeInTheDocument();
+        const writeReflectionBtn = canvas.getByRole('button', { name: 'Write Tuesday’s reflection' });
+        await expect(writeReflectionBtn).not.toHaveClass('plus-btn--primary');
 
         // Students card
         const studentsCard = canvas.getByTestId('students-card');
@@ -431,7 +431,7 @@ export const TestWriteReflectionClimbBack = {
         expect(homeH1).toBeInTheDocument();
 
         // Find the "Write reflection" button on Tuesday's row
-        const writeBtn = canvas.getByRole('button', { name: 'Write reflection' });
+        const writeBtn = canvas.getByRole('button', { name: 'Write Tuesday’s reflection' });
         await userEvent.click(writeBtn);
 
         // Drilled into reflection form: find heading Session information
@@ -445,7 +445,7 @@ export const TestWriteReflectionClimbBack = {
         // Restores Home and focuses opener button
         const returnedHomeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
         await waitFor(() => expect(returnedHomeH1).toBeInTheDocument(), { timeout: 10000 });
-        const restoredBtn = canvas.getByRole('button', { name: 'Write reflection' });
+        const restoredBtn = canvas.getByRole('link', { name: 'Tuesday’s reflection' });
         await waitFor(() => expect(restoredBtn).toHaveFocus(), { timeout: 10000 });
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
         await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());
@@ -500,7 +500,7 @@ export const TestStartLessonClimbBack = {
         const returnedHomeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
         await waitFor(() => expect(returnedHomeH1).toBeInTheDocument(), { timeout: 10000 });
         const restoredRow = canvasElement.querySelector('[data-drill-row="certified-tutor-progress"]');
-        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
+        const restoredBtn = within(restoredRow).getByRole('link');
         await waitFor(() => expect(restoredBtn).toHaveFocus(), { timeout: 10000 });
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
         await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());
@@ -547,7 +547,7 @@ export const NewTutor = {
         await expect(canvas.getByText('2 of 5 done')).toBeInTheDocument();
         await expect(canvas.getByText('Using Motivational Strategies')).toBeInTheDocument();
         await expect(canvas.getByText('12 min')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Start lesson: Using Motivational Strategies' })).toBeInTheDocument();
 
         // Certified tutor row
         await expect(canvas.getByText('Certified Tutor')).toBeInTheDocument();
@@ -557,10 +557,10 @@ export const NewTutor = {
         await expect(canvas.getByText('Optional')).toBeInTheDocument();
         await expect(canvas.getByText('Profile')).toBeInTheDocument();
         await expect(canvas.getByText('Graduation year, languages')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Edit profile' })).toBeInTheDocument();
         await expect(canvas.getByText('Tutor Slack')).toBeInTheDocument();
         await expect(canvas.getByText('Invite is in your email')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Open' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Open Tutor Slack' })).toBeInTheDocument();
 
         // Locked Toolkit rows in Sidebar
         const nav = canvas.getByRole('navigation', { name: 'Main' });
@@ -606,7 +606,7 @@ export const Onboarded = {
         await expect(canvas.getByRole('button', { name: 'Sign up for sessions' })).toBeInTheDocument();
         await expect(canvas.getByText('Certified Tutor · 5 of 27 lessons')).toBeInTheDocument();
         await expect(canvas.getByText('Next: Building Cultural Competence · 12 min')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Start lesson: Building Cultural Competence' })).toBeInTheDocument();
 
         // Fill-in
         await expect(canvas.getByText('Or start with a fill-in')).toBeInTheDocument();
@@ -927,7 +927,7 @@ export const TutorInbox = {
 
 /**
  * Certificate earned: every Certified Tutor lesson is done, so the To do row
- * reads 27 of 27 with Claim certificate as the To do list's one primary. Claiming
+ * reads 27 of 27 with Claim as the row's word. Claiming
  * opens the certificate Modal over Home, with Copy link, Download and
  * Add to LinkedIn (the one primary), and focus on Close. The story ends once the Modal has settled.
  */
@@ -958,7 +958,7 @@ export const CertificateEarned = {
         await expect(within(list).getByText('Certified Tutor · 27 of 27 lessons')).toBeInTheDocument();
         await expect(within(list).getByText('All 27 lessons done')).toBeInTheDocument();
         const claim = within(list).getByRole('button', { name: 'Claim certificate' });
-        await expect(claim).toHaveClass('plus-btn--primary');
+        await expect(claim).toHaveTextContent(/^Claim$/);
         await userEvent.click(claim);
         await expect(args.onClaimCertificate).toHaveBeenCalledTimes(1);
 
@@ -1411,7 +1411,7 @@ export const TestFitsPhone = {
         const canvas = within(canvasElement);
         await expectFitsPhone(canvasElement, () => [
             canvas.getByRole('button', { name: /^Open session/ }),
-            canvas.getAllByRole('button', { name: /^Write reflection/ })[0],
+            canvas.getAllByRole('button', { name: /^Write .*reflection/ })[0],
         ]);
         if (!window.__vitest_browser__) return;
         for (const width of [375, 320]) {

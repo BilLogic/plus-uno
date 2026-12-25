@@ -10,7 +10,7 @@ import './ToDoRows.scss';
  * what is due within the hour, or overdue, takes a color (`dueTone`).
  */
 const ToDoRow = ({ mark, title, href, onOpen, fact, due, dueTone, word, label, onWord, confirm, isQuiet = false, ...props }) => (
-    <ListRow as="li" className="plus-todo-row" {...props}>
+    <ListRow as="li" role="listitem" className="plus-todo-row" {...props}>
         <span className="plus-todo-row__mark">{mark}</span>
         <span className="plus-todo-row__title" style={isQuiet ? { color: 'var(--ds-text-subtle)', fontWeight: 'var(--type-weight-normal)' } : undefined}>
             {href ? <RowLink href={href} onOpen={onOpen}>{title}</RowLink> : title}

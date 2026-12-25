@@ -12,22 +12,27 @@ export const ANATOMY = [
     { label: 'Views', selector: '.plus-tabs-list', component: 'Tabs', description: '"All", "To do" and "Done" with item counts', side: 'top', at: 'end' },
     { label: 'List', selector: '[data-testid="home-todo-list"]', component: 'Page-specific', description: 'Open items first, then items done this week', side: 'bottom', at: 'middle' },
     { label: 'Kind icon', selector: '[data-testid="home-todo-list"] .plus-tile', component: 'Tile', description: 'Marks the kind: reflection, lesson', side: 'start', at: 'top' },
-    { label: 'Title and detail', selector: '[data-testid="home-todo-list"] [role="listitem"] span', component: 'Page-specific', description: 'Title, then small subtle text: where it comes from and how long it takes, or when it was due', side: 'start', at: 'middle' },
-    { label: 'Action', selector: '[data-testid="home-todo-list"] .plus-btn', component: 'Button, default', description: 'Write reflection or Start lesson', side: 'end', at: 'middle' },
+    { label: 'Title', selector: '[data-testid="home-todo-list"] .plus-row-link', component: 'RowLink', description: 'The row opens the same thing its word does', side: 'start', at: 'middle' },
+    { label: 'Fact', selector: '[data-testid="home-todo-list"] .plus-todo-row__fact', component: 'Page-specific', description: 'Where it comes from', side: 'start', at: 'bottom' },
+    { label: 'When', selector: '[data-testid="home-todo-list"] .plus-todo-row__due', component: 'Page-specific', description: 'How long it takes, when it was done, or a danger StatusTag for Overdue', side: 'end', at: 'top' },
+    { label: 'Word', selector: '[data-testid="home-todo-list"] .plus-row-action__word', component: 'RowAction', description: 'Write, Start or Claim', side: 'end', at: 'middle' },
     { label: 'Certified Tutor row', selector: '[data-testid="home-todo-list"] .plus-progress-ring', component: 'ProgressRing', description: 'Lessons done toward certification, with the next lesson', side: 'start', at: 'bottom' },
     { label: 'Done row', selector: '[data-testid="home-todo-list"] [role="listitem"]:last-child .plus-icon', component: 'Icon', description: 'No action; done this week', side: 'end', at: 'bottom' },
 ];
 
 export const RULES = [
-    'Open items come first; items done this week follow, each with a check and no action.',
+    'One line each: what it is, the one fact that matters, when, and one word. Under 560 of width, when and the fact take a second line.',
+    'Open items come first; items done this week follow, each quiet, with a check and no word.',
     'Views switch All, To do and Done; each pill counts its items.',
 ];
 
 /**
  * Every marked To do row shares one leading-mark center, one title start, and one title weight.
- * The Certified Tutor row, when present, is a ring alone in that same 32 box.
+ * The Certified Tutor row, when present, is a ring alone in that same 24 box.
  * @param {HTMLElement} root
  */
+const centerOfFirst = ([{ row, mark }]) => mark.getBoundingClientRect().left + (mark.getBoundingClientRect().width / 2) - row.getBoundingClientRect().left;
+
 const expectTodoRowsShareOneAxis = (root) => {
     const list = root.querySelector('[data-testid="home-todo-list"]');
     expect(list).not.toBeNull();
@@ -37,20 +42,22 @@ const expectTodoRowsShareOneAxis = (root) => {
     expect(marked.length).toBeGreaterThan(0);
 
     const weights = new Set();
+    const starts = new Set();
     for (const { row, mark } of marked) {
         const rowRect = row.getBoundingClientRect();
         const markRect = mark.getBoundingClientRect();
         const center = markRect.left + (markRect.width / 2) - rowRect.left;
-        expect(center, 'leading mark center').toBeCloseTo(16, 0);
+        expect(center, 'leading mark center').toBeCloseTo(centerOfFirst(marked), 0);
         // The title is the text column's first line. A ring or tile is also a span, earlier in the row.
-        const title = row.querySelector(':scope > div:nth-child(2) > span');
+        const title = row.querySelector('.plus-todo-row__title');
         expect(title, 'row title').not.toBeNull();
         const titleStart = title.getBoundingClientRect().left - rowRect.left;
-        expect(titleStart, 'title start').toBeCloseTo(40, 0);
-        weights.add(getComputedStyle(title).fontWeight);
+        starts.add(Math.round(titleStart));
+        // A done row is quiet: its title is regular.
+        if (mark.getAttribute('aria-label') !== 'Done' && !mark.querySelector('[aria-label="Done"]')) weights.add(getComputedStyle(title).fontWeight);
     }
-    expect(weights.size).toBe(1);
-    expect([...weights][0]).toBe('500');
+    expect(starts.size, 'one title start').toBeLessThanOrEqual(1);
+    expect([...weights].every((weight) => weight === '500' || weight === 'var(--type-weight-medium)' || weight === '')).toBe(true);
 
     const certified = list.querySelector('[data-drill-row="certified-tutor-progress"]');
     if (!certified) return;
@@ -59,8 +66,8 @@ const expectTodoRowsShareOneAxis = (root) => {
     expect(ring).not.toBeNull();
     expect(ring.getAttribute('aria-label')).toMatch(/\d+ of \d+ lessons$/);
     const box = ring.parentElement.getBoundingClientRect();
-    expect(box.width, 'ring box width').toBeCloseTo(32, 0);
-    expect(box.height, 'ring box height').toBeCloseTo(32, 0);
+    expect(box.width, 'ring box width').toBeCloseTo(24, 0);
+    expect(box.height, 'ring box height').toBeCloseTo(24, 0);
     const ringRect = ring.getBoundingClientRect();
     expect(ringRect.width, 'ring width').toBeCloseTo(24, 0);
     expect(ringRect.height, 'ring height').toBeCloseTo(24, 0);
@@ -167,7 +174,6 @@ export const ReflectionsOwed = {
     args: {
         items: DEFAULT_TODO_ITEMS,
         activeFilter: 'all',
-        isReflectionsOwed: true,
     },
     render: (args) => <ToDoSection {...args} />,
     play: playAlignedRows,

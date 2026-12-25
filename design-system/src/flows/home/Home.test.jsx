@@ -147,7 +147,7 @@ describe('Home screen, tutor and lead tutor states', () => {
             expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
         });
         const restoredRow = container.querySelector('[data-drill-row="certified-tutor-progress"]');
-        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
+        const restoredBtn = within(restoredRow).getByRole('link');
         await waitFor(() => {
             expect(restoredBtn).toHaveFocus();
         });
@@ -194,7 +194,7 @@ describe('Home screen, tutor and lead tutor states', () => {
             expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
         });
         const restoredRow = container.querySelector('[data-drill-row="certified-tutor-progress"]');
-        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
+        const restoredBtn = within(restoredRow).getByRole('link');
         await waitFor(() => {
             expect(restoredBtn).toHaveFocus();
         });

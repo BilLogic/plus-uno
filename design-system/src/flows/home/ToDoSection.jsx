@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
-    Button,
-    Heading,
     Icon,
     LinkButton,
     ProgressRing,
@@ -12,18 +10,18 @@ import {
     Tile,
     Section,
 } from '@/components';
-import { useWindowNarrow } from '@/lib/pageWidth';
 import { DEFAULT_TODO_ITEMS } from './fixtures.js';
+import ToDoRow from './ToDoRow.jsx';
 
 export const PART_PATTERNS = ['Navigation'];
 
 /**
- * The leading square every To do row shares: Tile's 32 size (`--image-md`).
+ * The leading square every To do row shares: Tile's 24 size (`--image-sm`).
  * A ring or a check is centered in it, so each row's mark and title start line up.
  */
 const LEADING_MARK_BOX = {
-    inlineSize: 'var(--image-md)',
-    blockSize: 'var(--image-md)',
+    inlineSize: 'var(--image-sm)',
+    blockSize: 'var(--image-sm)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -35,9 +33,9 @@ const LEADING_MARK_BOX = {
 const resolveItemIcon = (item) => {
     if (item.kind === 'reflection') return 'file-lines';
     if (item.icon) return item.icon;
-    if (item.detail?.includes('AI coach')) return 'wand-magic-sparkles';
-    if (item.detail?.includes('research team')) return 'flask';
-    if (item.detail?.includes('Sam R.') || item.detail?.includes('From ')) return 'user';
+    if (item.fact === 'AI coach') return 'wand-magic-sparkles';
+    if (item.fact === 'Research team') return 'flask';
+    if (item.kind === 'lesson' && item.fact) return 'user';
     return 'book-open';
 };
 
@@ -53,14 +51,11 @@ const ToDoSection = ({
     onWriteReflection,
     onStartLesson,
     onClaimCertificate,
-    isReflectionsOwed = false,
     moreCount = 0,
     onSeeAllSessions,
     status = 'ready',
     hasTabs = true,
 }) => {
-    // Under 768 a long title or detail takes more lines; from 768 up it ends in an ellipsis.
-    const oneLine = useWindowNarrow() ? undefined : { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
     // Hooks first: no early return before hooks
     const isControlled = activeFilterProp !== undefined;
     const [internalFilter, setInternalFilter] = useState(defaultFilter);
@@ -146,10 +141,6 @@ const ToDoSection = ({
         })
         : filteredItems;
 
-    // One primary per list: a row marked isPrimary outranks the owed reflection.
-    const hasPrimaryRow = sortedItems.some((item) => item.isPrimary && item.status !== 'done');
-    let firstOwedSeen = false;
-
     return (
         <Section
             title="To do"
@@ -172,27 +163,10 @@ const ToDoSection = ({
                 </Tabs>
             ) : undefined}
         >
-            <div
-                data-testid="home-todo-list"
-                role="list"
-                style={{
-                    backgroundColor: 'var(--ds-surface-sunken)',
-                    borderRadius: 'var(--radius-xl)',
-                    padding: 'var(--pad-y-sm) var(--pad-x-md)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                }}
-            >
-                {sortedItems.map((item, index) => {
+            <ul data-testid="home-todo-list" aria-label="To do" className="plus-todo-list">
+                {sortedItems.map((item) => {
                     const isDone = item.status === 'done';
-                    const isOwed = item.isOwed || item.kind === 'reflection';
-                    let isPrimaryAction = false;
-                    if (item.isPrimary && !isDone) {
-                        isPrimaryAction = true;
-                    } else if (isReflectionsOwed && !hasPrimaryRow && isOwed && !isDone && !firstOwedSeen) {
-                        isPrimaryAction = true;
-                        firstOwedSeen = true;
-                    }
+                    const asks = !isDone && Boolean(item.actionText);
 
                     const handleRowAction = () => {
                         if (item.actionKind === 'reflection') {
@@ -209,109 +183,63 @@ const ToDoSection = ({
                     const percent = isCertified && item.totalLessons
                         ? Math.round((item.completedLessons / item.totalLessons) * 100)
                         : 0;
+                    let mark = (
+                        <Tile
+                            content="icon"
+                            size={24}
+                            appearance="subtle"
+                            color="gray"
+                            icon={resolveItemIcon(item)}
+                            label={item.kind === 'reflection' ? 'Reflection' : 'Lesson'}
+                        />
+                    );
+                    if (isDone) {
+                        mark = <span style={LEADING_MARK_BOX}><Icon name="circle-check" color="success" size={16} label="Done" /></span>;
+                    } else if (isCertified) {
+                        mark = (
+                            <span style={LEADING_MARK_BOX}>
+                                <ProgressRing value={percent} size={24} label={`${item.completedLessons} of ${item.totalLessons} lessons`} />
+                            </span>
+                        );
+                    }
+                    // What the word says aloud, in the sentence that names it.
+                    let label;
+                    if (item.actionKind === 'lesson') {
+                        label = `Start lesson: ${isCertified && item.fact ? item.fact.replace(/^Next:\s*/i, '') : item.title}`;
+                    } else if (item.actionKind === 'certificate') {
+                        label = 'Claim certificate';
+                    } else {
+                        label = `${item.actionText} ${item.title}`;
+                    }
 
                     return (
-                        <div
+                        <ToDoRow
                             key={item.id}
-                            role="listitem"
                             data-drill-row={item.id}
-                            style={{
-                                display: 'flex',
-                                flexWrap: 'wrap',
-                                alignItems: 'center',
-                                gap: 'var(--inline-md)',
-                                paddingBlock: 'var(--stack-md)',
-                                borderBlockEnd: index < sortedItems.length - 1
-                                    ? 'var(--border-width-default) solid var(--ds-border)'
-                                    : 'none',
-                            }}
-                        >
-                            {/* Leading mark: a check, the certification ring, or a kind tile */}
-                            <div style={{ flexShrink: 0 }}>
-                                {isDone ? (
-                                    <div style={LEADING_MARK_BOX}>
-                                        <Icon name="circle-check" color="success" size={16} label="Done" />
-                                    </div>
-                                ) : isCertified ? (
-                                    <div style={LEADING_MARK_BOX}>
-                                        {/* 24 is the largest ProgressRing size that fits the 32 tile. */}
-                                        <ProgressRing
-                                            value={percent}
-                                            size={24}
-                                            label={`${item.completedLessons} of ${item.totalLessons} lessons`}
-                                        />
-                                    </div>
-                                ) : (
-                                    <Tile
-                                        content="icon"
-                                        size={32}
-                                        appearance="subtle"
-                                        color="gray"
-                                        icon={resolveItemIcon(item)}
-                                        label={item.kind === 'reflection' ? 'Reflection' : 'Lesson'}
-                                    />
-                                )}
-                            </div>
-
-                            {/* Title and detail; with no room left for them, the action wraps under */}
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: 'var(--stack-sm)',
-                                    flex: '1 1 0',
-                                    minInlineSize: 'min(100% - var(--image-md) - var(--inline-md), var(--width-1000))',
-                                }}
-                            >
-                                <span
-                                    style={{
-                                        font: 'var(--body-default)',
-                                        fontWeight: 'var(--type-weight-medium)',
-                                        color: 'var(--ds-text)',
-                                        ...oneLine,
-                                    }}
-                                >
-                                    {item.title}
-                                </span>
-                                {item.detail && (
-                                    <span
-                                        style={{
-                                            font: 'var(--body-sm)',
-                                            color: 'var(--ds-text-subtle)',
-                                            ...oneLine,
-                                        }}
-                                    >
-                                        {item.detail}
-                                    </span>
-                                )}
-                            </div>
-
-                            {/* Row Action */}
-                            {!isDone && item.actionText && (
-                                <div style={{ flexShrink: 0, marginInlineStart: 'auto' }}>
-                                    <Button
-                                        appearance={isPrimaryAction ? 'primary' : 'default'}
-                                        text={item.actionText}
-                                        aria-label={item.actionText === 'Start lesson'
-                                            ? `Start lesson: ${item.kind === 'certified-tutor' && item.detail ? item.detail.replace(/^Next:\s*/i, '').replace(/\s*·.*$/, '').trim() : item.title}`
-                                            : undefined}
-                                        onClick={handleRowAction}
-                                    />
-                                </div>
-                            )}
-                        </div>
+                            mark={mark}
+                            title={item.title}
+                            href={asks ? `#todo-${item.id}` : undefined}
+                            onOpen={handleRowAction}
+                            fact={item.fact}
+                            due={item.due}
+                            dueTone={item.dueTone}
+                            word={asks ? item.actionText : undefined}
+                            label={label}
+                            onWord={handleRowAction}
+                            isQuiet={isDone}
+                        />
                     );
                 })}
 
                 {/* More reflections note in Busiest state */}
                 {moreCount > 0 && (
-                    <div
+                    <li
                         role="listitem"
                         style={{
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
-                            paddingBlock: 'var(--stack-md)',
+                            padding: 'var(--pad-y-md) var(--pad-x-md)',
                             borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
                         }}
                     >
@@ -323,9 +251,9 @@ const ToDoSection = ({
                             text="See all in Sessions"
                             onClick={onSeeAllSessions}
                         />
-                    </div>
+                    </li>
                 )}
-            </div>
+            </ul>
         </Section>
     );
 };
@@ -342,13 +270,16 @@ ToDoSection.propTypes = {
         id: PropTypes.string.isRequired,
         kind: PropTypes.string,
         title: PropTypes.string.isRequired,
-        detail: PropTypes.string,
+        /** The one fact that matters, beside the title. */
+        fact: PropTypes.string,
+        /** How long it takes, when it was done, or "Overdue", which takes `dueTone="danger"`. */
+        due: PropTypes.string,
+        dueTone: PropTypes.oneOf(['warning', 'danger']),
+        /** The one word the row asks: Write, Start or Claim. */
         actionText: PropTypes.string,
         actionKind: PropTypes.string,
         status: PropTypes.oneOf(['todo', 'done']),
         isOwed: PropTypes.bool,
-        /** The row's action is the To do list's one primary, such as Claim certificate once Certified Tutor is earned. */
-        isPrimary: PropTypes.bool,
         completedLessons: PropTypes.number,
         totalLessons: PropTypes.number,
         lessonId: PropTypes.string,
@@ -357,14 +288,12 @@ ToDoSection.propTypes = {
     onFilterChange: PropTypes.func,
     /** Generic action callback for rows. */
     onAction: PropTypes.func,
-    /** Called when Write reflection is clicked. */
+    /** Called for Write on a reflection. */
     onWriteReflection: PropTypes.func,
     /** Called when Start lesson is clicked. */
     onStartLesson: PropTypes.func,
     /** Called when Claim certificate is clicked on the finished Certified Tutor row. */
     onClaimCertificate: PropTypes.func,
-    /** Whether first owed reflection gets primary button styling (Free day). */
-    isReflectionsOwed: PropTypes.bool,
     /** Count of additional reflections shown as footnote. */
     moreCount: PropTypes.number,
     /** Called when See all in Sessions link is clicked. */
