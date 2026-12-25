@@ -893,8 +893,16 @@ export function measure(parts = {}) {
     const r = block.getBoundingClientRect();
     return Math.abs(box.top + box.height / 2 - (r.top + r.height / 2)) <= 2;
   };
+  function column(mark, lists, box, words) {
+    // A menu or a table holds its whole column, though its rows may sit in several short lists.
+    const list = mark.closest('nav, table, [role=menu], [role=listbox], [role=tree]') ?? mark.closest('ul, ol');
+    if (!list) return {};
+    if (!lists.has(list)) lists.set(list, lists.size + 1);
+    return { list: lists.get(list), x: round(box.left + box.width / 2), wordsX: round(words.left) };
+  }
   function iconPairs() {
     const found = [];
+    const lists = new Map();
     for (const mark of document.body.querySelectorAll(MARK)) {
       if (inChrome(mark) || !visible(mark)) continue;
       const box = mark.getBoundingClientRect();
@@ -917,6 +925,8 @@ export function measure(parts = {}) {
           mark: round(drawnMiddle),
           words: round(capMiddle(cs, words.rect)),
           box: boxOf(mark),
+          // Where a leading mark sits across, for marks in one column of one list.
+          ...(box.right <= words.rect.left + 0.5 && column(mark, lists, box, words.rect)),
         },
       });
     }
