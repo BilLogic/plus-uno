@@ -12,6 +12,8 @@ import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../buttons/IconButton';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 import { usePanelControl } from '../Frame/PanelControl';
+// The bar's measured width, which the end padding gives up (`styles/_scrollbar.scss`).
+import '@/lib/scrollbarReveal';
 import './Panel.scss';
 
 /**

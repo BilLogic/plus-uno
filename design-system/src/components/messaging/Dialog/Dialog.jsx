@@ -9,6 +9,9 @@ import { HeadingLevelContext } from '@/lib/headingLevel';
 import { ScrollRegion } from '@/lib/ScrollRegion';
 import DialogStep, { DialogStepContext } from './DialogStep';
 // The body scrolls on the system's own thin scrollbar.
+// The bar's measured width, which the end padding gives up (`styles/_scrollbar.scss`).
+import '@/lib/scrollbarReveal';
+import '@/lib/scrollFade';
 import '@/components/utilities/ScrollBar/ScrollBar.scss';
 import './Dialog.scss';
 

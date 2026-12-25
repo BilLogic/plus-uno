@@ -320,7 +320,7 @@ ui-sdk: `core`, `react/dialog`. Composes: `Heading`, `Icon`, `IconButton`.
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text-subtle` · `--frame-sidebar-width` · `--heading-xs` · `--inbox-width` · `--layer-dialog` · `--panel-hang-md` · `--panel-hang-sm` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`
+`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text-subtle` · `--frame-sidebar-width` · `--heading-xs` · `--inbox-width` · `--layer-dialog` · `--panel-hang-md` · `--panel-hang-sm` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default` · `--plus-scrollbar-width`
 
 From `design-system/src/components/containers/Panel/Panel.scss`. Override these through the token layer, never with a literal.
 

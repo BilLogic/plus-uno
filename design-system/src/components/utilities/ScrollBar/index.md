@@ -46,6 +46,10 @@ Don't: A region nested in another: two scrollbars on one region.
 
 Its size and place are the system's. Do not set a width or draw a bar of your own.
 
+### Menus and Modals fade where there is more. {#menus-and-modals-fade-where-there-is-more}
+
+Up to 28 at the top and bottom. Panels and Modal bodies keep the bar's place, so words never move when a bar appears.
+
 ### Wrap only content that overflows. {#wrap-only-content-that-overflows}
 
 A region around content that already fits shows no bar and has nothing to scroll.

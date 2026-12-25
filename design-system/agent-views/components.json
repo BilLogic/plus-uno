@@ -4966,6 +4966,7 @@
         "--focus-ring-width",
         "--inline-2xl",
         "--inline-sm",
+        "--modal-pad",
         "--modal-radius",
         "--pad-x-lg",
         "--pad-x-sm",
@@ -6808,6 +6809,7 @@
         "Overflow",
         "TestBodyFieldFocusRing",
         "TestBodyScrollbar",
+        "TestBodyFade",
         "TestFirstLine"
       ],
       "tokens": [
@@ -6833,7 +6835,8 @@
         "--modal-shadow",
         "--modal-stack-md",
         "--modal-stack-sm",
-        "--plus-overlay-max-height"
+        "--plus-overlay-max-height",
+        "--plus-scrollbar-width"
       ],
       "behavior": {
         "parts": [
@@ -13789,7 +13792,8 @@
         "--panel-pad",
         "--panel-pad-y",
         "--panel-subheader-pad-y",
-        "--panel-width-default"
+        "--panel-width-default",
+        "--plus-scrollbar-width"
       ],
       "behavior": {
         "parts": [

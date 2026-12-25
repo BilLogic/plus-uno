@@ -14,7 +14,7 @@ Also asked as: dialog panel, dialog layout.
 
 **Source:** `design-system/src/components/messaging/Dialog/Dialog.jsx`
 
-**Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing, TestBodyScrollbar, TestFirstLine
+**Stories:** `design-system/src/components/messaging/Dialog/Dialog.stories.jsx` — Width4Col, Width6Col, Width8Col, Width10Col, HeightHug, HeightFill, HeaderOptions, WithoutCloseButton, Tabs, Loading, Content, Layout, Interactive, Overview, FooterLayouts, SizeToContent, Rest, Hovered, Pressed, Focused, Overflow, TestBodyFieldFocusRing, TestBodyScrollbar, TestBodyFade, TestFirstLine
 
 ## Usage
 
@@ -142,7 +142,7 @@ Events: `onTabChange`, `onClose`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-border` · `--ds-border-material` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--inline-sm` · `--modal-body-min-height` · `--modal-body-ring-room` · `--modal-inline-sm` · `--modal-max-height` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-max-height`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--ds-border` · `--ds-border-material` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--heading-md` · `--heading-md-tracking` · `--inline-sm` · `--modal-body-min-height` · `--modal-body-ring-room` · `--modal-inline-sm` · `--modal-max-height` · `--modal-pad` · `--modal-radius` · `--modal-shadow` · `--modal-stack-md` · `--modal-stack-sm` · `--plus-overlay-max-height` · `--plus-scrollbar-width`
 
 From `design-system/src/components/messaging/Dialog/Dialog.scss`. Override these through the token layer, never with a literal.
 
