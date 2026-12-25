@@ -11,13 +11,13 @@ const today = [
 describe('the session switcher', () => {
     it('keeps the day for another day\'s session', () => {
         const other = { id: 'lincoln-nov-18', school: 'Lincoln Middle', teacher: 'Ms. Whitaker', startLabel: 'Wed Nov 18 3:30 PM' };
-        expect(switcherOptions([other])).toEqual([{ id: 'lincoln-nov-18', text: 'Ms. Whitaker · Wed Nov 18 3:30 PM' }]);
+        expect(switcherOptions([other])).toEqual([{ id: 'lincoln-nov-18', text: 'Wed Nov 18 3:30 PM · Ms. Whitaker' }]);
     });
 
     it('writes each line as teacher and time, without the school or a leading today', () => {
         expect(switcherOptions(today)).toEqual([
-            { id: 'westview-today', text: 'Mr. Okafor · 2:15 PM' },
-            { id: 'lincoln-today', text: 'Ms. Whitaker · 3:30 PM' },
+            { id: 'westview-today', text: '2:15 PM · Mr. Okafor' },
+            { id: 'lincoln-today', text: '3:30 PM · Ms. Whitaker' },
         ]);
     });
 
