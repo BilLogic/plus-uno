@@ -70,6 +70,22 @@ export const confidenceOf = ({ tutors, sessions }) => {
     return 'Low';
 };
 
+/**
+ * Scrolls the pop-up's own scroll area until the foot of `element` shows.
+ * `scrollIntoView` would scroll the page around the pop-up too, as on a docs
+ * page where the pop-up is drawn open.
+ */
+const showInPopup = (element) => {
+    const dialog = element?.closest('[role="dialog"], [role="alertdialog"]');
+    for (let area = element?.parentElement; area && dialog?.contains(area); area = area.parentElement) {
+        if (area.scrollHeight > area.clientHeight && /auto|scroll/.test(getComputedStyle(area).overflowY)) {
+            const past = element.getBoundingClientRect().bottom - area.getBoundingClientRect().bottom;
+            if (past > 0) area.scrollTop += past;
+            return;
+        }
+    }
+};
+
 const NO_ERRORS = {};
 /** A count with its noun: "1 session", "3 sessions". */
 const countOf = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
@@ -698,7 +714,7 @@ const StudentModal = ({
     // What went wrong with the note comes into view, over the pop-up's footer in a short window.
     const noteProblem = long || failed;
     useEffect(() => {
-        if (noteProblem) noteField.current?.scrollIntoView?.({ block: 'nearest' });
+        if (noteProblem) showInPopup(noteField.current);
     }, [noteProblem]);
 
     const authors = new Set(notes.map((n) => n.author)).size;

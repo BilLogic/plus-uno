@@ -32,12 +32,16 @@ import { reportChangeText, reportErrors, reportToSend, RosterOutcomes, rosterTag
 import StudentModal, { NOTE_MAX } from './StudentModal.jsx';
 import StudentTable, { recordedShape } from './StudentTable.jsx';
 import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
+import { isRoomOpen } from './joinWindow.js';
 
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Common actions'];
 
 const GET_READY = SESSION_STAGES[0].id;
 const NONE = [];
+
+/** The "now" of the drawn session view, as its room opens to run. */
+const DRAWN_NOW = '2026-11-19T15:30:00';
 
 /** What the pop-up saves, each with its own place in `view.saves`, and how a failed one's Flag names it. */
 const SAVE_TITLES = {
@@ -186,7 +190,7 @@ export const SessionFlowBody = ({
     walkIns = NONE,
     outcomes = NONE,
     tip = GET_READY_TIPS.lastFeedback,
-    joinOpen = true,
+    now = DRAWN_NOW,
     onJoinZoom,
     leadRequestTime = LEAD_REQUEST_TIME,
     nameSavedTime = NAME_SAVED_TIME,
@@ -723,7 +727,7 @@ export const SessionFlowBody = ({
                     checked={state.checked}
                     onCheck={checkStep}
                     onLearnMore={onLearnMore}
-                    onJoinZoom={isOpened && joinOpen ? () => onJoinZoom?.(shown) : undefined}
+                    onJoinZoom={isOpened && isRoomOpen(shown, now) ? () => onJoinZoom?.(shown) : undefined}
                 />
             ) : null}
             {stage.id === WORK ? (
@@ -863,8 +867,8 @@ const bodyPropTypes = {
         toClass: PropTypes.string,
         reason: PropTypes.string,
     })),
-    /** Whether the room can be joined yet (15 minutes before the start, as Home has it); Join Zoom shows only then. */
-    joinOpen: PropTypes.bool,
+    /** The moment the view reads, an ISO string or a Date. Join Zoom shows from ten minutes before the session until it ends (`isRoomOpen`). */
+    now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     /** Join Zoom on Get ready: called with the session. */
     onJoinZoom: PropTypes.func,
     /** The tip Get ready opens with (`GET_READY_TIPS`): from the last feedback by default. */

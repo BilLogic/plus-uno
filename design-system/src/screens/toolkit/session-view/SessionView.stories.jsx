@@ -2131,11 +2131,11 @@ export const TestJoinZoom = {
     },
 };
 
-/** Test: before the room can be joined, there is no Join Zoom. */
+/** Test: eleven minutes before the session, there is no Join Zoom yet. */
 export const TestJoinZoomNotOpen = {
     name: 'Test: no Join Zoom before the room opens',
     tags: TEST,
-    args: { joinOpen: false },
+    args: { now: '2026-11-19T15:19:00' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Get ready');
