@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Heading, PageHeader, Select, Sidebar, TextArea, useBlockedSubmit } from '@/components';
 
 import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
-import { switcherOptions, switcherSessions } from '../sessionSwitcher.js';
+import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionSwitcher.js';
 import { formatTimeRange } from '../../shared/sessionTimes.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
@@ -42,6 +42,7 @@ export const NoShowFlowBody = ({
     initialAnswers,
     initialTried = false,
     onLeave,
+    onSwitchSession,
     onSubmit,
     onDraftChange,
     submitStatus,
@@ -99,6 +100,8 @@ export const NoShowFlowBody = ({
         [session]
     );
 
+    const switchSession = useSwitchSession(onSwitchSession);
+
     const sidebarInner = useMemo(() => ({
         areaLabel: 'Reflections',
         label: 'Session stages',
@@ -107,6 +110,7 @@ export const NoShowFlowBody = ({
             label: 'Switch session',
             value: session.id,
             options: switcherOptions(sessions),
+            onChange: switchSession,
         },
     }), [session.id, sessions]);
 
@@ -167,6 +171,8 @@ NoShowFlowBody.propTypes = {
     initialTried: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
     onLeave: PropTypes.func,
+    /** `(sessionId)`: the session picked in the Sidebar's switcher, for the page to open. The form's answers are the page's to keep. */
+    onSwitchSession: PropTypes.func,
     /** Called with the answers when Submit sends them, as the confirmation opens. An answer that no longer shows is left out. */
     onSubmit: PropTypes.func,
     /** Called with `{ screen, answers }` each time the tutor changes an answer, so a host can keep the draft and hand it back through `initialAnswers`. */

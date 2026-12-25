@@ -575,3 +575,33 @@ export const Overflow = {
         await expect(canvasElement.querySelector('.plus-accordion-trigger').scrollWidth).toBeLessThanOrEqual(item.clientWidth);
     },
 };
+
+const LONG_BODY = Array.from({ length: 12 }, (_, line) => <p key={line} className="body1-txt">Question {line + 1}</p>);
+
+export const HeaderStaysWhenOneAboveFolds = {
+    name: 'The pressed header stays put (test)',
+    tags: ['!dev', '!autodocs'],
+    render: () => (
+        <div data-testid="scroller" style={{ blockSize: '400px', overflowY: 'auto' /* a window shorter than a section */ }}>
+            {/* Room above, so there is somewhere to scroll once Iris's section folds. */}
+            {LONG_BODY}
+            <Accordion defaultValue="iris" label="Students">
+                <Accordion.Item value="iris" header="Iris">{LONG_BODY}</Accordion.Item>
+                <Accordion.Item value="mateo" header="Mateo">{LONG_BODY}</Accordion.Item>
+            </Accordion>
+            {LONG_BODY}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const scroller = canvas.getByTestId('scroller');
+        const mateo = canvas.getByRole('button', { name: 'Mateo' });
+        const offset = () => Math.round(mateo.getBoundingClientRect().top - scroller.getBoundingClientRect().top);
+        mateo.scrollIntoView({ block: 'center' });
+        const before = offset();
+        await userEvent.click(mateo);
+        await expect(mateo).toHaveAttribute('aria-expanded', 'true');
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        await expect(Math.abs(offset() - before), 'the header did not move').toBeLessThanOrEqual(2);
+    }
+};

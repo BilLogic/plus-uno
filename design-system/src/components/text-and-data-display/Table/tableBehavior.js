@@ -94,6 +94,9 @@ export const dynamicTable = definePrimitive({
             return widths;
         };
 
+        /** The most a column can take: the shared maximum, or the width it already has, so a wider one is not pulled in. */
+        const ceilingOf = (state, key) => Math.max(MAX_COLUMN_WIDTH, baseWidths(state)[key] ?? 0);
+
         const resize = createResize(context, {
             boxes: (state) => Object.fromEntries(
                 Object.entries(baseWidths(state)).map(([key, width]) => [key, { x: 0, y: 0, width, height: 1 }])
@@ -101,7 +104,7 @@ export const dynamicTable = definePrimitive({
             draft: 'draft',
             set: (boxes, details) => change('columnWidths', widthsOf(boxes), details),
             min: (key) => ({ width: floorOf(context.store.get(), key), height: 1 }),
-            max: () => ({ width: MAX_COLUMN_WIDTH, height: Number.MAX_SAFE_INTEGER }),
+            max: (key) => ({ width: ceilingOf(context.store.get(), key), height: Number.MAX_SAFE_INTEGER }),
             step: () => COLUMN_STEP,
             largeStep: () => COLUMN_LARGE_STEP,
             label: (key) => columns().find((column) => column.key === key)?.label,
@@ -136,6 +139,7 @@ export const dynamicTable = definePrimitive({
             measure,
             /** The least width a column can be dragged to: its label and icons on one line. */
             floorOf: (state, key) => floorOf(state, key),
+            ceilingOf: (state, key) => ceilingOf(state, key),
 
             toggleRow(key, { event } = {}) {
                 // A Shift press runs the range from the row last toggled or moved to.
@@ -214,10 +218,12 @@ export const dynamicTable = definePrimitive({
                 ...part.api.resize.handleAttrs('e'),
                 'aria-valuenow': part.api.widthOf(state, part.key),
                 'aria-valuemin': part.api.floorOf(state, part.key),
+                'aria-valuemax': part.api.ceilingOf(state, part.key),
             }),
             live: live((state, part) => ({
                 'aria-valuenow': part.api.widthOf(state, part.key),
                 'aria-valuemin': part.api.floorOf(state, part.key),
+                'aria-valuemax': part.api.ceilingOf(state, part.key),
                 'data-dragging': part.api.resize.dragging(state, part.key) ? '' : undefined,
             })),
             on: {

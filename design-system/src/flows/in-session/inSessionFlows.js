@@ -61,7 +61,7 @@ export const SWITCH_TO_ANOTHER_OF_TODAY_S_SESSIONS = {
         },
         {
             number: 2,
-            text: 'Select another session to open it where you left it (such as Get ready). A double press never picks the stage under the menu.',
+            text: 'Select another session to open it where you left it (such as Get ready). A double press never picks the stage under the menu. From a reflection, a report or a missed session, it opens here too, and the form keeps your answers.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GetReady',
             parts: ['Checklist row'],

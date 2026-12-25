@@ -1,3 +1,5 @@
+import { useCallback, useRef } from 'react';
+
 import { SESSIONS_DEFAULT_NOW } from './fixtures.js';
 import { MONTHS } from './sessions/slotDates.js';
 
@@ -6,6 +8,17 @@ import { MONTHS } from './sessions/slotDates.js';
  * session view, Reflection, No-show and Report what happened): one line per
  * session, and the session shown added to today's when it is not among them.
  */
+
+/**
+ * The switcher's `onChange` for a form about one session. The page that holds
+ * the form opens the session picked, through `onSwitchSession(id)`. The
+ * identity stays the same, so a Sidebar reported to a page is not sent again.
+ */
+export const useSwitchSession = (onSwitchSession) => {
+    const latest = useRef(onSwitchSession);
+    latest.current = onSwitchSession;
+    return useCallback((id) => latest.current?.(id), []);
+};
 
 /** A switcher line: the teacher, then the time: "Ms. Whitaker · 3:30 PM" today, "Ms. Whitaker · Wed Nov 18 3:30 PM" another day. */
 export const switcherText = (session) => `${session.teacher} · ${(session.startLabel ?? '').replace(/^today\s+/, '')}`;

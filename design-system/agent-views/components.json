@@ -133,7 +133,8 @@
         "KeepsTypedWords",
         "WithSummary",
         "OpenCloseByClickAndKeyboard",
-        "Overflow"
+        "Overflow",
+        "HeaderStaysWhenOneAboveFolds"
       ],
       "tokens": [
         "--body-lg",
@@ -7529,7 +7530,9 @@
         "RemoveOneSelectedRow",
         "SelectedRowLeaves",
         "SelectAllOnALongPage",
-        "RemoveRowsAcrossPages"
+        "RemoveRowsAcrossPages",
+        "ResizeWiderThanTheLimit",
+        "SortByAColumnKeyedZero"
       ],
       "behavior": {
         "parts": [

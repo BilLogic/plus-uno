@@ -1699,3 +1699,53 @@ export const RemoveRowsAcrossPages = {
         await expectHeld('Cam');
     }
 };
+
+export const ResizeWiderThanTheLimit = {
+    name: 'A column already wider than the limit (test)',
+    tags: ['!dev', '!autodocs'],
+    args: {
+        label: 'Session notes',
+        isFixedSize: true,
+        head: {
+            cells: [
+                { key: 'note', content: 'Note', width: '1100px', isResizable: true },
+                { key: 'tutor', content: 'Tutor' }
+            ]
+        },
+        rows: [{ key: 'one', cells: [{ content: 'Wrap-up' }, { content: 'Jordan Lee' }] }]
+    },
+    render: (args) => <div style={{ width: '1300px' /* demo frame */ }}><DynamicTable {...args} /></div>,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const [note] = canvas.getAllByRole('columnheader');
+        const width = () => Math.round(note.getBoundingClientRect().width);
+        const handle = canvas.getByRole('separator', { name: 'Resize Note' });
+        handle.focus();
+        const before = width();
+        await expect(before, 'the column starts wider than the limit').toBeGreaterThan(960);
+        await waitFor(() => expect(handle).toHaveAttribute('aria-valuemax', String(before)));
+        await userEvent.keyboard('{ArrowRight}');
+        await expect(width(), 'the widening key never narrows it').toBe(before);
+        await userEvent.keyboard('{ArrowLeft}');
+        await waitFor(() => expect(width(), 'the narrowing key takes one step').toBe(before - 8));
+    }
+};
+
+export const SortByAColumnKeyedZero = {
+    name: 'A column keyed 0 sorts (test)',
+    tags: ['!dev', '!autodocs'],
+    args: {
+        label: 'Weeks',
+        defaultSortKey: 0,
+        head: { cells: [{ key: 0, content: 'Week', isSortable: true }, { key: 'note', content: 'Note' }] },
+        rows: [
+            { key: 'b', cells: [{ content: 'Week 2' }, { content: 'Second' }] },
+            { key: 'a', cells: [{ content: 'Week 1' }, { content: 'First' }] }
+        ]
+    },
+    play: async ({ canvasElement }) => {
+        const [first, second] = bodyRows(within(canvasElement));
+        await expect(first).toHaveTextContent('Week 1');
+        await expect(second).toHaveTextContent('Week 2');
+    }
+};
