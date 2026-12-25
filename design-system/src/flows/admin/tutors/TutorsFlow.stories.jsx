@@ -179,7 +179,7 @@ export const TestTutorList = {
         });
 
         // 7. Export way 2: select row by tutor name -> click Export -> assert onExport
-        const devTutorLink = canvas.getByRole('link', { name: 'Dev Kapoor' });
+        const devTutorLink = canvas.getByRole('link', { name: 'Hugo Baker' });
         const devRow = devTutorLink.closest('tr');
         const devCheckbox = within(devRow).getByRole('checkbox');
         await userEvent.click(devCheckbox);
@@ -284,15 +284,15 @@ export const TestRemindTutors = {
         });
 
         // Single remind: first fails, second succeeds
-        const remindDevBtn = await canvas.findByRole('button', { name: 'Remind Dev Kapoor' });
+        const remindDevBtn = await canvas.findByRole('button', { name: 'Remind Hugo Baker' });
         await userEvent.click(remindDevBtn);
-        await expect(args.onRemind).toHaveBeenCalledWith('dev-kapoor');
+        await expect(args.onRemind).toHaveBeenCalledWith('hugo-baker');
         await expect(await canvas.findByText('Reminder didn’t send')).toBeInTheDocument();
 
         // Remind again
-        await userEvent.click(canvas.getByRole('button', { name: 'Remind Dev Kapoor' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Remind Hugo Baker' }));
         await expect(await canvas.findByText('Reminder sent')).toBeInTheDocument();
-        await expect(canvas.getByText('To Dev Kapoor in Slack')).toBeInTheDocument();
+        await expect(canvas.getByText('To Hugo Baker in Slack')).toBeInTheDocument();
 
         // Reset filter
         const resetBtn = canvas.getByRole('button', { name: 'Reset filters' });
@@ -302,7 +302,7 @@ export const TestRemindTutors = {
         });
 
         // Bulk remind: pick rows by tutor name
-        const devRow = canvas.getByRole('link', { name: 'Dev Kapoor' }).closest('tr');
+        const devRow = canvas.getByRole('link', { name: 'Hugo Baker' }).closest('tr');
         await userEvent.click(within(devRow).getByRole('checkbox'));
         const evanRow = canvas.getByRole('link', { name: 'Evan Brooks' }).closest('tr');
         await userEvent.click(within(evanRow).getByRole('checkbox'));
@@ -343,7 +343,8 @@ export const TestTutorRecord = {
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
 
         // Open Ben Carter
-        const benBtn = canvas.getByRole('link', { name: 'Ben Carter' });
+        const main = canvas.getByRole('main');
+        const benBtn = within(main).getByRole('link', { name: 'Ben Carter' });
         await userEvent.click(benBtn);
 
         const recordH1 = await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
@@ -553,7 +554,7 @@ export const TestDismissFlagKeepsPlace = {
     args: { remindOutcome: 'failed' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const remind = await canvas.findByRole('button', { name: 'Remind Dev Kapoor' });
+        const remind = await canvas.findByRole('button', { name: 'Remind Hugo Baker' });
         remind.focus();
         await userEvent.keyboard('{Enter}');
         const flag = (await canvas.findByText('Reminder didn’t send')).closest('.plus-flag');

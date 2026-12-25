@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme from '@/dataviz/chartTheme';
+import chartTheme, { CHART_LINE_WIDTH_NUMBER } from '@/dataviz/chartTheme';
 import { tooltipPointFormat } from '@/dataviz/chartFormat';
-import { CATEGORICAL, HUES, mostToLeast, rampStops, sequentialRamp } from '@/dataviz/palette';
+import { CATEGORICAL, CHROME, HUES, mostToLeast, rampStops, sequentialRamp } from '@/dataviz/palette';
 import { resolveColor, useColorModeKey } from '@/dataviz/colorMode';
 
 /**
@@ -42,9 +42,17 @@ const TreemapChart = ({
             endOnTick: false,
             stops: rampStops(sequentialRamp(hue), resolveColor),
         },
+        plotOptions: {
+            treemap: {
+                borderColor: CHROME.separator,
+                borderWidth: CHART_LINE_WIDTH_NUMBER,
+            },
+        },
         series: [{
             type: 'treemap',
             layoutAlgorithm: 'squarified',
+            borderColor: CHROME.separator,
+            borderWidth: CHART_LINE_WIDTH_NUMBER,
             data: orderedData.map((item, index) => ({
                 ...item,
                 ...(colorByPoint

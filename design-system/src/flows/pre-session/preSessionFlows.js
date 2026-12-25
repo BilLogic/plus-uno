@@ -27,7 +27,7 @@ export const PICK_UP_A_FILL_IN = {
         },
         {
             number: 2,
-            text: 'For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, with focus on the row in its place, or shows a warning Flag if another tutor took it first.',
+            text: 'For a one-session fill-in, click Take; it goes straight through and confirms with a Flag offering Undo and Add to calendar, with focus on the row in its place, or shows a warning Flag if another tutor took it first.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'Taken',
             parts: ['Fill-in flag'],
@@ -218,7 +218,7 @@ export const CHECK_MY_SCHEDULE = {
     steps: [
         {
             number: 1,
-            text: 'In Schedule set to Calendar, review your week Monday to Friday with Today, Previous week, and Next week; today\'s session shows when joining opens and offers Open session.',
+            text: 'In Schedule set to Calendar, review your week Monday to Friday with Today, Previous week, and Next week; today\'s session shows when joining opens and offers Open.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'ScheduleCalendar',
             parts: ['Sessions table'],
@@ -232,7 +232,7 @@ export const CHECK_MY_SCHEDULE = {
         },
         {
             number: 3,
-            text: 'Review past sessions under the Earlier band at the top of Mine, where an owed reflection warns "1 need you" with Start reflection and reflected rows open read-only.',
+            text: 'Review past sessions under the Earlier band at the top of Mine, where an owed reflection warns "1 need you" with Write on the row, and a reflected row\'s date opens it read-only.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'Earlier',
             parts: ['Sessions table'],
@@ -255,7 +255,7 @@ export const FIND_ANOTHER_FILL_IN_WHEN_SOMEONE_TOOK_MINE_FIRST = {
     steps: [
         {
             number: 1,
-            text: 'Scan Open to you for an open one-session fill-in and click Take session.',
+            text: 'Scan Open to you for an open one-session fill-in and click Take.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'OpenToYouSchedule',
             parts: ['Sessions table'],
@@ -352,7 +352,7 @@ export const SEE_HOW_MY_STUDENTS_ARE_DOING = {
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Students on All students to see everyone you have tutored this semester: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), and Last session date; filter with the All students, Needs support, and Eligible for reward pills.',
+            text: 'Open Toolkit › Students on All students to see everyone you have tutored this semester, sorted by This week ascending so students who need support come first: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), and Last session date; filter with the All students, Needs support, and Eligible for reward pills.',
             screen: 'Toolkit/Students/Overview',
             state: 'StudentsList',
             parts: ['Students table'],

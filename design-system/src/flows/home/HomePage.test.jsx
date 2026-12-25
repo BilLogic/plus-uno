@@ -5,6 +5,7 @@ import { createAgent } from '@ui-sdk/react/agent';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import HomePage, { HomePageBody } from './HomePage.jsx';
+import SupervisorHomePage from './SupervisorHomePage.jsx';
 import TodayCard from './TodayCard.jsx';
 import ToDoSection from './ToDoSection.jsx';
 import {
@@ -12,6 +13,8 @@ import {
     BUSIEST_TODO_ITEMS,
     DEFAULT_NOW,
     HOME_SESSION_DEFAULT,
+    HOME_SESSION_FREE_DAY,
+    HOME_SESSION_TODAY_CANCELED,
     HOME_SESSION_TWO_SESSIONS,
     NOW_ENDED,
     NOW_ENDING_SOON,
@@ -174,6 +177,31 @@ describe('HomePageBody', () => {
             expect(openBtn).toBeInTheDocument();
             expect(openBtn).toHaveClass('plus-btn--default');
             expect(screen.queryByRole('button', { name: 'Join Zoom' })).toBeNull();
+            expect(screen.getByTestId('session-bar').style.backgroundColor).toBe('var(--ds-background-accent-gray-subtler)');
+        });
+
+        it('labels free and canceled days with Next session and the date', () => {
+            const { unmount } = render(<TodayCard now={DEFAULT_NOW} session={HOME_SESSION_FREE_DAY} />);
+            expect(screen.getByRole('heading', { level: 2, name: 'Next session · Monday, Nov 23' })).toBeInTheDocument();
+            unmount();
+
+            render(<TodayCard now={DEFAULT_NOW} session={HOME_SESSION_TODAY_CANCELED} />);
+            expect(screen.getByRole('heading', { level: 2, name: 'Next session · Friday, Nov 20' })).toBeInTheDocument();
+        });
+
+        it('draws no empty paragraph when semester is over without subtext', () => {
+            const { container } = render(
+                <TodayCard
+                    now={DEFAULT_NOW}
+                    session={{
+                        isSemesterOver: true,
+                        dateLabel: 'Friday, Dec 18',
+                        countdown: 'No session',
+                        days: [],
+                    }}
+                />
+            );
+            expect(container.querySelector('[data-testid="next-session-card"] p')).toBeNull();
         });
     });
 
@@ -599,15 +627,24 @@ describe('HomePageBody', () => {
 
             const noticeEl = screen.getByTestId('home-notice');
             expect(noticeEl).toBeInTheDocument();
-            expect(screen.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
-            expect(screen.getByText('Fill-in open · Roosevelt Middle')).toBeInTheDocument();
-            expect(screen.getByRole('link', { name: 'Take fill-in' })).toBeInTheDocument();
+            expect(screen.getByText('A fill-in is open')).toBeInTheDocument();
+            expect(screen.getByText('Roosevelt Middle · Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Take session' })).toBeInTheDocument();
 
             // Click close/dismiss button
             const dismissBtn = within(noticeEl).getByRole('button', { name: /close|dismiss/i });
             await user.click(dismissBtn);
 
             expect(screen.queryByTestId('home-notice')).toBeNull();
+        });
+
+        it('states what happened in filltaken and fillgone notice titles', () => {
+            const { unmount } = render(<HomePageBody now={DEFAULT_NOW} notice="filltaken" />);
+            expect(screen.getByText("You're on Roosevelt Middle, Wed Nov 25")).toBeInTheDocument();
+            unmount();
+
+            render(<HomePageBody now={DEFAULT_NOW} notice="fillgone" />);
+            expect(screen.getByText('Tutors picked up 14 fill-ins this week')).toBeInTheDocument();
         });
     });
 
@@ -689,6 +726,24 @@ describe('HomePageBody', () => {
             const clipCard = screen.getByTestId('clip-card-clip-1');
             expect(clipCard).not.toHaveAttribute('role');
             expect(clipCard).not.toHaveAttribute('tabindex');
+            expect(clipCard.querySelector('[aria-hidden="true"]').style.backgroundColor).toBe('var(--ds-background-accent-gray-bolder)');
+        });
+
+        it('uses page-stack-md between Home sections and removes extra margin under the greeting', () => {
+            const { unmount } = render(<HomePageBody now={DEFAULT_NOW} />);
+            const columns = screen.getByTestId('home-columns');
+            expect(columns.children[0].style.gap).toBe('var(--page-stack-md)');
+            expect(columns.children[1].style.gap).toBe('var(--page-stack-md)');
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' }).style.margin).toBe('0px');
+            const seeAllWrap = screen.getByRole('link', { name: 'See all' }).parentElement;
+            expect(seeAllWrap.style.marginInlineEnd).toBe('calc(-1 * (var(--pad-x-md) + var(--border-width-default)))');
+            unmount();
+
+            render(<SupervisorHomePage />);
+            const supColumns = screen.getByTestId('home-columns');
+            expect(supColumns.children[0].style.gap).toBe('var(--page-stack-md)');
+            expect(supColumns.children[1].style.gap).toBe('var(--page-stack-md)');
+            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Sam' }).style.margin).toBe('0px');
         });
 
         it('clip cards are native buttons and respond to Enter and Space when onSelectClip is passed', async () => {
@@ -744,6 +799,22 @@ describe('HomePageBody', () => {
             const skeletons = container.querySelectorAll('.plus-skeleton');
             expect(skeletons.length).toBeGreaterThan(0);
             expect(screen.queryByText('Next session')).toBeNull();
+        });
+
+        it('Next 5 days skeleton draws a day label and tile at the loaded height', () => {
+            render(
+                <TodayCard
+                    now={DEFAULT_NOW}
+                    session={HOME_SESSION_DEFAULT}
+                    status="loading"
+                />
+            );
+
+            const firstDay = screen.getByTestId('day-tile-skeleton-0');
+            const skeletons = firstDay.querySelectorAll('.plus-skeleton');
+            expect(skeletons).toHaveLength(2);
+            expect(skeletons[0].style.getPropertyValue('--plus-skeleton-height')).toBe('var(--height-100)');
+            expect(skeletons[1].style.getPropertyValue('--plus-skeleton-height')).toBe('var(--height-750)');
         });
 
         it('TodayCard renders warning SectionMessage with Try again button when status="error"', async () => {
@@ -1079,7 +1150,7 @@ describe('HomePageBody', () => {
             expect(screen.getByText('Or start with a fill-in')).toBeInTheDocument();
             expect(screen.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
             expect(screen.getByText('Roosevelt Middle')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Take session' })).toBeInTheDocument();
 
             // Omits established sections
             expect(screen.queryByText('Next session')).toBeNull();
@@ -1102,7 +1173,7 @@ describe('HomePageBody', () => {
             expect(screen.getByText('Before then: a fill-in')).toBeInTheDocument();
             expect(screen.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
             expect(screen.getByText('Roosevelt Middle')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Take session' })).toBeInTheDocument();
 
             // Omits To do and established sections
             expect(screen.queryByRole('heading', { level: 2, name: 'To do' })).toBeNull();
@@ -1181,7 +1252,7 @@ describe('HomePageBody', () => {
             // Without handlers
             const { unmount } = render(<HomePage stage="onboarded" />);
             await expect(user.click(screen.getByRole('button', { name: 'Sign up for sessions' }))).resolves.not.toThrow();
-            await expect(user.click(screen.getByRole('button', { name: 'Take fill-in' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Take session' }))).resolves.not.toThrow();
             unmount();
 
             // With handlers
@@ -1199,7 +1270,7 @@ describe('HomePageBody', () => {
             await user.click(screen.getByRole('button', { name: 'Sign up for sessions' }));
             expect(onSignUpSessions).toHaveBeenCalledTimes(1);
 
-            await user.click(screen.getByRole('button', { name: 'Take fill-in' }));
+            await user.click(screen.getByRole('button', { name: 'Take session' }));
             expect(onTakeFillIn).toHaveBeenCalledTimes(1);
         }, 15000);
 
@@ -1209,7 +1280,7 @@ describe('HomePageBody', () => {
             // Without handlers
             const { unmount } = render(<HomePage stage="waiting" />);
             await expect(user.click(screen.getByRole('button', { name: 'See it in Sessions' }))).resolves.not.toThrow();
-            await expect(user.click(screen.getByRole('button', { name: 'Take fill-in' }))).resolves.not.toThrow();
+            await expect(user.click(screen.getByRole('button', { name: 'Take session' }))).resolves.not.toThrow();
             unmount();
 
             // With handlers
@@ -1227,7 +1298,7 @@ describe('HomePageBody', () => {
             await user.click(screen.getByRole('button', { name: 'See it in Sessions' }));
             expect(onSeeInSessions).toHaveBeenCalledTimes(1);
 
-            await user.click(screen.getByRole('button', { name: 'Take fill-in' }));
+            await user.click(screen.getByRole('button', { name: 'Take session' }));
             expect(onTakeFillIn).toHaveBeenCalledTimes(1);
         }, 15000);
     });

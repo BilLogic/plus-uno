@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, waitFor } from 'storybook/test';
 import { Heading } from '@/components';
+import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import VennDiagram from './VennDiagram';
 
 export default {
@@ -76,6 +77,16 @@ export const Overview = {
             expect(style.fontFamily).toContain('Google Sans Flex');
             expect(style.fontWeight).toBe('500');
         }
+        await inEveryColorMode(async (mode) => {
+            const fillOpacityToken = Number(getComputedStyle(canvasElement).getPropertyValue('--ds-opacity-chart-fill'));
+            const singleCircle = canvasElement.querySelector('.highcharts-series .highcharts-point');
+            const style = getComputedStyle(singleCircle);
+            const computedFillOpacity = Number(style.fillOpacity) * Number(style.opacity);
+            const computedStrokeOpacity = Number(style.strokeOpacity) * Number(style.opacity);
+
+            expect(computedFillOpacity, `${mode}: single circle see-through fill`).toBeCloseTo(fillOpacityToken, 2);
+            expect(computedStrokeOpacity, `${mode}: single circle solid edge`).toBeCloseTo(1, 2);
+        });
     },
 };
 

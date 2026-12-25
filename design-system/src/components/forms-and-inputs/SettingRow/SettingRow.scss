@@ -65,6 +65,11 @@
 
     > .plus-switch-wrapper {
         width: auto;
+
+        // Before the switch, so the switch stays at the end while it saves.
+        > .plus-switch-spinner {
+            order: -1;
+        }
     }
 
     > .plus-field-stack,

@@ -14,7 +14,9 @@ const TEST = ['!dev'];
 const expectNoCutCells = async (getTable) => {
     if (navigator.userAgent.includes('jsdom')) return;
     await withTestViewport(1280, 800, async () => {
-        await waitFor(() => expect(cutCells(getTable(), [0, 1])).toEqual([]));
+        // Every column but the action, whose press area reaches past its cell.
+        const columns = () => [...getTable().tHead.rows[0].cells].slice(0, -1).map((_, at) => at);
+        await waitFor(() => expect(cutCells(getTable(), columns())).toEqual([]));
     });
 };
 
@@ -194,7 +196,7 @@ export const Missing = {
         const canvas = within(canvasElement);
         await canvas.findByRole('button', { name: 'Missing: Any' });
         await expect(canvas.getByText('5 of 28 tutors')).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Dev Kapoor' })).toBeInTheDocument();
+        await expect(canvas.getByRole('link', { name: 'Hugo Baker' })).toBeInTheDocument();
     },
 };
 
@@ -219,7 +221,7 @@ export const TestFilterMissing = {
             expect(canvas.getByRole('button', { name: 'Missing: Any' })).toBeInTheDocument();
         });
         await expect(canvas.getByText('5 of 28 tutors')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Remind Dev Kapoor' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Remind Hugo Baker' })).toBeInTheDocument();
     },
 };
 
@@ -289,6 +291,28 @@ export const TestSearchAndReset = {
     },
 };
 
+/** Test: at 1024 and 1440 the page's own toolbar keeps Search at its 240, and the header hides nothing of it. */
+export const TestSearchKeepsWidth = {
+    name: 'Test: search keeps its width',
+    tags: TEST,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultSearch: 'a',
+    },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        const canvas = within(canvasElement);
+        for (const width of [1024, 1440]) {
+            await withTestViewport(width, 900, async () => {
+                const field = (await canvas.findByPlaceholderText('Search tutor name')).closest('.plus-search-field');
+                await waitFor(() => expect(field.getBoundingClientRect().width, `at ${width}`).toBeCloseTo(240, 0));
+                await expect(canvas.getByRole('button', { name: 'Reset filters' }), `Reset at ${width}`).toBeVisible();
+            });
+        }
+    },
+};
+
 /** Test: clicking a tutor name link and row Remind. */
 export const TestRowAndHeaderActions = {
     name: 'Test: row and header actions',
@@ -300,12 +324,19 @@ export const TestRowAndHeaderActions = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const tutorLink = await canvas.findByRole('link', { name: 'Ben Carter' });
+        await expect(canvas.getByRole('columnheader', { name: /Tutor/ }), 'by last name from the start').toHaveAttribute('aria-sort', 'ascending');
+        const names = canvas.getAllByRole('row').slice(1, 4).map((row) => within(row).getByRole('link').textContent);
+        await expect(names).toEqual(['Leo Adair', 'Daniel Ahn', 'Diego Alvarez']);
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        // Sessions is in Toolkit too, so each row is the last of its name: the Admin group's.
+        const order = ['Coaching', 'Tutors', 'Sessions', 'Students'].map((name) => within(nav).getAllByText(name).at(-1).closest('a, button'));
+        await expect([...order].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))).toEqual(order);
         await userEvent.click(tutorLink);
         await expect(args.onOpenTutor).toHaveBeenCalledWith('ben-carter');
 
-        const remindBtn = canvas.getByRole('button', { name: 'Remind Dev Kapoor' });
+        const remindBtn = canvas.getByRole('button', { name: 'Remind Hugo Baker' });
         await userEvent.click(remindBtn);
-        await expect(args.onRemind).toHaveBeenCalledWith('dev-kapoor');
+        await expect(args.onRemind).toHaveBeenCalledWith('hugo-baker');
 
         const moreBtn = canvas.getByRole('button', { name: 'More actions' });
         await userEvent.click(moreBtn);
@@ -324,7 +355,7 @@ export const BulkSelection = {
     args: {
         view: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'dev-kapoor'],
+        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'hugo-baker'],
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -472,17 +503,17 @@ export const TestBulkRemind = {
     args: {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'dev-kapoor'],
+        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'hugo-baker'],
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
         await userEvent.click(within(bulkBar).getByRole('button', { name: 'Remind, 1' }));
-        await expect(args.onRemindSelected).toHaveBeenCalledWith(['dev-kapoor']);
+        await expect(args.onRemindSelected).toHaveBeenCalledWith(['hugo-baker']);
         await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
 
         // With nobody left who owes work, Remind goes and Export stays.
-        const row = canvas.getByRole('link', { name: 'Dev Kapoor' }).closest('tr');
+        const row = canvas.getByRole('link', { name: 'Hugo Baker' }).closest('tr');
         await userEvent.click(within(row).getByRole('checkbox'));
         const smallerBar = await canvas.findByRole('columnheader', { name: /2 selected/ });
         await expect(within(smallerBar).queryByRole('button', { name: /^Remind/ })).toBeNull();
@@ -1084,7 +1115,7 @@ export const TestAddOneTutorFlow = {
         const canvas = within(canvasElement);
         const flagTitle = await canvas.findByText('Added Alex Chen');
         await expect(flagTitle).toBeInTheDocument();
-        await expect(canvas.getByText('Invite sent to set a password.')).toBeInTheDocument();
+        await expect(canvas.getByText('Alex gets an email invite to log in with Google.')).toBeInTheDocument();
         await expect(args.onAddTutorsSuccess).toHaveBeenCalledWith(
             expect.objectContaining({
                 firstName: 'Alex',
@@ -1323,13 +1354,44 @@ export const TestAddTutorsDismissAndFocus = {
         });
         await waitFor(() => expect(addTutorsBtn).toHaveFocus());
 
-        // 3. Focus starts inside the Modal, and Escape closes it.
+        // 3. Focus starts on First name inside the Modal, and Escape closes it.
         await userEvent.click(addTutorsBtn);
         const dialog3 = await body.findByRole('dialog', { name: 'Add a new tutor' });
-        await waitFor(() => expect(within(dialog3).getByRole('button', { name: 'Close' })).toHaveFocus());
+        await waitFor(() => expect(within(dialog3).getByRole('textbox', { name: 'First name' })).toHaveFocus());
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(body.queryByRole('dialog', { name: 'Add a new tutor' })).toBeNull());
         await waitFor(() => expect(addTutorsBtn).toHaveFocus());
     },
 };
 
+/** At 768 every row's word is on screen: the table leaves out columns rather than scroll. */
+export const TestActionsOnScreenAt768 = {
+    name: 'Test: row actions on screen at 768 and 1024',
+    tags: TEST,
+    play: async ({ canvasElement, args }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        for (const [width, height] of [[768, 1024], [1024, 768]]) {
+            await withTestViewport(width, height, async () => {
+                for (const label of ['Tutor list']) {
+                    const table = await within(canvasElement).findByRole('table', { name: label });
+                    const region = table.closest('.plus-table-shell-scroll');
+                    await waitFor(() => expect(region.scrollWidth, `${label} scrolls sideways`).toBeLessThanOrEqual(region.clientWidth));
+                    const words = [...table.querySelectorAll('.plus-row-action__word')];
+                    // No one in the onboarding view is behind on anything to be reminded of.
+                    if (!args.view || args.view === 'my-tutors') await expect(words.length, label).toBeGreaterThan(0);
+                    await waitFor(() => { for (const word of words) expect(word.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth); });
+                    // The action column holds only the word, checked above; its press area reaches past the cell.
+                    await waitFor(() => expect(cutCells(table, [...table.tHead.rows[0].cells].slice(0, -1).map((_, at) => at)), `${label} cuts text`).toEqual([]));
+                }
+            });
+        }
+    },
+};
+
+/** The same in the Onboarding view, whose progress column is the wider one. */
+export const TestOnboardingActionsOnScreenAt768 = {
+    ...TestActionsOnScreenAt768,
+    name: 'Test: onboarding row actions on screen at 768 and 1024',
+    args: { view: 'onboarding' },
+};

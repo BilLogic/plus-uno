@@ -158,6 +158,15 @@ describe('FeedbackPageBody', () => {
             expect(itemRow(SELF_TALK)).toHaveFocus();
         });
 
+        it('keeps the rating in the row until it has closed, so the row does not jump', async () => {
+            const user = userEvent.setup();
+            render(<FeedbackPageBody />);
+            await user.click(itemRow(SELF_TALK));
+            await user.click(screen.getByRole('button', { name: 'Helpful' }));
+            expect(document.querySelector('.plus-feedback-rating')).not.toBeNull();
+            await waitFor(() => expect(document.querySelector('.plus-feedback-rating')).toBeNull());
+        });
+
         it('asks what is inaccurate after Inaccurate, and sends with the field left empty', async () => {
             const user = userEvent.setup();
             const onRate = vi.fn();
@@ -174,8 +183,8 @@ describe('FeedbackPageBody', () => {
         it('fills a Try next meter with the warning background', () => {
             render(<FeedbackPageBody />);
             const segments = within(itemRow(SELF_TALK)).getByTestId('feedback-item-meter-bar').children;
-            expect(segments[0].style.background).toBe('var(--ds-background-warning-bold)');
-            expect(segments[7].style.background).toBe('var(--ds-background-neutral)');
+            expect(segments[0].style.background).toBe('var(--chart-warning)');
+            expect(segments[7].style.background).toBe('var(--ds-background-neutral-hovered)');
         });
 
         it('keeps one item open at a time', async () => {

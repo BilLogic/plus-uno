@@ -1,7 +1,8 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { DrillStack } from '@/components';
+import { Button, DrillStack, FooterActions, Modal } from '@/components';
+import { OverFrame } from '../../shared/FrameOverlay.jsx';
 
 import { TutorsPageBody } from './TutorsPage.jsx';
 import { TutorRecordPageBody } from './TutorRecordPage.jsx';
@@ -26,8 +27,9 @@ export const TutorsViews = ({
         </div>
     ),
 }) => (
-    <DrillStack
-        controller={session.drillController}
+    <>
+        <DrillStack
+            controller={session.drillController}
         renderView={(entry, controller) => {
             if (entry.key === 'record') {
                 const tutorId = entry.tutorId;
@@ -61,6 +63,8 @@ export const TutorsViews = ({
                         }}
                         onInbox={onInbox}
                         takenEmails={session.tutorsList?.map((t) => t.plusEmail || t.email).filter(Boolean)}
+                        onDirtyChange={session.setIsRecordDirty}
+                        onBeforeLeave={session.confirmLeave}
                     />
                 );
 
@@ -98,12 +102,43 @@ export const TutorsViews = ({
                     onExport={onExport}
                     onRetry={session.handleRetryList}
                     onAddTutorsSuccess={session.handleAddTutorSuccess}
-                    onImportTutorsSuccess={onImportTutorsSuccess}
+                    onImportTutorsSuccess={session.handleImportTutorsSuccess || onImportTutorsSuccess}
                     onInbox={onInbox}
                 />
             );
         }}
     />
+    {session.pendingDiscardAction && (
+        <OverFrame>
+            <Modal
+                type="confirm"
+                open
+                inline
+                width="6-col"
+                title="Discard edits?"
+                onOpenChange={(open) => !open && session.handleCancelDiscard()}
+                footer={(
+                    <FooterActions>
+                        <Button
+                            appearance="default"
+                            text="Back"
+                            onClick={session.handleCancelDiscard}
+                        />
+                        <Button
+                            appearance="danger"
+                            text="Discard"
+                            onClick={session.handleConfirmDiscard}
+                        />
+                    </FooterActions>
+                )}
+            >
+                <p className="body-default" style={{ margin: 0 }}>
+                    {`Your edits to ${session.activeRecordName}’s record are not saved.`}
+                </p>
+            </Modal>
+        </OverFrame>
+    )}
+</>
 );
 
 TutorsViews.propTypes = {

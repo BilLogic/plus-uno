@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { focusStepTitle } from '@/flows/shared/focusStepTitle';
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 
@@ -96,27 +97,29 @@ export const LessonViewBody = ({
     useEffect(() => {
         if (lastSectionId.current === activeSectionId) return;
         lastSectionId.current = activeSectionId;
-        if (h1Ref.current) {
-            h1Ref.current.tabIndex = -1;
-            h1Ref.current.focus();
-        }
+        focusStepTitle(root.current);
     }, [activeSectionId]);
 
     // Focus management for AI feedback lifecycle, never on first render
     const lastFeedbackStatus = useRef(feedbackStatus);
+    const feedbackSection = useRef(activeSectionId);
     useEffect(() => {
+        // Another section's status is not a change in this one: Next is not Revise.
+        const isSameSection = feedbackSection.current === activeSectionId;
+        feedbackSection.current = activeSectionId;
         if (lastFeedbackStatus.current === feedbackStatus) return;
         const prev = lastFeedbackStatus.current;
         lastFeedbackStatus.current = feedbackStatus;
+        if (!isSameSection) return;
 
         if (feedbackStatus === 'reading') {
             readingStatusRef.current?.focus();
         } else if (feedbackStatus === 'shown' && (prev === 'idle' || prev === 'reading')) {
             feedbackHeadingRef.current?.focus();
-        } else if (feedbackStatus === 'idle' && prev === 'rated') {
+        } else if ((feedbackStatus === 'idle' && prev === 'rated') || feedbackStatus === 'failed') {
             textareaRef.current?.focus();
         }
-    }, [feedbackStatus]);
+    }, [feedbackStatus, activeSectionId]);
 
     const handleSelectSection = useCallback((sectionId) => {
         setInternalSectionId(sectionId);
@@ -294,7 +297,7 @@ export const LessonViewBody = ({
             >
                 <EmptyState
                     image={<Illustration scene="couldnt-load" size={240} />}
-                    header="Couldn't load this lesson"
+                    header="This lesson didn't load"
                     description="Check your connection and try again."
                     primaryAction={(
                         <Button
@@ -356,6 +359,15 @@ export const LessonViewBody = ({
                         gap: 'var(--stack-2xl)',
                     }}
                 >
+                    {saveFailed && !readOnly ? (
+                        <SectionMessage
+                            appearance="danger"
+                            title="Couldn't save your answer."
+                            dismissible={false}
+                        >
+                            Check your connection, then choose Save and exit again.
+                        </SectionMessage>
+                    ) : null}
                     <div
                         style={{
                             display: 'flex',
@@ -412,16 +424,6 @@ export const LessonViewBody = ({
                             </p>
                         ) : children
                     )}
-
-                    {saveFailed && !readOnly ? (
-                        <SectionMessage
-                            appearance="warning"
-                            title="Couldn't save your answer."
-                            dismissible={false}
-                        >
-                            Check your connection, then choose Save and exit again.
-                        </SectionMessage>
-                    ) : null}
                 </div>
             </StepStage>
         </FlowShell>
@@ -473,7 +475,7 @@ LessonViewBody.propTypes = {
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Whether work has been saved (shows Saved beside Save and exit). */
     saved: PropTypes.bool,
-    /** Whether Save and exit failed: shows warning message, hides Saved. */
+    /** Whether Save and exit failed: shows the message above the section, hides Saved. */
     saveFailed: PropTypes.bool,
     /** AI feedback lifecycle status. */
     feedbackStatus: PropTypes.oneOf(['idle', 'reading', 'shown', 'rated', 'failed']),

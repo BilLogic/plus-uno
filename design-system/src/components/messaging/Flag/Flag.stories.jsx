@@ -128,7 +128,7 @@ ErrorAppearance.storyName = 'Error';
  */
 export const BackgroundFailure = () => (
     <FlagGroup containerPosition="static">
-        <Flag appearance="error" defaultExpanded title="Couldn't sync notes" timestamp="Just now" actions={[{ text: 'Try again' }]}>
+        <Flag appearance="error" defaultExpanded title="Notes didn't sync" timestamp="Just now" actions={[{ text: 'Try again' }]}>
             Your latest changes are saved on this device only.
         </Flag>
     </FlagGroup>
@@ -136,7 +136,7 @@ export const BackgroundFailure = () => (
 BackgroundFailure.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const flag = canvasElement.querySelector('.plus-flag');
-    await waitFor(() => expect(canvasElement.ownerDocument.querySelector('[aria-live="assertive"]'), 'a failure interrupts').toHaveTextContent("Couldn't sync notes"));
+    await waitFor(() => expect(canvasElement.ownerDocument.querySelector('[aria-live="assertive"]'), 'a failure interrupts').toHaveTextContent("Notes didn't sync"));
     // Read once the enter fade has begun: at its first frame the flag is still at opacity 0.
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Try again' }), 'retry in the flag').toBeVisible());
     await expect(canvas.queryByRole('button', { name: 'Dismiss flag' }), 'a bold flag has no ×').toBeNull();

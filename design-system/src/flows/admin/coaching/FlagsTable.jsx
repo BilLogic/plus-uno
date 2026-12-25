@@ -22,6 +22,8 @@ import {
 import { AREAS, DEFAULT_FILTERS, SEVERITIES } from './fixtures.js';
 import './FlagsTable.scss';
 
+import { usePageNarrow } from '@/lib/pageWidth';
+
 import { DescribedText } from '@/flows/shared/describedControls.jsx';
 /** The patterns this Part follows, declared for its agent view (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Common actions'];
@@ -44,8 +46,8 @@ const STATUS_OPTIONS = ['To review', 'Decided'];
 const SKELETON_WIDTHS = ['62%', '48%', '70%', '55%', '40%', '66%', '52%', '58%'];
 
 const DECISION_APPEARANCE = {
-    Unexcused: 'danger',
-    Excused: 'success',
+    Unexcused: 'warning',
+    Excused: 'neutral',
     'Not a violation': 'neutral',
     Reopened: 'neutral',
 };
@@ -179,13 +181,15 @@ const FlagsTable = ({
     const list = visibleRecordings(data, filters, search, sort);
     const filteredLocally = Boolean(search.trim()) || filters.area !== ALL || filters.severity !== ALL;
     const caughtUp = !busy && !isDecided && isMine && !filteredLocally && list.length === 0;
-    const allTotal = (isDecided ? decided : recordings).length;
-    const showsCount = !busy && (isMine || isDecided || filteredLocally);
+    // Counted within the scope in view, so the total is of what the list can show.
+    const allTotal = (isDecided ? decided : recordings).filter((r) => !isMine || r.supervisor === supervisor).length;
+    // Only what the person narrowed is counted: their own scope is where the page starts.
+    const showsCount = !busy && filteredLocally;
     const showsSupervisor = !isMine;
 
     const resetFilters = () => {
         setSearch('');
-        setFilters({ ...filters, scope: 'All tutors', area: ALL, severity: ALL });
+        setFilters({ ...filters, area: ALL, severity: ALL });
     };
 
     const pages = Math.max(1, Math.ceil(list.length / ROWS_PER_PAGE));
@@ -283,10 +287,12 @@ const FlagsTable = ({
         />
     );
     // Status is the one view switch, a View select as on the Tutors list; Scope, Area and Severity are quick filters.
+    const narrow = usePageNarrow();
     const viewSwitch = select('status', filters.status, STATUS_OPTIONS)(<FilterButton label="View" text={filters.status} />);
+    const searchField = <SearchField placeholder="Search tutor" label="Search flags by tutor" spacing="compact" value={search} onValueChange={setSearch} />;
     const scopeOption = scopeOptions.find((option) => option.value === filters.scope);
     const sectionFilters = [
-        { key: 'scope', label: 'Scope', text: scopeOption?.text ?? filters.scope, isSelected: isMine, menu: select('scope', filters.scope, scopeOptions) },
+        { key: 'scope', label: 'Scope', text: scopeOption?.text ?? filters.scope, isSelected: false, menu: select('scope', filters.scope, scopeOptions) },
         { key: 'area', label: 'Area', text: filters.area, isSelected: filters.area !== ALL, menu: select('area', filters.area, [{ value: ALL, label: 'All areas' }, ...AREAS]) },
         { key: 'severity', label: 'Severity', text: filters.severity, isSelected: filters.severity !== ALL, menu: select('severity', filters.severity, [{ value: ALL, label: 'All severities' }, ...SEVERITIES]) },
     ];
@@ -343,10 +349,12 @@ const FlagsTable = ({
                 title="Flagged recordings"
                 isLoading={status === 'loading'}
                 actions={actions}
-                // The View select sits beside Search, as on the Tutors list, so the three filters stay in their own slot.
-                search={(
+                // The View select sits beside Search, as on the Tutors list, so the three filters stay in their
+                // own slot. On a narrow page it takes the views row, so Search keeps room to type in.
+                views={narrow ? viewSwitch : undefined}
+                search={narrow ? searchField : (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                        <SearchField placeholder="Search tutor" label="Search flags by tutor" spacing="compact" value={search} onValueChange={setSearch} />
+                        {searchField}
                         {viewSwitch}
                     </div>
                 )}

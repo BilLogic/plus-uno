@@ -193,7 +193,7 @@ describe('Flows › Admin › Tutor record', () => {
             // Changed field is not wiped
             expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
             // Untouched field receives the new value
-            expect(screen.getByLabelText('University')).toHaveValue('University of Pittsburgh');
+            expect(screen.getByRole('combobox', { name: /University/ })).toHaveTextContent('University of Pittsburgh');
         });
 
         it('shows a change made elsewhere once a save has landed', () => {
@@ -418,8 +418,49 @@ describe('Flows › Admin › Tutor record', () => {
             expect(onSaveProfile).toHaveBeenCalledTimes(1);
         });
 
-        it('cancels profile edit and restores read-only view', async () => {
-            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+        it('cancels profile edit without changes directly, but asks in confirm Modal when edits exist', async () => {
+            const onBack = vi.fn();
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} onBack={onBack} />);
+
+            // 1. Without edits: Cancel leaves at once
+            const editBtn = screen.getByRole('button', { name: 'Edit' });
+            fireEvent.click(editBtn);
+            expect(screen.getByRole('button', { name: 'Save and update' })).toBeInTheDocument();
+            fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+            expect(screen.queryByRole('button', { name: 'Save and update' })).toBeNull();
+            expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+
+            // 2. With edits: Cancel asks in confirm Modal
+            fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+            const preferredNameInput = screen.getByLabelText('Preferred name');
+            fireEvent.change(preferredNameInput, { target: { value: 'Benny' } });
+
+            fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+            // Confirm modal appears
+            const dialog = screen.getByRole('alertdialog', { name: 'Discard edits?' });
+            expect(dialog).toBeInTheDocument();
+            expect(within(dialog).getByText(/Your edits to Ben Carter’s record are not saved/)).toBeInTheDocument();
+
+            // Clicking Back keeps edits
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Back' }));
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+
+            // Clicking Cancel then Discard restores read-only view
+            fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+            const dialogAgain = screen.getByRole('alertdialog', { name: 'Discard edits?' });
+            fireEvent.click(within(dialogAgain).getByRole('button', { name: 'Discard' }));
+
+            // Read-only view restored
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+            expect(screen.queryByLabelText('Preferred name')).toBeNull();
+            expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+        });
+
+        it('leaving via breadcrumb with edits asks in confirm Modal', async () => {
+            const onBack = vi.fn();
+            render(<TutorRecordPage tutor={BEN_CARTER_RECORD} onBack={onBack} />);
 
             const editBtn = screen.getByRole('button', { name: 'Edit' });
             fireEvent.click(editBtn);
@@ -427,12 +468,40 @@ describe('Flows › Admin › Tutor record', () => {
             const preferredNameInput = screen.getByLabelText('Preferred name');
             fireEvent.change(preferredNameInput, { target: { value: 'Benny' } });
 
-            const cancelBtn = screen.getByRole('button', { name: 'Cancel' });
-            fireEvent.click(cancelBtn);
+            // Click breadcrumb
+            const breadcrumbLink = screen.getByRole('link', { name: 'Tutors' });
+            fireEvent.click(breadcrumbLink);
 
-            // Read-only view restored
-            expect(screen.queryByLabelText('Preferred name')).toBeNull();
-            expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+            // Confirm modal appears, onBack not called yet
+            const dialog = screen.getByRole('alertdialog', { name: 'Discard edits?' });
+            expect(dialog).toBeInTheDocument();
+            expect(onBack).not.toHaveBeenCalled();
+
+            // Back stays on page
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Back' }));
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+            expect(onBack).not.toHaveBeenCalled();
+
+            // Breadcrumb again, then Discard leaves
+            fireEvent.click(breadcrumbLink);
+            const dialogAgain = screen.getByRole('alertdialog', { name: 'Discard edits?' });
+            fireEvent.click(within(dialogAgain).getByRole('button', { name: 'Discard' }));
+            expect(onBack).toHaveBeenCalledTimes(1);
+        });
+
+        it('names only what this save changed after the record was refreshed by someone else', () => {
+            const { rerender } = render(<TutorRecordPage tutor={BEN_CARTER_RECORD} />);
+            const save = (label, value) => {
+                fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+                fireEvent.change(screen.getByLabelText(label), { target: { value } });
+                fireEvent.click(screen.getByRole('button', { name: 'Save and update' }));
+            };
+            save('Languages', 'French');
+            rerender(<TutorRecordPage tutor={{ ...BEN_CARTER_RECORD, languages: 'French', year: 'Senior', graduates: 'Fall 2027' }} />);
+            save('Pronouns', 'they/them');
+            const flag = screen.getByRole('listitem', { name: 'Profile saved' });
+            expect(within(flag).getByText('Pronouns is now they/them')).toBeInTheDocument();
         });
 
         it('says the profile is saved in a Flag, with exact quotes', () => {
@@ -485,6 +554,61 @@ describe('Flows › Admin › Tutor record', () => {
                     preferredName: 'Benny',
                 })
             );
+        });
+
+        it('asks to confirm discard when leaving with unsaved edits after a save fails', async () => {
+            const onDirtyChange = vi.fn();
+            const onBack = vi.fn();
+
+            const TestHost = () => {
+                const [profileStatus, setProfileStatus] = useState('editing');
+                return (
+                    <TutorRecordPage
+                        tutor={BEN_CARTER_RECORD}
+                        profileStatus={profileStatus}
+                        onDirtyChange={onDirtyChange}
+                        onBack={onBack}
+                        onSaveProfile={() => {
+                            setProfileStatus('failed');
+                        }}
+                    />
+                );
+            };
+
+            render(<TestHost />);
+
+            const preferredNameInput = screen.getByLabelText('Preferred name');
+            fireEvent.change(preferredNameInput, { target: { value: 'Benny' } });
+
+            const saveBtn = screen.getByRole('button', { name: 'Save and update' });
+            fireEvent.click(saveBtn);
+
+            const alert = await screen.findByRole('alert');
+            expect(within(alert).getByText('Profile didn’t save')).toBeInTheDocument();
+
+            // hasUnsavedEdits should remain true, onDirtyChange called with true
+            expect(onDirtyChange).toHaveBeenLastCalledWith(true);
+
+            // Clicking Cancel should ask in confirm modal, not immediately cancel
+            fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+            const dialog = screen.getByRole('alertdialog', { name: 'Discard edits?' });
+            expect(dialog).toBeInTheDocument();
+
+            // Clicking Back in dialog keeps edits
+            fireEvent.click(within(dialog).getByRole('button', { name: 'Back' }));
+            expect(screen.queryByRole('alertdialog', { name: 'Discard edits?' })).toBeNull();
+            expect(screen.getByLabelText('Preferred name')).toHaveValue('Benny');
+
+            // Clicking Breadcrumb asks in confirm modal
+            const breadcrumbLink = screen.getByRole('link', { name: 'Tutors' });
+            fireEvent.click(breadcrumbLink);
+            const dialogAgain = screen.getByRole('alertdialog', { name: 'Discard edits?' });
+            expect(dialogAgain).toBeInTheDocument();
+            expect(onBack).not.toHaveBeenCalled();
+
+            // Clicking Discard leaves
+            fireEvent.click(within(dialogAgain).getByRole('button', { name: 'Discard' }));
+            expect(onBack).toHaveBeenCalledTimes(1);
         });
 
         it('opens Remove tutor modal, confirms, and calls onConfirmRemove', async () => {

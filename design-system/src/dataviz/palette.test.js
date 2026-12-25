@@ -47,6 +47,10 @@ describe('the data-viz palette', () => {
         for (const t of tokens) expect(defined.has(t), t).toBe(true);
     });
 
+    it('assigns CHROME.track to background-neutral-hovered', () => {
+        expect(CHROME.track).toBe('var(--ds-background-neutral-hovered)');
+    });
+
     it('assigns series in the order the color checks hold', () => {
         expect(CATEGORICAL.slice(0, CATEGORICAL_LIMIT).map(named)).toEqual(CHART_SEQUENCES.categorical.map(css));
         expect(SMART_SUBJECTS.map((s) => named(SMART[s]))).toEqual(CHART_SEQUENCES.SMART.map(css));

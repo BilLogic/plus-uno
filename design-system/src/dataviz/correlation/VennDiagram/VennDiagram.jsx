@@ -1,9 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme from '@/dataviz/chartTheme';
+import chartTheme, { CHART_FILL_OPACITY, CHART_LINE_WIDTH_NUMBER } from '@/dataviz/chartTheme';
 import { tooltipPointFormat } from '@/dataviz/chartFormat';
-import { BRAND } from '@/dataviz/palette';
+import { BRAND, CATEGORICAL } from '@/dataviz/palette';
 
 /**
  * VennDiagram Component
@@ -16,6 +16,26 @@ const VennDiagram = ({
 }) => {
     const isSingleSet = data.filter((d) => d.sets?.length === 1).length === 1;
 
+    let singleIndex = 0;
+    const processedData = data.map((item) => {
+        const isSingle = item.sets?.length === 1;
+        if (isSingle) {
+            const circleColor = isSingleSet ? BRAND : (item.color || CATEGORICAL[singleIndex++ % CATEGORICAL.length]);
+            return {
+                ...item,
+                color: circleColor,
+                borderColor: circleColor,
+                borderWidth: CHART_LINE_WIDTH_NUMBER,
+            };
+        }
+        return {
+            ...item,
+            color: 'none',
+            borderColor: 'transparent',
+            borderWidth: 0,
+        };
+    });
+
     const tooltipFormat = {
         ...chartTheme.tooltip,
         headerFormat: '',
@@ -27,6 +47,7 @@ const VennDiagram = ({
         chart: {
             ...chartTheme.chart,
             type: 'venn',
+            className: 'plus-venn-diagram',
             height: height
         },
         title: { text: null },
@@ -34,6 +55,9 @@ const VennDiagram = ({
         plotOptions: {
             venn: {
                 colorByPoint: !isSingleSet,
+                opacity: 1,
+                fillOpacity: CHART_FILL_OPACITY,
+                borderWidth: CHART_LINE_WIDTH_NUMBER,
                 dataLabels: {
                     ...chartTheme.plotOptions.series.dataLabels
                 },
@@ -43,7 +67,7 @@ const VennDiagram = ({
         series: [{
             name: 'Groups',
             ...(isSingleSet && { color: BRAND }),
-            data: data
+            data: processedData
         }]
     };
 

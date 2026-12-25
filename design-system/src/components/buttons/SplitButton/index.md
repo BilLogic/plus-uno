@@ -96,8 +96,6 @@ The menu button keeps its size at the seam, and the pair stays inside its slot. 
 
 ## Related
 
-- `ButtonGroup`: use when grouping peer actions with no single primary.
-- `DropdownMenu`: use when the angle opens a menu of action items.
 - `Popup`: use when the angle opens a custom overlay panel.
 
 Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `Toggle` · `ToggleGroup`

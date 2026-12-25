@@ -150,7 +150,7 @@ Use `SettingRow` on settings and preference pages where each row adjusts one ind
 </thead>
 <tbody>
 <tr><td>Rest</td><td><code>--body-default</code> medium label in <code>--ds-text</code>, <code>--body-sm</code> description in <code>--ds-text-subtle</code>, and control at the end.</td></tr>
-<tr><td>Saving</td><td><code>Switch</code> sets <code>isLoading</code>, showing its saving spinner and <code>aria-busy="true"</code> while the request completes.</td></tr>
+<tr><td>Saving</td><td><code>Switch</code> sets <code>isLoading</code>, showing its saving spinner before the switch, which stays where it is, and <code>aria-busy="true"</code> while the request completes.</td></tr>
 <tr><td>Saved</td><td>Change takes effect immediately and confirms via a <code>Flag</code> in <code>FlagGroup</code>.</td></tr>
 <tr><td>Error</td><td><code>error</code> renders under <code>description</code> with <code>role="alert"</code> in <code>--ds-text-danger</code> and sets <code>aria-invalid="true"</code> on the control.</td></tr>
 <tr><td>Disabled</td><td>Label dims to <code>--ds-text-disabled</code> and the control disables; <code>description</code> keeps <code>--ds-text-subtle</code> so the reason stays readable.</td></tr>
@@ -259,7 +259,7 @@ The control keeps its size and place at the end of the row. See [Overflow](?path
 <tbody>
 <tr><td>Name the setting as a noun phrase: "Session reminders", "Reminder lead time".</td><td>Phrase the row label as a question or command with punctuation.</td></tr>
 <tr><td>Keep <code>description</code> to one sentence adding context the label does not already say.</td><td>Restate the label ("Turn session reminders on or off").</td></tr>
-<tr><td>Write <code>error</code> with cause and next step: "Could not save SMS alerts. Check your connection and try again."</td><td>"Save failed" or "Error".</td></tr>
+<tr><td>Write <code>error</code> with cause and next step: "SMS alerts didn't save. Check your connection and try again."</td><td>"Save failed" or "Error".</td></tr>
 </tbody>
 </DocsTable>
 

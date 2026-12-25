@@ -80,6 +80,10 @@ the shape script and records the rest as unavailable, not as failures:
   PRD's rules and acceptance criteria (windows, thresholds, counts, statuses,
   role scope), e.g. a "2 Stuck notes" flag on students outside the PRD's
   3-week window. Report each breaking row (row · rule), fix it.
+- **Press through what goes wrong**, on each screen that saves or edits: press the
+  main action twice, make a save fail, leave half-way and come back, use the
+  keyboard alone. The rules: the "Saving, editing" row of
+  `design-system/guidelines/overview.md`, and `ds guide accessibility` § Focus.
 - **Each interaction note**: `docs/engineering/ui-sdk.md` § Done when.
 - Open the running preview: pages render, key interactions work, console
   clean; the browser is the check of record for UI. Screenshot after motion

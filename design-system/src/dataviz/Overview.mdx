@@ -128,7 +128,8 @@ Single-series charts take <C>--chart-brand</C>; de-emphasized comparison or refe
 
 - **Never rely on color alone.** Pair every series or state with a label, shape, pattern or table. Where a chart type leans on color, add a direct label.
 - **Keep text off chart fills.** Place labels beside marks. When a name must sit on a fill, such as a heatmap cell, the chart base prints it in <C>--ds-text-chart-light</C> (white) or <C>--ds-text-chart-dark</C> (near-black), whichever reads better on the color as painted.
-- **Sort categories from most to least.** Ordered sets such as grades or stages take one hue's sequential ramp, strongest tone on the largest value.
+- **With no data, show an EmptyState** in the chart's place. A chart given none anyway draws an empty plot that Tab skips, and never throws.
+- **Sort categories from most to least.** Ordered sets such as grades or stages take one hue's sequential ramp, strongest tone on the largest value. Answers that are states keep their status color.
 
 </FoundationSection>
 
@@ -149,7 +150,7 @@ Charts share spacing, radius, stroke, [Type and numbers](?path=/docs/data-visual
     ]}
 />
 
-Charts have no built-in title; name each chart in its surrounding Section or Card header.
+Charts have no built-in title; name each chart in its surrounding Section or Card header. Every chart card is a title and the chart, plus a few words only if the chart can't be understood without them (written rule: `design-system/guidelines/foundations/data-visualization.md#chart-cards`). Details go in hover and focus text and in what screen readers hear.
 
 </FoundationSection>
 

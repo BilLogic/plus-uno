@@ -6,6 +6,7 @@
 
 import PropTypes from 'prop-types';
 
+import { teacherOfPeriod } from '../../shared/teacher.js';
 import { formatRowTime, formatTime } from './sessionTimes.js';
 import { MONTHS, SHORT_WEEKDAYS, dateOf, dayOf, toDate } from './slotDates.js';
 
@@ -52,12 +53,11 @@ export const isDecided = (callOff) => Boolean(callOff?.decision);
 
 /**
  * Whether a row of Mine offers More actions: a session still ahead of `now`,
- * not today's, not canceled by the school, and not called off and decided.
+ * today's included, not canceled by the school, and not called off and decided.
  */
 export const hasCallOffMenu = (row, now, callOff) => {
     const at = toDate(now);
     return !row.canceled
-        && row.day !== dayOf(at)
         && startOf(row) > at
         && !isDecided(callOff);
 };
@@ -72,20 +72,13 @@ export const stampOf = (value) => {
 };
 
 /**
- * The teacher a session's period names: "Ms. Whitaker, period 8" names Ms.
- * Whitaker. A row of Mine carries its teacher and period as one string, so the
- * teacher is read from before its comma.
- */
-const teacherOf = (period) => period.split(',')[0];
-
-/**
  * The session line under the Modal's title: the date ("Today" on the day
  * itself), the time with its half of the day, then the school and teacher.
  * "Mon, Nov 23 · 1:45–2:45 PM · Westview K-8, Mr. Okafor".
  */
 export const sessionLine = (row, now) => {
     const date = row.day === dayOf(toDate(now)) ? 'Today' : row.date;
-    return `${date} · ${formatRowTime(row)} · ${row.school}, ${teacherOf(row.period)}`;
+    return `${date} · ${formatRowTime(row)} · ${row.school}, ${teacherOfPeriod(row.period)}`;
 };
 
 /**
@@ -102,7 +95,7 @@ export const callOffTag = (row, callOff, supervisor) => {
         return { text: 'Called off · Excused', short: 'Excused', appearance: 'neutral', tip: `${supervisor} recorded it as Excused ${stampOf(decision.at)}.` };
     }
     if (decision?.outcome === 'unexcused') {
-        return { text: 'Called off · Unexcused', short: 'Unexcused', appearance: 'danger', tip: `${supervisor} recorded it as Unexcused ${stampOf(decision.at)}.` };
+        return { text: 'Called off · Unexcused', short: 'Unexcused', appearance: 'warning', tip: `${supervisor} recorded it as Unexcused ${stampOf(decision.at)}.` };
     }
     const sent = `Sent ${stampOf(callOff.sentAt)}.`;
     if (isLate(row, callOff.sentAt)) {

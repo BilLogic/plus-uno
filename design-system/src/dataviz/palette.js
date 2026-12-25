@@ -74,7 +74,7 @@ export const CHROME = {
     threshold: NEUTRAL,
     link: v('border-bold'),
     separator: v('border-inverse'),
-    track: v('background-neutral'),
+    track: v('background-neutral-hovered'),
     tooltip: v('surface-overlay'),
     surface: v('surface'),
 };

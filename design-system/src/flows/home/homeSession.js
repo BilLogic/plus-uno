@@ -1,5 +1,6 @@
 import { hoursOf, SHORT_WEEKDAYS, addDays, dateOf, dayOf } from '../toolkit/sessions/slotDates.js';
-import { formatRowTime, formatTime, pad } from '../shared/sessionTimes.js';
+import { formatRowTime, formatTime, pad, rowHours } from '../shared/sessionTimes.js';
+import { stripHonorific, teacherOfPeriod } from '../shared/teacher.js';
 import { deriveDateLine, toDate } from './fixtures.js';
 
 /** Home's days: today, then the next four school days. */
@@ -8,22 +9,19 @@ const DAYS_SHOWN = 5;
 /** "15:30" from hours on a 24-hour clock, 15.5. */
 const clockOf = (hours) => `${pad(Math.floor(hours))}:${pad(Math.round((hours % 1) * 60))}`;
 
-/** A row's teacher, from its teacher and period: "Ms. Whitaker, period 8". */
-const teacherOf = (row) => row.period.split(',')[0];
-
-/** A teacher as a day's tile names them: "Whitaker". */
-const surnameOf = (row) => teacherOf(row).replace(/^(Mr\.|Ms\.|Mrs\.|Dr\.)\s*/, '');
+/** A row's end time on a 24-hour clock, using the same end calculation as formatRowTime. */
+const endTimeOf = (row) => clockOf((rowHours(row) ?? hoursOf(row.time))[1]);
 
 /** A Schedule row as Home's card shows it, under the same id. */
 const cardOf = (row) => ({
     id: row.id,
     school: row.school,
-    teacher: teacherOf(row),
+    teacher: teacherOfPeriod(row.period),
     date: row.day,
     dateLabel: deriveDateLine(dateOf(row.day)),
     time: formatRowTime(row),
     startTime: row.start,
-    endTime: clockOf(hoursOf(row.time)[1]),
+    endTime: endTimeOf(row),
 });
 
 /** Whether one of today's sessions has ended by `now`. */
@@ -32,12 +30,29 @@ export const isOver = (session, now) => {
     return session.endTime <= `${pad(at.getHours())}:${pad(at.getMinutes())}`;
 };
 
+/** The item that ends last, breaking ties by later position. */
+const lastToEnd = (items, endOf) => items.reduce(
+    (latest, item) => (!latest || endOf(item) >= endOf(latest) ? item : latest),
+    undefined,
+);
+
+/**
+ * The items still to end at `now`; once all have ended, the one that ended
+ * last as a one-item list.
+ */
+const activeOrLast = (items, endOf, now) => {
+    const left = items.filter((item) => !isOver({ endTime: endOf(item) }, now));
+    if (left.length) return left;
+    const last = lastToEnd(items, endOf);
+    return last ? [last] : [];
+};
+
 /**
  * Which of today's sessions, in time order, Home shows at `now`: the first
  * still to end, so one under way stays until it ends, whatever overlaps or
- * touches it; after the last, that last one.
+ * touches it; after the last, the one that ended last.
  */
-export const sessionToShow = (sessions, now) => sessions.find((s) => !isOver(s, now)) ?? sessions.at(-1);
+export const sessionToShow = (sessions, now) => activeOrLast(sessions, (s) => s.endTime, now)[0];
 
 /** Today and the school days after it. */
 const daysFrom = (today) => {
@@ -70,13 +85,12 @@ export const homeSessionOf = ({ mine, callOffs = {} }, now) => {
         const tile = { day: `${SHORT_WEEKDAYS[dateOf(day).getDay()]} ${dateOf(day).getDate()}`, ...(isToday && { isToday }) };
         const here = rowsOn(day);
         const allOn = here.filter(isOn);
-        const left = isToday ? allOn.filter((row) => !isOver(cardOf(row), at)) : allOn;
-        const on = left.length ? left : allOn.slice(-1);
+        const on = isToday ? activeOrLast(allOn, endTimeOf, at) : allOn;
         if (on.length) {
             return {
                 ...tile,
                 time: `${formatTime(on[0].start)}${on.length > 1 ? ` +${on.length - 1}` : ''}`,
-                status: isToday ? 'Today' : surnameOf(on[0]),
+                status: isToday ? 'Today' : stripHonorific(teacherOfPeriod(on[0].period)),
             };
         }
         const [off] = here;

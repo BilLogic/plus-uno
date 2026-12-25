@@ -1,8 +1,9 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { isComposing } from '@ui-sdk/core';
 
 import { Avatar, Button, ButtonGroup, RadioGroup, SectionMessage, StatusTag, TextArea, TextField } from '@/components';
+import { isFocusNowhere } from '@/lib/personBusy';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Forms', 'Errors', 'Notifications'];
@@ -325,7 +326,19 @@ RosterChangesSection.propTypes = {
  * keeping the teacher's roster. Each answer is a button that sends on one
  * press, and the prompt goes.
  */
-export const WalkInPrompt = ({ student, teacher, onAnswer }) => {
+export const WalkInPrompt = ({ student, teacher, onAnswer, onLeftFocus }) => {
+    // Someone else can settle it while a person is on an answer: say so, once it has gone.
+    const left = useRef(onLeftFocus);
+    left.current = onLeftFocus;
+    useLayoutEffect(() => {
+        const { id } = student;
+        // Runs before the prompt is taken out, so it can still see where focus is.
+        return () => {
+            if (!document.querySelector(`[data-walk-in="${CSS.escape(id)}"]`)?.contains(document.activeElement)) return;
+            requestAnimationFrame(() => { if (isFocusNowhere()) left.current?.(id); });
+        };
+    }, [student.id]);
+
     const first = student.firstName ?? firstOf(student.name);
     const question = `Is this ${first}'s usual class?`;
     return (
@@ -349,6 +362,8 @@ export const WalkInPrompt = ({ student, teacher, onAnswer }) => {
 };
 
 WalkInPrompt.propTypes = {
+    /** Called with the student's id when the prompt goes while focus is in it and nothing else takes it. */
+    onLeftFocus: PropTypes.func,
     /** The student added today: `{ id, name, firstName }`. */
     student: PropTypes.shape({
         id: PropTypes.string.isRequired,

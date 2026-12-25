@@ -21,6 +21,7 @@ export const ANATOMY = [
 ];
 
 export const RULES = [
+    'The list opens sorted by This week ascending: Needs support first, then On track, then Eligible for reward.',
     'The views and the search combine.',
     'The student count shows only once a view or the search narrows the list.',
     'A row, or the student’s name, opens the student.',

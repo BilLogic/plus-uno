@@ -19,10 +19,10 @@ import {
  */
 
 const ROSTER = [
-    { name: 'Ava Thompson', grade: 'Grade 7', school: 'Lincoln Middle', subject: 'Math', tutor: 'Priya Nair' },
-    { name: 'Marcus Lee', grade: 'Grade 8', school: 'Lincoln Middle', subject: 'Reading', tutor: 'Sam Ortiz' },
-    { name: 'Sofia Ramirez', grade: 'Grade 7', school: 'Roosevelt Middle', subject: 'Math', tutor: 'Priya Nair' },
-    { name: 'Jordan Patel', grade: 'Grade 6', school: 'Roosevelt Middle', subject: 'Science', tutor: 'Dana Kim' },
+    { id: 'st-11', name: 'Ava Thompson', grade: 'Grade 7', school: 'Lincoln Middle', subject: 'Math', tutor: 'Priya Nair' },
+    { id: 'st-12', name: 'Marcus Lee', grade: 'Grade 8', school: 'Lincoln Middle', subject: 'Reading', tutor: 'Sam Ortiz' },
+    { id: 'st-13', name: 'Sofia Ramirez', grade: 'Grade 7', school: 'Roosevelt Middle', subject: 'Math', tutor: 'Priya Nair' },
+    { id: 'st-14', name: 'Jordan Patel', grade: 'Grade 6', school: 'Roosevelt Middle', subject: 'Science', tutor: 'Dana Kim' },
 ];
 
 const OPTIONS = {
@@ -42,7 +42,7 @@ const Roster = ({ value, query = '' }) => (
         rows={ROSTER
             .filter((row) => Object.entries(value).every(([key, picked]) => picked.length === 0 || picked.includes(row[key])))
             .filter((row) => row.name.toLowerCase().includes(query.trim().toLowerCase()))
-            .map((row) => ({ key: row.name, cells: [row.name, row.grade, row.school].map((content) => ({ key: content, content })) }))}
+            .map((row) => ({ key: row.id, cells: [row.name, row.grade, row.school].map((content) => ({ key: content, content })) }))}
     />
 );
 

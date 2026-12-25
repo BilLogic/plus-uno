@@ -225,7 +225,7 @@ describe('DynamicTable', () => {
 
     it.each([
         ['loading', { rows: [], isLoading: true }, 'Loading rows'],
-        ['error', { state: 'error' }, 'Couldn’t load'],
+        ['error', { state: 'error' }, 'The rows didn’t load'],
     ])('the %s state keeps the head row and swaps the body for its message row', (state, props, text) => {
         const { container } = render(<DynamicTable head={head} rows={rows} {...props} />);
         expect(container.querySelector('.plus-dynamic-table')).toHaveAttribute('data-state', state);
@@ -707,6 +707,155 @@ describe('DynamicTable keyboard and selection', () => {
         expect(onSelectionChange).toHaveBeenLastCalledWith(expect.arrayContaining(['Lena Park', 'Marcus Lee', 'Ava Thompson']), expect.anything());
     });
 
+    describe('when a row leaves the table', () => {
+        const without = (...names) => rows.filter((item) => !names.includes(item.key));
+        const count = () => document.querySelector('.plus-table-bulk-actions__count')?.textContent;
+        const table = (props) => <DynamicTable head={head} rows={rows} isSelectable bulkActions={[{ label: 'Message' }]} {...props} />;
+
+        it('stops counting its choice, tells the page, and brings it back with the row', () => {
+            const onSelectionChange = vi.fn();
+            const props = { defaultSelectedRowKeys: ['Lena Park', 'Ava Thompson'], onSelectionChange };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, rows: without('Ava Thompson') }));
+            expect(count()).toBe('1 selected');
+            expect(onSelectionChange).toHaveBeenCalledTimes(1);
+            expect(onSelectionChange).toHaveBeenLastCalledWith(['Lena Park'], expect.objectContaining({ reason: 'rows-change' }));
+            rerender(table({ ...props, rows: without('Ava Thompson', 'Lena Park') }));
+            expect(count()).toBeUndefined();
+            expect(screen.getByRole('button', { name: /Sessions/ })).toBeInTheDocument();
+            rerender(table(props));
+            expect(count()).toBe('2 selected');
+            expect(onSelectionChange).toHaveBeenLastCalledWith(['Lena Park', 'Ava Thompson'], expect.anything());
+        });
+
+        it('keeps choices made in one search through the next', () => {
+            const { rerender } = render(table({ rows: rows.filter((item) => item.key === 'Lena Park') }));
+            fireEvent.click(rowBox(1));
+            rerender(table({ rows: rows.filter((item) => item.key === 'Ava Thompson') }));
+            expect(count()).toBeUndefined();
+            fireEvent.click(rowBox(1));
+            expect(count()).toBe('1 selected');
+            rerender(table({}));
+            expect(count()).toBe('2 selected');
+        });
+
+        it('gives a page that owns the selection every key, and never changes it alone', () => {
+            const onSelectionChange = vi.fn();
+            const props = { selectedRowKeys: ['Lena Park'], onSelectionChange };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, rows: without('Lena Park') }));
+            expect(count()).toBeUndefined();
+            expect(onSelectionChange).not.toHaveBeenCalled();
+            fireEvent.click(rowBox(1));
+            expect(onSelectionChange).toHaveBeenLastCalledWith(['Lena Park', rows[0].key], expect.anything());
+        });
+
+        it('keeps the bar while all the rows load, with its actions waiting', () => {
+            const onSelectionChange = vi.fn();
+            const act = vi.fn();
+            const props = { defaultSelectedRowKeys: ['Lena Park', 'Ava Thompson'], onSelectionChange, bulkActions: [{ label: 'Message', onClick: act }] };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, rows: without('Ava Thompson') }));
+            rerender(table({ ...props, rows: [], isLoading: true }));
+            expect(count(), 'not the row filtered out before').toBe('1 selected');
+            fireEvent.click(screen.getByRole('button', { name: 'Message' }));
+            expect(act).not.toHaveBeenCalled();
+            expect(onSelectionChange).toHaveBeenCalledTimes(1);
+            rerender(table(props));
+            expect(count()).toBe('2 selected');
+        });
+
+        it('counts only the rows shown while they refresh', () => {
+            const props = { defaultSelectedRowKeys: ['Lena Park', 'Ava Thompson'], isLoading: true };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, rows: without('Ava Thompson') }));
+            expect(count()).toBe('1 selected');
+        });
+
+        it('never reports a key that is not in the table', () => {
+            const onSelectionChange = vi.fn();
+            render(table({ defaultSelectedRowKeys: ['Nobody'], onSelectionChange }));
+            expect(count()).toBeUndefined();
+            fireEvent.click(rowBox(5));
+            expect(count()).toBe('1 selected');
+            expect(onSelectionChange).toHaveBeenLastCalledWith(['Lena Park'], expect.anything());
+        });
+
+        it('Select all still clears the kept choices when a server page failed to load', async () => {
+            const user = userEvent.setup();
+            const onSelectionChange = vi.fn();
+            render(table({ defaultSelectedRowKeys: ['Lena Park'], onSelectionChange, rowsPerPage: 2, totalRows: 5, rows: [], state: 'error' }));
+            expect(count()).toBe('1 selected');
+            expect(selectAll()).toHaveAttribute('aria-checked', 'mixed');
+            selectAll().focus();
+            await user.keyboard(' ');
+            expect(count()).toBeUndefined();
+            expect(onSelectionChange).toHaveBeenLastCalledWith([], expect.anything());
+            expect(selectAll()).toHaveFocus();
+            await user.tab();
+            expect(selectAll()).toHaveAttribute('aria-disabled', 'true');
+        });
+
+        it('a failed page that still has its old rows never selects or acts on them', () => {
+            const onSelectionChange = vi.fn();
+            const props = { defaultSelectedRowKeys: ['Lena Park'], onSelectionChange };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, state: 'error' }));
+            expect(count()).toBeUndefined();
+            expect(screen.queryByRole('button', { name: 'Message' })).toBeNull();
+            expect(onSelectionChange).toHaveBeenLastCalledWith([], expect.anything());
+            expect(selectAll()).toHaveAttribute('aria-disabled', 'true');
+            fireEvent.click(selectAll());
+            expect(count()).toBeUndefined();
+            rerender(table(props));
+            expect(count()).toBe('1 selected');
+        });
+
+        it('a failed server page that still has its old rows only clears', () => {
+            const onSelectionChange = vi.fn();
+            render(table({ defaultSelectedRowKeys: ['Elsewhere'], onSelectionChange, rowsPerPage: 2, totalRows: 5, rows: rows.slice(0, 2), state: 'error' }));
+            expect(count()).toBe('1 selected');
+            fireEvent.click(selectAll());
+            expect(count()).toBeUndefined();
+            expect(onSelectionChange).toHaveBeenLastCalledWith([], expect.anything());
+        });
+
+        it('old rows hidden while the table loads wait too', () => {
+            const act = vi.fn();
+            const props = { defaultSelectedRowKeys: ['Lena Park'], bulkActions: [{ label: 'Message', onClick: act }] };
+            const { rerender } = render(table(props));
+            rerender(table({ ...props, state: 'loading' }));
+            expect(count()).toBe('1 selected');
+            fireEvent.click(screen.getByRole('button', { name: 'Message' }));
+            fireEvent.click(selectAll());
+            expect(act).not.toHaveBeenCalled();
+            expect(count()).toBe('1 selected');
+        });
+
+        it('Select all takes no press on a failed page with nothing selected', () => {
+            render(table({ rowsPerPage: 2, totalRows: 5, rows: [], state: 'error' }));
+            expect(selectAll()).toHaveAttribute('aria-disabled', 'true');
+        });
+
+        it.each([['found nothing', 'no results'], ['lost its last row', undefined]])('shows no bar or actions when a server page %s', (_, state) => {
+            render(table({ defaultSelectedRowKeys: ['Lena Park'], rowsPerPage: 2, totalRows: 5, rows: [], state }));
+            expect(count()).toBeUndefined();
+            expect(screen.queryByRole('button', { name: 'Message' })).toBeNull();
+        });
+
+        it('counts other pages of a server-paged table, and clearing Select all clears a deleted record too', () => {
+            const onSelectionChange = vi.fn();
+            const props = { defaultSelectedRowKeys: ['Deleted'], onSelectionChange, rowsPerPage: 2, totalRows: 5, rows: rows.slice(0, 2) };
+            render(table(props));
+            expect(count()).toBe('1 selected');
+            fireEvent.click(selectAll());
+            expect(count()).toBe('3 selected');
+            fireEvent.click(selectAll());
+            expect(count()).toBeUndefined();
+            expect(onSelectionChange).toHaveBeenLastCalledWith([], expect.anything());
+        });
+    });
+
     it('stops a change when the page cancels it', async () => {
         const user = userEvent.setup();
         render(<DynamicTable head={head} rows={rows} isSelectable onSelectionChange={(keys, details) => details.cancel()} />);
@@ -882,4 +1031,24 @@ describe('DynamicTable in a disabled group', () => {
             vi.restoreAllMocks();
         }
     });
+});
+
+it('falls back to the default sort while the head leaves the sorted column out', () => {
+    const column = (key) => ({ key, content: key, isSortable: true });
+    const row = (key, name, age) => ({ key, cells: [{ key: name, content: name }, { key: age, content: String(age) }] });
+    const table = (keys, sortKey) => (
+        <DynamicTable
+            label="People"
+            head={{ cells: keys.map(column) }}
+            rows={[row('b', 'Bea', 1), row('a', 'Al', 2)].map((r) => ({ ...r, cells: r.cells.slice(0, keys.length) }))}
+            sortKey={sortKey}
+            sortOrder="ascending"
+            defaultSortKey="name"
+        />
+    );
+    const names = () => screen.getAllByRole('row').slice(1).map((r) => r.cells[0].textContent);
+    const { rerender } = render(table(['name', 'age'], 'age'));
+    expect(names()).toEqual(['Bea', 'Al']);
+    rerender(table(['name'], 'age'));
+    expect(names()).toEqual(['Al', 'Bea']);
 });

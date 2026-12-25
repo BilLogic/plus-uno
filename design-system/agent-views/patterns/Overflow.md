@@ -36,7 +36,7 @@ Use Overflow when a value may exceed its space. Choose by element so it behaves 
 | Field error, Section message, Flag, Banner, Tooltip | Wrap | Always visible |
 | Column header | One line; the column fits its label | A short label carries its full name in a Tooltip |
 | Table cell | Truncate at the end, one line | Tooltip on hover and focus when clipped |
-| Tag (180), Status tag (200) | Truncate at the end | Tooltip when clipped; the tag becomes focusable |
+| Tag (180), Status tag (200), or its container's edge if that comes first | Truncate at the end | Tooltip when clipped; the tag becomes focusable |
 | Tags in a group | Fold into +n | The +n menu lists the hidden tags |
 | A table | Page | The range and the pager in the footer |
 | Tab label | Truncate at the end; with more tabs than fit, fold the rest into More | Tooltip when clipped; the More menu lists the hidden tabs by name |
@@ -46,7 +46,8 @@ Use Overflow when a value may exceed its space. Choose by element so it behaves 
 | Inline edit, read view | Truncate at the end, one line | Tooltip when clipped; the edit view follows the Text field |
 | Prompt input | Grow to five lines, then scroll inside | Always reachable by scrolling |
 | Menu item, custom row and Popup row | Truncate at the end | Tooltip on hover and focus when clipped |
-| Button label | Truncate at the end, no Tooltip | Shorten the label; the full label stays in the accessible name |
+| Buttons in a Modal, Panel or task footer | Stack | Always visible, unless a label is longer than the footer |
+| Button label anywhere else | Truncate at the end, no Tooltip; in a Button group the longest label gives way first | Shorten the label; the full label stays in the accessible name |
 | File name | Truncate mid-line, keeping the extension | Tooltip on hover and focus when clipped |
 | A list of items, tags or notes | "Show n more", "Show less" from a Button | Expanded in place |
 
@@ -156,7 +157,7 @@ Don't: A clipped cell with nothing to open: the rest of the text cannot be read.
 
 **Checked:** Review
 
-A field that grows adds a whole line or a whole tag row and never a blank one: the room under the last row is the room above the first. Past its maximum height, three tag rows for a Tag input, the field scrolls inside itself and the page never moves. No field grows sideways, and none makes its well scroll sideways.
+A field that grows adds a whole line or a whole tag row and never a blank one: the room under the last row is the room above the first. Past its maximum height, three tag rows for a Tag input, the field scrolls inside itself and the page never moves. Its padding is inside the part that scrolls, so text runs to the edge of the box and is never cut short of it. No field grows sideways, and none makes its well scroll sideways.
 
 ### Reach the full value of a clipped field through focus or a Tooltip. {#reach-the-full-value-of-a-clipped-field-through-focus-or-a-tooltip}
 
@@ -164,7 +165,7 @@ A field that grows adds a whole line or a whole tag row and never a blank one: t
 
 A text field the person types in, such as a Text field, a Search field, a Select you type in, or a Date, Time or Date time picker, has no Tooltip, because focus reaches the value: the caret walks to the end and the field scrolls with it. A control that is picked from, such as a Select with `isSearchable` off, a Popup select, a Tree select, a Cascader, a Filter button, a menu item or a file row, opens the full text in a Tooltip on hover and focus, only while it is clipped. Slot elements, the angle and the clear button keep their places and stay visible at the end.
 
-The one exception is a Button, Link button, Split button or Button group: its label ends in an ellipsis with no Tooltip, so shorten the label. The full label stays in the accessible name.
+The one exception is a Button, Link button, Split button or Button group: its label ends in an ellipsis with no Tooltip, so shorten the label. The full label stays in the accessible name. A footer's buttons stack first, so a label there is cut only when it is longer than the footer. See Footer actions.
 
 ### Make a bare ellipsis open a menu. {#make-a-bare-ellipsis-open-a-menu}
 

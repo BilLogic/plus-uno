@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import PropTypes from 'prop-types';
 
 import { Button, FlagGroup, Icon, Sidebar, Frame } from '@/components';
+import { isAnythingOpen } from '@/lib/overlay';
+import { oncePersonIsFree } from '@/lib/personBusy';
 
 import {
     GET_READY_TIPS,
@@ -288,8 +290,17 @@ export const SessionFlowBody = ({
     useEffect(() => () => clearGoalEdit(shown.id), [clearGoalEdit, shown.id]);
     useEffect(() => {
         if (!readyToMove || !armed.current) return undefined;
-        const timer = setTimeout(() => goRef.current(SESSION_STAGES[1].id), GET_READY_ADVANCE_MS);
-        return () => clearTimeout(timer);
+        let stopWaiting;
+        const moveOn = () => goRef.current(SESSION_STAGES[1].id);
+        const timer = setTimeout(() => {
+            // Not from under an open menu or pop-up: once it has closed.
+            if (isAnythingOpen()) stopWaiting = oncePersonIsFree(moveOn, isAnythingOpen);
+            else moveOn();
+        }, GET_READY_ADVANCE_MS);
+        return () => {
+            clearTimeout(timer);
+            stopWaiting?.();
+        };
     }, [readyToMove, shown.id]);
 
     useEffect(() => {
@@ -382,14 +393,19 @@ export const SessionFlowBody = ({
         });
     };
 
-    /** Focus on a student's row action, Notes and goals, once the row is drawn with the name it has then. */
+    /** A student's row action, Notes and goals, by id: two students can share a name. */
+    const rowAction = (studentId) => root.current?.querySelector(`[data-student-action="${CSS.escape(studentId)}"]`);
+
+    const focusTitle = () => {
+        const heading = root.current?.querySelector('h1');
+        if (!heading) return;
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+    };
+
+    /** Focus on the row's action once it is drawn. With another session shown there is none, and the Flag group places focus. */
     const focusRowAction = (studentId) => {
-        focusAfterRender.current = () => {
-            const student = studentsNow.current.find((s) => s.id === studentId);
-            const label = `Notes and goals, ${student?.name}`;
-            [...(root.current?.querySelectorAll('button[aria-label]') ?? [])]
-                .find((button) => button.getAttribute('aria-label') === label)?.focus();
-        };
+        focusAfterRender.current = () => rowAction(studentId)?.focus();
     };
 
     // The pop-up as it is now, for a save that lands long after it was sent.
@@ -416,11 +432,8 @@ export const SessionFlowBody = ({
         attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0 };
         store.clearGoalEdit(shown.id);
         const { opener, student } = popup;
-        const label = `Notes and goals, ${student.name}`;
         focusAfterRender.current = () => {
-            const row = [...(root.current?.querySelectorAll('button[aria-label]') ?? [])]
-                .find((button) => button.getAttribute('aria-label') === label);
-            (opener?.isConnected && opener !== opener.ownerDocument.body ? opener : row)?.focus();
+            (opener?.isConnected && opener !== opener.ownerDocument.body ? opener : rowAction(student.id))?.focus();
         };
         setPopup({ ...popup, open: false });
     };
@@ -597,10 +610,7 @@ export const SessionFlowBody = ({
                 next.focus();
                 return;
             }
-            const heading = root.current?.querySelector('h1');
-            if (!heading) return;
-            heading.tabIndex = -1;
-            heading.focus({ preventScroll: true });
+            focusTitle();
         };
         setDismissedOutcomes((all) => [...all, id]);
     };
@@ -608,8 +618,9 @@ export const SessionFlowBody = ({
     // An answer sends the walk-in prompt away; focus goes to the student's Added today tag, which stays.
     const answerWalkIn = (studentId, answer) => {
         store.answerWalkIn(shown.id, studentId, answer);
-        focusAfterRender.current = () => root.current?.querySelector(`[data-roster-tag="${studentId}"] [tabindex="0"]`)?.focus();
+        focusAfterRender.current = () => focusRosterTag(studentId);
     };
+    const focusRosterTag = (studentId) => root.current?.querySelector(`[data-roster-tag="${studentId}"] [tabindex="0"]`)?.focus();
 
     // The pop-up shows the student as the rows do now, so a finished check-in shows Checked at once.
     const popupStudent = popup && (students.find((s) => s.id === popup.student.id) ?? popup.student);
@@ -752,6 +763,7 @@ export const SessionFlowBody = ({
                             student={students.find((s) => s.id === student.id) ?? student}
                             teacher={shown.teacher}
                             onAnswer={answerWalkIn}
+                            onLeftFocus={focusRosterTag}
                         />
                     )) : null}
                 </div>

@@ -51,7 +51,7 @@ use `TreemapChart`.
     rows={[
         ['Step bars', <>One per change, starting where the previous bar ended and rounded on the value end with <C>--chart-bar-radius</C> (gains in <C>--chart-success</C>, losses in <C>--chart-danger</C>, outlined in <C>--ds-border-inverse</C>).</>],
         ['Total bars', <><C>isSum: true</C> draws the full total from zero; <C>isIntermediateSum: true</C> draws a subtotal since the last one.</>],
-        ['Connectors', <>Thin lines between bars in the grid token (<C>CHROME.grid</C>, <C>--ds-border</C>), joining the end of each bar to the start of the next.</>],
+        ['Connectors', <>Thin step lines between bars in the link token (<C>CHROME.link</C>, <C>--ds-border-bold</C>), joining the end of each bar to the start of the next.</>],
         ['Value labels', 'Whole-number value above every bar (losses carry a minus sign; gains carry no plus sign).'],
         ['Category axis', <>Names each step from <C>categories</C>.</>],
         ['Value axis', <>Titled by <C>yAxisLabel</C> (default <C>"Value"</C>).</>],
@@ -92,8 +92,6 @@ Totals compute `y` automatically; `height` defaults to 400.
 
 - **Override color on start and total bars.** Gains default to `--chart-success` and losses to `--chart-danger`. Pass `color: 'var(--chart-brand)'` on starting and total bars so they do not take a status color.
 - **Direction and labels carry the reading.** Every bar prints its value and steps up or down from the previous bar's end, so the chart reads without hue.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -105,7 +103,7 @@ Totals compute `y` automatically; `height` defaults to 400.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment changes could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment changes didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No changes yet" description="Sign-ups and withdrawals appear here as they happen." />
     : <WaterfallChart categories={categories} data={data} yAxisLabel="Enrolled students" />}
 ```

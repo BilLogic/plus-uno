@@ -2,6 +2,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { PageWidthContext } from '@/lib/pageWidth';
 import CoachingPage, { FLOW_PATTERNS } from './CoachingPage.jsx';
 import FlagsTable, { PART_PATTERNS, visibleRecordings } from './FlagsTable.jsx';
 import {
@@ -71,11 +72,11 @@ describe('Flows › Admin › Coaching', () => {
         render(<CoachingPage {...PROPS} />);
         expect(screen.getByRole('heading', { level: 2, name: 'Flagged recordings' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'View: To review' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Scope: Mine · CMU, A to K' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Scope: My tutors' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Area: All' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Severity: All' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^Filters/ }), 'no Filter menu: three quick filters').toBeNull();
-        expect(count()).toHaveTextContent('14 of 70 recordings');
+        expect(screen.queryByRole('status'), 'my tutors is where the page starts, not a filter').toBeNull();
         expect(screen.getByText('1–14 of 14 recordings')).toBeInTheDocument();
         expect(tutors().slice(0, 5)).toEqual(['Lucas Ferreira', 'Ben Adler', 'Elena Hayes', 'Lena Fischer', 'Ada Ibrahim']);
         expect(screen.queryByRole('columnheader', { name: /Supervisor/ })).toBeNull();
@@ -207,8 +208,8 @@ describe('Flows › Admin › Coaching', () => {
     it('filters with three labeled quick filters, Scope options described, and counts the rows left', async () => {
         const onFilterChange = vi.fn();
         render(<CoachingPage {...PROPS} onFilterChange={onFilterChange} />);
-        fireEvent.click(screen.getByRole('button', { name: 'Scope: Mine · CMU, A to K' }));
-        expect(await screen.findByRole('option', { name: /^Mine/ })).toHaveTextContent('CMU, surnames A to K · 28 tutors');
+        fireEvent.click(screen.getByRole('button', { name: 'Scope: My tutors' }));
+        expect(await screen.findByRole('option', { name: /^My tutors/ })).toHaveTextContent('CMU, surnames A to K · 28 tutors');
         expect(screen.getByRole('option', { name: /^All tutors/ })).toHaveTextContent('Sam R. and Dana Morris · 142 rostered');
         fireEvent.click(screen.getByRole('option', { name: /^All tutors/ }));
         await waitFor(() => expect(screen.queryByRole('option')).toBeNull());
@@ -230,21 +231,24 @@ describe('Flows › Admin › Coaching', () => {
     it('switches the view to Decided from the View select', async () => {
         render(<CoachingPage {...PROPS} />);
         await pickFilter('View: To review', 'Decided');
-        expect(count()).toHaveTextContent('19 of 104 recordings');
+        expect(screen.queryByRole('status')).toBeNull();
         expect(screen.queryByRole('button', { name: 'Start reviewing' })).toBeNull();
     });
 
-    it('searches by tutor, and Reset filters returns to all tutors', () => {
+    it('searches by tutor, and Reset filters clears the search and filters but keeps my tutors', async () => {
         const onSearchChange = vi.fn();
         render(<CoachingPage {...PROPS} onSearchChange={onSearchChange} />);
         fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'grace' } });
         expect(onSearchChange).toHaveBeenLastCalledWith('grace');
         expect(tutors()).toEqual(['Grace Kim']);
-        expect(count()).toHaveTextContent('1 of 70 recordings');
+        expect(count()).toHaveTextContent('1 of 14 recordings');
+        expect(screen.queryByRole('button', { name: 'Reset filters' }), 'a search alone has its own clear').toBeNull();
+        await pickFilter('Severity: All', 'High');
         fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+        expect(screen.getByRole('button', { name: 'Scope: My tutors' })).toBeInTheDocument();
         expect(screen.getByRole('searchbox')).toHaveValue('');
-        expect(screen.getByRole('columnheader', { name: /Supervisor/ })).toBeInTheDocument();
-        expect(screen.getByText('1–15 of 70 recordings')).toBeInTheDocument();
+        expect(screen.queryByRole('columnheader', { name: /Supervisor/ })).toBeNull();
+        expect(screen.getByText('1–14 of 14 recordings')).toBeInTheDocument();
         expect(screen.queryByRole('status')).toBeNull();
     });
 
@@ -252,12 +256,12 @@ describe('Flows › Admin › Coaching', () => {
         render(<CoachingPage {...PROPS} />);
         fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'nobody' } });
         expect(screen.getByText('No results. Try other filters.')).toBeInTheDocument();
-        expect(count()).toHaveTextContent('0 of 70 recordings');
+        expect(count()).toHaveTextContent('0 of 14 recordings');
         const resets = screen.getAllByRole('button', { name: 'Reset filters' });
         expect(resets).toHaveLength(1);
         fireEvent.click(resets[0]);
         expect(screen.getByRole('searchbox')).toHaveValue('');
-        expect(screen.getByText('1–15 of 70 recordings')).toBeInTheDocument();
+        expect(screen.getByText('1–14 of 14 recordings')).toBeInTheDocument();
     });
 
     it('lists decided recordings with their decision', () => {
@@ -266,7 +270,6 @@ describe('Flows › Admin › Coaching', () => {
         expect(tutors().slice(0, 8)).toEqual(['Jordan Diaz', 'Iris Cohen', 'Laura Benning', 'Grace Kim', 'Lucas Ferreira', 'Ben Adler', 'Lena Fischer', 'Ada Ibrahim']);
         expect(bodyRows()[0]).toHaveTextContent('Excused');
         expect(bodyRows()[1]).toHaveTextContent('Not a violation');
-        expect(count()).toHaveTextContent('19 of 104 recordings');
         expect(screen.getByText('1–15 of 19 recordings')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'View: Decided' })).toBeInTheDocument();
     });
@@ -275,7 +278,6 @@ describe('Flows › Admin › Coaching', () => {
         render(<CoachingPage {...PROPS} recordings={CAUGHT_UP_RECORDINGS} />);
         expect(screen.getByText('You’re caught up')).toBeInTheDocument();
         expect(screen.getByText('Every recording in your scope (CMU, surnames A to K) is decided. 56 recordings wait in Dana Morris’s scope (CMU, L to Z).')).toBeInTheDocument();
-        expect(count()).toHaveTextContent('0 of 56 recordings');
         expect(screen.queryByRole('button', { name: 'Start reviewing' })).toBeNull();
         const seeAll = screen.getByRole('button', { name: 'See all tutors' });
         expect(seeAll).toHaveClass('plus-btn--primary');
@@ -368,8 +370,21 @@ describe('Flows › Admin › Coaching', () => {
         expect(visibleRecordings(data, DEFAULT_FILTERS, '').length).toBe(14);
         expect(visibleRecordings(data, all, '').length).toBe(70);
         expect(visibleRecordings(data, { ...all, severity: 'High' }, '').map((r) => r.id)).toEqual(['m1', 'm2', 'm3', 'u1', 'o1']);
-        expect(visibleRecordings(data, { ...DEFAULT_FILTERS, area: 'Camera On' }, '').map((r) => r.id)).toEqual(['m7']);
+        expect(visibleRecordings(data, { ...DEFAULT_FILTERS, area: 'Camera on' }, '').map((r) => r.id)).toEqual(['m7']);
         expect(visibleRecordings(data, all, 'ZOE').map((r) => r.id)).toEqual(['o6']);
         expect(visibleRecordings(data, { ...DEFAULT_FILTERS, status: 'Decided' }, '', { key: 'session', order: 'ascending' })[0].id).toBe('d0');
+    });
+});
+
+describe('FlagsTable on a narrow page', () => {
+    it('gives View its own row, so Search keeps room beside Filter', () => {
+        const { container } = render(
+            <PageWidthContext.Provider value={{ width: 375, narrow: true }}>
+                <FlagsTable recordings={OPEN_RECORDINGS} supervisor={ME} today={COACHING_TODAY} />
+            </PageWidthContext.Provider>,
+        );
+        const view = screen.getByRole('button', { name: /^View:/ });
+        expect(container.querySelector('.plus-section-row--views')).toContainElement(view);
+        expect(container.querySelector('.plus-section-row--filters')).not.toContainElement(view);
     });
 });

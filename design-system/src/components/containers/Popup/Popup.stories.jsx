@@ -341,7 +341,7 @@ export const KeyLoadFailed = {
     render: () => <Demo.PopupStage height={HEIGHT.load} side="end">{(mount) => <Demo.Menu mount={mount} hasError onRetry={() => {}} />}</Demo.PopupStage>,
     play: async ({ canvasElement }) => {
         const layer = await holdsInStage(canvasElement, '.plus-dropdown-menu');
-        await expect(within(layer).getByText('Couldn’t load options'.replace('’', "'")), 'says so').toBeInTheDocument();
+        await expect(within(layer).getByText('Options didn’t load'.replace('’', "'")), 'says so').toBeInTheDocument();
         await expect(within(layer).getByRole('menuitem', { name: 'Retry' }), 'and offers Retry').toBeInTheDocument();
     },
 };

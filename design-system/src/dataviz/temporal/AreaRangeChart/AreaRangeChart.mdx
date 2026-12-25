@@ -83,9 +83,7 @@ no `categories` prop, index periods numerically and name the unit in
 ## Color and accessibility
 
 - **Fixed brand color.** The band always uses `--chart-brand` with no `color` prop or second series.
-- **Position carries the values.** Top and bottom edges mark the high and low without hue; rely on the tooltip for exact readings, and state what the bounds represent in the surrounding header or caption.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
+- **Position carries the values.** Top and bottom edges mark the high and low without hue; rely on the tooltip for exact readings, and state what the bounds represent in the surrounding header or in hover and focus text.
 
 </div>
 
@@ -97,7 +95,7 @@ no `categories` prop, index periods numerically and name the unit in
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Score ranges could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Score ranges didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No scores yet" description="Ranges appear after a week of sessions is logged." />
     : <AreaRangeChart data={data} yAxisLabel="Session score (%)" />}
 ```

@@ -77,7 +77,6 @@ Don't: A standalone action dressed as a link; use a button.
 
 ## Related
 
-- `LinkButton`: use when rendering a standalone navigation control with button sizing and padding.
 - `Breadcrumb`: use when rendering a hierarchy trail of ancestor links above a page title.
 
 Same group: `Breadcrumb` · `CommandMenu` · `NavigationMenu` · `Pagination` · `Sidebar` · `Tabs`

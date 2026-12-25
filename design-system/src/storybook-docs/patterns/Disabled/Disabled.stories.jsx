@@ -181,7 +181,7 @@ export const KeyBlocksAction = {
     },
 };
 
-/** Self-evident: Danger until the name matches needs no reason of its own. */
+/** Self-evident: Danger until the name matches needs no reason beyond the caption. */
 export const KeySelfEvident = {
     parameters: { redline: { gallery: true } },
     name: 'Key case: Self-evident',
@@ -201,7 +201,7 @@ export const KeySelfEvident = {
     },
 };
 
-/** Sending: the only time a button disables; Cancel stays live. */
+/** Sending: the button that sends, and the Cancel that waits with it. */
 export const KeySending = {
     name: 'Key case: Sending',
     render: () => staged(<Sending />),
@@ -211,10 +211,8 @@ export const KeySending = {
         const save = canvas.getByRole('button', { name: /Save session/ });
         const cancel = canvas.getByRole('button', { name: 'Cancel' });
         await expect(save, 'busy and not pressable').toHaveAttribute('aria-disabled', 'true');
-        await expect(cancel, 'Cancel stays live').toBeEnabled();
+        await expect(cancel, 'Cancel waits for the save').toBeDisabled();
         await fitsCanvas(canvasElement);
-        await userEvent.click(cancel);
-        await expect(save).toBeEnabled();
     },
 };
 

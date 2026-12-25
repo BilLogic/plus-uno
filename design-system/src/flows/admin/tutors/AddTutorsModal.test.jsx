@@ -185,6 +185,128 @@ describe('AddTutorsModal', () => {
             expect(screen.getByRole('button', { name: 'Try again' })).toBeEnabled();
         });
 
+        it('starts focus on First name field when opened', async () => {
+            render(<AddTutorsModal show onClose={vi.fn()} />);
+            await waitFor(() => {
+                expect(screen.getByRole('textbox', { name: 'First name' })).toHaveFocus();
+            });
+        });
+
+        it('blocks submit and shows error when email lacks a domain or is invalid', () => {
+            const onSuccess = vi.fn();
+            render(
+                <AddTutorsModal
+                    show
+                    onClose={vi.fn()}
+                    onSuccess={onSuccess}
+                    initialValues={{
+                        firstName: 'Jane',
+                        lastName: 'Doe',
+                        email: 'janedoe',
+                    }}
+                />
+            );
+
+            const addButton = screen.getByRole('button', { name: 'Add tutor' });
+            fireEvent.click(addButton);
+
+            expect(screen.getByText('Add the domain, like @example.edu')).toBeInTheDocument();
+            const emailInput = screen.getByRole('textbox', { name: 'PLUS account email' });
+            expect(emailInput).toHaveAttribute('aria-invalid', 'true');
+            expect(emailInput).toHaveFocus();
+            expect(onSuccess).not.toHaveBeenCalled();
+        });
+
+        it('blocks submit and shows error when email is in takenEmails', () => {
+            const onSuccess = vi.fn();
+            render(
+                <AddTutorsModal
+                    show
+                    onClose={vi.fn()}
+                    onSuccess={onSuccess}
+                    takenEmails={['other.tutor@example.edu']}
+                    initialValues={{
+                        firstName: 'Jane',
+                        lastName: 'Doe',
+                        email: 'other.tutor@example.edu',
+                    }}
+                />
+            );
+
+            const addButton = screen.getByRole('button', { name: 'Add tutor' });
+            fireEvent.click(addButton);
+
+            expect(screen.getByText(/Use a different email/)).toBeInTheDocument();
+            const emailInput = screen.getByRole('textbox', { name: 'PLUS account email' });
+            expect(emailInput).toHaveAttribute('aria-invalid', 'true');
+            expect(emailInput).toHaveFocus();
+            expect(onSuccess).not.toHaveBeenCalled();
+        });
+
+        it('blocks submit and links to matching tutor profile when email belongs to an existing tutor', () => {
+            const onSuccess = vi.fn();
+            const onOpenTutor = vi.fn();
+            render(
+                <AddTutorsModal
+                    show
+                    onClose={vi.fn()}
+                    onSuccess={onSuccess}
+                    onOpenTutor={onOpenTutor}
+                    existingTutors={[{ id: 'sarah-connor', name: 'Sarah Connor', plusEmail: 'sarah.connor@example.edu' }]}
+                    initialValues={{
+                        firstName: 'Sarah',
+                        lastName: 'Connor',
+                        email: 'sarah.connor@example.edu',
+                    }}
+                />
+            );
+
+            const addButton = screen.getByRole('button', { name: 'Add tutor' });
+            fireEvent.click(addButton);
+
+            const emailInput = screen.getByRole('textbox', { name: 'PLUS account email' });
+            expect(emailInput).toHaveAttribute('aria-invalid', 'true');
+            expect(emailInput).toHaveFocus();
+            expect(onSuccess).not.toHaveBeenCalled();
+
+            const profileLink = screen.getByRole('link', { name: 'open Sarah Connor’s profile' });
+            expect(profileLink).toBeInTheDocument();
+            fireEvent.click(profileLink);
+            expect(onOpenTutor).toHaveBeenCalledWith(expect.objectContaining({ id: 'sarah-connor' }));
+        });
+
+        it('updates field values when initialValues prop changes', () => {
+            const { rerender } = render(
+                <AddTutorsModal
+                    show
+                    onClose={vi.fn()}
+                    initialValues={{
+                        firstName: 'Initial',
+                        lastName: 'User',
+                        email: 'initial@example.edu',
+                    }}
+                />
+            );
+
+            expect(screen.getByRole('textbox', { name: 'First name' })).toHaveValue('Initial');
+
+            rerender(
+                <AddTutorsModal
+                    show
+                    onClose={vi.fn()}
+                    initialValues={{
+                        firstName: 'Updated',
+                        lastName: 'Person',
+                        email: 'updated@example.edu',
+                    }}
+                />
+            );
+
+            expect(screen.getByRole('textbox', { name: 'First name' })).toHaveValue('Updated');
+            expect(screen.getByRole('textbox', { name: 'Last name' })).toHaveValue('Person');
+            expect(screen.getByRole('textbox', { name: 'PLUS account email' })).toHaveValue('updated@example.edu');
+        });
+
         it('calls onSuccess when adding a valid tutor', () => {
             const onSuccess = vi.fn();
             render(<AddTutorsModal show onClose={vi.fn()} onSuccess={onSuccess} />);

@@ -174,9 +174,9 @@ The rule for 4-track placement, real actions and Close: <DocsLink id="patterns-c
 
 <ComponentExample of={ModalStories.FooterTwo} title="Two buttons" description="A 50/50 split across all four tracks: secondary (Default) left, Primary right. When either label needs more than its half, they stack at full width with the secondary on top and the Primary at the bottom." />
 
-<ComponentExample of={ModalStories.FooterThree} title="Three buttons" description="A quarter each in tracks 2, 3 and 4; only the rightmost is Primary." />
+<ComponentExample of={ModalStories.FooterThree} title="Three buttons" description="A quarter each in tracks 2, 3 and 4; only the rightmost is Primary. When a label needs more than its quarter, the first takes a full row and the last two share the next in halves." />
 
-<ComponentExample of={ModalStories.FooterLeadingAction} title="Leading action" description="A danger side action hugs the left content edge and takes no track; the two outcomes take tracks 3 and 4. A declining action such as Not now is a Default secondary in the left half." />
+<ComponentExample of={ModalStories.FooterLeadingAction} title="Leading action" description="A danger side action hugs the left content edge and takes no track; the two outcomes take tracks 3 and 4. When a label does not fit, the side action takes a row of its own above them. A declining action such as Not now is a Default secondary in the left half." />
 
 <ComponentExample of={ModalStories.FooterDestructive} title="Destructive split" description="The safer alternative is secondary and the danger action is primary, split 50/50." />
 
@@ -220,7 +220,7 @@ A Modal covers the whole screen. `inline` keeps it inside one part of the page: 
 
 <ComponentExample of={ModalStories.InPage} title="Inside one part of the page" description="Open it: the button behind it is out of reach, and the one beside it still works." />
 
-- **It starts focus on the first control.** Put `data-autofocus` on another control to start there. A confirm starts on its safe choice.
+- **It starts focus on the first control.** Put `data-autofocus` on a field to start there, never on a button that sends, shares or removes. A confirm starts on its safe choice.
 - **One at a time still holds.** Never open an in-page Modal on another Modal, or two in one part of the page. An agent's question takes the place of its content, as in any Modal.
 - **`inline="static"` is a picture.** It takes no focus and hears no key, for docs and stories only. A person can't use it, so it never ships on a screen.
 

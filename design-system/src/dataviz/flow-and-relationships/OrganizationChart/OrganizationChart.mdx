@@ -50,8 +50,8 @@ For non-people hierarchies such as subject → topic → lesson, use
     head={['Part', 'What it does']}
     rows={[
         ['Nodes', <>One box per unique name in <C>data</C>, serving as both label and ID.</>],
-        ['Levels', <>Row 1 uses <C>--chart-categorical-1</C>, row 2 <C>--chart-categorical-2</C>, row 3 <C>--chart-categorical-3</C>, and deeper rows take no fill; all boxes are outlined in <C>--chart-categorical-1</C>. Each name is white or near-black, whichever reads better on its box.</>],
-        ['Links', <>Reporting lines in <C>--ds-border-bold</C>.</>],
+        ['Levels', <>Row 1 uses <C>--chart-categorical-1</C>, row 2 <C>--chart-categorical-2</C>, row 3 <C>--chart-categorical-3</C>, and deeper rows take no fill; boxes have no outline. Each name is white or near-black, whichever reads better on its box.</>],
+        ['Links', <>Reporting lines in <C>--ds-border-bold</C> at full strength.</>],
         ['Tooltip', 'Shows hovered box or link details, rendered outside the chart so edges do not clip it.'],
         ['Height', <>Pixel height from <C>height</C> (default 500).</>],
     ]}
@@ -87,8 +87,6 @@ into one box.
 
 - **Depth-based color.** Colors mark row depth rather than individuals, and row position plus connector lines carry the hierarchy without hue.
 - **Avoid wide or deep crowding.** Many boxes on one row shrink and truncate labels; split large organizations by team or increase `height` for deep trees.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -100,7 +98,7 @@ into one box.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={500} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Team structure could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Team structure didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No team members yet" description="The structure appears once tutors are assigned to a lead." />
     : <OrganizationChart data={data} />}
 ```

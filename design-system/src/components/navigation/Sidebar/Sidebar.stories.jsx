@@ -767,6 +767,9 @@ export const TabHover = {
         await expect(state.close, 'Close on hover').toBe(true);
         await expect(state.dot, 'the dot gives way').toBe(false);
         await expect(state.x, 'Close on the trailing column').toBeCloseTo(208, 0);
+        // The small ×: a 12 icon in a 24 button.
+        await expect(px(getComputedStyle(close.querySelector('.plus-icon')).fontSize), 'the small icon').toBe(12);
+        await expect(px(getComputedStyle(close).width), 'a 24 button').toBe(24);
     },
 };
 
@@ -783,7 +786,7 @@ export const TabFocus = {
     },
 };
 
-/** Tab selected: it takes the fill, Close shows, and its row goes to ink without fill. */
+/** Tab selected: it takes the fill, keeps its live dot and no Close at rest, and its row goes to ink without fill. */
 export const TabSelected = {
     args: { activeId: 't-s1' },
     play: async ({ canvasElement }) => {
@@ -791,7 +794,8 @@ export const TabSelected = {
         await expect(tab).toHaveAttribute('aria-current', 'page');
         await expect(selectedRows(canvasElement), 'exactly one selected row').toHaveLength(1);
         await expect(getComputedStyle(tab).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected'));
-        await expect(visible(tab.closest('li').querySelector('.plus-container-sidebar__tab-close')), 'Close while selected').toBe(true);
+        await expect(visible(tab.closest('li').querySelector('.plus-container-sidebar__tab-close')), 'no Close on the open tab at rest').toBe(false);
+        await expect(visible(tab.closest('li').querySelector('.plus-count--dot')), 'the live dot stays').toBe(true);
         const sessions = rowNamed(canvasElement, 'Sessions');
         await expect(getComputedStyle(sessions).color, 'the row in ink').toBe(tokenColor(canvasElement, '--ds-text-selected'));
         await expect(getComputedStyle(sessions).backgroundColor, 'without fill').toBe('rgba(0, 0, 0, 0)');
@@ -825,7 +829,11 @@ export const TabsCollapsedWithSelection = {
 export const ClosingTabs = {
     args: { activeId: 't-s1', onCloseTab: fn(), onCloseAllTabs: fn() },
     play: async ({ canvasElement, args }) => {
-        await userEvent.click(within(nav(canvasElement)).getByRole('button', { name: 'Close 4:00 PM · Ms. Ortiz' }));
+        // Close shows once the tab has keyboard focus; Tab reaches it.
+        focusByKeyboard(tabNamed(canvasElement, /4:00 PM · Ms. Ortiz/));
+        await userEvent.tab();
+        await expect(within(nav(canvasElement)).getByRole('button', { name: 'Close 4:00 PM · Ms. Ortiz' })).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
         await expect(args.onCloseTab).toHaveBeenCalledTimes(1);
         await expect(rowNamed(canvasElement, 'Sessions')).toHaveAttribute('aria-current', 'page');
         const next = tabNamed(canvasElement, /5:30 PM · Mr. Patel/);
@@ -957,7 +965,7 @@ const InFrame = ({ width, sidebarDocked }) => {
                 <Frame
                     sidebarDocked={sidebarDocked}
                     header={<Breadcrumb items={[{ text: 'Toolkit', href: '#toolkit' }]} />}
-                    sidebar={<Sidebar user="supervisor" activeTabId="sessions" account={ACCOUNT} countTags={{ 'compliance-monitor': { count: 3, countLabel: '3 open flags' } }} lessonsLeft={2} />}
+                    sidebar={<Sidebar user="supervisor" activeTabId="sessions" account={ACCOUNT} countTags={{ coaching: { count: 3, countLabel: '3 recordings to review' } }} lessonsLeft={2} />}
                     panelStorageKey={null}
                 >
                     <p style={{ margin: 0 }}>Upcoming and past sessions.</p>
@@ -1231,6 +1239,8 @@ export const InnerTaskOpenRow = {
         await settled(canvasElement);
         const row = within(within(canvasElement).getByRole('list', { name: 'Open Home' })).getByRole('button', { name: /^Finish your profile/ });
         await expect(row).toHaveAttribute('aria-current', 'page');
+        // At rest: with keyboard focus Close takes the count's place.
+        row.blur();
         await expect(within(row).getByText('2 of 3')).toBeVisible();
     },
 };

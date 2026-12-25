@@ -88,9 +88,9 @@ The Sidebar, the app's navigation: the logo row, the groups with their section t
 
 ## State
 
-<ComponentExample of={SidebarStories.TabRest} title="Tab at rest" description="An open tab shows the live dot in its trailing slot and no Close." />
+<ComponentExample of={SidebarStories.TabRest} title="Tab at rest" description="An open tab shows its count or live dot in its trailing slot and no Close. Close takes that place on hover and keyboard focus." />
 
-<ComponentExample of={SidebarStories.TabSelected} title="Tab selected" description="The tab takes the selected fill and shows Close, and its row goes to ink without the fill." />
+<ComponentExample of={SidebarStories.TabSelected} title="Tab selected" description="The tab takes the selected fill, and its row goes to ink without the fill. On touch, which has no hover, the selected tab keeps Close." />
 
 <ComponentExample of={SidebarStories.TabsCollapsedWithSelection} title="Collapsed with a selected tab" description="The row takes the fill and shows its tab count." />
 
@@ -182,7 +182,7 @@ Every part sits on one grid: icon centers on x `32`, labels start on x `48`, tra
 </thead>
 <tbody>
 <tr><td>Rest</td><td>The row in <code>--ds-text-subtle</code>, with no fill.</td></tr>
-<tr><td>Hovered</td><td>The neutral hovered fill and ink text. A row with tabs swaps its icon for the collapse angle and its trailing slot for Close all; a tab swaps its live dot for Close.</td></tr>
+<tr><td>Hovered</td><td>The neutral hovered fill and ink text. A row with tabs swaps its icon for the collapse angle and its trailing slot for Close all; a tab swaps its count or live dot for Close, a small icon in a 24 button, and stays filled while the pointer is on it.</td></tr>
 <tr><td>Pressed</td><td>The neutral pressed fill.</td></tr>
 <tr><td>Focused</td><td>Shows the focus ring inside the row's edge and the same swaps as hover; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
 <tr><td>Disabled</td><td>A step past the person's answers, in <code>--ds-text-disabled</code>, with no hover and no press. It stays in the tab order, and its tooltip says why. Main rows are never disabled: one the person cannot reach yet is locked instead.</td></tr>
@@ -239,7 +239,7 @@ A parent of the current page shows it without competing: when one of a row's tab
 
 ### Pass every open tab; the Sidebar folds them.
 
-Past three open tabs the rest go behind Show n more. The Sidebar does this for you; pass every open tab and let it fold them.
+Past three open tabs the rest go behind Show n more. Hold them with `useOpenTabs()`, which keeps them through a reload, and pass every one; the Sidebar folds them.
 
 ### Name the area in a word or two.
 
@@ -299,7 +299,7 @@ The Sidebar writes the line itself from the group's title: "Complete your assign
 - A section title is a button that reports whether its rows are expanded and points at them. It opens and closes with Enter and Space, as does "Show n more"; both are built on ui-sdk's Collapsible, and the account button opens its menu on ui-sdk's menu.
 - "Show n more" and "Show less" announce how many tabs show, "Showing 7 of 7 tabs", and keep focus.
 - A locked group is described by its line, "Complete your assigned training to unlock the Toolkit", so the reason belongs to the group and no row repeats it. The lock is named "Locked" and takes no focus. The rows stay in the tab order with `aria-disabled`, so people can tell they exist.
-- Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row. A key held down closes one tab.
+- Delete or Backspace closes the focused tab, and focus moves to the next tab, else the one before it, else the tab's row. Close moves focus the same way, and Close all moves it to the row.
 - The toggle is named "Close sidebar", announces Ctrl+[ (Cmd+[ on a Mac) and reports that the Sidebar is expanded.
 - The account button's name starts with the initials and the name shown on the row, then the role and "account menu". A preferred name keeps the full name between them.
 - A count on a row is spoken after the row's label: "Lessons, 2 assigned lessons left".

@@ -16,7 +16,7 @@ Also asked as: right panel, detail panel, side pane, slide-over, sheet, side she
 
 **Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Modal (`ds guide modal`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Search (`ds guide search`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/containers/Panel/Panel.jsx`
 
@@ -90,7 +90,7 @@ Don't: Two Panels open at once, the second covering the first.
 
 **Checked:** Review
 
-Picking the same row again closes it; Up and Down step through the rows.
+Picking the same row again closes it; Up and Down step through the rows. When the record goes, or someone else decides it, the Panel stays, says what happened and offers a way back.
 
 ### Show a footer only while editing — except when stepping. {#show-a-footer-only-while-editing-except-when-stepping}
 

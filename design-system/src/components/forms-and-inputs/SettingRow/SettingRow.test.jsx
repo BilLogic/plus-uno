@@ -145,7 +145,7 @@ describe('SettingRow', () => {
             <SettingRow
                 label="SMS alerts"
                 description="Text me when a student cancels within two hours."
-                error="Could not save SMS alerts. Check your connection and try again."
+                error="SMS alerts didn't save. Check your connection and try again."
                 control={<Switch checked={false} onCheckedChange={() => {}} />}
             />
         );
@@ -154,7 +154,7 @@ describe('SettingRow', () => {
         const alert = screen.getByRole('alert');
         const control = screen.getByRole('switch', { name: 'SMS alerts' });
 
-        expect(alert).toHaveTextContent('Could not save SMS alerts. Check your connection and try again.');
+        expect(alert).toHaveTextContent("SMS alerts didn't save. Check your connection and try again.");
         expect(description.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(alert.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(control).toHaveAttribute('aria-invalid', 'true');

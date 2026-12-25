@@ -29,7 +29,7 @@
 .plus-home-columns--stacked {
     flex-flow: column nowrap;
     align-items: stretch;
-    gap: var(--stack-lg);
+    gap: var(--page-stack-md);
 }
 
 /*
@@ -46,7 +46,7 @@
     .plus-home-columns:not(.plus-home-columns--stacked) {
         flex-flow: column nowrap;
         align-items: stretch;
-        gap: var(--stack-lg);
+        gap: var(--page-stack-md);
 
         > * {
             display: contents !important; /* over each column's inline flex */

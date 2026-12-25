@@ -82,10 +82,8 @@ circle including overlaps, not the exclusive portion. `height` defaults to 400.
 
 ## Color and accessibility
 
-- **Automatic set colors.** A single set uses `--chart-brand`; two or more single-set circles follow the [categorical order](?path=/docs/data-visualizations-color--docs) starting at slot 1, and overlaps blend where circles cross.
+- **Automatic set colors.** A single set uses `--chart-brand`; two or more single-set circles follow the [categorical order](?path=/docs/data-visualizations-color--docs) starting at slot 1, with `--ds-opacity-chart-fill` (0.3) fill and a 2px edge in the circle's own color. Overlaps get no fill.
 - **Label every region.** Pass `name` on every entry so labels and tooltips identify each circle and intersection without hue. Because area is judged roughly, include exact counts in `name` or surrounding copy when they matter.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -97,7 +95,7 @@ circle including overlaps, not the exclusive portion. `height` defaults to 400.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Enrollment didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No enrollment yet" description="Overlaps appear once students enroll in more than one subject." />
     : <VennDiagram data={data} />}
 ```

@@ -1,18 +1,19 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
-import { Button, FooterActions, LinkButton, Sidebar, Skeleton, Frame } from '@/components';
+import { Button, FooterActions, Sidebar, Skeleton, Frame } from '@/components';
 import { StepStage } from '@/lib/navigationMotion';
 import { BrowserWindow } from './docs-page-parts.jsx';
 import { ScreenStage } from './fit-stage.jsx';
 import { typeStyle } from './type-style.js';
 import { ACCOUNT } from './docs-demo-parts.jsx';
+import './multi-step-task.scss';
 
 /**
  * The multi-step task, shared by the Frame, Form and Common actions pages: one
  * task in the Frame's inner sidebar. Its steps are the rows (done ones tick and
  * stay pressable; steps past the answers are off), the Page holds the task's
  * name and the step's body, and the footer along the bottom holds Save and exit
- * as a link at the left edge, with Back and Next (Finish on the last step) in
+ * with the link look at the left edge, with Back (from the second step) and Next (Finish on the last step) in
  * tracks 3 and 4: FooterActions' filled buttons at default spacing, 32 high,
  * in a 52 bar under its hairline.
  */
@@ -65,9 +66,13 @@ export const MultiStepTask = ({
     const [at, setAt] = useState(start);
     const [furthest, setFurthest] = useState(start);
     const last = at === labels.length - 1;
-    const go = (index) => {
+    const titleRef = useRef(null);
+    // A new step opens at its top, with focus on the title.
+    const move = (index) => {
         setAt(index);
         setFurthest((f) => Math.max(f, index));
+        titleRef.current?.focus();
+        titleRef.current?.scrollIntoView({ block: 'nearest' });
     };
     return (
         <div style={{ blockSize: '100%' }}>
@@ -80,7 +85,7 @@ export const MultiStepTask = ({
                         account={ACCOUNT}
                         storageKey={null}
                         activeId={labels[at].toLowerCase()}
-                        onSelect={(id) => go(labels.findIndex((label) => label.toLowerCase() === id))}
+                        onSelect={(id) => move(labels.findIndex((label) => label.toLowerCase() === id))}
                         inner={{ areaLabel, rows: taskRows(labels, at, furthest), label: 'Steps' }}
                         onBack={onLeave ?? (() => {})}
                     />
@@ -101,7 +106,7 @@ export const MultiStepTask = ({
                         }}
                     >
                         <div style={{ maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}>
-                            <h1 style={{ margin: 0, marginBlockEnd: 'var(--stack-md)', ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>{title}</h1>
+                            <h1 ref={titleRef} className="plus-task-title" tabIndex={-1} style={{ margin: 0, marginBlockEnd: 'var(--stack-md)', ...typeStyle('heading-xs'), color: 'var(--ds-text)' }}>{title}</h1>
                             <StepStage step={at} axis="down" maxSteps={labels.length} labels={labels}>
                                 {(typeof children === 'function' ? children(at) : children) ?? <Skeleton preset="text" lines={4} />}
                             </StepStage>
@@ -114,7 +119,9 @@ export const MultiStepTask = ({
                         style={{
                             display: 'flex',
                             alignItems: 'center',
-                            blockSize: `var(${TASK_BAR_TOKEN})`,
+                            // One row is 52; stacked rows grow the footer with the same room around them.
+                            minBlockSize: `var(${TASK_BAR_TOKEN})`,
+                            paddingBlock: `calc((var(${TASK_BAR_TOKEN}) - var(--control-md)) / 2)`,
                             flex: '0 0 auto',
                             boxSizing: 'border-box',
                             overflow: 'hidden',
@@ -124,11 +131,12 @@ export const MultiStepTask = ({
                     >
                         <FooterActions
                             data-probe="bar-column"
-                            style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' }}
-                            leadingAction={<LinkButton text="Save and exit" href="#save-and-exit" appearance="link" spacing="default" onClick={(event) => { event.preventDefault(); onSaveAndExit?.(); }} />}
+                            style={{ inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', minBlockSize: 0, marginInline: 'auto' }}
+                            leadingAction={<Button text="Save and exit" appearance="link" spacing="default" onClick={() => onSaveAndExit?.()} />}
                         >
-                            <Button text="Back" spacing="default" disabled={at === 0} onClick={() => go(at - 1)} />
-                            <Button text={last ? 'Finish' : 'Next'} appearance="primary" spacing="default" onClick={() => go(Math.min(at + 1, labels.length - 1))} />
+                            {at > 0 && <Button text="Back" spacing="default" onClick={() => move(at - 1)} />}
+                            {/* Its own key per step, so the rest of a double press reaches nothing. */}
+                            <Button key={`next-${at}`} text={last ? 'Finish' : 'Next'} appearance="primary" spacing="default" onClick={() => !last && move(at + 1)} />
                         </FooterActions>
                     </div>
                 </div>

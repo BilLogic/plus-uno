@@ -57,7 +57,7 @@ and markup come from the component's source and docs
 | `DateTimePicker` | `.plus-datetime-wrapper` |  |  |
 | `Dialog` | `.plus-dialog` |  | `-body` `-body-only` `-body-text` `-close-btn` `-content` `-description` `-divider` `-footer` `-header` `-header-actions` `-header-custom` `-header-group` `-heading` `-height-fill` `-skeleton` `-tabs` `-title` `-width-10-col` `-width-4-col` `-width-6-col` `-width-8-col` |
 | `DropdownMenu` | `.plus-dropdown-menu` |  | `-loading` |
-| `DynamicTable` | `.plus-dynamic-table` | `--frozen-pair` | `-bulk` `-bulk--sortable` `-caption` `-col--fill` `-col--fit` `-col--select` `-head--returned` `-message` `-overlay` `-row--highlighted` `-select` `-sizer` `-table` `-table--fixed` `-table--resized` |
+| `DynamicTable` | `.plus-dynamic-table` | `--frozen-pair` `--long` | `-bulk` `-bulk--sortable` `-caption` `-col--fill` `-col--fit` `-col--select` `-head--returned` `-message` `-overlay` `-row--highlighted` `-select` `-sizer` `-table` `-table--fixed` `-table--resized` |
 | `EmptyState` | `.plus-empty-state` | `--compact` `--default` | `__actions` `__description` `__header` `__icon` `__image` `__text` |
 | `EvidenceBlock` | `.plus-evidence` |  | `__actions` `__body` `__claim` `__line` `__lines` `__meta` `__title` |
 | `Facts` | `.plus-facts` |  | `__label` `__row` `__value` |
@@ -108,7 +108,7 @@ and markup come from the component's source and docs
 | `RichTextEditor` | `.plus-rich-text-editor` | `--compact` `--full` | `-biu-cluster` `-box` `-content` `-disabled` `-full-group` `-ghost-tools` `-has-value` `-readonly` `-toolbar` |
 | `ScrollBar` | `.plus-scrollbar` |  | `-horizontal` `-vertical` |
 | `SearchField` | `.plus-search-field` | `--closed` `--grow` `--open` `--shrink` | `__field` `__icon` `__none` `__panel` `__popup` `__scope` `__spinner` |
-| `Section` | `.plus-section-row` | `--views` | `__applied` `__count` `__end` `__filters` `__search` `__search--fill` `__views` |
+| `Section` | `.plus-section-row` | `--filters` `--views` | `__applied` `__count` `__end` `__filters` `__fold` `__reset` `__search` `__views` |
 | `SectionMessage` | `.plus-section-message` | `.danger` `.info` `.primary` `.secondary` `.success` `.warning` | `-action` `-actions` `-actions-divider` `-content` `-dismiss` `-leading` `-leading-icon` `-strut` `-strut--text` `-strut--title` `-text` `-title` |
 | `SegmentedControl` | `.plus-segmented-control` | `--fit-container` `--spacing-compact` | `__icon` `__indicator` `__item` `__item--icon-only` `__text` |
 | `Select` | `.plus-select-all` | `.is-highlighted` |  |

@@ -149,7 +149,7 @@ export const PlacementModalLeading = {
     },
 };
 
-/** A multi-step task: Save and exit as a link, Back and Next in tracks 3 and 4, filled 32 buttons in the Frame footer. */
+/** A multi-step task: Save and exit with the link look, Back and Next in tracks 3 and 4, filled 32 buttons in the Frame footer. */
 export const PlacementMultiStep = {
     name: 'Placement: In a multi-step task',
     render: () => staged(<MultiStepBar />, TASK_STAGE),
@@ -163,7 +163,7 @@ export const PlacementMultiStep = {
         const back = canvas.getByRole('button', { name: 'Back' });
         const next = canvas.getByRole('button', { name: 'Next' });
         await expect(within(bar).queryByRole('button', { name: 'Cancel' }), 'no Cancel in footers').toBeNull();
-        const save = canvas.getByRole('link', { name: 'Save and exit' });
+        const save = canvas.getByRole('button', { name: 'Save and exit' });
         await expect(rect(save).left, 'Save and exit hugs the left edge').toBeCloseTo(tracks.box.left, 0);
         await expect(rect(back).left, 'Back starts on track 3').toBeCloseTo(tracks.track(3).left, 0);
         await expect(rect(next).right, 'Next ends on track 4').toBeCloseTo(tracks.track(4).right, 0);
@@ -172,9 +172,9 @@ export const PlacementMultiStep = {
         await expect(rect(save).top, 'one line: Save and exit and Back share a top').toBeCloseTo(rect(back).top, 0);
         await expect(rect(bar).height, 'the bar is 52 high under its hairline').toBeCloseTo(tokenLength(canvasElement, TASK_BAR_TOKEN), 0);
         await userEvent.click(back);
-        await waitFor(() => expect(back, 'Back disables on the first step').toBeDisabled());
-        await userEvent.click(next);
-        await waitFor(() => expect(back, 'Next re-enables Back on step 2').toBeEnabled());
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Back' }), 'the first step has no Back').toBeNull());
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Back' }), 'Back is there from step 2').toBeEnabled());
         await fitsCanvas(canvasElement);
     },
 };
@@ -392,12 +392,12 @@ export const SendingShown = {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         await expect(canvas.getByRole('button', { name: 'Save session' }), 'the spinner button takes no press').toHaveAttribute('aria-disabled', 'true');
-        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard stays live').not.toBeDisabled();
+        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard waits for the save').toBeDisabled();
         await fitsCanvas(canvasElement);
     },
 };
 
-/** Sending, tested from a clean start: the button swaps its label for a spinner in place; Discard stays live. */
+/** Sending, tested from a clean start: the button swaps its label for a spinner in place; Discard waits with it. */
 export const SendingKeepsWidth = {
     name: 'Test: Sending',
     render: () => staged(<Sending />),
@@ -412,7 +412,7 @@ export const SendingKeepsWidth = {
         await waitFor(() => expect(save).toHaveAttribute('aria-disabled', 'true'));
         await expect(rect(save).width, 'the button keeps its width').toBeCloseTo(before.width, 0);
         await expect(rect(footer).height, 'the footer keeps its height').toBeCloseTo(before.height, 0);
-        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard stays live').not.toBeDisabled();
+        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard waits for the save').toBeDisabled();
         await fitsCanvas(canvasElement);
     },
 };

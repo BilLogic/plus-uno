@@ -405,7 +405,7 @@ corpus:
   measured at 375 and 320, by the rules marked `phone` (`page-fits`) alone.
   `--widths` leaves those two out unless it names them.
 - **On a batch, or with the label `full-checks`:** the `layout` jobs in
-  `storybook-gate.yml` run it in three parts (`--shard 1/3`) and go red on a gating rule.
+  `storybook-gate.yml` run it in four parts (`--shard 1/4`) and go red on a gating rule.
   "Re-run failed jobs" measures only the stories that failed (`--failed-in`), about two
   minutes; a new push measures them all.
 - **Nightly report (`.github/workflows/redline-stories.yml`):** runs
@@ -464,7 +464,8 @@ Every pull request runs `.github/workflows/design-system-tests.yml`: the unit
 suite, `npm run test:design-system` (vitest on jsdom, no browser), split over
 three `design-system-part` jobs, with `design-system` red unless every part
 passed; and `changed-stories`, `npm run test:changed-stories`, the stories beside
-the files the pull request touches. The merge rule does not wait for
+the files the pull request touches, and those elsewhere that import the flow or
+screen it changes. The merge rule does not wait for
 `changed-stories`, and its summary names the changed files it could not cover.
 
 **`jsdom` is pinned to an exact version in `package.json`** (JSON holds no

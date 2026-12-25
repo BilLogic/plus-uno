@@ -132,6 +132,9 @@ export const Library = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('button', { name: 'See all 5' })).toBeInTheDocument();
+        const badge = canvasElement.querySelector('[data-clip] .plus-container-card-image span.body-sm');
+        await expect(badge).not.toBeNull();
+        await expect(badge.style.backgroundColor).toBe('var(--ds-background-accent-gray-bolder)');
         await userEvent.click(canvas.getByRole('button', { name: 'Lessons in this competency: Motivation to Learn' }));
         await expect(args.onOpenLessons).toHaveBeenCalledWith('motivation-to-learn');
     },
@@ -212,7 +215,7 @@ export const LoadError = {
     render: (args) => <ClipLibrarySection {...args} />,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await expect(within(canvas.getByRole('alert')).getByRole('heading', { name: 'Could not load clips' })).toBeInTheDocument();
+        await expect(within(canvas.getByRole('alert')).getByRole('heading', { name: 'Clips didn’t load' })).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
         await expect(args.onRetry).toHaveBeenCalled();
     },

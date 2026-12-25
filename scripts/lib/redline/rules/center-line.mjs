@@ -36,7 +36,8 @@ export default {
       if (row.align && /baseline/.test(row.align)) continue;
       // A leading avatar or dot beside multi-line text sits at the top of it by design, so it has no center line to share.
       const tall = row.items.some((i) => i.stack || (i.lines ?? 0) > 1);
-      const items = row.items.filter((i, at) => !i.stack && (i.lines ?? 0) <= 1 && i.height > 0 && !(tall && at === 0));
+      // An icon's box can sit off its drawing; icon-beside-text reads the drawing.
+      const items = row.items.filter((i, at) => !i.icon && !i.stack && (i.lines ?? 0) <= 1 && i.height > 0 && !(tall && at === 0));
       if (items.length < 2) continue;
       const lines = modes(items.map(center));
       if (lines.length > 1) {

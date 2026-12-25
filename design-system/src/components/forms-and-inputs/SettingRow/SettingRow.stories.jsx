@@ -350,7 +350,7 @@ export const ErrorState = {
             <SettingRow
                 label="SMS alerts"
                 description="Text me when a student cancels within two hours of a session."
-                error="Could not save SMS alerts. Check your connection and try again."
+                error="SMS alerts didn't save. Check your connection and try again."
                 control={<Switch checked={false} onCheckedChange={() => {}} />}
             />
         </div>
@@ -361,7 +361,7 @@ export const ErrorState = {
         const alert = canvas.getByRole('alert');
         const control = canvas.getByRole('switch', { name: 'SMS alerts' });
 
-        await expect(alert).toHaveTextContent('Could not save SMS alerts. Check your connection and try again.');
+        await expect(alert).toHaveTextContent("SMS alerts didn't save. Check your connection and try again.");
         await expect(alert.getBoundingClientRect().top).toBeGreaterThanOrEqual(description.getBoundingClientRect().bottom - 1);
         await expect(getComputedStyle(alert).color).toBe(tokenColor(canvasElement, '--ds-text-danger'));
         await expect(control).toHaveAttribute('aria-invalid', 'true');

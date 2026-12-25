@@ -290,15 +290,15 @@ export const Loading = {
     },
 };
 
-/** Board: Couldn't load this module. The sidebar stays; the page offers Try again and no footer. */
+/** Board: This module didn't load. The sidebar stays; the page offers Try again and no footer. */
 export const CouldntLoadThisModule = {
-    name: "Couldn't load this module",
+    name: "This module didn't load",
     args: {
         status: 'error',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(await canvas.findByRole('heading', { level: 2, name: "Couldn't load this module" })).toBeInTheDocument();
+        await expect(await canvas.findByRole('heading', { level: 2, name: "This module didn't load" })).toBeInTheDocument();
         await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 1, name: 'Module' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
@@ -318,7 +318,9 @@ export const SaveAndExitDidntSave = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 2, name: 'Before students join' })).toBeInTheDocument();
-        await expect(canvas.getByText("Couldn't save your progress.")).toBeInTheDocument();
+        const message = canvas.getByText("Couldn't save your progress.");
+        await expect(message.closest('.plus-section-message')).toHaveClass('danger');
+        await expect(message.compareDocumentPosition(canvas.getByRole('heading', { level: 2, name: 'Before students join' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         await expect(canvas.getByText('Check your connection, then choose Save and exit again.')).toBeInTheDocument();
         await expect(canvas.queryByText('Saved')).toBeNull();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -690,6 +692,30 @@ export const TestFinishThenReopen = {
         await userEvent.click(canvas.getByRole('button', { name: /Reflect/ }));
         await expect(await canvas.findByRole('textbox', { name: HELPING_STUDENTS.reflection })).toHaveValue('I would check on quiet students first.');
         await expect(canvas.queryByRole('button', { name: 'Finish module' })).toBeNull();
+    },
+};
+
+/** Key walk: Start next module goes with its press, so focus goes to the next module's title. */
+export const TestStartNextModule = {
+    name: 'Test: Start next module starts at the next title',
+    tags: TEST,
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: {
+        ...FLOW_ARGS,
+        initialScreen: 'module',
+        // A second module with content, so there is a next one to open.
+        moduleContent: { ...MODULE_CONTENT, 'tutoring-tools': { ...HELPING_STUDENTS, title: 'Tutoring Tools', number: 6 } },
+    },
+    render: (args) => <OnboardingFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await readToQuiz(canvas);
+        await answerQuiz(canvas);
+        await userEvent.type(await canvas.findByRole('textbox', { name: HELPING_STUDENTS.reflection }), 'I would check on quiet students first.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Finish module' }));
+        (await canvas.findByRole('button', { name: 'Start next module' })).focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(canvas.getByRole('heading', { level: 1, name: 'Tutoring Tools' })).toHaveFocus(), { timeout: 4000 });
     },
 };
 

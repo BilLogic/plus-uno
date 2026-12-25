@@ -48,7 +48,7 @@ Don't: A link inside the read view, which cannot be reached or pressed.
 
 ### Confirm an InlineEdit on Enter and on leaving. {#confirm-an-inlineedit-on-enter-and-on-leaving}
 
-Both save; Escape cancels. A value that did not change closes without saving again. The inline edit saves itself, so it needs no Save button of its own.
+Both save; Escape cancels. A value that did not change closes without saving again. One edit sends one save: while it runs, Enter and Escape do nothing, and more typing keeps the edit open. The inline edit saves itself, so it needs no Save button of its own.
 
 Do: Enter or leaving the field saves the title.
 Don't: A separate Save step beside an inline edit.
@@ -114,7 +114,6 @@ else, and keep the buttons so there is a clear way out.
 
 ## Related
 
-- `TextField`: use when configuring the text input inside `InlineEditableTextfield` or editing in place with `appearance="subtle"`.
 - `TextArea`: use when a longer note is edited in place, with `appearance="subtle"`.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `Fieldset` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`
@@ -147,7 +146,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Read view box | `--radius-control-lg`, a `--border-width-default` transparent edge, `--pad-x-md` either side. |
 | Read view text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Read view hovered | `--ds-background-neutral-subtle-hovered`. |
-| Actions | `--ds-surface-overlay` with `--ds-shadow-overlay`, `--radius-md`, `--stack-sm` padding and gap. |
+| Actions | `--ds-surface-overlay` with `--ds-shadow-overlay`, `--popup-radius`, compact 8, `--stack-sm` padding and gap. `--stack-md` below the field, clear of its focus ring. |
 | Gap under the label | `--stack-sm`. |
 
 The edit view takes the field's own tokens: see Text field.
@@ -196,7 +195,7 @@ Events: `onConfirm`, `onCancel`, `onEdit`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--control-lg` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtlest` · `--pad-x-md` · `--radius-control-lg` · `--radius-md` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--button-radius-compact` · `--control-lg` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface-overlay` · `--ds-text` · `--ds-text-subtlest` · `--pad-x-md` · `--popup-radius` · `--radius-control-lg` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.scss`. Override these through the token layer, never with a literal.
 

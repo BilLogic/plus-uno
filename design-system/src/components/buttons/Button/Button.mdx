@@ -215,7 +215,7 @@ Use `Button` for an action on the current page: submit a form, mark attendance, 
 <tr><td>Subtle</td><td>Secondary actions in headers, toolbars and button groups. Example: "Learn more" in a toolbar. Never "Not now": a declining action is a Default secondary in the left half of a footer.</td></tr>
 <tr><td>Warning</td><td>Confirms an action that may cause a significant change or a loss of data, often in a confirmation modal. Example: "Remove from this week".</td></tr>
 <tr><td>Danger</td><td>The final confirmation of a destructive, irreversible action. Example: "Delete session recording".</td></tr>
-<tr><td>Link</td><td>An action that leaves: text in the brand color with no fill, underlined on hover. It fills a footer's leading slot. Use it on a <code>LinkButton</code> to leave the page, or on a <code>Button</code> to leave the task. Examples: "Save and exit", "Open profile".</td></tr>
+<tr><td>Link</td><td>An action that leaves: text in the brand color with no fill, underlined on hover. It fills a footer's leading slot. Use it on a <code>LinkButton</code> to go to another page, such as "Open profile", or on a <code>Button</code> that does something first, such as "Save and exit".</td></tr>
 <tr><td>Danger link</td><td>A footer's leading destructive action: danger-colored text with no fill, so every leading action lines up as text. Example: "Delete", "Discard". Use Danger for the final confirmation.</td></tr>
 <tr><td>Discovery</td><td>The call to action for a new experience. Example: "Try the new schedule view".</td></tr>
 <tr><td>AI</td><td>The one primary AI action in a region. Draws the sparkle before its label. Example: "Generate summary".</td></tr>
@@ -317,7 +317,7 @@ Use `default` spacing in most places, `compact` where Dimensions § Accessibilit
 
 ### Keep an action enabled and explain on press.
 
-An action that is not ready stays enabled. When pressed, move focus to the first field that needs attention and show the reason there, or in a warning `SectionMessage` above when it blocks the main action. Disable a button only while it is sending (`isLoading`), or when the reason is self-evident, such as Danger until a typed name matches. A button for something a role can never do is left out. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+An action that is not ready stays enabled. When pressed, move focus to the first field that needs attention and show the reason there, or in a warning `SectionMessage` above when it blocks the main action. Disable a button only while its action, or the one beside it, is sending, or when the reason is self-evident, such as Danger until the typed name matches. A button for something a role can never do is left out. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 <DoDontPair
     doExample={<div><Button appearance="primary" text="Save notes" /><p>Complete the session notes to continue.</p></div>}
@@ -328,7 +328,7 @@ An action that is not ready stays enabled. When pressed, move focus to the first
 
 ### Align the primary button with its group.
 
-In Modal and Panel footers, `FooterActions` places the primary action last: on the right, or at the bottom when two buttons stack. On single-page forms and full-page tasks, left-align buttons with the primary first.
+In Modal and Panel footers, `FooterActions` places the primary action last: on the right, or at the bottom when the buttons stack. On single-page forms and full-page tasks, left-align buttons with the primary first.
 
 ### Let a `Button` label longer than its room end in an ellipsis.
 
@@ -373,10 +373,7 @@ The button keeps its height, its icons stay at their ends and it never leaves it
 
 - [AI Button](?path=/docs/ai-ui-components-button--docs): use when the AI runs the action, such as generate or summarize.
 - `FooterActions`: use when placing spacious buttons across the four-track footer slot of a Modal or Panel.
-- `IconButton`: use when space allows only an icon with a tooltip label.
-- `LinkButton`: use when the control navigates to another page or URL.
 - `ButtonGroup`: use when related buttons sit together in a spaced row.
-- `DropdownMenu`: use when a trigger opens a list of actions.
 - `ProgressBar`: use when showing progress on the page rather than inside the button.
 
 </div>

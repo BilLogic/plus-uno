@@ -16,7 +16,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Used in:** Modal (`ds guide modal`); Section (`ds guide section`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); Search (`ds guide search`)
+**Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 
@@ -47,7 +47,7 @@ Search, filters and actions sit in the Section header: `<Table title="Students" 
 When a row opens, what its one word says, and when it says nothing: Common actions › Open the row, ask in one word. The table does the rest:
 
 - **Open the row.** Give the row an `href`, and `onOpen` to open it in place: a table of students opens the student. Its first cell becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`.
-- **Ask for one thing.** Put a `RowAction` in the last cell: `word` is what people see, `label` the whole sentence. Set that column's `width` to `ROW_ACTION_WIDTH`, so the words start at one place.
+- **Ask for one thing.** Put a `RowAction` in the last cell: `word` is what people see, `label` the whole sentence, and `tip` says where the word leads or when it opens, on hover and focus. Set that column's `width` to `ROW_ACTION_WIDTH`, so the words start at one place.
 - **Hold the rest.** Pass a `DropdownMenu` as `menu`, with a subtle, compact `ellipsis` `IconButton` as its trigger. It sits at the row's end on every row. In a table whose rows have menus, set `width="narrow"`, which gives the word 64 in place of 80, and set the column's `width` to `ROW_ACTION_MENU_WIDTH`.
 - **In a list,** outside a table, use `ListRow` with a `RowLink` for the name and the same `RowAction`.
 
@@ -80,6 +80,8 @@ card.
 Use `DynamicTable` for a table of sessions or records where people act on the
 data: sort a column, filter or search the rows, select some for a bulk action,
 or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
+
+It opens sorted, with the arrow showing, by what people come to find: a list of work by what needs action first, a list of people by name.
 
 `head` is one object with `cells`, never a list of columns:
 
@@ -171,6 +173,8 @@ Don't: A hierarchy faked with expandable rows: the classes and students lose the
 
 **Checked:** Review
 
+A column's heading and its cells share one alignment, numbers and row actions included.
+
 Do: Numbers align by their digits, so the amounts line up.
 Don't: Left-aligned numbers do not line up.
 
@@ -258,7 +262,7 @@ Don't: A link in the row, where a press means two things.
 - Selection is never color alone. The row's checkbox is checked, and the head row says "2 selected".
 - While its rows overflow it, sideways or past `maxHeight`, the scroll region takes a name from the table's label. It is a tab stop when it holds no control. It keeps its name while it holds focus after the last row goes.
 - When the row with focus is removed, focus moves to the next row, or to the previous row at the end. When the last row goes, it moves to the empty state, or to the table's scroll region if there is none.
-- In that row, focus lands on the name cell, never on a control, so removing or answering another row takes a deliberate move. The row's first control is one Tab away. In a Tree table, focus that was on a row itself goes to the next row itself. A key held down does nothing more until it is let go.
+- In that row, focus lands on the name cell, never on a control (Accessibility). The row's first control is one Tab away. In a Tree table, focus that was on a row itself goes to the next row itself.
 - When empty, the empty state replaces the table with no table roles left behind, and keeps the table's accessible name when one was provided.
 - Name the table with its `label`, or `label` on the Table for the empty state box, when no caption names it.
 
@@ -281,7 +285,7 @@ Don't: A link in the row, where a press means two things.
 - **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
 - **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
 - **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
-- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Each change is announced, like "Student column, 240 wide."
+- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Both limits hold for the width a column starts with too. Each change is announced, like "Student column, 240 wide."
 
 ### Tree table accessibility
 
@@ -289,6 +293,7 @@ Don't: A link in the row, where a press means two things.
 - **One tab stop.** Arrow keys move, open and close rows; Home and End jump to the ends; Enter toggles. While the rows overflow the scroll area, the area itself takes one more tab stop and a region name, because Right and Left open and close rows.
 - **The chevron is a pointer target only.** It is `aria-hidden`; the keyboard route is the arrow keys on the row.
 - **Loading is busy.** A parent whose children are loading is `aria-busy`.
+- **A failed load is announced.** The announcer says "Roosevelt K-8 didn't load. Try again.", and the parent is described by "Didn’t load." while it stays open. Try again is a pointer and touch target; Right on the parent is its keyboard route.
 
 ## Related
 
@@ -417,7 +422,7 @@ Row states are layered over each cell's fill, never swapped for it.
 2. **Chevron.** `12` tall in a `24` hit area, leading a parent's title cell; a spinner while children load.
 3. **Indent.** One `--table-indent` step per level, up to three levels.
 4. **Count.** An optional count beside a parent's name.
-5. **Message row.** Under an open parent that is loading or has nothing in it.
+5. **Message row.** Under an open parent that is loading, did not load or has nothing in it. One that did not load offers Try again.
 
 #### States
 

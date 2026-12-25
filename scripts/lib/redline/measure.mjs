@@ -99,6 +99,7 @@ export function measure(parts = {}) {
     '.sb-ds-dodont-pair',
     '.sb-ds-dodont-caption',
     '.sb-ds-demo-label',
+    '.sb-ds-resource-card',
     '[data-anatomy-marker]',
     '[data-anatomy-leader]',
     '[data-anatomy-outline]',
@@ -223,7 +224,7 @@ export function measure(parts = {}) {
     return lines;
   };
   const itemsOf = (el) =>
-    inFlow(el).map((c) => ({ ...boxOf(c), selector: selectorOf(c), label: labelOf(c), stack: isStack(c), lines: linesOf(c) }));
+    inFlow(el).map((c) => ({ ...boxOf(c), icon: c.matches('i[class*="fa-"]'), selector: selectorOf(c), label: labelOf(c), stack: isStack(c), lines: linesOf(c) }));
   const plusClasses = (el) => [...el.classList].filter((c) => c.startsWith('plus-') || c.startsWith('fa-'));
   const isDisabled = (el) => el.disabled === true || el.getAttribute('aria-disabled') === 'true';
   const isSelected = (el) => {
@@ -387,6 +388,8 @@ export function measure(parts = {}) {
     const region = regionOf(item) ?? (item.matches('li') ? null : item.parentElement);
     if (!region) continue;
     const row = rowOf(item);
+    // An item with no action of its own that holds a list is a group of rows, not a row.
+    if (row === item && item.querySelector(LIST)) continue;
     if (!navOf.has(row) && visible(row)) navOf.set(row, { region, depth: depthOf(row, region), part: 'row' });
   }
   const headings = new Map();
@@ -790,6 +793,145 @@ export function measure(parts = {}) {
   const STACKED = '.plus-container-section, .plus-container-card';
   const PAGE_BODY = '.plus-container-page, .plus-container-page-content';
 
+  // Icons beside words, and checkboxes and radios beside their labels, by what each draws.
+  const MARK = 'i[class*="fa-"], input[type=checkbox], input[type=radio]';
+  /** How far, in px, words may start from a mark and still be read with it. */
+  const BESIDE = 16;
+  const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const fontAt = (cs, size) => `${cs.fontStyle} ${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+  /** Where the capitals' middle sits on a line of text whose rect is `rect`. */
+  const capMiddle = (cs, rect) => {
+    const size = parseFloat(cs.fontSize);
+    // The baseline sits the font's ascent below the text's rect, rounded as the browser lays it out: so it is read at the text's own size.
+    pen.font = fontAt(cs, size);
+    const baseline = rect.top + pen.measureText('H').fontBoundingBoxAscent;
+    // The capitals' height is read large, since at its own size a glyph's edges can round to whole pixels.
+    pen.font = fontAt(cs, 1000);
+    return baseline - (pen.measureText('H').actualBoundingBoxAscent * size) / 2000;
+  };
+  const inks = new Map();
+  /** The middle of a glyph's drawing from its baseline, in px, read from a large drawing: at its own size some systems round a glyph's edges to whole pixels. */
+  const glyphMiddle = (font, size, glyph) => {
+    const key = `${font}|${glyph}`;
+    if (!inks.has(key)) {
+      const times = 512 / size;
+      const canvas = pen.canvas;
+      canvas.width = 1024;
+      canvas.height = 1024;
+      pen.font = font;
+      pen.scale(times, times);
+      pen.fillText(glyph, size / 4, size * 1.25);
+      const { data } = pen.getImageData(0, 0, 1024, 1024);
+      let top = null;
+      let bottom = 0;
+      for (let at = 3; at < data.length; at += 4) {
+        if (data[at] < 128) continue;
+        const y = Math.floor(at / 4096);
+        top ??= y;
+        bottom = y + 1;
+      }
+      pen.setTransform(1, 0, 0, 1, 0, 0);
+      inks.set(key, top === null ? null : (top + bottom) / 2 / times - size * 1.25);
+    }
+    return inks.get(key);
+  };
+  /** The vertical middle of what an icon draws, by standing a real element in for `::before`, or null. */
+  const iconMiddle = (icon) => {
+    const before = getComputedStyle(icon, '::before');
+    const glyph = before.content.match(/"((?:[^"\\]|\\.)*)"/)?.[1];
+    if (!glyph) return null;
+    const size = parseFloat(before.fontSize);
+    const font = `${before.fontStyle} ${before.fontWeight} ${before.fontSize} ${before.fontFamily}`;
+    if (!document.fonts.check(font, glyph)) return null;
+    const standIn = document.createElement('span');
+    standIn.textContent = glyph;
+    const { left, letterSpacing, lineHeight, position, scale, translate } = before;
+    Object.assign(standIn.style, { font: 'inherit', fontSize: before.fontSize, left, letterSpacing, lineHeight, position, scale, translate });
+    const baseline = document.createElement('span');
+    Object.assign(baseline.style, { display: 'inline-block', width: '0', height: '0' });
+    standIn.append(baseline);
+    const style = icon.getAttribute('style');
+    const { top } = icon.getBoundingClientRect();
+    icon.style.cssText += ';--fa: ""';
+    icon.append(standIn);
+    // Read from the icon's own top: the stand-in can reflow the row, which moves the icon while it is in.
+    const line = top + baseline.getBoundingClientRect().bottom - icon.getBoundingClientRect().top;
+    standIn.remove();
+    if (style === null) icon.removeAttribute('style');
+    else icon.setAttribute('style', style);
+    const middle = glyphMiddle(font, size, glyph);
+    return middle === null ? null : line + middle * (parseFloat(before.scale) || 1);
+  };
+  /** The first line of the words a mark is read with: the nearest on its row, within three levels up. */
+  const wordsBeside = (mark, box) => {
+    let node = mark.parentElement;
+    for (let up = 0; node && node !== document.body && up < 3; up += 1, node = node.parentElement) {
+      let best = null;
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        const holder = text.parentElement;
+        // A count riding on a mark is out of flow: it is not words beside it.
+        if (!text.textContent.trim() || mark.contains(text) || !visible(holder) || screenReaderOnly(holder) || getComputedStyle(holder.parentElement).position === 'absolute' || getComputedStyle(holder).position === 'absolute') continue;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        // A label of several lines is read by its first.
+        const rect = [...range.getClientRects()].find((r) => r.width > 1);
+        if (!rect) continue;
+        const gap = Math.max(rect.left - box.right, box.left - rect.right);
+        if (gap < -0.5 || gap > BESIDE || rect.top >= box.bottom || rect.bottom <= box.top) continue;
+        if (!best || gap < best.gap) best = { gap, rect, holder };
+      }
+      if (best) return best;
+    }
+    return null;
+  };
+  /** Whether a mark sits on the middle of the block of lines beside it, the branch of their shared parent that holds its words. */
+  const centeredOnBlock = (mark, box, holder) => {
+    let block = holder;
+    while (block.parentElement && !block.parentElement.contains(mark)) block = block.parentElement;
+    if (block.contains(mark) || linesOf(block) < 2) return false;
+    const r = block.getBoundingClientRect();
+    return Math.abs(box.top + box.height / 2 - (r.top + r.height / 2)) <= 2;
+  };
+  function column(mark, lists, box, words) {
+    // A menu or a table holds its whole column, though its rows may sit in several short lists.
+    const list = mark.closest('nav, table, [role=menu], [role=listbox], [role=tree]') ?? mark.closest('ul, ol');
+    if (!list) return {};
+    if (!lists.has(list)) lists.set(list, lists.size + 1);
+    return { list: lists.get(list), x: round(box.left + box.width / 2), wordsX: round(words.left) };
+  }
+  function iconPairs() {
+    const found = [];
+    const lists = new Map();
+    for (const mark of document.body.querySelectorAll(MARK)) {
+      if (inChrome(mark) || !visible(mark)) continue;
+      const box = mark.getBoundingClientRect();
+      if (box.width < 4 || box.height < 4) continue;
+      const words = wordsBeside(mark, box);
+      if (!words) continue;
+      // A mark in a tile or a disc taller than the line is centered on its block by design, not on a line.
+      const tile = mark.parentElement;
+      if (paints(tile) && tile.getBoundingClientRect().height > words.rect.height * 1.5) continue;
+      // So is an icon centered on a row of two or more lines. A checkbox or radio still takes its label's first line.
+      if (mark.tagName !== 'INPUT' && centeredOnBlock(mark, box, words.holder)) continue;
+      const drawnMiddle = mark.tagName === 'INPUT' ? box.top + box.height / 2 : iconMiddle(mark);
+      if (drawnMiddle === null) continue;
+      const cs = getComputedStyle(words.holder);
+      found.push({
+        icon: mark,
+        pair: {
+          selector: selectorOf(mark),
+          label: labelOf(words.holder),
+          mark: round(drawnMiddle),
+          words: round(capMiddle(cs, words.rect)),
+          box: boxOf(mark),
+          // Where a leading mark sits across, for marks in one column of one list.
+          ...(box.right <= words.rect.left + 0.5 && column(mark, lists, box, words.rect)),
+        },
+      });
+    }
+    return found;
+  }
   // Pass one: what to measure. A control's drawn box stands in for the control.
   const picked = new Map();
   const textOnly = [];
@@ -894,6 +1036,12 @@ export function measure(parts = {}) {
       lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight),
       fontVariantNumeric: cs.fontVariantNumeric,
       padding: SIDES.map((side) => px(cs[`padding${side}`])),
+      // A list item that holds its own list: a group of rows, not a row.
+      group: el.tagName === 'LI' && Boolean(el.querySelector(LIST)),
+      // A line drawn on one side only, between rows: it adds its width to the box.
+      divider: drawn(cs, 'Top') !== drawn(cs, 'Bottom') ? px(drawn(cs, 'Top') ? cs.borderTopWidth : cs.borderBottomWidth) : 0,
+      // An inline box does not set the height of the line it sits in.
+      inline: cs.display === 'inline',
       padBlock: round((px(cs.paddingTop) + px(cs.paddingBottom)) / 2),
       padX: round((px(cs.paddingLeft) + px(cs.paddingRight)) / 2),
       radius: px(cs.borderTopLeftRadius),
@@ -958,8 +1106,15 @@ export function measure(parts = {}) {
       background: resolveBackground(el),
       whiteSpace: cs.whiteSpace,
       textOverflow: cs.textOverflow,
+      inline: cs.display === 'inline',
       ...said,
     });
   });
+  for (const { icon, pair } of iconPairs()) {
+    let owner = null;
+    for (let node = icon; node && !owner; node = node.parentElement) owner = ids.get(node) ?? null;
+    const entry = out.find((e) => e.id === owner) ?? out.find((e) => !e.textOnly);
+    if (entry) (entry.pairs ??= []).push(pair);
+  }
   return out;
 }

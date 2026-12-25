@@ -24,6 +24,10 @@ import { clearOpenTabs, SIDEBAR_RECENT_TABS, useOpenTabs } from './openTabs';
 import { sidebarGroups } from './sidebarConfig';
 import './Sidebar.scss';
 
+/** A task tab's count ("2 of 3"), in the row's end slot. */
+const TabProgress = ({ value }) => <span className="plus-container-sidebar__progress">{value}</span>;
+TabProgress.propTypes = { value: PropTypes.node.isRequired };
+
 /** Where collapsed section titles are remembered, per person: `<key>:<account id>`. */
 export const SIDEBAR_SECTIONS_STORAGE_KEY = 'plus-sidebar-sections';
 
@@ -641,18 +645,13 @@ const Sidebar = ({
                 placement="right"
             >
                 {({ measureRef }) => renderRow({
-                    item: {
-                        id: tab.id,
-                        // A task's progress rides on its label, so Close never hides it.
-                        text: tab.progress
-                            ? <>{tab.label}<span className="plus-container-sidebar__progress">{tab.progress}</span></>
-                            : tab.label,
-                        href: tab.href,
-                    },
+                    item: { id: tab.id, text: tab.label, href: tab.href },
                     rowClass: ['plus-container-sidebar__row', selected && 'plus-container-sidebar__row--selected'].filter(Boolean).join(' '),
                     current: selected,
                     onPress: () => handleSelectTab(tab, item),
-                    extra: tab.live ? <CountTag isDot appearance="success" label="Live" /> : undefined,
+                    // The count and the live dot take the end slot, where Close shows over them.
+                    extra: tab.progress ? <TabProgress value={tab.progress} />
+                        : tab.live ? <CountTag isDot appearance="success" label="Live" /> : undefined,
                     labelRef: measureRef,
                 })}
             </ClippedTooltip>
@@ -668,7 +667,7 @@ const Sidebar = ({
                     className="plus-container-sidebar__tab-close"
                     appearance="subtle"
                     spacing="compact"
-                    icon="xmark"
+                    icon={<Icon name="xmark" size={12} />}
                     label={`Close ${tab.label}`}
                     tooltip="Close tab"
                     data-redline="sidebar.trailing"
@@ -762,7 +761,7 @@ const Sidebar = ({
                                 className="plus-container-sidebar__close-all"
                                 appearance="subtle"
                                 spacing="compact"
-                                icon="xmark"
+                                icon={<Icon name="xmark" size={12} />}
                                 label={`Close all ${own.length} ${item.text.toLowerCase()} tabs`}
                                 tooltip={`Close all ${own.length} tabs`}
                                 data-redline="sidebar.trailing"
@@ -1052,7 +1051,7 @@ Sidebar.propTypes = {
     modulesLeft: PropTypes.number,
     /** Assigned lessons a tutor has left; the `lessons` row counts it */
     lessonsLeft: PropTypes.number,
-    /** The trailing slot by row id when using the role config: `{ compliance-monitor: { count: 3, countLabel: '3 open flags' }, lessons: { dot: true } }` */
+    /** The trailing slot by row id when using the role config: `{ coaching: { count: 3, countLabel: '3 recordings to review' }, lessons: { dot: true } }` */
     countTags: PropTypes.objectOf(PropTypes.shape({
         count: PropTypes.number,
         countLabel: PropTypes.string,

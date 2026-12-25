@@ -418,6 +418,9 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   // 33. page-fits
   checkRule('page-fits', [el({ classes: [PART_CLASSES.frameSurface], box: box(0, 0, 375, 800), pageFit: { room: 375, content: 768, widest: null, hidden: [] } })]);
 
+  // 34. icon-beside-text
+  checkRule('icon-beside-text', [el({ box: box(0, 0, 100, 20), pairs: [{ selector: 'i', label: 'Add', mark: 8.5, words: 10, box: box(0, 2, 16, 16) }] })]);
+
   // Confirm that every registered rule in RULES was exercised
   for (const rule of RULES) {
     assert.ok(exercisedRules.has(rule.id), `rule ${rule.id} was exercised and verified`);

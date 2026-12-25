@@ -11,7 +11,7 @@ authored half, counted rather than assumed.
 
 ## Which component to reach for
 
-- **[Accordion](Accordion/index.md)** — Use `Accordion` when a page carries several long, independent sections and only one of them matters at a time — a settings page or an FAQ. Fields inside can be optional, never required. Each item is collapsed until asked for, so the page keeps its shape and the headers stay a readable index of what is there.
+- **[Accordion](Accordion/index.md)** — Use `Accordion` when a page carries several long, independent sections and only one of them matters at a time — a settings page or an FAQ. Required fields go inside only when each section is one person or item. Each item is collapsed until asked for, so the page keeps its shape and the headers stay a readable index of what is there. Closing a section keeps what someone typed or picked in it, so the words are there when it opens again. A video or a timer in a closed section keeps running, so pause it from `onValueChange`.
   - For switching between alternative views of the same content, use `Tabs`.
 - **[Carousel](Carousel/index.md)** — Use `Carousel` for a few equal panels a person is invited to look through: what is new, a short tour, a handful of featured items. Every slide but one is hidden at any moment, so nothing a person must read or act on belongs in it.
   - For switching between alternative views of the same content, use `Tabs`.

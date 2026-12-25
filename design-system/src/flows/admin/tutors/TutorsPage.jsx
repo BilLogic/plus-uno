@@ -31,6 +31,7 @@ import {
     Section,
     Table,
 } from '@/components';
+import { fitColumns, useNarrowTable } from '@/flows/shared/narrowTable.js';
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
 import { useFlagHome } from './useFlagHome.js';
@@ -53,6 +54,7 @@ import {
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation', 'Indicators', 'Notifications', 'Common actions'];
 
+// The page's padding left and right of its table.
 const statusTagAppearance = (status) => {
     switch (status) {
         case 'Inactive':
@@ -237,6 +239,9 @@ export const TutorsPageBody = ({
     const moreButtonRef = useRef(null);
     const addTutorsButtonRef = useRef(null);
     const tableRef = useRef(null);
+    // Measured on the page's own box, which is drawn while the list loads too; its side padding is the difference.
+    const pageRef = useRef(null);
+    const narrow = useNarrowTable(pageRef);
 
     // Add tutors modal state
     const [addTutorsModal, setAddTutorsModal] = useState({
@@ -296,6 +301,7 @@ export const TutorsPageBody = ({
     };
     // What Add tutors raises while it is open. Newer than the page's own, and gone when it closes.
     const [addTutorsFlags, setAddTutorsFlags] = useState([]);
+    const [addTutorsDraft, setAddTutorsDraft] = useState(null);
     const handleAddTutorsFlag = (flag) => setAddTutorsFlags((prev) => [
         { ...flag, onDismiss: (id) => setAddTutorsFlags((now) => now.filter((other) => other.id !== id)) },
         ...prev,
@@ -307,23 +313,28 @@ export const TutorsPageBody = ({
         setAddTutorsModal((prev) => ({ ...prev, open: true }));
     };
 
-    const handleCloseAddTutors = () => {
+    const handleCloseAddTutors = (event, draft) => {
+        if (draft) {
+            setAddTutorsDraft(draft);
+        }
         setAddTutorsFlags([]);
         setAddTutorsModal((prev) => ({ ...prev, open: false }));
     };
 
     const handleAddTutorSuccess = (data) => {
+        setAddTutorsDraft(null);
         setInternalAddResult({
             type: 'single',
             status: 'success',
             title: `Added ${data.firstName} ${data.lastName}`,
-            body: 'Invite sent to set a password.',
+            body: `${data.firstName} gets an email invite to log in with Google.`,
         });
         onAddTutorsSuccess?.(data);
         handleCloseAddTutors();
     };
 
     const handleImportTutorsSuccess = (data) => {
+        setAddTutorsDraft(null);
         const skippedCount = data.skippedCount ?? 0;
         const addedCount = data.addedCount ?? 0;
         const skippedText = `${skippedCount} ${skippedCount === 1 ? 'row' : 'rows'} skipped`;
@@ -383,7 +394,7 @@ export const TutorsPageBody = ({
     // Selection state
     const isSelectionControlled = selectedRowKeysProp !== undefined;
     const [ownSelectedRowKeys, setOwnSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
-    const selectedRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
+    const keptRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
 
     const handleSelectionChange = (nextKeys) => {
         if (!isSelectionControlled) {
@@ -444,22 +455,6 @@ export const TutorsPageBody = ({
             }
         }
     }, [isExportModalOpen, exportModalMode]);
-
-    // Remind counts and messages only the selected tutors who owe work, and leaves the bar when none does.
-    const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
-    const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
-
-    const bulkActions = [
-        ...(remindIds.length > 0 ? [{
-            label: `Remind, ${remindIds.length}`,
-            onClick: (event) => sendOnce(event, remindIds, (ids) => onRemindSelected?.(ids)),
-            'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
-        }] : []),
-        {
-            label: 'Export',
-            onClick: handleBulkExport,
-        },
-    ];
 
     const isSelectedMode = exportModalMode === 'selected';
 
@@ -558,6 +553,25 @@ export const TutorsPageBody = ({
         });
     }, [baseTutors, search, filters, currentView]);
 
+    // A choice hidden by a view, a search or a filter is kept, but only tutors in this list are counted or acted on.
+    const selectedRowKeys = keptRowKeys.filter((id) => filteredTutors.some((t) => t.id === id));
+
+    // Remind counts and messages only the selected tutors who owe work, and leaves the bar when none does.
+    const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
+    const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
+
+    const bulkActions = [
+        ...(remindIds.length > 0 ? [{
+            label: `Remind, ${remindIds.length}`,
+            onClick: (event) => sendOnce(event, remindIds, (ids) => onRemindSelected?.(ids)),
+            'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
+        }] : []),
+        {
+            label: 'Export',
+            onClick: handleBulkExport,
+        },
+    ];
+
     const isFiltered = Boolean(
         search.trim() ||
         (filters.status && filters.status !== 'All') ||
@@ -578,17 +592,17 @@ export const TutorsPageBody = ({
             { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 1.2)' },
             { key: 'role', content: 'Role', isSortable: true, width: 'var(--width-500)' },
             { key: 'missing', content: 'Missing', isSortable: true, width: 'calc(var(--width-500) * 1.25)' },
-            { key: 'unexcused', content: 'Unexcused this term', shortLabel: 'Unexcused', isSortable: true, width: 'calc(var(--width-500) * 1.45)' },
+            { key: 'unexcused', content: 'Unexcused this term', shortLabel: 'Unexcused', isSortable: true, width: `calc(var(--width-500) * ${narrow ? 1.3 : 1.4})` },
             {
                 key: isOnboardingView ? 'onboardingSteps' : 'attendance',
                 content: isOnboardingView ? 'Onboarding steps' : 'Attendance',
                 isSortable: true,
-                width: isOnboardingView ? 'calc(var(--width-500) * 2.1)' : 'calc(var(--width-500) * 1.55)',
+                width: `calc(var(--width-500) * ${narrow ? (isOnboardingView ? 1.65 : 1.4) : (isOnboardingView ? 2.1 : 1.5)})`,
             },
-            { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.4)' },
+            { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.45)' },
             { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: ROW_ACTION_WIDTH },
         ],
-    }), [isOnboardingView]);
+    }), [isOnboardingView, narrow]);
 
     // Table rows
     const rows = useMemo(() => {
@@ -693,6 +707,9 @@ export const TutorsPageBody = ({
             };
         });
     }, [filteredTutors, status, isOnboardingView, onOpenTutor, onRemind, sendOnce]);
+
+    // A narrow page leaves out what the tutor's record says anyway, so Remind stays on screen.
+    const table = fitColumns(head, rows, narrow ? ['role', 'nextSession'] : []);
 
     // Filter controls in Row 3
     const sectionFilters = [
@@ -881,7 +898,7 @@ export const TutorsPageBody = ({
     };
 
     return (
-        <div style={{ position: 'relative', blockSize: '100%' }}>
+        <div ref={pageRef} style={{ position: 'relative', blockSize: '100%' }}>
             <div style={{ blockSize: '100%' }}>
                 <Page title="Tutors">
                         <Section
@@ -918,11 +935,11 @@ export const TutorsPageBody = ({
                                 <Table>
                                     <DynamicTable
                                         key={currentView}
-                                        head={head}
-                                        rows={rows}
+                                        head={table.head}
+                                        rows={table.rows}
                                         label="Tutor list"
                                         isSelectable={status === 'ready'}
-                                        selectedRowKeys={selectedRowKeys}
+                                        selectedRowKeys={keptRowKeys}
                                         onSelectionChange={handleSelectionChange}
                                         bulkActions={bulkActions}
                                         rowsPerPage={status === 'loading' ? undefined : 25}
@@ -930,8 +947,8 @@ export const TutorsPageBody = ({
                                         onPageChange={handlePageChange}
                                         sortKey={currentSortKey}
                                         sortOrder={currentSortOrder}
-                                        defaultSortKey={currentView === 'all-tutors' ? 'name' : undefined}
-                                        defaultSortOrder={currentView === 'all-tutors' ? 'ascending' : undefined}
+                                        defaultSortKey="name"
+                                        defaultSortOrder="ascending"
                                         onSort={handleSort}
                                         state={
                                             status === 'error'
@@ -996,13 +1013,15 @@ export const TutorsPageBody = ({
                         defaultStep={addTutorsModal.defaultStep}
                         defaultFailed={addTutorsModal.defaultFailed}
                         defaultTried={addTutorsModal.defaultTried}
-                        initialValues={addTutorsModal.initialValues}
+                        initialValues={addTutorsDraft || addTutorsModal.initialValues}
                         onSuccess={handleAddTutorSuccess}
                         onImport={handleImportTutorsSuccess}
                         onOpenTutor={onOpenTutor}
                         onDownloadTemplate={onDownloadTemplate}
                         onFlag={handleAddTutorsFlag}
                         flagSlot={popUpSlot}
+                        takenEmails={tutors.map((t) => t.plusEmail || t.email).filter(Boolean)}
+                        existingTutors={tutors}
                     />
                 </OverFrame>
             )}

@@ -16,7 +16,7 @@ Also asked as: page section, section header, card group, block, region.
 
 **Source:** `design-system/src/components/containers/Section/Section.jsx`
 
-**Stories:** `design-system/src/components/containers/Section/Section.stories.jsx` — Overview, HeaderDefault, HeaderCustom, LayoutSingle, LayoutSplit, LayoutSubsections, SunkenCard, DetailIsSunkenCard, DetailLifts, CardNesting, NoSurfaceNoPad, Footer, Anatomy, Levels, SearchInHeader, CountBesideSearch, LoadingDefault, LoadingSearchAndFilters, LoadingFullHeader, LoadingScaled, LoadingViews, Interactive, ColorModes, SplitLayout, Spacing, Detail, TypeList, TypeQueue, TypeCards, TypeStats, TypeDetails, TypeMainAndSide, TypeForm, TypeSubsections, Full, FiltersApplied, NoViews, TitleHidden, ViewsOnly, ManyFilters, WrappedFilters, RowsSelected, Narrow, Subsection, SideAtEnd, FilterSideAtStart, ResponsiveWidth, WithTable, EmptyInTable, AnatomyQueue
+**Stories:** `design-system/src/components/containers/Section/Section.stories.jsx` — Overview, HeaderDefault, HeaderCustom, LayoutSingle, LayoutSplit, LayoutSubsections, SunkenCard, DetailIsSunkenCard, DetailLifts, CardNesting, NoSurfaceNoPad, Footer, Anatomy, Levels, SearchInHeader, CountBesideSearch, LoadingDefault, LoadingSearchAndFilters, LoadingFullHeader, LoadingScaled, LoadingViews, Interactive, ColorModes, SplitLayout, Spacing, Detail, DetailKeepsTypedWords, TypeList, TypeQueue, TypeCards, TypeStats, TypeDetails, TypeMainAndSide, TypeForm, TypeSubsections, Full, FiltersApplied, NoViews, TitleHidden, ViewsOnly, ManyFilters, WrappedFilters, RowsSelected, Narrow, Subsection, SideAtEnd, FilterSideAtStart, ResponsiveWidth, WithTable, EmptyInTable, AnatomyQueue
 
 **Storybook page:** `design-system/src/components/containers/Section/Section.mdx`
 
@@ -93,7 +93,7 @@ Don't: Five controls in no order, the Primary first, a second labeled button and
 
 **Checked:** Automatic
 
-The part-ticked select-all, the count of selected rows, then the actions, all at the start. The checkboxes clear the selection, so the bar carries no Cancel. Selected rows take the selected fill and the header rows stay put. Only the Dynamic table selects rows.
+The part-ticked select-all, the count of selected rows, then the actions, all at the start. The checkboxes clear the selection, so the bar carries no Cancel. Only rows still in the table count as selected. Selected rows take the selected fill and the header rows stay put. Only the Dynamic table selects rows.
 
 ### Drop the Filter icon while a filter side shows. {#drop-the-filter-icon-while-a-filter-side-shows}
 
@@ -151,9 +151,9 @@ Don't: Two tables share one Section and one header; search and filters no longer
 - **Reset filters hands focus to the first filter** once the button is gone.
 - The title is a heading whose level follows nesting: h2 for a Section, h3 for a subsection. With a custom header the title stays in the page, hidden from sight.
 - The pill views are a tablist; the selected tab says which rows the body shows. Views swap in place.
-- Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A trigger's selected state is announced as pressed.
+- Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A filter that is on is heard in its name.
 - The table announces a selection politely, "2 selected", and the bulk bar's actions follow the select-all checkbox in the tab order.
-- The detail is a collapsible region named by its title: the disclosure button toggles it with Enter or Space, and Escape inside the open detail closes it and returns focus to the button.
+- The detail is a collapsible region named by its title: the disclosure button toggles it with Enter or Space, and Escape inside the open detail closes it and returns focus to the button. Closing keeps what was typed in it, hidden and out of reach until it opens again.
 
 ## Related
 
@@ -217,7 +217,7 @@ Loading, errors and the search field follow their patterns and components: Loadi
 | `spacing` | `compact`, `default` or `spacious`: the space between the header, the body and the footer. |
 | `children` | The body: a Table, a card grid, a list, a form or subsections. |
 | `layout="split"` · `side` | A second column at the end, for a summary. |
-| `detail` · `detailTitle` · `detailDescription` · `detailFooter` | An inline expand that opens in place inside the Section and pushes the content below it down. Never use it for a queue page, which opens a floating `Panel`. |
+| `detail` · `detailTitle` · `detailDescription` · `detailFooter` | An inline expand that opens in place inside the Section and pushes the content below it down. Closing it keeps what was typed inside; when the same detail shows another record, give it that record's `key` so the words don't follow. Never use it for a queue page, which opens a floating `Panel`. |
 | `detailOpen` · `defaultDetailOpen` · `onDetailOpenChange` | Open state of the inline detail expand. |
 | `footer` | Paging or "View all". |
 
@@ -257,7 +257,7 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | `views` | node | — | Row 2, at the start: the views, Tabs in the pill appearance, two or more of them; with one view leave the slot empty. Under page tabs there is no views row: a switch such as Status is a quick filter after Search. It scrolls sideways when it does not fit. |
 | `format` | node | — | Row 2, at the end: the format switch (Table / Cards), a `SegmentedControl`. With no `views` it moves to the end of row 3. |
 | `search` | node | — | Row 3, at the start: the Search field at compact spacing, which draws 32. |
-| `filters` | arrayOf | — | Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads "label: text". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button that calls `onOpenFilters`, never three and a "More filters". Under 768 two or more fold the same way. When they do not fit beside Search they wrap to their own row, end-aligned. |
+| `filters` | arrayOf | — | Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads "label: text". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button, never three and a "More filters". Two or more fold the same way under 768, or when they do not fit beside Search; the button calls `onOpenFilters` if given, and otherwise opens these same triggers in a menu. |
 | `filterMenu` | node | — | Row 3, after Search, in place of `filters`: one `FilterMenu`, for four or more filter categories. Its Filter icon button is the one trigger at every width. The Section cannot see what the menu applies, so pass `count` once a value is applied: the row then ends with the count and Reset filters. |
 | `count` | node | — | Row 3, at the end: how many rows match, such as "3 of 12". The count ends the Search row whenever Search is present, zero included; Reset filters joins it once a filter is applied. |
 | `onClearAll` | func | — | Runs when "Reset filters" is pressed. The button shows once a filter is applied. |
@@ -267,7 +267,7 @@ The bulk bar lives in the Dynamic table's head row, through its `bulkActions`, a
 | `layout` | enum | `'single'` | Body layout: the content alone, content beside `side`, or stacked subsections |
 | `side` | node | — | Side column of `layout="split"` |
 | `footer` | node | — | Footer, for "View all" or paging only; aligned to the end |
-| `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down |
+| `detail` | node | — | Inline expand content that opens in place inside the Section and pushes the content below it down. Closing keeps what was typed inside; give it the record's `key` when it can show another record. |
 | `detailTitle` | node | — | Title on the detail disclosure button; also names the detail region |
 | `detailDescription` | node | — | Optional description on the detail disclosure button |
 | `detailFooter` | node | — | Detail footer, such as "Open full review" |
@@ -296,13 +296,13 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `react/collapsible`. Composes: `Button`, `Card`, `FilterButton`, `Icon`, `IconButton`, `Skeleton`.
+ui-sdk: `core`, `react/collapsible`. Composes: `Button`, `Card`, `FilterButton`, `Icon`, `IconButton`, `Popup`, `Skeleton`.
 States: `isLoading`.
 Events: `onClearAll`, `onOpenFilters`, `onDetailOpenChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--card-stack-md` · `--control-md` · `--ds-icon-subtle` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--grid-gutter` · `--heading-md` · `--heading-md-tracking` · `--heading-sm` · `--heading-sm-tracking` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxl-tracking` · `--inline-md` · `--section-min-width-main` · `--section-min-width-side` · `--section-stack-lg` · `--section-stack-md` · `--section-stack-sm` · `--stack-sm`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--card-stack-md` · `--control-md` · `--ds-icon-subtle` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--grid-gutter` · `--heading-md` · `--heading-md-tracking` · `--heading-sm` · `--heading-sm-tracking` · `--heading-xs` · `--heading-xs-tracking` · `--heading-xxl` · `--heading-xxl-tracking` · `--inline-md` · `--pad-x-md` · `--section-min-width-main` · `--section-min-width-side` · `--section-stack-lg` · `--section-stack-md` · `--section-stack-sm` · `--stack-lg` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/containers/Section/Section.scss`. Override these through the token layer, never with a literal.
 
