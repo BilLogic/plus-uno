@@ -13063,16 +13063,23 @@
   .plus-section-row--filters {
     flex-wrap: nowrap;
   }
-  .plus-section-row__search,
   .plus-section-row__fold,
   .plus-section-row__filters {
     flex: 0 0 auto;
   }
-  .plus-section-row--filters[data-step=tight] .plus-section-row__search {
+  /* Beside the Section's own triggers Search keeps its width. Alone, a page's toolbar may sit here: it shrinks and wraps. */
+  .plus-section-row__search {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .plus-section-row--filters:has(> .plus-section-row__filters) > .plus-section-row__search {
+    flex: 0 0 auto;
+  }
+  .plus-section-row--filters[data-step=tight] > .plus-section-row__search {
     flex: 1 1 0;
     min-width: 0;
   }
-  .plus-section-row--filters[data-step=tight] .plus-section-row__search .plus-search-field {
+  .plus-section-row--filters[data-step=tight] > .plus-section-row__search .plus-search-field {
     flex: 1 1 0;
     width: auto;
     min-width: 0;

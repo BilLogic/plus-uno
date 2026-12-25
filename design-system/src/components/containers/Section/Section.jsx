@@ -128,12 +128,14 @@ const APPLIED_ROOM = 230;
  * Search filling up to that button, Reset dropped and the count only announced.
  * Each pass draws the row open to measure it, then marks the step before paint.
  */
-const fitRow = ({ row, search, triggers, fold, applied, mustFold }) => {
+const fitRow = ({ row, search, triggers, fold, applied, mustFold, keepReset }) => {
     if (!row) return;
     const show = (node, visible) => { if (node) node.hidden = !visible; };
     const count = applied?.querySelector('.plus-section-row__count');
     const reset = applied?.querySelector('.plus-section-row__reset');
     row.removeAttribute('data-step');
+    // With no trigger of the Section's own there is nothing to fold: a page's own toolbar in `search` wraps itself.
+    if (!triggers && !fold) return;
     show(triggers, true);
     show(fold, true);
     show(reset, true);
@@ -155,7 +157,7 @@ const fitRow = ({ row, search, triggers, fold, applied, mustFold }) => {
     // A row with one trigger has no button to fold into, so it stays.
     show(triggers, !fold || step === 'open');
     show(fold, step !== 'open');
-    show(reset, step !== 'tight');
+    show(reset, step !== 'tight' || keepReset);
     count?.classList.toggle('visually-hidden', step === 'tight');
 };
 
@@ -195,6 +197,8 @@ const SectionHeaderRows = ({ views, format, search, filters = [], filterMenu, co
         fold: foldRef.current,
         applied: appliedRef.current,
         mustFold,
+        // Reset leaves the tight row only where the Filter button's own menu has Clear.
+        keepReset: !canFold || Boolean(onOpenFilters),
     });
     const fitRef = useRef(fit);
     fitRef.current = fit;
