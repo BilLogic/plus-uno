@@ -44,12 +44,13 @@
 }
 
 // Called off: the bare surface inside a plain border, its time struck out.
+// A swap asked for keeps its time: the tutor may still teach it.
 .plus-week-block[data-block-kind='calledOff'] {
     --week-block-fill: var(--ds-surface);
     border-color: var(--ds-border);
     color: var(--ds-text-subtle);
 
-    .plus-week-block__time {
+    &:not([data-call-off='swap']) .plus-week-block__time {
         text-decoration: line-through;
     }
 }
@@ -65,13 +66,44 @@
 
 .plus-week-block__lines,
 .plus-week-block__action {
-    display: block;
     inline-size: 100%;
 }
 
+.plus-week-block__lines {
+    display: block;
+}
+
 .plus-week-block__action,
-.plus-week-block__tag {
+.plus-week-block__tag,
+.plus-week-block__foot {
     margin-block-start: auto;
+}
+
+// The foot of a block: its Button or New tag at the start, More actions at the end.
+.plus-week-block__action,
+.plus-week-block__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--inline-sm);
+}
+
+.plus-week-block__foot {
+    inline-size: 100%;
+
+    // The row sits at the foot; its New tag centers on More actions.
+    .plus-week-block__tag {
+        margin-block-start: 0;
+    }
+}
+
+.plus-week-block__go {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.plus-week-block__more {
+    margin-inline-start: auto;
 }
 
 // A tag sits over the block's own target, so its tip shows on hover and on a tap.
@@ -152,10 +184,27 @@
         }
     }
 
+    // Never clipped, whichever of the two has focus; the block's ring is only its own action's.
     &:has(.plus-btn:focus-visible) {
         overflow: visible;
+    }
 
+    &:has(.plus-btn:focus-visible):not(:has(.plus-week-block__more :focus-visible)) {
         @include plus-ring;
+    }
+
+    // More actions is its own target over the block's, with its own ring.
+    .plus-week-block__more .plus-btn {
+        position: relative;
+        z-index: 1;
+
+        &::after {
+            content: none;
+        }
+
+        &:focus-visible {
+            @include plus-ring;
+        }
     }
 }
 

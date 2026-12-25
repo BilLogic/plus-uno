@@ -80,21 +80,21 @@ export const CALL_OFF_A_SESSION = {
     steps: [
         {
             number: 1,
-            text: 'Open the row menu (⋯) on a scheduled session and choose Call off this session.',
+            text: 'Open More actions (⋯) on a scheduled session, on its row or its Calendar block, and choose Call off this session.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffMenu',
             parts: ['Sessions table', 'Call-off modal'],
         },
         {
             number: 2,
-            text: 'In the Can\'t make it? modal, select Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session. If the school cancels the session meanwhile, the Modal closes, nothing is sent and the row reads Canceled by the school.',
+            text: 'In the Can\'t make it? modal, select Call off, choose a Reason (under 12 hours shows that Sam R. records Excused or Unexcused), and click Call off session. If the school cancels the session meanwhile, the Modal stays, says Canceled by the school and only closes; nothing is sent.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffForm',
             parts: ['Call-off modal'],
         },
         {
             number: 3,
-            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu. The Calendar shows the same status, with the time struck out; a narrow column shows only the last word of a decision, or Pending.',
+            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu, and picking it says "You\'re back on" the session. The Calendar shows the same status, with the time struck out; a narrow column shows only the last word of a decision, or Pending.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffSent',
             parts: ['Call-off modal'],
@@ -116,7 +116,7 @@ export const ASK_FOR_A_SWAP = {
     steps: [
         {
             number: 1,
-            text: 'Open the row menu (⋯) on a scheduled session and choose Ask for a swap.',
+            text: 'Open More actions (⋯) on a scheduled session, on its row or its Calendar block, and choose Ask for a swap.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffMenu',
             parts: ['Sessions table', 'Call-off modal'],
@@ -130,7 +130,7 @@ export const ASK_FOR_A_SWAP = {
         },
         {
             number: 3,
-            text: 'Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu. The Calendar shows the same status, with the time struck out; a narrow column shows only the last word of a decision, or Pending.',
+            text: 'Read the "Swap request sent" Flag and the status Swap requested, which stays until Sam R. records a decision; only Withdraw call-off remains in the row menu. The Calendar shows the same status and keeps the time, since the tutor may still teach it.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'CallOffSent',
             parts: ['Call-off modal'],
@@ -564,13 +564,13 @@ export const SETTLE_MY_TO_DO_LIST = {
         },
         {
             number: 3,
-            text: 'Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet. A double press on an action acts once.',
+            text: 'Each row is one line ending in a word. Decide opens the call-off Panel on Home, with the same Flag and Undo as in Sessions; Remind sends on Slack at once; Prep, See and Review lead to screens that are not built yet. A double press on a word acts once.',
             screen: 'Home/Overview',
             state: 'SupervisorFilter',
             parts: ['To do section (Supervisor)'],
         },
     ],
-    doneWhen: 'Done when each filtered row in To do section (Supervisor) is settled or opened via its trailing action.',
+    doneWhen: 'Done when each filtered row in To do section (Supervisor) is decided, sent or opened by its word.',
     walk: { screen: 'Home/Overview', state: 'SupervisorFilter' },
 };
 

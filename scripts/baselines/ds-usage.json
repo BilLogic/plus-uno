@@ -7,10 +7,6 @@
         "ds/no-raw-literal design-system/src/flows/admin/tutors/AttendanceStrip.jsx": {
           "count": 1,
           "reason": "#4275: the missed weeks' stripes get a token, with the charts' colors."
-        },
-        "ds/no-raw-literal design-system/src/flows/home/SupervisorHomePage.jsx": {
-          "count": 3,
-          "reason": "No ticket yet: the session bars in the schedule set their height and edge by hand (found by #4324)."
         }
       }
     }

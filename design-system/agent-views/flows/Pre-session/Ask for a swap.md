@@ -12,7 +12,7 @@ As a tutor, I want to ask for a swap on a session I cannot attend so that anothe
 
 ## Steps
 
-1. Open the row menu (⋯) on a scheduled session and choose Ask for a swap.
+1. Open More actions (⋯) on a scheduled session, on its row or its Calendar block, and choose Ask for a swap.
    - **Screen:** Toolkit/Sessions/Overview
    - **State:** `CallOffMenu`
    - **Parts:** Sessions table, Call-off modal
@@ -22,7 +22,7 @@ As a tutor, I want to ask for a swap on a session I cannot attend so that anothe
    - **State:** `CallOffForm`
    - **Parts:** Call-off modal
 
-3. Read the confirmation Flag and updated row status (Called off · Auto 12+ hours out, or Pending · Sam R. until Sam R. records Excused or Unexcused); only Withdraw call-off remains in the row menu. The Calendar shows the same status, with the time struck out; a narrow column shows only the last word of a decision, or Pending.
+3. Read the "Swap request sent" Flag and the status Swap requested, which stays until Sam R. records a decision; only Withdraw call-off remains in the row menu. The Calendar shows the same status and keeps the time, since the tutor may still teach it.
    - **Screen:** Toolkit/Sessions/Overview
    - **State:** `CallOffSent`
    - **Parts:** Call-off modal

@@ -119,25 +119,23 @@ describe('Home: Certificate earned', { timeout: 15_000 }, () => {
     });
 
     describe('Claim certificate on the To do row', () => {
-        it('draws the finished Certified Tutor row with Claim certificate as the one primary button', () => {
+        it('draws the finished Certified Tutor row asking one word, Claim, named Claim certificate', () => {
             render(<HomePage account={TUTOR} todoItems={CERTIFICATE_EARNED_TODO_ITEMS} />);
 
             const list = screen.getByTestId('home-todo-list');
             expect(within(list).getByText('Certified Tutor · 27 of 27 lessons')).toBeInTheDocument();
             expect(within(list).getByText('All 27 lessons done')).toBeInTheDocument();
             const claim = within(list).getByRole('button', { name: 'Claim certificate' });
-            expect(claim).toHaveClass('plus-btn--primary');
-            expect(list.querySelectorAll('.plus-btn--primary')).toHaveLength(1);
+            expect(claim).toHaveTextContent(/^Claim$/);
+            expect(list.querySelectorAll('.plus-btn--primary')).toHaveLength(0);
         });
 
-        it('keeps Claim certificate the one primary when sessions fail and reflections are owed', () => {
+        it('keeps the word when sessions fail and reflections are owed', () => {
             render(<HomePage account={TUTOR} todoItems={CERTIFICATE_EARNED_TODO_ITEMS} sessionsStatus="error" />);
 
             const list = screen.getByTestId('home-todo-list');
-            const primaries = list.querySelectorAll('.plus-btn--primary');
-            expect(primaries).toHaveLength(1);
-            expect(primaries[0]).toHaveAccessibleName('Claim certificate');
-            expect(within(list).getByRole('button', { name: 'Write reflection' })).not.toHaveClass('plus-btn--primary');
+            expect(within(list).getByRole('button', { name: 'Claim certificate' })).toHaveTextContent(/^Claim$/);
+            expect(within(list).getByRole('button', { name: 'Write Tuesday’s reflection' })).toHaveTextContent(/^Write$/);
         });
 
         it('reads All 5, To do 2 and Done 3 on the To do tabs', () => {

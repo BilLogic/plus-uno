@@ -22,14 +22,14 @@ As a supervisor, I want to filter my To do list and settle call-offs, weekly cha
    - **State:** `SupervisorFilter`
    - **Parts:** To do section (Supervisor)
 
-3. Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet. A double press on an action acts once.
+3. Each row is one line ending in a word. Decide opens the call-off Panel on Home, with the same Flag and Undo as in Sessions; Remind sends on Slack at once; Prep, See and Review lead to screens that are not built yet. A double press on a word acts once.
    - **Screen:** Home/Overview
    - **State:** `SupervisorFilter`
    - **Parts:** To do section (Supervisor)
 
 ## Done when
 
-Done when each filtered row in To do section (Supervisor) is settled or opened via its trailing action.
+Done when each filtered row in To do section (Supervisor) is decided, sent or opened by its word.
 
 ## Walk
 

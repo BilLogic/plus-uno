@@ -277,11 +277,14 @@
       "storyFile": "design-system/src/screens/home/home/ToDoSection.stories.jsx",
       "builtFrom": {
         "components": [
-          "Button",
           "Icon",
           "LinkButton",
+          "ListRow",
           "ProgressRing",
+          "RowAction",
+          "RowLink",
           "Skeleton",
+          "StatusTag",
           "Tabs",
           "Tile"
         ],
@@ -309,7 +312,7 @@
       "name": "To do section (Supervisor)",
       "componentName": "ToDoSectionSupervisor",
       "flow": "Home",
-      "description": "To do section (Supervisor): the supervisor's list of decisions and jobs, each row ending in the action that settles it. Kind filters the list and shows a count per kind in its menu.",
+      "description": "To do section (Supervisor): the supervisor's decisions and jobs, one line each. A call-off's word, Decide, opens the same Panel as in Sessions; Remind sends at once; any other row opens where its job is done. Kind filters the list and shows a count per kind in its menu.",
       "source": "design-system/src/flows/home/ToDoSectionSupervisor.jsx",
       "storyFile": "design-system/src/screens/home/home/ToDoSectionSupervisor.stories.jsx",
       "builtFrom": {
@@ -317,14 +320,23 @@
           "Avatar",
           "Button",
           "ButtonItem",
-          "DateTag",
           "DropdownMenu",
+          "EmptyState",
+          "FlagGroup",
+          "ListRow",
+          "RowAction",
+          "RowLink",
           "SectionMessage",
           "Skeleton",
-          "Tag",
+          "StatusTag",
           "Tile"
         ],
         "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelHeader",
+          "PanelOverlay",
           "Section"
         ],
         "patterns": [
@@ -569,7 +581,7 @@
       "name": "Call-off modal",
       "componentName": "CallOffModal",
       "flow": "Toolkit",
-      "description": "Can’t make it? One 8-column Modal for a session the tutor cannot make, opened from the row's More actions. It names the session (its date, or \"Today\", the time, the school and teacher), asks What do you need? (Ask for a swap or Call off, each with one line on what happens; the menu item the tutor picked comes chosen) and a Reason. Under 12 hours before the session, read from `now`, a warning says the supervisor records Excused or Unexcused.",
+      "description": "Can’t make it? One 8-column Modal for a session the tutor cannot make, opened from the row's More actions. It names the session (its date, or \"Today\", the time, the school and teacher), asks What do you need? (Ask for a swap or Call off, each with one line on what happens; the menu item the tutor picked comes chosen) and a Reason. Under 12 hours before the session, read from `now`, a warning says the supervisor records Excused or Unexcused. When the school cancels the session while it is open (`canceled`, the school's line), it says \"Canceled by the school\" in place of the choices, and Close is all it offers.",
       "source": "design-system/src/flows/toolkit/sessions/CallOffModal.jsx",
       "storyFile": "design-system/src/screens/toolkit/sessions/CallOffModal.stories.jsx",
       "builtFrom": {

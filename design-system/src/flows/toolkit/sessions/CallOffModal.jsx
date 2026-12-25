@@ -39,7 +39,9 @@ const SEND_TEXT = { swap: 'Ask for a swap', calloff: 'Call off session' };
  * a swap or Call off, each with one line on what happens; the menu item the
  * tutor picked comes chosen) and a Reason. Under 12 hours before the session,
  * read from `now`, a warning says the supervisor records Excused or
- * Unexcused.
+ * Unexcused. When the school cancels the session while it is open (`canceled`,
+ * the school's line), it says "Canceled by the school" in place of the choices,
+ * and Close is all it offers.
  *
  * The Reason is required. Send stays enabled: pressed with no reason, the
  * Modal stays open, Reason says "Choose a reason." and takes focus; the field
@@ -59,6 +61,7 @@ const CallOffModal = ({
     supervisor = SUPERVISOR.name,
     sending = false,
     failed = false,
+    canceled = null,
     onClose,
     onSend,
 }) => {
@@ -67,6 +70,7 @@ const CallOffModal = ({
     const [reasonError, setReasonError] = useState(null);
     const body = useRef(null);
     const { showFirstField } = useBlockedSubmit(body);
+    const closing = useRef(null);
     const sessionId = session?.id;
 
     // Each opening starts from the menu item the tutor picked, with no reason yet.
@@ -88,6 +92,15 @@ const CallOffModal = ({
         // Once, on opening.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [show]);
+
+    // The school canceled it while this was open: what was being asked no longer applies, so focus goes to the way out.
+    const gone = Boolean(canceled);
+    useEffect(() => {
+        if (!show || !gone) return;
+        // The footer's Close, the Modal's last button.
+        const buttons = closing.current?.closest('[role="dialog"], [role="alertdialog"]')?.querySelectorAll('button') ?? [];
+        buttons[buttons.length - 1]?.focus();
+    }, [show, gone]);
 
     if (!session) return null;
     const late = Boolean(now) && isLate(session, now);
@@ -116,47 +129,55 @@ const CallOffModal = ({
             onOpenChange={(open, details) => !open && onClose?.(details.event)}
             showCloseButton={false}
             headerActions={<CloseButton label="Close" onClick={onClose} />}
-            secondaryButton={{ text: 'Keep session', onClick: onClose, disabled: sending }}
-            primaryButton={{
+            secondaryButton={gone ? undefined : { text: 'Keep session', onClick: onClose, disabled: sending }}
+            primaryButton={gone ? { text: 'Close', onClick: onClose } : {
                 text: failed ? 'Try again' : SEND_TEXT[mode],
                 isLoading: sending,
                 onClick: send,
                 'data-agent-confirm': mode === 'swap' ? `Asks other tutors to swap\nSends it to ${supervisor} to review if someone fills in` : `Calls off the session\nTells ${supervisor}`,
             }}
         >
-            <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                {late ? (
-                    <SectionMessage appearance="warning" title="Starts in under 12 hours">
-                        {`${supervisor} records Excused or Unexcused.`}
+            {gone ? (
+                <div ref={closing}>
+                    <SectionMessage appearance="warning" title="Canceled by the school" dismissible={false}>
+                        {canceled}
                     </SectionMessage>
-                ) : null}
-                <RadioGroup
-                    legend="What do you need?"
-                    appearance="card"
-                    options={modesOf(supervisor)}
-                    value={mode}
-                    onValueChange={setMode}
-                    readOnly={sending}
-                />
-                <Select
-                    label="Reason"
-                    placeholder="Choose a reason"
-                    options={CALL_OFF_REASONS}
-                    value={reason ?? ''}
-                    onValueChange={pickReason}
-                    onBlur={() => { if (!reason) setReasonError(REASON_ERROR); }}
-                    isSearchable={false}
-                    readOnly={sending}
-                    required
-                    invalid={Boolean(reasonError)}
-                    errorMessage={reasonError}
-                />
-                {failed ? (
-                    <SectionMessage appearance="danger" title={mode === 'swap' ? 'Swap request didn’t send' : 'Call-off didn’t send'} dismissible={false}>
-                        Your reason is kept. Check your connection, then Try again.
-                    </SectionMessage>
-                ) : null}
-            </div>
+                </div>
+            ) : (
+                <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
+                    {late ? (
+                        <SectionMessage appearance="warning" title="Starts in under 12 hours" dismissible={false}>
+                            {`${supervisor} records Excused or Unexcused.`}
+                        </SectionMessage>
+                    ) : null}
+                    <RadioGroup
+                        legend="What do you need?"
+                        appearance="card"
+                        options={modesOf(supervisor)}
+                        value={mode}
+                        onValueChange={setMode}
+                        readOnly={sending}
+                    />
+                    <Select
+                        label="Reason"
+                        placeholder="Choose a reason"
+                        options={CALL_OFF_REASONS}
+                        value={reason ?? ''}
+                        onValueChange={pickReason}
+                        onBlur={() => { if (!reason) setReasonError(REASON_ERROR); }}
+                        isSearchable={false}
+                        readOnly={sending}
+                        required
+                        invalid={Boolean(reasonError)}
+                        errorMessage={reasonError}
+                    />
+                    {failed ? (
+                        <SectionMessage appearance="danger" title={mode === 'swap' ? 'Swap request didn’t send' : 'Call-off didn’t send'} dismissible={false}>
+                            Your reason is kept. Check your connection, then Try again.
+                        </SectionMessage>
+                    ) : null}
+                </div>
+            )}
         </Modal>
     );
 };
@@ -166,6 +187,8 @@ CallOffModal.propTypes = {
     sending: PropTypes.bool,
     /** The send failed: the Modal says so, and its button reads Try again. */
     failed: PropTypes.bool,
+    /** The school canceled the session while the Modal was open: its line on why. The Modal says so and only closes. */
+    canceled: PropTypes.string,
     /**
      * The session, as its row of Mine holds it: `date` ("Mon, Nov 23"), `day` (`YYYY-MM-DD`), `start` (24-hour),
      * `time` ("1:45 to 2:45"), `school` and `period` (its teacher first, "Ms. Whitaker, period 8").
