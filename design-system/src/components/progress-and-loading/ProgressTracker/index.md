@@ -108,7 +108,6 @@ A `disabled` item cannot be opened regardless of what `href` or `onClick` is pas
 ## Related
 
 - Forms: use when pairing `ProgressTracker` with a multi-step form layout.
-- `ProgressIndicator`: use when steps have no visible labels of their own.
 
 Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `Skeleton` · `Spinner`
 

@@ -78,7 +78,6 @@ A dot has no number, so `label` is its accessible name; without one it is announ
 
 ## Related
 
-- `StatusTag`: use when nesting a `CountTag` inside a condition label through `trailingMetric`.
 - `Tag`: use when nesting a `CountTag` on a selectable filter tag through `trailingMetric`.
 
 Same group: `ChangeTag` · `CompetencyTag` · `DateTag` · `StatusTag` · `Tag` · `TagGroup`

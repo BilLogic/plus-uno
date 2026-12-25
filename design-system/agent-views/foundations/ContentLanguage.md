@@ -55,7 +55,7 @@ Don't: Close, but leaves out a grandparent or older sibling.
 
 ### Show the least you need
 
-On shared screens, first name and last initial. No names in research exports.
+On shared screens, first name and last initial. No names in research exports. A view we ask people to share hides everything behind it.
 
 Do: Enough to find her.
 Don't: Fine in a private record; too much on a projected screen.
@@ -87,6 +87,15 @@ Don't: The toolbar repeats the Count tag, so the reader reads 12 twice.
 
 Not a repeat: a summary and its detail at different depths (a count on a collapsed row, the list it opens to), the selected navigation item and the page title, a Modal naming what it acts on, and the same label on separate rows.
 
+### Make facts agree
+
+When two places state one fact, on one page or on two, they use the same words and the same number.
+
+Do: The form and the message after it say the same.
+Don't: Two answers to one question, so the reader has to guess.
+
+A count names what it counts, and matches the list under it. A sentence over a list is true of every row. The words beside a button name the thing it opens. A label stays the same in every state of a card; only its value changes.
+
 ## Mechanics
 
 One way to write each thing, so every screen reads the same.
@@ -95,7 +104,7 @@ One way to write each thing, so every screen reads the same.
 | --- | --- | --- |
 | Capitalization | Sentence case everywhere | Open session notes |
 | Punctuation | No period in titles, buttons or labels. No exclamation marks in errors. | Reflection submitted |
-| Numbers | Digits in the UI. Spell out one to nine in a sentence. | 3 sessions left |
+| Numbers | Digits in the UI. Spell out one to nine in a sentence. Say what is counted and for when, and match the noun to the count. | 1 session left · 3 sessions last week |
 | Part of a list | “Showing”, how many show, “of”, the total, then the noun in the plural; no period | Showing 3 of 7 tabs |
 | Dates | Shortest clear format. Add the year only in records. | Wed, Nov 13 |
 | Times | Local time, 12-hour with AM or PM, no time zone label | 3:30 PM |

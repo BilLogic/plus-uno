@@ -147,7 +147,7 @@ Pick the size by the page: `size={16}` (default) where a page has many switches,
 1. **Track.** A pill, 32 by 16 or 40 by 20. Off it is the neutral bold fill; on it is the selected bold fill.
 2. **Thumb.** An inverse circle inset 2 from the track. It slides to the end when the switch is on.
 3. **Label.** 14/20 text beside the track in a 24 row. When it wraps, the track and the spinner stay on its first line. It names the setting and stays the same in both states.
-4. **Spinner.** Optional, between the track and the label while a change is saved.
+4. **Spinner.** Optional, between the track and the label while a change is saved. With no label it sits before the track, so the track stays put.
 
 ### States
 
@@ -162,7 +162,7 @@ Pick the size by the page: `size={16}` (default) where a page has many switches,
 <tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the track, for keyboard focus only.</td></tr>
 <tr><td>Disabled</td><td><code>--ds-background-disabled</code> track, <code>--ds-icon-disabled</code> thumb, in both positions. Out of the tab order.</td></tr>
 <tr><td>Read-only</td><td>Full contrast, in the tab order, no hover, <code>aria-readonly</code>. Not changeable.</td></tr>
-<tr><td>Loading</td><td>A spinner sits between the track and the label; input is ignored.</td></tr>
+<tr><td>Loading</td><td>A spinner shows and the track stays where it was; input is ignored.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -272,9 +272,6 @@ The switch keeps its size and sits level with the first line, and the label is n
 
 ## Related
 
-- `Checkbox`: use when an option requires a form button press to apply.
-- `RadioGroup`: use when choosing one option from a short visible set.
-- `Select`: use when choosing one option from a longer list.
 - `Tooltip`: use when flipping a switch needs an explanation.
 
 </div>

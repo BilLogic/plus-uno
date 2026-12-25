@@ -193,7 +193,7 @@ export const KeyLoadFailure = {
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        await expect(canvas.getByRole('heading', { name: "Couldn't load students" }), 'the error sits in the empty-state slot').toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { name: "Students didn't load" }), 'the error sits in the empty-state slot').toBeInTheDocument();
         const retry = canvas.getByRole('button', { name: 'Try again' });
         await expect(retry).toBeInTheDocument();
         await expect(canvas.queryByRole('table')).toBeNull();

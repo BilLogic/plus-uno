@@ -192,7 +192,7 @@ Drag the width through 960 and 768. From 960 the filter side sits at the start. 
 
 <ComponentExample of={SectionStories.WithTable} title="Header and table" description="The Section header carries the title, the action, Search, the filters and the count; the table spans the Section under it and keeps no toolbar of its own." />
 
-A table spans its Section, and its first and last cells sit flush with the Section edge. The header carries the views, then Search and the "Field: value" filters, with the record count at the end of that row. The bulk bar never sits in the header: while rows are selected, a Dynamic table's head row becomes it, so the header rows stay put. Empty and no results replace the whole table so the header stays usable; loading and error states happen inside the table, under its head row. Paging stays under the rows, inside the same Section. Which table to use is on <DocsLink id="components-text-and-data-display-table">Table</DocsLink>.
+A table spans its Section, and its first and last cells sit flush with the Section edge. The header carries the views, then Search and the "Field: value" filters, with the record count at the end of that row, counting the same rows as the range in the footer. The bulk bar never sits in the header: while rows are selected, a Dynamic table's head row becomes it, so the header rows stay put. Empty and no results replace the whole table so the header stays usable; loading and error states happen inside the table, under its head row. Paging stays under the rows, inside the same Section. Which table to use is on <DocsLink id="components-text-and-data-display-table">Table</DocsLink>.
 
 </div>
 
@@ -378,7 +378,7 @@ The title row ends with More, then the labeled Primary, which is last. The views
 
 <RuleTag kind="automatic" />
 
-The part-ticked select-all, the count of selected rows, then the actions, all at the start. The checkboxes clear the selection, so the bar carries no Cancel. Selected rows take the selected fill and the header rows stay put. Only the Dynamic table selects rows.
+The part-ticked select-all, the count of selected rows, then the actions, all at the start. The checkboxes clear the selection, so the bar carries no Cancel. Only rows still in the table count as selected. Selected rows take the selected fill and the header rows stay put. Only the Dynamic table selects rows.
 
 ### Drop the Filter icon while a filter side shows.
 
@@ -476,7 +476,7 @@ Never mix a Static, Dynamic or Tree table in one Section either.
 - **Reset filters hands focus to the first filter** once the button is gone.
 - The title is a heading whose level follows nesting: h2 for a Section, h3 for a subsection. With a custom header the title stays in the page, hidden from sight.
 - The pill views are a tablist; the selected tab says which rows the body shows. Views swap in place.
-- Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A trigger's selected state is announced as pressed.
+- Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A filter that is on is heard in its name.
 - The table announces a selection politely, "2 selected", and the bulk bar's actions follow the select-all checkbox in the tab order.
 - The detail is a collapsible region named by its title: the disclosure button toggles it with Enter or Space, and Escape inside the open detail closes it and returns focus to the button. Closing keeps what was typed in it, hidden and out of reach until it opens again.
 

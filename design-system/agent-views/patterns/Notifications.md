@@ -35,7 +35,7 @@ One banner at a time, scrolling with its content. The Frame tier is system news.
 
 - **A Flag with an action.** Up to two verbs: Undo and View sessions. It keeps autohide only when the action is optional.
 
-- **Undo with a timer.** A Flag with a countdown bar and Undo first; pressing Undo swaps it for the plain Session restored Flag. The change commits when the timer ends.
+- **Undo with a timer.** A Flag with a countdown bar and Undo first; pressing Undo swaps it for the plain Session restored Flag. The change commits when the timer ends or the person leaves.
 
 - **A message that must stay.** A SectionMessage with dismiss turned off, placed by the action it informs.
 
@@ -47,7 +47,7 @@ One banner at a time, scrolling with its content. The Frame tier is system news.
 
 ## Usage
 
-Notify someone when an action finishes, a condition applies or a decision is needed. Match disruption to urgency using the carrier table below. Show only necessary notifications.
+Any action that changes a record or affects someone says what happened, in the row's status or in a Flag, with Undo unless a confirm came first. Notify someone too when a condition applies or a decision is needed. Match disruption to urgency:
 
 | The message is about… | Carrier | Where | Leaves |
 | --- | --- | --- | --- |
@@ -68,6 +68,8 @@ Notify someone when an action finishes, a condition applies or a decision is nee
 - For a copy confirmation, use the "Copied" tooltip; see Common actions.
 
 ## Content guidelines
+
+Names, counts and scope come from what was acted on: Messages.
 
 | Do | Don't |
 | --- | --- |
@@ -91,10 +93,6 @@ Notify someone when an action finishes, a condition applies or a decision is nee
 - Errors: use for where a failure shows.
 - Loading: use for the Flag past 10 s.
 - Indicators: use for the count on the Bell.
-- Panel: use for the Inbox.
-- Modal: use for what must be answered first.
-- Page: use for where a Page banner sits.
-- `Flag`, `Banner`, `SectionMessage`, `InlineMessage`, `NotificationItem`, `Modal`: the components.
 
 ## Motion
 
@@ -115,13 +113,15 @@ Notifications reads these motion tokens and no literal duration or curve.
 
 **Checked:** Review
 
-A title that names the event and one line for the next step. A `FlagGroup` stacks them in the order you pass them, so pass the newest first, and renders with the page so each one is announced. `FlagGroup` sits at the top right (`top-end`) by default.
+A title that names the event and one line for the next step. A `FlagGroup` stacks them in the order you pass them, so pass the newest first, and renders with the page so each one is announced. It sits at the top right of the window, wherever the page has scrolled; `containerPosition="absolute"` is for pictures in these docs.
 
 ### Offer Undo on a Flag with a timer, and commit when it ends. {#offer-undo-on-a-flag-with-a-timer-and-commit-when-it-ends}
 
 **Checked:** Review
 
 An archive or a delete confirms with a Flag that has `timer` and Undo as its first action, instead of a confirmation dialog first. Undo comes first, unless another action is more urgent than the decision itself, such as giving a lead to a session that starts in minutes. The change commits in `onOpenChange`, once. Leaving the page before then commits it too: only Undo takes it back. Pressing Undo replaces the Flag with a plain "restored" Flag. Hovering or focusing the Flag pauses the countdown, so reading it never costs the chance to undo.
+
+When the change was saved at once, Undo is a save too and can fail like one. It puts back everything the action changed, and what later steps changed because of it.
 
 ### Put nothing important only in a Flag. {#put-nothing-important-only-in-a-flag}
 
@@ -134,7 +134,7 @@ Don't: A decision in a Flag, which is gone before it is answered.
 
 ### Let routine Flags leave and keep warning and error until acted on. {#let-routine-flags-leave-and-keep-warning-and-error-until-acted-on}
 
-**Checked:** Automatic
+**Checked:** Review
 
 Default, information and success close after 8 s. Warning and error never close themselves and offer a next action. On a default, information or success Flag with an action, set `autohide={false}` when the person must act; warning and error ignore it. The × and the rest of the dismiss rule are on the Flag page.
 
@@ -157,19 +157,13 @@ The fill and icon carry the appearance, with no border and no side stripe. A blo
 
 **Checked:** Review
 
-Success for a finished action, warning for a caution, danger only when something failed. The icon is hidden from screen readers, so the title says "saved", "couldn't", "due".
-
-### Keep routine news on the default Flag. {#keep-routine-news-on-the-default-flag}
-
-**Checked:** Review
-
-A bold fill competes with the page; it is for what must be seen. Routine news stays on the default Flag, which the person can clear.
+Success for a finished action, warning for a caution, danger only when something failed. The icon is hidden from screen readers, so the title says "saved", "didn't save", "due". Say "saved", "sent" or "added" only after it happened, and take the names, counts and scope from what was acted on.
 
 ### Send what arrived over time to the Inbox. {#send-what-arrived-over-time-to-the-inbox}
 
 **Checked:** Review
 
-A Flag is for now; the Inbox is for later. The Inbox opens from the bell beside the account name, floating over the page beside the Sidebar at `--inbox-width` with no Blanket, carrying `Mark all as read` and close in the header, `Unread` (with count) and `All` tabs, and `NotificationItem` rows grouped by day. Opening an update marks it as read and decrements the unread count on the bell, and an unread row's Mark as read action marks it read in place with keyboard focus moving to the next unread item (or to the row's own link on All). Clearing every unread item shows `"You are all caught up."` in `EmptyState`; pressing `Escape` or clicking outside closes the panel.
+A Flag is for now; the Inbox is for later. The Inbox opens from the bell beside the account name, floating over the page beside the Sidebar at `--inbox-width` with no Blanket, carrying `Mark all as read` and close in the header, `Unread` (with count) and `All` tabs, and `NotificationItem` rows grouped by day. Opening an update marks it as read and decrements the unread count on the bell, and an unread row's Mark as read action marks it read in place with keyboard focus moving to the next unread item (or to the row's own link on All). The Inbox stays open through both. Clearing every unread item shows `"You are all caught up."` in `EmptyState`; pressing `Escape` or clicking outside closes the panel.
 
 ## In code
 

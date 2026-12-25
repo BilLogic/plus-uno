@@ -118,9 +118,9 @@ The user can dismiss a flag before reading it, and that takes the only copy
 with it. A rejected form submit stays on the form, in a danger `SectionMessage`
 at the top with an error on each field.
 
-### Turn off Flag autohide for anything the user might need to re-read. {#turn-off-flag-autohide-for-anything-the-user-might-need-to-re-read}
+### Turn off Flag autohide only when the person must act. {#turn-off-flag-autohide-only-when-the-person-must-act}
 
-With `autohide={false}`, or `delay={0}`, a default flag waits for its ×.
+With `autohide={false}`, or `delay={0}`, a default flag waits for its ×, over whatever is under it. Something to read again belongs on the page or in the Inbox. See [Notifications](?path=/docs/patterns-notifications--docs).
 
 ### Do not mix dismissible and non-dismissible flags in one stack. {#do-not-mix-dismissible-and-non-dismissible-flags-in-one-stack}
 

@@ -63,7 +63,7 @@ Pad is the space between an edge and the content inside it. A container pads the
 
 ### A control
 
-pad-y = (height − 20) ÷ 2, so space-0125 at a 24 control and space-0375 at 32. A 40 field centers its content. Pad-x is always the larger.
+pad-y = (height − 20) ÷ 2, so space-0125 at a 24 control and space-0375 at 32. A 40 field centers its content. Pad-x is always the larger. A line of text brings space of its own above it and a tag does not, so a box that can start with a tag pads for the tag.
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ Stack is the vertical gap between rows. It comes in tiers that grow from a contr
 
 ## Inline
 
-Inline is the horizontal gap between things side by side: an icon and its label, two buttons, a tag and the text after it. It follows the same tiers as stack: inside one card, an icon sits space-025 from a Button’s label, space-025 from the card title, and the actions sit space-050 apart.
+Inline is the horizontal gap between things side by side: an icon and its label, two buttons, a tag and the text after it. It follows the same tiers as stack: inside one card, an icon sits space-025 from a Button’s label, space-025 from the card title, and the actions sit space-050 apart. A line between two things has no margin: its container’s gap spaces both sides.
 
 | Token | Figma | Value | Use |
 | --- | --- | --- | --- |
@@ -175,7 +175,7 @@ When a gap is unclear, start a step larger and step down until related things re
 
 ### Space between groups is larger than space inside them
 
-Group, then separate: the gap between two groups is larger than the gap within each. An equal or smaller gap blurs the groups together; one less than 8 larger separates them only weakly. There is no upper limit: a Sidebar section title sits 8 above rows 2 apart, groups 16 apart. The redline check (`npm run redline`) measures this on a rendered page; the craft rules page is `design-system/guidelines/foundations/craft-rules.md`.
+Group, then separate: the gap between two groups is larger than the gap within each. An equal or smaller gap blurs the groups together; one less than 8 larger separates them only weakly. There is no upper limit. Choices side by side show it: 8 between a box and its label, 16 to the next box. At 10 a word seems to belong to both. The redline check (`npm run redline`) measures this on a rendered page.
 
 ### A heading sits closer to its own items than to the group above
 

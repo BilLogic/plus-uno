@@ -67,10 +67,10 @@ const tutors = (play) => ({
 });
 
 export const RemindDoublePress = tutors(async ({ args }) => {
-    await twice('mouse', /^Remind Dev/);
+    await twice('mouse', /^Remind Hugo/);
     await expect(args.onRemind).toHaveBeenCalledTimes(1);
     // A later press is meant, and sends again.
-    await twice('key', /^Remind Dev/);
+    await twice('key', /^Remind Hugo/);
     await expect(args.onRemind).toHaveBeenCalledTimes(2);
 });
 
@@ -78,19 +78,19 @@ export const RemindDoublePress = tutors(async ({ args }) => {
 export const RemindWhileSending = tutors(async ({ args }) => {
     let sent;
     args.onRemind.mockImplementation(() => new Promise((resolve) => { sent = resolve; }));
-    await waitFor(() => expect(button(/^Remind Dev/)).toBeVisible());
-    button(/^Remind Dev/).click();
-    button(/^Remind Dev/).click();
+    await waitFor(() => expect(button(/^Remind Hugo/)).toBeVisible());
+    button(/^Remind Hugo/).click();
+    button(/^Remind Hugo/).click();
     await expect(args.onRemind).toHaveBeenCalledTimes(1);
     sent();
     await wait(0);
-    button(/^Remind Dev/).click();
+    button(/^Remind Hugo/).click();
     await expect(args.onRemind).toHaveBeenCalledTimes(2);
     sent();
 });
 
 export const BulkRemindDoublePress = tutors(async ({ args }) => {
-    await waitFor(() => expect(button(/^Remind Dev/)).toBeVisible());
+    await waitFor(() => expect(button(/^Remind Hugo/)).toBeVisible());
     for (const box of page().getAllByRole('checkbox', { name: /^Select row/ })) await userEvent.click(box);
     await twice('mouse', /^Remind, \d/);
     await expect(args.onRemindSelected).toHaveBeenCalledTimes(1);

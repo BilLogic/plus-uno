@@ -756,7 +756,7 @@ export const TRY_AGAIN_WHEN_MY_ANSWER_DID_NOT_SAVE = {
         },
         {
             number: 2,
-            text: 'When saving fails, a warning SectionMessage says Couldn\'t save your answer, Saved status is hidden, the typed answer is kept, and the tutor stays on the lesson to choose Save and exit again. If it fails again, the message is announced again.',
+            text: 'When saving fails, a danger SectionMessage at the top of the section says Couldn\'t save your answer, Saved status is hidden, the typed answer is kept, and the tutor stays on the lesson to choose Save and exit again. If it fails again, the message is announced again.',
             screen: 'Training/Lessons/Detail',
             state: 'SaveAndExitDidntSave',
             parts: [],

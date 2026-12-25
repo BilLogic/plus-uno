@@ -83,8 +83,6 @@ Update local preview state in `onCropChange` if needed, and wait for `onCropComm
 
 ## Related
 
-- `FileUpload`: use when people choose the picture file before cropping it.
-- `Image`: use when showing a finished picture.
 - `Avatar`: use when showing the cropped profile photo.
 
 Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · `Object` · `Tile`

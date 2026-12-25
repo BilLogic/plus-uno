@@ -142,7 +142,7 @@ of the form summarizes it. A failure in the background is a `Flag`.
 </thead>
 <tbody>
 <tr><td>Empty</td><td>What goes here and the action that fills it. Example: "No students yet", Add student.</td></tr>
-<tr><td>Failed to load</td><td>What failed and a filled Try again. Example: "Couldn't load sessions".</td></tr>
+<tr><td>Failed to load</td><td>What failed and a filled Try again. Example: "Sessions didn't load".</td></tr>
 <tr><td>No access</td><td>The plain reason and who can help, with no action. Example: "Only supervisors can see session notes. Ask your supervisor to add you."</td></tr>
 </tbody>
 </DocsTable>
@@ -255,7 +255,7 @@ State what failed and offer the retry. Never leave the view blank or send the
 person to a message above it.
 
 <DoDontPair
-    doExample={<EmptyState icon="circle-exclamation" header="Couldn't load sessions" description="Check your connection and try again." primaryAction={<Button text="Try again" appearance="primary" />} />}
+    doExample={<EmptyState icon="circle-exclamation" header="Sessions didn't load" description="Check your connection and try again." primaryAction={<Button text="Try again" appearance="primary" />} />}
     doCaption="What failed, with Try again."
     dontExample={<EmptyState icon="calendar-plus" header="No sessions this week" description="Book a session to fill this view." primaryAction={<Button text="Book a session" appearance="primary" />} />}
     dontCaption="An empty-view invitation when the load failed."

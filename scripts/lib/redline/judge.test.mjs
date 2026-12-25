@@ -68,6 +68,7 @@ test('every rule has an id, a description, a severity, a source and a judge', ()
     'avatar-size',
     'left-edge',
     'center-line',
+    'icon-beside-text',
     'list-axes',
     'row-pitch',
     'table-flush',

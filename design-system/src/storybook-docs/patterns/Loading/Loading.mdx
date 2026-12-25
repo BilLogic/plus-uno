@@ -64,7 +64,7 @@ Four kinds of wait. Each has its own shape in the 1 to 10 s band; the time bands
 
 <ComponentExample of={LoadingStories.KindList} title="A list or cards" />
 
-<ComponentExample of={LoadingStories.KindAction} title="A button action" description="Click Cancel to stop the in-flight save." />
+<ComponentExample of={LoadingStories.KindAction} title="A button action" description="The spinner sits in the button that started the save, and Cancel waits with it." />
 
 <ComponentExample of={LoadingStories.KindPage} title="A whole page" />
 
@@ -110,7 +110,7 @@ Use Loading while someone waits for a fetch or save. Choose the indicator by wha
 <tr><td>A list or cards</td><td>Keep what was there; blank on first load</td><td>A skeleton in the real shape, `aria-busy`, "Loading students…" announced</td><td>The skeleton stays; a Flag explains the wait</td></tr>
 <tr><td>A button action</td><td>Nothing yet; the button blocks a second press</td><td>A spinner inside the button; fields stay as they are</td><td>A Flag says it is still working and the person can leave; a Flag confirms when done</td></tr>
 <tr><td>A whole page</td><td>Keep the previous page; blank screens wait</td><td>Frame and page header now, a skeleton in each Section</td><td>A labeled progress bar for a long job</td></tr>
-<tr><td>A menu, Popup, Flag or Modal</td><td>Open complete; fetch before the click</td><td>One "Loading options" row; no skeleton</td><td>"Couldn't load options" with Retry, still one row</td></tr>
+<tr><td>A menu, Popup, Flag or Modal</td><td>Open complete; fetch before the click</td><td>One "Loading options" row; no skeleton</td><td>"Options didn't load" with Retry, still one row</td></tr>
 </tbody>
 </DocsTable>
 
@@ -122,7 +122,6 @@ Use Loading while someone waits for a fetch or save. Choose the indicator by wha
 
 - For a wait whose length is known, use `ProgressBar`; it answers "how much longer".
 - For a view that turns out to have nothing, follow <a target="_top" href="./?path=/docs/patterns-states-empty--docs">Empty</a>.
-- For a load that failed, follow the Errors pattern: the error goes in the empty-state slot with Try again.
 
 </div>
 
@@ -134,13 +133,13 @@ Use Loading while someone waits for a fetch or save. Choose the indicator by wha
 
 <RuleTag kind="review" />
 
-Keep the old content, or leave the area blank on a first load. A skeleton or spinner that appears and vanishes reads as a glitch rather than work. A button blocks a second press at once.
+Keep the old content, or leave the area blank on a first load. A skeleton or spinner that appears and vanishes reads as a glitch rather than work. Search and filters stay usable while their list reloads.
 
 ### Draw a skeleton in the real shape from 1 s.
 
 <RuleTag kind="review" />
 
-The same rows, columns and cards the content will have, as plain text bars, so nothing jumps when it arrives. The container owns the skeleton; labels become text bars rather than label shapes. The shimmer stays on while loading.
+The same rows, columns and cards the content will have, as plain text bars, so nothing jumps when it arrives. The container owns the skeleton; labels become text bars rather than label shapes. A status line keeps its room, so nothing below it moves.
 
 <DoDontPair
     doExample={<SkeletonInShape />}
@@ -153,9 +152,15 @@ The same rows, columns and cards the content will have, as plain text bars, so n
 
 ### Put the spinner inside the button that started the action.
 
-<RuleTag kind="automatic" />
+<RuleTag kind="review" />
 
-The label swaps for a spinner in place and the button keeps its width. Only that button disables; the fields and Cancel stay live. One spinner per wait.
+The label swaps for a spinner in place, the button keeps its width and the fields stay live. A spinner never moves the control it reports on. One spinner per wait. What else waits, and what to say after: <a target="_top" href="./?path=/docs/patterns-common-actions--docs#say-saving-saved-or-failed">Common actions › Say saving, saved or failed</a>.
+
+### End every wait.
+
+<RuleTag kind="review" />
+
+In a result, a failure, or back where it began, also when the person left meanwhile. The last choice wins: a late reply to an earlier one changes nothing.
 
 ### Draw the Frame and page header first.
 
@@ -173,7 +178,7 @@ A Flag, kept up with `autohide={false}` until the work ends, explains the wait a
 
 <RuleTag kind="review" />
 
-They open in answer to a click and open complete. A menu whose items must load shows one "Loading options" row, then "Couldn't load options" with Retry. A Modal's body may hold its content's own loading state.
+They open in answer to a click and open complete. A menu whose items must load shows one "Loading options" row, then "Options didn't load" with Retry. A Modal's body may hold its content's own loading state.
 
 <DoDontPair
     doExample={<MenuOneRowCase />}
@@ -188,7 +193,7 @@ They open in answer to a click and open complete. A menu whose items must load s
 
 <RuleTag kind="review" />
 
-`aria-busy` on the container that is loading, and a visually hidden status beside it whose text is set after mount: "Loading students…", then "Students loaded". Skeletons themselves are hidden from assistive technology.
+`aria-busy` on the container that is loading, and a visually hidden status beside it, never inside, whose text is set after mount: "Loading students…", then "Students loaded". An upload and a save that shows its own status say both ends too.
 
 </div>
 
@@ -204,7 +209,7 @@ They open in answer to a click and open complete. A menu whose items must load s
 <tr><td>Announce what is loading: "Loading students…", then "Students loaded".</td><td>"Loading…" as the only text on a page.</td></tr>
 <tr><td>Flag past 10 s: "Still loading students. This group is large; you can keep working."</td><td>"Please wait", "Hang tight!".</td></tr>
 <tr><td>Progress bar label: "Importing roster · 40 of 120 students".</td><td>A bar with no words.</td></tr>
-<tr><td>Menu rows: "Loading options" · "Couldn't load options" with "Retry".</td><td>"Error", "Failed to fetch".</td></tr>
+<tr><td>Menu rows: "Loading options" · "Options didn't load" with "Retry".</td><td>"Error", "Failed to fetch".</td></tr>
 </tbody>
 </DocsTable>
 
@@ -215,7 +220,6 @@ They open in answer to a click and open complete. A menu whose items must load s
 ## Accessibility
 
 - Every skeleton is `aria-hidden`, never takes focus and ignores the pointer.
-- The busy region's live label sits beside the region, not inside it, because content inside a busy region may be held back.
 - A spinner announces as a status with a label that says what is loading when it is not obvious.
 - Reduced motion: the shimmer stops and the spinner becomes a static ring; the shape still reads as working.
 
@@ -234,7 +238,7 @@ They open in answer to a click and open complete. A menu whose items must load s
 <tr><td>Spinner</td><td><a target="_top" href="./?path=/docs/components-progress-and-loading-spinner--docs">Spinner</a></td><td>Inside a Button through `isLoading`; the button keeps its width.</td></tr>
 <tr><td>Long job</td><td><a target="_top" href="./?path=/docs/components-progress-and-loading-progress-bar--docs">Progress bar</a></td><td>A value and a label that says what is happening.</td></tr>
 <tr><td>Wait explained</td><td><a target="_top" href="./?path=/docs/components-messaging-flag--docs">Flag</a></td><td>Information appearance, held until the work finishes.</td></tr>
-<tr><td>Menu rows</td><td><a target="_top" href="./?path=/docs/components-buttons-dropdown-menu--docs">Dropdown menu</a></td><td>`isLoading` shows "Loading options"; `hasError` with `onRetry` shows "Couldn't load options".</td></tr>
+<tr><td>Menu rows</td><td><a target="_top" href="./?path=/docs/components-buttons-dropdown-menu--docs">Dropdown menu</a></td><td>`isLoading` shows "Loading options"; `hasError` with `onRetry` shows "Options didn't load".</td></tr>
 </tbody>
 </DocsTable>
 

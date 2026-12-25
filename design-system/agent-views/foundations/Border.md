@@ -45,7 +45,7 @@ Take both width and color from this table.
 
 ## Focus ring
 
-The focus ring shows keyboard users where they are. It is a ring, never a fill: a filled field looks selected or disabled. Only one shows at a time: while a tag or button inside a field has focus, it shows the ring and the field does not.
+The focus ring shows keyboard users where they are. It is a ring, never a fill: a filled field looks selected or disabled. Only one shows at a time: while a tag or button inside a field has focus, it shows the ring and the field does not. Everything the keyboard can land on shows it, an area that scrolls or a title the app moves to included, and nothing paints over it.
 
 | Fact | Rule |
 | --- | --- |
@@ -71,6 +71,7 @@ Apart from the tab, state and emphasis use the whole shape, never a colored stri
 - Space comes first. Add a Separator, a 1 px line (`Border/width-default` in `color/border/default`), only when spacing alone does not separate two groups.
 - A horizontal rule spans the content width of its container. A vertical rule sits between controls and takes their height.
 - A heavier or colored line is a state, not a divider.
+- Draw each line once. Border colors are see-through, so two on top of each other read darker.
 
 ## Borders in patterns
 
