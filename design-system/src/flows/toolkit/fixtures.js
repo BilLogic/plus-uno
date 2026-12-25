@@ -234,9 +234,9 @@ const WESTVIEW_ROW = {
 /**
  * What an owed reflection asks of the tutor, named for the form it opens:
  * `write` for a session that happened, `explain-absence` where the tutor was
- * not marked present, `report` where no attendance was recorded.
+ * not marked present. A session that did not happen is ticked so inside `write`.
  */
-export const OWED_KINDS = ['write', 'explain-absence', 'report'];
+export const OWED_KINDS = ['write', 'explain-absence'];
 
 /**
  * One reflection row. `sortDate` and `sortTime` order the Date and Time
@@ -260,12 +260,13 @@ const reflection = (base, date, sortDate, extra = {}) => ({
 });
 
 /**
- * The Westview session on Mon, Nov 9 with no attendance recorded, which the
- * tutor reports on: its place and time from its row, its deadline 24 hours
- * after it ended. Like the report sample, it has no roster to reflect on.
+ * The Westview session on Mon, Nov 9 that did not happen: its place and time
+ * from its row, its deadline 24 hours after it ended, and Westview's students
+ * with nothing recorded.
  */
-const WESTVIEW_NOV_9_REPORT = {
-    id: 'westview-k-8-nov-9',
+const WESTVIEW_NOV_9 = {
+    ...REFLECTION_SESSION,
+    id: 'westview-2026-11-09',
     school: WESTVIEW_CLASS.school,
     teacher: WESTVIEW_CLASS.teacher,
     date: 'Mon, Nov 9',
@@ -274,7 +275,16 @@ const WESTVIEW_NOV_9_REPORT = {
     due: 'Tue, Nov 10 at 3:15 PM',
     supervisor: SUPERVISOR,
     recording: { state: 'none', files: RECORDING_FILES },
-    students: [],
+    students: WESTVIEW_CLASS.students.map((student) => ({ ...student, attendance: null, engagement: null })),
+};
+
+/** The report sent for it, as the list holds it once every reflection is in. */
+export const SENT_REPORT = {
+    reasons: ['Unforeseen circumstances'],
+    whatHappened: 'The school closed early for weather, so no students joined.',
+    anythingToAdd: '',
+    hasRecording: 'no',
+    recording: { state: 'none', percent: 0 },
 };
 
 /**
@@ -296,7 +306,7 @@ const OWED_REFLECTIONS = [
     reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18', { owed: 'write', due: 'Due in 5 h', session: LINCOLN_NOV_18 }),
     reflection(LINCOLN_ROW, 'Tue, Nov 3', '2026-11-03', { owed: 'write', due: 'Overdue' }),
     reflection(LINCOLN_ROW, 'Thu, Nov 5', '2026-11-05', { owed: 'explain-absence', due: 'Overdue', session: MISSED_SESSION }),
-    reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09', { owed: 'report', due: 'Overdue', session: WESTVIEW_NOV_9_REPORT }),
+    reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09', { owed: 'write', due: 'Overdue', session: WESTVIEW_NOV_9 }),
 ];
 
 /** Reflections already submitted by Thu, Nov 19, newest first. */
@@ -314,7 +324,7 @@ const SUBMITTED_REFLECTIONS = [
 const CAUGHT_UP_REFLECTIONS = [
     reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18'),
     ...SUBMITTED_REFLECTIONS,
-    reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09'),
+    reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09', { didNotHappen: true, report: SENT_REPORT, session: WESTVIEW_NOV_9 }),
     reflection(LINCOLN_ROW, 'Thu, Nov 5', '2026-11-05'),
     reflection(LINCOLN_ROW, 'Tue, Nov 3', '2026-11-03'),
 ];
@@ -642,7 +652,7 @@ const MY_RANGES = {
 
 /**
  * One of the tutor's earlier sessions. `reflection` is what is left of it:
- * `reflected`, `owed` (not started) or `upload` (the reflection is in and the
+ * `reflected`, `didNotHappen` (reported instead), `owed` (not started) or `upload` (the reflection is in and the
  * recording upload stopped). `uploadTip` says where an upload stopped.
  * `escalation` is a concern raised in it, `{ state, tip }` with `state`
  * `review` or `closed`. Westview K-8 had Omar; Lincoln Middle had Iris and

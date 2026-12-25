@@ -33,7 +33,9 @@ import {
     SlideViews,
     useBlockedSubmit,
     Select,
+    PanelOverlay,
 } from '@/components';
+import ReportPanel from '../../shared/ReportPanel.jsx';
 import { useWindowNarrow } from '@/lib/pageWidth';
 
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
@@ -190,6 +192,10 @@ export const TutorRecordPageBody = ({
     // Uncontrolled fallback for tab
     const [ownTab, setOwnTab] = useState(defaultTab);
     const activeTab = controlledTab ?? ownTab;
+    // The session report open in its Panel.
+    const [openReport, setOpenReport] = useState(null);
+    const [reportLayer, setReportLayer] = useState(null);
+    const reportTrigger = useRef(null);
 
     // Uncontrolled fallback for profile edit
     const [ownProfileStatus, setOwnProfileStatus] = useState('view');
@@ -864,12 +870,38 @@ export const TutorRecordPageBody = ({
 
                                     {activeTab === 'status' && (
                                         <Tabs.Panel value="status">
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
                                             <Section title="Status">
                                                 <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
                                                     <Facts items={statusLeftFacts} />
                                                     <Facts items={statusRightFacts} />
                                                 </div>
                                             </Section>
+                                            {tutor.sessionReports?.length ? (
+                                                <Section title="Sessions that didn’t happen">
+                                                    <ul style={{ display: 'flex', flexDirection: 'column', margin: 0, padding: 0, listStyle: 'none' }}>
+                                                        {tutor.sessionReports.map((record) => (
+                                                            <li key={record.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--inline-lg)', paddingBlock: 'var(--stack-md)', borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)' }}>
+                                                                <span style={{ display: 'flex', flexDirection: 'column' }}>
+                                                                    <span className="body-default">{`${record.date} · ${record.school}`}</span>
+                                                                    <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>{record.report.reasons.join(', ')}</span>
+                                                                </span>
+                                                                <Button
+                                                                    appearance="link"
+                                                                    spacing="compact"
+                                                                    text="Read"
+                                                                    aria-label={`Read the report for ${record.date}`}
+                                                                    onClick={(event) => {
+                                                                        reportTrigger.current = event.currentTarget;
+                                                                        setOpenReport(record);
+                                                                    }}
+                                                                />
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </Section>
+                                            ) : null}
+                                            </div>
                                         </Tabs.Panel>
                                     )}
 
@@ -914,6 +946,23 @@ export const TutorRecordPageBody = ({
                     </div>
                 </Tabs>
             </Page>
+
+            <OverFrame>
+                <div ref={setReportLayer} style={{ display: 'contents' }}>
+                    {reportLayer && (
+                        <PanelOverlay
+                            open={Boolean(openReport)}
+                            onOpenChange={(isOpen) => { if (!isOpen) setOpenReport(null); }}
+                            placement="end"
+                            label="Session report"
+                            container={reportLayer}
+                            triggerRef={reportTrigger}
+                        >
+                            {openReport && <ReportPanel record={openReport} onClose={() => setOpenReport(null)} />}
+                        </PanelOverlay>
+                    )}
+                </div>
+            </OverFrame>
 
             {/* Remove Tutor Confirmation Modal */}
             {isModalOpen && (
@@ -1049,6 +1098,8 @@ TutorRecordPageBody.propTypes = {
             needed: PropTypes.number.isRequired,
         })).isRequired,
         removeImpact: PropTypes.string.isRequired,
+        /** Sessions this tutor reported as not happening. */
+        sessionReports: PropTypes.array,
     }),
     /** Supervisor account */
     account: PropTypes.object,

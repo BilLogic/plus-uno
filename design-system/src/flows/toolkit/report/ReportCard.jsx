@@ -89,7 +89,7 @@ const reasonsLegend = (
 const RECORDING_OPTIONS = [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }];
 
 /**
- * The form opened when no attendance was recorded and the session did not happen:
+ * The form for a session that did not happen, opened by ticking so on Session information:
  * why it missed, what happened, and whether there is a recording to upload.
  */
 const ReportCard = ({ id, session, answers, onAnswersChange, showErrors, showRecordingError }) => {

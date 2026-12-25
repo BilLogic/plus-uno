@@ -2,7 +2,7 @@
 
 # Report a session that did not happen
 
-As a tutor, I want to report why a session did not happen when no attendance was recorded so that the session is accounted for without writing a full reflection.
+As a tutor, I want to report why a session did not happen instead of a reflection when no attendance was recorded so that the session is accounted for without writing a full reflection.
 
 - **Kind:** Exception
 - **Role:** Tutor
@@ -12,7 +12,7 @@ As a tutor, I want to report why a session did not happen when no attendance was
 
 ## Steps
 
-1. In Reflections, click Report on an unrecorded session row.
+1. In Reflections, click Write on the session's row, then tick Session did not happen on Session information.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflections table
@@ -27,7 +27,7 @@ As a tutor, I want to report why a session did not happen when no attendance was
    - **State:** `RecordingYes`
    - **Parts:** Report card
 
-4. Read the Report sent modal ("Your report went to Sam R.") and click Back to reflections.
+4. Read the Report sent modal ("Your report went to Sam R.") and click Back to reflections. The row reads Didn't happen, and opens the report as text with Edit report.
    - **Screen:** Toolkit/Reflections/Report what happened
    - **State:** `ReportSent`
    - **Parts:** Report card

@@ -24,6 +24,8 @@ import SubmittedModal from './SubmittedModal.jsx';
 import FormTitle from '../FormTitle.jsx';
 import SubmitFailedMessage from '../SubmitFailedMessage.jsx';
 import useSubmit from '../useSubmit.js';
+import { ReportFlowBody } from '../report/ReportFlow.jsx';
+import DidNotHappenTick, { DID_NOT_HAPPEN_ID } from '../../shared/DidNotHappenTick.jsx';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
 
 /** Where the tutor opened Reflect from: the area the Sidebar's Back returns to, and the confirmation's way back. */
@@ -93,6 +95,24 @@ export const ReflectionFlowBody = ({
     const { showFirstField } = useBlockedSubmit(root);
     // Counts the presses the gaps held back, so a step can open the section that holds the first one, each time.
     const [blocked, setBlocked] = useState(0);
+
+    // Ticked on Session information: the session is reported instead of reflected on, and the report's form takes the page.
+    const information = answers['session-information'];
+    const didNotHappen = Boolean(information?.didNotHappen);
+    const setInformation = (patch) => setAnswers((all) => ({ ...all, 'session-information': { ...all['session-information'], ...patch } }));
+    // Unticked, the reflection is back on Session information, with what was already there.
+    const untick = () => {
+        setInformation({ didNotHappen: false });
+        setAt(0);
+        setFocusTarget({ kind: 'id', id: DID_NOT_HAPPEN_ID });
+    };
+    const wasTicked = useRef(didNotHappen);
+    useEffect(() => {
+        if (didNotHappen === wasTicked.current) return;
+        wasTicked.current = didNotHappen;
+        // The page under the tick is swapped, so focus goes back to the tick.
+        if (didNotHappen) document.getElementById(DID_NOT_HAPPEN_ID)?.focus();
+    }, [didNotHappen]);
 
     const entry = ENTRIES[from] ?? ENTRIES.sessions;
     const step = REFLECTION_STEPS[at];
@@ -265,9 +285,11 @@ export const ReflectionFlowBody = ({
     }), [entry.backLabel, reopened, session.id, sessions, submitted]);
 
     useEffect(() => {
+        // While the report has the page, it reports its own Sidebar.
+        if (didNotHappen) return undefined;
         onSidebarChange?.({ inner: sidebarInner });
         return () => onSidebarChange?.(null);
-    }, [onSidebarChange, sidebarInner]);
+    }, [didNotHappen, onSidebarChange, sidebarInner]);
 
     const sidebar = (
         <Sidebar
@@ -278,6 +300,28 @@ export const ReflectionFlowBody = ({
             onBack={leave}
         />
     );
+
+    if (didNotHappen) {
+        return (
+            <ReportFlowBody
+                session={session}
+                title={REFLECTION_STEPS[0].title}
+                backLabel={entry.backLabel}
+                leaveLabel={entry.leaveLabel}
+                lead={<DidNotHappenTick checked onChange={untick} />}
+                initialAnswers={information.report}
+                readOnly={readOnly}
+                initialEditing={initialEditing}
+                onDraftChange={({ answers: report }) => setInformation({ report })}
+                onSubmit={(report) => onSubmit?.({ 'session-information': { didNotHappen: true, report } })}
+                submitStatus={submitStatus}
+                onLeave={leave}
+                onSwitchSession={onSwitchSession}
+                onSidebarChange={onSidebarChange}
+                hasOwnFrame={hasOwnFrame}
+            />
+        );
+    }
 
     const Body = viewing ? step.View : step.Screen;
 
