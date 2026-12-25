@@ -354,6 +354,7 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                                     spacing="compact"
                                     href={`#tutor-${request.id}`}
                                     text={`Open ${d.first}'s page`}
+                                    style={{ marginInlineStart: 'calc(-1 * var(--inline-md))' }}
                                     onClick={(event) => {
                                         event.preventDefault();
                                         onOpenTutor?.(request);
