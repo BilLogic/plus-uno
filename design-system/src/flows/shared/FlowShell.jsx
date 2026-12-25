@@ -46,7 +46,6 @@ export const FlowShellBody = ({
                         paddingBlock: 'var(--pad-y-md)',
                         borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)',
                         boxSizing: 'border-box',
-                        background: 'var(--ds-surface)',
                     }}
                 >
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
@@ -85,7 +84,6 @@ export const FlowShellBody = ({
                         paddingBlock: 'calc((var(--frame-footer-height) - var(--control-md)) / 2)',
                         paddingInline: 'var(--page-pad)',
                         boxSizing: 'border-box',
-                        background: 'var(--ds-surface)',
                     }}
                 >
                     <FooterActions style={FOOTER_ACTIONS_STYLE} leadingAction={leadingAction}>
