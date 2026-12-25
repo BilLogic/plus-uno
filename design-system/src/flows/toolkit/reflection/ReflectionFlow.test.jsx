@@ -167,7 +167,7 @@ describe('ReflectionFlow, the shell', () => {
         render(<ReflectionFlow session={session} />);
         await title('Session information');
         expect(screen.getByRole('button', { name: /^Switch session: / }))
-            .toHaveAccessibleName('Switch session: Ms. Whitaker · Wed Nov 18 3:30');
+            .toHaveAccessibleName('Switch session: Wed Nov 18 3:30 · Ms. Whitaker');
     });
 
     it('opens with gaps marked when a story asks', async () => {

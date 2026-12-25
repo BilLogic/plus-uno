@@ -688,6 +688,8 @@ export const reflectionSessionOf = (row) => {
             folderName: `Zoom ${row.day} ${row.start.replace(':', '.')}`,
         },
         students: westview ? WESTVIEW_CLASS.students : REFLECTION_SESSION.students,
+        // Reflections rows hold a closed escalation's note as a string; Sessions rows hold `{ state, tip }`.
+        closingNote: typeof row.escalation === 'string' ? row.escalation : (row.escalation?.state === 'closed' ? row.escalation.tip : undefined),
     };
 };
 

@@ -269,12 +269,12 @@ const QuestionBlock = ({
         ? `Write it the way you would say it to ${studentName}`
         : undefined;
 
-    // Get feedback also says that the press cost no turn; Next asked for none.
+    // After Get feedback the count below says that the press cost no turn.
     const isFeedbackHeld = heldBy === 'feedback';
     const writeMore = studentName
         ? `Write what you would say to ${studentName} in a full sentence.`
         : 'Write your answer in a full sentence.';
-    const warningMessage = heldBy ? `${writeMore}${isFeedbackHeld ? ' Nothing was used.' : ''}` : undefined;
+    const warningMessage = heldBy ? writeMore : undefined;
 
     const countText = isFeedbackHeld || isFailed
         ? `${feedbackLeft} of ${feedbackMax} feedback left · nothing used`

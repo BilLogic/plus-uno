@@ -249,12 +249,12 @@ export const SessionSwitcherTutor = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
-        const switcher = within(nav(canvas)).getByRole('button', { name: 'Switch session: Ms. Whitaker · 3:30 PM' });
+        const switcher = within(nav(canvas)).getByRole('button', { name: 'Switch session: 3:30 PM · Ms. Whitaker' });
         await userEvent.click(switcher);
         const options = await page(canvasElement).findAllByRole('menuitem');
         await expect(options.map((o) => o.textContent)).toEqual([
-            'Mr. Okafor · 2:15 PM',
-            'Ms. Whitaker · 3:30 PM',
+            '2:15 PM · Mr. Okafor',
+            '3:30 PM · Ms. Whitaker',
         ]);
         // The teacher reads whole in the button and in every row.
         await expect(teacherFault(switcher), 'the button').toBeNull();
@@ -270,10 +270,10 @@ export const SessionSwitcherOtherDay = {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
         const switcher = within(nav(canvas)).getByRole('button', { name: /^Switch session: / });
-        await expect(switcher).toHaveAccessibleName('Switch session: Ms. Whitaker · Wed Nov 18 3:30 PM');
+        await expect(switcher).toHaveAccessibleName('Switch session: Wed Nov 18 3:30 PM · Ms. Whitaker');
         await userEvent.click(switcher);
         const options = await page(canvasElement).findAllByRole('menuitem');
-        await expect(options.map((o) => o.textContent)).toContain('Ms. Whitaker · Wed Nov 18 3:30 PM');
+        await expect(options.map((o) => o.textContent)).toContain('Wed Nov 18 3:30 PM · Ms. Whitaker');
         await expect(teacherFault(switcher), 'the button').toBeNull();
         await expect(options.map(teacherFault).filter(Boolean), 'the rows').toEqual([]);
     },
@@ -288,14 +288,14 @@ export const TestSwitchSessions = {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
         await userEvent.click(within(nav(canvas)).getByRole('button', { name: /^Switch session/ }));
-        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Mr. Okafor · 2:15 PM' }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: '2:15 PM · Mr. Okafor' }));
         await pageTitle(canvas, 'Get ready');
         await expect(stage(canvas, 'Get ready')).not.toHaveTextContent('Done');
         // The first menu has finished closing before the switcher opens again.
         await waitFor(() => expect(page(canvasElement).queryByRole('menu')).toBeNull());
 
         await userEvent.click(within(nav(canvas)).getByRole('button', { name: /^Switch session/ }));
-        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Ms. Whitaker · 3:30 PM' }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: '3:30 PM · Ms. Whitaker' }));
         await pageTitle(canvas, 'Work with students');
         await expect(stage(canvas, 'Get ready')).toHaveTextContent('Done');
     },
@@ -2112,7 +2112,7 @@ export const TestTipBelongsToSession = {
         await pageTitle(canvas, 'Get ready');
         await expect(canvas.getByText(GET_READY_TIPS.lastFeedback.text)).toBeInTheDocument();
         await userEvent.click(within(nav(canvas)).getByRole('button', { name: /^Switch session/ }));
-        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Mr. Okafor · 2:15 PM' }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: '2:15 PM · Mr. Okafor' }));
         await waitFor(() => expect(canvas.queryByText(GET_READY_TIPS.lastFeedback.text)).toBeNull());
     },
 };

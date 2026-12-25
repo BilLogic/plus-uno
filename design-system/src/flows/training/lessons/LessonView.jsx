@@ -22,6 +22,7 @@ import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { useLiveRef } from '../../shared/useLiveRef.js';
 import QuestionBlock from './QuestionBlock.jsx';
 import ScenarioBlock from './ScenarioBlock.jsx';
+import { useAnnounceLoaded } from '@/lib/useAnnounceLoaded';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = [
@@ -178,6 +179,7 @@ export const LessonViewBody = ({
     };
 
     const isReady = status === 'ready';
+    useAnnounceLoaded(status, 'Lesson loaded');
     const isLastSection = isReady && Boolean(lesson?.sections?.length) &&
         activeSectionId === lesson.sections[lesson.sections.length - 1].id;
     const nextButtonText = !readOnly && isLastSection ? 'Finish' : 'Next';
@@ -362,7 +364,7 @@ export const LessonViewBody = ({
                     {saveFailed && !readOnly ? (
                         <SectionMessage
                             appearance="danger"
-                            title="Couldn't save your answer."
+                            title="Your answer didn’t save."
                             dismissible={false}
                         >
                             Check your connection, then choose Save and exit again.

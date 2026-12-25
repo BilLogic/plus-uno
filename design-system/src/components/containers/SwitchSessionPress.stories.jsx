@@ -45,17 +45,17 @@ const pickedBack = (press) => ({
     render: () => <div style={{ blockSize: '100vh' }}><SessionFlow initialStage="get-ready" /></div>,
     play: async () => {
         if (!inTestRunner()) return;
-        const away = await openMenu('Mr. Okafor · 2:15 PM');
+        const away = await openMenu('2:15 PM · Mr. Okafor');
         await newPress(300);
         await pressAt(...away);
         await menuClosed();
-        const back = await openMenu('Ms. Whitaker · 3:30 PM');
+        const back = await openMenu('3:30 PM · Ms. Whitaker');
         await newPress(300);
         await press(back);
         await menuClosed();
         await expect(document.elementFromPoint(...back).closest('a, button'), 'a stage row lies under the pick')
             .toHaveTextContent('Work with students');
-        await expect(document.body, 'her session is open again').toHaveTextContent('Ms. Whitaker · 3:30 PM');
+        await expect(document.body, 'her session is open again').toHaveTextContent('3:30 PM · Ms. Whitaker');
         await expect(stageRow(), 'still on the stage she was left on').toContain('Get ready');
     },
 });

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -258,6 +258,18 @@ export const OnboardingPageBody = ({
     onStartLeadModule,
 }) => {
     const { state, data } = pageOf(givenState, modulesDone, lessonsDone);
+    // A load announces both ends: the region keeps "Onboarding loaded" once the page is in.
+    const wasLoading = useRef(false);
+    const [loaded, setLoaded] = useState(false);
+    useEffect(() => {
+        if (state === 'loading') {
+            wasLoading.current = true;
+            setLoaded(false);
+        } else if (wasLoading.current) {
+            wasLoading.current = false;
+            setLoaded(state !== 'error');
+        }
+    }, [state]);
 
     let content;
     if (state === 'loading') {
@@ -307,7 +319,7 @@ export const OnboardingPageBody = ({
     return (
         <Page title="Onboarding">
             {content}
-            <VisuallyHidden role="status">{state === 'loading' ? 'Loading onboarding…' : ''}</VisuallyHidden>
+            <VisuallyHidden role="status">{state === 'loading' ? 'Loading onboarding…' : (loaded ? 'Onboarding loaded' : '')}</VisuallyHidden>
         </Page>
     );
 };

@@ -743,7 +743,7 @@ export const TestSaveFailure = {
         await expect(canvas.getByRole('heading', { level: 1, name: 'Using Motivational Strategies' })).toBeInTheDocument();
 
         // Exact warning ruling text
-        await expect(canvas.getByText("Couldn't save your answer.")).toBeInTheDocument();
+        await expect(canvas.getByText("Your answer didn’t save.")).toBeInTheDocument();
         await expect(canvas.getByText('Check your connection, then choose Save and exit again.')).toBeInTheDocument();
 
         // Typed answer is kept
@@ -1061,7 +1061,7 @@ export const TestSaveFailsTwice = {
         const save = canvas.getByRole('button', { name: 'Save and exit' });
         await userEvent.click(save);
         const first = await canvas.findByRole('alert');
-        await expect(first).toHaveTextContent("Couldn't save your answer.");
+        await expect(first).toHaveTextContent("Your answer didn’t save.");
 
         const said = [];
         const watcher = new MutationObserver((changes) => {
@@ -1071,7 +1071,7 @@ export const TestSaveFailsTwice = {
         await userEvent.click(save);
         await waitFor(() => expect(canvas.getByRole('alert')).not.toBe(first));
         watcher.disconnect();
-        await expect(canvas.getByRole('alert')).toHaveTextContent("Couldn't save your answer.");
+        await expect(canvas.getByRole('alert')).toHaveTextContent("Your answer didn’t save.");
         await expect(said).not.toContain('Saved');
         await expect(canvas.queryByText('Saved')).toBeNull();
 
@@ -1080,6 +1080,6 @@ export const TestSaveFailsTwice = {
         await canvas.findByRole('button', { name: 'Resume' });
         await openFromTopCard(canvas);
         await expect(canvas.queryByText('Saved')).toBeNull();
-        await expect(canvas.getByRole('alert')).toHaveTextContent("Couldn't save your answer.");
+        await expect(canvas.getByRole('alert')).toHaveTextContent("Your answer didn’t save.");
     },
 };
