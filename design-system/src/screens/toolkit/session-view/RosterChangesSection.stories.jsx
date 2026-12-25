@@ -244,9 +244,12 @@ export const WalkIn = {
     },
 };
 
+// Measures layout in a real browser, so the composed jsdom run leaves it out.
+const MEASURES = { tags: ['!dev', '!autodocs', 'measures-layout'] };
+
 /** Test: on a phone the three answers stack, each read whole and inside its card; with room they keep one row. */
 export const WalkInOnAPhone = {
-    tags: ['!dev', '!autodocs', 'measures-layout'],
+    ...MEASURES,
     name: 'Test: on a phone the walk-in answers stack',
     args: WalkIn.args,
     play: async ({ canvasElement }) => {
