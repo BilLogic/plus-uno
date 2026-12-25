@@ -12965,6 +12965,8 @@
     flex: 1;
     overflow: auto;
     padding: var(--panel-pad);
+  }
+  .plus-panel-body:where(:not([style*=padding])) {
     scrollbar-gutter: stable;
     padding-inline-end: calc(var(--panel-pad) - var(--plus-scrollbar-width));
   }
