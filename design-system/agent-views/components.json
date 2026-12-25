@@ -9933,8 +9933,7 @@
         "--page-pad",
         "--page-stack-md",
         "--page-stack-sm",
-        "--panel-width-default",
-        "--plus-scrollbar-width"
+        "--panel-width-default"
       ],
       "behavior": {
         "parts": [

@@ -48,7 +48,7 @@ Its size and place are the system's. Do not set a width or draw a bar of your ow
 
 ### Menus and Modals fade where there is more. {#menus-and-modals-fade-where-there-is-more}
 
-Up to 28 at the top and bottom. Panels, pages and Modal bodies keep the bar's place, so words never move when a bar appears.
+Up to 28 at the top and bottom. Panels and Modal bodies keep the bar's place, so words never move when a bar appears.
 
 ### Wrap only content that overflows. {#wrap-only-content-that-overflows}
 
