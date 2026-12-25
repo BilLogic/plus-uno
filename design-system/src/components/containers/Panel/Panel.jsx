@@ -12,6 +12,7 @@ import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../buttons/IconButton';
 import { HeadingLevelContext } from '@/lib/headingLevel';
 import { usePanelControl } from '../Frame/PanelControl';
+import { useCoveredPageInert } from './useCoveredPageInert';
 import './Panel.scss';
 
 /**
@@ -80,7 +81,9 @@ export const PANEL_PLACEMENTS = ['start', 'end'];
  * - `placement="start"` docks it on the Sidebar's end edge, 360 wide
  *   (`--inbox-width`), over the Page and never over the Sidebar; `"end"` opens
  *   at the far edge at `--panel-width-default`.
- * - It is a non-modal ui-sdk Dialog: the page stays usable and nothing is inert.
+ * - It is a non-modal ui-sdk Dialog: beside the page, the page stays usable.
+ *   Covering the whole app, as on a phone, the page behind it is inert until
+ *   it closes (flags and live regions stay).
  *   Tab moves on to the page from either end. Escape closes it from inside or
  *   beside it, and so do a press outside and another floating Panel opening. A
  *   press on the trigger is the trigger's own toggle. Closing returns focus to
@@ -111,6 +114,7 @@ export const PanelOverlay = ({
     const [visible] = useHeldOpen(open && Boolean(host), { owner: triggerRef?.current, inline: true });
 
     const [panelNode, setPanelNode] = useState(null);
+    useCoveredPageInert(panelNode, Boolean(open) && visible);
     // A press outside, or another Panel opening, leaves focus where it landed; every other close gives it back to the trigger.
     const [leavesFocus, setLeavesFocus] = useState(false);
     useEffect(() => { if (visible) setLeavesFocus(false); }, [visible]);
@@ -175,7 +179,7 @@ export const PanelOverlay = ({
             style={{ ...style, ...(width ? { width } : null) }}
         >
             <PanelHostContext.Provider value>
-                {/* The overlay never blocks the page, so its title is an h2 beside the page's h1. */}
+                {/* A landmark in the page even when it covers it, so its title is an h2 under the page's h1. */}
                 <HeadingLevelContext.Provider value={2}>{children}</HeadingLevelContext.Provider>
             </PanelHostContext.Provider>
         </div>

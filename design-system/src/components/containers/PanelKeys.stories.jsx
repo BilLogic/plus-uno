@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { expect, waitFor, within } from 'storybook/test';
 import { Button, Frame, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Sidebar, usePanelControl } from '@/components';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
@@ -237,3 +237,48 @@ export const TextOnlyPanelTakesFocus = {
         await walk('Shift+Tab', [p.button('Last on the page')]);
     }),
 };
+
+/** A page that fills the window, with a PanelOverlay over its end, as a flow page places one. */
+const Over = () => {
+    const [host, setHost] = useState(null);
+    const [isOpen, setIsOpen] = useState(false);
+    const triggerRef = useRef(null);
+    return (
+        <div ref={setHost} style={{ position: 'relative', blockSize: '100vh' }}>
+            <div>
+                <Button ref={triggerRef} text="Open panel" onClick={() => setIsOpen(true)} />
+                <Button text="Behind" />
+            </div>
+            {host ? (
+                <PanelOverlay open={isOpen} onOpenChange={setIsOpen} placement="end" label="Details" container={host} triggerRef={triggerRef}>
+                    <PanelContainer>
+                        <PanelHeader title="Details" actions={<PanelCloseAction onClick={() => setIsOpen(false)} />} />
+                        <PanelBody><Button text="Inside" /></PanelBody>
+                    </PanelContainer>
+                </PanelOverlay>
+            ) : null}
+        </div>
+    );
+};
+
+const overlayed = (width, covers) => ({
+    render: () => <Over />,
+    play: at(width, async (p) => {
+        const behind = p.button('Behind');
+        await byKey(p.opener());
+        await waitFor(() => expect(p.inbox()?.contains(document.activeElement), 'opening starts in the Panel').toBe(true));
+        if (covers) {
+            await waitFor(() => expect(behind.closest('[inert]'), 'the page behind is out of reach').not.toBeNull());
+            await expect(behind.closest('[aria-hidden="true"]'), 'and out of the accessibility tree').not.toBeNull();
+        } else {
+            await expect(behind.closest('[inert]'), 'beside the Panel the page keeps working').toBeNull();
+        }
+        await pressKey('Escape');
+        await waitFor(() => expect(p.inbox()).toBeNull());
+        await expect(behind.closest('[inert]'), 'the page is back').toBeNull();
+        await focusIs(p.opener(), 'and focus is where it was');
+    }),
+});
+
+export const PanelOverlayCoveringThePageTakesItAway = overlayed(375, true);
+export const PanelOverlayBesideThePageLeavesIt = overlayed(1024, false);
