@@ -22,6 +22,12 @@
     @include plus-ring;
 }
 
+// Scrolling a control into view brings its focus ring in with it, so a ring is
+// never left cut at the edge of a scrolling area or of the screen.
+:where(:focus-visible) {
+    scroll-margin: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+}
+
 body {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;

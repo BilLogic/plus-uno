@@ -24,6 +24,7 @@ import WholeSessionSection, {
     concernNeedsDescription,
     plural,
     questions,
+    sessionGaps,
     sessionLeft,
 } from './WholeSessionSection.jsx';
 import {
@@ -67,8 +68,7 @@ export {
  * (`{ choices, description }`, the same shape the Students step keeps per
  * student), `improve` with `improveOther`, `support`, `escalateSupport`, and
  * `formFeedback` (`{ rating, experience, comments }`). The confirmation
- * renders what `escalationsOf` returns, which is student concerns only: the
- * session's supervisor answer adds no sentence to it.
+ * says a session concern went, as `escalationsOf` returns it.
  */
 
 export const SECTION_IDS = { session: 'wrap-up-session', roster: 'wrap-up-roster', you: 'wrap-up-you' };
@@ -211,7 +211,7 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors, bl
                                 value={a.improve}
                                 onValueChange={(improve) => change({ improve })}
                             />
-                            {a.improve.includes('Other') ? otherField('wrap-up-improve-other', a.improveOther, 'improveOther') : null}
+                            {a.improve.includes('Other') ? <div data-question="you-other">{otherField('wrap-up-improve-other', a.improveOther, 'improveOther')}</div> : null}
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                             <TextArea
@@ -287,10 +287,11 @@ const WrapUpStep = {
     validate: (answers, { session, flowAnswers, submitTried } = {}) => {
         const a = filled(answers);
         const gaps = [];
-        const left = sessionLeft(a);
-        if (left) gaps.push({ id: SECTION_IDS.session, label: `Whole session: ${plural(left, 'question')} left` });
-        if (!youDone(a)) gaps.push({ id: SECTION_IDS.you, label: 'You: add a short note for Other' });
-        if (session && formFeedbackLeft(a, session)) gaps.push({ id: FORM_FEEDBACK_ID, summary: false });
+        // One gap per question, so the summary counts what the page marks. `section` opens first, then `question` takes focus.
+        sessionGaps(a).forEach(({ question, label }) => gaps.push({ id: `${SECTION_IDS.session}-${question}`, section: SECTION_IDS.session, question, label }));
+        if (!youDone(a)) gaps.push({ id: `${SECTION_IDS.you}-other`, section: SECTION_IDS.you, question: 'you-other', label: 'Add a short note for Other' });
+        // Alone, the scale's own mark says it; beside others it is listed, so the count holds.
+        if (session && formFeedbackLeft(a, session)) gaps.push({ id: FORM_FEEDBACK_ID, label: 'How intuitive did you find the reflection form?', summary: gaps.length > 0 });
         const earlier = SessionInformationStep.validate(flowAnswers?.[SessionInformationStep.id] ?? {}, { session, flowAnswers, submitTried })
             .map((gap) => ({ ...gap, step: gap.step ?? SessionInformationStep.id }));
         return [...gaps, ...earlier];

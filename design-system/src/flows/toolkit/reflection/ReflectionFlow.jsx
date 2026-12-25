@@ -5,9 +5,7 @@ import PropTypes from 'prop-types';
 
 import {
     Button,
-    Heading,
     Link,
-    PageHeader,
     ProgressTracker,
     SectionMessage,
     Sidebar,
@@ -23,6 +21,7 @@ import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionS
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit, { SavedStatus } from '../../shared/SaveAndExit.jsx';
 import SubmittedModal from './SubmittedModal.jsx';
+import FormTitle from '../FormTitle.jsx';
 import SubmitFailedMessage from '../SubmitFailedMessage.jsx';
 import useSubmit from '../useSubmit.js';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
@@ -85,8 +84,8 @@ export const ReflectionFlowBody = ({
     const [tried, setTried] = useState(() => Object.fromEntries(initialTried.map((id) => [id, true])));
     const [focusTarget, setFocusTarget] = useState(null);
     const [submitTried, setSubmitTried] = useState(false);
-    // A submitted reflection opened again, on a step that draws a View. It stays a submitted one after Edit reflection.
-    const [reopened] = useState(() => readOnly && initialScreen !== SUBMITTED && (initialEditing || Boolean(REFLECTION_STEPS[startAt].View)));
+    // A submitted reflection opened again, on a step that draws a View, or one just sent and then edited. It stays a submitted one.
+    const [reopened, setReopened] = useState(() => readOnly && initialScreen !== SUBMITTED && (initialEditing || Boolean(REFLECTION_STEPS[startAt].View)));
     // Its step shows read-only until Edit reflection makes the same step editable.
     const [inView, setInView] = useState(reopened && !initialEditing);
     const root = useRef(null);
@@ -98,6 +97,9 @@ export const ReflectionFlowBody = ({
     const entry = ENTRIES[from] ?? ENTRIES.sessions;
     const step = REFLECTION_STEPS[at];
     const viewing = inView && Boolean(step.View);
+    // Editing what was already sent: every step's main button saves, and every step is a press away.
+    const editing = reopened && !viewing && !submitted;
+    const viewAt = REFLECTION_STEPS.findIndex((s) => Boolean(s.View));
     const isLast = at === lastStep;
     const saved = !submitted && (reopened || JSON.stringify(answers) !== JSON.stringify(start));
     const leave = useCallback(() => onLeave?.(), [onLeave]);
@@ -107,11 +109,24 @@ export const ReflectionFlowBody = ({
     draftChange.current = onDraftChange;
     const screen = submitted ? SUBMITTED : REFLECTION_SCREENS[at];
     useEffect(() => {
-        if (answers === start && screen === initialScreen) return;
+        // A submitted reflection in view has nothing unsent to keep.
+        if (viewing || (answers === start && screen === initialScreen)) return;
         draftChange.current?.({ screen, answers });
-    }, [answers, initialScreen, screen, start]);
+    }, [answers, initialScreen, screen, start, viewing]);
 
-    const sent = useCallback(() => setSubmitted(true), []);
+    // Saved changes go back to the submitted view; a first Submit opens the confirmation.
+    const reopenedNow = useRef(reopened);
+    reopenedNow.current = reopened;
+    const sent = useCallback(() => {
+        if (!reopenedNow.current || viewAt < 0) {
+            setSubmitted(true);
+            return;
+        }
+        setTried({});
+        setAt(viewAt);
+        setInView(true);
+        setFocusTarget({ kind: 'title' });
+    }, [viewAt]);
     const { isSending, hasFailed, submit } = useSubmit({ onSubmit, onSent: sent, submitStatus, onShownChange });
 
     const gapsOf = (s) => s.validate(answers[s.id], { session, flowAnswers: answers, submitTried });
@@ -126,8 +141,25 @@ export const ReflectionFlowBody = ({
         const focusTitle = () => focusStepTitle(root.current);
         if (focusTarget.kind === 'title') focusTitle();
         else if (focusTarget.kind === 'submit') submitButton.current?.focus();
-        else doc?.getElementById(focusTarget.id)?.focus();
+        else if (focusTarget.kind === 'question') {
+            // Its section has had a frame to open. The marked field first, else the question's first control.
+            const question = doc?.getElementById(focusTarget.section)?.querySelector(`[data-question="${focusTarget.question}"]`);
+            const frame = doc?.defaultView.requestAnimationFrame(() => {
+                (question?.querySelector('[aria-invalid="true"]') ?? question?.querySelector('input, textarea, button, [tabindex="0"]'))?.focus();
+                setFocusTarget(null);
+            });
+            return () => doc?.defaultView.cancelAnimationFrame(frame);
+        } else {
+            // A section opens as it takes focus; a gap that names a question in it goes on to that.
+            const gap = focusTarget.gap;
+            doc?.getElementById(gap?.section ?? focusTarget.id)?.focus();
+            if (gap?.question) {
+                setFocusTarget({ kind: 'question', section: gap.section, question: gap.question });
+                return undefined;
+            }
+        }
         setFocusTarget(null);
+        return undefined;
     }, [focusTarget]);
 
     // A step starts at its title for whoever pressed to get there. An agent's press is a real
@@ -137,9 +169,14 @@ export const ReflectionFlowBody = ({
     );
 
     const goOn = (event) => {
-        const gaps = gapsOf(step);
+        let gaps = gapsOf(step);
+        // Save changes sends the whole reflection, so a gap on any step holds it.
+        if (editing && !gaps.length) {
+            const other = REFLECTION_STEPS.find((s) => ownGaps(s).length);
+            if (other) gaps = ownGaps(other).map((gap) => ({ ...gap, step: other.id }));
+        }
         if (!gaps.length) {
-            if (isLast) return submit(sentAnswers(answers, session));
+            if (isLast || editing) return submit(sentAnswers(answers, session));
             else {
                 setFocusTarget(titleFor(event));
                 setAt(at + 1);
@@ -147,7 +184,7 @@ export const ReflectionFlowBody = ({
             return undefined;
         }
         // Submit found a gap: from here on, steps may list their gaps in the summary.
-        if (isLast) setSubmitTried(true);
+        if (isLast || editing) setSubmitTried(true);
         // Gaps here come first; otherwise go to the step the first gap names.
         const target = gaps.some((gap) => (gap.step ?? step.id) === step.id) ? step.id : gaps[0].step;
         setTried((t) => ({ ...t, [target]: true }));
@@ -168,12 +205,21 @@ export const ReflectionFlowBody = ({
     };
 
     const editReflection = () => {
+        setReopened(true);
         setSubmitted(false);
         setFocusTarget({ kind: 'submit' });
     };
 
+    let mainLabel = isLast ? 'Submit' : `Next: ${REFLECTION_STEPS[at + 1].label}`;
+    let mainConfirm = isLast ? 'Submits the reflection to your supervisor\nYou can still edit your answers' : undefined;
+    if (editing) {
+        mainLabel = 'Save changes';
+        mainConfirm = 'Sends your changes to your supervisor\nYou can still edit your answers';
+    }
+    if (hasFailed && (isLast || editing)) mainLabel = 'Try again';
+
     const stepItems = REFLECTION_STEPS.map((s, i) => {
-        const done = submitted || viewing || i < at;
+        const done = submitted || viewing || i < at || (editing && i !== at);
         // A submitted reflection in view: its step is done and the one being read.
         const doneHere = viewing && i === at;
         return {
@@ -196,19 +242,7 @@ export const ReflectionFlowBody = ({
     const isNarrow = useWindowNarrow();
     const tracker = <ProgressTracker items={stepItems} spacing="compact" orientation={isNarrow ? 'vertical' : 'horizontal'} label="Reflection steps" />;
 
-    const pageHeader = step.titleAside ? (
-        <PageHeader
-            disableTitleStyles
-            title={(
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                    <Heading size="xxl">{step.title}</Heading>
-                    {step.titleAside}
-                </span>
-            )}
-        />
-    ) : (
-        <PageHeader title={step.title} />
-    );
+    const pageHeader = <FormTitle title={step.title} session={session} aside={step.titleAside} />;
 
     // The switcher lists today's sessions, and this session where it falls if it is not among them.
     const sessions = useMemo(
@@ -276,12 +310,12 @@ export const ReflectionFlowBody = ({
                 <Button
                     key={`next-${step.id}`}
                     ref={submitButton}
-                    text={isLast ? (hasFailed ? 'Try again' : 'Submit') : `Next: ${REFLECTION_STEPS[at + 1].label}`}
-                    isLoading={isLast && isSending}
+                    text={mainLabel}
+                    isLoading={(isLast || editing) && isSending}
                     appearance="primary"
                     spacing="default"
                     onClick={goOn}
-                    data-agent-confirm={isLast ? 'Submits the reflection to your supervisor\nYou can still edit your answers' : undefined}
+                    data-agent-confirm={mainConfirm}
                 />,
             ]}
             overlay={submitted ? (
@@ -297,12 +331,14 @@ export const ReflectionFlowBody = ({
             {step.help && !submitted ? (
                 <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{step.help}</p>
             ) : null}
-            {hasFailed && isLast ? <SubmitFailedMessage title="Your reflection didn’t submit" /> : null}
+            {hasFailed && (isLast || editing) ? <SubmitFailedMessage title={editing ? 'Your changes didn’t save' : 'Your reflection didn’t submit'} /> : null}
             {summaryGaps.length ? (
                 <SectionMessage
                     appearance="danger"
                     dismissible={false}
-                    title={`Fix ${summaryGaps.length} thing${summaryGaps.length === 1 ? '' : 's'} to continue`}
+                    title={step.id === 'wrap-up'
+                        ? `Answer ${summaryGaps.length} question${summaryGaps.length === 1 ? '' : 's'} to ${editing ? 'save' : 'submit'}`
+                        : `Fix ${summaryGaps.length} thing${summaryGaps.length === 1 ? '' : 's'} to continue`}
                 >
                     {/* Each link moves focus to its gap's control, so the click is caught on the list. */}
                     <ul
@@ -311,7 +347,8 @@ export const ReflectionFlowBody = ({
                             const link = event.target.closest?.('a[href^="#"]');
                             if (!link) return;
                             event.preventDefault();
-                            setFocusTarget({ kind: 'id', id: link.getAttribute('href').slice(1) });
+                            const id = link.getAttribute('href').slice(1);
+                            setFocusTarget({ kind: 'id', id, gap: summaryGaps.find((gap) => gap.id === id) });
                         }}
                     >
                         {summaryGaps.map((gap) => (

@@ -62272,7 +62272,6 @@
 				"Table",
 				"Tabs",
 				"TextArea",
-				"Tile",
 				"Tooltip",
 				"VisuallyHidden"
 			],
@@ -62969,7 +62968,7 @@
 			"story": "As a tutor, I want to open a submitted reflection read-only from Reflections and choose Edit reflection so that I can change an answer.",
 			"kind": "Variant",
 			"role": "Tutor",
-			"doneWhen": "Done when the submitted reflection opens read-only on Students and Edit reflection makes it editable.",
+			"doneWhen": "Done when Save changes returns to the submitted view with the changed answer.",
 			"walk": {
 				"screen": "Toolkit/Reflections/Overview",
 				"state": "JourneyView"
@@ -63110,6 +63109,32 @@
 						"Read-only",
 						"Indicators"
 					]
+				},
+				{
+					"name": "Toolkit/Reflections/Detail",
+					"area": "Toolkit",
+					"id": "Toolkit/Reflections/Detail",
+					"state": "StudentsView",
+					"parts": [
+						"Student questions section"
+					],
+					"containers": [
+						"Card",
+						"Frame",
+						"FrameToggle",
+						"Modal",
+						"Page"
+					],
+					"patterns": [
+						"Forms",
+						"Errors",
+						"Notifications",
+						"Common actions",
+						"Navigation",
+						"AI suggests, you decide",
+						"Read-only",
+						"Indicators"
+					]
 				}
 			],
 			"text": {
@@ -63138,9 +63163,14 @@
 					"   - **State:** `StudentsView`\n",
 					"   - **Parts:** Student questions section\n",
 					"\n",
+					"3. Change an answer and click Save changes, on whichever step the tracker has open; the changes are sent and the submitted view returns.\n",
+					"   - **Screen:** Toolkit/Reflections/Detail\n",
+					"   - **State:** `StudentsView`\n",
+					"   - **Parts:** Student questions section\n",
+					"\n",
 					"## Done when\n",
 					"\n",
-					"Done when the submitted reflection opens read-only on Students and Edit reflection makes it editable.\n",
+					"Done when Save changes returns to the submitted view with the changed answer.\n",
 					"\n",
 					"## Walk\n",
 					"\n",
@@ -72711,7 +72741,7 @@
 					"- [Say I did not record the session](../../../Post-session/Say I did not record the session.md) — Exception; 2 steps\n",
 					"- [Flag a concern about a student](../../../Post-session/Flag a concern about a student.md) — Happy path; 3 steps\n",
 					"- [Fix a student I could not find on the roster](../../../Post-session/Fix a student I could not find on the roster.md) — Exception; 1 step\n",
-					"- [Edit a reflection I submitted](../../../Post-session/Edit a reflection I submitted.md) — Variant; 2 steps\n",
+					"- [Edit a reflection I submitted](../../../Post-session/Edit a reflection I submitted.md) — Variant; 3 steps\n",
 					"- [Move between areas of the app](../../../Program-administration/Move between areas of the app.md) — Happy path; 13 steps\n",
 					"\n",
 					"## Screen frame\n",
@@ -72849,7 +72879,7 @@
 					"- [Save a reflection and finish it later](../../../Post-session/Save a reflection and finish it later.md) — Happy path; 3 steps\n",
 					"- [Report a session that did not happen](../../../Post-session/Report a session that did not happen.md) — Exception; 4 steps\n",
 					"- [Explain why I missed a session](../../../Post-session/Explain why I missed a session.md) — Exception; 4 steps\n",
-					"- [Edit a reflection I submitted](../../../Post-session/Edit a reflection I submitted.md) — Variant; 2 steps\n",
+					"- [Edit a reflection I submitted](../../../Post-session/Edit a reflection I submitted.md) — Variant; 3 steps\n",
 					"- [Move between areas of the app](../../../Program-administration/Move between areas of the app.md) — Happy path; 13 steps\n",
 					"\n",
 					"## Screen frame\n",
@@ -72887,8 +72917,7 @@
 				"RadioGroup",
 				"SectionMessage",
 				"Sidebar",
-				"TextArea",
-				"Tile"
+				"TextArea"
 			],
 			"patterns": [
 				"Forms",
@@ -72948,7 +72977,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`\n"
+					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`\n"
 				]
 			}
 		},
@@ -88195,7 +88224,7 @@
 				"\n",
 				"- Spacing never carries meaning alone: name every group with a heading, label or legend.\n",
 				"- Keep one stack tier per context across a container, so the structure reads the same everywhere.\n",
-				"- Leave room for the focus ring: a control never sits flush against an edge that clips it.\n",
+				"- Leave room for the focus ring: a control never sits flush against an edge that clips it. A box that scrolls or clips pads by the ring's reach (`--focus-ring-width` + `--focus-ring-offset`) and takes the same back as margin, so content stays put, a label that ellipsizes included. Scrolling to a focused control already leaves the reach (`scroll-margin`, `_base.scss`). `npm run sweep:focus-rings` finds what is cut.\n",
 				"- Sizes are rem, so every gap grows with the reader’s font setting.\n",
 				"\n",
 				"## Related\n",

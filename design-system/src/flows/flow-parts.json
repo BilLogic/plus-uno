@@ -960,10 +960,8 @@
       "builtFrom": {
         "components": [
           "CheckboxGroup",
-          "Heading",
           "RadioGroup",
-          "TextArea",
-          "Tile"
+          "TextArea"
         ],
         "containers": [
           "Card"

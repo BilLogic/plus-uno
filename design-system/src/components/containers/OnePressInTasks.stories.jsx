@@ -221,7 +221,7 @@ export const BackAStepByEnter = backAStep('key');
 
 const editReflection = (how) => story(how, answered({ readOnly: true, initialScreen: 'students' }), async () => {
     await twice(how, await button('Edit reflection'));
-    await expect(await button('Next: Wrap-up'), 'the same step, now editable').toBeVisible();
+    await expect(await button('Save changes'), 'the same step, now editable, and nothing saved').toBeVisible();
     await expect(await title('How did each student do?')).toBeVisible();
 });
 export const EditReflectionByMouse = editReflection('mouse');
