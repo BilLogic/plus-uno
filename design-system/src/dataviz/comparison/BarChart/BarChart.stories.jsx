@@ -221,3 +221,50 @@ export const Interactive = {
         height: 300,
     },
 };
+
+const WEEKS = [5, 4, 3, 2, 1];
+
+/** A chart whose data shrinks under the reader: the buttons change it without taking focus. */
+const Shrinking = () => {
+    const [count, setCount] = React.useState(WEEKS.length);
+    return (
+        <>
+            <button type="button" onClick={() => setCount(3)}>Three weeks</button>
+            <button type="button" onClick={() => setCount(0)}>No weeks</button>
+            <BarChart
+                sort={false}
+                categories={WEEKS.slice(0, count).map((_, i) => `Week ${i + 1}`)}
+                series={[{ name: 'Hours', data: WEEKS.slice(0, count) }]}
+                height={300}
+            />
+        </>
+    );
+};
+
+/** Test walk: focus stays in the chart when the bar it is on goes away. */
+export const TestFocusStaysWhenBarsGo = {
+    name: 'Test: focus stays in the chart when the bar it is on goes away',
+    render: () => <Shrinking />,
+    play: async ({ canvasElement }) => {
+        // jsdom draws no bars.
+        if (navigator.userAgent.includes('jsdom')) return;
+        const canvas = within(canvasElement);
+        const press = async (keyCode, key) => {
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true }));
+            await new Promise((done) => setTimeout(done, 100));
+        };
+        const container = await waitFor(() => {
+            const found = canvasElement.querySelector('.highcharts-container');
+            expect(found?.querySelectorAll('.highcharts-point').length).toBeGreaterThanOrEqual(5);
+            return found;
+        });
+        container.focus();
+        for (let step = 0; step < 4; step += 1) await press(39, 'ArrowRight');
+        await waitFor(() => expect(document.activeElement.getAttribute('aria-label')).toContain('Week 5'));
+        canvas.getByRole('button', { name: 'Three weeks' }).click();
+        await waitFor(() => expect(document.activeElement.getAttribute('aria-label')).toContain('Week 3'));
+        canvas.getByRole('button', { name: 'No weeks' }).click();
+        // The reader is still in the chart, not back at the top of the page.
+        await waitFor(() => expect(canvasElement.querySelector('[data-highcharts-chart]')).toContainElement(document.activeElement), { timeout: 3000 });
+    },
+};
