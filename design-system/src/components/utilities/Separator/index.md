@@ -54,7 +54,6 @@ The line has no margin. Put it in a stack or row and let that container's `gap` 
 
 ## Related
 
-- `Section`: use when the groups have titles.
 - `Card`: use when each group stands on its own surface.
 
 Same group: `ScrollBar` · `VisuallyHidden`

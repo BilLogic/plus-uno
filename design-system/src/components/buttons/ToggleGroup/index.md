@@ -6,7 +6,7 @@ Toggle group: a row of `Toggle` buttons that share one value. At most one is pre
 
 **Import:** `import { ToggleGroup } from '@/components';`
 
-**Governed by:** Disabled (`ds guide disabled`)
+**Governed by:** Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`)
 
 **Source:** `design-system/src/components/buttons/ToggleGroup/ToggleGroup.jsx`
 
@@ -64,8 +64,6 @@ A group lets a person press the same toggle again and end with nothing pressed.
 
 ## Related
 
-- `Toggle`: use when one button stays pressed on its own.
-- `SegmentedControl`: use when exactly one choice is always on.
 - `ButtonGroup`: use when each button runs an action.
 
 Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle`

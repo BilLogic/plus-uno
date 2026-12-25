@@ -10,7 +10,7 @@ Also asked as: title, headline.
 
 **Used in:** Card (`ds guide card`); Page (`ds guide page`); Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Empty (`ds guide empty`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Empty (`ds guide empty`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); Navigation (`ds guide navigation`); Navigation (`ds guide navigation`)
 
 **Source:** `design-system/src/components/text-and-data-display/Heading/Heading.jsx`
 
@@ -67,7 +67,6 @@ Don't: The default ink on a dark ground, which barely reads.
 
 ## Related
 
-- `PageHeader`: use when rendering a page's top title row, which uses `Heading` by default.
 - Typography: use when checking the heading scale and document outline rules.
 
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `SortableList` · `StaticTable` · `Table` · `Timeline` · `Tree` · `TreeTable` · `Waterfall`

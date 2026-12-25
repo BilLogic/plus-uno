@@ -88,7 +88,6 @@ The array's content never renders visually. Its length becomes the number of ste
 ## Related
 
 - `Carousel`: use when pairing `ProgressIndicator` with an autoplaying slide stage.
-- `ProgressTracker`: use when each step needs a visible label beside its marker.
 
 Same group: `ProgressBar` · `ProgressRing` · `ProgressTracker` · `Skeleton` · `Spinner`
 

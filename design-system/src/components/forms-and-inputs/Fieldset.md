@@ -8,7 +8,7 @@ Also asked as: form layout, form section, field group.
 
 **Import:** `import { Fieldset } from '@/components';`
 
-**Governed by:** Disabled (`ds guide disabled`); Forms (`ds guide forms`); Overflow (`ds guide overflow`)
+**Governed by:** Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/forms-and-inputs/Fieldset.jsx`
 
@@ -76,8 +76,6 @@ Don't: An instruction.
 
 ## Related
 
-- `RadioGroup`: use when grouping radio buttons under a shared legend and error.
-- `CheckboxGroup`: use when grouping checkboxes under a shared legend and error.
 - [Label and caption](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing the label and caption rules for individual fields.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`

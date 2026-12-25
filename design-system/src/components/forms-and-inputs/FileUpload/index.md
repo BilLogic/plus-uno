@@ -20,7 +20,7 @@ Also asked as: attach file, dropzone, drag and drop file.
 
 Use `FileUpload` where a form needs documents, recordings, or archives from the user. It is built on ui-sdk's file input: a person can choose files, drop them on the bordered zone, or paste them while the button has focus. `allowFolders` adds a folder picker. Draw the chosen files as `FileItem` rows in `children`.
 
-`onValueChange(files, details)` receives every file the field holds, with what changed in `details.added` and `details.removed`. When a person can remove a file, hold the list yourself in `value`, so the field, its limits and the form agree on what is there.
+`onValueChange(files, details)` receives every file the field holds, with what changed in `details.added` and `details.removed`. When a person can remove a file, hold the list yourself in `value`, so the field, its limits and the form agree on what is there. Remove takes away its own file only, then focus goes to the next file's name, or to the picker: ui-sdk › Focus recovery. Announce each file that finishes, fails or tries again.
 
 `accept`, `maxFiles`, `maxSize`, `minSize` and `validate` are the field's rules. A file that breaks one is left out however it arrived, and the field says which file and what to choose instead. Unless you pass `description`, `accept` also writes the help text inside the drop zone. While any `FileItem` child has `status="uploading"`, the label row automatically displays `"Uploading <current> of <total>"` at its end.
 

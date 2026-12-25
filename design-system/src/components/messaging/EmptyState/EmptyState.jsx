@@ -11,7 +11,7 @@ export const EMPTY_STATE_SPACINGS = ['default', 'compact'];
  * What a view shows when it has nothing to show yet: a picture, a short
  * header, one line saying what goes here, and the action that fills it. It
  * invites; it does not apologize. It also fills the slot when content cannot
- * be shown: a load failure ("Couldn't load sessions" with Try again) or no
+ * be shown: a load failure ("Sessions didn't load" with Try again) or no
  * access (the plain reason and who can help). Those are the same parts with
  * different words, so they need no props of their own.
  *

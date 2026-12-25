@@ -93,8 +93,7 @@ required) in `categories` order. Categories sort from most to least by span
 
 - **Single series color.** Every column uses `--chart-brand` with no per-column color override.
 - **Position and end labels carry the values.** Both ends sit on a shared axis and print bare numbers, so the chart reads without hue. Include the unit in `yAxisLabel`, such as `"Hour"` or `"Session length (min)"`.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Because there is no legend and the series is named `"Range"`, state what is measured in `yAxisLabel` and the surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
+- **Name what is measured.** Because there is no legend and the series is named `"Range"`, state what is measured in `yAxisLabel` and the surrounding Section or Card header.
 
 </div>
 
@@ -106,7 +105,7 @@ required) in `categories` order. Categories sort from most to least by span
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Availability could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Availability didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No availability set" description="Hours appear once a tutor sets their availability." />
     : <ColumnRangeChart categories={categories} data={data} yAxisLabel="Hour" />}
 ```

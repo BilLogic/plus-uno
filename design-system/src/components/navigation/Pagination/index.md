@@ -8,7 +8,7 @@ Also asked as: paging, pager, next page, page numbers.
 
 **Import:** `import { Pagination } from '@/components';`
 
-**Governed by:** Disabled (`ds guide disabled`); Overflow (`ds guide overflow`)
+**Governed by:** Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/navigation/Pagination/Pagination.jsx`
 
@@ -108,7 +108,8 @@ Don't: Only some of the numbers, with no total.
 - **Parts are buttons.** Tab reaches each page, Previous and Next; Enter and
   Space press it, and none follows a link.
 - **Focus stays put.** A pressed page, Previous or Next keeps focus while the
-  numbers move around it.
+  numbers move around it. When the page with focus goes, focus moves to the
+  current page.
 - **Below 768 the new page is announced.** Pressing Previous or Next says "Page 2
   of 10", since no numbered button is there to read.
 - **A disabled Navigator stays reachable.** At the first or last page the

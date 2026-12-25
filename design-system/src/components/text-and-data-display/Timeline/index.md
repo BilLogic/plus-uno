@@ -61,9 +61,7 @@ Pass events newest first (`Timeline` renders items in the order given and never 
 
 ## Related
 
-- `ProgressTracker`: use when a person has steps to finish.
 - [Timeline chart](?path=/docs/data-visualizations-temporal-timeline-chart--docs): use when events are plotted on a time axis.
-- `DynamicTable`: use when people sort or compare many records.
 
 Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable` · `Facts` · `Heading` · `SortableList` · `StaticTable` · `Table` · `Tree` · `TreeTable` · `Waterfall`
 

@@ -10,7 +10,7 @@ Also asked as: filter chip, filter control.
 
 **Used in:** Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** Filtering (`design-system/agent-views/patterns/Filtering.md`, `ds guide filtering`) — Quick filters (1–3 categories, short lists) use `FilterButton`, not `Select`.; Navigation (`ds guide navigation`); Overflow (`ds guide overflow`)
+**Governed by:** Filtering (`design-system/agent-views/patterns/Filtering.md`, `ds guide filtering`) — Quick filters (1–3 categories, short lists) use `FilterButton`, not `Select`.; Navigation (`ds guide navigation`); Navigation (`ds guide navigation`); Navigation (`ds guide navigation`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/buttons/FilterButton/FilterButton.jsx`
 
@@ -102,10 +102,7 @@ The name and the count keep their places, and the Tooltip is on only while the v
 
 ## Related
 
-- `PopupSelect`: use when the filter button opens a single list that applies on pick.
 - `FilterMenu`: use when several filter categories stage and apply together.
-- `Tag`: use when displaying an applied filter value as a removable tag.
-- `Button`: use when the control triggers a general action rather than a filter.
 
 Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle` · `ToggleGroup`
 
@@ -124,7 +121,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Foo
 | Hovered | The container takes the hovered fill of its appearance. |
 | Pressed | The container takes the pressed fill of its appearance. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the edge, for keyboard focus only. |
-| Selected | The selected role fill and a 1px `--ds-border-selected` edge; the metric takes the label color. Sets `aria-pressed`, except when it opens a menu. |
+| Selected | The selected role fill and a 1px `--ds-border-selected` edge; the metric takes the label color. Sets `aria-pressed` only on a button that opens nothing; one that opens a menu reports `aria-expanded`. |
 | Disabled | The disabled fill, label and icon: a change of color, not of opacity. |
 | Loading | A spinner replaces the label. Blocks interaction and sets `aria-busy`. |
 

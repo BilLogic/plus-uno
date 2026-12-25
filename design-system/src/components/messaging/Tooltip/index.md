@@ -10,7 +10,7 @@ Also asked as: hover hint, hover text, hint.
 
 **Used in:** Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); +1 more
+**Governed by:** Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); +7 more
 
 **Source:** `design-system/src/components/messaging/Tooltip/Tooltip.jsx`
 

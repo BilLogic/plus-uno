@@ -12,7 +12,7 @@ The rules every PLUS screen meets, built into the tokens and patterns.
 
 WCAG 2.1 AA is the minimum bar for every PLUS screen. Tutors use PLUS on laptops during live sessions, often while sharing their screen with a student, so a screen stays legible at any zoom level and works under assistive technology.
 
-Each foundation page owns the rules for its subject: contrast in [Color](?path=/docs/foundations-visual-color--docs), heading levels in [Typography](?path=/docs/foundations-visual-typography--docs#foundation-heading-levels), the focus ring in [Border](?path=/docs/foundations-visual-border--docs#foundation-focus-ring) and [Radius](?path=/docs/foundations-visual-radius--docs#foundation-focus-ring), and reduced motion in [Motion](?path=/docs/foundations-expression-motion-physics--docs#foundation-reduced-motion). Each component page adds the rules for its own name, role and keyboard behavior.
+Each foundation page owns the rules for its subject: contrast in [Color](?path=/docs/foundations-visual-color--docs), heading levels in [Typography](?path=/docs/foundations-visual-typography--docs#foundation-heading-levels), the focus ring in [Border](?path=/docs/foundations-visual-border--docs#foundation-focus-ring) and [Radius](?path=/docs/foundations-visual-radius--docs#foundation-focus-ring), and reduced motion in [Motion](?path=/docs/foundations-expression-motion-physics--docs#foundation-reduced-motion).
 
 ## Heading levels
 
@@ -28,48 +28,62 @@ Focus is shown by the focus ring, never by a fill: the control's fill and opacit
 
 ### Focus in overlays
 
-Opening a `Modal` or a floating `Panel` moves focus inside it, and closing it returns focus to the control that opened it. Whether Tab can leave depends on whether the page behind still works:
+Opening a `Modal` or a floating `Panel` moves focus inside it. As it closes, not after it has faded, focus returns to the control that opened it, or to what took that control's place. AI chat does the same. Whether Tab can leave depends on whether the page behind still works:
 
 - **Tab stays inside** a `Modal`, a floating AI panel, and a Details Panel under 768, where it fills the page. The page behind cannot be used until it closes.
 - **Tab moves on to the page** from a floating Details Panel at 768 and up, which leaves the Page and Sidebar usable.
 
 These components do this themselves, and a new overlay gets the same behavior by building on ui-sdk.
 
+### When what had focus goes
+
+A press, the page, another person or an agent can remove, fold, disable or swap the thing with focus. Focus then goes to the first of these that is there:
+
+1. What took its place: the new step's title, the edit form's first field, the content that loaded.
+2. The next item, else the one before it: its name, never its button.
+3. The title of its section, else of the page.
+
+It never lands on nothing, or on a button that acts, such as Undo, Remove or Send, because a second Enter would press it. Only a person's own press moves their focus: a saved value, new content or an agent leaves it where it is.
+
+- **Right:** Remove Ava, and focus is on Marcus Lee's name.
+- **Wrong:** focus is on Marcus's Remove, so a second Enter removes him too.
+
+The helpers that do this: [ui-sdk](?path=/docs/get-started-develop-ui-sdk--docs).
+
 ## Keyboard
 
 Every interactive element can be reached and operated from the keyboard.
 
 - Tab order follows the visual reading order: left to right, top to bottom.
-- Widgets follow standard keyboard patterns: arrow keys move through a menu or radio group, and Escape closes an overlay.
+- Widgets follow standard keyboard patterns: arrow keys move through a menu or radio group, and Escape closes the top layer only.
+- What shows on hover also shows on keyboard focus, and is always there on touch.
 - New interactive behavior is built on [ui-sdk](?path=/docs/get-started-develop-ui-sdk--docs) (`@ui-sdk/react`), which supplies these patterns.
 
 ## Screen readers
 
 - Use semantic elements first (`button`, `nav`, `main`, `table`), and ARIA only when no element fits.
 - Name any control that has no visible text with `aria-label` or `aria-labelledby`.
-- Announce content that changes without a page load through a live region (`role="status"` with `aria-live="polite"`), as the `Section` result count does.
+- Name a repeated control after what it acts on, in a table, list, card or calendar: "Edit Jordan Blake", "Start lesson: Asking open questions". The visible word stays short.
+- Announce content that changes without a page load through a live region (`role="status"` with `aria-live="polite"`), as the `Section` result count does. Say what is on show, once it is known: a change after the page has kept it, and a failed load as failed, never as "No results".
 
 ## Disabled
 
 A disabled component keeps its label so people can tell what is unavailable. [Color](?path=/docs/foundations-visual-color--docs) owns how disabled looks, and [Disabled](?path=/docs/patterns-states-disabled--docs) owns when to use it.
 
-- A disabled button, field or choice leaves the tab order.
-- A disabled item in a set stays reachable, so people can hear that it exists, and carries `aria-disabled`: Previous and Next in Pagination, an Accordion header, a tab, a Toggle group, a Progress tracker step and a Tree row. Pressing it does nothing.
-- State the reason a field or option is disabled in visible text beside it at full contrast, never in a tooltip on a control that cannot take focus. A tooltip may give the reason only where the locked item still takes focus, as a locked step of a task in the Sidebar does.
-- Keep submit actions enabled and explain what is missing when pressed; disable a button only while it is sending.
+- A disabled button, field or choice leaves the tab order. An item in a set, such as a tab or a menu row, stays reachable with `aria-disabled`.
+- The reason is visible text beside it at full contrast.
+- A control that is saving keeps its focus and its tab stop.
 
 ## Forms
 
 [Forms](?path=/docs/patterns-forms--docs) and [Errors](?path=/docs/patterns-states-errors--docs) own form layout and validation.
 
 - Every field has a visible label tied to its control: a field given a `label`, `Select` included, ties it to the control itself. A plain `DatePicker` draws no label, because its `label` is the text of the filter button, so the form supplies one with `htmlFor` or names the field with `aria-label`.
-- An error states what went wrong and how to fix it on the field through `errorMessage`.
-- A required field sets `aria-required` (or native `required`) regardless of visual markers; the form marks only the minority case in plain text on the label — "(optional)" when most fields are required, "(required)" when most are optional.
-- Related fields sit in a `Fieldset`, which renders a `fieldset` and its `legend`.
+- A required field sets `aria-required` (or native `required`), whether or not its label says so.
 
 ## Charts
 
-Every chart describes its type, axes, series and points to screen readers, and its data can be read from the keyboard. A chart is a labeled group inside its section, not a landmark of its own. Give every chart a title or label, and never carry a series by color alone; see [Chart color](?path=/docs/data-visualizations-color--docs).
+Every chart describes its type, axes, series and points to screen readers, and its data can be read from the keyboard. A chart is a labeled group inside its section, not a landmark of its own. Give every chart a title or label, and never carry a series by color alone; see [Chart color](?path=/docs/data-visualizations-color--docs). A point says its name, value and unit, with dates as dates. When the point with focus goes, focus stays in the chart; an empty chart takes none.
 
 ## Automated checks
 

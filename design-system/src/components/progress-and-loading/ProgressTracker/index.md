@@ -8,7 +8,7 @@ Also asked as: steps, stepper, wizard, multi-step, checkout steps.
 
 **Import:** `import { ProgressTracker } from '@/components';`
 
-**Governed by:** Disabled (`ds guide disabled`)
+**Governed by:** Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`)
 
 **Source:** `design-system/src/components/progress-and-loading/ProgressTracker/ProgressTracker.jsx`
 
@@ -108,7 +108,6 @@ A `disabled` item cannot be opened regardless of what `href` or `onClick` is pas
 ## Related
 
 - Forms: use when pairing `ProgressTracker` with a multi-step form layout.
-- `ProgressIndicator`: use when steps have no visible labels of their own.
 
 Same group: `ProgressBar` · `ProgressIndicator` · `ProgressRing` · `Skeleton` · `Spinner`
 

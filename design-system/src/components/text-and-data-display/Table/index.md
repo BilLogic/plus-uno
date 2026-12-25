@@ -16,7 +16,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Used in:** Modal (`ds guide modal`); Section (`ds guide section`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); Search (`ds guide search`)
+**Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Navigation (`ds guide navigation`); Navigation (`ds guide navigation`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 
@@ -65,6 +65,8 @@ card.
 Use `DynamicTable` for a table of sessions or records where people act on the
 data: sort a column, filter or search the rows, select some for a bulk action,
 or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
+
+It opens sorted, with the arrow showing, by what people come to find: a list of work by what needs action first, a list of people by name.
 
 `head` is one object with `cells`, never a list of columns:
 
@@ -156,6 +158,8 @@ Don't: A hierarchy faked with expandable rows: the classes and students lose the
 
 **Checked:** Review
 
+A column's heading and its cells share one alignment, numbers and row actions included.
+
 Do: Numbers align by their digits, so the amounts line up.
 Don't: Left-aligned numbers do not line up.
 
@@ -243,7 +247,7 @@ Don't: A link in the row, where a press means two things.
 - Selection is never color alone. The row's checkbox is checked, and the head row says "2 selected".
 - While its rows overflow it, sideways or past `maxHeight`, the scroll region takes a name from the table's label. It is a tab stop when it holds no control. It keeps its name while it holds focus after the last row goes.
 - When the row with focus is removed, focus moves to the next row, or to the previous row at the end. When the last row goes, it moves to the empty state, or to the table's scroll region if there is none.
-- In that row, focus lands on the name cell, never on a control, so removing or answering another row takes a deliberate move. The row's first control is one Tab away. In a Tree table, focus that was on a row itself goes to the next row itself. A key held down does nothing more until it is let go.
+- In that row, focus lands on the name cell, never on a control (Accessibility). The row's first control is one Tab away. In a Tree table, focus that was on a row itself goes to the next row itself.
 - When empty, the empty state replaces the table with no table roles left behind, and keeps the table's accessible name when one was provided.
 - Name the table with its `label`, or `label` on the Table for the empty state box, when no caption names it.
 
@@ -263,7 +267,7 @@ Don't: A link in the row, where a press means two things.
 - **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
 - **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
 - **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
-- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Each change is announced, like "Student column, 240 wide."
+- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Both limits hold for the width a column starts with too. Each change is announced, like "Student column, 240 wide."
 
 ### Tree table accessibility
 

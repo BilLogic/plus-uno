@@ -116,12 +116,12 @@ The default type at 1440 with the AI panel docked.
 
 A task with several steps runs in the Sidebar's inner mode on a default Frame. A one-screen task stays a <DocsLink id="components-containers-modal">Modal</DocsLink>. When a long task takes over the Sidebar: see <DocsLink id="patterns-navigation">Navigation</DocsLink>.
 
-<ComponentExample of={FrameStories.LayoutMultiStepTask} title="Five steps, in the inner sidebar" description="The steps are the rows. Done steps tick and stay pressable; steps past your answers are off. Save and exit is a link at the left edge; Back and Next sit in the right half of the footer, as FooterActions' filled buttons." />
+<ComponentExample of={FrameStories.LayoutMultiStepTask} title="Five steps, in the inner sidebar" description="The steps are the rows. Done steps tick and stay pressable; steps past your answers are off. Save and exit sits at the left edge with the link look; Back and Next sit in the right half of the footer, as FooterActions' filled buttons." />
 
 1. **Back.** The inner sidebar's first row names the area the task came from and returns to the main Sidebar. The inner sidebar has no account row, so Profile, Help Center, Log out and the Inbox bell wait behind Back.
 2. **Steps.** Text-only rows, one noun each. The current step is marked, answered steps carry a tick, and steps past your answers are disabled. A disabled step stays in the tab order, so its Tooltip gives the reason on hover and on keyboard focus: <DocsLink id="patterns-states-disabled">Disabled</DocsLink>.
-3. **Page.** The task's name as the page's one h1, then the step's body at reading width, 864, centered.
-4. **Footer**, fixed along the bottom, 52 high under its hairline (`--frame-footer-height`). Save and exit is a link at the left edge. Back (Default), then Next (Primary; Finish on the last step) take the right half. Both are FooterActions' filled buttons at default spacing, 32 high (`--control-md`), not the 48 of a Modal or Panel footer, on the footer rule from <DocsLink id="patterns-common-actions">Common actions</DocsLink>. Back on the first step is disabled and needs no reason.
+3. **Page.** The task's name as the page's one h1; under it, when the task is about one record, which one, in full and the same on every step; then the step's body at reading width, 864, centered.
+4. **Footer**, fixed along the bottom, 52 high under its hairline (`--frame-footer-height`), or taller when a label does not fit and its actions stack. Save and exit sits at the left edge: a `Button` with the link look, because it saves. Back (Default), then Next (Primary; Finish on the last step) take the right half. Both are FooterActions' filled buttons at default spacing, 32 high (`--control-md`), not the 48 of a Modal or Panel footer, on the footer rule from <DocsLink id="patterns-common-actions">Common actions</DocsLink>. The first step has no Back.
 
 <ComponentExample of={FrameStories.LayoutMultiStepTaskLeaves} title="Leaving" description="Save and exit keeps the answers and leaves. Back in the inner sidebar returns to the main Sidebar." />
 
@@ -261,7 +261,7 @@ import { PageHeader, Sidebar, Frame, Page } from '@/components';
 
 The Frame lays itself out from its own width, not the window's, through one layout resolver:
 
-- **Sidebar.** Below its docking width, opened by hand, it floats over the Page and closes on an outside press or Escape. With a menu open in it, the first press closes only the menu. Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page with no Blanket. Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
+- **Sidebar.** Below its docking width, opened by hand, it floats over the Page and closes on a pick, an outside press or Escape. With a menu open in it, the first press closes only the menu. Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page with no Blanket. Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
 - **The open page stays.** The page is never rebuilt when the window narrows or widens, or when the Sidebar docks, floats or closes: what a person typed, their focus and their scroll position stay. Changing `areaKey` is what starts a new page, faded in from its top. Give a page an `areaKey` from the start or not at all, since adding or removing it rebuilds the page.
 - **Panel area.** It opens from anything inside the Frame through `usePanelControl()`. What docks there, and at which widths: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
 - **Page width.** Everything inside the Frame, overlays included, reads the page's width through `usePageNarrow()` from `@/lib/pageWidth`: true under 768, false outside a Frame. Tabs takes its narrow form from it.
@@ -290,7 +290,7 @@ A docked panel meets the Page at a hairline. From 1024 up a splitter resizes the
 
 <RuleTag kind="review" />
 
-The steps are the Sidebar's rows, so the Page holds only the task. Done steps tick and stay pressable; steps past your answers are off. The page places the footer along the bottom.
+The steps are the Sidebar's rows, so the Page holds only the task.
 
 <DoDontPair
     doExample={<MultiStepInnerSidebar />}
@@ -307,12 +307,17 @@ The steps are the Sidebar's rows, so the Page holds only the task. Done steps ti
 
 <RuleTag kind="review" />
 
-The footer is fixed along the bottom, one row high, with its buttons on one line. Save and exit leaves the task and keeps the answers, so the footer holds only it, Back and the primary Next. Back on the first step is disabled and needs no reason.
+The footer holds only Save and exit, Back and the primary Next, and the first step has no Back.
+
+- **Leaving keeps every answer,** and the task opens again where the person left. The page above the task holds the answers, never the step. Saving, Saved or Didn't save shows beside Save and exit.
+- **Next marks what is missing,** as a submit does. Steps and Finish follow the answers given.
+- **A new step opens at its top** with focus on its title. Give each step's Next its own `key`, so the rest of a double press reaches nothing.
+- **In a finished task,** the last button says where it goes: "Back to lessons". While editing a submitted one, each step's main button is "Save changes" and returns to what was submitted.
 
 <DoDontPair
     doExample={<BarInOrder />}
     doCode={CODE.BarInOrder}
-    doCaption="Save and exit as a link at the left edge; Back and the primary Next in the right half, on one line."
+    doCaption="Save and exit at the left edge with the link look; Back and the primary Next in the right half, on one line."
     dontExample={<BarScrambled />}
     dontCode={CODE.BarScrambled}
     dontCaption="Cancel repeated in the footer beside Save and exit: two ways out of one task."

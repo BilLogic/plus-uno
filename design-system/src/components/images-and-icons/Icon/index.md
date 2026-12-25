@@ -8,7 +8,7 @@ One Font Awesome Free glyph, drawn from its name. - **name** is a Free name: reg
 
 **Used in:** Modal (`ds guide modal`); Panel (`ds guide panel`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); +2 more
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Navigation (`ds guide navigation`); +7 more
 
 **Source:** `design-system/src/components/images-and-icons/Icon/Icon.jsx`
 
@@ -59,7 +59,6 @@ Don't: The brand role on a status mark.
 
 - [AI Icon](?path=/docs/ai-ui-components-icon--docs): use when the glyph marks an AI action.
 - Iconography: use when choosing which glyph, style or size step fits a surface.
-- `IconButton`: use when an icon is an interactive trigger with no visible text label.
 
 Same group: `Avatar` · `AvatarGroup` · `Illustration` · `Image` · `ImageCropper` · `Object` · `Tile`
 

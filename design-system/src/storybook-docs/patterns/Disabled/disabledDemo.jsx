@@ -16,8 +16,8 @@ import { LiveMenu } from '@/storybook-docs/lib/dropdown-menu-cases.jsx';
  *   WaitsOnField        a Select that waits on another field, its caption the reason
  *   OptionCannotApply   a radio option whose description line is the reason
  *   BlocksAction        a warning SectionMessage above fields that cannot be used yet
- *   SelfEvident         Back on step one and a Danger button until the name matches
- *   Sending             the one time a button disables, Cancel still live
+ *   SelfEvident         a Danger button until the name matches
+ *   Sending             the button that sends, and the Cancel that waits with it
  *   HiddenForRole       a menu with no Delete: left out for this role
  *   LockedToolkitDemo   a Sidebar with Toolkit locked during onboarding
  */
@@ -193,16 +193,11 @@ export const BlocksAction = () => {
     );
 };
 
-/** Self-evident cases need no reason beyond what is on screen: Back on step one, Danger until the name matches. */
+/** A self-evident case: Danger until the name matches, which the caption asks for. */
 export const SelfEvident = () => {
-    const [step, setStep] = useState(0);
     const [confirm, setConfirm] = useState('Lincoln');
     return (
         <div style={column}>
-            <div style={buttons}>
-                <Button text="Back" appearance="subtle" disabled={step === 0} onClick={() => setStep(0)} />
-                <Button text="Next" appearance="primary" onClick={() => setStep(1)} />
-            </div>
             <TextField
                 label="Type the school name to confirm"
                 value={confirm}
@@ -221,23 +216,15 @@ export const SelfEvident = () => {
     );
 };
 
-/** Sending: the one time a button disables. The label swaps for a spinner at the same width; Cancel stays live. */
-export const Sending = () => {
-    const [sending, setSending] = useState(true);
-    return (
-        <div style={column}>
-            <div style={buttons}>
-                <Button
-                    text="Save session"
-                    appearance="primary"
-                    isLoading={sending}
-                    onClick={() => setSending(true)}
-                />
-                <Button text="Cancel" appearance="subtle" onClick={() => setSending(false)} />
-            </div>
+/** Sending: the label swaps for a spinner at the same width, and Cancel takes no press until the save ends. */
+export const Sending = () => (
+    <div style={column}>
+        <div style={buttons}>
+            <Button text="Save session" appearance="primary" isLoading onClick={noop} />
+            <Button text="Cancel" appearance="subtle" disabled onClick={noop} />
         </div>
-    );
-};
+    </div>
+);
 
 /** What a role can never use is left out: this tutor's row menu has Edit and Remove from group, and no Delete school. */
 export const HiddenForRole = () => (

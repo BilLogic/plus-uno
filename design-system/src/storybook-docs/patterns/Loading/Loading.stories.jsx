@@ -96,10 +96,8 @@ export const KindAction = {
         await expect(save, 'the button that started it is busy').toHaveAttribute('aria-busy', 'true');
         await expect(save.querySelector('.plus-spinner, [class*="spinner"]'), 'with the spinner inside it').not.toBeNull();
         const cancel = canvas.getByRole('button', { name: 'Cancel' });
-        await expect(cancel, 'Cancel stays live').toBeEnabled();
+        await expect(cancel, 'Cancel waits for the save').toBeDisabled();
         await fitsCanvas(canvasElement);
-        await userEvent.click(cancel);
-        await expect(canvas.getByRole('button', { name: 'Save session' })).not.toHaveAttribute('aria-busy');
     },
 };
 

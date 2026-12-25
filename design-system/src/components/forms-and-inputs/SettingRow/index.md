@@ -6,7 +6,7 @@ SettingRow — puts a setting's name and one-line description at the start and i
 
 **Import:** `import { SettingRow } from '@/components';`
 
-**Governed by:** Forms (`ds guide forms`); Overflow (`ds guide overflow`)
+**Governed by:** Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/forms-and-inputs/SettingRow/SettingRow.jsx`
 
@@ -110,7 +110,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Name the setting as a noun phrase: "Session reminders", "Reminder lead time". | Phrase the row label as a question or command with punctuation. |
 | Keep `description` to one sentence adding context the label does not already say. | Restate the label ("Turn session reminders on or off"). |
-| Write `error` with cause and next step: "Could not save SMS alerts. Check your connection and try again." | "Save failed" or "Error". |
+| Write `error` with cause and next step: "SMS alerts didn't save. Check your connection and try again." | "Save failed" or "Error". |
 
 ## Props
 

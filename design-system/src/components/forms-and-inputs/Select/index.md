@@ -10,7 +10,7 @@ Also asked as: combobox, picklist, option list, async select.
 
 **Used in:** Section (`ds guide section`)
 
-**Governed by:** Filtering (`design-system/agent-views/patterns/Filtering.md`, `ds guide filtering`) — Quick filters (1–3 categories, short lists) use `FilterButton`, not `Select`.; Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Overflow (`ds guide overflow`); +2 more
+**Governed by:** Filtering (`design-system/agent-views/patterns/Filtering.md`, `ds guide filtering`) — Quick filters (1–3 categories, short lists) use `FilterButton`, not `Select`.; Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Forms (`ds guide forms`); +6 more
 
 **Source:** `design-system/src/components/forms-and-inputs/Select/Select.jsx`
 
@@ -159,7 +159,6 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
   its neighbor. Pressing a Tag's × puts focus back in the field, and
   a double press on it removes one Tag.
 - **Pressing the label focuses the field** and leaves the list closed.
-- **A form reset** puts back `defaultValue`. A parent that passes `value` answers a reset itself.
 - **`required` holds the form to a pick.** The combobox sets `aria-required`, and an empty required `Select` (a multi-select needs at least one pick) fails the form's own check: submit is blocked, focus returns to the field and it draws itself invalid until something is picked.
 - **Clearing by keyboard and screen reader.** When a live field is `clearable`
   (on by default except on a required single `Select`) and holds a value, the

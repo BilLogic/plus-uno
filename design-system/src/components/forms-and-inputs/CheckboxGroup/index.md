@@ -6,7 +6,7 @@ CheckboxGroup — one question and its checkbox answers, any number of which may
 
 **Import:** `import { CheckboxGroup } from '@/components';`
 
-**Governed by:** Forms (`ds guide forms`)
+**Governed by:** Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`)
 
 **Source:** `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.jsx`
 

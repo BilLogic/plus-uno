@@ -18,7 +18,7 @@ Pick the family by the property that changes. The page header on scroll is `line
 
 | Family | Changes | Overshoot |
 | --- | --- | --- |
-| `spatial` | Position, size, scale, rotation, corner radius, clip | Only in Expressive |
+| `spatial` | Position, size, scale, rotation, corner radius, clip. A rounded fill grows by sliding: scaled, its round end squashes | Only in Expressive |
 | `appearance` | Opacity, color, blur, shadow | Never: a spring with no bounce, so it can still be interrupted |
 | `linear` | Anything that follows time or the pointer one to one: progress, countdowns, Skeleton shimmer, scrolling, dragging | Never: it is not a spring |
 

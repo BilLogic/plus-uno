@@ -6,9 +6,9 @@ Link: an inline navigation anchor.
 
 **Import:** `import { Link } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Modal (`ds guide modal`); Section (`ds guide section`)
+**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Frame (`ds guide frame`); Frame (`ds guide frame`); Modal (`ds guide modal`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Errors (`ds guide errors`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Errors (`ds guide errors`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`); +2 more
 
 **Source:** `design-system/src/components/navigation/Link/Link.jsx`
 
@@ -77,7 +77,6 @@ Don't: A standalone action dressed as a link; use a button.
 
 ## Related
 
-- `LinkButton`: use when rendering a standalone navigation control with button sizing and padding.
 - `Breadcrumb`: use when rendering a hierarchy trail of ancestor links above a page title.
 
 Same group: `Breadcrumb` · `CommandMenu` · `NavigationMenu` · `Pagination` · `Sidebar` · `Tabs`
