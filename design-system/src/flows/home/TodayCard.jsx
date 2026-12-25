@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { borrowFocus } from '@/lib/focusable';
+import { isFocusNowhere } from '@/lib/personBusy';
 import PropTypes from 'prop-types';
 
 import {
@@ -106,15 +108,23 @@ const TodayCard = ({
     const todays = session.sessions ?? [];
     const picked = pick && todays.find((s) => s.id === pick.id && (pick.wasOver || !isOver(s, now)));
 
-    const prevStatusRef = useRef(status);
+    // Try again takes its own button away: focus waits on the card, then goes to the card's first action.
+    const retried = useRef(false);
 
     useEffect(() => {
-        if (prevStatusRef.current === 'error' && status === 'ready') {
-            const primaryBtn = document.querySelector('[data-testid="next-session-card"] .plus-btn--primary')
-                || document.querySelector('[data-testid="next-session-card"] button');
-            primaryBtn?.focus();
+        if (!retried.current) return;
+        const card = document.querySelector('[data-testid="next-session-card"]');
+        // Someone who has moved on keeps their place.
+        if (!card || !(isFocusNowhere() || card.contains(document.activeElement))) {
+            retried.current = false;
+            return;
         }
-        prevStatusRef.current = status;
+        if (status === 'loading') {
+            borrowFocus(card).focus({ preventScroll: true });
+            return;
+        }
+        retried.current = false;
+        (card.querySelector('.plus-btn--primary') ?? card.querySelector('button'))?.focus({ preventScroll: true });
     }, [status]);
 
     const activeSelectedId = selectedSessionId !== undefined
@@ -241,7 +251,10 @@ const TodayCard = ({
                         </span>
                         <Button
                             appearance="default"
-                            onClick={() => onRetry?.()}
+                            onClick={() => {
+                                retried.current = true;
+                                onRetry?.();
+                            }}
                             style={{ flexShrink: 0 }}
                         >
                             Try again
