@@ -98,13 +98,13 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Appearance | When to use |
 | --- | --- |
 | Default | Most link icon buttons: a destination with a clear, familiar glyph. Example: Open Help Center. |
-| Subtle | Links in toolbars, table rows and headers where it is already clear they are interactive. |
+| Subtle | Links in toolbars and headers where it is already clear they are interactive. |
 | Primary | The main way forward from a small area when space allows no label. Use sparingly. |
 | Discovery | The way into a new experience. |
 
 ### Spacing
 
-Default spacing suits most places. Use compact in table rows and inline toolbars.
+Default spacing suits most places. Use compact in inline toolbars.
 
 ### States
 

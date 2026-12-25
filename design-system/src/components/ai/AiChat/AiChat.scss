@@ -248,4 +248,9 @@
     flex-direction: column;
     align-items: flex-end;
     gap: var(--stack-sm);
+
+    // A tag brings no leading above itself, unlike a line of text.
+    &:has(> .plus-tag) {
+        padding-block: var(--pad-y-lg);
+    }
 }

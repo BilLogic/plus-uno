@@ -13,6 +13,8 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
 import { dynamicTable, MAX_COLUMN_WIDTH } from '../Table/tableBehavior';
+import { RowLink } from '../Table/RowParts';
+import { isRowPress } from '../Table/rowPress';
 import { TableCell, TableRow, TableFooter, TableShell } from '../Table/TableParts';
 import '../Table/Table.scss';
 import '../Table/DynamicTreeTable.scss';
@@ -115,12 +117,17 @@ const deriveState = (state, isLoading, rowCount) => {
  *
  * - **Data.** `head` is one object, `{ cells }`, never a list:
  *   `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }`
- *   cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }`
+ *   cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }`
  *   per column. A column sorts by its cells' `key`. A head cell's `shortLabel`
  *   is drawn in place of `content`, which stays the full name for the tooltip and screen readers.
+ * - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place:
+ *   its first cell's `content` becomes the row's one link, and a press anywhere
+ *   on the row is a press on it. An avatar goes in that cell's `elemBefore`. A
+ *   row with no `href` does not react to the pointer. What a row asks of the
+ *   person is a `RowAction` in the last cell.
  * - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as
  *   the column's header for assistive technology and draws nothing, for a
- *   column of row buttons. The cell keeps its width. A sortable column stays
+ *   column of row actions. The cell keeps its width. A sortable column stays
  *   operable: its sort arrow shows and the button is named by the hidden text.
  * - **Stateful or stateless.** Left alone it holds its own sort and page,
  *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass
@@ -580,7 +587,8 @@ const DynamicTable = ({
                                 className={classes(
                                     highlighted.includes(start + rowIndex) && 'plus-dynamic-table-row--highlighted'
                                 )}
-                                onClick={row.onClick}
+                                opens={Boolean(row.href)}
+                                onClick={row.onClick && ((event) => { if (isRowPress(event)) row.onClick(event); })}
                                 data-drill-row={row['data-drill-row']}
                             >
                                 {isSelectable && (
@@ -609,7 +617,9 @@ const DynamicTable = ({
                                             className={classes(columnClass(cellIndex), cellClassName)}
                                             {...rest}
                                         >
-                                            {content}
+                                            {row.href && cellIndex === 0
+                                                ? <RowLink href={row.href} onOpen={row.onOpen}>{content}</RowLink>
+                                                : content}
                                         </TableCell>
                                     );
                                 })}
@@ -670,10 +680,15 @@ DynamicTable.propTypes = {
             isResizable: PropTypes.bool,
         })).isRequired,
     }).isRequired,
-    /** One `{ key, cells, onClick }` per row; each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
+    /** One `{ key, cells, href, onOpen }` per row; `href` makes the row open, by its first cell's name. Each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
     rows: PropTypes.arrayOf(PropTypes.shape({
         key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         cells: PropTypes.arrayOf(PropTypes.object).isRequired,
+        /** Where the row goes. The first cell's `content` becomes its link, and the whole row its press area. */
+        href: PropTypes.string,
+        /** Opens the row in place, in place of following `href`. */
+        onOpen: PropTypes.func,
+        /** A press on a row with no `href`, and never one on a control in it. It has no keyboard route of its own, so prefer `href` with `onOpen`. */
         onClick: PropTypes.func,
         /** Marks the row a Drill grows from. */
         'data-drill-row': PropTypes.oneOfType([PropTypes.string, PropTypes.number]),

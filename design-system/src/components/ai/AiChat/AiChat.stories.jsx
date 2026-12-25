@@ -13,6 +13,7 @@ import {
 import { inTestRunner, pressKey, pressTwice, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { stubReducedMotionQuery } from '@/storybook-docs/lib/reduced-motion.js';
+import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { slotContent } from '@/storybook-docs/lib/docs-demo-parts.jsx';
 import DocsAiAgent from '@/storybook-docs/chrome/DocsAiAgent';
 import { buildDocsEntries } from '@/storybook-docs/chrome/docsSearch';
@@ -236,6 +237,16 @@ export const SentWithASkill = {
         await expect(log.getByText('Summarize session notes')).toBeVisible();
         await expect(log.getByText('For Maya')).toBeVisible();
         await expect(log.queryByRole('button', { name: /Remove/ })).toBeNull();
+        // A sent message holding a skill tag pads block with --pad-y-lg; a plain one stays at --pad-y-sm.
+        const tagged = log.getByText('For Maya').closest('.plus-ai-chat__message--user');
+        const tagPad = tokenLength(canvasElement, '--pad-y-lg');
+        await expect(px(getComputedStyle(tagged).paddingTop), 'tagged top padding').toBe(tagPad);
+        await expect(px(getComputedStyle(tagged).paddingBottom), 'tagged bottom padding').toBe(tagPad);
+        await userEvent.type(canvas.getByRole('textbox', { name: 'Message to AI chat' }), 'Plain follow-up{Enter}');
+        const plain = (await log.findByText('Plain follow-up')).closest('.plus-ai-chat__message--user');
+        const plainPad = tokenLength(canvasElement, '--pad-y-sm');
+        await expect(px(getComputedStyle(plain).paddingTop), 'plain top padding').toBe(plainPad);
+        await expect(px(getComputedStyle(plain).paddingBottom), 'plain bottom padding').toBe(plainPad);
     },
 };
 

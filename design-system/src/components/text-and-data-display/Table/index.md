@@ -20,7 +20,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive, RowActions, RemoveRows, RemoveRowsAfterModal
+**Stories:** `design-system/src/components/text-and-data-display/Table/Table.stories.jsx` — StaticKind, DynamicKind, TreeKind, TableAsChild, EmptyState, EmptyHiddenByFilter, EmptyNothingToCreate, Interactive, RowActions, RowsInAList, RemoveRows, RemoveRowsAfterModal
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Table/Table.mdx`
 
@@ -42,18 +42,33 @@ Choose by what people do with the rows. Read the questions in order and stop at 
 
 Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`. A Dynamic or Tree table's `head` is one object with `cells`, never a list of columns, and its main text column goes first (Dynamic table, Width). When columns do not fit, the table scrolls sideways, each column keeps its width, and the first column can be frozen to keep it in view. Pass the table as `children` instead of `kind` when you build it yourself.
 
-### Row actions
+### Rows that open and row actions
 
-Put a row's actions in its last cell, at the end of the row.
+When a row opens, what its one word says, and when it says nothing: Common actions › Open the row, ask in one word. The table does the rest:
 
-- Use icon buttons for one or two actions whose icons are plain, such as a pencil to edit and a trash can to remove.
-- Use one "…" menu when there are three or more actions, or when the row is already crowded.
-- The count is a guide. How busy the screen is decides.
-- Never put the same action in both an icon button and the menu.
-- Put the row's name in the button's accessible name and Tooltip ("Edit Jordan Blake", "Actions for Marcus Lee"), never in its visible words.
-- A row's single main step, such as Start or Reflect, stays a compact button in words.
+- **Open the row.** Give the row an `href`, and `onOpen` to open it in place: a table of students opens the student. Its first cell becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`.
+- **Ask for one thing.** Put a `RowAction` in the last cell: `word` is what people see, `label` the whole sentence. Set that column's `width` to `ROW_ACTION_WIDTH`, so the words start at one place.
+- **Hold the rest.** Pass a `DropdownMenu` as `menu`, with a subtle, compact `ellipsis` `IconButton` as its trigger. It sits at the row's end on every row. In a table whose rows have menus, set `width="narrow"`, which gives the word 64 in place of 80, and set the column's `width` to `ROW_ACTION_MENU_WIDTH`.
+- **In a list,** outside a table, use `ListRow` with a `RowLink` for the name and the same `RowAction`.
 
-Both use a subtle, compact `IconButton`. The menu is a `DropdownMenu` whose trigger has the `ellipsis` icon.
+```jsx
+<DynamicTable
+    label="Reflections"
+    head={{ cells: [{ key: 'date', content: 'Date' }, { key: 'status', content: 'Status' }, { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH }] }}
+    rows={[
+        {
+            key: 'nov-9',
+            href: '/reflections/nov-9',
+            onOpen: openReport,
+            cells: [
+                { content: 'Mon, Nov 9' },
+                { content: <StatusTag appearance="danger">Overdue</StatusTag> },
+                { content: <RowAction word="Report" label="Report what happened for Mon, Nov 9" onClick={openReport} /> },
+            ],
+        },
+    ]}
+/>
+```
 
 ### Static table usage
 
@@ -256,6 +271,9 @@ Don't: A link in the row, where a press means two things.
 
 ### Dynamic table accessibility
 
+- **A row that opens is one link.** Its name is a real link: Tab reaches it once, Enter opens it, and it opens in a new tab like any link. The row adds no role or tab stop of its own.
+- **A press on a control is not a press on the row.** A checkbox, a word, a menu or a tag that opens a tip never opens the row too, and neither does selecting its text. A middle click opens a new tab from the name.
+- **A word is heard as a sentence.** `RowAction` takes the sentence as `label`, with the word in it, and its press area is at least `24` by `24`.
 - **Sorting is announced.** A sortable header carries `aria-sort` (`none`, `ascending` or `descending`) and holds a real button, so a keyboard reaches it with Tab and a press asks for the next sort.
 - **Focus is a ring.** The ring is inset in the cell and focus never changes the fill.
 - **A scroll region is reachable.** While the rows overflow it, sideways or past `maxHeight`, it is a region named by the table's label. Tab goes to the controls in it and the arrow keys scroll from there; a region with no control is a tab stop itself. A table that fits takes neither.
@@ -298,11 +316,11 @@ Row states are layered over each cell's fill, never swapped for it.
 | State | What changes |
 | --- | --- |
 | Rest | No fill of its own: the table shows what it sits on. |
-| Hovered | The row takes `--ds-background-neutral-subtle-hovered`. |
-| Pressed | The row takes `--ds-background-neutral-subtle-pressed`. |
+| Hovered | A row that opens takes `--ds-background-neutral-subtle-hovered`, its name is underlined and its word gets a box. A row that opens nothing keeps its ground. |
+| Pressed | A row that opens takes `--ds-background-neutral-subtle-pressed`. |
 | Focused | A scroll region takes keyboard focus and draws the `--ds-border-focused` ring. |
 | Disabled | A table has no disabled state. Disable the controls in a row. |
-| Selected | A row with `aria-selected="true"` takes `--ds-background-selected` across the whole row, with `-hovered` and `-pressed` steps and no stripe on its leading edge. |
+| Selected | A row with `aria-selected="true"` takes `--ds-background-selected` across the whole row, with `-hovered` and `-pressed` steps when it opens, and no stripe on its leading edge. |
 | Empty | The empty state replaces the whole table; no head row or footer stays. |
 
 ### Tokens
@@ -383,6 +401,8 @@ Row states are layered over each cell's fill, never swapped for it.
 | --- | --- |
 | Head cell hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
 | Row hovered, pressed | `--ds-background-neutral-subtle-hovered`, `--ds-background-neutral-subtle-pressed` |
+| Row name | `--ds-text`, underline offset `--inline-sm` |
+| Row word | `--ds-link`, `--table-row-action-width` wide, `--control-sm` high; its box is `--ds-background-neutral` while the row is pointed at, with `-hovered` and `-pressed` on the word itself |
 | Selected row | `--ds-background-selected` and its states |
 | Disabled row | `--ds-text-disabled` |
 | Row height | `--row-height-sm`, `--row-height-md`, `--row-height-lg` |
@@ -482,7 +502,7 @@ Events: `onClearAll`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-sm` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-bold` · `--ds-border-brand` · `--ds-border-focused` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--heading-xxs` · `--heading-xxs-tracking` · `--icon-md` · `--icon-sm` · `--inline-md` · `--plus-table-cell-max-width` · `--plus-table-row-height` · `--plus-table-rule` · `--radius-md` · `--row-height-lg` · `--row-height-md` · `--row-height-sm` · `--table-cell-max-width` · `--table-footer-height` · `--table-inline` · `--table-pad-x-cell` · `--table-pad-y-cell` · `--table-radius` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-sm` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-bold` · `--ds-border-brand` · `--ds-border-focused` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--heading-xxs` · `--heading-xxs-tracking` · `--icon-md` · `--icon-sm` · `--inline-md` · `--label-height-md` · `--label-height-sm` · `--plus-table-cell-max-width` · `--plus-table-row-height` · `--plus-table-rule` · `--radius-md` · `--row-height-lg` · `--row-height-md` · `--row-height-sm` · `--table-cell-max-width` · `--table-footer-height` · `--table-inline` · `--table-pad-x-cell` · `--table-pad-y-cell` · `--table-radius` · `--type-weight-medium`
 
 From `design-system/src/components/text-and-data-display/Table/Table.scss`. Override these through the token layer, never with a literal.
 

@@ -384,7 +384,7 @@ Headers stay on one line, and a column is never narrower than its label and sort
 
 ### Dynamic table hidden column header
 
-<ComponentExample of={DynamicTableStories.HiddenColumnHeader} description={<>A column of row buttons can leave its heading undrawn: <code>isLabelHidden: true</code> on the head cell keeps <code>content</code> as the column's header for assistive technology, so the column is still announced as "Action". The cell keeps its <code>width</code>. Hide a header only where the cells say what the column holds; a sortable column stays operable, with its arrow showing and the button named by the hidden text.</>} />
+<ComponentExample of={DynamicTableStories.HiddenColumnHeader} description={<>A column of row actions can leave its heading undrawn: <code>isLabelHidden: true</code> on the head cell keeps <code>content</code> as the column's header for assistive technology, so the column is still announced as "Action". The cell keeps its <code>width</code>. Hide a header only where the cells say what the column holds; a sortable column stays operable, with its arrow showing and the button named by the hidden text.</>} />
 
 ### Dynamic table state
 
@@ -483,20 +483,37 @@ Choose by what people do with the rows. Read the questions in order and stop at 
 
 Search, filters and actions sit in the Section header: `<Table title="Students" views={...} search={...} filters={[...]} count="340 students" kind="dynamic" tableProps={{ label: 'Students', head: { cells: [...] }, rows }} />`. A Dynamic or Tree table's `head` is one object with `cells`, never a list of columns, and its main text column goes first (Dynamic table, Width). When columns do not fit, the table scrolls sideways, each column keeps its width, and the first column can be frozen to keep it in view. Pass the table as `children` instead of `kind` when you build it yourself.
 
-### Row actions
+### Rows that open and row actions
 
-Put a row's actions in its last cell, at the end of the row.
+When a row opens, what its one word says, and when it says nothing: <a target="_top" href="./?path=/docs/patterns-common-actions--docs#open-the-row-ask-in-one-word">Common actions › Open the row, ask in one word</a>. The table does the rest:
 
-- Use icon buttons for one or two actions whose icons are plain, such as a pencil to edit and a trash can to remove.
-- Use one "…" menu when there are three or more actions, or when the row is already crowded.
-- The count is a guide. How busy the screen is decides.
-- Never put the same action in both an icon button and the menu.
-- Put the row's name in the button's accessible name and Tooltip ("Edit Jordan Blake", "Actions for Marcus Lee"), never in its visible words.
-- A row's single main step, such as Start or Reflect, stays a compact button in words.
+- **Open the row.** Give the row an `href`, and `onOpen` to open it in place: a table of students opens the student. Its first cell becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`.
+- **Ask for one thing.** Put a `RowAction` in the last cell: `word` is what people see, `label` the whole sentence. Set that column's `width` to `ROW_ACTION_WIDTH`, so the words start at one place.
+- **Hold the rest.** Pass a `DropdownMenu` as `menu`, with a subtle, compact `ellipsis` `IconButton` as its trigger. It sits at the row's end on every row. In a table whose rows have menus, set `width="narrow"`, which gives the word 64 in place of 80, and set the column's `width` to `ROW_ACTION_MENU_WIDTH`.
+- **In a list,** outside a table, use `ListRow` with a `RowLink` for the name and the same `RowAction`.
 
-Both use a subtle, compact `IconButton`. The menu is a `DropdownMenu` whose trigger has the `ellipsis` icon.
+```jsx
+<DynamicTable
+    label="Reflections"
+    head={{ cells: [{ key: 'date', content: 'Date' }, { key: 'status', content: 'Status' }, { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH }] }}
+    rows={[
+        {
+            key: 'nov-9',
+            href: '/reflections/nov-9',
+            onOpen: openReport,
+            cells: [
+                { content: 'Mon, Nov 9' },
+                { content: <StatusTag appearance="danger">Overdue</StatusTag> },
+                { content: <RowAction word="Report" label="Report what happened for Mon, Nov 9" onClick={openReport} /> },
+            ],
+        },
+    ]}
+/>
+```
 
-<ComponentExample of={TableStories.RowActions} title="Icon buttons or one menu" description="Team members has two plain actions and room for them. Students has more actions and more columns, so they sit in one menu." />
+<ComponentExample of={TableStories.RowActions} title="A word, a menu, or nothing" description="Every row opens. Two rows wait for this person and say so in one word; the menu holds the rest and sits at the end of every row." />
+
+<ComponentExample of={TableStories.RowsInAList} title="The same rows in a list" description="ListRow, RowLink and RowAction, for rows that are not in a table." />
 
 ### Static table usage
 
@@ -589,11 +606,11 @@ Row states are layered over each cell's fill, never swapped for it.
 </thead>
 <tbody>
 <tr><td>Rest</td><td>No fill of its own: the table shows what it sits on.</td></tr>
-<tr><td>Hovered</td><td>The row takes <code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
-<tr><td>Pressed</td><td>The row takes <code>--ds-background-neutral-subtle-pressed</code>.</td></tr>
+<tr><td>Hovered</td><td>A row that opens takes <code>--ds-background-neutral-subtle-hovered</code>, its name is underlined and its word gets a box. A row that opens nothing keeps its ground.</td></tr>
+<tr><td>Pressed</td><td>A row that opens takes <code>--ds-background-neutral-subtle-pressed</code>.</td></tr>
 <tr><td>Focused</td><td>A scroll region takes keyboard focus and draws the <code>--ds-border-focused</code> ring.</td></tr>
 <tr><td>Disabled</td><td>A table has no disabled state. Disable the controls in a row.</td></tr>
-<tr><td>Selected</td><td>A row with <code>aria-selected="true"</code> takes <code>--ds-background-selected</code> across the whole row, with <code>-hovered</code> and <code>-pressed</code> steps and no stripe on its leading edge.</td></tr>
+<tr><td>Selected</td><td>A row with <code>aria-selected="true"</code> takes <code>--ds-background-selected</code> across the whole row, with <code>-hovered</code> and <code>-pressed</code> steps when it opens, and no stripe on its leading edge.</td></tr>
 <tr><td>Empty</td><td>The empty state replaces the whole table; no head row or footer stays.</td></tr>
 </tbody>
 </DocsTable>
@@ -699,6 +716,8 @@ Row states are layered over each cell's fill, never swapped for it.
 <tbody>
 <tr><td>Head cell hovered, pressed</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code></td></tr>
 <tr><td>Row hovered, pressed</td><td><code>--ds-background-neutral-subtle-hovered</code>, <code>--ds-background-neutral-subtle-pressed</code></td></tr>
+<tr><td>Row name</td><td><code>--ds-text</code>, underline offset <code>--inline-sm</code></td></tr>
+<tr><td>Row word</td><td><code>--ds-link</code>, <code>--table-row-action-width</code> wide, <code>--control-sm</code> high; its box is <code>--ds-background-neutral</code> while the row is pointed at, with <code>-hovered</code> and <code>-pressed</code> on the word itself</td></tr>
 <tr><td>Selected row</td><td><code>--ds-background-selected</code> and its states</td></tr>
 <tr><td>Disabled row</td><td><code>--ds-text-disabled</code></td></tr>
 <tr><td>Row height</td><td><code>--row-height-sm</code>, <code>--row-height-md</code>, <code>--row-height-lg</code></td></tr>
@@ -960,6 +979,9 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 
 ### Dynamic table accessibility
 
+- **A row that opens is one link.** Its name is a real link: Tab reaches it once, Enter opens it, and it opens in a new tab like any link. The row adds no role or tab stop of its own.
+- **A press on a control is not a press on the row.** A checkbox, a word, a menu or a tag that opens a tip never opens the row too, and neither does selecting its text. A middle click opens a new tab from the name.
+- **A word is heard as a sentence.** `RowAction` takes the sentence as `label`, with the word in it, and its press area is at least `24` by `24`.
 - **Sorting is announced.** A sortable header carries `aria-sort` (`none`, `ascending` or `descending`) and holds a real button, so a keyboard reaches it with Tab and a press asks for the next sort.
 - **Focus is a ring.** The ring is inset in the cell and focus never changes the fill.
 - **A scroll region is reachable.** While the rows overflow it, sideways or past `maxHeight`, it is a region named by the table's label. Tab goes to the controls in it and the arrow keys scroll from there; a region with no control is a tab stop itself. A table that fits takes neither.

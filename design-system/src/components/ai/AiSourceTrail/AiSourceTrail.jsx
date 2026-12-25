@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { readPx } from '@/lib/readPx';
 import Icon from '../../images-and-icons/Icon';
 import './AiSourceTrail.scss';
 
@@ -40,25 +41,84 @@ const spanOf = ({ from, to }) => {
     return { insetInlineStart: start, inlineSize: size };
 };
 
+/** Center of the marked span (0 to 1), clamped inside the recording. */
+const markShare = ({ from, to }) => Math.min(Math.max((from + to) / 2, 0), 1);
+
+/** Fallback gap in px when `--inline-sm` can't be read; matches `--inline-sm`. */
+const EDGE_GAP = 4;
+
+/** Places the marked time under its stretch, clamped inside the row, hiding any edge time it touches. */
+const ClipTimes = ({ clip }) => {
+    const rowRef = useRef(null);
+    const startRef = useRef(null);
+    const markRef = useRef(null);
+    const endRef = useRef(null);
+    const [layout, setLayout] = useState(null);
+    const mid = markShare(clip);
+
+    useLayoutEffect(() => {
+        const row = rowRef.current;
+        const mark = markRef.current;
+        if (!row || !mark) return undefined;
+
+        const measure = () => {
+            const rowWidth = row.offsetWidth;
+            const markWidth = mark.offsetWidth;
+            if (!rowWidth || !markWidth) return;
+            const gap = readPx('--inline-sm', EDGE_GAP);
+            const ideal = mid * rowWidth - markWidth / 2;
+            const start = Math.min(Math.max(0, ideal), Math.max(0, rowWidth - markWidth));
+            const end = start + markWidth;
+            const startWidth = startRef.current?.offsetWidth ?? 0;
+            const endWidth = endRef.current?.offsetWidth ?? 0;
+            const hideStart = Boolean(clip.start) && start < startWidth + gap;
+            const hideEnd = Boolean(clip.end) && end > rowWidth - endWidth - gap;
+            setLayout((prev) => (
+                prev && prev.start === start && prev.hideStart === hideStart && prev.hideEnd === hideEnd
+                    ? prev
+                    : { start, hideStart, hideEnd }
+            ));
+        };
+
+        measure();
+        if (typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(measure);
+        observer.observe(row);
+        return () => observer.disconnect();
+    }, [mid, clip.start, clip.mark, clip.end]);
+
+    const markStyle = layout
+        ? { insetInlineStart: `${layout.start}px`, transform: 'none' }
+        : { insetInlineStart: percent(mid) };
+
+    return (
+        <div ref={rowRef} className="plus-ai-trail__times">
+            <span ref={startRef} data-touching={layout?.hideStart ? '' : undefined}>{clip.start}</span>
+            <span ref={markRef} className="plus-ai-trail__mark" style={markStyle}>{clip.mark}</span>
+            <span ref={endRef} data-touching={layout?.hideEnd ? '' : undefined}>{clip.end}</span>
+        </div>
+    );
+};
+
+ClipTimes.propTypes = {
+    clip: PropTypes.shape({ start: PropTypes.string, end: PropTypes.string, mark: PropTypes.string, from: PropTypes.number, to: PropTypes.number }).isRequired,
+};
+
 const Preview = ({ source }) => (
     <div className="plus-ai-trail__preview">
         <div className="plus-ai-trail__frame">
             {source.clip ? (
                 <div className="plus-ai-trail__clip">
                     <div className="plus-ai-trail__wave">
+                        <span className="plus-ai-trail__span" style={spanOf(source.clip)} />
                         <svg viewBox={`0 0 ${WAVE.length * WAVE_BAR} 40`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
                             {WAVE.map((height, index) => (
                                 <rect key={index} x={index * WAVE_BAR} y={(40 - height) / 2} width={WAVE_BAR - 2} height={height} rx="1" />
                             ))}
                         </svg>
-                        <span className="plus-ai-trail__span" style={spanOf(source.clip)} />
                         <span className="plus-ai-trail__playhead" />
                     </div>
-                    <div className="plus-ai-trail__times">
-                        <span>{source.clip.start}</span>
-                        <span className="plus-ai-trail__mark">{source.clip.mark}</span>
-                        <span>{source.clip.end}</span>
-                    </div>
+                    <ClipTimes clip={source.clip} />
                 </div>
             ) : (
                 <div className="plus-ai-trail__window">
@@ -100,30 +160,32 @@ const AiSourceTrail = ({ sources, read = 0, stepMs = AI_SOURCE_STEP_MS, classNam
     const stepDuration = `${stepMs}ms`;
     return (
         <div className={['plus-ai-trail', className].filter(Boolean).join(' ')} style={{ '--ai-trail-step': stepDuration }}>
-            <ol className="plus-ai-trail__steps">
-                {sources.map((item, index) => {
-                    let state = 'waiting';
-                    if (index < read) state = 'done';
-                    else if (index === current) state = 'current';
-                    return (
-                        <li
-                            key={item.key}
-                            className="plus-ai-trail__step"
-                            data-state={state}
-                            aria-current={state === 'current' ? 'step' : undefined}
-                        >
-                            <span className="plus-ai-trail__node" aria-hidden="true">
-                                <Icon name={state === 'done' ? 'check' : item.icon} size={12} />
-                            </span>
-                            <span className="plus-ai-trail__label">{item.label}</span>
-                            {/* The check is decoration, so the words carry it too. */}
-                            {state === 'done' && <span className="visually-hidden">, read</span>}
-                        </li>
-                    );
-                })}
-            </ol>
-            <div aria-hidden="true">
-                <Preview key={source.key} source={source} />
+            <div className="plus-ai-trail__layout">
+                <ol className="plus-ai-trail__steps">
+                    {sources.map((item, index) => {
+                        let state = 'waiting';
+                        if (index < read) state = 'done';
+                        else if (index === current) state = 'current';
+                        return (
+                            <li
+                                key={item.key}
+                                className="plus-ai-trail__step"
+                                data-state={state}
+                                aria-current={state === 'current' ? 'step' : undefined}
+                            >
+                                <span className="plus-ai-trail__node" aria-hidden="true">
+                                    <Icon name={state === 'done' ? 'check' : item.icon} size={12} />
+                                </span>
+                                <span className="plus-ai-trail__label">{item.label}</span>
+                                {/* The check is decoration, so the words carry it too. */}
+                                {state === 'done' && <span className="visually-hidden">, read</span>}
+                            </li>
+                        );
+                    })}
+                </ol>
+                <div aria-hidden="true">
+                    <Preview key={source.key} source={source} />
+                </div>
             </div>
         </div>
     );
