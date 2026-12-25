@@ -52,10 +52,6 @@
           "count": 1,
           "reason": "No ticket yet, found by #4324: the docs copy of the Inbox does what InboxPanel does."
         },
-        "held-click design-system/src/storybook-docs/lib/multi-step-task.jsx": {
-          "count": 1,
-          "reason": "#4313: the docs copy of Save and exit becomes a Button with it."
-        },
         "refilled-form design-system/src/flows/toolkit/reflection/StudentsStep.jsx": {
           "count": 1,
           "reason": "not a fault: `finished` is this step’s own note of which section to open next, not a fresh copy of a record."
