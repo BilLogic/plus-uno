@@ -14,7 +14,9 @@ const TEST = ['!dev'];
 const expectNoCutCells = async (getTable) => {
     if (navigator.userAgent.includes('jsdom')) return;
     await withTestViewport(1280, 800, async () => {
-        await waitFor(() => expect(cutCells(getTable(), [0, 1])).toEqual([]));
+        // Every column but the action, whose press area reaches past its cell.
+        const columns = () => [...getTable().tHead.rows[0].cells].slice(0, -1).map((_, at) => at);
+        await waitFor(() => expect(cutCells(getTable(), columns())).toEqual([]));
     });
 };
 

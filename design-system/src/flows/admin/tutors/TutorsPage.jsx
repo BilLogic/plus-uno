@@ -591,9 +591,9 @@ export const TutorsPageBody = ({
                 key: isOnboardingView ? 'onboardingSteps' : 'attendance',
                 content: isOnboardingView ? 'Onboarding steps' : 'Attendance',
                 isSortable: true,
-                width: `calc(var(--width-500) * ${narrow ? (isOnboardingView ? 1.65 : 1.4) : (isOnboardingView ? 2.1 : 1.55)})`,
+                width: `calc(var(--width-500) * ${narrow ? (isOnboardingView ? 1.65 : 1.4) : (isOnboardingView ? 2.1 : 1.5)})`,
             },
-            { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.4)' },
+            { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.45)' },
             { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: ROW_ACTION_WIDTH },
         ],
     }), [isOnboardingView, narrow]);
