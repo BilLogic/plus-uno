@@ -198,14 +198,14 @@ export const AnswerTooShort = {
         await expect(args.onGetFeedback).not.toHaveBeenCalled();
 
         // Warning message should now be present
-        await expect(canvas.getByText('Write what you would say to Kiera in a full sentence. Nothing was used.')).toBeInTheDocument();
+        await expect(canvas.getByText('Write what you would say to Kiera in a full sentence.')).toBeInTheDocument();
 
         // Count line updates
         await expect(canvas.getByText('3 of 3 feedback left · nothing used')).toBeInTheDocument();
 
         // Focus moves to the textarea
         await expect(textarea).toHaveFocus();
-        await expect(textarea).toHaveAccessibleDescription(`${WRITE_MORE} Nothing was used.`);
+        await expect(textarea).toHaveAccessibleDescription(WRITE_MORE);
     },
 };
 
@@ -497,7 +497,7 @@ export const SaveAndExitDidntSave = {
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' })).toBeInTheDocument();
 
         // Said as a failure, above the section, where Save and exit leaves the tutor looking.
-        const message = canvas.getByText("Couldn't save your answer.");
+        const message = canvas.getByText("Your answer didn’t save.");
         await expect(message.closest('.plus-section-message')).toHaveClass('danger');
         await expect(message.compareDocumentPosition(canvas.getAllByRole('heading', { level: 2 }).find((h) => !h.closest('.plus-section-message'))) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         await expect(canvas.getByText('Check your connection, then choose Save and exit again.')).toBeInTheDocument();

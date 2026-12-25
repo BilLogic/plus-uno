@@ -83,12 +83,12 @@ const pickSession = (how) => story(how, session({ initialStage: 'get-ready' }), 
         await press(how, await button(/^Switch session: /));
         return page().findByRole('menuitem', { name });
     };
-    await press(how, await pick(/^Mr\. Okafor/));
+    await press(how, await pick(/Mr\. Okafor$/));
     await press(how, await button('Next: Work with students'));
-    await press(how, await pick(/^Ms\. Whitaker/));
+    await press(how, await pick(/Ms\. Whitaker$/));
     await expect(await title('Get ready')).toBeVisible();
-    await twice(how, await pick(/^Mr\. Okafor/));
-    await expect(await button(/^Switch session: Mr\. Okafor/)).toBeVisible();
+    await twice(how, await pick(/Mr\. Okafor$/));
+    await expect(await button(/^Switch session: .*Mr\. Okafor/)).toBeVisible();
     await expect(await title('Work with students'), 'it opens where it was left').toBeVisible();
 });
 export const SwitchSessionByMouse = pickSession('mouse');

@@ -126,7 +126,7 @@ describe('Training › LessonView', () => {
 
             // Field error tied to the field
             const textarea = screen.getByRole('textbox', { name: 'What would you say to Kiera?' });
-            const errorMsg = screen.getByText('Write what you would say to Kiera in a full sentence. Nothing was used.');
+            const errorMsg = screen.getByText('Write what you would say to Kiera in a full sentence.');
             expect(errorMsg).toBeInTheDocument();
             expect(textarea).toHaveAttribute('aria-describedby', expect.stringContaining(errorMsg.id));
 
@@ -161,11 +161,11 @@ describe('Training › LessonView', () => {
             );
             const { rerender } = render(at('value-and-expectancy', 'question-0'));
             await userEvent.click(screen.getByRole('button', { name: 'Get feedback' }));
-            expect(screen.getByText(/Nothing was used/)).toBeInTheDocument();
+            expect(screen.getByText(/in a full sentence\./)).toBeInTheDocument();
             rerender(at('try-it-why-do-we-even-need-this', 'question-1'));
-            await waitFor(() => expect(screen.queryByText(/Nothing was used/)).toBeNull());
+            await waitFor(() => expect(screen.queryByText(/in a full sentence\./)).toBeNull());
             rerender(at('value-and-expectancy', 'question-0'));
-            expect(screen.getByText(/Nothing was used/)).toBeInTheDocument();
+            expect(screen.getByText(/in a full sentence\./)).toBeInTheDocument();
         });
 
         it('calls onGetFeedback when answer has at least minAnswerWords and enables Next button', async () => {
@@ -189,7 +189,7 @@ describe('Training › LessonView', () => {
             await userEvent.click(getFeedbackBtn);
 
             expect(onGetFeedback).toHaveBeenCalledWith(DRAWN_ANSWER);
-            expect(screen.queryByText(/Nothing was used/)).not.toBeInTheDocument();
+            expect(screen.queryByText(/in a full sentence\./)).not.toBeInTheDocument();
             expect(screen.getByText('3 of 3 feedback left')).toBeInTheDocument();
         });
 
@@ -241,7 +241,7 @@ describe('Training › LessonView', () => {
             );
 
             // Warning SectionMessage
-            const warningMsg = screen.getByText("Couldn't save your answer.");
+            const warningMsg = screen.getByText("Your answer didn’t save.");
             expect(warningMsg).toBeInTheDocument();
             expect(screen.getByText('Check your connection, then choose Save and exit again.')).toBeInTheDocument();
 
