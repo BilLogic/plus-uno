@@ -19,7 +19,7 @@ import {
 import { ChartMotionArea } from '@/dataviz/chartMotion';
 import { contrastRatio } from '@/dataviz/colorMode';
 import { probe, tokenColor } from '@/storybook-docs/lib/style-probes.js';
-import { applyColorModes, inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
+import { applyColorModes, COLOR_MODES, inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
 
 const { BRAND, CATEGORICAL, CHROME, HUES, NEUTRAL, SMART, STATUS, divergingRamp, sequentialRamp, sequentialTone } = chartPalette;
@@ -236,40 +236,49 @@ const rendered = async (canvasElement) => {
 };
 
 /**
- * In every color mode, each chart draws only chart tokens: series, separators and tracks are
+ * In each of `modes`, each chart draws only chart tokens: series, separators and tracks are
  * `--chart-*` or the chrome tokens, axis labels are text tokens and grid lines are the border.
  * A heatmap's ends are its ramp's ends.
  */
-export const EveryChartInEveryMode = {
-    render: () => <Gallery />,
-    play: async ({ canvasElement }) => {
-        await rendered(canvasElement);
-        // Every stray paint, in every mode, so one run names them all.
-        const strays = [];
-        let lasting = false;
-        await inEveryColorMode(async (mode) => {
-            const allowed = new Set(markTokens().map((t) => key(tokenColor(canvasElement, t))));
-            const tokenByColor = new Map();
-            for (const t of markTokens()) {
-                const col = tokenColor(canvasElement, t);
-                if (!tokenByColor.has(key(col))) {
-                    tokenByColor.set(key(col), t);
+const expectTokenPaints = async (canvasElement, modes) => {
+    await rendered(canvasElement);
+    // Every stray paint, in every mode, so one run names them all.
+    const strays = [];
+    let lasting = false;
+    await inEveryColorMode(async (mode) => {
+        const allowed = new Set(markTokens().map((t) => key(tokenColor(canvasElement, t))));
+        const tokenByColor = new Map();
+        for (const t of markTokens()) {
+            const col = tokenColor(canvasElement, t);
+            if (!tokenByColor.has(key(col))) {
+                tokenByColor.set(key(col), t);
+            }
+        }
+        const inks = new Set(INK_TOKENS.map((t) => tokenColor(canvasElement, t)));
+        const border = tokenColor(canvasElement, '--ds-border');
+        const page = toRgb(tokenColor(canvasElement, '--ds-surface'));
+        const borderInverse = toRgb(tokenColor(canvasElement, '--ds-border-inverse'));
+        const surface = toRgb(tokenColor(canvasElement, '--ds-surface'));
+        const track = toRgb(tokenColor(canvasElement, '--ds-background-neutral-hovered'));
+        const allowedOpacities = new Set([
+            0, 1,
+            ...OPACITY_TOKENS.map((t) => parseFloat(probe(canvasElement, 'opacity', `var(${t})`))),
+        ]);
+
+        for (const section of canvasElement.querySelectorAll('[data-chart]')) {
+            const chart = section.dataset.chart;
+            for (const [what, paint] of htmlMarkPaints(section)) {
+                if (!allowed.has(key(paint))) strays.push(`${mode}: ${chart} mark ${what} ${paint}`);
+                const ratio = contrastRatio(toRgb(paint), page);
+                if (ratio < 3.0) {
+                    const exc = MARK_CONTRAST_EXCEPTIONS.find((e) => e.match(chart, what, toRgb(paint), borderInverse, surface, track));
+                    if (!exc) strays.push(`${mode}: ${chart} mark ${what} ${paint} contrast ${ratio.toFixed(2)} under 3:1 against page`);
                 }
             }
-            const inks = new Set(INK_TOKENS.map((t) => tokenColor(canvasElement, t)));
-            const border = tokenColor(canvasElement, '--ds-border');
-            const page = toRgb(tokenColor(canvasElement, '--ds-surface'));
-            const borderInverse = toRgb(tokenColor(canvasElement, '--ds-border-inverse'));
-            const surface = toRgb(tokenColor(canvasElement, '--ds-surface'));
-            const track = toRgb(tokenColor(canvasElement, '--ds-background-neutral-hovered'));
-            const allowedOpacities = new Set([
-                0, 1,
-                ...OPACITY_TOKENS.map((t) => parseFloat(probe(canvasElement, 'opacity', `var(${t})`))),
-            ]);
-
-            for (const section of canvasElement.querySelectorAll('[data-chart]')) {
-                const chart = section.dataset.chart;
-                for (const [what, paint] of htmlMarkPaints(section)) {
+            const container = section.querySelector('.highcharts-container');
+            if (!container) continue; // the donut draws its own SVG, and DotRows HTML
+            if (!INTERPOLATED.has(chart)) {
+                for (const [what, paint] of markPaints(container)) {
                     if (!allowed.has(key(paint))) strays.push(`${mode}: ${chart} mark ${what} ${paint}`);
                     const ratio = contrastRatio(toRgb(paint), page);
                     if (ratio < 3.0) {
@@ -277,75 +286,75 @@ export const EveryChartInEveryMode = {
                         if (!exc) strays.push(`${mode}: ${chart} mark ${what} ${paint} contrast ${ratio.toFixed(2)} under 3:1 against page`);
                     }
                 }
-                const container = section.querySelector('.highcharts-container');
-                if (!container) continue; // the donut draws its own SVG, and DotRows HTML
-                if (!INTERPOLATED.has(chart)) {
-                    for (const [what, paint] of markPaints(container)) {
-                        if (!allowed.has(key(paint))) strays.push(`${mode}: ${chart} mark ${what} ${paint}`);
-                        const ratio = contrastRatio(toRgb(paint), page);
-                        if (ratio < 3.0) {
-                            const exc = MARK_CONTRAST_EXCEPTIONS.find((e) => e.match(chart, what, toRgb(paint), borderInverse, surface, track));
-                            if (!exc) strays.push(`${mode}: ${chart} mark ${what} ${paint} contrast ${ratio.toFixed(2)} under 3:1 against page`);
-                        }
-                    }
-                }
-                // See-through amounts must come from opacity tokens. A series still fading in
-                // passes through other amounts, so give it time to settle before judging.
-                const seeThrough = () => untokenedOpacities(container, allowedOpacities);
-                // One wait that runs out is enough: an amount that lasts is a fault, and more waits would only time the test out.
-                if (!lasting) await waitFor(() => expect(seeThrough()).toEqual([]), { timeout: 1500 }).catch(() => { lasting = true; });
-                strays.push(...seeThrough().map((found) => `${mode}: ${chart} see-through ${found} has no token`));
-                for (const label of container.querySelectorAll('.highcharts-axis-labels text, .highcharts-legend-item text')) {
-                    if (!inks.has(getComputedStyle(label).fill)) strays.push(`${mode}: ${chart} label ${getComputedStyle(label).fill}`);
-                }
-                // A color axis's ticks are separators on its gradient, not grid lines.
-                for (const line of container.querySelectorAll('.highcharts-grid:not(.highcharts-coloraxis-grid) .highcharts-grid-line')) {
-                    if (getComputedStyle(line).stroke !== border) strays.push(`${mode}: ${chart} grid line ${getComputedStyle(line).stroke}`);
-                }
+            }
+            // See-through amounts must come from opacity tokens. A series still fading in
+            // passes through other amounts, so give it time to settle before judging.
+            const seeThrough = () => untokenedOpacities(container, allowedOpacities);
+            // One wait that runs out is enough: an amount that lasts is a fault, and more waits would only time the test out.
+            if (!lasting) await waitFor(() => expect(seeThrough()).toEqual([]), { timeout: 1500 }).catch(() => { lasting = true; });
+            strays.push(...seeThrough().map((found) => `${mode}: ${chart} see-through ${found} has no token`));
+            for (const label of container.querySelectorAll('.highcharts-axis-labels text, .highcharts-legend-item text')) {
+                if (!inks.has(getComputedStyle(label).fill)) strays.push(`${mode}: ${chart} label ${getComputedStyle(label).fill}`);
+            }
+            // A color axis's ticks are separators on its gradient, not grid lines.
+            for (const line of container.querySelectorAll('.highcharts-grid:not(.highcharts-coloraxis-grid) .highcharts-grid-line')) {
+                if (getComputedStyle(line).stroke !== border) strays.push(`${mode}: ${chart} grid line ${getComputedStyle(line).stroke}`);
+            }
 
-                // Hover states: pointing at a mark produces that mark's own -hovered token
-                const chartInstance = Highcharts.charts.find((c) => c && c.container === container);
-                if (chartInstance) {
-                    chartInstance.series.forEach((s) => {
-                        if (s.options.states?.hover) s.options.states.hover.animation = false;
-                    });
-                    const points = chartInstance.series
-                        .flatMap((s) => pointsOf(s))
-                        .filter((p) => p.graphic?.element && p.graphic.element instanceof SVGGeometryElement);
-                    for (const p of points) {
-                        const restFill = getComputedStyle(p.graphic.element).fill;
-                        if (!isPainted(restFill)) continue;
-                        const restToken = tokenByColor.get(key(restFill));
-                        if (!restToken) continue;
-                        const hToken = hoveredColor(`var(${restToken})`);
-                        if (!hToken) continue;
-                        const expectedHoverColor = tokenColor(canvasElement, hToken.match(/^var\((--[\w-]+)\)$/)[1]);
+            // Hover states: pointing at a mark produces that mark's own -hovered token
+            const chartInstance = Highcharts.charts.find((c) => c && c.container === container);
+            if (chartInstance) {
+                chartInstance.series.forEach((s) => {
+                    if (s.options.states?.hover) s.options.states.hover.animation = false;
+                });
+                const points = chartInstance.series
+                    .flatMap((s) => pointsOf(s))
+                    .filter((p) => p.graphic?.element && p.graphic.element instanceof SVGGeometryElement);
+                for (const p of points) {
+                    const restFill = getComputedStyle(p.graphic.element).fill;
+                    if (!isPainted(restFill)) continue;
+                    const restToken = tokenByColor.get(key(restFill));
+                    if (!restToken) continue;
+                    const hToken = hoveredColor(`var(${restToken})`);
+                    if (!hToken) continue;
+                    const expectedHoverColor = tokenColor(canvasElement, hToken.match(/^var\((--[\w-]+)\)$/)[1]);
 
-                        p.setState('hover');
-                        const paintedHoverFill = getComputedStyle(p.graphic.element).fill;
-                        p.setState('');
+                    p.setState('hover');
+                    const paintedHoverFill = getComputedStyle(p.graphic.element).fill;
+                    p.setState('');
 
-                        if (key(paintedHoverFill) !== key(restFill) && key(paintedHoverFill) !== key(expectedHoverColor)) {
-                            strays.push(`${mode}: ${chart} mark hovered to ${paintedHoverFill}, expected own -hovered ${hToken} (${expectedHoverColor})`);
-                        }
+                    if (key(paintedHoverFill) !== key(restFill) && key(paintedHoverFill) !== key(expectedHoverColor)) {
+                        strays.push(`${mode}: ${chart} mark hovered to ${paintedHoverFill}, expected own -hovered ${hToken} (${expectedHoverColor})`);
                     }
                 }
             }
-            // A heatmap resolves its ramp when the mode changes, so its cells settle a render later.
-            // With a gallery of charts re-rendering beside it, a busy machine can take over a second.
-            // The ramp's colors are read first: a probe inside waitFor is a DOM change, which re-runs it.
-            const fills = (chart) => [...canvasElement.querySelectorAll(`[data-chart="${chart}"] .highcharts-heatmap-series .highcharts-point`)]
-                .map((c) => getComputedStyle(c).fill);
-            for (const [chart, ramp] of [['heatmap', sequentialRamp('blue')], ['diverging', divergingRamp('orange', 'blue')]]) {
-                const [rampLow, rampHigh] = [ramp[0], ramp.at(-1)].map((t) => tokenColor(canvasElement, t));
-                await waitFor(() => {
-                    const cells = fills(chart);
-                    expect(cells[0], `${mode}: ${chart} lowest cell is the ramp's start`).toBe(rampLow);
-                    expect(cells.at(-1), `${mode}: ${chart} highest cell is the ramp's end`).toBe(rampHigh);
-                }, { timeout: 5000 });
-            }
-        });
-        await expect([...new Set(strays)], 'paints that are not chart, text or border tokens').toEqual([]);
+        }
+        // A heatmap resolves its ramp when the mode changes, so its cells settle a render later.
+        // With a gallery of charts re-rendering beside it, a busy machine can take over a second.
+        // The ramp's colors are read first: a probe inside waitFor is a DOM change, which re-runs it.
+        const fills = (chart) => [...canvasElement.querySelectorAll(`[data-chart="${chart}"] .highcharts-heatmap-series .highcharts-point`)]
+            .map((c) => getComputedStyle(c).fill);
+        for (const [chart, ramp] of [['heatmap', sequentialRamp('blue')], ['diverging', divergingRamp('orange', 'blue')]]) {
+            const [rampLow, rampHigh] = [ramp[0], ramp.at(-1)].map((t) => tokenColor(canvasElement, t));
+            await waitFor(() => {
+                const cells = fills(chart);
+                expect(cells[0], `${mode}: ${chart} lowest cell is the ramp's start`).toBe(rampLow);
+                expect(cells.at(-1), `${mode}: ${chart} highest cell is the ramp's end`).toBe(rampHigh);
+            }, { timeout: 5000 });
+        }
+    }, modes);
+    await expect([...new Set(strays)], 'paints that are not chart, text or border tokens').toEqual([]);
+};
+
+/** `COLOR_MODES` by contrast. A story each keeps both inside the test time limit on a busy machine. */
+const STANDARD_CONTRAST = COLOR_MODES.filter(([, contrast]) => contrast === 'no-preference');
+const MORE_CONTRAST = COLOR_MODES.filter(([, contrast]) => contrast !== 'no-preference');
+
+/** Light and dark draw chart tokens only; type, numbers and a selected point follow theirs. */
+export const EveryChartAtStandardContrast = {
+    render: () => <Gallery />,
+    play: async ({ canvasElement }) => {
+        await expectTokenPaints(canvasElement, STANDARD_CONTRAST);
 
         // Type & numbers: every chart text node renders in Google Sans Flex
         // (never a system-font fallback), weights are 500 only,
@@ -405,6 +414,12 @@ export const EveryChartInEveryMode = {
             slice.select(false, false);
         }
     },
+};
+
+/** Light and dark at more contrast draw chart tokens only. */
+export const EveryChartAtMoreContrast = {
+    render: () => <Gallery />,
+    play: ({ canvasElement }) => expectTokenPaints(canvasElement, MORE_CONTRAST),
 };
 
 /** Charts that print names or numbers on their marks. */

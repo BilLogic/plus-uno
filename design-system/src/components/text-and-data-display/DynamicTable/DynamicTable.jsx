@@ -13,6 +13,7 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
 import { isFocusNowhere } from '@/lib/personBusy';
+import { isRecoveryPending } from '@/lib/focusSuccessor';
 import { dynamicTable } from '../Table/tableBehavior';
 import { RowLink } from '../Table/RowParts';
 import { isRowPress } from '../Table/rowPress';
@@ -384,10 +385,13 @@ const DynamicTable = ({
         drawnBar.current = showsBulkBar;
         if (!headHadFocus.current) return;
         headHadFocus.current = false;
-        // Two frames: the rows' own recovery has moved focus by then, if a row went.
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-            if (isFocusNowhere()) headRef.current?.querySelector('[aria-label="Select all rows"]')?.focus({ preventScroll: true });
-        }));
+        // If a row went, the rows' own recovery goes first. It runs on a timer,
+        // which a busy machine can fire after two frames, so wait for it too.
+        const takeOver = () => {
+            if (isRecoveryPending()) requestAnimationFrame(takeOver);
+            else if (isFocusNowhere()) headRef.current?.querySelector('[aria-label="Select all rows"]')?.focus({ preventScroll: true });
+        };
+        requestAnimationFrame(() => requestAnimationFrame(takeOver));
     }, [showsBulkBar]);
 
     const highlighted = [].concat(highlightedRowIndex ?? []);

@@ -1052,3 +1052,29 @@ it('falls back to the default sort while the head leaves the sorted column out',
     rerender(table(['name'], 'age'));
     expect(names()).toEqual(['Al', 'Bea']);
 });
+
+describe('DynamicTable focus after a bulk removal', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('leaves focus on the next row when the recovery timer runs after two frames', async () => {
+        const later = window.setTimeout.bind(window);
+        vi.spyOn(window, 'setTimeout').mockImplementation((run, ms, ...args) => later(run, ms || 100, ...args));
+        const Removable = () => {
+            const [left, setLeft] = useState(rows);
+            const [chosen, setChosen] = useState(['Marcus Lee']);
+            const remove = () => {
+                setLeft((all) => all.filter((row) => !chosen.includes(row.key)));
+                setChosen([]);
+            };
+            return (
+                <DynamicTable head={head} rows={left} label="Students" isSelectable selectedRowKeys={chosen}
+                    onSelectionChange={setChosen} bulkActions={[{ label: 'Remove selected', onClick: remove }]} />
+            );
+        };
+        render(<Removable />);
+        const button = screen.getByRole('button', { name: 'Remove selected' });
+        button.focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(document.activeElement.textContent).toBe('Ava Thompson'));
+    });
+});
