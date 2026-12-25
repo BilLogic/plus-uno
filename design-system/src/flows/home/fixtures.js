@@ -959,6 +959,8 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         kind: 'session-management',
         title: 'Amelia Blue called off',
         fact: 'Garfield · no lead yet',
+        /** The fact once the Panel has made the fill-in lead. */
+        leadFact: 'Garfield · Kofi leads',
         due: 'In 18 min',
         dueTone: 'warning',
         word: 'Decide',

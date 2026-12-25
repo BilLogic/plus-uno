@@ -17,7 +17,7 @@ import { useGoneWhileOpen } from '../shared/useGoneWhileOpen.js';
  * `order` is the call-off ids in the order their rows show; the Panel steps
  * through them. `fallbackFocus` is where focus lands when no row is left.
  *
- * @returns `isDecided(id)`, `open(id)` and `element`, the Panel and its Flags.
+ * @returns `isDecided(id)`, `hasLead(id)` (a lead was made here), `open(id)` and `element`, the Panel and its Flags.
  */
 export function useHomeCallOffs({ callOffs, order, linkFor, fallbackFocus, onDecide, onUndo, onMakeLead, onOpenTutor, container }) {
     const [selectedId, setSelectedId] = useState(null);
@@ -138,7 +138,7 @@ export function useHomeCallOffs({ callOffs, order, linkFor, fallbackFocus, onDec
         </>
     );
 
-    return { isDecided: (id) => Boolean(decided[id]), open, element };
+    return { isDecided: (id) => Boolean(decided[id]), hasLead: (id) => Boolean(leadsMade[id]), open, element };
 }
 
 export default useHomeCallOffs;

@@ -743,7 +743,6 @@ HomePageBody.propTypes = {
     sessionsStatus: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Called with `sessions` on Try again. The host loads them and moves `sessionsStatus`; the card keeps its message until then, and after another failure. */
     onRetry: PropTypes.func,
-    /** Whether reflection items in To do are owed (promotes first action to primary). */
     /** As of note displayed at the right of Next 5 days heading in error state. */
     asOf: PropTypes.string,
     /** As of note displayed when sessions fail to load, if asOf override is not provided. */

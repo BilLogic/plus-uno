@@ -134,7 +134,7 @@ const ToDoSectionSupervisor = ({
                 title={item.title}
                 href={isCallOff ? `#request-${item.callOffId}` : item.href}
                 onOpen={() => (isCallOff ? decisions.open(item.callOffId) : run(item.openAction ?? item.action))}
-                fact={item.fact}
+                fact={item.leadFact && decisions.hasLead(item.callOffId) ? item.leadFact : item.fact}
                 due={item.due}
                 dueTone={item.dueTone}
                 word={item.word}

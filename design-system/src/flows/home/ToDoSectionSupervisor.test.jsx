@@ -60,6 +60,21 @@ describe('ToDoSectionSupervisor', () => {
         expect(onAction).toHaveBeenCalledTimes(2);
     });
 
+    it('says who leads on the row once the Panel has made a lead', async () => {
+        const user = userEvent.setup();
+        const onMakeLead = vi.fn();
+        render(<ToDoSectionSupervisor onMakeLead={onMakeLead} />);
+        expect(row('calloff-amelia-blue')).toHaveTextContent('Garfield · no lead yet');
+
+        await user.click(screen.getByRole('button', { name: /^Decide Amelia Blue/ }));
+        await user.click(panel().getByRole('button', { name: 'Make Kofi lead' }));
+        await user.click(panel().getByRole('button', { name: 'Close' }));
+
+        expect(onMakeLead).toHaveBeenCalledTimes(1);
+        expect(row('calloff-amelia-blue')).toHaveTextContent('Garfield · Kofi leads');
+        expect(row('calloff-amelia-blue')).not.toHaveTextContent('no lead yet');
+    });
+
     it('says when there is nothing to do', () => {
         render(<ToDoSectionSupervisor items={[]} />);
         expect(screen.getByRole('heading', { name: 'Nothing to do' })).toBeInTheDocument();
