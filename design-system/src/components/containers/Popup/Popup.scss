@@ -1,4 +1,5 @@
 @use '../../../styles/overlay-motion' as *;
+@use '../../../styles/popup-fit' as *;
 @use '../../../styles/screen-grid' as *;
 @use '../../../styles/state' as *;
 
@@ -37,6 +38,9 @@
 // unless the trigger is wider still. The column steps span 3 or 4 screen-grid
 // columns plus the pad, worked out by the same mixin as Modal's widths.
 //
+// HEIGHT. As tall as its content, up to the room beside its trigger
+// (`popup-fit`), then it scrolls.
+//
 // MOTION. It fades in place on appearance.fast, in and out, like every menu;
 // the tokens are the Popup row of the motion registry. Only opacity moves; the
 // width never animates. A keyboard open (`data-instant="click"`) is instant,
@@ -47,10 +51,13 @@
     flex-direction: column;
     gap: var(--stack-md);
     width: max-content;
-    min-width: max(var(--popup-min-width), var(--anchor-width, 0px));
-    max-width: max(var(--popup-max-width), var(--anchor-width, 0px));
+    min-width: min(max(var(--popup-min-width), var(--anchor-width, 0px)), #{$popup-fit-width});
+    max-width: min(max(var(--popup-max-width), var(--anchor-width, 0px)), #{$popup-fit-width});
     padding: var(--popup-pad);
     box-sizing: border-box;
+    overflow: auto;
+
+    @include popup-fit;
 
     // The overlay pair. Its shadow carries the 1px edge ring (firmer under
     // increased contrast), so the popup paints no border of its own; the
@@ -66,7 +73,7 @@
     &.plus-popup--4-col {
         @include screen-grid-width(var(--popup-pad));
         min-width: 0;
-        max-width: none;
+        max-width: $popup-fit-width;
     }
 
     &.plus-popup--3-col {

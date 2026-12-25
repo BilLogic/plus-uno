@@ -12,15 +12,19 @@
  *         │     └── .plus-filter-menu__category (Fieldset of Checkboxes)
  *         └── .plus-filter-menu__footer (Clear · Apply, compact, at the end)
  */
-.plus-popup.plus-filter-menu {
-    // The popup's radius clips its corners. The shadow is the popup's own
-    // box-shadow, so it is not cut.
-    overflow: hidden;
+@use '../../../styles/popup-fit' as *;
 
+// A category's name and its first checkbox.
+$least-categories: calc(2 * var(--control-md));
+
+.plus-popup.plus-filter-menu {
     .plus-popup-body {
         display: flex;
         flex-direction: column;
         gap: var(--popup-pad);
+
+        // The categories give up height first, so Clear and Apply stay in view.
+        @include popup-fit-list(calc($least-categories + var(--popup-pad) + var(--control-sm)));
     }
 }
 
@@ -29,6 +33,8 @@
     gap: var(--stack-lg) var(--inline-lg);
     max-height: var(--dropdown-menu-max-height);
     overflow-y: auto;
+
+    @include popup-fit-list($least-categories);
 }
 
 // Side by side, the menu hugs its columns: never under the 3-col step, and
@@ -36,7 +42,7 @@
 // Past 6 columns of the screen grid, the columns share it and labels wrap.
 .plus-popup.plus-popup--3-col.plus-filter-menu--side-by-side {
     min-width: calc(var(--plus-overlay-span) * var(--plus-overlay-column) + (var(--plus-overlay-span) - 1) * var(--grid-gutter) + 2 * var(--popup-pad));
-    max-width: calc(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad));
+    max-width: min(calc(6 * var(--plus-overlay-column) + 5 * var(--grid-gutter) + 2 * var(--popup-pad)), #{$popup-fit-width});
     width: max-content;
 }
 
@@ -55,6 +61,7 @@
 
 // Compact Clear and Apply at the end, inside the popup pad.
 .plus-filter-menu__footer {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: flex-end;

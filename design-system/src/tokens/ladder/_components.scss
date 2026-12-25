@@ -39,6 +39,7 @@
 
     /* Containers / Card */
     --card-pad: var(--space-100);
+    --card-heading-min-width: var(--width-1000);
     --card-radius: var(--radius-xxl);
     --card-border-width: var(--border-width-default);
     --card-title-font-lg: var(--heading-md);
@@ -96,12 +97,15 @@
 
     /* Forms and inputs / Radio */
     --radio-control-size: var(--choice-control-size);
+    --radio-dot-size: 8px;
     --radio-control-size-10: 10px; /* RadioGroup size 10 */
     --radio-control-size-14: 14px; /* RadioGroup size 14 */
 
     /* Forms and inputs / Choice grid */
     --choice-grid-control-size-10: 10px; /* ChoiceGrid size 12 */
     --choice-grid-control-size-12: 12px; /* ChoiceGrid size 14 and 16 */
+    --choice-grid-dot-size-10: 4px; /* in the 10 circle */
+    --choice-grid-dot-size-12: 6px; /* in the 12 circle */
 
     /* Forms and inputs / Range */
     --range-dot-size-8: 8px; /* Range size 8 */
@@ -135,7 +139,7 @@
     /* Forms and inputs / Option row */
     --option-row-indent-step: var(--space-125);
     --option-row-control-gap: var(--space-0625);
-    --option-row-dot-size: var(--space-050);
+    --option-row-dot-size: var(--radio-dot-size); /* kept while Figma still names it */
 
     /* Forms and inputs / Field */
     --field-gap: var(--space-0625);
@@ -162,7 +166,7 @@
     --picker-thumb-size: var(--space-100);
 
     /* Forms and inputs / Select */
-    --select-check-size: 14px; /* the OptionRow check mark (14), as Radio keeps its own 14 */
+    --select-check-size: var(--choice-control-size); /* kept while Figma still names it */
 
     /* Images and icons / Image cropper */
     --cropper-edge: var(--space-075);

@@ -38,7 +38,7 @@
     transform-origin: var(--transform-origin, var(--plus-overlay-origin, center));
 }
 
-// A toggletip's button keeps the look of the text or tag it holds; focus still draws the ring.
+// A toggletip's button keeps the look of the text or tag it holds; focus draws the ring around it.
 .plus-tooltip-toggletip {
     appearance: none;
     margin: 0;

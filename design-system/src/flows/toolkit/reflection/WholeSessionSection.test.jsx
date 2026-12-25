@@ -16,4 +16,9 @@ describe('WholeSessionSection', () => {
         const unnamed = screen.getAllByRole('checkbox').filter((box) => !box.labels?.length);
         expect(unnamed).toEqual([]);
     });
+
+    it('names the rating with the question "How did it go?"', () => {
+        render(<WholeSessionSection answers={{ rating: 3, concern: { choices: [], description: '' } }} />);
+        expect(screen.getByRole('radiogroup', { name: 'How did it go?' })).toBeInTheDocument();
+    });
 });

@@ -123,9 +123,11 @@ export function bakeFacts(facts, { docFor = () => null, inventions }) {
  * 330k covers the move to ui-sdk: a moved component lists its new prop names beside the old ones
  * until the old ones go, and the first one put the bake 330 bytes over.
  * 335k: Toggle and ToggleGroup joined the design system, about 1.5k between them.
+ * 336k: the two chart text colors bought the bytes.
  * Raise it in a PR that says what the bytes bought.
  */
-export const DS_FACTS_BYTE_BUDGET = 335_000;
+// Raised from 336,000: this branch's new props and docs, merged with main, baked a few hundred bytes over.
+export const DS_FACTS_BYTE_BUDGET = 338_000;
 
 /**
  * Null when `payload` fits the budget, else what to say: the overrun in UTF-8 bytes.

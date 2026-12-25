@@ -7,6 +7,7 @@ import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
 import { changeDetails } from '@/lib/overlay';
+import { useDisabled } from '@/lib/disabled';
 import { useWindowNarrow } from '@/lib/pageWidth';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
@@ -205,6 +206,7 @@ const DynamicTable = ({
     stickyHeader = false,
     maxHeight,
     isFrozen = false,
+    isEndFrozen = false,
     columnWidths: widthsProp,
     defaultColumnWidths = {},
     onColumnWidthsChange,
@@ -307,7 +309,9 @@ const DynamicTable = ({
         if (selectedCount > 0) announce(`${selectedCount} selected`);
     }, [selectedCount]);
 
+    const [disabled, groupRef] = useDisabled();
     const handle = usePrimitive(dynamicTable, {
+        disabled,
         selectable: isSelectable,
         rowKeys: visibleKeys.map(String),
         selected: askedSelection.map(String),
@@ -374,6 +378,7 @@ const DynamicTable = ({
     }[bodyState] : null;
 
     const narrow = useWindowNarrow();
+    const pinsEnd = isEndFrozen && narrow;
     const rangeText = `${total === 0 ? 0 : start + 1}–${Math.min(start + rowsPerPage, total)} of ${total}${noun ? ` ${noun}` : ''}`;
     // One page shows the count alone: a pager that does nothing is not drawn.
     const pageSizeSelect = rowsPerPageOptions && onRowsPerPageChange ? (
@@ -460,6 +465,7 @@ const DynamicTable = ({
                 shouldTruncate={Boolean(cell.shouldTruncate) || isFixedSize || resized}
                 // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
                 isIconOnlyHeader={Boolean(cell.isLabelHidden)}
+                disabled={disabled}
                 className={classes(columnClass(index))}
                 resizeHandle={withHandles && cell.isResizable && index < lastColumn
                     ? <ResizeHandle handle={handle} id={columns[index].key} label={columns[index].label} />
@@ -476,7 +482,9 @@ const DynamicTable = ({
                 hasRowKeys={visible.every((row) => row.key !== undefined)}
                 rowStart={start}
                 stickyHeader={stickyHeader}
-                stickyColumn={isFrozen}
+                // Two pinned columns leave a small screen no room between them, so there the last one stays and the first scrolls.
+                stickyColumn={isFrozen && !pinsEnd}
+                stickyEnd={pinsEnd}
                 maxHeight={maxHeight}
                 emptyState={emptyStateNode}
                 tableProps={{
@@ -613,7 +621,7 @@ const DynamicTable = ({
         );
     };
 
-    const table = usePart(handle, 'root', {}, { render: renderTable });
+    const table = usePart(handle, 'root', {}, { render: renderTable, ref: groupRef });
 
     return (
         <div
@@ -740,6 +748,8 @@ DynamicTable.propTypes = {
     maxHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Pin the first column (the title column too, beside the checkboxes). */
     isFrozen: PropTypes.bool,
+    /** On a screen under 768, pin the last column, so each row's action stays in view while the rest scrolls sideways. There the first column scrolls, `isFrozen` or not. */
+    isEndFrozen: PropTypes.bool,
     /** The widths of the resizable columns in px by column key, owned by the page. */
     columnWidths: PropTypes.objectOf(PropTypes.number),
     /** The widths at first when the table holds its own. */

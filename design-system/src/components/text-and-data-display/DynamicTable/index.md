@@ -14,7 +14,7 @@ Also asked as: data table, interactive table.
 
 **Source:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, PhoneFooter, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, SortableHeadCells, SortableNameOnTextEdge, SortArrowCentered, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, SelectedRowLeaves, SelectAllOnALongPage, RemoveRowsAcrossPages
+**Stories:** `design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.stories.jsx` — Default, Stateless, States, Empty, NoResults, EmptyNothingYet, EmptyHiddenByFilter, EmptyNothingToCreate, Widths, ColumnsSizeToContent, LongTextInLaterColumn, LinkNameOnTextEdge, LinkNameTruncates, NarrowPage, PhoneFooter, Selection, BulkBarColumnWidths, StickyHeaderAndFrozenColumn, LastColumnStaysOnAPhone, SortableHeadCells, SortableNameOnTextEdge, SortArrowCentered, Rest, Hovered, Pressed, Focused, DisabledRow, OneLineHeaders, HiddenColumnHeader, Interactive, Overflow, ResizableColumns, WrappedRows, FocusRingInCells, ErrorView, RemoveRows, RemoveRowsAfterModal, AnswerRequests, RemoveRowsFromMenu, RemoveSelectedRows, RemoveOneSelectedRow, SelectedRowLeaves, SelectAllOnALongPage, RemoveRowsAcrossPages
 
 **Motion:** change `spatial.fast` + `appearance.fast` · roster `spatial.fast` + `appearance.fast`, sound `sound.roster`. Read the tokens through `--ds-motion-*`; see Foundations › Expression › Motion.
 
@@ -107,7 +107,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `He
 5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.
 6. **Checkbox column.** With `isSelectable`: as wide as the row is tall, select-all in the head.
 7. **Bulk bar.** While rows are selected, the head row itself: select-all in its cell, then the count and `bulkActions` in one cell across the columns. The labels cross-fade in place and the row keeps its height.
-8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways.
+8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways. With `isEndFrozen`, on a screen under 768 the last column is the frozen one, with its divider while more columns lie under it.
 9. **Resize handle.** With `isResizable` on a head cell: a separator on the column's end edge, as tall as the head cell. It shows a line on hover, drag and focus. The last column has none.
 
 #### States
@@ -175,6 +175,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `Facts` · `He
 | `stickyHeader` | bool | `false` | Pin the head row inside the table's own scroll region; needs `maxHeight`. |
 | `maxHeight` | number or string | — | Bound the scroll region's height (px or any CSS length). |
 | `isFrozen` | bool | `false` | Pin the first column (the title column too, beside the checkboxes). |
+| `isEndFrozen` | bool | `false` | On a screen under 768, pin the last column, so each row's action stays in view while the rest scrolls sideways. There the first column scrolls, `isFrozen` or not. |
 | `columnWidths` | objectOf | — | The widths of the resizable columns in px by column key, owned by the page. |
 | `defaultColumnWidths` | objectOf | `{}` | The widths at first when the table holds its own. |
 | `onColumnWidthsChange` | func | — | Called with a px width for every column but the last, and the change's `details` (`cancel()`, `reason`), when a column is resized. |

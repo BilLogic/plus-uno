@@ -9,11 +9,17 @@
  */
 
 @use 'type' as *;
+@use 'state' as *;
 
 *,
 *::before,
 *::after {
     box-sizing: border-box;
+}
+
+// A box that borrowed focus (`borrowFocus` in `lib/focusable.js`).
+[data-borrowed-focus]:focus-visible {
+    @include plus-ring;
 }
 
 body {
@@ -116,6 +122,20 @@ button {
 
 button:focus:not(:focus-visible) {
     outline: 0;
+}
+
+/* Keyboard focus is always the PLUS ring. A component that draws its own wins
+   over this; whatever draws none gets this one, never the browser's black or white ring.
+   The ring follows its element's corner, and text, a heading or a region has none, so
+   one is set here. A part that has to stay square says so. */
+:focus-visible {
+    border-radius: var(--radius-md);
+    @include plus-ring;
+}
+
+/* A cell or row fills its place in the table, so rounding it would show what is behind. */
+:is(td, th, tr):focus-visible {
+    border-radius: 0;
 }
 
 input,

@@ -4,7 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { chooseReason } from '../toolkit/no-show/NoShowFlow.play.js';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
-import { answerStudents } from '../toolkit/reflection/StudentsStep.play.js';
+import { answerStudents, openSection } from '../toolkit/reflection/StudentsStep.play.js';
 import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
 import { answerReport } from '../toolkit/report/ReportFlow.play.js';
 import { TUTOR } from '../toolkit/fixtures.js';
@@ -23,9 +23,9 @@ import {
     DRAWN_FEEDBACK_1,
     JOURNEY_LESSON_CONTENT,
 } from '../training/lessons/lessonFixtures.js';
-import { CERTIFICATE_EARNED_TODO_ITEMS } from '../home/fixtures.js';
+import { CERTIFICATE_EARNED_TODO_ITEMS, HOME_SESSION_TWO_SESSIONS } from '../home/fixtures.js';
 import { DAY_TILE_REDLINE_ACCEPT } from '@/screens/home/home/dayTileRedline.js';
-import { expectSidebarInView, logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
+import { expectSidebarInView, expectWorkKeptThroughAResize, fieldKept, goHome, homeDays, logIn, logOut, openSessions, walkSupervisor, walkTutor } from './AppFlow.play.js';
 import AppFlow from './AppFlow.jsx';
 
 /**
@@ -239,6 +239,98 @@ export const TestCloseSessionTabs = {
         await userEvent.click(await within(nav).findByRole('button', { name: 'Close all 2 sessions tabs' }));
         await waitFor(() => expect(within(nav).queryByRole('list', { name: 'Open Sessions' })).toBeNull(), { timeout: 5000 });
         expect(canvas.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
+    },
+};
+
+const HOME_WALK = {
+    tags: TEST,
+    parameters: {
+        redline: {
+            accept: [DAY_TILE_REDLINE_ACCEPT],
+        },
+    },
+};
+const HOME_ARGS = { hasAccepted: true, initialSignedIn: true, initialArea: 'home' };
+const GREETING = { greeting: 'Good afternoon, Jordan' };
+
+/** Sessions, with its Schedule turned to List. */
+const openSessionsList = async (canvasElement) => {
+    await openSessions(canvasElement);
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('radio', { name: 'List' }));
+    await waitFor(() => expect(canvas.getByRole('radio', { name: 'List' })).toHaveAttribute('aria-checked', 'true'));
+    return canvas;
+};
+
+/** Test walk: with two sessions at one school today, Open session on Home opens the one the card shows. */
+export const TestOpenTheSessionHomeShows = {
+    ...HOME_WALK,
+    name: 'Test: Home opens the session it shows',
+    args: { ...HOME_ARGS, homeSession: HOME_SESSION_TWO_SESSIONS },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const nav = within(canvas.getByRole('navigation', { name: 'Main' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Alvarez' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Get ready' });
+        await waitFor(() => expect(nav.getByRole('button', { name: /^Switch session/ })).toHaveAccessibleName('Switch session: Alvarez · 1:40 PM'));
+
+        await openSessions(canvasElement);
+        await goHome(canvasElement, GREETING);
+        await userEvent.click(canvas.getByRole('button', { name: 'Whitaker' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Get ready' });
+        await waitFor(() => expect(nav.getByRole('button', { name: /^Switch session/ })).toHaveAccessibleName('Switch session: Ms. Whitaker · 3:30 PM'));
+    },
+};
+
+/** Test walk: a fill-in taken, then undone, in Sessions shows on Home each time. */
+export const TestHomeFollowsATake = {
+    ...HOME_WALK,
+    name: 'Test: Home follows a fill-in taken and undone in Sessions',
+    args: HOME_ARGS,
+    play: async ({ canvasElement }) => {
+        await expect(homeDays(canvasElement)['Wed 25']).toBe('— · Free');
+        let canvas = await openSessionsList(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
+        await goHome(canvasElement, GREETING);
+        await expect(homeDays(canvasElement)['Wed 25']).toBe('10:00 AM · Haddad');
+
+        await openSessions(canvasElement);
+        canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Undo' }));
+        await goHome(canvasElement, GREETING);
+        await expect(homeDays(canvasElement)['Wed 25']).toBe('— · Free');
+    },
+};
+
+/** Test walk: a session called off, then withdrawn, in Sessions shows on Home each time. */
+export const TestHomeFollowsACallOff = {
+    ...HOME_WALK,
+    name: 'Test: Home follows a session called off and withdrawn in Sessions',
+    args: HOME_ARGS,
+    play: async ({ canvasElement }) => {
+        const body = within(document.body);
+        const more = 'More actions, Westview K-8, Mon, Nov 23';
+        await expect(homeDays(canvasElement)['Mon 23']).toBe('1:45 PM · Okafor');
+        const canvas = await openSessionsList(canvasElement);
+        await userEvent.click(canvas.getByRole('button', { name: /^Show: / }));
+        await userEvent.click((await body.findAllByRole('option', { name: 'Next week' })).at(-1));
+        await userEvent.click(await canvas.findByRole('button', { name: more }));
+        await userEvent.click(await body.findByRole('menuitem', { name: 'Call off this session' }));
+        const dialog = within(await body.findByRole('dialog'));
+        await userEvent.click(await dialog.findByRole('combobox', { name: /Reason/ }));
+        await userEvent.click((await body.findAllByRole('option', { name: 'Illness' })).at(-1));
+        await userEvent.click(dialog.getByRole('button', { name: 'Call off session' }));
+        await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+        await goHome(canvasElement, GREETING);
+        await expect(homeDays(canvasElement)['Mon 23']).toBe('1:45 PM · Called off');
+
+        await openSessions(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: more }));
+        await userEvent.click(await body.findByRole('menuitem', { name: 'Withdraw call-off' }));
+        await goHome(canvasElement, GREETING);
+        await expect(homeDays(canvasElement)['Mon 23']).toBe('1:45 PM · Okafor');
     },
 };
 
@@ -797,6 +889,108 @@ export const TestLessonKeepsWorkAcrossAreas = {
     },
 };
 
+/** Test walk: a student's goal check-in, over the session's class list, stays open with its answer while the window changes size. */
+export const TestCheckInKeptThroughAResize = {
+    name: 'Test: a goal check-in is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'sessions',
+        sessionTabs: OPEN_SESSION_TABS,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const page = within(canvasElement.ownerDocument.body);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: '3:30 PM · Ms. Whitaker' }));
+            await userEvent.click(await canvas.findByRole('button', { name: 'Next: Work with students' }));
+            await userEvent.click(await canvas.findByRole('button', { name: 'Notes and goals, Iris Calloway' }));
+            const popup = await page.findByRole('dialog', { name: 'Iris Calloway' });
+            await userEvent.click(within(popup).getByRole('button', { name: 'Start goal check-in' }));
+            const checkin = await page.findByRole('dialog', { name: 'Iris C.' });
+            const goal = within(checkin).getByRole('textbox', { name: 'Progress goal, skills a week' });
+            await userEvent.clear(goal);
+            await userEvent.type(goal, '4');
+            return async (when) => {
+                await expect(page.queryByRole('dialog', { name: 'Iris C.' }), `${when}: the check-in is open`).toBe(checkin);
+                await fieldKept(goal, '4')(when);
+            };
+        });
+    },
+};
+
+/** Test walk: a half-written reflection stays on its step with its answers while the window changes size. */
+export const TestReflectionKeptThroughAResize = {
+    name: 'Test: a half-written reflection is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Write the reflection for Wed, Nov 18' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+            await answerSessionInformation(canvas);
+            await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+            await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+            const iris = await openSection(canvas, 'Iris Calloway');
+            await userEvent.click(iris.getByRole('radio', { name: 'On track' }));
+            const picked = iris.getByRole('radio', { name: 'Consistent' });
+            await userEvent.click(picked);
+            return async (when) => {
+                await expect(picked.isConnected, `${when}: the page was not built again`).toBe(true);
+                await expect(iris.getByRole('radio', { name: 'On track' }), `${when}: Goal progress`).toBeChecked();
+                await expect(picked, `${when}: Effort`).toBeChecked();
+                await expect(picked, `${when}: where they were answering`).toHaveFocus();
+            };
+        });
+    },
+};
+
+/** Test walk: a half-written report of what happened stays open with its text while the window changes size. */
+export const TestReportKeptThroughAResize = {
+    name: 'Test: a half-written report is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Report what happened for Mon, Nov 9' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+            const what = canvas.getByLabelText('What happened?');
+            await userEvent.type(what, 'Zoom failed to connect.');
+            return fieldKept(what, 'Zoom failed to connect.');
+        });
+    },
+};
+
+/** Test walk: a half-written lesson answer keeps its text and its cursor while the window changes size. */
+export const TestLessonAnswerKeptThroughAResize = {
+    name: 'Test: a lesson answer is kept through a resize',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'lessons',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectWorkKeptThroughAResize(canvasElement, async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Resume' }));
+            const answer = await canvas.findByRole('textbox');
+            await userEvent.clear(answer);
+            await userEvent.type(answer, 'I would ask which sport she likes.');
+            return fieldKept(answer, 'I would ask which sport she likes.');
+        });
+    },
+};
+
 /** Test walk: Open a Done lesson read-only, advance sections, Next leaves and focus returns to opener card. */
 export const TestDrillLessonDoneReadOnly = {
     name: 'Test: open a Done lesson read-only',
@@ -1181,7 +1375,7 @@ export const TestClaimCertificateFromHome = {
             const running = (canvasElement.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running');
             expect(running).toHaveLength(0);
         }, { timeout: 4000 });
-        await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Add to LinkedIn' })).toHaveFocus());
+        await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus());
         const nav = canvas.getByRole('navigation', { name: 'Main', hidden: true });
         await expect(nav.closest('[inert]')).toHaveAttribute('aria-hidden', 'true');
     },

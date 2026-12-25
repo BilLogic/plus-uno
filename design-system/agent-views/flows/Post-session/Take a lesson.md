@@ -16,7 +16,7 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
    - **State:** `Lessons`
    - **Parts:** none
 
-2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.
+2. Read the section's reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). Next, chosen before there is an answer, goes to the answer and says there what is missing. In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.
    - **Screen:** Training/Lessons/Detail
    - **State:** `Lesson`
    - **Parts:** none
@@ -26,12 +26,12 @@ As a tutor, I want to take a lesson so that I can answer its questions, get and 
    - **State:** `ReadingTheAnswer`
    - **Parts:** none
 
-4. When AI feedback arrives (What you did well, Try next time, and For example), pick a rating to unlock Next.
+4. When AI feedback arrives (What you did well, Try next time, and For example), pick a rating. Next, chosen before that, goes to the rating and asks for it there.
    - **Screen:** Training/Lessons/Detail
    - **State:** `FeedbackToRate`
    - **Parts:** none
 
-5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed.
+5. Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on. A double press on Next moves one section.
    - **Screen:** Training/Lessons/Detail
    - **State:** `RatingSubmitted`
    - **Parts:** none

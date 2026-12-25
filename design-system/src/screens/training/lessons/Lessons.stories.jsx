@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { expectFillsWindow } from '../expectFillsWindow.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 import LessonsPage from '@/flows/training/lessons/LessonsPage.jsx';
 import LessonsFlow from '@/flows/training/lessons/LessonsFlow.jsx';
 import {
@@ -51,6 +52,7 @@ export default {
     parameters: {
         layout: 'fullscreen',
         fullPage: true,
+        redline: { phone: true },
     },
     args: {
         groups: SKILL_GROUPS,
@@ -95,6 +97,8 @@ export const Lessons = {
         await expect(canvas.getByRole('tab', { name: 'All 27' })).toBeInTheDocument();
         await expect(canvas.getByRole('tab', { name: 'To do 9' })).toBeInTheDocument();
         await expect(canvas.getByRole('tab', { name: 'Done 18' })).toBeInTheDocument();
+        // A group is its name, its count and its lessons: no link to clips
+        await expect(canvas.queryByRole('link', { name: /clips/i })).toBeNull();
     },
 };
 
@@ -747,6 +751,17 @@ export const TestSaveFailure = {
     },
 };
 
+/** On a phone, nothing scrolls sideways and Resume is in view. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    args: Lessons.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [canvas.getByRole('button', { name: /^Resume/ })]);
+    },
+};
+
 const JOURNEY_PARAMETERS = { layout: 'fullscreen', fullPage: true };
 const MY_ANSWER = 'I would ask which sport she likes, then find the fractions in it.';
 const LESSON = 'Using Motivational Strategies';
@@ -981,6 +996,15 @@ export const TestSectionsPastAnswersAreOff = {
         await expect(canvas.getByRole('heading', { level: 2, name: TRY_IT })).toBeInTheDocument();
         await expect(canvas.queryByRole('button', { name: 'Finish' })).toBeNull();
 
+        // Its tooltip says why, by keyboard focus and by hover
+        const why = () => within(document.body).queryByText('Finish the earlier steps first.');
+        await waitFor(() => expect(why()).toBeVisible());
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(why()).toBeNull());
+        await userEvent.hover(row(/a student who gives up/));
+        await waitFor(() => expect(why()).toBeVisible());
+        await userEvent.unhover(row(/a student who gives up/));
+
         // Next opens one more; from an earlier section it is still open
         await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
         await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' });
@@ -991,6 +1015,36 @@ export const TestSectionsPastAnswersAreOff = {
         await userEvent.click(row(/a student who gives up/));
         await expect(await canvas.findByRole('heading', { level: 2, name: 'Try it: a student who gives up' })).toBeInTheDocument();
         await expect(args.onDone).not.toHaveBeenCalled();
+    },
+};
+
+/** What Next said about one question stays with it: the next question opens without it, and it is still there on the way back. */
+export const TestMessageStaysWithItsQuestion = {
+    name: 'Test: a short-answer message stays with its question',
+    tags: TEST,
+    parameters: JOURNEY_PARAMETERS,
+    args: { ...JOURNEY_DEFAULT_ARGS, lessonContent: TWO_QUESTIONS },
+    render: (args) => <LessonsFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const message = () => canvas.queryByText('Write what you would say to Kiera in a full sentence.');
+        await openFromTopCard(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Value and expectancy' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
+        await waitFor(() => expect(message()).toBeInTheDocument());
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Value and expectancy' })).toBeInTheDocument();
+
+        await userEvent.click(canvas.getByRole('button', { name: /Why do we even need/ }));
+        await canvas.findByRole('heading', { level: 2, name: TRY_IT });
+        // Gone once the first question has slid away
+        await waitFor(() => expect(message()).toBeNull());
+        await userEvent.clear(canvas.getByRole('textbox'));
+        await expect(message()).toBeNull();
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Value and expectancy' });
+        await expect(message()).toBeInTheDocument();
     },
 };
 

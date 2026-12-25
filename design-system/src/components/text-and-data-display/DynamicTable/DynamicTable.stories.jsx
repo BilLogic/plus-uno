@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import { glyphOf, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { inkOf } from '@/storybook-docs/lib/drawn-pixels.js';
 import {
     Avatar,
     Button,
@@ -812,6 +813,40 @@ export const StickyHeaderAndFrozenColumn = {
     }
 };
 
+/** On a phone the last column, each row's action, stays put while the rest scrolls under it; the first column scrolls. From 768 up the first one stays. */
+export const LastColumnStaysOnAPhone = {
+    args: {
+        head: { cells: [...head.cells, { key: 'school', content: 'School' }, { key: 'action', content: 'Action' }] },
+        rows: ROSTER.map((r) => {
+            const row = toRow(r);
+            return { ...row, cells: [...row.cells, { content: 'Lincoln Middle School' }, { key: 'action', content: <Button spacing="compact" text="Open" /> }] };
+        }),
+        label: 'Students',
+        isFrozen: true,
+        isEndFrozen: true,
+    },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        const scroll = canvasElement.querySelector('.plus-table-shell-scroll');
+        const cell = (at) => canvasElement.querySelector(`tbody tr td:${at}-child`);
+        await withTestViewport(375, 812, async () => {
+            await waitFor(() => expect(getComputedStyle(cell('last')).position).toBe('sticky'));
+            await expect(getComputedStyle(cell('first')).position, 'the first column scrolls').not.toBe('sticky');
+            const end = () => Math.round(cell('last').getBoundingClientRect().right - scroll.getBoundingClientRect().right);
+            await expect(end(), 'in view before a scroll').toBe(0);
+            await waitFor(() => expect(getComputedStyle(cell('last')).boxShadow, 'its edge shows while more lies under it').not.toBe('none'));
+            scroll.scrollLeft = 80;
+            await expect(end(), 'and it does not move').toBe(0);
+            scroll.scrollLeft = scroll.scrollWidth;
+            await waitFor(() => expect(getComputedStyle(cell('last')).boxShadow, 'no edge at the end').toBe('none'));
+        });
+        await withTestViewport(768, 812, async () => {
+            await waitFor(() => expect(getComputedStyle(cell('first')).position, 'from 768 up the first column stays').toBe('sticky'));
+            await expect(getComputedStyle(cell('last')).position).not.toBe('sticky');
+        });
+    },
+};
+
 const HeadRow = ({ children }) => (
     <table className="plus-table plus-table-40" style={{ tableLayout: 'fixed' }}>
         <thead><tr>{children}</tr></thead>
@@ -935,33 +970,6 @@ const baselineOf = (element) => {
     const { bottom } = mark.getBoundingClientRect();
     mark.remove();
     return bottom;
-};
-
-const drawnInk = new Map();
-
-/** A text's ink as shares of its font size, read from its pixels drawn large: a browser's text measurements carry padding. `middle` is its height above the baseline. */
-const inkOf = (text, { fontWeight, fontFamily }) => {
-    const key = [text, fontWeight, fontFamily].join();
-    if (!drawnInk.has(key)) {
-        const em = 400;
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = em * 2;
-        const pen = canvas.getContext('2d', { willReadFrequently: true });
-        pen.font = `${fontWeight} ${em}px ${fontFamily}`;
-        pen.fillText(text, em / 2, em * 1.5);
-        const { data } = pen.getImageData(0, 0, em * 2, em * 2);
-        let [left, right, top, bottom] = [em * 2, 0, em * 2, 0];
-        for (let y = 0; y < em * 2; y += 1) {
-            for (let x = 0; x < em * 2; x += 1) {
-                if (data[(y * em * 2 + x) * 4 + 3] > 127) {
-                    [left, right] = [Math.min(left, x), Math.max(right, x + 1)];
-                    [top, bottom] = [Math.min(top, y), Math.max(bottom, y + 1)];
-                }
-            }
-        }
-        drawnInk.set(key, { width: (right - left) / em, middle: (em * 1.5 - (top + bottom) / 2) / em });
-    }
-    return drawnInk.get(key);
 };
 
 /** How wide the sort arrow is drawn and where its middle is. `::before` draws it and has no box to ask for, so a span with the same glyph stands in for one measurement. */

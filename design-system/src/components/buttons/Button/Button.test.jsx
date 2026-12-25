@@ -158,6 +158,30 @@ describe('Button', () => {
         expect(container.querySelector('.plus-btn-spinner')).toBeNull();
     });
 
+    it('shows the spinner and keeps selected classes while a selected button is saving', async () => {
+        let resolve;
+        const onClick = vi.fn(() => new Promise((r) => { resolve = r; }));
+        const { container } = render(<Button text="Pin" isSelected onClick={onClick} />);
+        const button = screen.getByRole('button', { name: 'Pin' });
+        button.focus();
+        fireEvent.click(button);
+
+        await waitFor(() => expect(button).toHaveAttribute('aria-busy', 'true'));
+        expect(button).toHaveAttribute('aria-pressed', 'true');
+        expect(button).toHaveClass('plus-btn--selected');
+        expect(button).toHaveClass('plus-btn--loading');
+        expect(container.querySelector('.plus-btn-spinner')).not.toBeNull();
+
+        fireEvent.click(button);
+        expect(onClick).toHaveBeenCalledTimes(1);
+
+        resolve();
+        await waitFor(() => expect(button).not.toHaveAttribute('aria-busy'));
+        expect(button).toHaveClass('plus-btn--selected');
+        expect(button).not.toHaveClass('plus-btn--loading');
+        expect(container.querySelector('.plus-btn-spinner')).toBeNull();
+    });
+
     it('renders through as and forwards refs', () => {
         const ref = React.createRef();
         render(<Button ref={ref} as="span" text="Custom" />);

@@ -17,7 +17,7 @@ As a tutor, I want to see when the last spot in a weekly slot filled while I was
    - **State:** `SignUpOneStep`
    - **Parts:** Sign-up modal
 
-2. Click Sign up; if the last spot filled while deciding, the same Modal reads "This slot just filled", Tutors shows "5 of 5 · full", and the primary button becomes See other slots.
+2. If the last spot fills while deciding, the same Modal reads "This slot just filled", as it happens or on Sign up. Tutors shows "5 of 5 · full", and the primary button becomes See other slots.
    - **Screen:** Toolkit/Sessions/Overview
    - **State:** `SlotFilledWhileDeciding`
    - **Parts:** Sign-up modal

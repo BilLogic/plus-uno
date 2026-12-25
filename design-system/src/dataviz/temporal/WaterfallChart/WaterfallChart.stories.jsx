@@ -62,6 +62,14 @@ export const Overview = {
         await waitFor(() => {
             expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
         });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const Highcharts = (await import('@/dataviz/highchartsModules')).default;
+        const chart = Highcharts.charts.find((c) => c && c.container === container);
+        const series = chart.series[0];
+        const point18 = series.points.find((p) => p.y === -18);
+        expect(point18).toBeDefined();
+        expect(point18.dataLabel.options.inside).toBe(false);
+
         for (const label of canvasElement.querySelectorAll('.highcharts-axis-labels text, .highcharts-data-label text')) {
             if (!label.textContent?.trim()) continue;
             const style = getComputedStyle(label);

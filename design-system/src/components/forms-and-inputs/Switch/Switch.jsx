@@ -50,12 +50,13 @@ const Switch = ({
     ].filter(Boolean).join(' ');
 
     return (
-        <div className={wrapperClasses} style={style}>
+        <div data-slot="switch-row" className={wrapperClasses} style={style}>
             <SdkSwitch
                 id={fieldId}
                 name={name}
                 value={String(value)}
-                checked={checked}
+                // `null` is off, as it is in every field; ui-sdk would leave it neither on nor off.
+                checked={checked === null ? false : checked}
                 defaultChecked={defaultChecked}
                 disabled={disabled}
                 // Loading blocks the change the way read-only does, for a person and an agent, but is announced as busy.

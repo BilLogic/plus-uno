@@ -34,13 +34,15 @@ const RATINGS = {
  *
  * `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on
  * Send. Pass `value` to control the rating, or let the component hold it.
+ * A page that takes the rating away before it is sent keeps the comment with
+ * `onCommentChange` and starts it again with `defaultComment`.
  */
-const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate this item', className = '' }) => {
+const FeedbackRating = ({ value, defaultValue = null, onFeedback, defaultComment = '', onCommentChange, label = 'Rate this item', className = '' }) => {
     const controlled = value !== undefined;
     const [own, setOwn] = useState(defaultValue);
     const rating = controlled ? value : own;
     const [sent, setSent] = useState(false);
-    const [comment, setComment] = useState('');
+    const [comment, setComment] = useState(defaultComment);
     const rootRef = useRef(null);
     const returnFocus = useRef(null);
     const pressed = useRef(null);
@@ -98,7 +100,10 @@ const FeedbackRating = ({ value, defaultValue = null, onFeedback, label = 'Rate 
                         labelMarker="optional"
                         rows={2}
                         value={comment}
-                        onChange={(event) => setComment(event.target.value)}
+                        onChange={(event) => {
+                            setComment(event.target.value);
+                            onCommentChange?.(event.target.value);
+                        }}
                     />
                     <div className="plus-feedback-rating__actions">
                         <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm={`Sends the comment\nAttaches your ${RATINGS[rating].label} rating`} />
@@ -116,6 +121,10 @@ FeedbackRating.propTypes = {
     defaultValue: PropTypes.oneOf(['helpful', 'not-helpful', 'inaccurate']),
     /** Called with `{ rating }` on every press (null when cleared), and with `{ rating, comment }` when Send is pressed. */
     onFeedback: PropTypes.func,
+    /** The comment to start with, for one the page kept before it was sent. */
+    defaultComment: PropTypes.string,
+    /** Called with the comment as it is typed, so a page can keep it until Send. */
+    onCommentChange: PropTypes.func,
     /** The group's accessible name. */
     label: PropTypes.string,
     /** Extra class names added to the component beside its own. */

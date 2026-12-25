@@ -216,6 +216,9 @@ DescriptionAndCard.play = async ({ canvasElement }) => {
     await expect(parseFloat(getComputedStyle(card).borderTopLeftRadius), 'choice card radius').toBe(8);
 };
 
+/** The background of a checked radio: none, so the ground shows between its ring and its dot. */
+const OPEN = 'rgba(0, 0, 0, 0)';
+
 /**
  * Keyboard focus on a checked radio: the focus-ring role, 2px wide and 2px off
  * the radio's edge, the gap Checkbox and Button keep. A ring touching the
@@ -239,15 +242,15 @@ KeyboardFocus.play = async ({ canvasElement }) => {
     await expect(px(style.outlineOffset), 'ring gap').toBe(2);
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
         await expect(style.outlineColor, `${mode}: ring color`).toBe(token('--ds-border-focused'));
-        await expect(style.borderTopColor, `${mode}: the focused edge`).toBe(token('--ds-border-brand'));
-        await expect(style.backgroundColor, `${mode}: the checked fill stays`).toBe(token('--ds-background-selected-bold'));
+        await expect(style.borderTopColor, `${mode}: the ring under it stays`).toBe(token('--ds-border-selected'));
+        await expect(style.backgroundColor, `${mode}: the radio stays open`).toBe(OPEN);
     });
 };
 
 /**
  * Hover steps the fill: the input's hovered fill and the brand edge when
- * unchecked, the opaque hovered Lagoon step when checked. The dot is drawn in
- * `icon.inverse` in every mode, and in `icon.disabled` on a disabled radio.
+ * unchecked. A checked radio is open: its ring and its dot take the opaque hovered
+ * Lagoon step together. A disabled dot is `icon.disabled`.
  */
 export const HoverStep = () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
@@ -268,9 +271,9 @@ HoverStep.play = async ({ canvasElement }) => {
     const hovered = (name) => withForcedPseudo(radio(name), ':hover', () => paint(radio(name)));
     await inEveryColorModeOf(canvasElement, async (mode, token) => {
         const checked = paint(radio('Checked'));
-        await expect(checked.backgroundColor, `${mode}: checked fill`).toBe(token('--ds-background-selected-bold'));
-        await expect(checked.borderTopColor, `${mode}: checked edge`).toBe(token('--ds-border-selected'));
-        await expect(checked.dot, `${mode}: the dot`).toBe(token('--ds-icon-inverse'));
+        await expect(checked.backgroundColor, `${mode}: no fill when checked`).toBe(OPEN);
+        await expect(checked.borderTopColor, `${mode}: the ring`).toBe(token('--ds-border-selected'));
+        await expect(checked.dot, `${mode}: the dot`).toBe(token('--ds-background-selected-bold'));
         const unchecked = paint(radio('Unchecked'));
         await expect(unchecked.backgroundColor, `${mode}: unchecked fill`).toBe(token('--ds-background-input'));
         await expect(unchecked.borderTopColor, `${mode}: unchecked border`).toBe(token('--ds-border-input'));
@@ -279,8 +282,8 @@ HoverStep.play = async ({ canvasElement }) => {
         await expect(disabled.borderTopColor, `${mode}: disabled edge`).toBe(token('--ds-border-disabled'));
         await expect(disabled.dot, `${mode}: the disabled dot`).toBe(token('--ds-icon-disabled'));
         const checkedHover = hovered('Checked');
-        await expect(checkedHover.backgroundColor, `${mode}: the hovered step`).toBe(token('--ds-background-selected-bold-hovered'));
-        await expect(checkedHover.dot, `${mode}: the dot stays`).toBe(token('--ds-icon-inverse'));
+        await expect(checkedHover.borderTopColor, `${mode}: the ring's hovered step`).toBe(token('--ds-background-selected-bold-hovered'));
+        await expect(checkedHover.dot, `${mode}: the dot's hovered step`).toBe(token('--ds-background-selected-bold-hovered'));
         const uncheckedHover = hovered('Unchecked');
         await expect(uncheckedHover.backgroundColor, `${mode}: unchecked hover fill`).toBe(token('--ds-background-input-hovered'));
         await expect(uncheckedHover.borderTopColor, `${mode}: unchecked hover edge`).toBe(token('--ds-border-brand'));
@@ -311,7 +314,8 @@ export const Selected = {
     play: async ({ canvasElement }) => {
         const el = radioOf(canvasElement, 'In person');
         await expect(el).toHaveAttribute('aria-checked', 'true');
-        await expect(getComputedStyle(el).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected-bold'));
+        await expect(getComputedStyle(el).backgroundColor, 'open, not a filled circle').toBe(OPEN);
+        await expect(getComputedStyle(el).borderTopColor).toBe(tokenColor(canvasElement, '--ds-border-selected'));
     },
 };
 

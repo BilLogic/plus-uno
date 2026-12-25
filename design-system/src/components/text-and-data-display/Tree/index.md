@@ -12,7 +12,7 @@ Tree: a list where items open to show the items inside them. Supports single sel
 
 **Source:** `design-system/src/components/text-and-data-display/Tree/Tree.jsx`
 
-**Stories:** `design-system/src/components/text-and-data-display/Tree/Tree.stories.jsx` — InUse, Hovered, Focused, Selected, Disabled, LoadingItems, FailedToLoad, WithCheckboxes, Nested, LongText, Interactive
+**Stories:** `design-system/src/components/text-and-data-display/Tree/Tree.stories.jsx` — InUse, Hovered, Focused, Selected, Disabled, LoadingItems, FailedToLoad, WithCheckboxes, Nested, LongText, Interactive, BranchClosingFocusRecovery
 
 **Storybook page:** `design-system/src/components/text-and-data-display/Tree/Tree.mdx`
 
@@ -68,7 +68,7 @@ Mark an unloaded branch with an empty `children` array, then update `items` insi
 
 ## Accessibility
 
-- **One Tab stop.** Tab enters the active row and leaves the tree on the next Tab.
+- **One Tab stop.** Tab enters the active row and leaves the tree on the next Tab. Closing a branch with focus inside it moves focus to the parent row.
 - **Full tree keyboard navigation.** Up and Down move through visible rows; Home and End jump to the first and last visible rows; Right opens a closed branch or moves into its first child; Left closes an open branch or moves to its parent; Enter activates or selects the row; Space checks the row when `checkable`, and otherwise selects it or clears it when it is already selected; typing letters jumps to a matching label; asterisk opens all sibling branches at the current level.
 - **Screen reader output.** Each row exposes its level, position, set size, expanded state, and any message under it. Expanding, collapsing, loading, and load failures are announced automatically. A failed load can be tried again with its button or Right Arrow.
 
@@ -140,7 +140,7 @@ Same group: `Accordion` · `Carousel` · `Code` · `CodeBlock` · `DynamicTable`
 | `onCheckedChange` | func | — | Called with `(checked, details)` when checked items change. |
 | `loadChildren` | func | — | Called with `(value, { signal })` when an item with `children: []` expands. |
 | `loadingLabel` | string | `'Loading items'` | Text shown while a branch loads its children. |
-| `disabled` | bool | `false` | Disables every item in the tree. |
+| `disabled` | bool | — | Disables every item in the tree. |
 | `className` | string | `''` | Additional class name on the tree element. |
 | `ref` | func or object | — | Ref forwarded to the root tree element. |
 

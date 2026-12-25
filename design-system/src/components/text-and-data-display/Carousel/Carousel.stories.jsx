@@ -509,3 +509,83 @@ const radiusOf = (root, selector) => getComputedStyle(root.querySelector(selecto
 Static.play = async ({ canvasElement }) => {
     await expect(radiusOf(canvasElement, '.plus-carousel'), 'Carousel radius is 16').toBe('16px');
 };
+
+/** When the active slide moves on, focus moves to the new slide's matching control; focus outside stays outside. */
+export const FocusRecovery = {
+    render: () => {
+        const [page, setPage] = React.useState(1);
+        return (
+            <div>
+                {/* raw-button: a plain control for the focus test */}
+                <button type="button" data-testid="outside-button" onClick={() => setPage(3)}>
+                    Outside
+                </button>
+                <Carousel
+                    aria-label="Features"
+                    autoplay={false}
+                    page={page}
+                    onPageChange={setPage}
+                    slides={[1, 2, 3].map((i) => ({
+                        title: `Slide ${i}`,
+                        media: (
+                            // raw-button: a plain control for the focus test
+                            <button
+                                type="button"
+                                onClick={() => setPage(i + 1)}
+                            >
+                                Read {i}
+                            </button>
+                        ),
+                    }))}
+                />
+            </div>
+        );
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const outside = canvas.getByTestId('outside-button');
+        const read1 = canvas.getByRole('button', { name: 'Read 1' });
+
+        read1.focus();
+        await expect(read1).toHaveFocus();
+
+        // Keyboard press on the focused button in the slide advances the carousel
+        await userEvent.keyboard('{Enter}');
+
+        // Focus should move to the matching control in the now active slide
+        await waitFor(async () => {
+            const read2 = canvas.getByRole('button', { name: 'Read 2' });
+            await expect(read2).toHaveFocus();
+        });
+
+        // Focus outside the carousel should NOT be taken when slide advances
+        outside.focus();
+        await expect(outside).toHaveFocus();
+        await userEvent.keyboard('{Enter}');
+
+        // Focus remains on the outside button
+        await expect(outside).toHaveFocus();
+    },
+};
+
+
+/** Focus stays with the slides when the carousel keeps its own page. */
+export const FocusRecoveryUncontrolled = {
+    render: () => (
+        <Carousel
+            aria-label="Features"
+            autoplay={false}
+            // raw-button: a plain control for the focus test
+            slides={[1, 2].map((i) => ({ title: `Slide ${i}`, media: <button type="button">Read {i}</button> }))}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        canvas.getByRole('button', { name: 'Read 1' }).focus();
+        await userEvent.keyboard('{ArrowRight}');
+        await waitFor(async () => {
+            // The slide itself or its control: either way focus came along.
+            await expect(document.activeElement.textContent).toContain('Read 2');
+        });
+    },
+};

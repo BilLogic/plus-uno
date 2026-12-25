@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import Button from '@/components/buttons/Button';
+import { useDisabled } from '@/lib/disabled';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import { pressKeepsFocus } from '@/lib/pressKeepsFocus';
 import HeadCell from '../Table/HeadCell';
@@ -169,7 +170,9 @@ const TreeTable = ({
         if (!controlled) setOwnExpanded(next);
     };
 
+    const [disabled, groupRef] = useDisabled();
     const handle = usePrimitive(treeTable, {
+        disabled,
         expanded: expanded.map(String),
         onExpandedChange: onExpandedRequest,
         rows: treeRows.map((row) => ({
@@ -339,7 +342,7 @@ const TreeTable = ({
         );
     };
 
-    const table = usePart(handle, 'root', {}, { render: renderTable });
+    const table = usePart(handle, 'root', {}, { render: renderTable, ref: groupRef });
 
     return (
         <div className={classes('plus-tree-table', className)} data-testid={testId} {...props}>

@@ -78,4 +78,14 @@ describe('Card pressed as a whole', () => {
         rerender(<Card role="button" title="Ana Ruiz">Body</Card>);
         expect(container.firstElementChild.tagName).toBe('DIV');
     });
+
+    it('runs only the inner of two pressable cards, and the outer one around it', async () => {
+        const outer = vi.fn();
+        const inner = vi.fn();
+        render(<Card title="Session" onClick={outer}><Card title="Practice set" onClick={inner}>Two-step equations</Card></Card>);
+        await userEvent.click(screen.getByText('Two-step equations'));
+        expect([inner.mock.calls.length, outer.mock.calls.length]).toEqual([1, 0]);
+        await userEvent.click(screen.getByText('Session'));
+        expect([inner.mock.calls.length, outer.mock.calls.length]).toEqual([1, 1]);
+    });
 });

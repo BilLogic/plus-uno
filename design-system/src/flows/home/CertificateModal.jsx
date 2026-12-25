@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
+import { announce } from '@ui-sdk/core';
 
 import {
     Button,
@@ -21,8 +22,9 @@ import { CERTIFIED_TUTOR_CERTIFICATE } from './fixtures.js';
  * the one primary, in the footer.
  *
  * It draws in place (`inline`), so Home stays inside its story canvas, and
- * covers the whole Frame, Sidebar included. Open, it focuses Add to LinkedIn;
- * Escape closes it, and focus goes back to Claim certificate.
+ * covers the whole Frame, Sidebar included. Open, it focuses Close,
+ * so pressing Enter again never shares; Escape closes it, and focus goes back
+ * to Claim certificate.
  *
  * Copy puts the link on the clipboard and says "Copied" once it is there;
  * until then its tooltip names the button.
@@ -41,25 +43,28 @@ const CertificateModal = ({
     onDownload,
     onAddToLinkedIn,
 }) => {
-    const [copied, setCopied] = useState(false);
+    const [copyStatus, setCopyStatus] = useState(null);
 
-    // "Copied" leaves on its own, and never outlives the Modal.
+    // "Copied" and "Copy failed" leave on their own, and never outlive the Modal.
     useEffect(() => {
-        if (!copied) return undefined;
-        const id = setTimeout(() => setCopied(false), COPIED_MS);
+        if (!copyStatus) return undefined;
+        const id = setTimeout(() => setCopyStatus(null), COPIED_MS);
         return () => clearTimeout(id);
-    }, [copied]);
+    }, [copyStatus]);
     useEffect(() => {
-        if (!show) setCopied(false);
+        if (!show) setCopyStatus(null);
     }, [show]);
 
     const handleCopy = async () => {
+        setCopyStatus(null);
         onCopyLink?.(certificate);
         try {
             await navigator.clipboard.writeText(certificate.link);
-            setCopied(true);
+            setCopyStatus('copied');
+            announce('Copied');
         } catch {
-            // Nothing was copied, so nothing is claimed.
+            setCopyStatus('failed');
+            announce('Copy failed');
         }
     };
 
@@ -75,7 +80,7 @@ const CertificateModal = ({
             footer={(
                 <FooterActions>
                     <Button text="Download" onClick={() => onDownload?.(certificate)} />
-                    <Button data-autofocus appearance="primary" text="Add to LinkedIn" onClick={() => onAddToLinkedIn?.(certificate)} />
+                    <Button appearance="primary" text="Add to LinkedIn" onClick={() => onAddToLinkedIn?.(certificate)} />
                 </FooterActions>
             )}
         >
@@ -98,7 +103,11 @@ const CertificateModal = ({
                     <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtlest)' }}>{certificate.issuedLine}</span>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'var(--card-inline-sm)', maxInlineSize: '100%' }}>
                         <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)', overflowWrap: 'anywhere' }}>{certificate.link}</span>
-                        <Tooltip text={copied ? 'Copied' : 'Copy link'} placement="top" open={copied ? true : undefined}>
+                        <Tooltip
+                            text={copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Copy failed' : 'Copy link'}
+                            placement="top"
+                            open={copyStatus ? true : undefined}
+                        >
                             <IconButton icon="copy" label="Copy link" appearance="subtle" isTooltipDisabled onClick={handleCopy} />
                         </Tooltip>
                     </div>

@@ -55,7 +55,7 @@ authored half, counted rather than assumed.
 | [Carousel](Carousel/index.md) | 13 | ✅ | ✅ | ✅ |
 | [Code](Code/index.md) | 2 | ✅ | ✅ | ✅ |
 | [CodeBlock](CodeBlock/index.md) | 7 | ✅ | ✅ | ✅ |
-| [DynamicTable](DynamicTable/index.md) | 40 | ✅ | ✅ | ✅ |
+| [DynamicTable](DynamicTable/index.md) | 41 | ✅ | ✅ | ✅ |
 | [Facts](Facts/index.md) | 2 | ✅ | ✕ | ✅ |
 | [Heading](Heading/index.md) | 6 | ✅ | ✅ | ✅ |
 | [SortableList](SortableList/index.md) | 9 | ✅ | ✕ | ✅ |

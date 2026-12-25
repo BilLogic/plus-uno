@@ -4,9 +4,11 @@ import { clsx } from 'clsx';
 import * as Sdk from '@ui-sdk/react/navigation-menu';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import { escapeIsTaken, renderTrigger, useLayer } from '@/lib/overlay';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
+import { isPlainClick } from '@/lib/plainClick';
 import Button from '../../buttons/Button';
 import IconButton from '../../buttons/IconButton';
 import LinkButton from '../../buttons/LinkButton';
@@ -126,7 +128,7 @@ const SmallMenu = ({ label, items }) => {
 
     const handleLinkClick = (event, link) => {
         link.onClick?.(event);
-        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+        if (isPlainClick(event)) {
             setOpen(false);
             buttonRef.current?.focus();
         }
@@ -233,16 +235,18 @@ const NavigationMenu = ({
     const rootRef = useRef(null);
     const listRef = useRef(null);
     const [rootNode, setRootNode] = useState(null);
+    const [disabled, groupRef] = useDisabled();
 
     const setRootRef = useCallback((node) => {
         rootRef.current = node;
+        groupRef(node);
         setRootNode(node);
         if (typeof ref === 'function') {
             ref(node);
         } else if (ref) {
             ref.current = node;
         }
-    }, [ref]);
+    }, [ref, groupRef]);
 
     const names = items.map((item) => item.label).join('|');
     const collapsed = useCollapsed(rootRef, listRef, names);
@@ -277,6 +281,7 @@ const NavigationMenu = ({
     const layer = useLayer({
         placement: 'bottom-start',
         sideOffset: PANEL_OFFSET,
+        disabled,
         open: current !== null && !collapsed,
         triggerNode: rootNode,
         anchor: anchorNode,

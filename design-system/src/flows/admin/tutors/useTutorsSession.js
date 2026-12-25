@@ -16,6 +16,13 @@ import {
     toIdSlug,
 } from './fixtures.js';
 
+/** The same strip with `count` of its missed weeks unexcused, the latest ones, and the rest excused. */
+const withUnexcused = (strip, count) => {
+    const isMissed = (week) => week === 'excused' || week === 'unexcused';
+    let excused = strip.weeks.filter(isMissed).length - count;
+    return { ...strip, weeks: strip.weeks.map((week) => (isMissed(week) ? (excused-- > 0 ? 'excused' : 'unexcused') : week)) };
+};
+
 export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
     if (!tutorItem) return null;
 
@@ -28,15 +35,16 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
         || getAssignedSupervisor(university, lastName)
         || (account?.name ? `${account.name} · last names A to K` : '');
 
+    const unexcusedCount = tutorItem.unexcused ?? 0;
     let attendance = ATTENDANCE_STRIP_ALL_ATTENDED;
     if (tutorItem.attendance && typeof tutorItem.attendance === 'object') {
         attendance = tutorItem.attendance;
     } else if (tutorItem.attendance === null || tutorItem.attendance === undefined) {
         attendance = ATTENDANCE_STRIP_NO_SESSIONS;
     } else if (tutorItem.attendance <= 70) {
-        attendance = ATTENDANCE_STRIP_BEN_CARTER;
+        attendance = withUnexcused(ATTENDANCE_STRIP_BEN_CARTER, unexcusedCount);
     } else if (tutorItem.attendance < 100) {
-        attendance = tutorItem.unexcused ? ATTENDANCE_STRIP_MISSED : ATTENDANCE_STRIP_EXCUSED;
+        attendance = withUnexcused(unexcusedCount ? ATTENDANCE_STRIP_MISSED : ATTENDANCE_STRIP_EXCUSED, unexcusedCount);
     }
 
     let schedule = tutorItem.schedule || [];
@@ -68,7 +76,6 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
         removeImpact = `${name} leaves ${sessionsText}; ${seatsText}. ${recordsSentence}`;
     }
 
-    const unexcusedCount = tutorItem.unexcused ?? 0;
     const owesReflection = Boolean(tutorItem.missing && tutorItem.missing.includes('reflection'));
 
     return {
@@ -100,7 +107,6 @@ export function createRecordForTutor(tutorItem, account = SUPERVISOR_ACCOUNT) {
         unexcusedThisTerm: tutorItem.unexcusedThisTerm || {
             count: unexcusedCount,
             text: unexcusedCount === 0 ? 'None' : `${unexcusedCount} unexcused`,
-            tooltip: `Attendance, last 10 weeks: ${unexcusedCount} unexcused`,
         },
         nextSession: tutorItem.nextSession && tutorItem.nextSession !== 'None booked'
             ? {
@@ -206,6 +212,8 @@ export function useTutorsSession({
     const [selectedRowKeys, setSelectedRowKeys] = useState(defaultSelectedRowKeys);
     const [listStatus, setListStatus] = useState(initialListStatus);
     const [remindResult, setRemindResult] = useState(null);
+    // The tutor just removed, for the list's Flag.
+    const [removeResult, setRemoveResult] = useState(null);
 
     const [recordTab, setRecordTab] = useState(initialRecordTab);
     const [profileStatus, setProfileStatus] = useState(initialProfileStatus);
@@ -225,6 +233,7 @@ export function useTutorsSession({
             tutorId = tutorOrId.id || toIdSlug(`${tutorOrId.firstName} ${tutorOrId.lastName}`);
         }
         setRemindResult(null);
+        setRemoveResult(null);
         setRecordTab('profile');
         setProfileStatus('view');
         setRemoveStatus('idle');
@@ -278,6 +287,7 @@ export function useTutorsSession({
                     ...t,
                     name: updatedName || t.name,
                     surname: formValues.lastName || t.surname,
+                    plusEmail: formValues.plusEmail || t.plusEmail,
                     university: formValues.university || t.university,
                 };
             }
@@ -302,7 +312,9 @@ export function useTutorsSession({
             return;
         }
 
+        const removed = getRecord(tutorId);
         setRemoveStatus('idle');
+        if (removed) setRemoveResult({ name: removed.name, seats: removed.schedule?.length ?? 0 });
         setOpenedTutorIds((prev) => prev.filter((id) => id !== tutorId));
         setTutorsList((prev) => prev.filter((t) => t.id !== tutorId));
         drillController.climb();
@@ -319,7 +331,7 @@ export function useTutorsSession({
             status: isFailed ? 'failed' : 'sent',
             tutorIds: [tutorId],
         });
-        onRemind?.(tutorId);
+        return onRemind?.(tutorId);
     };
 
     const handleRemindSelected = (keys) => {
@@ -332,11 +344,15 @@ export function useTutorsSession({
             status: isFailed ? 'failed' : 'sent',
             tutorIds: keys,
         });
-        onRemindSelected?.(keys);
+        return onRemindSelected?.(keys);
     };
 
     const handleDismissRemindResult = () => {
         setRemindResult(null);
+    };
+
+    const handleDismissRemoveResult = () => {
+        setRemoveResult(null);
     };
 
     const handleViewChange = (v) => {
@@ -360,8 +376,9 @@ export function useTutorsSession({
         setPage(1);
     };
 
-    const handleSort = (key, order) => {
-        setSort({ key, order });
+    // The list reports the column and its order in one object.
+    const handleSort = ({ key, sortOrder }) => {
+        setSort({ key, order: sortOrder });
     };
 
     const handleRetryList = () => {
@@ -419,6 +436,8 @@ export function useTutorsSession({
     };
 
     const handleBackToList = () => {
+        // Coming back to the list later, from another area too, never says it again.
+        setRemoveResult(null);
         if (drillController.depth > 0) {
             drillController.climbTo(0);
             onBackToList?.();
@@ -443,6 +462,14 @@ export function useTutorsSession({
         if (drillController.current?.key === 'record' && drillController.current?.tutorId === id) {
             return;
         }
+        setRemindResult(null);
+        setRemoveResult(null);
+        setRecordTab('profile');
+        setProfileStatus('view');
+        setRemoveStatus('idle');
+        setRecordLoadStatus('ready');
+        saveAttemptsRef.current = 0;
+        removeAttemptsRef.current = 0;
         if (drillController.depth > 0) {
             drillController.climbTo(0);
             drillController.drill({ key: 'record', tutorId: id, originId: id });
@@ -471,6 +498,7 @@ export function useTutorsSession({
         setPage(1);
         setListStatus(initialListStatus);
         setRemindResult(null);
+        setRemoveResult(null);
         setRecordTab(initialRecordTab);
         setProfileStatus(initialProfileStatus);
         setRemoveStatus(initialRemoveStatus);
@@ -530,6 +558,8 @@ export function useTutorsSession({
         handleRemind,
         handleRemindSelected,
         handleDismissRemindResult,
+        removeResult,
+        handleDismissRemoveResult,
         recordTab,
         setRecordTab,
         profileStatus,

@@ -16,7 +16,7 @@ Also asked as: list of records, data table on a page, table with sortable column
 
 **Used in:** Modal (`ds guide modal`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); +1 more
+**Governed by:** Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Filtering (`ds guide filtering`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/text-and-data-display/Table/Table.jsx`
 
@@ -363,7 +363,7 @@ Row states are layered over each cell's fill, never swapped for it.
 5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.
 6. **Checkbox column.** With `isSelectable`: as wide as the row is tall, select-all in the head.
 7. **Bulk bar.** While rows are selected, the head row itself: select-all in its cell, then the count and `bulkActions` in one cell across the columns. The labels cross-fade in place and the row keeps its height.
-8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways.
+8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways. With `isEndFrozen`, on a screen under 768 the last column is the frozen one, with its divider while more columns lie under it.
 9. **Resize handle.** With `isResizable` on a head cell: a separator on the column's end edge, as tall as the head cell. It shows a line on hover, drag and focus. The last column has none.
 
 #### States
@@ -482,7 +482,7 @@ Events: `onClearAll`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-sm` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-bold` · `--ds-border-focused` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--heading-xxs` · `--heading-xxs-tracking` · `--icon-md` · `--icon-sm` · `--inline-md` · `--plus-table-cell-max-width` · `--plus-table-row-height` · `--plus-table-rule` · `--radius-md` · `--row-height-lg` · `--row-height-md` · `--row-height-sm` · `--table-cell-max-width` · `--table-footer-height` · `--table-inline` · `--table-pad-x-cell` · `--table-pad-y-cell` · `--table-radius` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-sm` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-background-warning-bold` · `--ds-border` · `--ds-border-bold` · `--ds-border-brand` · `--ds-border-focused` · `--ds-text` · `--ds-text-danger` · `--ds-text-disabled` · `--ds-text-subtle` · `--focus-ring-width` · `--heading-xxs` · `--heading-xxs-tracking` · `--icon-md` · `--icon-sm` · `--inline-md` · `--plus-table-cell-max-width` · `--plus-table-row-height` · `--plus-table-rule` · `--radius-md` · `--row-height-lg` · `--row-height-md` · `--row-height-sm` · `--table-cell-max-width` · `--table-footer-height` · `--table-inline` · `--table-pad-x-cell` · `--table-pad-y-cell` · `--table-radius` · `--type-weight-medium`
 
 From `design-system/src/components/text-and-data-display/Table/Table.scss`. Override these through the token layer, never with a literal.
 

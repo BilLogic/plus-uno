@@ -49,6 +49,7 @@ Use Errors whenever something failed and the person needs to know. Put the messa
 | A job in the background | Danger `Flag`, top right, no autohide | Try again resolves it | Try again |
 | A condition on the whole page | Danger `Banner` at its tier | The condition ends | A link if there is one |
 | A menu's options | A "Couldn't load options" row in the menu | Retry succeeds | Retry |
+| An AI chat reply | Where the reply would be, in the conversation | Try again gets a reply | Try again |
 
 ## Alternatives
 

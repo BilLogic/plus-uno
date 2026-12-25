@@ -20,6 +20,7 @@ export const ANATOMY = [
 
 export const RULES = [
     'A first fill-in goes straight through, with no consent form; agreements are accepted at sign-up.',
+    'After a take, focus is on a row or block and never on a button: Open to you’s next row, or the session’s own in All sessions and the Calendar. A second press does nothing, F6 moves to the Flag, and Undo is the next Tab.',
 ];
 
 /** The Lincoln Middle fill-in on Fri, Nov 20, the one every take state is about. */
@@ -32,7 +33,7 @@ const DEFAULT_PROPS = {
     results: [{ id: 'taken', result: 'taken', session: LINCOLN }],
     // In its place on the page, not over it.
     containerPosition: 'static',
-    // Held in place, as the Part page draws it; on the Sessions page it leaves when its countdown ends.
+    // Held in place, as the Part page draws it. The newest taken Flag stays until it is dismissed on the Sessions page too; a signed-up one leaves on the Flag's own timing unless this is off.
     autohide: false,
     onUndo: fn(),
     onAddToCalendar: fn(),
@@ -90,7 +91,7 @@ export const PartPageStory = {
 
 const TEST = ['!dev'];
 
-/** Taken, with Undo, Add to calendar and its countdown bar, held still so it can be read. */
+/** Taken, with Undo and Add to calendar. The newest one has no countdown and stays until it is dismissed. */
 export const Taken = {
     name: 'Taken',
     tags: TEST,
@@ -98,8 +99,7 @@ export const Taken = {
     render: (args) => <FillInFlag {...args} />,
     play: async ({ canvasElement }) => {
         const flag = canvasElement.querySelector(FLAG);
-        await expect(flag.querySelector('.plus-flag-timer'), 'the countdown bar').not.toBeNull();
-        await expect(flag.querySelector('[data-counting]'), 'held still, not counting down').toBeNull();
+        await expect(flag.querySelector('.plus-flag-timer'), 'no countdown on the one that stays').toBeNull();
         const actions = [...flag.querySelectorAll('.plus-flag-action')].map((el) => el.textContent.trim());
         await expect(actions).toEqual(['Undo', 'Add to calendar']);
     },

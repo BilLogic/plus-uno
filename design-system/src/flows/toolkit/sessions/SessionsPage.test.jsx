@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SCHOOL_BREAKS, SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE, slotDays } from '../fixtures.js';
+import { SCHOOL_BREAKS, SESSIONS_DEFAULT_NOW, SESSIONS_NOV_13_NOW, SESSIONS_PAGE, slotDays, takenFillIn } from '../fixtures.js';
 import Page, { SessionsPageBody as PageBody } from './SessionsPage.jsx';
 import CallOffModal from './CallOffModal.jsx';
 import { actionsIn } from '@/flows/shared/describedControls.jsx';
 import SignUpModal from './SignUpModal.jsx';
 import useSessionsSession, { sessionsOfSlot } from './useSessionsSession.js';
+import { heard } from '@/lib/heard.js';
 
 // The Schedule opens on Calendar; most of these tests read its list, so they start it on List.
 const SessionsPageBody = (props) => <PageBody defaultFormat="list" {...props} />;
@@ -637,6 +638,7 @@ describe('SessionsPageBody', () => {
         const openTable = () => screen.getByRole('table', { name: 'Open to you' });
         const openHeading = () => screen.getByRole('heading', { level: 2, name: /^Open to you/ });
         const openDates = () => bodyRows(openTable()).map((row) => within(row).getAllByRole('cell')[0].textContent);
+        const dateCell = (date, table = openTable()) => within(table).getByRole('cell', { name: date });
         const flagOf = (title) => screen.getByText(title).closest('.plus-flag');
         const scheduleCount = () => screen.getByText(/^\d+ sessions?$/, { selector: '[role="status"]' });
 
@@ -726,14 +728,30 @@ describe('SessionsPageBody', () => {
             expect(within(lincoln).getByRole('button', { name: TAKE_LINCOLN })).toBeInTheDocument();
         });
 
-        it('moves focus to Undo after the take, and back to the row\'s Take session after Undo', async () => {
+        it('moves focus to the next row after the take, F6 and Tab to Undo, and Undo to the row that came back', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
-            expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toHaveFocus();
+            expect(dateCell('Wed, Nov 25')).toHaveFocus();
 
+            await user.keyboard('{F6}{Tab}');
+            expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toHaveFocus();
             await user.keyboard('{Enter}');
+            expect(dateCell('Fri, Nov 20')).toHaveFocus();
+            await user.tab();
             expect(screen.getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus();
+        });
+
+        it('announces the take and names F6 for Undo spoken only', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+
+            const flag = flagOf(TAKEN);
+            expect(flag).toBeInTheDocument();
+            const spoken = within(flag).getByText('Press F6 for Undo.');
+            expect(spoken).toHaveClass('visually-hidden');
+            await waitFor(() => expect(heard()).toContain('Press F6 for Undo.'));
         });
 
         it('dismissing the Flag keeps the fill-in taken and moves focus to the row in its place', async () => {
@@ -744,11 +762,11 @@ describe('SessionsPageBody', () => {
 
             expect(screen.queryByText(TAKEN)).toBeNull();
             expect(openHeading()).toHaveTextContent('6');
-            expect(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus();
+            expect(dateCell('Wed, Nov 25')).toHaveFocus();
             expect(document.activeElement).not.toBe(document.body);
         });
 
-        it('See Open to you closes the warning and lands on the first fill-in still open', async () => {
+        it('See Open to you closes the warning and lands on the first row still open', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody state="takenFirst" now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
@@ -756,8 +774,7 @@ describe('SessionsPageBody', () => {
             const flag = flagOf('That fill-in was just taken');
             await user.click(within(flag).getByRole('button', { name: 'See Open to you' }));
 
-            const open = screen.getByRole('table', { name: /open to you/i });
-            expect(within(open).getAllByRole('button', { name: /^Take session/ })[0]).toHaveFocus();
+            expect(dateCell('Wed, Nov 25')).toHaveFocus();
         });
 
         it('warns when another tutor took the fill-in first: the row is gone, nothing lands in the Schedule', async () => {
@@ -776,7 +793,7 @@ describe('SessionsPageBody', () => {
             expect(bodyRows(screen.getByRole('table', { name: 'Your sessions' })).map(firstCellText)).toEqual([
                 'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
             ]);
-            expect(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus();
+            expect(dateCell('Wed, Nov 25')).toHaveFocus();
         });
 
         it('reports the table each take came from', async () => {
@@ -792,11 +809,13 @@ describe('SessionsPageBody', () => {
             expect(onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { from: 'all' });
         });
 
-        it('draws the taken Flag with a countdown, Undo first', async () => {
+        it('draws the newest taken Flag with no countdown bar, Undo first', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
-            expect(flagOf(TAKEN).querySelector('.plus-flag-timer')).not.toBeNull();
+            const flag = flagOf(TAKEN);
+            expect(flag.querySelector('.plus-flag-timer'), 'Undo does not time out, so nothing counts').toBeNull();
+            expect([...flag.querySelectorAll('.plus-flag-action')].map((el) => el.textContent.trim())[0]).toBe('Undo');
         });
 
         it('gives a second take its own Flag on top, and the first keeps its title and its Undo', async () => {
@@ -808,7 +827,7 @@ describe('SessionsPageBody', () => {
 
             const titles = [...document.querySelectorAll('.plus-flag-title')].map((title) => title.textContent);
             expect(titles).toEqual(['You\'re on Roosevelt Middle, Wed Nov 25', TAKEN]);
-            expect(within(flagOf('You\'re on Roosevelt Middle, Wed Nov 25')).getByRole('button', { name: 'Undo' })).toHaveFocus();
+            expect(dateCell('Tue from Dec 1')).toHaveFocus();
             expect(openHeading()).toHaveTextContent('5');
 
             await user.click(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' }));
@@ -819,29 +838,47 @@ describe('SessionsPageBody', () => {
             expect(screen.getByText('You\'re on Roosevelt Middle, Wed Nov 25')).toBeInTheDocument();
         });
 
-        it('lets the taken Flag leave when its time is up, leaving the fill-in taken and no Undo', async () => {
+        it('keeps the taken Flag, with Undo, well after 8 seconds, and the fill-in stays taken', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
                 render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
                 await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
                 act(() => screen.getByRole('searchbox', { name: 'Search sessions' }).focus());
-                await act(async () => { vi.advanceTimersByTime(8100); });
-                await waitFor(() => expect(screen.queryByText(TAKEN)).toBeNull());
-                expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+                await user.unhover(document.body);
+                await act(async () => { vi.advanceTimersByTime(20000); });
+                expect(screen.getByText(TAKEN)).toBeInTheDocument();
+                expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
                 expect(openHeading()).toHaveTextContent('6');
             } finally {
                 vi.useRealTimers();
             }
         });
 
-        it('holds the taken Flag while it has keyboard focus or the pointer', async () => {
+        it('leaves focus on the next row, and keeps the taken Flag, well after 8 seconds', async () => {
+            vi.useFakeTimers({ shouldAdvanceTime: true });
+            try {
+                const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+                render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+                await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+                await user.unhover(document.body);
+                await act(async () => { vi.advanceTimersByTime(20000); });
+                expect(screen.getByText(TAKEN)).toBeInTheDocument();
+                expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+                expect(dateCell('Wed, Nov 25')).toHaveFocus();
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it('keeps the taken Flag well after 8 seconds, with focus, the pointer, or neither', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
                 render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
                 act(() => screen.getByRole('button', { name: TAKE_LINCOLN }).focus());
                 await user.keyboard('{Enter}');
+                await user.keyboard('{F6}{Tab}');
                 await act(async () => { vi.advanceTimersByTime(20000); });
                 expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toHaveFocus();
 
@@ -851,14 +888,15 @@ describe('SessionsPageBody', () => {
                 expect(screen.getByText(TAKEN)).toBeInTheDocument();
 
                 await user.unhover(flagOf(TAKEN));
-                await act(async () => { vi.advanceTimersByTime(8100); });
-                await waitFor(() => expect(screen.queryByText(TAKEN)).toBeNull());
+                await act(async () => { vi.advanceTimersByTime(20000); });
+                expect(screen.getByText(TAKEN)).toBeInTheDocument();
+                expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
             } finally {
                 vi.useRealTimers();
             }
         });
 
-        it('times each take on its own: a second take does not inherit the first Flag\'s elapsed time', async () => {
+        it('keeps only the newest taken Flag: an older one leaves with its Undo, and stays gone when the newer closes', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const ROOSEVELT = 'You\'re on Roosevelt Middle, Wed Nov 25';
@@ -870,11 +908,15 @@ describe('SessionsPageBody', () => {
                 await act(async () => { vi.advanceTimersByTime(5000); });
                 await user.click(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
                 act(() => search().focus());
-                await act(async () => { vi.advanceTimersByTime(4000); });
-                await waitFor(() => expect(screen.queryByText(TAKEN)).toBeNull());
-                expect(screen.getByText(ROOSEVELT)).toBeInTheDocument();
-                await act(async () => { vi.advanceTimersByTime(4500); });
-                await waitFor(() => expect(screen.queryByText(ROOSEVELT)).toBeNull());
+                await user.unhover(document.body);
+                await act(async () => { vi.advanceTimersByTime(7000); });
+                expect(screen.getByText(TAKEN), 'the older one still has its 8 seconds').toBeInTheDocument();
+                expect(flagOf(TAKEN).querySelector('.plus-flag-timer')).not.toBeNull();
+                expect(flagOf(ROOSEVELT).querySelector('.plus-flag-timer')).toBeNull();
+                await act(async () => { vi.advanceTimersByTime(13000); });
+                expect(screen.queryByText(TAKEN)).toBeNull();
+                expect(within(flagOf(ROOSEVELT)).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+                expect(openHeading()).toHaveTextContent('5');
             } finally {
                 vi.useRealTimers();
             }
@@ -900,7 +942,7 @@ describe('SessionsPageBody', () => {
             expect(within(all).queryByText('Ms. Park, period 5')).toBeNull();
             expect(screen.queryByRole('button', { name: TAKE_LINCOLN })).toBeNull();
             expect(openHeading()).toHaveTextContent('6');
-            expect(within(all).getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus();
+            expect(dateCell('Mon, Nov 23', all)).toHaveFocus();
         });
 
         it('after Undo with Open to you paged on, focus lands outside the Flags, never on the page body', async () => {
@@ -915,7 +957,8 @@ describe('SessionsPageBody', () => {
             expect(document.activeElement).not.toBe(document.body);
             expect(document.activeElement.closest('.plus-flag-container')).toBeNull();
             const lincoln = screen.queryByRole('button', { name: TAKE_LINCOLN });
-            expect(document.activeElement === lincoln || document.activeElement.closest('h2')?.textContent.startsWith('Open to you')).toBe(true);
+            const landed = lincoln ? dateCell('Fri, Nov 20') : openHeading().querySelector('[tabindex="-1"]');
+            expect(landed).toHaveFocus();
         });
 
         it('lands a fill-in in its own week band when the tutor has no session that week', async () => {
@@ -1090,7 +1133,7 @@ describe('SessionsPageBody', () => {
             await user.click(within(dialog).getByRole('button', { name: 'See other slots' }));
             await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(openHeading()).toHaveTextContent('6');
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' })).toHaveFocus());
+            await waitFor(() => expect(within(openTable()).getByRole('cell', { name: 'Wed from Dec 2' })).toHaveFocus());
             expect(screen.queryByText(SIGNED_UP)).toBeNull();
 
             await user.click(screen.getByRole('tab', { name: 'All sessions' }));
@@ -1110,7 +1153,7 @@ describe('SessionsPageBody', () => {
 
             await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(within(openTable()).queryByRole('button', { name: SIGN_UP_WESTVIEW })).toBeNull();
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' })).toHaveFocus());
+            await waitFor(() => expect(within(openTable()).getByRole('cell', { name: 'Wed from Dec 2' })).toHaveFocus());
         });
 
         it('builds the Modal and the Flag from any weekly slot, and reports the table it was pressed in', async () => {
@@ -1504,7 +1547,7 @@ describe('Call off a session', () => {
 
         expect(onCallOff).toHaveBeenCalledWith(
             expect.objectContaining({ school: 'Westview K-8', date: 'Mon, Nov 23' }),
-            { mode: 'calloff', reason: 'illness', late: false },
+            { mode: 'calloff', reason: 'illness', late: false, sentAt: new Date(NOW) },
         );
         const flag = flagOf('Call-off approved');
         expect(flag).toHaveTextContent('Sam R. is told.');
@@ -1526,7 +1569,7 @@ describe('Call off a session', () => {
         const onCallOff = vi.fn();
         render(<SessionsPageBody now={NOW} range="next" onCallOff={onCallOff} />);
         await callOffMonday(user, 'Ask for a swap');
-        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }), { mode: 'swap', reason: 'illness', late: false });
+        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ date: 'Mon, Nov 23' }), { mode: 'swap', reason: 'illness', late: false, sentAt: new Date(NOW) });
         expect(flagOf('Call-off approved')).toBeInTheDocument();
         expect(within(monRow()).getByText('Called off · Auto')).toBeInTheDocument();
     });
@@ -1630,7 +1673,7 @@ describe('Call off a session', () => {
         await user.click(within(dialog).getByRole('button', { name: 'Ask for a swap' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { mode: 'swap', reason: 'illness', late: true });
+        expect(onCallOff).toHaveBeenCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { mode: 'swap', reason: 'illness', late: true, sentAt: new Date('2026-11-24T22:30:00') });
         expect(flagOf('Call-off sent to Sam R.')).toHaveTextContent('You hear back in Slack.');
         const row = rowFor(schedule(), 'Wed, Nov 25');
         expect(tagOf(row, 'Pending · Sam R.')).toHaveClass('plus-status--warning');
@@ -1840,13 +1883,13 @@ describe('Schedule, Calendar', () => {
         expect(onTakeSession).toHaveBeenCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }), { from: 'calendar' });
         expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
         const flag = screen.getByText('You\'re on Lincoln Middle, Fri Nov 20').closest('.plus-flag');
-        await waitFor(() => expect(within(flag).getByRole('button', { name: 'Undo' })).toHaveFocus());
+        expect(within(day('Fri, Nov 20')).getByText('Ms. Park').closest('li')).toHaveFocus();
         expect(within(day('Fri, Nov 20')).queryByRole('button', { name: TAKE_LINCOLN })).toBeNull();
         expect(within(day('Fri, Nov 20')).getByRole('button', { name: 'Lincoln Middle, Fri, Nov 20' })).toBeInTheDocument();
 
         await user.click(within(flag).getByRole('button', { name: 'Undo' }));
         expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('7');
-        await waitFor(() => expect(within(day('Fri, Nov 20')).getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus());
+        expect(within(day('Fri, Nov 20')).getByRole('button', { name: TAKE_LINCOLN }).closest('li')).toHaveFocus();
     });
 
     it('Sign up in the grid opens the slot\'s Modal; signed up, its sessions read New, and View in schedule opens the first week on the Calendar', async () => {
@@ -1957,7 +2000,7 @@ describe('Schedule, Calendar', () => {
             await waitFor(() => expect(addCalBtn).toHaveFocus());
         });
 
-        it('a Flag that opened Calendar sync and timed out meanwhile hands focus to the header Button on close', async () => {
+        it('a Flag that opened Calendar sync is still there well after 8 seconds, and Close hands focus back to Add to calendar', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -1967,18 +2010,124 @@ describe('Schedule, Calendar', () => {
                 await user.click(within(flag).getByRole('button', { name: 'Add to calendar' }));
                 const dialog = await screen.findByRole('dialog', { name: 'Calendar sync' });
 
-                // The taken Flag counts down and leaves by itself while the Modal is open, once the pointer is off it.
+                // The taken Flag does not leave on its own while the Modal is open.
                 await user.unhover(flag);
                 await act(async () => { vi.advanceTimersByTime(20000); });
-                expect(screen.queryByText('Added to your schedule.')).toBeNull();
+                expect(screen.getByText('Added to your schedule.')).toBeInTheDocument();
 
                 await user.click(within(dialog).getByRole('button', { name: 'Close' }));
                 expect(screen.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull();
                 await act(async () => { vi.advanceTimersByTime(100); });
-                expect(screen.getByRole('button', { name: 'Calendar sync' })).toHaveFocus();
+                expect(within(flag).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+                expect(within(flag).getByRole('button', { name: 'Add to calendar' })).toHaveFocus();
             } finally {
                 vi.useRealTimers();
             }
         });
+    });
+});
+
+describe('useSessionsSession, when the lists refresh', () => {
+    const start = SESSIONS_PAGE.open;
+    const fillIn = start.open.find((row) => row.kind === 'fill-in');
+    const slot = start.open.find((row) => row.kind === 'weekly');
+    const open = (data = start, callOffs = {}, handlers = {}) => renderHook((props) => useSessionsSession(props.data, { ...handlers, callOffs: props.callOffs }), { initialProps: { data, callOffs } });
+    const withRow = (id, change) => ({ ...start, all: start.all.map((row) => (row.id === id ? { ...row, ...change } : row)) });
+    const inAll = (hook, id) => hook.result.current.all.filter((row) => row.id === id);
+
+    it('lists a taken fill-in once when Mine already holds it, as Mine holds it', () => {
+        const hook = open();
+        act(() => { hook.result.current.take(fillIn); });
+        const canceled = { ...takenFillIn(fillIn), canceled: 'The school is closed.' };
+        const mine = Object.fromEntries(Object.entries(start.mine).map(([range, weeks]) => [range, weeks.map((week, i) => (i ? week : { ...week, rows: [...week.rows, canceled] }))]));
+        hook.rerender({ data: { ...start, mine }, callOffs: {} });
+        const rows = hook.result.current.mine.semester.flatMap((week) => week.rows).filter((row) => row.id === fillIn.id);
+        expect(rows).toEqual([canceled]);
+    });
+
+    it('counts the tutor once, and keeps a slot they filled theirs', () => {
+        const hook = open();
+        act(() => { hook.result.current.signUp(slot); });
+        expect(inAll(hook, slot.id)).toEqual([expect.objectContaining({ kind: 'signed', tutors: '3 of 5' })]);
+        hook.rerender({ data: withRow(slot.id, { tutors: '3 of 5' }), callOffs: {} });
+        expect(inAll(hook, slot.id)).toEqual([expect.objectContaining({ kind: 'signed', tutors: '3 of 5' })]);
+        hook.rerender({ data: withRow(slot.id, { tutors: '5 of 5', full: true }), callOffs: {} });
+        expect(inAll(hook, slot.id)).toEqual([expect.objectContaining({ kind: 'signed', full: false, tutors: '5 of 5' })]);
+    });
+
+    it('signs no one up for a slot the list shows full', () => {
+        const hook = open();
+        let result;
+        act(() => { result = hook.result.current.signUp({ ...slot, full: true }); });
+        expect(result).toEqual({ result: 'filled' });
+        expect(hook.result.current.flags).toEqual([]);
+    });
+
+    it('forgets a call-off the host still holds when its fill-in is given back', () => {
+        const hook = open();
+        let flagId;
+        act(() => { flagId = hook.result.current.take(fillIn).id; });
+        const held = { mode: 'calloff', reason: 'illness', sentAt: '2026-11-19T13:52:00' };
+        hook.rerender({ data: start, callOffs: { [fillIn.id]: held } });
+        expect(hook.result.current.callOffs).toHaveProperty(fillIn.id);
+        act(() => { hook.result.current.undo(flagId); });
+        act(() => { hook.result.current.take(fillIn); });
+        expect(hook.result.current.callOffs).not.toHaveProperty(fillIn.id);
+    });
+    it('tells the host an undone take took its call-off back, once, and an old decision does not follow a retake', () => {
+        const onWithdrawCallOff = vi.fn();
+        const onUndoTake = vi.fn();
+        const hook = open(start, {}, { onWithdrawCallOff, onUndoTake });
+        const at = '2026-11-19T13:52:00';
+        let flagId;
+        act(() => { flagId = hook.result.current.take(fillIn).id; });
+        act(() => { hook.result.current.callOff(takenFillIn(fillIn), { mode: 'calloff', reason: 'illness', at }); });
+        act(() => { hook.result.current.undo(flagId); });
+        expect(onWithdrawCallOff).toHaveBeenCalledTimes(1);
+        expect(onWithdrawCallOff).toHaveBeenCalledWith(expect.objectContaining({ id: fillIn.id, day: '2026-11-20' }));
+        expect(onUndoTake).toHaveBeenCalledTimes(1);
+        act(() => { hook.result.current.take(fillIn); });
+        const decision = { outcome: 'unexcused', at: '2026-11-19T14:00:00' };
+        hook.rerender({ data: start, callOffs: { [fillIn.id]: { mode: 'calloff', reason: 'illness', sentAt: at, decision } } });
+        expect(hook.result.current.callOffs).not.toHaveProperty(fillIn.id);
+        // Called off again, the decision on that one shows.
+        act(() => { hook.result.current.callOff(takenFillIn(fillIn), { mode: 'calloff', reason: 'illness', at }); });
+        expect(hook.result.current.callOffs[fillIn.id].decision).toEqual(decision);
+    });
+
+    it('says nothing of a call-off when an undone take had none', () => {
+        const onWithdrawCallOff = vi.fn();
+        const hook = open(start, {}, { onWithdrawCallOff });
+        let flagId;
+        act(() => { flagId = hook.result.current.take(fillIn).id; });
+        act(() => { hook.result.current.undo(flagId); });
+        expect(onWithdrawCallOff).not.toHaveBeenCalled();
+    });
+
+    it('takes a call-off the host cleared to null as none', () => {
+        const hook = open(start, { [fillIn.id]: null });
+        expect(hook.result.current.callOffs).toEqual({});
+    });
+    it('knows a late record as the withdrawn one, by the time the host was given', () => {
+        const onCallOff = vi.fn();
+        const hook = open(start, {}, { onCallOff });
+        const row = start.mine.next[0].rows[0];
+        act(() => { hook.result.current.callOff(row, { mode: 'calloff', reason: 'illness', at: '2026-11-19T13:48:00' }); });
+        const { mode, reason, sentAt } = onCallOff.mock.calls[0][1];
+        act(() => { hook.result.current.withdraw(row); });
+        // Saved as JSON, as a host would, and heard back late.
+        hook.rerender({ data: start, callOffs: { [row.id]: JSON.parse(JSON.stringify({ mode, reason, sentAt })) } });
+        expect(hook.result.current.callOffs).toEqual({});
+    });
+
+    it('keeps each withdrawn record hidden while the host still holds it', () => {
+        const row = start.mine.next[0].rows[0];
+        const first = { mode: 'calloff', reason: 'illness', sentAt: '2026-11-19T09:00:00' };
+        const hook = open(start, { [row.id]: first });
+        act(() => { hook.result.current.withdraw(row); });
+        act(() => { hook.result.current.callOff(row, { mode: 'swap', reason: 'illness', at: '2026-11-23T08:00:00' }); });
+        expect(hook.result.current.callOffs[row.id]).toMatchObject({ mode: 'swap' });
+        act(() => { hook.result.current.withdraw(row); });
+        expect(hook.result.current.callOffs).toEqual({});
     });
 });

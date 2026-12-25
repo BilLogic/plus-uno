@@ -121,6 +121,12 @@ describe('data-viz foundations', () => {
         );
         const radarOptions = capturedPlusChartOptions.at(-1);
         expect(radarOptions.plotOptions.area.fillOpacity).toBe(CHART_RADAR_FILL_OPACITY);
+        expect(radarOptions.responsive?.rules?.[0]).toBeDefined();
+        const rule = radarOptions.responsive.rules[0];
+        expect(rule.condition.maxWidth).toBe(500);
+        expect(rule.chartOptions.legend.verticalAlign).toBe('bottom');
+        expect(rule.chartOptions.legend.layout).toBe('horizontal');
+        expect(rule.chartOptions.pane.size).toBe('55%');
 
         capturedPlusChartOptions.length = 0;
         render(

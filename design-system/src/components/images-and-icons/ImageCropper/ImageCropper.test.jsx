@@ -471,6 +471,17 @@ describe('ImageCropper', () => {
         expect(onCropChange).not.toHaveBeenCalled();
     });
 
+    it('disables handles when disabled in box mode', () => {
+        render(<ImageCropper label="Lesson banner" src="banner.jpg" disabled />);
+        load(1200, 800);
+        const handles = document.querySelectorAll('.plus-image-cropper__handle');
+        expect(handles).toHaveLength(8);
+        for (const handle of handles) {
+            expect(handle).toHaveAttribute('data-disabled');
+            expect(handle).toHaveAttribute('aria-disabled', 'true');
+        }
+    });
+
     it('exposes agent state and responds to setCrop', async () => {
         render(<ImageCropper label="Profile photo" src="photo.jpg" shape="circle" />);
         load(1200, 800);

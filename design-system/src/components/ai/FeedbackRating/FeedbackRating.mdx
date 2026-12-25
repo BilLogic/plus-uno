@@ -111,6 +111,8 @@ Rate one item as Helpful, Not helpful or Inaccurate, with an optional follow-up 
 
 Use `FeedbackRating` on an item the reader may want to correct: a Feedback item from the AI or from a supervisor, a suggestion or a lesson recommendation. It separates "not useful" from "wrong", so Research can tell bad advice from an AI error. For a thumbs-up or thumbs-down on a chat answer, use `AiFeedback`.
 
+If the item can fold or leave the page before Send, keep the rating and the comment in the page: pass them back as `defaultValue` and `defaultComment`, and hear the comment through `onCommentChange`.
+
 ### Rating guidance
 
 <DocsTable>

@@ -1,6 +1,13 @@
 @use '../../../styles/state' as *;
 /* breadcrumb trail */
 .plus-breadcrumb {
+    // In a row the trail takes the free width, so its levels are capped against the row and not
+    // against their own text. It gives way before what sits beside it.
+    flex: 1 1 auto;
+    min-width: 0;
+    // In a column it stays one row tall.
+    max-height: max-content;
+
     // Body/default, 14/20, in a 32 row (`--control-md`), like every other control.
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
@@ -28,6 +35,11 @@
         &:first-child {
             flex: none;
             max-width: 40%;
+        }
+
+        // Alone, it has the row to itself.
+        &:only-child {
+            max-width: 100%;
         }
 
         .plus-breadcrumb-text {
