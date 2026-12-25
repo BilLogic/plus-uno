@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
 import chartTheme, { CHART_BAR_RADIUS } from '@/dataviz/chartTheme';
+import { escapeHtml } from '@/dataviz/chartFormat';
 import { BRAND, sortCategories } from '@/dataviz/palette';
 
 /**
@@ -26,6 +27,8 @@ const ColumnRangeChart = ({
         [categories, data, sort],
     );
 
+    const safeCategories = orderedCategories ? orderedCategories.map(escapeHtml) : orderedCategories;
+
     const options = {
         ...chartTheme,
         chart: {
@@ -37,7 +40,7 @@ const ColumnRangeChart = ({
         title: { text: null },
         xAxis: {
             ...chartTheme.xAxis,
-            categories: orderedCategories
+            categories: safeCategories
         },
         yAxis: {
             ...chartTheme.yAxis,

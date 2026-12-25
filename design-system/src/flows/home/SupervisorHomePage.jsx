@@ -16,6 +16,7 @@ import {
     PanelOverlay,
 } from '@/components';
 import { SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
+import { useWindowNarrow } from '@/lib/pageWidth';
 import { formatHour } from '../shared/sessionTimes.js';
 
 import {
@@ -106,6 +107,7 @@ export const SupervisorHomePageBody = ({
     const callOffsStatus = isCallOffsControlled ? callOffsStatusProp : internalCallOffsStatus;
 
     const isLoading = statusProp === 'loading';
+    const isNarrow = useWindowNarrow();
 
     const handleRetry = () => {
         if (!isCallOffsControlled) {
@@ -353,15 +355,15 @@ export const SupervisorHomePageBody = ({
                     >
                         {isLoading ? (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', ...(isNarrow && { flexWrap: 'wrap', gap: 'var(--inline-md)' }) }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minInlineSize: isNarrow ? 0 : undefined }}>
                                         <Skeleton shape="text" width="var(--width-1400)" height="var(--control-lg)" />
                                         <Skeleton shape="text" width="var(--width-3000)" height="var(--control-sm)" />
                                     </div>
                                     <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-md)" />
                                 </div>
                                 <Skeleton shape="rect" width="100%" height="var(--height-300)" />
-                                <div style={{ display: 'flex', gap: 'var(--inline-md)' }}>
+                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-md)' }}>
                                     <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-sm)" />
                                     <Skeleton shape="rect" width="var(--width-1000)" height="var(--control-sm)" />
                                 </div>
@@ -729,6 +731,7 @@ const SupervisorHomePage = ({
         handleClose: handleInboxClose,
         handleOpenChange: handleInboxOpenChange,
         handleMarkAllRead: handleMarkAllReadLocal,
+        handleMarkRead,
     } = useInbox({
         open: controlledInboxOpen,
         defaultOpen: defaultInboxOpen,
@@ -788,8 +791,10 @@ const SupervisorHomePage = ({
                     <InboxPanel
                         items={currentInboxItems}
                         onMarkAllRead={handleMarkAllReadLocal}
+                        onMarkRead={handleMarkRead}
                         onClose={handleInboxClose}
                         onOpenItem={(item) => {
+                            handleMarkRead(item.id);
                             handleInboxClose();
                             onSelectSidebar?.(item.area);
                         }}

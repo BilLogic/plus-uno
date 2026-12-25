@@ -121,6 +121,8 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Containers | Panel | `--panel-inline-sm` |  |
 | Containers | Panel | `--panel-inline-md` |  |
 | Containers | Panel | `--panel-inline-lg` |  |
+| Containers | Panel | `--panel-hang-sm` |  |
+| Containers | Panel | `--panel-hang-md` |  |
 | Containers | Panel | `--inbox-width` | 360px |
 | Containers | Section | `--section-stack-sm` (declared elsewhere) |  |
 | Containers | Section | `--section-stack-md` (declared elsewhere) |  |
@@ -137,6 +139,7 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Containers | Card | `--card-min-width-sm` (declared elsewhere) |  |
 | Containers | Card | `--card-min-width-md` (declared elsewhere) |  |
 | Containers | Card | `--card-min-width-lg` (declared elsewhere) |  |
+| Containers | Card | `--card-heading-min-width` |  |
 | Containers | Card | `--card-radius` |  |
 | Containers | Card | `--card-surface-sunken` |  |
 | Containers | Card | `--card-surface-default` |  |
@@ -303,6 +306,8 @@ Every token below is declared by the generator in `design-system/src/tokens/ladd
 | Text and data display | Table | `--table-cell-max-width` |  |
 | Text and data display | Table | `--table-fit-cell-max-width` |  |
 | Text and data display | Table | `--table-fill-cell-min-width` |  |
+| Text and data display | Table | `--table-row-action-width` |  |
+| Text and data display | Table | `--table-row-action-width-narrow` |  |
 | Text and data display | Table | `--table-message-gap` |  |
 | Text and data display | Carousel | `--carousel-control-offset` |  |
 | Text and data display | Carousel | `--carousel-control-pad` |  |

@@ -12,7 +12,7 @@ As a tutor, I want to open a submitted reflection read-only from Reflections and
 
 ## Steps
 
-1. In Reflections (with the Submitted pill or once caught up), click View on a submitted row to open the reflection read-only.
+1. In Reflections (with the Submitted pill or once caught up), click a submitted row to open the reflection read-only.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Submitted`
    - **Parts:** Reflections table

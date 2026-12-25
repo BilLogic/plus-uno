@@ -2,7 +2,7 @@
 
 # Card
 
-PLUS card: an optional image, content and footer on a `sunken`, `default`, or `raised` surface. - **Surface**: `sunken` (default, flat), `default` (page surface with a 1px border, flat), or `raised` (raised surface and shadow). Every card carries a 1px border (transparent on sunken and raised) so forced colors draw its edge. - **Image placement**: `top` (default), `start` or `end`. Side images apply at the 480 minimum width and fill the height. `imageSplit` chooses one third (default) or one half; half uses Heading md on a side card. Below the 480 minimum width, the image returns to the top with its own ratio. - **Image ratio**: `imageRatio` is `16:9` (default), `4:3` or `1:1`. A top image's height is the card width times the ratio, rounded to a multiple of 4 so the card stays on the 4 px grid; the picture crops to cover and the text sets the rest of the height. - **Header** (`_Card header`): `title` (the card title type, shared with Card in `styles/_card-title.scss`, one heading level below its section) over an optional `description` (Body/default 14), with `actions` at the end of the row. `header` replaces that block with custom content, like the header's `custom` type, for tabs or a toolbar. - **Spacing** comes from the Card tokens: padding uses `--card-pad` and radius uses `--card-radius` at every size, the header sits Card/stack-md above the body (`gap` picks the stack step), and the footer sits Card/stack-lg below. The footer hugs the start: one action that goes somewhere is a link (`appearance="link"`), two are a compact pair with no Primary, and a card that is all one action is clickable with no buttons. - **Pressed as a whole**: `role="button"` with `onClick` draws the card as a native button, so it takes focus and answers Enter and Space by itself. It holds no other control. - The card hugs its content; in a row it stretches to the tallest card. - **Elevation**: a clickable `sunken` or `default` card lifts to Raised on hover in place and settles to the raised shadow while pressed; a clickable `raised` card lifts to the raised hovered step under the overlay shadow and settles back onto the raised shadow while pressed; `dragging` puts any card on the overlay pair while it moves. The card also sets the current surface, so a sticky table cell inside it matches the card.
+PLUS card: an optional image, content and footer on a `sunken`, `default`, or `raised` surface. - **Surface**: `sunken` (default, flat), `default` (page surface with a 1px border, flat), or `raised` (raised surface and shadow). Every card carries a 1px border (transparent on sunken and raised) so forced colors draw its edge. - **Image placement**: `top` (default), `start` or `end`. Side images apply at the 480 minimum width and fill the height. `imageSplit` chooses one third (default) or one half; half uses Heading md on a side card. Below the 480 minimum width, the image returns to the top with its own ratio. - **Image ratio**: `imageRatio` is `16:9` (default), `4:3` or `1:1`. A top image's height is the card width times the ratio, rounded to a multiple of 4 so the card stays on the 4 px grid; the picture crops to cover and the text sets the rest of the height. - **Header** (`_Card header`): `title` (the card title type, shared with Card in `styles/_card-title.scss`, one heading level below its section) over an optional `description` (Body/default 14), with `actions` at the end of the row. `header` replaces that block with custom content, like the header's `custom` type, for tabs or a toolbar. - **Spacing** comes from the Card tokens: padding uses `--card-pad` and radius uses `--card-radius` at every size, the header sits Card/stack-md above the body (`gap` picks the stack step), and the footer sits Card/stack-lg below. The footer hugs the start: one action that goes somewhere is a link (`appearance="link"`), two are a compact pair with no Primary, and a card that is all one action is clickable with no buttons. - **Pressed as a whole**: `role="button"` with `onClick` draws the card as a native button, so it takes focus and answers Enter and Space by itself. It holds no other control. - **A larger press area**: `onClick` with no role, around a Button or link of the card's own. A press on a control inside the card, or on any part of the component around it, or in a menu, Popup or Modal opened from it, never runs the card's `onClick`. - The card hugs its content; in a row it stretches to the tallest card. - **Elevation**: a clickable `sunken` or `default` card lifts to Raised on hover in place and settles to the raised shadow while pressed; a clickable `raised` card lifts to the raised hovered step under the overlay shadow and settles back onto the raised shadow while pressed; `dragging` puts any card on the overlay pair while it moves. The card also sets the current surface, so a sticky table cell inside it matches the card.
 
 A container for one student, session, metric or other object, with slots for an image, header, body and footer.
 
@@ -12,13 +12,13 @@ Also asked as: summary card, object card.
 
 **Import:** `import { Card } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Section (`ds guide section`)
+**Used in:** Card (`ds guide card`); Panel (`ds guide panel`); Section (`ds guide section`)
 
 **Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/containers/Card/Card.jsx`
 
-**Stories:** `design-system/src/components/containers/Card/Card.stories.jsx` — Overview, Interactive, Elevation, Anatomy, Jobs, MinWidth224, MinWidth304, MinWidth480, ImageWide, ImageStandard, ImageSquare, ImageDarkVariant, ImageRatioGrid, ImageRatioDefault, ImageTop, ImageTopHovered, ImageTopPressed, ImageTopDragging, ImageStart, ImageStartHovered, ImageStartPressed, ImageStartDragging, ImageEnd, ImageEndHovered, ImageEndPressed, ImageEndDragging, ImageStartHalf, ImageEndHalf, ImageTopIgnoresSplit, BodyOnly, WithFooter, CustomHeader, SurfaceSunken, SurfaceDefault, SurfaceRaised, Static, Clickable, ClickableFocus, ClickableText, Dragging, ForcedColors, LoadingCard, Rows, PlacementBoundary, Overflow
+**Stories:** `design-system/src/components/containers/Card/Card.stories.jsx` — Overview, Interactive, Elevation, Anatomy, Jobs, MinWidth224, MinWidth304, MinWidth480, ImageWide, ImageStandard, ImageSquare, ImageDarkVariant, ImageRatioGrid, ImageRatioDefault, ImageTop, ImageTopHovered, ImageTopPressed, ImageTopDragging, ImageStart, ImageStartHovered, ImageStartPressed, ImageStartDragging, ImageEnd, ImageEndHovered, ImageEndPressed, ImageEndDragging, ImageStartHalf, ImageEndHalf, ImageTopIgnoresSplit, BodyOnly, WithFooter, CustomHeader, SurfaceSunken, SurfaceDefault, SurfaceRaised, Static, Clickable, ClickableFocus, ClickableText, Dragging, ForcedColors, LoadingCard, Rows, PlacementBoundary, Overflow, TestActionsDropOnAPhone, PressInsideByMouse, PressInsideByTouch, PressInsideByKeyboard, PressOnPartsByMouse, PressOnPartsByTouch, TestActionsOnFirstLine, TestFooterLinkEdge
 
 **Storybook page:** `design-system/src/components/containers/Card/Card.mdx`
 
@@ -84,7 +84,7 @@ Don't: The same number at `--card-min-width-lg` leaves most of the card empty; n
 
 ### Let a title longer than the card wrap. {#let-a-title-longer-than-the-card-wrap}
 
-A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+A title takes more lines and never ends in an ellipsis; the actions stay at the end of the row, on the title's first line unless a description follows. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ### Never put a card inside a card. {#never-put-a-card-inside-a-card}
 
@@ -106,7 +106,7 @@ A card's footer actions hug the start, under the content. One action that goes s
 
 - The title is a heading one level below the section the card sits in: an h3 in a section, an h2 straight on a page. Nest the card in a Section rather than choosing a tag.
 - `role="button"` with `onClick` draws a card that is clickable as a whole as a native button: Tab reaches it, and Enter and Space press it, with no `tabIndex` or `onKeyDown`. It fills its container's width. Its content is read as the button's name, so give a long one an `aria-label`.
-- A card that holds other controls is not a button. Put one Button or link inside it for the main action; the card may keep `onClick` as a larger press area.
+- A card that holds other controls is not a button. Put one Button or link inside it for the main action; the card may keep `onClick` as a larger press area. Give that control and the card the same handler: a press on a control in the card, on any part of the component around it, such as a field's box or a slider's track, or in a menu, Popup or Modal opened from it, never runs the card's `onClick`, so nothing needs `stopPropagation`. The same goes for a control that is disabled.
 - Mark the card `aria-busy` while it loads. The skeleton bars are hidden from assistive technology.
 - The hover lift is never the only cue that a card is clickable. Pair it with a visible action or a link in the card.
 - Every card keeps a 1px border (transparent on sunken and raised) so forced colors draw its edge.
@@ -124,9 +124,9 @@ Same group: `Frame` · `Modal` · `Page` · `Panel` · `Popup` · `Section`
 ## Parts
 
 1. **Image** (optional). A slot above everything else, or beside the content in a side layout. It runs edge to edge, outside the pad, and the card radius clips its corners. On top, `imageRatio` (16:9 default, 4:3 or 1:1) sets its height from the card width, rounded to a multiple of 4, and the picture crops to cover; beside the content it fills the full height at one third or one half of the width and crops to cover.
-2. **Header.** The title, an optional description and an optional actions slot. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.
+2. **Header.** The title, an optional description and an optional actions slot. The actions sit level with the first line of a title that wraps. With a description, or an element in the title such as an Avatar beside the name, they center on the whole heading. A custom `header` replaces all three. The title uses Heading xs at every heading level, stepping up to Heading md for a half side image. The description uses Body default. In Figma the title truncates to one line and the description's `text` variant truncates at three lines or wraps; code leaves wrapping to CSS.
 3. **Body.** A slot for text, a list or media.
-4. **Footer** (optional). A start-aligned slot for the card's actions: one link, or a compact pair with no Primary.
+4. **Footer** (optional). A start-aligned slot for the card's actions: one link, whose words start on the text's edge, or a compact pair with no Primary.
 
 The image sits above (or, in a side layout, beside) a padded frame, and the header, body and footer sit inside it.
 
@@ -184,7 +184,7 @@ The image sits above (or, in a side layout, beside) a padded frame, and the head
 | `surface` | enum | `'sunken'` | Surface level: sunken (default, flat), default (page fill with a 1px border, flat), or raised (raised fill and shadow) |
 | `gap` | enum | `'md'` | Header-to-body stack: Card/stack-sm · md · lg (4 · 8 · 12) |
 | `minWidth` | number or string | — | Minimum width constraint (number of px or any CSS length) |
-| `onClick` | func | — | Click handler, passed to the card's root element. Its presence adds the clickable class: a pointer cursor and the hover lift. On its own it adds no way in by keyboard; pass `role="button"` for a card pressed as a whole. |
+| `onClick` | func | — | Runs on a press on the card itself, never on one on a component inside it that holds a control, or in a layer opened from it. Its presence adds the clickable class: a pointer cursor and the hover lift. On its own it adds no way in by keyboard; pass `role="button"` for a card pressed as a whole. |
 | `role` | string | — | With `onClick`, `button` draws the card as a native button: it takes focus and answers Enter and Space, with no `tabIndex` or `onKeyDown` of your own. Such a card holds no other control. Any other role goes on the card's root element. |
 | `onKeyDown` | func | — | Key handler, passed to the card's root element. A card with `role="button"` needs none for Enter and Space. |
 | `dragging` | bool | `false` | The card is being dragged: it lifts to the overlay pair |
@@ -215,7 +215,7 @@ Events: `onClick`, `onKeyDown`.
 
 ## Tokens touched
 
-`--body-default-tracking` · `--card-border-default` · `--card-border-width` · `--card-description-font` · `--card-inline-md` · `--card-pad` · `--card-radius` · `--card-shadow-overlay` · `--card-shadow-raised` · `--card-stack-lg` · `--card-stack-md` · `--card-stack-sm` · `--card-surface-default` · `--card-surface-overlay` · `--card-surface-raised` · `--card-surface-raised-hovered` · `--card-surface-raised-pressed` · `--card-surface-sunken` · `--card-text` · `--card-text-subtle` · `--card-title-font-lg` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-utility-elevation-surface-current` · `--focus-ring-width` · `--heading-md-tracking`
+`--body-default-tracking` · `--card-border-default` · `--card-border-width` · `--card-description-font` · `--card-heading-min-width` · `--card-inline-md` · `--card-pad` · `--card-radius` · `--card-shadow-overlay` · `--card-shadow-raised` · `--card-stack-lg` · `--card-stack-md` · `--card-stack-sm` · `--card-surface-default` · `--card-surface-overlay` · `--card-surface-raised` · `--card-surface-raised-hovered` · `--card-surface-raised-pressed` · `--card-surface-sunken` · `--card-text` · `--card-text-subtle` · `--card-title-font-lg` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-utility-elevation-surface-current` · `--focus-ring-width` · `--heading-md-tracking`
 
 From `design-system/src/components/containers/Card/Card.scss`. Override these through the token layer, never with a literal.
 

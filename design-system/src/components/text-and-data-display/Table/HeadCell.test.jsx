@@ -1,7 +1,9 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createAgent } from '@ui-sdk/react/agent';
 import { describe, expect, it, vi } from 'vitest';
+import { Fieldset } from '@/components';
 import { HeadCell } from '.';
 
 const inHead = (cell) => render(<table><thead><tr>{cell}</tr></thead></table>);
@@ -79,6 +81,51 @@ describe('HeadCell', () => {
             expect(screen.getByRole('columnheader', { name: 'Unexcused this term' })).toBeInTheDocument();
             expect(document.querySelector('.plus-table-head-cell-label')).toBeNull();
         });
+
+        it('keeps its full-text toggletip inside a disabled group or when disabled', async () => {
+            const user = userEvent.setup();
+            const cell = <HeadCell label="Unexcused this term" shortLabel="Unexcused" />;
+            const table = <table><thead><tr>{cell}</tr></thead></table>;
+
+            const { unmount } = render(<Fieldset legend="Group" disabled>{table}</Fieldset>);
+            const inner = document.querySelector('.plus-table-head-cell-inner');
+            expect(inner).toHaveAttribute('tabindex', '0');
+            expect(inner).toHaveAttribute('role', 'button');
+            await user.hover(inner);
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+            unmount();
+
+            const { unmount: unmountPlain } = render(<fieldset disabled>{table}</fieldset>);
+            await user.hover(document.querySelector('.plus-table-head-cell-inner'));
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+            unmountPlain();
+
+            inHead(<HeadCell label="Unexcused this term" shortLabel="Unexcused" disabled />);
+            await user.hover(document.querySelector('.plus-table-head-cell-inner'));
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+        });
+    });
+
+    it('keeps the full-text toggletip on a truncated non-sortable header inside a disabled group or when disabled', async () => {
+        const user = userEvent.setup();
+        vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(240);
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(80);
+        try {
+            const table = <table><thead><tr><HeadCell label="Unexcused this term" shouldTruncate width="80px" /></tr></thead></table>;
+            const { unmount } = render(<Fieldset legend="Group" disabled>{table}</Fieldset>);
+            const inner = document.querySelector('.plus-table-head-cell-inner');
+            expect(inner).toHaveAttribute('tabindex', '0');
+            expect(inner).toHaveAttribute('role', 'button');
+            await user.hover(inner);
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+            unmount();
+
+            inHead(<HeadCell label="Unexcused this term" shouldTruncate width="80px" disabled />);
+            await user.hover(document.querySelector('.plus-table-head-cell-inner'));
+            expect(await screen.findByRole('tooltip')).toHaveTextContent('Unexcused this term');
+        } finally {
+            vi.restoreAllMocks();
+        }
     });
 
     it('draws the type icon, hidden from assistive technology', () => {
@@ -147,5 +194,54 @@ describe('HeadCell sorting', () => {
     it('marks the active sort so its arrow stays visible', () => {
         inHead(<HeadCell label="Student" isSortable sort="descending" />);
         expect(screen.getByRole('button')).toHaveClass('plus-table-head-cell-button--sorted');
+    });
+
+    it('drops the sort tooltip and ignores presses when disabled or in a disabled group', () => {
+        const agent = createAgent();
+        const onSort = vi.fn();
+        const table = <table key="t"><thead><tr><HeadCell label="Student" isSortable onSort={onSort} /></tr></thead></table>;
+        const { unmount } = render(<Fieldset legend="Group" disabled>{table}</Fieldset>);
+        expect(screen.getByRole('button')).toBeDisabled();
+        expect(agent.snapshot().filter((entry) => entry.component === 'tooltip')).toEqual([]);
+        fireEvent.click(screen.getByRole('button'));
+        unmount();
+
+        const { unmount: unmountPlain } = render(<fieldset disabled>{table}</fieldset>);
+        expect(screen.getByRole('button')).toBeDisabled();
+        expect(agent.snapshot().filter((entry) => entry.component === 'tooltip')).toEqual([]);
+        unmountPlain();
+
+        const { unmount: unmountOwn } = inHead(<HeadCell label="Student" isSortable disabled onSort={onSort} />);
+        expect(screen.getByRole('button')).toBeDisabled();
+        expect(agent.snapshot().filter((entry) => entry.component === 'tooltip')).toEqual([]);
+        fireEvent.click(screen.getByRole('button'));
+        expect(onSort).not.toHaveBeenCalled();
+        unmountOwn();
+
+        inHead(<HeadCell label="Unexcused this term" shortLabel="Unexcused" isSortable disabled />);
+        expect(screen.getByRole('button')).toBeDisabled();
+        expect(agent.snapshot().filter((entry) => entry.component === 'tooltip')).toEqual([]);
+    });
+
+    it('drops and restores the sort tooltip when a plain fieldset toggles disabled, and keeps a legend header on', async () => {
+        const agent = createAgent();
+        const { container } = render(
+            <fieldset>
+                <legend><table><thead><tr><HeadCell label="In legend" isSortable /></tr></thead></table></legend>
+                <table><thead><tr><HeadCell label="Student" isSortable /></tr></thead></table>
+            </fieldset>,
+        );
+        const fieldset = container.querySelector('fieldset');
+        const tooltips = () => agent.snapshot().filter((entry) => entry.component === 'tooltip' && !entry.offPage);
+        expect(tooltips()).toHaveLength(2);
+
+        await act(async () => { fieldset.disabled = true; });
+        expect(screen.getByRole('button', { name: /Student/ })).toBeDisabled();
+        expect(screen.getByRole('button', { name: /In legend/ })).toBeEnabled();
+        expect(tooltips()).toHaveLength(1);
+
+        await act(async () => { fieldset.disabled = false; });
+        expect(screen.getByRole('button', { name: /Student/ })).toBeEnabled();
+        expect(tooltips()).toHaveLength(2);
     });
 });

@@ -49,7 +49,7 @@ Use `spacing="default"` (`20`) in rows, lists, tables and sentences, and
 - For a list that only reads and has nothing to pick, use `Popup`.
 - For a number on its own, use `CountTag`.
 - For a due or event date, use `DateTag`.
-- For a change over time such as "+3 vs last week", use `ChangeTag`.
+- For a change over time such as "▲ 3 vs last week", use `ChangeTag`.
 - For a category or subject or person, use `Tag` or `CompetencyTag`.
 
 ## Best practices
@@ -127,6 +127,8 @@ tag, and `default` in table rows and lists.
   contains the status on the tag. A label that leaves the status out is led by it.
 - **Keyboard.** Enter, Space and ArrowDown open the menu, arrows move through the
   rows, and Escape closes it and returns focus to the tag.
+- **Focus stays while it saves.** With `isLoading` the tag carries `aria-busy` and
+  `aria-disabled`, so picking a status by keyboard leaves focus on the tag.
 - **Not a tab stop, unless truncated.** When the label is clipped, the Status tag
   takes focus so a keyboard user can reach the tooltip holding the full text;
   pointer users get the same tooltip on hover. The full text is always in the
@@ -159,7 +161,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` �
 | --- | --- |
 | Rest | Without a menu, the only state: a label for the condition something is in. |
 | Hovered, pressed | Without a menu, none: it is a label. With a menu, the tone's hovered and pressed backgrounds. |
-| Focused | Without a menu, none: it is not in the tab order, and a truncated label takes focus only so a keyboard user can reach the tooltip with its full text. With a menu, the standard focus ring. |
+| Focused | Without a menu, it is not in the tab order. A truncated label is, so a keyboard user can reach the tooltip with its full text, and the standard focus ring shows around the tag. With a menu, the same ring. |
 | Open | With a menu only: drawn selected, on the pressed background, with the angle up. |
 | Loading | With a menu only: the content is hidden at `opacity: 0`, keeping its width, with one spinner centered over it. |
 | Disabled | Without a menu, none: a label is never dimmed. With a menu, the disabled background and text, with no opacity. |
@@ -175,7 +177,7 @@ Same group: `ChangeTag` · `CompetencyTag` · `CountTag` · `DateTag` · `Tag` �
 | With a menu: angle and spinner | The angle is `--icon-sm` (12), or `--icon-md` (16) when spacious. The spinner is 12 (`--icon-sm`), or 16 (`--icon-md`) when spacious. |
 | With a menu: hovered, pressed, open | The tone's `--ds-background-&lt;tone&gt;-hovered` and `-pressed`; open uses the pressed one. The label takes `--ds-text-&lt;tone&gt;-bolder` when pressed or open. |
 | With a menu: disabled | `--ds-background-disabled` and `--ds-text-disabled`, with no opacity. |
-| Neutral | `--ds-background-neutral`, `--ds-text`, edge `--ds-background-neutral-pressed`. |
+| Neutral | `--ds-background-neutral`, `--ds-text`, edge `--ds-background-neutral-hovered`, so gray is as soft as the colors. |
 | Success, warning, danger | The same three for each: `--ds-background-success`, `--ds-text-success`, edge `--ds-background-success-pressed`. |
 | Info and discovery | `--ds-background-information` and `--ds-background-discovery`, with their text and pressed steps. |
 
@@ -229,7 +231,7 @@ Events: `onOpenChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-sm` · `--border-width-default` · `--ds-background-danger` · `--ds-background-danger-hovered` · `--ds-background-danger-pressed` · `--ds-background-disabled` · `--ds-background-discovery` · `--ds-background-discovery-hovered` · `--ds-background-discovery-pressed` · `--ds-background-information` · `--ds-background-information-hovered` · `--ds-background-information-pressed` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-success` · `--ds-background-success-hovered` · `--ds-background-success-pressed` · `--ds-background-warning` · `--ds-background-warning-hovered` · `--ds-background-warning-pressed` · `--ds-text` · `--ds-text-danger` · `--ds-text-danger-bolder` · `--ds-text-disabled` · `--ds-text-discovery` · `--ds-text-discovery-bolder` · `--ds-text-information` · `--ds-text-information-bolder` · `--ds-text-success` · `--ds-text-success-bolder` · `--ds-text-warning` · `--ds-text-warning-bolder` · `--icon-md` · `--icon-sm` · `--image-xs` · `--pad-x-md` · `--pad-x-xs` · `--plus-status-edge` · `--plus-status-height` · `--plus-status-hovered` · `--plus-status-icon-box` · `--plus-status-max` · `--plus-status-pressed-text` · `--radius-control-md` · `--radius-md` · `--stack-sm` · `--tag-gap` · `--tag-gap-compact` · `--tag-pad-x-end` · `--tag-pad-x-end-compact`
+`--body-default` · `--body-sm` · `--border-width-default` · `--ds-background-danger` · `--ds-background-danger-hovered` · `--ds-background-danger-pressed` · `--ds-background-disabled` · `--ds-background-discovery` · `--ds-background-discovery-hovered` · `--ds-background-discovery-pressed` · `--ds-background-information` · `--ds-background-information-hovered` · `--ds-background-information-pressed` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-success` · `--ds-background-success-hovered` · `--ds-background-success-pressed` · `--ds-background-warning` · `--ds-background-warning-hovered` · `--ds-background-warning-pressed` · `--ds-text` · `--ds-text-danger` · `--ds-text-danger-bolder` · `--ds-text-disabled` · `--ds-text-discovery` · `--ds-text-discovery-bolder` · `--ds-text-information` · `--ds-text-information-bolder` · `--ds-text-success` · `--ds-text-success-bolder` · `--ds-text-warning` · `--ds-text-warning-bolder` · `--icon-md` · `--icon-sm` · `--image-xs` · `--pad-x-md` · `--pad-x-xs` · `--plus-status-edge` · `--plus-status-height` · `--plus-status-hovered` · `--plus-status-icon-box` · `--plus-status-max` · `--plus-status-pressed` · `--plus-status-pressed-text` · `--radius-control-md` · `--radius-md` · `--stack-sm` · `--tag-gap` · `--tag-gap-compact` · `--tag-pad-x-end` · `--tag-pad-x-end-compact`
 
 From `design-system/src/components/tags/StatusTag/StatusTag.scss`. Override these through the token layer, never with a literal.
 

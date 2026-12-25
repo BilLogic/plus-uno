@@ -4,8 +4,8 @@ import { expect, within } from 'storybook/test';
 import { Breadcrumb, ButtonGroup, Checkbox, CloseButton, Radio, Range, Rating, Tabs as TabsComponent, Switch, Button, IconButton } from '@/components';
 
 /**
- * Control heights: 32 by default, 24 compact for buttons in table rows
- * and inline toolbars and for choice rows, and 48 spacious for footer buttons.
+ * Control heights: 32 by default, 24 compact for row actions,
+ * inline toolbars and choice rows, and 48 spacious for footer buttons.
  * Every control label is 14/20 and every icon draws at 16, whatever the size prop says.
  *
  * Button takes `spacing`: default draws 32, compact draws 24, and spacious draws 48.
@@ -155,7 +155,7 @@ ChoiceRows.play = async ({ canvasElement }) => {
     await expect(heightOf(bare.closest('.plus-switch-wrapper'))).toBeLessThan(24);
 };
 
-/** Range is 32, label 14/20. */
+/** Range is 32, under a field's label, 12/16. */
 export const Ranges = () => (
     <div style={{ ...stack, width: '320px', alignItems: 'stretch' }}>
         <Range label="Range" value={40} onValueChange={() => {}}/>
@@ -167,7 +167,10 @@ Ranges.play = async ({ canvasElement }) => {
     const slider = canvas.getByRole('slider', { name: 'Range' });
     await expect(heightOf(slider), 'slider').toBe(32);
     // Range names its slider through `aria-labelledby`, not a native `label[for]`.
-    await expectLabel(canvasElement.querySelector('.plus-field-label'), 'range label', '400');
+    const label = getComputedStyle(canvasElement.querySelector('.plus-field-label'));
+    await expect(label.fontSize, 'range label font size').toBe('12px');
+    await expect(label.lineHeight, 'range label line height').toBe('16px');
+    await expect(label.fontWeight, 'range label font weight').toBe('400');
 };
 
 /** Rating items are 32 with a 16 star. */

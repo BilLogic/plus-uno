@@ -1,3 +1,4 @@
+@use '../../../styles/first-line' as *;
 @use '../../../styles/overlay-motion' as *;
 @use '../../../styles/state' as *;
 
@@ -17,12 +18,18 @@
 }
 
 .plus-panel-header {
-    display: flex;
-    align-items: center;
+    --_first-line: var(--heading-xs);
+    @include first-line-row;
     gap: var(--panel-inline-md);
     padding: var(--panel-pad-y) var(--panel-pad);
     border-bottom: var(--border-width-default) solid var(--ds-border);
     flex: none;
+}
+
+.plus-panel-header-back,
+.plus-panel-header-icon {
+    @include first-line-control(var(--_first-line));
+    flex-shrink: 0;
 }
 
 .plus-panel-header-title {
@@ -41,6 +48,23 @@
     display: flex;
     align-items: center;
     gap: var(--panel-inline-sm);
+    flex: none;
+}
+
+.plus-panel-header-actions {
+    @include first-line-control(var(--_first-line), var(--panel-inline-sm));
+    flex-shrink: 0;
+}
+
+// The × is the end of the header: its box hangs past the padding so its mark sits on the edge.
+.plus-panel-header-actions {
+    margin-inline-end: calc(-1 * var(--panel-hang-sm));
+}
+
+// Previous and Next in a footer: one pair with no gap, hung so the arrow's mark sits on the start edge.
+.plus-panel-footer .plus-panel-action-group {
+    gap: 0;
+    margin-inline-start: calc(-1 * var(--panel-hang-md));
 }
 
 .plus-panel-body {
@@ -76,7 +100,7 @@
     display: flex;
     flex-direction: column;
     max-width: 100%;
-    background-color: var(--ds-surface);
+    background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
 
     @include menu-fade;

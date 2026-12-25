@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -7,6 +7,7 @@ import {
     Icon,
     Skeleton,
 } from '@/components';
+import { FieldCaption } from '@/lib/field';
 
 const RATING_LABELS = {
     helpful: 'Helpful',
@@ -33,7 +34,11 @@ const AiFeedbackCard = ({
     onSubmitRating,
     headingRef,
     readingStatusRef,
+    ratingRef,
+    isRatingMissing = false,
 }) => {
+    const missingId = useId();
+
     if (status === 'reading') {
         return (
             <article
@@ -57,7 +62,6 @@ const AiFeedbackCard = ({
                         display: 'flex',
                         alignItems: 'center',
                         gap: 'var(--inline-sm)',
-                        outline: 'none',
                     }}
                 >
                     <AiIcon name="generate" size={16} />
@@ -96,7 +100,9 @@ const AiFeedbackCard = ({
         if (!nextRating) {
             return;
         }
-        if (nextRating === 'helpful') {
+        // A change of a given rating counts on the press: held back, the old rating would stay chosen and the follow-up would never open.
+        const isChange = Boolean(ratingValue) && nextRating !== ratingValue;
+        if (nextRating === 'helpful' || isChange) {
             onSubmitRating?.({ rating: nextRating, comment });
         } else if (comment !== undefined) {
             onSubmitRating?.({ rating: nextRating, comment });
@@ -106,6 +112,7 @@ const AiFeedbackCard = ({
     return (
         <article
             aria-label="AI feedback"
+            aria-describedby={isRatingMissing ? missingId : undefined}
             style={{
                 padding: 'var(--pad-y-lg) var(--pad-x-lg)',
                 borderRadius: 'var(--radius-lg)',
@@ -123,7 +130,6 @@ const AiFeedbackCard = ({
                     display: 'flex',
                     alignItems: 'center',
                     gap: 'var(--inline-sm)',
-                    outline: 'none',
                 }}
             >
                 <AiIcon name="generate" size={16} />
@@ -254,12 +260,23 @@ const AiFeedbackCard = ({
             ) : null}
 
             {!readOnly ? (
-                <FeedbackRating
-                    label="Rate this feedback"
-                    value={ratingValue}
-                    onFeedback={handleFeedback}
-                />
+                <div ref={ratingRef}>
+                    <FeedbackRating
+                        label="Rate this feedback"
+                        value={ratingValue}
+                        // The lesson calls feedback rated once a rating has gone.
+                        defaultSent={status === 'rated'}
+                        onFeedback={handleFeedback}
+                    />
+                </div>
             ) : null}
+
+            <FieldCaption
+                tone="warning"
+                message={isRatingMissing
+                    ? <span id={missingId} data-group-message="">Rate this feedback to go on.</span>
+                    : undefined}
+            />
         </article>
     );
 };
@@ -293,6 +310,13 @@ AiFeedbackCard.propTypes = {
         PropTypes.func,
         PropTypes.shape({ current: PropTypes.any }),
     ]),
+    /** Optional ref attached to the rating and its follow-up, for going to it when it is missing. */
+    ratingRef: PropTypes.oneOfType([
+        PropTypes.func,
+        PropTypes.shape({ current: PropTypes.any }),
+    ]),
+    /** The tutor chose Next before rating: a warning under the rating says so. */
+    isRatingMissing: PropTypes.bool,
 };
 
 export default AiFeedbackCard;

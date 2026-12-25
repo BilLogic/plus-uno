@@ -415,6 +415,9 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   });
   checkRule('container-spec', [sbRoot, sbLabel]);
 
+  // 33. page-fits
+  checkRule('page-fits', [el({ classes: [PART_CLASSES.frameSurface], box: box(0, 0, 375, 800), pageFit: { room: 375, content: 768, widest: null, hidden: [] } })]);
+
   // Confirm that every registered rule in RULES was exercised
   for (const rule of RULES) {
     assert.ok(exercisedRules.has(rule.id), `rule ${rule.id} was exercised and verified`);

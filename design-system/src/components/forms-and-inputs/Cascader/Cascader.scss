@@ -37,12 +37,13 @@
     max-width: var(--plus-listbox-viewport-width);
 }
 
-// Columns side by side; each scrolls on its own inside the surface's height.
+// Columns side by side; each scrolls on its own inside the surface's height, and
+// they scroll sideways when the screen is narrower than they are.
 .plus-listbox-body.plus-cascader-columns {
     display: flex;
     flex-direction: row;
     align-items: stretch;
-    overflow: hidden;
+    overflow: auto hidden;
 }
 
 // Figma `_Listbox Column`: equal columns split by a `color.border` rule.

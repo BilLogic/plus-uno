@@ -17,7 +17,7 @@ As a tutor, I want to report a student who moved or is in the wrong class from t
    - **State:** `RosterPopupMore`
    - **Parts:** Student modal, Roster changes section
 
-2. Choose Report a roster change, select Moved to another class under "What changed?", fill in "Which class now?" (and optional "Anything to add?"), and click Send to Sam R.
+2. Choose Report a roster change, select Moved to another class under "What changed?", fill in "Which class now?" (and optional "Anything to add?"), and click Send to Sam R. Closing the pop-up keeps what is filled in until it is sent or the session ends. A report that does not send says so, in the pop-up or by a Flag with Try again, which sends the report as it stands now.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `RosterReportMoved`
    - **Parts:** Student modal, Roster changes section

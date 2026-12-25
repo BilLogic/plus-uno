@@ -24,6 +24,7 @@ import path from 'node:path';
 import {
   UNIDENTIFIED_RULE,
   classify,
+  combine,
   compare,
   openBaseline,
   recordFrom,
@@ -32,7 +33,6 @@ import {
   verdict,
   writeBaseline,
 } from './check-storybook.mjs';
-import { AGENT_REPORT, unnamedEntries } from '../.storybook/agent-names.js';
 
 const ROOT = '/repo';
 
@@ -452,38 +452,30 @@ test('a missing baseline is a failure with the one-off remedy, not a silent pass
   assert.match(printed(lines, 'err'), /no a11y baseline at scripts\/baselines\/a11y-baseline\.json/);
 });
 
-const withAgentReport = (test, unnamed) => ({ ...test, meta: { storyId: 'x', reports: [{ type: AGENT_REPORT, version: 1, result: { unnamed }, status: unnamed.length ? 'warning' : 'passed' }] } });
-
-test('an unnamed control an agent lists is reported per story and kind, never blocking and never baselined', () => {
-  const run = report([
-    file('a.stories.jsx', [withAgentReport(story('Default', 'passed'), ['tabs c3', 'card c7', 'tabs c9'])]),
-    file('b.stories.jsx', [withAgentReport(story('Open', 'passed'), ['tabs c1']), withAgentReport(story('Named', 'passed'), [])]),
-  ]);
-  const { a11y, agent, blocking } = classify(run, ROOT);
-  assert.deepEqual(agent, { 'a.stories.jsx::Default': ['card', 'tabs'], 'b.stories.jsx::Open': ['tabs'] });
-  assert.deepEqual(a11y, {});
-  assert.deepEqual(blocking, []);
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-agent-'));
+test('one part of a split suite skips the size floor; the parts together do not', () => {
+  const root = tree({}, { storyFiles: 2, tests: 2 });
+  const a = report([file('a.stories.jsx', [story('Default', 'passed')])]);
+  const b = report([file('b.stories.jsx', [story('Default', 'passed')])]);
   try {
-    const baseline = openBaseline(dir);
-    writeBaseline(baseline, { a11y: {}, totals: { files: 2, tests: 3 } });
-    const result = verdict(run, openBaseline(dir), { root: ROOT });
-    assert.equal(result.status, 0);
-    assert.match(result.lines.map((l) => l.text).join('\n'), /rendered agent check \(a report until it reaches zero\): 2 of 3 stories list a control an agent can't name · by kind: tabs \(2\) · card \(1\)/);
+    assert.equal(verdict(a, openBaseline(root), { root: ROOT, part: true }).status, 0);
+    assert.equal(verdict(combine([a]), openBaseline(root), { root: ROOT }).status, 1, 'a missing part is a short run');
+    assert.equal(verdict(combine([a, b]), openBaseline(root), { root: ROOT }).status, 0);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
-test('the rendered agent check names each unnamed entry and skips what is not a control', () => {
-  const agent = { snapshot: () => [
-    { ref: 'c1', component: 'tabs', label: '' },
-    { ref: 'c2', component: 'button', label: 'Save' },
-    { ref: 'c3', component: 'card', label: '   ' },
-    { ref: 'c4', component: 'menu', offPage: true },
-    { ref: 'c5', component: 'more' },
-    { ref: 'c6', component: 'closed' },
-  ] };
-  assert.deepEqual(unnamedEntries(agent), ['tabs c1', 'card c3']);
-  assert.deepEqual(unnamedEntries(undefined), []);
+test('a part still fails on a broken play', () => {
+  const root = tree({}, { storyFiles: 2, tests: 2 });
+  const broken = report([file('a.stories.jsx', [story('Default', 'failed', [playMessage])])]);
+  try {
+    assert.equal(verdict(broken, openBaseline(root), { root: ROOT, part: true }).status, 1);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('the same part passed twice is refused, since it would count toward the floor twice', () => {
+  const a = report([file('a.stories.jsx', [story('Default', 'passed')])]);
+  assert.throws(() => combine([a, a]), /in two of the reports/);
 });

@@ -19,7 +19,7 @@ const ChoiceGrid = ({
     type = 'radio', // 'radio' or 'checkbox'
     rows = [],
     columns = [],
-    value: values = {}, // { rowId: { columnId: boolean } } for checkbox, { rowId: columnId } for radio
+    value, // { rowId: { columnId: boolean } } for checkbox, { rowId: columnId } for radio
     disabled = false,
     readOnly = false,
     /** Option-label font size in px (`12` · `14` · `16`), and the control width that goes with it (`10` · `12` · `12`). Unset keeps the default rendering. */
@@ -29,6 +29,9 @@ const ChoiceGrid = ({
     style,
     ...props
 }) => {
+
+    // `null` is an empty value, as it is in every field.
+    const values = value ?? {};
 
     const colMap = useMemo(() => {
         const map = new Map();

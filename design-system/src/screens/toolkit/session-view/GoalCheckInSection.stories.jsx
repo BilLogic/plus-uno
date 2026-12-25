@@ -48,12 +48,14 @@ export const ANATOMY = [
 export const RULES = [
     'Start goal check-in switches the open student pop-up to the check-in; it never opens a second Modal. Back on the first step returns to the pop-up, and Finish returns to its Goals tab with the student Checked on the row and in the header.',
     'The student can see this view: the header shows the short name only, and the message asks the tutor to share their screen. Don’t show again hides it for the rest of the session view.',
+    'The page behind is covered at every step, so no classmate’s name shows beside the Modal or through it. Leaving with Back, Close, Escape or Finish brings the usual Blanket back.',
     'The cycle follows the goal status: To set sets first goals, Update due updates them, Check due reads them back, and Edit goals updates them. Strategy comes last for a student prompted for one, never in a check cycle.',
     'Set and update ask "How many skills will you finish each week?" (1 to 5 skills) and "How many minutes will you work each week?" (10 to 60 min); the number and the slider move together. Update shows last week under them; set has none.',
     'Check reads back "This week, you’ll finish…" and "…put in…" with last week’s bar, and changes nothing.',
     'Strategy asks "How will you reach your goals?" with "If I…" and "Then I will…". Other opens Write your own. Once both are chosen the plan reads back as one sentence.',
     '"Pick one for each to finish" sits under the choices; Finish with one missing marks each empty field and turns the caption into the error.',
     'Going back keeps every step reached: the tracker opens them again. An emptied number keeps the last goal, and leaving the field puts it back.',
+    'A double press moves one step: on Next it never finishes the check-in, and on Back it never leaves it.',
     'Edit goals, once the student is Checked, runs an update for every student, a check cycle’s included.',
 ];
 

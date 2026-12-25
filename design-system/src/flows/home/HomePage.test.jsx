@@ -43,7 +43,7 @@ describe('HomePageBody', () => {
     });
 
     describe('Primary action states based on fixed now', () => {
-        it('renders Open session by default (> 15 min before session start)', () => {
+        it('renders Open session by default (> 10 min before session start)', () => {
             const onOpen = vi.fn();
             render(
                 <HomePageBody
@@ -79,7 +79,7 @@ describe('HomePageBody', () => {
             expect(within(header).queryByTestId('countdown')).toBeNull();
         });
 
-        it('renders Join Zoom as primary action from 15 minutes before start (Starts soon)', () => {
+        it('renders Join Zoom as primary action from 10 minutes before start (Starts soon)', () => {
             const onJoin = vi.fn();
             render(
                 <HomePageBody
@@ -89,7 +89,7 @@ describe('HomePageBody', () => {
                 />
             );
 
-            expect(screen.getByTestId('countdown')).toHaveTextContent('in 12 min');
+            expect(screen.getByTestId('countdown')).toHaveTextContent('in 8 min');
 
             const joinBtn = screen.getByRole('button', { name: 'Join Zoom' });
             expect(joinBtn).toBeInTheDocument();
@@ -477,10 +477,10 @@ describe('HomePageBody', () => {
             expect(within(items[0]).getByRole('button', { name: 'Write reflection' })).toBeInTheDocument();
 
             expect(within(items[1]).getByText('Responding to Negative Self-Talk')).toBeInTheDocument();
-            expect(within(items[1]).getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+            expect(within(items[1]).getByRole('button', { name: 'Start lesson: Responding to Negative Self-Talk' })).toBeInTheDocument();
 
             expect(within(items[4]).getByText(/Certified Tutor · 18 of 27 lessons/)).toBeInTheDocument();
-            expect(within(items[4]).getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();
+            expect(within(items[4]).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' })).toBeInTheDocument();
             expect(within(items[4]).getByRole('progressbar', { name: '18 of 27 lessons' })).toBeInTheDocument();
             expect(items[4].querySelector('.plus-icon')).toBeNull();
             const certifiedTitle = within(items[4]).getByText(/Certified Tutor · 18 of 27 lessons/);
@@ -1025,11 +1025,22 @@ describe('HomePageBody', () => {
             expect(screen.getByText('9 left before you can sign up for sessions')).toBeInTheDocument();
             expect(screen.getByText('Onboarding modules')).toBeInTheDocument();
             expect(screen.getByText('4 of 10 done')).toBeInTheDocument();
+            const moduleBar = screen.getByRole('progressbar', { name: 'Onboarding modules' });
+            expect(moduleBar).toHaveClass('plus-progressbar');
+            expect(moduleBar).toHaveAttribute('aria-valuenow', '4');
+            expect(moduleBar).toHaveAttribute('aria-valuemax', '10');
+            expect(moduleBar).toHaveAttribute('aria-valuetext', '4 of 10 done');
+
             expect(screen.getByText('Module 5: Helping Students')).toBeInTheDocument();
             expect(screen.getByText('Reflection next')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument();
             expect(screen.getByText('Assigned lessons')).toBeInTheDocument();
             expect(screen.getByText('2 of 5 done')).toBeInTheDocument();
+            const lessonBar = screen.getByRole('progressbar', { name: 'Assigned lessons' });
+            expect(lessonBar).toHaveClass('plus-progressbar');
+            expect(lessonBar).toHaveAttribute('aria-valuenow', '2');
+            expect(lessonBar).toHaveAttribute('aria-valuemax', '5');
+            expect(lessonBar).toHaveAttribute('aria-valuetext', '2 of 5 done');
             expect(screen.getByText('Using Motivational Strategies')).toBeInTheDocument();
             expect(screen.getByText('12 min')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Start lesson' })).toBeInTheDocument();

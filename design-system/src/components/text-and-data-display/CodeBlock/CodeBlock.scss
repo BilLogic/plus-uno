@@ -19,6 +19,8 @@
     border: var(--border-width-default) solid var(--ds-border);
     border-radius: var(--card-radius);
     tab-size: 4;
+    // The code sits under the block's own ring, the sticky line numbers included, so the ring draws whole.
+    isolation: isolate;
 
     &:focus-visible {
         outline: var(--focus-ring-width) solid var(--ds-border-focused);
@@ -26,6 +28,8 @@
     }
 
     code {
+        position: relative;
+        z-index: -1;
         display: block;
         min-width: 100%;
         width: max-content;

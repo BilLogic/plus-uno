@@ -113,8 +113,8 @@ test('plan parity: identical mappings pass, one changed reference fails', () => 
   assert.equal(planParity({ A: fresh('A'), B: c }).length, 1);
 });
 
-test('material grounds: a clear overlay material fails body text over the worst page behind it', () => {
-  assert.ok(failing(set(fresh(), 'elevation.surface.material.overlay', 'light', '#ffffff40')).includes('material grounds'));
+test('material grounds: a clear control material fails body text over the worst page behind it', () => {
+  assert.ok(failing(set(fresh(), 'elevation.surface.material.control', 'light', '#ffffff40')).includes('material grounds'));
 });
 
 test('colored material: on-bold text holds over white and black; a pale fill fails', () => {

@@ -86,12 +86,16 @@
     flex-shrink: 0;
     transition: opacity var(--ds-motion-appearance-fast-duration) var(--ds-motion-appearance-fast);
 
+    // Mark as read takes the dot's place, here and in `__actions`. A tap sets hover
+    // and focus on its way to the click, and the button would appear under the
+    // finger and take the press, so a touched row waits for a mouse or for
+    // keyboard focus. A button that showed as the finger landed stays until the click.
     @include plus-state(
         $states: (
             hovered: (opacity: 0),
         ),
         $ring: false,
-        $hovered-selector: '.plus-notification-item--actionable:hover &, .plus-notification-item--actionable[data-hovered] &, .plus-notification-item--actionable:focus-within &'
+        $hovered-selector: '.plus-notification-item--actionable:hover:not([data-touched]) &, .plus-notification-item--actionable[data-hovered] &, .plus-notification-item--actionable:focus-within:not([data-touched]) &, .plus-notification-item--actionable:has(:focus-visible) &, .plus-notification-item--actionable[data-touched="shown"] &'
     );
 }
 
@@ -114,6 +118,6 @@
             ),
         ),
         $ring: false,
-        $hovered-selector: '.plus-notification-item--actionable:hover &, .plus-notification-item--actionable[data-hovered] &, .plus-notification-item--actionable:focus-within &'
+        $hovered-selector: '.plus-notification-item--actionable:hover:not([data-touched]) &, .plus-notification-item--actionable[data-hovered] &, .plus-notification-item--actionable:focus-within:not([data-touched]) &, .plus-notification-item--actionable:has(:focus-visible) &, .plus-notification-item--actionable[data-touched="shown"] &'
     );
 }

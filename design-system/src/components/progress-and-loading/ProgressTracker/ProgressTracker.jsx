@@ -157,12 +157,22 @@ const ProgressTracker = ({
                                         if (canOpen && item.href) {
                                             const linkProps = { ...triggerProps };
                                             delete linkProps.type;
+                                            const handleKeyDown = (event) => {
+                                                if (event.key === ' ' || event.key === 'Spacebar') {
+                                                    event.preventDefault();
+                                                    if (!event.repeat) {
+                                                        event.currentTarget.click();
+                                                    }
+                                                }
+                                                triggerProps.onKeyDown?.(event);
+                                            };
                                             return (
                                                 <a
                                                     {...linkProps}
                                                     ref={setLinkRef(triggerProps.ref, item.id)}
                                                     href={item.href}
                                                     aria-current={isCurrent ? 'step' : undefined}
+                                                    onKeyDown={handleKeyDown}
                                                 >
                                                     {content}
                                                 </a>

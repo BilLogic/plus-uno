@@ -123,7 +123,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         expect(screen.queryByRole('dialog')).toBeNull();
         expect(screen.getByRole('button', { name: 'Notes and goals, Izzy Calloway' })).toHaveFocus();
         expect(screen.getByRole('row', { name: /Izzy Calloway/ })).toBeInTheDocument();
-        const flag = screen.getByText('Preferred name saved.').closest('.plus-flag');
+        const flag = screen.getByText('Preferred name saved').closest('.plus-flag');
         expect(flag).toHaveTextContent('Iris shows as Izzy everywhere tutors see them.');
 
         // The pop-up names her by it too, and keeps the legal name for the next edit.
@@ -206,7 +206,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         expect(items.map((item) => item.textContent)).toEqual(['Edit preferred name']);
     });
 
-    it('Not now keeps the draft while the pop-up stays open; closing the pop-up clears it', async () => {
+    it('Not now keeps the draft, and so does closing the pop-up', async () => {
         const user = userEvent.setup();
         renderWorking();
         await title('Work with students');
@@ -223,8 +223,8 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
 
         await user.click(within(report).getByRole('button', { name: 'Close' }));
         report = await openReport(user, 'Lena Duarte');
-        expect(within(report).getByRole('radio', { name: 'Moved to another class' })).toHaveAttribute('aria-checked', 'false');
-        expect(within(report).queryByRole('textbox', { name: 'Which class now?' })).toBeNull();
+        expect(within(report).getByRole('radio', { name: 'Moved to another class' })).toHaveAttribute('aria-checked', 'true');
+        expect(within(report).getByRole('textbox', { name: 'Which class now?' })).toHaveValue("Mr. Osei's class");
     });
 
     it('sends only the answers that belong to the change picked', async () => {
@@ -334,10 +334,10 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         expect(screen.queryByRole('row', { name: /Lena Duarte/ })).toBeNull();
 
         // Dismissed, focus goes to the next message, then to the page's title once none is left.
-        await user.click(within(approved).getByRole('button', { name: 'Dismiss' }));
+        await user.click(within(approved).getByRole('button', { name: 'Dismiss message' }));
         await waitFor(() => expect(screen.queryByText(/Sam R. approved/)).toBeNull());
         const left = screen.getByText(/Sam R. declined/).closest('[role="alert"]');
-        await waitFor(() => expect(within(left).getByRole('button', { name: 'Dismiss' })).toHaveFocus());
+        await waitFor(() => expect(within(left).getByRole('button', { name: 'Dismiss message' })).toHaveFocus());
         await user.keyboard('{Enter}');
         await waitFor(() => expect(screen.queryByText(/Sam R. declined/)).toBeNull());
         await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Work with students' })).toHaveFocus());
@@ -398,7 +398,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         await user.type(field, 'Izzy{Enter}');
         await user.click(screen.getByRole('button', { name: 'Undo' }));
         expect(screen.getByRole('button', { name: 'Notes and goals, Iris Calloway' })).toHaveFocus();
-        expect(screen.queryByText('Preferred name saved.')).toBeNull();
+        expect(screen.queryByText('Preferred name saved')).toBeNull();
     });
 
     it('Save with the name emptied or unchanged acts as Cancel: no Flag, no change', async () => {
@@ -416,7 +416,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         await user.clear(within(dialog).getByRole('textbox', { name: 'Preferred name' }));
         await user.keyboard('{Enter}');
         expect(within(dialog).queryByRole('textbox', { name: 'Preferred name' })).toBeNull();
-        expect(screen.queryByText('Preferred name saved.')).toBeNull();
+        expect(screen.queryByText('Preferred name saved')).toBeNull();
         expect(state().names).toEqual({});
     });
 });

@@ -42,7 +42,7 @@ A checkbox group asks one question and offers a set of checkbox answers, any num
 
 <ComponentExample of={CheckboxGroupStories.Overview} title="Stacked" description="A legend over a stacked set of checkboxes, reporting an array of selected values." />
 
-<ComponentExample of={CheckboxGroupStories.Orientation} title="Orientation" description={<><code>stacked</code> (default) or <code>inline</code>.</>} />
+<ComponentExample of={CheckboxGroupStories.Orientation} title="Orientation" description={<><code>stacked</code> (default) or <code>inline</code>. Side-by-side choices sit <code>--inline-xl</code> apart, twice the gap between a box and its label.</>} />
 
 </div>
 
@@ -187,7 +187,7 @@ Use `CheckboxGroup` for one question where a person may pick several answers —
 2. **Options.** Checkboxes in a stacked list, an inline row, bordered `card` rows, `soft` rows without a visible checkbox box, or 224px `tile` cards.
 3. **Tile checkbox and illustration.** When `appearance` is `tile`, each tile centers its decorative `illustration`, `label`, and `description`, and anchors its `Checkbox` at the top end so multi-select is clear before clicking.
 4. **Reveal.** Optional content under an option, shown while that option is selected.
-5. **Error.** One message under the group, tied to the `<fieldset>` with `aria-describedby`.
+5. **Error.** One message under the group, words alone with no sign, tied to the `<fieldset>` with `aria-describedby`.
 
 ### States
 
@@ -203,7 +203,7 @@ Use `CheckboxGroup` for one question where a person may pick several answers —
 <tr><td>Focused</td><td>2px ring in <code>--ds-border-focused</code>: around the box in plain/card, and outside the row or tile in <code>soft</code> and <code>tile</code> appearances.</td></tr>
 <tr><td>Invalid</td><td>Unselected options take <code>--ds-border-danger</code> (and in <code>soft</code>, selected options do too), with one error message announced for the group.</td></tr>
 <tr><td>Read-only</td><td>Full contrast, focusable, no hover, <code>aria-readonly</code> on each Checkbox; unchecked controls and tiles take <code>--ds-background-neutral</code>. In <code>soft</code>, the selected row keeps <code>--ds-background-selected</code>, its <code>--ds-border-selected</code> edge and the trailing check in <code>--ds-icon-selected</code>; unselected rows stay <code>--ds-background-neutral</code>, with no hover or pressed step and a default cursor.</td></tr>
-<tr><td>Disabled</td><td>Every option takes the disabled fill and edge and leaves the tab order. In <code>soft</code>, every row takes <code>--ds-background-disabled</code> and a <code>--ds-border-disabled</code> edge; a selected row keeps its trailing check, in <code>--ds-icon-disabled</code>.</td></tr>
+<tr><td>Disabled</td><td>Every option takes the disabled fill and edge and leaves the tab order, and the legend takes <code>--ds-text-disabled</code>. Disabling each option does the same; with one still on, the legend keeps <code>--ds-text</code>. In <code>soft</code>, every row takes <code>--ds-background-disabled</code> and a <code>--ds-border-disabled</code> edge; a selected row keeps its trailing check, in <code>--ds-icon-disabled</code>.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -214,7 +214,7 @@ Use `CheckboxGroup` for one question where a person may pick several answers —
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Options gap</td><td>Stacked <code>--stack-md</code>; inline and tile gap <code>--inline-lg</code>.</td></tr>
+<tr><td>Options gap</td><td>Stacked <code>--stack-md</code>; inline <code>--inline-xl</code>, twice the label gap <code>--inline-md</code>; tile gap <code>--inline-lg</code>.</td></tr>
 <tr><td>Soft row</td><td><code>--ds-background-neutral</code> fill at rest; selected <code>--ds-background-selected</code> fill, <code>--border-width-default</code> <code>--ds-border-selected</code> edge, and <code>--icon-md</code> trailing check in <code>--ds-icon-selected</code>.</td></tr>
 <tr><td>Choice tile width</td><td><code>--choice-tile-width</code> (224px), inline and wrapping.</td></tr>
 <tr><td>Tile surface and edge</td><td><code>--ds-surface</code> and <code>--ds-border</code>; selected <code>--ds-background-selected</code> and 2px <code>--ds-border-selected</code>; radius <code>--radius-control-md</code>.</td></tr>

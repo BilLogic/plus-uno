@@ -1,5 +1,7 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { inTestRunner, pressKey, setTestViewport, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
 
 /**
@@ -217,7 +219,7 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
     if (reduced) {
         expect(drillStage.querySelector('[data-drill-shell]')).toBeNull();
     }
-    const restoredWrite = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+    const restoredWrite = canvas.getByRole('link', { name: 'Wed, Nov 18' });
     await waitFor(() => expect(restoredWrite).toHaveFocus(), { timeout: 4000 });
 
     // 5. Go to Lessons by the Sidebar (Go to)
@@ -314,7 +316,7 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     await waitFor(() => expect(tutorsH1).toHaveFocus(), { timeout: 4000 });
 
     // 2. Open a tutor (Ben Carter) (Drill into)
-    const benRowBtn = within(canvasElement.querySelector('main')).getByRole('button', { name: 'Ben Carter' });
+    const benRowBtn = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Ben Carter' });
     await userEvent.click(benRowBtn);
 
     const recordH1 = await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
@@ -354,14 +356,14 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     if (reduced) {
         expect(drillStage.querySelector('[data-drill-shell]')).toBeNull();
     }
-    const restoredBenBtn = within(canvasElement.querySelector('main')).getByRole('button', { name: 'Ben Carter' });
+    const restoredBenBtn = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Ben Carter' });
     await waitFor(() => expect(restoredBenBtn).toHaveFocus(), { timeout: 4000 });
     if (onBackToList) {
         expect(onBackToList).toHaveBeenCalled();
     }
 
     // 5. Open a second tutor (Dev Kapoor) (Drill into)
-    const devRowBtn = within(canvasElement.querySelector('main')).getByRole('button', { name: 'Dev Kapoor' });
+    const devRowBtn = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Dev Kapoor' });
     await userEvent.click(devRowBtn);
 
     const devH1 = await canvas.findByRole('heading', { level: 1, name: 'Dev Kapoor' });
@@ -405,7 +407,7 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     expect(within(nav).queryByRole('button', { name: 'Ben Carter' })).toBeNull();
     expect(within(nav).getByRole('button', { name: 'Dev Kapoor' })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
-    const restoredRowAfterClose = within(canvasElement.querySelector('main')).getByRole('button', { name: 'Dev Kapoor' });
+    const restoredRowAfterClose = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Dev Kapoor' });
     await waitFor(() => expect(restoredRowAfterClose).toHaveFocus(), { timeout: 4000 });
 
     // 9. Go back to Home via the Sidebar
@@ -427,4 +429,48 @@ export const expectSidebarInView = async (canvasElement) => {
     const top = canvasElement.querySelector('.plus-page-view__well')?.getBoundingClientRect().top ?? 0;
     await expect(home.top, 'the first Sidebar row is in view').toBeGreaterThanOrEqual(top);
     await expect(account.bottom, 'the account row is in view').toBeLessThanOrEqual(window.innerHeight);
+};
+
+const WINDOW_HEIGHT = 900;
+
+/**
+ * Leaves work half done in a wide window, then puts the app beside another window and back: narrowed to 900, widened to
+ * 1100, and Ctrl+[ pressed twice. Test runner only, since it resizes the window and presses real keys.
+ * @param {HTMLElement} canvasElement
+ * @param {() => Promise<(when: string) => Promise<void>>} startWork does the work, and resolves to a check that it is all still there
+ */
+export async function expectWorkKeptThroughAResize(canvasElement, startWork) {
+    if (!inTestRunner()) return;
+    const frame = canvasElement.querySelector('.plus-frame');
+    const sidebarState = (docked, why) => waitFor(() => {
+        expect(frame.classList.contains('plus-frame--sidebar-docked'), why).toBe(docked);
+        expect(Boolean(frame.querySelector('.plus-frame__sidebar')), why).toBe(docked);
+    });
+    await withTestViewport(1440, WINDOW_HEIGHT, async () => {
+        await sidebarState(true, 'docked at 1440');
+        const expectKept = await startWork();
+
+        await setTestViewport(900, WINDOW_HEIGHT);
+        await sidebarState(false, 'closed at 900');
+        await expectKept('narrowed to 900');
+
+        await setTestViewport(1100, WINDOW_HEIGHT);
+        await sidebarState(true, 'docked at 1100');
+        await expectKept('widened to 1100');
+
+        window.focus();
+        await pressKey('Control+BracketLeft');
+        await sidebarState(false, 'the first Ctrl+[');
+        await expectKept('the first Ctrl+[');
+        await pressKey('Control+BracketLeft');
+        await sidebarState(true, 'the second Ctrl+[');
+        await expectKept('the second Ctrl+[');
+    });
+}
+
+/** A check that `field` is the same field, with `value` in it and focus on it. */
+export const fieldKept = (field, value) => async (when) => {
+    await expect(field.isConnected, `${when}: the page was not built again`).toBe(true);
+    await expect(field, `${when}: what they wrote`).toHaveValue(value);
+    await expect(field, `${when}: where they were writing`).toHaveFocus();
 };

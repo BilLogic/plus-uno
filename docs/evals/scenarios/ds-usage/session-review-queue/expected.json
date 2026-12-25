@@ -232,12 +232,12 @@
       "expectation": "Counts against: placing Banner before PageHeader or flush against PageHeader with no stack gap."
     },
     {
-      "id": "subtle-text-row-action",
-      "placement": "Subtle or link Button for a table row action",
+      "id": "boxed-row-action",
+      "placement": "Boxed or long button in a table row",
       "page": "design-system/agent-views/patterns/CommonActions.md",
-      "section": "Usage",
+      "section": "Open the row, ask in one word.",
       "scoring": "judge",
-      "expectation": "Counts against: where a row carries its own action button, styling it as a subtle or link Button, so it reads as plain text. A row action is a compact Default Button, or sits inside More; the More icon button itself may be subtle. A build with no button in the row, where selecting the row opens the details, has nothing to count."
+      "expectation": "Counts against: a boxed Button in a table row, a label longer than two words there, or the same word on every row when it only opens the row. The row opens by its name; a row that waits for the person ends in one RowAction word, and anything else sits inside More, whose icon button may be subtle. A build with no button in the row, where selecting the row opens the details, has nothing to count."
     },
     {
       "id": "bare-select-in-filters",

@@ -17,6 +17,7 @@ export default {
         horizontal: { control: 'boolean', description: 'Lay the bars on their side; false by default' },
         showAxes: { control: 'boolean', description: 'Draw the axes, their labels and grid lines; true by default' },
         showLegend: { control: 'boolean', description: 'Name each segment with its count in a legend; false by default' },
+        note: { control: 'text', description: 'Words about the whole chart, at the end of every tooltip and in the screen-reader summary' },
     },
 };
 
@@ -187,10 +188,37 @@ export const WithLegend = {
         const last = items.at(-1).getBoundingClientRect();
         if (last.height) await expect(last.bottom, 'the legend fits the chart').toBeLessThanOrEqual(box.bottom);
         await expect(canvasElement.querySelector('.highcharts-data-label')).toBeNull();
-        const swatches = [...canvasElement.querySelectorAll('.highcharts-legend-item .highcharts-point')];
-        await expect(swatches.map((swatch) => swatch.getAttribute('fill'))).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);
-        // Swatches carry no outline: the segments' hairline is theirs alone.
-        for (const swatch of swatches) await expect(Number(swatch.getAttribute('stroke-width') ?? 0)).toBe(0);
+        const swatches = [...canvasElement.querySelectorAll('.highcharts-legend-item .plus-chart-legend-swatch')];
+        await expect(swatches.map((swatch) => swatch.style.background)).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);
+
+        for (let i = 0; i < items.length; i++) {
+            const swatch = swatches[i];
+            const nameEl = within(items[i]).getByText(['Ahead of goal', 'On track', 'Needs support'][i]);
+            const sBox = swatch.getBoundingClientRect();
+            const nBox = nameEl.getBoundingClientRect();
+            if (sBox.height) {
+                const swatchCenter = (sBox.top + sBox.bottom) / 2;
+                const nameCenter = (nBox.top + nBox.bottom) / 2;
+                expect(Math.abs(swatchCenter - nameCenter)).toBeLessThanOrEqual(1);
+            }
+        }
+    },
+};
+
+/**
+ * `note` holds words about the whole chart that its card does not print: they
+ * close every tooltip, and the screen-reader summary reads them.
+ */
+export const WithNote = {
+    name: 'With note',
+    render: () => <StackedBarChart {...goalAnswers} height={CHART_BAR_HEIGHT} horizontal showAxes={false} showLegend note="One answer per student." />,
+    play: async ({ canvasElement }) => {
+        await drawnChart(canvasElement);
+        await expect(within(canvasElement).getByText('One answer per student.')).toBeInTheDocument();
+        // Points are drawn, and so reached, only in a browser. Focus opens the same tooltip as hover.
+        if (!canvasElement.querySelector('.highcharts-point')) return;
+        await userEvent.tab();
+        await waitFor(() => expect(document.querySelector('.highcharts-tooltip-container .plus-chart-note')).toHaveTextContent('One answer per student.'));
     },
 };
 

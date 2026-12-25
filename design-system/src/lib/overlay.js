@@ -1,6 +1,8 @@
+import { readPx } from './readPx';
 import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useLayoutEffect } from 'react';
 import { mergeProps } from '@ui-sdk/react/primitive';
 import { isComposing } from '@ui-sdk/core';
+import { useOpenUnlessDisabled } from './disabled';
 
 /**
  * The shared overlay module: owns the portal container, the document-wide
@@ -16,6 +18,8 @@ import { isComposing } from '@ui-sdk/core';
  *   `DropdownMenu` use `useLayer` for placement, bounded docs previews,
  *   Escape coordination (`escapeIsTaken`), and keeping open while a child
  *   listbox is open.
+ * - **A disabled trigger closes what it opened.** `useLayer({ disabled })` closes the layer, keeps
+ *   focus near the trigger if it was there, and leaves it closed when the trigger is enabled again.
  * - **Order is ui-sdk's.** Popups, Modals, the full-screen AI chat and Flags open in the browser's
  *   top layer: the last one opened is on top, and Flags stay above them all. A floating Panel, a
  *   raised Sidebar and an in-place Modal are ui-sdk's `inline`: parts of the page on the
@@ -400,13 +404,7 @@ export const POPUP_OFFSET = 4;
 /** The screen gap in px when the token can't be read; matches `--popup-gap-screen`. */
 export const SCREEN_GAP = 8;
 
-/** A length token's value in px, read from the document, or `fallback`. */
-function readPx(name, fallback) {
-    if (typeof window === 'undefined') return fallback;
-    const raw = window.getComputedStyle(document.documentElement).getPropertyValue(name);
-    const px = parseFloat(raw);
-    return Number.isFinite(px) ? px : fallback;
-}
+export { readPx };
 
 /**
  * The offset token's value in px, read from the document.
@@ -484,6 +482,9 @@ export const isPressSpent = (event) => pressOf(event).isSpent;
 // and the Sidebar know an inner layer will take Escape.
 const openDismissibleLayers = new Set();
 
+/** Whether the layer was opened from a control inside `surface`, or is drawn in it. */
+const isFromInside = (entry, surface) => surface.contains(entry.owner) || surface.contains(entry.surface);
+
 const holds = (entry, target) => Boolean(entry.owner?.contains?.(target) || entry.surface?.contains(target));
 
 /**
@@ -502,12 +503,26 @@ export function escapeIsTaken(event, surface) {
     return layerTakesEscape(event, surface, null);
 }
 
+/**
+ * True while a list, menu or popup opened from inside `surface` is open, so an
+ * Escape is for that and not for `surface`. For something that is not a layer
+ * itself, such as an inline edit. A Modal or popup around it does not count.
+ * Neither does a layer that focus never enters: a Tooltip closes with the edit,
+ * and Prompt input's lists take their own Escape before it gets this far.
+ * Search field's list is placed by ui-sdk alone, so its open field says so.
+ *
+ * @param {Element} surface
+ * @returns {boolean}
+ */
+export const hasPopupOpenInside = (surface) => [...openDismissibleLayers].some((entry) => entry.takesFocus && !entry.isHidden?.()
+    && isFromInside(entry, surface)) || Boolean(surface.querySelector('[role="combobox"][aria-expanded="true"]'));
+
 /** Whether an open layer other than `skip` holds the event's target or was opened from inside `surface`. */
 function layerTakesEscape(event, surface, skip) {
     return [...openDismissibleLayers].some((entry) => entry !== skip && !entry.isHidden?.()
         && !(entry.isHost && surface && entry.surface?.contains(surface))
         && ((event?.target && holds(entry, event.target))
-            || (surface && (surface.contains(entry.owner) || surface.contains(entry.surface)))));
+            || (surface && isFromInside(entry, surface))));
 }
 
 /**
@@ -670,7 +685,7 @@ function usePlacementFit({ open, side, align, anchor, surface, sideOffset, gap, 
 }
 
 /** Whether `node` is in `surface` or in a popup opened from inside it, however deep. */
-const isInPopupsOf = (surface, node) => Boolean(surface) && (surface.contains(node)
+export const isInPopupsOf = (surface, node) => Boolean(surface) && (surface.contains(node)
     || [...openDismissibleLayers].some((entry) => entry.surface !== surface && surface.contains(entry.owner) && isInPopupsOf(entry.surface, node)));
 
 /**
@@ -682,6 +697,19 @@ function focusLeftAnotherLayer(details, surface, owner) {
     if (details?.reason !== 'focus-out' || details.event?.type !== 'focusin') return false;
     const from = details.event.relatedTarget;
     return !(from && (owner?.contains?.(from) || isInPopupsOf(surface, from)));
+}
+
+/**
+ * Whether focus or a press only went into a popup opened from inside this layer, so the layer stays.
+ * ui-sdk knows such a popup by its trigger, and takes a Combobox's input for that: when the input is in
+ * the popup itself, as a Popup select's search is, it finds no layer around it.
+ */
+function wentIntoOwnPopup(details, surface) {
+    if (!PRESS_REASONS.has(details?.reason)) return false;
+    const { event } = details;
+    // A `focusout` names where focus went as its related target; the others, as their target.
+    const wentTo = event?.type === 'focusout' ? event.relatedTarget : event?.target;
+    return Boolean(wentTo) && !surface?.contains(wentTo) && isInPopupsOf(surface, wentTo);
 }
 
 /**
@@ -712,6 +740,8 @@ export function useResolvedElement(value) {
  * movers. Returns `open` for the ui-sdk root (false while it waits for an agent's question), `container`, `contentProps` for the ui-sdk content part, a
  * guarded `onOpenChange`, and `onDismissAttempt` for a root that can be pinned.
  * `takesFocus={false}` is for a layer focus never enters, such as a Tooltip.
+ * `disabled` is the trigger's or the field's own answer from `useDisabled`: it closes an open layer
+ * through `onOpenChange` with the reason `disabled`, so the layer does not come back by itself.
  */
 export function useLayer({
     placement,
@@ -722,13 +752,21 @@ export function useLayer({
     dismissible = true,
     takesFocus = true,
     flip = true,
+    disabled = false,
     open: asksToOpen = false,
     onOpenChange,
 } = {}) {
     const anchorElement = useResolvedElement(anchor);
     const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
     const [surfaceNode, setSurfaceNode] = useState(null);
-    const [open, , isHidden] = useHeldOpen(asksToOpen, { owner: fromNode, surface: surfaceNode });
+    const isWanted = useOpenUnlessDisabled({
+        disabled,
+        open: asksToOpen,
+        onClose: () => onOpenChange?.(false, changeDetails('disabled')),
+        control: () => fromNode,
+        holdsFocus: (focused) => isInPopupsOf(surfaceNode, focused),
+    });
+    const [open, , isHidden] = useHeldOpen(isWanted, { owner: fromNode, surface: surfaceNode });
     const gap = useMemo(() => (open ? readScreenGap() : SCREEN_GAP), [open]);
     const ownOffset = useMemo(() => (open ? readPopupOffset() : POPUP_OFFSET), [open]);
     const sideOffset = askedOffset ?? ownOffset;
@@ -762,6 +800,11 @@ export function useLayer({
     const handleOpenChange = (next, details) => {
         const owner = fromNode;
         if (!next) {
+            // A disabled layer closes once, as `disabled`: moving its focus aside is not a second close.
+            if (disabled && details?.reason !== 'disabled') {
+                details?.cancel?.();
+                return;
+            }
             // Hidden while a question is up, it stays as it was: nothing the person does there is about it.
             if (isHidden() || (!dismissible && DISMISS_REASONS.has(details?.reason))) {
                 if (details?.reason === 'escape-key' && details?.event) letGoEscapes.add(details.event);
@@ -774,7 +817,7 @@ export function useLayer({
                 details?.cancel?.();
                 return;
             }
-            if (focusLeftAnotherLayer(details, surfaceRef.current, owner)) {
+            if (focusLeftAnotherLayer(details, surfaceRef.current, owner) || wentIntoOwnPopup(details, surfaceRef.current)) {
                 details.cancel?.();
                 return;
             }

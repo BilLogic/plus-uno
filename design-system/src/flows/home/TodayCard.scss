@@ -2,3 +2,15 @@
 .plus-today-session:focus-visible {
     z-index: 1;
 }
+
+// Ten hour labels need about 396 of track. With less, every other one shows, so
+// none runs into the next. A container query cannot read a token.
+.plus-today-timeline {
+    container: plus-today-timeline / inline-size;
+}
+
+@container plus-today-timeline (width < 396px) {
+    .plus-today-hour:nth-last-child(odd) {
+        visibility: hidden;
+    }
+}

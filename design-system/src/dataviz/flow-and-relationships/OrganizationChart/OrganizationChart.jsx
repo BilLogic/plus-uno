@@ -8,6 +8,12 @@ import { CHROME } from '@/dataviz/palette';
  * OrganizationChart Component
  * Shows hierarchical organizational structure.
  * Great for team structures, reporting lines, and hierarchies.
+ *
+ * Accessibility note: In Highcharts organization charts, links are points
+ * while individual entities are nodes. Highcharts keyboard navigation natively
+ * traverses points (link connections) rather than nodes. Exposing hierarchical
+ * entity nodes with tree navigation requires a dedicated accessible tree/treegrid
+ * pattern and is split off for a separate product decision.
  */
 const OrganizationChart = ({
     data = [],
@@ -28,8 +34,7 @@ const OrganizationChart = ({
             data: data,
             levels: [{
                 level: 0,
-                color: chartTheme.colors[0],
-                dataLabels: { color: CHROME.textInverse }
+                color: chartTheme.colors[0]
             }, {
                 level: 1,
                 color: chartTheme.colors[1]

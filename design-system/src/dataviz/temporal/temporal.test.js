@@ -236,6 +236,7 @@ describe('Temporal family charts on the shared foundation', () => {
         expect(options.plotOptions.waterfall.borderRadius).toEqual(CHART_BAR_RADIUS);
         expect(options.yAxis.title.style.fontWeight).toBe(MEDIUM);
         expect(options.series[0].dataLabels.style).toBeUndefined();
+        expect(options.series[0].dataLabels.inside).toBe(false);
     });
 
     it('XRangeChart uses BRAND for a single row, CATEGORICAL for multiple rows, and supports sort opt-in by total duration', () => {
@@ -248,6 +249,7 @@ describe('Temporal family charts on the shared foundation', () => {
         );
         const single = capturedOptions.at(-1);
         expect(single.series[0].data[0].color).toBe(BRAND);
+        expect(single.legend.enabled).toBe(false);
 
         render(
             React.createElement(XRangeChart, {

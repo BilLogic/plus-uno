@@ -17,7 +17,38 @@ const DependencyWheel = ({
         chart: {
             ...chartTheme.chart,
             type: 'dependencywheel',
-            height: height
+            height: height,
+            events: {
+                render() {
+                    const series = this.series?.[0];
+                    if (!series?.nodes) return;
+                    const dist = series.options.dataLabels?.distance || 0;
+                    for (const node of series.nodes) {
+                        const isUpper = node.angle < 0 || node.angle > Math.PI;
+                        const text = node.dataLabel?.element?.querySelector('text') || node.dataLabel?.element;
+                        if (text) {
+                            text.setAttribute('dy', isUpper ? -5 : 5);
+                        }
+                        if (node.dataLabelPath && node.shapeArgs) {
+                            const { r = 0, start = 0, end = 0 } = node.shapeArgs;
+                            // jsdom has no text measuring, so fall back to a typical label length there.
+                            const textLen = text?.getComputedTextLength?.() || 60;
+                            const pathR = r + dist;
+                            const minAngle = (textLen + 30) / pathR;
+                            const currentSpan = Math.abs(end - start);
+                            if (currentSpan < minAngle) {
+                                const mid = (start + end) / 2;
+                                const newStart = mid - minAngle / 2;
+                                const newEnd = mid + minAngle / 2;
+                                node.dataLabelPath.attr({
+                                    start: isUpper ? newStart : newEnd,
+                                    end: isUpper ? newEnd : newStart,
+                                });
+                            }
+                        }
+                    }
+                }
+            }
         },
         title: { text: null },
         series: [{
@@ -25,6 +56,7 @@ const DependencyWheel = ({
             keys: ['from', 'to', 'weight'],
             colorByPoint: true,
             data: data,
+            size: '90%',
             dataLabels: {
                 textPath: {
                     enabled: true,

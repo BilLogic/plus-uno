@@ -32,7 +32,7 @@ export const tokens = [
     ['--panel-max-width', '640', '640', '640', 'The widest the splitter goes, and never past what keeps the content at 720 beside a docked Sidebar.'],
     ['--content-max-width', '1232', '1232', '1232', 'The content cap.'],
     ['--content-max-width-reading', '864', '864', '864', 'The content cap for the reading width.'],
-    ['--content-min-width', '720', '720', '720', 'The narrowest the content gets. Narrower, the Page scrolls sideways.'],
+    ['--content-min-width', '720', '720', '720', 'The narrowest the content gets from 768 up. A narrower Frame lets it go, and the content takes the width it has.'],
     ['--page-stack-sm', '16', '16', '16', 'Related sections.'],
     ['--page-stack-md', '24', '24', '24', 'Sections, and the row gap of the content grid.'],
 ];
@@ -42,7 +42,7 @@ export const colorTokens = [
     ['--ds-surface', 'The page\'s fill.'],
     ['--ds-border-surface', 'The page\'s edge ring. Transparent, except in light increased contrast, where the frame turns white and the page needs a line to stand on.'],
     ['--ds-border', 'The 1px line on the Page-facing edge of a docked Sidebar, the same as the divider above the main Sidebar\'s account row. Where the Page\'s edge is drawn, it lies on the same pixel, so one line shows.'],
-    ['--ds-surface-material-overlay', 'The fill of an overlay or peeking Panel, and of a floating Sidebar (a peek, or opened under 1024): translucent, no blur, solid under reduced transparency and increased contrast. A docked Sidebar stays on the sunken fill.'],
+    ['--ds-surface-overlay', 'The fill of an overlay or peeking Panel, and of a floating Sidebar (a peek, or opened under 1024). It is solid. A docked Sidebar stays on the sunken fill.'],
     ['--ds-border-material', 'The 1px edge of a floating Sidebar or Panel. Forced colors keep it.'],
     ['--ds-shadow-overlay', 'The shadow of a peeking or overlay Sidebar, and of an overlay or peeking Panel.'],
     ['--ds-border-focused', 'The splitter\'s line while it has keyboard focus or is dragged.'],
@@ -121,7 +121,7 @@ A task with several steps runs in the Sidebar's inner mode on a default Frame. A
 1. **Back.** The inner sidebar's first row names the area the task came from and returns to the main Sidebar. The inner sidebar has no account row, so Profile, Help Center, Log out and the Inbox bell wait behind Back.
 2. **Steps.** Text-only rows, one noun each. The current step is marked, answered steps carry a tick, and steps past your answers are disabled. A disabled step stays in the tab order, so its Tooltip gives the reason on hover and on keyboard focus: <DocsLink id="patterns-states-disabled">Disabled</DocsLink>.
 3. **Page.** The task's name as the page's one h1, then the step's body at reading width, 864, centered.
-4. **Footer**, fixed along the bottom, 52 high under its hairline (`--frame-footer-height`). Save and exit is a link at the left edge. Back (Default), then Next (Primary; Finish on the last step) take the right half. Both are FooterActions' filled buttons at default spacing, 32 high (`--control-md`), not the 48 of a Modal or Panel footer, on the footer rule from <DocsLink id="patterns-common-actions">Common actions</DocsLink>. Back on the first step is disabled and needs no reason.
+4. **Footer**, fixed along the bottom, 52 high under its hairline (`--frame-footer-height`). Save and exit is a link at the left edge. Back (Default), then Next (Primary; Finish on the last step) take the right half. Both are FooterActions' filled buttons at default spacing, 32 high (`--control-md`), not the 48 of a Modal or Panel footer, on the footer rule from <DocsLink id="patterns-common-actions">Common actions</DocsLink>. A first step has no Back.
 
 <ComponentExample of={FrameStories.LayoutMultiStepTaskLeaves} title="Leaving" description="Save and exit keeps the answers and leaves. Back in the inner sidebar returns to the main Sidebar." />
 
@@ -131,7 +131,7 @@ A task with several steps runs in the Sidebar's inner mode on a default Frame. A
 
 ## Width behavior
 
-The Frame lays itself out from its own width, so the content never drops under 720. The Sidebar docks from 1024 (in Figma, the `Sidebar docked` variable); in code the Frame measures its own width through the layout resolver and has no token for it. Drag the width to see the Sidebar and the AI panel dock, close and float. The panel's widths: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
+The Frame lays itself out from its own width, so from 768 up the content never drops under 720. Under 768 the content takes the width there is, and wraps or stacks. The Sidebar docks from 1024 (in Figma, the `Sidebar docked` variable); in code the Frame measures its own width through the layout resolver and has no token for it. Drag the width to see the Sidebar and the AI panel dock, close and float. The panel's widths: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
 
 <DocsInteractivePlayground of={FrameStories.ResponsiveWidth} description="The width control sets the Frame's own width, with the AI panel open." />
 
@@ -262,6 +262,7 @@ import { PageHeader, Sidebar, Frame, Page } from '@/components';
 The Frame lays itself out from its own width, not the window's, through one layout resolver:
 
 - **Sidebar.** Below its docking width, opened by hand, it floats over the Page and closes on an outside press or Escape. With a menu open in it, the first press closes only the menu. Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page with no Blanket. Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
+- **The open page stays.** The page is never rebuilt when the window narrows or widens, or when the Sidebar docks, floats or closes: what a person typed, their focus and their scroll position stay. Changing `areaKey` is what starts a new page, faded in from its top. Give a page an `areaKey` from the start or not at all, since adding or removing it rebuilds the page.
 - **Panel area.** It opens from anything inside the Frame through `usePanelControl()`. What docks there, and at which widths: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › What docks and what floats</a>.
 - **Page width.** Everything inside the Frame, overlays included, reads the page's width through `usePageNarrow()` from `@/lib/pageWidth`: true under 768, false outside a Frame. Tabs takes its narrow form from it.
 - **Narrow Frames** hold one layer open at a time: opening the Sidebar closes the panel, and opening the panel closes the Sidebar.
@@ -306,7 +307,7 @@ The steps are the Sidebar's rows, so the Page holds only the task. Done steps ti
 
 <RuleTag kind="review" />
 
-The footer is fixed along the bottom, one row high, with its buttons on one line. Save and exit leaves the task and keeps the answers, so the footer holds only it, Back and the primary Next. Back on the first step is disabled and needs no reason.
+The footer is fixed along the bottom, one row high, with its buttons on one line. Save and exit leaves the task and keeps the answers, so the footer holds only it, Back and the primary Next. A first step has no Back.
 
 <DoDontPair
     doExample={<BarInOrder />}
@@ -366,9 +367,12 @@ Elevation and fills follow <DocsLink id="foundations-visual-elevation-overview">
 
 ## Accessibility
 
+- **Picking a page or area closes a floating Sidebar** and puts focus on the
+  page. A docked Sidebar stays.
 - The Page is the `main` landmark, and the `nav` inside the Sidebar is the navigation landmark. Pass `contentAs="div"` when the page supplies its own `main`.
 - The toggle is a button. Open, it ends the Sidebar's logo row as "Close sidebar"; closed, it sits at the Page's top left as "Open sidebar". It reports whether the Sidebar is showing and announces its shortcut, Ctrl+[ (Cmd+[ on a Mac).
-- A peeking or floating Sidebar closes on Escape, and focus returns to the toggle. A Tooltip showing in it doesn't use up the press. A menu, popup or inline detail the user opened closes on the first press, and the Sidebar or Panel on the next.
+- Ctrl+[ leaves focus where the person was working while the Sidebar docks or closes. A floating Sidebar takes focus as it opens, and gives it back when it closes. After a press on a toggle, focus goes to the toggle that is left.
+- A peeking or floating Sidebar closes on Escape, and focus returns to the toggle, or to the page when Ctrl+[ opened it from there. A Tooltip showing in it doesn't use up the press. A menu, popup or inline detail the user opened closes on the first press, and the Sidebar or Panel on the next.
 - Escape from inside the Panel closes the Panel. Anywhere else it closes a floating Sidebar, or a floating Panel when no Sidebar floats.
 - The Panel is a landmark named by `panelLabel`, after the Page in reading order. The AI panel focuses its prompt field when it opens, except when it was already open as the Frame mounted. Where focus goes, and when a Panel keeps Tab inside it: <a target="_top" href="./?path=/docs/components-containers-panel--docs&tab=plus-usage">Panel › Accessibility</a>.
 - A page that scrolls but holds nothing to focus is itself a tab stop, so a keyboard can scroll it. It draws the focus ring inside its edge, and gives the stop up as soon as the page holds a control.

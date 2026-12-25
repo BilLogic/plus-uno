@@ -2,7 +2,7 @@
 
 # FeedbackRating
 
-`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: "What would have helped?" or "What is inaccurate?" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it.
+`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: "What would have helped?" or "What is inaccurate?" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that shows a rating already sent says so with `defaultSent`, and nothing is asked again until another rating is pressed. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.
 
 **Import:** `import { FeedbackRating } from '@/components';`
 
@@ -15,6 +15,8 @@
 ## Usage
 
 Use `FeedbackRating` on an item the reader may want to correct: a Feedback item from the AI or from a supervisor, a suggestion or a lesson recommendation. It separates "not useful" from "wrong", so Research can tell bad advice from an AI error. For a thumbs-up or thumbs-down on a chat answer, use `AiFeedback`.
+
+If the item can fold or leave the page before Send, keep the rating and the comment in the page: pass them back as `defaultValue` and `defaultComment`, and hear the comment through `onCommentChange`. A page that shows a rating it has already sent sets `defaultSent`, so nothing is asked again until another rating is pressed.
 
 ### Rating guidance
 
@@ -42,7 +44,7 @@ Don't: Asking for a reason after a positive rating.
 ## Accessibility
 
 - **A named group of toggles.** Each reports `aria-pressed`, true on the chosen one. Tab reaches the group once, and arrow keys move between the toggles without choosing.
-- **Focus follows the follow-up.** It moves into the field when it opens and back to the chosen button after Send.
+- **Focus follows a press.** It moves into the field when a press opens it or changes its question, never when a saved rating arrives, and back to the chosen button after Send.
 - **The rating is announced.** ui-sdk's announcer says, politely, "Marked as helpful.", "Marked as not helpful." or "Marked as inaccurate."
 - **The follow-up is optional** and labeled by its question, so it needs no placeholder.
 
@@ -67,6 +69,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Unrated | Three toggles, none pressed. |
 | Helpful | One toggle pressed. No follow-up. |
 | Not helpful, Inaccurate | One toggle pressed, and the follow-up open with focus in it. |
+| Rating changed before Send | The question changes, the comment stays and focus is in the field. |
 | Sent | The follow-up closes and focus returns to the chosen toggle. |
 
 ### Tokens
@@ -89,7 +92,10 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 |------|------|---------|-------------|
 | `value` | enum | — | The rating, when the page owns it: `helpful`, `not-helpful`, `inaccurate` or null. |
 | `defaultValue` | enum | `null` | The rating to start with, when the component holds its own. |
+| `defaultSent` | bool | `false` | The rating it starts with was already sent, so its follow-up stays closed. |
 | `onFeedback` | func | — | Called with `{ rating }` on every press (null when cleared), and with `{ rating, comment }` when Send is pressed. |
+| `defaultComment` | string | `''` | The comment to start with, for one the page kept before it was sent. |
+| `onCommentChange` | func | — | Called with the comment as it is typed, so a page can keep it until Send. |
 | `label` | string | `'Rate this item'` | The group's accessible name. |
 | `className` | string | `''` | Extra class names added to the component beside its own. |
 
@@ -104,7 +110,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 ## Behavior
 
 ui-sdk: `core`. Composes: `Button`, `TextArea`, `Toggle`, `ToggleGroup`.
-Events: `onFeedback`.
+Events: `onFeedback`, `onCommentChange`.
 
 ## Tokens touched
 

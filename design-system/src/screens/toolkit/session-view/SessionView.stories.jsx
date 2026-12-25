@@ -15,7 +15,9 @@ import {
     WALK_IN,
     WORKING_RECORDED,
 } from '@/flows/toolkit/fixtures.js';
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { alpha, tokenColor } from '@/storybook-docs/lib/style-probes.js';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
+import { pressKey, pressTwice, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import SessionFlow from '@/flows/toolkit/session/SessionFlow.jsx';
 import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flows/toolkit/session/studentRowsTesting.js';
 
@@ -40,11 +42,10 @@ import { attendanceOf, drawsNothing, engagementOf, pick as pickIn } from '@/flow
  * class for approval in the same Modal; the row shows it pending until then.
  * A walk-in gets a tag and a usual-class question under the list, and the
  * next session shows each decision. Reflect's wrap-up lists what changed.
- * Each stage's title row has a More menu with
- * Request lead tutor, which opens Need help?: where to ask first, and a way
+ * Each stage's title row has Need help?, which opens: where to ask first, and a way
  * to post the request; once sent, a "Lead tutor requested" tag with its time
  * takes the menu's place. Reflect opens the Reflection flow at Session
- * information, with the same stages in the Sidebar and no More menu.
+ * information, with the same stages in the Sidebar and no Need help?.
  * Choosing another session in the switcher shows it where the tutor left
  * it. Data lives in memory and resets on reload.
  *
@@ -92,16 +93,14 @@ const footer = (canvas) => canvas.getByRole('group', { name: 'Session stages' })
 /** Menus and popups draw in the page's layer, outside the story's canvas. */
 const page = (canvasElement) => within(canvasElement.ownerDocument.body);
 
-/** Opens the More menu and picks Request lead tutor: the Need help? popup. */
+/** Presses Need help? beside the stage's title: the popup of that name. */
 const openNeedHelp = async (canvasElement) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'More' }));
-    await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Request lead tutor' }));
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Need help?' }));
     return page(canvasElement).findByRole('dialog', { name: 'Need help?' });
 };
 
 /**
- * The whole flow: the session opens on Get ready with Back disabled; Next
+ * The whole flow: the session opens on Get ready with no Back; Next
  * moves through Work with students to Reflect, which is the reflection at
  * Session information; Get ready and Work with students show their ticks; a
  * stage pressed in the Sidebar goes straight there.
@@ -112,7 +111,7 @@ export const WholeFlow = {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Get ready');
         await expect(stage(canvas, 'Get ready')).toHaveAttribute('aria-current', 'page');
-        await expect(within(footer(canvas)).getByRole('button', { name: 'Back' })).toBeDisabled();
+        await expect(within(footer(canvas)).queryByRole('button', { name: /^Back/ })).toBeNull();
 
         await userEvent.click(within(footer(canvas)).getByRole('button', { name: 'Next: Work with students' }));
         await pageTitle(canvas, 'Work with students');
@@ -122,7 +121,7 @@ export const WholeFlow = {
         await userEvent.click(within(footer(canvas)).getByRole('button', { name: 'Next: Reflect' }));
         await pageTitle(canvas, 'Session information');
         await expect(stage(canvas, 'Work with students')).toHaveTextContent('Done');
-        await expect(canvas.queryByRole('button', { name: 'More' }), 'Reflect has no More menu').toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Need help?' }), 'Reflect has no Need help?').toBeNull();
 
         await userEvent.click(stage(canvas, 'Get ready'));
         await pageTitle(canvas, 'Get ready');
@@ -405,7 +404,7 @@ export const WorkLoadError = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
-        const message = canvas.getByRole('heading', { name: 'Could not load students for this session' }).closest('[role="alert"]');
+        const message = canvas.getByRole('heading', { name: 'Couldn’t load students for this session' }).closest('[role="alert"]');
         const tableWidth = studentsTable(canvas).getBoundingClientRect().width;
         // Measured where there is layout (the browser run); jsdom draws nothing.
         if (tableWidth > 0) await expect(message.getBoundingClientRect().width, 'the message spans the table').toBeGreaterThan(tableWidth * 0.9);
@@ -481,6 +480,10 @@ export const TestReflectCarriesRecorded = {
 
 /* ---------- The student pop-up ---------- */
 
+/** Test stories: run by the test runners, kept out of the sidebar. */
+const TEST = ['!dev'];
+/** A story that needs a real browser: jsdom lays nothing out and has no real mouse. */
+const MEASURES = { tags: [...TEST, 'measures-layout'] };
 const POPUP_ARGS = { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED };
 
 /** Presses a row's Notes and goals on Work with students; resolves to the pop-up it opens. */
@@ -541,7 +544,7 @@ export const StudentPopupNoteEmpty = {
     },
 };
 
-/** Student pop-up board 3: typing; the caption gives way to the note. */
+/** Student pop-up board 3: typing; the caption stays, so nothing under the note moves. */
 export const StudentPopupTyping = {
     name: 'Student pop-up: typing',
     args: POPUP_ARGS,
@@ -549,7 +552,7 @@ export const StudentPopupTyping = {
         const dialog = await openPopup(canvasElement, 'Iris Calloway');
         await userEvent.type(noteOf(dialog), 'Quiet during word problems');
         await expect(noteOf(dialog)).toHaveValue('Quiet during word problems');
-        await expect(within(dialog).queryByText('Notes save as you type')).toBeNull();
+        await expect(within(dialog).getByText('Notes save as you type')).toBeInTheDocument();
     },
 };
 
@@ -698,7 +701,8 @@ export const GoalCheckinReview = {
 /**
  * Goal check-in, update: Start goal check-in switches Iris's pop-up to the
  * check-in in the same Modal, named "Iris C.": the share message, the steps
- * Progress, Effort and Strategy, and her progress goal with last week.
+ * Progress, Effort and Strategy, and her progress goal with last week. The
+ * page behind is covered, so no classmate's name shows on a shared screen.
  */
 export const GoalCheckinUpdate = {
     name: 'Goal check-in: update',
@@ -808,6 +812,88 @@ export const TestGoalCheckinSaveRetry = {
     },
 };
 
+/** The Blanket behind the pop-up: how far it has faded in, how opaque its fill is, whether that is the page's own Blanket fill, and whether it covers the whole session view. */
+const blanketOf = (canvasElement, dialog, pageFill) => {
+    const blanket = dialog.closest('.plus-modal-blanket');
+    const { backgroundColor, opacity } = getComputedStyle(blanket);
+    const box = blanket.getBoundingClientRect();
+    const view = canvasElement.querySelector('.plus-frame').getBoundingClientRect();
+    const isWhole = box.left <= view.left && box.top <= view.top && box.right >= view.right && box.bottom >= view.bottom;
+    return {
+        opacity: Number(opacity),
+        alpha: alpha(backgroundColor),
+        isPageFill: backgroundColor === pageFill,
+        isWhole,
+    };
+};
+// Both wait for the fade in to end: on its way in, any fill is see-through.
+const COVERED = { opacity: 1, alpha: 1, isWhole: true };
+const SEEN_THROUGH = { opacity: 1, isPageFill: true, isWhole: true };
+
+/**
+ * Test: the page and every classmate's name stay covered at each step of a
+ * check-in, whichever way it opens, and the Blanket is see-through again
+ * however the tutor leaves it.
+ */
+export const TestCheckinCoversPage = {
+    name: 'Test: a goal check-in covers the page',
+    tags: ['!dev'],
+    args: { ...POPUP_ARGS, fails: ['goal'] },
+    play: async ({ canvasElement }) => {
+        const named = (name) => page(canvasElement).findByRole('dialog', { name });
+        // Read once, outside `waitFor`: the probe changes the page, which would set `waitFor` off again.
+        const pageFill = tokenColor(canvasElement, '--ds-blanket');
+        const expectBlanket = async (name, expected, when) => {
+            const dialog = await named(name);
+            // Read where there is layout (the browser run); jsdom draws nothing.
+            if (dialog.getBoundingClientRect().width) {
+                await waitFor(() => expect(blanketOf(canvasElement, dialog, pageFill), when).toMatchObject(expected));
+            }
+            return dialog;
+        };
+        const start = async (name, text = 'Start goal check-in') => {
+            await press(await named(name), text);
+            const [first, last] = name.split(' ');
+            return expectBlanket(`${first} ${last[0]}.`, COVERED, `${text}: the first step`);
+        };
+
+        await openPopup(canvasElement, 'Iris Calloway');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'the pop-up before a check-in');
+        let checkin = await start('Iris Calloway');
+        await press(checkin, 'Next');
+        await expectBlanket('Iris C.', COVERED, 'the Effort step');
+        await press(checkin, 'Next');
+        await expect(currentStep(checkin)).toBe('Strategy');
+        await expectBlanket('Iris C.', COVERED, 'the Strategy step');
+        for (const step of ['Effort', 'Progress']) {
+            await press(checkin, 'Back');
+            await expect(currentStep(checkin)).toBe(step);
+        }
+        await press(checkin, 'Back');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Back on the first step');
+
+        await start('Iris Calloway');
+        await userEvent.keyboard('{Escape}');
+        await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Escape');
+
+        checkin = await start('Iris Calloway');
+        await press(checkin, 'Close check-in');
+        const popup = await expectBlanket('Iris Calloway', SEEN_THROUGH, 'after Close');
+        await press(popup, 'Close');
+        await waitFor(() => expect(page(canvasElement).queryByRole('dialog')).toBeNull());
+
+        await openPopup(canvasElement, 'Tobias Kerr');
+        checkin = await start('Tobias Kerr');
+        await press(checkin, 'Next');
+        await press(checkin, 'Finish goal check-in');
+        await within(checkin).findByText('Goal check-in didn’t save');
+        await expectBlanket('Tobias K.', COVERED, 'the save failed');
+        await press(checkin, 'Try again');
+        await expectBlanket('Tobias Kerr', SEEN_THROUGH, 'after Finish');
+        await start('Tobias Kerr', 'Edit goals');
+    },
+};
+
 /** Test: Back on the first step returns to the pop-up, focus on Start goal check-in. */
 export const TestCheckinBack = {
     name: 'Test: Back leaves the goal check-in',
@@ -819,6 +905,27 @@ export const TestCheckinBack = {
         const popup = within(await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' }));
         await expect(popup.getByRole('tab', { name: 'Tips and notes' })).toBeInTheDocument();
         await waitFor(() => expect(popup.getByRole('button', { name: 'Start goal check-in' })).toHaveFocus());
+    },
+};
+
+/** Test: a double press on Back at the second step goes back one step, and the check-in stays open. */
+export const TestCheckinDoubleBack = {
+    name: 'Test: a double press on Back stays in the goal check-in',
+    ...MEASURES,
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Iris Calloway');
+        await newPress();
+        await press(dialog, 'Next');
+        await newPress();
+        const { left, top, width, height } = within(dialog).getByRole('button', { name: 'Back' }).getBoundingClientRect();
+        // Plain Storybook has no real mouse to press with.
+        if (!(await pressTwice('mouse', 150, left + width / 2, top + height / 2))) return;
+        // A key after it: the browser then draws focus rings again, which later stories here measure.
+        await pressKey('Tab');
+        await newPress();
+        await expect(currentStep(dialog)).toBe(stepsOf(dialog)[0]);
+        await expect(within(dialog).getByRole('button', { name: 'Close check-in' })).toBeInTheDocument();
     },
 };
 
@@ -841,16 +948,14 @@ export const TestStrategyMissing = {
     },
 };
 
-/** Need help?, the menu open: More beside the stage's title holds one item, Request lead tutor. */
-export const NeedHelpMenuOpen = {
-    name: 'Need help?: menu open',
+/** Need help?, the button: beside the stage's title until the tutor asks. */
+export const NeedHelpButton = {
+    name: 'Need help?: the button',
     args: { initialStage: 'work-with-students' },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Work with students');
-        await userEvent.click(canvas.getByRole('button', { name: 'More' }));
-        const items = await page(canvasElement).findAllByRole('menuitem');
-        await expect(items.map((i) => i.textContent)).toEqual(['Request lead tutor']);
+        await expect(canvas.getByRole('button', { name: 'Need help?' })).toHaveAttribute('aria-expanded', 'false');
     },
 };
 
@@ -864,8 +969,8 @@ export const NeedHelpRequest = {
         const help = await openNeedHelp(canvasElement);
         await expect(help).toHaveTextContent('Ask in the room first');
         await expect(help).toHaveTextContent('Ask the lead in the main room or in the Zoom chat. They can see you there.');
-        await expect(help).toHaveTextContent('Ask in the Slack channel. Leads and supervisors read it.');
-        await expect(help).toHaveTextContent('This posts to #in-session-support in Slack.');
+        await expect(help).toHaveTextContent('Leads and supervisors read it.');
+        await expect(help).toHaveTextContent('This posts to #in-session-support in Slack. Leads and supervisors read it.');
         await expect(within(help).getByRole('button', { name: 'Not now' })).toBeInTheDocument();
         await expect(within(help).getByRole('button', { name: 'Request lead tutor' })).toBeInTheDocument();
         await expect(args.onRequestLead).not.toHaveBeenCalled();
@@ -877,7 +982,7 @@ export const NeedHelpRequest = {
     },
 };
 
-/** Test: Not now closes Need help? with nothing sent, and focus back on More. */
+/** Test: Not now closes Need help? with nothing sent, and focus back on Need help?. */
 export const TestNotNow = {
     name: 'Test: Not now sends nothing',
     tags: ['!dev'],
@@ -887,13 +992,13 @@ export const TestNotNow = {
         const help = await openNeedHelp(canvasElement);
         await userEvent.click(within(help).getByRole('button', { name: 'Not now' }));
         await waitFor(() => expect(page(canvasElement).queryByRole('dialog', { name: 'Need help?' })).toBeNull());
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'More' })).toHaveFocus());
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Need help?' })).toHaveFocus());
         await expect(canvas.queryByText(/Lead tutor requested/)).toBeNull();
         await expect(args.onRequestLead).not.toHaveBeenCalled();
     },
 };
 
-/** Test: Request lead tutor sends the request; the tag takes the menu's place and focus. */
+/** Test: Request lead tutor sends the request; the tag takes the button's place and focus. */
 export const TestRequestLead = {
     name: 'Test: request a lead tutor',
     tags: ['!dev'],
@@ -906,12 +1011,12 @@ export const TestRequestLead = {
         const tag = canvas.getByText('Lead tutor requested · 3:58 PM').closest('[tabindex="0"]');
         await waitFor(() => expect(tag).toHaveFocus());
         await expect(tag).toHaveAccessibleDescription('Posted to #in-session-support at 3:58 PM.');
-        await expect(canvas.queryByRole('button', { name: 'More' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Need help?' })).toBeNull();
         await expect(args.onRequestLead).toHaveBeenCalledTimes(1);
     },
 };
 
-/** Need help?, the request sent: "Lead tutor requested" with its time beside the title, in place of the menu. */
+/** Need help?, the request sent: "Lead tutor requested" with its time beside the title, in place of the button. */
 export const NeedHelpRequested = {
     name: 'Need help?: lead tutor requested',
     args: { initialStage: 'work-with-students', initialLeadRequestedAt: '3:58 PM' },
@@ -920,7 +1025,7 @@ export const NeedHelpRequested = {
         await pageTitle(canvas, 'Work with students');
         const tag = canvas.getByText('Lead tutor requested · 3:58 PM').closest('[tabindex="0"]');
         await expect(tag).toHaveAccessibleDescription('Posted to #in-session-support at 3:58 PM.');
-        await expect(canvas.queryByRole('button', { name: 'More' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Need help?' })).toBeNull();
     },
 };
 
@@ -945,9 +1050,9 @@ const pageFaults = (canvasElement, canvas) => {
         .filter((el) => el.scrollWidth > el.clientWidth || linesOf(el) > 1)
         .map((el) => `action: ${el.textContent.trim()}`);
     const title = canvas.getByRole('heading', { level: 1 });
-    const beside = canvas.queryByRole('button', { name: 'More' }) ?? canvas.queryByText(/^Lead tutor requested/);
+    const beside = canvas.queryByRole('button', { name: 'Need help?' }) ?? canvas.queryByText(/^Lead tutor requested/);
     const top = (el) => Math.round(el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2);
-    const row = beside && Math.abs(top(beside) - top(title)) > 4 ? [`title row wraps: ${beside.textContent.trim() || 'More'}`] : [];
+    const row = beside && Math.abs(top(beside) - top(title)) > 4 ? [`title row wraps: ${beside.textContent.trim()}`] : [];
     const surface = canvasElement.querySelector('.plus-frame__surface');
     const wide = surface && surface.scrollWidth > surface.clientWidth ? ['page wider than the screen'] : [];
     // Get ready: each step reads whole inside its row, and the tip's Learn more on one line.
@@ -961,12 +1066,6 @@ const pageFaults = (canvasElement, canvas) => {
     const learnFaults = learn && (learn.scrollWidth > learn.clientWidth || linesOf(learn) > 1) ? ['Learn more clipped'] : [];
     return [...clipped, ...row, ...wide, ...rows, ...learnFaults, ...(linesOf(title) > 1 ? ['title on more than one line'] : [])];
 };
-
-/** Test stories: run by the test runners, kept out of the sidebar. */
-const TEST = ['!dev'];
-
-/** A story that measures the layout: it runs in the browser only, since jsdom lays nothing out. */
-const MEASURES = { tags: [...TEST, 'measures-layout'] };
 
 /** Measures on a 1280 screen, in the page's own fonts, once the Sidebar is docked open beside the page. */
 const AT_1280 = {
@@ -1017,7 +1116,7 @@ const tableFaults = (canvas) => {
     const table = studentsTable(canvas);
     const box = table.closest('.plus-dynamic-table');
     const wide = table.getBoundingClientRect().width > box.getBoundingClientRect().width + 1 ? ['table wider than its box'] : [];
-    const clipped = [...table.querySelectorAll('.plus-status__label, [data-cell="student"] .body-default')]
+    const clipped = [...table.querySelectorAll('.plus-status__label, [data-student-name]')]
         .filter((el) => el.scrollWidth > el.clientWidth)
         .map((el) => `clipped: ${el.textContent.trim()}`);
     return [...wide, ...clipped];
@@ -1057,7 +1156,7 @@ export const TestStudentRowsFitAt768 = {
             const table = await canvas.findByRole('table', { name: 'Students' });
             const box = table.closest('.plus-dynamic-table');
             await waitFor(() => expect(tableFaults(canvas), 'Students').toEqual([]));
-            const names = [...table.querySelectorAll('[data-cell="student"] .body-default')];
+            const names = [...table.querySelectorAll('[data-student-name]')];
             await expect(names.length, 'every student drawn').toBe(PEAK_ROSTER.length);
             names.forEach((name) => expect(name.scrollWidth, `name whole: ${name.textContent}`).toBeLessThanOrEqual(name.clientWidth));
             await expect(box.scrollWidth, 'no sideways scroll').toBeLessThanOrEqual(box.clientWidth);
@@ -1338,7 +1437,7 @@ export const RosterNameSaveFailed = {
         await userEvent.type(field, 'Izzy');
         await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
         await expect(within(dialog).getByText('Preferred name didn’t save')).toBeInTheDocument();
-        await expect(within(dialog).getByText('Your name is kept. Check your connection, then Try again.')).toBeInTheDocument();
+        await expect(within(dialog).getByText('The name you typed is kept. Check your connection, then Try again.')).toBeInTheDocument();
         await expect(field).toHaveValue('Izzy');
         // The header stays steady: More and Close sit where they were, and the message sits under the field row.
         const message = within(dialog).getByRole('alert');
@@ -1363,7 +1462,7 @@ export const TestRosterNameSaveRetry = {
         const retry = within(dialog).getByRole('button', { name: 'Try again' });
         await userEvent.click(retry);
         await waitFor(() => expect(page(canvasElement).queryByText('Preferred name didn’t save')).toBeNull());
-        const flag = await flagNamed(canvasElement, 'Preferred name saved.');
+        const flag = await flagNamed(canvasElement, 'Preferred name saved');
         await expect(flag).toBeInTheDocument();
         await expect(rowOf(canvasElement, 'Izzy Calloway')).toBeInTheDocument();
     },
@@ -1374,7 +1473,7 @@ export const RosterNameSaved = {
     name: 'Name saved, with Undo',
     args: { ...POPUP_ARGS, initialNames: IZZY, initialFlag: { kind: 'name', studentId: 'iris-calloway' } },
     play: async ({ canvasElement }) => {
-        const flag = await flagNamed(canvasElement, 'Preferred name saved.');
+        const flag = await flagNamed(canvasElement, 'Preferred name saved');
         await expect(flag).toHaveTextContent('Iris shows as Izzy everywhere tutors see them.');
         await expect(within(flag).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
         await expect(rowOf(canvasElement, 'Izzy Calloway')).toBeInTheDocument();
@@ -1474,8 +1573,8 @@ export const RosterOutcome = {
         await expect(approved).toHaveClass('success');
         const declined = canvas.getByText('Sam R. declined your request for Wren Haddad: "The schedule change starts in January."').closest('[role="alert"]');
         await expect(declined).toHaveClass('warning');
-        await expect(within(approved).getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
-        await expect(within(declined).getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
+        await expect(within(approved).getByRole('button', { name: 'Dismiss message' })).toBeInTheDocument();
+        await expect(within(declined).getByRole('button', { name: 'Dismiss message' })).toBeInTheDocument();
         await expect(canvas.queryByRole('row', { name: /Lena Duarte/ })).toBeNull();
     },
 };
@@ -1491,7 +1590,7 @@ export const TestUndoPreferredName = {
         await userEvent.clear(field);
         await userEvent.type(field, 'Izzy');
         await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
-        const flag = await flagNamed(canvasElement, 'Preferred name saved.');
+        const flag = await flagNamed(canvasElement, 'Preferred name saved');
         await userEvent.click(within(flag).getByRole('button', { name: 'Undo' }));
         await expect(rowOf(canvasElement, 'Iris Calloway')).toBeInTheDocument();
         await waitFor(() => expect(within(canvasElement).getByRole('button', { name: 'Notes and goals, Iris Calloway' })).toHaveFocus());
@@ -1656,5 +1755,497 @@ export const TestRosterFocusRings = {
         const flags = [...canvasElement.ownerDocument.querySelectorAll('.plus-flag')].map((f) => f.getBoundingClientRect());
         const covered = within(again).getAllByRole('button').filter((b) => flags.some((f) => overlaps(f, b.getBoundingClientRect())));
         await expect(covered.map((b) => b.getAttribute('aria-label') ?? b.textContent), 'no Flag covers the pop-up').toEqual([]);
+    },
+};
+
+/*
+ * Saves and drafts on a slow or failing connection: a save that lands late leaves what is open alone, one
+ * that fails is said in the pop-up or by a Flag, and nothing half written is lost.
+ */
+const WORKING = { initialStage: 'work-with-students', initialRecorded: WORKING_RECORDED };
+
+/** The whole document, where the pop-up and the Flags draw. */
+const all = () => within(document.body);
+
+/** A host that answers only when told: `land(n)` and `fail(n)` settle its nth call. */
+const gate = (send) => {
+    const calls = [];
+    send.mockImplementation(() => new Promise((resolve, reject) => calls.push({ resolve, reject })));
+    return { send, land: (index) => calls[index].resolve(), fail: (index) => calls[index].reject(new Error('offline')) };
+};
+
+const start = async () => {
+    await all().findByRole('heading', { level: 1, name: 'Work with students' });
+    return userEvent.setup();
+};
+const open = async (user, name) => {
+    await user.click(all().getByRole('button', { name: `Notes and goals, ${name}` }));
+    return all().findByRole('dialog', { name });
+};
+const close = (user, dialog) => user.click(within(dialog).getByRole('button', { name: 'Close' }));
+const menu = async (user, dialog, item) => {
+    await user.click(within(dialog).getByRole('button', { name: 'More' }));
+    await user.click(await all().findByRole('menuitem', { name: item }));
+};
+const sendLeft = async (user, name) => {
+    await menu(user, await open(user, name), 'Report a roster change');
+    const report = all().getByRole('dialog', { name: `Report a roster change: ${name}` });
+    await user.click(within(report).getByRole('radio', { name: 'Left the school' }));
+    await user.click(within(report).getByRole('button', { name: 'Send to Sam R.' }));
+    return report;
+};
+const flag = (text) => all().findByText(text);
+
+/** A report that lands late leaves the next student’s pop-up open, with what was typed. */
+export const TestAReportThatLandsLateLeavesTheNextStudentsPopupOpenWithWhatWasTyped = {
+    name: 'Test: a report that lands late leaves the next student’s pop-up open, with what was typed',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    const next = await open(user, 'Iris Calloway');
+    const note = within(next).getByRole('textbox', { name: 'Today’s note' });
+    await user.type(note, 'Half a thought');
+    await host.land(0);
+    expect(all().getByRole('dialog', { name: 'Iris Calloway' })).toBeInTheDocument();
+    expect(note).toHaveValue('Half a thought');
+    // The confirmation waits for the pop-up to close, so it never names one student over another.
+    expect(all().queryByText('Sent to Sam R.')).toBeNull();
+    await close(user, next);
+    expect(await flag('Sent to Sam R.')).toBeInTheDocument();
+    },
+};
+
+/** A report that fails after its pop-up closed raises a Flag with Try again, and keeps the report. */
+export const TestAReportThatFailsAfterItsPopupClosedRaisesAFlagWithTryAgainAndKeepsTheReport = {
+    name: 'Test: a report that fails after its pop-up closed raises a Flag with Try again, and keeps the report',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    await host.fail(0);
+    expect(await flag('Lena’s report wasn’t sent')).toBeInTheDocument();
+
+    const again = await open(user, 'Lena Duarte');
+    expect(all().queryByText('Lena’s report wasn’t sent')).toBeNull();
+    await menu(user, again, 'Report a roster change');
+    const report = all().getByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
+    expect(within(report).getByRole('radio', { name: 'Left the school' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(report).getByText('Report wasn’t sent')).toBeInTheDocument();
+    await close(user, report);
+
+    await user.click(all().getByRole('button', { name: 'Try again' }));
+    expect(host.send).toHaveBeenCalledTimes(2);
+    await host.land(1);
+    expect(await flag('Sent to Sam R.')).toBeInTheDocument();
+    expect(all().queryByText('Lena’s report wasn’t sent')).toBeNull();
+    },
+};
+
+/** A note that fails after its pop-up closed is told, and opened again it says so. */
+export const TestANoteThatFailsAfterItsPopupClosedIsToldAndOpenedAgainItSaysSo = {
+    name: 'Test: a note that fails after its pop-up closed is told, and opened again it says so',
+    tags: ['!dev'],
+    args: { ...WORKING, onSaveNote: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSaveNote);
+    const user = await start();
+    const dialog = await open(user, 'Iris Calloway');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Today’s note' }), 'Added fractions');
+    await close(user, dialog);
+    await waitFor(() => expect(host.send).toHaveBeenCalledTimes(1));
+    await host.fail(0);
+    expect(await flag('Iris’s note didn’t save')).toBeInTheDocument();
+    const again = await open(user, 'Iris Calloway');
+    expect(within(again).getByRole('textbox', { name: 'Today’s note' })).toHaveValue('Added fractions');
+    expect(within(again).getByText(/Didn’t save/)).toBeInTheDocument();
+    },
+};
+
+/** Two saves of one note go one at a time, newest last. */
+export const TestTwoSavesOfOneNoteGoOneAtATimeNewestLast = {
+    name: 'Test: two saves of one note go one at a time, newest last',
+    tags: ['!dev'],
+    args: { ...WORKING, onSaveNote: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSaveNote);
+    const user = await start();
+    const dialog = await open(user, 'Iris Calloway');
+    const note = within(dialog).getByRole('textbox', { name: 'Today’s note' });
+    await user.type(note, 'One');
+    await waitFor(() => expect(host.send).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    await user.type(note, ' two');
+    await close(user, dialog);
+    expect(host.send).toHaveBeenCalledTimes(1);
+    await host.land(0);
+    await waitFor(() => expect(host.send).toHaveBeenCalledTimes(2));
+    expect(host.send.mock.calls[1]).toEqual(['iris-calloway', 'One two']);
+    },
+};
+
+/** Undo on a preferred name is sent to everyone. */
+export const TestUndoOnAPreferredNameIsSentToEveryone = {
+    name: 'Test: Undo on a preferred name is sent to everyone',
+    tags: ['!dev'],
+    args: { ...WORKING, onSavePreferredName: fn() },
+    play: async ({ args }) => {
+    const save = args.onSavePreferredName;
+    const user = await start();
+    await menu(user, await open(user, 'Iris Calloway'), 'Edit preferred name');
+    const field = all().getByRole('textbox', { name: 'Preferred name' });
+    await user.clear(field);
+    await user.type(field, 'Izzy{Enter}');
+    await user.click(await all().findByRole('button', { name: 'Undo' }));
+    expect(save.mock.calls).toEqual([['iris-calloway', 'Izzy'], ['iris-calloway', 'Iris']]);
+    },
+};
+
+/** The Enter that finishes a composed word does not save the name. */
+export const TestTheEnterThatFinishesAComposedWordDoesNotSaveTheName = {
+    name: 'Test: the Enter that finishes a composed word does not save the name',
+    tags: ['!dev'],
+    args: { ...WORKING, onSavePreferredName: fn() },
+    play: async ({ args }) => {
+    const save = args.onSavePreferredName;
+    const user = await start();
+    await menu(user, await open(user, 'Iris Calloway'), 'Edit preferred name');
+    const field = all().getByRole('textbox', { name: 'Preferred name' });
+    await user.clear(field);
+    await user.type(field, 'Izz');
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }));
+    expect(save).not.toHaveBeenCalled();
+    },
+};
+
+/** While a report is on its way, Not now takes no press and Send is not sent twice. */
+export const TestWhileAReportIsOnItsWayNotNowTakesNoPressAndSendIsNotSentTwice = {
+    name: 'Test: while a report is on its way, Not now takes no press and Send is not sent twice',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    const report = await sendLeft(user, 'Lena Duarte');
+    expect(within(report).getByRole('button', { name: 'Not now' })).toBeDisabled();
+    await close(user, report);
+    const dialog = await open(user, 'Lena Duarte');
+    await menu(user, dialog, 'Report a roster change');
+    // A button that is loading takes no pointer, so the press is forced past that to show nothing is sent.
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(all().getByRole('button', { name: /Send to Sam R\./ }));
+    expect(host.send).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Closing a check-in keeps the answers and the step reached. */
+export const TestClosingACheckinKeepsTheAnswersAndTheStepReached = {
+    name: 'Test: closing a check-in keeps the answers and the step reached',
+    tags: ['!dev'],
+    args: { ...WORKING },
+    play: async () => {
+    const user = await start();
+    const dialog = await open(user, 'Iris Calloway');
+    await user.click(within(dialog).getByRole('button', { name: 'Start goal check-in' }));
+    const field = () => all().getByLabelText('Progress goal, skills a week');
+    await user.clear(field());
+    await user.type(field(), '4');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await user.click(all().getByRole('button', { name: 'Next' }));
+    await user.click(all().getByRole('button', { name: 'Close check-in' }));
+    await close(user, all().getByRole('dialog', { name: 'Iris Calloway' }));
+    const again = await open(user, 'Iris Calloway');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await user.click(within(again).getByRole('button', { name: 'Start goal check-in' }));
+    expect(all().getByRole('heading', { level: 2, name: /minutes/ })).toBeInTheDocument();
+    await user.click(all().getByRole('button', { name: 'Back' }));
+    expect(field()).toHaveDisplayValue('4');
+    },
+};
+
+/** Try again sends the report as it stands now, not the one that failed. */
+export const TestTryAgainSendsTheReportAsItStandsNowNotTheOneThatFailed = {
+    name: 'Test: Try again sends the report as it stands now, not the one that failed',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    await host.fail(0);
+    await flag('Lena’s report wasn’t sent');
+    const again = await open(user, 'Lena Duarte');
+    await menu(user, again, 'Report a roster change');
+    const report = all().getByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
+    await user.click(within(report).getByRole('radio', { name: 'Moved to another class' }));
+    await user.type(within(report).getByRole('textbox', { name: 'Which class now?' }), "Mr. Osei's class");
+    await close(user, report);
+    await user.click(await all().findByRole('button', { name: 'Try again' }));
+    expect(host.send.mock.calls[1][1]).toMatchObject({ change: 'moved', detail: "Mr. Osei's class" });
+    },
+};
+
+/** Try again on a report no longer complete opens it instead of sending. */
+export const TestTryAgainOnAReportNoLongerCompleteOpensItInsteadOfSending = {
+    name: 'Test: Try again on a report no longer complete opens it instead of sending',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    await host.fail(0);
+    await flag('Lena’s report wasn’t sent');
+    await menu(user, await open(user, 'Lena Duarte'), 'Report a roster change');
+    const report = all().getByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
+    await user.click(within(report).getByRole('radio', { name: 'Moved to another class' }));
+    await close(user, report);
+    await user.click(await all().findByRole('button', { name: 'Try again' }));
+    expect(await all().findByRole('dialog', { name: 'Report a roster change: Lena Duarte' })).toBeInTheDocument();
+    expect(host.send).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Try again sends the goals as they stand now. */
+export const TestTryAgainSendsTheGoalsAsTheyStandNow = {
+    name: 'Test: Try again sends the goals as they stand now',
+    tags: ['!dev'],
+    args: { ...WORKING, onFinishGoalCheckin: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onFinishGoalCheckin);
+    const user = await start();
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 600));
+    const press = async (name) => { await pause(); await user.click(all().getByRole('button', { name })); };
+    const field = () => all().getByLabelText('Progress goal, skills a week');
+    await open(user, 'Iris Calloway');
+    await press('Start goal check-in');
+    await press('Next');
+    await press('Next');
+    const pick = async (label, option) => {
+        await user.click(all().getByRole('combobox', { name: new RegExp(label) }));
+        await user.click(await all().findByRole('option', { name: option }));
+    };
+    await pick('If I', 'feel tired or low on energy');
+    await pick('Then I will', 'take a short break, then come back to it');
+    await press('Finish goal check-in');
+    await host.fail(0);
+    await press('Back');
+    await press('Back');
+    await user.clear(field());
+    await user.type(field(), '5');
+    await press('Close check-in');
+    await press('Close');
+    await pause();
+    await press('Try again');
+    expect(host.send).toHaveBeenCalledTimes(2);
+    expect(host.send.mock.calls[1][1]).toMatchObject({ progress: 5 });
+    },
+};
+
+/** Over another student’s pop-up a failed save says only that a save failed, and names it once that closes. */
+export const TestOverAnotherStudentsPopupAFailedSaveSaysOnlyThatASaveFailedAndNamesItOnceThatCloses = {
+    name: 'Test: over another student’s pop-up a failed save says only that a save failed, and names it once that closes',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    await close(user, await sendLeft(user, 'Lena Duarte'));
+    const next = await open(user, 'Iris Calloway');
+    await host.fail(0);
+    // Looked for inside the pop-up: the screen reader's announcement carries the same words.
+    expect(await within(next).findByText('A save failed')).toBeInTheDocument();
+    expect(all().queryByText(/Lena’s/)).toBeNull();
+    await close(user, next);
+    expect(await flag('Lena’s report wasn’t sent')).toBeInTheDocument();
+    // The unnamed notice may still be leaving.
+    await waitFor(() => expect(all().queryByRole('dialog')).toBeNull());
+    },
+};
+
+/** A failure the open pop-up already says raises no second notice. */
+export const TestAFailureTheOpenPopupAlreadySaysRaisesNoSecondNotice = {
+    name: 'Test: a failure the open pop-up already says raises no second notice',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+    const host = gate(args.onSendReport);
+    const user = await start();
+    const report = await sendLeft(user, 'Lena Duarte');
+    await host.fail(0);
+    expect(await within(report).findByText('Report wasn’t sent')).toBeInTheDocument();
+    expect(within(report).queryByText('A save failed')).toBeNull();
+    },
+};
+
+/** A failure from elsewhere waits while a check-in is up, then says only that a save failed. */
+export const TestAFailedSaveWaitsForTheCheckinToEnd = {
+    name: 'Test: a failed save from elsewhere waits until the check-in ends',
+    tags: ['!dev'],
+    args: { ...WORKING, onSendReport: fn() },
+    play: async ({ args }) => {
+        const host = gate(args.onSendReport);
+        const user = await start();
+        await close(user, await sendLeft(user, 'Lena Duarte'));
+        const next = await open(user, 'Iris Calloway');
+        await user.click(within(next).getByRole('button', { name: 'Start goal check-in' }));
+        await host.fail(0);
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        expect(within(next).queryByText('A save failed')).toBeNull();
+        await user.click(within(next).getByRole('button', { name: 'Close check-in' }));
+        expect(await within(next).findByText('A save failed')).toBeInTheDocument();
+    },
+};
+
+/** Waits until what is still sliding or fading in has stopped, so boxes read where they rest. */
+const settled = () => waitFor(() => expect(document.getAnimations().filter((a) => a.playState === 'running')).toHaveLength(0), { timeout: 5000 });
+const box = (el) => el.getBoundingClientRect();
+
+/** Test: a tip about Iris shows in her class and not in another of today's sessions. */
+export const TestTipBelongsToSession = {
+    name: 'Test: the tip stays with its session',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Get ready');
+        await expect(canvas.getByText(GET_READY_TIPS.lastFeedback.text)).toBeInTheDocument();
+        await userEvent.click(within(nav(canvas)).getByRole('button', { name: /^Switch session/ }));
+        await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: 'Mr. Okafor · 2:15 PM' }));
+        await waitFor(() => expect(canvas.queryByText(GET_READY_TIPS.lastFeedback.text)).toBeNull());
+    },
+};
+
+/** Test: Join Zoom sits with the step that asks for it, and calls the host with the session. */
+export const TestJoinZoom = {
+    name: 'Test: join Zoom from Get ready',
+    tags: TEST,
+    args: { onJoinZoom: fn() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Get ready');
+        const steps = canvas.getByRole('region', { name: 'Join and record' });
+        await userEvent.click(within(steps).getByRole('button', { name: 'Join Zoom' }));
+        await expect(args.onJoinZoom).toHaveBeenCalledTimes(1);
+    },
+};
+
+/** Test: eleven minutes before the session, there is no Join Zoom yet. */
+export const TestJoinZoomNotOpen = {
+    name: 'Test: no Join Zoom before the room opens',
+    tags: TEST,
+    args: { now: '2026-11-19T15:19:00' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Get ready');
+        await expect(canvas.queryByRole('button', { name: 'Join Zoom' })).toBeNull();
+        await expect(canvas.getByText('Join Zoom opens at 3:20 PM')).toBeVisible();
+    },
+};
+
+/** Test: a student's name opens the student, and Close puts focus back on the name. */
+export const TestNameOpensStudent = {
+    name: 'Test: a name opens the student',
+    tags: TEST,
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await userEvent.click(canvas.getByRole('button', { name: 'Iris Calloway' }));
+        const dialog = await page(canvasElement).findByRole('dialog', { name: 'Iris Calloway' });
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Iris Calloway' })).toHaveFocus());
+    },
+};
+
+/** Test: on a phone the tip stays beside its icon, the first stage has no Back, and Next reads whole. */
+export const TestPhoneGetReady = {
+    ...MEASURES,
+    name: 'Test: Get ready on a phone',
+    play: async ({ canvasElement }) => {
+        await withTestViewport(375, 812, async () => {
+            const canvas = within(canvasElement);
+            await pageTitle(canvas, 'Get ready');
+            await settled();
+            const row = canvasElement.querySelector('[data-tip-row]');
+            const [icon, words] = row.children;
+            await expect(box(words).left, 'the line is beside the icon').toBeGreaterThan(box(icon).right - 1);
+            await expect(box(words).top, 'and starts on its row').toBeLessThan(box(icon).bottom);
+            await expect(within(footer(canvas)).queryByRole('button', { name: /^Back/ })).toBeNull();
+            const next = await within(footer(canvas)).findByRole('button', { name: 'Next' });
+            await expect(next.scrollWidth).toBeLessThanOrEqual(next.clientWidth);
+            await userEvent.click(next);
+            await pageTitle(canvas, 'Work with students');
+            await expect(await within(footer(canvas)).findByRole('button', { name: 'Back' })).toBeInTheDocument();
+        });
+    },
+};
+
+/** Test: the "Lead tutor requested" tag keeps 12px from the title. */
+export const TestRequestedTagGap = {
+    ...MEASURES,
+    name: 'Test: the lead tutor tag has its own space',
+    args: { initialStage: 'work-with-students', initialLeadRequestedAt: '3:58 PM' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = await pageTitle(canvas, 'Work with students');
+        await settled();
+        const tag = canvas.getByText('Lead tutor requested · 3:58 PM').closest('[tabindex="0"]');
+        await expect(box(tag).left - box(title).right).toBeGreaterThanOrEqual(12);
+    },
+};
+
+/** Test: beside Zoom at 720 wide, a tip reads whole and the goal charts stack. */
+export const TestNarrowPopup = {
+    ...MEASURES,
+    name: 'Test: the pop-up in a narrow window',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        await withTestViewport(720, 800, async () => {
+            const dialog = await openPopup(canvasElement, 'Iris Calloway');
+            await settled();
+            const words = dialog.querySelectorAll('[data-tip] > span:last-child');
+            await expect(words.length).toBeGreaterThan(0);
+            words.forEach((line) => expect(line.scrollWidth, line.textContent).toBeLessThanOrEqual(line.clientWidth));
+            await userEvent.click(within(dialog).getByRole('tab', { name: 'Goals' }));
+            const effort = await within(dialog).findByTestId('student-popup-goal-effort');
+            const progress = within(dialog).getByTestId('student-popup-goal-progress');
+            await settled();
+            await expect(box(progress).top).toBeGreaterThanOrEqual(box(effort).bottom);
+        });
+    },
+};
+
+/** Test: in a short window, a note that can't save brings its message into view. */
+export const TestNoteProblemInView = {
+    ...MEASURES,
+    name: 'Test: a note problem comes into view',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        await withTestViewport(1280, 720, async () => {
+            const dialog = await openPopup(canvasElement, 'Iris Calloway');
+            await settled();
+            const note = noteOf(dialog);
+            await userEvent.click(note);
+            await userEvent.paste('a'.repeat(501));
+            const message = await within(dialog).findByText('Shorten to 500 characters to save');
+            const foot = within(dialog).queryByRole('button', { name: 'Start goal check-in' });
+            await waitFor(() => expect(box(message).bottom).toBeLessThanOrEqual(foot ? box(foot).top : box(dialog).bottom));
+        });
+    },
+};
+
+/** Test: last week's words head their own bar in a check step. */
+export const TestLastWeekHeadsItsBar = {
+    ...MEASURES,
+    name: 'Test: last week reads as last week',
+    args: POPUP_ARGS,
+    play: async ({ canvasElement }) => {
+        const dialog = await startCheckin(canvasElement, 'Tobias Kerr');
+        await settled();
+        const words = within(dialog).getByText(/^Last week:/);
+        const bar = within(dialog).getByRole('progressbar', { name: /last week/ });
+        await expect(box(words).bottom).toBeLessThanOrEqual(box(bar).top);
     },
 };

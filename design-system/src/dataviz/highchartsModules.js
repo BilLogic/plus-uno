@@ -53,6 +53,10 @@ import 'highcharts/esm/modules/arc-diagram';
 import 'highcharts/esm/modules/xrange';
 import 'highcharts/esm/modules/variwide';
 
+import { allowEmptyData } from './highchartsEmptyData.js';
+
+allowEmptyData(Highcharts);
+
 /**
  * Kept as a no-op for callers that expect it. The `esm/` imports above register
  * on import, so there is nothing left to initialize — but returning the

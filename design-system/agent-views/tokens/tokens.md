@@ -92,6 +92,7 @@ Tokens one component (including containers) owns, named for it.
 --card-border-default  /* Border color of a default Card. */
 --card-border-width  /* Border width on every Card (transparent on sunken and raised so forced colors draw an edge). */
 --card-description-font  /* Description font of a Card. */
+--card-heading-min-width  /* Least room a Card's title keeps beside its actions on a screen under 768; with less, the actions drop under it. */
 --card-pad  /* Padding inside a Card at every size. */
 --card-radius  /* Corner rounding of a Card. */
 --card-shadow-overlay  /* Shadow of a dragged Card, and of a clickable raised card on hover. */
@@ -177,6 +178,8 @@ Tokens one component (including containers) owns, named for it.
 --page-pad-x-compact  /* Horizontal padding around a compact Page's content. */
 --page-pad-y-default  /* Vertical padding around a default Page's content. */
 --page-text-line  /* Line height the page body gives text that sets no text style of its own. */
+--panel-hang-md  /* Hang of a Panel footer arrow pair, onto the edge. */
+--panel-hang-sm  /* Hang of Panel header actions, so × sits on the edge. */
 --panel-inline-lg  /* Horizontal gap between a Panel footer disclaimer and its actions. */
 --panel-inline-md  /* Horizontal gap between parts of a Panel header. */
 --panel-inline-sm  /* Horizontal gap between actions in a Panel header action group. */
@@ -208,7 +211,7 @@ Tokens one component (including containers) owns, named for it.
 --radio-control-size-10  /* Size of the circle in a RadioGroup with size 10. */
 --radio-control-size-14  /* Size of the circle in a RadioGroup with size 14. */
 --radio-dot-size  /* Size of the dot in a selected radio, in a form or a menu: half of the circle. */
---radio-group-inline-gap  /* Horizontal gap between inline options and between scale ends in a RadioGroup. */
+--radio-group-inline-gap  /* Horizontal gap between inline options in a RadioGroup, twice the gap between a choice and its label (--inline-xl). */
 --range-dot-size-12  /* Thumb size of a Range with size 12. */
 --range-dot-size-16  /* Thumb size of a Range with size 16. */
 --range-dot-size-8  /* Thumb size of a Range with size 8. */
@@ -252,6 +255,8 @@ Tokens one component (including containers) owns, named for it.
 --table-message-gap  /* Vertical gap between parts of a Table empty or error message row. */
 --table-overflow-reach  /* How far a table lets a row's overflow, such as a focus ring, reach past its clip. */
 --table-radius  /* Corner rounding of a table. */
+--table-row-action-width  /* Width of the box around the one word a row says, in a table or a list. */
+--table-row-action-width-narrow  /* Width of the box around a row's one word where a menu sits beside it. */
 --table-stack  /* Vertical gap between the stacked parts of a table. */
 --tag-dot-size  /* Size of the dot in a Tag. */
 --tag-gap  /* Horizontal gap between a Tag's parts with default spacing. */
@@ -930,7 +935,7 @@ The color set, generated from a plan into `design-system/src/tokens/color/` with
 --ds-border-input  /* Borders of form UI elements, such as text fields, checkboxes, and radio buttons */
 --ds-border-input-search  /* The border of search inputs */
 --ds-border-inverse  /* Borders on bold backgrounds */
---ds-border-material  /* The 1px edge of a floating surface that wears material. Forced colors keep it. */
+--ds-border-material  /* The 1px edge of material, and of the solid Modal, floating Panel and floating Sidebar. Forced colors keep it. */
 --ds-border-selected  /* Borders or visual indicators that communicate selection, such as the active tab or a selected menu item, or the opened state of a Select trigger. Do not use as a keyboard focus indicator; use --ds-border-focused for focus and preserve the selected treatment when both states apply */
 --ds-border-success  /* Borders communicating a favorable outcome, such as the borders on validated text fields */
 --ds-border-success-subtle  /* Decorative success borders that do not need to meet 3:1 contrast requirements */
@@ -999,7 +1004,7 @@ The color set, generated from a plan into `design-system/src/tokens/color/` with
 --ds-surface-hovered
 --ds-surface-material-control  /* A floating button, search or toolbar. Transparency only, no blur; solid under reduced transparency and increased contrast. */
 --ds-surface-material-media  /* A control or tag over an image or video. Transparency only, no blur; solid under reduced transparency and increased contrast. */
---ds-surface-material-overlay  /* The ground of a floating Sidebar, a floating Panel and the Modal. Transparency only, no blur; solid under reduced transparency and increased contrast. */
+--ds-surface-material-overlay  /* The fill of a subtle Tag or Status tag over an image or video. Transparency only, no blur; solid under reduced transparency and increased contrast. */
 --ds-surface-overlay  /* The background of elements that sit on top of the UI, such as modals, menus, floating toolbars, and floating single-action buttons. Also use for the background of raised cards in a dragged state. Combine with --ds-shadow-overlay */
 --ds-surface-overlay-hovered
 --ds-surface-overlay-pressed
@@ -1032,6 +1037,8 @@ The color set, generated from a plan into `design-system/src/tokens/color/` with
 --ds-text-accent-yellow  /* Yellow text on subtlest and subtler yellow accent backgrounds when there is no meaning tied to the color */
 --ds-text-accent-yellow-bolder  /* Yellow text on subtle yellow accent backgrounds when there is no meaning tied to the color */
 --ds-text-brand  /* Text that reinforces our brand */
+--ds-text-chart-dark  /* A name printed on a chart mark whose color is light. The chart base picks this or --ds-text-chart-light, whichever reads better on the painted color. */
+--ds-text-chart-light  /* A name printed on a chart mark whose color is dark. The chart base picks this or --ds-text-chart-dark, whichever reads better on the painted color. */
 --ds-text-code-accent-1  /* An additional syntax-highlighting text color */
 --ds-text-code-accent-2  /* An additional syntax-highlighting text color */
 --ds-text-code-comments  /* Comments in syntax-highlighted code */

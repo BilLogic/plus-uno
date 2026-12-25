@@ -31,7 +31,9 @@ import {
     Page,
     Section,
     SlideViews,
+    useBlockedSubmit,
 } from '@/components';
+import { useWindowNarrow } from '@/lib/pageWidth';
 
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AttendanceStrip from './AttendanceStrip.jsx';
@@ -39,6 +41,46 @@ import {
     SUPERVISOR_ACCOUNT,
     SUPERVISOR_SIDEBAR_GROUPS,
 } from './fixtures.js';
+
+const isValidEmail = (email) => {
+    if (!email) return false;
+    const trimmed = email.trim();
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+};
+
+const getValidationErrors = (values, tutor, takenEmails = []) => {
+    const errors = {};
+    if (!values.firstName?.trim()) {
+        errors.firstName = 'Enter a first name';
+    }
+    if (!values.lastName?.trim()) {
+        errors.lastName = 'Enter a last name';
+    }
+
+    const plusTrimmed = values.plusEmail?.trim() ?? '';
+    if (!plusTrimmed) {
+        errors.plusEmail = 'Enter an email';
+    } else if (!isValidEmail(plusTrimmed)) {
+        errors.plusEmail = 'Add the domain, like @example.edu';
+    } else {
+        const isOwn = Boolean(
+            tutor?.plusEmail && plusTrimmed.toLowerCase() === tutor.plusEmail.trim().toLowerCase()
+        );
+        const isTaken = !isOwn && takenEmails.some(
+            (e) => e && e.trim().toLowerCase() === plusTrimmed.toLowerCase()
+        );
+        if (isTaken) {
+            errors.plusEmail = 'Use a different email';
+        }
+    }
+
+    const slackTrimmed = values.slackEmail?.trim() ?? '';
+    if (slackTrimmed && !isValidEmail(slackTrimmed)) {
+        errors.slackEmail = 'Add the domain, like @example.edu';
+    }
+
+    return errors;
+};
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Notifications', 'Common actions', 'Navigation', 'Loading', 'Errors'];
@@ -57,18 +99,21 @@ const statusTagAppearance = (status) => {
     }
 };
 
-const getInitialFormValues = (tutor) => ({
-    firstName: tutor.firstName,
-    lastName: tutor.lastName,
-    preferredName: tutor.preferredName,
-    pronouns: tutor.pronouns,
-    plusEmail: tutor.plusEmail,
-    slackEmail: tutor.slackEmail,
-    university: tutor.university,
-    graduates: tutor.graduates,
-    languages: tutor.languages,
-    year: tutor.year,
-});
+const getInitialFormValues = (tutor) => {
+    if (!tutor) return {};
+    return {
+        firstName: tutor.firstName ?? '',
+        lastName: tutor.lastName ?? '',
+        preferredName: tutor.preferredName ?? '',
+        pronouns: tutor.pronouns ?? '',
+        plusEmail: tutor.plusEmail ?? '',
+        slackEmail: tutor.slackEmail ?? '',
+        university: tutor.university ?? '',
+        graduates: tutor.graduates ?? '',
+        languages: tutor.languages ?? '',
+        year: tutor.year ?? '',
+    };
+};
 
 /**
  * TutorRecordPageBody: Controlled page displaying a tutor's detailed record.
@@ -99,30 +144,74 @@ export const TutorRecordPageBody = ({
     // Navigation callbacks
     onClose = () => {},
     onBack = () => {},
+    takenEmails = [],
 }) => {
+    // Under 768 the summary's four stats sit two to a row and the facts stack.
+    const isNarrow = useWindowNarrow();
     // Uncontrolled fallback for tab
     const [ownTab, setOwnTab] = useState(defaultTab);
     const activeTab = controlledTab ?? ownTab;
 
     // Uncontrolled fallback for profile edit
     const [ownProfileStatus, setOwnProfileStatus] = useState('view');
-    const profileState = controlledProfileStatus ?? ownProfileStatus;
     const isProfileControlled = controlledProfileStatus !== undefined;
+
+    // Form edit and submission tracking
+    const [edits, setEdits] = useState({});
+    const [submitted, setSubmitted] = useState(null);
+    const [tried, setTried] = useState(false);
+    const [typedSinceSave, setTypedSinceSave] = useState(false);
+    const submittedRef = useRef(null);
+
+    // Reset edits, submitted, tried, and ownProfileStatus when tutor id changes
+    const [prevTutorId, setPrevTutorId] = useState(tutor?.id);
+    const isNewTutor = tutor?.id !== prevTutorId;
+    if (isNewTutor) {
+        setPrevTutorId(tutor?.id);
+        setEdits({});
+        setSubmitted(null);
+        submittedRef.current = null;
+        setTried(false);
+        setTypedSinceSave(false);
+        setOwnProfileStatus('view');
+    }
+
+    // Once the form is closed, a record changed elsewhere replaces what was saved.
+    const [prevTutor, setPrevTutor] = useState(tutor);
+    if (tutor !== prevTutor) {
+        setPrevTutor(tutor);
+        const status = controlledProfileStatus ?? ownProfileStatus;
+        const typedSince = typedSinceSave || Boolean(submitted && Object.keys(edits).some((k) => edits[k] !== submitted[k]));
+        if (status === 'view' || (status === 'saved' && !typedSince)) {
+            setEdits({});
+            setSubmitted(null);
+            submittedRef.current = null;
+            setTypedSinceSave(false);
+        }
+    }
+
+    const currentEdits = isNewTutor ? {} : edits;
+    const currentSubmitted = isNewTutor ? null : submitted;
+    const currentTried = isNewTutor ? false : tried;
+    const currentTypedSinceSave = isNewTutor ? false : typedSinceSave;
+
+    const formValues = { ...getInitialFormValues(tutor), ...currentEdits };
+
+    const rawProfileState = controlledProfileStatus ?? ownProfileStatus;
+    const hasTypedSinceSave = currentTypedSinceSave || Boolean(
+        currentSubmitted && Object.keys(currentEdits).some((k) => currentEdits[k] !== currentSubmitted[k])
+    );
+    const profileState = rawProfileState === 'saved' && hasTypedSinceSave ? 'editing' : rawProfileState;
+
+    // Validation state
+    const formRef = useRef(null);
+    const { showFirstField } = useBlockedSubmit(formRef);
+    const errors = getValidationErrors(formValues, tutor, takenEmails);
 
     // Uncontrolled fallback for remove
     const [ownRemoveStatus, setOwnRemoveStatus] = useState('idle');
     const removeState = controlledRemoveStatus ?? ownRemoveStatus;
     const isRemoveControlled = controlledRemoveStatus !== undefined;
-
-    // Form field values
-    const [formValues, setFormValues] = useState(() => (tutor ? getInitialFormValues(tutor) : {}));
-
-    // Keep form values in sync when tutor changes
-    useEffect(() => {
-        if (tutor) {
-            setFormValues(getInitialFormValues(tutor));
-        }
-    }, [tutor]);
 
     // Saved flag banner state
     const [isFlagDismissed, setIsFlagDismissed] = useState(false);
@@ -142,15 +231,32 @@ export const TutorRecordPageBody = ({
 
     // Form handlers
     const handleFieldChange = (name, value) => {
-        setFormValues((prev) => ({ ...prev, [name]: value }));
+        setEdits((prev) => ({ ...prev, [name]: value }));
+        if (submittedRef.current !== null || currentSubmitted !== null || rawProfileState === 'saving') {
+            setTypedSinceSave(true);
+        }
     };
 
     const handleStartEdit = () => {
+        setEdits({});
+        setSubmitted(null);
+        submittedRef.current = null;
+        setTried(false);
+        setTypedSinceSave(false);
         if (!isProfileControlled) setOwnProfileStatus('editing');
         onEditProfile?.();
     };
 
     const handleSaveProfile = () => {
+        setTried(true);
+        if (Object.values(errors).some(Boolean)) {
+            showFirstField();
+            return;
+        }
+
+        setSubmitted(formValues);
+        submittedRef.current = formValues;
+        setTypedSinceSave(false);
         onSaveProfile?.(formValues);
         if (!isProfileControlled) {
             setOwnProfileStatus('saved');
@@ -158,9 +264,11 @@ export const TutorRecordPageBody = ({
     };
 
     const handleCancelEdit = () => {
-        if (tutor) {
-            setFormValues(getInitialFormValues(tutor));
-        }
+        setEdits({});
+        setSubmitted(null);
+        submittedRef.current = null;
+        setTried(false);
+        setTypedSinceSave(false);
         if (!isProfileControlled) setOwnProfileStatus('view');
         onCancelEdit?.();
     };
@@ -239,9 +347,9 @@ export const TutorRecordPageBody = ({
                         {/* Header skeleton */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
                             <Skeleton shape="circle" width={40} height={40} />
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', ...(isNarrow && { flex: '1 1 0', minInlineSize: 0 }) }}>
                                 <Skeleton width={180} height={28} />
-                                <Skeleton width={320} height={16} />
+                                <Skeleton width={isNarrow ? '100%' : 320} height={16} />
                             </div>
                         </div>
                         {/* Tabs skeleton */}
@@ -265,7 +373,7 @@ export const TutorRecordPageBody = ({
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
                                 {/* Summary card skeleton: 4 stat columns of three bars */}
                                 <Card surface="default">
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 'var(--card-inline-lg)' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${isNarrow ? 2 : 4}, minmax(0, 1fr))`, gap: 'var(--card-inline-lg)' }}>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minWidth: 0 }}>
                                             <Skeleton width={100} height={14} />
                                             <Skeleton width={80} height={24} />
@@ -291,7 +399,7 @@ export const TutorRecordPageBody = ({
                                 {/* Tab body skeleton: no Card, title bar + 2 columns of field bars */}
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                     <Skeleton width={60} height={20} />
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                             <Skeleton width={140} height={16} />
                                             <Skeleton width={140} height={16} />
@@ -430,17 +538,19 @@ export const TutorRecordPageBody = ({
         <div style={{ position: 'relative', blockSize: '100%' }}>
             {/* Success notification flag */}
             {profileState === 'saved' && !isFlagDismissed && (
-                <FlagGroup position="top-end" containerPosition="absolute">
-                    <Flag
-                        id="flag-profile-saved"
-                        appearance="normal"
-                        icon={<Icon name="circle-check" color="success" />}
-                        title="Profile saved"
-                        onOpenChange={(open) => !open && handleDismissFlag()}
-                    >
-                        {flagMessage}
-                    </Flag>
-                </FlagGroup>
+                <OverFrame>
+                    <FlagGroup position="top-end" containerPosition="absolute">
+                        <Flag
+                            id="flag-profile-saved"
+                            appearance="normal"
+                            icon={<Icon name="circle-check" color="success" />}
+                            title="Profile saved"
+                            onOpenChange={(open) => !open && handleDismissFlag()}
+                        >
+                            {flagMessage}
+                        </Flag>
+                    </FlagGroup>
+                </OverFrame>
             )}
 
             <Page header={pageHeader}>
@@ -472,7 +582,7 @@ export const TutorRecordPageBody = ({
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
                                 {/* Summary Card: 4 stats in one row spanning main column */}
                                 <Card surface="default">
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--card-inline-lg)' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${isNarrow ? 2 : 4}, 1fr)`, gap: 'var(--card-inline-lg)' }}>
                                         {/* Column 1: Attended this term */}
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                                             <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
@@ -483,7 +593,6 @@ export const TutorRecordPageBody = ({
                                             </Heading>
                                             <AttendanceStrip
                                                 weeks={tutor.attendance.weeks}
-                                                tooltipText={tutor.attendance.tooltipText}
                                             />
                                         </div>
 
@@ -566,18 +675,22 @@ export const TutorRecordPageBody = ({
                                                     )}
                                                 >
                                                     <Fieldset>
-                                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                                                        <div ref={formRef} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                                             <TextField
                                                                 name="firstName"
                                                                 label="First name"
                                                                 value={formValues.firstName}
                                                                 onChange={(e) => handleFieldChange('firstName', e.target.value)}
+                                                                invalid={currentTried && Boolean(errors.firstName)}
+                                                                errorMessage={currentTried ? errors.firstName : undefined}
                                                             />
                                                             <TextField
                                                                 name="lastName"
                                                                 label="Last name"
                                                                 value={formValues.lastName}
                                                                 onChange={(e) => handleFieldChange('lastName', e.target.value)}
+                                                                invalid={currentTried && Boolean(errors.lastName)}
+                                                                errorMessage={currentTried ? errors.lastName : undefined}
                                                             />
                                                             <TextField
                                                                 name="preferredName"
@@ -594,14 +707,20 @@ export const TutorRecordPageBody = ({
                                                             <TextField
                                                                 name="plusEmail"
                                                                 label="PLUS email"
+                                                                type="email"
                                                                 value={formValues.plusEmail}
                                                                 onChange={(e) => handleFieldChange('plusEmail', e.target.value)}
+                                                                invalid={currentTried && Boolean(errors.plusEmail)}
+                                                                errorMessage={currentTried ? errors.plusEmail : undefined}
                                                             />
                                                             <TextField
                                                                 name="slackEmail"
                                                                 label="Slack email"
+                                                                type="email"
                                                                 value={formValues.slackEmail}
                                                                 onChange={(e) => handleFieldChange('slackEmail', e.target.value)}
+                                                                invalid={currentTried && Boolean(errors.slackEmail)}
+                                                                errorMessage={currentTried ? errors.slackEmail : undefined}
                                                             />
                                                             <TextField
                                                                 name="university"
@@ -642,7 +761,7 @@ export const TutorRecordPageBody = ({
                                                         />
                                                     )}
                                                 >
-                                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                                    <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
                                                         <Facts items={profileLeftFacts} />
                                                         <Facts items={profileRightFacts} />
                                                     </div>
@@ -654,7 +773,7 @@ export const TutorRecordPageBody = ({
                                     {activeTab === 'status' && (
                                         <Tabs.Panel value="status">
                                             <Section title="Status">
-                                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                                <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
                                                     <Facts items={statusLeftFacts} />
                                                     <Facts items={statusRightFacts} />
                                                 </div>
@@ -779,7 +898,6 @@ TutorRecordPageBody.propTypes = {
             attendedCount: PropTypes.number.isRequired,
             totalCount: PropTypes.number.isRequired,
             weeks: PropTypes.arrayOf(PropTypes.string).isRequired,
-            tooltipText: PropTypes.string,
         }).isRequired,
         reflectionsOwed: PropTypes.shape({
             count: PropTypes.number.isRequired,
@@ -846,6 +964,8 @@ TutorRecordPageBody.propTypes = {
     onClose: PropTypes.func,
     /** Callback for breadcrumb link click */
     onBack: PropTypes.func,
+    /** List of email addresses already taken by other tutors */
+    takenEmails: PropTypes.arrayOf(PropTypes.string),
 };
 
 const TutorRecordPage = ({ onClose = () => {}, onInbox = () => {}, ...props }) => {

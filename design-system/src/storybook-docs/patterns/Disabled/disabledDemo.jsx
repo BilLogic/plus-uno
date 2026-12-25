@@ -16,7 +16,7 @@ import { LiveMenu } from '@/storybook-docs/lib/dropdown-menu-cases.jsx';
  *   WaitsOnField        a Select that waits on another field, its caption the reason
  *   OptionCannotApply   a radio option whose description line is the reason
  *   BlocksAction        a warning SectionMessage above fields that cannot be used yet
- *   SelfEvident         Back on step one and a Danger button until the name matches
+ *   SelfEvident         a Danger button until the name matches
  *   Sending             the one time a button disables, Cancel still live
  *   HiddenForRole       a menu with no Delete: left out for this role
  *   LockedToolkitDemo   a Sidebar with Toolkit locked during onboarding
@@ -193,16 +193,11 @@ export const BlocksAction = () => {
     );
 };
 
-/** Self-evident cases need no reason beyond what is on screen: Back on step one, Danger until the name matches. */
+/** A self-evident case needs no reason beyond what is on screen: Danger until the name matches. */
 export const SelfEvident = () => {
-    const [step, setStep] = useState(0);
     const [confirm, setConfirm] = useState('Lincoln');
     return (
         <div style={column}>
-            <div style={buttons}>
-                <Button text="Back" appearance="subtle" disabled={step === 0} onClick={() => setStep(0)} />
-                <Button text="Next" appearance="primary" onClick={() => setStep(1)} />
-            </div>
             <TextField
                 label="Type the school name to confirm"
                 value={confirm}

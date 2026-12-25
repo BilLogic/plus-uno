@@ -8,7 +8,8 @@
 // Eleven departures from the reference are deliberate, and the comparison is
 // shaped around them:
 // - PLUS adds tokens the reference never had: `opacity.chart.*`, `color.background.smart.<subject>.subtle`,
-//   the mid-strength SMART fill for illustration bodies. They are dropped from
+//   the mid-strength SMART fill for illustration bodies, `color.text.chart.*`, the inks of a
+//   name on a chart mark. They are dropped from
 //   our side before comparing, so every reference token still matches.
 // - Descriptions (`use`, `deviation`, Figma `description`) say the rule rather
 //   than the proposal's decision numbers, so names, references and hex are
@@ -62,8 +63,8 @@ const values = (rows) => rows.map((r) => Object.fromEntries(VALUE_KEYS.map((k) =
 const withoutProse = (value) =>
   JSON.parse(currentNames(JSON.stringify(value, (k, v) => (k === 'description' || k === 'use' || k === 'deviation' ? undefined : v))));
 /** Tokens PLUS added after the reference was cut. */
-const PLUS_ONLY_TOKEN = /^color[./]background[./]competency[./][a-z-]+[./]subtle$|^color[./]ai[./]background[./]bold|^color[./]logo[./]|^opacity[./]chart[./]|^color[./]border[./]material$|^elevation[./]surface[./]material[./]|^color[./]background[./][a-z]+[./]material[./]bold$|^(?:white|overlay)Alpha[./]\d+$|^[a-z]+[./]\d+a9[25]$/;
-const PLUS_ONLY_SCSS_DECL = /^ +--(?:palette-(?:white|overlay)-alpha-\d+|palette-[a-z]+-\d+-a9[25]|ds-(?:background-competency-[a-z-]+-subtle|ai-background-bold[a-z-]*|logo-[a-z0-9-]+|opacity-chart-[a-z]+|surface-material-[a-z]+|background-[a-z]+-material-bold|border-material)): [^\n]*\n/gm;
+const PLUS_ONLY_TOKEN = /^color[./]background[./]competency[./][a-z-]+[./]subtle$|^color[./]ai[./]background[./]bold|^color[./]logo[./]|^opacity[./]chart[./]|^color[./]border[./]material$|^color[./]text[./]chart[./]|^elevation[./]surface[./]material[./]|^color[./]background[./][a-z]+[./]material[./]bold$|^(?:white|overlay)Alpha[./]\d+$|^[a-z]+[./]\d+a9[25]$/;
+const PLUS_ONLY_SCSS_DECL = /^ +--(?:palette-(?:white|overlay)-alpha-\d+|palette-[a-z]+-\d+-a9[25]|ds-(?:background-competency-[a-z-]+-subtle|ai-background-bold[a-z-]*|logo-[a-z0-9-]+|opacity-chart-[a-z]+|surface-material-[a-z]+|background-[a-z]+-material-bold|border-material|text-chart-(?:light|dark))): [^\n]*\n/gm;
 /** The material's reduced-transparency and forced-colors blocks, which the reference has no counterpart for. */
 const MATERIAL_FALLBACKS = /\n?@media \((?:prefers-reduced-transparency: reduce|forced-colors: active)\) \{[\s\S]*?\n\}\n/g;
 const withoutScreen = (css) => css.replace(/@media screen \{\n([\s\S]*?\n\}\n)\}\n/g, '$1').replaceAll('@media screen and ', '@media ');

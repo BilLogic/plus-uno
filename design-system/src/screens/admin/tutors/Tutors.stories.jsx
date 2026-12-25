@@ -1,8 +1,9 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { inTestRunner, pressKey, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
+import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in-window.js';
 import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
 import TutorsPage from '@/flows/admin/tutors/TutorsPage.jsx';
 import { ALL_TUTORS, MY_TUTORS, SAMPLE_DUPLICATE_TUTOR, SAMPLE_FAILED_TUTOR } from '@/flows/admin/tutors/fixtures.js';
@@ -21,7 +22,8 @@ const expectNoCutCells = async (getTable) => {
  * Admin › Tutors: a supervisor's roster of tutors. It lists who is active,
  * onboarding or inactive, who has work missing and whom to remind, for the
  * supervisor's own tutors, the ones onboarding, or every tutor in the program.
- * Remind one tutor or several, and export the list.
+ * Remind one tutor or several, and export the list. A double press on Remind
+ * sends one reminder, and nothing more goes to a tutor while theirs is sending.
  *
  * One story per drawn board (My tutors, Loading, Couldn't load, Filter with no
  * match, Onboarding, No tutors onboarding, All tutors, Missing, Bulk selection,
@@ -75,7 +77,7 @@ export const MyTutors = {
         await expect(canvas.getByRole('button', { name: 'Next session: All' })).toBeInTheDocument();
         await expect(canvas.getByText(/1[–\-]25 of 28/)).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Page 1' })).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+        await expect(canvas.getByRole('link', { name: 'Ben Carter' })).toBeInTheDocument();
     },
 };
 
@@ -176,7 +178,7 @@ export const AllTutors = {
         await expect(canvas.getByText(/1[–\-]25 of 140/)).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Page 6' })).toBeInTheDocument();
         await expect(canvas.getByRole('columnheader', { name: /Tutor/ })).toHaveAttribute('aria-sort', 'ascending');
-        await expect(canvas.getByRole('button', { name: 'Leo Adair' })).toBeInTheDocument();
+        await expect(canvas.getByRole('link', { name: 'Leo Adair' })).toBeInTheDocument();
     },
 };
 
@@ -192,7 +194,7 @@ export const Missing = {
         const canvas = within(canvasElement);
         await canvas.findByRole('button', { name: 'Missing: Any' });
         await expect(canvas.getByText('5 of 28 tutors')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Dev Kapoor' })).toBeInTheDocument();
+        await expect(canvas.getByRole('link', { name: 'Dev Kapoor' })).toBeInTheDocument();
     },
 };
 
@@ -282,7 +284,7 @@ export const TestSearchAndReset = {
         await userEvent.click(resetBtn);
 
         await waitFor(() => {
-            expect(canvas.getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+            expect(canvas.getByRole('link', { name: 'Ben Carter' })).toBeInTheDocument();
         });
     },
 };
@@ -297,7 +299,7 @@ export const TestRowAndHeaderActions = {
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        const tutorLink = await canvas.findByRole('button', { name: 'Ben Carter' });
+        const tutorLink = await canvas.findByRole('link', { name: 'Ben Carter' });
         await userEvent.click(tutorLink);
         await expect(args.onOpenTutor).toHaveBeenCalledWith('ben-carter');
 
@@ -316,20 +318,20 @@ export const TestRowAndHeaderActions = {
     },
 };
 
-/** Board 9: Bulk selection (3 tutors selected, showing the bulk action bar). */
+/** Board 9: Bulk selection (3 tutors selected, one of whom owes work: Remind counts that one). */
 export const BulkSelection = {
     name: 'Bulk selection',
     args: {
         view: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'nina-becker', 'liam-brown'],
+        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'dev-kapoor'],
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
         const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
         await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
-        await expect(within(bulkBar).getByRole('button', { name: 'Remind' })).toBeInTheDocument();
+        await expect(within(bulkBar).getByRole('button', { name: 'Remind, 1' })).toBeInTheDocument();
         await expect(within(bulkBar).getByRole('button', { name: 'Export' })).toBeInTheDocument();
     },
 };
@@ -463,25 +465,153 @@ export const SelectedRowsWerentReminded = {
     },
 };
 
-/** Test: bulk Remind calls onRemindSelected with selected ids and rows stay selected. */
+/** Test: bulk Remind counts and messages only the selected tutors who owe work, and rows stay selected. */
 export const TestBulkRemind = {
     name: 'Test: bulk remind',
     tags: TEST,
     args: {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'nina-becker', 'liam-brown'],
+        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'dev-kapoor'],
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
+        await userEvent.click(within(bulkBar).getByRole('button', { name: 'Remind, 1' }));
+        await expect(args.onRemindSelected).toHaveBeenCalledWith(['dev-kapoor']);
         await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
 
-        const bulkRemindBtn = within(bulkBar).getByRole('button', { name: 'Remind' });
-        await userEvent.click(bulkRemindBtn);
+        // With nobody left who owes work, Remind goes and Export stays.
+        const row = canvas.getByRole('link', { name: 'Dev Kapoor' }).closest('tr');
+        await userEvent.click(within(row).getByRole('checkbox'));
+        const smallerBar = await canvas.findByRole('columnheader', { name: /2 selected/ });
+        await expect(within(smallerBar).queryByRole('button', { name: /^Remind/ })).toBeNull();
+        await expect(within(smallerBar).getByRole('button', { name: 'Export' })).toBeInTheDocument();
+    },
+};
 
-        await expect(args.onRemindSelected).toHaveBeenCalledWith(['ben-carter', 'nina-becker', 'liam-brown']);
-        await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
+/** On a phone, where the page is wider than the screen, a reminder's Flag is whole in the window. */
+export const TestFlagOnAPhone = {
+    name: 'Test: the Flag is in the window on a phone',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: ReminderDidntSend.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByText('Reminder didn’t send');
+        await expectFlagInWindow(() => canvas.getByText('Reminder didn’t send'));
+    },
+};
+
+/** On a phone, the Flag a download leaves over Add tutors is whole in the window, and closes. */
+export const TestDownloadFlagOnAPhone = {
+    name: 'Test: a download’s Flag is in the window on a phone',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: { open: true, defaultActiveTab: 'multiple', defaultStep: 'upload' },
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const dialog = within(await canvas.findByRole('dialog', { name: 'Add a new tutor' }));
+        await userEvent.click(dialog.getByRole('button', { name: /Download template/ }));
+        await canvas.findByText('Downloaded CSV template');
+        await expectFlagInWindow(() => canvas.getByText('Downloaded CSV template'));
+        await userEvent.click(canvas.getByRole('button', { name: 'Dismiss flag' }));
+        await waitFor(() => expect(canvas.queryByText('Downloaded CSV template')).toBeNull());
+        await expect(canvas.getByRole('dialog', { name: 'Add a new tutor' })).toBeInTheDocument();
+
+        // By keyboard: Tab goes round the pop-up and the Flag, and closing the Flag stays in the pop-up.
+        if (navigator.userAgent.includes('jsdom') || !inTestRunner()) return;
+        const download = dialog.getByRole('button', { name: /Download template/ });
+        for (const close of ['Escape', 'Enter']) {
+            await userEvent.click(download);
+            const dismiss = await canvas.findByRole('button', { name: 'Dismiss flag' });
+            for (let i = 0; i < 12 && document.activeElement !== dismiss; i += 1) await pressKey('Tab');
+            await expect(dismiss, 'Tab reaches the Flag’s Dismiss').toHaveFocus();
+            await pressKey(close);
+            await waitFor(() => expect(canvas.queryByText('Downloaded CSV template')).toBeNull());
+            const popUp = canvas.getByRole('dialog', { name: 'Add a new tutor' });
+            await expect(popUp.contains(document.activeElement), `focus is in the pop-up after ${close}`).toBe(true);
+        }
+    },
+};
+
+/** A download from Add tutors stacks its Flag over the one the last import left, and both can be read and closed. */
+export const TestDownloadFlagStacks = {
+    name: 'Test: a download’s Flag stacks over the import’s',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        addResult: {
+            type: 'multiple',
+            status: 'success',
+            title: '21 tutors added, 3 rows skipped',
+            body: 'Download the 3 skipped rows to fix and import them again.',
+            addedCount: 21,
+            skippedCount: 3,
+        },
+        onDismissAddResult: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByText('21 tutors added, 3 rows skipped');
+        await userEvent.click(canvas.getByRole('button', { name: 'Add tutors' }));
+        const dialog = within(await canvas.findByRole('dialog', { name: 'Add a new tutor' }));
+        await userEvent.click(dialog.getByRole('tab', { name: 'Multiple tutors' }));
+        await userEvent.click(dialog.getByRole('button', { name: /Download template/ }));
+        await canvas.findByText('Downloaded CSV template');
+        const flagOf = (title) => canvas.getByText(title).closest('.plus-flag');
+        const titles = () => [...canvasElement.querySelectorAll('.plus-flag-title')].map((title) => title.textContent);
+        await waitFor(() => expect(titles()).toEqual(['Downloaded CSV template', '21 tutors added, 3 rows skipped']));
+        const SIZES = [[1440, 900], [375, 740]];
+        await expectFlagInWindow(() => canvas.getByText('Downloaded CSV template'), SIZES);
+        await expectFlagInWindow(() => canvas.getByText('21 tutors added, 3 rows skipped'), SIZES);
+        await userEvent.click(within(flagOf('21 tutors added, 3 rows skipped')).getByRole('button', { name: 'Dismiss flag' }));
+        await expect(args.onDismissAddResult).toHaveBeenCalledTimes(1);
+        await userEvent.click(within(flagOf('Downloaded CSV template')).getByRole('button', { name: 'Dismiss flag' }));
+        await waitFor(() => expect(canvas.queryByText('Downloaded CSV template')).toBeNull());
+        await expect(canvas.getByRole('dialog', { name: 'Add a new tutor' })).toBeInTheDocument();
+    },
+};
+
+/** A Flag already up stays as it is while Add tutors opens and closes: the same Flag, in the same place, sliding in only once. */
+export const TestFlagStaysPutOverAddTutors = {
+    name: 'Test: a Flag stays put as Add tutors opens and closes',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: TestDownloadFlagStacks.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = '21 tutors added, 3 rows skipped';
+        const flag = (await canvas.findByText(title)).closest('.plus-flag');
+        const addTutors = canvas.getByRole('button', { name: 'Add tutors' });
+        const isDrawn = !navigator.userAgent.includes('jsdom');
+        if (isDrawn) await Promise.all(flag.getAnimations().map((animation) => animation.finished));
+
+        // A Flag slides in from the side. Its height follows how far this test page is scrolled, so only the side counts.
+        const places = new Set();
+        let watching = isDrawn;
+        const watch = () => {
+            if (!watching) return;
+            places.add(Math.round(canvas.getByText(title).closest('.plus-flag').getBoundingClientRect().left));
+            requestAnimationFrame(watch);
+        };
+        watch();
+        await userEvent.click(addTutors);
+        const dialog = await canvas.findByRole('dialog', { name: 'Add a new tutor' });
+        await waitFor(() => expect(dialog.contains(canvas.getByText(title)), 'the Flag is in the pop-up').toBe(true));
+        await expect(canvas.getByText(title).closest('.plus-flag')).toBe(flag);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Not now' }));
+        await waitFor(() => expect(addTutors).toHaveFocus());
+        await expect(canvas.getByText(title).closest('.plus-flag')).toBe(flag);
+        if (isDrawn) await new Promise((resolve) => { setTimeout(resolve, 400); });
+        watching = false;
+        await expect(places.size, `the Flag’s left edge was at ${[...places].join(', ')}`).toBeLessThanOrEqual(1);
     },
 };
 
@@ -857,7 +987,7 @@ export const ReadingTheFile = {
     },
 };
 
-/** Board: Rows need attention (Review table with Leah, Jae Min, Sofia fixes and summary). */
+/** Board: Rows need attention (Review table with Leah, Jae Min, Sofia fixes and summary). On a phone, each problem row opens to its fix, one at a time. */
 export const RowsNeedAttention = {
     name: 'Rows need attention',
     args: {
@@ -952,7 +1082,8 @@ export const TestAddOneTutorFlow = {
         });
 
         const canvas = within(canvasElement);
-        await expect(await canvas.findByText('Added Alex Chen')).toBeInTheDocument();
+        const flagTitle = await canvas.findByText('Added Alex Chen');
+        await expect(flagTitle).toBeInTheDocument();
         await expect(canvas.getByText('Invite sent to set a password.')).toBeInTheDocument();
         await expect(args.onAddTutorsSuccess).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -1008,6 +1139,76 @@ export const TestFixAttentionRows = {
         await expect(within(dialog).queryByText(/rows? need attention/)).toBeNull();
         await expect(within(dialog).getByText('23 tutors ready to import')).toBeInTheDocument();
         await expect(within(dialog).getByRole('button', { name: 'Import 23 tutors' })).toBeInTheDocument();
+    },
+};
+
+/** Walk: on a phone, fix all three rows by keyboard. */
+export const TestFixAttentionRowsPhone = {
+    name: 'Test: on a phone, fix all three rows by keyboard',
+    tags: TEST,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultAddTutorsModal: {
+            open: true,
+            defaultActiveTab: 'multiple',
+            defaultStep: 'rows',
+        },
+    },
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        await withTestViewport(375, 667, async () => {
+            const body = within(canvasElement.ownerDocument.body);
+            const dialog = await body.findByRole('dialog', { name: 'Add a new tutor' });
+            await expect(dialog).toBeInTheDocument();
+
+            // Check initial phone state: 3 of 24 tutors need a fix
+            await expect(within(dialog).getByRole('heading', { level: 2, name: '3 of 24 tutors need a fix' })).toBeInTheDocument();
+
+            // 1. Fix Leah: open accordion by Enter, Tab to "Skip duplicate", press Enter
+            const leahTrigger = within(dialog).getByRole('button', { name: /Leah Park/ });
+            leahTrigger.focus();
+            await userEvent.keyboard('{Enter}');
+            const skipBtn = await within(dialog).findByRole('button', { name: 'Skip duplicate' });
+            await userEvent.tab();
+            await expect(skipBtn).toHaveFocus();
+            await userEvent.keyboard('{Enter}');
+
+            // Focus recovered to next row (Jae Min Cho)
+            await waitFor(() => {
+                expect(within(dialog).getByRole('button', { name: /Jae Min Cho/ })).toHaveFocus();
+            });
+            await expect(within(dialog).getByRole('heading', { level: 2, name: '2 of 24 tutors need a fix' })).toBeInTheDocument();
+
+            // 2. Fix Jae Min: Jae Min trigger already focused! Press Enter to open
+            await userEvent.keyboard('{Enter}');
+            const jaeMinInput = await within(dialog).findByRole('textbox', { name: 'Email for Jae Min Cho' });
+            await userEvent.tab();
+            await expect(jaeMinInput).toHaveFocus();
+            await userEvent.clear(jaeMinInput);
+            await userEvent.type(jaeMinInput, 'jae.cho@example.edu');
+            await userEvent.keyboard('{Enter}');
+
+            // Focus recovered to Sofia Reyes
+            const sofiaTrigger = within(dialog).getByRole('button', { name: /Sofia Reyes/ });
+            await waitFor(() => {
+                expect(sofiaTrigger).toHaveFocus();
+            });
+            await expect(within(dialog).getByRole('heading', { level: 2, name: '1 of 24 tutors needs a fix' })).toBeInTheDocument();
+
+            // 3. Fix Sofia: open accordion by Enter, press Use Carnegie Mellon
+            await userEvent.keyboard('{Enter}');
+            const useCmuBtn = await within(dialog).findByRole('button', { name: 'Use Carnegie Mellon' });
+            await userEvent.tab();
+            await expect(useCmuBtn).toHaveFocus();
+            await userEvent.keyboard('{Enter}');
+
+            // When none are left: "23 tutors are ready"
+            await expect(within(dialog).getByRole('heading', { level: 2, name: '23 tutors are ready' })).toBeInTheDocument();
+            const importBtn = within(dialog).getByRole('button', { name: 'Import 23 tutors' });
+            await expect(importBtn).toBeEnabled();
+        });
     },
 };
 

@@ -4,7 +4,9 @@ import { Listbox, ListboxItem, createListboxController } from '@ui-sdk/react/lis
 import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import useFieldId from '../useFieldId';
+import useHeldValue from '../_internal/useHeldValue';
 import OptionRow from '@/lib/menu/OptionRow';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import {
@@ -18,10 +20,7 @@ import Icon from '../../images-and-icons/Icon';
 import '../_internal/Listbox.scss';
 import './Cascader.scss';
 
-/**
- * The default `value`, one array for every render. A fresh `[]` each render
- * would re-run the value sync on every render, which never settles.
- */
+/** No choice. */
 const NO_PATH = [];
 
 /** Where focus goes on open: the first column's chosen row, or its first one. */
@@ -102,7 +101,6 @@ const CascaderColumn = ({
     labelledBy,
     value,
     spacing,
-    disabled,
     focusRequest,
     onPress,
     onPreview,
@@ -147,7 +145,6 @@ const CascaderColumn = ({
             activation="manual"
             deselectable
             loop={false}
-            disabled={disabled}
             controller={controller}
             onKeyDown={handleKeyDown}
             onValueChange={(nextValue, details) => {
@@ -168,7 +165,7 @@ const CascaderColumn = ({
                         label={getOptionText(option)}
                         disabled={optionDisabled}
                         onMouseEnter={() => {
-                            if (!disabled && !optionDisabled) onPreview(option);
+                            if (!optionDisabled) onPreview(option);
                         }}
                         render={(sdkProps, state) => (
                             <OptionRow
@@ -196,7 +193,6 @@ CascaderColumn.propTypes = {
     labelledBy: PropTypes.string,
     value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     spacing: PropTypes.oneOf(CASCADER_SPACINGS).isRequired,
-    disabled: PropTypes.bool.isRequired,
     focusRequest: PropTypes.shape({ current: PropTypes.object }).isRequired,
     onPress: PropTypes.func.isRequired,
     onPreview: PropTypes.func.isRequired,
@@ -210,12 +206,12 @@ const Cascader = ({
     label,
     caption,
     info,
-    value = NO_PATH,
+    value,
     options = [],
     onValueChange,
     placeholder = 'Please select',
     spacing = 'default',
-    disabled = false,
+    disabled: disabledProp = false,
     labelMarker,
     required = false,
     invalid = false,
@@ -224,17 +220,18 @@ const Cascader = ({
     style,
     ...props
 }) => {
-
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const [isOpen, setIsOpen] = useState(false);
-    const [path, setPath] = useState(value || []);
-    const [trail, setTrail] = useState(value || []);
+    const [held, keep] = useHeldValue(value === null ? NO_PATH : value, NO_PATH);
+    // A half path, while choosing. Without one the field shows the value it holds.
+    const [half, setHalf] = useState(null);
+    const path = half ?? held;
+    const [trail, setTrail] = useState(held);
     const wrapperRef = useRef(null);
     const inputRef = useRef(null);
     const focusRequest = useRef(null);
     const isOpenRef = useRef(isOpen);
     isOpenRef.current = isOpen;
-    // The last full choice. A half path set while choosing is not kept here.
-    const settledRef = useRef(value || []);
 
     const fieldId = useFieldId(id);
     const menuId = `${fieldId}-menu`;
@@ -243,13 +240,18 @@ const Cascader = ({
     // The field and its first column share a name.
     const labelledBy = props['aria-labelledby'] || labelId;
 
-    // Sync with value prop; when open, the visible columns follow too.
+    // A page that goes back to no value has cleared the field.
+    const wasGiven = useRef(false);
     useEffect(() => {
-        const next = value || [];
-        settledRef.current = next;
-        setPath(next);
-        if (isOpenRef.current) setTrail(next);
-    }, [value]);
+        if (value === undefined && wasGiven.current) keep(NO_PATH);
+        wasGiven.current = value !== undefined;
+    }, [value, keep]);
+
+    // A new value takes the place of a half path; when open, the visible columns follow too.
+    useEffect(() => {
+        setHalf(null);
+        if (isOpenRef.current) setTrail(held);
+    }, [held]);
 
     const columns = useMemo(() => columnsOf(options, trail), [options, trail]);
     const agentOptions = useMemo(() => flattenAgentOptions(options), [options]);
@@ -289,14 +291,9 @@ const Cascader = ({
 
     // Every close without a commit: a half path goes back to the last full choice.
     const dismiss = useCallback(() => {
-        setPath(settledRef.current);
+        setHalf(null);
         setIsOpen(false);
     }, []);
-
-    // Disabled while open closes the menu the same way.
-    useEffect(() => {
-        if (disabled && isOpenRef.current) dismiss();
-    }, [disabled, dismiss]);
 
     const handleInputClick = () => {
         if (disabled) return;
@@ -321,10 +318,10 @@ const Cascader = ({
     const commit = useCallback((next, details) => {
         onValueChange?.(next, details);
         if (details?.canceled) return;
-        settledRef.current = next;
-        setPath(next);
+        keep(next);
+        setHalf(null);
         setIsOpen(false);
-    }, [onValueChange]);
+    }, [onValueChange, keep]);
 
     const pressOption = useCallback((columnIndex, option, details) => {
         if (disabled || isOptionDisabled(option)) return;
@@ -336,7 +333,7 @@ const Cascader = ({
             if (details?.event?.type === 'keydown') {
                 focusRequest.current = { column: columnIndex + 1 };
             }
-            setPath(next);
+            setHalf(next);
             setTrail(next);
         } else {
             commit(next, details);
@@ -403,7 +400,7 @@ const Cascader = ({
      * pointing at it names the combobox.
      */
     return (
-        <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
+        <FieldFrame ref={groupRef} disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
             {label && (
                 <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}
@@ -459,6 +456,7 @@ const Cascader = ({
                     anchorRef={wrapperRef}
                     onClose={dismiss}
                     controlRef={inputRef}
+                    disabled={disabled}
                     initialFocus={FIRST_ROW}
                     className="plus-cascader-menu"
                     id={menuId}
@@ -476,7 +474,6 @@ const Cascader = ({
                                 labelledBy={index === 0 ? labelledBy : undefined}
                                 value={samePrefix(trail, path, index) ? (path[index] ?? null) : null}
                                 spacing={spacing}
-                                disabled={disabled}
                                 focusRequest={focusRequest}
                                 onPress={(option, details) => pressOption(index, option, details)}
                                 onPreview={(option) => handlePreview(index, option)}
@@ -504,7 +501,7 @@ Cascader.propTypes = {
     caption: PropTypes.node,
     /** Text for the info tooltip beside the label. */
     info: PropTypes.node,
-    /** The chosen path, outermost value first. */
+    /** The chosen path, outermost value first. The field shows this path, whatever was picked: set it in `onValueChange`. Leave it out to let the field keep its own. */
     value: PropTypes.arrayOf(
         PropTypes.oneOfType([PropTypes.string, PropTypes.number])
     ),

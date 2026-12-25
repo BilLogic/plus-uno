@@ -65,6 +65,9 @@ const XRangeChart = ({
         tooltip: {
             ...chartTheme.tooltip
         },
+        legend: {
+            enabled: false
+        },
         series: [{
             name: 'Tasks',
             data: orderedItems.map((item) => ({

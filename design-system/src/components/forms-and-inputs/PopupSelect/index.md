@@ -12,7 +12,7 @@ Popup select: one list in a Popup, applied the moment a row is picked. - **One l
 
 **Source:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.stories.jsx` — Overview, OpensWithAFade, Keyboard, Placement, Searchable, LongList, LongListGrows, Spacing, Interactive, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.stories.jsx` — Overview, OpensWithAFade, Keyboard, Placement, Searchable, InsideAPopup, InsideAPopupInAModal, InsideAPanel, InsideAnInlineEdit, TabGoesOn, LongList, LongListGrows, Spacing, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.mdx`
 
@@ -69,8 +69,16 @@ The Tooltip is on only while the value is clipped; the angle keeps its place. Se
 - **The popup is named** by `label`, and so is the list inside it.
 - **The search field is the list's combobox.** Focus stays in it while the
   arrow keys move the highlighted row (`aria-activedescendant`). Without
-  search, focus goes to the list itself.
-- **Focus returns to the trigger** after a pick or Escape.
+  search, focus goes to the list itself, which shows the focus ring along the
+  popup's inner edge.
+- **Focus returns to the trigger** the moment the menu starts to close, after a
+  pick or Escape. Tab closes the menu and goes on to the control after the
+  trigger, in one press.
+- **It opens inside other surfaces.** In a `Popup`, a `Modal`, a `Panel` or an
+  `InlineEdit`, the menu opens over what holds it, and closing the menu leaves
+  that open.
+- **The trigger reads what the page holds.** With `value`, a pick the page turns
+  down is not shown.
 
 ## Related
 
@@ -110,7 +118,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Surface | Those of `Popup`: `--ds-surface-overlay`, `--ds-shadow-overlay`, `--popup-radius`. |
 | Inset of the rows | 4: `--dropdown-menu-pad`. |
 | Width | `--popup-min-width` to `--popup-max-width`, and at least the trigger. |
-| Height of the list | Scrolls past 320: `--dropdown-menu-max-height`. |
+| Height of the list | Scrolls past 320: `--dropdown-menu-max-height`. Sooner when the screen has less room; the search box stays in view. |
 | Gap to the trigger | 4: `--popup-offset`. |
 
 ## Content guidelines
@@ -155,13 +163,13 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
+ui-sdk: `core`, `core/text-match`, `react/async-options`, `react/combobox`, `react/field`, `react/label`, `react/listbox`, `react/scroll-area`, `react/select`. Composes: `FilterButton`, `Icon`, `Popup`.
 States: `open`, `defaultOpen`.
 Events: `onValueChange`, `onOpenChange`.
 
 ## Tokens touched
 
-`--dropdown-menu-max-height` · `--dropdown-menu-pad`
+`--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--popup-radius`
 
 From `design-system/src/components/forms-and-inputs/PopupSelect/PopupSelect.scss`. Override these through the token layer, never with a literal.
 

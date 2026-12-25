@@ -1,6 +1,6 @@
 import React from 'react';
 import { composeStories } from '@storybook/react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import TutorsPage, { attendanceAppearance, getExportModalContent } from './TutorsPage.jsx';
@@ -8,6 +8,22 @@ import { ALL_TUTORS, MY_TUTORS } from './fixtures.js';
 import * as stories from '@/screens/admin/tutors/Tutors.stories.jsx';
 
 const composed = composeStories(stories);
+
+const SENT = { status: 'sent', tutorIds: ['dev-kapoor'] };
+
+/** Longer than a screen reader's announcement waits before it is written. */
+const settle = () => act(() => new Promise((resolve) => { setTimeout(resolve, 700); }));
+
+/** Counts how often each text is written where a screen reader reads it out. */
+const countAnnouncements = () => {
+    const said = [];
+    const observer = new MutationObserver((records) => {
+        const written = new Set(records.map(({ target }) => target.parentElement?.closest('[aria-live]') ?? (target.matches?.('[aria-live]') ? target : null)));
+        written.forEach((region) => { if (region?.textContent) said.push(region.textContent); });
+    });
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+    return { heard: (text) => said.filter((words) => words.includes(text)).length, stop: () => observer.disconnect() };
+};
 
 // Each test starts on an empty page. A story run stays mounted until the next one starts, so it is unmounted
 // first (loading a story runs the last run's cleanups), and its open or closing popup leaves the page with it.
@@ -71,8 +87,8 @@ describe('Flows › Admin › Tutors', () => {
 
             const table = screen.getByRole('table', { name: 'Tutor list' });
             expect(table).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Amelia Blue' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Ben Carter' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Amelia Blue' })).toBeInTheDocument();
         });
 
         it('filters Onboarding view to only the supervisor’s own onboarding tutors (exactly 3 rows)', async () => {
@@ -85,9 +101,9 @@ describe('Flows › Admin › Tutors', () => {
             const rows = within(table).getAllByRole('row');
             expect(rows).toHaveLength(4);
 
-            expect(screen.getByRole('button', { name: 'Caleb Fox' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Iris Eaton' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Will Fraser' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Caleb Fox' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Iris Eaton' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Will Fraser' })).toBeInTheDocument();
 
             expect(screen.getByText('11 of 15')).toBeInTheDocument();
             expect(screen.getByText('10 of 15')).toBeInTheDocument();
@@ -104,8 +120,8 @@ describe('Flows › Admin › Tutors', () => {
             expect(tutorCol).toHaveAttribute('aria-sort', 'ascending');
 
             // Page 1 is sorted Leo Adair through Farah Haddad
-            expect(screen.getByRole('button', { name: 'Leo Adair' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Farah Haddad' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Leo Adair' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Farah Haddad' })).toBeInTheDocument();
             expect(screen.getByText(/1[–\-]25 of 140/)).toBeInTheDocument();
         });
 
@@ -119,7 +135,7 @@ describe('Flows › Admin › Tutors', () => {
 
             // When sorted ascending by surname, Adair is first
             const rowsAsc = screen.getAllByRole('row');
-            expect(within(rowsAsc[1]).getByRole('button', { name: 'Leo Adair' })).toBeInTheDocument();
+            expect(within(rowsAsc[1]).getByRole('link', { name: 'Leo Adair' })).toBeInTheDocument();
 
             fireEvent.click(sortBtn);
             expect(tutorCol).toHaveAttribute('aria-sort', 'descending');
@@ -135,8 +151,8 @@ describe('Flows › Admin › Tutors', () => {
 
             expect(screen.getByRole('button', { name: 'Status: Inactive' })).toBeInTheDocument();
             expect(screen.getByText('1 of 28 tutors')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Liam Brown' })).toBeInTheDocument();
-            expect(screen.queryByRole('button', { name: 'Ben Carter' })).toBeNull();
+            expect(screen.getByRole('link', { name: 'Liam Brown' })).toBeInTheDocument();
+            expect(screen.queryByRole('link', { name: 'Ben Carter' })).toBeNull();
         });
 
         it('filters by Role', async () => {
@@ -149,10 +165,10 @@ describe('Flows › Admin › Tutors', () => {
 
             expect(screen.getByRole('button', { name: 'Role: Lead' })).toBeInTheDocument();
             expect(screen.getByText('4 of 28 tutors')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Amelia Blue' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Marcus Chen' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Daniel Ahn' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Sofia Bianchi' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Amelia Blue' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Marcus Chen' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Daniel Ahn' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Sofia Bianchi' })).toBeInTheDocument();
         });
 
         it('filters by Next session', async () => {
@@ -165,10 +181,10 @@ describe('Flows › Admin › Tutors', () => {
 
             expect(screen.getByRole('button', { name: 'Next session: None booked' })).toBeInTheDocument();
             expect(screen.getByText('4 of 28 tutors')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Liam Brown' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Caleb Fox' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Iris Eaton' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Will Fraser' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Liam Brown' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Caleb Fox' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Iris Eaton' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Will Fraser' })).toBeInTheDocument();
         });
 
         it('filters by University in All tutors view', async () => {
@@ -180,8 +196,8 @@ describe('Flows › Admin › Tutors', () => {
             fireEvent.click(pittOpt);
 
             expect(screen.getByRole('button', { name: 'University: Pitt' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Zoe Adler' })).toBeInTheDocument();
-            expect(screen.queryByRole('button', { name: 'Leo Adair' })).toBeNull();
+            expect(screen.getByRole('link', { name: 'Zoe Adler' })).toBeInTheDocument();
+            expect(screen.queryByRole('link', { name: 'Leo Adair' })).toBeNull();
         });
 
         it('renders 10 skeleton rows on Loading with no checkboxes', async () => {
@@ -216,7 +232,7 @@ describe('Flows › Admin › Tutors', () => {
 
             const resetBtn = screen.getByRole('button', { name: 'Reset filters' });
             fireEvent.click(resetBtn);
-            expect(screen.getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Ben Carter' })).toBeInTheDocument();
         });
 
         it('shows search miss copy with no "your" in All tutors', async () => {
@@ -229,9 +245,24 @@ describe('Flows › Admin › Tutors', () => {
         it('calls onOpenTutor with tutor id when a tutor name is clicked', async () => {
             const onOpenTutor = vi.fn();
             render(<TutorsPage tutors={MY_TUTORS} onOpenTutor={onOpenTutor} />);
-            const tutorLink = screen.getByRole('button', { name: 'Ben Carter' });
+            const tutorLink = screen.getByRole('link', { name: 'Ben Carter' });
             fireEvent.click(tutorLink);
             expect(onOpenTutor).toHaveBeenCalledWith('ben-carter');
+        });
+
+        it('opens the tutor from anywhere on the row, and never from its checkbox or its word', () => {
+            const onOpenTutor = vi.fn();
+            const onRemind = vi.fn();
+            render(<TutorsPage tutors={MY_TUTORS} onOpenTutor={onOpenTutor} onRemind={onRemind} />);
+            const row = screen.getByRole('link', { name: 'Dev Kapoor' }).closest('tr');
+            fireEvent.click(within(row).getByRole('checkbox'));
+            const remind = within(row).getByRole('button', { name: 'Remind Dev Kapoor' });
+            expect(remind).toHaveTextContent(/^Remind$/);
+            fireEvent.click(remind);
+            expect(onRemind).toHaveBeenCalledTimes(1);
+            expect(onOpenTutor).not.toHaveBeenCalled();
+            fireEvent.click(within(row).getByText('1 recording'));
+            expect(onOpenTutor).toHaveBeenCalledWith('dev-kapoor');
         });
 
         it('calls onRemind with tutor id when row Remind button is clicked', async () => {
@@ -420,25 +451,102 @@ describe('Flows › Admin › Tutors', () => {
             }
         });
 
-        it('renders selection bar and handles bulk Remind keeping rows selected', () => {
+        it('renders selection bar and handles bulk Remind for those who owe, keeping rows selected', () => {
             const onRemindSelected = vi.fn();
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
-                    defaultSelectedRowKeys={['ben-carter', 'nina-becker', 'liam-brown']}
+                    defaultSelectedRowKeys={['ben-carter', 'amelia-blue', 'dev-kapoor']}
                     onRemindSelected={onRemindSelected}
                 />
             );
             const bulkBar = screen.getByRole('columnheader', { name: /3 selected/ });
             expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
-            const bulkRemind = within(bulkBar).getByRole('button', { name: 'Remind' });
+            const bulkRemind = within(bulkBar).getByRole('button', { name: 'Remind, 1' });
             const bulkExport = within(bulkBar).getByRole('button', { name: 'Export' });
             expect(bulkRemind).toBeInTheDocument();
             expect(bulkExport).toBeInTheDocument();
 
             fireEvent.click(bulkRemind);
-            expect(onRemindSelected).toHaveBeenCalledWith(['ben-carter', 'nina-becker', 'liam-brown']);
+            expect(onRemindSelected).toHaveBeenCalledWith(['dev-kapoor']);
             expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
+        });
+
+        it('offers no Remind when nobody selected owes anything', () => {
+            render(<TutorsPage tutors={MY_TUTORS} defaultSelectedRowKeys={['ben-carter', 'nina-becker', 'liam-brown']} />);
+            const bulkBar = screen.getByRole('columnheader', { name: /3 selected/ });
+            expect(within(bulkBar).queryByRole('button', { name: /^Remind/ })).toBeNull();
+            expect(within(bulkBar).getByRole('button', { name: 'Export' })).toBeInTheDocument();
+        });
+
+        it('reads a Flag out once, though Add tutors opens over it and closes again', async () => {
+            const { heard, stop } = countAnnouncements();
+            try {
+                render(<TutorsPage tutors={MY_TUTORS} addResult={{ type: 'multiple', status: 'success', title: '21 tutors added', body: 'Download the 3 skipped rows.', addedCount: 21, skippedCount: 3 }} />);
+                const flag = screen.getByText('21 tutors added').closest('.plus-flag');
+                await waitFor(() => expect(heard('21 tutors added')).toBe(1));
+                for (let i = 0; i < 2; i += 1) {
+                    fireEvent.click(screen.getByRole('button', { name: 'Add tutors' }));
+                    const dialog = await screen.findByRole('dialog', { name: 'Add a new tutor' });
+                    await waitFor(() => expect(dialog).toContainElement(screen.getByText('21 tutors added')));
+                    expect(screen.getByText('21 tutors added').closest('.plus-flag')).toBe(flag);
+                    await settle();
+                    fireEvent.click(within(dialog).getByRole('button', { name: 'Not now' }));
+                    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+                    expect(screen.getByText('21 tutors added').closest('.plus-flag')).toBe(flag);
+                    await settle();
+                }
+                expect(heard('21 tutors added')).toBe(1);
+            } finally {
+                stop();
+            }
+        }, 20000);
+
+        it('keeps a Flag’s time running as Add tutors opens and closes', async () => {
+            vi.useFakeTimers();
+            try {
+                const onDismissRemindResult = vi.fn();
+                render(<TutorsPage tutors={MY_TUTORS} remindResult={SENT} onDismissRemindResult={onDismissRemindResult} />);
+                const pass = (ms) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+                await pass(3000);
+                fireEvent.click(screen.getByRole('button', { name: 'Add tutors' }));
+                await pass(3000);
+                fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+                await pass(1500);
+                expect(onDismissRemindResult).not.toHaveBeenCalled();
+                await pass(1000);
+                expect(onDismissRemindResult).toHaveBeenCalledTimes(1);
+                expect(onDismissRemindResult).toHaveBeenCalledWith(expect.objectContaining({ reason: 'timeout' }));
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it('shows Flags newest first, whichever came first', () => {
+            const added = { type: 'single', status: 'success', title: 'Added Alex Chen', body: 'Invite sent to set a password.' };
+            const removed = { name: 'Ben Carter', seats: 0 };
+            const reminded = { status: 'sent', tutorIds: ['dev-kapoor'] };
+            const again = { status: 'sent', tutorIds: ['marcus-chen'] };
+            const titles = () => [...document.querySelectorAll('.plus-flag-title')].map((title) => title.textContent);
+            const { rerender } = render(<TutorsPage tutors={MY_TUTORS} remindResult={reminded} />);
+            rerender(<TutorsPage tutors={MY_TUTORS} remindResult={reminded} removeResult={removed} />);
+            expect(titles()).toEqual(['Removed Ben Carter', 'Reminder sent']);
+            rerender(<TutorsPage tutors={MY_TUTORS} remindResult={reminded} removeResult={removed} addResult={added} />);
+            expect(titles()).toEqual(['Added Alex Chen', 'Removed Ben Carter', 'Reminder sent']);
+            rerender(<TutorsPage tutors={MY_TUTORS} remindResult={again} removeResult={removed} addResult={added} />);
+            expect(titles()).toEqual(['Reminder sent', 'Added Alex Chen', 'Removed Ben Carter']);
+        });
+
+        it.each([
+            [2, '2 weekly seats go to fill-ins.'],
+            [1, '1 weekly seat goes to a fill-in.'],
+            [0, null],
+        ])('says who was removed and where %i weekly seats go', (seats, line) => {
+            render(<TutorsPage tutors={MY_TUTORS} removeResult={{ name: 'Ben Carter', seats }} />);
+            const flag = screen.getByText('Removed Ben Carter').closest('.plus-flag');
+            if (line) expect(within(flag).getByText(line)).toBeInTheDocument();
+            else expect(within(flag).queryByText(/seat/)).toBeNull();
+            expect(within(flag).queryByRole('button', { name: 'Undo' })).toBeNull();
         });
 
         it('retains selection when switching view', () => {
@@ -681,6 +789,64 @@ describe('Flows › Admin › Tutors', () => {
             const dismissBtn = screen.getByRole('button', { name: /Dismiss/ });
             fireEvent.click(dismissBtn);
             expect(onDismissAddResult).toHaveBeenCalledTimes(1);
+        });
+
+        it('closes the Add tutor Flag automatically so Add tutors is not blocked', async () => {
+            vi.useFakeTimers();
+            try {
+                const onDismissAddResult = vi.fn();
+                render(
+                    <TutorsPage
+                        tutors={MY_TUTORS}
+                        addResult={{
+                            status: 'success',
+                            type: 'single',
+                            title: 'Added Alex Chen',
+                            body: 'Invite sent to set a password.',
+                        }}
+                        onDismissAddResult={onDismissAddResult}
+                    />
+                );
+
+                expect(screen.getByText('Added Alex Chen')).toBeInTheDocument();
+                act(() => {
+                    vi.advanceTimersByTime(8000);
+                });
+                expect(onDismissAddResult).toHaveBeenCalledTimes(1);
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it('keeps the bulk-import Flag open until dismissed so the download link stays', () => {
+            vi.useFakeTimers();
+            try {
+                const onDismissAddResult = vi.fn();
+                render(
+                    <TutorsPage
+                        tutors={MY_TUTORS}
+                        addResult={{
+                            status: 'success',
+                            type: 'multiple',
+                            title: '21 tutors added, 3 rows skipped',
+                            body: 'Download the 3 skipped rows to fix and import them again.',
+                            addedCount: 21,
+                            skippedCount: 3,
+                        }}
+                        onDismissAddResult={onDismissAddResult}
+                    />
+                );
+
+                expect(screen.getByText('21 tutors added, 3 rows skipped')).toBeInTheDocument();
+                expect(screen.getByRole('button', { name: 'Download skipped rows' })).toBeInTheDocument();
+                act(() => {
+                    vi.advanceTimersByTime(8000);
+                });
+                expect(onDismissAddResult).not.toHaveBeenCalled();
+                expect(screen.getByText('21 tutors added, 3 rows skipped')).toBeInTheDocument();
+            } finally {
+                vi.useRealTimers();
+            }
         });
     });
 

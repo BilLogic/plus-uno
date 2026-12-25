@@ -32,14 +32,14 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
         },
         {
             number: 2,
-            text: 'Review the Past week charts (Session ratings, Goal progress, and Students who need support) built from submitted reflections.',
+            text: 'Review the Past week charts (Session ratings, Goal progress, and Needs support) built from submitted reflections.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflection charts card'],
         },
         {
             number: 3,
-            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row. Each row has one status tag; a closed escalation is in its Submitted tag\'s tooltip.',
+            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain or Report where missed or unrecorded), or click a submitted row to read it. Each row has one status tag; a closed escalation is in its Submitted tag\'s tooltip.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
@@ -83,7 +83,7 @@ export const WRITE_A_REFLECTION = {
         },
         {
             number: 3,
-            text: 'On Students, answer Goal progress this week, Effort, and the supervisor concern question for each present or late student, optionally using Tidy up on Session note and answering the optional AI Follow-up question, then click Next: Wrap-up.',
+            text: 'On Students, answer Goal progress this week, Effort, and the supervisor concern question for each present or late student, optionally using Tidy up on Session note and answering the optional AI Follow-up question, then click Next: Wrap-up. A double press never submits.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'Students',
             parts: ['Student questions section', 'AI note cleanup', 'AI question block'],
@@ -127,7 +127,7 @@ export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
         },
         {
             number: 2,
-            text: 'Work partway through the reflection (with Save and exit in the footer or the Sidebar back arrow to Reflections available at any step) and pick back up on Students.',
+            text: 'Work partway through the reflection, then leave with Save and exit in the footer or the Sidebar back arrow to Reflections. Open the same row again: it is on the step you had reached, with your answers.',
             screen: 'Toolkit/Reflections/Detail',
             state: 'StudentsFromReflection',
             parts: ['Student questions section'],
@@ -141,7 +141,7 @@ export const SAVE_A_REFLECTION_AND_FINISH_IT_LATER = {
         },
     ],
     doneWhen: 'Done when the tutor returns to the saved reflection, clicks Submit, and sees the Reflection submitted modal with Back to reflections.',
-    walk: { screen: 'Toolkit/Reflections/Overview', state: 'JourneyWrite' },
+    walk: { screen: 'Toolkit/Reflections/Overview', state: 'KeepsReflections' },
 };
 
 export const UPLOAD_MY_SESSION_RECORDING = {
@@ -278,7 +278,7 @@ export const REPORT_A_SESSION_THAT_DID_NOT_HAPPEN = {
     steps: [
         {
             number: 1,
-            text: 'In Reflections, click Report what happened on an unrecorded session row.',
+            text: 'In Reflections, click Report on an unrecorded session row.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
@@ -322,7 +322,7 @@ export const EXPLAIN_WHY_I_MISSED_A_SESSION = {
     steps: [
         {
             number: 1,
-            text: 'In Reflections, click Explain absence on a missed-session row.',
+            text: 'In Reflections, click Explain on a missed-session row.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
@@ -427,7 +427,7 @@ export const EDIT_A_REFLECTION_I_SUBMITTED = {
     steps: [
         {
             number: 1,
-            text: 'In Reflections (with the Submitted pill or once caught up), click View on a submitted row to open the reflection read-only.',
+            text: 'In Reflections (with the Submitted pill or once caught up), click a submitted row to open the reflection read-only.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Submitted',
             parts: ['Reflections table'],
@@ -458,7 +458,7 @@ export const READ_MY_FEEDBACK = {
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Feedback to review your reflection streak (sessions in a row with an on-time reflection, dots per session, and summary) and your Doing well and Try next lists of AI and supervisor items.',
+            text: 'Open Toolkit › Feedback to review your reflection streak (on-time reflections in a row, dots per session, and summary) and your Doing well and Try next lists of AI and supervisor items (Doing well has words, no bar).',
             screen: 'Toolkit/Feedback/Overview',
             state: 'Current',
             parts: ['Feedback streak', 'Feedback item'],
@@ -488,13 +488,13 @@ export const RATE_AN_AI_FEEDBACK_ITEM = {
     steps: [
         {
             number: 1,
-            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag.',
+            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag and the Sidebar Feedback count goes down. A rating or comment you have not sent stays if you fold the item or look at another period.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'Current',
             parts: ['Feedback item'],
         },
     ],
-    doneWhen: 'Done when the AI feedback item folds to its "Rated …" tag after submitting the rating.',
+    doneWhen: 'Done when the AI feedback item folds to its "Rated …" tag after submitting the rating and the Feedback count goes down.',
     walk: { screen: 'Toolkit/Feedback/Overview', state: 'RateAnItem' },
 };
 
@@ -518,7 +518,7 @@ export const REPLY_TO_MY_SUPERVISOR_S_FEEDBACK = {
         },
         {
             number: 2,
-            text: 'Read the supervisor\'s note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note.',
+            text: 'Read the supervisor\'s note, click Reply, write your reply in "Reply to Sam R.", and click Send reply so it joins the thread under their note. A reply you have not sent stays if you fold the item or look at another period.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'NoRecordings',
             parts: ['Feedback item'],
@@ -548,7 +548,7 @@ export const LOOK_BACK_AT_AN_EARLIER_FEEDBACK_PERIOD = {
         },
         {
             number: 2,
-            text: 'Choose an earlier two-week period so its reflection streak and Doing well and Try next items replace the current ones.',
+            text: 'Choose an earlier two-week period so its reflection streak (saying "ended with" for an earlier period) and Doing well and Try next items replace the current ones.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'Earlier',
             parts: ['Feedback streak', 'Feedback item'],
@@ -668,7 +668,7 @@ export const TAKE_A_LESSON = {
         },
         {
             number: 2,
-            text: 'Read the section\'s reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.',
+            text: 'Read the section\'s reading and scenario, write a free-text answer, and choose Get feedback (or answer a choice question). Next, chosen before there is an answer, goes to the answer and says there what is missing. In the Sidebar, sections past your answers are off, and one you finished stays open to go back to.',
             screen: 'Training/Lessons/Detail',
             state: 'Lesson',
             parts: [],
@@ -682,14 +682,14 @@ export const TAKE_A_LESSON = {
         },
         {
             number: 4,
-            text: 'When AI feedback arrives (What you did well, Try next time, and For example), pick a rating to unlock Next.',
+            text: 'When AI feedback arrives (What you did well, Try next time, and For example), pick a rating. Next, chosen before that, goes to the rating and asks for it there.',
             screen: 'Training/Lessons/Detail',
             state: 'FeedbackToRate',
             parts: [],
         },
         {
             number: 5,
-            text: 'Once the rating is submitted, Revise appears above the answer (up to 3 rounds), Next is enabled, and the Before you go on popup is dismissed.',
+            text: 'Once the rating is submitted, Revise appears above the answer (up to 3 rounds) and Next goes on. A double press on Next moves one section.',
             screen: 'Training/Lessons/Detail',
             state: 'RatingSubmitted',
             parts: [],
@@ -885,7 +885,7 @@ export const REVIEW_FLAGGED_RECORDINGS = {
         },
         {
             number: 2,
-            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. The full recording review screen is not built yet.',
+            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. If another supervisor decides the open recording first, the Panel says so and leads back to the list. The full recording review screen is not built yet.',
             screen: 'Admin/Coaching/Overview',
             state: 'RecordingOpen',
             parts: ['Flags table'],

@@ -56,7 +56,7 @@ Two or three categories sit side by side; four or more stack.
 
 ## Content
 
-<ComponentExample of={FilterMenuStories.Overview} title="Side by side" description="Three categories in columns, from 3-col, wider when the labels need it. Ticks wait for Apply; Apply closes the menu and the sessions under it swap in place once." />
+<ComponentExample of={FilterMenuStories.Overview} title="Side by side" description={<>Three categories in columns, from 3-col, wider when the labels need it. Columns sit <code>--inline-xl</code> apart, twice the gap inside a choice. Ticks wait for Apply; Apply closes the menu and the sessions under it swap in place once.</>} />
 
 <ComponentExample of={FilterMenuStories.Stacked} title="Stacked" description="Four or more categories, or a few with long lists, stack one under another at 3-col, or 4-col when the options need it." />
 
@@ -178,8 +178,8 @@ Use `FilterMenu` when a section's content takes two or more filter categories st
 <tbody>
 <tr><td>Surface</td><td>Those of <code>Popup</code>: <code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code>, <code>--popup-radius</code>.</td></tr>
 <tr><td>Pad, and the gap above the footer</td><td>16: <code>--popup-pad</code>.</td></tr>
-<tr><td>Gap between categories</td><td><code>--inline-lg</code> across, <code>--stack-lg</code> down.</td></tr>
-<tr><td>Height of the categories</td><td>Scroll past 320: <code>--dropdown-menu-max-height</code>.</td></tr>
+<tr><td>Gap between categories</td><td><code>--inline-xl</code> across, twice the gap inside a choice; <code>--stack-lg</code> down.</td></tr>
+<tr><td>Height of the categories</td><td>Scroll past 320: <code>--dropdown-menu-max-height</code>. Sooner when the screen has less room. Clear and Apply stay in view until there is room for only one row; then the whole menu scrolls.</td></tr>
 <tr><td>Gap to the trigger</td><td>4: <code>--popup-offset</code>.</td></tr>
 </tbody>
 </DocsTable>

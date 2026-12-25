@@ -5,6 +5,7 @@ import { TableBodyMotion } from '@/lib/listMotion';
 import { ClippedTooltip } from '@/lib/ClippedTooltip';
 import { ScrollRegion } from '@/lib/ScrollRegion';
 import { useFocusRecovery } from '@/lib/useFocusRecovery';
+import { openRow } from './rowPress';
 import './Table.scss';
 import './TableShell.scss';
 
@@ -128,13 +129,14 @@ TableCell.propTypes = {
  * - `state`: `rest` | `highlighted` | `selected` | `disabled`
  * - `divider`: the hairline under the row (default on)
  *
- * Hover and pressed come from the table (`hover`) or from a row that takes
- * `onClick`; focus is a ring on the control inside the row, never a fill.
+ * Hover and pressed come from the table (`hover`) or from a row that `opens` or
+ * takes `onClick`; focus is a ring on the control inside the row, never a fill.
  */
 export const TableRow = ({
     children,
     state = 'rest',
     divider = true,
+    opens = false,
     className = '',
     onClick,
     ...props
@@ -144,12 +146,12 @@ export const TableRow = ({
             'plus-table-row',
             state !== 'rest' && `plus-table-row--${state}`,
             !divider && 'plus-table-row--no-divider',
-            onClick && 'plus-table-row--clickable',
+            (opens || onClick) && 'plus-table-row--clickable',
             className
         )}
         aria-selected={state === 'selected' ? 'true' : undefined}
         aria-disabled={state === 'disabled' ? 'true' : undefined}
-        onClick={onClick}
+        onClick={opens ? openRow : onClick}
         {...props}
     >
         {children}
@@ -162,6 +164,8 @@ TableRow.propTypes = {
     children: PropTypes.node,
     state: PropTypes.oneOf(['rest', 'highlighted', 'selected', 'disabled']),
     divider: PropTypes.bool,
+    /** The row holds a `RowLink`, and a press anywhere on it is a press on that link. */
+    opens: PropTypes.bool,
     className: PropTypes.string,
     onClick: PropTypes.func,
 };
@@ -373,8 +377,8 @@ const ROW_RECOVERY = { items: BODY_ROWS, onto: nameCell, empty: withoutRows };
  *   row with `aria-selected="true"` (in a `role="grid"` table) takes the
  *   selected ladder across the whole row, with no stripe on its leading edge;
  *   the row's checkbox is the cue that does not rest on color.
- * - **Sticky cells**: `stickyHeader` pins the head row and `stickyColumn` the
- *   first column. They paint the current surface, so they match the page or
+ * - **Sticky cells**: `stickyHeader` pins the head row, `stickyColumn` the
+ *   first column and `stickyEnd` the last. They paint the current surface, so they match the page or
  *   the card they sit in, and take the overflow shadow only while content is
  *   scrolled under them. `stickyHeader` pairs with `maxHeight`: only a
  *   bounded region scrolls vertically, so without `maxHeight` the header is
@@ -396,6 +400,7 @@ export const TableShell = ({
     stickyHeader = false,
     ownTabStop = false,
     stickyColumn = false,
+    stickyEnd = false,
     maxHeight,
     tableProps,
     hasRowKeys = true,
@@ -421,6 +426,7 @@ export const TableShell = ({
         'plus-table-shell',
         pinsHeader ? 'plus-table-shell--sticky-header' : '',
         stickyColumn ? 'plus-table-shell--sticky-column' : '',
+        stickyEnd ? 'plus-table-shell--sticky-end' : '',
         className,
     ].filter(Boolean).join(' ');
 
@@ -495,6 +501,8 @@ TableShell.propTypes = {
     stickyHeader: PropTypes.bool,
     /** Pin the first column while the other columns scroll under it */
     stickyColumn: PropTypes.bool,
+    /** Pin the last column while the other columns scroll under it */
+    stickyEnd: PropTypes.bool,
     /** Bound the scroll region's height (number of px or any CSS length); a sticky header pins only within it */
     maxHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Props for the `table` element itself: an accessible name, a class a wrapper styles it by */

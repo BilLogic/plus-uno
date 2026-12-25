@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 import { brokenHeaderWords, cutCells } from '@/storybook-docs/lib/cut-text.js';
 import { chooseReason } from '@/flows/toolkit/no-show/NoShowFlow.play.js';
 import { answerReport } from '@/flows/toolkit/report/ReportFlow.play.js';
@@ -10,22 +11,23 @@ import { answerStudents } from '@/flows/toolkit/reflection/StudentsStep.play.js'
 import { answerWrapUp } from '@/flows/toolkit/reflection/WrapUpStep.play.js';
 import { REFLECTIONS_PAGE } from '@/flows/toolkit/fixtures.js';
 import ReflectionsJourney from '@/flows/toolkit/reflections/ReflectionsJourney.jsx';
-import ReflectionsPage, { NeedsSupportBars } from '@/flows/toolkit/reflections/ReflectionsPage.jsx';
+import ReflectionsPage from '@/flows/toolkit/reflections/ReflectionsPage.jsx';
 
 /**
  * Toolkit › Reflections: the tutor's own reflections on one page. The Due
  * banner says how many are owed (or that the tutor is caught up), the Past
  * week charts read the tutor's submitted answers, and All reflections lists
- * every session, owed first, with one Button per row named for what it
- * opens. A row's Button reports the row and its action through `onOpen`; the
+ * every session, owed first, each row opening its form or the sent
+ * reflection. An owed row says what it waits for in one word. Both report the row and its action through `onOpen`; the
  * banner's Write reflection calls `onWriteReflection`. Data lives in memory
  * and resets on reload.
  *
  * One story per drawn board (1.1 owed, 1.2 submitted), each ending on its
  * board, then a new tutor's page, loading and the load that failed; walks beyond a board are `Test: …` stories, kept out of the sidebar.
- * Whole flow is the journey: the list opens each row's form (Write, Explain
- * absence, Report what happened, View) and every way out comes back to it,
- * all in memory (`ReflectionsJourney.jsx`). A `Test: …` journey story walks
+ * Whole flow is the journey: the list opens each row's form (reflect, explain an
+ * absence, report what happened, or read a sent one) and every way out comes back to it,
+ * all in memory (`ReflectionsJourney.jsx`), with the list as it was left and
+ * each form's answers kept until they are sent. A `Test: …` journey story walks
  * to each of the four forms and back.
  * A story with a play is a test: `Reflections.test.jsx` runs each one on
  * jsdom, and the Storybook run in the browser.
@@ -36,7 +38,7 @@ export default {
     title: 'Screens/Toolkit/Reflections/Overview',
     component: ReflectionsPage,
     tags: ['!dev', '!autodocs'],
-    parameters: { layout: 'fullscreen', fullPage: true },
+    parameters: { layout: 'fullscreen', fullPage: true, redline: { phone: true } },
     args: { state: 'owed', onOpen: fn(), onWriteReflection: fn(), onRetry: fn(), onInbox: fn(), onViewChange: fn() },
     render: (args) => (
         <div style={{ blockSize: '100vh' }}>
@@ -188,21 +190,13 @@ const expectCountsAtEnd = async (group) => {
     }
 };
 
-/** The bars, top to bottom, as drawn boxes; empty on jsdom, which has no layout. */
-const barBoxes = (group) => [...group.querySelectorAll('.highcharts-series .highcharts-point')]
-    .map((bar) => bar.getBoundingClientRect())
-    .filter((box) => box.width > 0);
-
-/** Each student's bar is as thick as a progress bar, `--progress-bar-height`. */
-const expectTrackThickBars = async (group) => {
-    const track = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--progress-bar-height'));
-    for (const box of barBoxes(group)) await expect(Math.round(box.height)).toBe(track);
-};
+/** Each goal answer's fixed color, in form order, whatever the counts. */
+const GOAL_COLORS = ['var(--chart-success-bold)', 'var(--chart-success)', 'var(--chart-warning)'];
 
 /**
  * Goal progress as the Charts part draws it: one bar of the answers in form
  * order, no axes, and a legend that carries the counts, its swatches in the
- * segments' tones. Returns the tones, in form order.
+ * segments' colors. Returns the colors, in form order.
  */
 const expectGoalProgress = async (canvas, legend) => {
     const goals = await drawnChart(canvas, 'Goal progress');
@@ -229,38 +223,38 @@ const expectGoalProgress = async (canvas, legend) => {
 };
 
 /**
- * Students who need support as the Charts part draws it: one bar per student,
- * most sessions first, the student's name at the row's start and the count
- * at its end, no value axis or grid. Returns the bars' tones, top to bottom.
+ * Needs support as the Charts part draws it: one row per student, most
+ * sessions first, with a dot per session, oldest first, filled in the Needs
+ * support color where that was the answer.
  */
-const expectStudentsWhoNeedSupport = async (canvas, names, counts) => {
-    const support = await drawnChart(canvas, 'Students who need support');
-    await expect(within(support).getByText(`Bar chart with ${names.length} bars.`)).toBeInTheDocument();
-    // The summary names one category axis and reads no plotted range: the bars are shares.
-    await expect(within(support).getByText('The chart has 1 X axis displaying categories.', { exact: false })).toBeInTheDocument();
-    await expect(within(support).queryByText(/X axes|Data ranges/)).toBeNull();
-    const labelRows = [...support.querySelectorAll('.highcharts-xaxis-labels')]
-        .map((axis) => [...axis.querySelectorAll('text')].map((label) => label.textContent));
-    await expect(labelRows).toEqual([names, counts]);
-    // Names in body text, counts subtle.
-    const [nameLabel] = support.querySelectorAll('.highcharts-xaxis-labels text');
-    await expect(nameLabel.style.fill).toBe('var(--ds-text)');
-    // Each bar reads its count and total, not the plotted share; points exist only in a browser.
-    const pointLabels = [...support.querySelectorAll('.highcharts-series .highcharts-point[aria-label]')].map((point) => point.getAttribute('aria-label'));
-    if (pointLabels.length) {
-        await expect(pointLabels).toEqual(names.map((name, i) => `${name}, ${counts[i]} sessions. Sessions answered Needs support.`));
+const expectNeedsSupport = async (canvas, students) => {
+    const rows = within(chart(canvas, 'Needs support')).getAllByRole('img');
+    await expect(rows.map((row) => row.getAttribute('aria-label'))).toEqual(students.map(({ name, count }) => `${name}, ${count} sessions`));
+    for (const [i, row] of rows.entries()) {
+        const marks = [...row.querySelectorAll('.plus-dot-rows__dot')].map((dot) => dot.classList.contains('plus-dot-rows__dot--on'));
+        await expect(marks).toEqual(students[i].marks);
     }
-    await expect(support.querySelector('.highcharts-yaxis-labels')).toBeNull();
-    await expect(drawnLines(support, '.highcharts-grid path, .highcharts-axis-line')).toEqual([]);
-    await expectTrackThickBars(support);
-    return pointFills(support);
 };
+
+/** The words the charts leave to their hover text and their screen-reader summaries. */
+const expectQuietCards = async (canvas, answers) => {
+    const summaries = ['Your answer to "How did it go?" 1 is Rough, 5 is Great.', `"Goal progress this week", one answer per student. ${answers}.`, 'Same goal question, by student. Everyone else: on track or ahead.'];
+    // A chart can redraw and replace its summary right after it is found, so the query and the check retry together.
+    for (const words of summaries) await waitFor(() => expect(canvas.getByText(words)).toBeInTheDocument());
+    const captions = [...canvas.getByTestId('charts-section').querySelectorAll('.plus-container-card-description')].map((caption) => caption.textContent);
+    await expect(captions).toEqual(['By session']);
+};
+
+const NEEDS_SUPPORT = [
+    { name: 'Iris Calloway', count: '3 of 3', marks: [true, true, true] },
+    { name: 'Wren Haddad', count: '1 of 3', marks: [false, true, false] },
+];
 
 /**
  * Board 1.1, Reflections: owed. Four reflections to write: the card names the
  * one its button opens, Wed, Nov 18, then the oldest, Tue, Nov 3; the on-time
  * meter at 4 of 8; the charts count submitted
- * answers only; owed rows lead the table, each Button named for what it
+ * answers only; owed rows lead the table, each with one word for what it
  * opens, and the missed-session rows keep Overdue. Each row has one tag; Thu,
  * Nov 12's closed escalation is in its Submitted tag's tooltip.
  */
@@ -282,18 +276,15 @@ export const Owed = {
 
         await expect(canvas.getByRole('heading', { name: 'Past week' })).toBeInTheDocument();
         await expect(canvas.getByText('Nov 10 to Nov 17')).toBeInTheDocument();
-        for (const title of ['Session ratings', 'Goal progress', 'Students who need support']) {
+        for (const title of ['Session ratings', 'Goal progress', 'Needs support']) {
             await expect(canvas.getByRole('heading', { name: title })).toBeInTheDocument();
             await expect(chart(canvas, title)).toBeInTheDocument();
         }
         await expectQuietRatings(canvas, 'Tue, Nov 10', 'Tue, Nov 17', 5);
-        const [ahead, onTrack, needsSupport] = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 4', 'Needs support 4']);
-        await expect(onTrack).toBe(needsSupport);
-        await expect(ahead).not.toBe(onTrack);
-        await expect(canvas.getByText('11 answers across 5 reflections')).toBeInTheDocument();
-        const [iris, wren] = await expectStudentsWhoNeedSupport(canvas, ['Iris Calloway', 'Wren Haddad'], ['3 of 3', '1 of 3']);
-        if (iris) await expect(iris).not.toBe(wren);
-        await expect(canvas.getByText('Everyone else: on track or ahead')).toBeInTheDocument();
+        const goalColors = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 4', 'Needs support 4']);
+        await expect(goalColors).toEqual(GOAL_COLORS);
+        await expectNeedsSupport(canvas, NEEDS_SUPPORT);
+        await expectQuietCards(canvas, '11 answers across 5 reflections');
 
         await expect(canvas.getByRole('heading', { name: 'All reflections' })).toBeInTheDocument();
         await expect(pill(canvas, 'All')).toHaveAttribute('aria-selected', 'true');
@@ -316,7 +307,7 @@ export const Owed = {
         await expect(within(escalated).getByText('Submitted').closest('[tabindex="0"]')).toHaveAccessibleDescription(CLOSED_ESCALATION);
         // One tag a row, whatever else happened to the session.
         for (const row of bodyRows(canvas)) await expect(row.querySelectorAll('.plus-status')).toHaveLength(1);
-        await expect(within(escalated).getByRole('button', { name: 'View the reflection for Thu, Nov 12' })).toBeInTheDocument();
+        await expect(within(escalated).getByRole('link', { name: 'Thu, Nov 12' })).toBeInTheDocument();
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Westview K-8');
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Mr. Okafor');
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Omar');
@@ -326,6 +317,20 @@ export const Owed = {
             await expectSchoolHeaderOneLine(canvas);
             await expectReflectionsLayout(canvas);
         });
+    },
+};
+
+/** On a phone, nothing scrolls sideways, and the card's Write reflection and each row's button are in view. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    args: Owed.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByTestId('due-banner-write-button'),
+            ...canvas.getAllByRole('button', { name: /^(Write|View) the reflection for/ }).slice(0, 3),
+        ]);
     },
 };
 
@@ -345,11 +350,11 @@ export const Submitted = {
         await expect(canvas.queryByRole('button', { name: 'Write reflection' })).toBeNull();
 
         await expect(canvas.getByText('Nov 9 to Nov 17')).toBeInTheDocument();
-        await expect(canvas.getByText('12 answers across 6 reflections')).toBeInTheDocument();
         await expectQuietRatings(canvas, 'Mon, Nov 9', 'Tue, Nov 17', 6);
-        const [ahead, onTrack, needsSupport] = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 5', 'Needs support 4']);
-        await expect(new Set([ahead, onTrack, needsSupport]).size).toBe(3);
-        await expectStudentsWhoNeedSupport(canvas, ['Iris Calloway', 'Wren Haddad'], ['3 of 3', '1 of 3']);
+        const goalColors = await expectGoalProgress(canvas, ['Ahead of goal 3', 'On track 5', 'Needs support 4']);
+        await expect(goalColors).toEqual(GOAL_COLORS);
+        await expectNeedsSupport(canvas, NEEDS_SUPPORT);
+        await expectQuietCards(canvas, '12 answers across 6 reflections');
 
         const rows = bodyRows(canvas);
         await expect(rows.map((row) => within(row).getAllByRole('cell')[0].textContent)).toEqual([
@@ -358,7 +363,8 @@ export const Submitted = {
         ]);
         for (const row of rows) {
             await expect(row).toHaveTextContent('Submitted');
-            await expect(within(row).getByRole('button', { name: /^View the reflection for / })).toBeInTheDocument();
+            await expect(within(row).getByRole('link')).toHaveAttribute('href');
+            await expect(row.querySelector('.plus-row-action'), 'a sent row asks for nothing').toBeNull();
         }
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
         await expectActionHeaderHidden(canvas);
@@ -549,8 +555,8 @@ export const CaughtUpToWrite = {
 };
 
 /**
- * The seam test: each row's Button reports its row and the action it names
- * through `onOpen`, and the banner's Write reflection calls its own handler.
+ * The seam test: each row, and the word on an owed one, reports the row and what
+ * it opens through `onOpen`, and the banner's Write reflection calls its own handler.
  * Wiring those to the Reflect, No-show and Report forms is the journey's job;
  * this story holds the contract it builds on.
  */
@@ -565,13 +571,22 @@ export const RowActions = {
             ['Write the reflection for Wed, Nov 18', 'Wed, Nov 18', 'write'],
             ['Explain absence for Thu, Nov 5', 'Thu, Nov 5', 'explain-absence'],
             ['Report what happened for Mon, Nov 9', 'Mon, Nov 9', 'report'],
-            ['View the reflection for Tue, Nov 17', 'Tue, Nov 17', 'view'],
         ];
         for (const [name, date, action] of cases) {
             await userEvent.click(canvas.getByRole('button', { name }));
             await expect(args.onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date }), action);
         }
-        await expect(args.onOpen).toHaveBeenCalledTimes(cases.length);
+        await expect(args.onOpen, 'a word never opens the row too').toHaveBeenCalledTimes(cases.length);
+
+        // The row opens the same place as its word; a sent one has no word and opens to be read.
+        for (const [date, action] of [['Mon, Nov 9', 'report'], ['Tue, Nov 17', 'view']]) {
+            await userEvent.click(canvas.getByRole('link', { name: date }));
+            await expect(args.onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date }), action);
+        }
+        const sent = rowFor(canvas, 'Tue, Nov 17');
+        await expect(within(sent).queryByText('View'), 'a sent row asks for nothing').toBeNull();
+        await userEvent.click(within(sent).getByText('Lincoln Middle'));
+        await expect(args.onOpen).toHaveBeenCalledTimes(cases.length + 3);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
         await expect(args.onWriteReflection).toHaveBeenCalledTimes(1);
@@ -612,30 +627,7 @@ export const TestRowsFitDesktop = {
 };
 
 /**
- * Students who need support with different totals: each bar measures the
- * student's own sessions against their own total, so 2 of 2 runs the full
- * row and 1 of 4 a quarter of it, and the row's end reads the count. A name
- * wider than a third of the card still prints whole.
- */
-export const NeedsSupportOwnTotals = {
-    name: 'Test: Students measured against their own totals',
-    tags: TEST,
-    render: () => (
-        <div role="group" aria-label="Students who need support" style={{ inlineSize: 'var(--card-min-width-md)' }}>
-            <NeedsSupportBars students={[{ name: 'Tamsin Oduya-Achterberg', sessions: 1, of: 4 }, { name: 'Bram Lindqvist', sessions: 2, of: 2 }]} />
-        </div>
-    ),
-    play: async ({ canvasElement }) => {
-        const canvas = within(canvasElement);
-        // A name wider than a third of the card still prints whole.
-        await expectStudentsWhoNeedSupport(canvas, ['Bram Lindqvist', 'Tamsin Oduya-Achterberg'], ['2 of 2', '1 of 4']);
-        const [whole, quarter] = barBoxes(chart(canvas, 'Students who need support'));
-        if (whole) await expect(quarter.width / whole.width).toBeCloseTo(0.25, 1);
-    },
-};
-
-/**
- * `returnFocusTo` puts focus on the Button it names when the page opens, as a
+ * `returnFocusTo` puts focus on the row it names when the page opens, as a
  * form left for the list does: here the Wed, Nov 18 row's Write.
  */
 export const ReturnFocus = {
@@ -645,8 +637,8 @@ export const ReturnFocus = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const write = within(rowFor(canvas, 'Wed, Nov 18')).getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
-        await waitFor(() => expect(write).toHaveFocus());
+        const name = canvas.getByRole('link', { name: 'Wed, Nov 18' });
+        await waitFor(() => expect(name).toHaveFocus());
     },
 };
 
@@ -674,13 +666,19 @@ const expectOnList = async (canvas) => {
     await expect(canvas.getByRole('heading', { name: '4 reflections to write' })).toBeInTheDocument();
 };
 
-/** Back on the list with focus on the Button named `name`, the one that opened the form. */
+/** Back on the list with focus on the banner's Button named `name`, which opened the form. */
 const expectBackOn = async (canvas, name) => {
     await expectOnList(canvas);
     await waitFor(() => expect(canvas.getByRole('button', { name })).toHaveFocus());
 };
 
-/** A row reads as the list drew it: still owed with `status`, and its one Button `text`. */
+/** Back on the list with focus on the name of the row that opened the form. */
+const expectBackOnRow = async (canvas, date) => {
+    await expectOnList(canvas);
+    await waitFor(() => expect(canvas.getByRole('link', { name: date })).toHaveFocus());
+};
+
+/** A row reads as the list drew it: still owed with `status`, and its one word `text`. */
 const expectRowAsDrawn = async (canvas, date, status, text) => {
     const row = rowFor(canvas, date);
     await expect(row).toHaveTextContent(status);
@@ -689,7 +687,7 @@ const expectRowAsDrawn = async (canvas, date, status, text) => {
 };
 
 /**
- * The whole flow, clickable from the list: each row's Button opens its form
+ * The whole flow, clickable from the list: each row opens its form
  * for that row's session, and every way out of a form (its Sidebar back
  * arrow, Save and exit, or its confirmation) returns to the list. The play
  * walks one: Explain absence on Thu, Nov 5 and back by the Sidebar's arrow.
@@ -703,7 +701,7 @@ export const WholeFlow = {
         await userEvent.click(canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
         await expectFormOpen(canvas, 'Missed session');
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectBackOn(canvas, 'Explain absence for Thu, Nov 5');
+        await expectBackOnRow(canvas, 'Thu, Nov 5');
     },
 };
 
@@ -711,7 +709,7 @@ export const WholeFlow = {
  * Write on the Wed, Nov 18 row opens Reflect for that session at Session
  * information, entered from Reflections: due Thu, Nov 19, Lincoln Middle on
  * Wed, Nov 18 in the session switcher, its roster in the rows. The Sidebar's back arrow
- * returns to the list with focus on the row's Write. The Due banner's Write
+ * returns to the list with focus on the row's name. The Due banner's Write
  * reflection opens the first owed row with its own action, the same form:
  * Save and exit returns focus to the banner's Button, and so does Back to
  * reflections once the three steps are answered and submitted. The list
@@ -733,7 +731,7 @@ export const JourneyWrite = {
             .toHaveAccessibleName('Switch session: Ms. Whitaker · Wed Nov 18 3:30 PM');
         await expect(canvas.getByText('Iris Calloway')).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectBackOn(canvas, 'Write the reflection for Wed, Nov 18');
+        await expectBackOnRow(canvas, 'Wed, Nov 18');
 
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
         await expectFormOpen(canvas, 'Session information');
@@ -763,7 +761,7 @@ export const JourneyWrite = {
 
 /**
  * Explain absence on the Thu, Nov 5 row opens the No-show form for that
- * session. Save and exit returns focus to the row's Button; opened again, a
+ * session. Save and exit returns focus to the row's name; opened again, a
  * reason chosen and sent, Back to reflections does too, the list as drawn.
  */
 export const JourneyExplainAbsence = {
@@ -779,7 +777,7 @@ export const JourneyExplainAbsence = {
         await expectFormOpen(canvas, 'Missed session');
         await expect(canvas.getByText(/^Lincoln Middle · Ms\. Whitaker · Thu,? Nov 5, 3:30–4:30 PM$/)).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
-        await expectBackOn(canvas, name);
+        await expectBackOnRow(canvas, 'Thu, Nov 5');
 
         await userEvent.click(canvas.getByRole('button', { name }));
         await expectFormOpen(canvas, 'Missed session');
@@ -790,8 +788,8 @@ export const JourneyExplainAbsence = {
         const back = within(sent).getByRole('button', { name: 'Back to reflections' });
         await waitFor(() => expect(back).toHaveFocus());
         await userEvent.click(back);
-        await expectBackOn(canvas, name);
-        await expectRowAsDrawn(canvas, 'Thu, Nov 5', 'Overdue', 'Explain absence');
+        await expectBackOnRow(canvas, 'Thu, Nov 5');
+        await expectRowAsDrawn(canvas, 'Thu, Nov 5', 'Overdue', 'Explain');
     },
 };
 
@@ -800,7 +798,7 @@ export const JourneyExplainAbsence = {
  * session: its date on the form, Westview K-8 on Mon, Nov 9 in the session
  * switcher, and the due line 24 hours after it ended. The footer has no
  * Back: the Sidebar's back arrow returns to the list with focus on the row's
- * Button. Opened again, answered and sent, Back to reflections does too, the
+ * name. Opened again, answered and sent, Back to reflections does too, the
  * list as drawn.
  */
 export const JourneyReport = {
@@ -822,7 +820,7 @@ export const JourneyReport = {
         const footer = within(canvas.getByRole('group', { name: 'Report actions' }));
         await expect(footer.queryByRole('button', { name: 'Back' }), 'the report has no Back').toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectBackOn(canvas, name);
+        await expectBackOnRow(canvas, 'Mon, Nov 9');
 
         await userEvent.click(canvas.getByRole('button', { name }));
         await expectFormOpen(canvas, 'Report what happened');
@@ -833,16 +831,16 @@ export const JourneyReport = {
         const back = within(sent).getByRole('button', { name: 'Back to reflections' });
         await waitFor(() => expect(back).toHaveFocus());
         await userEvent.click(back);
-        await expectBackOn(canvas, name);
-        await expectRowAsDrawn(canvas, 'Mon, Nov 9', 'Overdue', 'Report what happened');
+        await expectBackOnRow(canvas, 'Mon, Nov 9');
+        await expectRowAsDrawn(canvas, 'Mon, Nov 9', 'Overdue', 'Report');
     },
 };
 
 /**
- * View on a submitted row opens the reflection read-only on Students: answers
+ * A submitted row opens the reflection read-only on Students: answers
  * as text, nothing to edit, and one footer Button, Edit reflection. The
  * Sidebar's back arrow names Reflections and returns to the list with focus
- * on the row's View.
+ * on the row's name.
  */
 export const JourneyView = {
     name: 'Test: view a submitted reflection and come back',
@@ -850,10 +848,10 @@ export const JourneyView = {
     render: renderJourney,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const name = 'View the reflection for Tue, Nov 17';
+        const name = 'Tue, Nov 17';
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
 
-        await userEvent.click(canvas.getByRole('button', { name }));
+        await userEvent.click(canvas.getByRole('link', { name }));
         await expectFormOpen(canvas, 'How did each student do?');
         const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
         await expect(iris.getByText('Needs support')).toBeInTheDocument();
@@ -864,6 +862,281 @@ export const JourneyView = {
         await expect(footer.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit reflection']);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectBackOn(canvas, name);
+        await expectBackOnRow(canvas, 'Tue, Nov 17');
+    },
+};
+
+/** What opens a row's form: its Button. */
+const openerOf = (canvasElement, rowId) => canvasElement.querySelector(`[data-drill-row="${rowId}"]`).querySelector('a[href], button');
+const openRow = async (canvasElement, rowId, title) => {
+    await userEvent.click(openerOf(canvasElement, rowId));
+    await expectFormOpen(within(canvasElement), title);
+};
+
+/** Save and exit, then the list with focus on the row that opened the form. */
+const saveAndExit = async (canvasElement, rowId) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+    await expectOnList(canvas);
+    await waitFor(() => expect(openerOf(canvasElement, rowId)).toHaveFocus());
+};
+
+const NOV_18 = 'lincoln-middle-2026-11-18';
+const NOV_3 = 'lincoln-middle-2026-11-03';
+const NOV_5 = 'lincoln-middle-2026-11-05';
+const NOV_9 = 'westview-k-8-2026-11-09';
+const NOV_17 = 'lincoln-middle-2026-11-17';
+
+const sessionNote = async (canvas) => {
+    const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
+    return iris.getByRole('textbox', { name: /^Session note/ });
+};
+const rewrite = async (field, text) => {
+    await userEvent.clear(field);
+    await userEvent.type(field, text);
+};
+
+/** From the list, a row's reflection past Session information, with nothing recorded. */
+const openAtStudents = async (canvasElement, rowId) => {
+    const canvas = within(canvasElement);
+    await openRow(canvasElement, rowId, 'Session information');
+    const noRecording = canvas.getByRole('switch', { name: 'I did not record this session' });
+    await expect(noRecording, 'nothing of another session shows').not.toBeChecked();
+    await userEvent.click(noRecording);
+    await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+    await canvas.findByRole('heading', { level: 1, name: 'How did each student do?' });
+};
+
+/** Save and exit keeps a reflection: opened again, it is on the step the tutor had reached with what they wrote, however often they leave. */
+export const KeepsReflections = {
+    name: 'Test: save and exit keeps a reflection',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = 'How did each student do?';
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await openAtStudents(canvasElement, NOV_18);
+        await rewrite(await sessionNote(canvas), 'More time.');
+        await expect(canvas.getByText('Saved')).toBeInTheDocument();
+        await saveAndExit(canvasElement, NOV_18);
+
+        await openRow(canvasElement, NOV_18, title);
+        await expect(await sessionNote(canvas)).toHaveValue('More time.');
+        await userEvent.type(await sessionNote(canvas), ' Twice.');
+        await saveAndExit(canvasElement, NOV_18);
+
+        await openRow(canvasElement, NOV_18, title);
+        await expect(await sessionNote(canvas)).toHaveValue('More time. Twice.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+        await expect(canvas.getByRole('switch', { name: 'I did not record this session' })).toBeChecked();
+
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Students' }));
+        await canvas.findByRole('heading', { level: 1, name: title });
+        await answerStudents(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Wrap-up' });
+        await answerWrapUp(canvas);
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        const confirmation = await canvas.findByRole('dialog', { name: 'Reflection submitted' });
+        await userEvent.click(within(confirmation).getByRole('button', { name: 'Back to reflections' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+    },
+};
+
+/** Two reflections at once each keep their own answers, and neither shows in the other. */
+export const KeepsTwoReflectionsApart = {
+    name: 'Test: two reflections are kept apart',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const notes = { [NOV_18]: 'Quiet.', [NOV_3]: 'Lively.' };
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        for (const [rowId, text] of Object.entries(notes)) {
+            await openAtStudents(canvasElement, rowId);
+            await rewrite(await sessionNote(canvas), text);
+            await saveAndExit(canvasElement, rowId);
+        }
+        for (const [rowId, text] of Object.entries(notes)) {
+            await openRow(canvasElement, rowId, 'How did each student do?');
+            await expect(await sessionNote(canvas)).toHaveValue(text);
+            await saveAndExit(canvasElement, rowId);
+        }
+    },
+};
+
+/** Save and exit keeps a report. Once it is sent, the row opens a blank one. */
+export const KeepsAReport = {
+    name: 'Test: save and exit keeps a report',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = 'Report what happened';
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await openRow(canvasElement, NOV_9, title);
+        await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: 'No Zoom.', recording: 'No' });
+        await expect(canvas.getByText('Saved')).toBeInTheDocument();
+        await saveAndExit(canvasElement, NOV_9);
+
+        await openRow(canvasElement, NOV_9, title);
+        await expect(canvas.getByRole('textbox', { name: 'What happened?' })).toHaveValue('No Zoom.');
+        await expect(canvas.getByRole('checkbox', { name: 'Technical difficulties' })).toBeChecked();
+        await expect(canvas.getByRole('radio', { name: 'No' })).toBeChecked();
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        const sent = within(await canvas.findByRole('dialog', { name: 'Report sent' }));
+        await userEvent.click(sent.getByRole('button', { name: 'Back to reflections' }));
+        await expectOnList(canvas);
+
+        await openRow(canvasElement, NOV_9, title);
+        await expect(canvas.getByRole('textbox', { name: 'What happened?' })).toHaveValue('');
+        await expect(canvas.queryByText('Saved')).toBeNull();
+    },
+};
+
+/** Save and exit keeps a missed session's explanation. Once it is sent, the row opens a blank one. */
+export const KeepsAnExplanation = {
+    name: 'Test: save and exit keeps an explanation',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = 'Missed session';
+        const notes = () => canvas.getByRole('textbox', { name: /^Anything to add/ });
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await openRow(canvasElement, NOV_5, title);
+        await chooseReason(canvasElement, 'Other');
+        await userEvent.type(canvas.getByRole('textbox', { name: /^What happened/ }), 'No bus.');
+        await userEvent.type(notes(), 'I called.');
+        await saveAndExit(canvasElement, NOV_5);
+
+        await openRow(canvasElement, NOV_5, title);
+        await expect(canvas.getByRole('textbox', { name: /^What happened/ })).toHaveValue('No bus.');
+        await expect(notes()).toHaveValue('I called.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        await userEvent.click(within(await canvas.findByRole('dialog')).getByRole('button', { name: 'Back to reflections' }));
+        await expectOnList(canvas);
+
+        await openRow(canvasElement, NOV_5, title);
+        await expect(notes()).toHaveValue('');
+        await expect(canvas.queryByRole('textbox', { name: /^What happened/ })).toBeNull();
+    },
+};
+
+/**
+ * Edits to a submitted reflection are kept the same way: left before Submit,
+ * the row opens on them, still being edited. Once sent, the row reads the new
+ * answers. Another submitted reflection has neither.
+ */
+export const KeepsEditsOfASubmittedReflection = {
+    name: 'Test: save and exit keeps the edits of a submitted reflection',
+    tags: TEST,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = 'How did each student do?';
+        const iris = () => canvas.findByRole('region', { name: /^Iris Calloway/ });
+        const consistent = async () => within(await iris()).getByRole('radio', { name: 'Consistent' });
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await openRow(canvasElement, NOV_17, title);
+        await userEvent.click(canvas.getByRole('button', { name: 'Edit reflection' }));
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Edit reflection' })).toBeNull());
+        await userEvent.click(await consistent());
+        await saveAndExit(canvasElement, NOV_17);
+
+        await openRow(canvasElement, NOV_17, title);
+        await expect(await consistent()).toBeChecked();
+        await expect(canvas.queryByText(/· due /), 'still a submitted reflection').toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: 'Next: Wrap-up' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Wrap-up' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        const sent = within(await canvas.findByRole('dialog', { name: 'Reflection submitted' }));
+        await userEvent.click(sent.getByRole('button', { name: 'Back to reflections' }));
+        await expectOnList(canvas);
+
+        await openRow(canvasElement, NOV_17, title);
+        await expect(canvas.getByRole('button', { name: 'Edit reflection' })).toBeInTheDocument();
+        await expect(await iris()).toHaveTextContent('Consistent');
+        await expect(await iris()).not.toHaveTextContent('Gave up quickly');
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+        await expectOnList(canvas);
+
+        await openRow(canvasElement, 'westview-k-8-2026-11-16', title);
+        await expect(await iris()).toHaveTextContent('Gave up quickly');
+    },
+};
+
+/** Fills the list to 60 rows for one story, and takes them out again. */
+const withSixtyRows = () => {
+    const rows = REFLECTIONS_PAGE.owed.reflections;
+    const { length } = rows;
+    const last = rows.at(-1);
+    while (rows.length < 60) rows.push({ ...last, id: `more-${rows.length}`, date: `Mon, Oct ${(rows.length % 28) + 1}`, sortDate: `2026-10-${String((rows.length % 28) + 1).padStart(2, '0')}` });
+    return () => { rows.length = length; };
+};
+
+/** Back from a form the list is as the tutor left it: the same view, sort and page, with focus on the row that opened the form. */
+export const KeepsTheList = {
+    name: 'Test: the list keeps its view, sort and page',
+    tags: TEST,
+    beforeEach: withSixtyRows,
+    render: renderJourney,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const title = 'How did each student do?';
+        const header = (name) => within(table(canvas)).getByRole('columnheader', { name });
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await userEvent.click(pill(canvas, 'Submitted'));
+        await userEvent.click(within(header(/^Date/)).getByRole('button'));
+        await waitFor(() => expect(header(/^Date/)).toHaveAttribute('aria-sort', 'ascending'));
+        await userEvent.click(canvas.getByRole('button', { name: /page 2/i }));
+        await waitFor(() => expect(canvas.getByText('26–50 of 56')).toBeInTheDocument());
+
+        const rowId = bodyRows(canvas)[5].dataset.drillRow;
+        await openRow(canvasElement, rowId, title);
+        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
+        await expectOnList(canvas);
+        await expect(pill(canvas, 'Submitted')).toHaveAttribute('aria-selected', 'true');
+        await expect(header(/^Date/)).toHaveAttribute('aria-sort', 'ascending');
+        await expect(canvas.getByText('26–50 of 56')).toBeInTheDocument();
+        await waitFor(() => expect(openerOf(canvasElement, rowId)).toHaveFocus());
+    },
+};
+
+/** A send that fails the first time and lands the second. */
+const failsOnce = () => {
+    let sends = 0;
+    return fn(() => {
+        sends += 1;
+        return sends === 1
+            ? new Promise((resolve, reject) => setTimeout(() => reject(new Error('offline')), 300))
+            : Promise.resolve();
+    });
+};
+
+/** Test: a send that fails after its form is closed is told by a Flag, whose Try again sends it. */
+export const TestSubmitFailsAfterLeaving = {
+    name: 'Test: a send that fails after leaving is told',
+    tags: TEST,
+    args: { onSubmitForm: failsOnce() },
+    render: ({ state, onSubmitForm }) => (
+        <div style={{ blockSize: '100vh' }}>
+            <ReflectionsJourney state={state} onSubmitForm={onSubmitForm} />
+        </div>
+    ),
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
+        await chooseReason(canvasElement, 'Illness');
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await body.findByText('Your explanation didn’t submit');
+        await userEvent.click(body.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(body.queryByText('Your explanation didn’t submit')).toBeNull());
+        await expect(args.onSubmitForm).toHaveBeenCalledTimes(2);
     },
 };
