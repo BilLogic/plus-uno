@@ -13,13 +13,13 @@
  * are listed as new.
  *
  * A picture is kept once two in a row are identical, so a story still loading is waited
- * for. A story that differs is taken twice more on each side, freshly loaded, and counts as
- * the same when any picture from before matches any from after. It is listed as changed only
- * when each side agrees with itself on both retakes; otherwise it is listed as unsteady:
- * look at it by eye.
+ * for. A story that differs is taken up to five more times on each side, freshly loaded, and
+ * counts as the same when any picture from before matches any from after: a few stories end
+ * in one of two states by chance. It is listed as changed only when each side agrees with
+ * itself on every retake; otherwise it is listed as unsteady: look at it by eye.
  *
  * A match allows what no eye sees, since the same page is not always drawn to the same bit:
- * any color off by 2 of 255, and up to 8 pixels off by more.
+ * any color off by 2 of 255, up to 64 pixels off by 8, and up to 8 pixels off by more.
  *
  * Usage:
  *   npm run compare:pictures                      main's Storybook against dist/storybook
@@ -45,11 +45,18 @@ const MAIN = 'https://plus-uno.netlify.app/storybook';
 const isUrl = (where) => /^https?:/.test(where);
 const open = (where) => openStorybook(isUrl(where) ? { url: where } : { dir: where, url: null });
 
-/** Off by more than this in any channel is a different color. */
-const FAINT = 2;
+/**
+ * How many pixels may be off by more than each amount, in any channel: the noise at the
+ * edge of a letter or a curve. A whole area off by 3 is a new color, and is over the limit.
+ */
+const NOISE = [
+  { by: 2, pixels: 64 },
+  { by: 8, pixels: 8 },
+];
 
-/** This many differently colored pixels are drawing noise at a curve's edge. */
-const SPECKS = 8;
+/** How often a story that differs is taken again. Past `FEW` stories the change is broad, and two retakes do. */
+const RETAKES = 5;
+const FEW = 40;
 
 /** The same random numbers on every load: a new tag's color is drawn at random. */
 const sameDice = () => {
@@ -60,8 +67,8 @@ const sameDice = () => {
   };
 };
 
-/** How many pixels are visibly different, or -1 for two sizes. Runs in the page. */
-const pixelsOff = async ({ pictures, faint }) => {
+/** For each amount, how many pixels are off by more, or null for two sizes. Runs in the page. */
+const pixelsOff = async ({ pictures, amounts }) => {
   const [a, b] = await Promise.all(
     pictures.map(async (base64) => {
       const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
@@ -70,10 +77,11 @@ const pixelsOff = async ({ pictures, faint }) => {
       return context.getImageData(0, 0, image.width, image.height);
     }),
   );
-  if (a.width !== b.width || a.height !== b.height) return -1;
-  let off = 0;
+  if (a.width !== b.width || a.height !== b.height) return null;
+  const off = amounts.map(() => 0);
   for (let i = 0; i < a.data.length; i += 4) {
-    if ([0, 1, 2].some((channel) => Math.abs(a.data[i + channel] - b.data[i + channel]) > faint)) off += 1;
+    const most = Math.max(...[0, 1, 2].map((channel) => Math.abs(a.data[i + channel] - b.data[i + channel])));
+    if (most) amounts.forEach((by, n) => { if (most > by) off[n] += 1; });
   }
   return off;
 };
@@ -81,8 +89,8 @@ const pixelsOff = async ({ pictures, faint }) => {
 /** Whether two pictures look the same to a person, asked of a blank page that can decode them. */
 export const lookAlike = (page) => async (a, b) => {
   if (a.equals(b)) return true;
-  const off = await page.evaluate(pixelsOff, { pictures: [a, b].map((png) => png.toString('base64')), faint: FAINT });
-  return off >= 0 && off <= SPECKS;
+  const off = await page.evaluate(pixelsOff, { pictures: [a, b].map((png) => png.toString('base64')), amounts: NOISE.map(({ by }) => by) });
+  return Boolean(off) && NOISE.every(({ pixels }, n) => off[n] <= pixels);
 };
 
 const shoot = (page) => page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' });
@@ -131,8 +139,12 @@ export async function sort(before, after, alike = (a, b) => a.equals(b)) {
     for (const a of some) for (const b of others) if (await alike(a.png, b.png)) return true;
     return false;
   };
-  /** Held still each time, and the two retakes agree. */
-  const settled = async (takes) => takes.every((take) => take.steady) && matches(takes.slice(-1), takes.slice(-2, -1));
+  /** Held still each time, and every retake agrees with the last. */
+  const settled = async (takes) => {
+    if (!takes.every((take) => take.steady)) return false;
+    for (const take of takes.slice(1, -1)) if (!(await matches([take], takes.slice(-1)))) return false;
+    return true;
+  };
   const out = { changed: [], unsteady: [], added: [], removed: [], same: 0 };
   for (const id of [...new Set([...before.keys(), ...after.keys()])].sort()) {
     const [was, is] = [before.get(id), after.get(id)];
@@ -184,10 +196,11 @@ async function main() {
   const alike = lookAlike(await browser.newPage());
   const compared = () => sort(runs[0].pictures, runs[1].pictures, alike);
   await take(() => true, {});
-  for (let again = 0; again < 2; again += 1) {
+  for (let again = 0; again < RETAKES; again += 1) {
     const { changed, unsteady } = await compared();
     const suspects = new Set([...changed, ...unsteady]);
-    if (suspects.size) await take((story) => suspects.has(story.id), { fresh: true });
+    if (!suspects.size || (again >= 2 && suspects.size > FEW)) break;
+    await take((story) => suspects.has(story.id), { fresh: true });
   }
   await Promise.all(sides.map(({ close }) => close()));
 

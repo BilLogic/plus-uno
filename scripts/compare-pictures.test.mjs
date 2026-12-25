@@ -23,8 +23,8 @@ test('a story that never holds still is not called changed, and not passed over'
   assert.deepEqual([found.changed, found.unsteady, found.same], [[], ['a'], 0]);
 });
 
-test('a story that comes out differently each time on one side is unsteady, not changed', async () => {
-  const found = await sort(side({ a: [still('1'), still('2')] }), side({ a: [still('3'), still('3')] }));
+test('a story that comes out differently on any retake is unsteady, not changed', async () => {
+  const found = await sort(side({ a: [still('1'), still('2'), still('1'), still('1')] }), side({ a: [still('3'), still('3'), still('3'), still('3')] }));
   assert.deepEqual([found.changed, found.unsteady], [[], ['a']]);
 });
 
