@@ -20,7 +20,7 @@ export default {
       findings.push({
         selector: e.selector,
         label: e.label,
-        expected: 'presses 11.5 from the middle reach the × on all four sides',
+        expected: 'presses 11 from the middle reach the × on all four sides',
         measured: `${e.pressReach} of 4 sides`,
         offset: e.pressReach - 4,
         at: e.id,

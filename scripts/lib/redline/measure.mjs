@@ -968,7 +968,7 @@ export function measure(parts = {}) {
     };
   };
   /**
-   * Which presses 12 from the middle of a button reach it: all four is a press area of 24 by 24, whether
+   * Which presses 11 from the middle of a button reach it (short of 12, since a press on the line between two stacked areas rounds to the lower one): all four is a press area of 24 by 24, whether
    * the box draws it or a part reaches past its box. It scrolls the button into view, so it runs last.
    */
   const pressReach = (button) => {
@@ -979,7 +979,7 @@ export function measure(parts = {}) {
     const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
     const reaches = ([across, down]) => button.contains(document.elementFromPoint(x + across, y + down));
     // A button something else covers, a shut drawer's or a toast's, cannot be pressed at all.
-    const reached = reaches([0, 0]) ? [[-11.5, 0], [11.5, 0], [0, -11.5], [0, 11.5]].filter(reaches).length : null;
+    const reached = reaches([0, 0]) ? [[-11, 0], [11, 0], [0, -11], [0, 11]].filter(reaches).length : null;
     for (const [node, left, top] of moved) node.scrollTo({ left, top, behavior: 'instant' });
     return reached;
   };
