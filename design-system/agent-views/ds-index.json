@@ -16021,6 +16021,8 @@
 					"\n",
 					"Use `FileItem` inside `FileUpload`'s `children` slot to represent every chosen file or folder, or standalone to display attachments on session notes, comments, and messages. Every row stays locked to `--file-item-height` (`56px`) across `queued`, `uploading`, `done`, and `error` so a list never shifts height as uploads progress.\n",
 					"\n",
+					"Retry goes away once the file is trying again. Focus stays on that file's row, not on the button that removes it.\n",
+					"\n",
 					"## Motion\n",
 					"\n",
 					"FileItem reads these motion tokens and no literal duration or curve.\n",
@@ -16178,7 +16180,13 @@
 				"docsPage": "https://www.figma.com/design/PHmUnivNcuL93FFbW41iQO/PLUS-Design-System---Core?node-id=22249-380"
 			},
 			"rankedText": {
-				"usage": "Use `FileItem` inside `FileUpload`'s `children` slot to represent every chosen file or folder, or standalone to display attachments on session notes, comments, and messages. Every row stays locked to `--file-item-height` (`56px`) across `queued`, `uploading`, `done`, and `error` so a list never shifts height as uploads progress.",
+				"usage": {
+					"$lines": [
+						"Use `FileItem` inside `FileUpload`'s `children` slot to represent every chosen file or folder, or standalone to display attachments on session notes, comments, and messages. Every row stays locked to `--file-item-height` (`56px`) across `queued`, `uploading`, `done`, and `error` so a list never shifts height as uploads progress.\n",
+						"\n",
+						"Retry goes away once the file is trying again. Focus stays on that file's row, not on the button that removes it."
+					]
+				},
 				"best": {
 					"$lines": [
 						"### Match the removal mode to whether the file is already saved.\n",
@@ -25995,7 +26003,7 @@
 					"\n",
 					"# Page\n",
 					"\n",
-					"The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.\n",
+					"The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. When the control that holds focus goes away with its press (Try again, Reset filters, Save), the Page hands focus to what took its place. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.\n",
 					"\n",
 					"The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading.\n",
 					"\n",
@@ -26215,6 +26223,8 @@
 					"Drag the width control. It sets the Frame's width, and the docked Sidebar takes 240 of it. From 1520 the content centers at its 1232 cap; below that, it fills the width beside the Sidebar. The header keeps one h1 at every width.\n",
 					"\n",
 					"## Key states\n",
+					"\n",
+					"When the control that holds focus goes away with its own press (Try again, Reset filters, Save), the Page hands focus to what took its place: the first control there, else its heading. A component that moves focus itself keeps its own answer.\n",
 					"\n",
 					"- **Page banner.** A message about this page sits under the page header and scrolls with the content. Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview.\n",
 					"\n",
@@ -51276,6 +51286,8 @@
 					"\n",
 					"## Key states\n",
 					"\n",
+					"When the control that holds focus goes away with its own press (Try again, Reset filters, Save), the Page hands focus to what took its place: the first control there, else its heading. A component that moves focus itself keeps its own answer.\n",
+					"\n",
 					"- **Page banner.** A message about this page sits under the page header and scrolls with the content. Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview.\n",
 					"\n",
 					"- **Header and banner slots.** Page owns the spacing from its header to the banner and content, including when the banner is removed.\n",
@@ -54431,6 +54443,7 @@
 					"- Views and page tabs are a real tab widget: one tab stop, Left and Right move selection, the panel is named by its tab. On a narrow page, pill views are a menu button instead.\n",
 					"- The breadcrumb is a `nav` around an `ol` of parent links. The current record is the page's heading, so no crumb carries `aria-current`.\n",
 					"- The Frame does not move focus when a multi-step task closes. The screen does, to the control that opened the task or to the page's title.\n",
+					"- Moving to another step (Next, Back, a finished step in the tracker, another section or module) puts focus on the new step's title. A change an agent makes leaves the person's focus where it is.\n",
 					"- A double press on Next or Back moves one step. Give the buttons of each step their own `key`, or the next step's button is the one just pressed and takes the second half too. The rule is in Common actions.\n",
 					"\n",
 					"## Related\n",
@@ -90331,6 +90344,7 @@
 				"- Views and page tabs are a real tab widget: one tab stop, Left and Right move selection, the panel is named by its tab. On a narrow page, pill views are a menu button instead.\n",
 				"- The breadcrumb is a `nav` around an `ol` of parent links. The current record is the page's heading, so no crumb carries `aria-current`.\n",
 				"- The Frame does not move focus when a multi-step task closes. The screen does, to the control that opened the task or to the page's title.\n",
+				"- Moving to another step (Next, Back, a finished step in the tracker, another section or module) puts focus on the new step's title. A change an agent makes leaves the person's focus where it is.\n",
 				"- A double press on Next or Back moves one step. Give the buttons of each step their own `key`, or the next step's button is the one just pressed and takes the second half too. The rule is in Common actions.\n",
 				"\n",
 				"## Related\n",
@@ -92763,7 +92777,7 @@
 			"$lines": [
 				"# Page\n",
 				"\n",
-				"The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.\n",
+				"The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. When the control that holds focus goes away with its press (Try again, Reset filters, Save), the Page hands focus to what took its place. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.\n",
 				"\n",
 				"The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading.\n",
 				"\n",
@@ -92983,6 +92997,8 @@
 				"Drag the width control. It sets the Frame's width, and the docked Sidebar takes 240 of it. From 1520 the content centers at its 1232 cap; below that, it fills the width beside the Sidebar. The header keeps one h1 at every width.\n",
 				"\n",
 				"## Key states\n",
+				"\n",
+				"When the control that holds focus goes away with its own press (Try again, Reset filters, Save), the Page hands focus to what took its place: the first control there, else its heading. A component that moves focus itself keeps its own answer.\n",
 				"\n",
 				"- **Page banner.** A message about this page sits under the page header and scrolls with the content. Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview.\n",
 				"\n",
