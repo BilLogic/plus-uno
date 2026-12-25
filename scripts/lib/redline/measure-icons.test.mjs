@@ -52,6 +52,11 @@ test('icon-beside-text: an icon on the capitals passes, and one nudged 2px off i
   assert.ok(finding && finding.offset > 1.4, `offset ${finding?.offset}`);
 });
 
+test('icon-beside-text: a row too narrow for a second glyph is still read where it is drawn', { skip: fontSkip }, async () => {
+  const row = '<div style="display:inline-flex;align-items:center;gap:4px;width:max-content;width:62px;line-height:16px"><i class="fa-solid fa-square" style="position:relative;top:-1px;width:auto;display:flex;align-items:center"></i>3 left</div>';
+  assert.deepEqual(await judged(row, iconBesideText), []);
+});
+
 test('center-line: an icon is left to icon-beside-text, whatever its box says', { skip }, async () => {
   assert.deepEqual(await judged('<div class="row"><span>Date</span><i class="fa-solid fa-caret-up" style="position:relative;top:3px"></i></div>', centerLine), []);
 });

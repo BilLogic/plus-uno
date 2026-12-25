@@ -851,9 +851,11 @@ export function measure(parts = {}) {
     Object.assign(baseline.style, { display: 'inline-block', width: '0', height: '0' });
     standIn.append(baseline);
     const style = icon.getAttribute('style');
+    const { top } = icon.getBoundingClientRect();
     icon.style.cssText += ';--fa: ""';
     icon.append(standIn);
-    const line = baseline.getBoundingClientRect().bottom;
+    // Read from the icon's own top: the stand-in can reflow the row, which moves the icon while it is in.
+    const line = top + baseline.getBoundingClientRect().bottom - icon.getBoundingClientRect().top;
     standIn.remove();
     if (style === null) icon.removeAttribute('style');
     else icon.setAttribute('style', style);
