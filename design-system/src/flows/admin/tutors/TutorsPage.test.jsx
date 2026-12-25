@@ -520,7 +520,7 @@ describe('Flows › Admin › Tutors', () => {
         });
 
         it('shows Flags newest first, whichever came first', () => {
-            const added = { type: 'single', status: 'success', title: 'Added Alex Chen', body: 'Invite sent to set a password.' };
+            const added = { type: 'single', status: 'success', title: 'Added Alex Chen', body: 'Alex gets an email invite to log in with Google.' };
             const removed = { name: 'Ben Carter', seats: 0 };
             const reminded = { status: 'sent', tutorIds: ['dev-kapoor'] };
             const again = { status: 'sent', tutorIds: ['marcus-chen'] };
@@ -799,7 +799,7 @@ describe('Flows › Admin › Tutors', () => {
                             status: 'success',
                             type: 'single',
                             title: 'Added Alex Chen',
-                            body: 'Invite sent to set a password.',
+                            body: 'Alex gets an email invite to log in with Google.',
                         }}
                         onDismissAddResult={onDismissAddResult}
                     />
