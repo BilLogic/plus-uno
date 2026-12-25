@@ -44,8 +44,13 @@
         grid-template-areas:
             'mark title title word'
             'mark due fact word';
+        padding-block: var(--pad-y-lg);
         padding-inline: var(--pad-x-sm);
     }
+
+    // A fact that wraps keeps its first line level with when.
+    .plus-todo-row__due,
+    .plus-todo-row__fact { align-self: baseline; }
 
     .plus-todo-row__due:empty { margin-inline-end: calc(-1 * var(--inline-md)); }
 }
