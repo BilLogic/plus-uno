@@ -20,6 +20,8 @@
 
 Use `FileItem` inside `FileUpload`'s `children` slot to represent every chosen file or folder, or standalone to display attachments on session notes, comments, and messages. Every row stays locked to `--file-item-height` (`56px`) across `queued`, `uploading`, `done`, and `error` so a list never shifts height as uploads progress.
 
+Retry goes away once the file is trying again. Focus stays on that file's row, not on the button that removes it.
+
 ## Motion
 
 FileItem reads these motion tokens and no literal duration or curve.
@@ -146,7 +148,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk component of its own, agent layer only. Composes: `Button`, `Icon`, `IconButton`, `Link`, `Popup`, `ProgressRing`, `Tile`, `VisuallyHidden`.
+ui-sdk: `core`. Composes: `Button`, `Icon`, `IconButton`, `Link`, `Popup`, `ProgressRing`, `Tile`, `VisuallyHidden`.
 Agent layer `file-item`: state `label`, `status`, `progress`, `error`, `href`, `confirming`, `disabled`, `readOnly`; actions `remove`, `retry`.
 States: `readOnly`, `disabled`.
 Events: `onRemove`, `onRetry`.

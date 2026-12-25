@@ -2,7 +2,7 @@
 
 # Page
 
-The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.
+The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. When the control that holds focus goes away with its press (Try again, Reset filters, Save), the Page hands focus to what took its place. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.
 
 The content inside a Frame: a page header, then Sections on the 12-column grid. Three types: default, full width and reading.
 
@@ -223,6 +223,8 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 
 ## Key states
 
+When the control that holds focus goes away with its own press (Try again, Reset filters, Save), the Page hands focus to what took its place: the first control there, else its heading. A component that moves focus itself keeps its own answer.
+
 - **Page banner.** A message about this page sits under the page header and scrolls with the content. Which tier a message belongs to is the Notifications pattern, listed in the Patterns overview.
 
 - **Header and banner slots.** Page owns the spacing from its header to the banner and content, including when the banner is removed.
@@ -303,6 +305,10 @@ Drag the width control. It sets the Frame's width, and the docked Sidebar takes 
 | `className` | string | `''` | Extra class names added to the page element beside the component's own. |
 | `style` | object | — | Inline styles on the page element. |
 | `children` | node | — | Content slot |
+
+## Behavior
+
+ui-sdk: `core`.
 
 ## Tokens touched
 

@@ -8304,7 +8304,9 @@
         "--stack-md"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "Button",
           "Icon",
@@ -13227,7 +13229,7 @@
       "import": "import { Page } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Page/Page.jsx",
-      "summary": "The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.",
+      "summary": "The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. When the control that holds focus goes away with its press (Try again, Reset filters, Save), the Page hands focus to what took its place. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.",
       "props": [
         {
           "name": "id",
@@ -13335,7 +13337,9 @@
         "--page-stack-md"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [],
         "agent": [],
         "states": [],
