@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { plan } from './changed-stories.mjs';
+import { importsIn, plan } from './changed-stories.mjs';
 
 const src = (file) => `design-system/src/${file}`;
 const STORIES = [
@@ -58,4 +58,27 @@ test('a changed story runs itself; a deleted one asks for nothing to run', () =>
     src('storybook-docs/patterns/Forms.stories.jsx'),
   ]);
   assert.deepEqual(plan([src('components/tags/Gone/Gone.stories.jsx')], STORIES).run, []);
+});
+
+test('a story kept elsewhere runs when it imports the flow that changed', () => {
+  // #4503 re-sorted the tutor list, and only the batch ran the One press stories that press its rows.
+  const press = src('components/containers/OnePressSends.stories.jsx');
+  const importsOf = (story) =>
+    story === press ? importsIn(press, "import TutorsFlow from '@/flows/admin/tutors/TutorsFlow.jsx';") : [];
+  const run = (file) => plan([src(file)], [...STORIES, press], importsOf).run;
+
+  assert.deepEqual(run('flows/admin/tutors/useTutorsSession.js'), [press, src('screens/admin/tutors/Tutors.stories.jsx')]);
+  assert.deepEqual(run('flows/admin/sessions/SessionsPage.jsx'), [src('screens/admin/sessions/Sessions.stories.jsx')]);
+});
+
+test('imports are read by alias, by relative path and across lines, and packages are left out', () => {
+  const text = `import {
+    A,
+  } from '@/flows/home/HomePage.jsx';
+  import B from '../tags/Tag/Tag.jsx';
+  import { fn } from 'storybook/test';`;
+  assert.deepEqual(importsIn(src('components/containers/X.stories.jsx'), text), [
+    src('flows/home/HomePage.jsx'),
+    src('components/tags/Tag/Tag.jsx'),
+  ]);
 });
