@@ -47,7 +47,7 @@ Search, filters and actions sit in the Section header: `<Table title="Students" 
 When a row opens, what its one word says, and when it says nothing: Common actions › Open the row, ask in one word. The table does the rest:
 
 - **Open the row.** Give the row an `href`, and `onOpen` to open it in place: a table of students opens the student. Its first cell becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`.
-- **Ask for one thing.** Put a `RowAction` in the last cell: `word` is what people see, `label` the whole sentence. Set that column's `width` to `ROW_ACTION_WIDTH`, so the words start at one place.
+- **Ask for one thing.** Put a `RowAction` in the last cell: `word` is what people see, `label` the whole sentence, and `tip` says where the word leads or when it opens, on hover and focus. Set that column's `width` to `ROW_ACTION_WIDTH`, so the words start at one place.
 - **Hold the rest.** Pass a `DropdownMenu` as `menu`, with a subtle, compact `ellipsis` `IconButton` as its trigger. It sits at the row's end on every row. In a table whose rows have menus, set `width="narrow"`, which gives the word 64 in place of 80, and set the column's `width` to `ROW_ACTION_MENU_WIDTH`.
 - **In a list,** outside a table, use `ListRow` with a `RowLink` for the name and the same `RowAction`.
 
