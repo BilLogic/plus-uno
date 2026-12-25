@@ -76,7 +76,6 @@ A close control stays available even while the surface it closes is loading or i
 
 ## Related
 
-- `IconButton`: use when removing a single item or using a glyph other than `xmark`.
 - `Modal`: use when a dialog closes from its corner.
 - `SectionMessage`: use when an in-page notice can be dismissed.
 - `Flag`: use when a corner notification can be dismissed.

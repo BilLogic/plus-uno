@@ -51,6 +51,7 @@
     "ds:mcp": "node scripts/ds-mcp.mjs",
     "redline": "node scripts/redline.mjs",
     "redline:stories": "node scripts/redline-stories.mjs",
+    "redline:changed": "node scripts/redline-changed.mjs",
     "test:storybook-watchdog": "node --test scripts/lib/__fixtures__/stall-watchdog/run.test.mjs",
     "compare:pictures": "node scripts/compare-pictures.mjs",
     "test:changed-stories": "node scripts/changed-stories.mjs",

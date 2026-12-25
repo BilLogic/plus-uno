@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { RadioGroup as SdkRadioGroup } from '@ui-sdk/react/radio';
 import { markOverflowEnd } from '@/lib/endFade';
 import { ScrollRegion } from '@/lib/ScrollRegion';
+import { isShownField } from '@/lib/shownField';
 import Checkbox from '../Checkbox';
 import Radio from '../Radio';
 import useFieldId from '../useFieldId';
@@ -84,22 +85,52 @@ const ChoiceGrid = ({
      */
     const fieldId = useFieldId(id);
     const baseId = id || name || fieldId;
-    // The end fades while more columns lie past it, as a scrolling Tabs strip does.
+    // While the grid scrolls, the row labels stay and the choices move under them. The end fades
+    // while more columns lie past it, as a scrolling Tabs strip does.
     const tableRef = useRef(null);
     useLayoutEffect(() => {
         const table = tableRef.current;
         const wrapper = table.parentElement;
-        const update = () => markOverflowEnd(wrapper);
-        update();
-        wrapper.addEventListener('scroll', update, { passive: true });
-        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+        const corner = table.querySelector('.plus-choice-grid-row-header');
+        const mark = () => {
+            markOverflowEnd(wrapper);
+            // The start fades beside the labels once choices lie under them.
+            wrapper.toggleAttribute('data-overflow-start', wrapper.hasAttribute('data-labels-stay') && wrapper.scrollLeft > 1);
+        };
+        const measure = () => {
+            const scrolls = wrapper.scrollWidth > wrapper.clientWidth;
+            wrapper.toggleAttribute('data-scrolls', scrolls);
+            // A choice reached with the keyboard stops this far in, clear of the labels.
+            wrapper.style.setProperty('--_choice-grid-label-width', `${corner.offsetWidth}px`);
+            // The labels stay only when a choice has room between them and the end, clear of the
+            // fade on each side. Else they would cover choices for good, and scroll away instead.
+            const fade = parseFloat(getComputedStyle(wrapper).scrollPaddingRight) || 0;
+            const choice = table.querySelector('.plus-choice-grid-cell [role]')?.offsetWidth ?? 0;
+            const room = wrapper.clientWidth - corner.offsetWidth - 2 * fade;
+            wrapper.toggleAttribute('data-labels-stay', scrolls && room >= choice);
+            mark();
+        };
+        measure();
+        wrapper.addEventListener('scroll', mark, { passive: true });
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
         observer?.observe(wrapper);
+        // A label that grows widens the table with it.
         observer?.observe(table);
         return () => {
-            wrapper.removeEventListener('scroll', update);
+            wrapper.removeEventListener('scroll', mark);
             observer?.disconnect();
         };
     }, []);
+
+    // The browser leaves a choice that is already partly in view where it is, so a choice
+    // focused by the keyboard is brought the rest of the way. A press moves nothing, and a
+    // blocked submit scrolls to the choice itself.
+    const reveal = ({ target }) => {
+        if (isShownField(target)) return;
+        if (tableRef.current.parentElement.hasAttribute('data-scrolls') && target.matches(':focus-visible')) {
+            target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+    };
 
     const rowHeaderId = `${baseId}-row-header`;
 
@@ -112,7 +143,7 @@ const ChoiceGrid = ({
 
     return (
         <ScrollRegion className={wrapperClasses} style={style} data-size={size} scrollingProps={scrollingProps} {...props}>
-            <table ref={tableRef} className="plus-choice-grid-table">
+            <table ref={tableRef} className="plus-choice-grid-table" onFocus={reveal}>
                 <thead>
                     <tr>
                         <th className="plus-choice-grid-row-header">

@@ -46,7 +46,7 @@ Lightness alternates across the categorical sequence, so the order still holds w
 
 <FoundationSection title="Separators">
 
-Lightness alternation identifies *which series* a mark belongs to; a separator (a gap or <C>--ds-border-inverse</C> stroke between touching marks) shows *where one mark ends and the next begins*. Include both so marks stay distinct without hue or across close tones.
+Lightness alternation identifies *which series* a mark belongs to; a separator (a gap or <C>--ds-border-inverse</C> stroke where marks touch or cross) shows *where one mark ends and the next begins*. Include both so marks stay distinct without hue or across close tones.
 
 <Canvas of={ColorStories.SeparatorCompare} sourceState="none" />
 
@@ -60,7 +60,7 @@ Lightness alternation identifies *which series* a mark belongs to; a separator (
         ['Identity', 'Which series', <>The categorical order above (<C>--chart-categorical-1</C> through <C>-8</C>), or one of the five SMART subject colors (<C>--chart-smart-*</C>)</>],
         ['Magnitude', 'How much', <>One hue's 4-step sequential ramp, light to strong (<C>--ds-background-accent-&lt;hue&gt;-subtler</C> to <C>--chart-&lt;hue&gt;-boldest</C>). Bars toned with <C>toneByRank</C> start at <C>-subtle</C> instead, which is easier to see on a card except in dark with increased contrast. An exception: fixed goal answers (Ahead of goal, On track, Needs support) color by answer rather than toning by count, so a color always means the same answer.</>],
         ['Polarity', 'Which side of a baseline', <>Two hues around <C>--ds-background-accent-gray-subtler</C>, orange and blue by default. Never pair red with green.</>],
-        ['State', 'On track, at risk, off track', <>Success, warning, danger, information or discovery (<C>--chart-*</C>), each with a <C>-bold</C> step for extreme cases</>],
+        ['State', 'On track, at risk, off track', <>One fixed color per state, whatever its count: success, warning, danger, information or discovery (<C>--chart-*</C>), each with a <C>-bold</C> step for extreme cases</>],
     ]}
 />
 

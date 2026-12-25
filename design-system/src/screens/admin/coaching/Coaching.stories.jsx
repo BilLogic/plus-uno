@@ -89,8 +89,8 @@ const expectMine = async (canvas) => {
     await expect(canvas.getByRole('heading', { level: 2, name: 'Flagged recordings' })).toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Start reviewing' })).toBeEnabled();
     await expect(canvas.getByRole('button', { name: 'View: To review' })).toBeInTheDocument();
-    await expect(canvas.getByRole('button', { name: 'Scope: Mine · CMU, A to K' })).toBeInTheDocument();
-    await expect(canvas.getByRole('status')).toHaveTextContent('14 of 70 recordings');
+    await expect(canvas.getByRole('button', { name: 'Scope: My tutors' })).toBeInTheDocument();
+    await expect(canvas.queryByRole('status'), 'my tutors is where the page starts, not a filter').toBeNull();
     await expect(tutors(canvas)).toEqual([
         'Lucas Ferreira', 'Ben Adler', 'Elena Hayes', 'Lena Fischer', 'Ada Ibrahim', 'Jonah Kline', 'Andre Daniels',
         'Marcus Bell', 'Sofia Alvarez', 'Tomás Greer', 'Grace Kim', 'Ethan Cho', 'Nadia Farah', 'Isaac Bloom',
@@ -107,7 +107,7 @@ const expectMine = async (canvas) => {
 
 /**
  * Board 1, Flags: recordings to review in my scope. Status: To review and
- * Scope: Mine · CMU, A to K; 14 recordings, the three High ones first.
+ * Scope: My tutors; 14 recordings, the three High ones first.
  */
 export const Mine = {
     name: 'Flags: recordings to review in my scope',
@@ -131,7 +131,7 @@ export const RecordingOpen = {
         const canvas = within(canvasElement);
         const panel = await body(canvasElement).findByRole('complementary', { name: 'Lucas Ferreira' });
         await expect(panel).toHaveTextContent('Session Nov 18 · flagged Nov 19 · 3 flags');
-        await expect(panel).toHaveTextContent('HighCommunication & Conduct14:20');
+        await expect(panel).toHaveTextContent('HighCommunication & conduct14:20');
         await expect(panel).toHaveTextContent('“Come on, this is easy stuff” after a wrong answer.');
         await expect(panel).toHaveTextContent('2 more flags in this recording. You decide them in order in the full review.');
         await expect(within(panel).getByRole('button', { name: 'Review recording' })).toBeInTheDocument();
@@ -271,7 +271,7 @@ export const AllTutorsHigh = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('table', { name: 'Flagged recordings' });
-        await pickFilter(canvasElement, 'Scope: Mine · CMU, A to K', /^All tutors/);
+        await pickFilter(canvasElement, 'Scope: My tutors', /^All tutors/);
         await expect(await canvas.findByRole('columnheader', { name: /Supervisor/ })).toBeInTheDocument();
         await expect(canvas.queryByRole('status')).toBeNull();
         await pickFilter(canvasElement, 'Severity: All', 'High');
@@ -337,7 +337,7 @@ export const NothingClippedAt1280 = {
             await waitFor(() => expect(clippedCells(canvas), 'cells cut in my scope').toEqual([]));
             await expect(wrappedHeaders(canvas), 'headers on two lines in my scope').toEqual([]);
             await expect(brokenMoments(canvas), 'moments split across lines in my scope').toEqual([]);
-            await pickFilter(canvasElement, 'Scope: Mine · CMU, A to K', /^All tutors/);
+            await pickFilter(canvasElement, 'Scope: My tutors', /^All tutors/);
             await canvas.findByRole('columnheader', { name: /Supervisor/ });
             await expect(wrappedHeaders(canvas), 'headers on two lines under All tutors').toEqual([]);
             let text = 'All';
@@ -374,7 +374,7 @@ export const FitsTablet = {
     },
 };
 
-/** A tutor search narrows the list and counts it; Reset filters clears it and shows every tutor. */
+/** A tutor search narrows the list and counts it; Reset filters clears it, back to my tutors. */
 export const SearchAndReset = {
     name: 'Test: search and reset',
     tags: TEST,
@@ -383,11 +383,13 @@ export const SearchAndReset = {
         await userEvent.type(await canvas.findByRole('searchbox'), 'nadia');
         await expect(args.onSearchChange).toHaveBeenLastCalledWith('nadia');
         await expect(tutors(canvas)).toEqual(['Nadia Farah']);
-        await expect(canvas.getByRole('status')).toHaveTextContent('1 of 70 recordings');
-        await userEvent.click(canvas.getByRole('button', { name: 'Reset filters' }));
+        await expect(canvas.getByRole('status')).toHaveTextContent('1 of 14 recordings');
+        await expect(canvas.queryByRole('button', { name: 'Reset filters' }), 'a search alone has its own clear').toBeNull();
+        await pickFilter(canvasElement, 'Severity: All', 'High');
+        await userEvent.click(await canvas.findByRole('button', { name: 'Reset filters' }));
         await expect(canvas.getByRole('searchbox')).toHaveValue('');
-        await expect(canvas.getByRole('columnheader', { name: /Supervisor/ })).toBeInTheDocument();
-        await expect(canvas.getByText('1–15 of 70 recordings')).toBeInTheDocument();
+        await expect(canvas.queryByRole('columnheader', { name: /Supervisor/ })).toBeNull();
+        await expect(canvas.getByText('1–14 of 14 recordings')).toBeInTheDocument();
     },
 };
 
@@ -400,10 +402,13 @@ export const Decided = {
         await canvas.findByRole('table', { name: 'Flagged recordings' });
         await pickFilter(canvasElement, 'View: To review', 'Decided');
         await waitFor(() => expect(canvas.queryByRole('button', { name: 'Start reviewing' })).toBeNull());
-        await expect(canvas.getByRole('status')).toHaveTextContent('19 of 104 recordings');
+        await expect(canvas.queryByRole('status'), 'nothing narrows the list, so no count').toBeNull();
         await expect(canvas.getByText('1–15 of 19 recordings')).toBeInTheDocument();
         const decisions = bodyRows(canvas).slice(0, 8).map((row) => row.cells[1].textContent.split('.').pop().replace('”', ''));
         await expect(decisions).toEqual(['Excused', 'Not a violation', 'Not a violation', 'Unexcused', 'Unexcused', 'Excused', 'Excused', 'Unexcused']);
+        const tagOf = (text) => canvas.getAllByText(text)[0].closest('.plus-status');
+        await expect(tagOf('Unexcused'), 'Unexcused is a warning, not an error').toHaveClass('plus-status--warning');
+        await expect(tagOf('Excused')).toHaveClass('plus-status--neutral');
         await userEvent.click(canvas.getByText('Jordan Diaz'));
         await expect(body(canvasElement).queryByRole('complementary'), 'a decided recording has no quick look').toBeNull();
     },
@@ -450,7 +455,7 @@ export const CaughtUpSeeAll = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByText('You’re caught up')).toBeInTheDocument();
-        await expect(canvas.getByRole('status')).toHaveTextContent('0 of 56 recordings');
+        await expect(canvas.queryByRole('status')).toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'See all tutors' }));
         await expect(await canvas.findByRole('table', { name: 'Flagged recordings' })).toBeInTheDocument();
         await expect(tutors(canvas).slice(0, 2)).toEqual(['Paula Romero', 'Nell Turner']);

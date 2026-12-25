@@ -290,15 +290,15 @@ export const Loading = {
     },
 };
 
-/** Board: Couldn't load this module. The sidebar stays; the page offers Try again and no footer. */
+/** Board: This module didn't load. The sidebar stays; the page offers Try again and no footer. */
 export const CouldntLoadThisModule = {
-    name: "Couldn't load this module",
+    name: "This module didn't load",
     args: {
         status: 'error',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(await canvas.findByRole('heading', { level: 2, name: "Couldn't load this module" })).toBeInTheDocument();
+        await expect(await canvas.findByRole('heading', { level: 2, name: "This module didn't load" })).toBeInTheDocument();
         await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 1, name: 'Module' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
@@ -318,7 +318,9 @@ export const SaveAndExitDidntSave = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 2, name: 'Before students join' })).toBeInTheDocument();
-        await expect(canvas.getByText("Couldn't save your progress.")).toBeInTheDocument();
+        const message = canvas.getByText("Couldn't save your progress.");
+        await expect(message.closest('.plus-section-message')).toHaveClass('danger');
+        await expect(message.compareDocumentPosition(canvas.getByRole('heading', { level: 2, name: 'Before students join' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         await expect(canvas.getByText('Check your connection, then choose Save and exit again.')).toBeInTheDocument();
         await expect(canvas.queryByText('Saved')).toBeNull();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();

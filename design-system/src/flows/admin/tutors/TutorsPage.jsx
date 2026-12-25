@@ -317,7 +317,7 @@ export const TutorsPageBody = ({
             type: 'single',
             status: 'success',
             title: `Added ${data.firstName} ${data.lastName}`,
-            body: 'Invite sent to set a password.',
+            body: `${data.firstName} gets an email invite to log in with Google.`,
         });
         onAddTutorsSuccess?.(data);
         handleCloseAddTutors();
@@ -933,8 +933,8 @@ export const TutorsPageBody = ({
                                         onPageChange={handlePageChange}
                                         sortKey={currentSortKey}
                                         sortOrder={currentSortOrder}
-                                        defaultSortKey={currentView === 'all-tutors' ? 'name' : undefined}
-                                        defaultSortOrder={currentView === 'all-tutors' ? 'ascending' : undefined}
+                                        defaultSortKey="name"
+                                        defaultSortOrder="ascending"
                                         onSort={handleSort}
                                         state={
                                             status === 'error'

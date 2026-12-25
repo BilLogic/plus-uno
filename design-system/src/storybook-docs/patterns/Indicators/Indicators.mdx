@@ -137,7 +137,7 @@ The words say the state; the fill repeats it. A state that must be told apart at
 
 <RuleTag kind="review" />
 
-Neutral is not started, info is in progress, success is done, warning needs attention, danger failed or missed, discovery is new. Success never labels a problem. There is no color prop; a category with a color is a Tag.
+Neutral is not started, info is in progress, success is done, warning needs attention, danger failed or missed, discovery is new. Success never labels a problem, and warning never sits beside good news. One status keeps one appearance on every page: Unexcused is warning in a table, a panel and a calendar. There is no color prop; a category with a color is a Tag.
 
 <DoDontPair
     doExample={<DangerOnMissed />}
@@ -158,13 +158,13 @@ Two statuses force people to decide which is true. A roll-up shows the worst chi
 
 <RuleTag kind="review" />
 
-A status is read at a glance; a sentence belongs in the row text. A Status tag truncates at 200, its `maxWidth` default, with its full text in a Tooltip.
+A status is read at a glance; a sentence belongs in the row text. In a narrow cell it takes its shortest word, "Canceled", with the details on the line above.
 
 ### Keep most counts quiet and show nothing at zero.
 
 <RuleTag kind="automatic" />
 
-Subtle neutral is the default. Bold asks for action now, so at most one bold count per area. Pass the raw number: the component renders nothing at 0 and caps past `max` with a "+". No skeleton on a count; it appears when the number arrives.
+Subtle neutral is the default. Bold asks for action now, so at most one bold count per area. Pass the raw number: the component renders nothing at 0 and caps past `max` with a "+". No skeleton on a count; it appears when the number arrives. A count in navigation drops as the work is done.
 
 ### Set the Change tag's good direction so up can be bad.
 

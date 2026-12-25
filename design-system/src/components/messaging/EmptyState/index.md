@@ -2,7 +2,7 @@
 
 # EmptyState
 
-What a view shows when it has nothing to show yet: a picture, a short header, one line saying what goes here, and the action that fills it. It invites; it does not apologize. It also fills the slot when content cannot be shown: a load failure ("Couldn't load sessions" with Try again) or no access (the plain reason and who can help). Those are the same parts with different words, so they need no props of their own. - **image** is a slot for an Illustration or any picture. Without it, `icon` (a Font Awesome Free solid name) stands in: in a Tile 48 on `default` spacing, a Tile 32 on `compact`; the Tile picks the glyph. Both are decorative. - **header** is a heading one level below the section that holds the EmptyState, so it joins the page's outline. - **primaryAction** is one filled Button; **secondaryAction** an optional default Button after it. - **spacing** `default` centers in a view on Heading/medium 20; `compact` fits a table body or a card on Heading/small 16 with a smaller picture. Pass it to a Table's `emptyState` slot.
+What a view shows when it has nothing to show yet: a picture, a short header, one line saying what goes here, and the action that fills it. It invites; it does not apologize. It also fills the slot when content cannot be shown: a load failure ("Sessions didn't load" with Try again) or no access (the plain reason and who can help). Those are the same parts with different words, so they need no props of their own. - **image** is a slot for an Illustration or any picture. Without it, `icon` (a Font Awesome Free solid name) stands in: in a Tile 48 on `default` spacing, a Tile 32 on `compact`; the Tile picks the glyph. Both are decorative. - **header** is a heading one level below the section that holds the EmptyState, so it joins the page's outline. - **primaryAction** is one filled Button; **secondaryAction** an optional default Button after it. - **spacing** `default` centers in a view on Heading/medium 20; `compact` fits a table body or a card on Heading/small 16 with a smaller picture. Pass it to a Table's `emptyState` slot.
 
 Also asked as: no data, zero state, blank slate.
 
@@ -10,7 +10,7 @@ Also asked as: no data, zero state, blank slate.
 
 **Used in:** Section (`ds guide section`)
 
-**Governed by:** Empty (`ds guide empty`); Errors (`ds guide errors`); Filtering (`ds guide filtering`); Notifications (`ds guide notifications`); Search (`ds guide search`)
+**Governed by:** Empty (`ds guide empty`); Filtering (`ds guide filtering`); Notifications (`ds guide notifications`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/messaging/EmptyState/EmptyState.jsx`
 
@@ -35,7 +35,7 @@ of the form summarizes it. A failure in the background is a `Flag`.
 | The view is | The slot says |
 | --- | --- |
 | Empty | What goes here and the action that fills it. Example: "No students yet", Add student. |
-| Failed to load | What failed and a filled Try again. Example: "Couldn't load sessions". |
+| Failed to load | What failed and a filled Try again. Example: "Sessions didn't load". |
 | No access | The plain reason and who can help, with no action. Example: "Only supervisors can see session notes. Ask your supervisor to add you." |
 
 ### Spacing guidance

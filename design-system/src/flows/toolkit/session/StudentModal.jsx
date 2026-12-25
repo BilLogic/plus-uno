@@ -700,7 +700,11 @@ const StudentModal = ({
                     text="Try again"
                     appearance="subtle"
                     spacing="compact"
-                    onClick={retry}
+                    onClick={(event) => {
+                        // The button goes with the message once it saves: the note is where work continues.
+                        if (event.currentTarget === document.activeElement) noteField.current?.querySelector('textarea')?.focus();
+                        retry();
+                    }}
                     isLoading={isRetrying}
                 />
             </span>

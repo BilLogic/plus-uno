@@ -96,10 +96,8 @@ export const KindAction = {
         await expect(save, 'the button that started it is busy').toHaveAttribute('aria-busy', 'true');
         await expect(save.querySelector('.plus-spinner, [class*="spinner"]'), 'with the spinner inside it').not.toBeNull();
         const cancel = canvas.getByRole('button', { name: 'Cancel' });
-        await expect(cancel, 'Cancel stays live').toBeEnabled();
+        await expect(cancel, 'Cancel waits for the save').toBeDisabled();
         await fitsCanvas(canvasElement);
-        await userEvent.click(cancel);
-        await expect(canvas.getByRole('button', { name: 'Save session' })).not.toHaveAttribute('aria-busy');
     },
 };
 
@@ -181,14 +179,14 @@ export const KeyLongJob = {
     },
 };
 
-/** A menu that could not load: the spinner row becomes "Couldn't load options" with Retry, still one row. */
+/** A menu that could not load: the spinner row becomes "Options didn't load" with Retry, still one row. */
 export const KeyMenuFailed = {
     name: 'Key: A menu that could not load',
     render: () => staged(<LoadingMenu band="over" />),
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        await waitFor(() => expect(canvas.getByText("Couldn't load options")).toBeInTheDocument());
+        await waitFor(() => expect(canvas.getByText("Options didn't load")).toBeInTheDocument());
         const retry = canvas.getByRole('menuitem', { name: /Retry/ });
         await expect(retry, 'Retry is on offer').toBeInTheDocument();
         await expect(canvas.queryByText('Loading options')).toBeNull();
@@ -267,7 +265,7 @@ export const TimelineWalksTheBands = {
         setTime(canvasElement, 2.5);
         await waitFor(() => expect(canvas.getByText('Loading options')).toBeInTheDocument());
         setTime(canvasElement, 11);
-        await waitFor(() => expect(canvas.getByText("Couldn't load options")).toBeInTheDocument());
+        await waitFor(() => expect(canvas.getByText("Options didn't load")).toBeInTheDocument());
     },
 };
 

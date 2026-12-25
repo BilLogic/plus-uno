@@ -2579,7 +2579,7 @@ underneath wherever it has the behavior. Take the first that fits:
    names it, and `npm run ds -- find "<need>"` finds it by words. From a ui-sdk
    component, § Use ours instead names it. Use it through its props.
    `npm run ds -- get <Name> --section behavior` says what it runs on; a few,
-   like `ProgressRing`, are written by hand.
+   like `Spinner`, are written by hand.
 2. **`@ui-sdk/react` has the component and PLUS doesn't.** Import it
    directly and build a local component on it (`docs/engineering/local-components.md`, rung 3),
    following the skill's `references/build-interface.md`.
@@ -2643,7 +2643,7 @@ The table is generated from the imports; `npm run regenerate` refreshes it.
 | `pagination` | `Pagination` | |
 | `password-input` | `TextField` | |
 | `popover` | `Popup`, `Spotlight` | `Cascader`, `DatePicker`, `TagInput`, `TreeSelect` |
-| `progress` | `ProgressBar` | |
+| `progress` | `ProgressBar`, `ProgressRing` | |
 | `radio` | `ChoiceGrid`, `DatePicker`, `Radio`, `RadioGroup` | |
 | `rating` | `Rating` | |
 | `scroll-area` | `AiChat` | `Cascader`, `ChoiceGrid`, `ColorPicker`, `CommandMenu`, `DatePicker`, `Dialog`, `DynamicTable`, `Frame`, `HeadCell`, `PopupSelect`, `PromptInput`, `ScrollBar`, `SearchField`, `Select`, `StaticTable`, `Table`, `TagInput`, `TextArea`, `TextField`, `TreeSelect`, `TreeTable` |
@@ -2674,7 +2674,7 @@ design-system component, in the PR.
 
 - **Does:** what the person can do, one line per action, by pointer and by touch.
 - **Keys:** each key and its result, for the first version.
-- **Focus:** where it lands on open, on close, and when the focused thing leaves.
+- **Focus:** where it lands on open, on close, and when the focused thing leaves (`design-system/src/styles/Accessibility.mdx` § Focus).
 - **Heard:** the name, the state and what is announced after a change.
 - **Agent:** the control's name, its actions, and any that need a person's yes.
 - **Runs on:** the ui-sdk components or behaviors chosen, or what is missing from both.
@@ -2709,6 +2709,10 @@ the two large files by heading.
 | Delete JSDoc on app code | Keep it on a component's export and props: Storybook builds the docs page from it |
 | Any value and change prop names | `docs/engineering/coding.md` § Prop names |
 
+React sends a layer's keys and presses up to the component that opened it, though
+the layer sits elsewhere on the page. A parent's own handler ignores an event
+whose target is outside its element.
+
 `design-system/src/storybook-docs/tech-stack/UiSdk.mdx` documents the shared
 helpers in full. `design-system/src/storybook-docs/tech-stack/building-on-ui-sdk/`
 is a working example of path 2, with its tests. Working examples of a ui-sdk primitive: `treeTableBehavior.js`
@@ -2728,13 +2732,15 @@ and `tableBehavior.js`, beside their components.
   notice, or that can't be undone, carries `data-agent-confirm`: sending a
   message, deciding a request, removing a tutor, a call-off, a fill-in. Saving
   your own draft or clearing a filter runs without it.
-- You pressed through it in a real browser.
+- You pressed through it in a real browser: twice quickly, with the key held, two
+  copies on one page, inside a Popup, and with Enter finishing a Japanese word.
 - `npm run check:ds-usage` has zero failing findings and, for a design-system
   component, so does `npm run check:agent-layer`. That check also needs an
   agent test for every interactive component: a test under
   `design-system/src` that renders it, creates an agent with `createAgent`
   from `@ui-sdk/react/agent`, finds each control by name in `snapshot()` and
-  drives one with `act`. A component that only displays gets a
+  drives one with `act`. An action that did nothing throws, with the reason
+  and what to do instead. A component that only displays gets a
   `check:agent-layer` `untested` entry in `scripts/exceptions.json` with its
   reason.
 - The report says what you could not check.
@@ -2817,7 +2823,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Move through pages of results | `Pagination` |
 | Open and close sections | `Accordion`, `Section` |
 | Follow steps | `ProgressTracker` |
-| See progress or an amount | `ProgressBar` |
+| See progress or an amount | `ProgressBar`; `ProgressRing` in an icon-sized slot |
 | Browse things that nest | `Tree`, `TreeTable` |
 | Sort, select or act on rows | `DynamicTable` |
 | Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |

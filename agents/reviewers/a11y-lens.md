@@ -23,5 +23,9 @@ Judges an artifact's accessibility: color contrast, focus order, accessible labe
 ## Conventions it obeys
 
 - `design-system/src/styles/Accessibility.mdx` (`npm run ds -- guide accessibility`): the DS a11y rules
+- Judged by hand, because no check sees a screen's own flow. Work it with the keyboard alone, and after each press ask:
+  - where is focus, and what would a second Enter do? § Focus of that page
+  - is what I heard true, and does each repeated button say what it acts on? § Screen readers
+  - can I reach every explanation by touch? `design-system/src/components/messaging/Tooltip/Tooltip.mdx` § Accessibility
 - `docs/engineering/ui-sdk.md` § Done when: keys, focus and agent names of a control the build made for itself
 - Scored by: `docs/evals/rubrics/uno-review.md`

@@ -8,12 +8,19 @@ import { SIDEBAR_GROUPS, sidebarGroups } from './sidebarConfig';
 describe('sidebar config icons', () => {
     const icons = SIDEBAR_GROUPS.flatMap((group) => group.items.map((item) => [item.id, item.icon]));
 
-    it('draws every tab outlined, with brand marks as the only exception', () => {
+    // Font Awesome Free has no outlined group of people, and Tutors is drawn with `users` (#4317, 16a).
+    it('draws every tab outlined, with brand marks and the Tutors group as the only exceptions', () => {
         for (const [id, icon] of icons) {
             const classes = iconClass(icon);
             if (icon.startsWith('fa-brands ')) expect(classes, id).toContain('fa-brands');
+            else if (id === 'tutors') expect(classes, id).toBe('fa-solid fa-users');
             else expect(classes, id).toMatch(/^fa-regular /);
         }
+    });
+
+    it('gives the Admin group the four rows, Coaching first', () => {
+        const admin = SIDEBAR_GROUPS.find((group) => group.id === 'admin');
+        expect(admin.items.map((item) => item.text)).toEqual(['Coaching', 'Tutors', 'Sessions', 'Students']);
     });
 
     it('uses the outlined house for Home', () => {

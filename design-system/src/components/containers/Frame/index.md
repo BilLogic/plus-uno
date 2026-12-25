@@ -38,7 +38,7 @@ import { PageHeader, Sidebar, Frame, Page } from '@/components';
 
 The Frame lays itself out from its own width, not the window's, through one layout resolver:
 
-- **Sidebar.** Below its docking width, opened by hand, it floats over the Page and closes on an outside press or Escape. With a menu open in it, the first press closes only the menu. Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page with no Blanket. Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
+- **Sidebar.** Below its docking width, opened by hand, it floats over the Page and closes on a pick, an outside press or Escape. With a menu open in it, the first press closes only the menu. Hovering the toggle or the left edge peeks a collapsed Sidebar over the Page with no Blanket. Clicking the toggle, or pressing Ctrl+[, closes a docked Sidebar and opens a collapsed one.
 - **The open page stays.** The page is never rebuilt when the window narrows or widens, or when the Sidebar docks, floats or closes: what a person typed, their focus and their scroll position stay. Changing `areaKey` is what starts a new page, faded in from its top. Give a page an `areaKey` from the start or not at all, since adding or removing it rebuilds the page.
 - **Panel area.** It opens from anything inside the Frame through `usePanelControl()`. What docks there, and at which widths: Panel › What docks and what floats.
 - **Page width.** Everything inside the Frame, overlays included, reads the page's width through `usePageNarrow()` from `@/lib/pageWidth`: true under 768, false outside a Frame. Tabs takes its narrow form from it.
@@ -71,7 +71,7 @@ Frame reads these motion tokens and no literal duration or curve.
 
 **Checked:** Review
 
-The steps are the Sidebar's rows, so the Page holds only the task. Done steps tick and stay pressable; steps past your answers are off. The page places the footer along the bottom.
+The steps are the Sidebar's rows, so the Page holds only the task.
 
 Do: The steps as rows in the inner sidebar; the Page holds only the task.
 Don't: The steps drawn again inside the Page: two lists for one task.
@@ -80,9 +80,14 @@ Don't: The steps drawn again inside the Page: two lists for one task.
 
 **Checked:** Review
 
-The footer is fixed along the bottom, with its actions in one row. When a label does not fit, they stack and the footer grows: Save and exit on its own row, then Back and Next. Save and exit leaves the task and keeps the answers, so the footer holds only it, Back and the primary Next. A first step has no Back.
+The footer is fixed along the bottom, with its actions in one row. When a label does not fit, they stack and the footer grows: Save and exit on its own row, then Back and Next. The footer holds only Save and exit, Back and the primary Next, and the first step has no Back.
 
-Do: Save and exit as a link at the left edge; Back and the primary Next in the right half, on one line.
+- **Leaving keeps every answer,** and the task opens again where the person left. The page above the task holds the answers, never the step. Saving, Saved or Didn't save shows beside Save and exit.
+- **Next marks what is missing,** as a submit does. Steps and Finish follow the answers given.
+- **A new step opens at its top** with focus on its title. Give each step's Next its own `key`, so the rest of a double press reaches nothing.
+- **In a finished task,** the last button says where it goes: "Back to lessons". While editing a submitted one, each step's main button is "Save changes" and returns to what was submitted.
+
+Do: Save and exit at the left edge with the link look; Back and the primary Next in the right half, on one line.
 Don't: Cancel repeated in the footer beside Save and exit: two ways out of one task.
 
 ### Keep a bare Frame to one column. {#keep-a-bare-frame-to-one-column}

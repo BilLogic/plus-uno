@@ -6,7 +6,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 ## Purpose
 
-Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first.
+Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first. The page starts in My tutors, which is not counted as a filter.
 
 **Summary:** main container `Frame`; 2 states; 1 part.
 

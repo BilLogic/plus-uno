@@ -135,8 +135,6 @@ its date. Words the card leaves out, such as what one count stands for, go in
 - **Automatic label ink.** Segment labels are white or near-black, whichever reads better on their fill in the active color mode, unless overridden by `textColor`.
 - **Name the segments.** Without a segment `name`, series announce as `"Segment 1"`, `"Segment 2"`. Name them, and either turn on `showLegend` or name each segment in the surrounding header or legend, since color alone distinguishes them.
 - **Upper segments are hard to compare.** When comparing parts matters more than the total, use a grouped `BarChart`.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -148,7 +146,7 @@ its date. Words the card leaves out, such as what one count stands for, go in
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={300} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Sessions could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Sessions didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No sessions yet" description="Sessions appear after one is logged." />
     : <StackedBarChart dates={dates} data={data} height={300} />}
 ```

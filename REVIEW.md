@@ -27,6 +27,14 @@ pass one and fail the other.
   been wrong before. A visible change needs Bill's yes, and the `layout` jobs (label
   `full-checks`) pass before he gets the pictures.
 
+## A change to what a screen draws
+
+- Did `npm run redline:changed` run before the pull request, and what did it add?
+- Read it across and down, by `craft-rules.md` § Both axes. Judge middle lines
+  by the drawn shape (§ Compare what people see), not the box.
+- Could position or grouping say what a new label or line says
+  (`content/language.md` § Let the layout say it)?
+
 ## Look at the tests themselves
 
 - Did the new test fail before the fix, and is the failing line in the pull request?

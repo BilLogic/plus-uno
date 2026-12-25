@@ -232,7 +232,8 @@ export const valuesForStory = (values, redlineParam) => (redlineParam?.gallery =
  */
 export const rulesForRunner = (rules = RULES, failRules = PROMOTED_FAIL_RULES) => {
   const promoted = failRules instanceof Set ? failRules : new Set(failRules);
-  return rules.map((rule) => {
+  // An opt-in rule runs only when it is named with `--fail-rule`.
+  return rules.filter((rule) => !rule.optIn || promoted.has(rule.id)).map((rule) => {
     const isPromoted = promoted.has(rule.id);
     const downgrade = (list) => (isPromoted ? list : list.map((f) => ({ ...f, severity: 'report' })));
     return {

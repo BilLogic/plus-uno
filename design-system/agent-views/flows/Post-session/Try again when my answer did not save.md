@@ -16,7 +16,7 @@ As a tutor, I want to try again when my answer did not save so that I stay on th
    - **State:** `Lesson`
    - **Parts:** none
 
-2. When saving fails, a warning SectionMessage says Couldn't save your answer, Saved status is hidden, the typed answer is kept, and the tutor stays on the lesson to choose Save and exit again. If it fails again, the message is announced again.
+2. When saving fails, a danger SectionMessage at the top of the section says Couldn't save your answer, Saved status is hidden, the typed answer is kept, and the tutor stays on the lesson to choose Save and exit again. If it fails again, the message is announced again.
    - **Screen:** Training/Lessons/Detail
    - **State:** `SaveAndExitDidntSave`
    - **Parts:** none

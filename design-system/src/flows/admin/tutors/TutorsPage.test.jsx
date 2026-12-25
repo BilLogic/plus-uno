@@ -130,10 +130,7 @@ describe('Flows › Admin › Tutors', () => {
             const tutorCol = screen.getByRole('columnheader', { name: /Tutor/ });
             const sortBtn = within(tutorCol).getByRole('button');
 
-            fireEvent.click(sortBtn);
-            expect(tutorCol).toHaveAttribute('aria-sort', 'ascending');
-
-            // When sorted ascending by surname, Adair is first
+            // By last name from the start, so Adair is first
             const rowsAsc = screen.getAllByRole('row');
             expect(within(rowsAsc[1]).getByRole('link', { name: 'Leo Adair' })).toBeInTheDocument();
 
@@ -254,23 +251,23 @@ describe('Flows › Admin › Tutors', () => {
             const onOpenTutor = vi.fn();
             const onRemind = vi.fn();
             render(<TutorsPage tutors={MY_TUTORS} onOpenTutor={onOpenTutor} onRemind={onRemind} />);
-            const row = screen.getByRole('link', { name: 'Dev Kapoor' }).closest('tr');
+            const row = screen.getByRole('link', { name: 'Hugo Baker' }).closest('tr');
             fireEvent.click(within(row).getByRole('checkbox'));
-            const remind = within(row).getByRole('button', { name: 'Remind Dev Kapoor' });
+            const remind = within(row).getByRole('button', { name: 'Remind Hugo Baker' });
             expect(remind).toHaveTextContent(/^Remind$/);
             fireEvent.click(remind);
             expect(onRemind).toHaveBeenCalledTimes(1);
             expect(onOpenTutor).not.toHaveBeenCalled();
-            fireEvent.click(within(row).getByText('1 recording'));
-            expect(onOpenTutor).toHaveBeenCalledWith('dev-kapoor');
+            fireEvent.click(within(row).getByText('1 reflection · 1 recording'));
+            expect(onOpenTutor).toHaveBeenCalledWith('hugo-baker');
         });
 
         it('calls onRemind with tutor id when row Remind button is clicked', async () => {
             const onRemind = vi.fn();
             render(<TutorsPage tutors={MY_TUTORS} onRemind={onRemind} />);
-            const remindDev = screen.getByRole('button', { name: 'Remind Dev Kapoor' });
+            const remindDev = screen.getByRole('button', { name: 'Remind Hugo Baker' });
             fireEvent.click(remindDev);
-            expect(onRemind).toHaveBeenCalledWith('dev-kapoor');
+            expect(onRemind).toHaveBeenCalledWith('hugo-baker');
         });
 
         it('renders text values for attendance and next session without class-based assertions', async () => {
@@ -365,13 +362,13 @@ describe('Flows › Admin › Tutors', () => {
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
-                    remindResult={{ status: 'sent', tutorIds: ['dev-kapoor'] }}
+                    remindResult={{ status: 'sent', tutorIds: ['hugo-baker'] }}
                 />
             );
             const flagTitle = screen.getByText('Reminder sent');
             const flag = flagTitle.closest('.plus-flag');
             expect(flag).toBeInTheDocument();
-            expect(within(flag).getByText('To Dev Kapoor in Slack')).toBeInTheDocument();
+            expect(within(flag).getByText('To Hugo Baker in Slack')).toBeInTheDocument();
             expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toBeInTheDocument();
             expect(flag.querySelector('.plus-icon--color-success')).toBeInTheDocument();
         });
@@ -380,7 +377,7 @@ describe('Flows › Admin › Tutors', () => {
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
-                    remindResult={{ status: 'sent', tutorIds: ['dev-kapoor', 'marcus-chen', 'evan-brooks'] }}
+                    remindResult={{ status: 'sent', tutorIds: ['hugo-baker', 'marcus-chen', 'evan-brooks'] }}
                 />
             );
             const flagTitle = screen.getByText('Reminder sent');
@@ -393,13 +390,13 @@ describe('Flows › Admin › Tutors', () => {
             render(
                 <TutorsPage
                     tutors={MY_TUTORS}
-                    remindResult={{ status: 'failed', tutorIds: ['dev-kapoor'] }}
+                    remindResult={{ status: 'failed', tutorIds: ['hugo-baker'] }}
                 />
             );
             const flagTitle = screen.getByText(/Reminder didn[’']t send/);
             const flag = flagTitle.closest('.plus-flag');
             expect(flag).toBeInTheDocument();
-            expect(within(flag).getByText('Nothing was sent to Dev Kapoor. Check your connection, then choose Remind again.')).toBeInTheDocument();
+            expect(within(flag).getByText('Nothing was sent to Hugo Baker. Check your connection, then choose Remind again.')).toBeInTheDocument();
             expect(within(flag).getByRole('button', { name: 'Dismiss flag' })).toBeInTheDocument();
             expect(flag.querySelector('.plus-icon--color-danger')).toBeInTheDocument();
         });
@@ -523,7 +520,7 @@ describe('Flows › Admin › Tutors', () => {
         });
 
         it('shows Flags newest first, whichever came first', () => {
-            const added = { type: 'single', status: 'success', title: 'Added Alex Chen', body: 'Invite sent to set a password.' };
+            const added = { type: 'single', status: 'success', title: 'Added Alex Chen', body: 'Alex gets an email invite to log in with Google.' };
             const removed = { name: 'Ben Carter', seats: 0 };
             const reminded = { status: 'sent', tutorIds: ['dev-kapoor'] };
             const again = { status: 'sent', tutorIds: ['marcus-chen'] };
@@ -817,7 +814,7 @@ describe('Flows › Admin › Tutors', () => {
                             status: 'success',
                             type: 'single',
                             title: 'Added Alex Chen',
-                            body: 'Invite sent to set a password.',
+                            body: 'Alex gets an email invite to log in with Google.',
                         }}
                         onDismissAddResult={onDismissAddResult}
                     />

@@ -101,7 +101,6 @@ appear on focus.
 
 ## Related
 
-- `Tooltip`: use when pairing an icon-only control with a visible label on hover and focus.
 - `Spinner`: use when rendering a loading indicator, which already includes its own visually hidden label.
 
 Same group: `ScrollBar` · `Separator`

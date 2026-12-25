@@ -23,6 +23,8 @@ card.
 
 ### Right-align numbers. {#right-align-numbers}
 
+A column's heading and its cells share one alignment, numbers and row actions included.
+
 Do: Numbers align by their digits, so the amounts line up.
 Don't: Left-aligned numbers do not line up.
 

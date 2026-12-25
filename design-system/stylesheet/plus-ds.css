@@ -13769,6 +13769,48 @@
     --plus-choice-mark-size: var(--choice-grid-control-size-12);
     --plus-choice-mark-dot: var(--choice-grid-dot-size-12);
   }
+  .plus-choice-grid-wrapper[data-scrolls] {
+    --_choice-grid-ring: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+    scroll-padding-inline: var(--_choice-grid-ring) calc(var(--_choice-grid-edge-fade) + var(--_choice-grid-ring));
+  }
+  .plus-choice-grid-wrapper[data-labels-stay] {
+    scroll-padding-inline-start: calc(var(--_choice-grid-label-width) + var(--_choice-grid-edge-fade) + var(--_choice-grid-ring));
+    isolation: isolate;
+  }
+  .plus-choice-grid-wrapper[data-labels-stay] .plus-choice-grid-table {
+    overflow: clip;
+  }
+  .plus-choice-grid-wrapper[data-labels-stay] .plus-choice-grid-row-header,
+  .plus-choice-grid-wrapper[data-labels-stay] .plus-choice-grid-row-label {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--layer-card);
+  }
+  .plus-choice-grid-wrapper[data-labels-stay][data-overflow-start] {
+    border-radius: var(--table-radius);
+  }
+  .plus-choice-grid-wrapper[data-labels-stay]:focus-visible {
+    --_choice-grid-inner-radius: calc(var(--table-radius) - var(--focus-ring-width));
+    --_choice-grid-past-fade: calc(-1 * var(--_choice-grid-edge-fade));
+  }
+  .plus-choice-grid-wrapper[data-labels-stay]:focus-visible .plus-choice-grid-row-header {
+    clip-path: inset(var(--focus-ring-width) var(--_choice-grid-past-fade) 0 var(--focus-ring-width) round var(--_choice-grid-inner-radius) 0 0 0);
+  }
+  .plus-choice-grid-wrapper[data-labels-stay]:focus-visible .plus-choice-grid-row-label {
+    clip-path: inset(0 var(--_choice-grid-past-fade) 0 var(--focus-ring-width));
+  }
+  .plus-choice-grid-wrapper[data-labels-stay]:focus-visible tbody tr:last-child .plus-choice-grid-row-label {
+    clip-path: inset(0 var(--_choice-grid-past-fade) var(--focus-ring-width) var(--focus-ring-width) round 0 0 0 var(--_choice-grid-inner-radius));
+  }
+  .plus-choice-grid-wrapper[data-labels-stay][data-overflow-start] :is(.plus-choice-grid-row-header, .plus-choice-grid-row-label)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 100%;
+    width: var(--_choice-grid-edge-fade);
+    background: linear-gradient(to right, var(--ds-surface-sunken), transparent);
+    pointer-events: none;
+  }
   .plus-choice-grid-visually-hidden {
     position: absolute;
     width: 1px;

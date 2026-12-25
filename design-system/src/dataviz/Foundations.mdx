@@ -45,7 +45,7 @@ Category charts sort items from most to least by default through <C>mostToLeast<
 <RefTable
     head={['Helper / prop', 'Role']}
     rows={[
-        [<C>sort</C>, <>Boolean prop on category charts, <C>true</C> by default on unordered category axes; pass <C>{'sort={false}'}</C> to keep input order on ordinal or temporal axes</>],
+        [<C>sort</C>, <>Boolean prop on category charts, <C>true</C> by default on unordered category axes</>],
         [<C>mostToLeast(items, value)</C>, <>Returns a new, stable array sorted from largest to smallest value (default <C>(d) =&gt; d.y</C>), without touching <C>color</C></>],
         [<C>toneByRank(items, hue, value)</C>, <>Separate step that ranks items by <C>value</C> (default <C>(d) =&gt; d.y</C>), keeps input order, and sets <C>color</C> from <C>sequentialTone(rank, items.length, hue)</C>, darkest (<C>boldest</C>) on rank 0</>],
         [<C>{'sortCategories({ categories, series, value })'}</C>, <>Reorders <C>categories</C> and each entry in <C>series</C> from most to least (default <C>value</C>: <C>(d) =&gt; d.y</C>; pass <C>value: (d) =&gt; d</C> for plain numbers) and returns <C>{'{ categories, series, order }'}</C></>],
@@ -91,6 +91,8 @@ Removing a border or line with `0` needs no token.
 
 Every text slot in a chart — title, subtitle, caption, axis labels and titles, legend items, data labels, tooltips and empty-data notices — sets the Google Sans Flex body family (<C>--type-family-body</C>) and current text tokens ([Typography](?path=/docs/foundations-visual-typography--docs)) — never a <C>'12px'</C> literal or a <C>var()</C> with a literal fallback. Titles, axis titles, labels and emphasized values all use medium (<C>--type-weight-medium</C>, 500). Nothing renders at 600, 700 or 300, data-label text outlines stay off, and number slots set tabular figures (<C>tabular-nums</C>) so values align digit for digit without switching to a monospace font. Inside a tooltip, text stays in <C>--ds-text</C> while only the leading dot swatch takes the series color. A chart drawn before its font arrives is laid out again once it does, so words fit their boxes.
 
+A name that comes from data goes through <C>escapeHtml</C> (<C>dataviz/chartFormat.js</C>) before it enters a label, legend or tooltip built from a string, so markup in it prints as text.
+
 <Canvas of={FoundationsStories.TypeAndNumbers} />
 
 <RefTable
@@ -108,7 +110,7 @@ Every text slot in a chart — title, subtitle, caption, axis labels and titles,
 
 <FoundationSection title="States">
 
-Interactive states are declared once in the shared theme so every chart responds the same way ([Color](?path=/docs/foundations-visual-color--docs) and [Motion](#foundation-motion)). Hovering a mark shifts its fill to that mark's <C>-hovered</C> chart token while the other series fade to <C>--ds-opacity-chart-inactive</C>. Selecting a mark paints <C>--ds-background-selected</C> with a 1px <C>--ds-border-selected</C> outline, never a brand fill.
+Interactive states are declared once in the shared theme so every chart responds the same way ([Color](?path=/docs/foundations-visual-color--docs) and [Motion](#foundation-motion)). Hovering a mark shifts its fill to that mark's <C>-hovered</C> chart token while the other series fade to <C>--ds-opacity-chart-inactive</C>. Set every color and opacity a chart paints: one left out comes from the chart library, not from our tokens.
 
 <Canvas of={FoundationsStories.States} />
 
@@ -117,6 +119,7 @@ Interactive states are declared once in the shared theme so every chart responds
     rows={[
         ['Hover', <>The mark's <C>--chart-*-hovered</C> token (for example <C>--chart-categorical-1-hovered</C> or <C>--chart-brand-hovered</C>) on <C>appearance.fast</C></>],
         ['Inactive series', <><C>--ds-opacity-chart-inactive</C> on non-hovered series while another series is hovered, on <C>appearance.fast</C></>],
+        ['See-through marks', <><C>--ds-opacity-chart-fill</C> for an area under its line, a circle around a group or a Venn circle; <C>--ds-opacity-chart-overlap</C> for marks that overlap, such as bubbles; links at full strength</>],
         ['Selected', <><C>--ds-background-selected</C> fill with a <C>--chart-grid-width</C> (1px) <C>--ds-border-selected</C> outline, never <C>--chart-brand</C></>],
     ]}
 />

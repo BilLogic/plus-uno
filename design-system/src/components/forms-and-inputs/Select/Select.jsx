@@ -27,7 +27,7 @@ export { SEARCH_FIRST_ABOVE };
 
 export const SELECT_SPACINGS = ['default', 'compact'];
 
-const LOAD_FAILED = "Couldn't load options";
+const LOAD_FAILED = "Options didn't load";
 
 /** What ui-sdk says while the last load is a failure: it knows only that no rows came, and would say "No results". */
 const announceAfterFailure = (change) => (change.type === 'removed' ? `${change.label} removed` : null);

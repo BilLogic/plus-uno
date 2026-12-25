@@ -32,19 +32,19 @@ export const SCOPES = {
 
 /** The Scope filter: the supervisor's own scope, or every tutor. `text` is what the filter button shows. */
 export const SCOPE_OPTIONS = [
-    { value: 'Mine', label: 'Mine', text: 'Mine · CMU, A to K', description: 'CMU, surnames A to K · 28 tutors' },
+    { value: 'Mine', label: 'My tutors', text: 'My tutors', description: 'CMU, surnames A to K · 28 tutors' },
     { value: 'All tutors', label: 'All tutors', text: 'All tutors', description: 'Sam R. and Dana Morris · 142 rostered' },
 ];
 
 /** The areas a flag can be raised in. */
 export const AREAS = [
-    'Communication & Conduct',
-    'Assigned Student Coverage',
-    'Rotation Patterns',
-    'Greeting & Transitions',
-    'Camera On',
-    'Conversational Engagement',
-    'Student Non-Compliance',
+    'Communication & conduct',
+    'Assigned student coverage',
+    'Rotation patterns',
+    'Greeting & transitions',
+    'Camera on',
+    'Conversational engagement',
+    'Student non-compliance',
 ];
 
 export const SEVERITIES = ['High', 'Low'];
@@ -54,48 +54,48 @@ export const DEFAULT_FILTERS = { status: 'To review', scope: 'Mine', area: 'All'
 
 // [id, supervisor, tutor, first flagged moment, area, severity, session, flagged, at, flags in the recording]
 const RAW_OPEN = [
-    ['m1', 'Sam Rivera', 'Lucas Ferreira', '“Come on, this is easy stuff” after a wrong answer.', 'Communication & Conduct', 'High', '2026-11-18', '2026-11-19', '14:20', 3],
-    ['m2', 'Sam Rivera', 'Ben Adler', '“Read it like normal, please” after imitating an accent.', 'Communication & Conduct', 'High', '2026-11-18', '2026-11-19', '4:12', 2],
-    ['m3', 'Sam Rivera', 'Elena Hayes', '“Stop wasting my time” in breakout chat to Kofi B.', 'Communication & Conduct', 'High', '2026-11-18', '2026-11-19', '31:40', 2],
-    ['m4', 'Sam Rivera', 'Lena Fischer', 'Jalen stayed in the main room 9 minutes before a visit.', 'Assigned Student Coverage', 'Low', '2026-11-16', '2026-11-17', '6:30', 1],
-    ['m5', 'Sam Rivera', 'Ada Ibrahim', 'Visited the same student twice before reaching the third.', 'Rotation Patterns', 'Low', '2026-11-17', '2026-11-18', '21:10', 1],
-    ['m6', 'Sam Rivera', 'Jonah Kline', 'Left a student mid-sentence with no goodbye.', 'Greeting & Transitions', 'Low', '2026-11-17', '2026-11-18', '5:00', 1],
-    ['m7', 'Sam Rivera', 'Andre Daniels', 'Camera off for 4 minutes of breakout goal setting.', 'Camera On', 'Low', '2026-11-17', '2026-11-18', '3:20', 1],
-    ['m8', 'Sam Rivera', 'Marcus Bell', '“Is this right?” in chat, then 4 minutes with no reply.', 'Conversational Engagement', 'Low', '2026-11-18', '2026-11-19', '22:48', 2],
-    ['m9', 'Sam Rivera', 'Sofia Alvarez', 'Student closed the iReady tab; no redirect for 5 minutes.', 'Student Non-Compliance', 'Low', '2026-11-18', '2026-11-19', '19:40', 1],
-    ['m10', 'Sam Rivera', 'Tomás Greer', 'Quiet 3 minutes 45 seconds while the student worked alone.', 'Conversational Engagement', 'Low', '2026-11-18', '2026-11-19', '16:10', 2],
-    ['m11', 'Sam Rivera', 'Grace Kim', 'Third assigned student waited 8 minutes in the main room.', 'Assigned Student Coverage', 'Low', '2026-11-18', '2026-11-19', '8:00', 2],
-    ['m12', 'Sam Rivera', 'Ethan Cho', 'Moved to the next student with no closing check.', 'Greeting & Transitions', 'Low', '2026-11-18', '2026-11-19', '27:15', 1],
-    ['m13', 'Sam Rivera', 'Nadia Farah', 'No check-in for 6 minutes during independent practice.', 'Conversational Engagement', 'Low', '2026-11-18', '2026-11-19', '12:30', 2],
-    ['m14', 'Sam Rivera', 'Isaac Bloom', 'Skipped the second visit to one student before wrap-up.', 'Rotation Patterns', 'Low', '2026-11-18', '2026-11-19', '38:05', 1],
-    ['u1', 'Dana Morris', 'Paula Romero', '“You should know this by sixth grade” during warm-up.', 'Communication & Conduct', 'High', '2026-11-18', '2026-11-19', '2:50', 1],
-    ['o1', 'Dana Morris', 'Nell Turner', '“Just guess one so we can move on” on a fraction check.', 'Communication & Conduct', 'High', '2026-11-18', '2026-11-19', '14:05', 2],
-    ['u2', 'Dana Morris', 'Leo Walsh', 'Camera off during warm-up while the student’s was on.', 'Camera On', 'Low', '2026-11-18', '2026-11-19', '1:15', 1],
-    ['o2', 'Dana Morris', 'Wren Patel', 'Left breakout room mid-problem with no goodbye.', 'Greeting & Transitions', 'Low', '2026-11-16', '2026-11-17', '31:20', 1],
-    ['o3', 'Dana Morris', 'Ravi Menon', 'Student off task 7 minutes, no prompt.', 'Student Non-Compliance', 'Low', '2026-11-16', '2026-11-17', '24:00', 2],
-    ['o4', 'Dana Morris', 'Hana Sato', 'Two students waited while the tutor stayed with one.', 'Assigned Student Coverage', 'Low', '2026-11-17', '2026-11-18', '17:45', 1],
-    ['o5', 'Dana Morris', 'Caleb Ward', 'Camera off for most of the first visit.', 'Camera On', 'Low', '2026-11-17', '2026-11-18', '0:40', 1],
-    ['o6', 'Dana Morris', 'Zoe Quinn', 'Quiet 5 minutes after the student asked for help.', 'Conversational Engagement', 'Low', '2026-11-17', '2026-11-18', '29:10', 2],
-    ['o7', 'Dana Morris', 'Eli Vance', 'Visited one student twice, another never.', 'Rotation Patterns', 'Low', '2026-11-18', '2026-11-19', '33:30', 1],
+    ['m1', 'Sam Rivera', 'Lucas Ferreira', '“Come on, this is easy stuff” after a wrong answer.', 'Communication & conduct', 'High', '2026-11-18', '2026-11-19', '14:20', 3],
+    ['m2', 'Sam Rivera', 'Ben Adler', '“Read it like normal, please” after imitating an accent.', 'Communication & conduct', 'High', '2026-11-18', '2026-11-19', '4:12', 2],
+    ['m3', 'Sam Rivera', 'Elena Hayes', '“Stop wasting my time” in breakout chat to Kofi B.', 'Communication & conduct', 'High', '2026-11-18', '2026-11-19', '31:40', 2],
+    ['m4', 'Sam Rivera', 'Lena Fischer', 'Jalen stayed in the main room 9 minutes before a visit.', 'Assigned student coverage', 'Low', '2026-11-16', '2026-11-17', '6:30', 1],
+    ['m5', 'Sam Rivera', 'Ada Ibrahim', 'Visited the same student twice before reaching the third.', 'Rotation patterns', 'Low', '2026-11-17', '2026-11-18', '21:10', 1],
+    ['m6', 'Sam Rivera', 'Jonah Kline', 'Left a student mid-sentence with no goodbye.', 'Greeting & transitions', 'Low', '2026-11-17', '2026-11-18', '5:00', 1],
+    ['m7', 'Sam Rivera', 'Andre Daniels', 'Camera off for 4 minutes of breakout goal setting.', 'Camera on', 'Low', '2026-11-17', '2026-11-18', '3:20', 1],
+    ['m8', 'Sam Rivera', 'Marcus Bell', '“Is this right?” in chat, then 4 minutes with no reply.', 'Conversational engagement', 'Low', '2026-11-18', '2026-11-19', '22:48', 2],
+    ['m9', 'Sam Rivera', 'Sofia Alvarez', 'Student closed the iReady tab; no redirect for 5 minutes.', 'Student non-compliance', 'Low', '2026-11-18', '2026-11-19', '19:40', 1],
+    ['m10', 'Sam Rivera', 'Tomás Greer', 'Quiet 3 minutes 45 seconds while the student worked alone.', 'Conversational engagement', 'Low', '2026-11-18', '2026-11-19', '16:10', 2],
+    ['m11', 'Sam Rivera', 'Grace Kim', 'Third assigned student waited 8 minutes in the main room.', 'Assigned student coverage', 'Low', '2026-11-18', '2026-11-19', '8:00', 2],
+    ['m12', 'Sam Rivera', 'Ethan Cho', 'Moved to the next student with no closing check.', 'Greeting & transitions', 'Low', '2026-11-18', '2026-11-19', '27:15', 1],
+    ['m13', 'Sam Rivera', 'Nadia Farah', 'No check-in for 6 minutes during independent practice.', 'Conversational engagement', 'Low', '2026-11-18', '2026-11-19', '12:30', 2],
+    ['m14', 'Sam Rivera', 'Isaac Bloom', 'Skipped the second visit to one student before wrap-up.', 'Rotation patterns', 'Low', '2026-11-18', '2026-11-19', '38:05', 1],
+    ['u1', 'Dana Morris', 'Paula Romero', '“You should know this by sixth grade” during warm-up.', 'Communication & conduct', 'High', '2026-11-18', '2026-11-19', '2:50', 1],
+    ['o1', 'Dana Morris', 'Nell Turner', '“Just guess one so we can move on” on a fraction check.', 'Communication & conduct', 'High', '2026-11-18', '2026-11-19', '14:05', 2],
+    ['u2', 'Dana Morris', 'Leo Walsh', 'Camera off during warm-up while the student’s was on.', 'Camera on', 'Low', '2026-11-18', '2026-11-19', '1:15', 1],
+    ['o2', 'Dana Morris', 'Wren Patel', 'Left breakout room mid-problem with no goodbye.', 'Greeting & transitions', 'Low', '2026-11-16', '2026-11-17', '31:20', 1],
+    ['o3', 'Dana Morris', 'Ravi Menon', 'Student off task 7 minutes, no prompt.', 'Student non-compliance', 'Low', '2026-11-16', '2026-11-17', '24:00', 2],
+    ['o4', 'Dana Morris', 'Hana Sato', 'Two students waited while the tutor stayed with one.', 'Assigned student coverage', 'Low', '2026-11-17', '2026-11-18', '17:45', 1],
+    ['o5', 'Dana Morris', 'Caleb Ward', 'Camera off for most of the first visit.', 'Camera on', 'Low', '2026-11-17', '2026-11-18', '0:40', 1],
+    ['o6', 'Dana Morris', 'Zoe Quinn', 'Quiet 5 minutes after the student asked for help.', 'Conversational engagement', 'Low', '2026-11-17', '2026-11-18', '29:10', 2],
+    ['o7', 'Dana Morris', 'Eli Vance', 'Visited one student twice, another never.', 'Rotation patterns', 'Low', '2026-11-18', '2026-11-19', '33:30', 1],
 ];
 
 // [id, supervisor, tutor, first flagged moment, area, session, decision]
 const RAW_DECIDED = [
-    ['d0', 'Sam Rivera', 'Jordan Diaz', 'Camera off 4 minutes while Kiera worked in a breakout room.', 'Camera On', '2026-10-29', 'Excused'],
-    ['d1', 'Sam Rivera', 'Iris Cohen', '“We’re short on time, just pick one.”', 'Communication & Conduct', '2026-11-17', 'Not a violation'],
-    ['d2', 'Sam Rivera', 'Laura Benning', 'Started screen share with Ari T. with no greeting.', 'Greeting & Transitions', '2026-11-17', 'Not a violation'],
-    ['d3', 'Dana Morris', 'Tess Novak', 'Camera off during warm-up, student camera on.', 'Camera On', '2026-11-16', 'Excused'],
-    ['d4', 'Dana Morris', 'Eli Vance', 'No reply to a chat question for 5 minutes.', 'Conversational Engagement', '2026-11-18', 'Unexcused'],
-    ['d5', 'Dana Morris', 'Hana Sato', 'Left a student with no goodbye.', 'Greeting & Transitions', '2026-11-18', 'Unexcused'],
-    ['d6', 'Sam Rivera', 'Grace Kim', 'Student waited 6 minutes in the main room.', 'Assigned Student Coverage', '2026-11-18', 'Unexcused'],
-    ['d7', 'Dana Morris', 'Caleb Ward', 'Camera off, student tile only.', 'Camera On', '2026-11-18', 'Not a violation'],
-    ['d8', 'Dana Morris', 'Zoe Quinn', 'Student off task 6 minutes, no redirect.', 'Student Non-Compliance', '2026-11-18', 'Unexcused'],
-    ['d9', 'Sam Rivera', 'Lucas Ferreira', '“Let’s hurry up and finish this problem.”', 'Communication & Conduct', '2026-11-16', 'Unexcused'],
-    ['d10', 'Sam Rivera', 'Ben Adler', 'Camera off during the last 3 minutes.', 'Camera On', '2026-11-16', 'Excused'],
-    ['d11', 'Dana Morris', 'Wren Patel', 'Left the breakout room before the student responded.', 'Greeting & Transitions', '2026-11-16', 'Reopened'],
-    ['d12', 'Dana Morris', 'Ravi Menon', 'No check-in while student worked through two problems.', 'Conversational Engagement', '2026-11-15', 'Unexcused'],
-    ['d13', 'Sam Rivera', 'Lena Fischer', 'Second assigned student waited 5 minutes in main room.', 'Assigned Student Coverage', '2026-11-15', 'Excused'],
-    ['d14', 'Sam Rivera', 'Ada Ibrahim', 'Visited one student three times before checking the others.', 'Rotation Patterns', '2026-11-15', 'Unexcused'],
+    ['d0', 'Sam Rivera', 'Jordan Diaz', 'Camera off 4 minutes while Kiera worked in a breakout room.', 'Camera on', '2026-10-29', 'Excused'],
+    ['d1', 'Sam Rivera', 'Iris Cohen', '“We’re short on time, just pick one.”', 'Communication & conduct', '2026-11-17', 'Not a violation'],
+    ['d2', 'Sam Rivera', 'Laura Benning', 'Started screen share with Ari T. with no greeting.', 'Greeting & transitions', '2026-11-17', 'Not a violation'],
+    ['d3', 'Dana Morris', 'Tess Novak', 'Camera off during warm-up, student camera on.', 'Camera on', '2026-11-16', 'Excused'],
+    ['d4', 'Dana Morris', 'Eli Vance', 'No reply to a chat question for 5 minutes.', 'Conversational engagement', '2026-11-18', 'Unexcused'],
+    ['d5', 'Dana Morris', 'Hana Sato', 'Left a student with no goodbye.', 'Greeting & transitions', '2026-11-18', 'Unexcused'],
+    ['d6', 'Sam Rivera', 'Grace Kim', 'Student waited 6 minutes in the main room.', 'Assigned student coverage', '2026-11-18', 'Unexcused'],
+    ['d7', 'Dana Morris', 'Caleb Ward', 'Camera off, student tile only.', 'Camera on', '2026-11-18', 'Not a violation'],
+    ['d8', 'Dana Morris', 'Zoe Quinn', 'Student off task 6 minutes, no redirect.', 'Student non-compliance', '2026-11-18', 'Unexcused'],
+    ['d9', 'Sam Rivera', 'Lucas Ferreira', '“Let’s hurry up and finish this problem.”', 'Communication & conduct', '2026-11-16', 'Unexcused'],
+    ['d10', 'Sam Rivera', 'Ben Adler', 'Camera off during the last 3 minutes.', 'Camera on', '2026-11-16', 'Excused'],
+    ['d11', 'Dana Morris', 'Wren Patel', 'Left the breakout room before the student responded.', 'Greeting & transitions', '2026-11-16', 'Reopened'],
+    ['d12', 'Dana Morris', 'Ravi Menon', 'No check-in while student worked through two problems.', 'Conversational engagement', '2026-11-15', 'Unexcused'],
+    ['d13', 'Sam Rivera', 'Lena Fischer', 'Second assigned student waited 5 minutes in main room.', 'Assigned student coverage', '2026-11-15', 'Excused'],
+    ['d14', 'Sam Rivera', 'Ada Ibrahim', 'Visited one student three times before checking the others.', 'Rotation patterns', '2026-11-15', 'Unexcused'],
 ];
 
 /* ---------- Generated rows: the rest of each scope, the same every time ---------- */
@@ -121,12 +121,12 @@ const danaTutor = (i) => {
 
 /** A first flagged moment for an area, its minutes varied by `n`. Conduct flags are only the named ones. */
 const MOMENTS = {
-    'Assigned Student Coverage': (n) => `Assigned student waited ${n} minutes in the main room.`,
-    'Rotation Patterns': (n) => `Stayed with one student ${n} minutes while two waited.`,
-    'Greeting & Transitions': (n) => `Left a student after ${n} minutes with no goodbye.`,
-    'Camera On': (n) => `Camera off for ${n} minutes of the visit.`,
-    'Conversational Engagement': (n) => `Quiet ${n} minutes while the student worked alone.`,
-    'Student Non-Compliance': (n) => `Student off task ${n} minutes, no redirect.`,
+    'Assigned student coverage': (n) => `Assigned student waited ${n} minutes in the main room.`,
+    'Rotation patterns': (n) => `Stayed with one student ${n} minutes while two waited.`,
+    'Greeting & transitions': (n) => `Left a student after ${n} minutes with no goodbye.`,
+    'Camera on': (n) => `Camera off for ${n} minutes of the visit.`,
+    'Conversational engagement': (n) => `Quiet ${n} minutes while the student worked alone.`,
+    'Student non-compliance': (n) => `Student off task ${n} minutes, no redirect.`,
 };
 const GENERATED_AREAS = Object.keys(MOMENTS);
 

@@ -50,7 +50,7 @@ New content begins when the old is about 90% out (`appearance.fast`, about ). A 
 
 ### Stable layouts
 
-A Skeleton holds the layout while content loads, so nothing shifts when it arrives.
+A Skeleton holds the layout while content loads, so nothing shifts when it arrives. A text swapped for its editor or its review keeps the same box and padding, so the words stay where they were.
 
 ### Transition every change
 
