@@ -202,9 +202,19 @@ const PromptInput = ({
     const hasContent = text.trim() !== '' || skill !== null || uploaded.length > 0;
     const canSend = !disabled && !isLoading && !uploading && hasContent;
 
+    // Said once the field shows it: a page that refuses the skill changed nothing.
+    const skillToSay = useRef(null);
+    useEffect(() => {
+        if (skillToSay.current?.value === (skill?.value ?? null)) announce(skillToSay.current.words);
+        skillToSay.current = null;
+    }, [skill?.value]);
+
     const chooseSkill = (next) => {
         if (!isSkillControlled) setPickedSkill(next ? next.value : null);
-        announce(next ? `Skill added: ${next.label}` : `Skill removed: ${skill?.label ?? ''}`);
+        skillToSay.current = {
+            value: next?.value ?? null,
+            words: next ? `Skill added: ${next.label}` : `Skill removed: ${skill?.label ?? ''}`,
+        };
         onSkillChange?.(next ? next.value : null);
     };
 

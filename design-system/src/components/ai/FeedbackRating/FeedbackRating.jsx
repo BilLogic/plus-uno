@@ -66,6 +66,13 @@ const FeedbackRating = ({ value, defaultValue = null, defaultSent = false, onFee
         }
     }, [asking, rating]);
 
+    // Said once the rating shows: a page that refuses it changed nothing.
+    const toSay = useRef(null);
+    useEffect(() => {
+        if (toSay.current && toSay.current === rating) announce(RATINGS[rating].heard);
+        toSay.current = null;
+    }, [rating]);
+
     const rate = (chosen) => {
         // An agent sets the group's value by name, so a name that is not a rating can arrive here.
         if (chosen !== null && !RATINGS[chosen]) return;
@@ -73,7 +80,7 @@ const FeedbackRating = ({ value, defaultValue = null, defaultSent = false, onFee
         if (!controlled) setOwn(chosen);
         setSent(false);
         onFeedback?.({ rating: chosen });
-        if (chosen) announce(RATINGS[chosen].heard);
+        toSay.current = chosen;
     };
 
     const send = () => {
