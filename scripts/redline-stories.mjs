@@ -130,6 +130,29 @@ export const RECYCLE_EVERY = 100;
  */
 export const defaultConcurrency = () => Math.min(6, Math.max(2, os.cpus().length));
 
+/** How long one story may take before it counts as stuck; the slowest takes about 20 seconds. */
+export const STORY_LIMIT_MS = 120_000;
+
+/**
+ * What `work` answers, or an error once it has taken too long. A page whose script never
+ * ends answers nothing, not even that it failed, so without this one story hangs the run.
+ *
+ * @template T
+ * @param {Promise<T>} work
+ * @param {number} [ms]
+ * @returns {Promise<T>}
+ */
+export const beforeLimit = (work, ms = STORY_LIMIT_MS) => {
+  let timer;
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`stuck: no answer after ${ms / 1000} s. Its page never stops working; look for a loop in the story or its play`)), ms);
+  });
+  return Promise.race([work, limit]).finally(() => clearTimeout(timer));
+};
+
+/** Closes a page, without waiting on one that is stuck. */
+export const closePage = (page) => beforeLimit(page.close(), 5_000).catch(() => {});
+
 /** The `--shard` that takes every story. */
 const WHOLE = '1/1';
 
@@ -684,7 +707,7 @@ export const runStories = async ({
       let processedByPage = 0;
 
       const recycle = async () => {
-        await page.close().catch(() => {});
+        await closePage(page);
         page = await browser.newPage({ viewport: { width: widths[0], height: DEFAULT_HEIGHT } });
         processedByPage = 0;
       };
@@ -697,10 +720,11 @@ export const runStories = async ({
           if (processedByPage >= RECYCLE_EVERY) await recycle();
 
           try {
-            results[idx] = await evaluateStory(page, story, { base, widths, phoneWidths, values, rules, outDir, overlays, loading });
+            results[idx] = await beforeLimit(evaluateStory(page, story, { base, widths, phoneWidths, values, rules, outDir, overlays, loading }));
             processedByPage += 1;
           } catch (error) {
             const message = String(error?.message ?? error);
+            console.error(`[redline:stories] ✗ ${story.id}: ${message.split('\n')[0]}`);
             results[idx] = {
               id: story.id,
               title: story.title,

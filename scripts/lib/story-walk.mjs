@@ -4,7 +4,7 @@
  * the page is its own.
  */
 
-import { RECYCLE_EVERY, defaultConcurrency, freshLoadList, loadStory } from '../redline-stories.mjs';
+import { RECYCLE_EVERY, beforeLimit, closePage, defaultConcurrency, freshLoadList, loadStory } from '../redline-stories.mjs';
 import { DEFAULT_HEIGHT } from './redline/runner.mjs';
 import { errorPageOf, readStoryError, settle } from './redline/settle.mjs';
 
@@ -61,14 +61,17 @@ export async function walkStories(stories, { base, width = 1280, concurrency = d
         if (problem) throw new Error(problem);
       };
       try {
-        await load(changed ? { ...loading, mode: 'fresh' } : loading);
-        const result = await visit(page, story, () => load({ ...loading, mode: 'fresh' }));
+        const look = async () => {
+          await load(changed ? { ...loading, mode: 'fresh' } : loading);
+          return visit(page, story, () => load({ ...loading, mode: 'fresh' }));
+        };
+        const result = await beforeLimit(look());
         results.set(story.id, result);
         changed = leftChanged(result);
         seen += 1;
       } catch (error) {
         errors.set(story.id, String(error?.message ?? error).split('\n')[0]);
-        await page.close().catch(() => {});
+        await closePage(page);
         page = await open();
         seen = 0;
         changed = false;
