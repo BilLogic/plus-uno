@@ -969,7 +969,8 @@ const titleLeads = {
     tile: <Tile size={48} icon="book" label="Lesson" />,
     photo: <Avatar src={sessionSummaryLight} name="Ana Ruiz" size={40} />,
     image: <img src={sessionSummaryLight} alt="" style={{ width: 'var(--image-lg)', height: 'var(--image-lg)' }} />,
-    checkbox: <input type="checkbox" aria-label="Pick" style={{ margin: 0 }} />,
+    // A checkbox takes the first line of the words beside it, where the other leads take their middle.
+    checkbox: <span style={{ alignSelf: 'flex-start', display: 'flex', alignItems: 'center', blockSize: '1lh' }}><input type="checkbox" aria-label="Pick" style={{ margin: 0 }} /></span>,
     skeleton: <Skeleton shape="rect" width={24} height={24} />,
     tag: <StatusTag>New</StatusTag>,
 };
