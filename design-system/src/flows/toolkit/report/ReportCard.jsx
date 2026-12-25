@@ -60,6 +60,13 @@ export const questionsLeft = (a) => [
     a.hasRecording ? null : firstOption(FIELD_IDS.hasRecording),
 ].filter(Boolean);
 
+/** The question a gap's id belongs to, as its link names it. */
+export const questionLabel = (id) => ({
+    [firstOption(FIELD_IDS.reasons)]: 'Why didn\u2019t it happen?',
+    [FIELD_IDS.whatHappened]: 'What happened?',
+    [firstOption(FIELD_IDS.hasRecording)]: 'Is there a recording?',
+})[id];
+
 /** Yes to the recording with no Zoom folder added (or one whose upload failed). */
 export const recordingMissing = (a) => a.hasRecording === 'yes' && !RECORDING_ADDED.includes(a.recording.state);
 

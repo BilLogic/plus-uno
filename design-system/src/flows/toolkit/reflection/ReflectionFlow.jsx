@@ -126,8 +126,25 @@ export const ReflectionFlowBody = ({
         const focusTitle = () => focusStepTitle(root.current);
         if (focusTarget.kind === 'title') focusTitle();
         else if (focusTarget.kind === 'submit') submitButton.current?.focus();
-        else doc?.getElementById(focusTarget.id)?.focus();
+        else if (focusTarget.kind === 'question') {
+            // Its section has had a frame to open. The marked field first, else the question's first control.
+            const question = doc?.getElementById(focusTarget.section)?.querySelector(`[data-question="${focusTarget.question}"]`);
+            const frame = doc?.defaultView.requestAnimationFrame(() => {
+                (question?.querySelector('[aria-invalid="true"]') ?? question?.querySelector('input, textarea, button, [tabindex="0"]'))?.focus();
+                setFocusTarget(null);
+            });
+            return () => doc?.defaultView.cancelAnimationFrame(frame);
+        } else {
+            // A section opens as it takes focus; a gap that names a question in it goes on to that.
+            const gap = focusTarget.gap;
+            doc?.getElementById(gap?.section ?? focusTarget.id)?.focus();
+            if (gap?.question) {
+                setFocusTarget({ kind: 'question', section: gap.section, question: gap.question });
+                return undefined;
+            }
+        }
         setFocusTarget(null);
+        return undefined;
     }, [focusTarget]);
 
     // A step starts at its title for whoever pressed to get there. An agent's press is a real
@@ -302,7 +319,9 @@ export const ReflectionFlowBody = ({
                 <SectionMessage
                     appearance="danger"
                     dismissible={false}
-                    title={`Fix ${summaryGaps.length} thing${summaryGaps.length === 1 ? '' : 's'} to continue`}
+                    title={step.id === 'wrap-up'
+                        ? `Answer ${summaryGaps.length} question${summaryGaps.length === 1 ? '' : 's'} to submit`
+                        : `Fix ${summaryGaps.length} thing${summaryGaps.length === 1 ? '' : 's'} to continue`}
                 >
                     {/* Each link moves focus to its gap's control, so the click is caught on the list. */}
                     <ul
@@ -311,7 +330,8 @@ export const ReflectionFlowBody = ({
                             const link = event.target.closest?.('a[href^="#"]');
                             if (!link) return;
                             event.preventDefault();
-                            setFocusTarget({ kind: 'id', id: link.getAttribute('href').slice(1) });
+                            const id = link.getAttribute('href').slice(1);
+                            setFocusTarget({ kind: 'id', id, gap: summaryGaps.find((gap) => gap.id === id) });
                         }}
                     >
                         {summaryGaps.map((gap) => (
