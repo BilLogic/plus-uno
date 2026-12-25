@@ -135,7 +135,7 @@ export const TRY_AGAIN_WHEN_MY_STUDENTS_DID_NOT_LOAD = {
         },
         {
             number: 2,
-            text: 'When the roster fails to load ("Couldn’t load students for this session. Try again, or reload the page."), click Try again.',
+            text: 'When the roster fails to load ("Students for this session didn’t load. Try again, or reload the page."), click Try again.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'WorkLoadError',
             parts: ['Student table'],

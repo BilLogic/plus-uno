@@ -202,7 +202,7 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 - A menu moves focus to its first row; Up and Down move, and Escape closes and returns focus to the trigger.
 - A select list is a listbox or a group of checkboxes, and the chosen state is announced. The labeled view trigger reads "Status, Upcoming".
 - In a filter menu, Clear and Apply are reachable after the categories. Apply announces the new count in words.
-- A "Loading options" row is announced once, and "Couldn't load options" offers a Retry button.
+- A "Loading options" row is announced once, and "Options didn't load" offers a Retry button.
 
 ### Popup component accessibility
 
@@ -270,7 +270,7 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 
 - **Loading a list.** One “Loading options” row, with no skeleton: Loading.
 
-- **Load failed.** “Couldn't load options” with Retry; the menu stays open.
+- **Load failed.** “Options didn't load” with Retry; the menu stays open.
 
 - **Flipped.** With no room below, the layer opens above the trigger and stays 8 from the screen edge.
 

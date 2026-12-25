@@ -297,7 +297,7 @@ export const LessonViewBody = ({
             >
                 <EmptyState
                     image={<Illustration scene="couldnt-load" size={240} />}
-                    header="Couldn't load this lesson"
+                    header="This lesson didn't load"
                     description="Check your connection and try again."
                     primaryAction={(
                         <Button

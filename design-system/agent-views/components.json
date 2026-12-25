@@ -6956,7 +6956,7 @@
           "required": false,
           "default": "false",
           "values": null,
-          "description": "Shows \"Couldn't load options\" with a Retry row in place of the menu's rows, after loading failed.",
+          "description": "Shows \"Options didn't load\" with a Retry row in place of the menu's rows, after loading failed.",
           "deprecated": null
         },
         {

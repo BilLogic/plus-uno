@@ -231,17 +231,17 @@ export const Loading = {
 };
 
 /**
- * Board: Couldn't load lessons. Error EmptyState with Try again button.
+ * Board: Lessons didn't load. Error EmptyState with Try again button.
  */
 export const CouldntLoadLessons = {
-    name: "Couldn't load lessons",
+    name: "Lessons didn't load",
     args: {
         status: 'error',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Lessons' })).toBeInTheDocument();
-        await expect(canvas.getByRole('heading', { level: 3, name: "Couldn't load lessons" })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 3, name: "Lessons didn't load" })).toBeInTheDocument();
         await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
         await expectFillsWindow(canvasElement);

@@ -171,7 +171,7 @@ describe('Select, create and load', () => {
         expect(loadOptions).toHaveBeenCalledTimes(1);
         failNext = true;
         await user.keyboard('{End}');
-        await screen.findByText("Couldn't load options");
+        await screen.findByText("Options didn't load");
         await user.click(screen.getByRole('button', { name: 'Retry' }));
         await waitFor(() => expect(loadOptions).toHaveBeenLastCalledWith('', expect.objectContaining({ offset: 50, limit: 50 })));
         await screen.findByRole('option', { name: 'School 50' });
@@ -236,7 +236,7 @@ describe('Select, answers that arrive late', () => {
         await answer(lastFor('n'), ['North High']);
         await fail(lastFor(''));
         expect(labels()).toEqual(['North High']);
-        expect(screen.queryByText("Couldn't load options")).toBeNull();
+        expect(screen.queryByText("Options didn't load")).toBeNull();
     });
 
     it('drops a next page that arrives after a new search', async () => {
@@ -264,7 +264,7 @@ describe('Select, answers that arrive late', () => {
         await user.click(field());
         await waitFor(() => expect(calls).toHaveLength(1));
         await fail(calls[0]);
-        await screen.findByText("Couldn't load options");
+        await screen.findByText("Options didn't load");
         await user.keyboard('{Enter}');
         await waitFor(() => expect(calls).toHaveLength(2));
         expect(calls[1]).toMatchObject({ text: '', offset: 0 });

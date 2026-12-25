@@ -160,7 +160,7 @@ export const PageCondition = () => (
     </div>
 );
 
-/** A menu whose options could not load: one "Couldn't load options" row with Retry. Held open once the picture's element exists. */
+/** A menu whose options could not load: one "Options didn't load" row with Retry. Held open once the picture's element exists. */
 export const MenuError = () => {
     const [setMount, mount] = useLayerMount();
     const [hasError, setHasError] = useState(true);

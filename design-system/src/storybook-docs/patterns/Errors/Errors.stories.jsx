@@ -139,14 +139,14 @@ export const PlacePageCondition = {
     },
 };
 
-/** A menu's options: a "Couldn't load options" row with Retry. */
+/** A menu's options: a "Options didn't load" row with Retry. */
 export const PlaceMenu = {
     name: 'Place: A menu’s options',
     render: () => staged(<MenuError />, PLACE_STAGE),
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        await expect(await canvas.findByText("Couldn't load options"), 'the row says what failed').toBeInTheDocument();
+        await expect(await canvas.findByText("Options didn't load"), 'the row says what failed').toBeInTheDocument();
         const retry = canvas.getByRole('menuitem', { name: 'Retry' });
         await expect(retry, 'and offers Retry').toBeInTheDocument();
         await fitsCanvas(canvasElement);

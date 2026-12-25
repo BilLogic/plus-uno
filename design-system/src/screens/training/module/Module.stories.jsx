@@ -290,15 +290,15 @@ export const Loading = {
     },
 };
 
-/** Board: Couldn't load this module. The sidebar stays; the page offers Try again and no footer. */
+/** Board: This module didn't load. The sidebar stays; the page offers Try again and no footer. */
 export const CouldntLoadThisModule = {
-    name: "Couldn't load this module",
+    name: "This module didn't load",
     args: {
         status: 'error',
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expect(await canvas.findByRole('heading', { level: 2, name: "Couldn't load this module" })).toBeInTheDocument();
+        await expect(await canvas.findByRole('heading', { level: 2, name: "This module didn't load" })).toBeInTheDocument();
         await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 1, name: 'Module' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();

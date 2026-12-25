@@ -107,7 +107,7 @@ A dropdown menu is a trigger that opens a menu of actions or navigation items.
 
 <ComponentExample of={DropdownMenuStories.Loading} title="Loading" description="One Loading options row, with a spinner, replaces the rows while the options are still being fetched." />
 
-<ComponentExample of={DropdownMenuStories.LoadFailed} title="Load failed" description="Couldn't load options, with a Retry row that asks again and leaves the menu open." />
+<ComponentExample of={DropdownMenuStories.LoadFailed} title="Load failed" description="Options didn't load, with a Retry row that asks again and leaves the menu open." />
 
 </div>
 
@@ -154,7 +154,7 @@ A dropdown menu is a trigger that opens a menu of actions or navigation items.
 
 Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`DropdownMenuSection`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
 
-`trigger` opens the menu and `children` supply its rows. Pass `open` and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one "Loading options" row with a spinner; `hasError` shows "Couldn't load options" with a Retry row (`onRetry`). A menu never draws skeleton rows.
+`trigger` opens the menu and `children` supply its rows. Pass `open` and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one "Loading options" row with a spinner; `hasError` shows "Options didn't load" with a Retry row (`onRetry`). A menu never draws skeleton rows.
 
 </div>
 
@@ -204,7 +204,7 @@ Dropdown menu exports six row parts: `DropdownMenuSection` (called a section bel
 <tr><td>Focused trigger</td><td>A 2px ring in <code>--ds-border-focused</code>, 2px off the edge, for keyboard focus only.</td></tr>
 <tr><td>Disabled row</td><td>Text takes <code>--ds-text-disabled</code>; the row cannot be picked. Its description keeps <code>--ds-text-subtle</code>, so the reason stays readable.</td></tr>
 <tr><td>Loading</td><td>One "Loading options" row with a 16 spinner replaces the rows, in <code>--ds-text-subtle</code>.</td></tr>
-<tr><td>Load failed</td><td>A "Couldn't load options" row with a danger icon, then a Retry row.</td></tr>
+<tr><td>Load failed</td><td>A "Options didn't load" row with a danger icon, then a Retry row.</td></tr>
 </tbody>
 </DocsTable>
 

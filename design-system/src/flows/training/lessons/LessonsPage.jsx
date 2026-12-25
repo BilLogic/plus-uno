@@ -261,7 +261,7 @@ export const LessonsPageBody = ({
                         <EmptyState
                             role="alert"
                             image={<Illustration scene="couldnt-load" size={240} />}
-                            header="Couldn't load lessons"
+                            header="Lessons didn't load"
                             description="Check your connection and try again."
                             primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
                         />
