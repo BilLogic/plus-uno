@@ -941,6 +941,7 @@ const HomePage = ({
         handleClose: handleInboxClose,
         handleOpenChange: handleInboxOpenChange,
         handleMarkAllRead: handleMarkAllReadLocal,
+        handleMarkRead,
     } = useInbox({
         open: controlledInboxOpen,
         defaultOpen: defaultInboxOpen,
@@ -1050,8 +1051,10 @@ const HomePage = ({
                     <InboxPanel
                         items={currentInboxItems}
                         onMarkAllRead={handleMarkAllReadLocal}
+                        onMarkRead={handleMarkRead}
                         onClose={handleInboxClose}
                         onOpenItem={(item) => {
+                            handleMarkRead(item.id);
                             handleInboxClose();
                             onSelectSidebarItem?.(item.area);
                         }}

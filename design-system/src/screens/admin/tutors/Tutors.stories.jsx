@@ -1082,7 +1082,8 @@ export const TestAddOneTutorFlow = {
         });
 
         const canvas = within(canvasElement);
-        await expect(await canvas.findByText('Added Alex Chen')).toBeInTheDocument();
+        const flagTitle = await canvas.findByText('Added Alex Chen');
+        await expect(flagTitle).toBeInTheDocument();
         await expect(canvas.getByText('Invite sent to set a password.')).toBeInTheDocument();
         await expect(args.onAddTutorsSuccess).toHaveBeenCalledWith(
             expect.objectContaining({
