@@ -135,6 +135,9 @@
     box-sizing: border-box;
     padding: var(--page-pad);
     overflow: auto;
+    // The bar's place is always kept, and the end gives it that much of its pad.
+    scrollbar-gutter: stable;
+    padding-inline-end: calc(var(--page-pad) - var(--plus-scrollbar-width, 0px));
     background-color: var(--ds-surface);
     @include surface-edge;
 }

@@ -71,6 +71,9 @@
     flex: 1;
     overflow: auto;
     padding: var(--panel-pad);
+    // The bar's place is always kept, and the end gives it that much of its pad.
+    scrollbar-gutter: stable;
+    padding-inline-end: calc(var(--panel-pad) - var(--plus-scrollbar-width, 0px));
 }
 
 .plus-panel-footer {

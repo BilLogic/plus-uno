@@ -19,6 +19,9 @@
         flex-direction: column;
         --modal-body-ring-room: 0px;
         overflow: hidden auto;
+        // The list scrolls, not this box, so it keeps no place for a bar.
+        scrollbar-gutter: auto;
+        padding-inline-end: var(--modal-pad);
     }
 }
 

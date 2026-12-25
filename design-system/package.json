@@ -7,7 +7,8 @@
     "*.scss",
     "./src/components/index.js",
     "./src/lib/onePress.js",
-    "./src/lib/scrollbarReveal.js"
+    "./src/lib/scrollbarReveal.js",
+    "./src/lib/scrollFade.js"
   ],
   "scripts": {
     "test": "vitest run"

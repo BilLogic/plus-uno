@@ -665,6 +665,29 @@ export const TestBodyScrollbar = {
     },
 };
 
+/**
+ * Words stay put when a bar appears, both sides look even, and the body fades
+ * where there is more to scroll.
+ */
+export const TestBodyFade = {
+    name: 'Test: a long body fades where there is more and keeps even sides',
+    render: TestBodyScrollbar.render,
+    play: async ({ canvasElement }) => {
+        const body = canvasElement.querySelector('.plus-dialog-body');
+        const fade = () => ['--plus-fade-start', '--plus-fade-end'].map((n) => getComputedStyle(body).getPropertyValue(n));
+        await waitFor(() => expect(fade(), 'at the top, only the bottom fades').toEqual(['0px', '28px']));
+        body.scrollTop = (body.scrollHeight - body.clientHeight) / 2;
+        await waitFor(() => expect(fade(), 'in the middle, both fade').toEqual(['28px', '28px']));
+        body.scrollTop = body.scrollHeight;
+        await waitFor(() => expect(fade(), 'at the end, only the top fades').toEqual(['28px', '0px']));
+
+        const style = getComputedStyle(body);
+        const bar = body.offsetWidth - body.clientWidth;
+        await expect(style.scrollbarGutter).toBe('stable');
+        await expect(parseFloat(style.paddingRight) + bar, 'the bar and the end padding make one pad').toBe(parseFloat(style.paddingLeft));
+    },
+};
+
 /** Header actions and the close button sit on the title's first line. A one-line header keeps its 32. */
 export const TestFirstLine = {
     name: 'Test: the close button sits on the title\'s first line',
