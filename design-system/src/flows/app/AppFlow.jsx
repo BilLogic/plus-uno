@@ -18,6 +18,7 @@ import { NoShowFlowBody } from '../toolkit/no-show/NoShowFlow.jsx';
 import { ReportFlowBody } from '../toolkit/report/ReportFlow.jsx';
 import useReflectionsList from '../toolkit/reflections/useReflectionsList.js';
 import useSessionForms from '../toolkit/useSessionForms.js';
+import SubmitFailedFlags from '../toolkit/SubmitFailedFlags.jsx';
 import { deriveLessonsCount, LessonsPageBody } from '../training/lessons/LessonsPage.jsx';
 import { TOP_CARD } from '../training/lessons/LessonsTopCard.jsx';
 import { LessonViewBody } from '../training/lessons/LessonView.jsx';
@@ -123,6 +124,7 @@ const AppFlow = ({
     onCoaching,
     onOpenSchedule,
     onAction,
+    onSubmitForm,
 }) => {
     const [currentRole, setCurrentRole] = useState(role);
     // A state drawn on another day has its own "now", as on Sessions.
@@ -135,7 +137,7 @@ const AppFlow = ({
     const [formSidebar, setFormSidebar] = useState(null);
     const reflectionsList = useReflectionsList();
     // What the tutor wrote about a session, in whichever area they opened the form.
-    const sessionForms = useSessionForms();
+    const sessionForms = useSessionForms({ onSend: onSubmitForm });
     const [lessonsFilter, setLessonsFilter] = useState('all');
     const [completionFlag, setCompletionFlag] = useState(false);
     const [sessionsView, setSessionsView] = useState(VIEWS[0].key);
@@ -873,6 +875,7 @@ const AppFlow = ({
                                 />
                             )}
                             </Frame>
+                            <SubmitFailedFlags failures={sessionForms.failures} />
                         </div>
                         <div ref={setModalHost} />
                         <CertificateModal
@@ -1027,6 +1030,8 @@ AppFlow.propTypes = {
     onOpenSchedule: PropTypes.func,
     /** Callback when an action is triggered in supervisor To do. */
     onAction: PropTypes.func,
+    /** Sends a reflection, report or absence form: called with the form, the session's id and the answers. Return a promise and the form waits for it, and says when it fails. */
+    onSubmitForm: PropTypes.func,
 };
 
 export default AppFlow;

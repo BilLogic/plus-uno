@@ -1087,3 +1087,39 @@ export const KeepsTheList = {
         await waitFor(() => expect(openerOf(canvasElement, rowId)).toHaveFocus());
     },
 };
+
+/** A send that fails the first time and lands the second. */
+const failsOnce = () => {
+    let sends = 0;
+    return fn(() => {
+        sends += 1;
+        return sends === 1
+            ? new Promise((resolve, reject) => setTimeout(() => reject(new Error('offline')), 300))
+            : Promise.resolve();
+    });
+};
+
+/** Test: a send that fails after its form is closed is told by a Flag, whose Try again sends it. */
+export const TestSubmitFailsAfterLeaving = {
+    name: 'Test: a send that fails after leaving is told',
+    tags: TEST,
+    args: { onSubmitForm: failsOnce() },
+    render: ({ state, onSubmitForm }) => (
+        <div style={{ blockSize: '100vh' }}>
+            <ReflectionsJourney state={state} onSubmitForm={onSubmitForm} />
+        </div>
+    ),
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
+        await chooseReason(canvasElement, 'Illness');
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await body.findByText('Your explanation didn’t submit');
+        await userEvent.click(body.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(body.queryByText('Your explanation didn’t submit')).toBeNull());
+        await expect(args.onSubmitForm).toHaveBeenCalledTimes(2);
+    },
+};

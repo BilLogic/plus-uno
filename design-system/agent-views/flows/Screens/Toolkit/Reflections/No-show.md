@@ -29,4 +29,4 @@ WholeFlow, Default, ReasonOpen, Other, SubmitWithoutReason, Sent
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`
-- **Components:** `Button`, `FooterActions`, `Heading`, `LinkButton`, `PageHeader`, `Select`, `Sidebar`, `TextArea`
+- **Components:** `Button`, `FooterActions`, `Heading`, `LinkButton`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextArea`

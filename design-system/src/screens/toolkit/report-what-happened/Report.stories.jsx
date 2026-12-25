@@ -179,3 +179,33 @@ export const ReasonTipOnFocus = {
         await waitFor(() => expect(tip).toBeVisible());
     },
 };
+
+/** A send that fails the first time and lands the second. */
+const failsOnce = () => {
+    let sends = 0;
+    return fn(() => {
+        sends += 1;
+        return sends === 1
+            ? new Promise((resolve, reject) => setTimeout(() => reject(new Error('offline')), 300))
+            : Promise.resolve();
+    });
+};
+
+/** Test: a Submit that fails keeps the form and says so; Try again sends it. */
+export const TestSubmitFails = {
+    name: 'Test: a failed Submit is told',
+    tags: TEST,
+    args: { onSubmit: failsOnce() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const submit = await canvas.findByRole('button', { name: 'Submit' });
+        await answerReport(canvas, { reason: 'Schedule conflict', whatHappened: 'The room was taken.', recording: 'No' });
+        await userEvent.click(submit);
+        await waitFor(() => expect(submit).toHaveAttribute('aria-busy', 'true'));
+        await canvas.findByText('Your report didn’t submit');
+        await expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull();
+        await userEvent.click(await canvas.findByRole('button', { name: 'Try again' }));
+        await within(canvasElement.ownerDocument.body).findByRole('dialog', { name: /sent/i });
+        await expect(args.onSubmit).toHaveBeenCalledTimes(2);
+    },
+};
