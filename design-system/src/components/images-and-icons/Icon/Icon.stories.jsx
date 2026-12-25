@@ -135,7 +135,7 @@ const WIDTHS = { robot: 640, 'user-group': 576, 'circle-check': 512, info: 192 }
 export const DrawsInTheMiddle = () => (
     <div style={{ display: 'flex', gap: 'var(--inline-lg)' }}>
         {['plus', 'xmark', 'minus'].flatMap((name) => [12, 16].map((size) => <Icon key={`${name}-${size}`} name={name} size={size} />))}
-        {/* A component that sizes its own glyph, without Icon, is held level too. */}
+        {/* hand-drawn-icon: a component that sizes its own glyph, without Icon, is held level too */}
         <i className="fa-solid fa-plus plus-icon" data-testid="bare" style={{ fontSize: 'var(--icon-sm)', lineHeight: 1, width: 'var(--icon-sm)', height: 'var(--icon-sm)', alignItems: 'center' }} aria-hidden="true" />
     </div>
 );
