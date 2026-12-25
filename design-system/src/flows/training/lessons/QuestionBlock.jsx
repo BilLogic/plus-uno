@@ -14,13 +14,16 @@ import {
 
 import AiFeedbackCard from './AiFeedbackCard.jsx';
 
+/** What a wrong pick is told, on screen and aloud. Next still works. */
+export const WRONG_PICK_LINE = 'Not quite. Pick again.';
+
 /**
  * A lesson question block.
  *
  * In choice mode (check-yourself):
  * - Question heading (h3)
  * - Soft RadioGroup with choices (or plain text when read-only)
- * - Revealed model answer once answered correctly
+ * - Revealed model answer once answered correctly, or "Not quite. Pick again." on a wrong pick
  *
  * In idle or failed state (free-text):
  * - Free-text TextArea for answering
@@ -66,6 +69,7 @@ const QuestionBlock = ({
         const modelAnswer = question?.modelAnswer || '';
         const correctValue = question?.correctValue;
         const isCorrect = Boolean(answer && answer === correctValue);
+        const isWrong = Boolean(answer && correctValue !== undefined && answer !== correctValue);
 
         if (readOnly) {
             const chosenOption = options.find((opt) => (
@@ -97,7 +101,7 @@ const QuestionBlock = ({
                         </p>
                     ) : null}
 
-                    {/* A wrong pick shows no line; the wrong-pick state is not drawn on any board. */}
+                    {/* A done lesson can't be picked again, so a wrong pick kept in it gets no line. */}
                     {isCorrect && modelAnswer ? (
                         <p
                             className="body-md"
@@ -140,8 +144,7 @@ const QuestionBlock = ({
                     error={heldBy ? 'Choose one' : undefined}
                 />
 
-                {/* A wrong pick shows no line; the wrong-pick state is not drawn on any board. */}
-                {isCorrect && modelAnswer ? (
+                {(isCorrect && modelAnswer) || isWrong ? (
                     <p
                         className="body-md"
                         style={{
@@ -149,11 +152,11 @@ const QuestionBlock = ({
                             display: 'flex',
                             alignItems: 'center',
                             gap: 'var(--inline-sm)',
-                            color: 'var(--ds-text-success)',
+                            color: isWrong ? 'var(--ds-text-danger)' : 'var(--ds-text-success)',
                         }}
                     >
-                        <Icon name="check" size={16} color="success" />
-                        <span>{modelAnswer}</span>
+                        <Icon name={isWrong ? 'xmark' : 'check'} size={16} color={isWrong ? 'danger' : 'success'} />
+                        <span>{isWrong ? WRONG_PICK_LINE : modelAnswer}</span>
                     </p>
                 ) : null}
 
@@ -288,10 +291,15 @@ const QuestionBlock = ({
                 gap: 'var(--stack-sm)',
             }}
         >
+            <Heading as="h3" size="sm">
+                {questionTitle}
+            </Heading>
+            {/* The heading is what's read on screen; the field keeps the question as its name. */}
             <TextArea
                 ref={textareaRef}
                 id={id}
                 label={questionTitle}
+                isLabelHidden
                 placeholder={placeholder}
                 rows={5}
                 value={answer}
@@ -349,7 +357,7 @@ const QuestionBlock = ({
                     title="Feedback didn’t come through."
                     dismissible={false}
                 >
-                    Your answer is saved and nothing was used.
+                    Your answer is saved.
                 </SectionMessage>
             )}
 

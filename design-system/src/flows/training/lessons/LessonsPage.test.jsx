@@ -549,6 +549,7 @@ describe('Training › LessonsPage', () => {
             );
 
             expect(screen.getByRole('heading', { level: 3, name: 'No lessons done yet' })).toBeInTheDocument();
+            expect(screen.getByText('Lessons show up here once you finish them.')).toBeInTheDocument();
             expect(screen.queryByText(/You finished all/)).not.toBeInTheDocument();
 
             const showAllBtn = screen.getByRole('button', { name: 'Show all' });

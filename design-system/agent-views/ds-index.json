@@ -60682,7 +60682,7 @@
 					"   - **State:** `Reflect`\n",
 					"   - **Parts:** none\n",
 					"\n",
-					"7. Module done shows the module's cover, how many modules are left before you can sign up for sessions and which is next. Choose Start next module, or Back to onboarding.\n",
+					"7. Module done shows the module's cover, how many modules and lessons are left before you can sign up for sessions and which module is next. Choose Start next module, or Back to onboarding.\n",
 					"   - **Screen:** Training/Onboarding/Detail\n",
 					"   - **State:** `ModuleDone`\n",
 					"   - **Parts:** none\n",

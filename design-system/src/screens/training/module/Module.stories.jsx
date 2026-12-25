@@ -227,15 +227,16 @@ export const ModuleDone = {
     args: {
         currentStepId: 'module-done',
         completed: true,
+        lessonsLeft: 3,
         initialAnswers: WRONG_THEN_RIGHT,
         initialReflection: REFLECTION_ANSWER,
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await expect(await canvas.findByRole('heading', { level: 2, name: 'Module done' })).toBeInTheDocument();
+        await expect(await canvas.findByRole('heading', { level: 2, name: /^Module \d+ of 10 done$/ })).toBeInTheDocument();
         await expect(canvasElement.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
         await expect(canvas.getByText('Module 5 of 10 done')).toBeInTheDocument();
-        await expect(canvas.getByText('Five modules to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
+        await expect(canvas.getByText('Five modules and three lessons to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
         await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Back' })).toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'Start next module' }));
@@ -651,7 +652,7 @@ export const TestFinishModule = {
         await userEvent.type(canvas.getByRole('textbox', { name: HELPING_STUDENTS.reflection }), 'I would check on quiet students first.');
         await userEvent.click(canvas.getByRole('button', { name: 'Finish module' }));
         await expect(args.onComplete).toHaveBeenCalledWith('I would check on quiet students first.');
-        await expect(await canvas.findByRole('heading', { level: 2, name: 'Module done' })).toBeInTheDocument();
+        await expect(await canvas.findByRole('heading', { level: 2, name: /^Module \d+ of 10 done$/ })).toBeInTheDocument();
         await expect(canvas.getByText('Module 5 of 10 done')).toBeInTheDocument();
     },
 };
@@ -672,7 +673,7 @@ export const TestFinishThenReopen = {
         await answerQuiz(canvas);
         await userEvent.type(await canvas.findByRole('textbox', { name: HELPING_STUDENTS.reflection }), 'I would check on quiet students first.');
         await userEvent.click(canvas.getByRole('button', { name: 'Finish module' }));
-        await expect(await canvas.findByRole('heading', { level: 2, name: 'Module done' })).toBeInTheDocument();
+        await expect(await canvas.findByRole('heading', { level: 2, name: /^Module \d+ of 10 done$/ })).toBeInTheDocument();
 
         // Back to onboarding: Module 5 is done and Module 6 is the one open
         await userEvent.click(canvas.getByRole('button', { name: 'Back to onboarding' }));
@@ -770,5 +771,22 @@ export const TestSaveFailsTwice = {
         await waitFor(() => expect(canvas.getByRole('alert')).not.toBe(first));
         await expect(canvas.getByRole('alert')).toHaveTextContent("Your progress didn’t save.");
         await expect(canvas.queryByText('Saved')).toBeNull();
+    },
+};
+
+/** Test walk: the module title takes focus on each step, and its ring has room above it. */
+export const TestTitleRingIsWhole = {
+    name: 'Test: the title’s focus ring is not cut off',
+    tags: TEST,
+    args: { ...BeforeStudentsJoin.args },
+    play: async ({ canvasElement }) => {
+        const title = await within(canvasElement).findByRole('heading', { level: 1 });
+        title.tabIndex = -1;
+        title.focus();
+        let box = title.parentElement;
+        while (box && getComputedStyle(box).overflowY !== 'auto') box = box.parentElement;
+        const styles = getComputedStyle(title);
+        const reach = (parseFloat(styles.getPropertyValue('--focus-ring-width')) || 0) + (parseFloat(styles.getPropertyValue('--focus-ring-offset')) || 0);
+        await expect(title.getBoundingClientRect().top - reach).toBeGreaterThanOrEqual(box.getBoundingClientRect().top);
     },
 };

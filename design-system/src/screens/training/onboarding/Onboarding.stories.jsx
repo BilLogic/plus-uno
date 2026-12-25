@@ -72,7 +72,7 @@ export default {
 /**
  * Board 1, Onboarding: Ana Soto, 4 of 10 modules done and Module 5 (Helping
  * Students) in progress, Modules 6 to 10 locked, 2 of 5 lessons done beside
- * them, and "Also before your first session".
+ * them, and "Optional".
  */
 export const Onboarding = {
     name: 'Onboarding',
@@ -103,7 +103,7 @@ export const Onboarding = {
         await userEvent.click(within(next).getByRole('button', { name: 'Start: Using Motivational Strategies' }));
         await expect(args.onStartLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'using-motivational-strategies' }));
 
-        await expect(canvas.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Optional' })).toBeInTheDocument();
         await expect(canvas.getByText('Add graduation year and languages')).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: /Open Slack/ })).toBeInTheDocument();
     },
@@ -163,7 +163,7 @@ export const Loading = {
         await expect(canvas.getByRole('status')).toHaveTextContent('Loading onboarding…');
         await expect(canvas.getByRole('heading', { level: 2, name: 'Onboarding modules' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Lessons' })).toBeInTheDocument();
-        await expect(canvas.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Optional' })).toBeInTheDocument();
         await expect(canvas.queryByText('Welcome to PLUS')).toBeNull();
     },
 };

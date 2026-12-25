@@ -598,7 +598,7 @@ describe('Training › LessonView', () => {
             expect(screen.getByText('3 of 3 feedback left · nothing used')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
             expect(screen.getByText('Feedback didn’t come through.')).toBeInTheDocument();
-            expect(screen.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
+            expect(screen.getByText('Your answer is saved.')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
         });
 
@@ -945,6 +945,8 @@ describe('Training › LessonView', () => {
             await user.click(wrongRadio);
 
             expect(wrongRadio).toBeChecked();
+            expect(screen.getAllByText('Not quite. Pick again.').some((el) => !el.closest('.visually-hidden'))).toBe(true);
+            await waitFor(() => expect(heard()).toBe('Not quite. Pick again.'));
             expect(onAnswerChange).toHaveBeenCalledWith('“This is easy, you’ll get it.”');
             expect(screen.queryByText('Right. A small step she can finish raises her expectancy of success.')).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();

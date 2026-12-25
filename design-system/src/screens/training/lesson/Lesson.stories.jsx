@@ -143,6 +143,7 @@ export const Lesson = {
         // Section details
         await expect(canvas.getByText('Section 3 of 5 · question 1 of 3')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Try it: “Why do we even need this?”' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 3, name: 'What would you say to Kiera?' })).toBeInTheDocument();
 
         // Student scenario & chat
         await expect(canvas.getByText('Kiera has been quiet for ten minutes. Then she types in chat:')).toBeInTheDocument();
@@ -420,7 +421,7 @@ export const FeedbackDidntCome = {
 
         // Section message
         await expect(canvas.getByText('Feedback didn’t come through.')).toBeInTheDocument();
-        await expect(canvas.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
+        await expect(canvas.getByText('Your answer is saved.')).toBeInTheDocument();
 
         // Next is enabled
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
@@ -959,7 +960,7 @@ export const TestFailureThenNext = {
         await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
 
         await expect(canvas.getByText('Feedback didn’t come through.')).toBeInTheDocument();
-        await expect(canvas.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
+        await expect(canvas.getByText('Your answer is saved.')).toBeInTheDocument();
         const nextBtn = canvas.getByRole('button', { name: 'Next' });
         await expect(nextBtn).toBeEnabled();
 
@@ -1026,7 +1027,7 @@ export const TestCheckYourselfRevealAndNext = {
         const radioGroup = canvas.getByRole('radiogroup');
         await expect(radioGroup).toBeInTheDocument();
 
-        // Step 1: Wrong pick shows no line, releases Next, and keeps focus on the radio
+        // Step 1: Wrong pick says Not quite, releases Next, and keeps focus on the radio
         const wrongOption = canvas.getByRole('radio', { name: '“This is easy, you’ll get it.”' });
         wrongOption.focus();
         await userEvent.keyboard(' ');
@@ -1034,7 +1035,8 @@ export const TestCheckYourselfRevealAndNext = {
         await expect(args.onAnswerChange).toHaveBeenCalledWith('“This is easy, you’ll get it.”');
         await expect(canvas.queryByText('Choose one')).toBeNull();
 
-        // Wrong pick shows no line
+        // A wrong pick is told so
+        await waitFor(() => expect(canvas.getAllByText('Not quite. Pick again.').some((el) => !el.closest('.visually-hidden'))).toBe(true));
         await expect(canvas.queryByText('Right. A small step she can finish raises her expectancy of success.')).toBeNull();
         await expect(nextBtn).toBeEnabled();
 

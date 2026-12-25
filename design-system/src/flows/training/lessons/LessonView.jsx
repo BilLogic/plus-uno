@@ -20,7 +20,7 @@ import {
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { useLiveRef } from '../../shared/useLiveRef.js';
-import QuestionBlock from './QuestionBlock.jsx';
+import QuestionBlock, { WRONG_PICK_LINE } from './QuestionBlock.jsx';
 import ScenarioBlock from './ScenarioBlock.jsx';
 import { useAnnounceLoaded } from '@/lib/useAnnounceLoaded';
 
@@ -145,12 +145,13 @@ export const LessonViewBody = ({
     useEffect(() => {
         if (isCheckYourself) {
             if (isCorrectChoice) announce(question?.modelAnswer);
+            else if (!readOnly && currentAnswer && question?.correctValue !== undefined) announce(WRONG_PICK_LINE);
         } else if (feedbackStatus === 'reading') {
             announce('Reading your answer…');
         } else if (feedbackStatus === 'shown') {
             announce('AI feedback');
         }
-    }, [isCheckYourself, isCorrectChoice, question?.modelAnswer, feedbackStatus]);
+    }, [isCheckYourself, isCorrectChoice, currentAnswer, readOnly, question?.id, question?.modelAnswer, question?.correctValue, feedbackStatus]);
 
     const wordCount = (currentAnswer || '').trim().split(/\s+/).filter(Boolean).length;
     const isAnswerLongEnough = wordCount >= minAnswerWords;
