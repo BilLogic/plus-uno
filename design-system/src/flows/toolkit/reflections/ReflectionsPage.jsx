@@ -96,7 +96,7 @@ const LOADING_ROWS = Array.from({ length: 8 }, (_, index) => ({
         { key: 'period', content: <Skeleton shape="text" width={148} /> },
         { key: 'students', content: <Skeleton shape="text" width={104} /> },
         { key: 'status', content: <Skeleton shape="text" width={68} /> },
-        { key: 'action', align: 'end', content: <Skeleton shape="rect" width={56} height="var(--control-sm)" radius="element-radius-md" /> },
+        { key: 'action', content: null },
     ],
 }));
 
@@ -234,13 +234,13 @@ export const ReflectionsPageBody = ({
     const rows = data.reflections ?? [];
     const owedCount = rows.filter((row) => row.owed).length;
     const firstOwed = rows.find((row) => row.owed);
-    // Back from a form, focus lands on the Button that opened it.
+    // Back from a form, focus lands on the row's name, or on the banner's Button.
     useEffect(() => {
         if (!returnFocusTo) return;
         const originRow = typeof document !== 'undefined'
             ? document.querySelector(`[data-drill-row="${CSS.escape(returnFocusTo)}"]`)
             : null;
-        const target = originRow?.querySelector('button') ?? originRow;
+        const target = originRow?.querySelector('a[href], button') ?? originRow;
         target?.focus();
     }, [returnFocusTo]);
 
@@ -297,12 +297,12 @@ ReflectionsPageBody.propTypes = {
     /** Which state the page opens in: `owed` (board 1.1), `caughtUp` (board 1.2), `new` (a new tutor, nothing to write yet), `loading` or `error`. */
     state: PropTypes.oneOf(Object.keys(REFLECTIONS_PAGE)),
     /**
-     * The Button that takes focus when the page opens, as it does back from
-     * the form it opened: a row's id, or `banner` for the Due banner's Write
+     * What takes focus when the page opens, as it does back from a form: a
+     * row's id for that row's name, or `banner` for the Due banner's Write
      * reflection.
      */
     returnFocusTo: PropTypes.string,
-    /** A row's Button: called with the row (from the fixtures) and its action, `write`, `explain-absence`, `report` or `view`. */
+    /** A row, or its word: called with the row (from the fixtures) and what it opens, `write`, `explain-absence`, `report` or `view`. */
     onOpen: PropTypes.func,
     /** The Due banner's Write reflection. Called with the first owed row in list order, the one the banner names as next. */
     onWriteReflection: PropTypes.func,
@@ -325,7 +325,7 @@ ReflectionsPageBody.propTypes = {
 /**
  * Toolkit › Reflections: the tutor's own reflections in the Frame with the
  * PLUS Sidebar. The Due banner, the Past week charts, then All reflections.
- * Everything is read from the Toolkit fixtures in memory; a row's Button
+ * Everything is read from the Toolkit fixtures in memory; a row, or its word,
  * reports which row and action through `onOpen`, and wiring it to the
  * Reflect, No-show and Report forms is the journey's job.
  */

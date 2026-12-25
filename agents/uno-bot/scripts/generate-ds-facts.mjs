@@ -124,9 +124,10 @@ export function bakeFacts(facts, { docFor = () => null, inventions }) {
  * until the old ones go, and the first one put the bake 330 bytes over.
  * 335k: Toggle and ToggleGroup joined the design system, about 1.5k between them.
  * 336k: the two chart text colors bought the bytes.
+ * 338k: the two Panel hang tokens, over after merging main.
  * Raise it in a PR that says what the bytes bought.
  */
-export const DS_FACTS_BYTE_BUDGET = 336_000;
+export const DS_FACTS_BYTE_BUDGET = 338_000;
 
 /**
  * Null when `payload` fits the budget, else what to say: the overrun in UTF-8 bytes.

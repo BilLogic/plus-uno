@@ -22,6 +22,7 @@ import {
     VisuallyHidden,
     Illustration,
     Modal,
+    PanelActionGroup,
     PanelBody,
     PanelCloseAction,
     PanelContainer,
@@ -257,13 +258,7 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
             <PanelContainer data-approvals-panel="">
                 <PanelHeader
                     title={d.title}
-                    actions={(
-                        <>
-                            <PanelUpAction label="Previous request" data-panel-step="previous" onClick={onPrevious} disabled={!onPrevious} />
-                            <PanelDownAction label="Next request" data-panel-step="next" onClick={onNext} disabled={!onNext} />
-                            <PanelCloseAction onClick={onClose} />
-                        </>
-                    )}
+                    actions={<PanelCloseAction onClick={onClose} />}
                 />
                 <PanelSubheader>
                     <span className="body-sm" style={subtle}>{d.sub}</span>
@@ -337,9 +332,15 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                             <li id={noId}>{d.noTip}</li>
                             <li id={yesId}>{d.yesTip}</li>
                         </ul>
-                        <div style={{ ...rowStyle, justifyContent: 'flex-end' }}>
-                            <Button appearance="default" text={d.noButton} aria-describedby={noId} onClick={onNo} data-agent-confirm={d.noConfirm} />
-                            <Button appearance="primary" text={d.yesButton} aria-describedby={yesId} onClick={onYes} data-agent-confirm={d.yesConfirm} />
+                        <div style={{ ...rowStyle, justifyContent: 'space-between' }}>
+                            <PanelActionGroup>
+                                <PanelUpAction label="Previous request" data-panel-step="previous" onClick={onPrevious} disabled={!onPrevious} />
+                                <PanelDownAction label="Next request" data-panel-step="next" onClick={onNext} disabled={!onNext} />
+                            </PanelActionGroup>
+                            <div style={rowStyle}>
+                                <Button appearance="default" text={d.noButton} aria-describedby={noId} onClick={onNo} data-agent-confirm={d.noConfirm} />
+                                <Button appearance="primary" text={d.yesButton} aria-describedby={yesId} onClick={onYes} data-agent-confirm={d.yesConfirm} />
+                            </div>
                         </div>
                     </div>
                 </PanelFooter>
@@ -492,10 +493,10 @@ UnexcusedModal.propTypes = {
  * Rows can be selected: the head row becomes the bulk bar, which excuses
  * every selected call-off at once (each with its own Flag and Undo) or marks
  * them Unexcused after one confirming Modal, which reports them at once. A weekly change is decided in
- * the Panel only, so the bulk decisions leave it out; either one clears the
- * whole selection. Only rows in view count: whenever search, a filter, the
- * Scope or the page changes the rows shown, the selection is cut to them, and
- * search, a filter or the Scope sends the table back to page 1.
+ * the Panel only, so the bulk decisions leave it out; either one clears every
+ * row in view. Only rows in view count: a choice that search, a filter, the
+ * Scope or another page hides is kept, never decided, and comes back with its
+ * row. Search, a filter or the Scope sends the table back to page 1.
  *
  * A request that leaves `callOffs` from outside, because another supervisor
  * decided it or the tutor withdrew it, is never decided here. If it was open,
@@ -587,15 +588,8 @@ const ApprovalsTable = ({
     const shownSelection = inView.filter((r) => selectedIds.includes(r.id));
     const selectedCallOffs = shownSelection.filter((r) => r.type === 'one-time');
 
-    // Whenever the rows in view change, the selection is cut to them, so a hidden row never comes back selected.
-    const inViewKey = inView.map((r) => r.id).join(' ');
-    useEffect(() => {
-        const ids = new Set(inViewKey.split(' '));
-        setSelectedIds((prev) => {
-            const next = prev.filter((id) => ids.has(id));
-            return next.length === prev.length ? prev : next;
-        });
-    }, [inViewKey]);
+    // The rest of the choice waits for its rows to come back in view.
+    const setShownSelection = (ids) => setSelectedIds((prev) => [...prev.filter((id) => !inView.some((r) => r.id === id)), ...ids]);
 
     const decideButton = (id) => host?.querySelector(`[data-decide-id="${id}"]`) ?? null;
     const sectionTitle = () => {
@@ -792,10 +786,10 @@ const ApprovalsTable = ({
     const handleNo = () => decide([selected], selected.type === 'weekly' ? 'declined' : 'unexcused');
 
     // Bulk Excused: each call-off lands as its own Flag with Undo, reported as a single excuse is.
-    // A bulk decision clears the whole selection, a weekly change left out of it included.
+    // A bulk decision clears the rows in view, a weekly change left out of it included.
     const excuseSelected = () => {
         decide(selectedCallOffs, 'excused');
-        setSelectedIds([]);
+        setShownSelection([]);
     };
 
     const askUnexcused = (event) => {
@@ -814,7 +808,7 @@ const ApprovalsTable = ({
         const requests = askedOpen;
         setConfirming(null);
         leaveQueue(requests, 'unexcused');
-        setSelectedIds([]);
+        setShownSelection([]);
         requests.forEach((request) => sendNow({ request, outcome: 'unexcused' }));
     };
 
@@ -854,7 +848,6 @@ const ApprovalsTable = ({
         setView(next);
         setPage(1);
         setSelectedId(null);
-        setSelectedIds([]);
         // School and Type sort the queue only: a view without them starts clear.
         setFilters(NO_FILTERS);
         onViewChange?.(next);
@@ -1194,7 +1187,7 @@ const ApprovalsTable = ({
                 highlightedRowIndex={selectedIndex >= 0 ? selectedIndex : undefined}
                 isSelectable={!nothingToDecide}
                 selectedRowKeys={shownSelection.map((r) => r.id)}
-                onSelectionChange={setSelectedIds}
+                onSelectionChange={setShownSelection}
                 bulkActions={bulkActions}
                 state={nothingToDecide ? 'empty' : (noMatches ? 'no results' : undefined)}
                 emptyView={(

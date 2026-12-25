@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 
 /**
  * useInbox: wires the Inbox open state, items state, toggle, close,
- * mark-all-read handlers, and the bell trigger ref against the host element.
+ * mark-read and mark-all-read handlers, and the bell trigger ref against the host element.
  */
 export function useInbox({
     open: controlledOpen,
@@ -12,6 +12,7 @@ export function useInbox({
     items: controlledItems,
     defaultItems = [],
     onMarkAllRead,
+    onMarkRead,
     inboxCount,
 } = {}) {
     const [openState, setOpenState] = useState(defaultOpen);
@@ -21,11 +22,12 @@ export function useInbox({
     const items = controlledItems !== undefined ? controlledItems : itemsState;
 
     const [countCleared, setCountCleared] = useState(false);
+    const [markedReadIds, setMarkedReadIds] = useState(() => new Set());
 
     const unreadCount = items.filter((item) => item.unread).length;
     const effectiveInboxCount = countCleared
         ? 0
-        : (inboxCount !== undefined ? inboxCount : unreadCount);
+        : (inboxCount !== undefined ? Math.max(0, inboxCount - markedReadIds.size) : unreadCount);
 
     const [host, setHost] = useState(null);
     const bellRef = useMemo(() => ({
@@ -63,6 +65,19 @@ export function useInbox({
         onMarkAllRead?.();
     };
 
+    const handleMarkRead = (id) => {
+        const target = items.find((item) => item.id === id);
+        setItemsState((prev) => prev.map((item) => (item.id === id ? { ...item, unread: false } : item)));
+        if (target?.unread) {
+            setMarkedReadIds((prev) => {
+                const next = new Set(prev);
+                next.add(id);
+                return next;
+            });
+        }
+        onMarkRead?.(id);
+    };
+
     const resetInbox = (nextItems = defaultItems) => {
         if (controlledOpen === undefined) {
             setOpenState(false);
@@ -70,6 +85,7 @@ export function useInbox({
         onOpenChange?.(false);
         setItemsState(nextItems);
         setCountCleared(false);
+        setMarkedReadIds(new Set());
     };
 
     return {
@@ -86,6 +102,7 @@ export function useInbox({
         handleClose,
         handleOpenChange,
         handleMarkAllRead,
+        handleMarkRead,
         resetInbox,
     };
 }

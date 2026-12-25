@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { focusStepTitle } from '@/flows/shared/focusStepTitle';
+import { isFocusNowhere } from '@/lib/focusable';
 import PropTypes from 'prop-types';
 
 import {
@@ -88,7 +90,6 @@ export const ReflectionFlowBody = ({
     const [inView, setInView] = useState(reopened && !initialEditing);
     const root = useRef(null);
     const submitButton = useRef(null);
-    const backButton = useRef(null);
     const { showFirstField } = useBlockedSubmit(root);
     // Counts the presses the gaps held back, so a step can open the section that holds the first one, each time.
     const [blocked, setBlocked] = useState(0);
@@ -121,29 +122,25 @@ export const ReflectionFlowBody = ({
     useEffect(() => {
         if (!focusTarget) return;
         const doc = root.current?.ownerDocument;
-        const focusTitle = () => {
-            const title = root.current?.querySelector('h1');
-            if (!title) return;
-            title.tabIndex = -1;
-            title.focus();
-        };
-        if (focusTarget.kind === 'submit') submitButton.current?.focus();
-        // Past the first step the new Back takes the focus. On the first step the footer button or the title does.
-        else if (focusTarget.kind === 'back') {
-            const next = backButton.current ?? submitButton.current;
-            if (next) next.focus();
-            else focusTitle();
-        } else doc?.getElementById(focusTarget.id)?.focus();
+        const focusTitle = () => focusStepTitle(root.current);
+        if (focusTarget.kind === 'title') focusTitle();
+        else if (focusTarget.kind === 'submit') submitButton.current?.focus();
+        else doc?.getElementById(focusTarget.id)?.focus();
         setFocusTarget(null);
     }, [focusTarget]);
 
-    const goOn = () => {
+    // A step starts at its title for whoever pressed to get there. An agent's press is a real
+    // click too, so it is where focus is that tells: a person elsewhere keeps their place.
+    const titleFor = (event) => (
+        isFocusNowhere() || event?.currentTarget?.contains(document.activeElement) ? { kind: 'title' } : null
+    );
+
+    const goOn = (event) => {
         const gaps = gapsOf(step);
         if (!gaps.length) {
             if (isLast) return submit(sentAnswers(answers, session));
             else {
-                // The next step's button is a new one, so it takes the focus this one holds.
-                if (submitButton.current?.matches(':focus')) setFocusTarget({ kind: 'submit' });
+                setFocusTarget(titleFor(event));
                 setAt(at + 1);
             }
             return undefined;
@@ -159,9 +156,8 @@ export const ReflectionFlowBody = ({
         return undefined;
     };
 
-    const goBack = () => {
-        // The step before has a new Back, so it takes the focus this one holds. On the first step the footer button or the title does.
-        if (backButton.current?.matches(':focus')) setFocusTarget({ kind: 'back' });
+    const goBack = (event) => {
+        setFocusTarget(titleFor(event));
         setAt(at - 1);
     };
 
@@ -186,7 +182,9 @@ export const ReflectionFlowBody = ({
             ...(done && !submitted && !viewing && !isSending ? {
                 onClick: (event) => {
                     // An agent's change comes with no event.
+                    // It also leaves the person's focus where it is.
                     if (!event) refuseWhileTyping();
+                    else setFocusTarget(titleFor(event));
                     setAt(i);
                 },
             } : {}),
@@ -265,7 +263,6 @@ export const ReflectionFlowBody = ({
                 at > 0 ? (
                     <Button
                         key={`back-${step.id}`}
-                        ref={backButton}
                         text="Back"
                         spacing="default"
                         disabled={submitted || isSending}

@@ -693,6 +693,30 @@ export const TestFinishThenReopen = {
     },
 };
 
+/** Key walk: Start next module goes with its press, so focus goes to the next module's title. */
+export const TestStartNextModule = {
+    name: 'Test: Start next module starts at the next title',
+    tags: TEST,
+    parameters: { layout: 'fullscreen', fullPage: true },
+    args: {
+        ...FLOW_ARGS,
+        initialScreen: 'module',
+        // A second module with content, so there is a next one to open.
+        moduleContent: { ...MODULE_CONTENT, 'tutoring-tools': { ...HELPING_STUDENTS, title: 'Tutoring Tools', number: 6 } },
+    },
+    render: (args) => <OnboardingFlow {...args} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await readToQuiz(canvas);
+        await answerQuiz(canvas);
+        await userEvent.type(await canvas.findByRole('textbox', { name: HELPING_STUDENTS.reflection }), 'I would check on quiet students first.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Finish module' }));
+        (await canvas.findByRole('button', { name: 'Start next module' })).focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(canvas.getByRole('heading', { level: 1, name: 'Tutoring Tools' })).toHaveFocus(), { timeout: 4000 });
+    },
+};
+
 /** Steps past the tutor's answers are off, so a module can't be finished unread; a step done before stays open. */
 export const TestStepsPastAnswersAreOff = {
     name: 'Test: steps past the tutor’s answers are off',

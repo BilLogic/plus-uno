@@ -17,6 +17,7 @@ import {
     TextField,
     Card,
     Frame,
+    PanelActionGroup,
     PanelBody,
     PanelCloseAction,
     PanelContainer,
@@ -659,19 +660,7 @@ export const ReflectionQueue = () => {
             <div>
                 <PanelHeader
                     title={name}
-                    actions={(
-                        <>
-                            <PanelUpAction
-                                disabled={activeIndex === 0}
-                                onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
-                            />
-                            <PanelDownAction
-                                disabled={activeIndex === queueStudents.length - 1}
-                                onClick={() => setActiveIndex((i) => Math.min(queueStudents.length - 1, i + 1))}
-                            />
-                            <PanelCloseAction onClick={() => setIsPanelOpen(false)} />
-                        </>
-                    )}
+                    actions={<PanelCloseAction onClick={() => setIsPanelOpen(false)} />}
                 />
                 <PanelSubheader>
                     <StatusTag appearance="warning">To review</StatusTag>
@@ -683,6 +672,16 @@ export const ReflectionQueue = () => {
                 </p>
             </PanelBody>
             <PanelFooter>
+                <PanelActionGroup>
+                    <PanelUpAction
+                        disabled={activeIndex === 0}
+                        onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
+                    />
+                    <PanelDownAction
+                        disabled={activeIndex === queueStudents.length - 1}
+                        onClick={() => setActiveIndex((i) => Math.min(queueStudents.length - 1, i + 1))}
+                    />
+                </PanelActionGroup>
                 <Button text="Open full review" appearance="subtle" onClick={() => {}} />
             </PanelFooter>
         </PanelContainer>

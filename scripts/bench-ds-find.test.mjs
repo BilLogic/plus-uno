@@ -209,7 +209,8 @@ const KIT_SITUATION_BRIEFS = [
   'create a form page with validation and errors',
 ];
 
-const KIT_SIZE_BUDGET = 3200;
+// Room for the 13 rules of Common actions, the longest pattern a kit prints in full.
+const KIT_SIZE_BUDGET = 3300;
 
 test('the kit carries the container slots and the first three patterns Best practices headings inline', () => {
   const lookup = createLookup(REPO_ROOT);

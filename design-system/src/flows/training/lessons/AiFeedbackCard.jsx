@@ -100,7 +100,9 @@ const AiFeedbackCard = ({
         if (!nextRating) {
             return;
         }
-        if (nextRating === 'helpful') {
+        // A change of a given rating counts on the press: held back, the old rating would stay chosen and the follow-up would never open.
+        const isChange = Boolean(ratingValue) && nextRating !== ratingValue;
+        if (nextRating === 'helpful' || isChange) {
             onSubmitRating?.({ rating: nextRating, comment });
         } else if (comment !== undefined) {
             onSubmitRating?.({ rating: nextRating, comment });
@@ -262,6 +264,8 @@ const AiFeedbackCard = ({
                     <FeedbackRating
                         label="Rate this feedback"
                         value={ratingValue}
+                        // The lesson calls feedback rated once a rating has gone.
+                        defaultSent={status === 'rated'}
                         onFeedback={handleFeedback}
                     />
                 </div>

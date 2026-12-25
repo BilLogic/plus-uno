@@ -1,6 +1,8 @@
+import { readPx } from './readPx';
 import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useLayoutEffect } from 'react';
 import { mergeProps } from '@ui-sdk/react/primitive';
 import { isComposing } from '@ui-sdk/core';
+import { ClosedAreaContext } from './closedArea';
 import { useOpenUnlessDisabled } from './disabled';
 
 /**
@@ -403,13 +405,7 @@ export const POPUP_OFFSET = 4;
 /** The screen gap in px when the token can't be read; matches `--popup-gap-screen`. */
 export const SCREEN_GAP = 8;
 
-/** A length token's value in px, read from the document, or `fallback`. */
-function readPx(name, fallback) {
-    if (typeof window === 'undefined') return fallback;
-    const raw = window.getComputedStyle(document.documentElement).getPropertyValue(name);
-    const px = parseFloat(raw);
-    return Number.isFinite(px) ? px : fallback;
-}
+export { readPx };
 
 /**
  * The offset token's value in px, read from the document.
@@ -764,9 +760,10 @@ export function useLayer({
     const anchorElement = useResolvedElement(anchor);
     const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
     const [surfaceNode, setSurfaceNode] = useState(null);
+    const isInClosedArea = useContext(ClosedAreaContext);
     const isWanted = useOpenUnlessDisabled({
         disabled,
-        open: asksToOpen,
+        open: asksToOpen && !isInClosedArea,
         onClose: () => onOpenChange?.(false, changeDetails('disabled')),
         control: () => fromNode,
         holdsFocus: (focused) => isInPopupsOf(surfaceNode, focused),
@@ -856,6 +853,13 @@ export function useLayer({
     };
 
     close.current = handleOpenChange;
+
+    const isLeftOpen = asksToOpen && isInClosedArea;
+    const latestOpenChange = useRef(onOpenChange);
+    latestOpenChange.current = onOpenChange;
+    useEffect(() => {
+        if (isLeftOpen) latestOpenChange.current?.(false, changeDetails('area-close'));
+    }, [isLeftOpen]);
 
     const { side, align } = sideAlignOf(placement);
     const fit = usePlacementFit({

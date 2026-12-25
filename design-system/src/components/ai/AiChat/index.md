@@ -8,6 +8,8 @@ Also asked as: chat, assistant, chatbot, conversation.
 
 **Import:** `import { AiChat } from '@/components';`
 
+**Used in:** Panel (`ds guide panel`)
+
 **Governed by:** Errors (`ds guide errors`)
 
 **Source:** `design-system/src/components/ai/AiChat/AiChat.jsx`
@@ -163,7 +165,7 @@ Hover, pressed, focus and disabled belong to the Icon buttons in the header and 
 | Full screen | `--ds-surface`, over the whole window; the conversation is capped at `--content-max-width-reading`. |
 | Header AI icon | `--ds-icon`, so it reads as an icon, not as the title beside it. |
 | Conversation | `--stack-md` between messages, `--body-default` in `--ds-text`. |
-| The person's message | `--ds-surface-sunken`, `--pad-y-sm` by `--pad-x-md`, `--radius-md`. |
+| The person's message | `--ds-surface-sunken`, `--pad-y-sm` by `--pad-x-md` (or `--pad-y-lg` top and bottom when it holds a skill tag), `--radius-md`. |
 | Message box | `--ds-shadow-overlay`. The conversation runs `--stack-2xl` behind it, and the newest message rests `--panel-pad` above it. |
 | Go to newest message | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--stack-xl` above the message box. |
 | Empty state and fallibility line | `--ds-text-subtle`; the line at `--body-sm`. |
@@ -218,7 +220,7 @@ Events: `onModeChange`, `onFeedback`.
 
 ## Tokens touched
 
-`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--control-md` · `--ds-icon` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-overlay-hovered` · `--ds-surface-overlay-pressed` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--icon-md` · `--inline-md` · `--layer-navigation` · `--pad-x-md` · `--pad-y-sm` · `--page-pad` · `--panel-pad` · `--popup-radius` · `--radius-md` · `--stack-2xl` · `--stack-lg` · `--stack-md` · `--stack-sm` · `--stack-xl`
+`--ai-chat-fab-size` · `--ai-chat-height` · `--ai-chat-width` · `--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--content-max-width-reading` · `--control-md` · `--ds-icon` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-surface-overlay-hovered` · `--ds-surface-overlay-pressed` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--icon-md` · `--inline-md` · `--layer-navigation` · `--pad-x-md` · `--pad-y-lg` · `--pad-y-sm` · `--page-pad` · `--panel-pad` · `--popup-radius` · `--radius-md` · `--stack-2xl` · `--stack-lg` · `--stack-md` · `--stack-sm` · `--stack-xl`
 
 From `design-system/src/components/ai/AiChat/AiChat.scss`. Override these through the token layer, never with a literal.
 

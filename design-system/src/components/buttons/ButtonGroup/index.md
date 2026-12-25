@@ -10,7 +10,7 @@ Button group: a plain row of spaced buttons for related actions. A container for
 
 **Source:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.jsx`
 
-**Stories:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.stories.jsx` — Overview, Appearances, Spacing, IconOnly, Spaced, HoveredState, PressedState, KeyboardFocus, Interactive, Overflow
+**Stories:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.stories.jsx` — Overview, Appearances, Spacing, IconOnly, Spaced, HoveredState, PressedState, KeyboardFocus, Interactive, Overflow, OverflowMixed, BesideLongText, InATable
 
 **Storybook page:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.mdx`
 
@@ -66,7 +66,7 @@ view changes at once, such as Day, Week and Month, use `SegmentedControl`.
 
 ### Let `ButtonGroup` buttons that do not fit shrink and end their labels in an ellipsis. {#let-buttongroup-buttons-that-do-not-fit-shrink-and-end-their-labels-in-an-ellipsis}
 
-The group keeps one row inside its slot. A clipped label has no Tooltip, so keep the labels short enough that the ellipsis is the exception; the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, so keep the labels short enough that the ellipsis is the exception; the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 

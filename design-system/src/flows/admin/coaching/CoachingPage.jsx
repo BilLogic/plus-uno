@@ -12,6 +12,7 @@ import {
     StatusTag,
     Frame,
     Page,
+    PanelActionGroup,
     PanelBody,
     PanelCloseAction,
     PanelContainer,
@@ -66,13 +67,7 @@ const RecordingPanel = ({ recording, onPrevious, onNext, onClose, onReview }) =>
         <PanelContainer>
             <PanelHeader
                 title={recording.tutor}
-                actions={(
-                    <>
-                        <PanelUpAction ref={previousRef} onClick={step('previous', onPrevious)} disabled={!onPrevious} />
-                        <PanelDownAction ref={nextRef} onClick={step('next', onNext)} disabled={!onNext} />
-                        <PanelCloseAction onClick={onClose} />
-                    </>
-                )}
+                actions={<PanelCloseAction onClick={onClose} />}
             />
             <PanelSubheader>
                 <span className="body-sm" style={subtle}>
@@ -97,6 +92,10 @@ const RecordingPanel = ({ recording, onPrevious, onNext, onClose, onReview }) =>
                 </div>
             </PanelBody>
             <PanelFooter>
+                <PanelActionGroup>
+                    <PanelUpAction ref={previousRef} onClick={step('previous', onPrevious)} disabled={!onPrevious} />
+                    <PanelDownAction ref={nextRef} onClick={step('next', onNext)} disabled={!onNext} />
+                </PanelActionGroup>
                 <Button appearance="primary" text="Review recording" onClick={() => onReview?.(recording)} />
             </PanelFooter>
         </PanelContainer>
@@ -236,7 +235,7 @@ export const CoachingPageBody = ({
                             title="CSV exported"
                             onOpenChange={(open) => !open && setExported(false)}
                         >
-                            Your scope, last 4 weeks.
+                            {`${filters.scope === 'Mine' ? 'Your scope' : filters.scope}, last 4 weeks.`}
                         </Flag>
                     </FlagGroup>
                 </OverFrame>

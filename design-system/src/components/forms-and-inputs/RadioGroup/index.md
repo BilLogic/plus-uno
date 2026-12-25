@@ -2,7 +2,7 @@
 
 # RadioGroup
 
-RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role="radiogroup"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset only draws the legend and the error, which name and describe the group: it is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText`: see the "Linear scale" story), and shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.
+RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role="radiogroup"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset only draws the legend and the error, which name and describe the group: it is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText`: see the "Linear scale" story). On a scale the answers stay on one row and the words at the ends wrap. It shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.
 
 Also asked as: single choice, radio buttons, single select, multiple choice, radio list.
 
@@ -63,6 +63,10 @@ for short labels or a scale.
 Do: A stacked list for several options.
 Don't: A long row of options.
 
+### Keep a scale on one row. {#keep-a-scale-on-one-row}
+
+A scale (`leadingText` and `trailingText`) keeps its answers on one line. The words at the ends wrap when the row is narrow, such as on a phone. A scale past about seven answers needs a different plan on a phone.
+
 ### Explain an error under the group. {#explain-an-error-under-the-group}
 
 One message under the group says what went wrong and what to do; a bare error
@@ -122,7 +126,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 1. **Legend.** The question. It names the group and carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text.
 2. **Options.** Radios in a stacked or inline set (`plain`, bordered `card`, `soft` without a visible dot, or pictured `tile`). Each has a label and an optional description.
-3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options.
+3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options. The answers stay on one row and the words at the ends wrap.
 4. **Reveal.** Optional content under an option, shown only while that option is chosen.
 5. **Error.** One message under the group, words alone with no sign, tied to it with `aria-describedby`.
 
@@ -143,11 +147,11 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 
 | Part | Token |
 | --- | --- |
-| Options gap | Stacked `--stack-md`; inline column gap `--radio-group-inline-gap`; tile gap `--inline-lg`. |
+| Options gap | Stacked `--stack-md`; inline column gap `--radio-group-inline-gap` (`--inline-xl`, twice the label gap `--inline-md`); tile gap `--inline-lg`. |
 | Soft row | `--ds-background-neutral` fill at rest; selected `--ds-background-selected` fill, `--border-width-default` `--ds-border-selected` edge, and `--icon-md` trailing check in `--ds-icon-selected`. |
 | Choice tile width | `--choice-tile-width` (224px), inline and wrapping. |
 | Radio size | `--radio-control-size`. |
-| Scale ends | `--ds-text`, body default; gap `--radio-group-inline-gap`. |
+| Scale ends | `--ds-text`, body default; gap `--inline-md`, so each word sits by its end answer. The answers stay on one row and the end words wrap; on a narrow screen the answers draw in, to `--inline-lg` at 375. |
 | Reveal indent | The radio width plus `--stack-md`. |
 
 ## Content guidelines
@@ -172,8 +176,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `value` | optionValueType | — | The answer: one option value, or `null`/`undefined` while unanswered. |
 | `defaultValue` | optionValueType | — | The option value chosen at the start, when the group is uncontrolled. Leave it out for no answer. |
 | `onValueChange` | func | — | Called with `(value, details)` when the chosen option changes. |
-| `leadingText` | node | — | Scale end before the options, e.g. "Not at all". Describes the group. |
-| `trailingText` | node | — | Scale end after the options, e.g. "Very". Describes the group. |
+| `leadingText` | node | — | Scale end before the options, e.g. "Not at all". Describes the group. The words wrap when the row is narrow. |
+| `trailingText` | node | — | Scale end after the options, e.g. "Very". Describes the group. The words wrap when the row is narrow. |
 | `appearance` | enum | `'plain'` | Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. |
 | `shouldFitContainer` | bool | `false` | For `tile`: the tiles share one row at equal widths and fill the group, instead of each holding the tile width. |
 | `labelMarker` | enum | — | Marks the form's minority case in plain text after the legend: `required` or `optional`. |
@@ -203,7 +207,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--inline-lg` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md`
+`--body-default` · `--body-default-tracking` · `--inline-lg` · `--inline-md` · `--inline-xl` · `--radio-control-size` · `--radio-group-inline-gap` · `--stack-md` · `--stack-sm`
 
 From `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.scss`. Override these through the token layer, never with a literal.
 

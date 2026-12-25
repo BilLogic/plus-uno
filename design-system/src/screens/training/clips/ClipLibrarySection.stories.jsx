@@ -132,6 +132,9 @@ export const Library = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('button', { name: 'See all 5' })).toBeInTheDocument();
+        const badge = canvasElement.querySelector('[data-clip] .plus-container-card-image span.body-sm');
+        await expect(badge).not.toBeNull();
+        await expect(badge.style.backgroundColor).toBe('var(--ds-background-accent-gray-bolder)');
         await userEvent.click(canvas.getByRole('button', { name: 'Lessons in this competency: Motivation to Learn' }));
         await expect(args.onOpenLessons).toHaveBeenCalledWith('motivation-to-learn');
     },

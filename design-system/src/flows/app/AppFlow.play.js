@@ -195,7 +195,7 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
     if (reduced) {
         expect(stepStage.querySelector('[data-step-role="previous"]')).toBeNull();
     }
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Next: Wrap-up' })).toHaveFocus(), { timeout: 4000 });
+    await waitFor(() => expect(studentsH1).toHaveFocus(), { timeout: 4000 });
 
     await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
 
@@ -219,7 +219,7 @@ export async function walkTutor(canvasElement, { reduced = false, onDone, onSign
     if (reduced) {
         expect(drillStage.querySelector('[data-drill-shell]')).toBeNull();
     }
-    const restoredWrite = canvas.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+    const restoredWrite = canvas.getByRole('link', { name: 'Wed, Nov 18' });
     await waitFor(() => expect(restoredWrite).toHaveFocus(), { timeout: 4000 });
 
     // 5. Go to Lessons by the Sidebar (Go to)
@@ -316,7 +316,7 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     await waitFor(() => expect(tutorsH1).toHaveFocus(), { timeout: 4000 });
 
     // 2. Open a tutor (Ben Carter) (Drill into)
-    const benRowBtn = within(canvasElement.querySelector('main')).getByRole('button', { name: 'Ben Carter' });
+    const benRowBtn = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Ben Carter' });
     await userEvent.click(benRowBtn);
 
     const recordH1 = await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
@@ -356,14 +356,14 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     if (reduced) {
         expect(drillStage.querySelector('[data-drill-shell]')).toBeNull();
     }
-    const restoredBenBtn = within(canvasElement.querySelector('main')).getByRole('button', { name: 'Ben Carter' });
+    const restoredBenBtn = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Ben Carter' });
     await waitFor(() => expect(restoredBenBtn).toHaveFocus(), { timeout: 4000 });
     if (onBackToList) {
         expect(onBackToList).toHaveBeenCalled();
     }
 
     // 5. Open a second tutor (Dev Kapoor) (Drill into)
-    const devRowBtn = within(canvasElement.querySelector('main')).getByRole('button', { name: 'Dev Kapoor' });
+    const devRowBtn = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Dev Kapoor' });
     await userEvent.click(devRowBtn);
 
     const devH1 = await canvas.findByRole('heading', { level: 1, name: 'Dev Kapoor' });
@@ -407,7 +407,7 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     expect(within(nav).queryByRole('button', { name: 'Ben Carter' })).toBeNull();
     expect(within(nav).getByRole('button', { name: 'Dev Kapoor' })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: 'Tutors' })).toHaveAttribute('aria-current', 'page');
-    const restoredRowAfterClose = within(canvasElement.querySelector('main')).getByRole('button', { name: 'Dev Kapoor' });
+    const restoredRowAfterClose = within(canvasElement.querySelector('main')).getByRole('link', { name: 'Dev Kapoor' });
     await waitFor(() => expect(restoredRowAfterClose).toHaveFocus(), { timeout: 4000 });
 
     // 9. Go back to Home via the Sidebar

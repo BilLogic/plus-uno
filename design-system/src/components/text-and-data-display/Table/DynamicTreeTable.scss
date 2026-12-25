@@ -80,7 +80,7 @@
         --plus-table-cell-max-width: var(--table-fit-cell-max-width);
 
         // The cap is for text: a tag or a button keeps its whole width.
-        &:has(.plus-table-cell-text :is(.plus-status, .plus-tag, .plus-change-tag, .plus-date-tag, .plus-count, .plus-btn:not(.plus-btn--link, .plus-btn--danger-link))) {
+        &:has(.plus-table-cell-text :is(.plus-status, .plus-tag, .plus-change-tag, .plus-date-tag, .plus-count, .plus-row-action, .plus-btn:not(.plus-btn--link, .plus-btn--danger-link))) {
             --plus-table-cell-max-width: none;
         }
     }
@@ -113,7 +113,8 @@
 
         @include plus-state(
             (hovered: (--plus-table-shell-row-state: var(--ds-background-warning-subtler-hovered))),
-            $ring: false
+            $ring: false,
+            $hovered-selector: '&.plus-table-row--clickable:hover'
         );
     }
 }
@@ -157,6 +158,11 @@
 // A row checkbox is not text: a Shift press selects a range, not words.
 .plus-dynamic-table-select {
     user-select: none;
+}
+
+// A long page: hundreds of boxes change at once on Select all, so they change without a fade.
+.plus-dynamic-table--long .plus-dynamic-table-select :is(.plus-form-checkbox, .plus-form-checkbox-indicator) {
+    transition: none;
 }
 
 // Resized columns: fixed layout, so each cell clips to its column.

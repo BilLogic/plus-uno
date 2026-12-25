@@ -64,7 +64,7 @@ authored half, counted rather than assumed.
 | [AiQuestionBlock](AiQuestionBlock/index.md) | 13 | ✅ | ✅ | ✅ |
 | [AiSourceTrail](AiSourceTrail/index.md) | 4 | ✅ | ✕ | ✅ |
 | [EvidenceBlock](EvidenceBlock/index.md) | 11 | ✅ | ✅ | ✅ |
-| [FeedbackRating](FeedbackRating/index.md) | 7 | ✅ | ✅ | ✅ |
+| [FeedbackRating](FeedbackRating/index.md) | 8 | ✅ | ✅ | ✅ |
 | [GenerativeBorder](GenerativeBorder/index.md) | 5 | ✅ | ✅ | ✅ |
 | [PromptInput](PromptInput/index.md) | 24 | ✅ | ✅ | ✅ |
 | [PromptStarters](PromptStarters/index.md) | 4 | ✅ | ✅ | ✅ |

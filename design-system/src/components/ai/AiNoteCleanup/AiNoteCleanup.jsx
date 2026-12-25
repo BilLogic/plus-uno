@@ -225,6 +225,7 @@ const AiNoteCleanup = ({
                     {legend({ htmlFor: fieldId })}
                     <GenerativeBorder isActive={working} radius="radius-control-lg">
                         <div className="plus-ai-note__field">
+                            {working && <span className="plus-ai-note__sweep" aria-hidden="true" />}
                             <TextArea
                                 id={fieldId}
                                 rows={rows}
@@ -237,7 +238,6 @@ const AiNoteCleanup = ({
                                     update(event.target.value);
                                 }}
                             />
-                            {working && <span className="plus-ai-note__sweep" aria-hidden="true" />}
                             {working ? (
                                 <ol className="plus-ai-note__steps">
                                     {AI_NOTE_STEPS.map((name, index) => {

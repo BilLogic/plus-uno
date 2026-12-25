@@ -54,7 +54,11 @@ const Page = ({ children, ...frame }) => (
 const twoFrames = () => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
 
 /** Stops what never ends by itself, such as a spinner, so two pictures of it match. */
-const holdStill = () => document.getAnimations().forEach((animation) => animation.pause());
+const holdStill = () => document.getAnimations().forEach((animation) => {
+    animation.pause();
+    // At its first frame: an arc stopped part way round is not drawn the same twice.
+    if (animation.effect?.getTiming().iterations === Infinity) animation.currentTime = 0;
+});
 
 /** The pixels of `surface` in a picture, without its rounded corners, where the page rightly shows, and without a rim that lands between two pixels. */
 const readerFor = (surface) => {

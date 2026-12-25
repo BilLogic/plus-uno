@@ -405,7 +405,9 @@ corpus:
   measured at 375 and 320, by the rules marked `phone` (`page-fits`) alone.
   `--widths` leaves those two out unless it names them.
 - **On a batch, or with the label `full-checks`:** the `layout` jobs in
-  `storybook-gate.yml` run it in three parts (`--shard 1/3`) and go red on a gating rule.
+  `storybook-gate.yml` run it in four parts (`--shard 1/4`) and go red on a gating rule.
+  "Re-run failed jobs" measures only the stories that failed (`--failed-in`), about two
+  minutes; a new push measures them all.
 - **Nightly report (`.github/workflows/redline-stories.yml`):** runs
   `npm run redline:stories` on `main` every night, and on any branch by
   `gh workflow run redline-stories.yml --ref <branch>`. It writes elapsed time and

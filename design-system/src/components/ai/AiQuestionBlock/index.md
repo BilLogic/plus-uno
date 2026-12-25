@@ -2,7 +2,7 @@
 
 # AiQuestionBlock
 
-`AiQuestionBlock` — the AI's follow-up question inside a form, such as the reflection question for a student. The page adds it once there is enough to ask about; nobody has to accept it, and the answer is optional. THREE STATES, set by `status`: - **generating**: a sunken Card. The AI icon pulses, a status line names what is being read, and an AI source trail walks `sources` one at a time. - **ready**: the trail clears, the question fades in word by word, then the answer field. "Thought through 4 sources" opens the trail again. - **empty**: a compact Empty state, "No question for Maya". Never an error, never a retry. The trail follows real work: `read` says how many sources are finished, and the block never moves faster than one source per `stepMs`. A question that arrives early still waits for the trail to finish. Without `sources` the card shows only its pulsing header while it writes. It never blocks Submit and never takes focus. Generating ends in the empty state after `timeoutMs` (20 seconds) and calls `onTimeout`; a question that comes later is not shown. Setting `status` back to `generating`, or a new `name`, starts over. A block that is ready when it mounts shows the question at once, with no trail and no reveal. In the reflection form the page adds the card once Goal progress and Effort are answered. The visible question labels the answer field, and a status line that is always mounted announces the work, the question and the empty state.
+`AiQuestionBlock` — the AI's follow-up question inside a form, such as the reflection question for a student. The page adds it once there is enough to ask about; nobody has to accept it, and the answer is optional. THREE STATES, set by `status`: - **generating**: a sunken Card. The AI icon pulses, a status line names what is being read, and an AI source trail walks `sources` one at a time. - **ready**: the trail clears, the question fades in word by word, then the answer field. "Thought through 4 sources" opens the trail again. - **empty**: a compact Empty state, "No question for Maya". Never an error, never a retry. The trail follows real work: `read` says how many sources are finished, and the block never moves faster than one source per `stepMs`. A question that arrives early still waits for the trail to finish. Without `sources` the card shows only its pulsing header while it writes. It never blocks Submit and never takes focus from someone elsewhere: it only gives back what a rewrite took away. Generating ends in the empty state after `timeoutMs` (20 seconds) and calls `onTimeout`; a question that comes later is not shown. Setting `status` back to `generating`, or a new `name`, starts over. A block that is ready when it mounts shows the question at once, with no trail and no reveal. In the reflection form the page adds the card once Goal progress and Effort are answered. The visible question labels the answer field, and a status line that is always mounted announces the work, the question and the empty state.
 
 **Import:** `import { AiQuestionBlock } from '@/components';`
 
@@ -51,7 +51,7 @@ Don't: A failure dressed up as a question.
 
 ## Accessibility
 
-- **A named group.** The block is "AI question about {name}". It never takes focus.
+- **A named group.** The block is "AI question about {name}". It never takes focus from someone elsewhere. A person in the block while the question is written again stays on the block, then gets the answer field back, unless it is now about someone else.
 - **The work is announced.** A polite status line that stays mounted, outside the `aria-busy` card body, says what is being read, that the question is ready, or that there is none.
 - **The question reads as one sentence**, even while its words fade in.
 - **The question labels the answer field**, "(optional)" included. The answer is never required.
@@ -69,7 +69,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiSourceT
 ## Parts
 
 1. **Header.** The AI icon, "Follow-up question", a Tag "Written for {name}" and, while generating, the status line.
-2. **Source trail.** An `AiSourceTrail`, while generating, when there are sources.
+2. **Source trail.** An `AiSourceTrail`, while generating, when there are sources. It stacks into one column below 520px wide.
 3. **Thought toggle.** "Thought through 4 sources" lists each source and what it showed.
 4. **Question.** One optional line of acknowledgment, then the question, ending "(optional)".
 5. **Answer.** A TextArea labeled by the question above it, "(optional)" included.
@@ -128,7 +128,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/collapsible`. Composes: `AiIcon`, `AiSourceTrail`, `Button`, `Card`, `EmptyState`, `Tag`, `TextArea`.
+ui-sdk: `core`, `react/collapsible`. Composes: `AiIcon`, `AiSourceTrail`, `Button`, `Card`, `EmptyState`, `Tag`, `TextArea`.
 Events: `onAnswerChange`, `onTimeout`.
 
 ## Tokens touched

@@ -41,7 +41,12 @@ const useSubmit = ({ onSubmit, onSent, submitStatus, onShownChange }) => {
 
     const submit = (answers) => {
         if (sending.current || status === 'saving') return undefined;
-        const result = onSubmit?.(answers);
+        let result;
+        try {
+            result = onSubmit?.(answers);
+        } catch (error) {
+            result = Promise.reject(error);
+        }
         if (!isThenable(result)) {
             onSent();
             return undefined;

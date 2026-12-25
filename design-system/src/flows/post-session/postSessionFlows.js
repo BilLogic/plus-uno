@@ -39,7 +39,7 @@ export const SEE_WHICH_REFLECTIONS_I_OWE = {
         },
         {
             number: 3,
-            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain absence or Report what happened where missed or unrecorded) or View on a submitted row. Each row has one status tag; a closed escalation is in its Submitted tag\'s tooltip.',
+            text: 'Scan All reflections (owed rows first, then submitted newest first), filter with the All, To write, and Submitted pills, and click Write on an owed row (Explain or Report where missed or unrecorded), or click a submitted row to read it. Each row has one status tag; a closed escalation is in its Submitted tag\'s tooltip.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
@@ -278,7 +278,7 @@ export const REPORT_A_SESSION_THAT_DID_NOT_HAPPEN = {
     steps: [
         {
             number: 1,
-            text: 'In Reflections, click Report what happened on an unrecorded session row.',
+            text: 'In Reflections, click Report on an unrecorded session row.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
@@ -322,7 +322,7 @@ export const EXPLAIN_WHY_I_MISSED_A_SESSION = {
     steps: [
         {
             number: 1,
-            text: 'In Reflections, click Explain absence on a missed-session row.',
+            text: 'In Reflections, click Explain on a missed-session row.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Owed',
             parts: ['Reflections table'],
@@ -427,7 +427,7 @@ export const EDIT_A_REFLECTION_I_SUBMITTED = {
     steps: [
         {
             number: 1,
-            text: 'In Reflections (with the Submitted pill or once caught up), click View on a submitted row to open the reflection read-only.',
+            text: 'In Reflections (with the Submitted pill or once caught up), click a submitted row to open the reflection read-only.',
             screen: 'Toolkit/Reflections/Overview',
             state: 'Submitted',
             parts: ['Reflections table'],

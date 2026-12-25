@@ -25,7 +25,7 @@ import {
 
 export const ANATOMY = [
     { label: 'Next session card', selector: '[data-testid="next-session-card"]', component: 'Card', description: 'Raised card; its label sits inside it', side: 'top', at: 'start', holds: true },
-    { label: 'Label', selector: '[data-testid="next-session-card"] h2', component: 'Page-specific', description: '"Next session", "Live now", "Ending soon", or "Session ended"; "Today" over an ended session the tutor picked while another is left', side: 'start', at: 'middle' },
+    { label: 'Label', selector: '[data-testid="next-session-card"] h2', component: 'Page-specific', description: '"Next session", "Live now", "Ending soon", or "Session ended"; "Next session · <date>" on a day without a session; "Today" over an ended session the tutor picked while another is left', side: 'start', at: 'middle' },
     { label: 'Countdown', selector: '[data-testid="countdown"]', component: 'Page-specific', description: 'Large type: "in 35 min", "Starting now", "34 min left", "Done for today", "Session ended", "tomorrow", "in 4 days", or "No session"', side: 'start', at: 'middle' },
     { label: 'Place and time', selector: '[data-testid="next-session-card"] span', component: 'Page-specific', description: 'School and teacher in medium weight, then the time range in subtle text', side: 'start', at: 'middle' },
     { label: 'Action', selector: '[data-testid="next-session-card"] .plus-btn--primary', component: 'Button, primary', description: 'Open session; Join Zoom and Back to the session take its place as the day goes on', side: 'end', at: 'middle' },
@@ -45,6 +45,9 @@ export const RULES = [
     'The day timeline shows on every session day from 8 AM to 5 PM, with hour labels centered on their ticks and no overlapping labels or lines.',
     'On a multi-session day, the timeline pills are selectable, name the teacher rather than the period number, and the whole card follows the selected pill: its text, its countdown or ended state, and the session its actions open.',
     'Next 5 days reads the same sessions as Sessions: one taken or signed up for shows its time and teacher, and one the tutor called off reads "Called off".',
+    'On a day with no session today (free day or canceled), the label reads "Next session · <date>" so the countdown says what is coming up.',
+    'The ended session bar uses a quiet gray fill (--ds-background-accent-gray-subtler) so it stays visible on the timeline in light and dark.',
+    'While Next 5 days loads, each placeholder draws a day label and tile at the loaded height so nothing shifts when the data arrives.',
     'When sessions fail to load, the message stays until they have loaded. Try again shows nothing as loaded before then.',
 ];
 
@@ -208,6 +211,10 @@ export const Ended = {
         session: HOME_SESSION_DEFAULT,
     },
     render: (args) => <TodayCard {...args} />,
+    play: async ({ canvas }) => {
+        const bar = canvas.getByTestId('session-bar');
+        await expect(bar.style.backgroundColor).toBe('var(--ds-background-accent-gray-subtler)');
+    },
 };
 
 export const TwoSessionsToday = {
@@ -311,6 +318,9 @@ export const FreeDay = {
         session: HOME_SESSION_FREE_DAY,
     },
     render: (args) => <TodayCard {...args} />,
+    play: async ({ canvas }) => {
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Next session · Monday, Nov 23' })).toBeInTheDocument();
+    },
 };
 
 export const TodayCanceled = {
@@ -326,6 +336,9 @@ export const TodayCanceled = {
         session: HOME_SESSION_TODAY_CANCELED,
     },
     render: (args) => <TodayCard {...args} />,
+    play: async ({ canvas }) => {
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Next session · Friday, Nov 20' })).toBeInTheDocument();
+    },
 };
 
 export const SemesterOver = {
@@ -336,6 +349,10 @@ export const SemesterOver = {
         session: HOME_SESSION_SEMESTER_OVER,
     },
     render: (args) => <TodayCard {...args} />,
+    play: async ({ canvas }) => {
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Friday, Dec 18 · Winter break' })).toBeInTheDocument();
+        await expect(canvas.getByText('Spring sign-up shows here when it opens in January.')).toBeInTheDocument();
+    },
 };
 
 export const Loading = {
@@ -345,6 +362,12 @@ export const Loading = {
         status: 'loading',
     },
     render: (args) => <TodayCard {...args} />,
+    play: async ({ canvas }) => {
+        const firstDay = canvas.getByTestId('day-tile-skeleton-0');
+        const skeletons = firstDay.querySelectorAll('.plus-skeleton');
+        await expect(skeletons).toHaveLength(2);
+        await expect(skeletons[1].style.getPropertyValue('--plus-skeleton-height')).toBe('var(--height-750)');
+    },
 };
 
 export const SessionsDidntLoad = {
