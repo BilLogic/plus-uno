@@ -10,7 +10,7 @@ Also asked as: dialog panel, dialog layout.
 
 **Used in:** Modal (`ds guide modal`); Page (`ds guide page`)
 
-**Governed by:** Errors (`ds guide errors`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`)
+**Governed by:** Errors (`ds guide errors`); Forms (`ds guide forms`); Notifications (`ds guide notifications`)
 
 **Source:** `design-system/src/components/messaging/Dialog/Dialog.jsx`
 

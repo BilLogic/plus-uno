@@ -8,9 +8,9 @@ Also asked as: left nav, side nav, side navigation.
 
 **Import:** `import { Sidebar } from '@/components';`
 
-**Used in:** Frame (`ds guide frame`); Frame (`ds guide frame`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`)
+**Used in:** Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`)
 
-**Governed by:** Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Navigation (`ds guide navigation`); +5 more
+**Governed by:** Disabled (`ds guide disabled`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/navigation/Sidebar/Sidebar.jsx`
 

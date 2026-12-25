@@ -16,13 +16,17 @@ naming the page that owns it; this page is where the rules written nowhere else
 are written, and it names the rule id that checks each.
 
 A rule marked **gate** in the tables below is in `PROMOTED_FAIL_RULES`
-(`scripts/lib/redline/runner.mjs`) and blocks a pull request; every rule marked
+(`scripts/lib/redline/runner.mjs`) and turns a batch red; every rule marked
 **report** is listed and does not. A deliberate exception is accepted on its
 story with a reason (`parameters.redline.accept`), never by loosening a rule.
 Judgment calls (copy, how motion feels, icon meaning) stay with review.
 
-Run the check on your own page before you say it is done, and read each
-finding's rule id here.
+**Before a pull request that changes what a screen draws**, run
+`npm run redline:changed`. It measures the stories beside your change on your
+branch and on `main`, and fails on any finding you added, report rules included.
+Fix it, or accept it on the story with the reason. A file every story leans on
+has no stories of its own: name what to measure, as in
+`npm run redline:changed -- --filter Flows/Home`.
 
 ## Text edge
 
@@ -109,6 +113,29 @@ handle and number, a header's buttons.
 
 A Card header whose title and action are not one flex row is read across its
 regions: the action's center against the title line's.
+
+## Compare what people see
+
+Judge the middle line by the drawn shape, not its box. An icon's box can be
+centered while its drawing sits high, and a tag's taller line can push its words
+off the icon beside it.
+
+- **Right:** the arrow's ink and the text's ink share a middle line.
+- **Wrong:** both boxes are centered and the arrow reads high.
+
+A nudge that has to stay is a named value with its reason. Fix the cause in the
+part that draws it, not in each place it shows. The `center-line` rule reads
+boxes, so look at the picture, enlarged and at real size.
+
+## Both axes
+
+Review a screen twice, once across and once down. A screen that is right on one
+axis can still be wrong on the other.
+
+| Pass | Read | Rules |
+|---|---|---|
+| Across (horizontal) | Left edges, the three list axes, side padding, gaps between cards, sideways scroll | `left-edge`, `list-axes`, `text-inset`, `card-gutter`, `page-fits` |
+| Down (vertical) | Middle lines on a row, row pitch and height, control heights, space between sections, groups and headings | `center-line`, `row-pitch`, `control-height`, `section-gap`, `group-gap`, `heading-gap`, `four-grid` |
 
 ## Gaps
 

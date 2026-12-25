@@ -82,6 +82,25 @@ What the words sit beside must bear them out:
 - The words beside a button name the thing that button opens.
 - A label stays the same in every state of a card; only its value changes.
 
+## Let the layout say it
+
+Before adding a label, caption, heading or helper line, try saying it with where
+the thing sits: its group, its order, the space around it, the column it shares.
+Add words only for what a reader could not tell from that.
+
+- Test it the same way as a repeat: hide the words. If position and grouping
+  still say what they said, leave them out.
+- **Right:** a chart card is a title and the chart, with words only when the
+  chart can't be understood without them.
+- **Right:** a confirmation's title asks, and the line under it says only what
+  the title doesn't.
+- **Wrong:** a heading over each of two groups that space and order already
+  tell apart.
+
+Keep the names of controls and facts the layout can't carry: a field's label, a
+button's words, a unit, a date range nothing else gives, a warning that data is
+missing. What leaves the screen stays for keyboard and screen reader users.
+
 ## Mechanics
 
 | Topic | Rule | Example |

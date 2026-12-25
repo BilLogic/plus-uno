@@ -10,7 +10,7 @@ Object: a fixed Font Awesome glyph that marks the kind of thing a row or referen
 
 **Used in:** Card (`ds guide card`); Panel (`ds guide panel`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Indicators (`ds guide indicators`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`)
+**Governed by:** Common actions (`ds guide common-actions`); Indicators (`ds guide indicators`); Notifications (`ds guide notifications`)
 
 **Source:** `design-system/src/components/images-and-icons/Object/Object.jsx`
 

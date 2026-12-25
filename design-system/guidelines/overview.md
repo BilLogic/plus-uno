@@ -16,6 +16,8 @@ A screen starts from a container (`@/components`) and each choice from its patte
 
 Any Figma work: [`registry-load-gate.md`](figma/registry-load-gate.md), then [`mcp-guide.md`](figma/mcp-guide.md) and [`component-alignment.md`](figma/component-alignment.md).
 
+Before a pull request that changes what a screen draws, run `npm run redline:changed` and read the screen across and down ([`craft-rules.md`](foundations/craft-rules.md) § Both axes).
+
 ## Reading by task
 
 | Task | Read |

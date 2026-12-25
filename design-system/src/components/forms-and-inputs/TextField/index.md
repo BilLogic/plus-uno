@@ -8,7 +8,7 @@ Also asked as: search box, single-line, text box.
 
 **Import:** `import { TextField } from '@/components';`
 
-**Governed by:** Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Overflow (`ds guide overflow`)
+**Governed by:** Forms (`ds guide forms`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/forms-and-inputs/TextField/TextField.jsx`
 

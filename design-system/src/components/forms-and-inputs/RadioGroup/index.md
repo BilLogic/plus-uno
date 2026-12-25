@@ -8,7 +8,7 @@ Also asked as: single choice, radio buttons, single select, multiple choice, rad
 
 **Import:** `import { RadioGroup } from '@/components';`
 
-**Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Forms (`ds guide forms`); Forms (`ds guide forms`); Read-only (`ds guide read-only`)
+**Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Read-only (`ds guide read-only`)
 
 **Source:** `design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.jsx`
 

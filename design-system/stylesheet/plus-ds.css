@@ -21155,6 +21155,10 @@
   :is(.plus-tag--material-bold, .plus-tag--material-subtle) .plus-tag__elem-before {
     color: inherit;
   }
+  .plus-tag i {
+    position: relative;
+    top: 2px;
+  }
   /*
    * TagGroup — the gaps, the wrapping and the alignment.
    *
