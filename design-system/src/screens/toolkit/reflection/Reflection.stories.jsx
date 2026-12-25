@@ -607,9 +607,9 @@ export const StudentsView = {
         const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
         for (const [label, value] of [
             ['Attendance', 'Present'],
-            ['Goal progress this week', 'Needs support'],
+            ['Goal progress', 'Needs support'],
             ['Effort', 'Gave up quickly'],
-            ['Anything your supervisor should know about Iris?', 'No'],
+            ['Concern', 'No'],
         ]) {
             await expect(factValue(iris, label), label).toHaveTextContent(value);
         }
