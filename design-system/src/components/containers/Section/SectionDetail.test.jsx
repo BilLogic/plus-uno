@@ -180,7 +180,7 @@ describe('Section detail (inline expand)', () => {
         expect(container.querySelector('.plus-container-section-detail')).toBeNull();
     });
 
-    it('keeps closed detail region inert and aria-hidden without hidden, and unmounts body after closing', async () => {
+    it('keeps closed detail region inert and aria-hidden without hidden, and hides the body after closing', async () => {
         const { container } = renderDetail();
         const trigger = screen.getByRole('button', { name: /Ava Thompson/ });
         const region = container.querySelector('.plus-container-section-detail-region');
@@ -197,7 +197,19 @@ describe('Section detail (inline expand)', () => {
         expect(region).toHaveAttribute('inert');
         expect(region).toHaveAttribute('aria-hidden', 'true');
         expect(region).not.toHaveAttribute('hidden');
-        await waitFor(() => expect(screen.queryByRole('region', { name: 'Ava Thompson' })).toBeNull());
+        await waitFor(() => expect(screen.getByText('The reflection names two goals for next week.')).not.toBeVisible());
+    });
+
+    it('keeps what was typed in the detail after it closes', async () => {
+        renderDetail({ detail: <TextField label="Note" /> });
+        const trigger = screen.getByRole('button', { name: /Ava Thompson/ });
+        await userEvent.click(trigger);
+        await userEvent.type(screen.getByLabelText('Note'), 'More practice');
+        await userEvent.click(trigger);
+        await waitFor(() => expect(screen.getByLabelText('Note')).not.toBeVisible());
+        await userEvent.click(trigger);
+        await waitFor(() => expect(screen.getByLabelText('Note')).toBeVisible());
+        expect(screen.getByLabelText('Note')).toHaveValue('More practice');
     });
 
     it('exposes detail state and actions to an agent', async () => {

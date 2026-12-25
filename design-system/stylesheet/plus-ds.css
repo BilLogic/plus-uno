@@ -21772,6 +21772,9 @@
   .plus-dynamic-table-select {
     user-select: none;
   }
+  .plus-dynamic-table--long .plus-dynamic-table-select :is(.plus-form-checkbox, .plus-form-checkbox-indicator) {
+    transition: none;
+  }
   .plus-table-shell-table.plus-dynamic-table-table--resized {
     table-layout: fixed;
   }
