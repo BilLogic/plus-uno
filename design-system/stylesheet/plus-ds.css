@@ -7536,7 +7536,7 @@
     gap: var(--inline-lg);
     box-sizing: border-box;
     width: var(--flag-width);
-    max-width: calc(100vw - 2 * var(--popup-gap-screen));
+    max-width: min(100vw - 2 * var(--popup-gap-screen), 100%);
     padding: var(--popup-pad);
     background-color: var(--ds-surface-overlay);
     border-radius: var(--popup-radius);
@@ -7892,6 +7892,8 @@
     color: var(--ds-icon-warning-inverse);
   }
   .plus-flag-container {
+    box-sizing: border-box;
+    max-width: 100%;
     z-index: var(--layer-flag);
     display: flex;
     flex-direction: column;

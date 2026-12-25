@@ -42,7 +42,9 @@
     gap: var(--inline-lg);
     box-sizing: border-box;
     width: var(--flag-width);
-    max-width: calc(100vw - 2 * var(--popup-gap-screen));
+    // Also never wider than its stack: an area whose scrollbar keeps a place is
+    // narrower than the screen.
+    max-width: min(calc(100vw - 2 * var(--popup-gap-screen)), 100%);
     padding: var(--popup-pad);
     background-color: var(--ds-surface-overlay);
     border-radius: var(--popup-radius);
@@ -360,6 +362,8 @@
 
 // --- FLAG CONTAINER: top-right by default, 8 from the screen edge, 16 apart ---
 .plus-flag-container {
+    box-sizing: border-box;
+    max-width: 100%;
     z-index: var(--layer-flag);
     display: flex;
     flex-direction: column;
