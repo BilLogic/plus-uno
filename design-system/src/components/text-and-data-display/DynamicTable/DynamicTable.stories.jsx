@@ -1728,6 +1728,8 @@ export const ResizeWiderThanTheLimit = {
         await expect(width(), 'the widening key never narrows it').toBe(before);
         await userEvent.keyboard('{ArrowLeft}');
         await waitFor(() => expect(width(), 'the narrowing key takes one step').toBe(before - 8));
+        await userEvent.keyboard('{ArrowRight}');
+        await waitFor(() => expect(width(), 'and the widening key gives it back').toBe(before));
     }
 };
 
