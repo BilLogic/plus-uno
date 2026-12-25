@@ -3,8 +3,13 @@
  * Re-captures Claude Design boards from a built Storybook. It only reads and writes
  * local files; publishing the results to a design document is a separate step.
  *
- * A board is re-captured when it holds one `<div class="ship">` and names its story
- * ("copy of the Storybook story <id>"). Everything else is listed as handwork.
+ * A board is re-captured when it holds a `<div class="ship">` copy and its story is
+ * known, either named in the board ("copy of the Storybook story <id>") or listed in
+ * recapture-design-boards.stories.json. Part boards hold several frames; each listed
+ * frame is replaced by the element in its story whose words match it. A frame with
+ * no match, or with more than one piece in it, stays as it was. Words cannot tell two states
+ * of one component apart, so compare every replaced frame before publishing and set
+ * a wrong one to null in the list. Everything else is listed as handwork.
  * Boards named Copy-* hold design alternatives and are left alone.
  *
  *   1. npm run build-storybook
@@ -38,7 +43,13 @@ mkdirSync(outDir, { recursive: true });
 
 const SHIP_OPEN = /<div class="ship"[^>]*>/g;
 const STORY_NOTE = /copy of the Storybook story ([a-z0-9-]+--[a-z0-9-]+)/;
-const SHIP_STYLE = /<style>\s*html,body\{margin:0\}\s*\.ship\{[\s\S]*?<\/style>/;
+// The one stylesheet whose rules are scoped to the copy.
+const SHIP_STYLE = /<style>(?:(?!<\/style>)[\s\S])*?:where\(\.ship[\s\S]*?<\/style>/;
+
+const STORIES = JSON.parse(readFileSync(new URL('./recapture-design-boards.stories.json', import.meta.url), 'utf8'));
+const FRESH = /\n\/\* fresh:start \*\/[\s\S]*?\/\* fresh:end \*\//;
+/** How alike two frames' words must be before one replaces the other. */
+const MATCH = 0.9;
 
 function boardNames() {
   const names = new Map();
@@ -55,9 +66,14 @@ function classify(name, html) {
   const story = html.match(STORY_NOTE)?.[1];
   if (name.startsWith('Copy-')) return { kind: 'left alone (Copy board)' };
   if (ships === 0) return { kind: 'handwork: no story copy' };
-  if (ships > 1) return { kind: 'handwork: part board, frames name no story', frames: ships };
-  if (!story || !SHIP_STYLE.test(html)) return { kind: 'handwork: copy without a story name' };
-  return { kind: 'script', story };
+  const listed = STORIES[name.replace(/(\.dc)?\.html$/, '')];
+  if (ships > 1) {
+    return listed && SHIP_STYLE.test(html)
+      ? { kind: 'script: part board', stories: listed, frames: ships }
+      : { kind: 'handwork: part board, frames name no story', frames: ships };
+  }
+  if (!SHIP_STYLE.test(html) || !(story || listed)) return { kind: 'handwork: copy without a story name' };
+  return { kind: 'script', story: story || listed[0] };
 }
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
@@ -85,10 +101,37 @@ function iconSvgs() {
 }
 
 /** Runs in the page: returns the story's markup and the CSS rules it uses. */
-async function captureInPage(icons) {
-  const roots = [...document.body.children].filter((el) =>
-    !el.matches('script,style,link,template,#storybook-docs,#plus-docs-fab-root,[class^="sb-"]'));
-  const all = roots.flatMap((el) => [el, ...el.querySelectorAll('*')]);
+async function captureInPage({ icons, targets, scopeClass, match }) {
+  const words = (el) => {
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll('style,svg,script,.plus-browser-frame__chrome,[data-slot="page-view-title"]').forEach((n) => n.remove());
+    return copy.innerHTML.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').split(/\s+/).filter(Boolean);
+  };
+  // Shared words in order, as a share of both lengths.
+  const alike = (a, b) => {
+    const row = new Array(b.length + 1).fill(0);
+    for (const word of a) {
+      for (let j = 0, corner = 0; j < b.length; j += 1) {
+        const above = row[j + 1];
+        row[j + 1] = word === b[j] ? corner + 1 : Math.max(above, row[j]);
+        corner = above;
+      }
+    }
+    return (2 * row[b.length]) / (a.length + b.length || 1);
+  };
+  const picked = targets?.map(({ cls, text }) => {
+    let best = { score: 0 };
+    for (const el of document.querySelectorAll(`.${cls}`)) {
+      const score = alike(text, words(el));
+      if (score > best.score) best = { el, score };
+    }
+    return best.score >= match ? best : { score: best.score };
+  });
+
+  const roots = picked ? picked.map((p) => p.el).filter(Boolean) : [...document.body.children].filter((el) =>
+    !el.matches('script,style,link,template,#storybook-docs,#plus-docs-fab-root,[class^="sb-"]')
+    && !el.querySelector('filter[id^="storybook-a11y"]'));
+  const all = [...new Set(roots.flatMap((el) => [el, ...el.querySelectorAll('*')]))];
 
   // A board shows the page alone, without the preview's browser bar.
   for (const el of all) {
@@ -131,6 +174,7 @@ async function captureInPage(icons) {
   const captured = new Set(all);
   captured.add(document.documentElement);
   captured.add(document.body);
+  for (const el of roots) for (let up = el.parentElement; up; up = up.parentElement) captured.add(up);
   // A state or pseudo-element is dropped before matching; where it was the whole
   // compound selector, `*` takes its place.
   const state = /::?(-webkit-|-moz-)[a-z-]+(\([^)]*\))?|::(before|after|placeholder|selection|marker|backdrop|first-line|first-letter)|:(before|after|hover|focus-visible|focus-within|focus|active|visited|target)(?![a-z-])/g;
@@ -143,8 +187,8 @@ async function captureInPage(icons) {
     catch { return true; }
   };
   const scope = (selector) => {
-    const rooted = selector.replace(/^(:root|html body|html|body)(?![a-z-])/, '.ship');
-    return rooted !== selector ? rooted : `:where(.ship) ${selector}`;
+    const rooted = selector.replace(/^(:root|html body|html|body)(?![a-z-])/, `.ship${scopeClass}`);
+    return rooted !== selector ? rooted : `:where(.ship${scopeClass}) ${selector}`;
   };
   const splitList = (text) => {
     const parts = []; let depth = 0; let last = 0;
@@ -175,16 +219,17 @@ async function captureInPage(icons) {
     return rule.cssText;
   }).filter(Boolean).join('\n');
 
-  const sheets = [...document.styleSheets, ...document.adoptedStyleSheets];
-  let css = sheets.map((sheet) => {
-    try { return walk(sheet.cssRules); } catch { return ''; } // cross-origin sheet
-  }).filter(Boolean).join('\n');
+  const rules = [...document.styleSheets, ...document.adoptedStyleSheets].flatMap((sheet) => {
+    try { return [...sheet.cssRules].map((rule) => walk([rule])); } catch { return []; } // cross-origin sheet
+  }).filter(Boolean);
+  const css = rules.join('\n');
   for (const [name, text] of keyframes) {
-    if (new RegExp(`(^|[^a-z0-9-])${name}([^a-z0-9-]|$)`, 'i').test(css)) css += `\n${text}`;
+    if (new RegExp(`(^|[^a-z0-9-])${name}([^a-z0-9-]|$)`, 'i').test(css)) rules.push(text);
   }
 
-  const html = roots.map((el) => (el.id === 'storybook-root' ? el.innerHTML : el.outerHTML)).join('');
-  return { html, css, missingIcons };
+  const html = picked ? '' : roots.map((el) => (el.id === 'storybook-root' ? el.innerHTML : el.outerHTML)).join('');
+  const frames = picked?.map(({ el, score }) => ({ html: el?.outerHTML, score }));
+  return { html, frames, rules, missingIcons };
 }
 
 async function openStory(browser, origin, story, size) {
@@ -202,22 +247,124 @@ async function openStory(browser, origin, story, size) {
   return page;
 }
 
+/** Where the element opening at `start` closes: the index after its end tag. */
+function elementEnd(html, start) {
+  const name = html.slice(start).match(/^<([a-z][\w-]*)/)[1];
+  const tags = new RegExp(`<(/?)${name}\\b[^>]*?(/?)>`, 'g');
+  tags.lastIndex = start;
+  let depth = 0;
+  do {
+    const tag = tags.exec(html);
+    if (!tag) throw new Error(`no end tag for <${name}>`);
+    depth += tag[1] ? -1 : tag[2] ? 0 : 1;
+  } while (depth > 0);
+  return tags.lastIndex;
+}
+
 function splice(html, capture) {
   const open = new RegExp(SHIP_OPEN.source).exec(html);
   const start = open.index + open[0].length;
-  const end = html.lastIndexOf('</div>', html.indexOf('</sc-if>', start));
+  const end = elementEnd(html, open.index) - '</div>'.length;
   // The board runtime reads {{ }} as a template.
   const body = capture.html.replaceAll('{{', '{&#123;');
-  const style = `<style>\nhtml,body{margin:0}\n.ship{position:relative;width:100%;height:100vh;overflow:hidden}\n${capture.css.replaceAll('{{', '{ {')}\n.ship i[class*="fa-"]::before,.ship i[class*="fa-"]::after{content:none!important}\n.ship .plus-browser-frame{border:0;border-radius:0;box-shadow:none}\n</style>`;
+  const style = `<style>\nhtml,body{margin:0}\n.ship{position:relative;width:100%;height:100vh;overflow:hidden}\n${capture.rules.join('\n').replaceAll('{{', '{ {')}\n.ship i[class*="fa-"]::before,.ship i[class*="fa-"]::after{content:none!important}\n.ship .plus-browser-frame{border:0;border-radius:0;box-shadow:none}\n</style>`;
   return (html.slice(0, start) + `\n${body}\n` + html.slice(end)).replace(SHIP_STYLE, () => style);
+}
+
+/** Each frame of a part board: where its component sits, and the words it shows. */
+function partFrames(html) {
+  return [...html.matchAll(SHIP_OPEN)].map((ship) => {
+    const find = /<([a-z][\w-]*)\b[^>]*?\sclass="(plus-[\w-]+)/g;
+    find.lastIndex = ship.index + ship[0].length;
+    const root = find.exec(html);
+    const end = elementEnd(html, root.index);
+    const source = html.slice(root.index, end);
+    const text = source.replace(/<(style|svg|script)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').split(/\s+/).filter(Boolean);
+    const open = ship[0];
+    // Anything beside the component would lose its styles with the old rules, so only
+    // a frame that holds the component alone, in plain wrappers, can be replaced.
+    const around = html.slice(ship.index + open.length, root.index) + html.slice(end, elementEnd(html, ship.index));
+    const alone = around.replace(/<div(?![^>]*\sclass=)[^>]*>|<\/div>|\s+/g, '') === '';
+    return { open, openAt: ship.index, start: root.index, end, cls: root[2], text, alone, fresh: /class="ship fresh"/.test(open) };
+  });
+}
+
+/**
+ * Replaces the matched frames. The old stylesheet keeps styling the other frames, so
+ * each half is scoped to its own class.
+ */
+async function capturePart(browser, origin, board) {
+  const frames = partFrames(board.html.replaceAll('class="ship fresh"', 'class="ship"'));
+  const before = partFrames(board.html);
+  const results = [];
+  const rules = new Set();
+  const missingIcons = [];
+  for (const story of new Set(board.stories.filter(Boolean))) {
+    const wanted = frames.map((frame, i) => ({ ...frame, i })).filter((frame) => board.stories[frame.i] === story && frame.alone);
+    if (!wanted.length) continue;
+    let page;
+    try {
+      page = await openStory(browser, origin, story, { width: 1440, height: 945 });
+      const capture = await page.evaluate(captureInPage, { icons: board.icons, targets: wanted, scopeClass: '.fresh', match: MATCH });
+      capture.frames.forEach((frame, n) => { results[wanted[n].i] = { ...frame, story }; });
+      if (capture.frames.some((frame) => frame.html)) capture.rules.forEach((rule) => rules.add(rule));
+      missingIcons.push(...capture.missingIcons);
+    } catch (error) {
+      wanted.forEach((frame) => { results[frame.i] = { story, error: error.message.split('\n')[0] }; });
+    }
+    await page?.close().catch(() => {});
+  }
+  const lost = before.some((frame, i) => frame.fresh && !results[i]?.html);
+  if (lost) throw new Error('a frame rebuilt earlier no longer matches; start from the saved original');
+  let next = board.html;
+  // Back to front, so earlier positions stay valid.
+  for (let i = before.length - 1; i >= 0; i -= 1) {
+    if (!results[i]?.html) continue;
+    const { openAt, open, start, end } = before[i];
+    next = next.slice(0, start) + results[i].html.replaceAll('{{', '{&#123;') + next.slice(end);
+    next = next.slice(0, openAt) + open.replace(/class="ship( fresh)?"/, 'class="ship fresh"') + next.slice(openAt + open.length);
+  }
+  const done = results.filter((r) => r?.html).length;
+  if (done) {
+    const block = `\n/* fresh:start */\n${[...rules].join('\n').replaceAll('{{', '{ {')}\n/* fresh:end */`;
+    next = next.replace(SHIP_STYLE, (style) => {
+      const old = style.replace(FRESH, '').replaceAll(':where(.ship) ', ':where(.ship:not(.fresh)) ');
+      return `${old.slice(0, old.lastIndexOf('</style>'))}${block.slice(1)}\n</style>`;
+    });
+  }
+  const left = frames.map((_, i) => i).filter((i) => !results[i]?.html)
+    .map((i) => ({ frame: i + 1, story: board.stories[i], severalPieces: !frames[i].alone || undefined, score: results[i]?.score && Number(results[i].score.toFixed(2)) }));
+  return { next, done, left, missingIcons };
 }
 
 /** The shipped half of a board as a plain page, without the board runtime. */
 function standalone(html) {
   const styles = html.slice(html.indexOf('<helmet>') + 8, html.indexOf('</helmet>'));
   const open = new RegExp(SHIP_OPEN.source).exec(html);
-  const end = html.indexOf('</sc-if>', open.index);
+  const end = elementEnd(html, open.index);
   return `<!doctype html><html><head><meta charset="utf-8">${styles}</head><body>${html.slice(open.index, end)}</body></html>`;
+}
+
+/** Part boards are sheets of frames, so old and new are shown whole, side by side. */
+async function compareSheet(browser, name, before, after) {
+  const shot = async (content) => {
+    const page = await browser.newPage({ viewport: { width: 1300, height: 900 }, reducedMotion: 'reduce' });
+    const head = content.slice(content.indexOf('<helmet>') + 8, content.indexOf('</helmet>'));
+    const body = content.slice(content.indexOf('</helmet>') + 9, content.indexOf('<script type="text/x-dc"'));
+    await page.setContent(`<!doctype html><html><head><meta charset="utf-8">${head}<style>.ship{height:auto!important}</style></head><body>${body}</body></html>`, { waitUntil: 'load' });
+    await page.waitForTimeout(500);
+    const png = await page.screenshot({ fullPage: true });
+    await page.close();
+    return png;
+  };
+  const shots = [await shot(before), await shot(after)];
+  const page = await browser.newPage({ viewport: { width: 1500, height: 900 } });
+  await page.setContent(`<body style="margin:0;display:flex;align-items:flex-start;gap:10px;font:14px sans-serif">${shots.map((png, i) =>
+    `<figure style="margin:0;width:745px">${['Board now', 'Re-captured'][i]}<img style="width:100%;display:block;border:1px solid #999" src="data:image/png;base64,${png.toString('base64')}"></figure>`).join('')}</body>`);
+  mkdirSync(join(outDir, 'compare'), { recursive: true });
+  await page.screenshot({ path: join(outDir, 'compare', `${name}.png`), fullPage: true });
+  await page.close();
 }
 
 async function compare(browser, name, before, after, story, size) {
@@ -255,14 +402,26 @@ const report = [];
 for (const board of boards) {
   const { name, file, html, kind, story } = board;
   const row = { board: name, kind, story, frames: board.frames };
-  if (kind === 'script' && (!args.only || name.includes(args.only))) {
+  const chosen = !args.only || name.includes(args.only);
+  if (kind === 'script: part board' && chosen) {
+    try {
+      const { next, done, left, missingIcons } = await capturePart(browser, origin, { ...board, icons });
+      if (done) writeFileSync(join(outDir, file), next);
+      Object.assign(row, { written: done > 0, rebuilt: done, left, missingIcons: missingIcons.length ? missingIcons : undefined });
+      if (args.compare && done) await compareSheet(browser, name, html, next);
+    } catch (error) {
+      row.kind = 'handwork: capture failed';
+      row.error = error.message.split('\n')[0];
+    }
+  }
+  if (kind === 'script' && chosen) {
     const preview = html.match(/"\$preview":\{"width":(\d+),"height":(\d+)\}/);
     const size = preview ? { width: Number(preview[1]), height: Number(preview[2]) } : { width: 1440, height: 900 };
     let page;
     try {
       page = await openStory(browser, origin, story, size);
       // Shoot first: capture rewrites icons in the page.
-      const capture = await page.evaluate(captureInPage, icons);
+      const capture = await page.evaluate(captureInPage, { icons, scopeClass: '' });
       const next = splice(html, capture);
       writeFileSync(join(outDir, file), next);
       row.written = true;
