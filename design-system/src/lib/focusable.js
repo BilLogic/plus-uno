@@ -31,3 +31,6 @@ export const focusOnwardFrom = (leaving) => {
         .filter((el) => !leaving.contains(el) && el.tabIndex >= 0 && canFocus(el));
     return rest.find((el) => leaving.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) ?? rest.at(-1) ?? null;
 };
+
+/** Whether focus is on nothing: no element, or the body. */
+export const isFocusNowhere = () => !document.activeElement || document.activeElement === document.body;

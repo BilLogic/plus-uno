@@ -383,7 +383,7 @@ export const TutorsPageBody = ({
     // Selection state
     const isSelectionControlled = selectedRowKeysProp !== undefined;
     const [ownSelectedRowKeys, setOwnSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
-    const selectedRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
+    const keptRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
 
     const handleSelectionChange = (nextKeys) => {
         if (!isSelectionControlled) {
@@ -444,22 +444,6 @@ export const TutorsPageBody = ({
             }
         }
     }, [isExportModalOpen, exportModalMode]);
-
-    // Remind counts and messages only the selected tutors who owe work, and leaves the bar when none does.
-    const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
-    const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
-
-    const bulkActions = [
-        ...(remindIds.length > 0 ? [{
-            label: `Remind, ${remindIds.length}`,
-            onClick: (event) => sendOnce(event, remindIds, (ids) => onRemindSelected?.(ids)),
-            'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
-        }] : []),
-        {
-            label: 'Export',
-            onClick: handleBulkExport,
-        },
-    ];
 
     const isSelectedMode = exportModalMode === 'selected';
 
@@ -557,6 +541,25 @@ export const TutorsPageBody = ({
             return true;
         });
     }, [baseTutors, search, filters, currentView]);
+
+    // A choice hidden by a view, a search or a filter is kept, but only tutors in this list are counted or acted on.
+    const selectedRowKeys = keptRowKeys.filter((id) => filteredTutors.some((t) => t.id === id));
+
+    // Remind counts and messages only the selected tutors who owe work, and leaves the bar when none does.
+    const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
+    const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
+
+    const bulkActions = [
+        ...(remindIds.length > 0 ? [{
+            label: `Remind, ${remindIds.length}`,
+            onClick: (event) => sendOnce(event, remindIds, (ids) => onRemindSelected?.(ids)),
+            'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
+        }] : []),
+        {
+            label: 'Export',
+            onClick: handleBulkExport,
+        },
+    ];
 
     const isFiltered = Boolean(
         search.trim() ||
@@ -922,7 +925,7 @@ export const TutorsPageBody = ({
                                         rows={rows}
                                         label="Tutor list"
                                         isSelectable={status === 'ready'}
-                                        selectedRowKeys={selectedRowKeys}
+                                        selectedRowKeys={keptRowKeys}
                                         onSelectionChange={handleSelectionChange}
                                         bulkActions={bulkActions}
                                         rowsPerPage={status === 'loading' ? undefined : 25}

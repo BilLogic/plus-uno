@@ -57,13 +57,17 @@ const expectNext5DaysTitleStyle = async (canvas) => {
  * does. Each press takes the next of `outcomes`; until its reply is in, the
  * message stays.
  */
-const HomeThatRetries = ({ outcomes = ['ready'], onRetry, sessionsStatus, ...props }) => {
+const HomeThatRetries = ({ outcomes = ['ready'], onRetry, onReply, sessionsStatus, ...props }) => {
     const [status, setStatus] = useState(sessionsStatus);
     const [left, setLeft] = useState(outcomes);
     const retry = (part) => {
         onRetry?.(part);
+        const next = left[0];
         setLeft(left.slice(1));
-        setTimeout(() => setStatus(left[0]), 300);
+        setTimeout(() => {
+            setStatus(next);
+            onReply?.(next);
+        }, 300);
     };
     return <HomePage {...props} sessionsStatus={status} onRetry={retry} />;
 };
@@ -369,6 +373,7 @@ export const TestTryAgainFailsAgain = {
     args: {
         sessionsStatus: 'error',
         onRetry: fn(),
+        onReply: fn(),
     },
     render: (args) => <HomeThatRetries {...args} outcomes={['error', 'ready']} />,
     play: async ({ canvasElement, args }) => {
@@ -382,12 +387,13 @@ export const TestTryAgainFailsAgain = {
         card.getByRole('button', { name: 'Try again' }).focus();
         await userEvent.keyboard('{Enter}');
         await expectNotLoaded();
-        await new Promise((resolve) => { setTimeout(resolve, 500); });
+        await waitFor(() => expect(args.onReply).toHaveBeenNthCalledWith(1, 'error'));
         await expectNotLoaded();
         await expect(card.getByRole('button', { name: 'Try again' })).toHaveFocus();
 
         await userEvent.keyboard('{Enter}');
         await expectNotLoaded();
+        await waitFor(() => expect(args.onReply).toHaveBeenNthCalledWith(2, 'ready'));
         await expect(await card.findByRole('button', { name: 'Open session' })).toHaveFocus();
         await expect(card.getByTestId('countdown')).toHaveTextContent('in 35 min');
         await expect(args.onRetry).toHaveBeenCalledTimes(2);
@@ -606,7 +612,7 @@ export const Onboarded = {
         await expect(canvas.getByText('Or start with a fill-in')).toBeInTheDocument();
         await expect(canvas.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
         await expect(canvas.getByText('Roosevelt Middle')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Take session' })).toBeInTheDocument();
 
         // Omits established sections
         expect(canvas.queryByText('Next session')).toBeNull();
@@ -648,7 +654,7 @@ export const Waiting = {
         await expect(canvas.getByText('Before then: a fill-in')).toBeInTheDocument();
         await expect(canvas.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
         await expect(canvas.getByText('Roosevelt Middle')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Take fill-in' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Take session' })).toBeInTheDocument();
 
         // Omits To do and established sections
         expect(canvas.queryByRole('heading', { level: 2, name: 'To do' })).toBeNull();
@@ -1478,7 +1484,7 @@ export const TestSupervisorFitsPhone = {
     },
 };
 
-/** Test: Take fill-in that fails is told on Home, with Try again. */
+/** Test: Take session that fails is told on Home, with Try again. */
 export const TestTakeFillInFails = {
     ...Onboarded,
     name: 'Test: a fill-in that fails is told',
@@ -1488,7 +1494,7 @@ export const TestTakeFillInFails = {
         const canvas = within(canvasElement);
         args.onTakeFillIn.mockImplementationOnce(() => Promise.reject(new Error('offline')));
         args.onTakeFillIn.mockImplementation(() => Promise.resolve());
-        await userEvent.click(await canvas.findByRole('button', { name: 'Take fill-in' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Take session' }));
         const flag = (await canvas.findByText('Fill-in wasn’t taken')).closest('.plus-flag');
         await expect(flag).toHaveTextContent('Check your connection, then Try again.');
         await userEvent.click(within(flag).getByRole('button', { name: 'Try again' }));

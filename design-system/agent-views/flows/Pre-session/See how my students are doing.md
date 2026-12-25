@@ -11,7 +11,7 @@ As a tutor, I want to view, filter, and search everyone I have tutored this seme
 
 ## Steps
 
-1. Open Toolkit › Students on All students to see everyone you have tutored this semester: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), and Last session date; filter with the All students, Needs support, and Eligible for reward pills.
+1. Open Toolkit › Students on All students to see everyone you have tutored this semester, sorted by This week ascending so students who need support come first: each row shows the student, how their week stands under This week (Needs support, Eligible for reward, or On track), and Last session date; filter with the All students, Needs support, and Eligible for reward pills.
    - **Screen:** Toolkit/Students/Overview
    - **State:** `StudentsList`
    - **Parts:** Students table

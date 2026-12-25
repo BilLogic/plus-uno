@@ -53,13 +53,18 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
         if (!controlled) setOwn(chosen);
         onFeedback?.({ rating: chosen });
         setAsking(chosen === 'down');
+    };
+
+    // Skip and Send are done with the comment; Escape or an outside press keeps it for next time.
+    const finish = () => {
         setComment('');
+        close();
     };
 
     const send = () => {
         const text = comment.trim();
         if (text) onFeedback?.({ rating: 'down', comment: text });
-        close();
+        finish();
     };
 
     return (
@@ -110,7 +115,7 @@ export const AiFeedback = ({ value, defaultValue = null, onFeedback, className =
                         onChange={(event) => setComment(event.target.value)}
                     />
                     <div className="plus-ai-feedback__actions">
-                        <Button text="Skip" appearance="subtle" spacing="compact" onClick={close} />
+                        <Button text="Skip" appearance="subtle" spacing="compact" onClick={finish} />
                         <Button text="Send" appearance="primary" spacing="compact" onClick={send} data-agent-confirm={'Sends the comment\nAttaches your Bad answer rating'} />
                     </div>
                 </div>

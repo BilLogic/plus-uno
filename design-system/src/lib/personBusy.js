@@ -1,3 +1,4 @@
+import { isFocusNowhere } from './focusable';
 import { isAnythingOpen, isPageCovered } from './overlay';
 
 /** Inputs nobody types in. */
@@ -78,7 +79,7 @@ export const isPersonBusy = ({ removes = never, covers = never, except } = {}) =
 export const isPageOutOfSight = () => document.visibilityState === 'hidden' || isPageCovered();
 
 /** Whether focus is on nothing, so moving it takes it from nobody. */
-export const isFocusNowhere = () => !document.activeElement || document.activeElement === document.body;
+export { isFocusNowhere };
 
 /** How often a wait looks whether the person is free, in ms. */
 export const LOOK_EVERY = 200;
