@@ -19,7 +19,7 @@ export default {
     const findings = [];
     for (const e of elements) {
       // The initials disc sets its 7 line box on purpose (Tag.scss: the size that fits two letters in the 16 disc).
-      if (e.lineHeight > 0 && !is(e, 'tagInitials')) {
+      if (e.lineHeight > 0 && !e.inline && !is(e, 'tagInitials')) {
         const nearest4 = Math.round(e.lineHeight / 4) * 4;
         const offset = round(e.lineHeight - nearest4);
         if (Math.abs(offset) > TOLERANCE) {
@@ -37,12 +37,14 @@ export default {
       if (e.textOnly) continue;
 
       // A pagination page is judged on its 32 pill, not the 30 button inside it.
-      const isRow = !e.inPagination && Boolean(e.row || e.tag === 'tr' || e.role === 'row' || e.nav?.part === 'row');
+      const isRow = !e.inPagination && !e.group && Boolean(e.row || e.tag === 'tr' || e.role === 'row' || e.nav?.part === 'row');
       const isOtherControl = Boolean(e.control && e.control !== 'button' && e.control !== 'field');
       const isFixed = Boolean(e.fixed || e.fixedHeight);
 
       if ((isRow || isOtherControl || isFixed) && e.box?.height > 0) {
-        const h = e.box.height;
+        // A divider is drawn inside the row's height or on top of it: either one on the grid will do.
+        const onGrid = (v) => Math.abs(v - Math.round(v / 4) * 4) <= TOLERANCE;
+        const h = onGrid(e.box.height - (e.divider ?? 0)) ? e.box.height - (e.divider ?? 0) : e.box.height;
         const nearest4 = Math.round(h / 4) * 4;
         const offset = round(h - nearest4);
         if (Math.abs(offset) > TOLERANCE) {

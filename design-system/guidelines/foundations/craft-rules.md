@@ -127,8 +127,10 @@ off the icon beside it.
 - **Wrong:** both boxes are centered and the arrow reads high.
 
 A nudge that has to stay is a named value with its reason. Fix the cause in the
-part that draws it, not in each place it shows. The `center-line` rule reads
-boxes, so look at the picture, enlarged and at real size.
+part that draws it, not in each place it shows. `icon-beside-text` reads the
+drawn icon against the words' capitals and leaves about a pixel, because a
+lopsided icon can read level while its drawn middle is not. `center-line` reads
+boxes. So look at the picture too, enlarged and at real size.
 
 ## Both axes
 
@@ -138,7 +140,7 @@ axis can still be wrong on the other.
 | Pass | Read | Rules |
 |---|---|---|
 | Across (horizontal) | Left edges, the three list axes, side padding, gaps between cards, sideways scroll | `left-edge`, `list-axes`, `text-inset`, `card-gutter`, `page-fits` |
-| Down (vertical) | Middle lines on a row, row pitch and height, control heights, space between sections, groups and headings | `center-line`, `row-pitch`, `control-height`, `section-gap`, `group-gap`, `heading-gap`, `four-grid` |
+| Down (vertical) | Middle lines on a row, row pitch and height, control heights, space between sections, groups and headings | `center-line`, `icon-beside-text`, `row-pitch`, `control-height`, `section-gap`, `group-gap`, `heading-gap`, `four-grid` |
 
 ## Gaps
 
