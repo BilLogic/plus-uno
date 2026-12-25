@@ -1,0 +1,5 @@
+// Narrower than the shared content minimum, so on a phone the Lesson column and
+// the focus ring of its sort header fit the screen (#4325).
+.plus-also-assigned .plus-table-shell-table.plus-dynamic-table-table {
+    min-width: calc(var(--width-1000) * 3.8);
+}

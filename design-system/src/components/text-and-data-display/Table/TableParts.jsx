@@ -313,18 +313,29 @@ const captionLabel = (children) => {
  * pointer.
  */
 const revealFocused = ({ currentTarget: region, target }) => {
-    const cell = target.closest('td');
+    const cell = target.closest('th, td');
     if (!cell || !target.matches(':focus-visible')) return;
-    const isPinned = (el) => getComputedStyle(el).position === 'sticky';
-    const pinned = (cells, side) => [...cells].filter(isPinned).map((el) => el.getBoundingClientRect()[side]);
+    // The side a cell is pinned to across the table, or null. A sticky header row alone pins no side.
+    const pinnedTo = (el) => {
+        const { position, left, right } = getComputedStyle(el);
+        if (position !== 'sticky') return null;
+        if (left !== 'auto') return 'left';
+        return right !== 'auto' ? 'right' : null;
+    };
+    // The edges of the cells pinned to one side, on their inner side.
+    const inner = (side) => [...cell.parentElement.cells]
+        .filter((el) => pinnedTo(el) === side)
+        .map((el) => el.getBoundingClientRect()[side === 'left' ? 'right' : 'left']);
     const { outlineWidth, outlineOffset } = getComputedStyle(target);
     const reach = Math.max(0, parseFloat(outlineWidth) + parseFloat(outlineOffset)) || 0;
     const box = target.getBoundingClientRect();
     const view = region.getBoundingClientRect();
     // How far to scroll on one axis. The start edge wins when the control is longer than the view.
     const gap = (start, end, from, to) => Math.min(start - reach - from, Math.max(0, end + reach - to));
-    const left = isPinned(cell) ? 0 : gap(box.left, box.right, Math.max(view.left, ...pinned(cell.parentElement.cells, 'right')), view.left + region.clientWidth);
-    const top = gap(box.top, box.bottom, Math.max(view.top, ...pinned(region.querySelectorAll('thead th'), 'bottom')), view.top + region.clientHeight);
+    const left = pinnedTo(cell) ? 0 : gap(box.left, box.right, Math.max(view.left, ...inner('left')), Math.min(view.left + region.clientWidth, ...inner('right')));
+    // A header cell never scrolls down out from under its own row.
+    const heads = [...region.querySelectorAll('thead th')].filter((el) => getComputedStyle(el).position === 'sticky');
+    const top = cell.closest('thead') ? 0 : gap(box.top, box.bottom, Math.max(view.top, ...heads.map((el) => el.getBoundingClientRect().bottom)), view.top + region.clientHeight);
     if (left) region.scrollLeft += left;
     if (top) region.scrollTop += top;
 };

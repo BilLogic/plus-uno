@@ -719,3 +719,33 @@ export const FooterWrapsAtPhoneWidth = {
         await expect(pager.getBoundingClientRect().right, "the pager's right edge is the footer's end").toBeCloseTo(end, 0);
     },
 };
+
+/** Tab to a control the column pinned at the end would cover scrolls it out, ring and all. */
+export const FocusClearsThePinnedEnd = {
+    tags: ['!dev', '!autodocs'],
+    render: () => (
+        <div style={{ inlineSize: 'var(--card-min-width-md)' }}>
+            <TableShell stickyEnd>
+                <tbody>
+                    <tr>
+                        <td style={{ minInlineSize: 'var(--card-min-width-md)' }}><div style={{ inlineSize: 'var(--card-min-width-md)' }}>Name</div></td>
+                        <td><Button text="Remind" onClick={() => {}} /></td>
+                        <td><Button text="Start" onClick={() => {}} /></td>
+                    </tr>
+                </tbody>
+            </TableShell>
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const middle = canvas.getByRole('button', { name: 'Remind' });
+        const pinned = canvas.getByRole('button', { name: 'Start' }).closest('td');
+        await expect(middle.getBoundingClientRect().right, 'it starts under the pinned column').toBeGreaterThan(pinned.getBoundingClientRect().left);
+        await userEvent.tab();
+        for (let i = 0; i < 4 && canvasElement.ownerDocument.activeElement !== middle; i += 1) await userEvent.tab();
+        await expect(canvasElement.ownerDocument.activeElement).toBe(middle);
+        const style = getComputedStyle(middle);
+        const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+        await expect(middle.getBoundingClientRect().right + reach, 'its ring is clear of the pinned column').toBeLessThanOrEqual(pinned.getBoundingClientRect().left + 0.5);
+    },
+};
