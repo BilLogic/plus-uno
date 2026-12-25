@@ -348,6 +348,9 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
     const [open, setOpen] = useState(() => students.map((student) => student.id));
     const attendance = flowAnswers['session-information']?.attendance ?? {};
 
+    // One note closes a session's escalation: it goes under the first concern raised.
+    const answered = students.find((student) => raisesConcern(answers.concerns?.[student.id]))?.id;
+
     if (students.length === 0) {
         return (
             <EmptyState
@@ -383,6 +386,7 @@ export const StudentsView = ({ session, answers, flowAnswers }) => {
                         effort={answers.effort?.[id]}
                         concern={answers.concerns?.[id]}
                         summary={summary}
+                        closingNote={id === answered ? session.closingNote : undefined}
                         readOnly
                         inAccordion
                     />
