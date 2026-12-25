@@ -697,6 +697,7 @@
         "--inline-md",
         "--layer-navigation",
         "--pad-x-md",
+        "--pad-y-lg",
         "--pad-y-sm",
         "--page-pad",
         "--panel-pad",
@@ -1456,7 +1457,10 @@
       ],
       "stories": [
         "Reading",
+        "Narrow",
         "Recording",
+        "RecordingNearStart",
+        "RecordingNearEnd",
         "Interactive"
       ],
       "tokens": [
@@ -1495,6 +1499,7 @@
         "--radius-control-md",
         "--radius-control-sm",
         "--radius-full",
+        "--stack-lg",
         "--stack-sm"
       ],
       "behavior": {

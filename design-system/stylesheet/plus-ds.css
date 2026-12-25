@@ -10286,6 +10286,9 @@
     align-items: flex-end;
     gap: var(--stack-sm);
   }
+  .plus-ai-chat__message--user:has(> .plus-tag) {
+    padding-block: var(--pad-y-lg);
+  }
   .plus-ai-icon {
     display: inline-block;
     flex: none;
@@ -10568,7 +10571,6 @@
     background: linear-gradient(105deg, transparent 36%, var(--ds-background-discovery-subtler) 50%, transparent 64%);
     background-size: 220% 100%;
     background-repeat: no-repeat;
-    mix-blend-mode: multiply;
     animation: plus-ai-note-sweep calc(var(--ds-motion-loop-duration) * 3) var(--ds-motion-linear) infinite;
   }
   .plus-ai-note__review {
@@ -10577,11 +10579,19 @@
     gap: var(--stack-md);
     min-height: var(--field-min-height-sm);
     box-sizing: border-box;
-    padding: var(--pad-y-md) var(--pad-y-md) var(--pad-y-md) var(--pad-x-md);
+    padding: calc(var(--pad-x-md) - var(--border-width-default));
     border: var(--border-width-default) solid var(--ds-border-input);
     border-radius: var(--radius-control-lg);
     background: var(--ds-background-input);
     animation: plus-ai-note-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) both;
+  }
+  .plus-ai-note__review:focus {
+    outline: none;
+    box-shadow: none;
+  }
+  .plus-ai-note__review:focus-visible {
+    outline: var(--focus-ring-width) solid var(--ds-border-focused);
+    outline-offset: var(--focus-ring-width);
   }
   .plus-ai-note__text {
     flex: 1;
@@ -10813,6 +10823,10 @@
    * sweep and the travel; the marked line and the finding fade in at once.
    */
   .plus-ai-trail {
+    container-type: inline-size;
+    min-width: 0;
+  }
+  .plus-ai-trail__layout {
     display: grid;
     grid-template-columns: minmax(0, var(--ai-source-trail-column-width)) minmax(0, 1fr);
     column-gap: var(--inline-2xl);
@@ -10959,6 +10973,7 @@
     height: var(--ai-source-trail-wave-height);
   }
   .plus-ai-trail__wave svg {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
@@ -10969,7 +10984,6 @@
     inset-block: 0;
     border-radius: var(--radius-control-sm);
     background: var(--ds-background-discovery-subtler);
-    mix-blend-mode: multiply;
     animation: plus-ai-trail-in var(--ds-motion-appearance-default-duration) var(--ds-motion-appearance-default) calc(var(--ai-trail-step) * 0.6) backwards;
   }
   .plus-ai-trail__playhead {
@@ -10981,8 +10995,10 @@
     animation: plus-ai-trail-play calc(var(--ai-trail-step) * 0.45) var(--ds-motion-linear) calc(var(--ai-trail-step) * 0.15) backwards;
   }
   .plus-ai-trail__times {
+    position: relative;
     display: flex;
     justify-content: space-between;
+    min-height: 1lh;
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
     color: var(--ds-text-subtle);
@@ -10991,8 +11007,17 @@
   .plus-ai-trail__times span {
     white-space: nowrap;
   }
+  .plus-ai-trail__times [data-touching] {
+    visibility: hidden;
+  }
   .plus-ai-trail__mark {
+    position: absolute;
+    inset-block-start: 0;
+    transform: translateX(-50%);
     color: var(--ds-text-discovery);
+  }
+  .plus-ai-trail__mark:dir(rtl) {
+    transform: translateX(50%);
   }
   .plus-ai-trail__finding {
     margin: 0;
@@ -11025,6 +11050,12 @@
   @keyframes plus-ai-trail-play {
     from {
       inset-inline-start: 0;
+    }
+  }
+  @container (max-width: 519.98px) {
+    .plus-ai-trail__layout {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--stack-lg);
     }
   }
   @media (prefers-reduced-motion: reduce) {

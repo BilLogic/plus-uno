@@ -50,7 +50,9 @@ What the AI is reading, one source at a time: a trail of steps, and a preview of
 
 <ComponentExample of={AiSourceTrailStories.Reading} title="Reading" description={<>The first source is current. Its preview marks the line that mattered and says what it showed.</>} />
 
-<ComponentExample of={AiSourceTrailStories.Recording} title="Recording" description={<>A recording shows its clip with the marked span instead of lines.</>} />
+<ComponentExample of={AiSourceTrailStories.Recording} title="Recording" description={<>A recording shows its clip with the marked span behind the waveform and the marked time centered under it.</>} />
+
+<ComponentExample of={AiSourceTrailStories.Narrow} title="Narrow screens" description={<>Below 520px wide, the trail and preview stack into one column with <code>--stack-lg</code> between them.</>} />
 
 </div>
 
@@ -109,8 +111,10 @@ Use `AiSourceTrail` while the AI reads records before it writes, so a person can
 ## Parts
 
 1. **Trail.** One step per source, with its icon and name. A finished step shows a check.
-2. **Preview.** The current source's lines with one marked, or a recording's clip with its marked span and times.
+2. **Preview.** The current source's lines with one marked, or a recording's clip with its marked span painted behind the waveform (no blend mode, so it reads in both light and dark themes) and its marked time centered under the stretch. The marked time stays inside the row's edges, hiding the start or end time when they would touch.
 3. **Finding.** One line on what the source showed.
+
+Below 520px wide (measured from the trail's container), the trail and preview stack into one column with `--stack-lg` between them.
 
 ### States
 
@@ -134,7 +138,8 @@ Use `AiSourceTrail` while the AI reads records before it writes, so a person can
 <tbody>
 <tr><td>Current and done steps</td><td><code>--ds-background-discovery</code> and <code>--ds-icon-discovery</code>.</td></tr>
 <tr><td>Preview</td><td><code>--ds-surface-sunken</code> inside <code>--ds-border</code>.</td></tr>
-<tr><td>Marked line or span</td><td><code>--ds-background-discovery-subtler</code>.</td></tr>
+<tr><td>Marked line or span</td><td><code>--ds-background-discovery-subtler</code>, painted behind the waveform with no blend mode.</td></tr>
+<tr><td>Stacked gap</td><td><code>--stack-lg</code> between the trail and preview below 520px wide.</td></tr>
 <tr><td>Words</td><td>Names in <code>--heading-xs</code>, lines in <code>--body-sm</code>.</td></tr>
 </tbody>
 </DocsTable>
