@@ -24,6 +24,27 @@ once, at module load, via `getComputedStyle`, so a ladder change still reaches
 the chart without a code edit. The chart itself draws no padding of its own
 beyond that. Charts side by side stack when either would be under 280 wide.
 
+## Chart cards
+
+Every chart card is a title and the chart, plus a few words only if the chart
+can't be understood without them (a unit, a date range nothing else gives, a
+warning that data is missing). Details go in hover and focus text and in what
+screen readers hear.
+
+The Past week cards in Reflections (`ReflectionChartsCard.jsx`) set the
+example:
+
+- **Session ratings:** title and chart only. What the scale numbers mean
+  (`1 is Rough, 5 is Great`) is in the chart's hover and focus tooltip and
+  spoken text, not printed on the card.
+- **Goal progress:** title and chart only. The answer and reflection count
+  details (`"Goal progress this week", one answer per student. 11 answers across 5 reflections.`)
+  live in the chart's note and tooltip rather than a card subtitle or footnote.
+- **Needs support:** title, a "By session" caption, and the chart. The caption
+  stays on the card because without it the dots cannot be understood as
+  individual sessions; the rest of the explanation (`Same goal question, by student. Everyone else: on track or ahead.`)
+  moves to hover and focus text.
+
 ## Tooltip
 
 The tooltip is a floating layer: the Popup container's surface
