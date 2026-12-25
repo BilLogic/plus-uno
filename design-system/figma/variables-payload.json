@@ -1452,6 +1452,20 @@
           }
         },
         {
+          "name": "Table/row-action-width",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-row-action-width)"
+          }
+        },
+        {
+          "name": "Table/row-action-width-narrow",
+          "resolvedType": "FLOAT",
+          "codeSyntax": {
+            "WEB": "var(--table-row-action-width-narrow)"
+          }
+        },
+        {
           "name": "Table/message-gap",
           "resolvedType": "FLOAT",
           "codeSyntax": {

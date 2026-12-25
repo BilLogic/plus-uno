@@ -897,6 +897,10 @@ _Avoid_: "basic table", bare "table" for this type
 Any table people act on: sorting, filtering, selection, paging, row expansion or row actions.
 _Avoid_: "data table", "interactive table"
 
+**Row action**:
+The one short word a row says when it waits for the person, such as "Write", and the "…" menu beside it for everything else: \`RowAction\`, in a table's last cell or at the end of a list row. The row itself opens by its name, a \`RowLink\`; a row outside a table is a \`ListRow\`.
+_Avoid_: "row button", "View button"
+
 **Tree table**:
 A table whose rows nest under parent rows.
 _Avoid_: "table tree", "nested table"

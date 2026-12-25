@@ -87,8 +87,8 @@ describe('Flows › Admin › Tutors', () => {
 
             const table = screen.getByRole('table', { name: 'Tutor list' });
             expect(table).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Amelia Blue' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Ben Carter' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Amelia Blue' })).toBeInTheDocument();
         });
 
         it('filters Onboarding view to only the supervisor’s own onboarding tutors (exactly 3 rows)', async () => {
@@ -101,9 +101,9 @@ describe('Flows › Admin › Tutors', () => {
             const rows = within(table).getAllByRole('row');
             expect(rows).toHaveLength(4);
 
-            expect(screen.getByRole('button', { name: 'Caleb Fox' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Iris Eaton' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Will Fraser' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Caleb Fox' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Iris Eaton' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Will Fraser' })).toBeInTheDocument();
 
             expect(screen.getByText('11 of 15')).toBeInTheDocument();
             expect(screen.getByText('10 of 15')).toBeInTheDocument();
@@ -120,8 +120,8 @@ describe('Flows › Admin › Tutors', () => {
             expect(tutorCol).toHaveAttribute('aria-sort', 'ascending');
 
             // Page 1 is sorted Leo Adair through Farah Haddad
-            expect(screen.getByRole('button', { name: 'Leo Adair' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Farah Haddad' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Leo Adair' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Farah Haddad' })).toBeInTheDocument();
             expect(screen.getByText(/1[–\-]25 of 140/)).toBeInTheDocument();
         });
 
@@ -135,7 +135,7 @@ describe('Flows › Admin › Tutors', () => {
 
             // When sorted ascending by surname, Adair is first
             const rowsAsc = screen.getAllByRole('row');
-            expect(within(rowsAsc[1]).getByRole('button', { name: 'Leo Adair' })).toBeInTheDocument();
+            expect(within(rowsAsc[1]).getByRole('link', { name: 'Leo Adair' })).toBeInTheDocument();
 
             fireEvent.click(sortBtn);
             expect(tutorCol).toHaveAttribute('aria-sort', 'descending');
@@ -151,8 +151,8 @@ describe('Flows › Admin › Tutors', () => {
 
             expect(screen.getByRole('button', { name: 'Status: Inactive' })).toBeInTheDocument();
             expect(screen.getByText('1 of 28 tutors')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Liam Brown' })).toBeInTheDocument();
-            expect(screen.queryByRole('button', { name: 'Ben Carter' })).toBeNull();
+            expect(screen.getByRole('link', { name: 'Liam Brown' })).toBeInTheDocument();
+            expect(screen.queryByRole('link', { name: 'Ben Carter' })).toBeNull();
         });
 
         it('filters by Role', async () => {
@@ -165,10 +165,10 @@ describe('Flows › Admin › Tutors', () => {
 
             expect(screen.getByRole('button', { name: 'Role: Lead' })).toBeInTheDocument();
             expect(screen.getByText('4 of 28 tutors')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Amelia Blue' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Marcus Chen' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Daniel Ahn' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Sofia Bianchi' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Amelia Blue' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Marcus Chen' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Daniel Ahn' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Sofia Bianchi' })).toBeInTheDocument();
         });
 
         it('filters by Next session', async () => {
@@ -181,10 +181,10 @@ describe('Flows › Admin › Tutors', () => {
 
             expect(screen.getByRole('button', { name: 'Next session: None booked' })).toBeInTheDocument();
             expect(screen.getByText('4 of 28 tutors')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Liam Brown' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Caleb Fox' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Iris Eaton' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Will Fraser' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Liam Brown' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Caleb Fox' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Iris Eaton' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Will Fraser' })).toBeInTheDocument();
         });
 
         it('filters by University in All tutors view', async () => {
@@ -196,8 +196,8 @@ describe('Flows › Admin › Tutors', () => {
             fireEvent.click(pittOpt);
 
             expect(screen.getByRole('button', { name: 'University: Pitt' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Zoe Adler' })).toBeInTheDocument();
-            expect(screen.queryByRole('button', { name: 'Leo Adair' })).toBeNull();
+            expect(screen.getByRole('link', { name: 'Zoe Adler' })).toBeInTheDocument();
+            expect(screen.queryByRole('link', { name: 'Leo Adair' })).toBeNull();
         });
 
         it('renders 10 skeleton rows on Loading with no checkboxes', async () => {
@@ -232,7 +232,7 @@ describe('Flows › Admin › Tutors', () => {
 
             const resetBtn = screen.getByRole('button', { name: 'Reset filters' });
             fireEvent.click(resetBtn);
-            expect(screen.getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Ben Carter' })).toBeInTheDocument();
         });
 
         it('shows search miss copy with no "your" in All tutors', async () => {
@@ -245,9 +245,24 @@ describe('Flows › Admin › Tutors', () => {
         it('calls onOpenTutor with tutor id when a tutor name is clicked', async () => {
             const onOpenTutor = vi.fn();
             render(<TutorsPage tutors={MY_TUTORS} onOpenTutor={onOpenTutor} />);
-            const tutorLink = screen.getByRole('button', { name: 'Ben Carter' });
+            const tutorLink = screen.getByRole('link', { name: 'Ben Carter' });
             fireEvent.click(tutorLink);
             expect(onOpenTutor).toHaveBeenCalledWith('ben-carter');
+        });
+
+        it('opens the tutor from anywhere on the row, and never from its checkbox or its word', () => {
+            const onOpenTutor = vi.fn();
+            const onRemind = vi.fn();
+            render(<TutorsPage tutors={MY_TUTORS} onOpenTutor={onOpenTutor} onRemind={onRemind} />);
+            const row = screen.getByRole('link', { name: 'Dev Kapoor' }).closest('tr');
+            fireEvent.click(within(row).getByRole('checkbox'));
+            const remind = within(row).getByRole('button', { name: 'Remind Dev Kapoor' });
+            expect(remind).toHaveTextContent(/^Remind$/);
+            fireEvent.click(remind);
+            expect(onRemind).toHaveBeenCalledTimes(1);
+            expect(onOpenTutor).not.toHaveBeenCalled();
+            fireEvent.click(within(row).getByText('1 recording'));
+            expect(onOpenTutor).toHaveBeenCalledWith('dev-kapoor');
         });
 
         it('calls onRemind with tutor id when row Remind button is clicked', async () => {

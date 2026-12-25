@@ -5617,6 +5617,8 @@
     --table-cell-max-width: var(--size-300);
     --table-fit-cell-max-width: var(--size-750);
     --table-fill-cell-min-width: var(--size-750);
+    --table-row-action-width: var(--width-500);
+    --table-row-action-width-narrow: var(--space-400);
     --table-message-gap: var(--space-0625);
     /* Text and data display / Carousel */
     --carousel-control-offset: var(--space-0625);
@@ -8014,7 +8016,7 @@
     padding: calc(2 * var(--focus-ring-width));
     margin: calc(-2 * var(--focus-ring-width));
   }
-  .plus-table tbody .plus-table-cell--truncate .plus-table-cell-text :is(.plus-btn--link, .plus-btn--danger-link) {
+  .plus-table tbody .plus-table-cell--truncate .plus-table-cell-text :is(.plus-btn--link:not(.plus-row-action__word), .plus-btn--danger-link) {
     min-width: var(--control-sm);
     max-width: 100%;
   }
@@ -8022,7 +8024,18 @@
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(-3 * var(--focus-ring-width));
   }
-  .plus-table tbody .plus-table-cell--align-text .plus-table-cell-text :is(.plus-btn--link, .plus-btn--danger-link) {
+  .plus-table .plus-table-cell-text > :is(.plus-status, .plus-tag, .plus-date-tag, .plus-change-tag, .plus-count, .plus-tooltip-toggletip),
+  .plus-table .plus-table-cell-text > .plus-tooltip-toggletip > :is(.plus-status, .plus-tag, .plus-date-tag, .plus-change-tag, .plus-count) {
+    vertical-align: top;
+  }
+  .plus-table .plus-table-cell-text > :is(.plus-change-tag, .plus-count),
+  .plus-table .plus-table-cell-text > .plus-tooltip-toggletip > :is(.plus-change-tag, .plus-count) {
+    margin-block: calc((var(--label-height-md) - var(--label-height-sm)) / 2);
+  }
+  .plus-table-cell-inner:has(.plus-row-action) .plus-table-cell-body {
+    flex: 1;
+  }
+  .plus-table tbody .plus-table-cell--align-text .plus-table-cell-text :is(.plus-btn--link:not(.plus-row-action__word), .plus-btn--danger-link) {
     padding-inline: 0;
   }
   .plus-table tbody .plus-table-cell--wrap {
@@ -21683,7 +21696,7 @@
   .plus-table-shell-table.plus-dynamic-table-table tbody td.plus-dynamic-table-col--fit {
     --plus-table-cell-max-width: var(--table-fit-cell-max-width);
   }
-  .plus-table-shell-table.plus-dynamic-table-table tbody td.plus-dynamic-table-col--fit:has(.plus-table-cell-text :is(.plus-status, .plus-tag, .plus-change-tag, .plus-date-tag, .plus-count, .plus-btn:not(.plus-btn--link, .plus-btn--danger-link))) {
+  .plus-table-shell-table.plus-dynamic-table-table tbody td.plus-dynamic-table-col--fit:has(.plus-table-cell-text :is(.plus-status, .plus-tag, .plus-change-tag, .plus-date-tag, .plus-count, .plus-row-action, .plus-btn:not(.plus-btn--link, .plus-btn--danger-link))) {
     --plus-table-cell-max-width: none;
   }
   .plus-table-shell-table.plus-dynamic-table-table :is(th, td).plus-dynamic-table-col--fill {
@@ -21705,7 +21718,7 @@
   .plus-table-shell-table.plus-dynamic-table-table tbody tr.plus-dynamic-table-row--highlighted {
     --plus-table-shell-row-state: var(--ds-background-warning-subtler);
   }
-  .plus-table-shell-table.plus-dynamic-table-table tbody tr.plus-dynamic-table-row--highlighted:hover, .plus-table-shell-table.plus-dynamic-table-table tbody tr.plus-dynamic-table-row--highlighted[data-hovered] {
+  .plus-table-shell-table.plus-dynamic-table-table tbody tr.plus-dynamic-table-row--highlighted.plus-table-row--clickable:hover {
     --plus-table-shell-row-state: var(--ds-background-warning-subtler-hovered);
   }
   .plus-table-shell-table.plus-dynamic-table-table--fixed {
@@ -21862,6 +21875,60 @@
     clip-path: inset(0 calc(-1 * var(--table-shell-overflow-reach)) 0 0);
   }
   /**
+   * The parts of a row people press: the name that opens it, and the one word
+   * that asks something of them. Both show more while the row is pointed at, and
+   * neither moves.
+   */
+  .plus-btn.plus-btn--link.plus-row-link {
+    --_button-fg: var(--ds-text);
+    text-underline-offset: var(--inline-sm);
+    justify-content: flex-start;
+    border-inline-width: 0;
+    padding-inline: 0;
+    user-select: text;
+  }
+  :is(.plus-table-row, .plus-list-row):hover .plus-btn.plus-btn--link.plus-row-link, .plus-btn.plus-btn--link.plus-row-link:focus-visible {
+    text-decoration: underline;
+  }
+  .plus-list-row {
+    cursor: pointer;
+  }
+  .plus-list-row:not(:has(.plus-row-link)) {
+    cursor: inherit;
+  }
+  .plus-row-action {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+  .plus-row-action__menu {
+    display: inline-flex;
+    margin-inline-start: auto;
+  }
+  .plus-row-action .plus-btn.plus-btn--link.plus-row-action__word {
+    flex: none;
+    justify-content: flex-start;
+    min-width: var(--table-row-action-width);
+    text-decoration: none;
+  }
+  :is(.plus-table-row, .plus-list-row):hover .plus-row-action .plus-btn.plus-btn--link.plus-row-action__word {
+    background-color: var(--ds-background-neutral);
+  }
+  :is(.plus-table-row, .plus-list-row):hover .plus-row-action .plus-btn.plus-btn--link.plus-row-action__word:hover {
+    background-color: var(--ds-background-neutral-hovered);
+    text-decoration: none;
+  }
+  :is(.plus-table-row, .plus-list-row):active .plus-row-action .plus-btn.plus-btn--link.plus-row-action__word:active {
+    background-color: var(--ds-background-neutral-pressed);
+    text-decoration: none;
+  }
+  .plus-row-action--narrow .plus-btn.plus-btn--link.plus-row-action__word {
+    min-width: var(--table-row-action-width-narrow);
+  }
+  .plus-row-action--fill .plus-btn.plus-btn--link.plus-row-action__word {
+    flex: 1;
+  }
+  /**
    * Table container (Components/Text and data display/Table)
    * The arrangement under a Section header: the table, then its footer, with the
    * empty state box in their place when there are no rows. The table kinds own
@@ -21922,10 +21989,10 @@
     color: var(--ds-text-subtle);
     border-bottom-color: var(--ds-border-bold);
   }
-  .plus-table-shell-table tbody tr:hover {
+  .plus-table-shell-table tbody tr:is(.plus-table-row--clickable, .plus-tree-table-row--expands):hover {
     --plus-table-shell-row-state: var(--ds-background-neutral-subtle-hovered);
   }
-  .plus-table-shell-table tbody tr:active {
+  .plus-table-shell-table tbody tr:is(.plus-table-row--clickable, .plus-tree-table-row--expands):active:not(:has(.plus-row-action :active)) {
     --plus-table-shell-row-state: var(--ds-background-neutral-subtle-pressed);
     --plus-choice-mark-edge: var(--ds-border-brand);
   }
@@ -21940,10 +22007,10 @@
   .plus-table-shell-table tbody tr[aria-selected=true] {
     --plus-table-shell-row-state: var(--ds-background-selected);
   }
-  .plus-table-shell-table tbody tr[aria-selected=true]:hover {
+  .plus-table-shell-table tbody tr[aria-selected=true]:is(.plus-table-row--clickable, .plus-tree-table-row--expands):hover {
     --plus-table-shell-row-state: var(--ds-background-selected-hovered);
   }
-  .plus-table-shell-table tbody tr[aria-selected=true]:active {
+  .plus-table-shell-table tbody tr[aria-selected=true]:is(.plus-table-row--clickable, .plus-tree-table-row--expands):active:not(:has(.plus-row-action :active)) {
     --plus-table-shell-row-state: var(--ds-background-selected-pressed);
   }
   /*

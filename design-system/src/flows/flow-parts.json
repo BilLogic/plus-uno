@@ -920,6 +920,7 @@
           "Button",
           "DynamicTable",
           "EmptyState",
+          "RowAction",
           "StatusTag",
           "Tabs",
           "Tooltip"
@@ -1309,7 +1310,6 @@
           "Button",
           "DynamicTable",
           "EmptyState",
-          "IconButton",
           "Illustration",
           "SearchField",
           "Skeleton",

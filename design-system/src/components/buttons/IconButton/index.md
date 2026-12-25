@@ -22,7 +22,7 @@ Also asked as: icon only button, icon action.
 
 ## Usage
 
-Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a table row, a card header.
+Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a card header, or the More menu at the end of a table row.
 
 ## Motion
 

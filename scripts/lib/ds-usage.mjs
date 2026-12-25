@@ -41,6 +41,7 @@ export const RULES = {
   'ds/placement': { level: 'fail' },
   'ds/no-raw-control': { level: 'fail' },
   'ds/table-head-shape': { level: 'fail' },
+  'ds/row-action': { level: 'warn' },
   'ds/frame-sidebar': { level: 'fail' },
   'ds/use-plus-twin': { level: 'fail' },
   'ds/no-hand-made-behavior': { level: 'fail' },
@@ -469,6 +470,7 @@ function scriptEscapes(text, ctx, add, fragment, path) {
   placementEscapes(text, elements, importedNames, namespaces, ctx.placements ?? [], add);
   rawControlEscapes(text, imports, elements, importedNames, namespaces, add);
   tableHeadEscapes(text, elements, importedNames, namespaces, declared, add);
+  rowActionEscapes(text, elements, importedNames, namespaces, add);
   frameSidebarEscapes(elements, importedNames, namespaces, declared, add);
   twinEscapes(text, path, imports, elements, ctx, add);
   handMadeEscapes(text, path, elements, imports.some(buildsOnUiSdk), add);
@@ -660,6 +662,37 @@ function tableHeadEscapes(text, elements, importedNames, namespaces, declared, a
             `\`tableProps.head\` for a ${kind.value.text} Table is a list of columns; the table reads \`head.cells\``,
             headFix(value));
         }
+      }
+    }
+  }
+}
+
+const ROW_ACTION_FIX = 'write `<RowAction word="Report" label="Report what happened for Mon, Nov 9" onClick={…} />`: one short word, only on a row that waits for this person; anything else goes in its `menu`';
+/** The longest a row's word gets: two words, such as "Sign up". */
+const ROW_WORDS = 2;
+
+/**
+ * A boxed button, or a word longer than two, in a table row: a `Button` that is
+ * not a link, or a `RowAction`, inside a `cells: [...]` list. The head's list
+ * is `cells` too, but holds text alone.
+ */
+function rowActionEscapes(text, elements, importedNames, namespaces, add) {
+  const lists = [...text.matchAll(/\bcells\s*:\s*\[/g)].map((m) => {
+    const open = m.index + m[0].length - 1;
+    return [open, closeOf(text, open)];
+  });
+  for (const el of elements) {
+    if (!lists.some(([open, close]) => el.index > open && el.index < close)) continue;
+    const name = canonicalTagName(el.name, importedNames, namespaces);
+    const valueOf = (attribute) => el.attributes.find((a) => a.name === attribute)?.value;
+    if (name === 'Button') {
+      const appearance = valueOf('appearance');
+      if (appearance?.kind === 'string' && appearance.text.endsWith('link')) continue;
+      add('ds/row-action', el.index, 'a boxed `Button` in a table row', ROW_ACTION_FIX);
+    } else if (name === 'RowAction') {
+      const word = valueOf('word');
+      if (word?.kind === 'string' && word.text.trim().split(/\s+/).length > ROW_WORDS) {
+        add('ds/row-action', el.index, `a row's word is one short verb, not "${word.text}"`, 'keep the verb in `word` and put the sentence in `label`');
       }
     }
   }

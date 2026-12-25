@@ -16,13 +16,14 @@ import {
     IconButton,
     PopupSelect,
     ProgressBar,
+    ROW_ACTION_WIDTH,
+    RowAction,
     SearchField,
     Sidebar,
     Skeleton,
     StatusTag,
     Tag,
     Tooltip,
-    VisuallyHidden,
     Illustration,
     Frame,
     Modal,
@@ -585,7 +586,7 @@ export const TutorsPageBody = ({
                 width: isOnboardingView ? 'calc(var(--width-500) * 2.1)' : 'calc(var(--width-500) * 1.55)',
             },
             { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.4)' },
-            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: 'calc(var(--width-500) * 1.1)' },
+            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: ROW_ACTION_WIDTH },
         ],
     }), [isOnboardingView]);
 
@@ -623,20 +624,14 @@ export const TutorsPageBody = ({
 
             return {
                 key: tutor.id,
+                'data-drill-row': tutor.id,
+                href: `#tutor-${tutor.id}`,
+                onOpen: () => onOpenTutor?.(tutor.id),
                 cells: [
                     {
                         key: `${tutor.surname}, ${tutor.name}`,
-                        content: (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                                <Avatar initials={tutor.initials} size={24} />
-                                <Button
-                                    appearance="link"
-                                    data-drill-row={tutor.id}
-                                    text={tutor.name}
-                                    onClick={() => onOpenTutor?.(tutor.id)}
-                                />
-                            </div>
-                        ),
+                        elemBefore: <Avatar initials={tutor.initials} size={24} />,
+                        content: tutor.name,
                     },
                     {
                         key: tutor.status,
@@ -685,17 +680,13 @@ export const TutorsPageBody = ({
                     },
                     {
                         key: hasMissingItems ? 'remind' : '',
-                        overflow: 'wrap',
                         content: hasMissingItems ? (
-                            <Button
-                                appearance="subtle"
-                                spacing="compact"
+                            <RowAction
+                                word="Remind"
+                                label={`Remind ${tutor.name}`}
                                 onClick={(event) => sendOnce(event, tutor.id, () => onRemind?.(tutor.id))}
                                 data-agent-confirm={`Sends ${tutor.name} a reminder\nAsks in Slack for what’s missing: ${tutor.missing}`}
-                            >
-                                Remind{' '}
-                                <VisuallyHidden>{tutor.name}</VisuallyHidden>
-                            </Button>
+                            />
                         ) : null,
                     },
                 ],
@@ -1086,7 +1077,7 @@ TutorsPageBody.propTypes = {
     onSelectionChange: PropTypes.func,
     /** Default selected row keys when uncontrolled. */
     defaultSelectedRowKeys: PropTypes.arrayOf(PropTypes.string),
-    /** Called with tutor id when a tutor name link is clicked. */
+    /** Called with the tutor's id when a row or the tutor's name in it is pressed. */
     onOpenTutor: PropTypes.func,
     /** Called with tutor id when row Remind is clicked. */
     onRemind: PropTypes.func,
