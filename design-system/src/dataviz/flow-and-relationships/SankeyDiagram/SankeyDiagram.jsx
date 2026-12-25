@@ -4,6 +4,53 @@ import PlusChart from '@/dataviz/PlusChart';
 import chartTheme, { CHART_LINK_OPACITY } from '@/dataviz/chartTheme';
 import { dataLabelFormat } from '@/dataviz/chartFormat';
 
+const SANKEY_NODE_WIDTH = 20;
+const SANKEY_LABEL_OFFSET = 8;
+
+const buildNodes = (data) => {
+    if (!data?.length) return undefined;
+    const incomingMap = new Map();
+    const allIds = new Set();
+    for (const [from, to] of data) {
+        if (!from || !to) continue;
+        allIds.add(from);
+        allIds.add(to);
+        if (!incomingMap.has(to)) incomingMap.set(to, []);
+        incomingMap.get(to).push(from);
+    }
+    const cols = new Map();
+    const getColumn = (id, visited = new Set()) => {
+        if (cols.has(id)) return cols.get(id);
+        if (visited.has(id)) return 0;
+        visited.add(id);
+        const incoming = incomingMap.get(id) || [];
+        if (incoming.length === 0) {
+            cols.set(id, 0);
+            return 0;
+        }
+        const col = Math.max(...incoming.map((f) => getColumn(f, visited))) + 1;
+        cols.set(id, col);
+        return col;
+    };
+    for (const id of allIds) getColumn(id);
+    const maxCol = Math.max(...cols.values(), 0);
+
+    return Array.from(allIds).map((id) => {
+        const isLastCol = cols.get(id) === maxCol;
+        const xOffset = isLastCol
+            ? -(SANKEY_NODE_WIDTH + SANKEY_LABEL_OFFSET)
+            : SANKEY_NODE_WIDTH + SANKEY_LABEL_OFFSET;
+        return {
+            id,
+            dataLabels: {
+                align: isLastCol ? 'right' : 'left',
+                x: xOffset,
+                padding: 0,
+            },
+        };
+    });
+};
+
 /**
  * SankeyDiagram Component
  * Displays flow and relationships between entities.
@@ -37,7 +84,7 @@ const SankeyDiagram = ({
             keys: ['from', 'to', 'weight'],
             colorByPoint: true,
             data: data,
-            nodes: undefined // Let Highcharts auto-generate nodes from data
+            nodes: buildNodes(data)
         }]
     };
 

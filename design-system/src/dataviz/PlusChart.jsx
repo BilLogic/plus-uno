@@ -72,11 +72,15 @@ const resolvePointStates = (pt, idx, { paletteColors, hasUpColor, upColor, downC
  * rebuilds every series and would cut the running entrance short.
  */
 function freezeEntrance(chart) {
-    chart.update({ chart: { animation: false } }, false);
-    chart.options.plotOptions.series = {
-        ...chart.options.plotOptions.series,
-        animation: false,
-    };
+    if (chart.options?.chart) chart.options.chart.animation = false;
+    if (chart.userOptions?.chart) chart.userOptions.chart.animation = false;
+    if (chart.renderer) chart.renderer.globalAnimation = false;
+    if (chart.options?.plotOptions?.series) {
+        chart.options.plotOptions.series = {
+            ...chart.options.plotOptions.series,
+            animation: false,
+        };
+    }
     chart.series.forEach((series) => {
         series.options.animation = false;
     });

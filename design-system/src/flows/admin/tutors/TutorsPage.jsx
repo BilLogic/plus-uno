@@ -33,6 +33,7 @@ import {
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
 import { useFlagHome } from './useFlagHome.js';
+import { useSendOnce } from '../../shared/useSendOnce.js';
 
 import {
     ALL_FILTERS,
@@ -129,6 +130,17 @@ export const getExportModalContent = (mode, count, viewLabel, filters = {}, sear
 };
 
 /** Whether a tutor owes work: something stands under Missing. */
+// A next session is the next one from today, a Thursday here, so Friday and Monday follow it.
+const DAYS_FROM_TODAY = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'];
+
+/** Where a next session such as "Fri 9:10 AM · Roosevelt" falls in time; one with none booked falls last. */
+const nextSessionOrder = (text) => {
+    const [, day, hour, minute, half] = /^(\w{3}) (\d{1,2}):(\d{2}) (AM|PM)/.exec(text ?? '') ?? [];
+    if (!day) return Number.MAX_SAFE_INTEGER;
+    const minutes = ((Number(hour) % 12) + (half === 'PM' ? 12 : 0)) * 60 + Number(minute);
+    return DAYS_FROM_TODAY.indexOf(day) * 24 * 60 + minutes;
+};
+
 const owesWork = (tutor) => Boolean(tutor.missing) && tutor.missing !== '—';
 
 /** What happens to a removed tutor's weekly seats, for the Flag; nothing to say when they had none. */
@@ -218,6 +230,7 @@ export const TutorsPageBody = ({
     onDownloadSkippedRows,
     onDownloadTemplate,
 }) => {
+    const sendOnce = useSendOnce();
     const listboxId = useId();
     const openerRef = useRef(null);
     const moreButtonRef = useRef(null);
@@ -438,7 +451,7 @@ export const TutorsPageBody = ({
     const bulkActions = [
         ...(remindIds.length > 0 ? [{
             label: `Remind, ${remindIds.length}`,
-            onClick: () => onRemindSelected?.(remindIds),
+            onClick: (event) => sendOnce(event, remindIds, (ids) => onRemindSelected?.(ids)),
             'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
         }] : []),
         {
@@ -667,7 +680,7 @@ export const TutorsPageBody = ({
                         ),
                     },
                     {
-                        key: tutor.nextSession,
+                        key: nextSessionOrder(tutor.nextSession),
                         content: <span style={{ color: 'var(--ds-text-subtle)' }}>{tutor.nextSession}</span>,
                     },
                     {
@@ -677,7 +690,7 @@ export const TutorsPageBody = ({
                             <Button
                                 appearance="subtle"
                                 spacing="compact"
-                                onClick={() => onRemind?.(tutor.id)}
+                                onClick={(event) => sendOnce(event, tutor.id, () => onRemind?.(tutor.id))}
                                 data-agent-confirm={`Sends ${tutor.name} a reminder\nAsks in Slack for what’s missing: ${tutor.missing}`}
                             >
                                 Remind{' '}
@@ -688,7 +701,7 @@ export const TutorsPageBody = ({
                 ],
             };
         });
-    }, [filteredTutors, status, isOnboardingView, onOpenTutor, onRemind]);
+    }, [filteredTutors, status, isOnboardingView, onOpenTutor, onRemind, sendOnce]);
 
     // Filter controls in Row 3
     const sectionFilters = [

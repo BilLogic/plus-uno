@@ -227,6 +227,7 @@ const StudentsTable = ({
         >
             <VisuallyHidden role="status">{status}</VisuallyHidden>
             <DynamicTable
+                isEndFrozen={!isLoading}
                 label="Students"
                 noun="students"
                 head={headOf(!isLoading)}

@@ -331,7 +331,7 @@ export function useTutorsSession({
             status: isFailed ? 'failed' : 'sent',
             tutorIds: [tutorId],
         });
-        onRemind?.(tutorId);
+        return onRemind?.(tutorId);
     };
 
     const handleRemindSelected = (keys) => {
@@ -344,7 +344,7 @@ export function useTutorsSession({
             status: isFailed ? 'failed' : 'sent',
             tutorIds: keys,
         });
-        onRemindSelected?.(keys);
+        return onRemindSelected?.(keys);
     };
 
     const handleDismissRemindResult = () => {
@@ -376,8 +376,9 @@ export function useTutorsSession({
         setPage(1);
     };
 
-    const handleSort = (key, order) => {
-        setSort({ key, order });
+    // The list reports the column and its order in one object.
+    const handleSort = ({ key, sortOrder }) => {
+        setSort({ key, order: sortOrder });
     };
 
     const handleRetryList = () => {

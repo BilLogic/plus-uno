@@ -31,7 +31,7 @@ export const GET_READY_FOR_A_SESSION = {
         },
         {
             number: 3,
-            text: 'Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students.',
+            text: 'Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students. A double press moves one stage.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'WorkWithStudents',
             parts: ['Student table'],
@@ -61,7 +61,7 @@ export const SWITCH_TO_ANOTHER_OF_TODAY_S_SESSIONS = {
         },
         {
             number: 2,
-            text: 'Select another session to open it where you left it (such as Get ready).',
+            text: 'Select another session to open it where you left it (such as Get ready). A double press never picks the stage under the menu.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GetReady',
             parts: ['Checklist row'],
@@ -179,7 +179,7 @@ export const TAKE_NOTES_ON_A_STUDENT = {
         },
         {
             number: 4,
-            text: 'Once you stop typing, Today\'s note saves automatically and shows "Saved" with a check.',
+            text: 'Once you stop typing, Today\'s note saves automatically and shows "Saved" with a check. A note that does not save keeps its text and says so, with Try again; after the pop-up closes, a Flag says whose note it was.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupSaved',
             parts: ['Student modal'],
@@ -246,14 +246,14 @@ export const RUN_A_GOAL_CHECK_IN = {
         },
         {
             number: 2,
-            text: 'Share your screen: the check-in covers the page behind it, so the student sees no classmate\'s name. Step through Progress and Effort to set or update the weekly goals and click Next.',
+            text: 'Share your screen: the check-in covers the page behind it, so the student sees no classmate\'s name. Step through Progress and Effort to set or update the weekly goals and click Next. A double press moves one step.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinUpdate',
             parts: ['Student modal', 'Goal check-in section'],
         },
         {
             number: 3,
-            text: 'On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in.',
+            text: 'On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in. Closing the check-in first keeps what was chosen. A check-in that does not save says so with Try again; a failure from elsewhere waits until the check-in ends, then shows as "A save failed", with no name.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinPlan',
             parts: ['Student modal', 'Goal check-in section'],
@@ -374,7 +374,7 @@ export const REPORT_A_STUDENT_IN_THE_WRONG_CLASS = {
         },
         {
             number: 2,
-            text: 'Choose Report a roster change, select Moved to another class under "What changed?", fill in "Which class now?" (and optional "Anything to add?"), and click Send to Sam R.',
+            text: 'Choose Report a roster change, select Moved to another class under "What changed?", fill in "Which class now?" (and optional "Anything to add?"), and click Send to Sam R. Closing the pop-up keeps what is filled in until it is sent or the session ends. A report that does not send says so, in the pop-up or by a Flag with Try again, which sends the report as it stands now.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'RosterReportMoved',
             parts: ['Student modal', 'Roster changes section'],

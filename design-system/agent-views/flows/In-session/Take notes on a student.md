@@ -26,7 +26,7 @@ As a tutor, I want to open a student's modal and type a note that saves automati
    - **State:** `StudentPopupTyping`
    - **Parts:** Student modal
 
-4. Once you stop typing, Today's note saves automatically and shows "Saved" with a check.
+4. Once you stop typing, Today's note saves automatically and shows "Saved" with a check. A note that does not save keeps its text and says so, with Try again; after the pop-up closes, a Flag says whose note it was.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `StudentPopupSaved`
    - **Parts:** Student modal

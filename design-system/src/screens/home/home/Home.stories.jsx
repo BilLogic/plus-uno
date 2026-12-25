@@ -14,6 +14,8 @@ import { expectSidebarInView } from '@/flows/app/AppFlow.play.js';
 import HomePage from '@/flows/home/HomePage.jsx';
 import SupervisorHomePage from '@/flows/home/SupervisorHomePage.jsx';
 import { DAY_TILE_REDLINE_ACCEPT } from './dayTileRedline.js';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays.js';
+import { expectFitsPhone } from '../../expectFitsPhone.js';
 import {
     ANA_SOTO,
     CERTIFICATE_EARNED_TODO_ITEMS,
@@ -79,6 +81,7 @@ export default {
     parameters: {
         layout: 'fullscreen',
         fullPage: true,
+        redline: { phone: true },
     },
     args: {
         now: DEFAULT_NOW,
@@ -476,7 +479,7 @@ export const TestStartLessonClimbBack = {
         // Find the Certified Tutor row's Start lesson button
         const certRow = canvasElement.querySelector('[data-drill-row="certified-tutor-progress"]');
         expect(certRow).not.toBeNull();
-        const startLessonBtn = within(certRow).getByRole('button', { name: 'Start lesson' });
+        const startLessonBtn = within(certRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
         await userEvent.click(startLessonBtn);
 
         // Drilled into lesson: find heading "Using Motivational Strategies"
@@ -491,7 +494,7 @@ export const TestStartLessonClimbBack = {
         const returnedHomeH1 = await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
         await waitFor(() => expect(returnedHomeH1).toBeInTheDocument(), { timeout: 10000 });
         const restoredRow = canvasElement.querySelector('[data-drill-row="certified-tutor-progress"]');
-        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson' });
+        const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start lesson: Using Motivational Strategies' });
         await waitFor(() => expect(restoredBtn).toHaveFocus(), { timeout: 10000 });
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
         await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());
@@ -920,7 +923,7 @@ export const TutorInbox = {
  * Certificate earned: every Certified Tutor lesson is done, so the To do row
  * reads 27 of 27 with Claim certificate as the To do list's one primary. Claiming
  * opens the certificate Modal over Home, with Copy link, Download and
- * Add to LinkedIn (the one primary). The story ends once the Modal has settled.
+ * Add to LinkedIn (the one primary), and focus on Close. The story ends once the Modal has settled.
  */
 export const CertificateEarned = {
     name: 'Certificate earned',
@@ -968,7 +971,7 @@ export const CertificateEarned = {
         await expect(within(dialog).getByRole('button', { name: 'Download' })).toBeInTheDocument();
         const linkedIn = within(dialog).getByRole('button', { name: 'Add to LinkedIn' });
         await expect(linkedIn).toHaveClass('plus-btn--primary');
-        await expect(linkedIn).toHaveFocus();
+        await expect(within(dialog).getByRole('button', { name: 'Close' })).toHaveFocus();
         await expect(dialog.querySelectorAll('.plus-btn--primary')).toHaveLength(1);
     },
 };
@@ -1390,5 +1393,87 @@ export const SupervisorMenu = {
         expect(within(menu).getByText(/Sam Rivera · Supervisor/)).toBeInTheDocument();
         expect(within(menu).getByRole('menuitem', { name: /Log out/i })).toBeInTheDocument();
         await expectSidebarInView(canvasElement);
+    },
+};
+
+/** On a phone, nothing scrolls sideways and Open session is in view. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: ['!dev'],
+    parameters: Tutor.parameters,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByRole('button', { name: /^Open session/ }),
+            canvas.getAllByRole('button', { name: /^Write reflection/ })[0],
+        ]);
+        if (!window.__vitest_browser__) return;
+        for (const width of [375, 320]) {
+            await withTestViewport(width, 812, async () => {
+                await settleAnimations(canvasElement.querySelector('.plus-frame'));
+                await waitFor(() => {
+                    expect(canvasElement.querySelector('.plus-frame__surface').clientWidth).toBeLessThanOrEqual(width);
+                    for (const day of canvas.getAllByTestId(/^day-tile-/)) {
+                        const tile = day.querySelector('.plus-home-day-tile');
+                        const time = tile.firstElementChild;
+                        const words = document.createRange();
+                        words.selectNodeContents(time);
+                        const lines = new Set([...words.getClientRects()].map((box) => Math.round(box.top)));
+                        expect(lines.size, `"${time.textContent}" stays on one line at ${width}`).toBe(1);
+                        expect(time.getBoundingClientRect().width, `"${time.textContent}" fits its tile at ${width}`).toBeLessThanOrEqual(tile.clientWidth);
+                    }
+                });
+            });
+        }
+        await withTestViewport(320, 812, async () => {
+            const days = canvas.getAllByTestId(/^day-tile-/);
+            await expect(days, 'five days').toHaveLength(5);
+            const card = days[0].closest('.plus-container-card').getBoundingClientRect();
+            for (const day of days) {
+                await expect(day.getBoundingClientRect().right, `"${day.getAttribute('aria-label')}" is inside its card`).toBeLessThanOrEqual(card.right);
+            }
+        });
+    },
+};
+
+/** On a phone, a new tutor's Continue is in view. */
+export const TestNewTutorFitsPhone = {
+    name: 'Test: a new tutor fits a phone',
+    tags: ['!dev'],
+    args: NewTutor.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [canvas.getByRole('button', { name: /^Continue/ })]);
+    },
+};
+
+/** On a phone, Sign up for sessions is in view once onboarding is done. */
+export const TestOnboardedFitsPhone = {
+    name: 'Test: onboarded fits a phone',
+    tags: ['!dev'],
+    args: Onboarded.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [canvas.getByRole('button', { name: /^Sign up for sessions/ })]);
+    },
+};
+
+/** On a phone, a supervisor's decisions are in view, and the words beside them have room. */
+export const TestSupervisorFitsPhone = {
+    ...Supervisor,
+    name: 'Test: a supervisor fits a phone',
+    tags: ['!dev'],
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => [
+            canvas.getByRole('button', { name: /^Prep debrief/ }),
+            ...canvas.getAllByRole('button', { name: /^(Excuse|Unexcused)/ }),
+        ]);
+        if (!window.__vitest_browser__) return;
+        await withTestViewport(375, 812, async () => {
+            const button = canvas.getByRole('button', { name: /^Prep debrief/ });
+            const words = button.closest('[role="listitem"]').querySelector('p');
+            await waitFor(() => expect(button.getBoundingClientRect().top, 'the words keep the row, and the action sits under them').toBeGreaterThanOrEqual(words.getBoundingClientRect().bottom));
+        });
     },
 };

@@ -968,7 +968,7 @@ A set of **Tag**s laid out together.
 _Avoid_: "tag list"
 
 **Change tag**:
-A label for change over time, such as "+3 vs last week": the arrow follows the sign, and which way is good sets the tone.
+A label for change over time, such as "▲ 3 vs last week": a caret says up or down, and which way is good sets the tone. No change is a dash; a missing number says "No data".
 _Avoid_: "delta tag", "trend indicator"
 
 **Date tag**:
@@ -1287,7 +1287,9 @@ THE standing-automation registry. An automation absent from the table below is u
 | \`@plus-uno/cli\` publish | a published release, \`workflow_dispatch\` with a tag, or the production deploy run with a \`tag\`; pull requests touching the package run the dry run only. Trusted publishing over OIDC: Bill links the publisher to this file name on npmjs.com | Bill | [\`publish-cli.yml\`](../../.github/workflows/publish-cli.yml) |
 | Harness gate | every \`pull_request\` + on demand | Bill | [\`check-harness.yml\`](../../.github/workflows/check-harness.yml) → [\`scripts/check-harness.mjs\`](../../scripts/check-harness.mjs) |
 | uno-bot Worker checks | every \`pull_request\` + on demand | Bill | [\`uno-bot-checks.yml\`](../../.github/workflows/uno-bot-checks.yml) |
-| Storybook gate | every \`pull_request\` + on demand | Bill | [\`storybook-gate.yml\`](../../.github/workflows/storybook-gate.yml) |
+| Design system tests | every \`pull_request\` + on demand | Bill | [\`design-system-tests.yml\`](../../.github/workflows/design-system-tests.yml) |
+| Storybook gate | every push to a batch branch (\`ci/**\`) + on demand | Bill | [\`storybook-gate.yml\`](../../.github/workflows/storybook-gate.yml) |
+| Redline over every story | nightly cron (08:20 UTC) + on demand | Bill | [\`redline-stories.yml\`](../../.github/workflows/redline-stories.yml) |
 | Design QA trigger (planned, unbuilt) | Roadmap card → \`Dev Status: Ready for QA (RTT)\`; needs a daily status poll and a \`Design QA\` status column first | — | [\`agents/reviewers/design-qa.md\`](../../agents/reviewers/design-qa.md) |
 | Notion comment sweep (planned, unbuilt) | each flow run touching a page + monthly | — | [\`skills/uno-maintain/SKILL.md\`](../../skills/uno-maintain/SKILL.md) |
 \
@@ -1350,7 +1352,7 @@ The table is generated from the imports; \`npm run regenerate\` refreshes it.
 | \`accordion\` | \`Accordion\` | |
 | \`autocomplete\` | \`SearchField\` | |
 | \`avatar\` | \`Avatar\`, \`Tag\` | |
-| \`button\` | \`Button\` | |
+| \`button\` | \`Button\`, \`SectionMessage\` | |
 | \`calendar\` | \`Calendar\`, \`DatePicker\` | |
 | \`carousel\` | \`Carousel\` | |
 | \`checkbox\` | \`Checkbox\`, \`CheckboxGroup\` | |

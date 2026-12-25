@@ -362,7 +362,7 @@ Row states are layered over each cell's fill, never swapped for it.
 5. **Message row.** The `loading` and `error` states, spanning every column under the head row. `empty` and `no results` replace the whole table with `EmptyState`.
 6. **Checkbox column.** With `isSelectable`: as wide as the row is tall, select-all in the head.
 7. **Bulk bar.** While rows are selected, the head row itself: select-all in its cell, then the count and `bulkActions` in one cell across the columns. The labels cross-fade in place and the row keeps its height.
-8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways.
+8. **Frozen column.** With `isFrozen`: an opaque first column with a stronger divider while scrolled sideways. With `isEndFrozen`, on a screen under 768 the last column is the frozen one, with its divider while more columns lie under it.
 9. **Resize handle.** With `isResizable` on a head cell: a separator on the column's end edge, as tall as the head cell. It shows a line on hover, drag and focus. The last column has none.
 
 #### States

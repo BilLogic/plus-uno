@@ -93,12 +93,15 @@ export const AI_CHAT_KEPT_MESSAGES = 50;
 
 const isMessage = (m) => m && typeof m.id === 'string' && (m.role === 'user' || m.role === 'ai') && typeof m.text === 'string';
 
+/** A question the page left before its reply came: nobody waits for that reply now, so it failed. */
+const afterReload = ({ asking, ...m }) => (asking ? { ...m, failed: 1 } : m);
+
 /** The conversation kept for the tab under `${key}-messages`, so a reload or a page change does not lose it. */
 export const readAiChatMessages = (key) => {
     if (!key || typeof window === 'undefined') return [];
     try {
         const parsed = JSON.parse(window.sessionStorage.getItem(`${key}-messages`));
-        return Array.isArray(parsed) ? parsed.filter(isMessage).slice(-AI_CHAT_KEPT_MESSAGES) : [];
+        return Array.isArray(parsed) ? parsed.filter(isMessage).slice(-AI_CHAT_KEPT_MESSAGES).map(afterReload) : [];
     } catch {
         return [];
     }

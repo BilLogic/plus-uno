@@ -142,6 +142,31 @@ export const SessionInformation = {
      name: 'Add recording' 
 };
 
+/** On a phone, every step's name shows whole; from 768 up the steps share one row. */
+export const TestStepsFitPhone = {
+    name: 'Test: the step names show whole on a phone',
+    tags: TEST,
+    args: SessionInformation.args,
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        const steps = () => within(within(canvasElement).getByRole('navigation', { name: 'Reflection steps' }));
+        const names = () => ['Session information', 'Students', 'Wrap-up'].map((name) => steps().getByText(name));
+        for (const width of [375, 320]) {
+            await withTestViewport(width, 812, async () => {
+                await waitFor(() => {
+                    for (const name of names()) {
+                        expect(isCut(name), `"${name.textContent}" shows whole at ${width}`).toBe(false);
+                        expect(name.getBoundingClientRect().right, `"${name.textContent}" is on screen at ${width}`).toBeLessThanOrEqual(width);
+                    }
+                });
+            });
+        }
+        await withTestViewport(768, 812, async () => {
+            await waitFor(() => expect(new Set(names().map((name) => Math.round(name.getBoundingClientRect().top))).size, 'one row at 768').toBe(1));
+        });
+    },
+};
+
 /** 2.2 — Uploading: each file has its own ring and percent; Next already goes on. The upload is held here. */
 export const SessionInformationUploading = {
     args: { initialScreen: "session-information",  initialAnswers: withRecording({ state: 'uploading', percent: 46 }) },

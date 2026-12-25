@@ -58,14 +58,14 @@ export const ANATOMY = [
 ];
 
 export const RULES = [
-    'Report a roster change switches the open student pop-up to the report; it never opens a second Modal. Not now goes back to the pop-up and keeps what was filled in until the pop-up closes. Close closes it with nothing sent.',
+    'Report a roster change switches the open student pop-up to the report; it never opens a second Modal. Not now goes back to the pop-up. What was filled in is kept, through Not now and through closing the pop-up, until it is sent or the session ends. Close closes it with nothing sent. A send on its way takes no Not now; Close still works, and a send that then fails raises a danger Flag with Try again.',
     'Single choices use RadioGroup, never a row of custom chips. A choice that needs more asks under itself: Moved to another class asks which class now, and Same student as another record asks which record, from the school\'s own students only. Left the school and Something else ask nothing more.',
     'Optional fields are marked (optional), as Anything to add? is.',
     'Send goes to the session\'s supervisor with only the answers for the change picked. Sent with something missing, the report stays, marks the field to fix and moves focus to it.',
     'Nothing changes on the roster until the supervisor approves: the student stays, tagged Move pending, and the tooltip says who it went to and when. While a report waits, the student\'s More menu offers no second one.',
     'Edit preferred name puts the Preferred name field in place of the pop-up\'s title, with Save and Cancel beside it and the legal name under it. Enter saves and Escape cancels. Saved, the name shows everywhere in the session view, and a Flag offers Undo; Undo puts the old name back and focus goes to the student\'s row. Saving the name emptied or unchanged is a Cancel.',
     'A student added during the session is tagged Added today and stays on the roster. Under the list, a prompt asks whether this is their usual class; each answer is a button, and pressing one sends it and the prompt goes.',
-    'The next session shows the supervisor\'s decisions above Students: approved in success, declined in warning with the reason. Each has a Dismiss.',
+    'The next session shows the supervisor\'s decisions above Students: approved in success, declined in warning with the reason. Each has a Dismiss, and a double press on it dismisses one.',
     'Reflect\'s wrap-up lists the session\'s roster changes: each change sent, pending, then each preferred name saved.',
 ];
 

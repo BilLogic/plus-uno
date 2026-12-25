@@ -68,7 +68,7 @@ const LoadingGroups = () => (
         {[4, 2, 4].map((cards, g) => (
             // eslint-disable-next-line react/no-array-index-key
             <div key={g} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                <div data-skeleton-group-header style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
+                <div data-skeleton-group-header style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-md)' }}>
                     <Skeleton shape="text" width="var(--width-1000)" height="var(--height-150)" />
                     <Skeleton shape="text" width="4%" height="var(--height-100)" />
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-xl)', marginInlineStart: 'auto' }}>
@@ -109,6 +109,7 @@ const CompetencyGroup = ({ competency, clips, onSeeAll, onOpenLessons, onOpenCli
                     spacing="default"
                     iconBefore="book"
                     text="Lessons in this competency"
+                    aria-label={`Lessons in this competency: ${competency.title}`}
                     onClick={() => onOpenLessons?.(competency.id)}
                 />
                 {clips.length > GROUP_LIMIT ? (
@@ -180,7 +181,7 @@ export const ClipLibrarySection = ({
 
     // The count is out of the clips in this view: every clip under All, the saved ones under Saved.
     const viewTotal = view === 'saved' ? clips.filter((clip) => savedIds.includes(clip.id)).length : clips.length;
-    const count = picked && isReady ? `${shown.length} of ${viewTotal} ${clipWord(viewTotal)}` : undefined;
+    const count = (picked || query) && isReady ? `${shown.length} of ${viewTotal} ${clipWord(viewTotal)}` : undefined;
 
     const resetFilters = () => {
         setCompetency('all');

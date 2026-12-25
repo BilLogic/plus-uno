@@ -11,6 +11,8 @@ import {
 } from '@/components';
 
 import { DescribedText } from '@/flows/shared/describedControls.jsx';
+import { useWindowNarrow } from '@/lib/pageWidth';
+
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Disabled', 'Indicators', 'Loading'];
 
@@ -101,7 +103,12 @@ const stepRow = (step, { onOpen, onAction, hasCovers }) => {
             {
                 key: 'action',
                 content: step.action ? (
-                    <Button spacing="compact" text={step.action} onClick={() => onAction?.(step)} />
+                    <Button
+                        spacing="compact"
+                        text={step.action}
+                        aria-label={step.action === 'Start' ? `Start: ${step.title}` : undefined}
+                        onClick={() => onAction?.(step)}
+                    />
                 ) : null,
             },
         ],
@@ -136,17 +143,23 @@ const LESSON_SKELETON_WIDTHS = [176, 128, 204, 228, 132];
  * under the certificate it draws no heading or count, since the fold names
  * it; the table keeps its name for screen readers.
  */
-const StepsTable = ({ title, noun, meta, rows, isLoading, isFolded = false, skeletonWidths, onOpen, onAction }) => (
-    <Table title={isFolded ? undefined : title} description={isLoading || isFolded ? undefined : meta}>
-        <DynamicTable
-            label={title}
-            head={headOf(noun)}
-            rows={isLoading
-                ? skeletonWidths.map((width, i) => skeletonRow(`loading-${i}`, width))
-                : rows.map((step) => stepRow(step, { onOpen, onAction, hasCovers: rows.some((row) => row.cover) }))}
-        />
-    </Table>
-);
+const StepsTable = ({ title, noun, meta, rows, isLoading, isFolded = false, skeletonWidths, onOpen, onAction }) => {
+    // On a small screen the covers drop out, so the titles have their room beside the action.
+    const isNarrow = useWindowNarrow();
+    return (
+        <Table title={isFolded ? undefined : title} description={isLoading || isFolded ? undefined : meta}>
+            <DynamicTable
+                // A table with no action to press, loading or finished, has nothing to keep in view.
+                isEndFrozen={rows?.some((step) => step.action)}
+                label={title}
+                head={headOf(noun)}
+                rows={isLoading
+                    ? skeletonWidths.map((width, i) => skeletonRow(`loading-${i}`, width))
+                    : rows.map((step) => stepRow(step, { onOpen, onAction, hasCovers: !isNarrow && rows.some((row) => row.cover) }))}
+            />
+        </Table>
+    );
+};
 
 StepsTable.propTypes = {
     title: PropTypes.string.isRequired,

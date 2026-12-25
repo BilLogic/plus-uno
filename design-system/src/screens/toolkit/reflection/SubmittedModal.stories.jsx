@@ -17,7 +17,7 @@ export const ANATOMY = [
 export const RULES = [
     'The body never repeats the title.',
     'Answers stay editable after submitting.',
-    'The Blanket is static so a stray click cannot close the modal.',
+    'The Blanket is static so a stray click cannot close the modal, and a double press on Submit does not close it either.',
     'On enter, it scales from 96% and fades in, or fades in with no scale under reduced motion.',
 ];
 

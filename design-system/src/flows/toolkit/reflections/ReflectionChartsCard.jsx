@@ -65,7 +65,7 @@ GoalProgressBar.propTypes = {
 // Cards in a row: as many as keep each card at its minimum width, with the grid gutter between.
 export const cardRow = {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(var(--card-min-width-md), 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, var(--card-min-width-md)), 1fr))',
     gap: 'var(--grid-gutter)',
 };
 

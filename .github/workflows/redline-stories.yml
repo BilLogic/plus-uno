@@ -1,32 +1,20 @@
 name: redline:stories
 
-# Runs the redline check across every Storybook story at 1440, 1280, 1024, and
-# 768 on pull requests. The rules in PROMOTED_FAIL_RULES gate: an unaccepted
-# finding from one fails the job. Every other rule reports.
+# Runs the redline check across every Storybook story on `main` at 1440, 1280, 1024
+# and 768, every night. The rules in PROMOTED_FAIL_RULES gate: an unaccepted finding
+# from one fails the run. Every other rule reports.
 #
-# Runs as its own concurrent pull-request workflow rather than inside
-# `check:harness` (which installs no root packages and runs in seconds) or
-# inside `storybook-gate.yml` (whose jobs are registry-generated blocking gates).
+# NIGHTLY, NOT ON PULL REQUESTS. On pull requests it took 17 to 25 minutes a push
+# and never failed on a rule in 131 runs (2026-12-23 to 24), only on stories that
+# failed to load, which the story suite reports too.
 # The redline fixture stories are left out of the run: they break rules on
 # purpose, and only the check's own tests measure them.
 #
-# A draft skips it: the run takes about half an hour, and a newer push throws it
-# away. Marking the pull request ready starts it. Wait for that run before
-# merging: until it registers, the draft's skipped one reads as a pass.
-#
-# Spot-run: `gh workflow run redline-stories.yml`.
+# Spot-run: `gh workflow run redline-stories.yml`, with `--ref <branch>` for a branch.
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'design-system/**'
-      - 'scripts/redline*.mjs'
-      - 'scripts/lib/redline/**'
-      - '.storybook/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/redline-stories.yml'
+  schedule:
+    - cron: '20 8 * * *'
   workflow_dispatch: {}
 
 permissions:
@@ -38,7 +26,6 @@ concurrency:
 
 jobs:
   redline-stories:
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     # Same Playwright container and user setup as storybook-gate.yml so
     # Chromium matches package-lock.json (`check:playwright-image`).

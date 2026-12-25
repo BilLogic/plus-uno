@@ -58,6 +58,7 @@ const WaterfallChart = ({
             data: data,
             dataLabels: {
                 enabled: true,
+                inside: false,
                 formatter: function() {
                     return Highcharts.numberFormat(this.y, 0);
                 }
