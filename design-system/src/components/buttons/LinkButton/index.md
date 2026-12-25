@@ -6,7 +6,7 @@ Link button: navigates, and looks like a button. It renders an anchor, so it has
 
 **Import:** `import { LinkButton } from '@/components';`
 
-**Governed by:** Common actions (`ds guide common-actions`); Overflow (`ds guide overflow`)
+**Governed by:** Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/buttons/LinkButton/LinkButton.jsx`
 
@@ -100,7 +100,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ### Spacing
 
-Default spacing suits most places. Use compact in table rows and inline toolbars.
+Default spacing suits most places. Use compact in inline toolbars. In a table row the row itself is the link: Table.
 
 ### States
 

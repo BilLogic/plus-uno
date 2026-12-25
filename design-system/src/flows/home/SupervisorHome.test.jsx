@@ -278,7 +278,7 @@ describe('Home screen, supervisor states', () => {
         await user.click(within(nav).getByRole('button', { name: 'Tutors' }));
         expect(await screen.findByRole('heading', { level: 1, name: 'Tutors' })).toBeInTheDocument();
 
-        const benRowBtn = screen.getByRole('button', { name: 'Ben Carter' });
+        const benRowBtn = screen.getByRole('link', { name: 'Ben Carter' });
         await user.click(benRowBtn);
 
         expect(await screen.findByRole('heading', { level: 1, name: 'Ben Carter' })).toBeInTheDocument();

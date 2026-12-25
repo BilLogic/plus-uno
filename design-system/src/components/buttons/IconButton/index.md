@@ -10,7 +10,7 @@ Also asked as: icon only button, icon action.
 
 **Used in:** Modal (`ds guide modal`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Overflow (`ds guide overflow`)
+**Governed by:** Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/buttons/IconButton/IconButton.jsx`
 
@@ -22,7 +22,7 @@ Also asked as: icon only button, icon action.
 
 ## Usage
 
-Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a table row, a card header.
+Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a card header, or the More menu at the end of a table row.
 
 ## Motion
 

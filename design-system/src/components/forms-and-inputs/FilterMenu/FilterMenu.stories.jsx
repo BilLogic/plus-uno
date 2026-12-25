@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
-import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { expectMenuFade } from '@/storybook-docs/lib/overlay-motion-plays';
 import FilterMenu, { FILTER_MENU_LAYOUTS, FILTER_MENU_PLACEMENTS, FILTER_MENU_WIDTHS } from './FilterMenu';
 import { LONG_SCHOOL, expectNoSilentClip } from '../../_internal/overflowPlays';
@@ -202,6 +202,11 @@ export const Placement = {
         const canvas = within(canvasElement);
         const trigger = canvas.getByRole('button', { name: 'Filters' });
         const menu = await openMenu(canvasElement, { takesFocus: false });
+        const categories = menu.querySelector('.plus-filter-menu__categories');
+        const across = px(getComputedStyle(categories).columnGap);
+        await expect(across).toBe(tokenLength(canvasElement, '--inline-xl'));
+        await expect(across).toBe(tokenLength(canvasElement, '--inline-md') * 2);
+        await expect(px(getComputedStyle(categories).rowGap)).toBe(tokenLength(canvasElement, '--stack-lg'));
         const triggerBox = trigger.getBoundingClientRect();
         const menuBox = menu.getBoundingClientRect();
         await expect(menuBox.right, 'end edge meets the trigger').toBeCloseTo(triggerBox.right, 0);

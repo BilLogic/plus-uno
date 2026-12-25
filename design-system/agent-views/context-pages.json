@@ -70,6 +70,20 @@
     "componentName": null
   },
   {
+    "file": "design-system/src/storybook-docs/patterns/CommonActions/CommonActions.mdx",
+    "title": "Patterns/Common actions",
+    "categoryRoot": "Patterns",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/storybook-docs/patterns/CommonActions/CommonActions.mdx",
+    "title": "Patterns/Common actions",
+    "categoryRoot": "Patterns",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
     "file": "design-system/src/storybook-docs/patterns/Disabled/Disabled.mdx",
     "title": "Patterns/States/Disabled",
     "categoryRoot": "Patterns",
@@ -121,6 +135,20 @@
   {
     "file": "design-system/src/storybook-docs/patterns/Navigation/Navigation.mdx",
     "title": "Patterns/Navigation",
+    "categoryRoot": "Patterns",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/storybook-docs/patterns/Notifications/Notifications.mdx",
+    "title": "Patterns/Notifications",
+    "categoryRoot": "Patterns",
+    "componentSource": null,
+    "componentName": null
+  },
+  {
+    "file": "design-system/src/storybook-docs/patterns/Notifications/Notifications.mdx",
+    "title": "Patterns/Notifications",
     "categoryRoot": "Patterns",
     "componentSource": null,
     "componentName": null

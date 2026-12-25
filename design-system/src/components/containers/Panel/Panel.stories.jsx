@@ -92,7 +92,19 @@ export const TypeDetails = {
         await expect(Number(splitter.getAttribute('aria-valuemax')), 'to no wider than 640').toBeLessThanOrEqual(FRAME_LAYOUT.panelMax);
         const row = frame.querySelector('tbody tr:nth-child(2)');
         await expect(row.className, 'the picked row stays highlighted').toMatch(/highlighted/);
-        await userEvent.click(within(panel()).getByRole('button', { name: 'Edit' }));
+        const header = panel().querySelector('.plus-panel-header');
+        const body = panel().querySelector('[data-probe="body"]');
+        const footer = panel().querySelector('.plus-panel-footer');
+        await expect(within(header).getByRole('button', { name: 'Close' })).toHaveClass('plus-btn--subtle');
+        await expect(within(header).queryByRole('button', { name: 'Edit' }), 'Edit moved out of the header').toBeNull();
+        await expect(within(header).queryByRole('button', { name: 'Previous' }), 'Previous moved out of the header').toBeNull();
+        await expect(within(header).queryByRole('button', { name: 'Next' }), 'Next moved out of the header').toBeNull();
+        await expect(within(header).queryByRole('button', { name: 'More actions' }), 'empty More is hidden').toBeNull();
+        await expect(within(body).getByRole('button', { name: 'Edit' }), 'Edit sits with the Session block').toBeInTheDocument();
+        await expect(footer, 'a stepping panel has a footer even while reading').not.toBeNull();
+        await expect(within(footer).getByRole('button', { name: 'Previous' })).toHaveClass('plus-btn--subtle');
+        await expect(within(footer).getByRole('button', { name: 'Next' })).toHaveClass('plus-btn--subtle');
+        await userEvent.click(within(body).getByRole('button', { name: 'Edit' }));
         await expect(within(panel()).getByRole('button', { name: 'Save' })).toBeInTheDocument();
         await userEvent.click(within(panel()).getByRole('button', { name: 'Save' }));
         await waitFor(() => expect(within(panel()).queryByRole('button', { name: 'Save' })).toBeNull());
@@ -407,6 +419,35 @@ export const KeyUnder1024 = {
 
 /** The parts on their own, outside a Frame: a standalone Panel sits on the page ground at the width it is given. */
 const SESSION_NOTE = "Review warm-up problems and practice goals before Thursday's math session.";
+
+/** A two-line title keeps the plain Close button level with the first line. */
+export const TwoLineTitle = {
+    render: () => (
+        <PanelContainer width="var(--panel-min-width)" id="panel-two-line-title">
+            <PanelHeader
+                title="Alexandria Bartholomew · weekly slot change"
+                actions={<PanelCloseAction />}
+            />
+            <PanelBody>{SESSION_NOTE}</PanelBody>
+        </PanelContainer>
+    ),
+    play: async ({ canvasElement }) => {
+        const panel = canvasElement.querySelector('#panel-two-line-title');
+        const header = panel.querySelector('.plus-panel-header');
+        const heading = within(header).getByRole('heading');
+        const close = within(header).getByRole('button', { name: 'Close' });
+        await expect(close).toHaveClass('plus-btn--subtle');
+        if (navigator.userAgent.includes('jsdom')) return;
+        const range = document.createRange();
+        range.selectNodeContents(heading.firstChild);
+        const lines = [...range.getClientRects()].filter((r) => r.width > 0);
+        await expect(lines.length, 'the title wraps onto two lines').toBeGreaterThanOrEqual(2);
+        const firstLineCenter = lines[0].top + lines[0].height / 2;
+        const closeBox = rect(close);
+        const closeCenter = closeBox.top + closeBox.height / 2;
+        await expect(Math.abs(closeCenter - firstLineCenter), 'Close stays level with the first line').toBeLessThanOrEqual(3);
+    },
+};
 
 /** Full composition: back, title and actions in the header, a subheader, the body, and a footer with its disclaimer. */
 export const FullComposition = () => (

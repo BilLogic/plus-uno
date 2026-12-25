@@ -22,6 +22,7 @@ import {
     VisuallyHidden,
     Illustration,
     Modal,
+    PanelActionGroup,
     PanelBody,
     PanelCloseAction,
     PanelContainer,
@@ -257,13 +258,7 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
             <PanelContainer data-approvals-panel="">
                 <PanelHeader
                     title={d.title}
-                    actions={(
-                        <>
-                            <PanelUpAction label="Previous request" data-panel-step="previous" onClick={onPrevious} disabled={!onPrevious} />
-                            <PanelDownAction label="Next request" data-panel-step="next" onClick={onNext} disabled={!onNext} />
-                            <PanelCloseAction onClick={onClose} />
-                        </>
-                    )}
+                    actions={<PanelCloseAction onClick={onClose} />}
                 />
                 <PanelSubheader>
                     <span className="body-sm" style={subtle}>{d.sub}</span>
@@ -337,9 +332,15 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                             <li id={noId}>{d.noTip}</li>
                             <li id={yesId}>{d.yesTip}</li>
                         </ul>
-                        <div style={{ ...rowStyle, justifyContent: 'flex-end' }}>
-                            <Button appearance="default" text={d.noButton} aria-describedby={noId} onClick={onNo} data-agent-confirm={d.noConfirm} />
-                            <Button appearance="primary" text={d.yesButton} aria-describedby={yesId} onClick={onYes} data-agent-confirm={d.yesConfirm} />
+                        <div style={{ ...rowStyle, justifyContent: 'space-between' }}>
+                            <PanelActionGroup>
+                                <PanelUpAction label="Previous request" data-panel-step="previous" onClick={onPrevious} disabled={!onPrevious} />
+                                <PanelDownAction label="Next request" data-panel-step="next" onClick={onNext} disabled={!onNext} />
+                            </PanelActionGroup>
+                            <div style={rowStyle}>
+                                <Button appearance="default" text={d.noButton} aria-describedby={noId} onClick={onNo} data-agent-confirm={d.noConfirm} />
+                                <Button appearance="primary" text={d.yesButton} aria-describedby={yesId} onClick={onYes} data-agent-confirm={d.yesConfirm} />
+                            </div>
                         </div>
                     </div>
                 </PanelFooter>

@@ -6,7 +6,7 @@
 
 **Import:** `import { NotificationItem } from '@/components';`
 
-**Governed by:** Notifications (`ds guide notifications`)
+**Governed by:** Notifications (`ds guide notifications`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`)
 
 **Source:** `design-system/src/components/messaging/NotificationItem/NotificationItem.jsx`
 
@@ -58,6 +58,7 @@ Don't: Person Avatar initials on an automated system reminder.
 - **No duplicate actor announcement.** `actor` sits in an `aria-hidden="true"` start slot because `title` names who acted.
 - **Keyboard-reachable Mark as read.** Keyboard focus on the row link reveals `"Mark as read"` as the next Tab stop.
 - **A press lands on what shows.** While `"Mark as read"` isn't showing it takes no press. On a touch screen it waits for the mouse or the keyboard: until then a tap anywhere on the row opens the update, and once it shows, a tap on it marks the update as read.
+- **Focus hand-off on Mark as read.** Activating `"Mark as read"` by keyboard hands focus off to the next unread item in an Unread list (or to the row's own link in an All list), never dropping focus to the document.
 
 ## Related
 

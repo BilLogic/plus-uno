@@ -12,7 +12,7 @@ As a tutor, I want to report why a session did not happen when no attendance was
 
 ## Steps
 
-1. In Reflections, click Report what happened on an unrecorded session row.
+1. In Reflections, click Report on an unrecorded session row.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflections table

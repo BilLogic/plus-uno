@@ -155,7 +155,7 @@ Use `AiNoteCleanup` for a short note a person writes quickly and may want tidied
 </thead>
 <tbody>
 <tr><td>Change</td><td><code>--ds-background-discovery-subtler</code>, hovered <code>--ds-background-discovery-subtler-hovered</code>.</td></tr>
-<tr><td>Review box</td><td><code>--ds-background-input</code> inside <code>--ds-border-input</code>, at <code>--radius-control-lg</code>.</td></tr>
+<tr><td>Review box</td><td><code>--ds-background-input</code> inside <code>--ds-border-input</code>, at <code>--radius-control-lg</code>, padded with <code>--pad-x-md</code> minus <code>--border-width-default</code> to match the field.</td></tr>
 <tr><td>Words</td><td><code>--ds-text</code> in <code>--body-default</code>, the count in <code>--ds-text-subtle</code>, <code>--body-sm</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -201,7 +201,8 @@ The component has no "no changes" state and no timeout. The page ends the work, 
 ## Accessibility
 
 - **The field is labeled.** While working it is read-only and `aria-busy`.
-- **The review is a group** named "{'{label}'}, suggested changes". Each change is a button: hover it, or press Enter on it, to open its popup, which is named for the original words.
+- **The review is a group** named "{'{label}'}, suggested changes". Each change is a button: hover it, or press Enter on it, to open its popup, which is named for the original words. It keeps the field's padding so the words do not jump, and draws the PLUS focus ring on focus-visible (with no default outline on script focus).
+- **While working**, the light sweep paints behind the read-only field with no blend mode, so it reads in both light and dark themes.
 - **One status line announces** each step, the changes left to review and "All changes decided".
 - **Focus stays in the component.** It is on the note while working, then moves to the first change, to the next undecided change after Keep or Undo, and back to the note at the end. Focus elsewhere on the page is left alone.
 - **Reduced motion** drops the sweep of light and shortens the review's fade.

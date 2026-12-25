@@ -126,7 +126,7 @@ export default {
         spacing: {
             control: 'inline-radio',
             options: BUTTON_SPACINGS,
-            description: 'Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers.',
+            description: 'Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tight toolbars and headers; spacious is for modal and panel footers.',
             table: { category: 'Design' }
         },
         shouldFitContainer: {
@@ -395,7 +395,7 @@ export const Discovery = { render: () => <Button appearance="discovery" text="Tr
 /** The one primary AI action in a region. */
 export const Ai = { render: () => <Button appearance="ai" text="Generate summary" /> };
 
-/** Compact spacing, 24 high, for tables and toolbars. */
+/** Compact spacing, 24 high, for toolbars and headers. */
 export const Compact = {
     render: () => <Button appearance="primary" spacing="compact" text="Compact" />,
     play: async ({ canvas }) => {

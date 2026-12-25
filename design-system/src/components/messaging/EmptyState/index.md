@@ -10,7 +10,7 @@ Also asked as: no data, zero state, blank slate.
 
 **Used in:** Section (`ds guide section`)
 
-**Governed by:** Empty (`ds guide empty`); Filtering (`ds guide filtering`); Search (`ds guide search`)
+**Governed by:** Empty (`ds guide empty`); Filtering (`ds guide filtering`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`); Notifications (`ds guide notifications`); Search (`ds guide search`)
 
 **Source:** `design-system/src/components/messaging/EmptyState/EmptyState.jsx`
 

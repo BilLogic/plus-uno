@@ -84,6 +84,27 @@ describe('ReflectionsPage', () => {
         expect(cellTexts).toContain('Mr. Okafor');
     });
 
+    it('opens every row by its date, and says one word only on the rows that wait for the tutor', async () => {
+        const user = userEvent.setup();
+        const onOpen = vi.fn();
+        render(<ReflectionsPage onOpen={onOpen} />);
+        const table = screen.getByRole('table', { name: 'Reflections, owed first' });
+        const rowOf = (date) => within(table).getByRole('link', { name: date }).closest('tr');
+        const wordsOn = (date) => within(rowOf(date)).queryAllByRole('button').map((button) => [button.textContent, button.getAttribute('aria-label')]);
+        expect(wordsOn('Wed, Nov 18')).toEqual([['Write', 'Write the reflection for Wed, Nov 18']]);
+        expect(wordsOn('Thu, Nov 5')).toEqual([['Explain', 'Explain absence for Thu, Nov 5']]);
+        expect(wordsOn('Mon, Nov 9')).toEqual([['Report', 'Report what happened for Mon, Nov 9']]);
+        expect(wordsOn('Tue, Nov 17')).toEqual([]);
+
+        await user.click(within(rowOf('Mon, Nov 9')).getByText('Westview K-8'));
+        expect(onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 9' }), 'report');
+        await user.click(within(table).getByRole('link', { name: 'Tue, Nov 17' }));
+        expect(onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Tue, Nov 17' }), 'view');
+        await user.click(within(table).getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
+        expect(onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Thu, Nov 5' }), 'explain-absence');
+        expect(onOpen).toHaveBeenCalledTimes(3);
+    });
+
     it('names the reflection Write reflection opens, then the oldest', async () => {
         const user = userEvent.setup();
         const onWriteReflection = vi.fn();

@@ -85,7 +85,9 @@ A second press on the same control counts, so stepping, paging and undo keep up 
 | Change one value on a record | Inline edit on hover | On the value | Pencil named "Edit" |
 | Change the whole record | Default, or Edit inside More | Title row or More menu | "Edit" |
 | Take something out of a group | Default, or inside More | Row's More menu, or the bulk bar | "Remove from group" |
-| Act on one row of a table | Default, compact, or inside More, for one or two actions; three or more go inside More | The row's last cell | Verb and object: "Reschedule session" |
+| Open a row of a table or a list | The row itself, with its name as the link | The whole row | The row's name; no "View" and no arrow |
+| Ask for the one thing a row waits for | `RowAction`: a word in link color, no box until its row is pointed at | The row's last cell, only on rows waiting for this person | One verb: "Write", "Report" |
+| Anything else on one row | Inside More | The row's end | Verb and object: "Reschedule session" |
 | Destroy something | Danger, after a confirm | A Modal's footer | "Delete note"; "Delete group" with the name typed when it cannot be undone |
 | A change with a cost, not a delete | Warning | A Modal's footer | "Remove from this week" |
 | The call to try something new | Discovery | Where the new thing starts | "Try the new schedule view" |
@@ -122,6 +124,7 @@ A second press on the same control counts, so stepping, paging and undo keep up 
 | Action | Button | The nine appearances, `link` and `danger-link` among them; `isLoading` swaps the label for a spinner and keeps the width. |
 | Icon action | Icon button | Close, Copy, Edit and More; its `label` names it. |
 | Modal, Panel and task footer | FooterActions | Four equal tracks; a leading action is a link or a danger link. |
+| Row action | Table | `RowAction`, in the row's last cell: one word, and a More menu for the rest. |
 | Bulk bar | Section table head | The Dynamic table's head row, through `TableBulkActions`. |
 
 ## Related
@@ -228,11 +231,29 @@ Active: it can be undone, Discard (or a real alternative) and a Primary. Active 
 
 The bar and its words: Section › Turn the head row into the bulk bar when rows are selected. An action reaches only the selected rows it fits, and its label counts those: "Remind, 1".
 
+### Open the row, ask in one word. {#open-the-row-ask-in-one-word}
+
+**Checked:** Review
+
+The row opens and its name is the link, dark, with a line under it while the row is pointed at. So a color in a row means one thing: do this. The same rule holds for a row in a table and a row in a list.
+
+- **One word, only when it is the person's turn.** One verb, on a row that waits for this person. A finished row has none. It may act at once, such as Remind, or open a form.
+- **None when every row would say the same.** If the word only opens the row's own page, the row already does that.
+- **Everything else in More.** A "…" menu at the row's end, always drawn, since touch has no hover. With no menu behind it there is no "…".
+- **An icon alone only when every row carries the same one,** such as "…".
+- **The page's one main button stays filled, and off the rows.**
+- **A row that opens nothing does not react** when it is pointed at. Its word still works.
+
+The screen reader still hears the whole sentence: "Report what happened for Mon, Nov 9". How to build it: Table › Rows that open and row actions.
+
+Do: Every row opens, and the two that wait for this person say so in one word.
+Don't: A boxed button on every row, in three widths, with View on the row that is done.
+
 ### Draw only controls that do something. {#draw-only-controls-that-do-something}
 
 **Checked:** Review
 
-A value nobody can change here is text. When a record changes, the actions that no longer apply go with its old state: a finished session has no "Start session". A More menu holds two actions or more; a single one is a button in words.
+A value nobody can change here is text. When a record changes, the actions that no longer apply go with its old state: a finished session has no "Start session". A More menu holds two actions or more; a single one is a button in words. A row that opens is the exception: its "…" menu stays even for one, as above.
 
 ## In code
 

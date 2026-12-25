@@ -12,9 +12,9 @@ Also asked as: summary card, object card.
 
 **Import:** `import { Card } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Section (`ds guide section`)
+**Used in:** Card (`ds guide card`); Panel (`ds guide panel`); Section (`ds guide section`)
 
-**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Overflow (`ds guide overflow`)
+**Governed by:** AI suggests, you decide (`ds guide ai-suggests-you-decide`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Empty (`ds guide empty`); Forms (`ds guide forms`); Indicators (`ds guide indicators`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/containers/Card/Card.jsx`
 

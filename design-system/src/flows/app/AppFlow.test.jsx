@@ -448,7 +448,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(submittedTab);
             expect(submittedTab).toHaveAttribute('aria-selected', 'true');
 
-            const viewBtn = screen.getByRole('button', { name: 'View the reflection for Tue, Nov 17' });
+            const viewBtn = screen.getByRole('link', { name: 'Tue, Nov 17' });
             await user.click(viewBtn);
 
             await screen.findByRole('heading', { level: 1, name: 'How did each student do?' });
@@ -499,7 +499,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(backBtn);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
-            const restoredBtn = screen.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+            const restoredBtn = screen.getByRole('link', { name: 'Wed, Nov 18' });
             await waitFor(() => expect(restoredBtn).toHaveFocus());
         });
 
@@ -518,7 +518,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(saveAndExit);
 
             await screen.findByRole('heading', { level: 1, name: 'Reflections' });
-            const restoredBtn = screen.getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
+            const restoredBtn = screen.getByRole('link', { name: 'Wed, Nov 18' });
             await waitFor(() => expect(restoredBtn).toHaveFocus());
         });
 
@@ -1015,7 +1015,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
             const nav = screen.getByRole('navigation', { name: 'Main' });
             const main = screen.getByRole('main');
-            const benBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            const benBtn = within(main).getByRole('link', { name: 'Ben Carter' });
             await user.click(benBtn);
 
             const drillStage = document.querySelector('[data-drill-stage]');
@@ -1046,7 +1046,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await waitFor(() => expect(document.querySelector('[data-drill-stage]')).toHaveAttribute('data-drill-phase', 'settled'));
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
-            const restoredBtn = within(screen.getByRole('main')).getByRole('button', { name: 'Ben Carter' });
+            const restoredBtn = within(screen.getByRole('main')).getByRole('link', { name: 'Ben Carter' });
             await waitFor(() => expect(restoredBtn).toHaveFocus());
             expect(onBackToList).toHaveBeenCalled();
 
@@ -1081,7 +1081,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
             const main = screen.getByRole('main');
-            const benBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            const benBtn = within(main).getByRole('link', { name: 'Ben Carter' });
             await user.click(benBtn);
 
             const drillStage = document.querySelector('[data-drill-stage]');
@@ -1105,7 +1105,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(drillStage).toHaveAttribute('data-drill-mode', 'fade');
             expect(drillStage.querySelector('[data-drill-shell]')).toBeNull();
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
-            await waitFor(() => expect(within(screen.getByRole('main')).getByRole('button', { name: 'Ben Carter' })).toHaveFocus());
+            await waitFor(() => expect(within(screen.getByRole('main')).getByRole('link', { name: 'Ben Carter' })).toHaveFocus());
         });
 
         it('Try a demo as each role lands in the right area', async () => {
@@ -1183,7 +1183,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(benCheckbox).toBeChecked();
 
             const main = screen.getByRole('main');
-            const benBtn = within(main).getByRole('button', { name: 'Ben Carter' });
+            const benBtn = within(main).getByRole('link', { name: 'Ben Carter' });
             await user.click(benBtn);
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
@@ -1222,7 +1222,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             // Drill into a tutor record
             const main = screen.getByRole('main');
-            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
             // Climb back via breadcrumb
@@ -1242,7 +1242,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
 
             const main = screen.getByRole('main');
-            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
             await user.click(screen.getByRole('link', { name: 'Tutors' }));
@@ -1283,9 +1283,9 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
             const main = screen.getByRole('main');
-            expect(within(main).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+            expect(within(main).getByRole('link', { name: 'Ben Carter' })).toBeInTheDocument();
 
-            await user.click(within(main).getByRole('button', { name: 'Ben Carter' }));
+            await user.click(within(main).getByRole('link', { name: 'Ben Carter' }));
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
 
             const moreBtn = screen.getByRole('button', { name: /More actions/i });
@@ -1299,7 +1299,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(confirmBtn);
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
-            expect(screen.queryByRole('button', { name: 'Ben Carter' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('link', { name: 'Ben Carter' })).not.toBeInTheDocument();
 
             const accountBtn = screen.getByRole('button', { name: /account menu/i });
             await user.click(accountBtn);
@@ -1321,7 +1321,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(within(navAfter).getByRole('button', { name: 'Tutors' }));
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
             const mainAfter = screen.getByRole('main');
-            expect(within(mainAfter).getByRole('button', { name: 'Ben Carter' })).toBeInTheDocument();
+            expect(within(mainAfter).getByRole('link', { name: 'Ben Carter' })).toBeInTheDocument();
         });
 
         it('Tutors view reset to default after log out and log in again', async () => {
@@ -1938,7 +1938,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const user = userEvent.setup();
             const agent = createAgent();
             render(<AppFlow role="supervisor" initialSignedIn={true} initialArea="tutors" tutors={MY_TUTORS} />);
-            await user.click(await within(screen.getByRole('main')).findByRole('button', { name: 'Ben Carter' }));
+            await user.click(await within(screen.getByRole('main')).findByRole('link', { name: 'Ben Carter' }));
             await screen.findByRole('heading', { level: 1, name: 'Ben Carter' });
             await user.click(inNav('Home'));
             await waitFor(() => expect(inNav('Home')).toHaveAttribute('aria-current', 'page'));
