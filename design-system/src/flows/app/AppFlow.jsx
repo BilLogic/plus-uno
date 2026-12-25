@@ -710,6 +710,12 @@ const AppFlow = ({
                                         onOpenSchedule={onOpenSchedule}
                                         onAction={onAction}
                                         panelContainer={modalHost}
+                                        onOpenTutor={(picked) => {
+                                            // A session report names its tutor's record; other Panels on Home don't yet.
+                                            if (!picked.tutorId) return;
+                                            setArea('tutors');
+                                            tutorsSession.handleOpenTutor(picked.tutorId);
+                                        }}
                                     />
                                 ) : (
                                     <DrillStack

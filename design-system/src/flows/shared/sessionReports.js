@@ -3,6 +3,7 @@ export const SESSION_REPORTS = [
     {
         id: 'ben-carter-nov-9',
         tutor: 'Ben Carter',
+        tutorId: 'ben-carter',
         school: 'Westview K-8',
         teacher: 'Mr. Okafor',
         date: 'Mon, Nov 9',
@@ -17,6 +18,7 @@ export const SESSION_REPORTS = [
     {
         id: 'ben-carter-oct-20',
         tutor: 'Ben Carter',
+        tutorId: 'ben-carter',
         school: 'Lincoln Middle',
         teacher: 'Ms. Whitaker',
         date: 'Tue, Oct 20',

@@ -2031,6 +2031,26 @@ describe('Flows › App › App journey (AppFlow)', () => {
         });
     });
 
+    describe('A session that did not happen, on a supervisor\'s Home', { timeout: 30_000 }, () => {
+        const row = () => screen.queryByRole('button', { name: /Read Ben Carter’s report/ });
+
+        it('opens the report, then the tutor\'s page', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow role="supervisor" initialSignedIn />);
+            await user.click(await screen.findByRole('button', { name: /Read Ben Carter’s report/ }));
+            await user.click(await screen.findByRole('button', { name: "Open Ben's page" }));
+            expect(await screen.findByRole('heading', { level: 1, name: 'Ben Carter' }, { timeout: 5000 })).toBeInTheDocument();
+        });
+
+        it('drops the row once it is marked as read', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow role="supervisor" initialSignedIn />);
+            await user.click(await screen.findByRole('button', { name: /Read Ben Carter’s report/ }));
+            await user.click(await screen.findByRole('button', { name: 'Mark as read' }));
+            await waitFor(() => expect(row()).toBeNull());
+        });
+    });
+
     describe('What a tutor wrote about a session', { timeout: 30_000 }, () => {
         const nav = () => within(screen.getByRole('navigation', { name: 'Main' }));
         const title = (name) => screen.findByRole('heading', { level: 1, name });
