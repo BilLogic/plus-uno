@@ -54,12 +54,4 @@ describe('NoShowFlow, the shell', () => {
         await screen.findByRole('dialog', { name: 'Sent to Sam R.' });
         expect(screen.queryByText('Saved')).toBeNull();
     });
-
-    it('tells the tutor the explanation cannot be edited after submitting', async () => {
-        render(<NoShowFlow />);
-        await screen.findByRole('heading', { level: 1, name: 'Missed session' });
-        expect(screen.getByTestId('no-show-prompt')).toHaveTextContent(
-            "You weren't marked present. Tell Sam R. what happened. You can’t edit it after you submit.",
-        );
-    });
 });

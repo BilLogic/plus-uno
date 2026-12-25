@@ -26,7 +26,7 @@ export const WholeFlow = {
 
         await canvas.findByRole('heading', { level: 1, name: 'Missed session' });
         await expect(canvas.getByText('Lincoln Middle · Ms. Whitaker · Thu Nov 5, 3:30–4:30 PM')).toBeInTheDocument();
-        await expect(canvas.getByText("You weren't marked present. Tell Sam R. what happened. You can’t edit it after you submit.")).toBeInTheDocument();
+        await expect(canvas.getByText("You weren't marked present. Tell Sam R. what happened.")).toBeInTheDocument();
         await expect(reasonField(canvas)).toHaveTextContent('Choose a reason');
         await expect(canvas.queryByRole('textbox', { name: 'What happened?' }), 'What happened? waits for Other').toBeNull();
 

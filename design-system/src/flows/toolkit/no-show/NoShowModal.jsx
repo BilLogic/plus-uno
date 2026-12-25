@@ -46,7 +46,7 @@ const NoShowModal = ({
     const body = (
         <>
             <p data-testid="no-show-prompt" className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
-                {`You weren't marked present. Tell ${supervisor} what happened. You can’t edit it after you submit.`}
+                {`You weren't marked present. Tell ${supervisor} what happened.`}
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
                 <Select
