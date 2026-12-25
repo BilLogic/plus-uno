@@ -71,6 +71,14 @@
     flex: 1;
     overflow: auto;
     padding: var(--panel-pad);
+
+    // The bar's place is always kept, and the end gives it that much of its pad.
+    // Only on the Panel's own pad: a body given its own (the Inbox's 4) may have
+    // less than a bar is wide, so a kept place would leave it lopsided.
+    &:where(:not([style*='padding'])) {
+        scrollbar-gutter: stable;
+        padding-inline-end: calc(var(--panel-pad) - var(--plus-scrollbar-width));
+    }
 }
 
 .plus-panel-footer {

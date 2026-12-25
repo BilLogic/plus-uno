@@ -94,6 +94,8 @@
     margin-block-end: calc(-1 * var(--_ai-chat-behind-box));
     padding: 0;
     overflow: hidden;
+    // The conversation scrolls, not this box, so it keeps no place for a bar.
+    scrollbar-gutter: auto;
     display: flex;
     flex: 1 1 auto;
     min-height: 0;

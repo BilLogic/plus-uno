@@ -20,7 +20,7 @@ Also asked as: right panel, detail panel, side pane, slide-over, sheet, side she
 
 **Source:** `design-system/src/components/containers/Panel/Panel.jsx`
 
-**Stories:** `design-system/src/components/containers/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, TwoLineTitle, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView, OverlayTextOnlyFocus, OverlayControlFocus
+**Stories:** `design-system/src/components/containers/Panel/Panel.stories.jsx` — TypeDetails, TypeNotifications, AnatomyDetails, AnatomyNotifications, ResponsiveWidth, Width, TitleBesidePageIsH2, TitleBlockingIsH1, KeyEditing, KeyWithForm, KeyRecordGone, KeyUnder1024, TwoLineTitle, FullComposition, MinimalHeaderAndBody, WidthFromProvider, Playground, Rest, Hovered, Pressed, Focused, FullSizeFloatsNoBlanket, FullSizePanelOnBlanket, FullSizeOneFloatingPanel, FullSizeTwoFloatingPanels, FullSizeBesideAiPanel, FullSizeCoversAiPanel, OverlayOpensAndCloses, OverlayOpensInView, OverlayTextOnlyFocus, OverlayControlFocus, TestEvenSides
 
 **Storybook page:** `design-system/src/components/containers/Panel/Panel.mdx`
 
@@ -320,7 +320,7 @@ ui-sdk: `core`, `react/dialog`. Composes: `Heading`, `Icon`, `IconButton`.
 
 ## Tokens touched
 
-`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text-subtle` · `--frame-sidebar-width` · `--heading-xs` · `--inbox-width` · `--layer-dialog` · `--panel-hang-md` · `--panel-hang-sm` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default`
+`--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--ds-border` · `--ds-shadow-overlay` · `--ds-surface` · `--ds-surface-overlay` · `--ds-text-subtle` · `--frame-sidebar-width` · `--heading-xs` · `--inbox-width` · `--layer-dialog` · `--panel-hang-md` · `--panel-hang-sm` · `--panel-inline-lg` · `--panel-inline-md` · `--panel-inline-sm` · `--panel-pad` · `--panel-pad-y` · `--panel-subheader-pad-y` · `--panel-width-default` · `--plus-scrollbar-width`
 
 From `design-system/src/components/containers/Panel/Panel.scss`. Override these through the token layer, never with a literal.
 

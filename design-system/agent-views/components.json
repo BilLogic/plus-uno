@@ -1362,6 +1362,7 @@
       ],
       "tokens": [
         "--ai-question-lead",
+        "--ai-question-ring-room",
         "--ai-question-word",
         "--ai-question-word-step",
         "--ai-question-words",
@@ -4966,6 +4967,7 @@
         "--focus-ring-width",
         "--inline-2xl",
         "--inline-sm",
+        "--modal-pad",
         "--modal-radius",
         "--pad-x-lg",
         "--pad-x-sm",
@@ -6808,6 +6810,7 @@
         "Overflow",
         "TestBodyFieldFocusRing",
         "TestBodyScrollbar",
+        "TestBodyFade",
         "TestFirstLine"
       ],
       "tokens": [
@@ -6833,7 +6836,8 @@
         "--modal-shadow",
         "--modal-stack-md",
         "--modal-stack-sm",
-        "--plus-overlay-max-height"
+        "--plus-overlay-max-height",
+        "--plus-scrollbar-width"
       ],
       "behavior": {
         "parts": [
@@ -13766,7 +13770,8 @@
         "OverlayOpensAndCloses",
         "OverlayOpensInView",
         "OverlayTextOnlyFocus",
-        "OverlayControlFocus"
+        "OverlayControlFocus",
+        "TestEvenSides"
       ],
       "tokens": [
         "--body-sm",
@@ -13789,7 +13794,8 @@
         "--panel-pad",
         "--panel-pad-y",
         "--panel-subheader-pad-y",
-        "--panel-width-default"
+        "--panel-width-default",
+        "--plus-scrollbar-width"
       ],
       "behavior": {
         "parts": [
@@ -18328,6 +18334,7 @@
         "--body-sm",
         "--body-sm-tracking",
         "--border-width-default",
+        "--control-sm",
         "--dropdown-menu-pad",
         "--ds-background-neutral-subtle-hovered",
         "--ds-border",
