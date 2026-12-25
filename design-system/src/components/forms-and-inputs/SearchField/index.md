@@ -120,6 +120,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Part | Token |
 | --- | --- |
 | Field | Those of the text field. |
+| Clear | `--icon-sm` on a subtle `IconButton`, as in every field. |
 | Gap between scope and field | `--inline-sm`. |
 | Width open | `--field-width-md`. |
 | Collapsed width and height | `--control-md`. |

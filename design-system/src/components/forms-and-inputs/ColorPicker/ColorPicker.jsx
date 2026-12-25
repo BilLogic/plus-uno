@@ -225,7 +225,7 @@ function ColorPicker({
                                     className="plus-field__invalid-icon"
                                 />
                             )}
-                            <Icon name="chevron-down" size={12} />
+                            <Icon name="angle-down" size={12} />
                         </span>
                     </button>
                 );
