@@ -167,7 +167,7 @@ On a page form the Primary comes first, read in the same direction as the fields
 Do: Primary first, then Cancel, left-aligned under the fields.
 Don't: The buttons at the far end of the page, away from the fields, with the Primary last.
 
-### Fill the four tracks in a Modal footer and keep a row 48 high. {#fill-the-four-tracks-in-a-modal-footer-and-keep-a-row-48-high}
+### Fill the four tracks in a Modal footer and keep rows 48 high. {#fill-the-four-tracks-in-a-modal-footer-and-keep-rows-48-high}
 
 **Checked:** Automatic
 
