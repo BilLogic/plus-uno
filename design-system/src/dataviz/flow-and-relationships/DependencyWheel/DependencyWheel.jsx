@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
-import chartTheme, { CHART_SPACING_COMPACT } from '@/dataviz/chartTheme';
+import chartTheme, { CHART_LINK_OPACITY, CHART_SPACING_COMPACT } from '@/dataviz/chartTheme';
 import { dataLabelFormat } from '@/dataviz/chartFormat';
 
 /**
@@ -51,6 +51,11 @@ const DependencyWheel = ({
             }
         },
         title: { text: null },
+        plotOptions: {
+            dependencywheel: {
+                linkOpacity: CHART_LINK_OPACITY,
+            },
+        },
         series: [{
             type: 'dependencywheel',
             keys: ['from', 'to', 'weight'],

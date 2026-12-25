@@ -2,6 +2,7 @@ import React from 'react';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { CHART_VALUE_CLASS } from '@/dataviz/chartFormat';
+import { CHART_FILL_OPACITY, CHART_OVERLAP_OPACITY } from '@/dataviz/chartTheme';
 import { BRAND, CATEGORICAL } from '@/dataviz/palette';
 
 const capturedOptions = [];
@@ -43,6 +44,8 @@ describe('PackedBubbleChart options', () => {
         expect(sorted.series.map((s) => s.color)).toEqual([CATEGORICAL[0], CATEGORICAL[1]]);
         expect(sorted.plotOptions.packedbubble.dataLabels.style?.fontWeight).not.toBe('var(--type-weight-regular)');
         expect(sorted.plotOptions.packedbubble.dataLabels.style?.transition).toBe('none');
+        expect(sorted.plotOptions.packedbubble.marker.fillOpacity).toBe(CHART_OVERLAP_OPACITY);
+        expect(sorted.plotOptions.packedbubble.layoutAlgorithm.parentNodeOptions.marker.fillOpacity).toBe(CHART_FILL_OPACITY);
         expect(sorted.tooltip.pointFormat).toContain(CHART_VALUE_CLASS);
         expect(sorted.tooltip.pointFormat).not.toMatch(/<b\b/i);
         expect(sorted.plotOptions.packedbubble.tooltip.pointFormat).not.toMatch(/<b\b/i);

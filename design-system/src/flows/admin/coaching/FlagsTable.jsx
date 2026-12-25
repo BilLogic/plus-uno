@@ -22,6 +22,8 @@ import {
 import { AREAS, DEFAULT_FILTERS, SEVERITIES } from './fixtures.js';
 import './FlagsTable.scss';
 
+import { usePageNarrow } from '@/lib/pageWidth';
+
 import { DescribedText } from '@/flows/shared/describedControls.jsx';
 /** The patterns this Part follows, declared for its agent view (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Common actions'];
@@ -285,7 +287,9 @@ const FlagsTable = ({
         />
     );
     // Status is the one view switch, a View select as on the Tutors list; Scope, Area and Severity are quick filters.
+    const narrow = usePageNarrow();
     const viewSwitch = select('status', filters.status, STATUS_OPTIONS)(<FilterButton label="View" text={filters.status} />);
+    const searchField = <SearchField placeholder="Search tutor" label="Search flags by tutor" spacing="compact" value={search} onValueChange={setSearch} />;
     const scopeOption = scopeOptions.find((option) => option.value === filters.scope);
     const sectionFilters = [
         { key: 'scope', label: 'Scope', text: scopeOption?.text ?? filters.scope, isSelected: false, menu: select('scope', filters.scope, scopeOptions) },
@@ -345,10 +349,12 @@ const FlagsTable = ({
                 title="Flagged recordings"
                 isLoading={status === 'loading'}
                 actions={actions}
-                // The View select sits beside Search, as on the Tutors list, so the three filters stay in their own slot.
-                search={(
+                // The View select sits beside Search, as on the Tutors list, so the three filters stay in their
+                // own slot. On a narrow page it takes the views row, so Search keeps room to type in.
+                views={narrow ? viewSwitch : undefined}
+                search={narrow ? searchField : (
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                        <SearchField placeholder="Search tutor" label="Search flags by tutor" spacing="compact" value={search} onValueChange={setSearch} />
+                        {searchField}
                         {viewSwitch}
                     </div>
                 )}

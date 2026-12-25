@@ -72,6 +72,12 @@ export const Overview = {
             expect(style.fontFamily).toContain('Google Sans Flex');
             expect(style.fontVariantNumeric).toBe('tabular-nums');
         }
+        const stem = canvasElement.querySelector('.highcharts-lollipop-stem');
+        const labels = [...canvasElement.querySelectorAll('.highcharts-xaxis-labels text')].filter((t) => t.textContent?.trim());
+        const firstLabel = labels[0];
+        const stemCenterY = stem.getBoundingClientRect().top + stem.getBoundingClientRect().height / 2;
+        const labelCenterY = firstLabel.getBoundingClientRect().top + firstLabel.getBoundingClientRect().height / 2;
+        expect(Math.abs(stemCenterY - labelCenterY)).toBeLessThan(3);
     },
 };
 

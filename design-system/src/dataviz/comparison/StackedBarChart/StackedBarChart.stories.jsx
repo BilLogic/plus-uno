@@ -2,7 +2,7 @@ import React from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Heading } from '@/components';
 import { CHART_BAR_HEIGHT } from '@/dataviz/chartTheme';
-import { CATEGORICAL } from '@/dataviz/palette';
+import { CATEGORICAL, STATUS } from '@/dataviz/palette';
 import StackedBarChart from './StackedBarChart';
 
 export default {
@@ -108,9 +108,9 @@ const goalAnswers = {
     data: [
         {
             segments: [
-                { name: 'Ahead of goal', value: 3, height: '3', color: CATEGORICAL[0] },
-                { name: 'On track', value: 5, height: '5', color: CATEGORICAL[1] },
-                { name: 'Needs support', value: 4, height: '4', color: CATEGORICAL[2] },
+                { name: 'Ahead of goal', value: 3, height: '3', color: STATUS.successBold },
+                { name: 'On track', value: 5, height: '5', color: STATUS.success },
+                { name: 'Needs support', value: 4, height: '4', color: STATUS.warning },
             ],
         },
     ],
@@ -189,7 +189,7 @@ export const WithLegend = {
         if (last.height) await expect(last.bottom, 'the legend fits the chart').toBeLessThanOrEqual(box.bottom);
         await expect(canvasElement.querySelector('.highcharts-data-label')).toBeNull();
         const swatches = [...canvasElement.querySelectorAll('.highcharts-legend-item .plus-chart-legend-swatch')];
-        await expect(swatches.map((swatch) => swatch.style.background)).toEqual([CATEGORICAL[0], CATEGORICAL[1], CATEGORICAL[2]]);
+        await expect(swatches.map((swatch) => swatch.style.background)).toEqual([STATUS.successBold, STATUS.success, STATUS.warning]);
 
         for (let i = 0; i < items.length; i++) {
             const swatch = swatches[i];

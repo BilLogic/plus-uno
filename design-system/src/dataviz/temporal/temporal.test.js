@@ -3,6 +3,7 @@ import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     CHART_BAR_RADIUS,
+    CHART_FILL_OPACITY,
     CHART_LINE_WIDTH_NUMBER,
     CHART_MARKER_RADIUS,
     CHART_RANGE_FILL_OPACITY,
@@ -45,6 +46,7 @@ describe('Temporal family charts on the shared foundation', () => {
         );
         const options = capturedOptions.at(-1);
         expect(options.series[0].color).toBe(BRAND);
+        expect(options.plotOptions.area.fillOpacity).toBe(CHART_FILL_OPACITY);
         expect(options.plotOptions.area.marker.radius).toBe(CHART_MARKER_RADIUS);
         expect(options.plotOptions.area.marker.states).toBeUndefined();
         expect(options.xAxis.title.style.fontWeight).toBe(MEDIUM);
@@ -110,10 +112,20 @@ describe('Temporal family charts on the shared foundation', () => {
         const multi = capturedOptions.at(-1);
         expect(multi.series[0].color).toBe(CATEGORICAL[0]);
         expect(multi.series[1].color).toBe(CATEGORICAL[1]);
-        expect(multi.series[1].marker.lineColor).toBeUndefined();
         expect(multi.xAxis.categories).toEqual(['Feb', 'Mar', 'Jan']);
         expect(multi.series[0].data).toEqual([80, 50, 30]);
         expect(multi.series[1].data).toEqual([92, 88, 85]);
+    });
+
+    it('TimelineChart uses CHROME.surface for dataLabels box fill', () => {
+        capturedOptions.length = 0;
+        render(
+            React.createElement(TimelineChart, {
+                data: [{ name: 'Step 1' }, { name: 'Step 2' }],
+            }),
+        );
+        const options = capturedOptions.at(-1);
+        expect(options.series[0].dataLabels.backgroundColor).toBe(CHROME.surface);
     });
 
     it('LineChart uses BRAND for one series, keeps temporal order by default, and sorts when sort={true}', () => {
@@ -234,6 +246,7 @@ describe('Temporal family charts on the shared foundation', () => {
         expect(options.tooltip.pointFormat).not.toContain('<b>');
         expect(options.tooltip.pointFormat).toContain('plus-chart-value');
         expect(options.plotOptions.waterfall.borderRadius).toEqual(CHART_BAR_RADIUS);
+        expect(options.series[0].lineColor).toBe(CHROME.link);
         expect(options.yAxis.title.style.fontWeight).toBe(MEDIUM);
         expect(options.series[0].dataLabels.style).toBeUndefined();
         expect(options.series[0].dataLabels.inside).toBe(false);

@@ -9,6 +9,7 @@ import { expectModalInWindow } from '@/storybook-docs/lib/modal-in-window.js';
 import { DECISION_FLAGS } from '@/flows/admin/sessions/ApprovalsTable.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED } from '@/flows/admin/sessions/fixtures.js';
 import { listen } from '@/lib/heard.js';
+import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 
 const TEST = ['!dev'];
 
@@ -231,6 +232,22 @@ export const TestBulkUnexcusedAll = {
         await userEvent.click(modal.getByRole('button', { name: 'Unexcused, 2' }));
         await waitFor(() => expect(canvas.queryByRole('alertdialog')).toBeNull());
         await waitFor(() => expect(canvasElement.querySelector('.plus-container-section-title')).toHaveFocus());
+    },
+};
+
+/** Test: at 1024 and 1440 the page's own toolbar keeps Search at its 240, and the header hides nothing of it. */
+export const TestSearchKeepsWidth = {
+    name: 'Test: search keeps its width',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        const canvas = within(canvasElement);
+        for (const width of [1024, 1440]) {
+            await withTestViewport(width, 900, async () => {
+                const field = (await canvas.findByPlaceholderText('Search')).closest('.plus-search-field');
+                await waitFor(() => expect(field.getBoundingClientRect().width, `at ${width}`).toBeCloseTo(240, 0));
+            });
+        }
     },
 };
 

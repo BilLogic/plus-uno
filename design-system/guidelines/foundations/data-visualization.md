@@ -24,6 +24,27 @@ once, at module load, via `getComputedStyle`, so a ladder change still reaches
 the chart without a code edit. The chart itself draws no padding of its own
 beyond that. Charts side by side stack when either would be under 280 wide.
 
+## Chart cards
+
+Every chart card is a title and the chart, plus a few words only if the chart
+can't be understood without them (a unit, a date range nothing else gives, a
+warning that data is missing). Details go in hover and focus text and in what
+screen readers hear.
+
+The Past week cards in Reflections (`ReflectionChartsCard.jsx`) set the
+example:
+
+- **Session ratings:** title and chart only. What the scale numbers mean
+  (`1 is Rough, 5 is Great`) is in the chart's hover and focus tooltip and
+  spoken text, not printed on the card.
+- **Goal progress:** title and chart only. The answer and reflection count
+  details (`"Goal progress this week", one answer per student. 11 answers across 5 reflections.`)
+  live in the chart's note and tooltip rather than a card subtitle or footnote.
+- **Needs support:** title, a "By session" caption, and the chart. The caption
+  stays on the card because without it the dots cannot be understood as
+  individual sessions; the rest of the explanation (`Same goal question, by student. Everyone else: on track or ahead.`)
+  moves to hover and focus text.
+
 ## Tooltip
 
 The tooltip is a floating layer: the Popup container's surface
@@ -49,7 +70,7 @@ the Tooltip component with `CHART_TOOLTIP_CLASS`.
 Category charts with no inherent axis order sort categories from most to least by default (`sort = true`), with `sort={false}` as the opt-out for ordinal, temporal or profile axes (such as grades A–E, weekdays or radar spokes). Sorting and sequential toning are two separate, explicit steps in `design-system/src/dataviz/palette.js`:
 
 - **Step 1 — sort:** `mostToLeast(items, value = (d) => d.y)` returns a new, stable array ordered from biggest to smallest. When categories and series live in separate arrays, `sortCategories({ categories, series, value = (d) => d.y })` reorders both (pass `value: (d) => d` for plain numeric data) and returns `{ categories, series, order }` so callers can reorder parallel arrays (such as icons or colors) with `order`.
-- **Step 2 — optionally tone by rank:** `toneByRank(items, hue, value = (d) => d.y)` ranks items by `value` while keeping their input order and sets `color` on each item from `sequentialTone(rank, items.length, hue)`, placing the darkest ramp step (`--chart-<hue>-boldest`) on the largest value (rank `0`) and spreading `items.length` items across the ramp down to `--ds-background-accent-<hue>-subtle`. That low end is one step past `sequentialRamp`'s `subtler`, which stays the ground of heatmap and treemap cells: a bar stands alone on the page or a card, where `subtler` is hard to see. `subtle` has limits, so give every toned bar a printed value or label: it is still under 3:1 at standard contrast in every hue except gray in light; in dark with increased contrast it is no clearer than `subtler`, and gray is fainter; and gray in light has the same value as gray `bold`, so its two smallest of four bars match.
+- **Step 2 — optionally tone by rank:** `toneByRank(items, hue, value = (d) => d.y)` ranks items by `value` while keeping their input order and sets `color` on each item from `sequentialTone(rank, items.length, hue)`, placing the darkest ramp step (`--chart-<hue>-boldest`) on the largest value (rank `0`) and spreading `items.length` items across the ramp down to `--ds-background-accent-<hue>-subtle`. That low end is one step past `sequentialRamp`'s `subtler`, which stays the ground of heatmap and treemap cells: a bar stands alone on the page or a card, where `subtler` is hard to see. `subtle` has limits, so give every toned bar a printed value or label: it is still under 3:1 at standard contrast in every hue except gray in light; in dark with increased contrast it is no clearer than `subtler`, and gray is fainter; and gray in light has the same value as gray `bold`, so its two smallest of four bars match. (An exception: fixed goal answers such as Ahead of goal, On track, and Needs support color by answer rather than toning by count, so a color always means the same answer.)
 
 Answers that are states keep one status color each: [`Colors.mdx`](../../src/styles/Colors.mdx) § Chart order, targets and ranges.
 

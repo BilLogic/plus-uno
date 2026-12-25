@@ -193,6 +193,11 @@
     text-overflow: ellipsis;
 }
 
+/* A tag with no words before it sits in the row's middle, not on a line of text taller than the tag. */
+.plus-option-row-label:has(> .plus-tag:first-child) {
+    display: flex;
+}
+
 .plus-option-row-description {
     color: var(--ds-text-subtle);
     font: var(--body-sm);

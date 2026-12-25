@@ -224,10 +224,12 @@ $inset-24: calc((var(--control-md) - var(--icon-lg)) / 2);
 
 // A task's progress on its open row, after the label.
 .plus-container-sidebar__progress {
-    margin-inline-start: var(--inline-sm);
+    // 8 from the row's end, in line with the rows' trailing icons.
+    margin-inline-end: var(--pad-x-xs);
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);
-    color: inherit;
+    color: var(--ds-text-subtle);
+    white-space: nowrap;
 }
 
 /* ------------------------------------------------------------- section titles */
@@ -487,10 +489,6 @@ button.plus-container-sidebar__title {
 .plus-container-sidebar__close-all,
 .plus-container-sidebar__tab-close {
     inset-inline-end: calc(2 * var(--pad-x-xs));
-
-    i {
-        font-size: var(--icon-sm);
-    }
 }
 
 @include plus-state(
@@ -560,19 +558,48 @@ button.plus-container-sidebar__title {
     }
 }
 
-// Close shows on hover, focus and the selected tab, on the trailing column,
-// in place of the live dot.
+// Close shows on hover and keyboard focus, on the trailing column, in place of
+// the count or the live dot. Without either, the label ends before it.
+// A pressed row is focused too, so only its keyboard focus counts.
 @include plus-state(
     (hovered: (display: inline-flex)),
     $ring: false,
-    $hovered-selector: '.plus-container-sidebar__tab:hover > .plus-container-sidebar__tab-close, .plus-container-sidebar__tab:focus-within > .plus-container-sidebar__tab-close, .plus-container-sidebar__tab--selected > .plus-container-sidebar__tab-close'
+    $hovered-selector: '.plus-container-sidebar__tab:hover > .plus-container-sidebar__tab-close, .plus-container-sidebar__tab:focus-within:not(:has(> .plus-container-sidebar__row:focus:not(:focus-visible))) > .plus-container-sidebar__tab-close'
 );
 
 @include plus-state(
     (hovered: (visibility: hidden)),
     $ring: false,
-    $hovered-selector: '.plus-container-sidebar__tab:hover .plus-container-sidebar__end, .plus-container-sidebar__tab:focus-within .plus-container-sidebar__end, .plus-container-sidebar__tab--selected .plus-container-sidebar__end'
+    $hovered-selector: '.plus-container-sidebar__tab:hover .plus-container-sidebar__end, .plus-container-sidebar__tab:focus-within:not(:has(> .plus-container-sidebar__row:focus:not(:focus-visible))) .plus-container-sidebar__end'
 );
+
+@include plus-state(
+    (hovered: (padding-inline-end: calc(var(--control-sm) + 2 * var(--pad-x-xs)))),
+    $ring: false,
+    $hovered-selector: '.plus-container-sidebar__tab:hover > .plus-container-sidebar__row:not(:has(.plus-container-sidebar__end)), .plus-container-sidebar__tab:focus-within:not(:has(> .plus-container-sidebar__row:focus:not(:focus-visible))) > .plus-container-sidebar__row:not(:has(.plus-container-sidebar__end))'
+);
+
+// The row stays filled while the pointer is on its Close.
+@include plus-state(
+    (hovered: (background-color: var(--ds-background-neutral-subtle-hovered), color: var(--ds-text))),
+    $ring: false,
+    $hovered-selector: '.plus-container-sidebar__tab:hover > .plus-container-sidebar__row:not(.plus-container-sidebar__row--selected)'
+);
+
+// Touch has no hover, so the open tab keeps its Close.
+@media (hover: none) {
+    .plus-container-sidebar__tab--selected > .plus-container-sidebar__tab-close {
+        display: inline-flex;
+    }
+
+    .plus-container-sidebar__tab--selected .plus-container-sidebar__end {
+        visibility: hidden;
+    }
+
+    .plus-container-sidebar__tab--selected > .plus-container-sidebar__row:not(:has(.plus-container-sidebar__end)) {
+        padding-inline-end: calc(var(--control-sm) + 2 * var(--pad-x-xs));
+    }
+}
 
 // "Show n more" reads as a control, not a record.
 .plus-container-sidebar__tab--more .plus-container-sidebar__label {

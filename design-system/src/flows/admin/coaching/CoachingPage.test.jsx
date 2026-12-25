@@ -2,6 +2,7 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { PageWidthContext } from '@/lib/pageWidth';
 import CoachingPage, { FLOW_PATTERNS } from './CoachingPage.jsx';
 import FlagsTable, { PART_PATTERNS, visibleRecordings } from './FlagsTable.jsx';
 import {
@@ -372,5 +373,18 @@ describe('Flows › Admin › Coaching', () => {
         expect(visibleRecordings(data, { ...DEFAULT_FILTERS, area: 'Camera on' }, '').map((r) => r.id)).toEqual(['m7']);
         expect(visibleRecordings(data, all, 'ZOE').map((r) => r.id)).toEqual(['o6']);
         expect(visibleRecordings(data, { ...DEFAULT_FILTERS, status: 'Decided' }, '', { key: 'session', order: 'ascending' })[0].id).toBe('d0');
+    });
+});
+
+describe('FlagsTable on a narrow page', () => {
+    it('gives View its own row, so Search keeps room beside Filter', () => {
+        const { container } = render(
+            <PageWidthContext.Provider value={{ width: 375, narrow: true }}>
+                <FlagsTable recordings={OPEN_RECORDINGS} supervisor={ME} today={COACHING_TODAY} />
+            </PageWidthContext.Provider>,
+        );
+        const view = screen.getByRole('button', { name: /^View:/ });
+        expect(container.querySelector('.plus-section-row--views')).toContainElement(view);
+        expect(container.querySelector('.plus-section-row--filters')).not.toContainElement(view);
     });
 });

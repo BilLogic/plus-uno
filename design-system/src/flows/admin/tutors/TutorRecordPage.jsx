@@ -182,6 +182,8 @@ export const TutorRecordPageBody = ({
     onClose = () => {},
     onBack = () => {},
     takenEmails = [],
+    onDirtyChange,
+    onBeforeLeave,
 }) => {
     // Under 768 the summary's four stats sit two to a row and the facts stack.
     const isNarrow = useWindowNarrow();
@@ -323,6 +325,45 @@ export const TutorRecordPageBody = ({
         onCancelEdit?.();
     };
 
+    const hasUnsavedEdits = (profileState === 'editing' || profileState === 'failed') && Object.keys(edits).length > 0 && Object.keys(edits).some((k) => edits[k] !== (tutor?.[k] ?? ''));
+
+    useEffect(() => {
+        onDirtyChange?.(hasUnsavedEdits);
+    }, [hasUnsavedEdits, onDirtyChange]);
+
+    const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
+    const pendingDiscardActionRef = useRef(null);
+
+    const confirmDiscard = (action) => {
+        if (onBeforeLeave) {
+            onBeforeLeave(action);
+            return;
+        }
+        if (hasUnsavedEdits) {
+            pendingDiscardActionRef.current = action;
+            setIsDiscardModalOpen(true);
+        } else {
+            action();
+        }
+    };
+
+    const handleKeepEditing = () => {
+        setIsDiscardModalOpen(false);
+        pendingDiscardActionRef.current = null;
+    };
+
+    const handleConfirmDiscard = () => {
+        setIsDiscardModalOpen(false);
+        const action = pendingDiscardActionRef.current;
+        pendingDiscardActionRef.current = null;
+        setEdits({});
+        setSubmitted(null);
+        setTried(false);
+        if (!isProfileControlled) setOwnProfileStatus('view');
+        onCancelEdit?.();
+        action?.();
+    };
+
     // Remove handlers
     const handleOpenRemoveModal = (event) => {
         openerRef.current = event?.currentTarget || moreButtonRef.current;
@@ -352,7 +393,7 @@ export const TutorRecordPageBody = ({
     };
 
     const handleCloseTab = (tabId) => {
-        onClose?.(tabId);
+        confirmDiscard(() => onClose?.(tabId));
     };
 
     // Breadcrumb navigation items
@@ -362,10 +403,10 @@ export const TutorRecordPageBody = ({
             href: '#tutors',
             onClick: (e) => {
                 e.preventDefault();
-                onBack?.();
+                confirmDiscard(() => onBack?.());
             },
         },
-    ], [onBack]);
+    ], [onBack, confirmDiscard]);
 
     // Drawn on the page header's band in every load state, so it does not move when the record arrives.
     const breadcrumb = (
@@ -716,7 +757,7 @@ export const TutorRecordPageBody = ({
                                                                 <Button
                                                                     appearance="default"
                                                                     text="Cancel"
-                                                                    onClick={handleCancelEdit}
+                                                                    onClick={() => confirmDiscard(() => handleCancelEdit())}
                                                                 />
                                                             </FooterActions>
                                                         </div>
@@ -919,6 +960,36 @@ export const TutorRecordPageBody = ({
                     </Modal>
                 </OverFrame>
             )}
+            {isDiscardModalOpen && (
+                <OverFrame>
+                    <Modal
+                        type="confirm"
+                        open
+                        inline
+                        width="6-col"
+                        title="Discard edits?"
+                        onOpenChange={(open) => !open && handleKeepEditing()}
+                        footer={(
+                            <FooterActions>
+                                <Button
+                                    appearance="default"
+                                    text="Back"
+                                    onClick={handleKeepEditing}
+                                />
+                                <Button
+                                    appearance="danger"
+                                    text="Discard"
+                                    onClick={handleConfirmDiscard}
+                                />
+                            </FooterActions>
+                        )}
+                    >
+                        <p className="body-default" style={{ margin: 0 }}>
+                            {`Your edits to ${tutor?.name || 'this tutor'}’s record are not saved.`}
+                        </p>
+                    </Modal>
+                </OverFrame>
+            )}
         </div>
     );
 };
@@ -1017,6 +1088,10 @@ TutorRecordPageBody.propTypes = {
     onBack: PropTypes.func,
     /** List of email addresses already taken by other tutors */
     takenEmails: PropTypes.arrayOf(PropTypes.string),
+    /** Callback when form dirty state changes */
+    onDirtyChange: PropTypes.func,
+    /** Interceptor to confirm discard before leaving */
+    onBeforeLeave: PropTypes.func,
 };
 
 const TutorRecordPage = ({ onClose = () => {}, onInbox = () => {}, ...props }) => {
