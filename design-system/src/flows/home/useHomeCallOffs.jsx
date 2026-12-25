@@ -91,7 +91,6 @@ export function useHomeCallOffs({ callOffs, order, linkFor, fallbackFocus, onDec
             {flags.length > 0 && (
                 <FlagGroup
                     position="top-end"
-                    containerPosition="absolute"
                     data-testid={DECISION_FLAGS}
                     style={(selected || gone) && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
                     flags={flags}

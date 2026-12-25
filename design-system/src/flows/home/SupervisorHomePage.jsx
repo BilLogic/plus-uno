@@ -208,7 +208,7 @@ export const SupervisorHomePageBody = ({
                             insetBlockStart: `${topPx}px`,
                             insetInlineStart: `${sess.leftPct}%`,
                             inlineSize: `${sess.widthPct}%`,
-                            blockSize: '6px',
+                            blockSize: 'var(--range-track-height-6)',
                             borderRadius: 'var(--radius-full)',
                             boxSizing: 'border-box',
                         };
@@ -217,7 +217,7 @@ export const SupervisorHomePageBody = ({
                             barStyle = {
                                 ...barStyle,
                                 backgroundColor: 'transparent',
-                                border: '1.5px solid var(--ds-border-warning)',
+                                border: 'var(--border-width-default) solid var(--ds-border-warning)',
                             };
                         } else if (isLive) {
                             barStyle = {
@@ -228,7 +228,7 @@ export const SupervisorHomePageBody = ({
                             barStyle = {
                                 ...barStyle,
                                 backgroundColor: 'transparent',
-                                border: '1.5px solid var(--ds-border-brand)',
+                                border: 'var(--border-width-default) solid var(--ds-border-brand)',
                             };
                         } else {
                             // Finished / completed: muted solid
