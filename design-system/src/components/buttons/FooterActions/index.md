@@ -8,7 +8,7 @@ FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's
 
 **Used in:** Card (`ds guide card`); Modal (`ds guide modal`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`)
+**Governed by:** Common actions (`ds guide common-actions`)
 
 **Source:** `design-system/src/components/buttons/FooterActions/FooterActions.jsx`
 

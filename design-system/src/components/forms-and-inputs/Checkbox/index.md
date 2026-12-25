@@ -8,7 +8,7 @@ Also asked as: multi-select, checklist, tick box.
 
 **Import:** `import { Checkbox } from '@/components';`
 
-**Governed by:** Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Overflow (`ds guide overflow`); Read-only (`ds guide read-only`)
+**Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Overflow (`ds guide overflow`); Read-only (`ds guide read-only`)
 
 **Source:** `design-system/src/components/forms-and-inputs/Checkbox/Checkbox.jsx`
 

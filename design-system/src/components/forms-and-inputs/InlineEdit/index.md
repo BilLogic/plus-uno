@@ -6,7 +6,7 @@ InlineEdit — one line of text that reads as text and becomes a field when it i
 
 **Import:** `import { InlineEdit } from '@/components';`
 
-**Governed by:** Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Overflow (`ds guide overflow`); Read-only (`ds guide read-only`)
+**Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Overflow (`ds guide overflow`); Read-only (`ds guide read-only`)
 
 **Source:** `design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.jsx`
 

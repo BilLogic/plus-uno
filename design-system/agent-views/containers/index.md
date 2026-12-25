@@ -4,8 +4,6 @@
 
 - [Card](../../src/components/containers/Card/index.md)
 - [Frame](../../src/components/containers/Frame/index.md)
-- [Frame](../../src/components/containers/Frame/index.md)
-- [Frame](../../src/components/containers/Frame/index.md)
 - [Modal](../../src/components/containers/Modal/index.md)
 - [Page](../../src/components/containers/Page/index.md)
 - [Panel](../../src/components/containers/Panel/index.md)

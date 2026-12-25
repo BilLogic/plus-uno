@@ -10,9 +10,9 @@ Also asked as: page template, page shell, page layout, full page, new page, surf
 
 **Import:** `import { Frame } from '@/components';`
 
-**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Frame (`ds guide frame`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`)
+**Used in:** Card (`ds guide card`); Frame (`ds guide frame`); Page (`ds guide page`); Panel (`ds guide panel`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`)
+**Governed by:** Common actions (`ds guide common-actions`); Forms (`ds guide forms`); Loading (`ds guide loading`); Navigation (`ds guide navigation`); Notifications (`ds guide notifications`)
 
 **Source:** `design-system/src/components/containers/Frame/Frame.jsx`
 

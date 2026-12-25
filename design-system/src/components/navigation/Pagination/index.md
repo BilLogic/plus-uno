@@ -8,7 +8,7 @@ Also asked as: paging, pager, next page, page numbers.
 
 **Import:** `import { Pagination } from '@/components';`
 
-**Governed by:** Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Overflow (`ds guide overflow`)
+**Governed by:** Disabled (`ds guide disabled`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/navigation/Pagination/Pagination.jsx`
 

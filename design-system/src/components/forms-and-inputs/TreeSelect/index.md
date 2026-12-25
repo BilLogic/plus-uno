@@ -6,7 +6,7 @@ TreeSelect: a field that picks from options that nest, at any level of the tree.
 
 **Import:** `import { TreeSelect } from '@/components';`
 
-**Governed by:** Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Disabled (`ds guide disabled`); Overflow (`ds guide overflow`)
+**Governed by:** Disabled (`ds guide disabled`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/forms-and-inputs/TreeSelect/TreeSelect.jsx`
 
