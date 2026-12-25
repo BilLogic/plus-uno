@@ -215,6 +215,10 @@ export const TutorRecordPageBody = ({
         setOwnProfileStatus('view');
     }
 
+    // The record as it was last saved, and the fields that save changed.
+    const [lastSaved, setLastSaved] = useState(null);
+    const [lastChange, setLastChange] = useState(null);
+
     // Once the form is closed, a record changed elsewhere replaces what was saved.
     const [prevTutor, setPrevTutor] = useState(tutor);
     if (tutor !== prevTutor) {
@@ -222,6 +226,7 @@ export const TutorRecordPageBody = ({
         const status = controlledProfileStatus ?? ownProfileStatus;
         const typedSince = typedSinceSave || Boolean(submitted && Object.keys(edits).some((k) => edits[k] !== submitted[k]));
         if (status === 'view' || (status === 'saved' && !typedSince)) {
+            setLastSaved(null);
             setEdits({});
             setSubmitted(null);
             submittedRef.current = null;
@@ -247,9 +252,6 @@ export const TutorRecordPageBody = ({
     const { showFirstField } = useBlockedSubmit(formRef);
     const errors = getValidationErrors(formValues, tutor, takenEmails);
 
-    // The record as it was last saved, and the fields that save changed.
-    const [lastSaved, setLastSaved] = useState(null);
-    const [lastChange, setLastChange] = useState(null);
     useEffect(() => {
         if (profileState === 'saved' && submittedRef.current) {
             setLastSaved({ tutor: tutor.id, values: submittedRef.current });
