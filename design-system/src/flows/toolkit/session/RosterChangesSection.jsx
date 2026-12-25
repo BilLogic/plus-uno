@@ -345,7 +345,7 @@ export const WalkInPrompt = ({ student, teacher, onAnswer, onLeftFocus }) => {
         <SectionMessage appearance="info" title={question} headingLevel={3} dismissible={false} data-walk-in={student.id}>
             <div style={STACK}>
                 <p style={LINE}>{`Helps your supervisor keep ${teacher}'s roster right.`}</p>
-                <ButtonGroup label={question}>
+                <ButtonGroup label={question} stack>
                     {WALK_IN_ANSWERS.map((answer) => (
                         <Button
                             key={answer}

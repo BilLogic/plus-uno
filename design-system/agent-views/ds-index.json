@@ -4563,7 +4563,7 @@
 			"import": "import { ButtonGroup } from '@/components';",
 			"source": "design-system/src/components/buttons/ButtonGroup/ButtonGroup.jsx",
 			"aliasOf": null,
-			"summary": "Button group: a plain row of spaced buttons for related actions. A container for `Button` children, each keeping its own `appearance` and `spacing`. `label` names the group for assistive technology. To switch between views of the same content, use `SegmentedControl`.",
+			"summary": "Button group: a plain row of spaced buttons for related actions. A container for `Button` children, each keeping its own `appearance` and `spacing`. `label` names the group for assistive technology. To switch between views of the same content, use `SegmentedControl`. With `stack`, the group takes its parent's width and stacks its buttons when one would be cut.",
 			"aliases": [],
 			"props": [
 				{
@@ -4582,6 +4582,15 @@
 					"default": null,
 					"values": null,
 					"description": "The group's accessible name. Strongly recommended.",
+					"deprecated": null
+				},
+				{
+					"name": "stack",
+					"type": "bool",
+					"required": false,
+					"default": "false",
+					"values": null,
+					"description": "Stack the buttons, each on a full row, when a label would not fit in one row. For answers that must be read whole.",
 					"deprecated": null
 				},
 				{
@@ -4622,7 +4631,7 @@
 					"\n",
 					"# ButtonGroup\n",
 					"\n",
-					"Button group: a plain row of spaced buttons for related actions. A container for `Button` children, each keeping its own `appearance` and `spacing`. `label` names the group for assistive technology. To switch between views of the same content, use `SegmentedControl`.\n",
+					"Button group: a plain row of spaced buttons for related actions. A container for `Button` children, each keeping its own `appearance` and `spacing`. `label` names the group for assistive technology. To switch between views of the same content, use `SegmentedControl`. With `stack`, the group takes its parent's width and stacks its buttons when one would be cut.\n",
 					"\n",
 					"**Import:** `import { ButtonGroup } from '@/components';`\n",
 					"\n",
@@ -4630,7 +4639,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.stories.jsx` — Overview, Appearances, Spacing, IconOnly, Spaced, HoveredState, PressedState, KeyboardFocus, Interactive, Overflow, OverflowMixed, BesideLongText, InATable\n",
+					"**Stories:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.stories.jsx` — Overview, Appearances, Spacing, IconOnly, Spaced, HoveredState, PressedState, KeyboardFocus, Interactive, Overflow, OverflowMixed, Stacked, BesideLongText, InATable\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/buttons/ButtonGroup/ButtonGroup.mdx`\n",
 					"\n",
@@ -4686,7 +4695,7 @@
 					"\n",
 					"### Let `ButtonGroup` buttons that do not fit shrink and end their labels in an ellipsis. {#let-buttongroup-buttons-that-do-not-fit-shrink-and-end-their-labels-in-an-ellipsis}\n",
 					"\n",
-					"The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, so keep the labels short enough that the ellipsis is the exception; the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
+					"The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, so keep the labels short enough that the ellipsis is the exception; the full label stays in the accessible name. Where each label must be read whole, as with the answers to a question, set `stack`: the buttons take a row each instead. See [Overflow](?path=/docs/patterns-states-overflow--docs).\n",
 					"\n",
 					"## Accessibility\n",
 					"\n",
@@ -4731,6 +4740,7 @@
 					"|------|------|---------|-------------|\n",
 					"| `children` | node | — | The buttons to render inside the group. |\n",
 					"| `label` | string | — | The group's accessible name. Strongly recommended. |\n",
+					"| `stack` | bool | `false` | Stack the buttons, each on a full row, when a label would not fit in one row. For answers that must be read whole. |\n",
 					"| `testId` | string | — | A `data-testid` hook for automated tests. |\n",
 					"| `className` | string | — | Additional CSS classes. |\n",
 					"| `id` | string | — | HTML ID attribute. |\n",
@@ -4802,7 +4812,7 @@
 						"\n",
 						"### Let `ButtonGroup` buttons that do not fit shrink and end their labels in an ellipsis.\n",
 						"\n",
-						"The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, so keep the labels short enough that the ellipsis is the exception; the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs)."
+						"The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, so keep the labels short enough that the ellipsis is the exception; the full label stays in the accessible name. Where each label must be read whole, as with the answers to a question, set `stack`: the buttons take a row each instead. See [Overflow](?path=/docs/patterns-states-overflow--docs)."
 					]
 				},
 				"related": {
