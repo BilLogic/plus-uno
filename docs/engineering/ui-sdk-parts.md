@@ -149,5 +149,5 @@ piece adds its row.
 | Showing the first missing field after a blocked submit: clear of pinned bars, its message read once, its tip kept shut | `@/lib/blockedSubmit`, `@/lib/groupError`, `Tooltip` | ui-sdk only focuses the first invalid control: it takes no account of pinned bars, opens the control's tip, and has no error for a group, so a group's message would describe the group and not the control with focus |
 | Springs, the clean fade and their reduced forms | `@/lib/overlayMotion`, `@/lib/swapMotion`, `@/lib/heightMotion`, `@/lib/listMotion` | ui-sdk waits for an exit to end and draws no motion |
 | A press beside a field that leaves focus in it | `@/lib/pressKeepsFocus` | ui-sdk does this for its own parts and doesn't export it |
-| The same control in the next row, after a row goes | `@/lib/useFocusRecovery` | ui-sdk's `createFocusRecovery` says when focus was lost and asks where it goes |
+| Focus on the next row, after a row goes | `@/lib/useFocusRecovery` | ui-sdk's `createFocusRecovery` says when focus was lost and asks where it goes |
 <!-- /ide-only -->

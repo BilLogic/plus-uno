@@ -55,7 +55,7 @@ the keyboard appears at once.
 | --- | --- | --- |
 | `click` (default) | Opens on a press, by pointer or by Enter or Space | Opens on a press |
 | `hover` or `focus` | Opens on hover and on a press. Tabbing to the button does not open it | A link preview: opens on hover and on keyboard focus, and the link still works |
-| `manual` | You drive it with `open`; a click away and Escape don't close it |
+| `manual` | You drive it with `open`: open it from a press, close it on Escape and a click away, and return focus yourself |
 
 ## Motion
 
@@ -140,6 +140,8 @@ When a list applies, and the words Clear and Reset filters: Filtering.
 ### Let Popup dismissal work by default unless you drive `open` manually. {#let-popup-dismissal-work-by-default-unless-you-drive-open-manually}
 
 **Checked:** Review
+
+A Popup never opens by itself, where it could cover what the person hasn't answered. With `manual`, your code also closes it on Escape and on an outside press.
 
 ```jsx
 // A click away and Escape both close it — `rootClose` defaults to true for
@@ -227,12 +229,9 @@ Don't: Says nothing about what opens, and reads as nothing in a list of links.
 ## Related
 
 - Section: use when a Popup opens from a Section header: a filter trigger's list, the Filter menu or More.
-- Modal: use when the content must be finished before going on.
 - Panel: use when the content is wider than 4-col or outlives a click.
 - Patterns: use when you need the rules around a Popup: Filtering, Overflow, Loading, Disabled.
 - `DropdownMenu`: use when the layer is a menu of commands rather than prose.
-- `Tooltip`: use when one line names a control.
-- `Flag`: use when a message arrives on its own.
 
 Same group: `Card` · `Frame` · `Modal` · `Page` · `Panel` · `Section`
 
@@ -336,7 +335,7 @@ Popup is the component: placement, offset, outside click and Escape. Each type i
 | Token | Value | Used for |
 | --- | --- | --- |
 | `--popup-min-width`, `--popup-max-width` | 160, 320 | The auto range. |
-| `--popup-offset`, `--popup-gap-screen` | 4, 8 | Below the trigger; from the screen edge. |
+| `--popup-offset`, `--popup-gap-screen` | 4, 8 | Below the trigger; from the screen edge. A layer opened from a field that keeps focus starts at least 8 away, clear of the field's ring. |
 | `--popup-pad`, `--popup-radius` | 16, 12 | The layer's pad and its corner radius (12, `--popup-radius`). |
 | `--dropdown-menu-max-height` | 320 | A menu's rows scroll past this height, or sooner when the screen has less room. |
 | `--ds-surface-overlay`, `--ds-shadow-overlay` | pair | The layer's fill and its one edge, the shadow's ring. |

@@ -76,8 +76,6 @@ Don't: An instruction.
 
 ## Related
 
-- `RadioGroup`: use when grouping radio buttons under a shared legend and error.
-- `CheckboxGroup`: use when grouping checkboxes under a shared legend and error.
 - [Label and caption](?path=/docs/components-forms-and-inputs-label-and-caption--docs): use when reviewing the label and caption rules for individual fields.
 
 Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `ChoiceGrid` · `ColorPicker` · `Comment` · `DatePicker` · `DateTimePicker` · `FileItem` · `FileUpload` · `FilterMenu` · `InlineEdit` · `InlineEditableTextfield` · `OneTimeCode` · `PopupSelect` · `Radio` · `RadioGroup` · `Range` · `Rating` · `RichTextEditor` · `SearchField` · `SegmentedControl` · `Select` · `SettingRow` · `Switch` · `TagInput` · `TextArea` · `TextField` · `TimePicker` · `TreeSelect`

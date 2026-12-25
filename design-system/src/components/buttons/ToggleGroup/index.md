@@ -64,8 +64,6 @@ A group lets a person press the same toggle again and end with nothing pressed.
 
 ## Related
 
-- `Toggle`: use when one button stays pressed on its own.
-- `SegmentedControl`: use when exactly one choice is always on.
 - `ButtonGroup`: use when each button runs an action.
 
 Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `FilterButton` · `FooterActions` · `IconButton` · `LinkButton` · `LinkIconButton` · `SplitButton` · `Toggle`

@@ -214,7 +214,8 @@ Before any artifact leaves the skill:
    fit re-read, and one exit `ds check` (`check:ds-usage`) on the prototype
    while honoring the brief card (`references/deliverables/coded-build.md`). A
    UI that renders also gets the redline check on its page
-   (`npm run redline -- --url <url>`) with its findings fixed; the rules are
+   (`npm run redline -- --url <url>`) with its findings fixed, and
+   `npm run redline:changed` before its pull request; the rules are
    `design-system/guidelines/foundations/craft-rules.md`.
    Headless codegen faces run the check set as a deterministic post-step whose
    results land in the draft PR under "Machine checks" — the PR review is their

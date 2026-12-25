@@ -125,8 +125,6 @@ stop and its screen-reader value.
 - **Automatic series color.** One series uses `--chart-brand`; two or more follow the [categorical order](?path=/docs/data-visualizations-color--docs) from slot 1 without skipping. Past six series, group the smallest categories into "Other".
 - **Length carries the value.** Color only separates series, so the chart reads without hue. Keep the series count low enough for the legend to name each one.
 - **Start the baseline at zero.** A truncated axis exaggerates small differences.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -138,7 +136,7 @@ stop and its screen-reader value.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={300} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores didn't load.</SectionMessage>
     : series.length === 0 ? <EmptyState spacing="compact" header="No scores yet" description="Scores appear after a session is logged." />
     : <BarChart categories={categories} series={series} />}
 ```

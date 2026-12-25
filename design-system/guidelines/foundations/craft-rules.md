@@ -16,13 +16,20 @@ naming the page that owns it; this page is where the rules written nowhere else
 are written, and it names the rule id that checks each.
 
 A rule marked **gate** in the tables below is in `PROMOTED_FAIL_RULES`
-(`scripts/lib/redline/runner.mjs`) and blocks a pull request; every rule marked
+(`scripts/lib/redline/runner.mjs`) and turns a batch red; every rule marked
 **report** is listed and does not. A deliberate exception is accepted on its
 story with a reason (`parameters.redline.accept`), never by loosening a rule.
 Judgment calls (copy, how motion feels, icon meaning) stay with review.
 
-Run the check on your own page before you say it is done, and read each
-finding's rule id here.
+**Before a pull request that changes what a screen draws**, run
+`npm run redline:changed`. It measures the stories beside your change on your
+branch and on `main`, and lists what you added. It fails on a **gate** rule: fix
+it, or accept it on the story with the reason. Look at each other hit in its
+picture and say in the pull request which are real. They do not block: in a
+first check of the alignment rules most hits were false alarms, and an icon
+nudged off its text went unseen. A file every story leans on
+has no stories of its own: name what to measure, as in
+`npm run redline:changed -- --filter Flows/Home`.
 
 ## Text edge
 
@@ -31,10 +38,12 @@ Rule id `left-edge` (report).
 Text and icons share one left edge, and the highlight of an interactive row or
 pill hangs outside it: the Sidebar's titles, icons and text-only labels start
 at one x while its row backgrounds start farther left. Compare content, not
-boxes. A nested list is a deeper level with its own edge, not an indent. A row
-of tabs side by side has no shared edge. Blocks inside a Card or a Section
-message share the container's left edge; one that bleeds out by the same amount
-on both sides is a bleed, not an indent.
+boxes. An unfilled button that starts a row does the same: its words sit on the
+edge. An icon that leads a text stays on its first line; only links after the
+text wrap. A nested list is a deeper level with its own edge. Tabs side by side
+have no shared edge. Blocks inside a Card or a Section message share the
+container's left edge; one that bleeds out equally on both sides is not an
+indent.
 
 ## List axes
 
@@ -43,9 +52,9 @@ Rule id `list-axes` (report).
 The rows of a repeated list (rows that share a parent and stack in one column)
 share three axes down it: the center of each row's leading mark, the start of
 its title, and the end of its trailing control. The Sidebar keeps them: its icon
-slots sit on one axis and its labels on another. A bigger leading box, or a ring
-that is not the icon's size, moves the mark and the title off the column; each
-row off an axis is named with how far. Rows are held to the rows that have the
+slots sit on one axis and its labels on another. Marks of different sizes, such
+as a dot and a check, sit in one slot of one width, and keep their size on
+hover; each row off an axis is named with how far. Rows are held to the rows that have the
 same parts (a title is compared with the titles of rows that have a mark, and
 those without are compared with each other), and rows with the same kind of
 leading mark (an icon row is not held to an avatar row). Rows that end in plain
@@ -98,10 +107,38 @@ rules.
 
 Rule id `center-line` (report), across a header.
 
-Items on one flex row share a vertical center (`center-line`). A Card header
-whose title block and action are not one flex row (the heading sits in one
-block and the action in another) is read across its regions: the action's
-center is compared with the title line's center, and the offset is named.
+Items on a row share a vertical center when each is one line. Beside text that
+can wrap, a control lines up with the first line: a checkbox, a switch, a list's
+handle and number, a header's buttons.
+
+- **Right:** a three-line title, with its × level with line one.
+- **Wrong:** the × beside line two.
+
+A Card header whose title and action are not one flex row is read across its
+regions: the action's center against the title line's.
+
+## Compare what people see
+
+Judge the middle line by the drawn shape, not its box. An icon's box can be
+centered while its drawing sits high, and a tag's taller line can push its words
+off the icon beside it.
+
+- **Right:** the arrow's ink and the text's ink share a middle line.
+- **Wrong:** both boxes are centered and the arrow reads high.
+
+A nudge that has to stay is a named value with its reason. Fix the cause in the
+part that draws it, not in each place it shows. The `center-line` rule reads
+boxes, so look at the picture, enlarged and at real size.
+
+## Both axes
+
+Review a screen twice, once across and once down. A screen that is right on one
+axis can still be wrong on the other.
+
+| Pass | Read | Rules |
+|---|---|---|
+| Across (horizontal) | Left edges, the three list axes, side padding, gaps between cards, sideways scroll | `left-edge`, `list-axes`, `text-inset`, `card-gutter`, `page-fits` |
+| Down (vertical) | Middle lines on a row, row pitch and height, control heights, space between sections, groups and headings | `center-line`, `row-pitch`, `control-height`, `section-gap`, `group-gap`, `heading-gap`, `four-grid` |
 
 ## Gaps
 
@@ -114,7 +151,8 @@ center is compared with the title line's center, and the offset is named.
 | Card gutter | `card-gutter` | report | Cards side by side sit as far apart as their padding. Equal values are what the rule reports against. |
 
 Every gap and size is a token step (`token-step`, `four-grid`); the Spacing
-page owns the steps ([`Spacing.mdx`](../../src/styles/Spacing.mdx)).
+page owns the steps ([`Spacing.mdx`](../../src/styles/Spacing.mdx)). A mark
+inside a control, such as a radio's dot, is a whole, even number of pixels.
 
 ### Form gaps
 

@@ -93,8 +93,6 @@ Don't: Default appearance lost against a brand-bold fill.
 
 ## Related
 
-- `ProgressBar`: use when there is horizontal space for a full-width track, such as a card header or a multi-step flow.
-- `Spinner`: use when a wait has no known duration or percent to report.
 - `Flag`: use when a background upload completes and needs a brief confirmation notice.
 
 Same group: `ProgressBar` · `ProgressIndicator` · `ProgressTracker` · `Skeleton` · `Spinner`

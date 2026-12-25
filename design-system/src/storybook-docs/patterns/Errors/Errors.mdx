@@ -101,6 +101,8 @@ Use Errors whenever something failed and the person needs to know. Put the messa
 <tr><td>One field's value</td><td>On the field, after blur</td><td>The rule is met</td><td>What to fix</td></tr>
 <tr><td>A submit with fields missing</td><td>On each field; the first comes into view with focus on it; a Modal stays open</td><td>The fields are fixed</td><td>What to fix</td></tr>
 <tr><td>A submit the server rejected</td><td>Danger `SectionMessage` at the top of the form, plus field errors</td><td>Dismissed or fixed</td><td>What happened, what to do</td></tr>
+<tr><td>A save or submit that never arrived, with no connection</td><td>The same message, scrolled into view</td><td>It is sent</td><td>Try again, and where the work is kept, if it is</td></tr>
+<tr><td>A save from an open pop-up</td><td>In the pop-up, which stays open; a danger `Flag` once it is closed</td><td>Try again resolves it</td><td>Try again</td></tr>
 <tr><td>A view's content could not load</td><td>The empty-state slot</td><td>It loads</td><td>Try again</td></tr>
 <tr><td>This person has no access</td><td>The empty-state slot</td><td>Access changes</td><td>Who can help</td></tr>
 <tr><td>A job in the background</td><td>Danger `Flag`, top right, no autohide</td><td>Try again resolves it</td><td>Try again</td></tr>
@@ -118,7 +120,6 @@ Use Errors whenever something failed and the person needs to know. Put the messa
 
 - For a caution before something goes wrong, use a warning `SectionMessage`; see <a target="_top" href="./?path=/docs/patterns-states-disabled--docs">Disabled</a>.
 - For a view that is simply empty, follow the Empty pattern; it holds the slot a load failure takes.
-- For a decision the person must make before going on, use <a target="_top" href="./?path=/docs/components-containers-modal--docs">Modal</a>, not an error.
 
 </div>
 
@@ -126,17 +127,11 @@ Use Errors whenever something failed and the person needs to know. Put the messa
 
 ## Best practices
 
-### Validate a field when it loses focus and clear the error once the rule is met.
-
-<RuleTag kind="automatic" />
-
-The error sits on the field and says what to fix. <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a> holds when a field is checked.
-
 ### Say what to fix on the field, in words.
 
 <RuleTag kind="automatic" />
 
-The message sits right under the invalid field and names the fix. The red border supports the words and never replaces them.
+The message sits right under the invalid field and names the fix. The red border supports the words and never replaces them, and a tooltip is absent on touch. When a field is checked: <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>.
 
 <DoDontPair
     doExample={<MessageOnFieldCase />}
@@ -192,13 +187,13 @@ An outage, a lost connection, an account-wide block: one Banner at its tier, dan
 
 <RuleTag kind="review" />
 
-Own the problem: "Couldn't add the student. Check the fields below and try again." The words carry the severity, because the icon is hidden from screen readers and color never carries the meaning alone.
+Own the problem and say what didn't happen: "The student wasn't added. Check the fields below and try again." The wording: <a target="_top" href="./?path=/docs/foundations-brand-content-messages--docs">Messages</a>. The words carry the severity, because the icon is hidden from screen readers and color never carries the meaning alone.
 
-### Keep every error in visible text where the cause is.
+### Let the same button try again.
 
-<RuleTag kind="automatic" />
+<RuleTag kind="review" />
 
-A tooltip is absent on touch and gone on blur. An error is text on the page, next to what failed.
+After a failure the words are still there, and the button that failed works again with nothing to change first. A failure never shows as an empty view, or as done. Each failed try is announced, also when its message is already on the page.
 
 </div>
 
@@ -212,10 +207,10 @@ A tooltip is absent on touch and gone on blur. An error is text on the page, nex
 </thead>
 <tbody>
 <tr><td>Field: "Enter a full email, like name@school.org".</td><td>"Invalid", "Required field", "Error 422".</td></tr>
-<tr><td>Rejected: "Couldn't add the student. Check the fields below and try again."</td><td>"Something went wrong."</td></tr>
-<tr><td>Load: "Couldn't load this week's sessions." with "Try again".</td><td>"Failed to fetch /sessions".</td></tr>
+<tr><td>Rejected: "The student wasn't added. Check the fields below and try again."</td><td>"Something went wrong."</td></tr>
+<tr><td>Load: "This week's sessions didn't load." with "Try again".</td><td>"Failed to fetch /sessions".</td></tr>
 <tr><td>No access: "Only Lincoln's supervisor can open these notes."</td><td>"403 Forbidden", "You don't have permission".</td></tr>
-<tr><td>Flag: "Couldn't save your session note." with "Try again".</td><td>"Save failed!"</td></tr>
+<tr><td>Flag: "Your session note didn't save." with "Try again".</td><td>"Save failed!"</td></tr>
 <tr><td>Own it: "We lost the connection."</td><td>"The connection was lost by the user."</td></tr>
 </tbody>
 </DocsTable>
@@ -226,10 +221,10 @@ A tooltip is absent on touch and gone on blur. An error is text on the page, nex
 
 ## Accessibility
 
-- A field error sets `aria-invalid` and is announced when it appears, unless a blocked submit drew it: then the first field reads its own as focus lands. A group's one error is read once.
+- How a field error and a blocked submit are read out: <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>.
 - A `SectionMessage` announces assertively when it appears; a danger `Flag` is announced as an urgent message. A `Banner` is a status.
-- When a submit is blocked, focus goes to the first field that needs fixing, in view with its label and message.
-- The error icon is decorative; the words say "couldn't", "missing" or "failed".
+- The error icon is decorative; the words carry the failure.
+- After Try again, focus stays in the region while it loads. It then goes to what loaded, to the field that was saved, or back to Try again.
 
 </div>
 
@@ -240,9 +235,6 @@ A tooltip is absent on touch and gone on blur. An error is text on the page, nex
 - <a target="_top" href="./?path=/docs/patterns-forms--docs">Forms</a>: use for when a field is checked.
 - <a target="_top" href="./?path=/docs/patterns-states-empty--docs">Empty</a>: use for the slot a load failure takes.
 - <a target="_top" href="./?path=/docs/patterns-notifications--docs">Notifications</a>: use for the Flag and Banner tiers.
-- <a target="_top" href="./?path=/docs/patterns-states-loading--docs">Loading</a>: use for a menu's Loading row before it fails.
-- <a target="_top" href="./?path=/docs/patterns-states-disabled--docs">Disabled</a>: use for a caution before something goes wrong.
-- `SectionMessage`, `Flag`, `Banner`, `EmptyState`, `TextField`: the components.
 
 </div>
 
