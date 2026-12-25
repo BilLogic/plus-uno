@@ -35,18 +35,33 @@ export const signedUpFlag = ({ id, session }, { onViewInSchedule, onAddToCalenda
 });
 
 /**
- * The Flag a sent call-off leaves, a swap's included: 12 or more hours out it
+ * The Flag a sent call-off leaves. A swap says it was sent, and that the
+ * supervisor reviews it if someone fills in. A call-off 12 or more hours out it
  * is approved at once and the supervisor is told; under 12 hours
  * (`calledOffLate`) it goes to the supervisor, whose answer comes in Slack.
  * Nothing to undo here: Withdraw call-off lives in the row's menu.
  */
-export const calledOffFlag = ({ id, result, supervisor }, { onDismiss, autohide }) => ({
+export const calledOffFlag = ({ id, result, mode, supervisor }, { onDismiss, autohide }) => ({
     id,
     icon: <Icon name="circle-check" color="success" />,
-    title: result === 'calledOffLate' ? `Call-off sent to ${supervisor}` : 'Call-off approved',
-    children: result === 'calledOffLate' ? 'You hear back in Slack.' : `${supervisor} is told.`,
+    ...(mode === 'swap'
+        ? { title: 'Swap request sent', children: `Other tutors see it. ${supervisor} still reviews it if someone fills in.` }
+        : {
+            title: result === 'calledOffLate' ? `Call-off sent to ${supervisor}` : 'Call-off approved',
+            children: result === 'calledOffLate' ? 'You hear back in Slack.' : `${supervisor} is told.`,
+        }),
     // A request sent to someone: the one confirm that plays a sound.
     sound: 'done.sent',
+    autohide,
+    onDismiss: () => onDismiss?.(id),
+});
+
+/** A call-off or swap taken back: the tutor is on the session again. */
+export const withdrawnFlag = ({ id, session }, { onDismiss, autohide }) => ({
+    id,
+    icon: <Icon name="circle-check" color="success" />,
+    title: `You're back on ${session.school}, ${flagDate(session.date)}`,
+    children: 'Added to your schedule.',
     autohide,
     onDismiss: () => onDismiss?.(id),
 });
@@ -68,12 +83,13 @@ export const failedFlag = ({ id, title, about }, { onRetry, onDismiss }) => ({
 
 /** One result as a Flag in the stack's queue. */
 const flagOf = (item, { onUndo, onRetry, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide, stays }) => {
-    const { id, result, session, supervisor } = item;
+    const { id, result, mode, session, supervisor } = item;
     if (result === 'failed') return failedFlag(item, { onRetry, onDismiss });
     // A weekly slot's sign-up shares the stack, with its own Flag.
     if (result === 'signedUp') return signedUpFlag({ id, session }, { onViewInSchedule, onAddToCalendar, onDismiss, autohide });
     // So does a call-off.
-    if (result === 'calledOff' || result === 'calledOffLate') return calledOffFlag({ id, result, supervisor }, { onDismiss, autohide });
+    if (result === 'calledOff' || result === 'calledOffLate') return calledOffFlag({ id, result, mode, supervisor }, { onDismiss, autohide });
+    if (result === 'withdrawn') return withdrawnFlag({ id, session }, { onDismiss, autohide });
     const where = `${session.school}, ${flagDate(session.date)}`;
     const dismiss = () => onDismiss?.(id);
     if (result === 'takenFirst') {
@@ -121,7 +137,8 @@ const flagOf = (item, { onUndo, onRetry, onSeeOpen, onViewInSchedule, onAddToCal
  * only confirmation. The page's one stack also holds the Flag a weekly slot's
  * sign-up leaves (`signedUp`): the tutor is signed up, with View in schedule
  * and Add to calendar, and no countdown; and the Flag a sent call-off leaves
- * (`calledOff`, or `calledOffLate` under 12 hours out), and a danger Flag with
+ * (`calledOff`, or `calledOffLate` under 12 hours out), the Flag a withdrawn
+ * one leaves (`withdrawn`), and a danger Flag with
  * Try again for a save that failed (`failed`).
  */
 const FillInFlag = ({
@@ -149,14 +166,15 @@ FillInFlag.propTypes = {
     /**
      * The results to show, newest first, each its own Flag: `{ id, result, session }`, where `result` is `taken`
      * (the tutor is on it, with Undo and Add to calendar; only the newest stays until dismissed), `takenFirst` (another tutor took it first) or `signedUp`
-     * (the tutor signed up for a weekly slot), `calledOff` (a call-off or swap 12 or more hours out, approved) or
-     * `calledOffLate` (one under 12 hours out, sent to the supervisor), and `session` the fill-in, slot or session it is
+     * (the tutor signed up for a weekly slot), `calledOff` (12 or more hours out: a call-off reads approved, a swap sent) or
+     * `calledOffLate` (under 12 hours out: a call-off reads sent to the supervisor, a swap sent) or `withdrawn` (taken back, the tutor is on again), and `session` the fill-in, slot or session it is
      * about, its `school` and `date` (a slot also its `time` and `sortDate`, its first session). A call-off also names
-     * its `supervisor`.
+     * its `supervisor` and `mode` (`swap` or `calloff`).
      */
     results: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
-        result: PropTypes.oneOf(['taken', 'takenFirst', 'signedUp', 'calledOff', 'calledOffLate', 'failed']).isRequired,
+        result: PropTypes.oneOf(['taken', 'takenFirst', 'signedUp', 'calledOff', 'calledOffLate', 'withdrawn', 'failed']).isRequired,
+        mode: PropTypes.oneOf(['swap', 'calloff']),
         supervisor: PropTypes.string,
         session: PropTypes.shape({
             school: PropTypes.string.isRequired,

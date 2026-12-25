@@ -5,7 +5,8 @@ import { Button, IconButton, ScrollBar, StatusTag, Tooltip } from '@/components'
 
 import { JOIN_OPENS_MINUTES_BEFORE, SUPERVISOR } from '../fixtures.js';
 import { TipTag } from '@/flows/shared/describedControls.jsx';
-import { callOffShape, callOffTag } from './callOff.js';
+import { CallOffMenu } from './CallOffMenu.jsx';
+import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
 import { usePageNarrow, useWindowNarrow } from '@/lib/pageWidth';
 import { formatJoinTime, formatRowTime } from './sessionTimes.js';
 import { REFLECTION_LEFT } from './reflectionLeft.js';
@@ -147,16 +148,25 @@ CallOffStatus.propTypes = {
  * this visit, or, once called off, the status its row shows, with the time
  * struck out.
  */
-const Block = ({ block, dayLabel, today, range, handlers, supervisor }) => {
+const Block = ({ block, dayLabel, today, now, range, handlers, supervisor }) => {
     const { row, kind } = block;
     const id = idOf(block);
     const action = actionOf(block, dayLabel, handlers, today);
     const calledOff = callOffTag(row, block.callOff, supervisor);
     const [teacher, ...period] = row.period.split(', ');
+    // The tutor's own sessions to come offer More actions, as their rows do. A called-off block keeps its status alone.
+    const hasMenu = Boolean(handlers.onCallOff && row.day) && ['mine', 'today', 'new'].includes(kind) && hasCallOffMenu(row, now, block.callOff);
+    const menu = hasMenu ? (
+        <span className="plus-week-block__more">
+            <CallOffMenu row={row} onCallOff={handlers.onCallOff} onWithdraw={handlers.onWithdrawCallOff} />
+        </span>
+    ) : null;
     return (
         <li
             className="plus-week-block"
             data-block-kind={kind}
+            // Until the supervisor decides it: a swap still open keeps its time unstruck.
+            data-call-off={block.callOff?.decision ? undefined : block.callOff?.mode}
             data-block-covered={action?.covers ? '' : undefined}
             data-row-id={row.id}
             // Focus lands here after a take or an Undo, and F6 brings it back from a Flag.
@@ -181,12 +191,19 @@ const Block = ({ block, dayLabel, today, range, handlers, supervisor }) => {
                 </span>
                 {action?.text ? (
                     <span className="plus-week-block__action">
-                        <BlockButton id={`${id}-tip`} action={action} appearance={action.appearance ?? 'default'} shouldFitContainer text={action.text} />
+                        <span className="plus-week-block__go">
+                            <BlockButton id={`${id}-tip`} action={action} appearance={action.appearance ?? 'default'} shouldFitContainer text={action.text} />
+                        </span>
+                        {menu}
                     </span>
                 ) : null}
                 {kind === 'new' ? (
-                    <span className="plus-week-block__tag"><TipTag id={`${id}-new`} tip={block.tip} appearance="success">New</TipTag></span>
+                    <span className="plus-week-block__foot">
+                        <span className="plus-week-block__tag"><TipTag id={`${id}-new`} tip={block.tip} appearance="success">New</TipTag></span>
+                        {action?.text ? null : menu}
+                    </span>
                 ) : null}
+                {kind !== 'new' && !action?.text && menu ? <span className="plus-week-block__foot">{menu}</span> : null}
                 {calledOff ? <CallOffStatus id={`${id}-call-off`} status={calledOff} /> : null}
             </div>
         </li>
@@ -209,11 +226,14 @@ Block.propTypes = {
     block: blockShape.isRequired,
     dayLabel: PropTypes.string.isRequired,
     today: PropTypes.string.isRequired,
+    now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]).isRequired,
     supervisor: PropTypes.string.isRequired,
     range: rangeShape.isRequired,
     onTakeSession: PropTypes.func,
     onSignUp: PropTypes.func,
     onOpenSession: PropTypes.func,
+    onCallOff: PropTypes.func,
+    onWithdrawCallOff: PropTypes.func,
 };
 
 /**
@@ -251,9 +271,9 @@ WeekNav.propTypes = {
  */
 const SessionsWeekGrid = ({
     schedule, monday, view = 'mine', today, now, onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection,
-    supervisor = SUPERVISOR.name,
+    supervisor = SUPERVISOR.name, onCallOff, onWithdrawCallOff,
 }) => {
-    const handlers = { onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection };
+    const handlers = { onTakeSession, onSignUp, onOpenSession, onStartReflection, onUpload, onOpenReflection, onCallOff, onWithdrawCallOff };
     const { range, days } = weekOf(schedule, monday, view);
     const hours = Array.from({ length: range.to - range.from }, (_, i) => range.from + i);
     const nowAt = hoursOfNow(now);
@@ -289,8 +309,14 @@ const SessionsWeekGrid = ({
                         style={{ ...bare, display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', padding: 'var(--stack-sm)', minInlineSize: 0, borderInlineStart: LINE }}
                     >
                         {d.notes.map((note) => (
-                            <li key={note.key}>
-                                <TipTag id={`week-note-${note.key}`} tip={note.tip} appearance="warning">{note.text}</TipTag>
+                            // Positioned, so the hidden school name stays in the Calendar's own scroll box.
+                            <li key={note.key} style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 'var(--stack-sm)' }}>
+                                {/* The school is read in the tag's name, so it is not said twice. */}
+                                {note.school ? <span aria-hidden="true" className="body-sm">{note.school}</span> : null}
+                                <TipTag id={`week-note-${note.key}`} tip={note.tip} appearance="warning">
+                                    {note.school ? <><span className="visually-hidden">{note.school}</span>{' '}</> : null}
+                                    {note.text}
+                                </TipTag>
                             </li>
                         ))}
                     </ul>
@@ -320,7 +346,7 @@ const SessionsWeekGrid = ({
                         ))}
                         <ul aria-label={d.label} style={bare}>
                             {d.blocks.map((block) => (
-                                <Block key={block.key} block={block} dayLabel={d.label} today={today} range={range} handlers={handlers} supervisor={supervisor} />
+                                <Block key={block.key} block={block} dayLabel={d.label} today={today} now={now} range={range} handlers={handlers} supervisor={supervisor} />
                             ))}
                         </ul>
                         {d.day === today && showNow ? (
@@ -350,7 +376,7 @@ SessionsWeekGrid.propTypes = {
     schedule: PropTypes.shape({
         blocks: PropTypes.arrayOf(blockShape).isRequired,
         notes: PropTypes.arrayOf(PropTypes.shape({
-            key: PropTypes.string.isRequired, day: PropTypes.string.isRequired, text: PropTypes.string.isRequired, tip: PropTypes.string.isRequired,
+            key: PropTypes.string.isRequired, day: PropTypes.string.isRequired, school: PropTypes.string, text: PropTypes.string.isRequired, tip: PropTypes.string.isRequired,
         })).isRequired,
     }).isRequired,
     /** The Monday of the week shown, as `YYYY-MM-DD`. */
@@ -375,6 +401,10 @@ SessionsWeekGrid.propTypes = {
     onUpload: PropTypes.func,
     /** A past session already reflected, opened to read: called with its row. */
     onOpenReflection: PropTypes.func,
+    /** Call off this session or Ask for a swap, from a block's More actions: called with the row and `calloff` or `swap`. Without it, no block offers them. */
+    onCallOff: PropTypes.func,
+    /** Withdraw call-off, as the menu takes it. */
+    onWithdrawCallOff: PropTypes.func,
 };
 
 export { SessionsWeekGrid };

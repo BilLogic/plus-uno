@@ -535,7 +535,8 @@ const LINCOLN_ALVAREZ = { school: 'Lincoln Middle', period: 'Alvarez', start: '1
  * the session expects; until it starts, the students are set at its start.
  * `canceled` holds the school's note when the school called it off, and `tag`
  * a status the school set, such as a move. A canceled session also holds what
- * the Calendar's all-day row says of it, `allDay`: `{ text, tip }`, with the
+ * the Calendar's all-day row says of it, `allDay`: `{ text, tip }` and, for one
+ * school, its `school` over the tag, with the
  * `days` it covers when it runs past its own.
  */
 const mySession = (id, date, day, base, extra = {}) => ({
@@ -565,7 +566,7 @@ const MY_WEEK = [
     mySession('westview-k-8-okafor-nov-20', 'Fri, Nov 20', '2026-11-20', WESTVIEW_OKAFOR, {
         students: '',
         canceled: 'No need to call off. It does not count against you.',
-        allDay: { text: 'Westview K-8 canceled', tip: 'The school is closed. No need to call off; it does not count against you.' },
+        allDay: { school: 'Westview K-8', text: 'Canceled', tip: 'The school is closed. No need to call off; it does not count against you.' },
     }),
 ];
 
