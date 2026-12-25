@@ -482,7 +482,7 @@ export const CouldntLoadThisLesson = {
 };
 
 /**
- * Board: Save and exit didn't save. Save failed: warning SectionMessage is shown,
+ * Board: Save and exit didn't save. Save failed: a danger SectionMessage tops the section,
  * Saved status is hidden, and the tutor stays on the lesson.
  */
 export const SaveAndExitDidntSave = {
@@ -496,8 +496,10 @@ export const SaveAndExitDidntSave = {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' })).toBeInTheDocument();
 
-        // Warning message
-        await expect(canvas.getByText("Couldn't save your answer.")).toBeInTheDocument();
+        // Said as a failure, above the section, where Save and exit leaves the tutor looking.
+        const message = canvas.getByText("Couldn't save your answer.");
+        await expect(message.closest('.plus-section-message')).toHaveClass('danger');
+        await expect(message.compareDocumentPosition(canvas.getAllByRole('heading', { level: 2 }).find((h) => !h.closest('.plus-section-message'))) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         await expect(canvas.getByText('Check your connection, then choose Save and exit again.')).toBeInTheDocument();
 
         // Saved status is not drawn

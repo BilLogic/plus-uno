@@ -318,7 +318,9 @@ export const SaveAndExitDidntSave = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 2, name: 'Before students join' })).toBeInTheDocument();
-        await expect(canvas.getByText("Couldn't save your progress.")).toBeInTheDocument();
+        const message = canvas.getByText("Couldn't save your progress.");
+        await expect(message.closest('.plus-section-message')).toHaveClass('danger');
+        await expect(message.compareDocumentPosition(canvas.getByRole('heading', { level: 2, name: 'Before students join' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         await expect(canvas.getByText('Check your connection, then choose Save and exit again.')).toBeInTheDocument();
         await expect(canvas.queryByText('Saved')).toBeNull();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();

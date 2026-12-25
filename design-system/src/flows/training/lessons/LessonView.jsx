@@ -356,6 +356,15 @@ export const LessonViewBody = ({
                         gap: 'var(--stack-2xl)',
                     }}
                 >
+                    {saveFailed && !readOnly ? (
+                        <SectionMessage
+                            appearance="danger"
+                            title="Couldn't save your answer."
+                            dismissible={false}
+                        >
+                            Check your connection, then choose Save and exit again.
+                        </SectionMessage>
+                    ) : null}
                     <div
                         style={{
                             display: 'flex',
@@ -412,16 +421,6 @@ export const LessonViewBody = ({
                             </p>
                         ) : children
                     )}
-
-                    {saveFailed && !readOnly ? (
-                        <SectionMessage
-                            appearance="warning"
-                            title="Couldn't save your answer."
-                            dismissible={false}
-                        >
-                            Check your connection, then choose Save and exit again.
-                        </SectionMessage>
-                    ) : null}
                 </div>
             </StepStage>
         </FlowShell>
@@ -473,7 +472,7 @@ LessonViewBody.propTypes = {
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Whether work has been saved (shows Saved beside Save and exit). */
     saved: PropTypes.bool,
-    /** Whether Save and exit failed: shows warning message, hides Saved. */
+    /** Whether Save and exit failed: shows the message above the section, hides Saved. */
     saveFailed: PropTypes.bool,
     /** AI feedback lifecycle status. */
     feedbackStatus: PropTypes.oneOf(['idle', 'reading', 'shown', 'rated', 'failed']),
