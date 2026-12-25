@@ -11,7 +11,7 @@ The form opened when no attendance was recorded and the session did not happen: 
 ## Built from
 
 - **Containers:** `Card`
-- **Components:** `CheckboxGroup`, `Heading`, `RadioGroup`, `TextArea`, `Tile`
+- **Components:** `CheckboxGroup`, `RadioGroup`, `TextArea`
 - **Patterns:** none
 
 ## Where used

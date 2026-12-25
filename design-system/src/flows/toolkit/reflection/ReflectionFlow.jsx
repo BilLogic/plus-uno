@@ -5,9 +5,7 @@ import PropTypes from 'prop-types';
 
 import {
     Button,
-    Heading,
     Link,
-    PageHeader,
     ProgressTracker,
     SectionMessage,
     Sidebar,
@@ -23,6 +21,7 @@ import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionS
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit, { SavedStatus } from '../../shared/SaveAndExit.jsx';
 import SubmittedModal from './SubmittedModal.jsx';
+import FormTitle from '../FormTitle.jsx';
 import SubmitFailedMessage from '../SubmitFailedMessage.jsx';
 import useSubmit from '../useSubmit.js';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
@@ -213,19 +212,7 @@ export const ReflectionFlowBody = ({
     const isNarrow = useWindowNarrow();
     const tracker = <ProgressTracker items={stepItems} spacing="compact" orientation={isNarrow ? 'vertical' : 'horizontal'} label="Reflection steps" />;
 
-    const pageHeader = step.titleAside ? (
-        <PageHeader
-            disableTitleStyles
-            title={(
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                    <Heading size="xxl">{step.title}</Heading>
-                    {step.titleAside}
-                </span>
-            )}
-        />
-    ) : (
-        <PageHeader title={step.title} />
-    );
+    const pageHeader = <FormTitle title={step.title} session={session} aside={step.titleAside} />;
 
     // The switcher lists today's sessions, and this session where it falls if it is not among them.
     const sessions = useMemo(
