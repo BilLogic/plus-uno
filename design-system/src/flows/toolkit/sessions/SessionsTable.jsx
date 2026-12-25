@@ -306,6 +306,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
                         tip={openTip}
                         appearance="link"
                         text={row.school}
+                        aria-label={`${row.school}, ${row.date}`}
                         onClick={() => onOpenSession?.(row)}
                     />
                 ),

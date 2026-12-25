@@ -154,7 +154,7 @@ const expectMineThisWeek = async (canvas) => {
     await expect(today).toHaveTextContent('Join opens 3:20 PM');
     await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }))
         .toHaveAccessibleDescription('Opens at 3:20 PM, 10 minutes before the session');
-    await expect(within(today).getByRole('button', { name: 'Lincoln Middle' }))
+    await expect(within(today).getByRole('button', { name: /^Lincoln Middle, / }))
         .toHaveAccessibleDescription('Open the session: Get ready, then Join Zoom');
     const canceled = rowFor(canvas, 'Your sessions', 'Fri, Nov 20');
     const tag = within(canceled).getByText('Canceled by the school').closest('[tabindex="0"]');
@@ -577,7 +577,7 @@ export const RowActions = {
         // Before the take: the fill-in it takes lands in Mine at Lincoln Middle too.
         await userEvent.click(canvas.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
         await expect(args.onOpenSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Thu, Nov 19' }));
-        await userEvent.click(canvas.getByRole('button', { name: 'Lincoln Middle' }));
+        await userEvent.click(canvas.getByRole('button', { name: /^Lincoln Middle, / }));
         await expect(args.onOpenSession).toHaveBeenCalledTimes(2);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));

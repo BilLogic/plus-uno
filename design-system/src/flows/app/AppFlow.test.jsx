@@ -1778,7 +1778,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await openList(user);
 
             const today = within(screen.getByRole('table', { name: 'Your sessions' })).getAllByRole('row').find((r) => within(r).queryByText('Thu, Nov 19'));
-            await user.click(within(today).getByRole('button', { name: 'Lincoln Middle' }));
+            await user.click(within(today).getByRole('button', { name: /^Lincoln Middle, / }));
             await getReady();
             expect(within(nav()).getByRole('button', { name: 'Switch session: Ms. Whitaker · 3:30 PM' })).toBeInTheDocument();
 

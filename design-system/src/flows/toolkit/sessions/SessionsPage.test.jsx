@@ -115,7 +115,7 @@ describe('SessionsPageBody', () => {
             expect(within(today).getByText('Join opens 3:20 PM').closest('.plus-status')).toHaveClass('plus-status--info');
             const open = within(today).getByRole('button', { name: /^Open session/ });
             expect(open).toHaveAccessibleDescription('Opens at 3:20 PM, 10 minutes before the session');
-            const school = within(today).getByRole('button', { name: 'Lincoln Middle' });
+            const school = within(today).getByRole('button', { name: /^Lincoln Middle, / });
             expect(school).toHaveAccessibleDescription('Open the session: Get ready, then Join Zoom');
 
             const canceled = rowFor(table, 'Fri, Nov 20');
@@ -134,7 +134,7 @@ describe('SessionsPageBody', () => {
             expect(thursday).not.toHaveTextContent('Today');
             expect(thursday).not.toHaveTextContent('Join opens');
             expect(within(thursday).queryByRole('button', { name: /^Open session/ })).toBeNull();
-            expect(within(thursday).getByRole('button', { name: 'Lincoln Middle' })).toHaveAccessibleDescription('Open the session');
+            expect(within(thursday).getByRole('button', { name: /^Lincoln Middle, / })).toHaveAccessibleDescription('Open the session');
         });
 
         it('every Mine Status cell contains a status tag for a scheduled row, today’s row and an exception row', async () => {
@@ -675,7 +675,7 @@ describe('SessionsPageBody', () => {
             expect(fillIn).toHaveTextContent('Lincoln Middle');
             expect(fillIn).toHaveTextContent('Ms. Park, period 5');
             expect(within(fillIn).getByText('Fill-in').closest('.plus-status')).toHaveClass('plus-status--info');
-            expect(within(fillIn).getByRole('button', { name: 'Lincoln Middle' })).toHaveAccessibleDescription('Open the session');
+            expect(within(fillIn).getByRole('button', { name: /^Lincoln Middle, / })).toHaveAccessibleDescription('Open the session');
             expect(scheduleCount()).toHaveTextContent('3 sessions');
 
             await user.click(screen.getByRole('tab', { name: 'All sessions' }));
@@ -1349,7 +1349,7 @@ describe('SessionsPageBody', () => {
             // Before the take: the fill-in it takes lands in Mine at Lincoln Middle too.
             await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
             expect(onOpenSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Thu, Nov 19' }));
-            await user.click(screen.getByRole('button', { name: 'Lincoln Middle' }));
+            await user.click(screen.getByRole('button', { name: /^Lincoln Middle, / }));
             expect(onOpenSession).toHaveBeenCalledTimes(2);
 
             await user.click(screen.getByRole('button', { name: 'Take session, Lincoln Middle, Fri, Nov 20' }));
