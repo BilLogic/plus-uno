@@ -34,8 +34,8 @@ const drawing = (icon) => icon.ownerDocument.defaultView.getComputedStyle(icon, 
 
 /** The styles that make a stand-in draw what `::before` draws, where it draws it. */
 export const standInStyle = (icon) => {
-    const { fontSize, left, letterSpacing, lineHeight, position, scale, translate } = drawing(icon);
-    return { font: 'inherit', fontSize, left, letterSpacing, lineHeight, position, scale, translate };
+    const { fontSize, left, letterSpacing, lineHeight, position, scale, top, translate } = drawing(icon);
+    return { font: 'inherit', fontSize, left, letterSpacing, lineHeight, position, scale, top, translate };
 };
 
 /** The character an icon draws, or '' when it draws none. */
