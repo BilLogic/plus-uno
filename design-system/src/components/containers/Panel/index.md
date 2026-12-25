@@ -147,7 +147,7 @@ Wrap the region that can open Panels in a `PanelProvider`, and read or change th
 
 **Checked:** Review
 
-`PanelBackAction`, `PanelCloseAction` and the rest already carry the right icon, label and size (compact in the header, 32 for Previous and Next); a custom `IconButton` for the same job risks a different icon or label than the rest of the system uses.
+`PanelBackAction`, `PanelCloseAction` and the rest already carry the right icon, label and size (compact in the header, default size for Previous and Next); a custom `IconButton` for the same job risks a different icon or label than the rest of the system uses.
 
 ### Title the Panel with the object. {#title-the-panel-with-the-object}
 
