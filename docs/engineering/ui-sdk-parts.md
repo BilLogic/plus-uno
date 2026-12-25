@@ -53,7 +53,7 @@ ui-sdk component's name, use the generated table in `docs/engineering/ui-sdk.md`
 | Move through pages of results | `Pagination` |
 | Open and close sections | `Accordion`, `Section` |
 | Follow steps | `ProgressTracker` |
-| See progress or an amount | `ProgressBar` |
+| See progress or an amount | `ProgressBar`; `ProgressRing` in an icon-sized slot |
 | Browse things that nest | `Tree`, `TreeTable` |
 | Sort, select or act on rows | `DynamicTable` |
 | Draw only the rows in view of a long list | `Select`, `PopupSelect`, `TagInput` do it past 100 options |

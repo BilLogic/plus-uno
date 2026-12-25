@@ -29673,7 +29673,7 @@
 			"import": "import { ProgressRing } from '@/components';",
 			"source": "design-system/src/components/progress-and-loading/ProgressRing/ProgressRing.jsx",
 			"aliasOf": null,
-			"summary": "`ProgressRing` — a determinate ring for a known amount of progress in a small slot. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.",
+			"summary": "`ProgressRing` — a determinate ring for a known amount of progress in a small slot, on ui-sdk's `progress`. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.",
 			"aliases": [],
 			"props": [
 				{
@@ -29735,6 +29735,15 @@
 					"values": null,
 					"description": "Element id on the root progressbar.",
 					"deprecated": null
+				},
+				{
+					"name": "data-agent-hidden",
+					"type": "string",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Set to `\"\"` to leave the ring out of an agent's list, where the control around it already gives its progress.",
+					"deprecated": null
 				}
 			],
 			"replacement": [],
@@ -29747,7 +29756,7 @@
 					"\n",
 					"# ProgressRing\n",
 					"\n",
-					"`ProgressRing` — a determinate ring for a known amount of progress in a small slot. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.\n",
+					"`ProgressRing` — a determinate ring for a known amount of progress in a small slot, on ui-sdk's `progress`. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.\n",
 					"\n",
 					"**Import:** `import { ProgressRing } from '@/components';`\n",
 					"\n",
@@ -29823,8 +29832,8 @@
 					"\n",
 					"## Accessibility\n",
 					"\n",
-					"- **Announced as a determinate progressbar.** Renders `role=\"progressbar\"` with\n",
-					"  `aria-label` set from the required `label` prop, `aria-valuemin=\"0\"`,\n",
+					"- **Announced as a determinate progressbar.** ui-sdk's `progress` gives it\n",
+					"  `role=\"progressbar\"`, with `aria-label` from the required `label` prop, `aria-valuemin=\"0\"`,\n",
 					"  `aria-valuemax=\"100\"`, and `aria-valuenow` clamped to `0`–`100` together with\n",
 					"  the drawn arc.\n",
 					"- **Name each ring distinctly in a list.** When several file rows upload at the\n",
@@ -29887,6 +29896,7 @@
 					"| `appearance` | enum | `'default'` | default draws a brand fill on a neutral track; inverse reads on a bold background |\n",
 					"| `className` | string | `''` | Extra class names on the root element. |\n",
 					"| `id` | string | — | Element id on the root progressbar. |\n",
+					"| `data-agent-hidden` | string | — | Set to `\"\"` to leave the ring out of an agent's list, where the control around it already gives its progress. |\n",
 					"\n",
 					"## Variants\n",
 					"\n",
@@ -29895,6 +29905,10 @@
 					"**`appearance`** — `default` · `inverse`\n",
 					"\n",
 					"The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.\n",
+					"\n",
+					"## Behavior\n",
+					"\n",
+					"ui-sdk: `react/progress`.\n",
 					"\n",
 					"## Tokens touched\n",
 					"\n",

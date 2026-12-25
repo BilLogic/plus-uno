@@ -14574,7 +14574,7 @@
       "import": "import { ProgressRing } from '@/components';",
       "group": "progress-and-loading",
       "source": "design-system/src/components/progress-and-loading/ProgressRing/ProgressRing.jsx",
-      "summary": "`ProgressRing` — a determinate ring for a known amount of progress in a small slot. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.",
+      "summary": "`ProgressRing` — a determinate ring for a known amount of progress in a small slot, on ui-sdk's `progress`. `value` is a percent (0 to 100); the drawn arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate; unknown time is `Spinner`'s job.",
       "props": [
         {
           "name": "value",
@@ -14635,6 +14635,15 @@
           "values": null,
           "description": "Element id on the root progressbar.",
           "deprecated": null
+        },
+        {
+          "name": "data-agent-hidden",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Set to `\"\"` to leave the ring out of an agent's list, where the control around it already gives its progress.",
+          "deprecated": null
         }
       ],
       "stories": [
@@ -14669,7 +14678,9 @@
         "--progress-ring-stroke"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "react/progress"
+        ],
         "uses": [],
         "agent": [],
         "states": [],

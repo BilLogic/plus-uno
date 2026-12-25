@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
+import { describe, expect, it, vi } from 'vitest';
 import ProgressRing, { PROGRESS_RING_APPEARANCES, PROGRESS_RING_SIZES } from '.';
 
 describe('ProgressRing', () => {
@@ -78,5 +79,47 @@ describe('ProgressRing', () => {
 
         rerender(<ProgressRing value={60} appearance="inverse" label="Upload progress" />);
         expect(screen.getByRole('progressbar', { name: 'Upload progress' })).toHaveAttribute('aria-valuenow', '60');
+    });
+
+    it('runs on ui-sdk\'s progress and stays a span, so it sits inside a line of text', () => {
+        render(<ProgressRing value={64} label="Upload progress" />);
+        const ring = screen.getByRole('progressbar', { name: 'Upload progress' });
+
+        expect(ring.tagName).toBe('SPAN');
+        expect(ring).toHaveAttribute('data-slot', 'progress');
+    });
+
+    it('announces the number alone, with no value text of its own', () => {
+        const { rerender } = render(<ProgressRing value={33.333} label="Upload progress" />);
+        const ring = screen.getByRole('progressbar', { name: 'Upload progress' });
+
+        for (const value of [33.333, 0, 100]) {
+            rerender(<ProgressRing value={value} label="Upload progress" />);
+            expect(ring).toHaveAttribute('aria-valuenow', String(value));
+            expect(ring).not.toHaveAttribute('aria-valuetext');
+        }
+    });
+
+    it('reads a numeric string as its number and anything else as 0, never as unknown', () => {
+        const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const { rerender } = render(<ProgressRing value="64" label="Upload progress" />);
+        const ring = screen.getByRole('progressbar', { name: 'Upload progress' });
+        expect(ring).toHaveAttribute('aria-valuenow', '64');
+
+        for (const value of [undefined, null, 'soon', Infinity]) {
+            rerender(<ProgressRing value={value} label="Upload progress" />);
+            expect(ring).toHaveAttribute('aria-valuenow', '0');
+            expect(ring).not.toHaveAttribute('data-indeterminate');
+        }
+        spy.mockRestore();
+    });
+
+    it('lists each ring for an agent by its name and value, with nothing to act on', () => {
+        render(<ProgressRing value={140} label="Uploading recording" />);
+
+        const rings = createAgent().snapshot().filter((c) => c.component === 'progress');
+        expect(rings).toHaveLength(1);
+        expect(rings[0]).toMatchObject({ label: 'Uploading recording', value: 100, min: 0, max: 100 });
+        expect(rings[0].actions ?? []).toHaveLength(0);
     });
 });
