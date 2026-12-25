@@ -128,7 +128,7 @@ const Radio = ({
             invalid={invalid}
             className={wrapperClasses}
             style={style}
-            onClick={isTile || isSoft ? activateChoiceTile : undefined}
+            onClick={appearance === 'plain' ? undefined : activateChoiceTile}
         >
             {isTile && illustration && (
                 <div className="plus-choice-tile-illustration" aria-hidden="true">

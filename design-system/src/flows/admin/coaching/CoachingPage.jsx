@@ -20,7 +20,6 @@ import {
     PanelFooter,
     PanelHeader,
     PanelOverlay,
-    PanelSubheader,
     PanelUpAction,
 } from '@/components';
 
@@ -39,15 +38,24 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const GONE_HEADER = 'This recording no longer needs a review';
 const GONE_WHY = 'Another supervisor decided it.';
 
+/** One fact of the recording's Panel: a quiet label above its value. */
+const RecordingFact = ({ label, children }) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+        <h3 className="body-sm" style={{ margin: 0, ...subtle }}>{label}</h3>
+        <span className="body-default">{children}</span>
+    </div>
+);
+
+RecordingFact.propTypes = { label: PropTypes.string.isRequired, children: PropTypes.node };
+
 /**
  * A recording's quick look, floating over the right edge of the list: its
- * session, the first flagged moment with its severity, area and time, how
- * many flags follow, and Review recording. Previous and Next step through the
+ * first flagged moment with its severity, area and time, its session, how many
+ * flags it holds, and Review recording. Previous and Next step through the
  * list as it is filtered and sorted; when one runs out under focus, focus moves
  * to the other.
  */
 const RecordingPanel = ({ recording, onPrevious, onNext, onClose, onReview }) => {
-    const more = recording.flags - 1;
     const previousRef = useRef(null);
     const nextRef = useRef(null);
     const stepped = useRef(null);
@@ -69,26 +77,19 @@ const RecordingPanel = ({ recording, onPrevious, onNext, onClose, onReview }) =>
                 title={recording.tutor}
                 actions={<PanelCloseAction onClick={onClose} />}
             />
-            <PanelSubheader>
-                <span className="body-sm" style={subtle}>
-                    {`Session ${formatDay(recording.session)} · flagged ${formatDay(recording.flagged)} · ${plural(recording.flags, 'flag')}`}
-                </span>
-            </PanelSubheader>
             <PanelBody>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                        <Heading size="sm" as="h3">{recording.moment}</Heading>
                         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-md)' }}>
                             <StatusTag appearance={recording.severity === 'High' ? 'danger' : 'neutral'}>{recording.severity}</StatusTag>
-                            <span className="body-sm">{recording.area}</span>
-                            <span className="body-sm" style={{ ...subtle, fontVariantNumeric: 'tabular-nums' }}>{recording.at}</span>
+                            <span className="body-sm" style={{ ...subtle, fontVariantNumeric: 'tabular-nums' }}>{`${recording.area}, at ${recording.at}`}</span>
                         </div>
-                        <p className="body-default" style={{ margin: 0 }}>{recording.moment}</p>
                     </div>
-                    <p className="body-sm" style={{ margin: 0, ...subtle }}>
-                        {more > 0
-                            ? `${plural(more, 'more flag')} in this recording. You decide them in order in the full review.`
-                            : 'The only flag in this recording.'}
-                    </p>
+                    <RecordingFact label="Session">{`${formatDay(recording.session)}, flagged ${formatDay(recording.flagged)}`}</RecordingFact>
+                    <RecordingFact label="In this recording">
+                        {recording.flags > 1 ? `${plural(recording.flags, 'flag')}, decided in order` : '1 flag'}
+                    </RecordingFact>
                 </div>
             </PanelBody>
             <PanelFooter>

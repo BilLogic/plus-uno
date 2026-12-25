@@ -782,7 +782,7 @@ export const JourneyExplainAbsence = {
 
         await userEvent.click(canvas.getByRole('button', { name }));
         await expectFormOpen(canvas, 'Missed session');
-        await expect(canvas.getByText(/^Lincoln Middle · Ms\. Whitaker · Thu,? Nov 5, 3:30–4:30 PM$/)).toBeInTheDocument();
+        await expect(canvas.getByText(/^Lincoln Middle · Ms\. Whitaker · Thu, Nov 5 · 3:30–4:30 PM$/)).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
         await expectBackOnRow(canvas, 'Thu, Nov 5');
 
@@ -802,7 +802,7 @@ export const JourneyExplainAbsence = {
 
 /**
  * Report what happened on the Mon, Nov 9 row opens the report for that
- * session: its date on the form, Westview K-8 on Mon, Nov 9 in the session
+ * session: its own session line on the form, Westview K-8 on Mon, Nov 9 in the session
  * switcher, and the due line 24 hours after it ended. The footer has no
  * Back: the Sidebar's back arrow returns to the list with focus on the row's
  * name. Opened again, answered and sent, Back to reflections does too, the
@@ -819,7 +819,7 @@ export const JourneyReport = {
 
         await userEvent.click(canvas.getByRole('button', { name }));
         await expectFormOpen(canvas, 'Report what happened');
-        await expect(canvas.getByText('Mon, Nov 9')).toBeInTheDocument();
+        await expect(canvas.getByText(/^Westview K-8 · Mr\. Okafor · Mon, Nov 9 · /)).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: /^Switch session: / }))
             .toHaveAccessibleName('Switch session: Mon Nov 9 2:15 PM · Mr. Okafor');
         await expect(canvas.queryByText(/Lincoln Middle/), 'nothing of the Lincoln sample is left').toBeNull();

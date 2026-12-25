@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Link, PageHeader, SectionMessage, Sidebar, useBlockedSubmit } from '@/components';
+import { Button, Link, SectionMessage, Sidebar, useBlockedSubmit } from '@/components';
 
 import { REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
-import ReportCard, { EMPTY_ANSWERS, REPORT_ID, questionsLeft, recordingMissing, sentAnswers } from './ReportCard.jsx';
+import ReportCard, { EMPTY_ANSWERS, REPORT_ID, questionLabel, questionsLeft, recordingMissing, sentAnswers } from './ReportCard.jsx';
 import ReportSent from './ReportSent.jsx';
+import FormTitle from '../FormTitle.jsx';
 import SubmitFailedMessage from '../SubmitFailedMessage.jsx';
 import useSubmit from '../useSubmit.js';
 
@@ -52,7 +53,7 @@ export const ReportFlowBody = ({
     const [tried, setTried] = useState(false);
     const [recordingTried, setRecordingTried] = useState(false);
     const root = useRef(null);
-    const { showFirstField } = useBlockedSubmit(root);
+    const { showFirstField, showField } = useBlockedSubmit(root);
 
     const supervisor = session.supervisor?.name ?? 'your supervisor';
     // "Sam R." ends its own sentence: no second period.
@@ -131,7 +132,7 @@ export const ReportFlowBody = ({
             hasOwnFrame={hasOwnFrame}
             sidebar={sidebar}
             context={`Reflect${sent ? '' : ` · due ${session.due}`}`}
-            header={<PageHeader title="Report what happened" />}
+            header={<FormTitle title="Report what happened" session={session} />}
             actionsLabel="Report actions"
             leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
             actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm="Sends the report to your supervisor" />}
@@ -147,22 +148,23 @@ export const ReportFlowBody = ({
                 <SectionMessage
                     appearance="danger"
                     dismissible={false}
-                    title="Fix 1 thing to continue"
+                    title={`Answer ${shownLeft.length} question${shownLeft.length === 1 ? '' : 's'} to submit`}
                 >
-                    {/* The link moves focus to the first question left, so the click is caught on the list. */}
+                    {/* Each link moves focus to its question, so the click is caught on the list. */}
                     <ul
                         style={{ margin: 0, paddingInlineStart: 'var(--pad-x-md)' }}
                         onClick={(event) => {
-                            if (!event.target.closest?.('a[href^="#"]')) return;
+                            const link = event.target.closest?.('a[href^="#"]');
+                            if (!link) return;
                             event.preventDefault();
-                            showFirstField();
+                            showField(root.current.ownerDocument.getElementById(link.getAttribute('href').slice(1)));
                         }}
                     >
-                        <li>
-                            <Link href={`#${shownLeft[0]}`}>
-                                {`Report what happened: ${shownLeft.length} question${shownLeft.length === 1 ? '' : 's'} left`}
-                            </Link>
-                        </li>
+                        {shownLeft.map((id) => (
+                            <li key={id}>
+                                <Link href={`#${id}`}>{questionLabel(id)}</Link>
+                            </li>
+                        ))}
                     </ul>
                 </SectionMessage>
             ) : null}

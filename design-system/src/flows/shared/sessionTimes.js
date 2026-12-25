@@ -122,3 +122,6 @@ export const formatRowTime = (row) => {
     const [start, end] = bounds;
     return range(formatClock(start % 24), formatClock(end % 24));
 };
+
+/** Which session, as every form names it: "Lincoln Middle · Ms. Whitaker · Wed, Nov 18 · 3:30–4:30 PM". */
+export const sessionLine = ({ school, teacher, date, time }) => [school, teacher, date, formatTimeRange(time)].filter(Boolean).join(' · ');

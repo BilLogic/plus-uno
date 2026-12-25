@@ -1,0 +1,17 @@
+// The Panel's answer: a call-off's two cards share the row, each half of it.
+.plus-approvals-answer.plus-radio-group-inline {
+    .plus-radio-group-options {
+        flex-wrap: nowrap;
+        column-gap: var(--inline-md);
+    }
+
+    .plus-radio-group-item {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .plus-radio-group-item > [class*='-wrapper'] {
+        width: 100%;
+        height: 100%;
+    }
+}

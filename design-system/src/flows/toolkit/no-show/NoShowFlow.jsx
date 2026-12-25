@@ -1,15 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Heading, PageHeader, Select, Sidebar, TextArea, useBlockedSubmit } from '@/components';
+import { Button, Select, Sidebar, TextArea, useBlockedSubmit } from '@/components';
 
 import { MISSED_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionSwitcher.js';
-import { formatTimeRange } from '../../shared/sessionTimes.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
+import FormTitle from '../FormTitle.jsx';
 import SubmitFailedMessage from '../SubmitFailedMessage.jsx';
 import useSubmit from '../useSubmit.js';
 import NoShowModal, {
@@ -86,19 +86,7 @@ export const NoShowFlowBody = ({
         return send(sentAnswers(answers));
     };
 
-    const pageHeader = (
-        <PageHeader
-            disableTitleStyles
-            title={(
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <Heading size="xxl">Missed session</Heading>
-                    <span className="body-default" style={{ color: 'var(--ds-text-subtle)' }}>
-                        {`${session.school} · ${session.teacher} · ${session.date}, ${formatTimeRange(session.time)}`}
-                    </span>
-                </div>
-            )}
-        />
-    );
+    const pageHeader = <FormTitle title="Missed session" session={session} />;
 
     const sessions = useMemo(
         () => switcherSessions(TUTOR_SESSIONS, session),

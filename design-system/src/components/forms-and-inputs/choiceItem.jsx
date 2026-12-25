@@ -15,7 +15,7 @@ export function choiceClasses({ appearance, readOnly }) {
 }
 
 /**
- * Clicks anywhere inside a choice tile or soft row (illustration, caption or
+ * Clicks anywhere inside a choice card, tile or soft row (illustration, caption or
  * padding) activate its radio or checkbox control, without double-firing when
  * the click already hit the label or the control itself, and ignoring disabled
  * or read-only rows.

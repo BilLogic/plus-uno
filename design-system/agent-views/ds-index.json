@@ -51403,6 +51403,19 @@
 					"\n",
 					"The bell at the end of the main Sidebar's account row, with its unread count, opens the Inbox. The Inbox opens beside the Sidebar at `--inbox-width` (360) over the page, never covers the Sidebar, and closes on Escape, with focus back on the bell, on an outside click or on Close.\n",
 					"\n",
+					"## Reading order\n",
+					"\n",
+					"A Panel about one record reads in this order, on one left edge:\n",
+					"\n",
+					"1. The title and a plain ×.\n",
+					"2. The thing itself in `--heading-sm`: the session, or the flagged moment, with its plain facts under it in small text.\n",
+					"3. What is urgent, if anything: one tag, one line and one button, between two hairlines. No filled box.\n",
+					"4. The facts that change the answer, each label above its value in small subtle text. Nothing is right-aligned and no quote is boxed.\n",
+					"5. What doesn't change the answer, under More details, closed.\n",
+					"6. The answer in the footer, with each choice saying what it does. Previous and next sit at the footer's start, its button at the end.\n",
+					"\n",
+					"Say each fact once.\n",
+					"\n",
 					"## Width behavior\n",
 					"\n",
 					"Drag the Frame's width to see Details at each size. The widths: What docks and what floats.\n",
@@ -62247,7 +62260,6 @@
 				"Table",
 				"Tabs",
 				"TextArea",
-				"Tile",
 				"Tooltip",
 				"VisuallyHidden"
 			],
@@ -65135,7 +65147,6 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
-				"PanelSubheader",
 				"PanelUpAction",
 				"Section",
 				"Table"
@@ -65165,7 +65176,6 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
-				"PanelSubheader",
 				"PanelUpAction",
 				"PopupSelect",
 				"SearchField",
@@ -65207,7 +65217,6 @@
 						"PanelFooter",
 						"PanelHeader",
 						"PanelOverlay",
-						"PanelSubheader",
 						"PanelUpAction",
 						"Section",
 						"Table"
@@ -65243,7 +65252,6 @@
 						"PanelFooter",
 						"PanelHeader",
 						"PanelOverlay",
-						"PanelSubheader",
 						"PanelUpAction",
 						"Section",
 						"Table"
@@ -68592,7 +68600,6 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
-				"PanelSubheader",
 				"PanelUpAction",
 				"Table"
 			],
@@ -68624,16 +68631,15 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
-				"PanelSubheader",
 				"PanelUpAction",
 				"PopupSelect",
+				"RadioGroup",
 				"SearchField",
 				"SectionMessage",
 				"Sidebar",
 				"StatusTag",
 				"Table",
-				"Tooltip",
-				"VisuallyHidden"
+				"Tooltip"
 			],
 			"patterns": [
 				"Navigation",
@@ -68664,7 +68670,6 @@
 						"PanelFooter",
 						"PanelHeader",
 						"PanelOverlay",
-						"PanelSubheader",
 						"PanelUpAction",
 						"Table"
 					],
@@ -68697,7 +68702,6 @@
 						"PanelFooter",
 						"PanelHeader",
 						"PanelOverlay",
-						"PanelSubheader",
 						"PanelUpAction",
 						"Table"
 					],
@@ -68730,7 +68734,6 @@
 						"PanelFooter",
 						"PanelHeader",
 						"PanelOverlay",
-						"PanelSubheader",
 						"PanelUpAction",
 						"Table"
 					],
@@ -68765,7 +68768,7 @@
 					"   - **State:** `CallOffsToDecide`\n",
 					"   - **Parts:** Approvals table\n",
 					"\n",
-					"2. Click Decide on a row to open the floating Panel, then choose Excuse, next or Unexcused. A double press on Excuse, next decides one call-off, not the next one too. Either one lands as a Flag with Undo, and is recorded when the Flag's time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.\n",
+					"2. Click a row to open the floating Panel, pick Excused or Unexcused, then Save and next. Nothing is recorded until Save, and a double press on it decides one call-off, not the next one too. The answer lands as a Flag with Undo, and is recorded when the Flag's time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.\n",
 					"   - **Screen:** Admin/Sessions/Overview\n",
 					"   - **State:** `DecideInThePanel`\n",
 					"   - **Parts:** Approvals table\n",
@@ -68808,7 +68811,6 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
-				"PanelSubheader",
 				"PanelUpAction",
 				"Table"
 			],
@@ -68840,16 +68842,15 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
-				"PanelSubheader",
 				"PanelUpAction",
 				"PopupSelect",
+				"RadioGroup",
 				"SearchField",
 				"SectionMessage",
 				"Sidebar",
 				"StatusTag",
 				"Table",
-				"Tooltip",
-				"VisuallyHidden"
+				"Tooltip"
 			],
 			"patterns": [
 				"Navigation",
@@ -68880,7 +68881,6 @@
 						"PanelFooter",
 						"PanelHeader",
 						"PanelOverlay",
-						"PanelSubheader",
 						"PanelUpAction",
 						"Table"
 					],
@@ -68913,7 +68913,6 @@
 						"PanelFooter",
 						"PanelHeader",
 						"PanelOverlay",
-						"PanelSubheader",
 						"PanelUpAction",
 						"Table"
 					],
@@ -68948,7 +68947,7 @@
 					"   - **State:** `CallOffsToDecide`\n",
 					"   - **Parts:** Approvals table\n",
 					"\n",
-					"2. Open the decision Panel, make the fill-in tutor lead, then decide the call-off as Excused or Unexcused.\n",
+					"2. Open the decision Panel, make the fill-in tutor lead, then pick Excused or Unexcused and Save.\n",
 					"   - **Screen:** Admin/Sessions/Overview\n",
 					"   - **State:** `DecideInThePanel`\n",
 					"   - **Parts:** Approvals table\n",
@@ -68986,7 +68985,6 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
-				"PanelSubheader",
 				"PanelUpAction",
 				"Table"
 			],
@@ -69018,16 +69016,15 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
-				"PanelSubheader",
 				"PanelUpAction",
 				"PopupSelect",
+				"RadioGroup",
 				"SearchField",
 				"SectionMessage",
 				"Sidebar",
 				"StatusTag",
 				"Table",
-				"Tooltip",
-				"VisuallyHidden"
+				"Tooltip"
 			],
 			"patterns": [
 				"Navigation",
@@ -69058,7 +69055,6 @@
 						"PanelFooter",
 						"PanelHeader",
 						"PanelOverlay",
-						"PanelSubheader",
 						"PanelUpAction",
 						"Table"
 					],
@@ -69091,7 +69087,6 @@
 						"PanelFooter",
 						"PanelHeader",
 						"PanelOverlay",
-						"PanelSubheader",
 						"PanelUpAction",
 						"Table"
 					],
@@ -69126,7 +69121,7 @@
 					"   - **State:** `CallOffsToDecide`\n",
 					"   - **Parts:** Approvals table\n",
 					"\n",
-					"2. Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. A double press on Approve and next decides one change. Either one lands as a Flag with Undo, and is recorded when the Flag's time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded. The frame below shows a call-off, because no weekly-change Panel state exists.\n",
+					"2. Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and pick Approve or Decline, then Save and next. A double press on it decides one change. The answer lands as a Flag with Undo, and is recorded when the Flag's time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded. The frame below shows a call-off, because no weekly-change Panel state exists.\n",
 					"   - **Screen:** Admin/Sessions/Overview\n",
 					"   - **State:** `DecideInThePanel`\n",
 					"   - **Parts:** Approvals table\n",
@@ -71234,7 +71229,6 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
-				"PanelSubheader",
 				"PanelUpAction",
 				"Section",
 				"Table"
@@ -71317,7 +71311,7 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Container:** `Frame`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Section`, `Table`\n",
+					"- **Container:** `Frame`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Section`, `Table`\n",
 					"- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`\n"
 				]
 			}
@@ -71343,7 +71337,6 @@
 				"PanelFooter",
 				"PanelHeader",
 				"PanelOverlay",
-				"PanelSubheader",
 				"PanelUpAction",
 				"Table"
 			],
@@ -71364,12 +71357,12 @@
 				"LinkButton",
 				"PageHeader",
 				"PopupSelect",
+				"RadioGroup",
 				"SearchField",
 				"SectionMessage",
 				"Sidebar",
 				"StatusTag",
-				"Tooltip",
-				"VisuallyHidden"
+				"Tooltip"
 			],
 			"patterns": [
 				"Navigation",
@@ -71442,8 +71435,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Container:** `Frame`, `Modal`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelSubheader`, `PanelUpAction`, `Table`\n",
-					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Container:** `Frame`, `Modal`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Table`\n",
+					"- **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`\n"
 				]
 			}
 		},
@@ -72843,8 +72836,7 @@
 				"RadioGroup",
 				"SectionMessage",
 				"Sidebar",
-				"TextArea",
-				"Tile"
+				"TextArea"
 			],
 			"patterns": [
 				"Forms",
@@ -72904,7 +72896,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`\n"
+					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`\n"
 				]
 			}
 		},
