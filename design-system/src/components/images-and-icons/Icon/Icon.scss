@@ -1,3 +1,5 @@
+@use '../../../styles/icon-glyph' as *;
+
 // `.plus-icon` carries no rules: a glyph without a size or color keeps the
 // global glyph size and the color around it, so a component's own rules for
 // its icons keep working. A size draws a square box on its icon size token; a color draws the
@@ -13,12 +15,8 @@
     line-height: 1;
 }
 
-// At 12 the font's baseline falls between two pixels, and a browser rounds it up,
-// so the drawing rides half a pixel high. It is moved back down by what the rounding
-// took. The move is nothing at 16, and changes no layout.
-.plus-icon--size-12::before {
-    display: inline-block;
-    translate: 0 calc(.875em - round(down, .875em, 1px));
+.plus-icon--size-12 {
+    @include icon-level;
 }
 
 .plus-icon--color-default {

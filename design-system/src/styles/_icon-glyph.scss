@@ -94,3 +94,18 @@ $icon-classes: '.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab';
         }
     }
 }
+
+// A 12 glyph, level. At 12 the font's baseline falls between two pixels, and a
+// browser rounds it up, so the drawing rides half a pixel high. It is moved back
+// down by what the rounding took: nothing at 16, and no change to layout. Include
+// it on the icon element.
+//
+//     .plus-x__visual > i {
+//         @include icon-level;
+//     }
+@mixin icon-level {
+    &::before {
+        display: inline-block;
+        translate: 0 calc(.875em - round(down, .875em, 1px));
+    }
+}

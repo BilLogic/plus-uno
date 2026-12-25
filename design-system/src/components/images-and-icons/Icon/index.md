@@ -12,7 +12,7 @@ One Font Awesome Free glyph, drawn from its name. - **name** is a Free name: reg
 
 **Source:** `design-system/src/components/images-and-icons/Icon/Icon.jsx`
 
-**Stories:** `design-system/src/components/images-and-icons/Icon/Icon.stories.jsx` — Names, Styles, Sizes, WideIcons, SweepFindsBrokenIcons, WidthsMatchTheFont, Colors, Inherited, Labeled, InAComponent, Interactive, Rest
+**Stories:** `design-system/src/components/images-and-icons/Icon/Icon.stories.jsx` — Names, Styles, Sizes, DrawsInTheMiddle, WideIcons, SweepFindsBrokenIcons, WidthsMatchTheFont, Colors, Inherited, Labeled, InAComponent, Interactive, Rest
 
 **Storybook page:** `design-system/src/components/images-and-icons/Icon/Icon.mdx`
 
@@ -113,7 +113,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Tokens touched
 
-`--ds-icon` · `--ds-icon-brand` · `--ds-icon-danger` · `--ds-icon-disabled` · `--ds-icon-discovery` · `--ds-icon-information` · `--ds-icon-inverse` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-icon-success` · `--ds-icon-warning` · `--ds-icon-warning-inverse` · `--icon-md` · `--icon-sm`
+`--ds-icon` · `--ds-icon-brand` · `--ds-icon-danger` · `--ds-icon-disabled` · `--ds-icon-discovery` · `--ds-icon-information` · `--ds-icon-inverse` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-icon-success` · `--ds-icon-warning` · `--ds-icon-warning-inverse` · `--icon-sm`
 
 From `design-system/src/components/images-and-icons/Icon/Icon.scss`. Override these through the token layer, never with a literal.
 

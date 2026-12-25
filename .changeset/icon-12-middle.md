@@ -2,4 +2,4 @@
 "plus-ds": patch
 ---
 
-Icon: a 12 icon draws in the middle of its box. It rode half a pixel high (#4340).
+Small icons draw level: a 12 glyph in Icon and Status tag no longer rides half a pixel high, and the icons under "Also before your first session" sit on their titles’ line (#4340).

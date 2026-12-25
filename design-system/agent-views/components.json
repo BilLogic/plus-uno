@@ -10267,6 +10267,7 @@
         "Names",
         "Styles",
         "Sizes",
+        "DrawsInTheMiddle",
         "WideIcons",
         "SweepFindsBrokenIcons",
         "WidthsMatchTheFont",
@@ -10291,7 +10292,6 @@
         "--ds-icon-success",
         "--ds-icon-warning",
         "--ds-icon-warning-inverse",
-        "--icon-md",
         "--icon-sm"
       ],
       "behavior": {

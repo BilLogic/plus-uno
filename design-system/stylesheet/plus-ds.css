@@ -17147,14 +17147,9 @@
     font-size: var(--icon-sm);
     line-height: 1;
   }
-  .plus-icon--size-16 {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--icon-md);
-    height: var(--icon-md);
-    font-size: var(--icon-md);
-    line-height: 1;
+  .plus-icon--size-12::before {
+    display: inline-block;
+    translate: 0 calc(0.875em - round(down, 0.875em, 1px));
   }
   .plus-icon--color-default {
     color: var(--ds-icon);
@@ -20470,6 +20465,10 @@
     font-size: var(--icon-sm);
     line-height: 1;
   }
+  .plus-status__visual > i::before {
+    display: inline-block;
+    translate: 0 calc(0.875em - round(down, 0.875em, 1px));
+  }
   .plus-status--spacious .plus-status__visual > i {
     font-size: var(--icon-md);
   }
@@ -20588,6 +20587,10 @@
   .plus-status__chevron > i {
     font-size: var(--icon-sm);
     line-height: 1;
+  }
+  .plus-status__chevron > i::before {
+    display: inline-block;
+    translate: 0 calc(0.875em - round(down, 0.875em, 1px));
   }
   .plus-status--spacious .plus-status__chevron > i {
     font-size: var(--icon-md);
