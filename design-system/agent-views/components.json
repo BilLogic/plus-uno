@@ -11127,6 +11127,7 @@
         "--body-default",
         "--body-default-tracking",
         "--border-width-default",
+        "--button-radius-compact",
         "--control-lg",
         "--control-md",
         "--ds-background-neutral-subtle-hovered",
@@ -11137,8 +11138,9 @@
         "--ds-text",
         "--ds-text-subtlest",
         "--pad-x-md",
+        "--popup-radius",
         "--radius-control-lg",
-        "--radius-md",
+        "--stack-md",
         "--stack-sm"
       ],
       "behavior": {
@@ -22161,6 +22163,7 @@
         "--ds-icon-subtle",
         "--ds-text-subtle",
         "--focus-ring-width",
+        "--icon-sm",
         "--option-menu-width",
         "--pad-x-md",
         "--pad-x-sm",
@@ -22571,7 +22574,7 @@
       "import": "import { TextField } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/TextField/TextField.jsx",
-      "summary": "Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing=\"compact\"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance=\"subtle\"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type=\"number\"` renders ui-sdk's NumberInput with minus/plus PLUS Button steppers (hidden when read-only). `type=\"password\"` renders ui-sdk's PasswordInput with a Show password toggle button.",
+      "summary": "Text field — a labeled single-line field on `_Field`, 40 high and 32 when `spacing=\"compact\"`. Label, field and caption: the caption shows a message (or standing help) on the left and, when `maxLength` is set, a count on the right. `elemBeforeInput` and `elemAfterInput` fill the slots on either side of the control; a string is a text affix. With `appearance=\"subtle\"`, the field reads as plain text until it is hovered or edited, and saves on blur or Enter through `onSave`. `type=\"number\"` renders ui-sdk's NumberInput with minus/plus IconButton steppers (hidden when read-only). `type=\"password\"` renders ui-sdk's PasswordInput with a Show password toggle button.",
       "props": [
         {
           "name": "id",
@@ -22963,7 +22966,6 @@
           "react/scroll-area"
         ],
         "uses": [
-          "Button",
           "IconButton"
         ],
         "agent": [],

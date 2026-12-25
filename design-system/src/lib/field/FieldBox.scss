@@ -49,8 +49,6 @@
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
 
-    // Several lines (Text area): 80 at least, growing with its text. The words
-    // sit as far from the top as from the side.
     &--compact {
         height: var(--control-md);
         border-radius: var(--radius-control-md);
@@ -62,11 +60,22 @@
         }
     }
 
+    // Several lines (Text area): 80 at least, growing with its text. The words
+    // sit as far from the top as from the side. The room above and below is the
+    // text's own, so a long note scrolls up to the border.
     &--multiline {
+        --plus-field-pad-top: calc(var(--pad-x-md) - var(--border-width-default));
+        --plus-field-pad-bottom: var(--plus-field-pad-top);
+
         align-items: flex-start;
         height: auto;
         min-height: var(--field-min-height-sm);
-        padding-block: calc(var(--pad-x-md) - var(--border-width-default));
+        padding-block: 0;
+
+        > .plus-field__leading,
+        > .plus-field__trailing {
+            padding-block: var(--plus-field-pad-top) var(--plus-field-pad-bottom);
+        }
     }
 
     // Tags that wrap (Tag field, a multi Select): one row of tags is 32, and
@@ -110,8 +119,7 @@
         height: var(--control-md);
     }
 
-    // Steppers and icon-only buttons are square.
-    .plus-btn.plus-field-stepper,
+    // Steppers and every other icon-only button are square.
     .plus-btn.plus-btn--icon-only {
         width: var(--control-md);
         padding: 0;
@@ -128,7 +136,6 @@
         height: var(--control-sm);
     }
 
-    .plus-btn.plus-field-stepper,
     .plus-btn.plus-btn--icon-only {
         width: var(--control-sm);
     }
@@ -171,6 +178,16 @@
     > .plus-field-clear:not(:last-child) {
         margin-inline-end: calc((var(--icon-sm) - var(--control-sm)) / 2);
     }
+}
+
+// The two steppers are a pair of buttons, not bare glyphs: 4 apart, as each is
+// from the box's edge.
+.plus-field .plus-field__trailing > .plus-field-stepper + .plus-field-stepper {
+    margin-inline-start: calc(var(--pad-x-xs) - (var(--control-md) - var(--icon-sm)) / 2);
+}
+
+.plus-field--compact .plus-field__trailing > .plus-field-stepper + .plus-field-stepper {
+    margin-inline-start: calc(var(--pad-x-xs) - (var(--control-sm) - var(--icon-sm)) / 2);
 }
 
 // The danger icon of an invalid box keeps its square beside the caret, clear
@@ -225,10 +242,14 @@ textarea.plus-field__control {
 // The text sets the height, between the rows it starts with and 10 lines. The
 // half line past 10 shows that the text goes on where scrollbars hide. The
 // starting height gives back what the block padding takes over `--pad-y-md`,
-// so a form keeps its height.
+// so a form keeps its height. Both limits count the padding, which scrolls
+// with the text.
 .plus-text-area__control {
-    min-height: calc(var(--text-area-rows) * 1lh - 2 * (var(--pad-x-md) - var(--pad-y-md)));
-    max-height: calc(max(var(--text-area-rows), 10.5) * 1lh);
+    --plus-text-area-pad: calc(var(--plus-field-pad-top) + var(--plus-field-pad-bottom));
+
+    padding-block: var(--plus-field-pad-top) var(--plus-field-pad-bottom);
+    min-height: calc(var(--text-area-rows) * 1lh - 2 * (var(--pad-x-md) - var(--pad-y-md)) + var(--plus-text-area-pad));
+    max-height: calc(max(var(--text-area-rows), 10.5) * 1lh + var(--plus-text-area-pad));
 }
 
 // ── States ──────────────────────────────────────────────────────────────────
@@ -329,7 +350,7 @@ textarea.plus-field__control {
     }
 
     .plus-text-area__control {
-        min-height: calc(min(var(--text-area-rows), 2) * 1lh);
+        min-height: calc(min(var(--text-area-rows), 2) * 1lh + var(--plus-text-area-pad));
     }
 
     .plus-field__trailing {

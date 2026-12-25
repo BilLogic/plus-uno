@@ -72,6 +72,8 @@
 
 /* The handle drawn on every option row while the list can be reordered. */
 .plus-tag-input__grip-mark {
+    /* 8: as wide as the drawing, two thirds of its size, so 12 before it and 8 after it are what a person sees. */
+    width: calc(var(--icon-sm) * 2 / 3);
     color: var(--ds-icon-subtle);
 
     /* Under the handle button, which draws the same mark. */
@@ -84,6 +86,11 @@
 .plus-tag-input__grip {
     cursor: grab;
     touch-action: none;
+
+    /* The mark's own size, so it does not grow on the row you point at. */
+    .plus-btn-visual {
+        font-size: var(--icon-sm);
+    }
 }
 
 .plus-tag-input__more {
@@ -121,6 +128,8 @@
 
 .plus-tag-input__hint {
     padding: var(--pad-x-xs) var(--pad-x-md);
+    // In line with the options, which the list insets by its own padding as well.
+    padding-inline: calc(var(--pad-x-md) + var(--dropdown-menu-pad));
     color: var(--ds-text-subtle);
     font: var(--body-sm);
     letter-spacing: var(--body-sm-tracking);

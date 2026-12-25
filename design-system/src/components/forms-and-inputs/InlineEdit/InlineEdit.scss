@@ -93,13 +93,14 @@
 
 .plus-inline-edit__actions {
     position: absolute;
-    inset-block-start: var(--stack-sm);
+    // Clear of the field's focus ring, which reaches 4 below it.
+    inset-block-start: var(--stack-md);
     inset-inline-end: 0;
     z-index: 1;
     display: flex;
     gap: var(--stack-sm);
     padding: var(--stack-sm);
-    border-radius: var(--radius-md);
+    border-radius: var(--popup-radius);
     background-color: var(--ds-surface-overlay);
     box-shadow: var(--ds-shadow-overlay);
 }
@@ -110,5 +111,10 @@
     .plus-inline-edit__read,
     .plus-field {
         height: var(--control-md);
+    }
+
+    // The compact buttons' corner is 4, so the box around them takes 4 more, not a popup's 12.
+    .plus-inline-edit__actions {
+        border-radius: calc(var(--button-radius-compact) + var(--stack-sm));
     }
 }

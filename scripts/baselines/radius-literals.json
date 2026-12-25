@@ -66,9 +66,6 @@
         "design-system/src/components/text-and-data-display/Code/Code.scss|--radius-md": {
           "count": 1
         },
-        "design-system/src/components/forms-and-inputs/InlineEdit/InlineEdit.scss|--radius-md": {
-          "count": 1
-        },
         "design-system/src/components/text-and-data-display/Table/Table.scss|--radius-md": {
           "count": 1
         }
