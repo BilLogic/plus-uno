@@ -70,6 +70,9 @@ Don't: The same tags disabled: faded, and hard to read.
 - **Hidden tags leave the list.** Collapsed tags stay out of the tab order and list count until the `+n` menu opens.
 - **The `+n` menu closes for good.** When the row widens until all the tags fit,
   the open menu goes, and it stays closed when `+n` comes back.
+- **Removing a tag keeps your place.** Focus moves to the next tag, or to the one
+  before it at the end, and to the list when none is left. It lands on the tag, not
+  its ×, so pressing Enter again removes nothing.
 - **Suggestions stay reachable.** They are never behind `+n`, so a keyboard user reaches them on the row after `+n`.
 - **Disabled is announced per tag.** A selectable tag, a Suggestion and `+n` are native disabled buttons; every other tag is a plain span that carries visually hidden text and reads as "Science, disabled". Nothing in a disabled group takes focus.
 - **`+n` announces its count and menu state.** Its name starts with what it shows ("+3 more tags", "+1 more tag"). Enter or Space opens the menu, the arrow keys stop on every row, and Escape returns focus to `+n`; Tab closes the menu and moves on. Selectable tags toggle in place as checkbox rows (`aria-checked`), links keep their `href`, and remove stays on the row.

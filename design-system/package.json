@@ -6,7 +6,8 @@
     "*.css",
     "*.scss",
     "./src/components/index.js",
-    "./src/lib/onePress.js"
+    "./src/lib/onePress.js",
+    "./src/lib/scrollbarReveal.js"
   ],
   "scripts": {
     "test": "vitest run"

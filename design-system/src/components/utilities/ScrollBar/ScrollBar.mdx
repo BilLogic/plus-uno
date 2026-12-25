@@ -63,7 +63,7 @@ export const figmaMeta = {
 <Meta of={ScrollBarStories} tags={['dev']} />
 
 <Title />
-A wrapper that caps a region's height and draws the design system's thin scrollbar.
+A wrapper that caps a region's height and scrolls it.
 
 <DocsTabs of={ScrollBarStories}>
 
@@ -80,7 +80,7 @@ A wrapper that caps a region's height and draws the design system's thin scrollb
 
 ## Appearance
 
-<ComponentExample of={ScrollBarStories.Overview} title="Default" description="Vertical scrolling with the thin, border-colored scrollbar." />
+<ComponentExample of={ScrollBarStories.Overview} title="Default" description="Vertical scrolling. The bar shows while you point at the region, tab to it or scroll it." />
 
 </div>
 
@@ -100,7 +100,7 @@ A wrapper that caps a region's height and draws the design system's thin scrollb
 
 <ComponentExample of={ScrollBarStories.Rest} title="Rest" description="A region capped at its height, scrolling inside." />
 
-<ComponentExample of={ScrollBarStories.Hovered} title="Hovered" description="The region has no hover layer; the thumb darkens under the pointer in the browser." />
+<ComponentExample of={ScrollBarStories.Hovered} title="Hovered" description="The region has no hover layer; its scrollbar shows while you point at it." />
 
 <ComponentExample of={ScrollBarStories.Pressed} title="Pressed" description="No pressed layer on the region." />
 
@@ -133,8 +133,13 @@ A wrapper that caps a region's height and draws the design system's thin scrollb
 
 Use `ScrollBar` when a region has to scroll inside a page that does not — a long
 list in a fixed panel, a wide table in a narrow column. It caps the height,
-turns on overflow, and applies the design system's thin scrollbar so the region
-does not draw the platform's default one.
+and turns on overflow.
+
+The scrollbar is the same everywhere in PLUS, here and in every other box that
+scrolls: the system's own, in its own size and place, with only its color set.
+It shows while someone points at the area, tabs to it or has scrolled it in the
+last second. Menus always show theirs, and so does everything for someone who
+asks for more contrast.
 
 `maxHeight` (default twice `--size-1000`) caps a vertical region. `horizontal`
 switches the axis, and in that mode `maxHeight` is ignored — the width comes
@@ -156,8 +161,7 @@ from the container.
 ## Parts
 
 1. **Region.** The wrapper that caps the height and scrolls.
-2. **Track.** Transparent, so it never reads as a second edge.
-3. **Thumb.** The border-colored bar, darker under the pointer.
+2. **Scrollbar.** The system's own, with a transparent track.
 
 ### States
 
@@ -166,8 +170,8 @@ from the container.
 <tr><th>State</th><th>What changes</th></tr>
 </thead>
 <tbody>
-<tr><td>Rest</td><td>A thin thumb in the border color on a transparent track.</td></tr>
-<tr><td>Hovered</td><td>The thumb takes the bold border color.</td></tr>
+<tr><td>Rest</td><td>No scrollbar shows.</td></tr>
+<tr><td>Hovered</td><td>The scrollbar shows.</td></tr>
 <tr><td>Pressed</td><td>No pressed layer.</td></tr>
 <tr><td>Focused</td><td>A region that scrolls and holds no control takes focus from Tab, named by <code>aria-label</code>, and shows the focus ring around it, clear of its text; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>. Leave 4 px around it: a parent that clips would cut the ring.</td></tr>
 <tr><td>Disabled</td><td>A scroll region has no disabled state.</td></tr>
@@ -181,10 +185,8 @@ from the container.
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Thumb</td><td><code>--ds-border</code>; <code>--ds-border-bold</code> on hover.</td></tr>
-<tr><td>Track and corner</td><td>Transparent.</td></tr>
-<tr><td>Width</td><td><code>--scroll-bar-size</code>.</td></tr>
-<tr><td>Corner</td><td><code>--radius-md</code>.</td></tr>
+<tr><td>Scrollbar</td><td><code>--plus-scrollbar-color</code>, 28% of <code>--ds-text</code> on <code>--ds-surface</code>.</td></tr>
+<tr><td>Track</td><td>Transparent.</td></tr>
 <tr><td>Height cap</td><td><code>--scroll-bar-max-height</code> by default.</td></tr>
 </tbody>
 </DocsTable>
@@ -206,9 +208,8 @@ Two bars side by side suggest two scrolling areas where there is one. Do not nes
     dontCaption="A region nested in another: two scrollbars on one region."
 />
 
-### Keep the track thin.
-
-The scrollbar stays at its natural width; stretching it competes with the content. It has no width prop, so leave its styling as shipped.
+### Leave the scrollbar as shipped.
+Its size and place are the system's. Do not set a width or draw a bar of your own.
 
 ### Wrap only content that overflows.
 

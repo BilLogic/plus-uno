@@ -5731,6 +5731,38 @@
     --layer-blanket: 500; /* the Blanket's z-index; the old declaration's value, written directly so this file carries no old-language word */
     --layer-flag: 600;
   }
+  :root,
+  [data-color-mode] {
+    --plus-scrollbar-color: color-mix(in srgb, var(--ds-text) 28%, var(--ds-surface));
+  }
+  :where(*) {
+    scrollbar-color: transparent transparent;
+  }
+  :where(*:hover, *:focus-visible, [data-scrolling]) {
+    scrollbar-color: var(--plus-scrollbar-color) transparent;
+  }
+  :where(.plus-menu-group,
+  .plus-listbox-body,
+  .plus-listbox-options,
+  .plus-filter-menu__categories,
+  .plus-navigation-menu__content,
+  .plus-command-menu__list,
+  .plus-search-field__panel,
+  .plus-prompt-skills__list,
+  [role=menu],
+  [role=listbox]) {
+    scrollbar-color: var(--plus-scrollbar-color) transparent;
+  }
+  @media (prefers-contrast: more) {
+    :where(*) {
+      scrollbar-color: var(--plus-scrollbar-color) transparent;
+    }
+  }
+  @media (forced-colors: active) {
+    :where(*) {
+      scrollbar-color: auto;
+    }
+  }
 }
 @layer components {
   /*
@@ -6293,6 +6325,9 @@
     --modal-body-ring-room: calc(var(--focus-ring-width) + var(--focus-ring-offset));
     margin: calc(-1 * var(--modal-body-ring-room));
     padding: var(--modal-body-ring-room);
+    margin-inline: calc(-1 * var(--modal-pad));
+    padding-inline: var(--modal-pad);
+    --plus-scrollbar-ring-offset: calc(-1 * var(--focus-ring-width));
     min-height: calc(var(--modal-body-min-height) + 2 * var(--modal-body-ring-room));
   }
   .plus-dialog.plus-dialog-body-only .plus-dialog-body {
@@ -12343,6 +12378,9 @@
     background-color: var(--ds-surface);
     box-shadow: 0 0 0 var(--page-border-width) var(--ds-border-surface);
   }
+  .plus-frame__surface:has(:focus-visible) {
+    scroll-padding-block: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+  }
   .plus-frame__surface:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(var(--focus-ring-width) * -1);
@@ -16088,7 +16126,6 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: hidden;
-    scrollbar-width: thin;
   }
   .plus-select-truncate .plus-field__content {
     overflow: hidden;
@@ -22683,31 +22720,10 @@
   }
   /**
    * ScrollBar Component Styles
-   * Tokenized custom scrollbar treatment: thin width, border-colored thumb,
-   * transparent track. Applied through a wrapper class so any scrollable region
-   * can opt in to the Design System scrollbar.
+   * A box that scrolls. The bar itself is the one every scrolling box has
+   * (`styles/_scrollbar.scss`); this adds which way it scrolls and where the
+   * focus ring goes.
    */
-  .plus-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: var(--ds-border) transparent;
-  }
-  .plus-scrollbar::-webkit-scrollbar {
-    width: var(--scroll-bar-size);
-    height: var(--scroll-bar-size);
-  }
-  .plus-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .plus-scrollbar::-webkit-scrollbar-thumb {
-    background-color: var(--ds-border);
-    border-radius: var(--radius-md);
-  }
-  .plus-scrollbar::-webkit-scrollbar-thumb:hover {
-    background-color: var(--ds-border-bold);
-  }
-  .plus-scrollbar::-webkit-scrollbar-corner {
-    background: transparent;
-  }
   .plus-scrollbar:focus-visible {
     outline-offset: var(--plus-scrollbar-ring-offset, var(--focus-ring-width));
   }

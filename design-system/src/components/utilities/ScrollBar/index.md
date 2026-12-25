@@ -8,7 +8,7 @@ ScrollBar — a wrapper that applies the Design System's tokenized custom scroll
 
 **Source:** `design-system/src/components/utilities/ScrollBar/ScrollBar.jsx`
 
-**Stories:** `design-system/src/components/utilities/ScrollBar/ScrollBar.stories.jsx` — Overview, Layout, Content, Interactive, Rest, Hovered, Pressed, Focused, TabStop
+**Stories:** `design-system/src/components/utilities/ScrollBar/ScrollBar.stories.jsx` — Overview, Layout, Content, Interactive, Rest, Hovered, Pressed, Focused, TabStop, HiddenUntilUsed
 
 **Storybook page:** `design-system/src/components/utilities/ScrollBar/ScrollBar.mdx`
 
@@ -16,8 +16,13 @@ ScrollBar — a wrapper that applies the Design System's tokenized custom scroll
 
 Use `ScrollBar` when a region has to scroll inside a page that does not — a long
 list in a fixed panel, a wide table in a narrow column. It caps the height,
-turns on overflow, and applies the design system's thin scrollbar so the region
-does not draw the platform's default one.
+and turns on overflow.
+
+The scrollbar is the same everywhere in PLUS, here and in every other box that
+scrolls: the system's own, in its own size and place, with only its color set.
+It shows while someone points at the area, tabs to it or has scrolled it in the
+last second. Menus always show theirs, and so does everything for someone who
+asks for more contrast.
 
 `maxHeight` (default twice `--size-1000`) caps a vertical region. `horizontal`
 switches the axis, and in that mode `maxHeight` is ignored — the width comes
@@ -37,9 +42,9 @@ Two bars side by side suggest two scrolling areas where there is one. Do not nes
 Do: A single scrollbar.
 Don't: A region nested in another: two scrollbars on one region.
 
-### Keep the track thin. {#keep-the-track-thin}
+### Leave the scrollbar as shipped. {#leave-the-scrollbar-as-shipped}
 
-The scrollbar stays at its natural width; stretching it competes with the content. It has no width prop, so leave its styling as shipped.
+Its size and place are the system's. Do not set a width or draw a bar of your own.
 
 ### Wrap only content that overflows. {#wrap-only-content-that-overflows}
 
@@ -98,15 +103,14 @@ Same group: `Separator` · `VisuallyHidden`
 ## Parts
 
 1. **Region.** The wrapper that caps the height and scrolls.
-2. **Track.** Transparent, so it never reads as a second edge.
-3. **Thumb.** The border-colored bar, darker under the pointer.
+2. **Scrollbar.** The system's own, with a transparent track.
 
 ### States
 
 | State | What changes |
 | --- | --- |
-| Rest | A thin thumb in the border color on a transparent track. |
-| Hovered | The thumb takes the bold border color. |
+| Rest | No scrollbar shows. |
+| Hovered | The scrollbar shows. |
 | Pressed | No pressed layer. |
 | Focused | A region that scrolls and holds no control takes focus from Tab, named by `aria-label`, and shows the focus ring around it, clear of its text; see Border. Leave 4 px around it: a parent that clips would cut the ring. |
 | Disabled | A scroll region has no disabled state. |
@@ -115,10 +119,8 @@ Same group: `Separator` · `VisuallyHidden`
 
 | Part | Token |
 | --- | --- |
-| Thumb | `--ds-border`; `--ds-border-bold` on hover. |
-| Track and corner | Transparent. |
-| Width | `--scroll-bar-size`. |
-| Corner | `--radius-md`. |
+| Scrollbar | `--plus-scrollbar-color`, 28% of `--ds-text` on `--ds-surface`. |
+| Track | Transparent. |
 | Height cap | `--scroll-bar-max-height` by default. |
 
 ## Content guidelines
@@ -147,7 +149,7 @@ ui-sdk: `react/scroll-area`.
 
 ## Tokens touched
 
-`--ds-border` · `--ds-border-bold` · `--focus-ring-width` · `--plus-scrollbar-ring-offset` · `--radius-md` · `--scroll-bar-size`
+`--focus-ring-width` · `--plus-scrollbar-ring-offset`
 
 From `design-system/src/components/utilities/ScrollBar/ScrollBar.scss`. Override these through the token layer, never with a literal.
 

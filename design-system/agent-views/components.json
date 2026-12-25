@@ -9911,6 +9911,7 @@
         "--ds-surface-overlay",
         "--ds-surface-sunken",
         "--ds-text",
+        "--focus-ring-offset",
         "--focus-ring-width",
         "--frame-head-band",
         "--frame-panel-width",
@@ -16636,15 +16637,12 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "TabStop"
+        "TabStop",
+        "HiddenUntilUsed"
       ],
       "tokens": [
-        "--ds-border",
-        "--ds-border-bold",
         "--focus-ring-width",
-        "--plus-scrollbar-ring-offset",
-        "--radius-md",
-        "--scroll-bar-size"
+        "--plus-scrollbar-ring-offset"
       ],
       "behavior": {
         "parts": [

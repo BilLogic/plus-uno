@@ -32,15 +32,16 @@ export const TagRemoved = {
     render: () => <Tags />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const onTag = (name) => expect(document.activeElement, `focus is on ${name}, not on its ×`).toHaveTextContent(name);
+        const onTag = (name) => expect(document.activeElement, `focus is on ${name}, not on its ×`).toBe(canvas.getByText(name).closest('.plus-tag'));
         await press(canvas.getByRole('button', { name: 'Remove Reading' }));
         await waitFor(() => onTag('Science'));
-        await expect(document.activeElement.tagName).not.toBe('BUTTON');
         await apart();
         await userEvent.keyboard('{Enter}');
         await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
         await press(canvas.getByRole('button', { name: 'Remove Science' }));
         await waitFor(() => onTag('Math'));
+        await press(canvas.getByRole('button', { name: 'Remove Math' }));
+        await waitFor(() => expect(canvas.getByRole('list', { name: 'Subjects' })).toHaveFocus());
     },
 };
 
@@ -59,10 +60,9 @@ export const FileRemoved = {
     render: () => <Files />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const onFile = (name) => expect(document.activeElement, `focus is on ${name}, not on its ×`).toHaveTextContent(name);
+        const onFile = (name) => expect(document.activeElement, `focus is on ${name}, not on its ×`).toBe(canvas.getByText(name).closest('.plus-file-item'));
         await press(canvas.getByRole('button', { name: 'Remove roster.csv' }));
         await waitFor(() => onFile('plan.docx'));
-        await expect(document.activeElement.tagName).not.toBe('BUTTON');
         await press(canvas.getByRole('button', { name: 'Remove plan.docx' }));
         await waitFor(() => onFile('notes.pdf'));
         await press(canvas.getByRole('button', { name: 'Remove notes.pdf' }));

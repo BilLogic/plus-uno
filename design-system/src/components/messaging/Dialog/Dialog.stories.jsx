@@ -635,11 +635,11 @@ export const TestBodyFieldFocusRing = {
 };
 
 /**
- * A body longer than the Dialog scrolls inside it. It scrolls on the system's
- * own scrollbar (thin, the border color, no track), never the browser's wide one.
+ * A body longer than the Dialog scrolls inside it, on the system's own scrollbar:
+ * its own width, at the panel's outer edge, with a clear track.
  */
 export const TestBodyScrollbar = {
-    name: 'Test: a long body scrolls on the thin scrollbar',
+    name: 'Test: a long body scrolls on a scrollbar at the panel’s edge',
     render: () => (
         <div style={{ '--modal-max-height': '320px' /* demo frame */ }}>
             <Dialog width="6-col" title="Session notes" onClose={() => {}}>
@@ -653,11 +653,14 @@ export const TestBodyScrollbar = {
         const body = canvasElement.querySelector('.plus-dialog-body');
         await expect(body.scrollHeight, 'the body is longer than the Dialog').toBeGreaterThan(body.clientHeight);
         const style = getComputedStyle(body);
-        await expect(style.scrollbarWidth).toBe('thin');
+        await expect(style.scrollbarWidth).toBe('auto');
         await expect(style.scrollbarColor.endsWith('rgba(0, 0, 0, 0)'), 'the track is clear').toBe(true);
+        const panel = body.closest('.plus-dialog');
+        const inner = panel.getBoundingClientRect().right - parseFloat(getComputedStyle(panel).borderRightWidth);
+        await expect(Math.abs(body.getBoundingClientRect().right - inner), 'the bar is on the panel’s edge').toBeLessThanOrEqual(0.5);
         await waitFor(() => expect(body.tabIndex, 'text that scrolls is a tab stop').toBe(0));
         body.focus({ focusVisible: true });
-        await expectWholeRing(canvasElement, body, 'the body', { radius: 4 });
+        await expectWholeRing(canvasElement, body, 'the body', { offset: -2, radius: 4 });
         body.blur();
     },
 };
