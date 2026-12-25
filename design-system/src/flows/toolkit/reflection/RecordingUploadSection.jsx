@@ -80,7 +80,9 @@ const RecordingUploadSection = ({
     const remove = (name) => {
         const out = [...(removed ?? []), name];
         if (files.some((file) => !out.includes(file.name))) {
-            onChange({ ...recording, removed: out });
+            // With the file that stopped gone, the rest are up: nothing is left to retry.
+            const stopped = state === 'failed' && name === files[UPLOAD.failedFile]?.name;
+            onChange({ ...recording, ...(stopped ? { state: 'uploaded', percent: 100 } : null), removed: out });
             return;
         }
         field.clear();

@@ -388,6 +388,7 @@ export const SessionInformationRemoveRecording = {
         await userEvent.click(canvas.getByRole('button', { name: gone }));
         await expect(canvas.queryByRole('button', { name: gone }), 'that file is out').toBeNull();
         await expect(files(), 'and only that one').toHaveLength(before - 1);
+        await waitFor(() => expect(canvas.getByRole('group', { name: 'Files in this folder' }).contains(document.activeElement), 'focus stays in the list').toBe(true));
         while (canvas.queryByRole('group', { name: 'Files in this folder' })) await userEvent.click(files()[0]);
         await expect(canvas.queryByRole('img', { name: 'Uploaded' })).toBeNull();
         await expect(recordingField(canvas)).toBeEnabled();
