@@ -306,10 +306,6 @@ When the control that holds focus goes away with its own press (Try again, Reset
 | `style` | object | — | Inline styles on the page element. |
 | `children` | node | — | Content slot |
 
-## Behavior
-
-ui-sdk: `core`.
-
 ## Tokens touched
 
 `--ds-surface` · `--ds-text` · `--frame-head-band` · `--heading-xxl` · `--heading-xxl-tracking` · `--page-pad` · `--page-stack-md`

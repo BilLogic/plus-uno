@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
-import { FOCUSABLE, borrowFocus, canFocus } from './focusable';
-import { isFocusNowhere } from './personBusy';
+import { FOCUSABLE, borrowFocus, canFocus, isFocusNowhere } from './focusable';
 
 const HEADING = 'h1, h2, h3';
 

@@ -8304,9 +8304,7 @@
         "--stack-md"
       ],
       "behavior": {
-        "parts": [
-          "core"
-        ],
+        "parts": [],
         "uses": [
           "Button",
           "Icon",
@@ -13337,9 +13335,7 @@
         "--page-stack-md"
       ],
       "behavior": {
-        "parts": [
-          "core"
-        ],
+        "parts": [],
         "uses": [],
         "agent": [],
         "states": [],

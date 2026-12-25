@@ -148,7 +148,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `core`. Composes: `Button`, `Icon`, `IconButton`, `Link`, `Popup`, `ProgressRing`, `Tile`, `VisuallyHidden`.
+No ui-sdk component of its own, agent layer only. Composes: `Button`, `Icon`, `IconButton`, `Link`, `Popup`, `ProgressRing`, `Tile`, `VisuallyHidden`.
 Agent layer `file-item`: state `label`, `status`, `progress`, `error`, `href`, `confirming`, `disabled`, `readOnly`; actions `remove`, `retry`.
 States: `readOnly`, `disabled`.
 Events: `onRemove`, `onRetry`.
