@@ -12326,6 +12326,9 @@
     background-color: var(--ds-surface);
     box-shadow: 0 0 0 var(--page-border-width) var(--ds-border-surface);
   }
+  .plus-frame__surface:has(:focus-visible) {
+    scroll-padding-block: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+  }
   .plus-frame__surface:focus-visible {
     outline: var(--focus-ring-width) solid var(--ds-border-focused);
     outline-offset: calc(var(--focus-ring-width) * -1);
