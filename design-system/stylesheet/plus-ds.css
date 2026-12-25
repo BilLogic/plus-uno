@@ -15949,7 +15949,7 @@
     gap: var(--stack-md);
     margin: calc(-1 * var(--dropdown-menu-pad));
     margin-bottom: var(--dropdown-menu-pad);
-    padding: var(--pad-y-md) var(--pad-x-md);
+    padding: var(--pad-y-md) calc(var(--dropdown-menu-pad) + var(--pad-x-md));
     border-bottom: var(--border-width-default) solid var(--ds-border);
     background-color: var(--ds-surface-overlay);
     color: var(--ds-text);
@@ -23009,6 +23009,9 @@
     flex-shrink: 0;
     font-size: var(--icon-sm);
     line-height: inherit;
+  }
+  .plus-field-caption__message .plus-btn {
+    margin-block: calc(-1 * var(--stack-sm));
   }
   .plus-field-caption__message--help {
     color: var(--ds-text-subtle);
