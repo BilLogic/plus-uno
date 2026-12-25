@@ -453,6 +453,14 @@ $tag-colors: (
     font-size: var(--icon-sm);
     line-height: 1;
     cursor: pointer;
+    position: relative;
+
+    // The × is drawn in 16 and pressed in 24: the reach past its box takes no room.
+    &::after {
+        content: '';
+        position: absolute;
+        inset: calc((var(--image-xxs) - var(--control-sm)) / 2);
+    }
 }
 
 .plus-tag__remove > i {
