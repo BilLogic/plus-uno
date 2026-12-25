@@ -269,6 +269,9 @@ export const HiddenUntilUsed = {
             <ScrollBar aria-label="Session notes" maxHeight="96px" /* demo frame */>
                 {Array.from({ length: 12 }, (_, i) => <p key={i}>{`Note ${i + 1}`}</p>)}
             </ScrollBar>
+            <div data-testid="plain" role="group" aria-label="Plain box" tabIndex={0} style={{ overflowY: 'auto', maxHeight: '96px' /* demo frame */ }}>
+                {Array.from({ length: 12 }, (_, i) => <p key={i}>{`Row ${i + 1}`}</p>)}
+            </div>
             <div role="menu" aria-label="Choices" style={{ overflowY: 'auto', maxHeight: '96px' /* demo frame */ }}>
                 {Array.from({ length: 12 }, (_, i) => <div role="menuitem" tabIndex={-1} key={i}>{`Choice ${i + 1}`}</div>)}
             </div>
@@ -287,6 +290,12 @@ export const HiddenUntilUsed = {
         region.scrollTop = 40;
         await waitFor(() => expect(barOf(region), 'scrolling shows it').not.toBe(CLEAR));
         await waitFor(() => expect(barOf(region), 'and a second later it is clear again').toBe(CLEAR), { timeout: 2500 });
+
+        // Any box that scrolls, not only this part (ScrollArea marks its own).
+        const plain = canvasElement.querySelector('[data-testid="plain"]');
+        plain.scrollTop = 40;
+        await waitFor(() => expect(plain).toHaveAttribute('data-scrolling'));
+        await expect(barOf(plain), 'a plain box shows its bar when scrolled').not.toBe(CLEAR);
 
         await userEvent.tab();
         await expect(region).toHaveFocus();
