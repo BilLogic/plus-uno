@@ -19669,7 +19669,7 @@
 					"\n",
 					"**Source:** `design-system/src/components/images-and-icons/Icon/Icon.jsx`\n",
 					"\n",
-					"**Stories:** `design-system/src/components/images-and-icons/Icon/Icon.stories.jsx` — Names, Styles, Sizes, WideIcons, SweepFindsBrokenIcons, WidthsMatchTheFont, Colors, Inherited, Labeled, InAComponent, Interactive, Rest\n",
+					"**Stories:** `design-system/src/components/images-and-icons/Icon/Icon.stories.jsx` — Names, Styles, Sizes, DrawsInTheMiddle, WideIcons, SweepFindsBrokenIcons, WidthsMatchTheFont, Colors, Inherited, Labeled, InAComponent, Interactive, Rest\n",
 					"\n",
 					"**Storybook page:** `design-system/src/components/images-and-icons/Icon/Icon.mdx`\n",
 					"\n",

@@ -146,7 +146,8 @@ NextStepCard.propTypes = {
 /** One row of "Optional": its icon, title, detail and one action. */
 const AlsoRow = ({ item, onAction }) => (
     <li style={{ display: 'flex', gap: 'var(--inline-lg)', alignItems: 'flex-start' }}>
-        <Icon name={item.icon} color="subtle" />
+        {/* A box as tall as the title's line, so the icon sits on that line's middle. */}
+        <span style={{ display: 'flex', alignItems: 'center', font: 'var(--body-default)', blockSize: '1lh' }}><Icon name={item.icon} color="subtle" /></span>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minInlineSize: 0 }}>
             <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>{item.title}</span>
             <span style={subtle}>{item.meta}</span>

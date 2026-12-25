@@ -10277,6 +10277,7 @@
         "Names",
         "Styles",
         "Sizes",
+        "DrawsInTheMiddle",
         "WideIcons",
         "SweepFindsBrokenIcons",
         "WidthsMatchTheFont",
