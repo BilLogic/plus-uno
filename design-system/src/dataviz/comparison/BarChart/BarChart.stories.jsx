@@ -1,6 +1,6 @@
 import React from 'react';
 import { expect, waitFor, within } from 'storybook/test';
-import { Heading } from '@/components';
+import { Button, Heading } from '@/components';
 import BarChart from './BarChart';
 import { CHART_TRACK_THICKNESS } from '@/dataviz/chartTheme';
 
@@ -229,8 +229,8 @@ const Shrinking = () => {
     const [count, setCount] = React.useState(WEEKS.length);
     return (
         <>
-            <button type="button" onClick={() => setCount(3)}>Three weeks</button>
-            <button type="button" onClick={() => setCount(0)}>No weeks</button>
+            <Button text="Three weeks" onClick={() => setCount(3)} />
+            <Button text="No weeks" onClick={() => setCount(0)} />
             <BarChart
                 sort={false}
                 categories={WEEKS.slice(0, count).map((_, i) => `Week ${i + 1}`)}
