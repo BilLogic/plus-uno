@@ -6652,7 +6652,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
+          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -12209,7 +12209,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
+          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it.",
           "deprecated": null
         },
         {

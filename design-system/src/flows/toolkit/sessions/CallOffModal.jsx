@@ -114,6 +114,7 @@ const CallOffModal = ({
             secondaryButton={{ text: 'Keep session', onClick: onClose, disabled: sending }}
             primaryButton={{
                 text: failed ? 'Try again' : SEND_TEXT[mode],
+                isLoading: sending,
                 onClick: send,
                 'data-agent-confirm': mode === 'swap' ? `Asks other tutors to swap\nSends it to ${supervisor} to review if someone fills in` : `Calls off the session\nTells ${supervisor}`,
             }}
@@ -130,6 +131,7 @@ const CallOffModal = ({
                     options={modesOf(supervisor)}
                     value={mode}
                     onValueChange={setMode}
+                    readOnly={sending}
                 />
                 <Select
                     label="Reason"
@@ -139,6 +141,7 @@ const CallOffModal = ({
                     onValueChange={pickReason}
                     onBlur={() => { if (!reason) setReasonError(REASON_ERROR); }}
                     isSearchable={false}
+                    readOnly={sending}
                     required
                     invalid={Boolean(reasonError)}
                     errorMessage={reasonError}
@@ -154,7 +157,7 @@ const CallOffModal = ({
 };
 
 CallOffModal.propTypes = {
-    /** The send is on its way: the primary button says so (its press returns the send), and Keep session takes no press. */
+    /** The send is on its way, this opening's or an earlier one's: the primary button is busy, the choices are read-only and Keep session takes no press. */
     sending: PropTypes.bool,
     /** The send failed: the Modal says so, and its button reads Try again. */
     failed: PropTypes.bool,

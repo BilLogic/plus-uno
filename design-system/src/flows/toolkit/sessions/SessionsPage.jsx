@@ -303,7 +303,14 @@ const SessionsPageContent = ({
     // A row's More actions in the Schedule, where focus goes back after the call-off Modal or Withdraw.
     const focusMore = (row) => () => focusFirst(buttonNamed(byTestId(TABLE_OF.all), moreLabel(row)), openTitle());
 
-    const openCallOff = (row, mode) => setCallingOff({ row, mode, open: true });
+    // Reopened while its call-off is still on its way, the Modal shows what is being sent, not an empty form
+    // whose new choice would be dropped.
+    const sentChoices = useRef({});
+    const openCallOff = (row, mode) => {
+        const key = `call-off:${row.id}`;
+        const onItsWay = session.saveOf(key) === 'saving' ? sentChoices.current[key] : null;
+        setCallingOff(onItsWay ? { row, ...onItsWay, open: true, tried: true } : { row, mode, open: true });
+    };
 
     // Keep session, Close or Escape: nothing is sent. Closed while a call-off is on its way, it reports by Flag.
     const closeCallOff = () => {
@@ -329,7 +336,8 @@ const SessionsPageContent = ({
             },
         });
         if (!pending) return undefined;
-        setCallingOff({ ...callingOff, tried: true });
+        sentChoices.current[`call-off:${row.id}`] = { mode, reason };
+        setCallingOff({ ...callingOff, mode, reason, tried: true });
         return pending;
     };
 
@@ -430,6 +438,7 @@ const SessionsPageContent = ({
             session={leaving ?? callingOff?.row}
             show={canSendCallOff}
             mode={callingOff?.mode}
+            defaultReason={callingOff?.reason}
             now={pageNow}
             sending={callOffSending}
             failed={callOffFailed}

@@ -2221,6 +2221,40 @@ export const TestCallOffFailsAfterClose = {
     },
 };
 
+/** Test: closed and reopened while it sends, the Modal shows what is on its way and takes no second choice. */
+export const TestCallOffReopenedWhileSending = {
+    name: 'Test: a call-off reopened while it sends',
+    tags: TEST,
+    args: { ...CALL_OFF_ARGS, onCallOff: fn() },
+    play: async ({ canvasElement, args }) => {
+        const save = slowSave(args.onCallOff);
+        await pickFromMenu(canvasElement, 'Call off this session');
+        const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await chooseIllness(canvasElement, dialog);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Call off session' }));
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+        await waitFor(() => expect(bodyOf(canvasElement).queryByRole('dialog')).toBeNull());
+
+        // The other menu item: it still shows the call-off that is on its way.
+        await pickFromMenu(canvasElement, 'Ask for a swap');
+        const again = await dialogNamed(canvasElement, CANT_MAKE_IT);
+        await expect(within(again).getByRole('radio', { name: /^Call off/ })).toBeChecked();
+        await expect(within(again).getByRole('combobox', { name: /^Reason/ })).toHaveTextContent('Illness');
+        const send = within(again).getByRole('button', { name: /Call off session/ });
+        await expect(send).toHaveAttribute('aria-busy', 'true');
+        await userEvent.click(within(again).getByRole('radio', { name: /^Ask for a swap/ }));
+        await expect(within(again).getByRole('radio', { name: /^Call off/ })).toBeChecked();
+
+        save.fail();
+        await within(again).findByText('Call-off didn’t send');
+        await userEvent.click(await within(again).findByRole('button', { name: 'Try again' }));
+        save.ok();
+        await waitFor(() => expect(bodyOf(canvasElement).queryByRole('dialog')).toBeNull());
+        await expect(args.onCallOff).toHaveBeenCalledTimes(2);
+        await expect(args.onCallOff.mock.calls[1][1]).toMatchObject({ mode: 'calloff', reason: 'illness' });
+    },
+};
+
 /** Test: a withdraw that fails leaves the call-off standing and says so. */
 export const TestWithdrawSaveFails = {
     name: 'Test: a withdraw that fails is told',

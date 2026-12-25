@@ -394,6 +394,8 @@ const buttonShape = PropTypes.shape({
     icon: PropTypes.string,
     /** The secondary button only, while the primary's send is on its way. */
     disabled: PropTypes.bool,
+    /** The primary button only, while a send started on an earlier opening is still on its way. */
+    isLoading: PropTypes.bool,
     'data-agent-confirm': PropTypes.string,
 });
 
@@ -448,7 +450,7 @@ Modal.propTypes = {
      * @ds-context Used in: Modal.footer (ds guide modal)
      */
     footer: PropTypes.node,
-    /** The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it. */
+    /** The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. */
     primaryButton: buttonShape,
     /** The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. */
     secondaryButton: buttonShape,
