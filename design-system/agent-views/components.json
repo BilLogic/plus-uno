@@ -9911,6 +9911,7 @@
         "--ds-surface-overlay",
         "--ds-surface-sunken",
         "--ds-text",
+        "--focus-ring-offset",
         "--focus-ring-width",
         "--frame-head-band",
         "--frame-panel-width",

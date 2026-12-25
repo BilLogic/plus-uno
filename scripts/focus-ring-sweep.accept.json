@@ -2,6 +2,7 @@
   "rings": [
     { "control": "", "cause": "covered by div.plus-tooltip", "reason": "A tooltip opens over the page on focus and goes on Escape." },
     { "control": "highcharts-exit-anchor", "cause": "", "reason": "Highcharts’ own focus helper past the last point; it has no box to draw a ring on." },
-    { "control": "", "cause": "covered by li.plus-flag", "reason": "A flag sits over the page for a few seconds and leaves." }
+    { "control": "", "cause": "covered by li.plus-flag", "reason": "A flag sits over the page for a few seconds and leaves." },
+    { "control": "button.plus-btn", "cause": "", "label": "Inbox, ", "reason": "The unread count sits over one corner of the bell's ring. Under the ring, the number could not be read." }
   ]
 }
