@@ -108,7 +108,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Session Reflection
 
-- [Edit a reflection I submitted](Post-session/Edit a reflection I submitted.md) — 2 steps
+- [Edit a reflection I submitted](Post-session/Edit a reflection I submitted.md) — 3 steps
 - [Report a session that did not happen](Post-session/Report a session that did not happen.md) — 4 steps
 - [Retry a recording upload that failed](Post-session/Retry a recording upload that failed.md) — 2 steps
 - [Save a reflection and finish it later](Post-session/Save a reflection and finish it later.md) — 3 steps
