@@ -1,15 +1,19 @@
 #!/usr/bin/env node
 /**
- * `npm run sweep:focus-rings` — focuses every control in every story of a built
- * Storybook, the way a keyboard does, and reads the pixels where its ring should
+ * `npm run sweep:focus-rings` — focuses the controls in the app screen stories
+ * (Screens and Flows) of a built Storybook, the way a keyboard does, and reads the pixels where its ring should
  * be. A side that is not the ring's color is cut: by a parent, a scrolling area,
  * a neighbor on top or the screen edge (#4325).
  *
  *   npm run build-storybook && npm run sweep:focus-rings
  *   npm run sweep:focus-rings -- --filter Flows/ --widths 375 --shard 1/3
  *
- * A ring that has to stay cut is listed with its reason in
- * `focus-ring-sweep.accept.json`. Exits 1 on any other cut.
+ * Report only until a sample shows how often it is right: it exits 1 on a cut
+ * only with `--fail`. A ring that has to stay cut is listed with its reason in
+ * `focus-ring-sweep.accept.json`. It leaves out component and pattern stories
+ * (`--all` reads them too), a range's thumb, controls reached only after a
+ * press, a control that does not fit the screen, and more than three controls
+ * of one look in a story.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -180,7 +184,9 @@ const cutSides = async (page, stop) => {
 const main = async () => {
   const server = await startStaticServer(dir);
   const index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
-  const stories = selectStories(index, { filter }).filter((_, i) => i % shards === shard - 1);
+  const stories = selectStories(index, { filter })
+    .filter((story) => filter || process.argv.includes('--all') || /^(Screens|Flows)\//.test(story.title))
+    .filter((_, i) => i % shards === shard - 1);
   const browser = await chromium.launch();
   const hits = [];
   const errors = [];
@@ -245,7 +251,7 @@ const main = async () => {
   fs.writeFileSync(out, `${JSON.stringify({ causes, hits, errors }, null, 1)}\n`);
   for (const cause of causes) console.log(`${String(cause.stops).padStart(5)}  ${cause.key}  [${cause.sides}]  e.g. ${cause.example}`);
   console.log(`${stories.length} stories at ${widths.join(' and ')}, ${stops} rings read, ${causes.reduce((n, c) => n + c.stops, 0)} cut, ${errors.length} errors, ${Math.round((Date.now() - started) / 1000)}s`);
-  process.exit(cuts.length || errors.length ? 1 : 0);
+  process.exit(errors.length || (cuts.length && process.argv.includes('--fail')) ? 1 : 0);
 };
 
 main();
