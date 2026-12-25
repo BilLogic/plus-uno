@@ -828,7 +828,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
             const tableRow = document.querySelector('[data-drill-row="asking-questions-to-guide-thinking"]');
             expect(tableRow).toBeInTheDocument();
-            const startBtn = within(tableRow).getByRole('button', { name: 'Start' });
+            const startBtn = within(tableRow).getByRole('link', { name: 'Asking Questions to Guide Thinking' });
             await user.click(startBtn);
 
             await screen.findByRole('heading', { level: 1, name: 'Using Motivational Strategies' });
@@ -838,7 +838,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
 
             await screen.findByRole('heading', { level: 1, name: 'Lessons' });
             const restoredRow = document.querySelector('[data-drill-row="asking-questions-to-guide-thinking"]');
-            const restoredBtn = within(restoredRow).getByRole('button', { name: 'Start' });
+            const restoredBtn = within(restoredRow).getByRole('link', { name: 'Asking Questions to Guide Thinking' });
             await waitFor(() => expect(restoredBtn).toHaveFocus());
         });
 

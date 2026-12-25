@@ -416,9 +416,9 @@ export const TestHandlers = {
         await userEvent.click(resumeBtn);
         await expect(args.onResume).toHaveBeenCalledWith('responding-to-negative-self-talk');
 
-        // Start on table row
+        // The table row opens by its name
         const table = canvas.getByRole('table', { name: 'Also assigned to you' });
-        const startBtn = within(table).getByRole('button', { name: 'Start' });
+        const startBtn = within(table).getByRole('link', { name: 'Asking Questions to Guide Thinking' });
         await userEvent.click(startBtn);
         await expect(args.onStart).toHaveBeenCalledWith('asking-questions-to-guide-thinking');
 

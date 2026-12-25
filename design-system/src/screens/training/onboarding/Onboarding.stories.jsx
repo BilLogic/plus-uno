@@ -90,7 +90,7 @@ export const Onboarding = {
         await expect(within(current).getByText('In progress')).toBeInTheDocument();
         await at1280(() => expectTablesFit(canvasElement));
         // The card has the page's one Continue; the row keeps only its title
-        await expect(within(current).getAllByRole('button')).toHaveLength(1);
+        await expect(within(current).queryByRole('button'), 'the module under way has no word').toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
         await expect(args.onContinueModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'helping-students' }));
         const locked = within(modules).getByText('Tutoring Tools').closest('tr');
@@ -204,7 +204,7 @@ export const DoneModulesOpen = {
         await expect(fold).toHaveAttribute('aria-expanded', 'true');
         const table = await canvas.findByRole('table', { name: 'Onboarding modules' });
         await at1280(() => expectTablesFit(canvasElement));
-        await userEvent.click(within(table).getByRole('button', { name: 'Tutoring Session Responsibilities' }));
+        await userEvent.click(within(table).getByRole('link', { name: 'Tutoring Session Responsibilities' }));
         await expect(args.onOpenModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'tutoring-session-responsibilities' }));
     },
 };

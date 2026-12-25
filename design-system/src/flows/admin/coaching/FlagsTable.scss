@@ -18,8 +18,11 @@
 }
 
 // The quote gives way to its notes and ends in an ellipsis.
-.plus-flag-moment__quote.plus-btn {
+.plus-flag-moment__quote {
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 // Under this width the quote leaves the line its notes share and wraps, as tall as its lines.
@@ -30,14 +33,9 @@
         padding-block: var(--stack-md);
     }
 
-    .plus-flag-moment .plus-flag-moment__quote.plus-btn {
+    .plus-flag-moment .plus-flag-moment__quote {
         order: 1;
         flex: 0 0 100%;
-        justify-content: flex-start;
-        height: auto;
-        min-height: 0;
-        border-width: 0;
-        text-align: start;
         white-space: normal;
     }
 }

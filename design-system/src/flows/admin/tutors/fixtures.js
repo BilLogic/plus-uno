@@ -497,7 +497,7 @@ export const CSV_INITIAL_ATTENTION_ROWS = [
     {
         id: 'sofia-reyes',
         name: 'Sofia Reyes',
-        issue: 'University “Carnegie Melon” isn’t one we know',
+        issue: '“Carnegie Melon” should be Carnegie Mellon',
         issueTone: 'subtle',
         fixType: 'replace-university',
         fixLabel: 'Use Carnegie Mellon',
