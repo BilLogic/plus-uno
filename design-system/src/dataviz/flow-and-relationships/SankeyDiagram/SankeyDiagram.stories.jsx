@@ -94,6 +94,23 @@ export const Overview = {
     },
 };
 
+/** Screen reader reads points in plain words ("from to to, weight") rather than raw IDs. */
+export const AccessibleDescriptions = {
+    name: 'Accessible descriptions',
+    render: () => (
+        <SankeyDiagram data={[['School referral', 'First session', 140]]} height={300} />
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => {
+            expect(canvasElement.querySelector('.highcharts-point')).not.toBeNull();
+        });
+        const point = canvasElement.querySelector('.highcharts-point');
+        await waitFor(() => {
+            expect(point.getAttribute('aria-label')).toContain('School referral to First session, 140');
+        });
+    },
+};
+
 export const Interactive = {
     args: {
         height: 400,
