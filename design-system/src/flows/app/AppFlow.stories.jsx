@@ -962,8 +962,9 @@ export const TestReportKeptThroughAResize = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expectWorkKeptThroughAResize(canvasElement, async () => {
-            await userEvent.click(await canvas.findByRole('button', { name: 'Report what happened for Mon, Nov 9' }));
-            await canvas.findByRole('heading', { level: 1, name: 'Report what happened' });
+            await userEvent.click(await canvas.findByRole('button', { name: 'Write the reflection for Mon, Nov 9' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Session information' });
+            await userEvent.click(canvas.getByRole('checkbox', { name: 'Session did not happen' }));
             const what = canvas.getByLabelText('What happened?');
             await userEvent.type(what, 'Zoom failed to connect.');
             return fieldKept(what, 'Zoom failed to connect.');
