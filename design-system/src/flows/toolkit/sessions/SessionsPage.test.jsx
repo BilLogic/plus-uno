@@ -9,6 +9,7 @@ import CallOffModal from './CallOffModal.jsx';
 import { actionsIn } from '@/flows/shared/describedControls.jsx';
 import SignUpModal from './SignUpModal.jsx';
 import useSessionsSession, { sessionsOfSlot } from './useSessionsSession.js';
+import { heard } from '@/lib/heard.js';
 
 // The Schedule opens on Calendar; most of these tests read its list, so they start it on List.
 const SessionsPageBody = (props) => <PageBody defaultFormat="list" {...props} />;
@@ -637,6 +638,7 @@ describe('SessionsPageBody', () => {
         const openTable = () => screen.getByRole('table', { name: 'Open to you' });
         const openHeading = () => screen.getByRole('heading', { level: 2, name: /^Open to you/ });
         const openDates = () => bodyRows(openTable()).map((row) => within(row).getAllByRole('cell')[0].textContent);
+        const dateCell = (date, table = openTable()) => within(table).getByRole('cell', { name: date });
         const flagOf = (title) => screen.getByText(title).closest('.plus-flag');
         const scheduleCount = () => screen.getByText(/^\d+ sessions?$/, { selector: '[role="status"]' });
 
@@ -726,14 +728,30 @@ describe('SessionsPageBody', () => {
             expect(within(lincoln).getByRole('button', { name: TAKE_LINCOLN })).toBeInTheDocument();
         });
 
-        it('moves focus to Undo after the take, and back to the row\'s Take session after Undo', async () => {
+        it('moves focus to the next row after the take, F6 and Tab to Undo, and Undo to the row that came back', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
-            expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toHaveFocus();
+            expect(dateCell('Wed, Nov 25')).toHaveFocus();
 
+            await user.keyboard('{F6}{Tab}');
+            expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toHaveFocus();
             await user.keyboard('{Enter}');
+            expect(dateCell('Fri, Nov 20')).toHaveFocus();
+            await user.tab();
             expect(screen.getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus();
+        });
+
+        it('announces the take and names F6 for Undo spoken only', async () => {
+            const user = userEvent.setup();
+            render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+            await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+
+            const flag = flagOf(TAKEN);
+            expect(flag).toBeInTheDocument();
+            const spoken = within(flag).getByText('Press F6 for Undo.');
+            expect(spoken).toHaveClass('visually-hidden');
+            await waitFor(() => expect(heard()).toContain('Press F6 for Undo.'));
         });
 
         it('dismissing the Flag keeps the fill-in taken and moves focus to the row in its place', async () => {
@@ -744,11 +762,11 @@ describe('SessionsPageBody', () => {
 
             expect(screen.queryByText(TAKEN)).toBeNull();
             expect(openHeading()).toHaveTextContent('6');
-            expect(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus();
+            expect(dateCell('Wed, Nov 25')).toHaveFocus();
             expect(document.activeElement).not.toBe(document.body);
         });
 
-        it('See Open to you closes the warning and lands on the first fill-in still open', async () => {
+        it('See Open to you closes the warning and lands on the first row still open', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody state="takenFirst" now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
@@ -756,8 +774,7 @@ describe('SessionsPageBody', () => {
             const flag = flagOf('That fill-in was just taken');
             await user.click(within(flag).getByRole('button', { name: 'See Open to you' }));
 
-            const open = screen.getByRole('table', { name: /open to you/i });
-            expect(within(open).getAllByRole('button', { name: /^Take session/ })[0]).toHaveFocus();
+            expect(dateCell('Wed, Nov 25')).toHaveFocus();
         });
 
         it('warns when another tutor took the fill-in first: the row is gone, nothing lands in the Schedule', async () => {
@@ -776,7 +793,7 @@ describe('SessionsPageBody', () => {
             expect(bodyRows(screen.getByRole('table', { name: 'Your sessions' })).map(firstCellText)).toEqual([
                 'Earlier this week 22 sessions', 'Mon, Nov 16', 'Tue, Nov 17', 'This week', 'Thu, Nov 19Today', 'Fri, Nov 20',
             ]);
-            expect(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus();
+            expect(dateCell('Wed, Nov 25')).toHaveFocus();
         });
 
         it('reports the table each take came from', async () => {
@@ -792,11 +809,13 @@ describe('SessionsPageBody', () => {
             expect(onTakeSession).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Roosevelt Middle' }), { from: 'all' });
         });
 
-        it('draws the taken Flag with a countdown, Undo first', async () => {
+        it('draws the newest taken Flag with no countdown bar, Undo first', async () => {
             const user = userEvent.setup();
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
             await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
-            expect(flagOf(TAKEN).querySelector('.plus-flag-timer')).not.toBeNull();
+            const flag = flagOf(TAKEN);
+            expect(flag.querySelector('.plus-flag-timer'), 'Undo does not time out, so nothing counts').toBeNull();
+            expect([...flag.querySelectorAll('.plus-flag-action')].map((el) => el.textContent.trim())[0]).toBe('Undo');
         });
 
         it('gives a second take its own Flag on top, and the first keeps its title and its Undo', async () => {
@@ -808,7 +827,7 @@ describe('SessionsPageBody', () => {
 
             const titles = [...document.querySelectorAll('.plus-flag-title')].map((title) => title.textContent);
             expect(titles).toEqual(['You\'re on Roosevelt Middle, Wed Nov 25', TAKEN]);
-            expect(within(flagOf('You\'re on Roosevelt Middle, Wed Nov 25')).getByRole('button', { name: 'Undo' })).toHaveFocus();
+            expect(dateCell('Tue from Dec 1')).toHaveFocus();
             expect(openHeading()).toHaveTextContent('5');
 
             await user.click(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' }));
@@ -819,29 +838,47 @@ describe('SessionsPageBody', () => {
             expect(screen.getByText('You\'re on Roosevelt Middle, Wed Nov 25')).toBeInTheDocument();
         });
 
-        it('lets the taken Flag leave when its time is up, leaving the fill-in taken and no Undo', async () => {
+        it('keeps the taken Flag, with Undo, well after 8 seconds, and the fill-in stays taken', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
                 render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
                 await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
                 act(() => screen.getByRole('searchbox', { name: 'Search sessions' }).focus());
-                await act(async () => { vi.advanceTimersByTime(8100); });
-                await waitFor(() => expect(screen.queryByText(TAKEN)).toBeNull());
-                expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+                await user.unhover(document.body);
+                await act(async () => { vi.advanceTimersByTime(20000); });
+                expect(screen.getByText(TAKEN)).toBeInTheDocument();
+                expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
                 expect(openHeading()).toHaveTextContent('6');
             } finally {
                 vi.useRealTimers();
             }
         });
 
-        it('holds the taken Flag while it has keyboard focus or the pointer', async () => {
+        it('leaves focus on the next row, and keeps the taken Flag, well after 8 seconds', async () => {
+            vi.useFakeTimers({ shouldAdvanceTime: true });
+            try {
+                const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+                render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
+                await user.click(screen.getByRole('button', { name: TAKE_LINCOLN }));
+                await user.unhover(document.body);
+                await act(async () => { vi.advanceTimersByTime(20000); });
+                expect(screen.getByText(TAKEN)).toBeInTheDocument();
+                expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+                expect(dateCell('Wed, Nov 25')).toHaveFocus();
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it('keeps the taken Flag well after 8 seconds, with focus, the pointer, or neither', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
                 render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
                 act(() => screen.getByRole('button', { name: TAKE_LINCOLN }).focus());
                 await user.keyboard('{Enter}');
+                await user.keyboard('{F6}{Tab}');
                 await act(async () => { vi.advanceTimersByTime(20000); });
                 expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toHaveFocus();
 
@@ -851,14 +888,15 @@ describe('SessionsPageBody', () => {
                 expect(screen.getByText(TAKEN)).toBeInTheDocument();
 
                 await user.unhover(flagOf(TAKEN));
-                await act(async () => { vi.advanceTimersByTime(8100); });
-                await waitFor(() => expect(screen.queryByText(TAKEN)).toBeNull());
+                await act(async () => { vi.advanceTimersByTime(20000); });
+                expect(screen.getByText(TAKEN)).toBeInTheDocument();
+                expect(within(flagOf(TAKEN)).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
             } finally {
                 vi.useRealTimers();
             }
         });
 
-        it('times each take on its own: a second take does not inherit the first Flag\'s elapsed time', async () => {
+        it('keeps only the newest taken Flag: an older one leaves with its Undo, and stays gone when the newer closes', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const ROOSEVELT = 'You\'re on Roosevelt Middle, Wed Nov 25';
@@ -870,11 +908,15 @@ describe('SessionsPageBody', () => {
                 await act(async () => { vi.advanceTimersByTime(5000); });
                 await user.click(screen.getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' }));
                 act(() => search().focus());
-                await act(async () => { vi.advanceTimersByTime(4000); });
-                await waitFor(() => expect(screen.queryByText(TAKEN)).toBeNull());
-                expect(screen.getByText(ROOSEVELT)).toBeInTheDocument();
-                await act(async () => { vi.advanceTimersByTime(4500); });
-                await waitFor(() => expect(screen.queryByText(ROOSEVELT)).toBeNull());
+                await user.unhover(document.body);
+                await act(async () => { vi.advanceTimersByTime(7000); });
+                expect(screen.getByText(TAKEN), 'the older one still has its 8 seconds').toBeInTheDocument();
+                expect(flagOf(TAKEN).querySelector('.plus-flag-timer')).not.toBeNull();
+                expect(flagOf(ROOSEVELT).querySelector('.plus-flag-timer')).toBeNull();
+                await act(async () => { vi.advanceTimersByTime(13000); });
+                expect(screen.queryByText(TAKEN)).toBeNull();
+                expect(within(flagOf(ROOSEVELT)).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+                expect(openHeading()).toHaveTextContent('5');
             } finally {
                 vi.useRealTimers();
             }
@@ -900,7 +942,7 @@ describe('SessionsPageBody', () => {
             expect(within(all).queryByText('Ms. Park, period 5')).toBeNull();
             expect(screen.queryByRole('button', { name: TAKE_LINCOLN })).toBeNull();
             expect(openHeading()).toHaveTextContent('6');
-            expect(within(all).getByRole('button', { name: 'Take session, Roosevelt Middle, Wed, Nov 25' })).toHaveFocus();
+            expect(dateCell('Mon, Nov 23', all)).toHaveFocus();
         });
 
         it('after Undo with Open to you paged on, focus lands outside the Flags, never on the page body', async () => {
@@ -915,7 +957,8 @@ describe('SessionsPageBody', () => {
             expect(document.activeElement).not.toBe(document.body);
             expect(document.activeElement.closest('.plus-flag-container')).toBeNull();
             const lincoln = screen.queryByRole('button', { name: TAKE_LINCOLN });
-            expect(document.activeElement === lincoln || document.activeElement.closest('h2')?.textContent.startsWith('Open to you')).toBe(true);
+            const landed = lincoln ? dateCell('Fri, Nov 20') : openHeading().querySelector('[tabindex="-1"]');
+            expect(landed).toHaveFocus();
         });
 
         it('lands a fill-in in its own week band when the tutor has no session that week', async () => {
@@ -1090,7 +1133,7 @@ describe('SessionsPageBody', () => {
             await user.click(within(dialog).getByRole('button', { name: 'See other slots' }));
             await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(openHeading()).toHaveTextContent('6');
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' })).toHaveFocus());
+            await waitFor(() => expect(within(openTable()).getByRole('cell', { name: 'Wed from Dec 2' })).toHaveFocus());
             expect(screen.queryByText(SIGNED_UP)).toBeNull();
 
             await user.click(screen.getByRole('tab', { name: 'All sessions' }));
@@ -1110,7 +1153,7 @@ describe('SessionsPageBody', () => {
 
             await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
             expect(within(openTable()).queryByRole('button', { name: SIGN_UP_WESTVIEW })).toBeNull();
-            await waitFor(() => expect(screen.getByRole('button', { name: 'Sign up, Roosevelt Middle, Wed from Dec 2' })).toHaveFocus());
+            await waitFor(() => expect(within(openTable()).getByRole('cell', { name: 'Wed from Dec 2' })).toHaveFocus());
         });
 
         it('builds the Modal and the Flag from any weekly slot, and reports the table it was pressed in', async () => {
@@ -1840,13 +1883,13 @@ describe('Schedule, Calendar', () => {
         expect(onTakeSession).toHaveBeenCalledWith(expect.objectContaining({ school: 'Lincoln Middle', date: 'Fri, Nov 20' }), { from: 'calendar' });
         expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('6');
         const flag = screen.getByText('You\'re on Lincoln Middle, Fri Nov 20').closest('.plus-flag');
-        await waitFor(() => expect(within(flag).getByRole('button', { name: 'Undo' })).toHaveFocus());
+        expect(within(day('Fri, Nov 20')).getByText('Ms. Park').closest('li')).toHaveFocus();
         expect(within(day('Fri, Nov 20')).queryByRole('button', { name: TAKE_LINCOLN })).toBeNull();
         expect(within(day('Fri, Nov 20')).getByRole('button', { name: 'Lincoln Middle, Fri, Nov 20' })).toBeInTheDocument();
 
         await user.click(within(flag).getByRole('button', { name: 'Undo' }));
         expect(screen.getByRole('heading', { level: 2, name: /^Open to you/ })).toHaveTextContent('7');
-        await waitFor(() => expect(within(day('Fri, Nov 20')).getByRole('button', { name: TAKE_LINCOLN })).toHaveFocus());
+        expect(within(day('Fri, Nov 20')).getByRole('button', { name: TAKE_LINCOLN }).closest('li')).toHaveFocus();
     });
 
     it('Sign up in the grid opens the slot\'s Modal; signed up, its sessions read New, and View in schedule opens the first week on the Calendar', async () => {
@@ -1957,7 +2000,7 @@ describe('Schedule, Calendar', () => {
             await waitFor(() => expect(addCalBtn).toHaveFocus());
         });
 
-        it('a Flag that opened Calendar sync and timed out meanwhile hands focus to the header Button on close', async () => {
+        it('a Flag that opened Calendar sync is still there well after 8 seconds, and Close hands focus back to Add to calendar', async () => {
             vi.useFakeTimers({ shouldAdvanceTime: true });
             try {
                 const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -1967,15 +2010,16 @@ describe('Schedule, Calendar', () => {
                 await user.click(within(flag).getByRole('button', { name: 'Add to calendar' }));
                 const dialog = await screen.findByRole('dialog', { name: 'Calendar sync' });
 
-                // The taken Flag counts down and leaves by itself while the Modal is open, once the pointer is off it.
+                // The taken Flag does not leave on its own while the Modal is open.
                 await user.unhover(flag);
                 await act(async () => { vi.advanceTimersByTime(20000); });
-                expect(screen.queryByText('Added to your schedule.')).toBeNull();
+                expect(screen.getByText('Added to your schedule.')).toBeInTheDocument();
 
                 await user.click(within(dialog).getByRole('button', { name: 'Close' }));
                 expect(screen.queryByRole('dialog', { name: 'Calendar sync' })).toBeNull();
                 await act(async () => { vi.advanceTimersByTime(100); });
-                expect(screen.getByRole('button', { name: 'Calendar sync' })).toHaveFocus();
+                expect(within(flag).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+                expect(within(flag).getByRole('button', { name: 'Add to calendar' })).toHaveFocus();
             } finally {
                 vi.useRealTimers();
             }

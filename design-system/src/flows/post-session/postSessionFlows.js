@@ -458,7 +458,7 @@ export const READ_MY_FEEDBACK = {
     steps: [
         {
             number: 1,
-            text: 'Open Toolkit › Feedback to review your reflection streak (sessions in a row with an on-time reflection, dots per session, and summary) and your Doing well and Try next lists of AI and supervisor items.',
+            text: 'Open Toolkit › Feedback to review your reflection streak (on-time reflections in a row, dots per session, and summary) and your Doing well and Try next lists of AI and supervisor items (Doing well has words, no bar).',
             screen: 'Toolkit/Feedback/Overview',
             state: 'Current',
             parts: ['Feedback streak', 'Feedback item'],
@@ -488,13 +488,13 @@ export const RATE_AN_AI_FEEDBACK_ITEM = {
     steps: [
         {
             number: 1,
-            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag. A rating or comment you have not sent stays if you fold the item or look at another period.',
+            text: 'On Toolkit › Feedback, open an AI item in Doing well or Try next to read why, the meter, and the excerpt from the session, then rate it Helpful (or pick Not helpful or Inaccurate, answer "What would have helped?", and click Send); the item folds to a "Rated …" tag and the Sidebar Feedback count goes down. A rating or comment you have not sent stays if you fold the item or look at another period.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'Current',
             parts: ['Feedback item'],
         },
     ],
-    doneWhen: 'Done when the AI feedback item folds to its "Rated …" tag after submitting the rating.',
+    doneWhen: 'Done when the AI feedback item folds to its "Rated …" tag after submitting the rating and the Feedback count goes down.',
     walk: { screen: 'Toolkit/Feedback/Overview', state: 'RateAnItem' },
 };
 
@@ -548,7 +548,7 @@ export const LOOK_BACK_AT_AN_EARLIER_FEEDBACK_PERIOD = {
         },
         {
             number: 2,
-            text: 'Choose an earlier two-week period so its reflection streak and Doing well and Try next items replace the current ones.',
+            text: 'Choose an earlier two-week period so its reflection streak (saying "ended with" for an earlier period) and Doing well and Try next items replace the current ones.',
             screen: 'Toolkit/Feedback/Overview',
             state: 'Earlier',
             parts: ['Feedback streak', 'Feedback item'],

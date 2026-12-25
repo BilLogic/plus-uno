@@ -33,6 +33,7 @@ import {
     SlideViews,
     useBlockedSubmit,
 } from '@/components';
+import { useWindowNarrow } from '@/lib/pageWidth';
 
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AttendanceStrip from './AttendanceStrip.jsx';
@@ -145,6 +146,8 @@ export const TutorRecordPageBody = ({
     onBack = () => {},
     takenEmails = [],
 }) => {
+    // Under 768 the summary's four stats sit two to a row and the facts stack.
+    const isNarrow = useWindowNarrow();
     // Uncontrolled fallback for tab
     const [ownTab, setOwnTab] = useState(defaultTab);
     const activeTab = controlledTab ?? ownTab;
@@ -344,9 +347,9 @@ export const TutorRecordPageBody = ({
                         {/* Header skeleton */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
                             <Skeleton shape="circle" width={40} height={40} />
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', ...(isNarrow && { flex: '1 1 0', minInlineSize: 0 }) }}>
                                 <Skeleton width={180} height={28} />
-                                <Skeleton width={320} height={16} />
+                                <Skeleton width={isNarrow ? '100%' : 320} height={16} />
                             </div>
                         </div>
                         {/* Tabs skeleton */}
@@ -370,7 +373,7 @@ export const TutorRecordPageBody = ({
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
                                 {/* Summary card skeleton: 4 stat columns of three bars */}
                                 <Card surface="default">
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 'var(--card-inline-lg)' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${isNarrow ? 2 : 4}, minmax(0, 1fr))`, gap: 'var(--card-inline-lg)' }}>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', minWidth: 0 }}>
                                             <Skeleton width={100} height={14} />
                                             <Skeleton width={80} height={24} />
@@ -396,7 +399,7 @@ export const TutorRecordPageBody = ({
                                 {/* Tab body skeleton: no Card, title bar + 2 columns of field bars */}
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                     <Skeleton width={60} height={20} />
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                                             <Skeleton width={140} height={16} />
                                             <Skeleton width={140} height={16} />
@@ -579,7 +582,7 @@ export const TutorRecordPageBody = ({
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--section-stack-lg)' }}>
                                 {/* Summary Card: 4 stats in one row spanning main column */}
                                 <Card surface="default">
-                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 'var(--card-inline-lg)' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${isNarrow ? 2 : 4}, 1fr)`, gap: 'var(--card-inline-lg)' }}>
                                         {/* Column 1: Attended this term */}
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                                             <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
@@ -758,7 +761,7 @@ export const TutorRecordPageBody = ({
                                                         />
                                                     )}
                                                 >
-                                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                                    <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
                                                         <Facts items={profileLeftFacts} />
                                                         <Facts items={profileRightFacts} />
                                                     </div>
@@ -770,7 +773,7 @@ export const TutorRecordPageBody = ({
                                     {activeTab === 'status' && (
                                         <Tabs.Panel value="status">
                                             <Section title="Status">
-                                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
+                                                <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
                                                     <Facts items={statusLeftFacts} />
                                                     <Facts items={statusRightFacts} />
                                                 </div>

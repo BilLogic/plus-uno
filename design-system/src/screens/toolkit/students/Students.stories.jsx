@@ -2,6 +2,8 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 
 import StudentsPage from '@/flows/toolkit/students/StudentsPage.jsx';
 
+import { expectFitsPhone } from '../../expectFitsPhone.js';
+
 /**
  * Toolkit › Students: everyone a tutor has tutored this semester, one row per
  * student with how their week stands (Needs support, Eligible for reward or
@@ -24,7 +26,7 @@ export default {
     title: 'Screens/Toolkit/Students/Overview',
     component: StudentsPage,
     tags: ['!dev', '!autodocs'],
-    parameters: { layout: 'fullscreen', fullPage: true },
+    parameters: { layout: 'fullscreen', fullPage: true, redline: { phone: true } },
     args: {
         state: 'default',
         onViewChange: fn(),
@@ -247,5 +249,15 @@ export const RowActions = {
         await expect(args.onStudentActions).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Dev Patil' }));
         await expect(args.onOpenStudent).toHaveBeenCalledTimes(2);
         await expect(canvas.queryByRole('dialog')).toBeNull();
+    },
+};
+
+/** On a phone, nothing scrolls sideways, and each student's name and Actions stay in view. */
+export const TestFitsPhone = {
+    name: 'Test: fits a phone',
+    tags: TEST,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expectFitsPhone(canvasElement, () => bodyRows(canvas).slice(0, 3).flatMap((row) => within(row).getAllByRole('button')));
     },
 };

@@ -33,6 +33,7 @@ import {
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
 import { useFlagHome } from './useFlagHome.js';
+import { useSendOnce } from '../../shared/useSendOnce.js';
 
 import {
     ALL_FILTERS,
@@ -229,6 +230,7 @@ export const TutorsPageBody = ({
     onDownloadSkippedRows,
     onDownloadTemplate,
 }) => {
+    const sendOnce = useSendOnce();
     const listboxId = useId();
     const openerRef = useRef(null);
     const moreButtonRef = useRef(null);
@@ -449,7 +451,7 @@ export const TutorsPageBody = ({
     const bulkActions = [
         ...(remindIds.length > 0 ? [{
             label: `Remind, ${remindIds.length}`,
-            onClick: () => onRemindSelected?.(remindIds),
+            onClick: (event) => sendOnce(event, remindIds, (ids) => onRemindSelected?.(ids)),
             'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
         }] : []),
         {
@@ -688,7 +690,7 @@ export const TutorsPageBody = ({
                             <Button
                                 appearance="subtle"
                                 spacing="compact"
-                                onClick={() => onRemind?.(tutor.id)}
+                                onClick={(event) => sendOnce(event, tutor.id, () => onRemind?.(tutor.id))}
                                 data-agent-confirm={`Sends ${tutor.name} a reminder\nAsks in Slack for what’s missing: ${tutor.missing}`}
                             >
                                 Remind{' '}
@@ -699,7 +701,7 @@ export const TutorsPageBody = ({
                 ],
             };
         });
-    }, [filteredTutors, status, isOnboardingView, onOpenTutor, onRemind]);
+    }, [filteredTutors, status, isOnboardingView, onOpenTutor, onRemind, sendOnce]);
 
     // Filter controls in Row 3
     const sectionFilters = [

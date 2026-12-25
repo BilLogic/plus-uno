@@ -21,6 +21,7 @@ import {
 } from './fixtures.js';
 import { isOver, sessionToShow } from './homeSession.js';
 import { JOIN_OPENS_MINUTES_BEFORE } from '../toolkit/fixtures.js';
+import { useWindowNarrow } from '@/lib/pageWidth';
 import { formatHour } from '../shared/sessionTimes.js';
 import './TodayCard.scss';
 
@@ -541,6 +542,7 @@ const TodayCard = ({
                         >
                             {/* Track container with horizontal inset to keep hour labels inside card padding */}
                             <div
+                                className="plus-today-timeline"
                                 style={{
                                     position: 'relative',
                                     marginInline: 'var(--inline-md)',
@@ -674,6 +676,7 @@ const TodayCard = ({
                                     return (
                                         <div
                                             key={h}
+                                            className="plus-today-hour"
                                             style={{
                                                 position: 'absolute',
                                                 left: `${pct}%`,
@@ -724,6 +727,8 @@ export const Next5DaysCard = ({
     status = 'ready',
     asOf,
 }) => {
+    const isNarrow = useWindowNarrow();
+
     if (status === 'loading') {
         return (
             <Card
@@ -795,10 +800,12 @@ export const Next5DaysCard = ({
                 {/* 5-day grid */}
                 <div
                     style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(5, 1fr)',
+                        // Under 768 five across would break a time in two, so the days take rows of three.
+                        ...(isNarrow
+                            ? { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }
+                            : { display: 'flex', flexWrap: 'wrap' }),
                         gap: 'var(--inline-sm)',
-                        alignItems: 'start',
+                        alignItems: 'flex-start',
                     }}
                 >
                     {nextDays.map((tile) => {
@@ -818,6 +825,7 @@ export const Next5DaysCard = ({
                                     data-testid={isToday ? 'day-tile-today' : `day-tile-${tile.day.toLowerCase().replace(/\s+/g, '-')}`}
                                     data-today={isToday ? 'true' : undefined}
                                     style={{
+                                        flex: '1 1 0',
                                         display: 'flex',
                                         flexDirection: 'column',
                                         alignItems: 'center',
@@ -841,7 +849,7 @@ export const Next5DaysCard = ({
                                             className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
-                                                minBlockSize: 'var(--height-750)',
+                                                minBlockSize: isNarrow ? 'var(--height-500)' : 'var(--height-750)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 alignItems: 'center',
@@ -858,6 +866,7 @@ export const Next5DaysCard = ({
                                                 style={{
                                                     font: 'var(--body-default)',
                                                     color: 'var(--ds-text)',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                             >
                                                 {tile.time}
@@ -876,7 +885,7 @@ export const Next5DaysCard = ({
                                             className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
-                                                minBlockSize: 'var(--height-750)',
+                                                minBlockSize: isNarrow ? 'var(--height-500)' : 'var(--height-750)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 alignItems: 'center',
@@ -892,6 +901,7 @@ export const Next5DaysCard = ({
                                                 style={{
                                                     font: 'var(--body-default)',
                                                     color: 'var(--ds-text)',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                             >
                                                 {tile.time}
@@ -911,7 +921,7 @@ export const Next5DaysCard = ({
                                             className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
-                                                minBlockSize: 'var(--height-750)',
+                                                minBlockSize: isNarrow ? 'var(--height-500)' : 'var(--height-750)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 alignItems: 'center',
@@ -925,6 +935,7 @@ export const Next5DaysCard = ({
                                                 style={{
                                                     font: 'var(--body-default)',
                                                     color: 'var(--ds-text-subtle)',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                             >
                                                 {tile.time}

@@ -27,7 +27,7 @@ export const PICK_UP_A_FILL_IN = {
         },
         {
             number: 2,
-            text: 'For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, or shows a warning Flag if another tutor took it first.',
+            text: 'For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, with focus on the row in its place, or shows a warning Flag if another tutor took it first.',
             screen: 'Toolkit/Sessions/Overview',
             state: 'Taken',
             parts: ['Fill-in flag'],
@@ -564,7 +564,7 @@ export const SETTLE_MY_TO_DO_LIST = {
         },
         {
             number: 3,
-            text: 'Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet.',
+            text: 'Settle each row using its trailing action: Excuse or Unexcused on call-offs, Approve or Decline on weekly changes, Prep debrief, Remind on Slack, See who, or Review flags. Prep debrief, Review flags and See who lead to screens that are not built yet. A double press on an action acts once.',
             screen: 'Home/Overview',
             state: 'SupervisorFilter',
             parts: ['To do section (Supervisor)'],
@@ -619,7 +619,7 @@ export const DECIDE_LATE_CALL_OFFS = {
         },
         {
             number: 2,
-            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next or Unexcused. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.',
+            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next or Unexcused. A double press on Excuse, next decides one call-off, not the next one too. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],
@@ -684,7 +684,7 @@ export const DECIDE_WEEKLY_SLOT_CHANGES = {
         },
         {
             number: 2,
-            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded. The frame below shows a call-off, because no weekly-change Panel state exists.',
+            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. A double press on Approve and next decides one change. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded. The frame below shows a call-off, because no weekly-change Panel state exists.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],

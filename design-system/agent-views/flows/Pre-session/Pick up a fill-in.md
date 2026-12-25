@@ -17,7 +17,7 @@ As a tutor, I want to pick up an open fill-in so that I can add sessions that fi
    - **State:** `OpenToYouSchedule`
    - **Parts:** Sessions table
 
-2. For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, or shows a warning Flag if another tutor took it first.
+2. For a one-session fill-in, click Take session; it goes straight through and confirms with a Flag offering Undo and Add to calendar, with focus on the row in its place, or shows a warning Flag if another tutor took it first.
    - **Screen:** Toolkit/Sessions/Overview
    - **State:** `Taken`
    - **Parts:** Fill-in flag

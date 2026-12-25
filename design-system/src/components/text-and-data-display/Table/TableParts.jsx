@@ -373,8 +373,8 @@ const ROW_RECOVERY = { items: BODY_ROWS, onto: nameCell, empty: withoutRows };
  *   row with `aria-selected="true"` (in a `role="grid"` table) takes the
  *   selected ladder across the whole row, with no stripe on its leading edge;
  *   the row's checkbox is the cue that does not rest on color.
- * - **Sticky cells**: `stickyHeader` pins the head row and `stickyColumn` the
- *   first column. They paint the current surface, so they match the page or
+ * - **Sticky cells**: `stickyHeader` pins the head row, `stickyColumn` the
+ *   first column and `stickyEnd` the last. They paint the current surface, so they match the page or
  *   the card they sit in, and take the overflow shadow only while content is
  *   scrolled under them. `stickyHeader` pairs with `maxHeight`: only a
  *   bounded region scrolls vertically, so without `maxHeight` the header is
@@ -396,6 +396,7 @@ export const TableShell = ({
     stickyHeader = false,
     ownTabStop = false,
     stickyColumn = false,
+    stickyEnd = false,
     maxHeight,
     tableProps,
     hasRowKeys = true,
@@ -421,6 +422,7 @@ export const TableShell = ({
         'plus-table-shell',
         pinsHeader ? 'plus-table-shell--sticky-header' : '',
         stickyColumn ? 'plus-table-shell--sticky-column' : '',
+        stickyEnd ? 'plus-table-shell--sticky-end' : '',
         className,
     ].filter(Boolean).join(' ');
 
@@ -495,6 +497,8 @@ TableShell.propTypes = {
     stickyHeader: PropTypes.bool,
     /** Pin the first column while the other columns scroll under it */
     stickyColumn: PropTypes.bool,
+    /** Pin the last column while the other columns scroll under it */
+    stickyEnd: PropTypes.bool,
     /** Bound the scroll region's height (number of px or any CSS length); a sticky header pins only within it */
     maxHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Props for the `table` element itself: an accessible name, a class a wrapper styles it by */

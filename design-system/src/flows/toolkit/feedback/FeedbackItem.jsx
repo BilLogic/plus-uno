@@ -31,25 +31,27 @@ const KIND_ICON = {
 const stack = (gap) => ({ display: 'flex', flexDirection: 'column', gap: `var(${gap})` });
 const subtle = { color: 'var(--ds-text-subtle)', margin: 0 };
 
-/** One segment per session, filled for the sessions the item was seen in, with the count beside it. */
+/** One segment per session, filled for the sessions the item was seen in, with the count beside it. Doing well draws no bar. */
 const Meter = ({ meter, kind }) => {
-    const fill = (meter.tone ?? kind) === 'well' ? 'var(--ds-background-brand-bold)' : 'var(--ds-background-warning-bold)';
+    const showBar = kind !== 'well';
     return (
         <span role="img" aria-label={meter.label} data-testid="feedback-item-meter" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)', flex: 'none' }}>
-            <span aria-hidden="true" style={{ display: 'inline-flex', gap: 'var(--border-width-selected)' }}>
-                {Array.from({ length: meter.of }, (_, index) => (
-                    <span
-                        key={index}
-                        style={{
-                            inlineSize: 'var(--inline-sm)',
-                            blockSize: 'var(--stack-lg)',
-                            borderRadius: 'var(--radius-full)',
-                            background: index < meter.filled ? fill : 'var(--ds-background-neutral)',
-                            printColorAdjust: 'exact',
-                        }}
-                    />
-                ))}
-            </span>
+            {showBar && (
+                <span aria-hidden="true" data-testid="feedback-item-meter-bar" style={{ display: 'inline-flex', gap: 'var(--border-width-selected)' }}>
+                    {Array.from({ length: meter.of }, (_, index) => (
+                        <span
+                            key={index}
+                            style={{
+                                inlineSize: 'var(--inline-sm)',
+                                blockSize: 'var(--stack-lg)',
+                                borderRadius: 'var(--radius-full)',
+                                background: index < meter.filled ? 'var(--ds-background-warning-bold)' : 'var(--ds-background-neutral)',
+                                printColorAdjust: 'exact',
+                            }}
+                        />
+                    ))}
+                </span>
+            )}
             <span aria-hidden="true" className="body-sm" style={{ color: 'var(--ds-text-subtlest)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                 {meter.text}
             </span>
@@ -58,7 +60,7 @@ const Meter = ({ meter, kind }) => {
 };
 
 Meter.propTypes = {
-    meter: PropTypes.shape({ filled: PropTypes.number, of: PropTypes.number, text: PropTypes.string, label: PropTypes.string, tone: PropTypes.oneOf(['well', 'try']) }).isRequired,
+    meter: PropTypes.shape({ filled: PropTypes.number, of: PropTypes.number, text: PropTypes.string, label: PropTypes.string }).isRequired,
     kind: PropTypes.oneOf(['well', 'try']).isRequired,
 };
 
@@ -212,6 +214,7 @@ const FeedbackItem = ({
     tutorName = 'Jordan Diaz',
     open: openProp,
     defaultOpen = false,
+    ratedAs: ratedAsProp,
     onOpenChange = () => {},
     work: workProp,
     onWorkChange = () => {},
@@ -221,10 +224,11 @@ const FeedbackItem = ({
 }) => {
     const [ownOpen, setOwnOpen] = useState(defaultOpen);
     const [ownWork, setOwnWork] = useState(UNANSWERED);
-    const { replies, draft, rating, comment, ratedAs } = workProp ?? ownWork;
+    const { replies, draft, rating, comment, ratedAs: workRatedAs } = workProp ?? ownWork;
     const rootRef = useRef(null);
     const justRated = useRef(false);
     const open = openProp ?? ownOpen;
+    const ratedAs = ratedAsProp !== undefined ? ratedAsProp : (workRatedAs ?? null);
     const kindIcon = KIND_ICON[item.kind];
 
     const setOpen = (next) => {
@@ -238,9 +242,12 @@ const FeedbackItem = ({
     };
 
     // Once rated, the rating leaves with the closing body, so the row takes focus and reads its "Rated …" tag.
+    // Mounting with an item already rated does not move focus.
     useEffect(() => {
-        if (justRated.current) rootRef.current?.querySelector('[aria-expanded]')?.focus();
-        justRated.current = false;
+        if (justRated.current && ratedAs) {
+            justRated.current = false;
+            rootRef.current?.querySelector('[aria-expanded]')?.focus();
+        }
     }, [ratedAs]);
 
     // FeedbackRating reports every press, and Send with the comment. Helpful asks nothing, so its press is the rating;
@@ -320,8 +327,7 @@ FeedbackItem.propTypes = {
         source: PropTypes.oneOf(['ai', 'supervisor']).isRequired,
         text: PropTypes.string.isRequired,
         why: PropTypes.string.isRequired,
-        /** `tone` fills the segments as Try next on a Doing well item that counts misses. */
-        meter: PropTypes.shape({ filled: PropTypes.number, of: PropTypes.number, text: PropTypes.string, label: PropTypes.string, tone: PropTypes.oneOf(['well', 'try']) }),
+        meter: PropTypes.shape({ filled: PropTypes.number, of: PropTypes.number, text: PropTypes.string, label: PropTypes.string }),
         /** `title` is who and when; `time` is where in the recording the lines start, shown last in the header. */
         excerpt: PropTypes.shape({ title: PropTypes.string, time: PropTypes.string, lines: PropTypes.arrayOf(LINE) }),
         thread: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string, author: PropTypes.string, time: PropTypes.string, text: PropTypes.string })),
@@ -338,6 +344,8 @@ FeedbackItem.propTypes = {
     open: PropTypes.bool,
     /** Whether the item starts open, when it holds its own state. */
     defaultOpen: PropTypes.bool,
+    /** How the tutor rated this item: 'helpful', 'not-helpful', or 'inaccurate'. */
+    ratedAs: PropTypes.oneOf(['helpful', 'not-helpful', 'inaccurate']),
     /** Called with the next open state when the row is pressed. */
     onOpenChange: PropTypes.func,
     /** What the tutor did in the item, when the page holds it: `replies` sent, the `draft` of one (null when none is being written), a `rating` and `comment` not sent yet, and `ratedAs` once it is. */

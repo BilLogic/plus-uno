@@ -272,7 +272,7 @@ export const EveryChartInEveryMode = {
 };
 
 /** Charts that print names or numbers on their marks. */
-const NAMES_ON_MARKS = ['ArcDiagram', 'HeatmapChart', 'OrganizationChart', 'PackedBubbleChart', 'SankeyDiagram', 'StackedBarChart', 'SunburstChart', 'TreegraphChart', 'TreemapChart', 'VennDiagram', 'WaterfallChart'];
+const NAMES_ON_MARKS = ['ArcDiagram', 'HeatmapChart', 'OrganizationChart', 'PackedBubbleChart', 'SankeyDiagram', 'StackedBarChart', 'SunburstChart', 'TreegraphChart', 'TreemapChart', 'VennDiagram'];
 
 /** Reads the color painted at a point of a chart: every mark there, in paint order, opacity included; null off every mark. */
 const painter = (container, page) => {
