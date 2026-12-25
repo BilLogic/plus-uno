@@ -1,46 +1,38 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
     Avatar,
-    Button,
     ButtonItem,
-    DateTag,
+    Button,
     DropdownMenu,
+    EmptyState,
     FilterButton,
-    Icon,
     SectionMessage,
     Skeleton,
-    Tag,
     Tile,
     Section,
 } from '@/components';
-import { useWindowNarrow } from '@/lib/pageWidth';
 
 import {
     DEFAULT_SUPERVISOR_TODO_ITEMS,
     SUPERVISOR_TODO_KINDS,
 } from './fixtures.js';
+import ToDoRow from './ToDoRow.jsx';
+import { useHomeCallOffs } from './useHomeCallOffs.jsx';
+import { MY_CALL_OFFS } from '../admin/sessions/fixtures.js';
 import { useSendOnce } from '../shared/useSendOnce.js';
 
 export const PART_PATTERNS = ['Filtering', 'Common actions'];
 
-const personOf = (item) => item.avatar?.name || (item.title?.includes(' · ') ? item.title.split(' · ')[0] : item.title) || '';
-const sessionOf = (item) => (item.title?.includes(' · ') ? item.title.split(' · ').slice(1).join(' · ') : '');
-
-/** What a row action does when it decides a request or messages tutors: an agent needs a person for these. */
-const actionConfirm = (value, { avatar, tutorCount }) => {
-    const whose = avatar?.name ? `${avatar.name}’s` : 'the';
-    if (value === 'excuse') return `Excuses ${whose} call-off\nKeeps it off this term’s unexcused count`;
-    if (value === 'unexcused') return `Marks ${whose} call-off Unexcused\nAdds 1 to this term’s unexcused count`;
-    if (value === 'approve') return `Approves ${whose} weekly change\nOpens the seat to fill-ins`;
-    if (value === 'decline') return `Declines ${whose} weekly change\nLeaves the schedule as it is`;
-    if (value === 'remind-slack') return `Messages the tutors on Slack\nAsks ${tutorCount ? `all ${tutorCount}` : 'each one'} for the reflections they owe`;
-    return undefined;
-};
+/** What a row's word does when it messages tutors: an agent needs a person for this. */
+const actionConfirm = ({ action, tutorCount }) => (action === 'remind-slack'
+    ? `Messages the tutors on Slack\nAsks ${tutorCount ? `all ${tutorCount}` : 'each one'} for the reflections they owe`
+    : undefined);
 
 /**
- * To do section (Supervisor): the supervisor's list of decisions and jobs, each row ending in the action that settles it.
+ * To do section (Supervisor): the supervisor's decisions and jobs, one line each. A call-off's word, Decide,
+ * opens the same Panel as in Sessions; Remind sends at once; any other row opens where its job is done.
  * Kind filters the list and shows a count per kind in its menu.
  */
 const ToDoSectionSupervisor = ({
@@ -49,6 +41,12 @@ const ToDoSectionSupervisor = ({
     defaultKind = 'all',
     onKindChange,
     onAction,
+    callOffs = MY_CALL_OFFS,
+    onDecide,
+    onUndo,
+    onMakeLead,
+    onOpenTutor,
+    panelContainer,
     callOffsStatus: callOffsStatusProp,
     defaultCallOffsStatus = 'ready',
     onRetry,
@@ -60,7 +58,7 @@ const ToDoSectionSupervisor = ({
     seeAllLabel,
     onSeeAll,
 }) => {
-    const isNarrow = useWindowNarrow();
+    const [host, setHost] = useState(null);
     const sendOnce = useSendOnce();
     const isControlled = activeKindProp !== undefined;
     const [internalKind, setInternalKind] = useState(defaultKind);
@@ -88,9 +86,26 @@ const ToDoSectionSupervisor = ({
         onRetry?.();
     };
 
-    const visibleItems = callOffsStatus === 'failed'
-        ? items.filter((item) => item.type !== 'Call-off' && !item.dependsOnCallOffs && !item.isCallOff)
+    const listRef = useRef(null);
+    const loaded = callOffsStatus === 'failed'
+        ? items.filter((item) => !item.callOffId && !item.dependsOnCallOffs)
         : items;
+    const linkFor = (callOffId) => listRef.current?.querySelector(`[data-call-off="${callOffId}"] .plus-row-link`) ?? null;
+    const ofKind = (list) => (activeKind === 'all' ? list : list.filter((i) => i.kind === activeKind));
+    const decisions = useHomeCallOffs({
+        callOffs,
+        order: ofKind(loaded).filter((i) => i.callOffId).map((i) => i.callOffId),
+        linkFor,
+        fallbackFocus: () => listRef.current,
+        onDecide,
+        onUndo,
+        onMakeLead,
+        onOpenTutor,
+        container: panelContainer,
+    });
+    // A decided call-off leaves the list, and comes back with Undo.
+    const visibleItems = loaded.filter((item) => !item.callOffId
+        || (!decisions.isDecided(item.callOffId) && callOffs.some((c) => c.id === item.callOffId)));
 
     const counts = {
         all: visibleItems.length,
@@ -100,74 +115,37 @@ const ToDoSectionSupervisor = ({
         tutors: visibleItems.filter((i) => i.kind === 'tutors').length,
     };
 
-    const filteredItems = activeKind === 'all'
-        ? visibleItems
-        : visibleItems.filter((i) => i.kind === activeKind);
+    const filteredItems = ofKind(visibleItems);
 
     const activeKindOption = SUPERVISOR_TODO_KINDS.find((k) => k.id === activeKind);
     const activeKindLabel = activeKindOption ? activeKindOption.label : 'All';
 
-    const renderLeading = (item) => {
-        if (item.avatar) {
-            return (
-                <Avatar
-                    initials={item.avatar.initials}
-                    name={item.avatar.name}
-                    size={32}
-                />
-            );
-        }
-        if (item.tile) {
-            return (
-                <Tile
-                    size={32}
-                    icon={item.tile.icon}
-                    appearance="subtle"
-                />
-            );
-        }
-        return null;
-    };
-
-    const personCounts = items.reduce((acc, it) => {
-        const p = personOf(it);
-        if (p) acc[p] = (acc[p] || 0) + 1;
-        return acc;
-    }, {});
-
-    const renderActions = (item) => {
-        if (item.actions && item.actions.length > 0) {
-            return (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
-                    {item.actions.map((act) => {
-                        const isExcuseAction = act.value === 'excuse' || act.value === 'unexcused' || act.label === 'Excuse' || act.label === 'Unexcused';
-                        let actionAriaLabel;
-                        if (isExcuseAction) {
-                            const person = personOf(item);
-                            const session = sessionOf(item);
-                            const repeats = (personCounts[person] ?? 0) > 1;
-                            if (person) {
-                                actionAriaLabel = repeats && session ? `${act.label}: ${person}, ${session}` : `${act.label}: ${person}`;
-                            }
-                        }
-                        // Menu waits on its drawn items.
-                        return (
-                            <Button
-                                key={act.value}
-                                appearance={act.appearance || 'default'}
-                                aria-label={actionAriaLabel}
-                                onClick={(event) => sendOnce(event, `${item.id}:${act.value}`, () => onAction?.(act.value, item))}
-                                data-agent-confirm={actionConfirm(act.value, item)}
-                            >
-                                {act.label}
-                            </Button>
-                        );
-                    })}
-                </div>
-            );
-        }
-
-        return null;
+    const renderRow = (item) => {
+        const isCallOff = Boolean(item.callOffId);
+        const run = (action) => onAction?.(action, item);
+        return (
+            <ToDoRow
+                key={item.id}
+                data-testid={`supervisor-todo-row-${item.id}`}
+                data-call-off={item.callOffId}
+                mark={item.avatar
+                    ? <Avatar initials={item.avatar.initials} size={24} />
+                    : item.tile && <Tile size={24} icon={item.tile.icon} appearance="subtle" />}
+                title={item.title}
+                href={isCallOff ? `#request-${item.callOffId}` : item.href}
+                onOpen={() => (isCallOff ? decisions.open(item.callOffId) : run(item.openAction ?? item.action))}
+                fact={item.fact}
+                due={item.due}
+                dueTone={item.dueTone}
+                word={item.word}
+                label={item.label}
+                onWord={(event) => {
+                    if (isCallOff) decisions.open(item.callOffId);
+                    else sendOnce(event, `${item.id}:${item.action}`, () => run(item.action));
+                }}
+                confirm={actionConfirm(item)}
+            />
+        );
     };
 
     const sectionFilters = isLoading ? undefined : [
@@ -206,6 +184,7 @@ const ToDoSectionSupervisor = ({
         : undefined;
 
     return (
+        <div ref={setHost} style={{ position: panelContainer ? undefined : 'relative' }}>
         <Section
             title="To do"
             filters={sectionFilters}
@@ -257,34 +236,25 @@ const ToDoSectionSupervisor = ({
                     </SectionMessage>
                 )}
 
-                <div
-                    data-testid="supervisor-todo-list"
-                    role="list"
-                    style={{
-                        backgroundColor: 'var(--ds-surface-sunken)',
-                        borderRadius: 'var(--radius-xl)',
-                        paddingInline: 'var(--pad-x-lg)',
-                        border: 'none',
-                    }}
-                >
-                    {isLoading ? (
-                        Array.from({ length: 5 }).map((_, idx) => (
+                {isLoading ? (
+                    <div data-testid="supervisor-todo-list" className="plus-todo-list">
+                        {Array.from({ length: 5 }).map((_, idx) => (
                             <div
                                 key={idx}
-                                role="listitem"
+                                role="presentation"
                                 style={{
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
-                                    flexWrap: isNarrow ? 'wrap' : undefined,
+                                    flexWrap: 'wrap',
                                     paddingBlock: 'var(--pad-y-md)',
                                     borderBlockEnd: idx < 4 ? 'var(--border-width-default) solid var(--ds-border)' : 'none',
                                     gap: 'var(--inline-md)',
                                 }}
                             >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', ...(isNarrow ? { flex: '1 1 0', minInlineSize: 'min(100%, var(--width-1000))' } : { flex: '1 1 auto' }) }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', flex: '1 1 0', minInlineSize: 'min(100%, var(--width-1000))' }}>
                                     <Skeleton shape="circle" width="var(--control-md)" height="var(--control-md)" />
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: '1 1 auto', minInlineSize: isNarrow ? 0 : undefined }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: '1 1 auto', minInlineSize: 0 }}>
                                         <Skeleton shape="text" width="var(--width-1400)" height="var(--control-sm)" />
                                         <Skeleton shape="text" width="var(--width-2500)" height="var(--control-sm)" />
                                     </div>
@@ -294,101 +264,17 @@ const ToDoSectionSupervisor = ({
                                     <Skeleton shape="rect" width="var(--width-500)" height="var(--control-md)" />
                                 </div>
                             </div>
-                        ))
-                    ) : (
-                        filteredItems.map((item, index) => {
-                            const isLast = index === filteredItems.length - 1;
-                            return (
-                                <div
-                                    key={item.id}
-                                    role="listitem"
-                                    data-testid={`supervisor-todo-row-${item.id}`}
-                                    style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        flexWrap: 'wrap',
-                                        gap: 'var(--inline-md)',
-                                        paddingBlock: 'var(--pad-y-md)',
-                                        borderBlockEnd: isLast ? 'none' : 'var(--border-width-default) solid var(--ds-border)',
-                                    }}
-                                >
-                                    <div
-                                        style={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: 'var(--inline-md)',
-                                            // With no room left for the text, the due date and the actions wrap under it.
-                                            minInlineSize: 'min(100%, var(--width-1000))',
-                                            flex: '1 1 0',
-                                        }}
-                                    >
-                                        <div style={{ flexShrink: 0 }}>
-                                            {renderLeading(item)}
-                                        </div>
-                                        <div
-                                            style={{
-                                                display: 'flex',
-                                                flexDirection: 'column',
-                                                gap: 'var(--stack-sm)',
-                                                minInlineSize: 0,
-                                            }}
-                                        >
-                                            <div
-                                                style={{
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    gap: 'var(--inline-sm)',
-                                                    flexWrap: 'wrap',
-                                                }}
-                                            >
-                                                <Tag color="gray">{item.type}</Tag>
-                                                <span
-                                                    style={{
-                                                        font: 'var(--body-default)',
-                                                        fontWeight: 'var(--type-weight-medium)',
-                                                        color: 'var(--ds-text)',
-                                                    }}
-                                                >
-                                                    {item.title}
-                                                </span>
-                                            </div>
-                                            <p
-                                                style={{
-                                                    margin: 0,
-                                                    font: 'var(--body-sm)',
-                                                    color: 'var(--ds-text-subtle)',
-                                                }}
-                                            >
-                                                {item.detail}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div
-                                        style={{
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: 'var(--inline-sm)',
-                                            flexWrap: 'wrap',
-                                            justifyContent: 'flex-end',
-                                            flex: '0 0 auto',
-                                            maxInlineSize: '100%',
-                                            marginInlineStart: 'auto',
-                                        }}
-                                    >
-                                        {item.due && (
-                                            <DateTag appearance={item.dueAppearance || 'neutral'}>
-                                                {item.due}
-                                            </DateTag>
-                                        )}
-                                        {renderActions(item)}
-                                    </div>
-                                </div>
-                            );
-                        })
-                    )}
-                </div>
+                        ))}
+                    </div>
+                ) : filteredItems.length === 0 ? (
+                    <div data-testid="supervisor-todo-list" ref={listRef} tabIndex={-1} className="plus-todo-list">
+                        <EmptyState spacing="compact" header="Nothing to do" />
+                    </div>
+                ) : (
+                    <ul data-testid="supervisor-todo-list" ref={listRef} tabIndex={-1} aria-label="To do" className="plus-todo-list">
+                        {filteredItems.map(renderRow)}
+                    </ul>
+                )}
 
                 {(moreNotice || seeAllLabel) && !isLoading && (
                     <div
@@ -413,6 +299,8 @@ const ToDoSectionSupervisor = ({
                 )}
             </div>
         </Section>
+        {host && decisions.element}
+        </div>
     );
 };
 
@@ -422,11 +310,22 @@ ToDoSectionSupervisor.propTypes = {
         PropTypes.shape({
             id: PropTypes.string.isRequired,
             kind: PropTypes.string.isRequired,
-            type: PropTypes.string.isRequired,
             title: PropTypes.string.isRequired,
-            detail: PropTypes.string.isRequired,
+            /** The one fact that matters, beside the title. */
+            fact: PropTypes.string,
+            /** When it is due; `dueTone` colors only what is due within the hour or overdue. */
             due: PropTypes.string,
-            dueAppearance: PropTypes.string,
+            dueTone: PropTypes.oneOf(['warning', 'danger']),
+            /** The one word the row asks, and the full sentence that names it. */
+            word: PropTypes.string,
+            label: PropTypes.string,
+            /** What the word does, reported to `onAction`. */
+            action: PropTypes.string,
+            /** A row that opens: where it goes, and `openAction` where the press differs from the word. */
+            href: PropTypes.string,
+            openAction: PropTypes.string,
+            /** The request in `callOffs` this row decides: its word opens the Panel. */
+            callOffId: PropTypes.string,
             avatar: PropTypes.shape({
                 initials: PropTypes.string,
                 name: PropTypes.string,
@@ -434,17 +333,9 @@ ToDoSectionSupervisor.propTypes = {
             tile: PropTypes.shape({
                 icon: PropTypes.string,
             }),
-            actions: PropTypes.arrayOf(
-                PropTypes.shape({
-                    label: PropTypes.string.isRequired,
-                    value: PropTypes.string.isRequired,
-                    appearance: PropTypes.string,
-                }),
-            ),
             /** How many tutors a reminder goes to. */
             tutorCount: PropTypes.number,
             dependsOnCallOffs: PropTypes.bool,
-            isCallOff: PropTypes.bool,
         }),
     ),
     /** Controlled active filter kind. */
@@ -453,8 +344,20 @@ ToDoSectionSupervisor.propTypes = {
     defaultKind: PropTypes.string,
     /** Called when the kind filter changes. */
     onKindChange: PropTypes.func,
-    /** Called when an item action is clicked: (actionValue, item). */
+    /** Called for a row's word or press that is not a decision: (action, item). */
     onAction: PropTypes.func,
+    /** The requests the Decide rows open, the same data Sessions reads. */
+    callOffs: PropTypes.array,
+    /** Called once a decision holds, as in Sessions: (request, outcome). */
+    onDecide: PropTypes.func,
+    /** Called with the request when Undo puts it back. */
+    onUndo: PropTypes.func,
+    /** Called with the request when its fill-in is made lead. */
+    onMakeLead: PropTypes.func,
+    /** Called with the request from "Open <tutor>'s page" in the Panel. */
+    onOpenTutor: PropTypes.func,
+    /** The page element the Panel and Flags float in. Without it they sit over the section. */
+    panelContainer: PropTypes.object,
     /** Call-offs status: 'ready' | 'failed'. */
     callOffsStatus: PropTypes.oneOf(['ready', 'failed']),
     /** Default call-offs status for uncontrolled usage. */

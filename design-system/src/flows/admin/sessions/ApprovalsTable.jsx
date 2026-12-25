@@ -87,7 +87,7 @@ const OUTCOMES = {
 /** What a decision's Flag calls it. */
 
 /** Clear of the open Panel at the same end, as far as the page has room: the whole Flag stays on it. */
-const BESIDE_PANEL = 'min(var(--panel-width-default), calc(100% - var(--flag-width) - 2 * var(--popup-gap-screen)))';
+export const BESIDE_PANEL = 'min(var(--panel-width-default), calc(100% - var(--flag-width) - 2 * var(--popup-gap-screen)))';
 
 /** The table label each view gives its rows. */
 const TABLE_LABELS = {

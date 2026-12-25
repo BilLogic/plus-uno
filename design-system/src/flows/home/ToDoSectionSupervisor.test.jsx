@@ -1,46 +1,67 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import ToDoSectionSupervisor from './ToDoSectionSupervisor.jsx';
-import { DEFAULT_SUPERVISOR_TODO_ITEMS } from './fixtures.js';
 
-describe('ToDoSectionSupervisor accessible button names', () => {
-    it('gives each Excuse and Unexcused button an accessible name with the person so none share a name', () => {
+const row = (id) => screen.queryByTestId(`supervisor-todo-row-${id}`);
+const panel = () => within(screen.getByRole('complementary', { name: 'Decide a call-off' }));
+
+describe('ToDoSectionSupervisor', () => {
+    it('asks one word per row, each named by a full sentence of its own, and keeps no answer on the list', () => {
         render(<ToDoSectionSupervisor />);
 
-        const excuseButtons = screen.getAllByRole('button', { name: /^Excuse/ });
-        expect(excuseButtons.length).toBeGreaterThan(1);
-        const excuseNames = excuseButtons.map((btn) => btn.getAttribute('aria-label') || btn.textContent);
-        const uniqueExcuses = new Set(excuseNames);
-        expect(uniqueExcuses.size).toBe(excuseButtons.length);
-
-        const unexcusedButtons = screen.getAllByRole('button', { name: /^Unexcused/ });
-        expect(unexcusedButtons.length).toBeGreaterThan(1);
-        const unexcusedNames = unexcusedButtons.map((btn) => btn.getAttribute('aria-label') || btn.textContent);
-        const uniqueUnexcused = new Set(unexcusedNames);
-        expect(uniqueUnexcused.size).toBe(unexcusedButtons.length);
-
-        expect(screen.getByRole('button', { name: 'Excuse: Amelia Blue' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Unexcused: Amelia Blue' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Excuse: Nina Becker' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Unexcused: Nina Becker' })).toBeInTheDocument();
+        const decides = screen.getAllByRole('button', { name: /^Decide / });
+        expect(decides.map((b) => b.getAttribute('aria-label'))).toEqual([
+            'Decide Amelia Blue’s call-off, Thu 2:10 PM, Garfield',
+            'Decide Nina Becker’s call-off, Thu 3:30 PM, Lincoln',
+            'Decide Diego Alvarez’s weekly change, Fri 1:40 PM, Carver',
+        ]);
+        expect(screen.queryByRole('button', { name: /^(Excuse|Unexcused|Approve|Decline)/ })).toBeNull();
     });
 
-    it('adds the session to the accessible name if the same person repeats', () => {
-        const repeatingItems = [
-            DEFAULT_SUPERVISOR_TODO_ITEMS[0], // Amelia Blue · Thu 2:10 PM, Garfield
-            {
-                ...DEFAULT_SUPERVISOR_TODO_ITEMS[0],
-                id: 'calloff-amelia-blue-second',
-                title: 'Amelia Blue · Fri 10:00 AM, Lincoln',
-            },
-        ];
+    it('decides a call-off in the Panel, takes the row off with Undo, and brings it back', async () => {
+        const user = userEvent.setup();
+        const onUndo = vi.fn();
+        const onAction = vi.fn();
+        render(<ToDoSectionSupervisor onUndo={onUndo} onAction={onAction} />);
 
-        render(<ToDoSectionSupervisor items={repeatingItems} />);
+        await user.click(screen.getByRole('button', { name: /^Decide Nina Becker/ }));
+        await user.click(panel().getByRole('radio', { name: 'Excused' }));
+        await user.click(panel().getByRole('button', { name: 'Save and next' }));
 
-        expect(screen.getByRole('button', { name: 'Excuse: Amelia Blue, Thu 2:10 PM, Garfield' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Excuse: Amelia Blue, Fri 10:00 AM, Lincoln' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Unexcused: Amelia Blue, Thu 2:10 PM, Garfield' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Unexcused: Amelia Blue, Fri 10:00 AM, Lincoln' })).toBeInTheDocument();
+        expect(row('calloff-nina-becker')).toBeNull();
+        expect(panel().getByRole('heading', { name: 'Diego Alvarez · weekly change' })).toBeInTheDocument();
+        expect(screen.getByText('Excused Nina Becker')).toBeInTheDocument();
+        expect(onAction).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole('button', { name: 'Undo' }));
+        expect(onUndo).toHaveBeenCalledWith(expect.objectContaining({ id: 'nina-becker' }));
+        expect(row('calloff-nina-becker')).toBeInTheDocument();
+    });
+
+    it('opens the Panel from the row too', async () => {
+        const user = userEvent.setup();
+        render(<ToDoSectionSupervisor />);
+        await user.click(screen.getByRole('link', { name: 'Amelia Blue called off' }));
+        expect(panel().getByRole('heading', { name: 'Amelia Blue · call-off' })).toBeInTheDocument();
+    });
+
+    it('sends the reminder from the word, and only opens the tutors from the row', async () => {
+        const user = userEvent.setup();
+        const onAction = vi.fn();
+        render(<ToDoSectionSupervisor onAction={onAction} />);
+
+        await user.click(screen.getByRole('link', { name: '3 tutors owe reflections' }));
+        expect(onAction).toHaveBeenLastCalledWith('see-missing', expect.anything());
+
+        await user.click(screen.getByRole('button', { name: 'Remind 3 tutors on Slack about reflections' }));
+        expect(onAction).toHaveBeenLastCalledWith('remind-slack', expect.anything());
+        expect(onAction).toHaveBeenCalledTimes(2);
+    });
+
+    it('says when there is nothing to do', () => {
+        render(<ToDoSectionSupervisor items={[]} />);
+        expect(screen.getByRole('heading', { name: 'Nothing to do' })).toBeInTheDocument();
     });
 });

@@ -1,0 +1,51 @@
+/**
+ * Home's To do rows: what happened, the one fact that matters, when, and one
+ * word, on one line. Under 560 of list width the title takes the first line and
+ * when and the fact the second.
+ */
+@use '../../styles/state' as *;
+
+.plus-todo-list {
+    container-type: inline-size;
+    margin: 0;
+    padding: var(--pad-y-sm) var(--pad-x-sm);
+    list-style: none;
+    background-color: var(--ds-surface-sunken);
+    border-radius: var(--radius-xl);
+}
+
+.plus-todo-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'mark title fact due word';
+    align-items: center;
+    column-gap: var(--inline-md);
+    min-block-size: var(--image-lg);
+    padding: var(--pad-y-sm) var(--pad-x-md);
+    border-radius: var(--radius-md);
+
+    @include plus-state((hovered: (background-color: var(--ds-surface-hovered))), $ring: false);
+
+    & + & {
+        border-block-start: var(--border-width-default) solid var(--ds-border);
+    }
+}
+
+.plus-todo-row__mark { grid-area: mark; display: inline-flex; justify-content: center; }
+.plus-todo-row__title { grid-area: title; min-width: 0; font: var(--body-default); font-weight: var(--type-weight-medium); color: var(--ds-text); }
+.plus-todo-row__title .plus-row-link { font-weight: var(--type-weight-medium); white-space: normal; text-align: start; }
+.plus-todo-row__fact { grid-area: fact; min-width: 0; font: var(--body-default); color: var(--ds-text-subtle); }
+.plus-todo-row__due { grid-area: due; font: var(--body-default); color: var(--ds-text-subtle); white-space: nowrap; }
+.plus-todo-row__word { grid-area: word; inline-size: var(--table-row-action-width); }
+
+@container (max-width: 559.98px) {
+    .plus-todo-row {
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            'mark title title word'
+            'mark due fact word';
+        padding-inline: var(--pad-x-sm);
+    }
+
+    .plus-todo-row__due:empty { margin-inline-end: calc(-1 * var(--inline-md)); }
+}

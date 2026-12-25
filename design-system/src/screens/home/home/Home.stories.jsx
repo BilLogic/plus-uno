@@ -1172,13 +1172,13 @@ export const Supervisor = {
         // To do
         await expect(canvas.getByRole('heading', { level: 2, name: 'To do' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: /Kind: All/ })).toBeInTheDocument();
-        await expect(canvas.getByText('Amelia Blue · Thu 2:10 PM, Garfield')).toBeInTheDocument();
-        await expect(canvas.getByText("Prep Thursday's lead debrief")).toBeInTheDocument();
-        await expect(canvas.getByText('Nina Becker · Thu 3:30 PM, Lincoln')).toBeInTheDocument();
-        await expect(canvas.getByText('Diego Alvarez · Fri 1:40 PM, Carver')).toBeInTheDocument();
-        await expect(canvas.getByText('New tutors not done with onboarding')).toBeInTheDocument();
-        await expect(canvas.getByText('Remind 3 tutors who owe reflections')).toBeInTheDocument();
-        await expect(canvas.getByText('Review flags and follow-ups')).toBeInTheDocument();
+        await expect(canvas.getByText('Amelia Blue called off')).toBeInTheDocument();
+        await expect(canvas.getByText('Thursday’s lead debrief')).toBeInTheDocument();
+        await expect(canvas.getByText('Nina Becker called off')).toBeInTheDocument();
+        await expect(canvas.getByText('Diego Alvarez asked to leave Fridays')).toBeInTheDocument();
+        await expect(canvas.getByText('2 tutors still onboarding')).toBeInTheDocument();
+        await expect(canvas.getByText('3 tutors owe reflections')).toBeInTheDocument();
+        await expect(canvas.getByText('Flags and follow-ups')).toBeInTheDocument();
 
         // Are tutors keeping up?
         await expect(canvas.getByRole('heading', { level: 2, name: 'Are tutors keeping up?' })).toBeInTheDocument();
@@ -1270,15 +1270,15 @@ export const SupervisorError = {
         await expect(within(alert).getByRole('button', { name: 'Try again' })).toBeInTheDocument();
 
         // Loaded rows stay
-        await expect(canvas.getByText("Prep Thursday's lead debrief")).toBeInTheDocument();
-        await expect(canvas.getByText('New tutors not done with onboarding')).toBeInTheDocument();
-        await expect(canvas.getByText('Remind 3 tutors who owe reflections')).toBeInTheDocument();
-        await expect(canvas.getByText('Review flags and follow-ups')).toBeInTheDocument();
+        await expect(canvas.getByText('Thursday’s lead debrief')).toBeInTheDocument();
+        await expect(canvas.getByText('2 tutors still onboarding')).toBeInTheDocument();
+        await expect(canvas.getByText('3 tutors owe reflections')).toBeInTheDocument();
+        await expect(canvas.getByText('Flags and follow-ups')).toBeInTheDocument();
 
         // Failed call-off rows are excluded
-        expect(canvas.queryByText('Amelia Blue · Thu 2:10 PM, Garfield')).toBeNull();
-        expect(canvas.queryByText('Nina Becker · Thu 3:30 PM, Lincoln')).toBeNull();
-        expect(canvas.queryByText('Diego Alvarez · Fri 1:40 PM, Carver')).toBeNull();
+        expect(canvas.queryByText('Amelia Blue called off')).toBeNull();
+        expect(canvas.queryByText('Nina Becker called off')).toBeNull();
+        expect(canvas.queryByText('Diego Alvarez asked to leave Fridays')).toBeNull();
     },
 };
 
@@ -1318,8 +1318,8 @@ export const TestKindFilterNarrowsAndCounts = {
 
         // Only 2 items shown
         expect(within(todoList).getAllByRole('listitem')).toHaveLength(2);
-        expect(within(todoList).getByText("Prep Thursday's lead debrief")).toBeInTheDocument();
-        expect(within(todoList).getByText('Review flags and follow-ups')).toBeInTheDocument();
+        expect(within(todoList).getByText('Thursday’s lead debrief')).toBeInTheDocument();
+        expect(within(todoList).getByText('Flags and follow-ups')).toBeInTheDocument();
 
         // Reset filter to All. A row found while the last menu is still leaving can be gone by the click (docs/engineering/coding.md § Stories and tests).
         await waitFor(() => {
@@ -1471,15 +1471,14 @@ export const TestSupervisorFitsPhone = {
     tags: ['!dev'],
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await expectFitsPhone(canvasElement, () => [
-            canvas.getByRole('button', { name: /^Prep debrief/ }),
-            ...canvas.getAllByRole('button', { name: /^(Excuse|Unexcused)/ }),
-        ]);
+        const words = () => canvas.getAllByRole('button', { name: /^(Prep|Decide) / });
+        await expectFitsPhone(canvasElement, words);
         if (!window.__vitest_browser__) return;
         await withTestViewport(375, 812, async () => {
-            const button = canvas.getByRole('button', { name: /^Prep debrief/ });
-            const words = button.closest('[role="listitem"]').querySelector('p');
-            await waitFor(() => expect(button.getBoundingClientRect().top, 'the words keep the row, and the action sits under them').toBeGreaterThanOrEqual(words.getBoundingClientRect().bottom));
+            await waitFor(() => words().forEach((word) => {
+                const title = word.closest('li').querySelector('.plus-todo-row__title');
+                expect(title.getBoundingClientRect().right, 'the word sits beside the title, not over it').toBeLessThanOrEqual(word.getBoundingClientRect().left);
+            }));
         });
     },
 };

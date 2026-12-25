@@ -95,6 +95,12 @@ export const SupervisorHomePageBody = ({
     onOpenSchedule,
     onCoaching,
     onAction,
+    callOffs,
+    onDecide,
+    onUndo,
+    onMakeLead,
+    onOpenTutor,
+    panelContainer,
     onKindChange,
     activeKind,
     defaultKind = 'all',
@@ -476,6 +482,12 @@ export const SupervisorHomePageBody = ({
                         defaultKind={defaultKind}
                         onKindChange={onKindChange}
                         onAction={onAction}
+                        callOffs={callOffs}
+                        onDecide={onDecide}
+                        onUndo={onUndo}
+                        onMakeLead={onMakeLead}
+                        onOpenTutor={onOpenTutor}
+                        panelContainer={panelContainer}
                         callOffsStatus={callOffsStatus}
                         defaultCallOffsStatus={defaultCallOffsStatus}
                         onRetry={handleRetry}
@@ -680,6 +692,12 @@ SupervisorHomePageBody.propTypes = {
     onOpenSchedule: PropTypes.func,
     onCoaching: PropTypes.func,
     onAction: PropTypes.func,
+    callOffs: PropTypes.array,
+    onDecide: PropTypes.func,
+    onUndo: PropTypes.func,
+    onMakeLead: PropTypes.func,
+    onOpenTutor: PropTypes.func,
+    panelContainer: PropTypes.object,
     onKindChange: PropTypes.func,
     activeKind: PropTypes.string,
     defaultKind: PropTypes.string,
@@ -705,6 +723,11 @@ const SupervisorHomePage = ({
     onOpenSchedule,
     onCoaching,
     onAction,
+    callOffs,
+    onDecide,
+    onUndo,
+    onMakeLead,
+    onOpenTutor,
     onKindChange,
     activeKind,
     defaultKind = 'all',
@@ -771,6 +794,12 @@ const SupervisorHomePage = ({
                     onOpenSchedule={onOpenSchedule}
                     onCoaching={onCoaching}
                     onAction={onAction}
+                    callOffs={callOffs}
+                    onDecide={onDecide}
+                    onUndo={onUndo}
+                    onMakeLead={onMakeLead}
+                    onOpenTutor={onOpenTutor}
+                    panelContainer={host}
                     onKindChange={onKindChange}
                     activeKind={activeKind}
                     defaultKind={defaultKind}
@@ -818,6 +847,11 @@ SupervisorHomePage.propTypes = {
     onRetry: PropTypes.func,
     onOpenSchedule: PropTypes.func,
     onCoaching: PropTypes.func,
+    callOffs: PropTypes.array,
+    onDecide: PropTypes.func,
+    onUndo: PropTypes.func,
+    onMakeLead: PropTypes.func,
+    onOpenTutor: PropTypes.func,
     onAction: PropTypes.func,
     onKindChange: PropTypes.func,
     activeKind: PropTypes.string,
