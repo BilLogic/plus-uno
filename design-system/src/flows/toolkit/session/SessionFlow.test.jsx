@@ -49,7 +49,7 @@ describe('Flows › Toolkit › Session view', () => {
         const user = userEvent.setup();
         renderFlow();
         await title('Get ready');
-        expect(within(footer()).getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        expect(within(footer()).getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         expect(within(footer()).queryByRole('button', { name: /^Back/ })).toBeNull();
 
         await user.click(within(footer()).getByRole('button', { name: 'Next: Work with students' }));
@@ -145,7 +145,7 @@ describe('Flows › Toolkit › Session view', () => {
         renderFlow({ onLeave });
         await title('Get ready');
         await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
-        await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
+        await user.click(within(footer()).getByRole('button', { name: 'Save and exit' }));
         expect(onLeave).toHaveBeenCalledTimes(2);
     });
 

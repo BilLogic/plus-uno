@@ -68,7 +68,7 @@ describe('Training › LessonView', () => {
             expect(screen.getByRole('button', { name: 'Get feedback' })).toBeInTheDocument();
 
             // Footer
-            expect(screen.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
             expect(screen.getByText('Saved')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
@@ -223,7 +223,7 @@ describe('Training › LessonView', () => {
                 />,
             );
 
-            const saveExitBtn = screen.getByRole('link', { name: 'Save and exit' });
+            const saveExitBtn = screen.getByRole('button', { name: 'Save and exit' });
             await userEvent.click(saveExitBtn);
             expect(onSaveAndExit).toHaveBeenCalledTimes(1);
         });
@@ -249,7 +249,7 @@ describe('Training › LessonView', () => {
             expect(screen.queryByText('Saved')).not.toBeInTheDocument();
 
             // Save and exit is still available
-            expect(screen.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         });
     });
 
@@ -275,7 +275,7 @@ describe('Training › LessonView', () => {
             expect(screen.getByRole('status')).toHaveTextContent('Loading lesson…');
 
             // Footer is not rendered
-            expect(screen.queryByRole('link', { name: 'Save and exit' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Save and exit' })).not.toBeInTheDocument();
             expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
             expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument();
         });
@@ -310,7 +310,7 @@ describe('Training › LessonView', () => {
             expect(onRetry).toHaveBeenCalledTimes(1);
 
             // Footer is not rendered
-            expect(screen.queryByRole('link', { name: 'Save and exit' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Save and exit' })).not.toBeInTheDocument();
         });
     });
 
@@ -982,7 +982,7 @@ describe('Training › LessonView', () => {
             const modelMsg = modelLines.find((el) => !el.closest('.visually-hidden'));
             expect(modelMsg).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
-            expect(screen.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
             expect(screen.getByText('Saved')).toBeInTheDocument();
         });
     });
@@ -1056,7 +1056,7 @@ describe('Training › LessonView', () => {
                 />,
             );
 
-            expect(screen.queryByRole('link', { name: 'Save and exit' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Save and exit' })).not.toBeInTheDocument();
             expect(screen.queryByText('Saved')).not.toBeInTheDocument();
 
             const backBtn = screen.getByRole('button', { name: 'Back' });

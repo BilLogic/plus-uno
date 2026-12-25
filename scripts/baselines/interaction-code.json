@@ -44,10 +44,6 @@
           "count": 1,
           "reason": "No ticket yet, found by #4324: an update opens no new tab on a Ctrl or Cmd click."
         },
-        "held-click design-system/src/flows/shared/SaveAndExit.jsx": {
-          "count": 1,
-          "reason": "#4313: Save and exit becomes a Button."
-        },
         "held-click design-system/src/storybook-docs/lib/inbox-demo.jsx": {
           "count": 1,
           "reason": "No ticket yet, found by #4324: the docs copy of the Inbox does what InboxPanel does."

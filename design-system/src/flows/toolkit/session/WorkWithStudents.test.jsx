@@ -98,7 +98,7 @@ describe('Flows › Toolkit › Session view › Work with students', () => {
         await title('Work with students');
         expect(engagement('Wren Haddad')).toHaveAccessibleName('Engagement for Wren Haddad: Fully engaged');
 
-        await user.click(within(footer()).getByRole('link', { name: 'Save and exit' }));
+        await user.click(within(footer()).getByRole('button', { name: 'Save and exit' }));
         await user.click(screen.getByRole('button', { name: 'Open session' }));
         await title('Work with students');
         expect(attendance('Wren Haddad')).toHaveAccessibleName('Attendance for Wren Haddad: Late');

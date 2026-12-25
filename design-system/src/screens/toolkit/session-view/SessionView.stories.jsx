@@ -1045,7 +1045,7 @@ const linesOf = (el) => {
 
 /** What the page gets wrong: a footer action clipped or on more than one line, a title row that wraps, a page wider than the screen. */
 const pageFaults = (canvasElement, canvas) => {
-    const actions = within(footer(canvas)).getAllByRole('link').concat(within(footer(canvas)).getAllByRole('button'));
+    const actions = within(footer(canvas)).getAllByRole('button');
     const clipped = actions
         .filter((el) => el.scrollWidth > el.clientWidth || linesOf(el) > 1)
         .map((el) => `action: ${el.textContent.trim()}`);

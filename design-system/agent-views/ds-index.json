@@ -56477,7 +56477,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -56668,7 +56667,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -56831,7 +56829,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57046,7 +57043,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57201,7 +57197,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57411,7 +57406,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57598,7 +57592,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57789,7 +57782,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -57949,7 +57941,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -58087,7 +58078,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -58278,7 +58268,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -58493,7 +58482,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -58697,7 +58685,6 @@
 				"IconButton",
 				"Illustration",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -60370,7 +60357,6 @@
 				"Illustration",
 				"Image",
 				"Link",
-				"LinkButton",
 				"Onboarding module card (Lead tutor)",
 				"Onboarding steps table",
 				"Page",
@@ -61076,7 +61062,6 @@
 				"Illustration",
 				"LineChart",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -61365,7 +61350,6 @@
 				"Illustration",
 				"LineChart",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -61564,6 +61548,7 @@
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -61576,7 +61561,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -61761,6 +61745,7 @@
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -61773,7 +61758,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -62067,6 +62051,7 @@
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -62079,7 +62064,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -62242,7 +62226,6 @@
 				"Illustration",
 				"LineChart",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -62459,7 +62442,6 @@
 				"Illustration",
 				"LineChart",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"No-show modal",
 				"Page",
@@ -62660,6 +62642,7 @@
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -62672,7 +62655,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -62853,6 +62835,7 @@
 				"Button",
 				"Card",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -62865,7 +62848,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -63005,7 +62987,6 @@
 				"Illustration",
 				"LineChart",
 				"Link",
-				"LinkButton",
 				"Modal",
 				"Page",
 				"PageHeader",
@@ -64190,6 +64171,7 @@
 				"Frame",
 				"FrameToggle",
 				"Page",
+				"Popup",
 				"Section",
 				"Table"
 			],
@@ -64211,9 +64193,9 @@
 				"IconButton",
 				"Illustration",
 				"Image",
-				"LinkButton",
 				"Page",
 				"PageHeader",
+				"Popup",
 				"ProgressBar",
 				"RadioGroup",
 				"Section",
@@ -64270,7 +64252,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64291,7 +64274,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64312,7 +64296,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64333,7 +64318,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64440,7 +64426,8 @@
 			"containers": [
 				"Frame",
 				"FrameToggle",
-				"Page"
+				"Page",
+				"Popup"
 			],
 			"parts": [
 				"AiIcon",
@@ -64455,9 +64442,9 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Page",
 				"PageHeader",
+				"Popup",
 				"RadioGroup",
 				"SectionMessage",
 				"Sidebar",
@@ -64485,7 +64472,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64506,7 +64494,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64568,7 +64557,8 @@
 			"containers": [
 				"Frame",
 				"FrameToggle",
-				"Page"
+				"Page",
+				"Popup"
 			],
 			"parts": [
 				"AiIcon",
@@ -64583,9 +64573,9 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"Page",
 				"PageHeader",
+				"Popup",
 				"RadioGroup",
 				"SectionMessage",
 				"Sidebar",
@@ -64613,7 +64603,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64634,7 +64625,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -64698,6 +64690,7 @@
 				"Frame",
 				"FrameToggle",
 				"Page",
+				"Popup",
 				"Section",
 				"Table"
 			],
@@ -64719,9 +64712,9 @@
 				"IconButton",
 				"Illustration",
 				"Image",
-				"LinkButton",
 				"Page",
 				"PageHeader",
+				"Popup",
 				"ProgressBar",
 				"RadioGroup",
 				"Section",
@@ -64778,7 +64771,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -70711,6 +70705,7 @@
 				"PanelContainer",
 				"PanelHeader",
 				"PanelOverlay",
+				"Popup",
 				"Section",
 				"Table"
 			],
@@ -70760,6 +70755,7 @@
 				"PanelContainer",
 				"PanelHeader",
 				"PanelOverlay",
+				"Popup",
 				"Profile menu",
 				"ProgressBar",
 				"ProgressRing",
@@ -70983,7 +70979,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -71004,7 +71001,8 @@
 					"containers": [
 						"Frame",
 						"FrameToggle",
-						"Page"
+						"Page",
+						"Popup"
 					],
 					"patterns": [
 						"Forms",
@@ -72397,7 +72395,6 @@
 				"Button",
 				"FooterActions",
 				"Heading",
-				"LinkButton",
 				"PageHeader",
 				"SectionMessage",
 				"Select",
@@ -72461,7 +72458,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `FooterActions`, `Heading`, `LinkButton`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextArea`\n"
+					"- **Components:** `Button`, `FooterActions`, `Heading`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextArea`\n"
 				]
 			}
 		},
@@ -72488,6 +72485,7 @@
 				"Avatar",
 				"Button",
 				"CheckboxGroup",
+				"EmptyState",
 				"Facts",
 				"Fieldset",
 				"FileItem",
@@ -72497,7 +72495,6 @@
 				"Icon",
 				"IconButton",
 				"Link",
-				"LinkButton",
 				"PageHeader",
 				"ProgressTracker",
 				"RadioGroup",
@@ -72676,7 +72673,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `LinkButton`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`\n"
+					"- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `EmptyState`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`\n"
 				]
 			}
 		},
@@ -72840,7 +72837,6 @@
 				"FooterActions",
 				"Heading",
 				"Link",
-				"LinkButton",
 				"PageHeader",
 				"RadioGroup",
 				"SectionMessage",
@@ -72906,7 +72902,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`\n",
-					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`\n"
+					"- **Components:** `Button`, `CheckboxGroup`, `FooterActions`, `Heading`, `Link`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `TextArea`, `Tile`\n"
 				]
 			}
 		},
@@ -72949,7 +72945,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"PageHeader",
 				"ProgressBar",
 				"ProgressTracker",
@@ -73138,7 +73133,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Popup`, `Section`, `Table`\n",
-					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
+					"- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -73547,7 +73542,8 @@
 			"containers": [
 				"Frame",
 				"FrameToggle",
-				"Page"
+				"Page",
+				"Popup"
 			],
 			"components": [
 				"AiIcon",
@@ -73560,7 +73556,6 @@
 				"Icon",
 				"IconButton",
 				"Illustration",
-				"LinkButton",
 				"PageHeader",
 				"RadioGroup",
 				"SectionMessage",
@@ -73658,8 +73653,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Container:** `Frame`, `FrameToggle`, `Page`\n",
-					"- **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`\n"
+					"- **Container:** `Frame`, `FrameToggle`, `Page`, `Popup`\n",
+					"- **Components:** `AiIcon`, `Avatar`, `Button`, `EmptyState`, `FeedbackRating`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `RadioGroup`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -73797,7 +73792,6 @@
 				"Icon",
 				"Illustration",
 				"Image",
-				"LinkButton",
 				"PageHeader",
 				"SectionMessage",
 				"Sidebar",
@@ -73871,7 +73865,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `FrameToggle`, `Page`\n",
-					"- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `LinkButton`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`\n"
+					"- **Components:** `Button`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `Illustration`, `Image`, `PageHeader`, `SectionMessage`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `VisuallyHidden`\n"
 				]
 			}
 		},
