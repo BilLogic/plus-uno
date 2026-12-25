@@ -296,7 +296,7 @@ const finishModule = (how) => story(how, <OnboardingModuleView module={HELPING_S
     onStartNextModule.mockClear();
     await press(how, await button(/^Reflect/));
     await twice(how, await button('Finish module'));
-    await expect(await step('Module done'), 'Module done can be read').toBeVisible();
+    await expect(await step(/^Module \d+ of 10 done$/), 'Module done can be read').toBeVisible();
     expect(onStartNextModule).not.toHaveBeenCalled();
 });
 export const FinishModuleByMouse = finishModule('mouse');
