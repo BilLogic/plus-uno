@@ -81,13 +81,13 @@ describe('Home screen, supervisor states', () => {
         expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' })).toBeInTheDocument();
 
         const todoList = screen.getByTestId('supervisor-todo-list');
-        expect(within(todoList).getAllByRole('listitem')).toHaveLength(7);
+        expect(within(todoList).getAllByRole('listitem')).toHaveLength(8);
 
         // Open Kind filter menu
         const filterBtn = screen.getByRole('button', { name: /Kind: All/ });
         await user.click(filterBtn);
 
-        // Menu has All (7), Coaching (2), Training (1), Session management (3), Tutors (1)
+        // Menu has All (8), Coaching (2), Training (1), Session management (4), Tutors (1)
         await waitFor(() => {
             expect(filterBtn).toHaveAttribute('aria-controls');
         });
@@ -100,7 +100,7 @@ describe('Home screen, supervisor states', () => {
         await waitFor(() => {
             expect(screen.getByRole('button', { name: /Kind: Coaching/ })).toBeInTheDocument();
         });
-        expect(screen.getByText('2 of 7 items')).toBeInTheDocument();
+        expect(screen.getByText('2 of 8 items')).toBeInTheDocument();
 
         // Only the 2 Coaching items shown
         expect(within(todoList).getAllByRole('listitem')).toHaveLength(2);
@@ -113,7 +113,7 @@ describe('Home screen, supervisor states', () => {
         unmount();
     }, 30000);
 
-    it('asserts the Kind menu options and counts (7, 2, 1, 3, 1)', async () => {
+    it('asserts the Kind menu options and counts (8, 2, 1, 4, 1)', async () => {
         const user = userEvent.setup();
         const { unmount } = render(
             <SupervisorHomePage
@@ -133,10 +133,10 @@ describe('Home screen, supervisor states', () => {
         const menu = document.getElementById(menuId);
         const items = within(menu).getAllByRole('menuitem');
         expect(items).toHaveLength(5);
-        expect(items[0]).toHaveTextContent(/All.*7/);
+        expect(items[0]).toHaveTextContent(/All.*8/);
         expect(items[1]).toHaveTextContent(/Coaching.*2/);
         expect(items[2]).toHaveTextContent(/Training.*1/);
-        expect(items[3]).toHaveTextContent(/Session management.*3/);
+        expect(items[3]).toHaveTextContent(/Session management.*4/);
         expect(items[4]).toHaveTextContent(/Tutors.*1/);
 
         await user.click(filterBtn);

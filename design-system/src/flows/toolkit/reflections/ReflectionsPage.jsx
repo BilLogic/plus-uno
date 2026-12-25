@@ -229,9 +229,10 @@ export const ReflectionsPageBody = ({
     onSortChange,
     page,
     onPageChange,
+    listed = (drawn) => drawn,
 }) => {
     const data = REFLECTIONS_PAGE[state];
-    const rows = data.reflections ?? [];
+    const rows = listed(data.reflections ?? []);
     const owedCount = rows.filter((row) => row.owed).length;
     const firstOwed = rows.find((row) => row.owed);
     // Back from a form, focus lands on the row's name, or on the banner's Button.
@@ -302,7 +303,7 @@ ReflectionsPageBody.propTypes = {
      * reflection.
      */
     returnFocusTo: PropTypes.string,
-    /** A row, or its word: called with the row (from the fixtures) and what it opens, `write`, `explain-absence`, `report` or `view`. */
+    /** A row, or its word: called with the row (from the fixtures) and what it opens, `write`, `explain-absence` or `view`. */
     onOpen: PropTypes.func,
     /** The Due banner's Write reflection. Called with the first owed row in list order, the one the banner names as next. */
     onWriteReflection: PropTypes.func,
@@ -320,6 +321,8 @@ ReflectionsPageBody.propTypes = {
     page: PropTypes.number,
     /** Called when the tutor turns the page. */
     onPageChange: PropTypes.func,
+    /** The drawn rows as they stand now: a host marks the ones reported this visit (`useSessionForms`). */
+    listed: PropTypes.func,
 };
 
 /**
@@ -327,7 +330,7 @@ ReflectionsPageBody.propTypes = {
  * PLUS Sidebar. The Due banner, the Past week charts, then All reflections.
  * Everything is read from the Toolkit fixtures in memory; a row, or its word,
  * reports which row and action through `onOpen`, and wiring it to the
- * Reflect, No-show and Report forms is the journey's job.
+ * Reflect and No-show forms is the journey's job.
  */
 const ReflectionsPage = ({
     state = 'owed',
@@ -341,6 +344,7 @@ const ReflectionsPage = ({
     onSortChange,
     page,
     onPageChange,
+    listed,
     onInbox = () => {},
 }) => (
     <Frame sidebarDocked sidebar={<ReflectionsSidebar onInbox={onInbox} isNew={state === 'new'} />}>
@@ -356,6 +360,7 @@ const ReflectionsPage = ({
             onSortChange={onSortChange}
             page={page}
             onPageChange={onPageChange}
+            listed={listed}
         />
     </Frame>
 );

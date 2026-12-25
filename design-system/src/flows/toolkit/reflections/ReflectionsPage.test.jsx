@@ -93,11 +93,11 @@ describe('ReflectionsPage', () => {
         const wordsOn = (date) => within(rowOf(date)).queryAllByRole('button').map((button) => [button.textContent, button.getAttribute('aria-label')]);
         expect(wordsOn('Wed, Nov 18')).toEqual([['Write', 'Write the reflection for Wed, Nov 18']]);
         expect(wordsOn('Thu, Nov 5')).toEqual([['Explain', 'Explain absence for Thu, Nov 5']]);
-        expect(wordsOn('Mon, Nov 9')).toEqual([['Report', 'Report what happened for Mon, Nov 9']]);
+        expect(wordsOn('Mon, Nov 9')).toEqual([['Write', 'Write the reflection for Mon, Nov 9']]);
         expect(wordsOn('Tue, Nov 17')).toEqual([]);
 
         await user.click(within(rowOf('Mon, Nov 9')).getByText('Westview K-8'));
-        expect(onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 9' }), 'report');
+        expect(onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Mon, Nov 9' }), 'write');
         await user.click(within(table).getByRole('link', { name: 'Tue, Nov 17' }));
         expect(onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Tue, Nov 17' }), 'view');
         await user.click(within(table).getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
