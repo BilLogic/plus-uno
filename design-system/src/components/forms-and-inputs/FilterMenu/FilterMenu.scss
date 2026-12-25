@@ -30,7 +30,7 @@ $least-categories: calc(2 * var(--control-md));
 
 .plus-filter-menu__categories {
     display: grid;
-    gap: var(--stack-lg) var(--inline-lg);
+    gap: var(--stack-lg) var(--inline-xl);
     max-height: var(--dropdown-menu-max-height);
     overflow-y: auto;
 

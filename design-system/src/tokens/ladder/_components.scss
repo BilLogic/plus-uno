@@ -35,6 +35,8 @@
     --panel-inline-sm: var(--space-025);
     --panel-inline-md: var(--space-075);
     --panel-inline-lg: var(--space-100);
+    --panel-hang-sm: var(--space-0375);
+    --panel-hang-md: var(--space-0625);
     --inbox-width: calc(var(--width-2000) + var(--space-250)); /* 360px */
 
     /* Containers / Card */
@@ -145,7 +147,7 @@
     --field-gap: var(--space-0625);
 
     /* Forms and inputs / Radio group */
-    --radio-group-inline-gap: var(--space-0625);
+    --radio-group-inline-gap: var(--inline-xl);
 
     /* Forms and inputs / Rating */
     --rating-gap: var(--space-0625);

@@ -178,6 +178,8 @@ Tokens one component (including containers) owns, named for it.
 --page-pad-x-compact  /* Horizontal padding around a compact Page's content. */
 --page-pad-y-default  /* Vertical padding around a default Page's content. */
 --page-text-line  /* Line height the page body gives text that sets no text style of its own. */
+--panel-hang-md  /* Hang of a Panel footer arrow pair, onto the edge. */
+--panel-hang-sm  /* Hang of Panel header actions, so × sits on the edge. */
 --panel-inline-lg  /* Horizontal gap between a Panel footer disclaimer and its actions. */
 --panel-inline-md  /* Horizontal gap between parts of a Panel header. */
 --panel-inline-sm  /* Horizontal gap between actions in a Panel header action group. */
@@ -209,7 +211,7 @@ Tokens one component (including containers) owns, named for it.
 --radio-control-size-10  /* Size of the circle in a RadioGroup with size 10. */
 --radio-control-size-14  /* Size of the circle in a RadioGroup with size 14. */
 --radio-dot-size  /* Size of the dot in a selected radio, in a form or a menu: half of the circle. */
---radio-group-inline-gap  /* Horizontal gap between inline options and between scale ends in a RadioGroup. */
+--radio-group-inline-gap  /* Horizontal gap between inline options in a RadioGroup, twice the gap between a choice and its label (--inline-xl). */
 --range-dot-size-12  /* Thumb size of a Range with size 12. */
 --range-dot-size-16  /* Thumb size of a Range with size 16. */
 --range-dot-size-8  /* Thumb size of a Range with size 8. */

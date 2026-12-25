@@ -305,7 +305,7 @@ export const SeenOnEveryGround = () => (
             label="Students"
             isSelectable
             head={{ cells: [{ key: 'name', content: 'Name' }] }}
-            rows={[{ key: 'row', cells: [{ key: 'name', content: 'Row' }] }]}
+            rows={[{ key: 'row', href: '#row', cells: [{ key: 'name', content: 'Row' }] }]}
         />
     </div>
 );

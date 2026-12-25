@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { expectWholeRing } from '@/storybook-docs/lib/focus-ring.js';
+import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 
 import { Button } from '@/components';
 import { inTestRunner, pressTwice } from '@/storybook-docs/lib/test-viewport.js';
@@ -95,7 +96,15 @@ export const Working = () => (
     <div style={frame}><AiNoteCleanup time="3:52 PM" status="working" step={0} value={RAW} onValueChange={() => {}} /></div>
 );
 Working.play = async ({ canvasElement }) => {
-    await expect(within(canvasElement).getByRole('textbox', { name: 'Session note' })).toHaveAttribute('readonly');
+    const field = within(canvasElement).getByRole('textbox', { name: 'Session note' });
+    await expect(field).toHaveAttribute('readonly');
+    // The sweep paints under the field with no blend mode, so dark mode never turns it black.
+    const sweep = canvasElement.querySelector('.plus-ai-note__sweep');
+    const box = field.closest('.plus-field');
+    await expect(sweep).not.toBeNull();
+    await expect(getComputedStyle(sweep).mixBlendMode).toBe('normal');
+    await expect(Boolean(sweep.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING), 'sweep paints before the field').toBe(true);
+    await expect(getComputedStyle(box).position).not.toBe('static');
 };
 
 /** Review: each change is tinted in place, with the count and the two bulk actions. */
@@ -105,10 +114,21 @@ export const Review = () => (
 Review.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await waitFor(() => expect(canvas.getByText('4 changes')).toBeVisible());
+    const note = canvas.getByRole('group', { name: 'Session note, suggested changes' });
+    // The review uses the field's padding (--pad-x-md minus the 1px border), so the words do not jump.
+    const expectedPad = tokenLength(canvasElement, '--pad-x-md') - tokenLength(canvasElement, '--border-width-default');
+    const style = getComputedStyle(note);
+    await expect(px(style.paddingTop), 'top padding matches the field').toBe(expectedPad);
+    await expect(px(style.paddingRight), 'right padding matches the field').toBe(expectedPad);
+    await expect(px(style.paddingBottom), 'bottom padding matches the field').toBe(expectedPad);
+    await expect(px(style.paddingLeft), 'left padding matches the field').toBe(expectedPad);
     await userEvent.click(canvas.getByRole('button', { name: 'Keep all' }));
     await waitFor(() => expect(canvas.getByText('0 changes')).toBeVisible());
     // With every change decided and no field to go to, the note itself holds focus.
-    const note = canvas.getByRole('group', { name: 'Session note, suggested changes' });
+    note.blur(); // it already holds focus, and focus() on a focused element changes nothing
+    note.focus({ focusVisible: false });
+    await expect(getComputedStyle(note).outlineStyle, 'no browser default outline on non-visible focus').toBe('none');
+    note.blur();
     note.focus({ focusVisible: true });
     await expectWholeRing(canvasElement, note, 'the tidied note', { radius: 10 });
     note.blur();

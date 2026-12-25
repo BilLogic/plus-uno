@@ -224,6 +224,8 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--panel-inline-sm', old: null, ref: 'var(--space-025)', use: 'Horizontal gap between actions in a Panel header action group.' },
   { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--panel-inline-md', old: null, ref: 'var(--space-075)', use: 'Horizontal gap between parts of a Panel header.' },
   { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--panel-inline-lg', old: null, ref: 'var(--space-100)', use: 'Horizontal gap between a Panel footer disclaimer and its actions.' },
+  { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--panel-hang-sm', old: null, ref: 'var(--space-0375)', use: 'Hang of Panel header actions, so × sits on the edge.' },
+  { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--panel-hang-md', old: null, ref: 'var(--space-0625)', use: 'Hang of a Panel footer arrow pair, onto the edge.' },
   { tier: 'components', group: 'Containers', subgroup: 'Panel', new: '--inbox-width', old: null, ref: 'calc(var(--width-2000) + var(--space-250))', note: '360px', use: 'Width of the Inbox Panel when it opens beside the Sidebar.' },
 
   // ─── Components / Containers / Section ───────────────────────────────
@@ -381,7 +383,7 @@ export const TOKEN_LADDER = [
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Field', new: '--field-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between slots inside a field.' },
 
   // ─── Components / Forms and inputs / Radio group ───
-  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio group', new: '--radio-group-inline-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between inline options and between scale ends in a RadioGroup.' },
+  { tier: 'components', group: 'Forms and inputs', subgroup: 'Radio group', new: '--radio-group-inline-gap', old: null, ref: 'var(--inline-xl)', use: 'Horizontal gap between inline options in a RadioGroup, twice the gap between a choice and its label (--inline-xl).' },
 
   // ─── Components / Forms and inputs / Rating ───
   { tier: 'components', group: 'Forms and inputs', subgroup: 'Rating', new: '--rating-gap', old: null, ref: 'var(--space-0625)', use: 'Horizontal gap between rating items in a Rating.' },

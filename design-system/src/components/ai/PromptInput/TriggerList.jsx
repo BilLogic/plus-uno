@@ -7,7 +7,7 @@ import {
     TriggerMenuItemIcon,
     TriggerMenuList,
 } from '@ui-sdk/react/trigger-menu';
-import { useLayer } from '@/lib/overlay';
+import { readPx, useLayer } from '@/lib/overlay';
 import SkillIcon from './SkillIcon';
 import './TriggerList.scss';
 
@@ -21,6 +21,9 @@ const itemShape = PropTypes.shape({
 /** For matching as ui-sdk does: no case, no accents. */
 const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** Fallback offset in px when `--stack-lg` can't be read; matches `--stack-lg`. */
+const LIST_OFFSET = 12;
+
 /**
  * The lists above the composer: AI skills after a "/", and people or records
  * after an "@". Focus stays in the text area, which the trigger menu reads and
@@ -30,9 +33,11 @@ const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(
 const TriggerList = ({
     editor, controller, anchor, skills, mentions, open, trigger, isShut, onOpenChange, onSkill,
 }) => {
+    const sideOffset = useMemo(() => (open ? readPx('--stack-lg', LIST_OFFSET) : LIST_OFFSET), [open]);
     const layer = useLayer({
         placement: 'top-start',
         anchor,
+        sideOffset,
         takesFocus: false,
         open,
         onOpenChange,

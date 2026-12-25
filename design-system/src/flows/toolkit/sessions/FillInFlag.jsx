@@ -51,8 +51,25 @@ export const calledOffFlag = ({ id, result, supervisor }, { onDismiss, autohide 
     onDismiss: () => onDismiss?.(id),
 });
 
+/** A save that failed: it stays until Try again or its ×. */
+export const failedFlag = ({ id, title, about }, { onRetry, onDismiss }) => ({
+    id,
+    appearance: 'error',
+    icon: <Icon name="triangle-exclamation" color="danger" />,
+    // Open, so Try again shows without a press.
+    defaultExpanded: true,
+    sound: false,
+    title,
+    children: `${about}. Check your connection, then Try again.`,
+    actions: [{ text: 'Try again', onClick: () => onRetry?.(id) }],
+    autohide: false,
+    onDismiss: () => onDismiss?.(id),
+});
+
 /** One result as a Flag in the stack's queue. */
-const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide, stays }) => {
+const flagOf = (item, { onUndo, onRetry, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide, stays }) => {
+    const { id, result, session, supervisor } = item;
+    if (result === 'failed') return failedFlag(item, { onRetry, onDismiss });
     // A weekly slot's sign-up shares the stack, with its own Flag.
     if (result === 'signedUp') return signedUpFlag({ id, session }, { onViewInSchedule, onAddToCalendar, onDismiss, autohide });
     // So does a call-off.
@@ -104,10 +121,11 @@ const flagOf = ({ id, result, session, supervisor }, { onUndo, onSeeOpen, onView
  * only confirmation. The page's one stack also holds the Flag a weekly slot's
  * sign-up leaves (`signedUp`): the tutor is signed up, with View in schedule
  * and Add to calendar, and no countdown; and the Flag a sent call-off leaves
- * (`calledOff`, or `calledOffLate` under 12 hours out).
+ * (`calledOff`, or `calledOffLate` under 12 hours out), and a danger Flag with
+ * Try again for a save that failed (`failed`).
  */
 const FillInFlag = ({
-    results = [], onUndo, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide = true, containerPosition = 'absolute',
+    results = [], onUndo, onRetry, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide = true, containerPosition = 'absolute',
 }) => {
     // Taken Flags that a newer take has passed. They stay passed when the newer one is closed, so none is held twice.
     const [passed, setPassed] = useState(() => new Set());
@@ -121,7 +139,7 @@ const FillInFlag = ({
             containerPosition={containerPosition}
             data-testid={TAKE_FILL_IN_FLAGS}
             flags={results.map((item) => flagOf(item, {
-                onUndo, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide, stays: item.id === staying,
+                onUndo, onRetry, onSeeOpen, onViewInSchedule, onAddToCalendar, onDismiss, autohide, stays: item.id === staying,
             }))}
         />
     );
@@ -138,15 +156,20 @@ FillInFlag.propTypes = {
      */
     results: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
-        result: PropTypes.oneOf(['taken', 'takenFirst', 'signedUp', 'calledOff', 'calledOffLate']).isRequired,
+        result: PropTypes.oneOf(['taken', 'takenFirst', 'signedUp', 'calledOff', 'calledOffLate', 'failed']).isRequired,
         supervisor: PropTypes.string,
         session: PropTypes.shape({
             school: PropTypes.string.isRequired,
             date: PropTypes.string.isRequired,
-        }).isRequired,
+        }),
+        /** A failed save's title and what it was about. */
+        title: PropTypes.string,
+        about: PropTypes.string,
     })),
     /** Undo on a taken Flag: called with the Flag's `id`, to give its fill-in back. */
     onUndo: PropTypes.func,
+    /** Try again on a failed save's Flag, with the Flag's `id`. */
+    onRetry: PropTypes.func,
     /** See Open to you on a taken-first Flag: called with the Flag's `id`, to send the tutor back to Open to you. */
     onSeeOpen: PropTypes.func,
     /** View in schedule on a signed-up Flag: called with the Flag's `id`, to show the slot's new sessions. */

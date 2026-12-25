@@ -697,6 +697,7 @@
         "--inline-md",
         "--layer-navigation",
         "--pad-x-md",
+        "--pad-y-lg",
         "--pad-y-sm",
         "--page-pad",
         "--panel-pad",
@@ -1456,7 +1457,10 @@
       ],
       "stories": [
         "Reading",
+        "Narrow",
         "Recording",
+        "RecordingNearStart",
+        "RecordingNearEnd",
         "Interactive"
       ],
       "tokens": [
@@ -1495,6 +1499,7 @@
         "--radius-control-md",
         "--radius-control-sm",
         "--radius-full",
+        "--stack-lg",
         "--stack-sm"
       ],
       "behavior": {
@@ -4015,6 +4020,7 @@
       "tokens": [
         "--checkbox-control-size",
         "--inline-lg",
+        "--inline-xl",
         "--stack-md"
       ],
       "behavior": {
@@ -6673,7 +6679,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
+          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -6682,7 +6688,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
           "deprecated": null
         },
         {
@@ -7875,7 +7881,7 @@
       "import": "import { FeedbackRating } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/FeedbackRating/FeedbackRating.jsx",
-      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.",
+      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that shows a rating already sent says so with `defaultSent`, and nothing is asked again until another rating is pressed. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.",
       "props": [
         {
           "name": "value",
@@ -7901,6 +7907,15 @@
             "inaccurate"
           ],
           "description": "The rating to start with, when the component holds its own.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultSent",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The rating it starts with was already sent, so its follow-up stays closed.",
           "deprecated": null
         },
         {
@@ -9047,8 +9062,8 @@
         "--grid-gutter",
         "--heading-xs",
         "--heading-xs-tracking",
-        "--inline-lg",
         "--inline-md",
+        "--inline-xl",
         "--plus-filter-menu-columns",
         "--plus-overlay-column",
         "--plus-overlay-span",
@@ -12231,7 +12246,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
+          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -12240,7 +12255,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
           "deprecated": null
         },
         {
@@ -13686,6 +13701,7 @@
         "KeyWithForm",
         "KeyRecordGone",
         "KeyUnder1024",
+        "TwoLineTitle",
         "FullComposition",
         "MinimalHeaderAndBody",
         "WidthFromProvider",
@@ -13715,8 +13731,11 @@
         "--ds-surface-overlay",
         "--ds-text-subtle",
         "--frame-sidebar-width",
+        "--heading-xs",
         "--inbox-width",
         "--layer-dialog",
+        "--panel-hang-md",
+        "--panel-hang-sm",
         "--panel-inline-lg",
         "--panel-inline-md",
         "--panel-inline-sm",
@@ -15554,7 +15573,7 @@
       "import": "import { RadioGroup } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.jsx",
-      "summary": "RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role=\"radiogroup\"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset only draws the legend and the error, which name and describe the group: it is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText`: see the \"Linear scale\" story), and shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.",
+      "summary": "RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role=\"radiogroup\"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset only draws the legend and the error, which name and describe the group: it is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText`: see the \"Linear scale\" story). On a scale the answers stay on one row and the words at the ends wrap. It shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.",
       "props": [
         {
           "name": "id",
@@ -15637,7 +15656,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Scale end before the options, e.g. \"Not at all\". Describes the group.",
+          "description": "Scale end before the options, e.g. \"Not at all\". Describes the group. The words wrap when the row is narrow.",
           "deprecated": null
         },
         {
@@ -15646,7 +15665,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Scale end after the options, e.g. \"Very\". Describes the group.",
+          "description": "Scale end after the options, e.g. \"Very\". Describes the group. The words wrap when the row is narrow.",
           "deprecated": null
         },
         {
@@ -15794,9 +15813,12 @@
         "--body-default",
         "--body-default-tracking",
         "--inline-lg",
+        "--inline-md",
+        "--inline-xl",
         "--radio-control-size",
         "--radio-group-inline-gap",
-        "--stack-md"
+        "--stack-md",
+        "--stack-sm"
       ],
       "behavior": {
         "parts": [
