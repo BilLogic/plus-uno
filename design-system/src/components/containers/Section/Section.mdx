@@ -266,7 +266,7 @@ Loading, errors and the search field follow their patterns and components: Loadi
 <tr><td><code>spacing</code></td><td><code>compact</code>, <code>default</code> or <code>spacious</code>: the space between the header, the body and the footer.</td></tr>
 <tr><td><code>children</code></td><td>The body: a Table, a card grid, a list, a form or subsections.</td></tr>
 <tr><td><code>layout="split"</code> · <code>side</code></td><td>A second column at the end, for a summary.</td></tr>
-<tr><td><code>detail</code> · <code>detailTitle</code> · <code>detailDescription</code> · <code>detailFooter</code></td><td>An inline expand that opens in place inside the Section and pushes the content below it down. Never use it for a queue page, which opens a floating <code>Panel</code>.</td></tr>
+<tr><td><code>detail</code> · <code>detailTitle</code> · <code>detailDescription</code> · <code>detailFooter</code></td><td>An inline expand that opens in place inside the Section and pushes the content below it down. Closing it keeps what was typed inside; when the same detail shows another record, give it that record's <code>key</code> so the words don't follow. Never use it for a queue page, which opens a floating <code>Panel</code>.</td></tr>
 <tr><td><code>detailOpen</code> · <code>defaultDetailOpen</code> · <code>onDetailOpenChange</code></td><td>Open state of the inline detail expand.</td></tr>
 <tr><td><code>footer</code></td><td>Paging or "View all".</td></tr>
 </tbody>
@@ -478,7 +478,7 @@ Never mix a Static, Dynamic or Tree table in one Section either.
 - The pill views are a tablist; the selected tab says which rows the body shows. Views swap in place.
 - Search, the filter triggers and More carry their names: "Search students", "Status: Upcoming", "More section actions". A trigger's selected state is announced as pressed.
 - The table announces a selection politely, "2 selected", and the bulk bar's actions follow the select-all checkbox in the tab order.
-- The detail is a collapsible region named by its title: the disclosure button toggles it with Enter or Space, and Escape inside the open detail closes it and returns focus to the button.
+- The detail is a collapsible region named by its title: the disclosure button toggles it with Enter or Space, and Escape inside the open detail closes it and returns focus to the button. Closing keeps what was typed in it, hidden and out of reach until it opens again.
 
 </div>
 

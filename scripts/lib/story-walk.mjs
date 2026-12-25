@@ -4,7 +4,7 @@
  * the page is its own.
  */
 
-import { RECYCLE_EVERY, defaultConcurrency, freshLoadList, loadStory } from '../redline-stories.mjs';
+import { RECYCLE_EVERY, STORY_LIMIT_MS, beforeLimit, closePage, defaultConcurrency, freshLoadList, loadStory } from '../redline-stories.mjs';
 import { DEFAULT_HEIGHT } from './redline/runner.mjs';
 import { errorPageOf, readStoryError, settle } from './redline/settle.mjs';
 
@@ -20,13 +20,15 @@ export const storyUrl = (base, id) => `${base}/iframe.html?id=${encodeURICompone
  *   fresh?: boolean,
  *   prepare?: (page: import('playwright').Page) => Promise<unknown>,
  *   leftChanged?: (result: unknown) => boolean,
+ *   limitMs?: number,
  *   visit: (page: import('playwright').Page, story: object, reload: () => Promise<void>) => Promise<unknown>,
  * }} options `fresh` loads every story from its address. Otherwise a page switches from
  *   story to story, which is quicker, and loads afresh after a visit that `leftChanged` it.
- *   `prepare` runs once on each new page, before any story.
+ *   `prepare` runs once on each new page, before any story. A story that takes longer than
+ *   `limitMs` is an error, and the walk goes on.
  * @returns {Promise<{results: Map<string, unknown>, errors: Map<string, string>}>}
  */
-export async function walkStories(stories, { base, width = 1280, concurrency = defaultConcurrency(), fresh = false, prepare = async () => {}, leftChanged = () => false, visit }) {
+export async function walkStories(stories, { base, width = 1280, concurrency = defaultConcurrency(), fresh = false, prepare = async () => {}, leftChanged = () => false, limitMs = STORY_LIMIT_MS, visit }) {
   const { chromium } = await import('playwright');
   const browser = await chromium.launch(process.env.HTTPS_PROXY && !base.startsWith('http://127.') ? { proxy: { server: process.env.HTTPS_PROXY } } : {});
   const results = new Map();
@@ -61,14 +63,17 @@ export async function walkStories(stories, { base, width = 1280, concurrency = d
         if (problem) throw new Error(problem);
       };
       try {
-        await load(changed ? { ...loading, mode: 'fresh' } : loading);
-        const result = await visit(page, story, () => load({ ...loading, mode: 'fresh' }));
+        const look = async () => {
+          await load(changed ? { ...loading, mode: 'fresh' } : loading);
+          return visit(page, story, () => load({ ...loading, mode: 'fresh' }));
+        };
+        const result = await beforeLimit(look(), limitMs);
         results.set(story.id, result);
         changed = leftChanged(result);
         seen += 1;
       } catch (error) {
         errors.set(story.id, String(error?.message ?? error).split('\n')[0]);
-        await page.close().catch(() => {});
+        await closePage(page);
         page = await open();
         seen = 0;
         changed = false;

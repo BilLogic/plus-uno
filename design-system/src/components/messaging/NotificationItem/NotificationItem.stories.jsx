@@ -160,7 +160,8 @@ export const Unread = {
         const dot = canvasElement.querySelector('.plus-notification-item__dot');
         await expect(link).toHaveAccessibleName(/unread/i);
         // The row's background fades in on mount (appearance.fast), so read it once the fade settles.
-        await waitFor(() => expect(getComputedStyle(link).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-selected')));
+        const selected = tokenColor(canvasElement, '--ds-background-selected');
+        await waitFor(() => expect(getComputedStyle(link).backgroundColor).toBe(selected));
         await expect(dot).toBeInTheDocument();
         await expect(getComputedStyle(dot).backgroundColor).toBe(tokenColor(canvasElement, '--ds-background-brand-bold'));
     },

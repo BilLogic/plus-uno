@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { findScrollContainer, scrollToSpot } from '@/lib/navigationMotion';
+import { usePlaceHandover } from '@/lib/usePlaceHandover';
 import './Page.scss';
 
 /**
@@ -9,6 +10,9 @@ import './Page.scss';
  * The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24)
  * on every side and no radius, border, or shadow; children fill the content
  * slot. Inside a Frame the Frame owns the pad and the Page adds none.
+ *
+ * When the control that holds focus goes away with its press (Try again, Reset
+ * filters, Save), the Page hands focus to what took its place.
  *
  * A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32,
  * above the content. Sections inside it open at h2.
@@ -28,6 +32,7 @@ const Page = ({
     const pageRef = useRef(null);
     const reduced = useMotionReduced();
     const hasSlots = Boolean(header || banner);
+    usePlaceHandover(pageRef);
 
     const classes = [
         'plus-container-page',

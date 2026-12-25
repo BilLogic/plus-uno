@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import useSaves from '../shared/useSaves.js';
 
@@ -48,6 +48,8 @@ const useSessionForms = ({ onSend } = {}) => {
     const [shown, setShown] = useState(null);
     const [drafts, setDrafts] = useState({});
     const [sent, setSent] = useState({});
+    // Which visit this is, so a send that lands after Log out brings nothing back.
+    const visit = useRef(0);
 
     return useMemo(() => ({
         failures: Object.entries(saves.entries)
@@ -78,13 +80,22 @@ const useSessionForms = ({ onSend } = {}) => {
                     if (next.screen !== SUBMITTED) setDrafts((all) => ({ ...all, [key]: next }));
                 },
                 onSubmit: (answers) => {
+                    const started = visit.current;
                     const landed = () => {
+                        if (visit.current !== started) return;
                         setDrafts(({ [key]: _sent, ...rest }) => rest);
                         setSent((all) => ({ ...all, [key]: answers }));
                         onSubmit?.(answers);
                     };
                     const send = () => onSend?.(FORM_OF[action], sessionId, answers);
-                    let first = send();
+                    let first;
+                    try {
+                        first = send();
+                    } catch (error) {
+                        // A send that throws at once failed like any other.
+                        first = Promise.reject(error);
+                        first.catch(() => {});
+                    }
                     if (!isThenable(first)) {
                         landed();
                         return undefined;
@@ -99,6 +110,7 @@ const useSessionForms = ({ onSend } = {}) => {
             };
         },
         reset: () => {
+            visit.current += 1;
             saves.reset();
             setDrafts({});
             setSent({});

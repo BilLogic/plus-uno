@@ -88,18 +88,37 @@ export const formatJoinTime = (start, minutesBefore) => {
 };
 
 /**
+ * A session row's start and end in hours on a 24-hour clock, or null when
+ * `time` is not a "H:MM to H:MM" range. A row that carries its 24-hour `start`
+ * ("15:30") is read from it, and its end is the first time after the start that
+ * the end of `time` reads on a clock face. A row without one follows the
+ * school-hours rule in hoursOf.
+ */
+export const rowHours = (row) => {
+    const [, to] = (row.time ?? '').split(' to ');
+    if (!row.time || !/^\d{1,2}:\d{2}$/.test(to ?? '')) return null;
+    if (!row.start) {
+        let [start, end] = hoursOf(row.time);
+        while (end <= start) end += 12;
+        return [start, end];
+    }
+    const [sh, sm] = row.start.split(':').map(Number);
+    const start = sh + sm / 60;
+    const [eh, em] = to.split(':').map(Number);
+    let end = (eh % 12) + em / 60;
+    while (end <= start) end += 12;
+    return [start, end];
+};
+
+/**
  * A session row's time range: "2:15–3:15 PM", "11:00 AM–12:00 PM", or "All day".
  * A row that carries its 24-hour `start` ("15:30") is read from it, and its end
  * is the first time after the start that the end of `time` reads on a clock
  * face. A row without one follows the school-hours rule in hoursOf.
  */
 export const formatRowTime = (row) => {
-    const [, to] = (row.time ?? '').split(' to ');
-    if (!row.start || !/^\d{1,2}:\d{2}$/.test(to ?? '')) return formatTimeRange(row.time);
-    const [sh, sm] = row.start.split(':').map(Number);
-    const start = sh + sm / 60;
-    const [eh, em] = to.split(':').map(Number);
-    let end = (eh % 12) + em / 60;
-    while (end <= start) end += 12;
+    const bounds = rowHours(row);
+    if (!bounds) return formatTimeRange(row.time);
+    const [start, end] = bounds;
     return range(formatClock(start % 24), formatClock(end % 24));
 };

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { focusStepTitle } from '@/flows/shared/focusStepTitle';
 import PropTypes from 'prop-types';
 
 import { useToldAgain } from '../../shared/useToldAgain.js';
@@ -53,18 +54,15 @@ const OnboardingFlow = ({
     // What each module's tutor has written, kept for when a done module is reopened.
     const [kept, setKept] = useState({});
     const rootRef = useRef(null);
-    const previousScreen = useRef(screen);
+    const previousScreen = useRef(`${initialScreen}/${initialScreen === 'module' ? firstModuleId ?? '' : ''}`);
 
-    // Focus lands on the page's h1 after a change of screen, never on the first render.
+    // A new screen or a new module starts at its title, never on the first render.
+    const shownPlace = `${screen}/${moduleId ?? ''}`;
     useEffect(() => {
-        if (previousScreen.current === screen) return;
-        previousScreen.current = screen;
-        const h1 = rootRef.current?.querySelector('h1');
-        if (h1) {
-            h1.tabIndex = -1;
-            h1.focus();
-        }
-    }, [screen]);
+        if (previousScreen.current === shownPlace) return;
+        previousScreen.current = shownPlace;
+        focusStepTitle(rootRef.current);
+    }, [shownPlace]);
 
     const content = moduleId ? moduleContent[moduleId] : null;
     const place = (moduleId && places[moduleId]) || { stepId: COVER_STEP_ID, doneIds: [] };
