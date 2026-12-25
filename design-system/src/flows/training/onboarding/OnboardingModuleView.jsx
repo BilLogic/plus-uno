@@ -552,7 +552,7 @@ export const OnboardingModuleViewBody = ({
                 >
                     <div style={column('var(--stack-2xl)')}>
                         {saveFailed ? (
-                            <SectionMessage appearance="danger" title="Couldn't save your progress." dismissible={false}>
+                            <SectionMessage appearance="danger" title="Your progress didn’t save." dismissible={false}>
                                 Check your connection, then choose Save and exit again.
                             </SectionMessage>
                         ) : null}

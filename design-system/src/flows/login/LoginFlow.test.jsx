@@ -274,7 +274,7 @@ describe('Flows › Login › Journey (LoginFlow)', () => {
             await user.click(submitBtn);
 
             const alert = await screen.findByRole('alert');
-            expect(alert).toHaveTextContent("Couldn't save your agreements. Try again.");
+            expect(alert).toHaveTextContent("Your agreements didn’t save. Try again.");
             expect(screen.getByRole('heading', { level: 1, name: 'Before you start' })).toBeInTheDocument();
             expect(submitBtn).toHaveFocus();
             expect(onDone).not.toHaveBeenCalled();
@@ -303,19 +303,19 @@ describe('Flows › Login › Journey (LoginFlow)', () => {
 
             // Press 1: fails
             await user.click(submitBtn);
-            expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't save your agreements. Try again.");
+            expect(await screen.findByRole('alert')).toHaveTextContent("Your agreements didn’t save. Try again.");
             expect(screen.getByRole('heading', { level: 1, name: 'Before you start' })).toBeInTheDocument();
             expect(submitBtn).toHaveFocus();
 
             // Press 2: fails again
             await user.click(submitBtn);
-            expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't save your agreements. Try again.");
+            expect(await screen.findByRole('alert')).toHaveTextContent("Your agreements didn’t save. Try again.");
             expect(screen.getByRole('heading', { level: 1, name: 'Before you start' })).toBeInTheDocument();
             expect(submitBtn).toHaveFocus();
 
             // Press 3: fails a third time
             await user.click(submitBtn);
-            expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't save your agreements. Try again.");
+            expect(await screen.findByRole('alert')).toHaveTextContent("Your agreements didn’t save. Try again.");
             expect(screen.getByRole('heading', { level: 1, name: 'Before you start' })).toBeInTheDocument();
             expect(submitBtn).toHaveFocus();
             expect(onDone).not.toHaveBeenCalled();

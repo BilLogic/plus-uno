@@ -22,7 +22,7 @@ describe('ReportFlow, the session switcher', () => {
         render(<ReportFlow session={session} />);
         await screen.findByRole('heading', { level: 1, name: 'Report what happened' });
         expect(screen.getByRole('button', { name: /^Switch session: / }))
-            .toHaveAccessibleName('Switch session: Mr. Okafor · Mon Nov 9 2:15');
+            .toHaveAccessibleName('Switch session: Mon Nov 9 2:15 · Mr. Okafor');
     });
 
     it('says who receives the report and that it cannot be edited after submitting', async () => {

@@ -175,6 +175,7 @@ export const LoadError = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { name: 'Clips didn’t load' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Try again' }), 'as on every page that did not load').toHaveClass('plus-btn--primary');
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
         await expect(args.onRetry).toHaveBeenCalled();
     },

@@ -318,7 +318,7 @@ export const SaveAndExitDidntSave = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 2, name: 'Before students join' })).toBeInTheDocument();
-        const message = canvas.getByText("Couldn't save your progress.");
+        const message = canvas.getByText("Your progress didn’t save.");
         await expect(message.closest('.plus-section-message')).toHaveClass('danger');
         await expect(message.compareDocumentPosition(canvas.getByRole('heading', { level: 2, name: 'Before students join' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         await expect(canvas.getByText('Check your connection, then choose Save and exit again.')).toBeInTheDocument();
@@ -633,7 +633,7 @@ export const TestSaveFailsThenSucceeds = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Helping Students' });
         await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
-        await expect(await canvas.findByText("Couldn't save your progress.")).toBeInTheDocument();
+        await expect(await canvas.findByText("Your progress didn’t save.")).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 1, name: 'Helping Students' })).toBeInTheDocument();
     },
 };
@@ -768,7 +768,7 @@ export const TestSaveFailsTwice = {
         const first = await canvas.findByRole('alert');
         await userEvent.click(save);
         await waitFor(() => expect(canvas.getByRole('alert')).not.toBe(first));
-        await expect(canvas.getByRole('alert')).toHaveTextContent("Couldn't save your progress.");
+        await expect(canvas.getByRole('alert')).toHaveTextContent("Your progress didn’t save.");
         await expect(canvas.queryByText('Saved')).toBeNull();
     },
 };

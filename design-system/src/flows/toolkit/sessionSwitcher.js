@@ -20,8 +20,8 @@ export const useSwitchSession = (onSwitchSession) => {
     return useCallback((id) => latest.current?.(id), []);
 };
 
-/** A switcher line: the teacher, then the time: "Ms. Whitaker · 3:30 PM" today, "Ms. Whitaker · Wed Nov 18 3:30 PM" another day. */
-export const switcherText = (session) => `${session.teacher} · ${(session.startLabel ?? '').replace(/^today\s+/, '')}`;
+/** A switcher line: the time, then the teacher: "3:30 PM · Ms. Whitaker" today, "Wed Nov 18 3:30 PM · Ms. Whitaker" another day. */
+export const switcherText = (session) => `${(session.startLabel ?? '').replace(/^today\s+/, '')} · ${session.teacher}`;
 
 /** The switcher's options, one per session, in the order given. */
 export const switcherOptions = (sessions) => sessions.map((s) => ({ id: s.id, text: switcherText(s) }));

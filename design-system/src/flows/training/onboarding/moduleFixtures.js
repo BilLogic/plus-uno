@@ -112,7 +112,7 @@ export const HELPING_STUDENTS = {
                         { term: 'Status unavailable', text: 'There is no data yet. Visit them like anyone else.' },
                     ],
                 },
-                { type: 'note', text: 'Statuses are predictions. Use your judgement and visit every student at least once.' },
+                { type: 'note', text: 'Statuses are predictions. Use your judgment and visit every student at least once.' },
             ],
         },
         {

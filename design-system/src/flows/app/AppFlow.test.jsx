@@ -1846,7 +1846,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(screen.getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }));
             await getReady();
             expect(nav()).toBe(sidebarBefore);
-            expect(within(nav()).getByRole('button', { name: 'Switch session: Ms. Whitaker · 3:30 PM' })).toBeInTheDocument();
+            expect(within(nav()).getByRole('button', { name: 'Switch session: 3:30 PM · Ms. Whitaker' })).toBeInTheDocument();
             expect(stage('Get ready')).toHaveAttribute('aria-current', 'page');
 
             await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
@@ -1862,7 +1862,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             const today = within(screen.getByRole('table', { name: 'Your sessions' })).getAllByRole('row').find((r) => within(r).queryByText('Thu, Nov 19'));
             await user.click(within(today).getByRole('link', { name: /^Thu, Nov 19 Today(,|$)/ }));
             await getReady();
-            expect(within(nav()).getByRole('button', { name: 'Switch session: Ms. Whitaker · 3:30 PM' })).toBeInTheDocument();
+            expect(within(nav()).getByRole('button', { name: 'Switch session: 3:30 PM · Ms. Whitaker' })).toBeInTheDocument();
 
             await user.click(within(footer()).getByRole('button', { name: 'Save and exit' }));
             await sessionsTitle();
@@ -1877,7 +1877,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(screen.getByRole('button', { name: 'Open session' }));
             await getReady();
             expect(onOpenSession).toHaveBeenCalledTimes(1);
-            expect(within(nav()).getByRole('button', { name: 'Switch session: Ms. Whitaker · 3:30 PM' })).toBeInTheDocument();
+            expect(within(nav()).getByRole('button', { name: 'Switch session: 3:30 PM · Ms. Whitaker' })).toBeInTheDocument();
 
             await user.click(within(nav()).getByRole('button', { name: 'Sessions' }));
             const h1 = await sessionsTitle();
@@ -1898,8 +1898,8 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await user.click(screen.getByRole('button', { name: 'Open session' }));
             await getReady();
             expect(onOpenSession).toHaveBeenCalledExactlyOnceWith(alvarez);
-            await user.click(within(nav()).getByRole('button', { name: 'Switch session: Alvarez · 1:40 PM' }));
-            expect(await screen.findByRole('menuitem', { name: 'Ms. Whitaker · 3:30 PM' })).toBeInTheDocument();
+            await user.click(within(nav()).getByRole('button', { name: 'Switch session: 1:40 PM · Alvarez' }));
+            expect(await screen.findByRole('menuitem', { name: '3:30 PM · Ms. Whitaker' })).toBeInTheDocument();
         });
 
         it('Back to the session opens the live session Home shows', async () => {
@@ -1908,7 +1908,7 @@ describe('Flows › App › App journey (AppFlow)', () => {
             await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
             await user.click(screen.getByRole('button', { name: 'Back to the session' }));
             await getReady();
-            expect(within(nav()).getByRole('button', { name: 'Switch session: Alvarez · 1:40 PM' })).toBeInTheDocument();
+            expect(within(nav()).getByRole('button', { name: 'Switch session: 1:40 PM · Alvarez' })).toBeInTheDocument();
         });
 
         it('a session tab opens its session; what the tutor did stays when they leave and come back, and Log out resets it', async () => {

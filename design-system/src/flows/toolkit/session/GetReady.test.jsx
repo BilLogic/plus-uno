@@ -211,12 +211,12 @@ describe('Get ready: Join and record', () => {
         expect(step(0)).toBeChecked();
 
         await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
-        await user.click(await screen.findByRole('menuitem', { name: 'Mr. Okafor · 2:15 PM' }));
+        await user.click(await screen.findByRole('menuitem', { name: '2:15 PM · Mr. Okafor' }));
         await title('Get ready');
         expect(step(0)).not.toBeChecked();
 
         await user.click(within(nav()).getByRole('button', { name: /^Switch session/ }));
-        await user.click(await screen.findByRole('menuitem', { name: 'Ms. Whitaker · 3:30 PM' }));
+        await user.click(await screen.findByRole('menuitem', { name: '3:30 PM · Ms. Whitaker' }));
         await title('Get ready');
         expect(step(0)).toBeChecked();
     });

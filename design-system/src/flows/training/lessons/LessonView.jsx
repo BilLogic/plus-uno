@@ -362,7 +362,7 @@ export const LessonViewBody = ({
                     {saveFailed && !readOnly ? (
                         <SectionMessage
                             appearance="danger"
-                            title="Couldn't save your answer."
+                            title="Your answer didn’t save."
                             dismissible={false}
                         >
                             Check your connection, then choose Save and exit again.

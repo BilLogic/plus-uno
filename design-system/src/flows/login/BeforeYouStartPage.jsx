@@ -91,7 +91,7 @@ const BeforeYouStartPage = ({
                 >
                     {isFailedVisible && (
                         <SectionMessage appearance="danger" dismissible onDismiss={handleDismissFailed}>
-                            Couldn't save your agreements. Try again.
+                            Your agreements didn’t save. Try again.
                         </SectionMessage>
                     )}
                     {/* No group of its own: the box holds the name and the error, so each is read once. */}
