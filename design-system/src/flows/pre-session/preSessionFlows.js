@@ -619,7 +619,7 @@ export const DECIDE_LATE_CALL_OFFS = {
         },
         {
             number: 2,
-            text: 'Click Decide on a row to open the floating Panel, then choose Excuse, next or Unexcused. A double press on Excuse, next decides one call-off, not the next one too. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.',
+            text: 'Click a row to open the floating Panel, pick Excused or Unexcused, then Save and next. Nothing is recorded until Save, and a double press on it decides one call-off, not the next one too. The answer lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],
@@ -655,7 +655,7 @@ export const NAME_A_NEW_LEAD_BEFORE_DECIDING_A_LEADS_CALL_OFF = {
         },
         {
             number: 2,
-            text: 'Open the decision Panel, make the fill-in tutor lead, then decide the call-off as Excused or Unexcused.',
+            text: 'Open the decision Panel, make the fill-in tutor lead, then pick Excused or Unexcused and Save.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],
@@ -684,7 +684,7 @@ export const DECIDE_WEEKLY_SLOT_CHANGES = {
         },
         {
             number: 2,
-            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and choose Approve and next or Decline. A double press on Approve and next decides one change. Either one lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded. The frame below shows a call-off, because no weekly-change Panel state exists.',
+            text: 'Open a weekly change in the decision Panel (weekly changes are decided in the Panel only) and pick Approve or Decline, then Save and next. A double press on it decides one change. The answer lands as a Flag with Undo, and is recorded when the Flag\'s time ends, it is dismissed or you leave the page. If another supervisor decides it first, or the tutor withdraws it, the Panel says so and nothing is recorded. The frame below shows a call-off, because no weekly-change Panel state exists.',
             screen: 'Admin/Sessions/Overview',
             state: 'DecideInThePanel',
             parts: ['Approvals table'],

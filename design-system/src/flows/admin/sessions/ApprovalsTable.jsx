@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
@@ -30,11 +30,12 @@ import {
     PanelFooter,
     PanelHeader,
     PanelOverlay,
-    PanelSubheader,
     PanelUpAction,
+    RadioGroup,
     Table,
 } from '@/components';
 
+import './ApprovalsTable.scss';
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
 import { formatTime } from '../../shared/sessionTimes.js';
 import GonePanel from '../../shared/GonePanel.jsx';
@@ -56,8 +57,8 @@ const ROWS_PER_PAGE = 8;
 // Column widths, in steps of the smallest width token, each as narrow as its widest drawn value with the
 // cell's padding: the longest name with its avatar, a weekly change's icon and "Wednesdays 12:50 PM", the
 // "Notice" and "Coverage" headers on one line with their sort icons, the Notice tag ("From Nov 27" with its
-// icon) in To decide, the short "Unexcused" header on one line with its sort icon (its full name rides in a
-// Tooltip), and the compact Decide button. Reason sets no width, only a
+// icon) in To decide, and the short "Unexcused" header on one line with its sort icon (its full name rides in a
+// Tooltip). Reason sets no width, only a
 // floor that holds its longest word, so the table gives it all the width left beside the selection column; it
 // wraps.
 const WIDTH = {
@@ -67,7 +68,6 @@ const WIDTH = {
     noticeQueue: 'calc(var(--width-500) * 1.5)',
     unexcused: 'calc(var(--width-500) * 1.45)',
     coverage: 'calc(var(--width-500) * 1.375)',
-    decide: 'calc(var(--width-500) * 1.05)',
     reason: 'calc(var(--width-500) * 1.25)',
     // Decided and Automated: a one-line session, the outcome tag, who decided, the rule's wording.
     // Note (Decided) and Decided (Automated) set none and take the width left.
@@ -135,29 +135,40 @@ export const describeRequest = (request) => {
     const weekly = request.type === 'weekly';
     const first = firstNameOf(request.name);
     const weeklySeat = `${request.schoolShort} ${weekdaysOf(request)}`;
-    let noTip = `Marked unexcused. Makes ${request.unexcused + 1} this term.`;
-    if (weekly) noTip = `${first} stays on ${request.schoolShort} ${weekdaysOf(request)}.`;
-    else if (request.unexcused === 0) noTip = 'Marked unexcused. Adds 1 this term.';
     return {
         first,
         title: `${request.name} · ${weekly ? 'weekly change' : 'call-off'}`,
-        sub: weekly
-            ? `Asked ${request.asked} · from ${request.startsFrom}`
-            : `One-time · asked ${request.asked}, ${request.noticeHours} hours before`,
-        session: `${request.when} · ${request.school}`,
-        staffing: request.staffing,
-        // Only a weekly change opens a seat; a call-off is staffed the same either way.
-        staffTip: weekly ? 'The open seat goes to fill-ins' : undefined,
-        unexcusedLabel: `${request.unexcused} unexcused this term`,
+        session: `${request.when}, ${request.school}`,
+        asked: weekly
+            ? `Asked ${request.asked} · leaves from ${request.startsFrom}`
+            : `Called off at ${request.asked}, ${request.noticeHours} hours before`,
+        // "5 of 5 without her" reads as a count of tutors; a fill-in's name follows as its own sentence.
+        staffing: request.staffing
+            .replace(/^(\d+ of \d+)/, '$1 tutors')
+            .replace(' · ', weekly ? ' · ' : '. '),
+        kind: weekly ? 'Weekly change' : 'One-time call-off',
         history: request.history ?? NO_HISTORY,
-        noButton: weekly ? 'Decline' : 'Unexcused',
-        yesButton: weekly ? 'Approve and next' : 'Excuse, next',
-        noConfirm: weekly ? `Declines ${request.name}’s weekly change\nKeeps ${first} on ${weeklySeat}` : `Marks ${request.name}’s call-off Unexcused\nMakes ${request.unexcused + 1} unexcused this term`,
-        yesConfirm: weekly ? `Approves ${request.name}’s weekly change\nTakes ${first} off ${weeklySeat} from ${request.startsFrom}` : `Excuses ${request.name}’s call-off\nKeeps the unexcused count at ${request.unexcused} this term`,
-        noTip,
-        yesTip: weekly
-            ? `${first} leaves ${request.schoolShort} ${weekdaysOf(request)} from ${request.startsFrom}.`
-            : 'Excused. Does not count this term.',
+        unexcusedLabel: `${request.unexcused} unexcused`,
+        question: weekly ? 'Approve this change?' : `Does this count against ${first}?`,
+        missing: weekly ? 'Choose Approve or Decline.' : 'Choose Excused or Unexcused.',
+        answers: weekly
+            ? [
+                { value: 'approved', label: 'Approve', description: `${first} leaves ${weeklySeat} from ${request.startsFrom}` },
+                { value: 'declined', label: 'Decline', description: `${first} stays on ${weeklySeat}` },
+            ]
+            : [
+                { value: 'excused', label: 'Excused', description: `Count stays at ${request.unexcused}` },
+                { value: 'unexcused', label: 'Unexcused', description: `Count goes to ${request.unexcused + 1}` },
+            ],
+        confirms: weekly
+            ? {
+                approved: `Approves ${request.name}’s weekly change\nTakes ${first} off ${weeklySeat} from ${request.startsFrom}`,
+                declined: `Declines ${request.name}’s weekly change\nKeeps ${first} on ${weeklySeat}`,
+            }
+            : {
+                excused: `Excuses ${request.name}’s call-off\nKeeps the unexcused count at ${request.unexcused} this term`,
+                unexcused: `Marks ${request.name}’s call-off Unexcused\nMakes ${request.unexcused + 1} unexcused this term`,
+            },
     };
 };
 
@@ -229,12 +240,14 @@ const NO_FILTERS = { school: ALL, type: ALL };
 const subtle = { color: 'var(--ds-text-subtle)' };
 const rowStyle = { display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minWidth: 0 };
 const columnStyle = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' };
+const noMargin = { margin: 0 };
+const hairline = { borderBlockStart: 'var(--border-width-default) solid var(--ds-border)', paddingBlockStart: 'var(--stack-xl)' };
 
-/** One fact row of the Panel's summary: a quiet label, then its value. */
+/** One fact of the Panel: a quiet label above its value, on the Panel's one left edge. */
 const Fact = ({ label, children }) => (
-    <div className="body-sm" style={{ ...rowStyle, alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        <dt style={subtle}>{label}</dt>
-        <dd style={{ margin: 0, textAlign: 'end' }}>{children}</dd>
+    <div style={columnStyle}>
+        <h3 className="body-sm" style={{ ...noMargin, ...subtle }}>{label}</h3>
+        {children}
     </div>
 );
 
@@ -243,15 +256,53 @@ Fact.propTypes = {
     children: PropTypes.node,
 };
 
+/** What doesn't change the answer, closed until asked for. */
+const MoreDetails = ({ lines }) => {
+    const [open, setOpen] = useState(false);
+    const id = useId();
+    return (
+        <div style={{ ...columnStyle, alignItems: 'flex-start' }}>
+            <Button
+                appearance="subtle"
+                spacing="compact"
+                iconBefore={open ? 'chevron-down' : 'chevron-right'}
+                text="More details"
+                aria-expanded={open}
+                aria-controls={open ? id : undefined}
+                onClick={() => setOpen((was) => !was)}
+                style={{ marginInlineStart: 'calc(-1 * var(--inline-md))' }}
+            />
+            {open && (
+                <div id={id} className="body-sm" style={columnStyle}>
+                    {lines.map((line) => <span key={line}>{line}</span>)}
+                </div>
+            )}
+        </div>
+    );
+};
+
+MoreDetails.propTypes = { lines: PropTypes.arrayOf(PropTypes.string).isRequired };
+
 /**
- * The decision Panel's content for one request: the facts, any staffing fix,
- * the tutor's reason and this term's history, then the two decisions, each
- * with what it does written beside it.
+ * The decision Panel's content for one request, in the order a supervisor needs
+ * it: the session, what's urgent and its button, the reason, the tutor's record,
+ * then the answer. Nothing is recorded until Save.
  */
-export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNext, onClose, onNo, onYes, onOpenTutor }) => {
+export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNext, onClose, onSave, onOpenTutor }) => {
     const d = describeRequest(request);
-    const noId = `approvals-no-${request.id}`;
-    const yesId = `approvals-yes-${request.id}`;
+    // The answer and its error belong to one request: stepping to another starts clear.
+    const [form, setForm] = useState({ id: request.id, answer: null, missed: false });
+    const { answer, missed } = form.id === request.id ? form : { answer: null, missed: false };
+    const needsLead = Boolean(request.noLead) && !leadMade;
+    const save = (event) => {
+        if (!answer) {
+            setForm({ id: request.id, answer: null, missed: true });
+            return;
+        }
+        onSave?.(answer, event);
+    };
+    const details = [d.kind, 'If undecided, it stays open, with reminders'];
+    if (request.type === 'weekly') details.push('The open seat goes to fill-ins');
     return (
         // The Panel floats outside the page's heading outline: its title opens at h2.
         <HeadingContextProvider value={2}>
@@ -260,54 +311,41 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                     title={d.title}
                     actions={<PanelCloseAction onClick={onClose} />}
                 />
-                <PanelSubheader>
-                    <span className="body-sm" style={subtle}>{d.sub}</span>
-                </PanelSubheader>
                 <PanelBody>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
-                        <dl style={{ ...columnStyle, margin: 0 }}>
-                            <Fact label="Session">{d.session}</Fact>
-                            <Fact label="Staffing">
-                                <span style={{ display: 'flex', flexDirection: 'column' }}>
-                                    <span>{d.staffing}</span>
-                                    {d.staffTip && <span style={subtle}>{d.staffTip}</span>}
-                                </span>
-                            </Fact>
-                            <Fact label="If undecided">Stays open, with reminders</Fact>
-                        </dl>
-                        {request.noLead && !leadMade && (
-                            <SectionMessage appearance="warning" title={`Starts in ${request.startsIn} with no lead.`} headingLevel={3} dismissible={false}>
-                                <div style={{ ...columnStyle, alignItems: 'flex-start' }}>
-                                    <span>{`${request.fillIn} is signed up and has led before.`}</span>
-                                    <Tooltip text={`${firstNameOf(request.fillIn)} gets a Slack message and the lead view`}>
-                                        <Button appearance="default" text={`Make ${firstNameOf(request.fillIn)} lead`} onClick={onMakeLead} data-agent-confirm={makeLeadConfirm(request)} />
-                                    </Tooltip>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
+                        <div style={columnStyle}>
+                            <Heading size="sm" as="h3">{d.session}</Heading>
+                            <span className="body-sm" style={subtle}>{d.asked}</span>
+                            <span className="body-sm" style={subtle}>{d.staffing}</span>
+                        </div>
+                        {needsLead && (
+                            <div style={{ ...hairline, ...columnStyle, alignItems: 'flex-start', gap: 'var(--stack-md)' }}>
+                                <div style={rowStyle}>
+                                    <StatusTag appearance="warning">No lead</StatusTag>
+                                    <Heading size="xs" as="h3">{`Starts in ${request.startsIn}`}</Heading>
                                 </div>
-                            </SectionMessage>
+                                <span className="body-sm">{`${request.fillIn} is signed up and has led before`}</span>
+                                <Tooltip text={`${firstNameOf(request.fillIn)} gets a Slack message and the lead view`}>
+                                    <Button appearance="primary" text={`Make ${firstNameOf(request.fillIn)} lead`} onClick={onMakeLead} data-agent-confirm={makeLeadConfirm(request)} />
+                                </Tooltip>
+                            </div>
                         )}
                         {request.noLead && leadMade && (
-                            <div className="body-sm" style={rowStyle}>
+                            <div className="body-sm" style={{ ...hairline, ...rowStyle }}>
                                 <Icon name="circle-check" color="success" />
-                                <span>{`${request.fillIn} leads this session. Now decide the call-off.`}</span>
+                                <span>{`${request.fillIn} leads this session.`}</span>
                             </div>
                         )}
-                        <section style={columnStyle}>
-                            <Heading size="xs" as="h3">Reason</Heading>
-                            <p style={{ margin: 0, padding: 'var(--card-pad)', borderRadius: 'var(--radius-md)', background: 'var(--ds-surface-sunken)' }}>
-                                {`“${request.reason}”`}
-                            </p>
-                        </section>
-                        <section style={columnStyle}>
-                            <div style={{ ...rowStyle, justifyContent: 'space-between' }}>
-                                <Heading size="xs" as="h3">This term</Heading>
-                                <span className="body-sm" style={subtle}>{d.unexcusedLabel}</span>
-                            </div>
-                            <ul style={{ ...columnStyle, margin: 0, padding: 0, listStyle: 'none' }}>
+                        <div style={hairline}>
+                            <Fact label="Reason">
+                                <p className="body-default" style={noMargin}>{`“${request.reason}”`}</p>
+                            </Fact>
+                        </div>
+                        <Fact label="This term">
+                            <span className="body-default">{d.unexcusedLabel}</span>
+                            <ul style={{ ...columnStyle, ...noMargin, padding: 0, listStyle: 'none' }}>
                                 {d.history.map((h) => (
-                                    <li key={`${h.date}-${h.what}`} className="body-sm" style={{ display: 'flex', gap: 'var(--inline-md)' }}>
-                                        <span style={{ ...subtle, whiteSpace: 'nowrap', flexShrink: 0 }}>{h.date}</span>
-                                        <span>{h.what}</span>
-                                    </li>
+                                    <li key={`${h.date}-${h.what}`} className="body-sm" style={subtle}>{`${h.date} · ${h.what}`}</li>
                                 ))}
                             </ul>
                             <div>
@@ -322,25 +360,37 @@ export const DecisionPanel = ({ request, leadMade, onMakeLead, onPrevious, onNex
                                     }}
                                 />
                             </div>
-                        </section>
+                        </Fact>
+                        <MoreDetails key={request.id} lines={details} />
                     </div>
                 </PanelBody>
                 <PanelFooter>
-                    <div style={{ ...columnStyle, inlineSize: '100%' }}>
-                        {/* What each decision does, in words beside the buttons rather than only in a tooltip. */}
-                        <ul className="body-sm" style={{ ...columnStyle, ...subtle, margin: 0, padding: 0, listStyle: 'none' }}>
-                            <li id={noId}>{d.noTip}</li>
-                            <li id={yesId}>{d.yesTip}</li>
-                        </ul>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)', inlineSize: '100%' }}>
+                        <RadioGroup
+                            key={request.id}
+                            className="plus-approvals-answer"
+                            legend={d.question}
+                            appearance="card"
+                            orientation={request.type === 'weekly' ? 'stacked' : 'inline'}
+                            options={d.answers}
+                            value={answer}
+                            onValueChange={(value) => setForm({ id: request.id, answer: value, missed: false })}
+                            error={missed ? d.missing : undefined}
+                        />
                         <div style={{ ...rowStyle, justifyContent: 'space-between' }}>
-                            <PanelActionGroup>
-                                <PanelUpAction label="Previous request" data-panel-step="previous" onClick={onPrevious} disabled={!onPrevious} />
-                                <PanelDownAction label="Next request" data-panel-step="next" onClick={onNext} disabled={!onNext} />
-                            </PanelActionGroup>
-                            <div style={rowStyle}>
-                                <Button appearance="default" text={d.noButton} aria-describedby={noId} onClick={onNo} data-agent-confirm={d.noConfirm} />
-                                <Button appearance="primary" text={d.yesButton} aria-describedby={yesId} onClick={onYes} data-agent-confirm={d.yesConfirm} />
+                            <div style={{ marginInlineStart: 'calc(-1 * var(--inline-md))' }}>
+                                <PanelActionGroup>
+                                    <PanelUpAction label="Previous request" data-panel-step="previous" onClick={onPrevious} disabled={!onPrevious} />
+                                    <PanelDownAction label="Next request" data-panel-step="next" onClick={onNext} disabled={!onNext} />
+                                </PanelActionGroup>
                             </div>
+                            {/* Quiet while the session has no lead, so the lead button is the main one. It still works. */}
+                            <Button
+                                appearance={needsLead && !answer ? 'default' : 'primary'}
+                                text={onNext ? 'Save and next' : 'Save'}
+                                onClick={save}
+                                data-agent-confirm={answer ? d.confirms[answer] : undefined}
+                            />
                         </div>
                     </div>
                 </PanelFooter>
@@ -356,12 +406,11 @@ DecisionPanel.propTypes = {
     onPrevious: PropTypes.func,
     onNext: PropTypes.func,
     onClose: PropTypes.func,
-    onNo: PropTypes.func,
-    onYes: PropTypes.func,
+    /** Called with `excused`, `unexcused`, `approved` or `declined`, and the press. */
+    onSave: PropTypes.func,
     onOpenTutor: PropTypes.func,
 };
 
-/** The options of a filter built from the rows: "All …" first, then each value the rows hold. */
 const optionsFrom = (values, allLabel, labelOf = (v) => v) => [
     { value: ALL, label: allLabel },
     ...values.map((value) => ({ value, label: labelOf(value) })),
@@ -549,7 +598,7 @@ const ApprovalsTable = ({
     const isNarrow = usePageNarrow();
     // The control the Panel was opened from: closing returns focus to it.
     const triggerRef = useRef(null);
-    // Where focus goes once the next render lands (a row's Decide button, the Panel, a step button).
+    // Where focus goes once the next render lands (a row's link, the Panel, a step button).
     const focusNext = useRef(null);
     // The bulk button the Modal was opened from.
     const openerRef = useRef(null);
@@ -591,7 +640,8 @@ const ApprovalsTable = ({
     // The rest of the choice waits for its rows to come back in view.
     const setShownSelection = (ids) => setSelectedIds((prev) => [...prev.filter((id) => !inView.some((r) => r.id === id)), ...ids]);
 
-    const decideButton = (id) => host?.querySelector(`[data-decide-id="${id}"]`) ?? null;
+    // The link a request's row opens by, its tutor's name.
+    const decideButton = (id) => host?.querySelector(`[data-decide-id="${id}"]`)?.closest('a') ?? null;
     const sectionTitle = () => {
         const title = host?.querySelector('.plus-container-section-title') ?? null;
         if (title && !title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
@@ -648,7 +698,7 @@ const ApprovalsTable = ({
         },
     });
 
-    // The Decide button of the request now at a place in the queue, or the title when none is drawn there.
+    // The link of the request now at a place in the queue, or the title when none is drawn there.
     const placeAt = (index) => decideButton(shown[Math.min(index, shown.length - 1)]?.id) ?? sectionTitle();
     const closePanel = () => {
         if (gone) triggerRef.current = placeAt(gone.index);
@@ -683,7 +733,7 @@ const ApprovalsTable = ({
     /**
      * Takes requests out of the queue. With `advance`, the Panel moves on to the
      * request after the one decided; otherwise it closes and focus lands on the
-     * Decide button of the request now in the first one's place, or on the title
+     * link of the request now in the first one's place, or on the title
      * when none is left.
      */
     const leaveQueue = (requests, outcome, { advance = false } = {}) => {
@@ -779,11 +829,10 @@ const ApprovalsTable = ({
     };
 
     // The Panel moves on under the pointer, so the second half of a double press would decide someone unread.
-    const handleYes = (event) => {
+    const handleSave = (outcome, event) => {
         if (isSecondHalf(event)) return;
-        decide([selected], selected.type === 'weekly' ? 'approved' : 'excused', { advance: true });
+        decide([selected], outcome, { advance: true });
     };
-    const handleNo = () => decide([selected], selected.type === 'weekly' ? 'declined' : 'unexcused');
 
     // Bulk Excused: each call-off lands as its own Flag with Undo, reported as a single excuse is.
     // A bulk decision clears the rows in view, a weekly change left out of it included.
@@ -912,15 +961,18 @@ const ApprovalsTable = ({
             { key: 'coverage', content: 'Coverage', isSortable: true, width: WIDTH.coverage },
             // Reason wraps, so it can give room back: the table fits a 1280 screen before it scrolls sideways.
             { key: 'reason', content: 'Reason', minWidth: WIDTH.reason },
-            { key: 'decide', content: 'Decide', isLabelHidden: true, width: WIDTH.decide },
         ],
     };
 
     const queueRows = shown.map((r) => ({
         key: r.id,
-        onClick: () => open(r),
+        // The row opens: its tutor's name is the link, and a press anywhere else on it follows.
+        href: `#request-${r.id}`,
+        onOpen: () => open(r),
+        linkLabel: `${r.name}, decide`,
         cells: [
-            { key: r.name, content: <TutorCell name={r.name} /> },
+            // The avatar stays outside the link, so the link's name holds all of its words.
+            { key: r.name, elemBefore: <Avatar size={24} initials={initialsOf(r.name)} />, content: <span data-decide-id={r.id}>{r.name}</span> },
             {
                 key: startOf(r).getTime(),
                 content: (
@@ -944,23 +996,6 @@ const ApprovalsTable = ({
             { key: coverageOf(r, leadsMade[r.id]).rank, content: <CoverageCell request={r} leadMade={leadsMade[r.id]} /> },
             // The reason is the one free-text cell: it wraps rather than clips.
             { key: r.reason, content: <span style={subtle}>{r.reason}</span>, overflow: 'wrap' },
-            {
-                key: 'decide',
-                content: (
-                    <Button
-                        appearance="default"
-                        spacing="compact"
-                        data-decide-id={r.id}
-                        onClick={(event) => {
-                            event.stopPropagation();
-                            open(r, event.currentTarget);
-                        }}
-                    >
-                        Decide{' '}
-                        <VisuallyHidden>{r.name}</VisuallyHidden>
-                    </Button>
-                ),
-            },
         ],
     }));
 
@@ -1284,8 +1319,7 @@ const ApprovalsTable = ({
                             onPrevious={selectedIndex > 0 ? () => step(-1) : undefined}
                             onNext={selectedIndex < shown.length - 1 ? () => step(1) : undefined}
                             onClose={() => setSelectedId(null)}
-                            onNo={handleNo}
-                            onYes={handleYes}
+                            onSave={handleSave}
                             onOpenTutor={onOpenTutor}
                         />
                     )}

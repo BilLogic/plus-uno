@@ -38,21 +38,23 @@ const twice = async (how, name) => {
 };
 
 const decideArgs = { onDecide: fn(), onUndo: fn() };
-const decides = (how, callOffs, name) => ({
+const decides = (how, callOffs, label) => ({
     args: decideArgs,
     render: (args) => <ApprovalsTable callOffs={callOffs} decided={DECIDED} automated={AUTOMATED} defaultScope="mine" {...args} />,
     play: async () => {
         if (!inTestRunner()) return;
-        await waitFor(() => expect(button(/^Decide/)).toBeVisible());
-        button(/^Decide/).click();
-        await twice(how, name);
+        const first = () => page().getAllByRole('link', { name: /, decide$/ })[0];
+        await waitFor(() => expect(first()).toBeVisible());
+        first().click();
+        (await page().findByRole('radio', { name: label })).click();
+        await twice(how, 'Save and next');
         await expect(page().getAllByRole('button', { name: 'Undo' })).toHaveLength(1);
     },
 });
 
-export const ExcuseNextDoublePress = decides('mouse', CALL_OFFS, 'Excuse, next');
-export const ExcuseNextDoubleTap = decides('tap', CALL_OFFS, 'Excuse, next');
-export const ApproveNextDoublePress = decides('mouse', CALL_OFFS.filter((c) => c.type === 'weekly').map((c) => ({ ...c, isMine: true })), 'Approve and next');
+export const ExcuseNextDoublePress = decides('mouse', CALL_OFFS, 'Excused');
+export const ExcuseNextDoubleTap = decides('tap', CALL_OFFS, 'Excused');
+export const ApproveNextDoublePress = decides('mouse', CALL_OFFS.filter((c) => c.type === 'weekly').map((c) => ({ ...c, isMine: true })), 'Approve');
 
 const tutorsArgs = { onRemind: fn(), onRemindSelected: fn() };
 const tutors = (play) => ({
