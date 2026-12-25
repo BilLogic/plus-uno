@@ -760,6 +760,41 @@ test('ds/table-head-shape: a list of columns as a table head fails; `{ cells }` 
   assert.deepEqual(bare("import { Table } from 'other-table-lib';\n<Table kind=\"dynamic\" tableProps={{ head: [{ key: 'name', content: 'Name' }] }} />"), []);
 });
 
+test('ds/row-action: a boxed button or a long word in a table row warns; a word, a menu, a link and buttons elsewhere pass', () => {
+  const facts = loadFacts(REPO_ROOT);
+  const realCtx = contextFrom({
+    components: facts.manifests.components,
+    tokens: facts.manifests.tokens,
+    exported: facts.importable,
+    barrels: facts.barrels,
+  });
+  const imports = "import { Button, DropdownMenu, DynamicTable, EmptyState, IconButton, RowAction, StatusTag } from '@/components';\n";
+  const rowsOf = (content) => `const rows = list.map((r) => ({ key: r.id, cells: [{ content: r.name }, { key: 'action', content: ${content} }] }));`;
+  const found = (code) => escapesIn({ path: 'p/src/Queue.jsx', text: imports + code, page: false }, realCtx)
+    .filter((f) => f.rule === 'ds/row-action');
+
+  const boxed = found(rowsOf('<Button text="Explain absence" spacing="compact" onClick={open} />'));
+  assert.deepEqual(boxed.map((f) => [f.level, f.line]), [['warn', 2]]);
+  assert.match(boxed[0].fix, /RowAction/);
+  assert.equal(found(rowsOf('r.owed ? <Button appearance="subtle">Remind</Button> : null')).length, 1);
+  assert.equal(found(rowsOf('<RowAction word="Report what happened" label="Report what happened for Mon" onClick={open} />')).length, 1);
+
+  for (const code of [
+    rowsOf('<RowAction word="Report" label="Report what happened for Mon" onClick={open} />'),
+    rowsOf('<RowAction word="Sign up" label="Sign up for Mon" onClick={open} />'),
+    rowsOf('<RowAction word={r.word} label={r.label} onClick={open} />'),
+    rowsOf('<DropdownMenu trigger={<IconButton icon="ellipsis" label="Actions" />} />'),
+    rowsOf('<Button appearance="link" text={r.name} onClick={open} />'),
+    rowsOf('<StatusTag>Overdue</StatusTag>'),
+    "<DynamicTable label=\"Queue\" head={{ cells: [{ content: 'Name' }] }} rows={[]} emptyView={<EmptyState header=\"None\" primaryAction={<Button text=\"Add one\" />} />} />",
+    'const row = { cells: [] };\n<Button text="Add student" appearance="primary" />',
+  ]) assert.deepEqual(found(code), [], code);
+
+  // Another library's Button is not judged.
+  assert.deepEqual(escapesIn({ path: 'p/src/Queue.jsx', text: `import { Button } from 'other-lib';\n${rowsOf('<Button>Explain absence</Button>')}`, page: false }, realCtx)
+    .filter((f) => f.rule === 'ds/row-action'), []);
+});
+
 test('ds/frame-sidebar: a default Frame with no sidebar is flagged; a sidebar, a spread, the bare type and another Frame pass', () => {
   const facts = loadFacts(REPO_ROOT);
   const realCtx = contextFrom({

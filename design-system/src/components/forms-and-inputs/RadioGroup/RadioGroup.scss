@@ -18,13 +18,57 @@
 .plus-radio-group-scale {
     display: flex;
     align-items: center;
-    gap: var(--radio-group-inline-gap);
+    // An end word belongs to its end answer, so it sits closer than the answers do to each other.
+    // It is also what lets five answers and both words fit on a phone.
+    gap: var(--inline-md);
+}
+
+// Answers in a scale stay on one row. The end words give up width and wrap.
+.plus-radio-group-scale .plus-radio-group-options {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+
+    // On a narrow screen the answers draw in (--inline-lg at 375), so five fit with both end words whole.
+    gap: min(var(--inline-xl), 3.2vw);
 }
 
 .plus-radio-group-scale-end {
     font: var(--body-default);
     letter-spacing: var(--body-default-tracking);
     color: var(--_fieldset-text);
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
+.plus-radio-group-scale-box {
+    container-type: inline-size;
+    width: 100%;
+}
+
+// Too narrow for both words beside five answers, where they would split mid-word:
+// the answers take the first line, and each word sits under its end of them.
+// In em, as a container query can read no token.
+@container (max-width: 24em) {
+    .plus-radio-group-scale {
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-content: start;
+        row-gap: var(--stack-sm);
+    }
+
+    .plus-radio-group-scale .plus-radio-group-options {
+        grid-row: 1;
+        grid-column: 1 / -1;
+    }
+
+    .plus-radio-group-scale-end {
+        grid-row: 2;
+    }
+
+    .plus-radio-group-scale-end:last-child {
+        justify-self: end;
+        text-align: end;
+    }
 }
 
 .plus-radio-group-item {

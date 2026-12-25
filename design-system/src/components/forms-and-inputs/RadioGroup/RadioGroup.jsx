@@ -22,7 +22,8 @@ const normalize = (option) => (
  * only draws the legend and the error, which name and describe the group: it
  * is no group itself, so neither is read twice. Lays them out stacked or
  * inline, can put scale ends either side (`leadingText`, `trailingText`: see
- * the "Linear scale" story), and shows one error for the group. `disabled` on the group
+ * the "Linear scale" story). On a scale the answers stay on one row and the
+ * words at the ends wrap. It shows one error for the group. `disabled` on the group
  * overrides every `Radio`'s own.
  *
  * The value is the chosen option's value, or `null`/`undefined` while
@@ -172,14 +173,16 @@ const RadioGroup = ({
                 aria-labelledby={groupLabelledBy}
             >
                 {leadingText || trailingText ? (
-                    <div className="plus-radio-group-scale">
-                        {leadingText && (
-                            <span id={leadingId} className="plus-radio-group-scale-end">{leadingText}</span>
-                        )}
-                        {options_}
-                        {trailingText && (
-                            <span id={trailingId} className="plus-radio-group-scale-end">{trailingText}</span>
-                        )}
+                    <div className="plus-radio-group-scale-box">
+                        <div className="plus-radio-group-scale">
+                            {leadingText && (
+                                <span id={leadingId} className="plus-radio-group-scale-end">{leadingText}</span>
+                            )}
+                            {options_}
+                            {trailingText && (
+                                <span id={trailingId} className="plus-radio-group-scale-end">{trailingText}</span>
+                            )}
+                        </div>
                     </div>
                 ) : options_}
             </SdkRadioGroup>
@@ -224,9 +227,9 @@ RadioGroup.propTypes = {
     defaultValue: optionValueType,
     /** Called with `(value, details)` when the chosen option changes. */
     onValueChange: PropTypes.func,
-    /** Scale end before the options, e.g. "Not at all". Describes the group. */
+    /** Scale end before the options, e.g. "Not at all". Describes the group. The words wrap when the row is narrow. */
     leadingText: PropTypes.node,
-    /** Scale end after the options, e.g. "Very". Describes the group. */
+    /** Scale end after the options, e.g. "Very". Describes the group. The words wrap when the row is narrow. */
     trailingText: PropTypes.node,
     /** Passed to every Radio. `card` draws each as a bordered row; `soft` draws each as a neutral row without a radio dot; `tile` draws centered pictured tiles. */
     appearance: PropTypes.oneOf(['plain', 'card', 'soft', 'tile']),

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button, ButtonGroup, Fieldset, FooterActions, TextField, Modal } from '@/components';
+import { Button, ButtonGroup, DynamicTable, Fieldset, FooterActions, Modal, ROW_ACTION_WIDTH, RowAction, StatusTag, TextField } from '@/components';
 
 /**
  * The Common actions page's do and don't examples, as PLUS parts only. Show
@@ -94,4 +94,44 @@ export const ModalFooterInset = () => (
     >
         <TextField label="Student" defaultValue="Ana Ruiz" />
     </Modal>
+);
+
+const reflections = [
+    { date: 'Tue, Nov 3', due: 'Overdue', word: 'Write', label: 'Write the reflection for Tue, Nov 3' },
+    { date: 'Mon, Nov 9', due: 'Overdue', word: 'Report', label: 'Report what happened for Mon, Nov 9' },
+    { date: 'Tue, Nov 17' },
+];
+
+const statusOf = ({ due }) => <StatusTag appearance={due ? 'danger' : 'success'}>{due ?? 'Submitted'}</StatusTag>;
+
+export const OneWordPerRow = () => (
+    <DynamicTable
+        label="Reflections"
+        head={{ cells: [{ content: 'Date' }, { content: 'Status' }, { content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH }] }}
+        rows={reflections.map((row) => ({
+            key: row.date,
+            href: `#reflection-${row.date}`,
+            onOpen: () => {},
+            cells: [
+                { content: row.date },
+                { content: statusOf(row) },
+                { content: <RowAction word={row.word} label={row.label} onClick={() => {}} /> },
+            ],
+        }))}
+    />
+);
+
+export const ButtonOnEveryRow = () => (
+    <DynamicTable
+        label="Reflections"
+        head={{ cells: [{ content: 'Date' }, { content: 'Status' }, { content: 'Action', isLabelHidden: true }] }}
+        rows={reflections.map((row) => ({
+            key: row.date,
+            cells: [
+                { content: row.date },
+                { content: statusOf(row) },
+                { align: 'number', content: <Button spacing="compact" text={{ Write: 'Write reflection', Report: 'Report what happened' }[row.word] ?? 'View'} /> },
+            ],
+        }))}
+    />
 );

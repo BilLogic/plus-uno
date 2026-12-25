@@ -26,7 +26,7 @@ const walkTutorsModals = async (canvasElement) => {
     await userEvent.click(addTutors);
     await closesOnEscape('Add a new tutor', addTutors);
 
-    await userEvent.click(within(canvas.getByRole('main')).getByRole('button', { name: 'Ben Carter' }));
+    await userEvent.click(within(canvas.getByRole('main')).getByRole('link', { name: 'Ben Carter' }));
     await canvas.findByRole('heading', { level: 1, name: 'Ben Carter' });
     await waitFor(() => expect(canvasElement.querySelector('[data-drill-stage]')).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
     const more = canvas.getByRole('button', { name: 'More actions' });

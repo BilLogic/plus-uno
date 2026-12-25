@@ -118,7 +118,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 4. **Tools** (optional). At the toolbar's start: the start slot, attach and Skills.
 5. **Actions** (optional). Extra controls beside the send button.
 6. **Send.** A default (32) primary icon button at the toolbar's end; while loading it becomes Stop.
-7. **Skill list** (while open). Icon, name and description, above the composer. It closes when nothing matches. It scrolls past 256, or sooner when the screen has less room. The `@` list has the same rows, and the icon is optional there.
+7. **Skill list** (while open). Icon, name and description, `--stack-lg` above the composer. It closes when nothing matches. It scrolls past 256, or sooner when the screen has less room. The `@` list has the same rows and offset, and the icon is optional there.
 8. **Refusal** (after files are turned away that the drag could not tell were wrong). Below the field. Names the files and says what to choose. It goes when files are added, a file is removed or the message is sent.
 
 ### States
@@ -142,7 +142,7 @@ Same group: `AiChat` · `AiIcon` · `AiMessage` · `AiNoteCleanup` · `AiQuestio
 | Padding | `--pad-x-xs` inside the box; `--stack-sm` between its rows. |
 | Text | `--body-default` in `--ds-text`; placeholder `--ds-text-subtlest`. |
 | Attachments | `--stack-sm` between files. |
-| Skill list | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--radius-control-lg`; the highlighted row `--ds-background-neutral-subtle-hovered`. |
+| Skill list | `--ds-surface-overlay`, `--ds-shadow-overlay`, `--radius-control-lg`, offset `--stack-lg` above the composer; the highlighted row `--ds-background-neutral-subtle-hovered`. |
 | Files held over it | The resting fill and the focus ring in `--ds-border-focused`, or the field's own disabled tokens for files it doesn't take. |
 | Actions and send | `--stack-sm` between them. |
 | Loading ring | GenerativeBorder at `radius-control-lg`, the field's own radius. |

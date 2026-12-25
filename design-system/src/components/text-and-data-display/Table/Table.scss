@@ -185,7 +185,7 @@
         // A link that names the record shrinks with the cell, so its label
         // ends in an ellipsis instead of being cut off mid-letter. It stays
         // at least the compact control wide, the pointer-target floor.
-        :is(.plus-btn--link, .plus-btn--danger-link) {
+        :is(.plus-btn--link:not(.plus-row-action__word), .plus-btn--danger-link) {
             min-width: var(--control-sm);
             max-width: 100%;
         }
@@ -199,10 +199,28 @@
     }
 }
 
+// A tag shares the text's middle line. By default it hangs from the text's
+// baseline, up to 0.66 px low. A tag is as tall as the line, so its top is the
+// line's; a change tag or a count is shorter, and sits half the difference down.
+.plus-table .plus-table-cell-text > :is(.plus-status, .plus-tag, .plus-date-tag, .plus-change-tag, .plus-count, .plus-tooltip-toggletip),
+.plus-table .plus-table-cell-text > .plus-tooltip-toggletip > :is(.plus-status, .plus-tag, .plus-date-tag, .plus-change-tag, .plus-count) {
+    vertical-align: top;
+}
+
+.plus-table .plus-table-cell-text > :is(.plus-change-tag, .plus-count),
+.plus-table .plus-table-cell-text > .plus-tooltip-toggletip > :is(.plus-change-tag, .plus-count) {
+    margin-block: calc((var(--label-height-md) - var(--label-height-sm)) / 2);
+}
+
+// A row's word and menu take the whole cell: the word at its start, the menu at its end.
+.plus-table-cell-inner:has(.plus-row-action) .plus-table-cell-body {
+    flex: 1;
+}
+
 // A link that names the record starts on the cell's text edge, in line with
 // the plain text of the rows around it and of any line under it. Text-aligned
 // cells only: a link in an end-aligned action cell keeps its padding.
-.plus-table tbody .plus-table-cell--align-text .plus-table-cell-text :is(.plus-btn--link, .plus-btn--danger-link) {
+.plus-table tbody .plus-table-cell--align-text .plus-table-cell-text :is(.plus-btn--link:not(.plus-row-action__word), .plus-btn--danger-link) {
     padding-inline: 0;
 }
 
