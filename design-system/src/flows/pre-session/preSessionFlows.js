@@ -359,7 +359,7 @@ export const SEE_HOW_MY_STUDENTS_ARE_DOING = {
         },
         {
             number: 2,
-            text: 'Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters.',
+            text: 'Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters. The search stays usable while the list reloads.',
             screen: 'Toolkit/Students/Overview',
             state: 'NoMatch',
             parts: ['Students table'],
@@ -437,7 +437,7 @@ export const TRY_AGAIN_WHEN_MY_SESSIONS_DID_NOT_LOAD = {
     steps: [
         {
             number: 1,
-            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack. The message stays until the sessions have loaded.',
+            text: 'While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack. The message stays until the sessions have loaded. After Try again, focus stays on the card while it loads, then goes to its first button.',
             screen: 'Home/Overview',
             state: 'TutorError',
             parts: ['Today card'],
