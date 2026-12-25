@@ -144,6 +144,13 @@
 
 // A page that scrolls and holds nothing to Tab to is itself a tab stop (`ScrollRegion`).
 // The row clips anything outside, so the ring is drawn inside.
+// While a control inside has focus, the next one flush with an edge counts as
+// out of view until its ring is in too, so Tab scrolls the last of it in (#4325).
+// Only then: the padding would also shorten what Space and Page Down travel.
+.plus-frame__surface:has(:focus-visible) {
+    scroll-padding-block: calc(var(--focus-ring-width) + var(--focus-ring-offset));
+}
+
 .plus-frame__surface:focus-visible {
     @include plus-ring(calc(var(--focus-ring-width) * -1), --ds-border-focused, false, var(--focus-ring-width));
     // It fills its row, so it stays square.

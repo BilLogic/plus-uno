@@ -6,6 +6,7 @@ import SessionsPage from '@/flows/toolkit/sessions/SessionsPage.jsx';
 import { SESSIONS_DEFAULT_NOW } from '@/flows/toolkit/fixtures.js';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { holdKey, inTestRunner, pressAt, pressKey, pressTwice, setTestViewport, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { focused } from '@/storybook-docs/lib/focused.js';
 
 /**
  * One press does one thing on Sessions: a double press or a held Enter takes
@@ -119,7 +120,7 @@ const calendarTakesAndStays = (how, gap = QUICKLY) => pressed(async ({ canvas, a
     await expect(args.onTakeSession).toHaveBeenCalledTimes(1);
     await expect(args.onUndoTake).not.toHaveBeenCalled();
     await expect(args.onOpenSession, 'the session just taken stays closed').not.toHaveBeenCalled();
-    await expect(document.activeElement, 'focus is on its block').toHaveTextContent('Ms. Park, period 5');
+    await expect(focused(), 'focus is on its block').toHaveTextContent('Ms. Park, period 5');
     await expect(document.activeElement.matches('button, a')).toBe(false);
 });
 export const CalendarDoubleClick = { args: { defaultFormat: 'calendar', view: 'all' }, play: calendarTakesAndStays('mouse') };
@@ -239,7 +240,7 @@ const goesAndComesBack = (table, place) => pressed(async ({ canvas }) => {
     await wait(500);
     for (let i = 0; i < 2; i += 1) {
         await pressKey('F6');
-        await expect(document.activeElement).toHaveTextContent('You\'re on Lincoln Middle, Fri Nov 20');
+        await expect(focused()).toHaveTextContent('You\'re on Lincoln Middle, Fri Nov 20');
         await pressKey('Tab');
         await expect(button(canvas, 'Undo')).toHaveFocus();
         await pressKey('F6');

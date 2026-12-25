@@ -77,3 +77,24 @@ export const Interactive = {
         height: 500,
     },
 };
+
+/** Test walk: the arrow keys reach every reporting line, so every name is read. */
+export const TestArrowsReadEveryName = {
+    name: 'Test: the arrow keys read every name',
+    render: () => <OrganizationChart data={[['Lead', 'Ana'], ['Lead', 'Ben'], ['Ana', 'Cam']]} height={300} />,
+    play: async ({ canvasElement }) => {
+        const container = await waitFor(() => {
+            const found = canvasElement.querySelector('.highcharts-container');
+            expect(found?.querySelectorAll('.highcharts-link').length).toBeGreaterThanOrEqual(3);
+            return found;
+        });
+        container.focus();
+        const heard = [];
+        for (let step = 0; step < 3; step += 1) {
+            document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', keyCode: 40, bubbles: true }));
+            await new Promise((done) => setTimeout(done, 100));
+            heard.push(document.activeElement.getAttribute('aria-label'));
+        }
+        await expect(heard.join(' | ')).toMatch(/Ana.*Ben.*Cam|Ben.*Cam.*Ana/);
+    },
+};

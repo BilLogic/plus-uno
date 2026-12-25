@@ -18,6 +18,7 @@ import {
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS, GOAL_STATUSES } from '../fixtures.js';
 import { TipTag } from '@/flows/shared/describedControls.jsx';
 import { borrowFocus } from '@/lib/focusable';
+import './StudentTable.scss';
 
 /** Each attendance value's tone; "Not set" is neutral. */
 export const ATTENDANCE_TONE = { Present: 'success', Late: 'warning', Absent: 'danger' };
@@ -293,7 +294,7 @@ const StudentTable = ({
         <>
             {/* The busy list's status sits beside it, not inside it, so it is read while the list is busy. */}
             <VisuallyHidden role="status">{loadStatus}</VisuallyHidden>
-            <Table data-testid="student-rows" title="Students" isTitleHidden aria-busy={isLoading ? 'true' : undefined}>
+            <Table className="plus-student-rows" data-testid="student-rows" title="Students" isTitleHidden aria-busy={isLoading ? 'true' : undefined}>
                 <DynamicTable
                     label="Students"
                     head={HEAD}
