@@ -98,7 +98,7 @@ A block with nothing to show prints a gap row ("No states declared") rather than
 
 ### Adding a Screen state
 
-1. Export the state as a story of the states file beside the Screen, in `design-system/src/screens/<area>/<screen>/`. That file's title is the Screen page's title, and its meta tags are `['!dev', '!autodocs']`. Every export is a state, except a story tagged `!dev` or `test`, which is a test and stays out of the picker. A state a Flow step names carries neither tag.
+1. Export the state as a story of the states file beside the Screen, in `design-system/src/screens/<area>/<screen>/`. That file's title is the Screen page's title, and its meta tags are `['!dev', '!autodocs']`. Every export is a state, except a story tagged `!dev` or `test`, which is a test and stays out of the picker. A state a Flow step names carries neither tag. A Screen that loads data has at least Default, Empty, Loading and Error; its records come from the area's shared fixtures, so one person or session reads the same on every page.
 2. A Screen page that passes `stateKeys` offers only those states; add the new key there.
 3. The Screen's `*_STATES_PREFIX` constant (`SESSIONS_STATES_PREFIX`) is the Storybook id of the Screen page (`screens-toolkit-sessions-overview`); the Flow steps read it.
 4. Run the same generate and `check:flow-drift` commands as for a Flow.
@@ -268,7 +268,7 @@ One home per fact: the owning page states it, and every other page links to it. 
 | The three token tiers, their Figma collections and modes, the fallback rule | Tokens | Spacing, Grid, Color link to Tokens |
 | The dimension ladder, its names, heights snapping to 4, core sizes and every size role | Dimensions | Everything else links |
 | Pad, stack, inline and the per-container spacing tables | Spacing | Grid links for container sizes |
-| Breakpoints, "desktop only from 768", gutter 16, page pad 24, content caps, the two grids | Grid | Everything else links |
+| Breakpoints, designed from 768 and working down to 320, gutter 16, page pad 24, content caps, the two grids | Grid | Everything else links |
 | The focus ring's color, width and offset | Border | Accessibility, Color, Radius link; Radius owns the corner arithmetic (radius + 2) |
 | The no-colored-side-stripe rule | Border | None restates it |
 | Heading levels and the one `h1` per page | Typography | Accessibility links |

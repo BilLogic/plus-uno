@@ -1,17 +1,21 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+import { Progress } from '@ui-sdk/react/progress';
 import './ProgressRing.scss';
 
 export const PROGRESS_RING_SIZES = [16, 24];
 export const PROGRESS_RING_APPEARANCES = ['default', 'inverse'];
+// ui-sdk writes a value text ("64%") unless this gives it none; a screen
+// reader then reads the number itself.
+const NO_VALUE_TEXT = () => undefined;
 
 const STROKE_WIDTH = 2;
 
 /**
  * `ProgressRing` — a determinate ring for a known amount of progress in a
- * small slot. `value` is a percent (0 to 100); the drawn arc and the announced
- * `aria-valuenow` clamp together to 0 to 100. A ring is never indeterminate;
- * unknown time is `Spinner`'s job.
+ * small slot, on ui-sdk's `progress`. `value` is a percent (0 to 100); the drawn
+ * arc and the announced `aria-valuenow` clamp together to 0 to 100. A ring is
+ * never indeterminate; unknown time is `Spinner`'s job.
  */
 const ProgressRing = ({
     value,
@@ -20,6 +24,7 @@ const ProgressRing = ({
     appearance = 'default',
     className = '',
     id,
+    'data-agent-hidden': agentHidden,
 }) => {
     const numeric = Number(value);
     const percentage = Number.isFinite(numeric) ? Math.min(Math.max(numeric, 0), 100) : 0;
@@ -37,15 +42,15 @@ const ProgressRing = ({
     ].filter(Boolean).join(' ');
 
     return (
-        <span
+        <Progress
+            render={<span />}
             id={id}
+            data-agent-hidden={agentHidden}
             className={classes}
             data-size={resolvedSize}
-            role="progressbar"
             aria-label={label}
-            aria-valuenow={percentage}
-            aria-valuemin={0}
-            aria-valuemax={100}
+            value={percentage}
+            getValueLabel={NO_VALUE_TEXT}
         >
             <svg
                 className="plus-progress-ring__svg"
@@ -69,7 +74,7 @@ const ProgressRing = ({
                     strokeDashoffset={100 - percentage}
                 />
             </svg>
-        </span>
+        </Progress>
     );
 };
 
@@ -86,6 +91,8 @@ ProgressRing.propTypes = {
     className: PropTypes.string,
     /** Element id on the root progressbar. */
     id: PropTypes.string,
+    /** Set to `""` to leave the ring out of an agent's list, where the control around it already gives its progress. */
+    'data-agent-hidden': PropTypes.string,
 };
 
 export default ProgressRing;

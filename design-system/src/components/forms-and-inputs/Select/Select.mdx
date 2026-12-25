@@ -120,7 +120,7 @@ type. A short list, such as a filter menu's, turns typing off with
 
 <ComponentExample of={SelectStories.AsyncLoading} title="Loading options" description="Until the first page arrives the list shows one Loading options row, never skeleton rows." />
 
-<ComponentExample of={SelectStories.AsyncFailed} title="Couldn't load options" description="When a request fails the list says so with a Retry button, which asks for the same page again." />
+<ComponentExample of={SelectStories.AsyncFailed} title="Options didn't load" description="When a request fails the list says so with a Retry button, which asks for the same page again." />
 
 </div>
 
@@ -351,7 +351,7 @@ A form's multi-select should fire `onValueChange` on every pick. `commitOnClose`
 />
 ```
 
-While a page is loading, the list shows one "Loading options" row rather than skeleton rows. If the request fails it shows "Couldn't load options" with a Retry button, and Enter in the field retries too. A later page that fails keeps the rows already loaded and puts the same message in the footer. Options fade in one after another, `STAGGER.gap` apart up to a total of `STAGGER.cap`; reduced motion shows them at once.
+While a page is loading, the list shows one "Loading options" row rather than skeleton rows. If the request fails it shows "Options didn't load" with a Retry button, and Enter in the field retries too. A later page that fails keeps the rows already loaded and puts the same message in the footer. Options fade in one after another, `STAGGER.gap` apart up to a total of `STAGGER.cap`; reduced motion shows them at once.
 
 ### Pass `readTyped` when the typed text is the answer.
 
@@ -412,8 +412,8 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
   Tab closes the list and moves on); Backspace removes the last Tag in a
   multi-select with an empty filter, one for each press; Delete clears the field when
   `clearable`.
-- **A failed load is announced.** A screen reader hears "Couldn't load options.
-  Press Enter to try again." each time a load fails, and "Couldn't load options."
+- **A failed load is announced.** A screen reader hears "Options didn't load.
+  Press Enter to try again." each time a load fails, and "Options didn't load."
   for a later page.
 - **Tags have their own keys.** In a multi-select you type in, Left from an
   empty input moves to the last Tag, and Left and Right move between the Tags
@@ -421,7 +421,6 @@ A Select you type in has no Tooltip, because focus reaches the value; one with `
   its neighbor. Pressing a Tag's × puts focus back in the field, and
   a double press on it removes one Tag.
 - **Pressing the label focuses the field** and leaves the list closed.
-- **A form reset** puts back `defaultValue`. A parent that passes `value` answers a reset itself.
 - **`required` holds the form to a pick.** The combobox sets `aria-required`, and an empty required `Select` (a multi-select needs at least one pick) fails the form's own check: submit is blocked, focus returns to the field and it draws itself invalid until something is picked.
 - **Clearing by keyboard and screen reader.** When a live field is `clearable`
   (on by default except on a required single `Select`) and holds a value, the

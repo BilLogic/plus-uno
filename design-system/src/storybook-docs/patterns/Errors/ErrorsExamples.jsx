@@ -69,7 +69,7 @@ export const FailureInSlot = () => (
         <EmptyState
             spacing="compact"
             icon="triangle-exclamation"
-            header="Couldn't load this week's sessions"
+            header="This week's sessions didn't load"
             description="Check your connection and try again."
             primaryAction={<Button text="Try again" onClick={() => {}} />}
         />
@@ -79,7 +79,7 @@ export const FailureInSlot = () => (
 export const FailureInModal = () => (
     <Modal
         open
-        title="Couldn't load sessions"
+        title="Sessions didn't load"
         footer={(
             <FooterActions>
                 <Button text="Try again" appearance="primary" />

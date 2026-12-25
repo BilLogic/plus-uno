@@ -229,8 +229,8 @@ export const ClipLibrarySection = ({
                 <div role="alert">
                     <EmptyState
                         image={<Illustration scene="couldnt-load" size={240} />}
-                        header="Could not load clips"
-                        description="Something went wrong loading the clip library. Try again."
+                        header="Clips didn’t load"
+                        description="Check your connection, then try again."
                         primaryAction={<Button appearance="default" text="Try again" onClick={onRetry} />}
                     />
                 </div>

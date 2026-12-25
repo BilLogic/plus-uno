@@ -583,7 +583,7 @@ describe('Training › LessonsPage', () => {
             const onRetry = vi.fn();
             render(<LessonsPage status="error" onRetry={onRetry} />);
 
-            expect(screen.getByRole('heading', { level: 3, name: "Couldn't load lessons" })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 3, name: "Lessons didn't load" })).toBeInTheDocument();
             expect(screen.getByText('Check your connection and try again.')).toBeInTheDocument();
 
             const retryBtn = screen.getByRole('button', { name: 'Try again' });
@@ -596,7 +596,7 @@ describe('Training › LessonsPage', () => {
             render(<LessonsPage status="error" />);
             const alert = screen.getByRole('alert');
             expect(alert).toBeInTheDocument();
-            expect(within(alert).getByRole('heading', { level: 3, name: "Couldn't load lessons" })).toBeInTheDocument();
+            expect(within(alert).getByRole('heading', { level: 3, name: "Lessons didn't load" })).toBeInTheDocument();
         });
     });
 

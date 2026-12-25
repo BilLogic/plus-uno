@@ -53,7 +53,6 @@ Don't: The sparkle on an action that is not AI.
 
 ## Related
 
-- `Icon`: use when the action is not an AI action.
 - `GenerativeBorder`: use when the AI is generating into a piece of content.
 
 Same group: `AiChat` · `AiMessage` · `AiNoteCleanup` · `AiQuestionBlock` · `AiSourceTrail` · `EvidenceBlock` · `FeedbackRating` · `GenerativeBorder` · `PromptInput` · `PromptStarters` · `ProvenanceIndicator` · `Suggestion`

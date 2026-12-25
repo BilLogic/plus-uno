@@ -16,7 +16,7 @@ As a tutor, I want to see a clear error and try again when my students fail to l
    - **State:** `WorkLoading`
    - **Parts:** Student table
 
-2. When the roster fails to load ("Couldn’t load students for this session. Try again, or reload the page."), click Try again.
+2. When the roster fails to load ("Students for this session didn’t load. Try again, or reload the page."), click Try again.
    - **Screen:** Toolkit/Sessions/Detail
    - **State:** `WorkLoadError`
    - **Parts:** Student table

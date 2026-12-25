@@ -95,7 +95,7 @@ export const LoadFailure = ({ onRetry, padded = true }) => {
                 <EmptyState
                     spacing="compact"
                     icon="triangle-exclamation"
-                    header="Couldn't load this week's sessions"
+                    header="This week's sessions didn't load"
                     description="Check your connection and try again."
                     primaryAction={<Button text="Try again" appearance="default" onClick={handleRetry} />}
                 />
@@ -140,7 +140,7 @@ export const BackgroundJob = ({ padded = true }) => {
                 ) : (
                     <Flag
                         appearance="error"
-                        title="Couldn't save your session note"
+                        title="Your session note didn't save"
                         defaultExpanded
                         open={show}
                         actions={[{ text: 'Try again', onClick: () => setSaved(true) }]}
@@ -160,7 +160,7 @@ export const PageCondition = () => (
     </div>
 );
 
-/** A menu whose options could not load: one "Couldn't load options" row with Retry. Held open once the picture's element exists. */
+/** A menu whose options could not load: one "Options didn't load" row with Retry. Held open once the picture's element exists. */
 export const MenuError = () => {
     const [setMount, mount] = useLayerMount();
     const [hasError, setHasError] = useState(true);

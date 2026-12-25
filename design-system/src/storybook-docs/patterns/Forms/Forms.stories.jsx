@@ -231,7 +231,7 @@ export const ShownBlockedSubmit = {
     },
 };
 
-/** Sending: the Primary shows its spinner at its own width; Discard is live. */
+/** Sending: the Primary shows its spinner at its own width; Discard waits with it. */
 export const ShownSending = {
     name: 'Validation: Sending (shown)',
     render: () => staged(<FormInModal initial={FILLED} sending />),
@@ -240,7 +240,7 @@ export const ShownSending = {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         await expect(canvas.getByRole('button', { name: 'Save session' }), 'the spinner button is the one that takes no press').toHaveAttribute('aria-disabled', 'true');
-        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard stays live').not.toBeDisabled();
+        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard waits for the save').toBeDisabled();
         await fitsCanvas(canvasElement);
     },
 };
@@ -324,7 +324,7 @@ export const ServerRefuses = {
     },
 };
 
-/** Sending: the one time a button disables; it keeps its width and Discard stays live. */
+/** Sending: the one time a button disables; it keeps its width, and Discard waits with it. */
 export const Sending = {
     name: 'Test: Sending',
     render: () => staged(<FormInModal initial={FILLED} sendingForever />),
@@ -337,14 +337,14 @@ export const Sending = {
         await userEvent.click(save);
         await waitFor(() => expect(save).toHaveAttribute('aria-disabled', 'true'));
         await expect(rect(save).width, 'the button keeps its width').toBeCloseTo(width, 0);
-        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard stays live').not.toBeDisabled();
+        await expect(canvas.getByRole('button', { name: 'Discard' }), 'Discard waits for the save').toBeDisabled();
         await fitsCanvas(canvasElement);
     },
 };
 
 /* ---------------------------------------------------- leaving, bound input */
 
-/** Leaving with edits asks first, in the same Modal; Back keeps what was typed. */
+/** Discarding edits asks first, in the same Modal; Back keeps what was typed. */
 export const LeavingWithEdits = {
     name: 'Leaving with edits',
     render: () => staged(<FormInModal />),

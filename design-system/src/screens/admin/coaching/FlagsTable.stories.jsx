@@ -39,7 +39,7 @@ export const RULES = [
     'Each tutor belongs to one supervisor: an affiliation plus a surname range. Mine is that scope.',
     'One row per recording: its first flagged moment stands for the rest, and "+N more" says how many follow.',
     'To review lists High first, then the oldest session first; Start reviewing opens the oldest High.',
-    'To review and Decided are views, switched by the View select; Scope, Area and Severity are quick filters after Search, and the count and Reset filters show once one is on, Mine included.',
+    'To review and Decided are views, switched by the View select; Scope, Area and Severity are quick filters after Search, and the count and Reset filters show once a search, Area or Severity narrows the list. The page starts in My tutors, which is not counted as a filter.',
     'Every count and the pager come from the rows in the current scope.',
 ];
 
@@ -120,7 +120,7 @@ export const PartPageStory = {
 
 export const Mine = {
     tags: ['!dev'],
-    name: 'Mine',
+    name: 'My tutors',
     render: (args) => <FlagsTable {...args} />,
 };
 

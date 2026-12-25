@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
+import { createAgent } from '@ui-sdk/react/agent';
 import FileItem from './FileItem';
 
 vi.mock('@fortawesome/fontawesome-free', () => ({}));
@@ -245,5 +246,17 @@ describe('FileItem', () => {
         expect(scss).toMatch(/@include item-row-description\b/);
         expect(scss).toMatch(/@include item-row-end\b/);
     });
-});
 
+    it('lets an agent cancel an upload by the file name, the ring not competing for it', async () => {
+        const onRemove = vi.fn();
+        render(<FileItem name="Recording.mp4" status="uploading" progress={64} onRemove={onRemove} />);
+        const agent = createAgent();
+
+        await agent.act({ steps: [{ ref: 'Recording.mp4', action: 'press' }] });
+
+        expect(onRemove).toHaveBeenCalledTimes(1);
+        const snapshot = agent.snapshot();
+        expect(snapshot.some((c) => c.component === 'progress')).toBe(false);
+        expect(snapshot.find((c) => c.component === 'file-item')).toMatchObject({ label: 'Recording.mp4', progress: 64 });
+    });
+});

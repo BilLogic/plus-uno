@@ -88,8 +88,6 @@ of `{ id, color }` matching names in `data`.
 - **Default and custom node colors.** Nodes default to `--chart-brand` unless overridden via `nodes` with a [categorical token](?path=/docs/data-visualizations-color--docs). Because there is no legend, explain any color grouping in surrounding text.
 - **Labels and links carry the structure.** Every node is named and joined by a visible line, so the graph reads without hue.
 - **Non-deterministic positions.** Because the force layout settles dynamically and can vary between renders, never refer to nodes by screen direction.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -101,7 +99,7 @@ of `{ id, color }` matching names in `data`.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={500} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Topic map could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Topic map didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No connections yet" description="Topics connect once lessons reference each other." />
     : <NetworkGraph data={data} />}
 ```

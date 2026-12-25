@@ -465,11 +465,11 @@ describe('Flows › Admin › Tutors journey (TutorsFlow)', () => {
             );
 
             await screen.findByRole('heading', { level: 1, name: 'Tutors' });
-            const remindDevBtn = screen.getByRole('button', { name: 'Remind Dev Kapoor' });
+            const remindDevBtn = screen.getByRole('button', { name: 'Remind Hugo Baker' });
             await user.click(remindDevBtn);
 
             expect(await screen.findByText('Reminder didn’t send')).toBeInTheDocument();
-            expect(screen.getByText(/Nothing was sent to Dev Kapoor/)).toBeInTheDocument();
+            expect(screen.getByText(/Nothing was sent to Hugo Baker/)).toBeInTheDocument();
         });
 
         it('shows danger SectionMessage and stays open when remove confirmation fails', async () => {

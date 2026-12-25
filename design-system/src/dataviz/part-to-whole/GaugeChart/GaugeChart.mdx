@@ -79,7 +79,6 @@ precisely, use `BulletChart`. For a completion share with a centered label, use
 - **Brand by default, status when meaningful.** The fill uses `--chart-brand` unless `color` is set (it does not change dynamically with `value`). When encoding status with `STATUS.success`, `STATUS.warning` or `STATUS.danger`, state the status in `label` or surrounding copy.
 - **Arc length and printed value.** Because `value` is always printed under the arc, the gauge reads without hue.
 - **Keep the scale honest.** Setting `min` above zero exaggerates small values; use a non-zero `min` only when the scale genuinely starts there.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type, a per-point label, and keyboard navigation to the value. Name the chart in its surrounding Section or Card header.
 - **Contrast.** Colors follow the page's color mode and increased-contrast setting ([Chart color](?path=/docs/data-visualizations-color--docs)).
 
 </div>
@@ -92,7 +91,7 @@ precisely, use `BulletChart`. For a completion share with a centered label, use
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={300} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Attendance could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Attendance didn't load.</SectionMessage>
     : value == null ? <EmptyState spacing="compact" header="No sessions yet" description="Attendance appears after a session is logged." />
     : <GaugeChart value={value} label="Sessions attended (%)" />}
 ```

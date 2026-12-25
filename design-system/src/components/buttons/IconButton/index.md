@@ -10,7 +10,7 @@ Also asked as: icon only button, icon action.
 
 **Used in:** Modal (`ds guide modal`); Panel (`ds guide panel`); Popup (`ds guide popup`); Section (`ds guide section`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Filtering (`ds guide filtering`); Overflow (`ds guide overflow`)
+**Governed by:** Common actions (`ds guide common-actions`); Filtering (`ds guide filtering`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/buttons/IconButton/IconButton.jsx`
 
@@ -92,16 +92,13 @@ Don't: The same two views as loose buttons read as unrelated actions.
 ## Accessibility
 
 - `label` is required and provides both the accessible name and the tooltip (`isTooltipDisabled` suppresses the tooltip when the surface already makes the action clear). A missing label fails `check:icon-button-name`.
-- Disable an icon button only while it is sending (`isLoading`); otherwise keep it enabled and explain on press. A disabled icon button leaves the tab order, drops its tooltip and `title`, and takes no `aria-disabled` stand-in that keeps it focusable. Say why in visible text beside it. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+- A disabled icon button leaves the tab order and drops its tooltip and `title`. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 - `isSelected` sets `aria-pressed`, never color alone. A menu trigger reports `aria-expanded` only, so it never carries `aria-pressed`.
 - The focus ring is 2px in `--ds-border-focused`. Never remove it. The glyph is decoration once the button has a name, so it is hidden from assistive technology.
 - With `trailingMetric`, the accessible name includes the count ("Filters, 2 applied"; a count of zero adds nothing) and hides the visual digits from assistive technology so the count is not read twice.
 
 ## Related
 
-- `Button`: use when space allows a visible text label.
-- `LinkIconButton`: use when the icon navigates to another page or URL.
-- `CloseButton`: use when dismissing a modal, message or flag.
 - `ButtonGroup`: use when setting related icon buttons in one spaced row.
 - `SegmentedControl`: use when the icons switch between views of the same content.
 

@@ -34,6 +34,12 @@ describe('Tutors: pressing a column heading sorts the rows', () => {
         const user = userEvent.setup();
         render(<Story />);
 
+        // The list starts by last name, so one heading is already ascending: two presses clear it.
+        await PRESSES[how](user, sortButton(/^Tutor/));
+        expect(header(/^Tutor/).getAttribute('aria-sort')).toBe('descending');
+        await PRESSES[how](user, sortButton(/^Tutor/));
+        expect(header(/^Tutor/).getAttribute('aria-sort')).toBe('none');
+
         for (const name of HEADINGS) {
             const before = header(name).getAttribute('aria-sort');
             await PRESSES[how](user, sortButton(name));

@@ -124,18 +124,17 @@ export const LoadingList = ({ band = 'shape', first = false, reduced }) => (
  * Flag says it is still working.
  */
 export const LoadingAction = ({ band = 'shape' }) => {
-    const [cancelled, setCancelled] = useState(false);
-    useEffect(() => { setCancelled(false); }, [band]);
+    const sending = band !== 'under';
     return (
         <div style={stack}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', maxInlineSize: ACTION_WIDTH }}>
                 <p style={{ margin: 0, ...typeStyle('body-default'), color: 'var(--ds-text)' }}>Ana Ruiz · Thursday at 4:00 PM · Lincoln Middle</p>
                 <div style={{ display: 'flex', gap: 'var(--inline-md)' }}>
-                    <Button text="Save session" appearance="primary" isLoading={band !== 'under' && !cancelled} onClick={noop} />
-                    <Button text="Cancel" appearance="subtle" onClick={() => setCancelled(true)} />
+                    <Button text="Save session" appearance="primary" isLoading={sending} onClick={noop} />
+                    <Button text="Cancel" appearance="subtle" disabled={sending} onClick={noop} />
                 </div>
             </div>
-            {band === 'over' && !cancelled && <WaitFlag title="Still saving the session">You can leave this page; we will tell you when it is saved.</WaitFlag>}
+            {band === 'over' && <WaitFlag title="Still saving the session">You can leave this page; we will tell you when it is saved.</WaitFlag>}
         </div>
     );
 };
@@ -163,7 +162,7 @@ export const LoadingPage = ({ band = 'shape', reduced }) => (
 
 /**
  * A menu: under 1 s it opens complete (fetch before the click); from 1 s one
- * "Loading options" row; past 10 s "Couldn't load options" with Retry, still
+ * "Loading options" row; past 10 s "Options didn't load" with Retry, still
  * one row. Held open in its picture once the picture's element exists.
  */
 export const LoadingMenu = ({ band = 'shape' }) => {

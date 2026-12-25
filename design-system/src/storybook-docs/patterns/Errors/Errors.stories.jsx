@@ -87,7 +87,7 @@ export const PlaceLoadFailure = {
         const canvas = within(canvasElement);
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        await expect(canvas.getByRole('heading', { name: "Couldn't load this week's sessions" }), 'the heading says what failed').toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { name: "This week's sessions didn't load" }), 'the heading says what failed').toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' }), 'the way forward').toBeInTheDocument();
         await expect(canvas.queryByRole('table'), 'the table is replaced whole').toBeNull();
         await expect(canvas.getByRole('tab', { name: 'This week' }), 'the header rows stay').toBeInTheDocument();
@@ -118,9 +118,9 @@ export const PlaceBackgroundJob = {
         const canvas = within(canvasElement);
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        await expect(canvas.getByText("Couldn't save your session note"), 'the title names the event').toBeInTheDocument();
+        await expect(canvas.getByText("Your session note didn't save"), 'the title names the event').toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
-        await expect(canvas.getByRole('listitem', { name: "Couldn't save your session note" }), 'the Flag is named by its title').toBeInTheDocument();
+        await expect(canvas.getByRole('listitem', { name: "Your session note didn't save" }), 'the Flag is named by its title').toBeInTheDocument();
         await fitsCanvas(canvasElement);
     },
 };
@@ -139,14 +139,14 @@ export const PlacePageCondition = {
     },
 };
 
-/** A menu's options: a "Couldn't load options" row with Retry. */
+/** A menu's options: a "Options didn't load" row with Retry. */
 export const PlaceMenu = {
     name: 'Place: A menu’s options',
     render: () => staged(<MenuError />, PLACE_STAGE),
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        await expect(await canvas.findByText("Couldn't load options"), 'the row says what failed').toBeInTheDocument();
+        await expect(await canvas.findByText("Options didn't load"), 'the row says what failed').toBeInTheDocument();
         const retry = canvas.getByRole('menuitem', { name: 'Retry' });
         await expect(retry, 'and offers Retry').toBeInTheDocument();
         await fitsCanvas(canvasElement);
@@ -216,7 +216,7 @@ export const KeyFlagOnPage = {
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        await expect(canvas.getByRole('listitem', { name: "Couldn't save your session note" }), 'the Flag is named by its title').toBeInTheDocument();
+        await expect(canvas.getByRole('listitem', { name: "Your session note didn't save" }), 'the Flag is named by its title').toBeInTheDocument();
         await fitsCanvas(canvasElement);
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
         await expect(canvas.getByText('Session note saved')).toBeInTheDocument();

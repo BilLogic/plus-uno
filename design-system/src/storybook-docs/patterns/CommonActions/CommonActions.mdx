@@ -59,7 +59,7 @@ Primary, Default, Subtle, Warning, Danger, Discovery and AI. One Primary per are
 
 ## Footers
 
-One question picks the footer: what does it finish? An action that leaves is a link; an action that does something is a button.
+One question picks the footer: what does it finish? An action that leaves looks like a link; an action that does something looks like a button. Save and exit saves first, so it is a `Button` with the link look.
 
 <DocsTable>
 <thead>
@@ -67,7 +67,7 @@ One question picks the footer: what does it finish? An action that leaves is a l
 </thead>
 <tbody>
 <tr><td>Modal, Panel</td><td><DocsLink id="components-buttons-footer-actions">FooterActions</DocsLink>: four equal tracks, filled buttons 48 high, Primary last, no Cancel (the corner Close dismisses). Buttons stack when a label does not fit, with the Primary last. A side action leads as a link, or as a danger link when it destroys. "Not now", "Skip" and "Keep editing" are Default buttons in the left half, never the leading slot.</td></tr>
-<tr><td>Multi-step task (Frame)</td><td>The same FooterActions pinned under every step, one-question steps too: Save and exit as a link at the start, Back, then Next or Finish. No centered Back and Continue, no progress dots.</td></tr>
+<tr><td>Multi-step task (Frame)</td><td>The same FooterActions pinned under every step, one-question steps too: Save and exit at the start with the link look, Back, then Next or Finish. No centered Back and Continue, no progress dots.</td></tr>
 <tr><td>A form on a page</td><td>Buttons hug their labels at 32, at the start under the last field, Primary first: Save, then Cancel or Reset. Never pinned or full bleed.</td></tr>
 <tr><td>Card</td><td>Buttons hug at the start. One action that goes somewhere is a link; two are a compact pair with no Primary; a card that is all one action is clickable and has no buttons.</td></tr>
 <tr><td>Popup (filter menu, date picker)</td><td>Compact 24 at the end: Clear (Subtle), Apply (Default). No Primary.</td></tr>
@@ -79,7 +79,7 @@ The place sets the alignment: a page form's buttons start under the fields; a la
 <TypeGrid>
 <TypeCard of={CommonActionsStories.PlacementModal} to="#in-a-modal" title="In a Modal" stage={STAGE}>Four tracks: Discard left, Primary right, no Cancel.</TypeCard>
 <TypeCard of={CommonActionsStories.PlacementModalLeading} to="#in-a-modal-with-a-side-action" title="In a Modal, with a side action" stage={STAGE}>A danger link leads; a secondary and the Primary fill tracks 3 and 4.</TypeCard>
-<TypeCard of={CommonActionsStories.PlacementMultiStep} to="#in-a-multi-step-task" title="In a multi-step task" stage={STAGE}>Save and exit as a link at the left edge; Back and Next in the right half.</TypeCard>
+<TypeCard of={CommonActionsStories.PlacementMultiStep} to="#in-a-multi-step-task" title="In a multi-step task" stage={STAGE}>Save and exit at the left edge with the link look; Back and Next in the right half.</TypeCard>
 <TypeCard of={CommonActionsStories.PlacementPage} to="#in-a-page-form" title="In a page form" stage={PAGE_WIDTH}>Left-aligned under the fields, Primary first.</TypeCard>
 <TypeCard of={CommonActionsStories.PlacementCard} to="#in-a-card" title="In a card" stage={STAGE}>A link for one action that leaves; a compact pair otherwise.</TypeCard>
 <TypeCard of={CommonActionsStories.PlacementPopup} to="#in-a-popup" title="In a Popup" stage={480}>Clear (Subtle) and Apply (Default), compact, at the end.</TypeCard>
@@ -89,7 +89,7 @@ The place sets the alignment: a page form's buttons start under the fields; a la
 
 <ComponentExample of={CommonActionsStories.PlacementModalLeading} title="In a Modal, with a side action" description="A side action hugs the start as a danger link when it destroys, or a link when it leaves. The secondary and the Primary fill tracks 3 and 4." />
 
-<ComponentExample of={CommonActionsStories.PlacementMultiStep} title="In a multi-step task" description="The same footer pinned under every step: Save and exit as a link at the left edge, Back (Default) and Next (Primary), no Cancel. A first step has no Back." />
+<ComponentExample of={CommonActionsStories.PlacementMultiStep} title="In a multi-step task" description="The same footer pinned under every step: Save and exit at the left edge with the link look, Back (Default) and Next (Primary), no Cancel. The first step has no Back." />
 
 <ComponentExample of={CommonActionsStories.PlacementPage} title="In a page form" description="Left-aligned under the fields, Primary first, Cancel Subtle beside it." />
 
@@ -145,7 +145,7 @@ Three tiers, picked by whether the change can be undone. No danger-outline combi
 
 ## Key cases
 
-<ComponentExample of={CommonActionsStories.SendingShown} title="Sending" description="After Save session is pressed the button swaps its label for a spinner in place and keeps its width; Discard stays live and the footer does not move." />
+<ComponentExample of={CommonActionsStories.SendingShown} title="Sending" description="After Save session is pressed the button swaps its label for a spinner in place and keeps its width. Discard takes no press until the save ends, and the footer does not move." />
 
 </div>
 
@@ -180,8 +180,6 @@ A second press on the same control counts, so stepping, paging and undo keep up 
 <div className="sb-ds-doc-section">
 
 ## Usage
-
-Choose a button's appearance by importance, placement by what it acts on, and label by what happens.
 
 <DocsTable>
 <thead>
@@ -277,35 +275,48 @@ FooterActions divides the footer into four equal tracks: filled buttons 48 high 
     dontCaption="Small buttons in a group, with spare footer around them instead of filling the tracks."
 />
 
+### Say saving, saved or failed.
+
+<RuleTag kind="review" />
+
+- **Saving.** The button that started it shows its spinner and takes no second press: return the promise from `onClick`, or set `isLoading`. Cancel and "Not now" take no press either, because Cancel promises nothing happened, and by then it may have. Close still works, and a Flag then says how the save ended.
+- **Saved.** Say it once the record has it, in the row's status or a Flag, and name each thing that was sent. A pop-up closes then, not on the press.
+- **Failed.** Say what didn't save, keep everything typed, and let the same button try again: <a target="_top" href="./?path=/docs/patterns-states-errors--docs">Errors</a>.
+
+Saves of one thing go one at a time, and the newest words win.
+
+<DocsTable>
+<thead>
+<tr><th>Do</th><th>Don't</th></tr>
+</thead>
+<tbody>
+<tr><td>"Save session" spins, the pop-up closes once it is saved, and a Flag says "Session saved".</td><td>The pop-up closes on the press and says "Saved", and nobody hears that it failed.</td></tr>
+</tbody>
+</DocsTable>
+
 ### Keep the footer where it is.
 
-<RuleTag kind="automatic" />
+<RuleTag kind="review" />
 
-Header and footer stay pinned while the body scrolls. A blocked submit, a server message and a sending button change the body or a button, never the footer's size or place. A sending button swaps its label for a spinner in place and keeps its width; only that button disables, and the secondary action stays live.
+Header and footer stay pinned while the body scrolls. A blocked submit, a server message and a sending button change the body or a button, never the footer's size or place.
 
 ### Keep Close an icon button, and use Cancel only where there is no Close.
 
 <RuleTag kind="automatic" />
 
-Close ends a layer and lives in its header, or by Save and exit in a multi-step task. In a Modal and Panel the corner Close dismisses, so their footers carry real actions (such as Discard or Keep) and no Cancel. A page form has no Close, so it keeps a subtle Cancel. A Popup holds no form, so it has no Cancel; Escape or a click outside dismisses it.
+Close ends a layer and lives in its header, or by Save and exit in a multi-step task. In a Modal and Panel the corner Close dismisses, so their footers carry real actions (such as Discard or Keep) and no Cancel. A page form has no Close, so it keeps a subtle Cancel.
 
 ### Make Cancel Subtle on page forms.
 
 <RuleTag kind="automatic" />
 
-Beside a Primary it is already clear the row is interactive, so Cancel steps back as Subtle. Cancel may be a link where a button would compete. In a Modal or Panel footer every filled track is a button, so the secondary action takes the Default fill to read as one. "Not now", "Skip" and "Keep editing" are that secondary action, never Subtle and never in the leading slot.
-
-### Say Clear in a menu and Reset filters everywhere else.
-
-<RuleTag kind="automatic" />
-
-The words and where they sit: <a target="_top" href="./?path=/docs/patterns-filtering--docs#say-clear-in-a-menu-and-reset-filters-everywhere-else">Filtering › Say Clear in a menu and Reset filters everywhere else</a>.
+Beside a Primary it is already clear the row is interactive, so Cancel steps back as Subtle. Cancel may be a link where a button would compete. In a Modal or Panel footer every filled track is a button, so the secondary action takes the Default fill to read as one.
 
 ### Confirm a copy with a Copied tooltip, not a Flag.
 
-<RuleTag kind="automatic" />
+<RuleTag kind="review" />
 
-The tooltip opens on the Copy button the moment the value is on the clipboard and leaves on its own. Flags stay for events that happened somewhere else.
+The tooltip opens on the Copy button the moment the value is on the clipboard, a screen reader hears "Copied", and it leaves on its own.
 
 ### Edit one value inline and the whole record from More.
 
@@ -323,7 +334,7 @@ Active: it can be undone, Discard (or a real alternative) and a Primary. Active 
 
 <RuleTag kind="automatic" />
 
-The bar and its words: <a target="_top" href="./?path=/docs/components-containers-section--docs#turn-the-head-row-into-the-bulk-bar-when-rows-are-selected">Section › Turn the head row into the bulk bar when rows are selected</a>.
+The bar and its words: <a target="_top" href="./?path=/docs/components-containers-section--docs#turn-the-head-row-into-the-bulk-bar-when-rows-are-selected">Section › Turn the head row into the bulk bar when rows are selected</a>. An action reaches only the selected rows it fits, and its label counts those: "Remind, 1".
 
 ### Open the row, ask in one word.
 
@@ -349,11 +360,11 @@ The screen reader still hears the whole sentence: "Report what happened for Mon,
     dontCaption="A boxed button on every row, in three widths, with View on the row that is done."
 />
 
-### Link one action in a card, and pair two.
+### Draw only controls that do something.
 
 <RuleTag kind="review" />
 
-A card's buttons hug the start of its footer. One action that goes somewhere is a link; two actions are a compact Default pair with no Primary. A card that is all one action is clickable instead and has no inner buttons.
+A value nobody can change here is text. When a record changes, the actions that no longer apply go with its old state: a finished session has no "Start session". A More menu holds two actions or more; a single one is a button in words. A row that opens is the exception: its "…" menu stays even for one, as above.
 
 </div>
 
@@ -381,10 +392,8 @@ A card's buttons hug the start of its footer. One action that goes somewhere is 
 ## Accessibility
 
 - A button performs an action and a link navigates; the element gives the role. An icon-only button is an `IconButton` with a `label`: "Close", "Copy", "Edit", "More".
-- A sending button sets `aria-busy` and keeps its label in the tree; only that button disables, and the secondary action stays live.
-- The Danger button in a type-the-name confirm is disabled until the name matches; the field caption carries the reason, never a tooltip.
+- A sending button sets `aria-busy` and keeps its label in the tree.
 - The bulk bar's count is a polite live region; the select-all checkbox reports its mixed state. Focus stays on the checkbox that was ticked.
-- The focus ring takes `--ds-border-focused` on every appearance.
 
 </div>
 

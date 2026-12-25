@@ -26,7 +26,7 @@ Use `SearchField` to find a record by typing. In `active` and `basic` modes, mat
 
 In `focused`, pass `recent` (a list of strings) for the searches shown on focus while the field is empty, and `results` (groups of `{ value, label, count?, items }`) for the matches; feed `results` from `onResults` or filter your own rows. A `SearchFieldAction` child, whose `onSelect` receives the text, adds one last row such as "Create student". Matches appear in the panel only in `focused` mode.
 
-`name` is the input's form key: a plain form submits the text under it, and resetting the form brings back `defaultValue`.
+`name` is the input's form key: a plain form submits the text under it.
 
 `loadResults` gets a `signal` that aborts when newer text or another scope replaces the request. Pass it to `fetch`.
 

@@ -101,11 +101,11 @@ export const TwoTables = () => (
 /* ------------------------------------------------------------------ types */
 
 const roster = [
-    ['Ava Thompson', 'Priya Nair', 'Oct 24', 12, 1],
-    ['Marcus Lee', 'Daniel Kim', 'Oct 23', 9, 3],
-    ['Sofia Ramirez', 'Priya Nair', 'Oct 23', 15, 0],
-    ['Jordan Patel', 'Grace Okafor', 'Oct 21', 4, 8],
-    ['Emily Chen', 'Daniel Kim', 'Oct 20', 11, 2],
+    ['st-11', 'Ava Thompson', 'Priya Nair', 'Oct 24', 12, 1],
+    ['st-12', 'Marcus Lee', 'Daniel Kim', 'Oct 23', 9, 3],
+    ['st-13', 'Sofia Ramirez', 'Priya Nair', 'Oct 23', 15, 0],
+    ['st-14', 'Jordan Patel', 'Grace Okafor', 'Oct 21', 4, 8],
+    ['st-15', 'Emily Chen', 'Daniel Kim', 'Oct 20', 11, 2],
 ];
 
 const rosterHead = {
@@ -118,14 +118,14 @@ const rosterHead = {
     ],
 };
 
-const rosterRows = roster.map(([student, tutor, last, sessions, missed]) => ({
-    key: student,
+const rosterRows = roster.map(([id, student, tutor, last, sessions, missed]) => ({
+    key: id,
     cells: [
         { key: student, content: student },
         { key: tutor, content: tutor },
         { key: last, content: last },
         { key: sessions, content: String(sessions) },
-        { key: 'missed-' + student, content: String(missed) },
+        { key: missed, content: String(missed) },
     ],
 }));
 
@@ -159,7 +159,7 @@ export const RosterAsStatic = () => (
         kind="static"
         tableProps={{
             headers: ['Student', 'Tutor', 'Last session', { text: 'Sessions', align: 'number' }, { text: 'Missed', align: 'number' }],
-            rows: roster.map(([student, tutor, last, sessions, missed]) => [student, tutor, last, { content: sessions, align: 'number' }, { content: missed, align: 'number' }]),
+            rows: roster.map(([, student, tutor, last, sessions, missed]) => [student, tutor, last, { content: sessions, align: 'number' }, { content: missed, align: 'number' }]),
         }}
     />
 );
@@ -317,16 +317,16 @@ const sortHead = {
 };
 
 const keyedRows = [
-    ['Ava Thompson', 'Nov 2', 20261102],
-    ['Marcus Lee', 'Oct 24', 20261024],
-    ['Sofia Ramirez', 'Oct 9', 20261009],
-].map(([s, d, k]) => ({ key: s, cells: [{ key: s, content: s }, { key: k, content: d }] }));
+    ['s-104', 'Ava Thompson', 'Nov 2', 20261102],
+    ['s-097', 'Marcus Lee', 'Oct 24', 20261024],
+    ['s-081', 'Sofia Ramirez', 'Oct 9', 20261009],
+].map(([id, s, d, k]) => ({ key: id, cells: [{ key: s, content: s }, { key: k, content: d }] }));
 
 const plainRows = [
-    ['Ava Thompson', 'Nov 2'],
-    ['Marcus Lee', 'Oct 24'],
-    ['Sofia Ramirez', 'Oct 9'],
-].map(([s, d]) => ({ key: s, cells: [{ content: s }, { content: d }] }));
+    ['s-104', 'Ava Thompson', 'Nov 2'],
+    ['s-097', 'Marcus Lee', 'Oct 24'],
+    ['s-081', 'Sofia Ramirez', 'Oct 9'],
+].map(([id, s, d]) => ({ key: id, cells: [{ content: s }, { content: d }] }));
 
 export const SortableKeyColumn = () => (
     <DynamicTable head={sortHead} rows={keyedRows} label="Sessions" defaultSortKey="date" defaultSortOrder="ascending" />

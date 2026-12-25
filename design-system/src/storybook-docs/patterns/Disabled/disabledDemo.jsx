@@ -17,7 +17,7 @@ import { LiveMenu } from '@/storybook-docs/lib/dropdown-menu-cases.jsx';
  *   OptionCannotApply   a radio option whose description line is the reason
  *   BlocksAction        a warning SectionMessage above fields that cannot be used yet
  *   SelfEvident         a Danger button until the name matches
- *   Sending             the one time a button disables, Cancel still live
+ *   Sending             the button that sends, and the Cancel that waits with it
  *   HiddenForRole       a menu with no Delete: left out for this role
  *   LockedToolkitDemo   a Sidebar with Toolkit locked during onboarding
  */
@@ -193,7 +193,7 @@ export const BlocksAction = () => {
     );
 };
 
-/** A self-evident case needs no reason beyond what is on screen: Danger until the name matches. */
+/** A self-evident case: Danger until the name matches, which the caption asks for. */
 export const SelfEvident = () => {
     const [confirm, setConfirm] = useState('Lincoln');
     return (
@@ -216,23 +216,15 @@ export const SelfEvident = () => {
     );
 };
 
-/** Sending: the one time a button disables. The label swaps for a spinner at the same width; Cancel stays live. */
-export const Sending = () => {
-    const [sending, setSending] = useState(true);
-    return (
-        <div style={column}>
-            <div style={buttons}>
-                <Button
-                    text="Save session"
-                    appearance="primary"
-                    isLoading={sending}
-                    onClick={() => setSending(true)}
-                />
-                <Button text="Cancel" appearance="subtle" onClick={() => setSending(false)} />
-            </div>
+/** Sending: the label swaps for a spinner at the same width, and Cancel takes no press until the save ends. */
+export const Sending = () => (
+    <div style={column}>
+        <div style={buttons}>
+            <Button text="Save session" appearance="primary" isLoading onClick={noop} />
+            <Button text="Cancel" appearance="subtle" disabled onClick={noop} />
         </div>
-    );
-};
+    </div>
+);
 
 /** What a role can never use is left out: this tutor's row menu has Edit and Remove from group, and no Delete school. */
 export const HiddenForRole = () => (

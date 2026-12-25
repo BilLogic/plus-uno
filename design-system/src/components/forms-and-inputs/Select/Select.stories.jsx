@@ -549,7 +549,7 @@ export const AsyncLoading = {
     },
 };
 
-/** When a request fails, the list says "Couldn't load options" with Retry, which asks for the same page again. */
+/** When a request fails, the list says "Options didn't load" with Retry, which asks for the same page again. */
 export const AsyncFailed = {
     render: () => {
         const calls = React.useRef(0);
@@ -566,7 +566,7 @@ export const AsyncFailed = {
     play: async ({ canvasElement }) => {
         const field = within(canvasElement).getByRole('combobox', { name: 'Student' });
         await userEvent.click(field);
-        await waitFor(() => expect(document.querySelector('.plus-listbox-message--error')).toHaveTextContent("Couldn't load options"));
+        await waitFor(() => expect(document.querySelector('.plus-listbox-message--error')).toHaveTextContent("Options didn't load"));
         await userEvent.click(page().getByRole('button', { name: 'Retry' }));
         await expect(await page().findByText('Showing 50 of 120')).toBeInTheDocument();
         await expect(document.querySelector('.plus-listbox-message--error')).toBeNull();
@@ -582,7 +582,7 @@ export const AsyncFailedIsHeard = {
     ),
     play: async ({ canvasElement }) => {
         const { body } = canvasElement.ownerDocument;
-        const failure = "Couldn't load options. Press Enter to try again.";
+        const failure = "Options didn't load. Press Enter to try again.";
         const heard = [];
         const read = () => body.querySelectorAll('[data-ui-sdk-announcer]').forEach(({ textContent }) => textContent && heard.push(textContent));
         body.querySelectorAll('[data-ui-sdk-announcer]').forEach((region) => { region.textContent = ''; });
