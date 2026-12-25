@@ -931,7 +931,7 @@ export const WrapUpRosterChangesYouSent = {
         await expect(within(move).getByRole('button', { name: 'Withdraw' })).toBeInTheDocument();
         await expect(name).toHaveTextContent('Saved');
         await expect(within(name).getByRole('button', { name: 'Undo' })).toBeInTheDocument();
-        await expect(canvas.getByText('Sam R. decides on each one. Nothing here changes when you submit or exit.')).toBeInTheDocument();
+        await expect(canvas.getByText('Sam R. decides on moves. Name changes are already saved.')).toBeInTheDocument();
     },
 };
 

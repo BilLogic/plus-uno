@@ -154,9 +154,6 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors, bl
             errorMessage="Add a short note"
         />
     );
-    const options = (list, otherReveal) => list.map((label) => (
-        label === 'Other' && otherReveal ? { ...withTip(label), reveal: otherReveal } : withTip(label)
-    ));
 
     const youTouched = a.improve.length > 0 || !blank(a.support);
     const youSummary = () => {
@@ -204,15 +201,18 @@ export const WrapUpScreen = ({ session, answers, onAnswersChange, showErrors, bl
                     summary={youSummary()}
                 >
                     <div style={questions}>
-                        <CheckboxGroup
-                            id="wrap-up-improve"
-                            legend={multiLegend('In what ways would you like to improve as a tutor?', true)}
-                            appearance="soft"
-                            orientation="inline"
-                            options={options(IMPROVE_OPTIONS, otherField('wrap-up-improve-other', a.improveOther, 'improveOther'))}
-                            value={a.improve}
-                            onValueChange={(improve) => change({ improve })}
-                        />
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                            <CheckboxGroup
+                                id="wrap-up-improve"
+                                legend={multiLegend('In what ways would you like to improve as a tutor?', true)}
+                                appearance="soft"
+                                orientation="inline"
+                                options={IMPROVE_OPTIONS.map(withTip)}
+                                value={a.improve}
+                                onValueChange={(improve) => change({ improve })}
+                            />
+                            {a.improve.includes('Other') ? otherField('wrap-up-improve-other', a.improveOther, 'improveOther') : null}
+                        </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                             <TextArea
                                 id="wrap-up-support"

@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import NoShowFlow from './NoShowFlow.jsx';
@@ -33,5 +34,24 @@ describe('NoShowFlow, the shell', () => {
         const link = screen.getByRole('button', { name: 'Save and exit' });
         expect(link).toHaveClass('plus-footer-actions__leading');
         expect(link).toHaveClass('plus-btn--link');
+    });
+
+    it('shows Saved beside Save and exit once something is typed, and hides it when cleared or sent', async () => {
+        const user = userEvent.setup();
+        render(<NoShowFlow />);
+        await screen.findByRole('heading', { level: 1, name: 'Missed session' });
+        expect(screen.queryByText('Saved')).toBeNull();
+
+        const notes = screen.getByRole('textbox', { name: /^Anything to add\?/ });
+        await user.type(notes, 'I called the school office.');
+        expect(screen.getByRole('status')).toHaveTextContent('Saved');
+
+        await user.clear(notes);
+        expect(screen.queryByText('Saved')).toBeNull();
+
+        cleanup();
+        render(<NoShowFlow initialScreen="sent" initialAnswers={{ reason: 'Illness' }} />);
+        await screen.findByRole('dialog', { name: 'Sent to Sam R.' });
+        expect(screen.queryByText('Saved')).toBeNull();
     });
 });

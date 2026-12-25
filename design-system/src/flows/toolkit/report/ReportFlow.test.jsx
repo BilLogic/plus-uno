@@ -24,4 +24,15 @@ describe('ReportFlow, the session switcher', () => {
         expect(screen.getByRole('button', { name: /^Switch session: / }))
             .toHaveAccessibleName('Switch session: Mr. Okafor · Mon Nov 9 2:15');
     });
+
+    it('says who receives the report and that it cannot be edited after submitting', async () => {
+        render(<ReportFlow />);
+        await screen.findByRole('heading', { level: 1, name: 'Report what happened' });
+        expect(screen.getByText('This goes to Sam R. You can’t edit it after you submit.')).toBeInTheDocument();
+
+        cleanup();
+        render(<ReportFlow session={{ ...REPORT_SESSION, supervisor: { name: 'Alex Chen' } }} />);
+        await screen.findByRole('heading', { level: 1, name: 'Report what happened' });
+        expect(screen.getByText('This goes to Alex Chen. You can’t edit it after you submit.')).toBeInTheDocument();
+    });
 });

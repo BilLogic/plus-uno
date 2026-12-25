@@ -54,6 +54,9 @@ export const ReportFlowBody = ({
     const root = useRef(null);
     const { showFirstField } = useBlockedSubmit(root);
 
+    const supervisor = session.supervisor?.name ?? 'your supervisor';
+    // "Sam R." ends its own sentence: no second period.
+    const toSupervisor = supervisor.endsWith('.') ? supervisor : `${supervisor}.`;
     const leave = useCallback(() => onLeave?.(), [onLeave]);
     // Saved shows whenever any answer exists, as the board draws it, including answers the screen opened with.
     const saved = !sent && anyAnswer(answers);
@@ -134,6 +137,11 @@ export const ReportFlowBody = ({
             actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm={'Sends the report to your supervisor\nYou can’t edit it after this'} />}
             overlay={sent ? <ReportSent session={session} onLeave={leave} /> : null}
         >
+            {!sent ? (
+                <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>
+                    {`This goes to ${toSupervisor} You can’t edit it after you submit.`}
+                </p>
+            ) : null}
             {hasFailed ? <SubmitFailedMessage title="Your report didn’t submit" /> : null}
             {shownLeft.length ? (
                 <SectionMessage
