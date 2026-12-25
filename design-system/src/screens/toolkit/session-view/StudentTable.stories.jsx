@@ -19,7 +19,7 @@ const [IRIS, MATEO, WREN, LENA] = ['iris-calloway', 'mateo-brandt', 'wren-haddad
 export const ANATOMY = [
     { label: 'Column heads', selector: `${LIST} thead tr`, component: 'DynamicTable head', description: 'Student, Attendance, Engagement and Goals; the row action has no header', side: 'top', at: 'middle' },
     { label: 'Avatar', selector: `${ROWS} [data-cell="student"] .plus-avatar`, component: 'Avatar, 32', description: 'Initials, in the color every person has', side: 'start', at: 'middle' },
-    { label: 'Student name', selector: `${ROWS} [data-cell="student"] .body-default`, component: 'DynamicTable title cell', description: 'The full name, in the row’s title cell', side: 'top', at: 'start' },
+    { label: 'Student name', selector: `${ROWS} [data-student-name]`, component: 'DynamicTable title cell', description: 'The full name, in the row’s title cell', side: 'top', at: 'start' },
     { label: 'Attendance', selector: `${ROWS} [data-cell="attendance"]`, component: 'StatusTag (menu)', description: 'Present (success), Late (warning) or Absent (danger); "Not set" (neutral) until marked; a trailing angle-down glyph shows it opens a list', side: 'top', at: 'middle' },
     { label: 'Engagement', selector: `${ROWS} [data-cell="engagement"]`, component: 'StatusTag (menu)', description: 'Fully engaged (success), Partially engaged (warning) or Not engaged (danger)', side: 'top', at: 'end' },
     { label: 'Row action', selector: `${ROWS} td:last-child button`, component: 'IconButton, subtle', description: 'The same on every row: tooltip "Notes and goals", named "Notes and goals, student"; opens the student', side: 'end', at: 'middle' },
@@ -209,7 +209,7 @@ export const LoadError = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const message = canvas.getByRole('alert');
-        await expect(within(message).getByRole('heading', { name: 'Could not load students for this session' })).toBeInTheDocument();
+        await expect(within(message).getByRole('heading', { name: 'Couldn’t load students for this session' })).toBeInTheDocument();
         await expect(within(message).getByText('Try again, or reload the page.')).toBeInTheDocument();
         const table = canvas.getByRole('table', { name: 'Students' });
         await expect(message.getBoundingClientRect().width, 'the message spans the table').toBeGreaterThan(table.getBoundingClientRect().width * 0.9);

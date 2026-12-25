@@ -6,6 +6,7 @@ import NoShowFlow from '../no-show/NoShowFlow.jsx';
 import ReflectionFlow from '../reflection/ReflectionFlow.jsx';
 import ReportFlow from '../report/ReportFlow.jsx';
 import useSessionForms from '../useSessionForms.js';
+import SubmitFailedFlags from '../SubmitFailedFlags.jsx';
 import ReflectionsPage, { BANNER } from './ReflectionsPage.jsx';
 import useReflectionsList from './useReflectionsList.js';
 
@@ -25,14 +26,14 @@ import useReflectionsList from './useReflectionsList.js';
  * list order, with that row's own action. What the list shows after a form is
  * sent is not drawn, so the list does not change.
  */
-const ReflectionsJourney = ({ state = 'owed' }) => {
+const ReflectionsJourney = ({ state = 'owed', onSubmitForm }) => {
     const rows = REFLECTIONS_PAGE[state].reflections;
     // The open form: the row and what it opens, or null for the list.
     const [open, setOpen] = useState(null);
     // What takes focus back on the list: a row's id for its name, or the banner's Button.
     const [returnTo, setReturnTo] = useState(null);
     const formRoot = useRef(null);
-    const forms = useSessionForms();
+    const forms = useSessionForms({ onSend: onSubmitForm });
     const { listProps } = useReflectionsList();
 
     // A form opens with focus on its page title, so a screen reader starts there.
@@ -65,19 +66,24 @@ const ReflectionsJourney = ({ state = 'owed' }) => {
     // The fixtures list rows in the table's own order, owed first.
     const firstOwed = rows.find((row) => row.owed);
     return (
-        <ReflectionsPage
-            state={state}
-            returnFocusTo={returnTo}
-            onOpen={openRow}
-            onWriteReflection={() => openRow(firstOwed, firstOwed.owed, BANNER)}
-            {...listProps}
-        />
+        <>
+            <ReflectionsPage
+                state={state}
+                returnFocusTo={returnTo}
+                onOpen={openRow}
+                onWriteReflection={() => openRow(firstOwed, firstOwed.owed, BANNER)}
+                {...listProps}
+            />
+            <SubmitFailedFlags failures={forms.failures} />
+        </>
     );
 };
 
 ReflectionsJourney.propTypes = {
     /** Which drawn state the list opens in: `owed` (board 1.1) or `caughtUp` (board 1.2), the two with reflections to open. */
     state: PropTypes.oneOf(['owed', 'caughtUp']),
+    /** Sends a form: called with `reflection`, `report` or `absence`, the session's id and the answers. Return a promise and the form waits for it, and says when it fails. */
+    onSubmitForm: PropTypes.func,
 };
 
 export default ReflectionsJourney;

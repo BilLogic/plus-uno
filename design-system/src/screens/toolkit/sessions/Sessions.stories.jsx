@@ -151,9 +151,9 @@ const expectMineThisWeek = async (canvas) => {
     const today = rowFor(canvas, 'Your sessions', 'Thu, Nov 19');
     await expect(today).toHaveTextContent('Lincoln Middle');
     await expect(today).toHaveTextContent('Ms. Whitaker, period 8');
-    await expect(today).toHaveTextContent('Join opens 3:15 PM');
+    await expect(today).toHaveTextContent('Join opens 3:20 PM');
     await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' }))
-        .toHaveAccessibleDescription('Opens at 3:15 PM, 15 minutes before the session');
+        .toHaveAccessibleDescription('Opens at 3:20 PM, 10 minutes before the session');
     await expect(within(today).getByRole('button', { name: 'Lincoln Middle' }))
         .toHaveAccessibleDescription('Open the session: Get ready, then Join Zoom');
     const canceled = rowFor(canvas, 'Your sessions', 'Fri, Nov 20');
@@ -730,7 +730,7 @@ export const EarlierActions = {
         await userEvent.click(canvas.getByRole('button', { name: 'Open the Tue, Nov 10 reflection' }));
         await expect(args.onOpenReflection).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Tue, Nov 10', reflection: 'reflected' }));
 
-        await expect(rowFor(canvas, 'Your sessions', 'Fri, Nov 13')).toHaveTextContent('Join opens 2:00 PM');
+        await expect(rowFor(canvas, 'Your sessions', 'Fri, Nov 13')).toHaveTextContent('Join opens 2:05 PM');
         await expect(canvas.queryByRole('dialog')).toBeNull();
     },
 };
@@ -1288,7 +1288,7 @@ export const ScheduleCalendar = calendarStory({
         await expect(canvas.getByRole('radio', { name: 'Calendar' })).toHaveAttribute('aria-checked', 'true');
         await expect(hoursOf(canvasElement)).toEqual(['12 PM', '1 PM', '2 PM', '3 PM', '4 PM']);
         const today = within(grid).getByRole('list', { name: 'Thu, Nov 19' });
-        await expect(today).toHaveTextContent('Join opens 3:15 PM');
+        await expect(today).toHaveTextContent('Join opens 3:20 PM');
         await expect(within(today).getByRole('button', { name: 'Open session, Lincoln Middle, Thu, Nov 19' })).toBeInTheDocument();
         await expect(within(grid).getByText('Westview K-8 canceled').closest('[tabindex="0"]'))
             .toHaveAccessibleDescription('The school is closed. No need to call off; it does not count against you.');

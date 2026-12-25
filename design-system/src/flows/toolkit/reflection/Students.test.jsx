@@ -208,6 +208,19 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         expect(block().getByRole('textbox', { name: /Where did Mateo first get stuck/ })).toHaveValue('Setting up the ratio.');
     });
 
+    it('a last pick is ticked while its section folds', async () => {
+        const user = userEvent.setup();
+        render(<composed.Students />);
+        const section = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        await user.click(section.getByRole('radio', { name: 'On track' }));
+        await user.click(section.getByRole('radio', { name: 'Consistent' }));
+        const no = section.getByRole('checkbox', { name: 'No' });
+        await user.click(no);
+        expect(screen.getByRole('button', { name: /^Iris Calloway/ })).toHaveAttribute('aria-expanded', 'false');
+        expect(no).toBeInTheDocument();
+        expect(no).toBeChecked();
+    });
+
     it('commits note changes only once when resolving Tidy up', async () => {
         const user = userEvent.setup();
         const onAnswersChange = vi.fn();

@@ -31,7 +31,8 @@ const DependencyWheel = ({
                         }
                         if (node.dataLabelPath && node.shapeArgs) {
                             const { r = 0, start = 0, end = 0 } = node.shapeArgs;
-                            const textLen = text?.getComputedTextLength() || 60;
+                            // jsdom has no text measuring, so fall back to a typical label length there.
+                            const textLen = text?.getComputedTextLength?.() || 60;
                             const pathR = r + dist;
                             const minAngle = (textLen + 30) / pathR;
                             const currentSpan = Math.abs(end - start);

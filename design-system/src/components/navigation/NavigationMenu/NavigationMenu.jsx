@@ -6,6 +6,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react
 import { useAgentLayer } from '@/lib/agentLayer';
 import { useDisabled } from '@/lib/disabled';
 import { escapeIsTaken, renderTrigger, useLayer } from '@/lib/overlay';
+import { useFocusHandover } from '@/lib/useFocusHandover';
 import { useKeyboardOpen } from '@/lib/overlayMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { isPlainClick } from '@/lib/plainClick';
@@ -251,6 +252,38 @@ const NavigationMenu = ({
     const names = items.map((item) => item.label).join('|');
     const collapsed = useCollapsed(rootRef, listRef, names);
 
+    if (collapsed && uncontrolled && ownValue !== null) {
+        setOwnValue(null);
+    }
+
+    useFocusHandover(rootRef, (lost, root) => {
+        const inAfter = lost.closest?.('.plus-navigation-menu__after');
+        if (inAfter) {
+            const afterEl = root.querySelector('.plus-navigation-menu__after');
+            if (afterEl) {
+                return afterEl.querySelector('button, a, input, select, textarea, [tabindex]') ?? afterEl;
+            }
+        }
+        if (collapsed) {
+            return root.querySelector('.plus-navigation-menu__menu-button');
+        }
+        return root.querySelector('.plus-navigation-menu__list button, .plus-navigation-menu__list a');
+    });
+
+    const prevCollapsedRef = useRef(collapsed);
+    const prevOpenRef = useRef(current !== null);
+
+    useLayoutEffect(() => {
+        const wasOpen = prevOpenRef.current;
+        const wasCollapsed = prevCollapsedRef.current;
+        prevCollapsedRef.current = collapsed;
+        prevOpenRef.current = current !== null;
+
+        if (!wasCollapsed && collapsed && wasOpen) {
+            onValueChange?.(null, { reason: 'collapse' });
+        }
+    }, [collapsed, current, onValueChange]);
+
     const triggerNodesRef = useRef(new Map());
     const triggerRefCallbacks = useRef(new Map());
     const getTriggerRef = useCallback((itemValue) => {
@@ -306,7 +339,7 @@ const NavigationMenu = ({
         <div className="plus-navigation-menu__before">{elemBefore}</div>
     ) : null;
     const after = elemAfter ? (
-        <div className="plus-navigation-menu__after">{elemAfter}</div>
+        <div key="after" className="plus-navigation-menu__after">{elemAfter}</div>
     ) : null;
 
     return (
@@ -325,11 +358,12 @@ const NavigationMenu = ({
             {collapsed ? (
                 <>
                     {after}
-                    <SmallMenu label={label} items={items} />
+                    <SmallMenu key="small" label={label} items={items} />
                 </>
             ) : (
                 <>
                     <Sdk.NavigationMenu
+                        key="nav"
                         aria-label={label}
                         value={layer.open ? current : null}
                         onValueChange={handleValueChange}

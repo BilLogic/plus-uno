@@ -54,7 +54,7 @@ export const ANATOMY = [
     { label: 'Roster tag', selector: '[data-roster-tag]', component: 'StatusTag with Tooltip', description: `${OTHER_STATES}beside the name, or under it when the column is narrow: Added today (info) or Move pending (warning), its tooltip saying who and when`, side: 'end', at: 'middle' },
     { label: 'Result Flag', selector: '.plus-flag', component: 'Flag', description: `${OTHER_STATES}top right: the name saved, with Undo, or the request sent`, side: 'end', at: 'start' },
     { label: 'Outcome message', selector: '[data-roster-outcome]', component: 'SectionMessage, success or warning', description: `${OTHER_STATES}above Students at the next session, when the supervisor approves or declines`, side: 'end', at: 'start' },
-    { label: 'Dismiss', selector: '[data-roster-outcome] .plus-section-message-action', component: 'SectionMessage action', description: `${OTHER_STATES}on each outcome message; focus goes to the next message, or the page's title`, side: 'end', at: 'end' },
+    { label: 'Dismiss', selector: '[data-roster-outcome] button', component: 'SectionMessage close button', description: `${OTHER_STATES}on each outcome message; focus goes to the next message, or the page's title`, side: 'end', at: 'end' },
 ];
 
 export const RULES = [
@@ -65,7 +65,7 @@ export const RULES = [
     'Nothing changes on the roster until the supervisor approves: the student stays, tagged Move pending, and the tooltip says who it went to and when. While a report waits, the student\'s More menu offers no second one.',
     'Edit preferred name puts the Preferred name field in place of the pop-up\'s title, with Save and Cancel beside it and the legal name under it. Enter saves and Escape cancels. Saved, the name shows everywhere in the session view, and a Flag offers Undo; Undo puts the old name back and focus goes to the student\'s row. Saving the name emptied or unchanged is a Cancel.',
     'A student added during the session is tagged Added today and stays on the roster. Under the list, a prompt asks whether this is their usual class; each answer is a button, and pressing one sends it and the prompt goes.',
-    'The next session shows the supervisor\'s decisions above Students: approved in success, declined in warning with the reason. Each has a Dismiss, and a double press on it dismisses one.',
+    'The next session shows the supervisor\'s decisions above Students: approved in success, declined in warning with the reason. Each has a corner Dismiss, and a double press on it dismisses one.',
     'Reflect\'s wrap-up lists the session\'s roster changes: each change sent, pending, then each preferred name saved.',
 ];
 
@@ -276,7 +276,7 @@ export const NameSaved = {
     args: {
         scene: 'list',
         students: PRE_SESSION_ROSTER.map((s) => (s.id === IRIS.id ? shownAs(s, { name: 'Izzy' }) : s)),
-        flag: { title: 'Preferred name saved.', children: 'Iris shows as Izzy everywhere tutors see them.', actions: [{ text: 'Undo' }], timer: true },
+        flag: { title: 'Preferred name saved', children: 'Iris shows as Izzy everywhere tutors see them.', actions: [{ text: 'Undo' }], timer: true },
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -344,7 +344,7 @@ export const Outcome = {
         const canvas = within(canvasElement);
         await expect(canvas.getByText("Sam R. approved: Lena Duarte moved to Mr. Osei's class.")).toBeInTheDocument();
         await expect(canvas.getByText('Sam R. declined your request for Wren Haddad: "The schedule change starts in January."')).toBeInTheDocument();
-        await expect(canvas.getAllByRole('button', { name: 'Dismiss' })).toHaveLength(2);
+        await expect(canvas.getAllByRole('button', { name: 'Dismiss message' })).toHaveLength(2);
         await expect(canvas.queryByRole('row', { name: /Lena Duarte/ })).toBeNull();
     },
 };

@@ -1,29 +1,28 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, ButtonItem, DropdownMenu, Heading, IconButton, PageHeader, Popup } from '@/components';
+import { Button, Heading, PageHeader, Popup } from '@/components';
 
 import { TipTag } from '@/flows/shared/describedControls.jsx';
 
 /** The ways to get help the Need help? popup lists, in its order: where to ask, and what each route does. */
 export const HELP_ROWS = [
     { title: 'Ask in the room first', text: 'Ask the lead in the main room or in the Zoom chat. They can see you there.' },
-    { title: '#in-session-support', text: 'Ask in the Slack channel. Leads and supervisors read it.' },
-    { title: 'No lead on the call?', text: 'This posts to #in-session-support in Slack.' },
+    { title: 'No lead on the call?', text: 'This posts to #in-session-support in Slack. Leads and supervisors read it.' },
 ];
 
-/** The menu's trigger, by its accessible name. */
-const MORE = 'More';
+/** The button that opens the popup, named as the popup is. */
+const HELP = 'Need help?';
 
 const subtle = { margin: 0, color: 'var(--ds-text-subtle)' };
 
 /**
  * A stage's title row: the stage's title as the page's h1, then the
- * "Lead tutor requested" tag once the tutor has asked, or else the More menu
- * with Request lead tutor. Request lead tutor opens the Need help? popup
- * under the title: where to ask first, and a way to post the request. Not
- * now, Escape or a click away close it and return focus to More; Request
- * lead tutor sends the request, and the tag that replaces the menu takes
+ * "Lead tutor requested" tag once the tutor has asked, or else the Need help?
+ * button, which opens the popup of that name under the title: where to ask
+ * first, and a way to post the request. Not now, Escape or a click away close
+ * it and return focus to the button; Request lead tutor sends the request,
+ * and the tag that replaces the button takes
  * focus, with when the request was posted in its tooltip.
  */
 const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
@@ -32,11 +31,11 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
     const tagId = useId();
     const asked = useRef(false);
 
-    const focusMore = () => row.current?.querySelector(`button[aria-label="${MORE}"]`)?.focus();
+    const focusHelp = () => row.current?.querySelector('[data-need-help]')?.focus();
 
     const closeHelp = () => {
         setHelpOpen(false);
-        focusMore();
+        focusHelp();
     };
 
     const request = () => {
@@ -45,7 +44,7 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
         onRequestLead?.();
     };
 
-    // The tag that answers a request takes focus once it is drawn: the More menu it replaces is gone.
+    // The tag that answers a request takes focus once it is drawn: the button it replaces is gone.
     useEffect(() => {
         if (!requestedAt || !asked.current) return;
         asked.current = false;
@@ -58,24 +57,26 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
         <PageHeader
             disableTitleStyles
             title={(
-                <span ref={row} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--inline-sm)' }}>
+                <span ref={row} style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-lg)' }}>
                     <Heading size="xxl">{title}</Heading>
                     {requestedAt ? (
                         <TipTag id={tagId} tip={tip} appearance="neutral">{`Lead tutor requested · ${requestedAt}`}</TipTag>
                     ) : (
-                        <DropdownMenu
-                            placement="bottom-start"
-                            trigger={<IconButton icon="ellipsis" label={MORE} tooltip={MORE} appearance="subtle" />}
-                        >
-                            <ButtonItem onClick={() => setHelpOpen(true)}>Request lead tutor</ButtonItem>
-                        </DropdownMenu>
+                        <Button
+                            text={HELP}
+                            spacing="compact"
+                            aria-haspopup="dialog"
+                            aria-expanded={helpOpen}
+                            data-need-help
+                            onClick={() => setHelpOpen(true)}
+                        />
                     )}
                     <Popup
                         anchor={row}
                         open={helpOpen}
                         onOpenChange={(next) => { if (!next) closeHelp(); }}
                         placement="bottom-start"
-                        title="Need help?"
+                        title={HELP}
                     >
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                             {HELP_ROWS.map((help) => (

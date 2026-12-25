@@ -135,7 +135,7 @@ export const TRY_AGAIN_WHEN_MY_STUDENTS_DID_NOT_LOAD = {
         },
         {
             number: 2,
-            text: 'When the roster fails to load ("Could not load students for this session. Try again, or reload the page."), click Try again.',
+            text: 'When the roster fails to load ("Couldn’t load students for this session. Try again, or reload the page."), click Try again.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'WorkLoadError',
             parts: ['Student table'],
@@ -172,7 +172,7 @@ export const TAKE_NOTES_ON_A_STUDENT = {
         },
         {
             number: 3,
-            text: 'Type your note about the student during the session; the "Notes save as you type" caption gives way as you type.',
+            text: 'Type your note about the student during the session; the "Notes save as you type" caption stays until "Saved" takes its place.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupTyping',
             parts: ['Student modal'],
@@ -344,13 +344,13 @@ export const FIX_A_STUDENT_S_PREFERRED_NAME = {
         },
         {
             number: 3,
-            text: 'Confirm the updated name on the Student table row and the "Preferred name saved." Flag offering Undo.',
+            text: 'Confirm the updated name on the Student table row and the "Preferred name saved" Flag offering Undo.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'RosterNameSaved',
             parts: ['Student modal', 'Roster changes section'],
         },
     ],
-    doneWhen: 'Done when the "Preferred name saved." Flag appears and the updated name shows on the roster.',
+    doneWhen: 'Done when the "Preferred name saved" Flag appears and the updated name shows on the roster.',
     walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestUndoPreferredName' },
 };
 
@@ -411,9 +411,9 @@ export const ASK_THE_LEAD_TUTOR_FOR_HELP = {
     steps: [
         {
             number: 1,
-            text: 'Open the More menu beside the stage title and choose Request lead tutor.',
+            text: 'Click Need help? beside the stage title.',
             screen: 'Toolkit/Sessions/Detail',
-            state: 'NeedHelpMenuOpen',
+            state: 'NeedHelpButton',
             parts: ['Student table'],
         },
         {
@@ -425,13 +425,13 @@ export const ASK_THE_LEAD_TUTOR_FOR_HELP = {
         },
         {
             number: 3,
-            text: 'Confirm that the "Lead tutor requested" tag with its time replaces the More menu beside the stage title.',
+            text: 'Confirm that the "Lead tutor requested" tag with its time replaces Need help? beside the stage title.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'NeedHelpRequested',
             parts: ['Student table'],
         },
     ],
-    doneWhen: 'Done when the "Lead tutor requested" tag replaces the More menu beside the stage title.',
+    doneWhen: 'Done when the "Lead tutor requested" tag replaces Need help? beside the stage title.',
     walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestRequestLead' },
 };
 
@@ -478,7 +478,7 @@ export const JOIN_MY_SESSION_ON_TIME = {
     steps: [
         {
             number: 1,
-            text: 'Select Open session before the join window opens; 15 minutes before the session, select Join Zoom when it appears, or Back to the session while live. Each is for the session the card shows.',
+            text: 'Select Open session before the join window opens; 10 minutes before the session, select Join Zoom when it appears, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Tutor',
             parts: ['Today card'],

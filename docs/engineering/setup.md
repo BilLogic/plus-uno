@@ -404,12 +404,14 @@ corpus:
   basics on a phone (the Grid page, Below 768) sets `phone: true`, and is also
   measured at 375 and 320, by the rules marked `phone` (`page-fits`) alone.
   `--widths` leaves those two out unless it names them.
-- **CI job (`.github/workflows/redline-stories.yml`):** runs
+- **On a batch, or with the label `full-checks`:** the `layout` jobs in
+  `storybook-gate.yml` run it in three parts (`--shard 1/3`) and go red on a gating rule.
+- **Nightly report (`.github/workflows/redline-stories.yml`):** runs
   `npm run redline:stories` on `main` every night, and on any branch by
   `gh workflow run redline-stories.yml --ref <branch>`. It writes elapsed time and
   the formatted summary to `$GITHUB_STEP_SUMMARY` and uploads `summary.json` and
-  `stories/` with a 3-day retention (plus overlays on `workflow_dispatch` or for
-  stories with fail findings).
+  `stories/` with a 3-day retention (plus overlays for stories
+  with fail findings).
 - **Story exceptions (`parameters.redline.accept`):** a story accepts a finding
   with `{ rule, selector?, label?, widths?, reason }`, requiring `rule`, a
   non-empty `reason`, and at least one of an exact `selector` or an exact

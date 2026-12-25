@@ -47,7 +47,7 @@ describe('StudentsPageBody', () => {
         it('titles the page and says whose students these are', () => {
             render(<StudentsPageBody />);
             expect(screen.getByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
-            expect(screen.getByText('Everyone you have tutored this semester.')).toBeInTheDocument();
+            expect(screen.getByText('Everyone you’ve tutored this semester.')).toBeInTheDocument();
             expect(screen.getByRole('heading', { level: 2, name: 'Student list' })).toBeInTheDocument();
         });
 

@@ -16,6 +16,8 @@ import { useDisabled } from '@/lib/disabled';
 import { dropLine, useSortable } from '@/lib/sortable';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import ListboxMessage from '../_internal/ListboxMessage';
+import listWords from '../_internal/listWords';
+import { useAnswer } from '../_internal/useHeldValue';
 import useAfterPress from '../_internal/useAfterPress';
 import { stopHeldRemoval } from '../_internal/stopHeldRemoval';
 import OptionList, { OptionListSurface, comboboxParts, listboxParts, toListItems } from '../_internal/OptionList';
@@ -209,6 +211,7 @@ const TagInput = ({
     /** The latest list, for a create that settles after a re-render. */
     const latestTags = useRef(currentTags);
     latestTags.current = currentTags;
+    const listenFor = useAnswer(currentTags);
     /** Created tags that did not save. The field keeps them here, apart from the picked tags the caller has. */
     const [unsavedTags, setUnsavedTags] = useState([]);
     const latestUnsaved = useRef(unsavedTags);
@@ -419,7 +422,7 @@ const TagInput = ({
         keepUnsaved(latestUnsaved.current.filter((other) => !same(other.text, text)));
         commit([...latestTags.current, tag], details);
         if (onAdd) onAdd(tag);
-        announce(`${text} added`);
+        listenFor({ isKept: (now) => now.some((held) => same(textOf(held), text)), kept: `${text} added`, refused: `${text} is not added` });
         return true;
     };
 
@@ -507,12 +510,14 @@ const TagInput = ({
         if (latestUnsaved.current.includes(removed)) {
             // The caller never had it.
             keepUnsaved(latestUnsaved.current.filter((tag) => tag !== removed));
+            announce(`${textOf(removed)} removed`);
         } else {
+            const isLikeIt = (tag) => same(textOf(tag), textOf(removed));
+            const others = latestTags.current.filter(isLikeIt).length - 1;
             commit(latestTags.current.filter((_, i) => i !== index), details);
             if (onRemove) onRemove(index, removed);
+            listenFor({ isKept: (now) => now.filter(isLikeIt).length <= others, kept: `${textOf(removed)} removed`, refused: `${textOf(removed)} is not removed` });
         }
-        // ui-sdk announces what its own keys remove.
-        if (!details.event) announce(`${textOf(removed)} removed`);
         return true;
     };
 
@@ -1133,6 +1138,7 @@ const TagInput = ({
                 items={toListItems(listOptions)}
                 open={layer.open}
                 onOpenChange={layer.onOpenChange}
+                announcement={listWords}
                 onValueChange={handleComboboxValueChange}
                 onHighlight={(val, details) => {
                     setHighlightedValue(val ?? undefined);

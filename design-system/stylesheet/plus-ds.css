@@ -13258,6 +13258,16 @@
     gap: var(--inline-md);
     min-height: var(--control-sm);
   }
+  .plus-form-checkbox-wrapper:where(:not(.plus-choice-soft, .plus-choice-tile)) > .plus-form-checkbox-row:has(> .plus-form-checkbox-label) {
+    display: grid;
+    grid-auto-flow: column;
+    align-content: center;
+    align-items: start;
+    justify-content: start;
+  }
+  .plus-form-checkbox-wrapper:where(:not(.plus-choice-soft, .plus-choice-tile)) > .plus-form-checkbox-row:has(> .plus-form-checkbox-label) > .plus-form-checkbox {
+    margin-block-start: var(--pad-y-sm);
+  }
   .plus-form-checkbox {
     position: relative;
     box-sizing: border-box;
@@ -14689,6 +14699,16 @@
     align-items: center;
     gap: var(--inline-md);
     min-height: var(--control-sm);
+  }
+  .plus-form-radio-wrapper:where(:not(.plus-choice-soft, .plus-choice-tile)) > .plus-form-radio-row:has(> .plus-form-radio-label) {
+    display: grid;
+    grid-auto-flow: column;
+    align-content: center;
+    align-items: start;
+    justify-content: start;
+  }
+  .plus-form-radio-wrapper:where(:not(.plus-choice-soft, .plus-choice-tile)) > .plus-form-radio-row:has(> .plus-form-radio-label) > .plus-form-radio {
+    margin-block-start: var(--pad-y-sm);
   }
   .plus-form-radio {
     position: relative;
@@ -23140,6 +23160,13 @@
     display: flex;
     flex-shrink: 0;
     align-items: center;
+  }
+  .plus-option-row:has(.plus-option-row-description) > .plus-option-row-leading:has(> .plus-option-row-check) {
+    align-self: stretch;
+  }
+  .plus-option-row:has(.plus-option-row-description) > .plus-option-row-leading:has(> .plus-option-row-check) > .plus-option-row-check {
+    align-self: flex-start;
+    margin-block-start: var(--pad-y-sm);
   }
   /* The tree's indent and caret sit flush, so depth is exactly level x step. */
   .plus-option-row-leading {

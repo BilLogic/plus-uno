@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import ArrangedCards from './ArrangedCards.jsx';
 import PropTypes from 'prop-types';
 
 import {
@@ -619,57 +620,25 @@ export const HomePageBody = ({
             />
         );
 
-        if (stacked) {
-            // One list, in the order the cards read on screen.
-            return (
-                <div
-                    data-testid="home-columns"
-                    className="plus-home-columns plus-home-columns--stacked"
-                >
-                    {nextSession}
-                    {nextDays}
-                    {toDo}
-                    {semesterMap}
-                    {clipsCard}
-                    {studentsCard}
-                    {roster}
-                </div>
-            );
-        }
-
+        const column = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
         return (
-            <div
-                data-testid="home-columns"
-                className="plus-home-columns"
-            >
-                {/* Left column */}
-                <div
-                    style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 'var(--stack-lg)',
-                    }}
-                >
-                    {nextSession}
-                    {toDo}
-                    {semesterMap}
-                    {clipsCard}
-                </div>
-
-                {/* Right column */}
-                <div
-                    style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 'var(--stack-lg)',
-                        alignSelf: 'start',
-                    }}
-                >
-                    {nextDays}
-                    {studentsCard}
-                    {roster}
-                </div>
-            </div>
+            <ArrangedCards
+                stacked={stacked}
+                // In the order one list reads them.
+                cards={[
+                    ['nextSession', nextSession],
+                    ['nextDays', nextDays],
+                    ['toDo', toDo],
+                    ['semesterMap', semesterMap],
+                    ['clips', clipsCard],
+                    ['students', studentsCard],
+                    ['roster', roster],
+                ]}
+                columns={[
+                    { keys: ['nextSession', 'toDo', 'semesterMap', 'clips'], style: column },
+                    { keys: ['nextDays', 'students', 'roster'], style: { ...column, alignSelf: 'start' } },
+                ]}
+            />
         );
     };
 

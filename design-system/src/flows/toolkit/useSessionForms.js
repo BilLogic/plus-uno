@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 
+import useSaves from '../shared/useSaves.js';
+
 import { SUBMITTED_REFLECTION_ANSWERS } from './reflection/ReflectionFlow.fixtures.js';
 import { SUBMITTED } from './reflection/steps.js';
 
@@ -8,6 +10,15 @@ const FORM_OF = { write: 'reflection', upload: 'reflection', view: 'reflection',
 
 /** A submitted reflection opens read-only on Students. */
 const READ_ONLY = { readOnly: true, initialScreen: 'students' };
+
+/** What a failed send's Flag is called, by form. */
+export const SUBMIT_FAILED_TITLES = {
+    reflection: 'Your reflection didn’t submit',
+    report: 'Your report didn’t submit',
+    absence: 'Your explanation didn’t submit',
+};
+
+const isThenable = (value) => typeof value?.then === 'function';
 
 /**
  * What a tutor wrote in the forms about a session (a reflection, a report, an
@@ -19,16 +30,34 @@ const READ_ONLY = { readOnly: true, initialScreen: 'students' };
  * reflection a row opens to read. `reset` empties both, as Log out does and
  * as a reload does.
  *
+ * `onSend(form, sessionId, answers)` sends one to the server. When it returns a
+ * promise, the draft is kept until that lands, the form opened again says the
+ * send is on its way or failed, and `failures` lists each failed send whose form
+ * is closed, for `SubmitFailedFlags`.
+ *
+ * @param {{ onSend?: (form: 'reflection' | 'report' | 'absence', sessionId: string, answers: object) => unknown }} [options]
  * @returns {{
+ *   failures: { id: string, title: string, retry: () => void, dismiss: () => void }[],
  *   propsOf: (action: 'write' | 'upload' | 'view' | 'report' | 'explain-absence', sessionId: string, onSubmit?: (answers: object) => void) => object,
  *   reset: () => void,
  * }} `propsOf` gives the props that tie the form an action opens to what is kept of it; `onSubmit` also hears what was sent
  */
-const useSessionForms = () => {
+const useSessionForms = ({ onSend } = {}) => {
+    const saves = useSaves();
+    // The key of the form on screen: its own message tells its failure, so no Flag does.
+    const [shown, setShown] = useState(null);
     const [drafts, setDrafts] = useState({});
     const [sent, setSent] = useState({});
 
     return useMemo(() => ({
+        failures: Object.entries(saves.entries)
+            .filter(([key, entry]) => entry.status === 'failed' && !entry.dismissed && key !== shown)
+            .map(([key, entry]) => ({
+                id: `submit-${key}`,
+                title: SUBMIT_FAILED_TITLES[entry.form],
+                retry: () => saves.retry(key),
+                dismiss: () => saves.dismiss(key),
+            })),
         propsOf: (action, sessionId, onSubmit) => {
             const key = `${FORM_OF[action]}/${sessionId}`;
             const draft = drafts[key];
@@ -37,22 +66,44 @@ const useSessionForms = () => {
                 ...submitted,
                 // Unsent edits of a submitted reflection open as they were left: being edited.
                 ...(draft ? { initialScreen: draft.screen, initialAnswers: draft.answers, initialEditing: action === 'view' || undefined } : {}),
+                submitStatus: saves.entries[key]?.status ?? null,
+                onShownChange: (isShown) => setShown((now) => {
+                    if (isShown) return key;
+                    return now === key ? null : now;
+                }),
                 onDraftChange: (next) => {
+                    // Changed answers are sent by pressing again: the Flag's Try again would send the old ones.
+                    if (saves.entries[key]?.status === 'failed' && JSON.stringify(next.answers) !== JSON.stringify(draft?.answers)) saves.dismiss(key);
                     // The confirmation is not a place to come back to: by then the draft is sent.
                     if (next.screen !== SUBMITTED) setDrafts((all) => ({ ...all, [key]: next }));
                 },
                 onSubmit: (answers) => {
-                    setDrafts(({ [key]: _sent, ...rest }) => rest);
-                    setSent((all) => ({ ...all, [key]: answers }));
-                    onSubmit?.(answers);
+                    const landed = () => {
+                        setDrafts(({ [key]: _sent, ...rest }) => rest);
+                        setSent((all) => ({ ...all, [key]: answers }));
+                        onSubmit?.(answers);
+                    };
+                    const send = () => onSend?.(FORM_OF[action], sessionId, answers);
+                    let first = send();
+                    if (!isThenable(first)) {
+                        landed();
+                        return undefined;
+                    }
+                    // Try again sends once more; the first press has already sent.
+                    return saves.save(key, () => {
+                        const result = first ?? send();
+                        first = null;
+                        return Promise.resolve(result).then(landed);
+                    }, { form: FORM_OF[action] });
                 },
             };
         },
         reset: () => {
+            saves.reset();
             setDrafts({});
             setSent({});
         },
-    }), [drafts, sent]);
+    }), [drafts, onSend, saves, sent, shown]);
 };
 
 export default useSessionForms;

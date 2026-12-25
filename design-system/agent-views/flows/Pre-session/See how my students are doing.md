@@ -16,7 +16,7 @@ As a tutor, I want to view, filter, and search everyone I have tutored this seme
    - **State:** `StudentsList`
    - **Parts:** Students table
 
-2. Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters.
+2. Use Search students to filter by name; if no student matches, an empty state keeps the search and offers Reset filters. The search stays usable while the list reloads.
    - **Screen:** Toolkit/Students/Overview
    - **State:** `NoMatch`
    - **Parts:** Students table

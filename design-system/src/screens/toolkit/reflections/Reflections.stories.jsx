@@ -239,7 +239,8 @@ const expectNeedsSupport = async (canvas, students) => {
 /** The words the charts leave to their hover text and their screen-reader summaries. */
 const expectQuietCards = async (canvas, answers) => {
     const summaries = ['Your answer to "How did it go?" 1 is Rough, 5 is Great.', `"Goal progress this week", one answer per student. ${answers}.`, 'Same goal question, by student. Everyone else: on track or ahead.'];
-    for (const words of summaries) await expect(await canvas.findByText(words)).toBeInTheDocument();
+    // A chart can redraw and replace its summary right after it is found, so the query and the check retry together.
+    for (const words of summaries) await waitFor(() => expect(canvas.getByText(words)).toBeInTheDocument());
     const captions = [...canvas.getByTestId('charts-section').querySelectorAll('.plus-container-card-description')].map((caption) => caption.textContent);
     await expect(captions).toEqual(['By session']);
 };
@@ -1101,5 +1102,41 @@ export const KeepsTheList = {
         await expect(header(/^Date/)).toHaveAttribute('aria-sort', 'ascending');
         await expect(canvas.getByText('26–50 of 56')).toBeInTheDocument();
         await waitFor(() => expect(openerOf(canvasElement, rowId)).toHaveFocus());
+    },
+};
+
+/** A send that fails the first time and lands the second. */
+const failsOnce = () => {
+    let sends = 0;
+    return fn(() => {
+        sends += 1;
+        return sends === 1
+            ? new Promise((resolve, reject) => setTimeout(() => reject(new Error('offline')), 300))
+            : Promise.resolve();
+    });
+};
+
+/** Test: a send that fails after its form is closed is told by a Flag, whose Try again sends it. */
+export const TestSubmitFailsAfterLeaving = {
+    name: 'Test: a send that fails after leaving is told',
+    tags: TEST,
+    args: { onSubmitForm: failsOnce() },
+    render: ({ state, onSubmitForm }) => (
+        <div style={{ blockSize: '100vh' }}>
+            <ReflectionsJourney state={state} onSubmitForm={onSubmitForm} />
+        </div>
+    ),
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
+        await chooseReason(canvasElement, 'Illness');
+        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
+        await body.findByText('Your explanation didn’t submit');
+        await userEvent.click(body.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(body.queryByText('Your explanation didn’t submit')).toBeNull());
+        await expect(args.onSubmitForm).toHaveBeenCalledTimes(2);
     },
 };

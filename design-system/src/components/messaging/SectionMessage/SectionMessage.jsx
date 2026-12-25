@@ -6,6 +6,7 @@ import { PresenceSlot } from '@/lib/listMotion';
 import { useMotionReduced } from '@/lib/motionPreference';
 import { reportFailure } from '@/lib/reportFailure';
 import CloseButton from '@/components/buttons/CloseButton';
+import { focusOnwardFrom } from '@/lib/focusable';
 import { headingTag } from '@/lib/headingLevel';
 import { MESSAGE_ICON_STYLE, messageIcon } from '../messageAppearance';
 import Icon from '../../images-and-icons/Icon';
@@ -61,6 +62,7 @@ const SectionMessage = ({
     const reduced = useMotionReduced();
     const [show, setShow] = useState(true);
     const actionsRef = useRef(null);
+    const contentRef = useRef(null);
     const onDismissRef = useRef(onDismiss);
     onDismissRef.current = onDismiss;
     const handleExited = useCallback(() => {
@@ -68,6 +70,9 @@ const SectionMessage = ({
     }, []);
 
     const handleClose = () => {
+        // Focus on the message moves on before it goes. `onDismiss` runs later, so a page can still say where.
+        const message = contentRef.current?.closest('.plus-section-message');
+        if (message?.contains(document.activeElement)) focusOnwardFrom(message)?.focus({ preventScroll: true });
         setShow(false);
     };
 
@@ -121,7 +126,7 @@ const SectionMessage = ({
                 </div>
             )}
 
-            <div className="plus-section-message-content">
+            <div className="plus-section-message-content" ref={contentRef}>
                 {/* An agent lists the message by its title, or by its text when it has none. */}
                 {title && <AgentLabel render={<HeadingTag className="plus-section-message-title">{title}</HeadingTag>} />}
                 {title

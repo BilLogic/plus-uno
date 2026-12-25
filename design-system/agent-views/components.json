@@ -3189,9 +3189,9 @@
           "name": "value",
           "type": "arrayOf",
           "required": false,
-          "default": "NO_PATH",
+          "default": null,
           "values": null,
-          "description": "The chosen path, outermost value first.",
+          "description": "The chosen path, outermost value first. The field shows this path, whatever was picked: set it in `onValueChange`. Leave it out to let the field keep its own.",
           "deprecated": null
         },
         {
@@ -3770,6 +3770,7 @@
         "--pad-x-lg",
         "--pad-x-md",
         "--pad-y-md",
+        "--pad-y-sm",
         "--plus-choice-indent",
         "--radius-control-md",
         "--stack-lg",
@@ -4699,6 +4700,7 @@
         "Closed",
         "Presets",
         "Custom",
+        "EscapeEndsADrag",
         "Disabled",
         "Invalid",
         "Focused",
@@ -6258,7 +6260,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The date the page holds. The field shows it, whatever is picked, until the page passes another.",
           "deprecated": null
         },
         {
@@ -6267,7 +6269,25 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The time the page holds, such as `02:30 PM`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultDateValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The date the field starts with when the page does not hold it.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultTimeValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The time the field starts with when the page does not hold it.",
           "deprecated": null
         },
         {
@@ -6477,6 +6497,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/date",
           "react/field",
           "react/label"
@@ -8647,6 +8668,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field",
           "react/file-input",
           "react/label"
@@ -12568,7 +12590,8 @@
         "SmallScreen",
         "SmallScreenClosed",
         "SmallScreenLongNames",
-        "Interactive"
+        "Interactive",
+        "CollapseFocusHandover"
       ],
       "tokens": [
         "--available-height",
@@ -12798,7 +12821,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "IconButton",
           "VisuallyHidden"
@@ -13566,7 +13591,8 @@
         "Disabled",
         "OuterHeight",
         "StepsInPlace",
-        "PhoneWidth"
+        "PhoneWidth",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -14133,6 +14159,11 @@
         "Keyboard",
         "Placement",
         "Searchable",
+        "InsideAPopup",
+        "InsideAPopupInAModal",
+        "InsideAPanel",
+        "InsideAnInlineEdit",
+        "TabGoesOn",
         "LongList",
         "LongListGrows",
         "Spacing",
@@ -15483,6 +15514,7 @@
         "--pad-x-lg",
         "--pad-x-md",
         "--pad-y-md",
+        "--pad-y-sm",
         "--plus-choice-indent",
         "--radio-control-size",
         "--radius-control-md",
@@ -18184,6 +18216,7 @@
         "AsyncCreatable",
         "AsyncLoading",
         "AsyncFailed",
+        "AsyncFailedIsHeard",
         "Overview",
         "Interactive",
         "PicksAsText",
@@ -21052,6 +21085,8 @@
         "OneBaseline",
         "Overflow",
         "OverflowMore",
+        "FocusRecovery",
+        "MoreMenuResizeClosed",
         "NarrowScroll",
         "NarrowMenu",
         "TabsInsideAPanel"
@@ -23155,7 +23190,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "A 12-hour string (\"02:30 PM\") or a 24-hour one (\"14:30\").",
+          "description": "The time the page holds, a 12-hour string (\"02:30 PM\") or a 24-hour one (\"14:30\"). The field shows it until the page passes another.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The time the field starts with when the page does not hold it.",
           "deprecated": null
         },
         {
@@ -23293,7 +23337,9 @@
         "Overflow"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "Select"
         ],

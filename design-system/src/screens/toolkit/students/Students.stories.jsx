@@ -87,7 +87,7 @@ export const StudentsList = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Students' })).toBeInTheDocument();
-        await expect(canvas.getByText('Everyone you have tutored this semester.')).toBeInTheDocument();
+        await expect(canvas.getByText('Everyone you’ve tutored this semester.')).toBeInTheDocument();
         await expectStudentsSelected(canvas);
         await expectAllStudents(canvas);
         const [kiera, baxter, milo] = bodyRows(canvas);

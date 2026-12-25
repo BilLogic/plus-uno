@@ -242,6 +242,7 @@ Circles represent people; rounded squares represent tools, reminders and system 
 
 ## Accessibility
 
+- **Mark as read hands focus to the row's link** once the button is gone.
 - **One link per row.** `NotificationItem` renders a single `<a>` element for the row and keeps the `"Mark as read"` `IconButton` as a sibling outside the link so interactive controls never nest.
 - **Unread state announced in words.** The unread dot is `aria-hidden="true"` and paired with visually hidden `"Unread"` inside the link, so assistive technology announces unread status without relying on color or shape.
 - **No duplicate actor announcement.** `actor` sits in an `aria-hidden="true"` start slot because `title` names who acted.
