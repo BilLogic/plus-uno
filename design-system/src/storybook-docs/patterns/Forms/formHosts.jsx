@@ -99,12 +99,12 @@ const marksFor = (values, marked) => {
 };
 
 /** A server's refusal, shown at the top of the form. */
-export const SERVER_MESSAGE = 'The session was not saved. Ana Ruiz already has a session at 4:00 PM on Thursday. Pick another time.';
+export const SERVER_MESSAGE = 'Ana Ruiz already has a session at 4:00 PM on Thursday. Pick another time.';
 
 /** The message slot at the top of a form: a danger SectionMessage, announced when it appears. */
 export const FormMessage = ({ children }) => (
     <div data-probe="message">
-        <SectionMessage appearance="danger" title="Could not save">{children}</SectionMessage>
+        <SectionMessage appearance="danger" title="The session didn't save">{children}</SectionMessage>
     </div>
 );
 
@@ -124,7 +124,7 @@ export const PageFooter = ({ sending, onSave }) => (
  */
 export const FullBleedFooter = ({ sending, onSave, onCancel, primary = 'Save session', cancel = 'Discard', cancelAppearance = 'default' }) => (
     <FooterCells>
-        <Button text={cancel} appearance={cancelAppearance} shouldFitContainer onClick={onCancel} />
+        <Button text={cancel} appearance={cancelAppearance} shouldFitContainer disabled={sending} onClick={onCancel} />
         <Button text={primary} appearance="primary" shouldFitContainer isLoading={sending} onClick={onSave} />
     </FooterCells>
 );
@@ -221,13 +221,14 @@ export const FormInPanel = () => {
 /**
  * A form in a Modal, 8-col: header and footer pinned, the body scrolling between.
  * A blocked submit keeps it open, a server refusal puts a danger message at the
- * top of the body, and Close with edits asks first in the same Modal.
+ * top of the body. Close keeps the draft; Discard with edits asks first in the
+ * same Modal.
  */
 export const FormInModal = ({ initial, server, sendingForever, marked, sending, height = 'hug', stageHeight = SCREEN.height, screenHeight = stageHeight }) => {
     const f = useFormState({ initial, server, sendingForever, marked, sending });
     const [confirming, setConfirming] = useState(false);
     const dirty = f.values.student !== '' || f.values.notes !== '';
-    const close = () => { if (dirty) setConfirming(true); };
+    const discard = () => { if (dirty) setConfirming(true); };
     return (
         // A Modal with no page behind it is not a website, so it sits bare in a stage, not in a browser window.
         <div ref={f.form} style={{ position: 'relative', overflow: 'hidden', blockSize: stageHeight }}>
@@ -261,8 +262,9 @@ export const FormInModal = ({ initial, server, sendingForever, marked, sending, 
                     width="8-col"
                     height={height}
                     title="Log a session"
-                    onOpenChange={(open) => !open && close()}
-                    footer={<FullBleedFooter sending={f.sending} onSave={f.submit} onCancel={close} />}
+                    // Close asks nothing: the draft is kept. Only Discard, which loses it, asks first.
+                    onOpenChange={() => {}}
+                    footer={<FullBleedFooter sending={f.sending} onSave={f.submit} onCancel={discard} />}
                 >
                     <PresenceSlot show={Boolean(f.serverError)}>
                         <FormMessage>{SERVER_MESSAGE}</FormMessage>

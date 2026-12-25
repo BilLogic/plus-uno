@@ -225,7 +225,7 @@ describe('DynamicTable', () => {
 
     it.each([
         ['loading', { rows: [], isLoading: true }, 'Loading rows'],
-        ['error', { state: 'error' }, 'Couldn’t load'],
+        ['error', { state: 'error' }, 'The rows didn’t load'],
     ])('the %s state keeps the head row and swaps the body for its message row', (state, props, text) => {
         const { container } = render(<DynamicTable head={head} rows={rows} {...props} />);
         expect(container.querySelector('.plus-dynamic-table')).toHaveAttribute('data-state', state);

@@ -345,7 +345,7 @@ describe('ImageCropper', () => {
             fireEvent.error(firstImg);
         });
 
-        expect(said()).toBe('Couldn’t load this photo.');
+        expect(said()).toBe('This photo didn’t load.');
         const tryAgainBtn = screen.getByRole('button', { name: 'Try again' });
         expect(tryAgainBtn).toBeInTheDocument();
 

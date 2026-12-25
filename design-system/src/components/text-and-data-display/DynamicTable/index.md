@@ -24,6 +24,8 @@ Use `DynamicTable` for a table of sessions or records where people act on the
 data: sort a column, filter or search the rows, select some for a bulk action,
 or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
 
+It opens sorted, with the arrow showing, by what people come to find: a list of work by what needs action first, a list of people by name.
+
 `head` is one object with `cells`, never a list of columns:
 
 ```jsx
@@ -95,7 +97,7 @@ Don't: The whole list loaded to page on the screen, when it is thousands of rows
 - **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
 - **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
 - **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
-- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Each change is announced, like "Student column, 240 wide."
+- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Both limits hold for the width a column starts with too. Each change is announced, like "Student column, 240 wide."
 
 ## Related
 

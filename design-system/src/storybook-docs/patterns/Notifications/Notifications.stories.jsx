@@ -192,7 +192,7 @@ export const Severity = {
     play: async ({ canvas, canvasElement }) => {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
-        for (const title of ['Schedule updated', 'Session logged', 'Notes are due Friday', "Couldn't save your note"]) {
+        for (const title of ['Schedule updated', 'Session logged', 'Notes are due Friday', "Your note didn't save"]) {
             await expect(canvas.getByRole('heading', { name: title }), 'the title says it in words').toBeInTheDocument();
         }
         await expect(canvasElement.querySelectorAll('.plus-section-message').length, 'four messages').toBe(4);
@@ -244,10 +244,10 @@ export const KeyFlagUndo = {
         await expectFullScale(canvasElement);
         await expect(canvas.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
         await expect(canvasElement.querySelectorAll('.plus-flag-timer')).toHaveLength(1);
-        await expect(canvas.getByText('Session restored')).toBeInTheDocument();
+        await expect(canvas.queryByText('Session restored'), 'nothing is restored before Undo').toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'Undo' }));
         await waitFor(() => expect(canvas.queryByText('Session deleted')).toBeNull());
-        await expect(canvas.getByText('Session restored')).toBeInTheDocument();
+        await expect(await canvas.findByText('Session restored')).toBeInTheDocument();
         await fitsCanvas(canvasElement);
     },
 };
@@ -317,7 +317,7 @@ const Timers = () => {
         <div>
             <FlagGroup position="top-end" containerPosition="static">
                 <Flag appearance="success" title="Saved" delay={50} open={!gone.includes('ok')} onOpenChange={drop('ok')} />
-                <Flag appearance="error" title="Couldn't save" delay={50} open={!gone.includes('bad')} onOpenChange={drop('bad')} />
+                <Flag appearance="error" title="Note didn't save" delay={50} open={!gone.includes('bad')} onOpenChange={drop('bad')} />
             </FlagGroup>
         </div>
     );
@@ -329,7 +329,7 @@ export const TestFlagsLeave = {
     render: () => <Timers />,
     play: async ({ canvas }) => {
         await waitFor(() => expect(canvas.queryByText('Saved'), 'the routine Flag left on its own').toBeNull(), { timeout: 3000 });
-        await expect(canvas.getByText("Couldn't save"), 'the danger Flag stays').toBeInTheDocument();
+        await expect(canvas.getByText("Note didn't save"), 'the danger Flag stays').toBeInTheDocument();
         await expect(canvas.queryByRole('button', { name: /dismiss/i }), 'a bold Flag has no ×').toBeNull();
     },
 };

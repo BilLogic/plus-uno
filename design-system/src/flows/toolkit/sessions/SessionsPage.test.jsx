@@ -1652,7 +1652,7 @@ describe('Call off a session', () => {
                 },
             }}
         />);
-        expect(tagOf(monRow(), 'Called off · Unexcused')).toHaveClass('plus-status--danger');
+        expect(tagOf(monRow(), 'Called off · Unexcused')).toHaveClass('plus-status--warning');
         expect(within(monRow()).queryByRole('button', { name: /^More actions/ })).toBeNull();
     });
 
@@ -1694,7 +1694,7 @@ describe('Call off a session', () => {
         expect(tipOf(monRow(), 'Called off · Excused')).toHaveAccessibleDescription('Sam R. recorded it as Excused Mon Nov 23, 10:05 AM.');
         expect(within(monRow()).queryByRole('button', { name: /^More actions/ })).toBeNull();
         const tue = rowFor(schedule(), 'Tue, Nov 24');
-        expect(tagOf(tue, 'Called off · Unexcused')).toHaveClass('plus-status--danger');
+        expect(tagOf(tue, 'Called off · Unexcused')).toHaveClass('plus-status--warning');
         expect(tipOf(tue, 'Called off · Unexcused')).toHaveAccessibleDescription('Sam R. recorded it as Unexcused Tue Nov 24, 9:15 AM.');
         expect(within(tue).queryByRole('button', { name: /^More actions/ })).toBeNull();
     });

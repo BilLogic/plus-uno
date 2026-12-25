@@ -10,7 +10,7 @@ Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions
 
 **Used in:** Popup (`ds guide popup`)
 
-**Governed by:** Common actions (`ds guide common-actions`); Disabled (`ds guide disabled`); Loading (`ds guide loading`); Overflow (`ds guide overflow`)
+**Governed by:** Common actions (`ds guide common-actions`); Loading (`ds guide loading`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/buttons/DropdownMenu/DropdownMenu.jsx`
 
@@ -24,7 +24,7 @@ Also asked as: actions menu, menu of actions, overflow menu, kebab, more actions
 
 Use `DropdownMenu` for a trigger that opens a menu of actions or navigation links (`DropdownMenuSection`, `ButtonItem`, `LinkItem`, `CustomItem`, `CheckboxItem`, `RadioItem`).
 
-`trigger` opens the menu and `children` supply its rows. Pass `open` and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one "Loading options" row with a spinner; `hasError` shows "Couldn't load options" with a Retry row (`onRetry`). A menu never draws skeleton rows.
+`trigger` opens the menu and `children` supply its rows. Pass `open` and `onOpenChange` for controlled mode (`onOpenChange` gets the next state and a details object whose `cancel()` keeps the menu as it is), `placement` and `shouldFlip` for positioning (left uncontrolled, it opens and closes on its own), `spacing` for `default` (32 rows) or `compact` (24), `maxHeight` to cap height before scrolling, and `container` for the portal target. `isLoading` shows one "Loading options" row with a spinner; `hasError` shows "Options didn't load" with a Retry row (`onRetry`). A menu never draws skeleton rows.
 
 ## Motion
 
@@ -139,7 +139,7 @@ Dropdown menu exports six row parts: `DropdownMenuSection` (called a section bel
 | Focused trigger | A 2px ring in `--ds-border-focused`, 2px off the edge, for keyboard focus only. |
 | Disabled row | Text takes `--ds-text-disabled`; the row cannot be picked. Its description keeps `--ds-text-subtle`, so the reason stays readable. |
 | Loading | One "Loading options" row with a 16 spinner replaces the rows, in `--ds-text-subtle`. |
-| Load failed | A "Couldn't load options" row with a danger icon, then a Retry row. |
+| Load failed | A "Options didn't load" row with a danger icon, then a Retry row. |
 
 ### Tokens
 
@@ -175,7 +175,7 @@ Dropdown menu exports six row parts: `DropdownMenuSection` (called a section bel
 | `shouldFlip` | bool | `true` | Flips to the opposite side when there isn't room. |
 | `spacing` | enum | `'default'` | `default` draws 32px rows, `compact` draws 24px. |
 | `isLoading` | bool | `false` | Shows one "Loading options" row, with a spinner, in place of the menu's rows while its options load. Never skeleton rows. |
-| `hasError` | bool | `false` | Shows "Couldn't load options" with a Retry row in place of the menu's rows, after loading failed. |
+| `hasError` | bool | `false` | Shows "Options didn't load" with a Retry row in place of the menu's rows, after loading failed. |
 | `onRetry` | func | — | Called when Retry is pressed. The menu stays open. |
 | `minWidth` | string | — | Minimum width of the menu list, as a CSS length such as `240px`. |
 | `maxHeight` | string | — | Maximum height of the menu list, as a CSS length such as `320px`. |

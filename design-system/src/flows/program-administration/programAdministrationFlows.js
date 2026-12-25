@@ -108,14 +108,14 @@ export const EDIT_A_TUTORS_PROFILE = {
         },
         {
             number: 2,
-            text: 'Update the profile fields and click Save and update. A blank name, or a bad or taken email, stops the save; anything typed while it saves stays in the open form.',
+            text: 'Update the profile fields, picking University from the list Add tutors uses, and click Save and update. A blank name, or a bad or taken email, stops the save; anything typed while it saves stays in the open form.',
             screen: 'Admin/Tutors/Detail',
             state: 'EditProfile',
             parts: [],
         },
         {
             number: 3,
-            text: 'A confirmation Flag shows the profile is saved (or a SectionMessage keeps entries and offers Try again if saving fails).',
+            text: 'A confirmation Flag says which field changed and how many more did (or a SectionMessage keeps entries and offers Try again if saving fails).',
             screen: 'Admin/Tutors/Detail',
             state: 'Saved',
             parts: [],

@@ -169,7 +169,7 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 
 <ComponentExample of={PopupStories.KeyLoading} title="Loading a list" description={<>One “Loading options” row, with no skeleton: <DocsLink id="patterns-states-loading">Loading</DocsLink>.</>} />
 
-<ComponentExample of={PopupStories.KeyLoadFailed} title="Load failed" description="“Couldn't load options” with Retry; the menu stays open." />
+<ComponentExample of={PopupStories.KeyLoadFailed} title="Load failed" description="“Options didn't load” with Retry; the menu stays open." />
 
 <ComponentExample of={PopupStories.KeyFlipped} title="Flipped" description="With no room below, the layer opens above the trigger and stays 8 from the screen edge." />
 
@@ -198,7 +198,7 @@ Aligned to the edge of the trigger on the side where it sits. A trigger at the s
 </thead>
 <tbody>
 <tr><td><code>--popup-min-width</code>, <code>--popup-max-width</code></td><td>160, 320</td><td>The auto range.</td></tr>
-<tr><td><code>--popup-offset</code>, <code>--popup-gap-screen</code></td><td>4, 8</td><td>Below the trigger; from the screen edge.</td></tr>
+<tr><td><code>--popup-offset</code>, <code>--popup-gap-screen</code></td><td>4, 8</td><td>Below the trigger; from the screen edge. A layer opened from a field that keeps focus starts at least 8 away, clear of the field's ring.</td></tr>
 <tr><td><code>--popup-pad</code>, <code>--popup-radius</code></td><td>16, 12</td><td>The layer's pad and its corner radius (12, <code>--popup-radius</code>).</td></tr>
 <tr><td><code>--dropdown-menu-max-height</code></td><td>320</td><td>A menu's rows scroll past this height, or sooner when the screen has less room.</td></tr>
 <tr><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code></td><td>pair</td><td>The layer's fill and its one edge, the shadow's ring.</td></tr>
@@ -392,7 +392,7 @@ the keyboard appears at once.
 <tbody>
 <tr><td><code>click</code> (default)</td><td>Opens on a press, by pointer or by Enter or Space</td><td>Opens on a press</td></tr>
 <tr><td><code>hover</code> or <code>focus</code></td><td>Opens on hover and on a press. Tabbing to the button does not open it</td><td>A link preview: opens on hover and on keyboard focus, and the link still works</td></tr>
-<tr><td><code>manual</code></td><td colSpan={2}>You drive it with <code>open</code>; a click away and Escape don't close it</td></tr>
+<tr><td><code>manual</code></td><td colSpan={2}>You drive it with <code>open</code>: open it from a press, close it on Escape and a click away, and return focus yourself</td></tr>
 </tbody>
 </DocsTable>
 
@@ -556,6 +556,8 @@ When a list applies, and the words Clear and Reset filters: <DocsLink id="patter
 
 ### Let Popup dismissal work by default unless you drive `open` manually.
 
+A Popup never opens by itself, where it could cover what the person hasn't answered. With `manual`, your code also closes it on Escape and on an outside press.
+
 ```jsx
 // A click away and Escape both close it — `rootClose` defaults to true for
 // every trigger but `manual`.
@@ -653,7 +655,7 @@ A hover Popup closes when the pointer leaves, so use `hover` for a short preview
 - A menu moves focus to its first row; Up and Down move, and Escape closes and returns focus to the trigger.
 - A select list is a listbox or a group of checkboxes, and the chosen state is announced. The labeled view trigger reads "Status, Upcoming".
 - In a filter menu, Clear and Apply are reachable after the categories. Apply announces the new count in words.
-- A "Loading options" row is announced once, and "Couldn't load options" offers a Retry button.
+- A "Loading options" row is announced once, and "Options didn't load" offers a Retry button.
 
 ### Popup component accessibility
 
@@ -682,12 +684,9 @@ A hover Popup closes when the pointer leaves, so use `hover` for a short preview
 ## Related
 
 - <DocsLink id="components-containers-section">Section</DocsLink>: use when a Popup opens from a Section header: a filter trigger's list, the Filter menu or More.
-- <DocsLink id="components-containers-modal">Modal</DocsLink>: use when the content must be finished before going on.
 - <DocsLink id="components-containers-panel">Panel</DocsLink>: use when the content is wider than 4-col or outlives a click.
 - <DocsLink id="patterns-overview">Patterns</DocsLink>: use when you need the rules around a Popup: Filtering, Overflow, Loading, Disabled.
 - `DropdownMenu`: use when the layer is a menu of commands rather than prose.
-- `Tooltip`: use when one line names a control.
-- `Flag`: use when a message arrives on its own.
 
 </div>
 

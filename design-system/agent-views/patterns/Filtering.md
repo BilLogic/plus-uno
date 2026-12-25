@@ -130,7 +130,7 @@ Don't: The filters squeezed in beside the views.
 
 **Checked:** Automatic
 
-A FilterButton's count, the Filter icon button's count on the selected fill, or a count beside each category in a side. No separate count tag, and no row of tags under the bar.
+A FilterButton's count, the Filter icon button's count on the selected fill, or a count beside each category in a side. No separate count tag, and no row of tags under the bar. The scope a page opens with is not a filter: its control is unlit, with no count and no Reset filters.
 
 Do: The count on the Filter icon button, on the selected fill.
 Don't: A row of tags under the bar, repeating what is on.
@@ -145,7 +145,7 @@ A one-list menu is a Popup select: radios for one choice, not searchable for a s
 
 **Checked:** Automatic
 
-A menu's footer says "Clear" and "Apply", compact at the end. "Reset filters" at the top of a side clears them all, and the "No matches" state offers it too; both clear the search. While the No matches state shows, the header hides its own "Reset filters" so one control remains. "Apply filters" appears only for batch filtering in a side.
+A menu's footer says "Clear" and "Apply", compact at the end. "Reset filters" at the top of a side clears them all, and the "No matches" state offers it too; both clear the search, and focus goes to the first filter. While the No matches state shows, the header hides its own "Reset filters" so one control remains. "Apply filters" appears only for batch filtering in a side.
 
 ### Hide the filter side below 960 and fold quick filters below 768. {#hide-the-filter-side-below-960-and-fold-quick-filters-below-768}
 

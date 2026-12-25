@@ -32,6 +32,7 @@ import {
     Section,
     SlideViews,
     useBlockedSubmit,
+    Select,
 } from '@/components';
 import { useWindowNarrow } from '@/lib/pageWidth';
 
@@ -40,6 +41,7 @@ import AttendanceStrip from './AttendanceStrip.jsx';
 import {
     SUPERVISOR_ACCOUNT,
     SUPERVISOR_SIDEBAR_GROUPS,
+    UNIVERSITY_SELECT_OPTIONS,
 } from './fixtures.js';
 
 const isValidEmail = (email) => {
@@ -115,6 +117,41 @@ const getInitialFormValues = (tutor) => {
     };
 };
 
+const FIELD_NAMES = {
+    preferredName: 'Preferred name',
+    firstName: 'First name',
+    lastName: 'Last name',
+    pronouns: 'Pronouns',
+    plusEmail: 'PLUS email',
+    slackEmail: 'Slack email',
+    university: 'University',
+    graduates: 'Graduates',
+    languages: 'Languages',
+    year: 'Year',
+};
+
+/** The fields `values` changes in `saved`, in the order the message names them. */
+const changedFields = (saved, values) => Object.keys(FIELD_NAMES).filter((field) => values[field] !== saved[field]);
+
+/** What "Profile saved" says: the first field that changed, and how many more did. */
+const savedMessage = (fields, values) => {
+    if (!fields.length) return 'Nothing changed.';
+    const [field] = fields;
+    const value = values[field];
+    const more = fields.length > 1 ? `, and ${fields.length - 1} more` : '';
+    if (!value) return `${FIELD_NAMES[field]} is now empty${more}${more ? '.' : ''}`;
+    if (field !== 'preferredName') return `${FIELD_NAMES[field]} is now ${value}${more}${more ? '.' : ''}`;
+    if (more) return `${FIELD_NAMES[field]} is now “${value}”${more}.`;
+    return `${FIELD_NAMES[field]} is now “${value}${value.endsWith('.') ? '”' : '.”'}`;
+};
+
+/** The universities to pick from, with the record's own if the list does not have it, so opening it loses nothing. */
+const universityOptions = (current) => (
+    !current || UNIVERSITY_SELECT_OPTIONS.some((option) => option.value === current)
+        ? UNIVERSITY_SELECT_OPTIONS
+        : [...UNIVERSITY_SELECT_OPTIONS, { label: current, value: current }]
+);
+
 /**
  * TutorRecordPageBody: Controlled page displaying a tutor's detailed record.
  * Includes header, summary cards, and tabs for Profile, Status, and Schedule.
@@ -176,6 +213,10 @@ export const TutorRecordPageBody = ({
         setOwnProfileStatus('view');
     }
 
+    // The record as it was last saved, and the fields that save changed.
+    const [lastSaved, setLastSaved] = useState(null);
+    const [lastChange, setLastChange] = useState(null);
+
     // Once the form is closed, a record changed elsewhere replaces what was saved.
     const [prevTutor, setPrevTutor] = useState(tutor);
     if (tutor !== prevTutor) {
@@ -183,6 +224,7 @@ export const TutorRecordPageBody = ({
         const status = controlledProfileStatus ?? ownProfileStatus;
         const typedSince = typedSinceSave || Boolean(submitted && Object.keys(edits).some((k) => edits[k] !== submitted[k]));
         if (status === 'view' || (status === 'saved' && !typedSince)) {
+            setLastSaved(null);
             setEdits({});
             setSubmitted(null);
             submittedRef.current = null;
@@ -207,6 +249,12 @@ export const TutorRecordPageBody = ({
     const formRef = useRef(null);
     const { showFirstField } = useBlockedSubmit(formRef);
     const errors = getValidationErrors(formValues, tutor, takenEmails);
+
+    useEffect(() => {
+        if (profileState === 'saved' && submittedRef.current) {
+            setLastSaved({ tutor: tutor.id, values: submittedRef.current });
+        }
+    }, [profileState, tutor?.id]);
 
     // Uncontrolled fallback for remove
     const [ownRemoveStatus, setOwnRemoveStatus] = useState('idle');
@@ -254,6 +302,8 @@ export const TutorRecordPageBody = ({
             return;
         }
 
+        // Against what was last saved, so an earlier save's fields are not named again.
+        setLastChange(changedFields(lastSaved?.tutor === tutor.id ? lastSaved.values : getInitialFormValues(tutor), formValues));
         setSubmitted(formValues);
         submittedRef.current = formValues;
         setTypedSinceSave(false);
@@ -453,10 +503,8 @@ export const TutorRecordPageBody = ({
     const changedCount = Object.keys(savedValues).filter((field) => formValues[field] !== savedValues[field]).length;
     const seatCount = tutor.schedule?.length ?? 0;
 
-    const preferredDisplayName = formValues.preferredName || tutor.preferredName;
-    const flagMessage = preferredDisplayName.endsWith('.')
-        ? `Preferred name is now “${preferredDisplayName}”`
-        : `Preferred name is now “${preferredDisplayName}.”`;
+    // A saved state shown with no save made here (a controlled page) names the preferred name.
+    const flagMessage = savedMessage(lastChange ?? ['preferredName'], formValues);
 
     const metaLine = `${tutor.university} · ${tutor.role} · ${tutor.pronouns} · with PLUS since ${tutor.tutoringSince}`;
 
@@ -722,11 +770,14 @@ export const TutorRecordPageBody = ({
                                                                 invalid={currentTried && Boolean(errors.slackEmail)}
                                                                 errorMessage={currentTried ? errors.slackEmail : undefined}
                                                             />
-                                                            <TextField
+                                                            <Select
                                                                 name="university"
                                                                 label="University"
+                                                                options={universityOptions(formValues.university)}
                                                                 value={formValues.university}
-                                                                onChange={(e) => handleFieldChange('university', e.target.value)}
+                                                                onValueChange={(value) => handleFieldChange('university', value)}
+                                                                isSearchable={false}
+                                                                clearable={false}
                                                             />
                                                             <TextField
                                                                 name="graduates"

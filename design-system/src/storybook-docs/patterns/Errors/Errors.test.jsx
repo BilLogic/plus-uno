@@ -49,13 +49,13 @@ describe('Errors live cases and TypeCard links', () => {
         expect(screen.getByRole('searchbox', { name: 'Search sessions' })).toBeInTheDocument();
         slot.unmount();
         render(<FailureInModal />);
-        expect(screen.getByText("Couldn't load sessions")).toBeInTheDocument();
+        expect(screen.getByText("Sessions didn't load")).toBeInTheDocument();
     });
 
     it('prints each example from its own source, with the PLUS imports it needs', () => {
         expect(Object.keys(CODE)).toEqual(['MessageOnField', 'BorderAndTooltip', 'FailureInSlot', 'FailureInModal']);
         expect(CODE.FailureInSlot).toMatch(/^import \{ .*EmptyState.* \} from '@\/components';/);
-        expect(CODE.FailureInSlot).toContain("header=\"Couldn't load this week's sessions\"");
+        expect(CODE.FailureInSlot).toContain("header=\"This week's sessions didn't load\"");
         expect(CODE.FailureInModal).toContain('<Modal');
         expect(CODE.MessageOnField).toContain('isValidEmail');
         for (const code of Object.values(CODE)) expect(code).not.toMatch(/Example\.|storybook-docs/);

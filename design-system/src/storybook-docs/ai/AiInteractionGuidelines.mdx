@@ -6,7 +6,7 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 <FoundationHero
     kind="AI UI"
     title="AI interaction guidelines"
-    summary="Seven rules every AI surface in PLUS follows, for tutors and students alike."
+    summary="Eight rules every AI surface in PLUS follows, for tutors and students alike."
 />
 
 <FoundationContents />
@@ -25,6 +25,9 @@ import { FoundationHero, FoundationContents, FoundationSection, DocsLink } from 
 5. **Proposals wait for a person.** An AI proposal shows its source and its evidence next to it, and offers Accept, Edit and Dismiss, always those three words, with Accept as the primary at the end. Nothing changes until a person decides. An edit the AI has already made in the person's own words, such as Tidy up in a note, offers Keep and Undo on each change instead: the text already shows it, and Undo puts back what was there.
 6. **Offer feedback on every answer.** Use <DocsLink id="ai-ui-components-ai-message-ai-feedback">AI feedback</DocsLink> for thumbs up and down.
 7. **Provenance stays visible.** An item keeps its "suggested by" mark after a person accepts it. An edit adds a "supervisor edited" note, and an approval adds "supervisor approved". Neither erases that the AI suggested it.
+8. **A person's words and place are theirs.** While someone has focus in a field that holds words they wrote, an agent never changes that field, however long they pause: no replacing, adding, picking or clearing. It may once they leave it, and in other fields once they have stopped typing for 2 seconds. A change made sooner is refused at once, with a reason the agent can act on: "Someone is writing here. Offer your text in the chat, or try again when they leave the field." After an allowed change, one Ctrl+Z in the field brings their words back. An agent never moves their focus, or closes or folds what they are in.
+    - **Right:** the tutor stops mid-note to think, and the agent offers its version in the chat.
+    - **Wrong:** the agent replaces the half-written note, and the page saves it.
 
 </FoundationSection>
 

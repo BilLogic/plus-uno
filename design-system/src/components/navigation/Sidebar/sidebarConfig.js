@@ -44,12 +44,10 @@ export const SIDEBAR_GROUPS = [
         title: 'Admin',
         roles: ['supervisor'],
         items: [
-            { id: 'compliance-monitor', text: 'Compliance', icon: 'flag' },
-            { id: 'reflections', text: 'Reflections', icon: 'comment-dots' },
-            { id: 'tutors', text: 'Tutors', icon: 'id-badge' },
-            { id: 'admin-sessions', text: 'Sessions', icon: 'calendar-check' },
-            { id: 'students', text: 'Students', icon: 'address-book' },
-            { id: 'groups', text: 'Groups', icon: 'object-group' },
+            { id: 'coaching', text: 'Coaching', icon: 'flag' },
+            { id: 'tutors', text: 'Tutors', icon: 'users' },
+            { id: 'admin-sessions', text: 'Sessions', icon: 'calendar' },
+            { id: 'admin-students', text: 'Students', icon: 'user' },
         ],
     },
 ];
