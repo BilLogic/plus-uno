@@ -30,9 +30,8 @@ import {
     Page,
     Section,
     Table,
-    useOwnWidth,
 } from '@/components';
-import { NARROW_TABLE_BELOW, fitColumns } from '@/flows/shared/narrowTable.js';
+import { fitColumns, useNarrowTable } from '@/flows/shared/narrowTable.js';
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
 import { useFlagHome } from './useFlagHome.js';
@@ -56,7 +55,6 @@ import {
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation', 'Indicators', 'Notifications', 'Common actions'];
 
 // The page's padding left and right of its table.
-const PAGE_SIDE_PADDING = 48;
 const statusTagAppearance = (status) => {
     switch (status) {
         case 'Inactive':
@@ -243,7 +241,7 @@ export const TutorsPageBody = ({
     const tableRef = useRef(null);
     // Measured on the page's own box, which is drawn while the list loads too; its side padding is the difference.
     const pageRef = useRef(null);
-    const narrow = useOwnWidth(pageRef) < NARROW_TABLE_BELOW + PAGE_SIDE_PADDING;
+    const narrow = useNarrowTable(pageRef);
 
     // Add tutors modal state
     const [addTutorsModal, setAddTutorsModal] = useState({
@@ -585,17 +583,17 @@ export const TutorsPageBody = ({
             { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 1.2)' },
             { key: 'role', content: 'Role', isSortable: true, width: 'var(--width-500)' },
             { key: 'missing', content: 'Missing', isSortable: true, width: 'calc(var(--width-500) * 1.25)' },
-            { key: 'unexcused', content: 'Unexcused this term', shortLabel: 'Unexcused', isSortable: true, width: 'calc(var(--width-500) * 1.45)' },
+            { key: 'unexcused', content: 'Unexcused this term', shortLabel: 'Unexcused', isSortable: true, width: `calc(var(--width-500) * ${narrow ? 1.3 : 1.4})` },
             {
                 key: isOnboardingView ? 'onboardingSteps' : 'attendance',
                 content: isOnboardingView ? 'Onboarding steps' : 'Attendance',
                 isSortable: true,
-                width: isOnboardingView ? 'calc(var(--width-500) * 2.1)' : 'calc(var(--width-500) * 1.55)',
+                width: `calc(var(--width-500) * ${narrow ? (isOnboardingView ? 1.65 : 1.4) : (isOnboardingView ? 2.1 : 1.55)})`,
             },
             { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.4)' },
             { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: ROW_ACTION_WIDTH },
         ],
-    }), [isOnboardingView]);
+    }), [isOnboardingView, narrow]);
 
     // Table rows
     const rows = useMemo(() => {

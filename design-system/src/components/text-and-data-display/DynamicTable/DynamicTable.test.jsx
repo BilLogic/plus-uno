@@ -883,3 +883,23 @@ describe('DynamicTable in a disabled group', () => {
         }
     });
 });
+
+it('falls back to the default sort while the head leaves the sorted column out', () => {
+    const column = (key) => ({ key, content: key, isSortable: true });
+    const row = (key, name, age) => ({ key, cells: [{ key: name, content: name }, { key: age, content: String(age) }] });
+    const table = (keys, sortKey) => (
+        <DynamicTable
+            label="People"
+            head={{ cells: keys.map(column) }}
+            rows={[row('b', 'Bea', 1), row('a', 'Al', 2)].map((r) => ({ ...r, cells: r.cells.slice(0, keys.length) }))}
+            sortKey={sortKey}
+            sortOrder="ascending"
+            defaultSortKey="name"
+        />
+    );
+    const names = () => screen.getAllByRole('row').slice(1).map((r) => r.cells[0].textContent);
+    const { rerender } = render(table(['name', 'age'], 'age'));
+    expect(names()).toEqual(['Bea', 'Al']);
+    rerender(table(['name'], 'age'));
+    expect(names()).toEqual(['Al', 'Bea']);
+});

@@ -40,7 +40,9 @@ const idOf = (block) => `week-${block.key.replace(/[^a-z0-9]+/gi, '-')}`;
  * called-off session opens from its school's name, as its row does, except on
  * its own day, when it offers nothing.
  */
-const actionOf = ({ row, kind, day }, dayLabel, on, today) => {
+const actionOf = ({ row, kind: blockKind, day, callOff }, dayLabel, on, today) => {
+    // A swap asked for today leaves the session theirs to open until someone fills in.
+    const kind = blockKind === 'calledOff' && day === today && callOff?.mode === 'swap' ? 'today' : blockKind;
     const where = `${row.school}, ${dayLabel}`;
     if (kind === 'open') {
         return { text: 'Take', appearance: 'primary', label: `Take session, ${row.school}, ${row.date}`, covers: false, confirm: takeConfirm(row), onClick: () => on.onTakeSession?.(row, { from: 'calendar' }) };

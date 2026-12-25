@@ -122,7 +122,8 @@ const deriveState = (state, isLoading, rowCount) => {
  *   column of row actions. The cell keeps its width. A sortable column stays
  *   operable: its sort arrow shows and the button is named by the hidden text.
  * - **Stateful or stateless.** Left alone it holds its own sort and page,
- *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass
+ *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. While
+ *   `head` leaves the sorted column out, the default sort stands in. Pass
  *   `sortKey` and `sortOrder`, or `page`, and the page owns that state: the
  *   table reports a press through `onSort` or `onPageChange` and draws only what
  *   it is given. With `totalRows`, `rows` is already the current page (paged
@@ -210,8 +211,12 @@ const DynamicTable = ({
     const keyControlled = sortKeyProp !== undefined;
     const orderControlled = sortOrderProp !== undefined;
     const [ownSort, setOwnSort] = useState({ key: defaultSortKey, order: defaultSortKey ? defaultSortOrder : 'none' });
-    const sortKey = keyControlled ? sortKeyProp : ownSort.key;
-    const sortOrder = orderControlled ? sortOrderProp : ownSort.order;
+    const askedKey = keyControlled ? sortKeyProp : ownSort.key;
+    const askedOrder = orderControlled ? sortOrderProp : ownSort.order;
+    // A head can lose the sorted column, as on a narrow screen: the default sort stands in until it returns.
+    const lost = askedKey !== undefined && askedKey !== null && !head.cells.some((cell) => cell.key === askedKey);
+    const sortKey = lost ? defaultSortKey : askedKey;
+    const sortOrder = lost ? (defaultSortKey ? defaultSortOrder : 'none') : askedOrder;
 
     const pageControlled = pageProp !== undefined;
     const [ownPage, setOwnPage] = useState(defaultPage);

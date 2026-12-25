@@ -162,13 +162,17 @@ const WIDTH = {
     longTag: 'var(--width-1400)',
     // A narrow table's: no tutor count or class period, and shorter tags.
     narrow: {
-        date: 'calc(var(--width-500) * 1.6)',
-        mineDate: 'calc(var(--width-500) * 1.75)',
-        time: 'calc(var(--width-500) * 1.5)',
-        school: 'calc(var(--width-500) * 1.55)',
+        date: 'calc(var(--width-500) * 1.65)',
+        time: 'calc(var(--width-500) * 1.6)',
+        school: 'calc(var(--width-500) * 1.65)',
         period: 'calc(var(--width-500) * 1.35)',
-        tag: 'calc(var(--width-500) * 1.3)',
-        longTag: 'calc(var(--width-500) * 1.55)',
+        tag: 'calc(var(--width-500) * 1.45)',
+        // Mine has an action menu beside its word, so its columns are cut finer.
+        mineDate: 'calc(var(--width-500) * 1.8)',
+        mineTime: 'calc(var(--width-500) * 1.525)',
+        mineSchool: 'calc(var(--width-500) * 1.65)',
+        minePeriod: 'calc(var(--width-500) * 1.3)',
+        longTag: 'calc(var(--width-500) * 1.425)',
     },
 };
 const OPEN_HEAD = {
@@ -210,18 +214,24 @@ const MINE_HEAD = {
  */
 const NO_ELLIPSIS = { overflow: 'wrap' };
 
-
 /** The columns at their narrow widths. A narrow table has no Tutors column. */
 const narrowHead = (head) => ({
     cells: head.cells.map((cell) => {
-        const name = cell.key === 'date' && head === MINE_HEAD ? 'mineDate'
-            : cell.key === 'kind' ? 'tag'
-                : cell.key === 'status' ? 'longTag' : cell.key;
+        const own = head === MINE_HEAD && { date: 'mineDate', time: 'mineTime', school: 'mineSchool', period: 'minePeriod' }[cell.key];
+        const name = own || { kind: 'tag', status: 'longTag' }[cell.key] || cell.key;
         const width = WIDTH.narrow[name];
         if (!width) return cell;
         return cell.width ? { ...cell, width } : { ...cell, minWidth: width };
     }),
 });
+
+/** A narrow table's shorter words: the eye gets `short`, a screen reader the whole of `full`. */
+const shortened = (short, full) => (
+    <>
+        <span aria-hidden="true">{short}</span>
+        <span className="visually-hidden">{full}</span>
+    </>
+);
 
 /** A narrow table's shorter tag text, by the tag it stands for. */
 const shortTag = (tag, row) => {
@@ -254,7 +264,7 @@ const openRow = (row, handlers, from, narrow) => {
                         status={tag.text}
                         appearance={tag.appearance}
                     >
-                        {shortTag(tag, row)}
+                        {shortened(shortTag(tag, row), tag.text)}
                     </TipTag>
                 ) : <StatusTag appearance={tag.appearance}>{tag.text}</StatusTag>,
             },
@@ -282,24 +292,27 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
     const isToday = row.day === today;
     const canceled = Boolean(row.canceled);
     const join = joinTime(row.start);
-    const openTip = isToday ? 'Open the session: Get ready, then Join Zoom' : 'Open the session';
     const calledOff = callOffTag(row, callOff, supervisor);
     let status;
     let statusKey;
     if (canceled) {
         // First, over a call-off too: the school's own cancellation needs none.
         status = (
-            <TipTag id={`${row.id}-canceled`} tip={row.canceled} status={narrow ? 'Canceled by the school' : undefined} appearance="warning">
-                {narrow ? 'Canceled' : 'Canceled by the school'}
+            <TipTag id={`${row.id}-canceled`} tip={narrow ? `${row.canceled.replace(/\.$/, '')}. ${row.period}.` : row.canceled} status={narrow ? 'Canceled by the school' : undefined} appearance="warning">
+                {narrow ? shortened('Canceled', 'Canceled by the school') : 'Canceled by the school'}
             </TipTag>
         );
         statusKey = 'Canceled by the school';
     } else if (calledOff) {
-        status = <TipTag id={`${row.id}-call-off`} tip={calledOff.tip} appearance={calledOff.appearance}>{calledOff.text}</TipTag>;
+        status = (
+            <TipTag id={`${row.id}-call-off`} tip={calledOff.tip} status={narrow ? calledOff.text : undefined} appearance={calledOff.appearance}>
+                {narrow ? shortened(calledOff.short ?? 'Called off', calledOff.text) : calledOff.text}
+            </TipTag>
+        );
         statusKey = calledOff.text;
     } else if (row.tag && narrow && row.tag.text.startsWith('Moved from ')) {
         // The time it moved from is read in the tip, which starts with the full tag.
-        status = <TipTag id={`${row.id}-tag`} tip={row.tag.tip ?? `${row.tag.text}.`} status={row.tag.text} appearance={row.tag.appearance}>Moved</TipTag>;
+        status = <TipTag id={`${row.id}-tag`} tip={row.tag.tip ?? `${row.tag.text}.`} status={row.tag.text} appearance={row.tag.appearance}>{shortened('Moved', row.tag.text)}</TipTag>;
         statusKey = row.tag.text;
     } else if (row.tag) {
         // A tag with something more to say takes focus for its tip; a fill-in's Fill-in tag says it all.
@@ -309,7 +322,7 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
         statusKey = row.tag.text;
     } else if (isToday) {
         // The row's Open says "Opens at" in full, in its tip.
-        status = <StatusTag appearance="info">{narrow ? `Opens ${join}` : `Join opens ${join}`}</StatusTag>;
+        status = <StatusTag appearance="info">{narrow ? shortened(`Opens ${join}`, `Join opens ${join}`) : `Join opens ${join}`}</StatusTag>;
         statusKey = 'Scheduled';
     } else {
         status = <StatusTag appearance="neutral">Scheduled</StatusTag>;
@@ -318,7 +331,9 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
     const menu = hasCallOffMenu(row, now, callOff)
         ? <CallOffMenu row={row} isSent={Boolean(callOff)} onCallOff={onCallOff} onWithdraw={onWithdrawCallOff} />
         : undefined;
-    const isOpenable = isToday && !canceled;
+    // A tutor who called off today has left the session: no way into it. After a swap they still teach it.
+    const hasLeft = isToday && Boolean(callOff) && callOff.mode !== 'swap';
+    const isOpenable = isToday && !canceled && !hasLeft;
     const action = (
         <RowAction
             width="narrow"
@@ -332,8 +347,8 @@ const mineRow = (row, today, { onOpenSession, onCallOff, onWithdrawCallOff }, { 
     const time = formatRowTime(row);
     return {
         key: row.id,
-        // The whole row opens the session; a canceled one has nothing to open.
-        ...(canceled ? {} : { href: `#session-${row.id}`, onOpen: () => onOpenSession?.(row), 'data-drill-row': row.id }),
+        // The whole row opens the session; a canceled one, or one they left, has nothing to open.
+        ...(canceled || hasLeft ? {} : { href: `#session-${row.id}`, onOpen: () => onOpenSession?.(row), 'data-drill-row': row.id }),
         cells: [
             {
                 key: `${row.day} ${row.start}`,

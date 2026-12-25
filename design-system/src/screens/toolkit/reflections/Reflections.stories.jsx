@@ -1150,19 +1150,23 @@ export const TestSubmitFailsAfterLeaving = {
 
 /** At 768 every row's word is on screen: the table leaves out columns rather than scroll. */
 export const TestActionsOnScreenAt768 = {
-    name: 'Test: row actions on screen at 768',
+    name: 'Test: row actions on screen at 768 and 1024',
     tags: TEST,
     play: async ({ canvasElement }) => {
         // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
         if (navigator.userAgent.includes('jsdom')) return;
-        await withTestViewport(768, 1024, async () => {
-            for (const label of ['Reflections, owed first']) {
-                const table = await within(canvasElement).findByRole('table', { name: label });
-                await waitFor(() => expect(table.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth));
-                const words = [...table.querySelectorAll('.plus-row-action__word')];
-                await expect(words.length, label).toBeGreaterThan(0);
-                for (const word of words) await expect(word.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
-            }
-        });
+        for (const [width, height] of [[768, 1024], [1024, 768]]) {
+            await withTestViewport(width, height, async () => {
+                for (const label of ['Reflections, owed first']) {
+                    const table = await within(canvasElement).findByRole('table', { name: label });
+                    const region = table.closest('.plus-table-shell-scroll');
+                    await waitFor(() => expect(region.scrollWidth, `${label} scrolls sideways`).toBeLessThanOrEqual(region.clientWidth));
+                    const words = [...table.querySelectorAll('.plus-row-action__word')];
+                    await expect(words.length, label).toBeGreaterThan(0);
+                    await waitFor(() => { for (const word of words) expect(word.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth); });
+                    await waitFor(() => expect(cutCells(table, [...table.tHead.rows[0].cells].map((_, at) => at)), `${label} cuts text`).toEqual([]));
+                }
+            });
+        }
     },
 };

@@ -38,6 +38,18 @@ const columnNames = (table) => within(table).getAllByRole('columnheader').map((t
 const cellBy = (table, row, name) => within(row).getAllByRole('cell')[columnNames(table).indexOf(name)];
 
 describe('SessionsPageBody', () => {
+    it.each([
+        ['calloff', 0],
+        ['swap', 1],
+    ])('today’s row after a %s is sent has %i Open', (mode, opens) => {
+        const callOffs = { 'lincoln-middle-whitaker-nov-19': { mode, sentAt: '2026-11-19T09:00:00' } };
+        render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} callOffs={callOffs} />);
+
+        const table = screen.getByRole('table', { name: 'Your sessions' });
+        expect(within(table).queryAllByRole('button', { name: /^Open session, / })).toHaveLength(opens);
+        expect(within(table).queryAllByRole('link', { name: /^Thu, Nov 19/ })).toHaveLength(opens);
+    });
+
     describe('Open to you', () => {
         it('lists four open sessions a page with the count beside the heading and the range under the rows', () => {
             render(<SessionsPageBody now={SESSIONS_DEFAULT_NOW} />);
