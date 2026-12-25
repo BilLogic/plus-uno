@@ -31,7 +31,7 @@ const SearchBox = ({
                 : <Icon name="magnifying-glass" />}
             elemAfter={hasText && !disabled ? (
                 <IconButton
-                    icon="xmark"
+                    icon={<Icon name="xmark" size={12} />}
                     label={clearLabel}
                     appearance="subtle"
                     spacing={spacing}

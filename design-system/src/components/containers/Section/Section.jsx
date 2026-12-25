@@ -13,6 +13,7 @@ import { FRAME_LAYOUT } from '../Frame/frameLayout';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { escapeIsTaken, useTooltipEscapeClaim } from '@/lib/overlay';
 import Card from '../Card/Card';
+import Popup from '../Popup/Popup';
 import './Section.scss';
 import { useFocusHandover } from '@/lib/useFocusHandover';
 import { FOCUSABLE } from '@/lib/focusable';
@@ -50,8 +51,8 @@ import { FOCUSABLE } from '@/lib/focusable';
  * "More filters". Under 768 Search takes the row and the triggers fold into
  * one Filter button with the applied count, and the count and Reset filters
  * stay at the end of the Search row. A trigger can open a menu of its own
- * (`menu`). When the triggers no longer fit beside Search they wrap to their
- * own row, end-aligned. A Section with no views drops row 2 and the format
+ * (`menu`). Row 3 never wraps: by its own width the triggers fold into the
+ * Filter button, then Search fills up to it (`fitRow`). A Section with no views drops row 2 and the format
  * switch moves to the end of row 3; nothing to search or filter drops row 3.
  *
  * NARROW. Narrow follows the page width, not the Section's own box: the
@@ -118,6 +119,46 @@ const foldPrimary = (node) => {
     return <IconButton key={node.key} {...rest} icon={iconBefore} label={text} appearance="primary" />;
 };
 
+/** Room kept at the end of the row for the count and Reset filters, on or off, so the row never jumps when a filter turns on. */
+const APPLIED_ROOM = 230;
+
+/**
+ * Which of the three steps a filters row is at, by its own width: `open`, every
+ * trigger beside Search; `folded`, the triggers in one Filter button; `tight`,
+ * Search filling up to that button, Reset dropped and the count only announced.
+ * Each pass draws the row open to measure it, then marks the step before paint.
+ */
+const fitRow = ({ row, search, triggers, fold, applied, mustFold }) => {
+    if (!row) return;
+    const show = (node, visible) => { if (node) node.hidden = !visible; };
+    const count = applied?.querySelector('.plus-section-row__count');
+    const reset = applied?.querySelector('.plus-section-row__reset');
+    row.removeAttribute('data-step');
+    show(triggers, true);
+    show(fold, true);
+    show(reset, true);
+    count?.classList.remove('visually-hidden');
+
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const widths = [search, triggers, fold, applied].map((node) => node?.getBoundingClientRect().width ?? 0);
+    const [searchWidth, triggersWidth, foldWidth, appliedWidth] = widths;
+    const room = Math.max(APPLIED_ROOM, appliedWidth);
+    const needs = (middle) => [searchWidth, middle, room].filter(Boolean).reduce((sum, width) => sum + width + gap, -gap);
+    // Nothing laid out (no size yet) counts as fitting.
+    const fits = (middle) => !row.clientWidth || needs(middle) <= row.clientWidth;
+
+    let step = 'open';
+    if (fold && (mustFold || !fits(triggersWidth))) step = fits(foldWidth) ? 'folded' : 'tight';
+    else if (!fits(triggers ? triggersWidth : foldWidth)) step = 'tight';
+
+    row.dataset.step = step;
+    // A row with one trigger has no button to fold into, so it stays.
+    show(triggers, !fold || step === 'open');
+    show(fold, step !== 'open');
+    show(reset, step !== 'tight');
+    count?.classList.toggle('visually-hidden', step === 'tight');
+};
+
 /**
  * Rows 2 and 3 of the header: the views and the format switch, then Search and
  * the filter triggers. Every control sits on the one 32 line, so Search is the
@@ -134,40 +175,56 @@ const SectionHeaderRows = ({ views, format, search, filters = [], filterMenu, co
     const showCount = hasCount && (isFiltered || Boolean(search));
     const showReset = isFiltered && Boolean(onClearAll) && !hasNoMatches;
     const formatInRow3 = !views && Boolean(format);
-    // Four or more categories are one control; under 768 so are two or three. One trigger is already one button.
-    const folded = hasFilters && (filters.length > SECTION_VISIBLE_FILTERS || (narrow && filters.length > 1));
+    // Two or more triggers can fold into one Filter button. Four or more always do, and so does a narrow page.
+    const canFold = hasFilters && filters.length > 1;
+    const mustFold = canFold && (narrow || filters.length > SECTION_VISIBLE_FILTERS);
 
     const searchRef = useRef(null);
     const filtersRef = useRef(null);
+    const foldRef = useRef(null);
+    const appliedRef = useRef(null);
     // Reset filters leaves once no filter is on, so focus goes back to the start of its row.
     const rowRef = useRef(null);
-    useFocusHandover(rowRef, () => (filtersRef.current ?? searchRef.current)?.querySelector(FOCUSABLE));
+    useFocusHandover(rowRef, () => [filtersRef.current, foldRef.current, searchRef.current]
+        .find((node) => node && !node.hidden)?.querySelector(FOCUSABLE));
 
-    // The triggers wrap to their own end-aligned row once they no longer fit beside Search. CSS cannot see a flex item wrap, so each layout clears the mark, reads where the triggers fall against Search, and sets it again before paint.
-    const markWrap = () => {
-        const triggers = filtersRef.current;
-        const field = searchRef.current;
-        if (!triggers) return;
-        triggers.removeAttribute('data-wrapped');
-        if (field && triggers.getBoundingClientRect().top >= field.getBoundingClientRect().bottom) {
-            triggers.setAttribute('data-wrapped', '');
-        }
-    };
-    const markWrapRef = useRef(markWrap);
-    markWrapRef.current = markWrap;
-    useLayoutEffect(markWrap);
+    const fit = () => fitRow({
+        row: rowRef.current,
+        search: searchRef.current,
+        triggers: filtersRef.current,
+        fold: foldRef.current,
+        applied: appliedRef.current,
+        mustFold,
+    });
+    const fitRef = useRef(fit);
+    fitRef.current = fit;
+    useLayoutEffect(fit);
     useEffect(() => {
-        const triggers = filtersRef.current;
-        if (!triggers || typeof ResizeObserver === 'undefined') return undefined;
-        const observer = new ResizeObserver(() => markWrapRef.current());
-        observer.observe(triggers.parentElement);
+        const row = rowRef.current;
+        if (!row || typeof ResizeObserver === 'undefined') return undefined;
+        const observer = new ResizeObserver(() => fitRef.current());
+        observer.observe(row);
+        // The triggers' own width moves with a picked value and a late font.
+        document.fonts?.ready.then(() => fitRef.current());
         return () => observer.disconnect();
-    }, [hasFilters, folded]);
+    }, [hasRow3]);
 
     const renderTrigger = ({ key, menu, ...filter }) => {
         const trigger = <FilterButton key={key ?? filter.label ?? filter.text} {...filter} />;
         return menu ? <React.Fragment key={key ?? filter.label ?? filter.text}>{menu(trigger)}</React.Fragment> : trigger;
     };
+
+    const foldButton = (onClick) => (
+        <FilterButton
+            text="Filter"
+            iconBefore="filter"
+            hasChevronDown={false}
+            // No number until a filter is on.
+            trailingMetric={applied || undefined}
+            isSelected={applied > 0}
+            onClick={onClick}
+        />
+    );
 
     return (
         <div className="plus-section-rows">
@@ -179,28 +236,30 @@ const SectionHeaderRows = ({ views, format, search, filters = [], filterMenu, co
             )}
             {hasRow3 && (
                 <div ref={rowRef} className="plus-section-row plus-section-row--filters">
-                    {search && <div ref={searchRef} className={`plus-section-row__search${narrow ? ' plus-section-row__search--fill' : ''}`}>{search}</div>}
+                    {search && <div ref={searchRef} className="plus-section-row__search">{search}</div>}
                     {hasMenu && <div className="plus-section-row__filters">{filterMenu}</div>}
-                    {folded && (
-                        <FilterButton
-                            text="Filter"
-                            iconBefore="filter"
-                            hasChevronDown={false}
-                            // No number until a filter is on.
-                            trailingMetric={applied || undefined}
-                            isSelected={applied > 0}
-                            onClick={onOpenFilters}
-                        />
-                    )}
-                    {hasFilters && !folded && (
+                    {hasFilters && (
                         <div ref={filtersRef} className="plus-section-row__filters">
                             {filters.map(renderTrigger)}
                         </div>
                     )}
+                    {canFold && (
+                        <div ref={foldRef} className="plus-section-row__fold">
+                            {onOpenFilters ? foldButton(onOpenFilters) : (
+                                // No menu of the page's own: the same triggers, stacked, so each filter still works.
+                                <Popup label="Filters" placement="bottom-end" trigger={foldButton()}>
+                                    <div className="plus-section-filter-menu">
+                                        {filters.map(renderTrigger)}
+                                        {showReset && <Button text="Clear" appearance="subtle" onClick={onClearAll} />}
+                                    </div>
+                                </Popup>
+                            )}
+                        </div>
+                    )}
                     {(showCount || showReset) && (
-                        <div className="plus-section-row__applied">
+                        <div ref={appliedRef} className="plus-section-row__applied">
                             {showCount && <span className="plus-section-row__count" role="status">{count}</span>}
-                            {showReset && <Button text="Reset filters" appearance="subtle" onClick={onClearAll} />}
+                            {showReset && <span className="plus-section-row__reset"><Button text="Reset filters" appearance="subtle" onClick={onClearAll} /></span>}
                         </div>
                     )}
                     {formatInRow3 && <div className="plus-section-row__end">{format}</div>}
@@ -598,7 +657,7 @@ Section.propTypes = {
      * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Search (ds guide search)
      */
     search: PropTypes.node,
-    /** Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads "label: text". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button that calls `onOpenFilters`, never three and a "More filters". Under 768 two or more fold the same way. When they do not fit beside Search they wrap to their own row, end-aligned. */
+    /** Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads "label: text". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button, never three and a "More filters". Two or more fold the same way under 768, or when they do not fit beside Search; the button calls `onOpenFilters` if given, and otherwise opens these same triggers in a menu. */
     filters: PropTypes.arrayOf(PropTypes.shape({
         key: PropTypes.string,
         label: PropTypes.string,

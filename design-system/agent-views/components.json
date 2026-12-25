@@ -17150,7 +17150,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads \"label: text\". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button that calls `onOpenFilters`, never three and a \"More filters\". Under 768 two or more fold the same way. When they do not fit beside Search they wrap to their own row, end-aligned.",
+          "description": "Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads \"label: text\". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button, never three and a \"More filters\". Two or more fold the same way under 768, or when they do not fit beside Search; the button calls `onOpenFilters` if given, and otherwise opens these same triggers in a menu.",
           "deprecated": null
         },
         {
@@ -17429,6 +17429,7 @@
         "--body-default-tracking",
         "--body-sm",
         "--body-sm-tracking",
+        "--border-width-default",
         "--card-stack-md",
         "--control-md",
         "--ds-icon-subtle",
@@ -17448,11 +17449,15 @@
         "--heading-xxl",
         "--heading-xxl-tracking",
         "--inline-md",
+        "--pad-x-md",
         "--section-min-width-main",
         "--section-min-width-side",
         "--section-stack-lg",
         "--section-stack-md",
         "--section-stack-sm",
+        "--space-025",
+        "--stack-lg",
+        "--stack-md",
         "--stack-sm"
       ],
       "behavior": {
@@ -17466,6 +17471,7 @@
           "FilterButton",
           "Icon",
           "IconButton",
+          "Popup",
           "Skeleton"
         ],
         "agent": [],
@@ -18958,6 +18964,7 @@
         "--body-sm-tracking",
         "--border-width-default",
         "--control-md",
+        "--control-sm",
         "--ds-background-neutral-subtle-hovered",
         "--ds-background-neutral-subtle-pressed",
         "--ds-background-selected",

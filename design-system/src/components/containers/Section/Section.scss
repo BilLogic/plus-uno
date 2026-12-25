@@ -32,14 +32,15 @@
 .plus-container-section-header {
     display: flex;
     flex-direction: column;
-    gap: var(--section-stack-sm);
+    gap: var(--stack-lg);
     min-width: 0;
 }
 
 /* Title row: heading block (or the custom header) + actions slot */
 .plus-container-section-title-row {
     display: flex;
-    // Actions that do not fit beside the heading drop under it, still at the end.
+    // One line: the heading takes what the actions leave, and the actions drop only
+    // when the heading's longest word and they cannot share it.
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
@@ -49,10 +50,15 @@
 .plus-container-section-heading,
 .plus-container-section-custom {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     flex-direction: column;
     gap: var(--stack-sm);
-    min-width: 0;
+    min-width: min-content;
+}
+
+/* The title's line centers on the 32 actions beside it. */
+.plus-container-section-heading {
+    padding-block-start: var(--space-025);
 }
 
 .plus-container-section-title {
@@ -107,7 +113,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--inline-md);
-    flex-shrink: 0;
+    flex-shrink: 1;
     margin-inline-start: auto;
     max-inline-size: 100%;
 }
@@ -120,7 +126,7 @@
 .plus-section-rows {
     display: flex;
     flex-direction: column;
-    gap: var(--section-stack-sm);
+    gap: var(--stack-lg);
     min-width: 0;
 }
 
@@ -154,28 +160,58 @@
     margin-inline-start: auto;
 }
 
-/* Row 3: Search, then the triggers; the applied count and Reset filters end the row. */
-.plus-section-row__search {
-    flex: 0 1 auto;
-    min-width: 0;
+/*
+ * Row 3, one line that never wraps: Search, then the triggers or the one Filter
+ * button; the applied count and Reset filters end the row. `data-step` is set
+ * from the row's own width (Section.jsx `fitRow`).
+ */
+.plus-section-row--filters {
+    flex-wrap: nowrap;
 }
 
-.plus-section-row__search--fill {
+.plus-section-row__search,
+.plus-section-row__fold,
+.plus-section-row__filters {
+    flex: 0 0 auto;
+}
+
+.plus-section-row--filters[data-step="tight"] .plus-section-row__search {
     flex: 1 1 0;
+    min-width: 0;
+
+    .plus-search-field {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+    }
+}
+
+/* A lone trigger has no button to fold into, so its value ends in an ellipsis instead. */
+.plus-section-row--filters[data-step="tight"] .plus-section-row__filters {
+    flex: 0 1 auto;
+    min-width: 0;
+
+    > * {
+        min-width: 0;
+    }
 }
 
 .plus-section-row__filters {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: var(--inline-md);
-    min-width: 0;
 }
 
-/* Triggers that no longer fit beside Search take their own row, at its end. */
-.plus-section-row__filters[data-wrapped] {
-    flex: 1 1 100%;
-    justify-content: flex-end;
+.plus-section-row__filters[hidden],
+.plus-section-row__fold[hidden] {
+    display: none;
+}
+
+.plus-section-filter-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--stack-md);
 }
 
 .plus-section-row__applied {
@@ -183,6 +219,16 @@
     align-items: center;
     gap: var(--inline-md);
     margin-inline-start: auto;
+}
+
+/* Reset filters' words, not its padding, sit on the row's edge. */
+.plus-section-row__reset {
+    display: flex;
+    margin-inline-end: calc(-1 * (var(--pad-x-md) + var(--border-width-default)));
+
+    &[hidden] {
+        display: none;
+    }
 }
 
 .plus-section-row__count {
@@ -197,14 +243,14 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--section-stack-sm);
+    gap: var(--stack-lg);
     min-width: 0;
 }
 
 .plus-container-section-loading__shell {
     display: flex;
     flex-direction: column;
-    gap: var(--section-stack-sm);
+    gap: var(--stack-lg);
     min-width: 0;
     visibility: hidden;
     pointer-events: none;
