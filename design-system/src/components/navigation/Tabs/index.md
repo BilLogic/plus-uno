@@ -14,7 +14,7 @@ Also asked as: switch views, tab bar, segmented, view switcher.
 
 **Source:** `design-system/src/components/navigation/Tabs/Tabs.jsx`
 
-**Stories:** `design-system/src/components/navigation/Tabs/Tabs.stories.jsx` — Overview, Layout, Alignment, Appearance, UnderlineRadius, WithCount, WithPanels, InteractionStates, Interactive, Rest, Hovered, Pressed, Focused, Selected, SelectedPill, Disabled, OneBaseline, Overflow, OverflowMore, NarrowScroll, NarrowMenu, TabsInsideAPanel
+**Stories:** `design-system/src/components/navigation/Tabs/Tabs.stories.jsx` — Overview, Layout, Alignment, Appearance, UnderlineRadius, WithCount, WithPanels, InteractionStates, Interactive, Rest, Hovered, Pressed, Focused, Selected, SelectedPill, Disabled, OneBaseline, Overflow, OverflowMore, FocusRecovery, MoreMenuResizeClosed, NarrowScroll, NarrowMenu, TabsInsideAPanel
 
 **Storybook page:** `design-system/src/components/navigation/Tabs/Tabs.mdx`
 
@@ -127,6 +127,7 @@ Switching tabs is a frequent action. The selected marker transitions quickly, an
 ## Accessibility
 
 - **More names its count after the word More.** The folded tab is "More, 5 more tabs", and the count stays a separate word from More.
+- **Focus recovery when tabs fold, unfold or leave.** When a focused tab folds into More, focus moves to the More tab. When More unfolds, focus moves to what took its place in the strip. When a tab is removed, focus moves to what took its place. In the open More menu, pressing End stays within the menu.
 - **A real tab widget, always.** `role="tablist"` on the strip, `role="tab"`
   and `aria-selected` on each tab, `aria-controls` pointing at the panel when
   one is declared, and roving tabindex: one stop for the whole strip, with

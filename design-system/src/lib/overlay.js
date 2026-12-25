@@ -1,6 +1,8 @@
+import { readPx } from './readPx';
 import { cloneElement, createContext, createElement, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, useLayoutEffect } from 'react';
 import { mergeProps } from '@ui-sdk/react/primitive';
 import { isComposing } from '@ui-sdk/core';
+import { ClosedAreaContext } from './closedArea';
 import { useOpenUnlessDisabled } from './disabled';
 
 /**
@@ -403,13 +405,7 @@ export const POPUP_OFFSET = 4;
 /** The screen gap in px when the token can't be read; matches `--popup-gap-screen`. */
 export const SCREEN_GAP = 8;
 
-/** A length token's value in px, read from the document, or `fallback`. */
-function readPx(name, fallback) {
-    if (typeof window === 'undefined') return fallback;
-    const raw = window.getComputedStyle(document.documentElement).getPropertyValue(name);
-    const px = parseFloat(raw);
-    return Number.isFinite(px) ? px : fallback;
-}
+export { readPx };
 
 /**
  * The offset token's value in px, read from the document.
@@ -690,7 +686,7 @@ function usePlacementFit({ open, side, align, anchor, surface, sideOffset, gap, 
 }
 
 /** Whether `node` is in `surface` or in a popup opened from inside it, however deep. */
-const isInPopupsOf = (surface, node) => Boolean(surface) && (surface.contains(node)
+export const isInPopupsOf = (surface, node) => Boolean(surface) && (surface.contains(node)
     || [...openDismissibleLayers].some((entry) => entry.surface !== surface && surface.contains(entry.owner) && isInPopupsOf(entry.surface, node)));
 
 /**
@@ -702,6 +698,19 @@ function focusLeftAnotherLayer(details, surface, owner) {
     if (details?.reason !== 'focus-out' || details.event?.type !== 'focusin') return false;
     const from = details.event.relatedTarget;
     return !(from && (owner?.contains?.(from) || isInPopupsOf(surface, from)));
+}
+
+/**
+ * Whether focus or a press only went into a popup opened from inside this layer, so the layer stays.
+ * ui-sdk knows such a popup by its trigger, and takes a Combobox's input for that: when the input is in
+ * the popup itself, as a Popup select's search is, it finds no layer around it.
+ */
+function wentIntoOwnPopup(details, surface) {
+    if (!PRESS_REASONS.has(details?.reason)) return false;
+    const { event } = details;
+    // A `focusout` names where focus went as its related target; the others, as their target.
+    const wentTo = event?.type === 'focusout' ? event.relatedTarget : event?.target;
+    return Boolean(wentTo) && !surface?.contains(wentTo) && isInPopupsOf(surface, wentTo);
 }
 
 /**
@@ -751,9 +760,10 @@ export function useLayer({
     const anchorElement = useResolvedElement(anchor);
     const fromNode = triggerNode ?? (anchorElement?.nodeType ? anchorElement : null);
     const [surfaceNode, setSurfaceNode] = useState(null);
+    const isInClosedArea = useContext(ClosedAreaContext);
     const isWanted = useOpenUnlessDisabled({
         disabled,
-        open: asksToOpen,
+        open: asksToOpen && !isInClosedArea,
         onClose: () => onOpenChange?.(false, changeDetails('disabled')),
         control: () => fromNode,
         holdsFocus: (focused) => isInPopupsOf(surfaceNode, focused),
@@ -809,7 +819,7 @@ export function useLayer({
                 details?.cancel?.();
                 return;
             }
-            if (focusLeftAnotherLayer(details, surfaceRef.current, owner)) {
+            if (focusLeftAnotherLayer(details, surfaceRef.current, owner) || wentIntoOwnPopup(details, surfaceRef.current)) {
                 details.cancel?.();
                 return;
             }
@@ -843,6 +853,13 @@ export function useLayer({
     };
 
     close.current = handleOpenChange;
+
+    const isLeftOpen = asksToOpen && isInClosedArea;
+    const latestOpenChange = useRef(onOpenChange);
+    latestOpenChange.current = onOpenChange;
+    useEffect(() => {
+        if (isLeftOpen) latestOpenChange.current?.(false, changeDetails('area-close'));
+    }, [isLeftOpen]);
 
     const { side, align } = sideAlignOf(placement);
     const fit = usePlacementFit({

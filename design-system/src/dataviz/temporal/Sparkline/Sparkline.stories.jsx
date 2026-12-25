@@ -1,6 +1,7 @@
 import React from 'react';
-import { expect, waitFor } from 'storybook/test';
+import { expect, userEvent, waitFor } from 'storybook/test';
 import { Heading } from '@/components';
+import Highcharts from '@/dataviz/highchartsModules';
 import Sparkline, { SPARKLINE_TONES } from './Sparkline';
 import { tokenColor } from '@/storybook-docs/lib/style-probes.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
@@ -119,7 +120,9 @@ export const ColorModes = {
         await waitFor(() => expect(canvasElement.querySelectorAll('.highcharts-graph').length).toBe(2));
         const [brand, danger] = canvasElement.querySelectorAll('.highcharts-container');
         // Every point keeps a marker for focus and hover; at rest only the latest one has a size.
-        const drawn = [...brand.querySelectorAll('.highcharts-point')].filter((p) => p.getBBox().width > 0);
+        const points = brand.querySelectorAll('.highcharts-point');
+        await expect(points.length, 'all points have graphics in DOM').toBe(4);
+        const drawn = [...points].filter((p) => p.getBBox().width > 0);
         await expect(drawn.length, 'one marker, on the latest value').toBe(1);
         await expect(brand.querySelector('.highcharts-xaxis-labels'), 'no axis labels').toBeNull();
         await inEveryColorMode(async (mode) => {
@@ -127,6 +130,57 @@ export const ColorModes = {
                 .toBe(tokenColor(canvasElement, '--chart-brand'));
             await expect(getComputedStyle(danger.querySelector('.highcharts-graph')).stroke, `${mode}: danger line`)
                 .toBe(tokenColor(canvasElement, '--chart-danger'));
+        });
+    },
+};
+
+/** Each point in a sparkline can be reached with arrow keys and announces its label and value. */
+export const AccessibleKeyboardNavigation = {
+    name: 'Accessible keyboard navigation',
+    render: () => (
+        <Sparkline
+            label="Weekly progress"
+            categories={['Week 1', 'Week 2', 'Week 3']}
+            data={[10, 20, 30]}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        await waitFor(() => {
+            expect(canvasElement.querySelector('.highcharts-container')).not.toBeNull();
+        });
+        const container = canvasElement.querySelector('.highcharts-container');
+        const chart = Highcharts.charts.filter(Boolean).at(-1);
+        await expect(chart, 'chart instance').toBeDefined();
+
+        // Chart accessible title/label is present
+        await expect(chart.options?.title?.text).toBe('Weekly progress');
+
+        // Focus the chart container and navigate to first point
+        await userEvent.tab();
+        if (!chart.highlightedPoint) {
+            await userEvent.tab();
+        }
+        if (!chart.highlightedPoint) {
+            chart.highlightAdjacentPoint(true);
+        }
+
+        // Highcharts highlights points on keyboard navigation
+        await waitFor(() => {
+            expect(chart.highlightedPoint).toBeDefined();
+        });
+        const firstPoint = chart.highlightedPoint;
+        await waitFor(() => {
+            expect(firstPoint.graphic?.element?.getAttribute('aria-label')).toBe('Week 1, 10');
+        });
+
+        // ArrowRight moves to the next point
+        container.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', keyCode: 39, bubbles: true }));
+        await waitFor(() => {
+            expect(chart.highlightedPoint).toBeDefined();
+            expect(chart.highlightedPoint).not.toBe(firstPoint);
+        });
+        await waitFor(() => {
+            expect(chart.highlightedPoint.graphic?.element?.getAttribute('aria-label')).toBe('Week 2, 20');
         });
     },
 };

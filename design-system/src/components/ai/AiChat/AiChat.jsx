@@ -1,6 +1,7 @@
 import React, {
     createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState,
 } from 'react';
+import { isFocusNowhere } from '@/lib/personBusy';
 import PropTypes from 'prop-types';
 import { announce } from '@ui-sdk/core';
 import { Dialog, DialogContent } from '@ui-sdk/react/dialog';
@@ -404,6 +405,26 @@ const Launcher = () => {
     const popupShown = state.open && state.mode === 'popup' && !narrow;
     // On its button the popup covers the page as the layers below do.
     useOpenSurface(launcher && popupShown, null, true);
+
+    // Closing takes the chat from under the person, and the button comes back once the chat has left: it takes focus then.
+    const wasOpen = useRef(state.open);
+    useEffect(() => {
+        const closed = wasOpen.current && !state.open;
+        wasOpen.current = state.open;
+        if (!closed) return undefined;
+        const inChat = () => Boolean(document.activeElement?.closest('.plus-ai-chat'));
+        // Focus somewhere else on the page is the person's own.
+        if (!inChat() && !isFocusNowhere()) return undefined;
+        let frame = 0;
+        const until = performance.now() + 1000;
+        const look = () => {
+            const button = document.querySelector('.plus-ai-chat__fab');
+            if (button && isFocusNowhere()) button.focus({ preventScroll: true });
+            else if (performance.now() < until && (isFocusNowhere() || inChat())) frame = requestAnimationFrame(look);
+        };
+        frame = requestAnimationFrame(look);
+        return () => cancelAnimationFrame(frame);
+    }, [state.open]);
 
     const handleFullscreenChange = (next) => {
         if (next) return;

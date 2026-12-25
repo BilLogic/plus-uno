@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
 import chartTheme, { CHART_SPACING_COMPACT } from '@/dataviz/chartTheme';
-import { dataLabelFormat, valueSpan } from '@/dataviz/chartFormat';
+import { dataLabelFormat, escapeHtml, valueSpan } from '@/dataviz/chartFormat';
 import { HUES, divergingRamp, rampStops, sequentialRamp } from '@/dataviz/palette';
 import { resolveColor, useColorModeKey } from '@/dataviz/colorMode';
 
@@ -54,6 +54,8 @@ const HeatmapChart = ({
             defaultInset,
             height - verticalInset * 2 - xAxisMargin - defaultInset * 2
         );
+        const safeXCategories = xCategories ? xCategories.map(escapeHtml) : xCategories;
+        const safeYCategories = yCategories ? yCategories.map(escapeHtml) : yCategories;
         return {
         ...chartTheme,
         chart: {
@@ -65,11 +67,11 @@ const HeatmapChart = ({
         title: { text: null },
         xAxis: {
             ...chartTheme.xAxis,
-            categories: xCategories
+            categories: safeXCategories
         },
         yAxis: {
             ...chartTheme.yAxis,
-            categories: yCategories,
+            categories: safeYCategories,
             title: null,
             reversed: true
         },

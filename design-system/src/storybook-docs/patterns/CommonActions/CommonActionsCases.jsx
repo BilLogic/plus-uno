@@ -13,7 +13,7 @@ import examplesSource from './CommonActionsExamples.jsx?raw';
  * source.
  */
 
-export const CODE = showCode(examplesSource, ['OnePrimary', 'TwoPrimaries', 'PageButtonsLeft', 'PageButtonsFarRight', 'ModalFooterTracks', 'ModalFooterInset']);
+export const CODE = showCode(examplesSource, ['OnePrimary', 'TwoPrimaries', 'PageButtonsLeft', 'PageButtonsFarRight', 'ModalFooterTracks', 'ModalFooterInset', 'OneWordPerRow', 'ButtonOnEveryRow']);
 
 /** The stand-in screen a Modal example is drawn on. Docs geometry, px. */
 const SCREEN = { width: 1024, height: 460 }; // docs-literal
@@ -39,6 +39,15 @@ export const PageButtonsLeftCase = () => <OnSurface><Example.PageButtonsLeft /><
 
 /** Don't: buttons pushed to the far end of the page, away from the fields, with Primary last. */
 export const PageButtonsFarRightCase = () => <OnSurface><Example.PageButtonsFarRight /></OnSurface>;
+
+/** A table outside a Storybook canvas keeps its own borders and padding with `.sb-unstyled`; half a page is under its minimum width. */
+const OnTable = ({ children }) => <div className="sb-unstyled" style={{ '--content-min-width': '0px' /* docs-literal: half a page is under a table's minimum width */ }}>{children}</div>;
+
+/** Do: rows that open, and one word on the two that wait for this person. */
+export const OneWordPerRowCase = () => <OnTable><Example.OneWordPerRow /></OnTable>;
+
+/** Don't: a boxed button on every row, each a different width, and View on a row that is done. */
+export const ButtonOnEveryRowCase = () => <OnTable><Example.ButtonOnEveryRow /></OnTable>;
 
 /** Do: two buttons filling the Modal footer's four equal tracks. */
 export const ModalFooterTracksCase = () => <OnScreen>{inlineModals(Example.ModalFooterTracks())}</OnScreen>;

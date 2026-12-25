@@ -18,7 +18,7 @@ One question picks the footer: what does it finish? An action that leaves is a l
 
 | Where | Footer |
 | --- | --- |
-| Modal, Panel | FooterActions: four equal tracks, filled buttons 48 high, Primary last, no Cancel (the corner Close dismisses). Two buttons stack at full width when either label needs more than its half, with the Primary at the bottom. A side action leads as a link, or as a danger link when it destroys. "Not now", "Skip" and "Keep editing" are Default buttons in the left half, never the leading slot. |
+| Modal, Panel | FooterActions: four equal tracks, filled buttons 48 high, Primary last, no Cancel (the corner Close dismisses). Buttons stack when a label does not fit, with the Primary last. A side action leads as a link, or as a danger link when it destroys. "Not now", "Skip" and "Keep editing" are Default buttons in the left half, never the leading slot. |
 | Multi-step task (Frame) | The same FooterActions pinned under every step, one-question steps too: Save and exit as a link at the start, Back, then Next or Finish. No centered Back and Continue, no progress dots. |
 | A form on a page | Buttons hug their labels at 32, at the start under the last field, Primary first: Save, then Cancel or Reset. Never pinned or full bleed. |
 | Card | Buttons hug at the start. One action that goes somewhere is a link; two are a compact pair with no Primary; a card that is all one action is clickable and has no buttons. |
@@ -87,7 +87,9 @@ Choose a button's appearance by importance, placement by what it acts on, and la
 | Change one value on a record | Inline edit on hover | On the value | Pencil named "Edit" |
 | Change the whole record | Default, or Edit inside More | Title row or More menu | "Edit" |
 | Take something out of a group | Default, or inside More | Row's More menu, or the bulk bar | "Remove from group" |
-| Act on one row of a table | Default, compact, or inside More, for one or two actions; three or more go inside More | The row's last cell | Verb and object: "Reschedule session" |
+| Open a row of a table or a list | The row itself, with its name as the link | The whole row | The row's name; no "View" and no arrow |
+| Ask for the one thing a row waits for | `RowAction`: a word in link color, no box until its row is pointed at | The row's last cell, only on rows waiting for this person | One verb: "Write", "Report" |
+| Anything else on one row | Inside More | The row's end | Verb and object: "Reschedule session" |
 | Destroy something | Danger, after a confirm | A Modal's footer | "Delete note"; "Delete group" with the name typed when it cannot be undone |
 | A change with a cost, not a delete | Warning | A Modal's footer | "Remove from this week" |
 | The call to try something new | Discovery | Where the new thing starts | "Try the new schedule view" |
@@ -126,6 +128,7 @@ Choose a button's appearance by importance, placement by what it acts on, and la
 | Action | Button | The nine appearances, `link` and `danger-link` among them; `isLoading` swaps the label for a spinner and keeps the width. |
 | Icon action | Icon button | Close, Copy, Edit and More; its `label` names it. |
 | Modal, Panel and task footer | FooterActions | Four equal tracks; a leading action is a link or a danger link. |
+| Row action | Table | `RowAction`, in the row's last cell: one word, and a More menu for the rest. |
 | Bulk bar | Section table head | The Dynamic table's head row, through `TableBulkActions`. |
 
 ## Related
@@ -162,16 +165,16 @@ Don't: Two Primary buttons in one row: neither reads as the next step.
 
 **Checked:** Automatic
 
-On a page form the Primary comes first, read in the same direction as the fields. In a footer the Primary comes last: furthest right, where the eye ends, or at the bottom when two buttons stack. Never top-aligned.
+On a page form the Primary comes first, read in the same direction as the fields. In a footer the Primary comes last: furthest right, where the eye ends, or at the bottom when the buttons stack. Never top-aligned.
 
 Do: Primary first, then Cancel, left-aligned under the fields.
 Don't: The buttons at the far end of the page, away from the fields, with the Primary last.
 
-### Fill the four tracks in a Modal footer and keep it 48 high. {#fill-the-four-tracks-in-a-modal-footer-and-keep-it-48-high}
+### Fill the four tracks in a Modal footer and keep rows 48 high. {#fill-the-four-tracks-in-a-modal-footer-and-keep-rows-48-high}
 
 **Checked:** Automatic
 
-FooterActions divides the footer into four equal tracks: filled buttons 48 high (`--footer-height`), Primary in the last track. One button takes the right half. Two take half each; when either label needs more than its half, they stack at full width with the secondary on top and the Primary at the bottom, and the footer grows to hold both. A side action leads as a link and takes no track. A Panel's editing footer and a multi-step task's footer use the same component. A multi-step task's footer is the Frame footer, so its buttons stay 32 high.
+FooterActions divides the footer into four equal tracks: filled buttons 48 high (`--footer-height`), Primary in the last track. One button takes the right half. Two take half each. A side action leads as a link and takes no track. When a label needs more than its place, the buttons stack and the footer grows to hold the rows: a side action on its own row, then the last two buttons in halves, or each at full width when a label needs more than its half, with the Primary last. A Panel's editing footer and a multi-step task's footer use the same component. A multi-step task's footer is the Frame footer, so its buttons stay 32 high.
 
 Do: Two buttons filling the footer's four tracks.
 Don't: Small buttons in a group, with spare footer around them instead of filling the tracks.
@@ -223,6 +226,24 @@ Active: it can be undone, Discard (or a real alternative) and a Primary. Active 
 **Checked:** Automatic
 
 The bar and its words: Section › Turn the head row into the bulk bar when rows are selected.
+
+### Open the row, ask in one word. {#open-the-row-ask-in-one-word}
+
+**Checked:** Review
+
+The row opens and its name is the link, dark, with a line under it while the row is pointed at. So a color in a row means one thing: do this. The same rule holds for a row in a table and a row in a list.
+
+- **One word, only when it is the person's turn.** One verb, on a row that waits for this person. A finished row has none. It may act at once, such as Remind, or open a form.
+- **None when every row would say the same.** If the word only opens the row's own page, the row already does that.
+- **Everything else in More.** A "…" menu at the row's end, always drawn, since touch has no hover. With no menu behind it there is no "…".
+- **An icon alone only when every row carries the same one,** such as "…".
+- **The page's one main button stays filled, and off the rows.**
+- **A row that opens nothing does not react** when it is pointed at. Its word still works.
+
+The screen reader still hears the whole sentence: "Report what happened for Mon, Nov 9". How to build it: Table › Rows that open and row actions.
+
+Do: Every row opens, and the two that wait for this person say so in one word.
+Don't: A boxed button on every row, in three widths, with View on the row that is done.
 
 ### Link one action in a card, and pair two. {#link-one-action-in-a-card-and-pair-two}
 

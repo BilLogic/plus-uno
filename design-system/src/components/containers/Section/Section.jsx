@@ -8,12 +8,14 @@ import Icon from '../../images-and-icons/Icon';
 import IconButton from '../../buttons/IconButton';
 import Skeleton from '../../progress-and-loading/Skeleton';
 import { HeadingLevelContext, headingTag, useHeadingLevel } from '@/lib/headingLevel';
-import { AnimatePresence, HeightSurface } from '@/lib/heightMotion';
+import { HeightPanel } from '@/lib/heightMotion';
 import { FRAME_LAYOUT } from '../Frame/frameLayout';
 import { usePageNarrow } from '@/lib/pageWidth';
 import { escapeIsTaken, useTooltipEscapeClaim } from '@/lib/overlay';
 import Card from '../Card/Card';
 import './Section.scss';
+import { useFocusHandover } from '@/lib/useFocusHandover';
+import { FOCUSABLE } from '@/lib/focusable';
 
 /**
  * Section container for PLUS design system: a span of the page grid that
@@ -137,6 +139,9 @@ const SectionHeaderRows = ({ views, format, search, filters = [], filterMenu, co
 
     const searchRef = useRef(null);
     const filtersRef = useRef(null);
+    // Reset filters leaves once no filter is on, so focus goes back to the start of its row.
+    const rowRef = useRef(null);
+    useFocusHandover(rowRef, () => (filtersRef.current ?? searchRef.current)?.querySelector(FOCUSABLE));
 
     // The triggers wrap to their own end-aligned row once they no longer fit beside Search. CSS cannot see a flex item wrap, so each layout clears the mark, reads where the triggers fall against Search, and sets it again before paint.
     const markWrap = () => {
@@ -173,7 +178,7 @@ const SectionHeaderRows = ({ views, format, search, filters = [], filterMenu, co
                 </div>
             )}
             {hasRow3 && (
-                <div className="plus-section-row plus-section-row--filters">
+                <div ref={rowRef} className="plus-section-row plus-section-row--filters">
                     {search && <div ref={searchRef} className={`plus-section-row__search${narrow ? ' plus-section-row__search--fill' : ''}`}>{search}</div>}
                     {hasMenu && <div className="plus-section-row__filters">{filterMenu}</div>}
                     {folded && (
@@ -520,18 +525,14 @@ const Section = ({
                             className="plus-container-section-detail-region"
                             onKeyDown={handleDetailPanelKeyDown}
                         >
-                            <AnimatePresence initial={false}>
-                                {state.open && (
-                                    <HeightSurface key="detail" className="plus-container-section-detail-panel">
-                                        <div ref={detailBodyRef} className="plus-container-section-detail-body">
-                                            <div className="plus-container-section-detail-content">{detail}</div>
-                                            {detailFooter && (
-                                                <div className="plus-container-section-detail-footer">{detailFooter}</div>
-                                            )}
-                                        </div>
-                                    </HeightSurface>
-                                )}
-                            </AnimatePresence>
+                            <HeightPanel open={state.open} className="plus-container-section-detail-panel">
+                                <div ref={detailBodyRef} className="plus-container-section-detail-body">
+                                    <div className="plus-container-section-detail-content">{detail}</div>
+                                    {detailFooter && (
+                                        <div className="plus-container-section-detail-footer">{detailFooter}</div>
+                                    )}
+                                </div>
+                            </HeightPanel>
                         </div>
                     )}
                 />
@@ -633,7 +634,8 @@ Section.propTypes = {
      * @ds-context Used in: Section.footer (ds guide section)
      */
     footer: PropTypes.node,
-    /** Inline expand content that opens in place inside the Section and pushes the content below it down
+    /** Inline expand content that opens in place inside the Section and pushes the content below it down.
+     * Closing keeps what was typed inside; give it the record's `key` when it can show another record.
      * @ds-context Used in: Section.detail (ds guide section)
      */
     detail: PropTypes.node,

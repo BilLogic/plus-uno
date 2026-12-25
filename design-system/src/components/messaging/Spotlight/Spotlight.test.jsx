@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
+import { Accordion } from '@/components';
 import { OverlayContainer } from '@/lib/overlay';
 import Spotlight, { SpotlightAction, SpotlightProvider, SpotlightTarget } from './Spotlight';
 
@@ -27,6 +28,24 @@ describe('Spotlight', () => {
         expect(screen.getByText('Headline')).toBeInTheDocument();
         expect(screen.getByText('Body text')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
+    });
+
+    it.each([true, false])('hides with the section around it, reports no dismissal, and comes back (dismissible %s)', async (dismissible) => {
+        const onOpenChange = vi.fn();
+        const body = (
+            <SpotlightProvider>
+                <SpotlightTarget><button type="button">Target</button></SpotlightTarget>
+                <Spotlight headline="Headline" dismissible={dismissible} onOpenChange={onOpenChange}>Body text</Spotlight>
+            </SpotlightProvider>
+        );
+        const ui = (value) => <Accordion items={[{ value: 'a', header: 'Notes', body }]} value={value} />;
+        const { rerender } = render(ui('a'));
+        await screen.findByText('Headline');
+        rerender(ui(null));
+        await waitFor(() => expect(screen.queryByText('Headline')).toBeNull());
+        rerender(ui('a'));
+        await screen.findByText('Headline');
+        expect(onOpenChange).not.toHaveBeenCalled();
     });
 
     it('omits the dismiss control when dismissible is false', () => {

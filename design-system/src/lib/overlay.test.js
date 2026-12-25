@@ -19,6 +19,7 @@ import {
     useTooltipEscapeClaim,
     isOverlayRaisedOver,
     isAnythingOpen,
+    readPx,
 } from './overlay';
 
 const opened = [];
@@ -564,5 +565,25 @@ describe('giveEscapeToInner', () => {
         expect(giveEscapeToInner(press(), surface)).toBe(false);
         expect(giveEscapeToInner(press(), null)).toBe(false);
         expect(onEscape).not.toHaveBeenCalled();
+    });
+});
+
+describe('readPx', () => {
+    afterEach(() => {
+        document.documentElement.style.removeProperty('--test-stack');
+        document.documentElement.style.removeProperty('--test-space');
+        document.documentElement.style.removeProperty('--test-loop-a');
+        document.documentElement.style.removeProperty('--test-loop-b');
+    });
+
+    it('follows var() alias chains and falls back when unreadable', () => {
+        document.documentElement.style.setProperty('--test-space', '12px');
+        document.documentElement.style.setProperty('--test-stack', 'var(--test-space)');
+        expect(readPx('--test-stack', 4)).toBe(12);
+        expect(readPx('--missing-token', 7)).toBe(7);
+
+        document.documentElement.style.setProperty('--test-loop-a', 'var(--test-loop-b)');
+        document.documentElement.style.setProperty('--test-loop-b', 'var(--test-loop-a)');
+        expect(readPx('--test-loop-a', 9)).toBe(9);
     });
 });

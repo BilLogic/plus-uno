@@ -9,7 +9,7 @@ import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { holdKey, inTestRunner, pressAt, pressTwice } from '@/storybook-docs/lib/test-viewport.js';
 
 /**
- * One press does one thing on Home: a notice's Take fill-in is sent once and
+ * One press does one thing on Home: a notice's Take session is sent once and
  * its next action waits for a press of its own, and Claim certificate opens
  * the certificate without sharing it. The presses are real ones, because the
  * browser decides where the second half of one lands.
@@ -57,11 +57,11 @@ const noticeAction = (canvas, name) => within(canvas.getByTestId('home-notice'))
 
 const sendsOnce = (how, gap) => pressed(async ({ canvas, args }) => {
     args.onNoticeAction.mockReset().mockImplementation(() => wait(2000));
-    await twice(noticeAction(canvas, 'Take fill-in'), how, gap);
+    await twice(noticeAction(canvas, 'Take session'), how, gap);
     await expect(args.onNoticeAction).toHaveBeenCalledTimes(1);
     // Once it has settled, a press counts again, as after a send that failed.
     await wait(2000);
-    await pressAt(...center(noticeAction(canvas, 'Take fill-in')));
+    await pressAt(...center(noticeAction(canvas, 'Take session')));
     await waitFor(() => expect(args.onNoticeAction).toHaveBeenCalledTimes(2));
 });
 export const NoticeDoubleClick = { args: { notice: 'fillin' }, play: sendsOnce('mouse') };
@@ -71,7 +71,7 @@ export const NoticeEnterAgainWhileSending = { args: { notice: 'fillin' }, play: 
 
 const staysOnHome = (how) => pressed(async ({ canvas, args }) => {
     args.onNoticeAction.mockReset();
-    await twice(noticeAction(canvas, 'Take fill-in'), how);
+    await twice(noticeAction(canvas, 'Take session'), how);
     await expect(args.onNoticeAction.mock.calls.map(([notice]) => notice.id), 'See in Sessions was not pressed').toEqual(['fillin']);
     await expect(noticeAction(canvas, 'See in Sessions')).toBeVisible();
 });
@@ -92,11 +92,11 @@ export const NextNoticeWhileSending = {
     play: pressed(async ({ canvas, args }) => {
         args.onNoticeAction.mockReset();
         await newPress(500);
-        await pressAt(...center(noticeAction(canvas, 'Take fill-in')));
+        await pressAt(...center(noticeAction(canvas, 'Take session')));
         await canvas.findByText('Fill-in open · Carver Middle');
         await expect(canvas.getByTestId('home-notice').getBoundingClientRect().height, 'the page under it stays put').toBeGreaterThan(60);
         await newPress(600);
-        await pressAt(...center(noticeAction(canvas, 'Take fill-in')));
+        await pressAt(...center(noticeAction(canvas, 'Take session')));
         await waitFor(() => expect(args.onNoticeAction.mock.calls.map(([notice]) => notice.id)).toEqual(['fillin', 'fillin-next']));
     }),
 };

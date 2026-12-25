@@ -8,7 +8,7 @@
       "import": "import { Accordion } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/Accordion/Accordion.jsx",
-      "summary": "Accordion: stacked headings that each open to show their content.",
+      "summary": "Accordion: stacked headings that each open to show their content. Closing a section keeps what was typed or picked in it.",
       "props": [
         {
           "name": "items",
@@ -130,6 +130,7 @@
         "DisabledOpen",
         "MotionOpenClose",
         "MotionReduced",
+        "KeepsTypedWords",
         "WithSummary",
         "OpenCloseByClickAndKeyboard",
         "Overflow"
@@ -697,6 +698,7 @@
         "--inline-md",
         "--layer-navigation",
         "--pad-x-md",
+        "--pad-y-lg",
         "--pad-y-sm",
         "--page-pad",
         "--panel-pad",
@@ -959,7 +961,8 @@
         "Interactive",
         "WithSources",
         "WithMarkdown",
-        "WithFeedback"
+        "WithFeedback",
+        "FeedbackKeepsTheComment"
       ],
       "tokens": [
         "--ai-message-caret-width",
@@ -1223,7 +1226,7 @@
       "import": "import { AiQuestionBlock } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/AiQuestionBlock/AiQuestionBlock.jsx",
-      "summary": "`AiQuestionBlock` — the AI's follow-up question inside a form, such as the reflection question for a student. The page adds it once there is enough to ask about; nobody has to accept it, and the answer is optional. THREE STATES, set by `status`: - **generating**: a sunken Card. The AI icon pulses, a status line names what is being read, and an AI source trail walks `sources` one at a time. - **ready**: the trail clears, the question fades in word by word, then the answer field. \"Thought through 4 sources\" opens the trail again. - **empty**: a compact Empty state, \"No question for Maya\". Never an error, never a retry. The trail follows real work: `read` says how many sources are finished, and the block never moves faster than one source per `stepMs`. A question that arrives early still waits for the trail to finish. Without `sources` the card shows only its pulsing header while it writes. It never blocks Submit and never takes focus. Generating ends in the empty state after `timeoutMs` (20 seconds) and calls `onTimeout`; a question that comes later is not shown. Setting `status` back to `generating`, or a new `name`, starts over. A block that is ready when it mounts shows the question at once, with no trail and no reveal. In the reflection form the page adds the card once Goal progress and Effort are answered. The visible question labels the answer field, and a status line that is always mounted announces the work, the question and the empty state.",
+      "summary": "`AiQuestionBlock` — the AI's follow-up question inside a form, such as the reflection question for a student. The page adds it once there is enough to ask about; nobody has to accept it, and the answer is optional. THREE STATES, set by `status`: - **generating**: a sunken Card. The AI icon pulses, a status line names what is being read, and an AI source trail walks `sources` one at a time. - **ready**: the trail clears, the question fades in word by word, then the answer field. \"Thought through 4 sources\" opens the trail again. - **empty**: a compact Empty state, \"No question for Maya\". Never an error, never a retry. The trail follows real work: `read` says how many sources are finished, and the block never moves faster than one source per `stepMs`. A question that arrives early still waits for the trail to finish. Without `sources` the card shows only its pulsing header while it writes. It never blocks Submit and never takes focus from someone elsewhere: it only gives back what a rewrite took away. Generating ends in the empty state after `timeoutMs` (20 seconds) and calls `onTimeout`; a question that comes later is not shown. Setting `status` back to `generating`, or a new `name`, starts over. A block that is ready when it mounts shows the question at once, with no trail and no reveal. In the reflection form the page adds the card once Goal progress and Effort are answered. The visible question labels the answer field, and a status line that is always mounted announces the work, the question and the empty state.",
       "props": [
         {
           "name": "name",
@@ -1390,6 +1393,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/collapsible"
         ],
         "uses": [
@@ -1456,7 +1460,10 @@
       ],
       "stories": [
         "Reading",
+        "Narrow",
         "Recording",
+        "RecordingNearStart",
+        "RecordingNearEnd",
         "Interactive"
       ],
       "tokens": [
@@ -1495,6 +1502,7 @@
         "--radius-control-md",
         "--radius-control-sm",
         "--radius-full",
+        "--stack-lg",
         "--stack-sm"
       ],
       "behavior": {
@@ -2104,7 +2112,7 @@
             "compact",
             "spacious"
           ],
-          "description": "Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers.",
+          "description": "Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tight toolbars and headers; spacious is for modal and panel footers.",
           "deprecated": null
         },
         {
@@ -2405,7 +2413,10 @@
         "PressedState",
         "KeyboardFocus",
         "Interactive",
-        "Overflow"
+        "Overflow",
+        "OverflowMixed",
+        "BesideLongText",
+        "InATable"
       ],
       "tokens": [
         "--inline-md"
@@ -3189,9 +3200,9 @@
           "name": "value",
           "type": "arrayOf",
           "required": false,
-          "default": "NO_PATH",
+          "default": null,
           "values": null,
-          "description": "The chosen path, outermost value first.",
+          "description": "The chosen path, outermost value first. The field shows this path, whatever was picked: set it in `onValueChange`. Leave it out to let the field keep its own.",
           "deprecated": null
         },
         {
@@ -3770,6 +3781,7 @@
         "--pad-x-lg",
         "--pad-x-md",
         "--pad-y-md",
+        "--pad-y-sm",
         "--plus-choice-indent",
         "--radius-control-md",
         "--stack-lg",
@@ -4014,6 +4026,7 @@
       "tokens": [
         "--checkbox-control-size",
         "--inline-lg",
+        "--inline-xl",
         "--stack-md"
       ],
       "behavior": {
@@ -4699,6 +4712,7 @@
         "Closed",
         "Presets",
         "Custom",
+        "EscapeEndsADrag",
         "Disabled",
         "Invalid",
         "Focused",
@@ -6258,7 +6272,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The date the page holds. The field shows it, whatever is picked, until the page passes another.",
           "deprecated": null
         },
         {
@@ -6267,7 +6281,25 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": null,
+          "description": "The time the page holds, such as `02:30 PM`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultDateValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The date the field starts with when the page does not hold it.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultTimeValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The time the field starts with when the page does not hold it.",
           "deprecated": null
         },
         {
@@ -6477,6 +6509,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/date",
           "react/field",
           "react/label"
@@ -6652,7 +6685,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
+          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -6661,7 +6694,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
           "deprecated": null
         },
         {
@@ -7050,7 +7083,7 @@
       "import": "import { DynamicTable } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/DynamicTable/DynamicTable.jsx",
-      "summary": "Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row buttons. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.",
+      "summary": "Dynamic table. A table people sort, page or act on, built on the table shell: its `footer` and `emptyState` slots, sortable `HeadCell`s in the head row and the shared `TableRow` and `TableCell` parts in the body. - **Data.** `head` is one object, `{ cells }`, never a list: `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }` cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }` per column. A column sorts by its cells' `key`. A head cell's `shortLabel` is drawn in place of `content`, which stays the full name for the tooltip and screen readers. - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place: its first cell's `content` becomes the row's one link, and a press anywhere on the row is a press on it. An avatar goes in that cell's `elemBefore`. A row with no `href` does not react to the pointer. What a row asks of the person is a `RowAction` in the last cell. - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as the column's header for assistive technology and draws nothing, for a column of row actions. The cell keeps its width. A sortable column stays operable: its sort arrow shows and the button is named by the hidden text. - **Stateful or stateless.** Left alone it holds its own sort and page, seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass `sortKey` and `sortOrder`, or `page`, and the page owns that state: the table reports a press through `onSort` or `onPageChange` and draws only what it is given. With `totalRows`, `rows` is already the current page (paged on a server) and the footer counts against `totalRows`. - **States.** `default`, `empty`, `no results`, `loading`, `refreshing` and `error`. `empty` and `no results` replace the whole table (no head row, footer or pagination) with `EmptyState`; `loading` and `error` keep the head row and swap the body for one message row; `refreshing` keeps the rows at the loading opacity under a spinner. `isLoading` and an empty `rows` choose the state on their own; `state` names one outright (`no results` and `error` are only ever named). - **Selection.** `isSelectable` adds a checkbox column as wide as the row is tall: \"Select row N\" on each row, \"Select all rows\" in the head, which is checked when every row on the page is selected and mixed when only some are. A selected row carries `aria-selected` and the selected fill. The keys come back through `onSelectionChange`; pass `selectedRowKeys` to own them. A choice whose row leaves `rows`, as a search or a filter hides it, is kept and comes back with the row; until then it isn't counted. A table that holds its own selection reports only keys in `rows`, again whenever the rows change which those are. With `selectedRowKeys` the page gets every key back, hidden ones too, so its actions take only those in its list, and it drops the key of a record that is gone. With `totalRows`, `rows` is one page, so every key counts, and clearing Select all clears the other pages too. - **Bulk bar.** While rows are selected, the head row becomes the bulk bar: select-all stays in its cell, and one cell across the columns says \"N selected\" and holds `bulkActions` at the start. The labels cross-fade in place and the row keeps its height. There is no Clear: the checkboxes clear the selection, and the head row comes back when none are left. - **Sticky header and frozen column.** `stickyHeader` pins the head row inside the table's own scroll region, bounded by `maxHeight`. `isFrozen` pins the first column (with the checkboxes, the title column beside them) on an opaque surface, with a stronger divider and the overflow shadow only while the table is scrolled sideways. - **Width.** Under the content minimum the table scrolls sideways instead of squeezing. The first column fills the room from a minimum width and the rest size to their content: text that truncates stops at a cap and ends in an ellipsis; wrapping cells, head labels, tags and buttons are not capped. A head label stays on one line and its column is never narrower than the label and sort icon. A head cell's `width` turns this off; `isFixedSize` and resized columns hold their set widths, and there a head label ends in an ellipsis with its tooltip. Put the main text column first: it takes the room. With set widths the table is never narrower than its columns add up to (a column with no `width` counts its `minWidth`, or the shared minimum): under that it scrolls sideways.",
       "props": [
         {
           "name": "head",
@@ -7328,7 +7361,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The selected rows' keys, owned by the page.",
+          "description": "The selected rows' keys, owned by the page. A key whose row is not in `rows` is kept and not counted; drop it when the record is gone.",
           "deprecated": null
         },
         {
@@ -7346,7 +7379,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Called with every selected key when the selection changes.",
+          "description": "Called with the selected keys when the selection changes: every key for a page that passes `selectedRowKeys`, only those in `rows` for a table that holds its own.",
           "deprecated": null
         },
         {
@@ -7482,6 +7515,8 @@
         "RemoveRowsFromMenu",
         "RemoveSelectedRows",
         "RemoveOneSelectedRow",
+        "SelectedRowLeaves",
+        "SelectAllOnALongPage",
         "RemoveRowsAcrossPages"
       ],
       "behavior": {
@@ -7854,7 +7889,7 @@
       "import": "import { FeedbackRating } from '@/components';",
       "group": "ai",
       "source": "design-system/src/components/ai/FeedbackRating/FeedbackRating.jsx",
-      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.",
+      "summary": "`FeedbackRating` — rate one item of AI-written or mixed-source feedback as Helpful, Not helpful or Inaccurate. THREE TOGGLES in a ToggleGroup, at most one chosen. The group is one tab stop and arrow keys move between them; a second press on the chosen one clears it (`rating: null`). It is separate from `AiFeedback`, which stays the thumbs on a chat answer. A FOLLOW-UP IN PLACE. Not helpful and Inaccurate open a TextArea under the buttons, marked optional, with a primary Send: \"What would have helped?\" or \"What is inaccurate?\" Focus moves into it. Send reports the comment (empty if left blank), closes the follow-up and hands focus back to the chosen button. Helpful asks nothing. The comment stays through a change of rating until it is sent: the new question opens with the same words and focus in the field. `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on Send. Pass `value` to control the rating, or let the component hold it. A page that shows a rating already sent says so with `defaultSent`, and nothing is asked again until another rating is pressed. A page that takes the rating away before it is sent keeps the comment with `onCommentChange` and starts it again with `defaultComment`.",
       "props": [
         {
           "name": "value",
@@ -7880,6 +7915,15 @@
             "inaccurate"
           ],
           "description": "The rating to start with, when the component holds its own.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultSent",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The rating it starts with was already sent, so its follow-up stays closed.",
           "deprecated": null
         },
         {
@@ -7933,6 +7977,8 @@
         "OneAtATime",
         "NotHelpful",
         "Inaccurate",
+        "ChangingTheRating",
+        "SavedRatingLeavesFocus",
         "Controlled",
         "Interactive",
         "Rest"
@@ -8647,6 +8693,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field",
           "react/file-input",
           "react/label"
@@ -9025,8 +9072,8 @@
         "--grid-gutter",
         "--heading-xs",
         "--heading-xs-tracking",
-        "--inline-lg",
         "--inline-md",
+        "--inline-xl",
         "--plus-filter-menu-columns",
         "--plus-overlay-column",
         "--plus-overlay-span",
@@ -9394,7 +9441,7 @@
       "import": "import { FooterActions } from '@/components';",
       "group": "buttons",
       "source": "design-system/src/components/buttons/FooterActions/FooterActions.jsx",
-      "summary": "FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's footer. Divides the footer into 4 equal tracks separated by `--inline-md`. Every filled action button is cloned at `spacing=\"spacious\"` (48) with `shouldFitContainer`, unless it sets its own spacing: the Frame footer of a multi-step task passes `spacing=\"default\"` (32). A leading action hugs the left edge without taking a filled track and is always drawn as a link (`link`, or `danger-link` for a destructive one), and containers up to 400 wide split a single action across the full width via `@container (max-width: 400px)`. Two actions stack at full width when either label needs more than its half.",
+      "summary": "FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's footer. Divides the footer into 4 equal tracks separated by `--inline-md`. Every filled action button is cloned at `spacing=\"spacious\"` (48) with `shouldFitContainer`, unless it sets its own spacing: the Frame footer of a multi-step task passes `spacing=\"default\"` (32). A leading action hugs the left edge without taking a filled track and is always drawn as a link (`link`, or `danger-link` for a destructive one), and containers up to 400 wide split a single action across the full width via `@container (max-width: 400px)`. If a label needs more room, actions stack: the leading action on its own row at the start, then the filled ones at full width, the last two sharing a row in halves when both labels fit there.",
       "props": [
         {
           "name": "leadingAction",
@@ -9446,7 +9493,13 @@
         "Steps",
         "NarrowPanel",
         "Interactive",
-        "Overflow"
+        "Overflow",
+        "StackedWithLeading",
+        "StackedCounts",
+        "StackedLongSingle",
+        "StackedRightToLeft",
+        "StackedRefits",
+        "StackedAtTheEdge"
       ],
       "tokens": [
         "--footer-height",
@@ -9800,6 +9853,7 @@
         "FullSizeBareWithSidebar",
         "MultiStepFooterAt1440",
         "MultiStepFooterAt1280",
+        "MultiStepFooterStacked",
         "MultiStepExampleFooterAt1440",
         "MultiStepExampleFooterAt1280",
         "TopBandWithoutBreadcrumb",
@@ -12209,7 +12263,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it.",
+          "description": "The confirming footer button, drawn on the right. Takes `text` (default \"Confirm\"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it.",
           "deprecated": null
         },
         {
@@ -12218,7 +12272,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`.",
+          "description": "The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default \"Discard\"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`.",
           "deprecated": null
         },
         {
@@ -12568,7 +12622,8 @@
         "SmallScreen",
         "SmallScreenClosed",
         "SmallScreenLongNames",
-        "Interactive"
+        "Interactive",
+        "CollapseFocusHandover"
       ],
       "tokens": [
         "--available-height",
@@ -12798,7 +12853,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "IconButton",
           "VisuallyHidden"
@@ -13202,7 +13259,7 @@
       "import": "import { Page } from '@/components';",
       "group": "containers",
       "source": "design-system/src/components/containers/Page/Page.jsx",
-      "summary": "The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.",
+      "summary": "The Page surface: paints `--ds-surface` edge to edge with `--page-pad` (24) on every side and no radius, border, or shadow; children fill the content slot. Inside a Frame the Frame owns the pad and the Page adds none. When the control that holds focus goes away with its press (Try again, Reset filters, Save), the Page hands focus to what took its place. A Page can carry its `title`: the page's one h1, at Heading/xxlarge 32, above the content. Sections inside it open at h2.",
       "props": [
         {
           "name": "id",
@@ -13566,7 +13623,8 @@
         "Disabled",
         "OuterHeight",
         "StepsInPlace",
-        "PhoneWidth"
+        "PhoneWidth",
+        "FocusRecovery"
       ],
       "tokens": [
         "--body-default",
@@ -13660,6 +13718,7 @@
         "KeyWithForm",
         "KeyRecordGone",
         "KeyUnder1024",
+        "TwoLineTitle",
         "FullComposition",
         "MinimalHeaderAndBody",
         "WidthFromProvider",
@@ -13689,8 +13748,11 @@
         "--ds-surface-overlay",
         "--ds-text-subtle",
         "--frame-sidebar-width",
+        "--heading-xs",
         "--inbox-width",
         "--layer-dialog",
+        "--panel-hang-md",
+        "--panel-hang-sm",
         "--panel-inline-lg",
         "--panel-inline-md",
         "--panel-inline-sm",
@@ -14133,6 +14195,11 @@
         "Keyboard",
         "Placement",
         "Searchable",
+        "InsideAPopup",
+        "InsideAPopupInAModal",
+        "InsideAPanel",
+        "InsideAnInlineEdit",
+        "TabGoesOn",
         "LongList",
         "LongListGrows",
         "Spacing",
@@ -15483,6 +15550,7 @@
         "--pad-x-lg",
         "--pad-x-md",
         "--pad-y-md",
+        "--pad-y-sm",
         "--plus-choice-indent",
         "--radio-control-size",
         "--radius-control-md",
@@ -15522,7 +15590,7 @@
       "import": "import { RadioGroup } from '@/components';",
       "group": "forms-and-inputs",
       "source": "design-system/src/components/forms-and-inputs/RadioGroup/RadioGroup.jsx",
-      "summary": "RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role=\"radiogroup\"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset only draws the legend and the error, which name and describe the group: it is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText`: see the \"Linear scale\" story), and shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.",
+      "summary": "RadioGroup — one question and its radio answers. A `Fieldset` (legend plus grouped fields) holding one real ui-sdk `RadioGroup`, which carries the `role=\"radiogroup\"`, the keyboard roving tabindex across options, and `aria-required`/`aria-readonly`; the Fieldset only draws the legend and the error, which name and describe the group: it is no group itself, so neither is read twice. Lays them out stacked or inline, can put scale ends either side (`leadingText`, `trailingText`: see the \"Linear scale\" story). On a scale the answers stay on one row and the words at the ends wrap. It shows one error for the group. `disabled` on the group overrides every `Radio`'s own. The value is the chosen option's value, or `null`/`undefined` while unanswered — a radio group does not fall back to its first option, so a response of `1` can be told apart from no response.",
       "props": [
         {
           "name": "id",
@@ -15605,7 +15673,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Scale end before the options, e.g. \"Not at all\". Describes the group.",
+          "description": "Scale end before the options, e.g. \"Not at all\". Describes the group. The words wrap when the row is narrow.",
           "deprecated": null
         },
         {
@@ -15614,7 +15682,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Scale end after the options, e.g. \"Very\". Describes the group.",
+          "description": "Scale end after the options, e.g. \"Very\". Describes the group. The words wrap when the row is narrow.",
           "deprecated": null
         },
         {
@@ -15762,9 +15830,12 @@
         "--body-default",
         "--body-default-tracking",
         "--inline-lg",
+        "--inline-md",
+        "--inline-xl",
         "--radio-control-size",
         "--radio-group-inline-gap",
-        "--stack-md"
+        "--stack-md",
+        "--stack-sm"
       ],
       "behavior": {
         "parts": [
@@ -17150,7 +17221,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Inline expand content that opens in place inside the Section and pushes the content below it down",
+          "description": "Inline expand content that opens in place inside the Section and pushes the content below it down. Closing keeps what was typed inside; give it the record's `key` when it can show another record.",
           "deprecated": null
         },
         {
@@ -17304,6 +17375,7 @@
         "SplitLayout",
         "Spacing",
         "Detail",
+        "DetailKeepsTypedWords",
         "TypeList",
         "TypeQueue",
         "TypeCards",
@@ -18184,6 +18256,7 @@
         "AsyncCreatable",
         "AsyncLoading",
         "AsyncFailed",
+        "AsyncFailedIsHeard",
         "Overview",
         "Interactive",
         "PicksAsText",
@@ -20763,7 +20836,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Inline expand content that opens in place inside the Section and pushes the content below it down",
+          "description": "Inline expand content that opens in place inside the Section and pushes the content below it down. Closing keeps what was typed inside; give it the record's `key` when it can show another record.",
           "deprecated": null,
           "from": "Section"
         },
@@ -20862,6 +20935,7 @@
         "EmptyNothingToCreate",
         "Interactive",
         "RowActions",
+        "RowsInAList",
         "RemoveRows",
         "RemoveRowsAfterModal"
       ],
@@ -20892,6 +20966,8 @@
         "--icon-md",
         "--icon-sm",
         "--inline-md",
+        "--label-height-md",
+        "--label-height-sm",
         "--plus-table-cell-max-width",
         "--plus-table-row-height",
         "--plus-table-rule",
@@ -21049,6 +21125,8 @@
         "OneBaseline",
         "Overflow",
         "OverflowMore",
+        "FocusRecovery",
+        "MoreMenuResizeClosed",
         "NarrowScroll",
         "NarrowMenu",
         "TabsInsideAPanel"
@@ -23152,7 +23230,16 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "A 12-hour string (\"02:30 PM\") or a 24-hour one (\"14:30\").",
+          "description": "The time the page holds, a 12-hour string (\"02:30 PM\") or a 24-hour one (\"14:30\"). The field shows it until the page passes another.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The time the field starts with when the page does not hold it.",
           "deprecated": null
         },
         {
@@ -23290,7 +23377,9 @@
         "Overflow"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "Select"
         ],
@@ -24329,7 +24418,7 @@
       "import": "import { TreeTable } from '@/components';",
       "group": "text-and-data-display",
       "source": "design-system/src/components/text-and-data-display/TreeTable/TreeTable.jsx",
-      "summary": "Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpanded` seeds the open rows; `expanded` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on ui-sdk's roving focus (ui-sdk has no treegrid part): the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.",
+      "summary": "Tree table. Records that nest: a school, its classes, their students. Each level indents one step and keeps every column, so the nested rows can still be read across. Built on the table shell with `HeadCell`s and the shared `TableRow` and `TableCell` parts. - **Data.** `items` is one `{ id, cells, children, hasChildren, count }` per row; `cells` is one `{ content }` per column, and `children` nests the same shape. A row with `hasChildren` and no `children` gets them from `loadChildren(item)`, which returns them or a promise of them; until they arrive a loading message row sits under it, and an empty answer leaves an empty message row. When the load fails the row under it says so with a Try again button; Right on the parent, or closing and opening it, asks again too. - **Expand and collapse.** The chevron toggles a parent (12 tall in a 24 hit area). `shouldExpandOnClick` lets a press anywhere on the row toggle it too, but never a press on a control inside the row, so use it only on rows without controls. `defaultExpanded` seeds the open rows; `expanded` with `onExpandedChange` hands them to the page. - **Keyboard.** The WAI-ARIA treegrid pattern in row-focus mode, built on ui-sdk's roving focus (ui-sdk has no treegrid part): the table is one tab stop; Down and Up move between rows, Home and End to the ends; Right opens a closed parent, then moves to its first child; Left closes an open parent, then moves to the parent row; Enter toggles. Every row carries `aria-level`, `aria-posinset` and `aria-setsize`, and a parent `aria-expanded`.",
       "props": [
         {
           "name": "head",
@@ -24364,7 +24453,7 @@
           "required": false,
           "default": null,
           "values": null,
-          "description": "Returns a row's children, or a promise of them, the first time it opens.",
+          "description": "Returns a row's children, or a promise of them, the first time it opens. If it throws or rejects, the row says the load failed and asks again on Try again.",
           "deprecated": null
         },
         {
@@ -24447,6 +24536,9 @@
       "stories": [
         "Overview",
         "LoadingChildren",
+        "OpenedByThePage",
+        "LoadFails",
+        "LoadFailsByTouch",
         "Keyboard",
         "NarrowPage",
         "ExpandOnRowPress",
@@ -24478,6 +24570,7 @@
           "react/scroll-area"
         ],
         "uses": [
+          "Button",
           "Icon",
           "Spinner"
         ],

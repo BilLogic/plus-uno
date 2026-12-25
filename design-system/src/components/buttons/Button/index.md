@@ -69,18 +69,18 @@ Don't: A second AI button competes with the first, and Save notes is not an AI a
 
 ### Pick the spacing for the surrounding space. {#pick-the-spacing-for-the-surrounding-space}
 
-Use `default` spacing in most places, `compact` where Dimensions § Accessibility lists it (tables and list rows, inline toolbars, Section, Card, Modal and Panel headers, a component's own action bar, Card footers and inline popups), and `spacious` in modal and panel footers.
+Use `default` spacing in most places, `compact` where Dimensions § Accessibility lists it (inline toolbars, Section, Card, Modal and Panel headers, a component's own action bar, Card footers and inline popups), and `spacious` in modal and panel footers.
 
 ### Keep an action enabled and explain on press. {#keep-an-action-enabled-and-explain-on-press}
 
-An action that is not ready stays enabled. When pressed, move focus to the first field that needs attention and show the reason there, or in a warning `SectionMessage` above when it blocks the main action. Disable a button only while it is sending (`isLoading`), or when the reason is self-evident, such as Back on the first step. A button for something a role can never do is left out. See [Disabled](?path=/docs/patterns-states-disabled--docs).
+An action that is not ready stays enabled. When pressed, move focus to the first field that needs attention and show the reason there, or in a warning `SectionMessage` above when it blocks the main action. Disable a button only while it is sending (`isLoading`), or when the reason is self-evident, such as Danger until a typed name matches. A button for something a role can never do is left out. See [Disabled](?path=/docs/patterns-states-disabled--docs).
 
 Do: Enabled, with the reason shown as text when the button is pressed.
 Don't: A disabled submit button gives no direction and leaves the tab order.
 
 ### Align the primary button with its group. {#align-the-primary-button-with-its-group}
 
-In Modal and Panel footers, `FooterActions` places the primary action last: on the right, or at the bottom when two buttons stack. On single-page forms and full-page tasks, left-align buttons with the primary first.
+In Modal and Panel footers, `FooterActions` places the primary action last: on the right, or at the bottom when the buttons stack. On single-page forms and full-page tasks, left-align buttons with the primary first.
 
 ### Let a `Button` label longer than its room end in an ellipsis. {#let-a-button-label-longer-than-its-room-end-in-an-ellipsis}
 
@@ -162,7 +162,7 @@ Most buttons need no icon. Add one only when the glyph has an established meanin
 | `children` | node | — | The label, used when `text` is not given. Omit both for an icon-only button. |
 | `title` | string | — | The `title` attribute, a native tooltip on hover. It is left off while the button is disabled or loading. |
 | `appearance` | enum | `'default'` | The visual style. |
-| `spacing` | enum | `'default'` | Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tables and tight toolbars; spacious is for modal and panel footers. |
+| `spacing` | enum | `'default'` | Height and padding: `default` draws 32, `compact` draws 24, `spacious` draws 48. Compact is for tight toolbars and headers; spacious is for modal and panel footers. |
 | `shouldFitContainer` | bool | `false` | Stretches the button to the width of its container, with the label centered. |
 | `className` | string | — | Extra class names added to the button element beside the component's own. |
 | `onClick` | func | — | Called with the click event when the button is activated by mouse, keyboard or an agent. It does not fire while `disabled` or `isLoading` is set. Return a promise and the button shows its spinner and takes no press until the promise settles. |

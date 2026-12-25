@@ -16,13 +16,14 @@ import {
     IconButton,
     PopupSelect,
     ProgressBar,
+    ROW_ACTION_WIDTH,
+    RowAction,
     SearchField,
     Sidebar,
     Skeleton,
     StatusTag,
     Tag,
     Tooltip,
-    VisuallyHidden,
     Illustration,
     Frame,
     Modal,
@@ -283,7 +284,7 @@ export const TutorsPageBody = ({
             icon: <Icon name="circle-check" color="success" />,
             title: addResult.title,
             description: addResult.body,
-            autohide: false,
+            autohide: addResult.type === 'multiple' ? false : undefined,
             actions: addResult.type === 'multiple' && (addResult.skippedCount ?? 0) > 0
                 ? [{ text: 'Download skipped rows', onClick: () => { onDownloadSkippedRows?.(); } }]
                 : undefined,
@@ -382,7 +383,7 @@ export const TutorsPageBody = ({
     // Selection state
     const isSelectionControlled = selectedRowKeysProp !== undefined;
     const [ownSelectedRowKeys, setOwnSelectedRowKeys] = useState(defaultSelectedRowKeys ?? []);
-    const selectedRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
+    const keptRowKeys = isSelectionControlled ? selectedRowKeysProp : ownSelectedRowKeys;
 
     const handleSelectionChange = (nextKeys) => {
         if (!isSelectionControlled) {
@@ -443,22 +444,6 @@ export const TutorsPageBody = ({
             }
         }
     }, [isExportModalOpen, exportModalMode]);
-
-    // Remind counts and messages only the selected tutors who owe work, and leaves the bar when none does.
-    const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
-    const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
-
-    const bulkActions = [
-        ...(remindIds.length > 0 ? [{
-            label: `Remind, ${remindIds.length}`,
-            onClick: (event) => sendOnce(event, remindIds, (ids) => onRemindSelected?.(ids)),
-            'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
-        }] : []),
-        {
-            label: 'Export',
-            onClick: handleBulkExport,
-        },
-    ];
 
     const isSelectedMode = exportModalMode === 'selected';
 
@@ -557,6 +542,25 @@ export const TutorsPageBody = ({
         });
     }, [baseTutors, search, filters, currentView]);
 
+    // A choice hidden by a view, a search or a filter is kept, but only tutors in this list are counted or acted on.
+    const selectedRowKeys = keptRowKeys.filter((id) => filteredTutors.some((t) => t.id === id));
+
+    // Remind counts and messages only the selected tutors who owe work, and leaves the bar when none does.
+    const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
+    const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
+
+    const bulkActions = [
+        ...(remindIds.length > 0 ? [{
+            label: `Remind, ${remindIds.length}`,
+            onClick: (event) => sendOnce(event, remindIds, (ids) => onRemindSelected?.(ids)),
+            'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
+        }] : []),
+        {
+            label: 'Export',
+            onClick: handleBulkExport,
+        },
+    ];
+
     const isFiltered = Boolean(
         search.trim() ||
         (filters.status && filters.status !== 'All') ||
@@ -585,7 +589,7 @@ export const TutorsPageBody = ({
                 width: isOnboardingView ? 'calc(var(--width-500) * 2.1)' : 'calc(var(--width-500) * 1.55)',
             },
             { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.4)' },
-            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: 'calc(var(--width-500) * 1.1)' },
+            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: ROW_ACTION_WIDTH },
         ],
     }), [isOnboardingView]);
 
@@ -623,20 +627,14 @@ export const TutorsPageBody = ({
 
             return {
                 key: tutor.id,
+                'data-drill-row': tutor.id,
+                href: `#tutor-${tutor.id}`,
+                onOpen: () => onOpenTutor?.(tutor.id),
                 cells: [
                     {
                         key: `${tutor.surname}, ${tutor.name}`,
-                        content: (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                                <Avatar initials={tutor.initials} size={24} />
-                                <Button
-                                    appearance="link"
-                                    data-drill-row={tutor.id}
-                                    text={tutor.name}
-                                    onClick={() => onOpenTutor?.(tutor.id)}
-                                />
-                            </div>
-                        ),
+                        elemBefore: <Avatar initials={tutor.initials} size={24} />,
+                        content: tutor.name,
                     },
                     {
                         key: tutor.status,
@@ -685,17 +683,13 @@ export const TutorsPageBody = ({
                     },
                     {
                         key: hasMissingItems ? 'remind' : '',
-                        overflow: 'wrap',
                         content: hasMissingItems ? (
-                            <Button
-                                appearance="subtle"
-                                spacing="compact"
+                            <RowAction
+                                word="Remind"
+                                label={`Remind ${tutor.name}`}
                                 onClick={(event) => sendOnce(event, tutor.id, () => onRemind?.(tutor.id))}
                                 data-agent-confirm={`Sends ${tutor.name} a reminder\nAsks in Slack for what’s missing: ${tutor.missing}`}
-                            >
-                                Remind{' '}
-                                <VisuallyHidden>{tutor.name}</VisuallyHidden>
-                            </Button>
+                            />
                         ) : null,
                     },
                 ],
@@ -931,7 +925,7 @@ export const TutorsPageBody = ({
                                         rows={rows}
                                         label="Tutor list"
                                         isSelectable={status === 'ready'}
-                                        selectedRowKeys={selectedRowKeys}
+                                        selectedRowKeys={keptRowKeys}
                                         onSelectionChange={handleSelectionChange}
                                         bulkActions={bulkActions}
                                         rowsPerPage={status === 'loading' ? undefined : 25}
@@ -1086,7 +1080,7 @@ TutorsPageBody.propTypes = {
     onSelectionChange: PropTypes.func,
     /** Default selected row keys when uncontrolled. */
     defaultSelectedRowKeys: PropTypes.arrayOf(PropTypes.string),
-    /** Called with tutor id when a tutor name link is clicked. */
+    /** Called with the tutor's id when a row or the tutor's name in it is pressed. */
     onOpenTutor: PropTypes.func,
     /** Called with tutor id when row Remind is clicked. */
     onRemind: PropTypes.func,

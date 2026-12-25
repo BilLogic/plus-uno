@@ -12,7 +12,7 @@ As a tutor, I want to select Try again or get the Zoom link in Slack if sessions
 
 ## Steps
 
-1. While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack. The message stays until the sessions have loaded.
+1. While Home loads or if sessions fail to load, wait for loading, select Try again, or get the Zoom link in Slack. The message stays until the sessions have loaded. After Try again, focus stays on the card while it loads, then goes to its first button.
    - **Screen:** Home/Overview
    - **State:** `TutorError`
    - **Parts:** Today card

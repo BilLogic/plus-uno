@@ -12,6 +12,7 @@ import { LESSONS_27 } from '../training/lessons/fixtures.js';
 import { dateOf, MONTHS, SHORT_WEEKDAYS } from './sessions/slotDates.js';
 import { TUTOR_STUDENTS } from './students/fixtures.js';
 import { formatRowTime, formatTime } from '../shared/sessionTimes.js';
+import { teacherOfPeriod } from '../shared/teacher.js';
 
 /** Attendance as the session records it, in the order the boards list it. */
 export const ATTENDANCE_OPTIONS = ['Present', 'Late', 'Absent'];
@@ -170,6 +171,8 @@ const EXPLAIN_IT_BACK = CLIPS.find((clip) => clip.id === 'explain-it-back');
 export const GET_READY_TIPS = {
     lastFeedback: {
         id: 'last-feedback',
+        // The student the line is about: it shows only in a session with them.
+        studentId: STUDENTS[0].id,
         text: `Next time, try asking ${STUDENTS[0].firstName} to walk you through her work before you move on.`,
         source: `From your Nov 2 to 13 feedback · AI Coach, approved by ${SUPERVISOR.name} · Seen in 3 sessions, ${STUDENTS[0].firstName} is on your likely list`,
         learnMore: {
@@ -412,7 +415,7 @@ export const REPORT_SESSION = {
 export const SESSIONS_DEFAULT_NOW = '2026-11-19T13:52:00';
 
 /** Minutes before a session starts that its Zoom opens to the tutor. */
-export const JOIN_OPENS_MINUTES_BEFORE = 15;
+export const JOIN_OPENS_MINUTES_BEFORE = 10;
 
 /**
  * A session's start on a 24-hour clock, from its time as the boards write it
@@ -674,7 +677,7 @@ export const reflectionSessionOf = (row) => {
         ...REFLECTION_SESSION,
         id: row.id,
         school: row.school,
-        teacher: row.period?.split(',')[0] ?? (westview ? WESTVIEW_CLASS.teacher : REFLECTION_SESSION.teacher),
+        teacher: teacherOfPeriod(row.period) || (westview ? WESTVIEW_CLASS.teacher : REFLECTION_SESSION.teacher),
         date: row.date,
         time: row.time,
         startLabel: `${row.date.replace(',', '')} ${formatTime(row.start ?? row.time.split(' to ')[0])}`,

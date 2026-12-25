@@ -30,4 +30,4 @@ StudentsList, NoMatch, Loading, LeadView
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Frame`, `Page`, `Table`
-- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `IconButton`, `Illustration`, `PageHeader`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `VisuallyHidden`
+- **Components:** `Avatar`, `Button`, `DynamicTable`, `EmptyState`, `Illustration`, `PageHeader`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `VisuallyHidden`

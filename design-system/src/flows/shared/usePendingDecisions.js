@@ -22,14 +22,14 @@ import { reportFailure } from '@/lib/reportFailure';
  * only says so (`isSent`), with nothing left to take back.
  *
  * A send that fails, by throwing or by its promise, is reported to the page's
- * error handling and never stops the others. The person is told nothing yet.
+ * error handling and never stops the others. `onCommit` tells the person.
  *
  * A send can start as the tab closes, when the browser drops an ordinary
  * request: `onCommit` has to use `navigator.sendBeacon`, or `fetch` with
  * `keepalive: true`.
  *
  * @param {{ onCommit?: (decision: object) => void, onUndo?: (decision: object) => void, isHeld?: boolean }} options
- * @returns {{ waiting: ({ id: string, decision: object, isSent: boolean } | { id: string, news: object })[], add: (decision: object) => string, sendNow: (decision: object) => void, commit: (id: string) => void, undo: (id: string) => void, drop: (isStale: (decision: object) => boolean) => object[], note: (news: object) => void }}
+ * @returns {{ waiting: ({ id: string, decision: object, isSent: boolean } | { id: string, news: object })[], add: (decision: object) => string, sendNow: (decision: object) => string, commit: (id: string) => void, undo: (id: string) => void, drop: (isStale: (decision: object) => boolean) => object[], note: (news: object) => string }}
  *   `waiting` holds the ones whose Flag shows, newest first. `commit` also closes a Flag of news.
  */
 export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
@@ -73,8 +73,9 @@ export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
         return id;
     };
     const sendNow = (decision) => {
-        show({ decision, isSent: true });
+        const id = show({ decision, isSent: true });
         deliver(decision);
+        return id;
     };
     const commit = (id) => {
         if (latest.current.isHeld) held.current.add(id);
@@ -89,7 +90,7 @@ export function usePendingDecisions({ onCommit, onUndo, isHeld = false }) {
     const drop = (isStale) => [...pending.current]
         .filter(([, decision]) => isStale(decision))
         .map(([id]) => take(id));
-    const note = (news) => { show({ news }); };
+    const note = (news) => show({ news });
 
     useEffect(() => {
         if (!isHeld) [...held.current].forEach(send);

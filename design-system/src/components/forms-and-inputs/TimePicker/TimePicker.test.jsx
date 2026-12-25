@@ -339,7 +339,7 @@ describe('TimePicker keyboard and typing', () => {
     });
 
     it('Delete clears the time and reports null', async () => {
-        const { user, onValueChange, field } = setup({ value: '14:30' });
+        const { user, onValueChange, field } = setup({ defaultValue: '14:30' });
         await user.tab();
         await user.keyboard('{Delete}');
         expect(onValueChange.mock.calls).toEqual([[null]]);
@@ -348,11 +348,24 @@ describe('TimePicker keyboard and typing', () => {
     });
 });
 
+describe('TimePicker whose page holds the time', () => {
+    it('goes on showing it when the page does not take a change', async () => {
+        const user = userEvent.setup();
+        const onValueChange = vi.fn();
+        render(<TimePicker aria-label="Time" value="14:30" onValueChange={onValueChange} />);
+        const field = screen.getByRole('combobox', { name: 'Time' });
+        await user.tab();
+        await user.keyboard('{Delete}');
+        expect(onValueChange.mock.calls).toEqual([[null]]);
+        expect(field).toHaveValue('2:30 PM');
+    });
+});
+
 describe('TimePicker for an agent', () => {
     const setup = () => {
         const agent = createAgent();
         const onValueChange = vi.fn();
-        render(<TimePicker aria-label="Session start" value="14:30" onValueChange={onValueChange} />);
+        render(<TimePicker aria-label="Session start" defaultValue="14:30" onValueChange={onValueChange} />);
         const entries = agent.snapshot().filter((entry) => entry.label === 'Session start');
         const act = (action, ...args) => agent.act({ steps: [{ ref: entries[0].ref, action, args }] });
         return { entries, act, onValueChange, field: screen.getByRole('combobox', { name: 'Session start' }) };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { anatomyPartsAreWhole } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
@@ -35,6 +35,7 @@ export const RULES = [
     'A filled call-off is still the supervisor’s to decide.',
     'Selected call-offs are decided together from the bulk bar: Excused at once, Unexcused after one confirming Modal. A weekly change is decided in the Panel only. Only rows in view count, and a bulk decision clears the selection.',
     'A request another supervisor decides, or the tutor withdraws, is never decided here. If it was open, the Panel stays until it is closed, says so and leads back to the queue. If the Unexcused question was open, the question drops it and says so, and only the rest are recorded. A decision still counting down is dropped with its Flag, and a Flag says why.',
+    'A decision that does not save was not made: its request goes back in the queue, and a Flag says so, with Try again. One sent as the supervisor leaves the page has nowhere to say it yet.',
     'Decided and Automated are read only.',
 ];
 
@@ -210,4 +211,42 @@ export const Automated = {
     name: 'Automated',
     args: { defaultView: 'automated' },
     render: (args) => <ApprovalsTable {...args} />,
+};
+
+/** A send that fails the first time and lands the second. */
+const failsOnce = () => {
+    let sends = 0;
+    return fn(() => {
+        sends += 1;
+        return sends === 1
+            ? new Promise((resolve, reject) => setTimeout(() => reject(new Error('offline')), 300))
+            : Promise.resolve();
+    });
+};
+
+/** Test: a decision that does not save puts its request back and says so; Try again sends it. */
+export const TestDecisionNotSaved = {
+    name: 'Test: a decision that does not save is told',
+    tags: ['!dev'],
+    args: { onDecide: failsOnce(), defaultSelectedIds: [CALL_OFFS.find((c) => c.isMine && c.type !== 'weekly').id] },
+    // A failed send is still reported to the page's error handling; held here so the run doesn't count it as its own.
+    beforeEach: () => {
+        const report = globalThis.reportError;
+        globalThis.reportError = fn();
+        return () => { globalThis.reportError = report; };
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const { name } = CALL_OFFS.find((c) => c.id === args.defaultSelectedIds[0]);
+        await userEvent.click(await canvas.findByRole('button', { name: /^Unexcused/ }));
+        const dialog = await body.findByRole('alertdialog');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Unexcused, 1' }));
+        await body.findByText(`${name}’s decision didn’t save`);
+        await expect(canvas.getByRole('table')).toHaveTextContent(name);
+        await userEvent.click(body.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(canvas.getByRole('table')).not.toHaveTextContent(name));
+        await waitFor(() => expect(body.queryByText(`${name}’s decision didn’t save`)).toBeNull());
+        await expect(args.onDecide).toHaveBeenCalledTimes(2);
+    },
 };

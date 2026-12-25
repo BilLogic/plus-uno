@@ -189,7 +189,7 @@ Don't: Opacity on the primary button; it still looks clickable and the gray is n
 
 ## Links
 
-Links take `color/link/default` (`--ds-link`, with `--ds-link-pressed` on press and no hovered color step). Underline links in running text at rest and on hover; standalone navigation links, menus, buttons and card titles may omit the underline. Never use brand, selected or focused colors for a link.
+Links take `color/link/default` (`--ds-link`, with `--ds-link-pressed` on press and no hovered color step). Underline links in running text at rest and on hover; standalone navigation links, menus, buttons and card titles may omit the underline. A name that opens its row takes `--ds-text` instead, and is underlined while its row is pointed at or it has focus, so the link color in a row marks only what the person is asked to do. Never use brand, selected or focused colors for a link.
 
 ### Underline links in running text
 

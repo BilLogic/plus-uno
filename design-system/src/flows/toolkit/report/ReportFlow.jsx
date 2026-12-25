@@ -9,6 +9,8 @@ import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import ReportCard, { EMPTY_ANSWERS, REPORT_ID, questionsLeft, recordingMissing, sentAnswers } from './ReportCard.jsx';
 import ReportSent from './ReportSent.jsx';
+import SubmitFailedMessage from '../SubmitFailedMessage.jsx';
+import useSubmit from '../useSubmit.js';
 
 /** The screens: the form, then the Report sent Modal over it. */
 export const REPORT_SCREENS = ['report', 'sent'];
@@ -30,6 +32,7 @@ const startAnswers = (given = {}) => ({
 /**
  * The body of the Report flow (everything inside the Frame):
  * the report form with reason checkboxes, text areas, recording picker and footer actions.
+ * A send that takes time shows on Submit; one that fails keeps the form and offers Try again.
  */
 export const ReportFlowBody = ({
     session = REPORT_SESSION,
@@ -38,6 +41,8 @@ export const ReportFlowBody = ({
     onLeave,
     onSubmit,
     onDraftChange,
+    submitStatus,
+    onShownChange,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
@@ -54,6 +59,9 @@ export const ReportFlowBody = ({
     const left = questionsLeft(answers);
     const shownLeft = tried ? left : [];
 
+    const showSent = useCallback(() => setSent(true), []);
+    const { isSending, hasFailed, submit: send } = useSubmit({ onSubmit, onSent: showSent, submitStatus, onShownChange });
+
     const submit = () => {
         if (left.length) {
             setTried(true);
@@ -65,8 +73,7 @@ export const ReportFlowBody = ({
             showFirstField();
             return;
         }
-        setSent(true);
-        onSubmit?.(sentAnswers(answers));
+        return send(sentAnswers(answers));
     };
 
     const change = (next) => {
@@ -120,9 +127,10 @@ export const ReportFlowBody = ({
             header={<PageHeader title="Report what happened" />}
             actionsLabel="Report actions"
             leadingAction={<SaveAndExit appearance="link" spacing="default" saved={saved} onExit={leave} />}
-            actions={<Button text="Submit" appearance="primary" spacing="default" onClick={submit} data-agent-confirm={'Sends the report to your supervisor\nYou can’t edit it after this'} />}
+            actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm={'Sends the report to your supervisor\nYou can’t edit it after this'} />}
             overlay={sent ? <ReportSent session={session} onLeave={leave} /> : null}
         >
+            {hasFailed ? <SubmitFailedMessage title="Your report didn’t submit" /> : null}
             {shownLeft.length ? (
                 <SectionMessage
                     appearance="danger"
@@ -146,14 +154,16 @@ export const ReportFlowBody = ({
                     </ul>
                 </SectionMessage>
             ) : null}
-            <ReportCard
-                id={REPORT_ID}
-                session={session}
-                answers={answers}
-                onAnswersChange={change}
-                showErrors={tried}
-                showRecordingError={recordingTried}
-            />
+            <div inert={isSending} style={{ display: 'contents' }}>
+                <ReportCard
+                    id={REPORT_ID}
+                    session={session}
+                    answers={answers}
+                    onAnswersChange={change}
+                    showErrors={tried}
+                    showRecordingError={recordingTried}
+                />
+            </div>
         </FlowShell>
     );
 };
@@ -171,6 +181,10 @@ ReportFlowBody.propTypes = {
     onSubmit: PropTypes.func,
     /** Called with `{ screen, answers }` each time the tutor changes an answer, so a host can keep the draft and hand it back through `initialAnswers`. */
     onDraftChange: PropTypes.func,
+    /** Where the send stands, from a host that keeps it (`useSessionForms`): `saving`, `failed` or null. */
+    submitStatus: PropTypes.oneOf(['saving', 'failed']),
+    /** Called with true as the form opens and false as it closes. */
+    onShownChange: PropTypes.func,
     /** Optional: called with `{ inner }`, the inner Sidebar config, when hosted in an outer Frame (null on leaving). */
     onSidebarChange: PropTypes.func,
     /** Whether the flow renders its own Frame (default false for body). */

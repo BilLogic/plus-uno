@@ -8,7 +8,7 @@ An assistant reply, marked as AI by the small AI icon at its start (named "AI" f
 
 **Source:** `design-system/src/components/ai/AiMessage/AiMessage.jsx`
 
-**Stories:** `design-system/src/components/ai/AiMessage/AiMessage.stories.jsx` — Message, Streaming, TypingIndicator, TypedOut, WithParts, Interactive, WithSources, WithMarkdown, WithFeedback
+**Stories:** `design-system/src/components/ai/AiMessage/AiMessage.stories.jsx` — Message, Streaming, TypingIndicator, TypedOut, WithParts, Interactive, WithSources, WithMarkdown, WithFeedback, FeedbackKeepsTheComment
 
 **Storybook page:** `design-system/src/components/ai/AiMessage/AiMessage.mdx`
 

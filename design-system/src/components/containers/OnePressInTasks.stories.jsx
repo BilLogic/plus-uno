@@ -96,7 +96,7 @@ export const SwitchSessionByTouch = pickSession('tap');
 export const SwitchSessionByEnter = pickSession('key');
 
 const dismiss = (how) => story(how, session({ outcomes: ROSTER_OUTCOMES }), async () => {
-    const [first] = await page().findAllByRole('button', { name: 'Dismiss' });
+    const [first] = await page().findAllByRole('button', { name: 'Dismiss message' });
     // The messages slide in after their buttons exist. Scrolling to one mid-slide leaves it 44 px off, so
     // wait until the button has stayed put, on top, with nothing moving, for half a second.
     let last = '';
@@ -110,7 +110,7 @@ const dismiss = (how) => story(how, session({ outcomes: ROSTER_OUTCOMES }), asyn
         expect(still, 'the messages have arrived').toBeGreaterThanOrEqual(10);
     }, { interval: 50, timeout: 8000 });
     await twice(how, first);
-    expect(page().getAllByRole('button', { name: 'Dismiss' }), 'the other decision is still there to read').toHaveLength(ROSTER_OUTCOMES.length - 1);
+    expect(page().getAllByRole('button', { name: 'Dismiss message' }), 'the other decision is still there to read').toHaveLength(ROSTER_OUTCOMES.length - 1);
 });
 export const DismissByMouse = dismiss('mouse');
 export const DismissByTouch = dismiss('tap');
@@ -204,8 +204,7 @@ export const ReflectionByEnter = reflection('key');
 const lastStep = (how) => story(how, answered({ initialScreen: 'students' }), async () => {
     await twice(how, await button('Next: Wrap-up'));
     expect(page().queryByRole('dialog', { name: 'Reflection submitted' }), 'nothing is submitted').toBeNull();
-    await expect(await title('Wrap-up'), 'the last step is there to read').toBeVisible();
-    await expect(await button('Submit'), 'focus stays on the button at the foot').toHaveFocus();
+    await expect(await title('Wrap-up'), 'the last step is there to read, from its title').toHaveFocus();
 });
 export const LastStepByMouse = lastStep('mouse');
 export const LastStepByTouch = lastStep('tap');
@@ -214,8 +213,7 @@ export const LastStepByEnter = lastStep('key');
 /** Students has a Back too, so the second half would leave it for Session information. */
 const backAStep = (how) => story(how, answered({ initialScreen: 'wrap-up' }), async () => {
     await twice(how, await button('Back'));
-    await expect(await title('How did each student do?'), 'one step back').toBeVisible();
-    await expect(await button('Back'), 'focus stays on Back').toHaveFocus();
+    await expect(await title('How did each student do?'), 'one step back, at its title').toHaveFocus();
 });
 export const BackAStepByMouse = backAStep('mouse');
 export const BackAStepByTouch = backAStep('tap');

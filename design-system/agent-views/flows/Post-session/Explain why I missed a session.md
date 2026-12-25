@@ -12,7 +12,7 @@ As a tutor, I want to explain why I missed a session from Reflections so that th
 
 ## Steps
 
-1. In Reflections, click Explain absence on a missed-session row.
+1. In Reflections, click Explain on a missed-session row.
    - **Screen:** Toolkit/Reflections/Overview
    - **State:** `Owed`
    - **Parts:** Reflections table

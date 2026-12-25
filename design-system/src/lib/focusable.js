@@ -23,3 +23,14 @@ export const borrowFocus = (el) => {
     el.addEventListener('blur', onBlur);
     return el;
 };
+
+/** What a keyboard reaches after `leaving`, else before it, inside the same dialog or page. For something about to go. */
+export const focusOnwardFrom = (leaving) => {
+    const scope = leaving.closest('[role="dialog"], [role="alertdialog"]') ?? leaving.ownerDocument.body;
+    const rest = [...scope.querySelectorAll(FOCUSABLE)]
+        .filter((el) => !leaving.contains(el) && el.tabIndex >= 0 && canFocus(el));
+    return rest.find((el) => leaving.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) ?? rest.at(-1) ?? null;
+};
+
+/** Whether focus is on nothing: no element, or the body. */
+export const isFocusNowhere = () => !document.activeElement || document.activeElement === document.body;

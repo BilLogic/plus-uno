@@ -52,6 +52,8 @@ const CallOffModal = ({
     defaultReason = null,
     now,
     supervisor = SUPERVISOR.name,
+    sending = false,
+    failed = false,
     onClose,
     onSend,
 }) => {
@@ -91,7 +93,7 @@ const CallOffModal = ({
             showFirstField();
             return;
         }
-        onSend?.({ mode, reason });
+        return onSend?.({ mode, reason });
     };
 
     const pickReason = (next) => {
@@ -109,9 +111,10 @@ const CallOffModal = ({
             onOpenChange={(open, details) => !open && onClose?.(details.event)}
             showCloseButton={false}
             headerActions={<CloseButton label="Close" onClick={onClose} />}
-            secondaryButton={{ text: 'Keep session', onClick: onClose }}
+            secondaryButton={{ text: 'Keep session', onClick: onClose, disabled: sending }}
             primaryButton={{
-                text: SEND_TEXT[mode],
+                text: failed ? 'Try again' : SEND_TEXT[mode],
+                isLoading: sending,
                 onClick: send,
                 'data-agent-confirm': mode === 'swap' ? `Asks other tutors to swap\nSends it to ${supervisor} to review if someone fills in` : `Calls off the session\nTells ${supervisor}`,
             }}
@@ -128,6 +131,7 @@ const CallOffModal = ({
                     options={modesOf(supervisor)}
                     value={mode}
                     onValueChange={setMode}
+                    readOnly={sending}
                 />
                 <Select
                     label="Reason"
@@ -137,16 +141,26 @@ const CallOffModal = ({
                     onValueChange={pickReason}
                     onBlur={() => { if (!reason) setReasonError(REASON_ERROR); }}
                     isSearchable={false}
+                    readOnly={sending}
                     required
                     invalid={Boolean(reasonError)}
                     errorMessage={reasonError}
                 />
+                {failed ? (
+                    <SectionMessage appearance="danger" title={mode === 'swap' ? 'Swap request didn’t send' : 'Call-off didn’t send'} dismissible={false}>
+                        Your reason is kept. Check your connection, then Try again.
+                    </SectionMessage>
+                ) : null}
             </div>
         </Modal>
     );
 };
 
 CallOffModal.propTypes = {
+    /** The send is on its way, this opening's or an earlier one's: the primary button is busy, the choices are read-only and Keep session takes no press. */
+    sending: PropTypes.bool,
+    /** The send failed: the Modal says so, and its button reads Try again. */
+    failed: PropTypes.bool,
     /**
      * The session, as its row of Mine holds it: `date` ("Mon, Nov 23"), `day` (`YYYY-MM-DD`), `start` (24-hour),
      * `time` ("1:45 to 2:45"), `school` and `period` (its teacher first, "Ms. Whitaker, period 8").

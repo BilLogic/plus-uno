@@ -44,7 +44,13 @@ const Sparkline = ({
         ...chartTheme,
         accessibility: {
             ...chartTheme.accessibility,
-            description: label
+            description: label,
+            ...(valueSuffix && {
+                point: {
+                    ...(chartTheme.accessibility?.point || {}),
+                    valueSuffix,
+                },
+            }),
         },
         chart: {
             ...chartTheme.chart,
@@ -54,7 +60,11 @@ const Sparkline = ({
             spacing: [CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO],
             margin: [CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO, CHART_SPACING_MICRO]
         },
-        title: { text: null },
+        title: {
+            ...chartTheme.title,
+            text: label,
+            style: { ...chartTheme.title.style, display: 'none' },
+        },
         xAxis: {
             visible: false,
             categories
@@ -69,7 +79,8 @@ const Sparkline = ({
             ...chartTheme.tooltip,
             outside: true,
             headerFormat: categories ? tooltipHeaderFormat() : '',
-            pointFormat: valueSpan(`{point.y}${valueSuffix}`)
+            pointFormat: valueSpan(`{point.y}${valueSuffix}`),
+            ...(valueSuffix && { valueSuffix }),
         },
         plotOptions: {
             series: {

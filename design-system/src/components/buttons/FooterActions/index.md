@@ -2,17 +2,17 @@
 
 # FooterActions
 
-FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's footer. Divides the footer into 4 equal tracks separated by `--inline-md`. Every filled action button is cloned at `spacing="spacious"` (48) with `shouldFitContainer`, unless it sets its own spacing: the Frame footer of a multi-step task passes `spacing="default"` (32). A leading action hugs the left edge without taking a filled track and is always drawn as a link (`link`, or `danger-link` for a destructive one), and containers up to 400 wide split a single action across the full width via `@container (max-width: 400px)`. Two actions stack at full width when either label needs more than its half.
+FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's footer. Divides the footer into 4 equal tracks separated by `--inline-md`. Every filled action button is cloned at `spacing="spacious"` (48) with `shouldFitContainer`, unless it sets its own spacing: the Frame footer of a multi-step task passes `spacing="default"` (32). A leading action hugs the left edge without taking a filled track and is always drawn as a link (`link`, or `danger-link` for a destructive one), and containers up to 400 wide split a single action across the full width via `@container (max-width: 400px)`. If a label needs more room, actions stack: the leading action on its own row at the start, then the filled ones at full width, the last two sharing a row in halves when both labels fit there.
 
 **Import:** `import { FooterActions } from '@/components';`
 
 **Used in:** Card (`ds guide card`); Modal (`ds guide modal`)
 
-**Governed by:** Common actions (`ds guide common-actions`)
+**Governed by:** Common actions (`ds guide common-actions`); Overflow (`ds guide overflow`)
 
 **Source:** `design-system/src/components/buttons/FooterActions/FooterActions.jsx`
 
-**Stories:** `design-system/src/components/buttons/FooterActions/FooterActions.stories.jsx` — OneButton, TwoButtons, ThreeButtons, DeclineInLeftHalf, SubtleFillsTrack, LinkLeft, DangerLeft, LeadingWithThreeFilled, DestructiveSplit, Steps, NarrowPanel, Interactive, Overflow
+**Stories:** `design-system/src/components/buttons/FooterActions/FooterActions.stories.jsx` — OneButton, TwoButtons, ThreeButtons, DeclineInLeftHalf, SubtleFillsTrack, LinkLeft, DangerLeft, LeadingWithThreeFilled, DestructiveSplit, Steps, NarrowPanel, Interactive, Overflow, StackedWithLeading, StackedCounts, StackedLongSingle, StackedRightToLeft, StackedRefits, StackedAtTheEdge
 
 **Storybook page:** `design-system/src/components/buttons/FooterActions/FooterActions.mdx`
 
@@ -25,24 +25,25 @@ What the footer finishes picks its layout, and this component is the answer for 
 1. **Four equal tracks.** `FooterActions` divides the width inside container padding into four equal tracks separated by `--inline-md`; every filled track button is cloned with `spacing="spacious"` (`48` high) and `shouldFitContainer`.
 2. **One action.** Sits in the right half (tracks `3` and `4`). A single action fills the full width (all four tracks) only when the footer itself is `400` px wide or less (`@container (max-width: 400px)`) and there is no leading action.
 3. **Two actions.** Split `50/50` across tracks `1`–`2` and `3`–`4`: secondary on the left in the `default` soft neutral fill (`--ds-background-neutral`), `primary` on the right. When either label needs more than its half, they stack at full width with the secondary on top and the `primary` at the bottom.
-4. **Three actions.** Take one quarter each in tracks `2`, `3` and `4`; only the rightmost is `primary`.
+4. **Three actions.** Take one quarter each in tracks `2`, `3` and `4`; only the rightmost is `primary`. When a label needs more than its quarter, the first takes a full row and the last two share the next in halves.
 5. **Leading action.** The leading slot holds only a side action that is not one of the footer's two outcomes: a destructive action such as "Delete", or a `link` that leaves the task, such as "Save and exit". It is always drawn as text with no fill: a `danger` action there becomes a `danger-link`, and any other leading action a `link`. It hugs the left content edge when it is the first child (of two or more) or is passed as `leadingAction`. It is never "Not now", "Cancel" or "Back". An action that declines or postpones ("Not now", "Skip", "Keep editing", "Save for later") is a `default` secondary in the left half, beside the primary. Filled actions sit in tracks `3`–`4` (one filled), `3` and `4` (two filled), or `2`, `3` and `4` (three filled, clamping the leading action to track `1`).
 6. **Destructive confirmations.** Place the safer alternative (`default` secondary, such as "Archive instead") on the left and the `danger` action as the rightmost child, splitting `50/50` across tracks `1`–`2` and `3`–`4`.
 7. **No Cancel in footers.** `Modal` and `Panel` already carry a corner close button, so footers name real outcomes ("Discard", "Save", never Cancel).
-8. **Steps.** In a multi-step flow, "Back" (`default`) and "Next" (`primary`) split `50/50` across tracks `1`–`2` and `3`–`4`.
+8. **Stacking.** When any label needs more than its place, the buttons stack before the label is cut: the leading action on its own row at the left edge, then the filled buttons, the last two in halves, or each at full width when a label needs more than its half. A single filled button takes the full width. The order stays, with the `primary` last.
+9. **Steps.** In a multi-step flow, "Back" (`default`) and "Next" (`primary`) split `50/50` across tracks `1`–`2` and `3`–`4`.
 
 **The Frame footer is the one exception.** `FooterActions` buttons are `48` high (`--footer-height`) in a `Modal` and a `Panel`. The Frame footer, including a multi-step task whose footer is the Frame footer, keeps `32` high buttons (`--control-md`). Do not raise them to `48` there.
 
 ### Hug or fill
 
-Buttons fill in only two places: filled tracks inside `FooterActions`, and a single action when the footer itself is `400` px wide or less with no leading action. Everywhere else they hug their label.
+Buttons fill in only two places: filled tracks inside `FooterActions`, stacked or in one row, and a single action when the footer itself is `400` px wide or less with no leading action. Everywhere else they hug their label.
 
 | Surface | Buttons | Story |
 | --- | --- | --- |
 | Page header | `default` 32; at most one `primary`, rightmost | PageHeader |
 | Card or section header | `subtle` `compact` text button and/or `subtle` icon button | Card, Section |
 | Table toolbar | `compact`; `subtle` secondary, `primary` rightmost | Table container |
-| Table row | `subtle` icon buttons or one `subtle` `compact` text action; never filled | Table container, DynamicTable |
+| Table row | one word, `RowAction`, only when it is the person's turn; the rest in a `subtle` More menu; never filled | Table container, DynamicTable |
 | Empty state | centered; `default` 32 on a page, `compact` 24 in a card | EmptyState, Empty |
 | Banner and Flag | `subtle` `compact` text actions after the message | Banner, Flag |
 | Button group | related actions in a spaced row; items hug their labels | Button group |
@@ -93,12 +94,12 @@ Don't: Back in the leading slot, so Next stands alone instead of an equal step p
 
 ### Shorten a label that ends in an ellipsis. {#shorten-a-label-that-ends-in-an-ellipsis}
 
-Two buttons with no leading action stack before a label is cut. Three buttons, or any beside a leading action, stay in their tracks, so a long label there ends in an ellipsis. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+Buttons stack before a label is cut, however many there are and with or without a leading action. Only a label longer than the whole footer ends in an ellipsis. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 ## Accessibility
 
-- **Focus order follows reading order.** The leading action receives focus first, followed by the secondary actions and the rightmost primary action.
-- **Full-track hit targets.** Every filled action uses `spacing="spacious"` (`48`) and fills its track.
+- **Focus order follows reading order.** The leading action receives focus first, followed by the secondary actions and the primary action last, in one row or stacked.
+- **Full-track hit targets.** Every filled action uses `spacing="spacious"` (`48`) and fills its track, or its row when stacked.
 
 ## Related
 
@@ -110,7 +111,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ## Parts
 
-1. **Grid container.** Four equal tracks separated by `--inline-md`, with `container-type: inline-size` so footers `400` px wide or narrower adapt automatically.
+1. **Grid container.** Four equal tracks separated by `--inline-md`, with `container-type: inline-size` so footers `400` px wide or narrower adapt automatically. `FooterActions` measures the labels and stacks the row when one does not fit.
 2. **Leading action** (`leadingAction`, or the first child of two or more when it is a `danger` action or a link). A side action, never one of the two outcomes. Hugs the left content edge and never stretches across a filled track.
 3. **Filled actions.** One to three `Button` children cloned at `spacing="spacious"` (`48`) with `shouldFitContainer`.
 
@@ -120,7 +121,8 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | --- | --- |
 | Wide (over 400 px) | 1 filled button takes tracks 3–4; 2 split tracks 1–2 and 3–4; 3 take tracks 2, 3 and 4. |
 | Narrow (400 px and below) | Measured on the footer itself by `@container (max-width: 400px)`: a single action with no leading action spans all 4 tracks. |
-| Two buttons, a label needs more than its half | With no leading action, both buttons take the full width: the secondary on top, the primary at the bottom. |
+| Stacked, a label needs more than its place | The leading action takes its own row at the left edge. Three filled buttons put the first at full width and the last two in halves; two take halves; one takes the full width. |
+| Stacked, a label needs more than its half | The last two filled buttons take the full width each: the secondary on top, the primary at the bottom. |
 | Leading action | Hugs its label on the left edge when passed as `leadingAction` or placed as the first child of two or more, while filled actions take the rightmost tracks. |
 
 ### Tokens
@@ -129,7 +131,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | --- | --- |
 | Height | 48: `--footer-height`. |
 | Height in the Frame footer | 32: `--control-md`. |
-| Track gap | `--inline-md` between the 4 equal tracks. |
+| Track gap | `--inline-md` between the 4 equal tracks, and between rows when stacked. |
 | Link leading action | `--ds-link` label and `--ds-icon-brand` icon with no fill, underlined on hover and `--ds-link-pressed` when pressed. Its start padding is `0`, so the text sits on the content edge. |
 | Danger-link leading action | `--ds-text-danger` label and `--ds-icon-danger` icon with no fill, underlined on hover and `--ds-text-danger-bolder` when pressed. |
 
@@ -138,7 +140,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 | Do | Don't |
 | --- | --- |
 | Name the secondary action for what it does: "Discard", "Save draft", "Archive instead". | Add a generic "Cancel" button beside the corner close button. |
-| Keep labels to two or three words so they fit a single track without truncating. | Write sentence-length button labels in a 4-track footer. |
+| Keep labels to two or three words so they fit a single track without stacking. | Write sentence-length button labels in a 4-track footer. |
 
 ## Props
 

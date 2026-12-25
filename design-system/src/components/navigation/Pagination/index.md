@@ -12,7 +12,7 @@ Also asked as: paging, pager, next page, page numbers.
 
 **Source:** `design-system/src/components/navigation/Pagination/Pagination.jsx`
 
-**Stories:** `design-system/src/components/navigation/Pagination/Pagination.stories.jsx` — Content, Spacing, InteractionStates, Overview, Interactive, Accessibility, Rest, Hovered, Pressed, Focused, Current, Disabled, OuterHeight, StepsInPlace, PhoneWidth
+**Stories:** `design-system/src/components/navigation/Pagination/Pagination.stories.jsx` — Content, Spacing, InteractionStates, Overview, Interactive, Accessibility, Rest, Hovered, Pressed, Focused, Current, Disabled, OuterHeight, StepsInPlace, PhoneWidth, FocusRecovery
 
 **Storybook page:** `design-system/src/components/navigation/Pagination/Pagination.mdx`
 
@@ -109,6 +109,7 @@ Don't: Only some of the numbers, with no total.
   Space press it, and none follows a link.
 - **Focus stays put.** A pressed page, Previous or Next keeps focus while the
   numbers move around it.
+- **Focus recovery when a page goes.** When the page someone is on goes away (for example when total pages decrease), focus moves to what took its place: the current page or the last available page.
 - **Below 768 the new page is announced.** Pressing Previous or Next says "Page 2
   of 10", since no numbered button is there to read.
 - **A disabled Navigator stays reachable.** At the first or last page the

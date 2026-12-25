@@ -897,6 +897,10 @@ _Avoid_: "basic table", bare "table" for this type
 Any table people act on: sorting, filtering, selection, paging, row expansion or row actions.
 _Avoid_: "data table", "interactive table"
 
+**Row action**:
+The one short word a row says when it waits for the person, such as "Write", and the "…" menu beside it for everything else: \`RowAction\`, in a table's last cell or at the end of a list row. The row itself opens by its name, a \`RowLink\`; a row outside a table is a \`ListRow\`.
+_Avoid_: "row button", "View button"
+
 **Tree table**:
 A table whose rows nest under parent rows.
 _Avoid_: "table tree", "nested table"
@@ -996,7 +1000,7 @@ A PLUS-only pattern: the same question asked of several rows, as a table: one **
 _Avoid_: "matrix question"
 
 **Linear scale**:
-A PLUS pattern on **Radio group**: an inline row of options with a label at either end, used for a reflection form's five-point scale.
+A PLUS pattern on **Radio group**: an inline row of options with a label at either end, used for a reflection form's five-point scale. The answers stay on one row and the words at the ends wrap.
 _Avoid_: "scale", bare "slider" for this pattern
 
 **appearance**:
@@ -1289,7 +1293,8 @@ THE standing-automation registry. An automation absent from the table below is u
 | uno-bot Worker checks | every \`pull_request\` + on demand | Bill | [\`uno-bot-checks.yml\`](../../.github/workflows/uno-bot-checks.yml) |
 | Design system tests | every \`pull_request\` + on demand | Bill | [\`design-system-tests.yml\`](../../.github/workflows/design-system-tests.yml) |
 | Storybook gate | every push to a batch branch (\`ci/**\`) + on demand | Bill | [\`storybook-gate.yml\`](../../.github/workflows/storybook-gate.yml) |
-| Redline over every story | nightly cron (08:20 UTC) + on demand | Bill | [\`redline-stories.yml\`](../../.github/workflows/redline-stories.yml) |
+| Nightly questions (keyboard focus) | nightly cron (07:50 UTC) + on demand | Bill | [\`nightly.yml\`](../../.github/workflows/nightly.yml) |
+| Redline report over every story | nightly cron (08:20 UTC) + on demand | Bill | [\`redline-stories.yml\`](../../.github/workflows/redline-stories.yml) |
 | Design QA trigger (planned, unbuilt) | Roadmap card → \`Dev Status: Ready for QA (RTT)\`; needs a daily status poll and a \`Design QA\` status column first | — | [\`agents/reviewers/design-qa.md\`](../../agents/reviewers/design-qa.md) |
 | Notion comment sweep (planned, unbuilt) | each flow run touching a page + monthly | — | [\`skills/uno-maintain/SKILL.md\`](../../skills/uno-maintain/SKILL.md) |
 \

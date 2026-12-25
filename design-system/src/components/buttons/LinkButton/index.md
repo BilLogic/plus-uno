@@ -100,7 +100,7 @@ Same group: `Button` · `ButtonGroup` · `CloseButton` · `DropdownMenu` · `Fil
 
 ### Spacing
 
-Default spacing suits most places. Use compact in table rows and inline toolbars.
+Default spacing suits most places. Use compact in inline toolbars. In a table row the row itself is the link: Table.
 
 ### States
 

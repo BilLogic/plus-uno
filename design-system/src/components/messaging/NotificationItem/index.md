@@ -52,11 +52,13 @@ Don't: Person Avatar initials on an automated system reminder.
 
 ## Accessibility
 
+- **Mark as read hands focus to the row's link** once the button is gone.
 - **One link per row.** `NotificationItem` renders a single `<a>` element for the row and keeps the `"Mark as read"` `IconButton` as a sibling outside the link so interactive controls never nest.
 - **Unread state announced in words.** The unread dot is `aria-hidden="true"` and paired with visually hidden `"Unread"` inside the link, so assistive technology announces unread status without relying on color or shape.
 - **No duplicate actor announcement.** `actor` sits in an `aria-hidden="true"` start slot because `title` names who acted.
 - **Keyboard-reachable Mark as read.** Keyboard focus on the row link reveals `"Mark as read"` as the next Tab stop.
 - **A press lands on what shows.** While `"Mark as read"` isn't showing it takes no press. On a touch screen it waits for the mouse or the keyboard: until then a tap anywhere on the row opens the update, and once it shows, a tap on it marks the update as read.
+- **Focus hand-off on Mark as read.** Activating `"Mark as read"` by keyboard hands focus off to the next unread item in an Unread list (or to the row's own link in an All list), never dropping focus to the document.
 
 ## Related
 
@@ -121,7 +123,7 @@ Same group: `Banner` · `Dialog` · `EmptyState` · `Flag` · `InlineMessage` ·
 
 ## Behavior
 
-No ui-sdk component of its own, agent layer only. Composes: `IconButton`, `VisuallyHidden`.
+ui-sdk: `core`. Composes: `IconButton`, `VisuallyHidden`.
 Agent layer `notification-item`: state `unread`, `href`; actions `open`, `markRead`.
 Events: `onMarkRead`, `onClick`, `onPointerEnter`, `onPointerLeave`.
 

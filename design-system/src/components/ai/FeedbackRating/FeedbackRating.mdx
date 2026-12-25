@@ -67,6 +67,8 @@ Rate one item as Helpful, Not helpful or Inaccurate, with an optional follow-up 
 
 <ComponentExample of={FeedbackRatingStories.Inaccurate} title="Inaccurate" description={<>Opens "What is inaccurate?". Send works with the field left empty.</>} />
 
+<ComponentExample of={FeedbackRatingStories.ChangingTheRating} title="Changing the rating" description={<>The comment stays and focus moves to the new question. It goes once it is sent.</>} />
+
 <ComponentExample of={FeedbackRatingStories.Controlled} title="Controlled" description={<>Pass <code>value</code> and the page owns the rating.</>} />
 
 </div>
@@ -109,7 +111,7 @@ Rate one item as Helpful, Not helpful or Inaccurate, with an optional follow-up 
 
 Use `FeedbackRating` on an item the reader may want to correct: a Feedback item from the AI or from a supervisor, a suggestion or a lesson recommendation. It separates "not useful" from "wrong", so Research can tell bad advice from an AI error. For a thumbs-up or thumbs-down on a chat answer, use `AiFeedback`.
 
-If the item can fold or leave the page before Send, keep the rating and the comment in the page: pass them back as `defaultValue` and `defaultComment`, and hear the comment through `onCommentChange`.
+If the item can fold or leave the page before Send, keep the rating and the comment in the page: pass them back as `defaultValue` and `defaultComment`, and hear the comment through `onCommentChange`. A page that shows a rating it has already sent sets `defaultSent`, so nothing is asked again until another rating is pressed.
 
 ### Rating guidance
 

@@ -6,17 +6,28 @@ import Pagination from '@/components/navigation/Pagination';
 import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
+import { changeDetails } from '@/lib/overlay';
 import { useDisabled } from '@/lib/disabled';
 import { useWindowNarrow } from '@/lib/pageWidth';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
+import { isFocusNowhere } from '@/lib/personBusy';
 import { dynamicTable, MAX_COLUMN_WIDTH } from '../Table/tableBehavior';
+import { RowLink } from '../Table/RowParts';
+import { isRowPress } from '../Table/rowPress';
 import { TableCell, TableRow, TableFooter, TableShell } from '../Table/TableParts';
 import '../Table/Table.scss';
 import '../Table/DynamicTreeTable.scss';
 
 const classes = (...names) => names.filter(Boolean).join(' ');
+
+/**
+ * More rows than this on one page and the checkboxes change without their
+ * fade: the browser has to start several transitions for every box, and Select
+ * all then takes longer than a person waits.
+ */
+const MAX_FADING_CHECKBOXES = 100;
 
 const STATES = ['default', 'empty', 'no results', 'loading', 'refreshing', 'error'];
 
@@ -107,12 +118,17 @@ const deriveState = (state, isLoading, rowCount) => {
  *
  * - **Data.** `head` is one object, `{ cells }`, never a list:
  *   `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }`
- *   cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }`
+ *   cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }`
  *   per column. A column sorts by its cells' `key`. A head cell's `shortLabel`
  *   is drawn in place of `content`, which stays the full name for the tooltip and screen readers.
+ * - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place:
+ *   its first cell's `content` becomes the row's one link, and a press anywhere
+ *   on the row is a press on it. An avatar goes in that cell's `elemBefore`. A
+ *   row with no `href` does not react to the pointer. What a row asks of the
+ *   person is a `RowAction` in the last cell.
  * - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as
  *   the column's header for assistive technology and draws nothing, for a
- *   column of row buttons. The cell keeps its width. A sortable column stays
+ *   column of row actions. The cell keeps its width. A sortable column stays
  *   operable: its sort arrow shows and the button is named by the hidden text.
  * - **Stateful or stateless.** Left alone it holds its own sort and page,
  *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass
@@ -132,7 +148,14 @@ const deriveState = (state, isLoading, rowCount) => {
  *   is checked when every row on the page is selected and mixed when only
  *   some are. A selected row carries `aria-selected` and the selected fill.
  *   The keys come back through `onSelectionChange`; pass `selectedRowKeys`
- *   to own them.
+ *   to own them. A choice whose row leaves `rows`, as a search or a filter
+ *   hides it, is kept and comes back with the row; until then it isn't counted.
+ *   A table that holds its own selection reports only keys in `rows`, again
+ *   whenever the rows change which those are. With `selectedRowKeys` the page
+ *   gets every key back, hidden ones too, so its actions take only those in its
+ *   list, and it drops the key of a record that is gone. With `totalRows`,
+ *   `rows` is one page, so every key counts, and clearing Select all clears the
+ *   other pages too.
  * - **Bulk bar.** While rows are selected, the head row becomes the bulk bar:
  *   select-all stays in its cell, and one cell across the columns says
  *   "N selected" and holds `bulkActions` at the start. The labels cross-fade
@@ -225,9 +248,24 @@ const DynamicTable = ({
     const rowKey = (row, index) => (row.key !== undefined ? row.key : index);
     const selectionControlled = selectedProp !== undefined;
     const [ownSelection, setOwnSelection] = useState(defaultSelectedRowKeys);
-    const selected = selectionControlled ? selectedProp : ownSelection;
-    const isSelected = (key) => selected.includes(key);
-    const visibleKeys = visible.map((row, index) => rowKey(row, start + index));
+    const askedSelection = selectionControlled ? selectedProp : ownSelection;
+    const bodyState = deriveState(state, isLoading, rows.length);
+    const isWaiting = isLoading || bodyState === 'loading' || bodyState === 'refreshing';
+    // A message in place of the rows hides any that are still passed in, so none of them can be selected or acted on.
+    const isEmptyState = bodyState === 'empty' || bodyState === 'no results';
+    const showsBodyMessage = bodyState === 'loading' || bodyState === 'error';
+    const showsMessage = isEmptyState || showsBodyMessage;
+    // A key counts only while its row is in the table. One page of a server's rows can't say which others exist.
+    const presentKeys = serverPaged ? null : new Set(showsMessage ? [] : sorted.map(rowKey));
+    // While every row is on its way the bar keeps the rows it last had, and its actions wait.
+    const awaitsAllRows = isWaiting && (rows.length === 0 || showsMessage);
+    const lastPresentKeys = useRef(null);
+    const countedKeys = awaitsAllRows ? lastPresentKeys.current ?? presentKeys : presentKeys;
+    const isCounted = (key) => !countedKeys || countedKeys.has(key);
+    const selected = askedSelection.filter(isCounted);
+    const selectedSet = new Set(selected);
+    const isSelected = (key) => selectedSet.has(key);
+    const visibleKeys = showsMessage ? [] : visible.map((row, index) => rowKey(row, start + index));
     const selectedOnPage = visibleKeys.filter(isSelected).length;
     const allOnPage = visibleKeys.length > 0 && selectedOnPage === visibleKeys.length;
 
@@ -236,7 +274,7 @@ const DynamicTable = ({
     const columnWidths = widthsControlled ? widthsProp : ownWidths;
 
     // The behavior works in string keys; the page gets its own keys back.
-    const keyMap = new Map([...visibleKeys, ...selected].map((key) => [String(key), key]));
+    const keyMap = new Map([...visibleKeys, ...askedSelection].map((key) => [String(key), key]));
     const originalKey = (key) => keyMap.get(key) ?? key;
     const columns = head.cells.map((cell, index) => ({
         key: columnKey(cell, index),
@@ -247,10 +285,14 @@ const DynamicTable = ({
     const headCellKey = (key) => head.cells.find((cell, index) => columnKey(cell, index) === key)?.key;
 
     // The page hears each change first; the table keeps its own state unless the page cancels it.
+    const reported = useRef(selected);
     const onSelectedChange = (keys, details) => {
         const next = keys.map(originalKey);
-        if (onSelectionChange) onSelectionChange(next, details);
-        if (!selectionControlled && !details.canceled) setOwnSelection(next);
+        const counted = next.filter(isCounted);
+        if (onSelectionChange) onSelectionChange(selectionControlled ? next : counted, details);
+        if (selectionControlled || details.canceled) return;
+        reported.current = counted;
+        setOwnSelection(next);
     };
     const onSortChange = ({ key, order }, details) => {
         const next = { key: headCellKey(key), sortOrder: order };
@@ -275,14 +317,12 @@ const DynamicTable = ({
         if (selectedCount > 0) announce(`${selectedCount} selected`);
     }, [selectedCount]);
 
-    const bodyState = deriveState(state, isLoading, rows.length);
-
     const [disabled, groupRef] = useDisabled();
     const handle = usePrimitive(dynamicTable, {
         disabled,
         selectable: isSelectable,
         rowKeys: visibleKeys.map(String),
-        selected: selected.map(String),
+        selected: askedSelection.map(String),
         onSelectedChange,
         sort: { key: sortKey === undefined || sortKey === null ? null : String(sortKey), order: sortOrder },
         onSortChange,
@@ -297,6 +337,16 @@ const DynamicTable = ({
     });
     const { api } = handle;
 
+    // The page hears which choices count when the rows, not a press, change that.
+    useEffect(() => {
+        if (!awaitsAllRows) lastPresentKeys.current = presentKeys;
+        if (!isSelectable || selectionControlled) return;
+        const before = reported.current;
+        if (before.length === selected.length && before.every((key, index) => key === selected[index])) return;
+        reported.current = selected;
+        onSelectionChange?.(selected, changeDetails('rows-change'));
+    });
+
     // A resizable column shows its width from the start, so measure once it is drawn.
     const anyResizable = columns.slice(0, -1).some((column) => column.resizable);
     useLayoutEffect(() => {
@@ -306,14 +356,35 @@ const DynamicTable = ({
     // While rows are selected the head row is the bulk bar. Once it has been,
     // the column heads fade back in when it goes, as the bar faded in.
     const showsBulkBar = isSelectable && selected.length > 0;
+    // A page of a server's rows that failed to load still counts choices on other pages, so Select all clears them.
+    const clearsOtherPages = serverPaged && !isWaiting && visibleKeys.length === 0 && selected.length > 0;
+    // Once it has, it takes no more presses but keeps focus until the person moves on.
+    const [holdsFocus, setHoldsFocus] = useState(false);
     const [hasShownBulkBar, setHasShownBulkBar] = useState(false);
     if (showsBulkBar && !hasShownBulkBar) setHasShownBulkBar(true);
 
+    // The sort buttons and the bar replace each other. Whoever stood on one, or in the bar's
+    // menu, goes on to Select all, which is there either way. A row that takes focus wins.
+    const headRef = useRef(null);
+    const drawnBar = useRef(showsBulkBar);
+    const headHadFocus = useRef(false);
+    if (drawnBar.current !== showsBulkBar && typeof document !== 'undefined') {
+        // Read while drawing: once drawn, what held focus is gone.
+        const active = document.activeElement;
+        headHadFocus.current = Boolean(headRef.current?.contains(active) || active?.closest('[role="menu"]'));
+    }
+    useLayoutEffect(() => {
+        drawnBar.current = showsBulkBar;
+        if (!headHadFocus.current) return;
+        headHadFocus.current = false;
+        // Two frames: the rows' own recovery has moved focus by then, if a row went.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            if (isFocusNowhere()) headRef.current?.querySelector('[aria-label="Select all rows"]')?.focus({ preventScroll: true });
+        }));
+    }, [showsBulkBar]);
+
     const highlighted = [].concat(highlightedRowIndex ?? []);
 
-    const isEmptyState = bodyState === 'empty' || bodyState === 'no results';
-    const showsBodyMessage = bodyState === 'loading' || bodyState === 'error';
-    const showsMessage = isEmptyState || showsBodyMessage;
 
     const toEmptyState = (view, fallback) => {
         const content = view ?? fallback;
@@ -475,16 +546,21 @@ const DynamicTable = ({
                         />
                     ))}
                 </colgroup>
-                <thead>
+                <thead ref={headRef}>
                     <tr className={classes(showsBulkBar && 'plus-dynamic-table-head--bulk', !showsBulkBar && hasShownBulkBar && 'plus-dynamic-table-head--returned')}>
                         {isSelectable && (
                             <th scope="col" className="plus-table-head-cell plus-table-cell--align-icon plus-dynamic-table-select">
                                 <Checkbox
                                     aria-label="Select all rows"
                                     checked={allOnPage}
-                                    isIndeterminate={selectedOnPage > 0 && !allOnPage}
-                                    disabled={visibleKeys.length === 0}
-                                    onCheckedChange={(next, details) => api.toggleAll({ event: details?.event })}
+                                    isIndeterminate={clearsOtherPages || (selectedOnPage > 0 && !allOnPage)}
+                                    disabled={visibleKeys.length === 0 && !clearsOtherPages && !holdsFocus}
+                                    readOnly={visibleKeys.length === 0 && !clearsOtherPages && holdsFocus}
+                                    onBlur={() => setHoldsFocus(false)}
+                                    onCheckedChange={(next, details) => {
+                                        if (clearsOtherPages) setHoldsFocus(true);
+                                        (clearsOtherPages || (serverPaged && allOnPage) ? api.clearAll : api.toggleAll)({ event: details?.event });
+                                    }}
                                 />
                             </th>
                         )}
@@ -497,7 +573,7 @@ const DynamicTable = ({
                                     head.cells.some((cell) => cell.isSortable) && 'plus-dynamic-table-bulk--sortable'
                                 )}
                             >
-                                <TableBulkActions count={selected.length} actions={bulkActions} />
+                                <TableBulkActions count={selected.length} actions={bulkActions} disabled={awaitsAllRows} />
                             </th>
                         ) : headCells}
                     </tr>
@@ -532,7 +608,8 @@ const DynamicTable = ({
                                 className={classes(
                                     highlighted.includes(start + rowIndex) && 'plus-dynamic-table-row--highlighted'
                                 )}
-                                onClick={row.onClick}
+                                opens={Boolean(row.href)}
+                                onClick={row.onClick && ((event) => { if (isRowPress(event)) row.onClick(event); })}
                                 data-drill-row={row['data-drill-row']}
                             >
                                 {isSelectable && (
@@ -561,7 +638,9 @@ const DynamicTable = ({
                                             className={classes(columnClass(cellIndex), cellClassName)}
                                             {...rest}
                                         >
-                                            {content}
+                                            {row.href && cellIndex === 0
+                                                ? <RowLink href={row.href} onOpen={row.onOpen}>{content}</RowLink>
+                                                : content}
                                         </TableCell>
                                     );
                                 })}
@@ -581,6 +660,7 @@ const DynamicTable = ({
                 'plus-dynamic-table',
                 wrap && 'plus-dynamic-table--wrap',
                 isFrozen && isSelectable && 'plus-dynamic-table--frozen-pair',
+                isSelectable && visible.length > MAX_FADING_CHECKBOXES && 'plus-dynamic-table--long',
                 className
             )}
             data-state={bodyState}
@@ -621,10 +701,15 @@ DynamicTable.propTypes = {
             isResizable: PropTypes.bool,
         })).isRequired,
     }).isRequired,
-    /** One `{ key, cells, onClick }` per row; each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
+    /** One `{ key, cells, href, onOpen }` per row; `href` makes the row open, by its first cell's name. Each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
     rows: PropTypes.arrayOf(PropTypes.shape({
         key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         cells: PropTypes.arrayOf(PropTypes.object).isRequired,
+        /** Where the row goes. The first cell's `content` becomes its link, and the whole row its press area. */
+        href: PropTypes.string,
+        /** Opens the row in place, in place of following `href`. */
+        onOpen: PropTypes.func,
+        /** A press on a row with no `href`, and never one on a control in it. It has no keyboard route of its own, so prefer `href` with `onOpen`. */
         onClick: PropTypes.func,
         /** Marks the row a Drill grows from. */
         'data-drill-row': PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
@@ -681,11 +766,11 @@ DynamicTable.propTypes = {
     size: PropTypes.oneOf([32, 40, 48]),
     /** A checkbox column with select-all in the head. */
     isSelectable: PropTypes.bool,
-    /** The selected rows' keys, owned by the page. */
+    /** The selected rows' keys, owned by the page. A key whose row is not in `rows` is kept and not counted; drop it when the record is gone. */
     selectedRowKeys: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
     /** The rows selected at first when the table holds its own selection. */
     defaultSelectedRowKeys: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.string, PropTypes.number])),
-    /** Called with every selected key when the selection changes. */
+    /** Called with the selected keys when the selection changes: every key for a page that passes `selectedRowKeys`, only those in `rows` for a table that holds its own. */
     onSelectionChange: PropTypes.func,
     /** The bulk bar's actions, one `{ label, onClick }` each: the first three show as buttons, the rest in an overflow menu. `data-agent-confirm` says what an action does when only a person may run it. */
     bulkActions: PropTypes.arrayOf(PropTypes.shape({

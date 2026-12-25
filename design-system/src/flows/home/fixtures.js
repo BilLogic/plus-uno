@@ -43,8 +43,8 @@ export const DEFAULT_DATE = '2026-11-19';
 /** Fixed reference time for board 1 (Before the session, 35 min before 3:30 PM): 2:55 PM. */
 export const DEFAULT_NOW = '2026-11-19T14:55:00';
 
-/** Fixed time for Starts soon (12 min before 3:30 PM): 3:18 PM. */
-export const NOW_STARTS_SOON = '2026-11-19T15:18:00';
+/** Fixed time for Starts soon (8 min before 3:30 PM): 3:22 PM. */
+export const NOW_STARTS_SOON = '2026-11-19T15:22:00';
 
 /** Fixed time for Starting now (at 3:30 PM). */
 export const NOW_STARTING_NOW = '2026-11-19T15:30:00';
@@ -731,17 +731,17 @@ export const HOME_NOTICES = {
         id: 'fillin',
         appearance: 'primary',
         icon: 'user-plus',
-        title: 'Wed Nov 25, 10:00–11:00 AM',
-        description: 'Fill-in open · Roosevelt Middle',
-        actionText: 'Take fill-in',
+        title: 'A fill-in is open',
+        description: 'Roosevelt Middle · Wed Nov 25, 10:00–11:00 AM',
+        actionText: 'Take session',
         actionConfirm: 'Takes the fill-in at Roosevelt Middle\nPuts Wed Nov 25, 10:00–11:00 AM on your schedule',
         dismissible: true,
     },
     filltaken: {
         id: 'filltaken',
         appearance: 'success',
-        title: 'Wed Nov 25, 10:00–11:00 AM',
-        description: 'Fill-in taken · Roosevelt Middle',
+        title: "You're on Roosevelt Middle, Wed Nov 25",
+        description: 'Fill-in taken · 10:00–11:00 AM',
         actionText: 'See in Sessions',
         dismissible: true,
     },
@@ -749,8 +749,8 @@ export const HOME_NOTICES = {
         id: 'fillgone',
         appearance: 'primary',
         icon: 'user-plus',
-        title: 'Tutors picked up 14 fill-ins',
-        description: 'Fill-ins this week · One is still open: Wed Nov 25, 1:40 PM, Hawthorne Middle',
+        title: 'Tutors picked up 14 fill-ins this week',
+        description: 'One is still open: Wed Nov 25, 1:40 PM, Hawthorne Middle',
         actionText: 'See open fill-ins',
         dismissible: true,
     },
@@ -1144,7 +1144,7 @@ export const ONBOARDED_FILL_IN = {
     title: 'Or start with a fill-in',
     time: 'Wed Nov 25, 10:00–11:00 AM',
     school: 'Roosevelt Middle',
-    actionLabel: 'Take fill-in',
+    actionLabel: 'Take session',
 };
 
 /** Fixtures for the Waiting stage. */
@@ -1158,7 +1158,7 @@ export const WAITING_FILL_IN = {
     title: 'Before then: a fill-in',
     time: 'Wed Nov 25, 10:00–11:00 AM',
     school: 'Roosevelt Middle',
-    actionLabel: 'Take fill-in',
+    actionLabel: 'Take session',
 };
 
 /** Default session fixture for Lead tutor: Lincoln Middle, Ms. Whitaker, 3:30 to 4:30. */
