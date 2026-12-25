@@ -616,6 +616,9 @@ export const TestSidebarClose = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const sidebar = await canvas.findByRole('navigation', { name: 'Main' });
+        // Close takes the count's place on hover and keyboard focus, so reach the tab first.
+        const tab = within(sidebar).getByText('Ben Carter').closest('li');
+        tab.querySelector('.plus-container-sidebar__row').focus();
         const closeBtn = within(sidebar).getByRole('button', { name: /Close Ben Carter/i });
         await userEvent.click(closeBtn);
 

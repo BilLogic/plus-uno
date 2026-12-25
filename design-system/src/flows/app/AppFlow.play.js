@@ -395,6 +395,8 @@ export async function walkSupervisor(canvasElement, { reduced = false, onDone, o
     expect(within(nav).getByRole('button', { name: 'Ben Carter' })).toHaveAttribute('aria-current', 'page');
 
     // 8. Close a tab (Close Ben Carter) (Climb out / Add and remove, then Go to)
+    // Close takes the count's place on hover and keyboard focus, so reach the tab first.
+    within(nav).getByRole('button', { name: 'Ben Carter' }).focus();
     const closeBenBtn = within(nav).getByRole('button', { name: 'Close Ben Carter' });
     await userEvent.click(closeBenBtn);
 
