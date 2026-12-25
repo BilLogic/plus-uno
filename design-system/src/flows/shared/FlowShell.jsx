@@ -3,8 +3,8 @@ import PropTypes from 'prop-types';
 
 import { FooterActions, Frame, FrameToggle, Page } from '@/components';
 
-/** The footer's actions line up with the page above them, at reading width. */
-const FOOTER_ACTIONS_STYLE = { inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', marginInline: 'auto' };
+/** The footer's actions line up with the page above them, at reading width. They are 32 high, so the footer's own padding sets its height. */
+const FOOTER_ACTIONS_STYLE = { inlineSize: '100%', maxInlineSize: 'var(--content-max-width-reading)', minBlockSize: 0, marginInline: 'auto' };
 
 /**
  * The inner body of the flow shell (the band, scrolling page and footer actions).
@@ -80,7 +80,9 @@ export const FlowShellBody = ({
                         display: 'flex',
                         alignItems: 'center',
                         flex: '0 0 auto',
-                        blockSize: 'var(--frame-footer-height)',
+                        // One row is the footer's height; stacked rows grow it with the same room around them.
+                        minBlockSize: 'var(--frame-footer-height)',
+                        paddingBlock: 'calc((var(--frame-footer-height) - var(--control-md)) / 2)',
                         paddingInline: 'var(--page-pad)',
                         boxSizing: 'border-box',
                         background: 'var(--ds-surface)',

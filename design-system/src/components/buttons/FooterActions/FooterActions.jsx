@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
+import { mergeProps } from '@ui-sdk/react/primitive';
 import './FooterActions.scss';
 
 const isLeadingNode = (node, totalCount) => {
@@ -29,6 +30,58 @@ const trackListFor = (count, { hasLeading }) => {
     return ['1', '2', '3', '4'];
 };
 
+/** Layout rounds a width to 1/64, so a label that exactly fits can measure a hair over. */
+const ROUNDING = 0.02;
+
+/**
+ * Stacks the footer when an action needs more than its place in the one-row
+ * layout, and puts it back in one row when every action fits. CSS cannot ask
+ * whether a label fits, so this lays the footer out in one row, compares each
+ * action's place with its natural width, and sets `data-stacked`. It all
+ * happens before the browser paints. The height is held meanwhile, so a page
+ * scrolled to its end stays put. Returns whether the layout changed.
+ */
+const stackToFit = (footer) => {
+    const wasStacked = footer.hasAttribute('data-stacked');
+    const widths = () => [...footer.children].map((action) => action.getBoundingClientRect().width);
+    const { blockSize } = footer.style;
+    footer.style.blockSize = getComputedStyle(footer).blockSize;
+    footer.removeAttribute('data-stacked');
+    const places = widths();
+    footer.setAttribute('data-measuring', '');
+    const needs = widths();
+    footer.removeAttribute('data-measuring');
+    footer.style.blockSize = blockSize;
+    const isStacked = needs.some((need, index) => need > places[index] + ROUNDING);
+    footer.toggleAttribute('data-stacked', isStacked);
+    return isStacked !== wasStacked;
+};
+
+/**
+ * Fits the footer after every render, and again when its width or the drawn
+ * width of a label changes, which a late font or a new text size also does.
+ */
+const useStackToFit = (ref) => {
+    useLayoutEffect(() => {
+        const footer = ref.current;
+        stackToFit(footer);
+        if (typeof ResizeObserver === 'undefined') return undefined;
+        let frame;
+        const observer = new ResizeObserver(() => {
+            if (!stackToFit(footer)) return;
+            // A new layout resizes what is watched. Watching again from the next frame keeps that from reading as a resize loop.
+            observer.disconnect();
+            frame = requestAnimationFrame(watch);
+        });
+        const watch = () => [footer, ...footer.querySelectorAll('.plus-btn-text')].forEach((el) => observer.observe(el));
+        watch();
+        return () => {
+            observer.disconnect();
+            cancelAnimationFrame(frame);
+        };
+    });
+};
+
 /**
  * FooterActions — 4-track footer layout for Modal, Panel and a multi-step task's footer.
  *
@@ -38,17 +91,23 @@ const trackListFor = (count, { hasLeading }) => {
  * multi-step task passes `spacing="default"` (32). A leading action hugs the left edge without taking a
  * filled track and is always drawn as a link (`link`, or `danger-link` for a
  * destructive one), and containers up to 400 wide split a single
- * action across the full width via `@container (max-width: 400px)`. Two actions
- * stack at full width when either label needs more than its half.
+ * action across the full width via `@container (max-width: 400px)`. If a
+ * label needs more room, actions stack: the leading action on its
+ * own row at the start, then the filled ones at full width, the last two
+ * sharing a row in halves when both labels fit there.
  */
 export const FooterActions = ({
     leadingAction,
     className,
     style,
     children,
+    ref,
     'data-probe': probe = 'footer',
     ...props
 }) => {
+    const footer = useRef(null);
+    useStackToFit(footer);
+
     const items = React.Children.toArray(children).filter(React.isValidElement);
     const explicitLeading = leadingAction;
     const implicitLeading =
@@ -77,6 +136,7 @@ export const FooterActions = ({
             data-probe={probe}
             style={style}
             {...props}
+            {...mergeProps({ ref: footer }, { ref })}
         >
             {React.isValidElement(leadingNode)
                 ? React.cloneElement(leadingNode, {

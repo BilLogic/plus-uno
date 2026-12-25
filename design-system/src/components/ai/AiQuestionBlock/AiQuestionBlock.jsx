@@ -1,10 +1,12 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import Button from '../../buttons/Button';
 import TextArea from '../../forms-and-inputs/TextArea';
 import Tag from '../../tags/Tag';
 import EmptyState from '../../messaging/EmptyState';
+import { borrowFocus } from '@/lib/focusable';
+import { isFocusNowhere } from '@/lib/personBusy';
 import AiIcon from '../AiIcon';
 import AiSourceTrail, { AI_SOURCE_SHAPE, AI_SOURCE_STEP_MS } from '../AiSourceTrail';
 import Card from '../../containers/Card';
@@ -67,7 +69,8 @@ Question.propTypes = { id: PropTypes.string.isRequired, text: PropTypes.string.i
  * arrives early still waits for the trail to finish. Without `sources` the card
  * shows only its pulsing header while it writes.
  *
- * It never blocks Submit and never takes focus. Generating ends in the empty
+ * It never blocks Submit and never takes focus from someone elsewhere: it only gives
+ * back what a rewrite took away. Generating ends in the empty
  * state after `timeoutMs` (20 seconds) and calls `onTimeout`; a question that
  * comes later is not shown. Setting `status` back to `generating`, or a new
  * `name`, starts over. A block that is ready when it mounts shows the question
@@ -178,12 +181,35 @@ const AiQuestionBlock = ({
     let news = line;
     if (shown === 'empty') news = `There is no question for ${name}`;
     if (shown === 'ready' && sawGenerating) news = `A question about ${name} is ready`;
+    // Writing again takes the answer field away. Whoever was on it waits on the block and
+    // gets the field back, unless they have moved on or the block is about someone else.
+    const root = useRef(null);
+    const drawn = useRef({ shown, name });
+    const owed = useRef(false);
+    if (drawn.current.shown === 'ready' && shown !== 'ready' && typeof document !== 'undefined') {
+        // Read while drawing: once drawn, the field is gone.
+        owed.current = owed.current || Boolean(root.current?.contains(document.activeElement));
+    }
+    if (drawn.current.name !== name) owed.current = false;
+    useLayoutEffect(() => {
+        drawn.current = { shown, name };
+        if (!owed.current) return;
+        const waits = isFocusNowhere() || document.activeElement === root.current;
+        if (shown !== 'ready') {
+            if (isFocusNowhere()) borrowFocus(root.current).focus({ preventScroll: true });
+            return;
+        }
+        owed.current = false;
+        if (waits) root.current.querySelector('textarea')?.focus({ preventScroll: true });
+    }, [shown, name]);
+
     // Filled after mounting, so the first words are a change the region announces.
     const [announcement, setAnnouncement] = useState('');
     useEffect(() => { setAnnouncement(news); }, [news]);
 
     return (
         <div
+            ref={root}
             role="group"
             aria-label={`AI question about ${name}`}
             data-status={shown}
