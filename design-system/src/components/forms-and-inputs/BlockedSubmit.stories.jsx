@@ -657,7 +657,7 @@ export const AddATutor = inFlow(() => <AddTutorsModal show initialValues={{ firs
 export const ReportWhatHappened = inFlow(() => <ReportFlow initialAnswers={{ reasons: ['No students came'], whatHappened: 'Nobody came.' }} />, {
     button: 'Submit',
     control: (body) => within(body.getByRole('radiogroup', { name: 'Is there a recording?' })).getAllByRole('radio')[0],
-    label: (body) => body.getByText('Is there a recording?'),
+    label: (body) => body.getByText('Is there a recording?', { ignore: 'a' }),
     message: 'Choose one',
 });
 
@@ -680,7 +680,7 @@ export const ReflectWithASectionClosed = inFlow(
             await settle(section);
         },
         control: (body) => within(body.getByRole('group', { name: 'How did it go?' })).getAllByRole('radio')[0],
-        label: (body) => body.getByText('How did it go?'),
+        label: (body) => body.getByText('How did it go?', { ignore: 'a' }),
         message: 'Choose one',
     },
 );
