@@ -424,6 +424,7 @@ const Sidebar = ({
     if (!visible) return null;
 
     const handleSelect = (rowId, item) => {
+        control?.picked?.();
         if (tabs === undefined) openTabs.select(rowId);
         onSelect?.(rowId, item);
         if (rowId === 'home' && onHomeClick) {
@@ -449,6 +450,7 @@ const Sidebar = ({
         : undefined);
 
     const handleSelectTab = (tab, item) => {
+        control?.picked?.();
         if (tabs === undefined) openTabs.select(tab.id);
         onSelectTab?.(tab, item);
         onOpenTabSelect?.(tab);
@@ -891,7 +893,10 @@ const Sidebar = ({
                                 <ButtonItem
                                     key={option.id}
                                     isSelected={option.id === switcher.value}
-                                    onClick={() => switcher.onChange?.(option.id, option)}
+                                    onClick={() => {
+                                        control?.picked?.();
+                                        switcher.onChange?.(option.id, option);
+                                    }}
                                 >
                                     {option.text}
                                 </ButtonItem>
@@ -907,7 +912,10 @@ const Sidebar = ({
                             item: { ...row, textOnly: true },
                             rowClass: ['plus-container-sidebar__row', 'plus-container-sidebar__row--text', selected && 'plus-container-sidebar__row--selected', off && 'plus-container-sidebar__row--locked'].filter(Boolean).join(' '),
                             current: selected,
-                            onPress: () => onSelect?.(row.id, row),
+                            onPress: () => {
+                                    control?.picked?.();
+                                    onSelect?.(row.id, row);
+                                },
                             'data-redline': 'sidebar.inner.step-row',
                             ...(off ? { 'aria-disabled': 'true' } : {}),
                         });
@@ -927,7 +935,10 @@ const Sidebar = ({
             className="plus-container-sidebar__brand"
             href={homeHref}
             aria-label="PLUS, go to Home"
-            onClick={onPlainClick(() => handleHome())}
+            onClick={onPlainClick(() => {
+                control?.picked?.();
+                handleHome();
+            })}
         >
             <Logo appearance="colored" size={24} wordmark data-redline="sidebar.mark" />
         </a>

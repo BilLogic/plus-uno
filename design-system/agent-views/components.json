@@ -12820,7 +12820,9 @@
         "--type-weight-medium"
       ],
       "behavior": {
-        "parts": [],
+        "parts": [
+          "core"
+        ],
         "uses": [
           "IconButton",
           "VisuallyHidden"
