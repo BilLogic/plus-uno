@@ -289,6 +289,28 @@ export const TestSearchAndReset = {
     },
 };
 
+/** Test: at 1024 and 1440 the page's own toolbar keeps Search at its 240, and the header hides nothing of it. */
+export const TestSearchKeepsWidth = {
+    name: 'Test: search keeps its width',
+    tags: TEST,
+    args: {
+        defaultView: 'my-tutors',
+        tutors: MY_TUTORS,
+        defaultSearch: 'a',
+    },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        const canvas = within(canvasElement);
+        for (const width of [1024, 1440]) {
+            await withTestViewport(width, 900, async () => {
+                const field = (await canvas.findByPlaceholderText('Search tutor name')).closest('.plus-search-field');
+                await waitFor(() => expect(field.getBoundingClientRect().width, `at ${width}`).toBeCloseTo(240, 0));
+                await expect(canvas.getByRole('button', { name: 'Reset filters' }), `Reset at ${width}`).toBeVisible();
+            });
+        }
+    },
+};
+
 /** Test: clicking a tutor name link and row Remind. */
 export const TestRowAndHeaderActions = {
     name: 'Test: row and header actions',
