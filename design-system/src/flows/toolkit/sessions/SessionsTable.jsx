@@ -414,10 +414,15 @@ const earlierStatus = (row) => {
             ),
         };
     }
-    const reflected = <StatusTag appearance="success" iconBefore="check">Reflected</StatusTag>;
+    // The same tag Reflections gives a session that was reported as not happening.
+    const didNotHappen = row.reflection === 'didNotHappen';
+    const text = didNotHappen ? 'Didn’t happen' : 'Reflected';
+    const tag = didNotHappen
+        ? <StatusTag appearance="neutral">{text}</StatusTag>
+        : <StatusTag appearance="success" iconBefore="check">{text}</StatusTag>;
     return {
-        text: 'Reflected',
-        content: closed ? <DescribedText id={`${row.id}-escalation`} tip={closed}>{reflected}</DescribedText> : reflected,
+        text,
+        content: closed ? <DescribedText id={`${row.id}-escalation`} tip={closed}>{tag}</DescribedText> : tag,
     };
 };
 
@@ -818,7 +823,7 @@ SessionsTable.propTypes = {
      */
     mine: PropTypes.objectOf(PropTypes.arrayOf(weekShape)),
     /**
-     * The Earlier group at the top of Mine: its `label`, its `rows` (each with `reflection`: `reflected`, `owed` or
+     * The Earlier group at the top of Mine: its `label`, its `rows` (each with `reflection`: `reflected`, `didNotHappen`, `owed` or
      * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), and a `countTip` for its count.
      */
     earlier: earlierShape,
