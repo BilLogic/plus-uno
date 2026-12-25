@@ -187,7 +187,7 @@ const TreeRows = ({
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <span>Couldn’t load.</span>
+                                                        <span>Didn’t load.</span>
                                                         <Button
                                                             appearance="subtle"
                                                             spacing="compact"

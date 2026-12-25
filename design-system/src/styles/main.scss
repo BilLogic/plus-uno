@@ -245,6 +245,11 @@ time {
     justify-content: center;
 }
 
+// Every small glyph is held level here, once, whatever set its size.
+:is(#{$icon-classes})::before {
+    @include icon-level;
+}
+
 // `icon-fit` for a colored ground drawn with inline styles.
 .plus-icon-fit {
     @include icon-fit;

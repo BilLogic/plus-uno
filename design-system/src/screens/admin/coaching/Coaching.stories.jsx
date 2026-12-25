@@ -112,7 +112,7 @@ const expectMine = async (canvas) => {
     await expect(moment.getByText('High')).toBeInTheDocument();
     await expect(moment.getByText('New').closest('.plus-status')).toHaveClass('plus-status--discovery');
     await expect(moment.getByText('New').closest('[tabindex="0"]')).toHaveAccessibleDescription('Flagged today, Thu Nov 19');
-    await expect(moment.getByRole('button', { name: '“Come on, this is easy stuff” after a wrong answer.' })).toBeInTheDocument();
+    await expect(moment.getByText('“Come on, this is easy stuff” after a wrong answer.')).toBeInTheDocument();
     await expect(moment.getByText('+2 more').closest('[tabindex="0"]')).toHaveAccessibleDescription('3 flags in this recording; you decide them in order');
     await expect(within(bodyRows(canvas)[3].cells[1]).queryByText('New'), 'a flag from before today is not New').toBeNull();
     await expect(canvas.getByText('1–14 of 14 recordings')).toBeInTheDocument();
@@ -159,7 +159,7 @@ export const OpenAndStep = {
     tags: TEST,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(await canvas.findByRole('button', { name: 'Lena Fischer' }));
+        await userEvent.click(await canvas.findByRole('link', { name: 'Lena Fischer' }));
         let panel = await body(canvasElement).findByRole('complementary', { name: 'Lena Fischer' });
         await expect(args.onOpenRecording).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'm4' }));
         await expect(panel).toHaveTextContent('In this recording1 flag');
@@ -169,14 +169,14 @@ export const OpenAndStep = {
         panel = await body(canvasElement).findByRole('complementary', { name: 'Lena Fischer' });
         await userEvent.click(within(panel).getByRole('button', { name: 'Close' }));
         await waitFor(() => expect(body(canvasElement).queryByRole('complementary')).toBeNull());
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Lena Fischer' })).toHaveFocus());
+        await waitFor(() => expect(canvas.getByRole('link', { name: 'Lena Fischer' })).toHaveFocus());
 
-        await userEvent.click(canvas.getByRole('button', { name: 'Isaac Bloom' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Isaac Bloom' }));
         panel = await body(canvasElement).findByRole('complementary', { name: 'Isaac Bloom' });
         await expect(within(panel).getByRole('button', { name: 'Next' })).toBeDisabled();
         await userEvent.keyboard('{Escape}');
         await waitFor(() => expect(body(canvasElement).queryByRole('complementary')).toBeNull());
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Isaac Bloom' })).toHaveFocus());
+        await waitFor(() => expect(canvas.getByRole('link', { name: 'Isaac Bloom' })).toHaveFocus());
     },
 };
 
@@ -188,7 +188,7 @@ export const SortAndStep = {
         const canvas = within(canvasElement);
         await userEvent.click(within(await canvas.findByRole('table', { name: 'Flagged recordings' })).getByRole('button', { name: /^Tutor/ }));
         await expect(tutors(canvas).slice(0, 3)).toEqual(['Ada Ibrahim', 'Andre Daniels', 'Ben Adler']);
-        await userEvent.click(canvas.getByRole('button', { name: 'Ada Ibrahim' }));
+        await userEvent.click(canvas.getByRole('link', { name: 'Ada Ibrahim' }));
         const panel = await body(canvasElement).findByRole('complementary', { name: 'Ada Ibrahim' });
         await userEvent.click(within(panel).getByRole('button', { name: 'Next' }));
         await expect(await body(canvasElement).findByRole('complementary', { name: 'Andre Daniels' })).toBeInTheDocument();
@@ -217,7 +217,7 @@ export const DecidedElsewhereWhileOpen = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const words = 'This recording no longer needs a review';
-        await userEvent.click(await canvas.findByRole('button', { name: 'Ben Adler' }));
+        await userEvent.click(await canvas.findByRole('link', { name: 'Ben Adler' }));
         const panel = await body(canvasElement).findByRole('complementary', { name: 'Ben Adler' });
         await waitFor(() => expect(panel).toContainElement(document.activeElement));
         const heard = listen();
@@ -232,7 +232,7 @@ export const DecidedElsewhereWhileOpen = {
         await expect(tutors(canvas).slice(0, 2)).toEqual(['Lucas Ferreira', 'Elena Hayes']);
 
         await userEvent.click(within(panel).getByRole('button', { name: 'Back to recordings' }));
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Elena Hayes' })).toHaveFocus());
+        await waitFor(() => expect(canvas.getByRole('link', { name: 'Elena Hayes' })).toHaveFocus());
         await waitFor(() => expect(body(canvasElement).queryByRole('complementary')).toBeNull());
         await expect(heard.said.filter((text) => text.includes(words)), 'it is said once').toHaveLength(1);
         heard.stop();
@@ -247,18 +247,18 @@ export const DecidedElsewhereAfterStepping = {
     render: (args) => <LiveRecordings {...args} />,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await userEvent.click(await canvas.findByRole('button', { name: 'Lucas Ferreira' }));
+        await userEvent.click(await canvas.findByRole('link', { name: 'Lucas Ferreira' }));
         const first = await body(canvasElement).findByRole('complementary', { name: 'Lucas Ferreira' });
         await userEvent.click(within(first).getByRole('button', { name: 'Next' }));
         const panel = await body(canvasElement).findByRole('complementary', { name: 'Ben Adler' });
         decideElsewhere('m2');
         await within(panel).findByRole('heading', { name: 'This recording no longer needs a review' });
         await userEvent.keyboard('{Escape}');
-        await waitFor(() => expect(canvas.getByRole('button', { name: 'Elena Hayes' })).toHaveFocus());
+        await waitFor(() => expect(canvas.getByRole('link', { name: 'Elena Hayes' })).toHaveFocus());
     },
 };
 
-/** Start reviewing, a row's moment and Review recording report their recording; nothing opens yet. */
+/** Start reviewing and Review recording report their recording; a row's moment is text, and pressing it opens the Panel. */
 export const ReviewActions = {
     name: 'Test: review actions report their recording',
     tags: TEST,
@@ -266,10 +266,13 @@ export const ReviewActions = {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Start reviewing' }));
         await expect(args.onStartReviewing).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'm1', severity: 'High' }));
-        await userEvent.click(canvas.getByRole('button', { name: 'Camera off for 4 minutes of breakout goal setting.' }));
-        await expect(args.onReviewRecording).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'm7' }));
-        await expect(body(canvasElement).queryByRole('complementary'), 'the moment opens the review, not the Panel').toBeNull();
-        await userEvent.click(canvas.getByRole('button', { name: 'Elena Hayes' }));
+        await expect(canvas.queryByRole('button', { name: 'Camera off for 4 minutes of breakout goal setting.' })).toBeNull();
+        await userEvent.click(canvas.getByText('Camera off for 4 minutes of breakout goal setting.'));
+        await body(canvasElement).findByRole('complementary');
+        await expect(args.onReviewRecording).not.toHaveBeenCalled();
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(body(canvasElement).queryByRole('complementary')).toBeNull());
+        await userEvent.click(canvas.getByRole('link', { name: 'Elena Hayes' }));
         const panel = await body(canvasElement).findByRole('complementary', { name: 'Elena Hayes' });
         await userEvent.click(within(panel).getByRole('button', { name: 'Review recording' }));
         await expect(args.onReviewRecording).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'm3' }));
@@ -298,10 +301,10 @@ export const AllTutorsHigh = {
 /**
  * Every body cell whose text is cut: an element that clips (overflow other
  * than visible) and holds more than it shows. The moment's quote is the one
- * label allowed to end in an ellipsis, as a Button label longer than its room
- * does, so its label is left out.
+ * text allowed to end in an ellipsis, and it shows whole on hover or focus,
+ * so it is left out.
  */
-const isQuote = (el) => el.matches('.plus-btn-text') && el.closest('td')?.cellIndex === 1;
+const isQuote = (el) => el.matches('.plus-flag-moment__quote');
 const clippedCells = (canvas) => bodyRows(canvas).flatMap((row) => [...row.cells]
     .filter((cell) => [cell, ...cell.querySelectorAll('*')].some((el) => !isQuote(el) && getComputedStyle(el).overflowX !== 'visible' && el.scrollWidth > el.clientWidth))
     .map((cell) => cell.textContent));
@@ -378,7 +381,7 @@ export const FitsTablet = {
             await waitFor(() => expect(cutCells(flags, [0, 1, 2, 3])).toEqual([]));
             await expect(brokenHeaderWords(flags)).toEqual([]);
             const spilled = bodyRows(canvas).filter((row) => {
-                const quote = row.cells[1].querySelector('.plus-btn-text').getBoundingClientRect();
+                const quote = row.cells[1].querySelector('.plus-flag-moment__quote').getBoundingClientRect();
                 const cell = row.getBoundingClientRect();
                 return quote.top < cell.top || quote.bottom > cell.bottom;
             });

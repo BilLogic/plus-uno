@@ -2,9 +2,11 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import {
-    Button,
     DynamicTable,
     Image,
+    ROW_ACTION_WIDTH,
+    RowAction,
+    RowLink,
     Skeleton,
     StatusTag,
     Table,
@@ -56,7 +58,7 @@ Cover.propTypes = { src: PropTypes.string };
 const WIDTH = {
     time: 'calc(var(--width-500) * 1.2)',
     status: 'calc(var(--width-500) * 1.6)',
-    action: 'var(--width-1000)',
+    action: ROW_ACTION_WIDTH,
 };
 
 const headOf = (noun) => ({
@@ -83,6 +85,8 @@ const stepRow = (step, { onOpen, onAction, hasCovers }) => {
     const status = STATUS[step.status];
     return {
         key: step.id,
+        // A locked step opens nothing, so its row is not one to press.
+        onClick: step.status === 'locked' ? undefined : () => onOpen?.(step),
         cells: [
             {
                 key: step.number,
@@ -93,7 +97,7 @@ const stepRow = (step, { onOpen, onAction, hasCovers }) => {
                         {step.status === 'locked' ? (
                             <LockedTitle id={`${step.id}-lock-tip`} title={step.title} tip={step.lockTip} />
                         ) : (
-                            <Button appearance="link" text={step.title} onClick={() => onOpen?.(step)} />
+                            <RowLink href={`#step-${step.id}`} onOpen={() => onOpen?.(step)}>{step.title}</RowLink>
                         )}
                     </span>
                 ),
@@ -103,10 +107,9 @@ const stepRow = (step, { onOpen, onAction, hasCovers }) => {
             {
                 key: 'action',
                 content: step.action ? (
-                    <Button
-                        spacing="compact"
-                        text={step.action}
-                        aria-label={step.action === 'Start' ? `Start: ${step.title}` : undefined}
+                    <RowAction
+                        word={step.action}
+                        label={`${step.action}: ${step.title}`}
                         onClick={() => onAction?.(step)}
                     />
                 ) : null,

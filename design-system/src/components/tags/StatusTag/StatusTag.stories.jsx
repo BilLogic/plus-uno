@@ -6,6 +6,8 @@ import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { px, restingLabelFont, tokenColor } from '@/storybook-docs/lib/style-probes.js';
 
 import StatusTag, { STATUS_TAG_APPEARANCES, STATUS_TAG_SPACINGS } from './StatusTag';
+import { iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
 import { expectNoSilentClip, expectInsideWell } from '../../_internal/overflowPlays';
 import { expectGroundUnder, expectNoStateChange, expectNotAControl } from '@/storybook-docs/lib/label-states.js';
 
@@ -255,12 +257,14 @@ export const IconBefore = () => (
 );
 IconBefore.play = async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
     for (const [id, size] of [['default', 12], ['spacious', 16]]) {
         const el = canvas.getByTestId(id);
         const icon = iconIn(el);
         const label = within(el).getByText('Completed');
         await expect(icon.getBoundingClientRect().right, 'the icon comes first').toBeLessThanOrEqual(label.getBoundingClientRect().left);
         await expect(px(getComputedStyle(icon).fontSize)).toBe(size);
+        await expect(Math.abs(inkInBox(icon, icon).y), `a ${size} glyph draws level`).toBeLessThan(0.1);
         await expect(getComputedStyle(icon).color).toBe(getComputedStyle(el).color);
         await expect(icon).toHaveAttribute('aria-hidden', 'true');
         await expect(icon.getBoundingClientRect().left - el.getBoundingClientRect().left).toBe(PAD[id]);

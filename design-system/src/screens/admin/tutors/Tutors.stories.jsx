@@ -1150,7 +1150,7 @@ export const TestFixAttentionRows = {
         await expect(within(dialog).getByRole('button', { name: 'Import 21 tutors' })).toBeInTheDocument();
 
         // 1. Fix Sofia
-        const useCmuBtn = within(dialog).getByRole('button', { name: 'Use Carnegie Mellon' });
+        const useCmuBtn = within(dialog).getByRole('button', { name: 'Fix: use Carnegie Mellon for Sofia Reyes' });
         await userEvent.click(useCmuBtn);
         await expect(within(dialog).getByText('2 rows need attention')).toBeInTheDocument();
         await expect(within(dialog).getByText('22 tutors ready to import')).toBeInTheDocument();
@@ -1165,7 +1165,7 @@ export const TestFixAttentionRows = {
         await expect(within(dialog).getByRole('button', { name: 'Import 23 tutors' })).toBeInTheDocument();
 
         // 3. Skip Leah
-        const skipBtn = within(dialog).getByRole('button', { name: 'Skip duplicate' });
+        const skipBtn = within(dialog).getByRole('button', { name: 'Skip duplicate for Leah Park' });
         await userEvent.click(skipBtn);
         await expect(within(dialog).queryByText(/rows? need attention/)).toBeNull();
         await expect(within(dialog).getByText('23 tutors ready to import')).toBeInTheDocument();

@@ -9274,6 +9274,9 @@
     --fa-display: inline-flex;
     justify-content: center;
   }
+  :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
+    translate: 0 max(0px, min(0.5px, (1em - 11px) * 0.5, (13px - 1em) * 0.5));
+  }
   .plus-icon-fit :is(.fa-solid, .fa-regular, .fa-brands, .fas, .far, .fab)::before {
     scale: var(--plus-icon-fit, none);
     letter-spacing: 0;

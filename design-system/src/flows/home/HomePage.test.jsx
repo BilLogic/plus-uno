@@ -1114,7 +1114,7 @@ describe('HomePageBody', () => {
             expect(lessonBar).toHaveAttribute('aria-valuemax', '5');
             expect(lessonBar).toHaveAttribute('aria-valuetext', '2 of 5 done');
             expect(screen.getByText('Using Motivational Strategies')).toBeInTheDocument();
-            expect(screen.getByText('12 min')).toBeInTheDocument();
+            expect(screen.getByText('14 min')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Start lesson: Using Motivational Strategies' })).toBeInTheDocument();
             expect(screen.getByText('Certified Tutor')).toBeInTheDocument();
             expect(screen.getByText('Finish all 27 lessons to earn it')).toBeInTheDocument();
@@ -1146,8 +1146,8 @@ describe('HomePageBody', () => {
             expect(screen.getByText('One slot a week, all semester')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Sign up for sessions' })).toBeInTheDocument();
             expect(screen.getByText('Certified Tutor · 5 of 27 lessons')).toBeInTheDocument();
-            expect(screen.getByText('Next: Building Cultural Competence · 12 min')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Start lesson: Building Cultural Competence' })).toBeInTheDocument();
+            expect(screen.getByText('Next: Supporting a Growth Mindset · 13 min')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Start lesson: Supporting a Growth Mindset' })).toBeInTheDocument();
             expect(screen.getByText('Or start with a fill-in')).toBeInTheDocument();
             expect(screen.getByText('Wed Nov 25, 10:00–11:00 AM')).toBeInTheDocument();
             expect(screen.getByText('Roosevelt Middle')).toBeInTheDocument();

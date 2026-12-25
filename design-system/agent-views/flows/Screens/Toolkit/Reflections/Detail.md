@@ -22,7 +22,7 @@ WholeFlow, SessionInformation, SessionInformationUploading, SessionInformationUp
 - **Student questions section:** One student's section on the Students step: it opens to the session record and three questions, and collapses to a summary row once answered.
 - **Whole session section:** The Wrap-up step, after Students: a 1 to 5 rating of how the session went decides which follow-up question is asked, then one supervisor question.
 - **Form feedback section:** Periodic section on the Wrap-up step asking how intuitive the reflection form was: a 1 to 5 scale and two optional open-ended fields.
-- **Roster recap section:** An optional section on the Wrap-up step listing move requests and preferred-name edits sent during the session, with their status and edit or undo actions.
+- **Roster recap section:** An optional section on the Wrap-up step listing move requests and preferred-name edits sent during the session, with their status. A move still waiting keeps Edit and Withdraw in its "…" menu; a saved change has Undo.
 - **Recording upload section:** The Zoom folder upload group: the file field (pick or drop), anything the caller puts between the field and the list (`children`, such as Session information's "I did not record this session"), then every file with its own status. Session information and Report what happened both draw it.
 - **Submitted modal:** The moment a reflection is in: what happened, anything the tutor should know, and where to go next.
 - **AI question block:** One question written for this student or session. It reads the tutor's notes and past sessions, shows what it read, then asks the tutor to interpret what happened.
@@ -46,4 +46,4 @@ WholeFlow, SessionInformation, SessionInformationUploading, SessionInformationUp
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`
-- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `CheckboxGroup`, `EmptyState`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`
+- **Components:** `Accordion`, `AiNoteCleanup`, `AiQuestionBlock`, `Avatar`, `Button`, `ButtonItem`, `CheckboxGroup`, `DropdownMenu`, `EmptyState`, `Facts`, `Fieldset`, `FileItem`, `FileUpload`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Link`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `Rating`, `RowAction`, `SectionMessage`, `Select`, `Sidebar`, `StatusTag`, `StepStage`, `Switch`, `TextArea`, `Tile`
