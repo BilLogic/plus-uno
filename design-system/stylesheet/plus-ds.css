@@ -16107,6 +16107,11 @@
   .plus-select-nowrap .plus-select-tags > .plus-tag-group__item {
     flex-shrink: 0;
   }
+  .plus-select-multi .plus-field__content:has(> .plus-tag-group--collapse),
+  .plus-select-nowrap .plus-field__content:has(> .plus-select-tags) {
+    padding-block: calc((var(--control-sm) - var(--label-height-md)) / 2);
+    margin-block: calc((var(--label-height-md) - var(--control-sm)) / 2);
+  }
   .plus-select-multi .plus-field--grow {
     align-items: flex-start;
   }

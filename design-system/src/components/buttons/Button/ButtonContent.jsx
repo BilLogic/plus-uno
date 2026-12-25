@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import Icon from '../../images-and-icons/Icon';
+import VisuallyHidden from '../../utilities/VisuallyHidden';
 
 /** The classes that draw a button, for `Button` and for `Toggle`, which looks like one. */
 export const buttonClasses = ({ appearance, spacing, shouldFitContainer, selected, iconOnly }) => clsx(
@@ -19,6 +20,8 @@ export const buttonClasses = ({ appearance, spacing, shouldFitContainer, selecte
 /** The icon slots and the label, in order. */
 const ButtonContent = ({ children, text, iconBefore, iconAfter }) => {
     const content = text || children;
+    // A name nobody sees gets no label box: the box would take the row's gap and push the icon off the middle.
+    const unseen = content?.type === VisuallyHidden;
 
     const renderIcon = (icon, position) => {
         if (!icon) return null;
@@ -31,7 +34,7 @@ const ButtonContent = ({ children, text, iconBefore, iconAfter }) => {
     return (
         <>
             {renderIcon(iconBefore, 'before')}
-            {content && <span className="plus-btn-text">{content}</span>}
+            {content && (unseen ? content : <span className="plus-btn-text">{content}</span>)}
             {renderIcon(iconAfter, 'after')}
         </>
     );
