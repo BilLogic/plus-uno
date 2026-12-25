@@ -382,8 +382,13 @@ export const SessionInformationRemoveRecording = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await pageTitle(canvas, 'Session information');
-        await userEvent.click(canvas.getByRole('button', { name: 'Remove Lincoln_tutoring_zoom_audio_11-18.m4a' }));
-        await expect(canvas.queryByRole('group', { name: 'Files in this folder' })).toBeNull();
+        const files = () => within(canvas.getByRole('group', { name: 'Files in this folder' })).getAllByRole('button', { name: /^Remove / });
+        const before = files().length;
+        const gone = 'Remove Lincoln_tutoring_zoom_audio_11-18.m4a';
+        await userEvent.click(canvas.getByRole('button', { name: gone }));
+        await expect(canvas.queryByRole('button', { name: gone }), 'that file is out').toBeNull();
+        await expect(files(), 'and only that one').toHaveLength(before - 1);
+        while (canvas.queryByRole('group', { name: 'Files in this folder' })) await userEvent.click(files()[0]);
         await expect(canvas.queryByRole('img', { name: 'Uploaded' })).toBeNull();
         await expect(recordingField(canvas)).toBeEnabled();
     },

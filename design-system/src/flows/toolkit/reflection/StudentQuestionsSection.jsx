@@ -163,6 +163,12 @@ Answers.propTypes = {
     items: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.string.isRequired, value: PropTypes.node })).isRequired,
 };
 
+/** A choice as read back: "Other" with what was written under it. */
+const choiceWithNote = (answer) => {
+    if (typeof answer !== 'object') return answer;
+    return answer?.choice === 'Other' && !blank(answer.other) ? `Other: ${answer.other}` : answer?.choice;
+};
+
 /**
  * The summary shown on a student's Accordion.Item when all three questions are answered:
  * Goal progress, Effort, and concerns.
@@ -274,11 +280,16 @@ const StudentQuestionsSection = ({
             />
             <Answers
                 items={[
-                    { label: 'Goal progress this week', value: typeof progress === 'object' ? progress?.choice : progress },
-                    { label: 'Effort', value: typeof effort === 'object' ? effort?.choice : effort },
+                    { label: 'Goal progress this week', value: choiceWithNote(progress) },
+                    { label: 'Effort', value: choiceWithNote(effort) },
                     {
                         label: `Anything your supervisor should know about ${student.firstName}?`,
-                        value: (concern?.choices ?? []).join(', '),
+                        value: concern?.description && !(concern.choices ?? []).includes('No') ? (
+                            <>
+                                {(concern.choices ?? []).join(', ')}
+                                <span style={{ display: 'block' }}>{concern.description}</span>
+                            </>
+                        ) : (concern?.choices ?? []).join(', '),
                     },
                 ]}
             />
