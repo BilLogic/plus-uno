@@ -3,6 +3,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
+import { heard } from '@/lib/heard';
 import Tree from '.';
 
 afterEach(() => vi.restoreAllMocks());
@@ -329,6 +330,8 @@ describe('Tree', () => {
         build.focus();
         await user.keyboard('{ArrowRight}');
         await waitFor(() => expect(screen.getByText('Couldn’t load.')).toBeInTheDocument());
+        await waitFor(() => expect(heard()).toContain("Build Relationships didn't load. Try again."));
+        expect(heard()).not.toMatch(/Arrow/);
 
         await user.keyboard('{ArrowRight}');
         await waitFor(() => {

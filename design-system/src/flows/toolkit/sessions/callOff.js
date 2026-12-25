@@ -6,6 +6,7 @@
 
 import PropTypes from 'prop-types';
 
+import { teacherOfPeriod } from '../../shared/teacher.js';
 import { formatRowTime, formatTime } from './sessionTimes.js';
 import { MONTHS, SHORT_WEEKDAYS, dateOf, dayOf, toDate } from './slotDates.js';
 
@@ -71,20 +72,13 @@ export const stampOf = (value) => {
 };
 
 /**
- * The teacher a session's period names: "Ms. Whitaker, period 8" names Ms.
- * Whitaker. A row of Mine carries its teacher and period as one string, so the
- * teacher is read from before its comma.
- */
-const teacherOf = (period) => period.split(',')[0];
-
-/**
  * The session line under the Modal's title: the date ("Today" on the day
  * itself), the time with its half of the day, then the school and teacher.
  * "Mon, Nov 23 · 1:45–2:45 PM · Westview K-8, Mr. Okafor".
  */
 export const sessionLine = (row, now) => {
     const date = row.day === dayOf(toDate(now)) ? 'Today' : row.date;
-    return `${date} · ${formatRowTime(row)} · ${row.school}, ${teacherOf(row.period)}`;
+    return `${date} · ${formatRowTime(row)} · ${row.school}, ${teacherOfPeriod(row.period)}`;
 };
 
 /**

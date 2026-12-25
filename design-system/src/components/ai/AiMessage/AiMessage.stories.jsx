@@ -151,3 +151,28 @@ export const WithFeedback = {
         await waitFor(() => expect(within(document.body).queryByRole('textbox', { name: /What went wrong/ })).toBeNull());
     },
 };
+
+/** A comment half written survives Escape and a change of rating; Send and Skip are done with it. */
+export const FeedbackKeepsTheComment = {
+    render: () => <AiMessage text="Ava attended 12 of 14 sessions this term." onFeedback={() => {}} />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const page = within(document.body);
+        const open = async () => {
+            await userEvent.click(canvas.getByRole('button', { name: 'Bad answer' }));
+            const field = await page.findByRole('textbox', { name: /What went wrong/ });
+            await waitFor(() => expect(field).toBeVisible());
+            return field;
+        };
+        const closed = () => waitFor(() => expect(page.queryByRole('textbox', { name: /What went wrong/ })).toBeNull());
+        await userEvent.type(await open(), 'Wrong term');
+        await userEvent.keyboard('{Escape}');
+        await closed();
+        await userEvent.click(canvas.getByRole('button', { name: 'Good answer' }));
+        await expect(await open(), 'the words are still there').toHaveValue('Wrong term');
+        await userEvent.click(page.getByRole('button', { name: 'Skip' }));
+        await closed();
+        await userEvent.click(canvas.getByRole('button', { name: 'Good answer' }));
+        await expect(await open(), 'Skip lets them go').toHaveValue('');
+    },
+};

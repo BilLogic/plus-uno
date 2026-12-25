@@ -20,6 +20,8 @@
 
 Use `FileItem` inside `FileUpload`'s `children` slot to represent every chosen file or folder, or standalone to display attachments on session notes, comments, and messages. Every row stays locked to `--file-item-height` (`56px`) across `queued`, `uploading`, `done`, and `error` so a list never shifts height as uploads progress.
 
+Retry goes away once the file is trying again. Focus stays on that file's row, not on the button that removes it.
+
 ## Motion
 
 FileItem reads these motion tokens and no literal duration or curve.

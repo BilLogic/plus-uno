@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-    formatHour, formatJoinTime, formatRowTime, formatTime, formatTimeRange,
+    formatHour, formatJoinTime, formatRowTime, formatTime, formatTimeRange, rowHours,
 } from './sessionTimes.js';
 
 describe('sessionTimes', () => {
@@ -40,6 +40,13 @@ describe('sessionTimes', () => {
         expect(formatRowTime({ time: '11:00 to 12:00' })).toBe('11:00 AM–12:00 PM');
         expect(formatRowTime({ time: 'All day' })).toBe('All day');
         expect(formatRowTime({ start: '15:30', time: '3:30 to 4:30' })).toBe('3:30–4:30 PM');
+    });
+
+    it('computes start and end hours with rowHours, including evening sessions', () => {
+        expect(rowHours({ start: '15:30', time: '3:30 to 4:30' })).toEqual([15.5, 16.5]);
+        expect(rowHours({ start: '19:00', time: '7:00 to 8:30' })).toEqual([19, 20.5]);
+        expect(rowHours({ time: '11:00 to 12:00' })).toEqual([11, 12]);
+        expect(rowHours({ time: 'All day' })).toBeNull();
     });
 
     it('formats join time with formatJoinTime taking minutes from caller', () => {
