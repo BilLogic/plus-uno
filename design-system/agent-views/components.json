@@ -2358,7 +2358,7 @@
       "import": "import { ButtonGroup } from '@/components';",
       "group": "buttons",
       "source": "design-system/src/components/buttons/ButtonGroup/ButtonGroup.jsx",
-      "summary": "Button group: a plain row of spaced buttons for related actions. A container for `Button` children, each keeping its own `appearance` and `spacing`. `label` names the group for assistive technology. To switch between views of the same content, use `SegmentedControl`.",
+      "summary": "Button group: a plain row of spaced buttons for related actions. A container for `Button` children, each keeping its own `appearance` and `spacing`. `label` names the group for assistive technology. To switch between views of the same content, use `SegmentedControl`. With `stack`, the group takes its parent's width and stacks its buttons when one would be cut.",
       "props": [
         {
           "name": "children",
@@ -2376,6 +2376,15 @@
           "default": null,
           "values": null,
           "description": "The group's accessible name. Strongly recommended.",
+          "deprecated": null
+        },
+        {
+          "name": "stack",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Stack the buttons, each on a full row, when a label would not fit in one row. For answers that must be read whole.",
           "deprecated": null
         },
         {
@@ -2418,6 +2427,7 @@
         "Interactive",
         "Overflow",
         "OverflowMixed",
+        "Stacked",
         "BesideLongText",
         "InATable"
       ],

@@ -150,6 +150,7 @@ describe('Training › OnboardingModuleView quiz', () => {
             },
         });
         expect(screen.getByRole('heading', { level: 2, name: 'Quiz done' })).toBeInTheDocument();
+        expect(screen.queryByText('Quiz · done')).toBeNull();
         expect(screen.getByText('You answered all three. Two were right on the first try.')).toBeInTheDocument();
         expect(screen.getByText('Right on the second try: help requests come first.')).toBeInTheDocument();
         expect(screen.getAllByText('Right on the first try.')).toHaveLength(2);
@@ -191,7 +192,7 @@ describe('Training › OnboardingModuleView Reflect and Module done', () => {
         await user.click(screen.getByRole('button', { name: 'Finish module' }));
         expect(onComplete).toHaveBeenCalledTimes(1);
         expect(onComplete).toHaveBeenCalledWith(ANSWER);
-        expect(screen.getByRole('heading', { level: 2, name: 'Module done' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2, name: /^Module \d+ of 10 done$/ })).toBeInTheDocument();
         expect(screen.getByText('Module 5 of 10 done')).toBeInTheDocument();
         expect(screen.getByText('Five modules to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
         expect(document.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
@@ -217,6 +218,13 @@ describe('Training › OnboardingModuleView Reflect and Module done', () => {
         expect(screen.getByText('Module 10 of 10 done')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Start next module' })).toBeNull();
         expect(screen.queryByText(/to go before/)).toBeNull();
+    });
+
+    it('counts the lessons still to do on Module done, with or without modules left', () => {
+        const { rerender } = open({ currentStepId: 'module-done', completed: true, lessonsLeft: 3 });
+        expect(screen.getByText('Five modules and three lessons to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
+        rerender(<OnboardingModuleView module={{ ...HELPING_STUDENTS, number: 10, next: null }} currentStepId="module-done" completed lessonsLeft={1} />);
+        expect(screen.getByText('One lesson to go before you can sign up for sessions.')).toBeInTheDocument();
     });
 
     it('reopens a done module read-only with its answers kept', async () => {

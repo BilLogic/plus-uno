@@ -78,8 +78,8 @@ const column = { display: 'flex', flexDirection: 'column', minInlineSize: 0 };
 const subtle = { font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' };
 
 /**
- * The two columns under the card: the steps on two thirds, "Also before your
- * first session" on the rest. The steps column never narrows past the content
+ * The two columns under the card: the steps on two thirds, "Optional"
+ * on the rest. The steps column never narrows past the content
  * minimum, which a Dynamic table keeps, unless the page itself is narrower, so where two thirds would be narrower
  * the side column gives up the difference, and where both cannot sit side by
  * side the side column moves under the steps.
@@ -143,7 +143,7 @@ NextStepCard.propTypes = {
     onOpen: PropTypes.func,
 };
 
-/** One row of "Also before your first session": its icon, title, detail and one action. */
+/** One row of "Optional": its icon, title, detail and one action. */
 const AlsoRow = ({ item, onAction }) => (
     <li style={{ display: 'flex', gap: 'var(--inline-lg)', alignItems: 'flex-start' }}>
         <Icon name={item.icon} color="subtle" />
@@ -177,9 +177,9 @@ AlsoRow.propTypes = {
 
 const alsoList = { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' };
 
-/** What else is due before the first session, beside the steps. */
+/** The optional things to do, beside the steps. */
 const AlsoBefore = ({ items, isLoading = false, onAction }) => (
-    <Section title="Also before your first session">
+    <Section title="Optional">
         {isLoading ? (
             <ul style={alsoList} aria-hidden="true">
                 {[45, 76].map((width) => (
@@ -339,7 +339,7 @@ OnboardingPageBody.propTypes = {
     onOpenLesson: PropTypes.func,
     /** A lesson's Start, on the card or in its row: called with the row. */
     onStartLesson: PropTypes.func,
-    /** An in-app action under "Also before your first session" (Edit profile): called with the row. */
+    /** An in-app action under "Optional" (Edit profile): called with the row. */
     onAlsoAction: PropTypes.func,
     /** The certificate's Pick your first session. */
     onPickFirstSession: PropTypes.func,

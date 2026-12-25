@@ -24,7 +24,7 @@ import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { useLiveRef } from '../../shared/useLiveRef.js';
 import ModuleBlocks from './ModuleBlocks.jsx';
-import { COVER_STEP_ID, MODULE_DONE_STEP_ID, capitalCount, countWord, isRight, leftAfter, ordinal, rows, stepsOf } from './moduleSteps.js';
+import { COVER_STEP_ID, MODULE_DONE_STEP_ID, countWord, isRight, leftAfter, ordinal, rows, stepsOf } from './moduleSteps.js';
 import { useAnnounceLoaded } from '@/lib/useAnnounceLoaded';
 
 /** The patterns this view follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -188,10 +188,7 @@ const QuizDoneStep = ({ module, answers }) => {
     const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1);
     return (
         <div style={column('var(--stack-2xl)')}>
-            <div style={column('var(--stack-sm)')}>
-                <div className="body-sm" style={meta}>Quiz · done</div>
-                <Heading as="h2" size="lg">Quiz done</Heading>
-            </div>
+            <Heading as="h2" size="lg">Quiz done</Heading>
             <p className="body-md" style={{ margin: 0, color: 'var(--ds-text)' }}>
                 {`You answered all ${countWord(total)}. ${capital(countWord(firstRight.length))} ${firstRight.length === 1 ? 'was' : 'were'} right on the first try.`}
             </p>
@@ -265,9 +262,13 @@ ReflectStep.propTypes = {
     notice: PropTypes.node,
 };
 
-/** Module done: the module's cover, "Module N of M done", and how many modules are left before session sign-up and which is next. */
-const ModuleDoneStep = ({ module }) => {
+/** Module done: the module's cover, "Module N of M done", and how many modules and lessons are left before session sign-up and which module is next. */
+const ModuleDoneStep = ({ module, lessonsLeft }) => {
     const { left, next } = leftAfter(module);
+    const toGo = [[left, 'module'], [lessonsLeft, 'lesson']]
+        .filter(([count]) => count > 0)
+        .map(([count, noun]) => `${countWord(count)} ${count === 1 ? noun : `${noun}s`}`)
+        .join(' and ');
     return (
         <div style={column('var(--stack-2xl)')}>
             {module.cover ? (
@@ -278,20 +279,17 @@ const ModuleDoneStep = ({ module }) => {
                     <Image src={module.cover} alt="" style={{ inlineSize: '100%', blockSize: '100%', objectFit: 'cover' }} />
                 </div>
             ) : null}
-            <div style={column('var(--stack-sm)')}>
-                <div className="body-sm" style={meta}>{`Module ${module.number} of ${module.total} done`}</div>
-                <Heading as="h2" size="lg">Module done</Heading>
-            </div>
-            {left ? (
+            <Heading as="h2" size="lg">{`Module ${module.number} of ${module.total} done`}</Heading>
+            {toGo ? (
                 <p className="body-md" style={{ margin: 0, color: 'var(--ds-text)' }}>
-                    {`${capitalCount(left)} ${left === 1 ? 'module' : 'modules'} to go before you can sign up for sessions.${next ? ` Next up is ${next.title}.` : ''}`}
+                    {`${toGo.charAt(0).toUpperCase()}${toGo.slice(1)} to go before you can sign up for sessions.${next ? ` Next up is ${next.title}.` : ''}`}
                 </p>
             ) : null}
         </div>
     );
 };
 
-ModuleDoneStep.propTypes = { module: PropTypes.object.isRequired };
+ModuleDoneStep.propTypes = { module: PropTypes.object.isRequired, lessonsLeft: PropTypes.number };
 
 /**
  * The body of the Onboarding module page: the Sidebar in inner mode, the module
@@ -321,6 +319,7 @@ export const OnboardingModuleViewBody = ({
     onRetry,
     onSidebarChange,
     hasOwnFrame = false,
+    lessonsLeft = 0,
 }) => {
     const root = useRef(null);
     const h1Ref = useRef(null);
@@ -563,7 +562,7 @@ export const OnboardingModuleViewBody = ({
                         {isQuestion ? <QuizStep module={module} question={current.question} entry={questionEntry} onPick={handlePick} readOnly={completed} isHeld={heldIds.includes(current.question.id)} groupRef={setQuizRef} notice={notice} /> : null}
                         {current.kind === 'quiz-done' ? <QuizDoneStep module={module} answers={answers} /> : null}
                         {isReflect ? <ReflectStep module={module} value={reflection} onChange={handleReflection} readOnly={completed} notice={notice} /> : null}
-                        {isDone ? <ModuleDoneStep module={module} /> : null}
+                        {isDone ? <ModuleDoneStep module={module} lessonsLeft={lessonsLeft} /> : null}
                     </div>
                 </StepStage>
             </div>
@@ -639,6 +638,8 @@ OnboardingModuleViewBody.propTypes = {
     onSaveAndExit: PropTypes.func,
     /** Called by the inner Sidebar's back row to return to Onboarding. */
     onExitToOnboarding: PropTypes.func,
+    /** How many lessons are still to do before session sign-up, for Module done. */
+    lessonsLeft: PropTypes.number,
     /** Called with the id of the step a chosen Sidebar row opens (the first step of a Quiz row). */
     onOpenStep: PropTypes.func,
     /** Called by Try again in the error state. */

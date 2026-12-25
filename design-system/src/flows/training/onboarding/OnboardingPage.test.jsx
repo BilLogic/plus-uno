@@ -156,7 +156,7 @@ describe('Training › OnboardingPage', () => {
             render(<OnboardingPage onAlsoAction={onAlsoAction} />);
             fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
             expect(onAlsoAction).toHaveBeenCalledWith(expect.objectContaining({ id: 'profile' }));
-            expect(screen.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'Optional' })).toBeInTheDocument();
             expect(screen.getByText('Add graduation year and languages')).toBeInTheDocument();
             expect(screen.getByText('Questions go to #in-session-support')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: /Open Slack/ })).toBeInTheDocument();
@@ -248,7 +248,7 @@ describe('Training › OnboardingPage', () => {
             expect(screen.getByRole('status')).toHaveTextContent('Loading onboarding…');
             expect(screen.getByRole('heading', { level: 2, name: 'Onboarding modules' })).toBeInTheDocument();
             expect(screen.getByRole('heading', { level: 2, name: 'Lessons' })).toBeInTheDocument();
-            expect(screen.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
+            expect(screen.getByRole('heading', { level: 2, name: 'Optional' })).toBeInTheDocument();
             expect(screen.queryByText('Welcome to PLUS')).toBeNull();
         });
     });

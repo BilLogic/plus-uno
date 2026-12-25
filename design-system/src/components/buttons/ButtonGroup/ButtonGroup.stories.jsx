@@ -1,5 +1,5 @@
 import React from 'react';
-import { expect, within } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
 import ButtonGroup from './ButtonGroup';
 import { tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -242,6 +242,31 @@ const expectWholeButtons = async (root) => {
         const { width, height } = icon.getBoundingClientRect();
         await expect(width, 'the icon button is square').toBeCloseTo(height, 0);
     }
+};
+
+/** With `stack`, answers that must be read whole take a row each when one would be cut, and keep one row when all fit. */
+export const Stacked = {
+    parameters: { docs: { disable: true } },
+    render: () => (
+        <div style={{ display: 'grid', gap: 'var(--stack-2xl)' }}>
+            {['260px', '560px'].map((width) => (
+                <div key={width} style={{ width /* demo frame */ }}>
+                    <ButtonGroup label={`Is this Ana's usual class? ${width}`} stack>
+                        <Button text="Yes, usual class" />
+                        <Button text="Only visiting today" />
+                        <Button text="Not sure" />
+                    </ButtonGroup>
+                </div>
+            ))}
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        const [narrow, wide] = within(canvasElement).getAllByRole('group');
+        const rows = (group) => new Set([...group.children].map((button) => Math.round(button.getBoundingClientRect().top))).size;
+        await waitFor(() => expect(rows(narrow)).toBe(3));
+        await expect(rows(wide)).toBe(1);
+        await expectWholeButtons(canvasElement);
+    },
 };
 
 /** Beside a long title in one row, a group that fits keeps every label whole and the title gives way, whether or not something wraps the group. */
