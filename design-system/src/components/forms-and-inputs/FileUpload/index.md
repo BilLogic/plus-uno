@@ -79,6 +79,8 @@ Each row keeps its height and the extension stays visible. See [Overflow](?path=
 
 ## Accessibility
 
+- **Removing a file hands focus to the next file**, not to its ×, and after the
+  last one to the button that chooses files.
 - **The button is the field.** The label and the button's own words name it together ("Session recording Choose a file"), and pressing the label opens the picker.
 - **Attached description and validation.** The button's description reads whether the field is required, the help text and then the message, with `aria-invalid` while a message is an error.
 - **Announced changes.** Files added, removed or left out are announced politely, each left-out file with its reason. An error you pass in `validationMessage` is announced when it appears.
@@ -178,7 +180,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-ui-sdk: `react/field`, `react/file-input`, `react/label`. Composes: `Button`.
+ui-sdk: `core`, `react/field`, `react/file-input`, `react/label`. Composes: `Button`.
 Agent layer `file-upload`: state `label`, `accept`, `required`, `invalid`, `message`, `disabled`, `readOnly`.
 States: `required`, `disabled`, `readOnly`.
 Events: `onValueChange`, `onReject`, `onFocus`, `onBlur`.

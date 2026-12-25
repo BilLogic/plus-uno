@@ -8668,6 +8668,7 @@
       ],
       "behavior": {
         "parts": [
+          "core",
           "react/field",
           "react/file-input",
           "react/label"
