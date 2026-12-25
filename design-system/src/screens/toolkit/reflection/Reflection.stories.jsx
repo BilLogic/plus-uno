@@ -629,7 +629,7 @@ export const StudentsView = {
         await expect(tracker.getAllByRole('img', { name: 'Completed' }), 'all three steps are done').toHaveLength(3);
         const footer = within(canvas.getByRole('group', { name: 'Reflection actions' }));
         await expect(footer.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit reflection']);
-        await expect(footer.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(footer.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(footer.getByRole('status')).toHaveTextContent('Saved');
     },
 };

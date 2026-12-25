@@ -236,7 +236,7 @@ export const ModuleDone = {
         await expect(canvasElement.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
         await expect(canvas.getByText('Module 5 of 10 done')).toBeInTheDocument();
         await expect(canvas.getByText('Five modules to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Back' })).toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'Start next module' }));
         await expect(args.onStartNextModule).toHaveBeenCalledWith('tutoring-tools');
@@ -267,7 +267,7 @@ export const DoneModuleReopened = {
         await userEvent.click(canvas.getByText('Only if the lead tutor asks'));
         await expect(canvas.getByRole('radio', { name: 'Right away' })).toBeChecked();
         await expect(args.onAnswer).not.toHaveBeenCalled();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
         // The locked-answer click leaves focus on answer 4; clear it so only the check shows.
@@ -286,7 +286,7 @@ export const Loading = {
         await expect(await canvas.findByText('Loading module…')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Onboarding' })).toBeInTheDocument();
         await expect(canvas.queryByRole('button', { name: /Before you start/ })).toBeNull();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
     },
 };
 
@@ -302,7 +302,7 @@ export const CouldntLoadThisModule = {
         await expect(canvas.getByText('Check your connection and try again.')).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 1, name: 'Module' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
     },
 };
 

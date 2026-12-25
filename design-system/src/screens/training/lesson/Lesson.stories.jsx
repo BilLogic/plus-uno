@@ -446,7 +446,7 @@ export const Loading = {
         await expect(canvas.queryByRole('button', { name: /Why motivation dips/ })).toBeNull();
 
         // Footer is not drawn
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
     },
 };
 
@@ -477,7 +477,7 @@ export const CouldntLoadThisLesson = {
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
 
         // Footer is not drawn
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
     },
 };
 
@@ -602,7 +602,7 @@ export const DoneLessonReopened = {
         // Footer has Back and Next only
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeEnabled();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeEnabled();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.queryByText('Saved')).toBeNull();
 
         // No textarea
@@ -1086,7 +1086,7 @@ export const TestDoneLessonReadOnly = {
         await expect(canvas.queryByRole('button', { name: /Revise/ })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Get feedback' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Send' })).toBeNull();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await expect(canvas.queryByText('Saved')).toBeNull();
         await expect(canvas.queryByRole('group', { name: 'Rate this feedback' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Helpful' })).toBeNull();

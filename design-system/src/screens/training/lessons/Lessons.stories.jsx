@@ -638,7 +638,7 @@ export const TestOpenDoneLesson = {
         // Footer has Back and Next only, no Save and exit
         await expect(canvas.getByRole('button', { name: 'Back' })).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Next' })).toBeInTheDocument();
-        await expect(canvas.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Save and exit' })).toBeNull();
 
         // Read-only asserts
         await expect(canvas.queryByRole('textbox')).toBeNull();

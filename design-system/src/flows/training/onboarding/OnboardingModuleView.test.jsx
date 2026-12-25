@@ -195,7 +195,7 @@ describe('Training › OnboardingModuleView Reflect and Module done', () => {
         expect(screen.getByText('Module 5 of 10 done')).toBeInTheDocument();
         expect(screen.getByText('Five modules to go before you can sign up for sessions. Next up is Tutoring Tools.')).toBeInTheDocument();
         expect(document.querySelector('[data-testid="module-cover"] img')).toBeInTheDocument();
-        expect(screen.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     });
 
@@ -230,7 +230,7 @@ describe('Training › OnboardingModuleView Reflect and Module done', () => {
         expect(screen.getByRole('status', { name: 'Your answer' })).toHaveTextContent('Right. Help requests come first, even mid-rotation.');
         expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
         expect(screen.getByRole('button', { name: 'Back' })).toBeEnabled();
-        expect(screen.queryByRole('link', { name: 'Save and exit' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Save and exit' })).toBeNull();
         await user.click(screen.getByText('Only if the lead tutor asks'));
         expect(onAnswer).not.toHaveBeenCalled();
         expect(right).toBeChecked();
