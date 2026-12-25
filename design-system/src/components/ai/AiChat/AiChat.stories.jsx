@@ -11,6 +11,7 @@ import {
     PANEL_STORAGE_KEY,
 } from '@/components';
 import { inTestRunner, pressKey, pressTwice, wheelAt, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
+import { focused } from '@/storybook-docs/lib/focused.js';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { stubReducedMotionQuery } from '@/storybook-docs/lib/reduced-motion.js';
 import { px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -666,7 +667,7 @@ export const FailedReplyTriedAgain = {
 
         p.again().focus();
         await (inTestRunner() ? pressKey('Enter') : userEvent.keyboard('{Enter}'));
-        await expect(document.activeElement, 'the button has gone, so focus is on its question').toHaveTextContent(QUESTION);
+        await expect(focused(), 'the button has gone, so focus is on its question').toHaveTextContent(QUESTION);
         await expect(p.field).not.toHaveFocus();
         await expect(document.activeElement, 'named by its words, and no button').toHaveAccessibleName(`Your question: ${QUESTION}`);
         await expect(document.activeElement).toHaveRole('group');
@@ -792,7 +793,7 @@ const twiceNeverSends = (how) => ({
         await expect(p.asked('Half a thou'), 'and the draft was not sent').toBe(0);
 
         // From its question, the button is one step away, and the message box the next.
-        await expect(document.activeElement).toHaveTextContent(QUESTION);
+        await expect(focused()).toHaveTextContent(QUESTION);
         await pressKey('Tab');
         await expect(p.again()).toHaveFocus();
         await pressKey('Tab');
