@@ -4,14 +4,6 @@
     "main": {
       "reasons": "required",
       "entries": {
-        "ds/no-raw-literal design-system/src/components/ai/AiNoteCleanup/AiNoteCleanup.scss": {
-          "count": 1,
-          "reason": "#4271: the blend goes, and the mark sits under the text."
-        },
-        "ds/no-raw-literal design-system/src/components/ai/AiSourceTrail/AiSourceTrail.scss": {
-          "count": 1,
-          "reason": "#4271: the blend goes, and the mark sits under the text."
-        },
         "ds/no-raw-literal design-system/src/flows/admin/tutors/AttendanceStrip.jsx": {
           "count": 1,
           "reason": "#4275: the missed weeks' stripes get a token, with the charts' colors."

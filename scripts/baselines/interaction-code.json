@@ -4,9 +4,9 @@
     "main": {
       "reasons": "required",
       "entries": {
-        "dead-class design-system/src/components/containers/Modal/Modal.jsx": {
-          "count": 2,
-          "reason": "#4298: a Modal opened from the floating Sidebar's menu hands focus back."
+        "dead-class design-system/src/lib/menu/TreeRows.jsx": {
+          "count": 1,
+          "reason": "No ticket yet, found by #4324: `.plus-tree-select` is a leftover selector; the same lookup also takes `.plus-tree` and `[role=\"tree\"]`."
         },
         "flag-off-screen design-system/src/flows/admin/coaching/CoachingPage.jsx": {
           "count": 1,
@@ -20,10 +20,6 @@
           "count": 1,
           "reason": "#4310: its Flags move to the screen."
         },
-        "flag-off-screen design-system/src/flows/admin/tutors/TutorsPage.jsx": {
-          "count": 2,
-          "reason": "#4310: its Flags move to the screen."
-        },
         "flag-off-screen design-system/src/flows/toolkit/session/SessionFlow.jsx": {
           "count": 1,
           "reason": "No ticket yet, found by #4324: #4310 moves the supervisor's Flags to the screen and doesn't name this one."
@@ -35,14 +31,6 @@
         "half-word design-system/src/flows/admin/tutors/AddTutorsModal.jsx": {
           "count": 1,
           "reason": "No ticket yet, found by #4324: the Enter that finishes a word in the email fix submits it."
-        },
-        "half-word design-system/src/flows/toolkit/session/RosterChangesSection.jsx": {
-          "count": 1,
-          "reason": "#4288: the Enter that finishes a word no longer saves half a name."
-        },
-        "held-click design-system/src/components/navigation/Breadcrumb/Breadcrumb.jsx": {
-          "count": 2,
-          "reason": "#4291: held keys follow the browser, in the row and in the menu."
         },
         "held-click design-system/src/flows/admin/sessions/ApprovalsTable.jsx": {
           "count": 1,
@@ -68,17 +56,17 @@
           "count": 1,
           "reason": "#4313: the docs copy of Save and exit becomes a Button with it."
         },
-        "refilled-form design-system/src/flows/admin/tutors/TutorRecordPage.jsx": {
+        "refilled-form design-system/src/flows/toolkit/reflection/StudentsStep.jsx": {
           "count": 1,
-          "reason": "#4309: the form fills once per tutor."
+          "reason": "not a fault: `finished` is this step’s own note of which section to open next, not a fresh copy of a record."
         },
-        "silent-failure design-system/src/components/ai/AiChat/AiChat.jsx": {
+        "silent-failure design-system/src/flows/shared/useSaves.js": {
           "count": 1,
-          "reason": "#4279: a failed reply says so where the reply would be."
+          "reason": "not a fault: `save` already keeps the failure as `status: 'failed'` for the screen to show, so this catch only stops the rejection from being unhandled."
         },
-        "silent-failure design-system/src/flows/home/CertificateModal.jsx": {
+        "silent-failure design-system/src/flows/toolkit/session/SessionFlow.jsx": {
           "count": 1,
-          "reason": "#4312 rewrites what this copy says and announces; a copy that fails has to say so too."
+          "reason": "not a fault: the save goes through `saves.save`, which tells the person when it fails."
         },
         "silent-failure design-system/src/flows/toolkit/session/StudentModal.jsx": {
           "count": 1,
