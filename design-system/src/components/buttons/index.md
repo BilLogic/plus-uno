@@ -36,7 +36,7 @@ authored half, counted rather than assumed.
   - For single-page or full-page forms where buttons hug their labels on the left, use `Button`.
   - For switching between views of the same content, use `SegmentedControl`.
   - For a spaced row of related action buttons, use `ButtonGroup`.
-- **[IconButton](IconButton/index.md)** — Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a table row, a card header.
+- **[IconButton](IconButton/index.md)** — Use `IconButton` when space is limited and the glyph clearly matches the action: a toolbar, a card header, or the More menu at the end of a table row.
   - For an action where space allows a text label, use `Button`.
   - For an icon that navigates to another page or site, use `LinkIconButton`.
   - For dismissing a surface as a whole, use `CloseButton`.

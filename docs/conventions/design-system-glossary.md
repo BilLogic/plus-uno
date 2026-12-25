@@ -112,6 +112,10 @@ _Avoid_: "basic table", bare "table" for this type
 Any table people act on: sorting, filtering, selection, paging, row expansion or row actions.
 _Avoid_: "data table", "interactive table"
 
+**Row action**:
+The one short word a row says when it waits for the person, such as "Write", and the "…" menu beside it for everything else: `RowAction`, in a table's last cell or at the end of a list row. The row itself opens by its name, a `RowLink`; a row outside a table is a `ListRow`.
+_Avoid_: "row button", "View button"
+
 **Tree table**:
 A table whose rows nest under parent rows.
 _Avoid_: "table tree", "nested table"
@@ -211,7 +215,7 @@ A PLUS-only pattern: the same question asked of several rows, as a table: one **
 _Avoid_: "matrix question"
 
 **Linear scale**:
-A PLUS pattern on **Radio group**: an inline row of options with a label at either end, used for a reflection form's five-point scale.
+A PLUS pattern on **Radio group**: an inline row of options with a label at either end, used for a reflection form's five-point scale. The answers stay on one row and the words at the ends wrap.
 _Avoid_: "scale", bare "slider" for this pattern
 
 **appearance**:

@@ -9,12 +9,14 @@ import { fileURLToPath } from 'node:url';
 import { PROMOTED_FAIL_RULES } from './lib/redline/runner.mjs';
 import { switchStory } from './lib/redline/load.mjs';
 import {
+  failedStories,
   loadStory,
   measureStill,
   parseArgs,
   prepareOutputDirs,
   runStories,
   startStaticServer,
+  storiesToRerun,
   writeRunSummary,
   writeStoryArtifact,
 } from './redline-stories.mjs';
@@ -429,6 +431,32 @@ test('--shard takes one part of the stories, and a part that does not exist is r
   assert.equal(parseArgs([]).shard, '1/1');
   assert.equal(parseArgs(['--shard', '2/3']).shard, '2/3');
   assert.throws(() => parseArgs(['--shard', '4/3']), /--shard/);
+});
+
+test('a rerun looks only at what failed, and at everything when the last run cannot say', (t) => {
+  const fail = { rule: 'page-fits', severity: 'fail' };
+  const results = [
+    { id: 'a', findings: [{ rule: 'left-edge', severity: 'warn' }] },
+    { id: 'b', findings: [fail] },
+    { id: 'c', findings: [{ ...fail, accepted: true }] },
+    { id: 'd', error: 'did not load' },
+  ];
+  assert.deepEqual(failedStories(results), ['b', 'd']);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'redline-rerun-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'summary.json');
+  const rerun = (last) => {
+    fs.writeFileSync(file, JSON.stringify(last));
+    return storiesToRerun(results, file).map(({ id }) => id).join('');
+  };
+  assert.equal(rerun({ failedStories: ['b', 'd'] }), 'bd');
+  assert.equal(rerun({ failedStories: [] }), 'abcd');
+  assert.equal(rerun({ failedStories: ['b', 'gone'] }), 'abcd');
+  assert.equal(rerun({ failedStories: ['b'], countProblem: 'one story was measured twice' }), 'abcd');
+  assert.equal(rerun({ failedStories: ['b'], staleFreshLoad: ['gone'] }), 'abcd');
+  assert.equal(storiesToRerun(results, path.join(dir, 'none.json')).length, 4);
+  assert.equal(storiesToRerun(results, null).length, 4);
 });
 
 test('a finding that would fail the run counts only when it is still there once the page is at rest', async () => {

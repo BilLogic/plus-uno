@@ -63,6 +63,7 @@
  *   npm run redline:stories -- --fail-rule one-primary
  *   npm run redline:stories -- --load fresh
  *   npm run redline:stories -- --shard 1/3        one part of the stories
+ *   npm run redline:stories -- --failed-in <summary.json>   only what failed in that run
  */
 
 import fs from 'node:fs';
@@ -132,6 +133,32 @@ export const defaultConcurrency = () => Math.min(6, Math.max(2, os.cpus().length
 
 /** The `--shard` that takes every story. */
 const WHOLE = '1/1';
+
+/** The stories that turned a run red: an error, or an unaccepted finding at fail. */
+export const failedStories = (results) =>
+  results
+    .filter(({ error, findings = [] }) => error || findings.some((f) => f.severity === 'fail' && !f.accepted))
+    .map(({ id }) => id);
+
+/**
+ * The stories a rerun of the same commit has to look at again: the ones that failed. It is
+ * every story when the last run left no summary, went red for something no story
+ * explains, or names a story this Storybook lacks, so a rerun never passes on less than
+ * the whole run would have.
+ *
+ * @template {{ id: string }} T
+ * @param {T[]} stories
+ * @param {string | null} file the last run's `summary.json`
+ * @returns {T[]}
+ */
+export const storiesToRerun = (stories, file) => {
+  if (!file || !fs.existsSync(file)) return stories;
+  const last = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (!last.failedStories?.length || last.countProblem || last.staleFreshLoad) return stories;
+  const failed = new Set(last.failedStories);
+  const again = stories.filter(({ id }) => failed.has(id));
+  return again.length === failed.size ? again : stories;
+};
 
 /** Valid `--overlays` modes. */
 const OVERLAY_MODES = new Set(['all', 'fail']);
@@ -232,7 +259,7 @@ export const parseArgs = (argv) => {
   if (!LOAD_MODES.has(load)) throw new Error(`--load must be "switch" or "fresh" (got ${load})`);
   const shard = flag('--shard') ?? WHOLE;
   shardOf(shard);
-  return { dir, url, out, widths, phoneWidths: widthsArg ? [] : [...PHONE_WIDTHS], concurrency, filter, failRules, overlays, quiet, load, shard };
+  return { dir, url, out, widths, phoneWidths: widthsArg ? [] : [...PHONE_WIDTHS], concurrency, filter, failRules, overlays, quiet, load, shard, failedIn: flag('--failed-in') };
 };
 
 /**
@@ -619,6 +646,7 @@ export const loadCounts = (results) =>
  *   load?: 'switch' | 'fresh',
  *   freshLoad?: string[],
  *   shard?: string,
+ *   failedIn?: string | null,
  * }} [options]
  * @returns {Promise<{ summary: ReturnType<typeof summarizeRun>, elapsedSeconds: number, outDir: string }>}
  */
@@ -636,6 +664,7 @@ export const runStories = async ({
   load = 'switch',
   freshLoad = freshLoadList(),
   shard = WHOLE,
+  failedIn = null,
 } = {}) => {
   assertKnownFailRules(failRules);
   if (!OVERLAY_MODES.has(overlays)) {
@@ -656,7 +685,9 @@ export const runStories = async ({
 
   const startedAt = Date.now();
   const { index, base, close } = await openStorybook({ dir, url });
-  const stories = selectStories(index, { filter }).filter(shardOf(shard));
+  const selected = selectStories(index, { filter }).filter(shardOf(shard));
+  const stories = storiesToRerun(selected, failedIn);
+  const rerun = stories.length < selected.length;
   if (!stories.length) {
     await close();
     throw new Error(`no stories matched in Storybook index${filter ? ` (filter: ${filter})` : ''}`);
@@ -672,6 +703,7 @@ export const runStories = async ({
   const workerCount = Math.min(concurrency, stories.length);
 
   if (!quiet) {
+    if (rerun) console.log(`[redline:stories] only what failed last time; the other ${selected.length - stories.length} passed on this commit`);
     console.log(
       `[redline:stories] measuring ${stories.length} stories x ${widths.length} widths (${workerCount} workers)…`,
     );
@@ -736,6 +768,7 @@ export const runStories = async ({
 
   const elapsedSeconds = Number(((Date.now() - startedAt) / 1000).toFixed(2));
   const summary = summarizeRun(results);
+  summary.failedStories = failedStories(results);
   // Every selected story is measured once, however it was loaded.
   const lost = countProblem(stories, results);
   if (lost) {
@@ -744,7 +777,7 @@ export const runStories = async ({
   }
   summary.loads = loadCounts(results);
   // A whole run sees every story, so an entry naming none of them is left from a rename or removal.
-  const stale = filter || shard !== WHOLE ? [] : staleFreshLoad(stories, freshLoad);
+  const stale = filter || rerun || shard !== WHOLE ? [] : staleFreshLoad(stories, freshLoad);
   if (stale.length) {
     summary.staleFreshLoad = stale;
     summary.exitCode = 1;

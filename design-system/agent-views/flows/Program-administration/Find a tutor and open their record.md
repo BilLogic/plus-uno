@@ -17,7 +17,7 @@ As a supervisor, I want to find a tutor in the roster and open their record so t
    - **State:** `MyTutors`
    - **Parts:** none
 
-2. Click a tutor name to open their Tutor record with contact facts, university affiliation, role, and term attendance overview.
+2. Click a tutor’s row to open their Tutor record with contact facts, university affiliation, role, and term attendance overview.
    - **Screen:** Admin/Tutors/Detail
    - **State:** `Record`
    - **Parts:** none

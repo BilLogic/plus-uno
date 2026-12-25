@@ -17,15 +17,15 @@ import ReflectionsPage from '@/flows/toolkit/reflections/ReflectionsPage.jsx';
  * Toolkit › Reflections: the tutor's own reflections on one page. The Due
  * banner says how many are owed (or that the tutor is caught up), the Past
  * week charts read the tutor's submitted answers, and All reflections lists
- * every session, owed first, with one Button per row named for what it
- * opens. A row's Button reports the row and its action through `onOpen`; the
+ * every session, owed first, each row opening its form or the sent
+ * reflection. An owed row says what it waits for in one word. Both report the row and its action through `onOpen`; the
  * banner's Write reflection calls `onWriteReflection`. Data lives in memory
  * and resets on reload.
  *
  * One story per drawn board (1.1 owed, 1.2 submitted), each ending on its
  * board, then a new tutor's page, loading and the load that failed; walks beyond a board are `Test: …` stories, kept out of the sidebar.
- * Whole flow is the journey: the list opens each row's form (Write, Explain
- * absence, Report what happened, View) and every way out comes back to it,
+ * Whole flow is the journey: the list opens each row's form (reflect, explain an
+ * absence, report what happened, or read a sent one) and every way out comes back to it,
  * all in memory (`ReflectionsJourney.jsx`), with the list as it was left and
  * each form's answers kept until they are sent. A `Test: …` journey story walks
  * to each of the four forms and back.
@@ -254,7 +254,7 @@ const NEEDS_SUPPORT = [
  * Board 1.1, Reflections: owed. Four reflections to write: the card names the
  * one its button opens, Wed, Nov 18, then the oldest, Tue, Nov 3; the on-time
  * meter at 4 of 8; the charts count submitted
- * answers only; owed rows lead the table, each Button named for what it
+ * answers only; owed rows lead the table, each with one word for what it
  * opens, and the missed-session rows keep Overdue. Each row has one tag; Thu,
  * Nov 12's closed escalation is in its Submitted tag's tooltip.
  */
@@ -307,7 +307,7 @@ export const Owed = {
         await expect(within(escalated).getByText('Submitted').closest('[tabindex="0"]')).toHaveAccessibleDescription(CLOSED_ESCALATION);
         // One tag a row, whatever else happened to the session.
         for (const row of bodyRows(canvas)) await expect(row.querySelectorAll('.plus-status')).toHaveLength(1);
-        await expect(within(escalated).getByRole('button', { name: 'View the reflection for Thu, Nov 12' })).toBeInTheDocument();
+        await expect(within(escalated).getByRole('link', { name: 'Thu, Nov 12' })).toBeInTheDocument();
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Westview K-8');
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Mr. Okafor');
         await expect(rowFor(canvas, 'Mon, Nov 9')).toHaveTextContent('Omar');
@@ -363,7 +363,8 @@ export const Submitted = {
         ]);
         for (const row of rows) {
             await expect(row).toHaveTextContent('Submitted');
-            await expect(within(row).getByRole('button', { name: /^View the reflection for / })).toBeInTheDocument();
+            await expect(within(row).getByRole('link')).toHaveAttribute('href');
+            await expect(row.querySelector('.plus-row-action'), 'a sent row asks for nothing').toBeNull();
         }
         await expect(canvas.getByText('1–9 of 9')).toBeInTheDocument();
         await expectActionHeaderHidden(canvas);
@@ -554,8 +555,8 @@ export const CaughtUpToWrite = {
 };
 
 /**
- * The seam test: each row's Button reports its row and the action it names
- * through `onOpen`, and the banner's Write reflection calls its own handler.
+ * The seam test: each row, and the word on an owed one, reports the row and what
+ * it opens through `onOpen`, and the banner's Write reflection calls its own handler.
  * Wiring those to the Reflect, No-show and Report forms is the journey's job;
  * this story holds the contract it builds on.
  */
@@ -570,13 +571,22 @@ export const RowActions = {
             ['Write the reflection for Wed, Nov 18', 'Wed, Nov 18', 'write'],
             ['Explain absence for Thu, Nov 5', 'Thu, Nov 5', 'explain-absence'],
             ['Report what happened for Mon, Nov 9', 'Mon, Nov 9', 'report'],
-            ['View the reflection for Tue, Nov 17', 'Tue, Nov 17', 'view'],
         ];
         for (const [name, date, action] of cases) {
             await userEvent.click(canvas.getByRole('button', { name }));
             await expect(args.onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date }), action);
         }
-        await expect(args.onOpen).toHaveBeenCalledTimes(cases.length);
+        await expect(args.onOpen, 'a word never opens the row too').toHaveBeenCalledTimes(cases.length);
+
+        // The row opens the same place as its word; a sent one has no word and opens to be read.
+        for (const [date, action] of [['Mon, Nov 9', 'report'], ['Tue, Nov 17', 'view']]) {
+            await userEvent.click(canvas.getByRole('link', { name: date }));
+            await expect(args.onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date }), action);
+        }
+        const sent = rowFor(canvas, 'Tue, Nov 17');
+        await expect(within(sent).queryByText('View'), 'a sent row asks for nothing').toBeNull();
+        await userEvent.click(within(sent).getByText('Lincoln Middle'));
+        await expect(args.onOpen).toHaveBeenCalledTimes(cases.length + 3);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
         await expect(args.onWriteReflection).toHaveBeenCalledTimes(1);
@@ -617,7 +627,7 @@ export const TestRowsFitDesktop = {
 };
 
 /**
- * `returnFocusTo` puts focus on the Button it names when the page opens, as a
+ * `returnFocusTo` puts focus on the row it names when the page opens, as a
  * form left for the list does: here the Wed, Nov 18 row's Write.
  */
 export const ReturnFocus = {
@@ -627,8 +637,8 @@ export const ReturnFocus = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
-        const write = within(rowFor(canvas, 'Wed, Nov 18')).getByRole('button', { name: 'Write the reflection for Wed, Nov 18' });
-        await waitFor(() => expect(write).toHaveFocus());
+        const name = canvas.getByRole('link', { name: 'Wed, Nov 18' });
+        await waitFor(() => expect(name).toHaveFocus());
     },
 };
 
@@ -656,13 +666,19 @@ const expectOnList = async (canvas) => {
     await expect(canvas.getByRole('heading', { name: '4 reflections to write' })).toBeInTheDocument();
 };
 
-/** Back on the list with focus on the Button named `name`, the one that opened the form. */
+/** Back on the list with focus on the banner's Button named `name`, which opened the form. */
 const expectBackOn = async (canvas, name) => {
     await expectOnList(canvas);
     await waitFor(() => expect(canvas.getByRole('button', { name })).toHaveFocus());
 };
 
-/** A row reads as the list drew it: still owed with `status`, and its one Button `text`. */
+/** Back on the list with focus on the name of the row that opened the form. */
+const expectBackOnRow = async (canvas, date) => {
+    await expectOnList(canvas);
+    await waitFor(() => expect(canvas.getByRole('link', { name: date })).toHaveFocus());
+};
+
+/** A row reads as the list drew it: still owed with `status`, and its one word `text`. */
 const expectRowAsDrawn = async (canvas, date, status, text) => {
     const row = rowFor(canvas, date);
     await expect(row).toHaveTextContent(status);
@@ -671,7 +687,7 @@ const expectRowAsDrawn = async (canvas, date, status, text) => {
 };
 
 /**
- * The whole flow, clickable from the list: each row's Button opens its form
+ * The whole flow, clickable from the list: each row opens its form
  * for that row's session, and every way out of a form (its Sidebar back
  * arrow, Save and exit, or its confirmation) returns to the list. The play
  * walks one: Explain absence on Thu, Nov 5 and back by the Sidebar's arrow.
@@ -685,7 +701,7 @@ export const WholeFlow = {
         await userEvent.click(canvas.getByRole('button', { name: 'Explain absence for Thu, Nov 5' }));
         await expectFormOpen(canvas, 'Missed session');
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectBackOn(canvas, 'Explain absence for Thu, Nov 5');
+        await expectBackOnRow(canvas, 'Thu, Nov 5');
     },
 };
 
@@ -693,7 +709,7 @@ export const WholeFlow = {
  * Write on the Wed, Nov 18 row opens Reflect for that session at Session
  * information, entered from Reflections: due Thu, Nov 19, Lincoln Middle on
  * Wed, Nov 18 in the session switcher, its roster in the rows. The Sidebar's back arrow
- * returns to the list with focus on the row's Write. The Due banner's Write
+ * returns to the list with focus on the row's name. The Due banner's Write
  * reflection opens the first owed row with its own action, the same form:
  * Save and exit returns focus to the banner's Button, and so does Back to
  * reflections once the three steps are answered and submitted. The list
@@ -715,7 +731,7 @@ export const JourneyWrite = {
             .toHaveAccessibleName('Switch session: Ms. Whitaker · Wed Nov 18 3:30 PM');
         await expect(canvas.getByText('Iris Calloway')).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectBackOn(canvas, 'Write the reflection for Wed, Nov 18');
+        await expectBackOnRow(canvas, 'Wed, Nov 18');
 
         await userEvent.click(canvas.getByRole('button', { name: 'Write reflection' }));
         await expectFormOpen(canvas, 'Session information');
@@ -745,7 +761,7 @@ export const JourneyWrite = {
 
 /**
  * Explain absence on the Thu, Nov 5 row opens the No-show form for that
- * session. Save and exit returns focus to the row's Button; opened again, a
+ * session. Save and exit returns focus to the row's name; opened again, a
  * reason chosen and sent, Back to reflections does too, the list as drawn.
  */
 export const JourneyExplainAbsence = {
@@ -761,7 +777,7 @@ export const JourneyExplainAbsence = {
         await expectFormOpen(canvas, 'Missed session');
         await expect(canvas.getByText(/^Lincoln Middle · Ms\. Whitaker · Thu,? Nov 5, 3:30–4:30 PM$/)).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('link', { name: 'Save and exit' }));
-        await expectBackOn(canvas, name);
+        await expectBackOnRow(canvas, 'Thu, Nov 5');
 
         await userEvent.click(canvas.getByRole('button', { name }));
         await expectFormOpen(canvas, 'Missed session');
@@ -772,8 +788,8 @@ export const JourneyExplainAbsence = {
         const back = within(sent).getByRole('button', { name: 'Back to reflections' });
         await waitFor(() => expect(back).toHaveFocus());
         await userEvent.click(back);
-        await expectBackOn(canvas, name);
-        await expectRowAsDrawn(canvas, 'Thu, Nov 5', 'Overdue', 'Explain absence');
+        await expectBackOnRow(canvas, 'Thu, Nov 5');
+        await expectRowAsDrawn(canvas, 'Thu, Nov 5', 'Overdue', 'Explain');
     },
 };
 
@@ -782,7 +798,7 @@ export const JourneyExplainAbsence = {
  * session: its date on the form, Westview K-8 on Mon, Nov 9 in the session
  * switcher, and the due line 24 hours after it ended. The footer has no
  * Back: the Sidebar's back arrow returns to the list with focus on the row's
- * Button. Opened again, answered and sent, Back to reflections does too, the
+ * name. Opened again, answered and sent, Back to reflections does too, the
  * list as drawn.
  */
 export const JourneyReport = {
@@ -804,7 +820,7 @@ export const JourneyReport = {
         const footer = within(canvas.getByRole('group', { name: 'Report actions' }));
         await expect(footer.queryByRole('button', { name: 'Back' }), 'the report has no Back').toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectBackOn(canvas, name);
+        await expectBackOnRow(canvas, 'Mon, Nov 9');
 
         await userEvent.click(canvas.getByRole('button', { name }));
         await expectFormOpen(canvas, 'Report what happened');
@@ -815,16 +831,16 @@ export const JourneyReport = {
         const back = within(sent).getByRole('button', { name: 'Back to reflections' });
         await waitFor(() => expect(back).toHaveFocus());
         await userEvent.click(back);
-        await expectBackOn(canvas, name);
-        await expectRowAsDrawn(canvas, 'Mon, Nov 9', 'Overdue', 'Report what happened');
+        await expectBackOnRow(canvas, 'Mon, Nov 9');
+        await expectRowAsDrawn(canvas, 'Mon, Nov 9', 'Overdue', 'Report');
     },
 };
 
 /**
- * View on a submitted row opens the reflection read-only on Students: answers
+ * A submitted row opens the reflection read-only on Students: answers
  * as text, nothing to edit, and one footer Button, Edit reflection. The
  * Sidebar's back arrow names Reflections and returns to the list with focus
- * on the row's View.
+ * on the row's name.
  */
 export const JourneyView = {
     name: 'Test: view a submitted reflection and come back',
@@ -832,10 +848,10 @@ export const JourneyView = {
     render: renderJourney,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const name = 'View the reflection for Tue, Nov 17';
+        const name = 'Tue, Nov 17';
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
 
-        await userEvent.click(canvas.getByRole('button', { name }));
+        await userEvent.click(canvas.getByRole('link', { name }));
         await expectFormOpen(canvas, 'How did each student do?');
         const iris = within(await canvas.findByRole('region', { name: /^Iris Calloway/ }));
         await expect(iris.getByText('Needs support')).toBeInTheDocument();
@@ -846,7 +862,7 @@ export const JourneyView = {
         await expect(footer.getAllByRole('button').map((button) => button.textContent)).toEqual(['Edit reflection']);
 
         await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectBackOn(canvas, name);
+        await expectBackOnRow(canvas, 'Tue, Nov 17');
     },
 };
 

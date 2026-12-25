@@ -125,6 +125,14 @@ Use the PLUS component the fix names (`Button`, `IconButton`, `CloseButton`, `Te
 
 Write `head={{ cells: [...] }}`: one object whose `cells` hold one cell per column. A list already bound to a name goes inside it: `head={{ cells: HEAD }}`.
 
+## ds/row-action
+
+**warn.** A boxed `Button` in a table row, or a `RowAction` whose `word` is longer than two words. A row is read from a `cells: [...]` list, so the check sees a button written there; one handed in through a variable or a component is a reviewer's. A `Button` with a link appearance passes, as do icon buttons, menus and tags.
+
+Give the row an `href` when it opens. Write `<RowAction word="Report" label="Report what happened for Mon, Nov 9" onClick={…} />` for the one thing it waits for, and put the rest in its `menu`. The rule: `design-system/agent-views/patterns/CommonActions.md`.
+
+A reviewer also judges a word on a row that needs nothing from the person, the same word on every row when it only opens the row, and a "…" with no menu.
+
 ## ds/frame-sidebar
 
 **fail.** A design-system `Frame` with no `sidebar`, or with a literal `sidebar={null}`, `{undefined}` or `{false}`: the page renders with no navigation. `surfaceDirect` (a bare column or a full-bleed view) and a `Frame` the file declares or imports from elsewhere are not judged. It is the one rule every story file is held to, tagged or not: a docs demo is where an agent copies a page shell from.

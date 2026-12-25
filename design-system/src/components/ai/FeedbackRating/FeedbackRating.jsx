@@ -34,14 +34,16 @@ const RATINGS = {
  *
  * `onFeedback` hears `{ rating }` on every press and `{ rating, comment }` on
  * Send. Pass `value` to control the rating, or let the component hold it.
+ * A page that shows a rating already sent says so with `defaultSent`, and
+ * nothing is asked again until another rating is pressed.
  * A page that takes the rating away before it is sent keeps the comment with
  * `onCommentChange` and starts it again with `defaultComment`.
  */
-const FeedbackRating = ({ value, defaultValue = null, onFeedback, defaultComment = '', onCommentChange, label = 'Rate this item', className = '' }) => {
+const FeedbackRating = ({ value, defaultValue = null, defaultSent = false, onFeedback, defaultComment = '', onCommentChange, label = 'Rate this item', className = '' }) => {
     const controlled = value !== undefined;
     const [own, setOwn] = useState(defaultValue);
     const rating = controlled ? value : own;
-    const [sent, setSent] = useState(false);
+    const [sent, setSent] = useState(defaultSent);
     const [comment, setComment] = useState(defaultComment);
     const rootRef = useRef(null);
     const returnFocus = useRef(null);
@@ -119,6 +121,8 @@ FeedbackRating.propTypes = {
     value: PropTypes.oneOf(['helpful', 'not-helpful', 'inaccurate']),
     /** The rating to start with, when the component holds its own. */
     defaultValue: PropTypes.oneOf(['helpful', 'not-helpful', 'inaccurate']),
+    /** The rating it starts with was already sent, so its follow-up stays closed. */
+    defaultSent: PropTypes.bool,
     /** Called with `{ rating }` on every press (null when cleared), and with `{ rating, comment }` when Send is pressed. */
     onFeedback: PropTypes.func,
     /** The comment to start with, for one the page kept before it was sent. */

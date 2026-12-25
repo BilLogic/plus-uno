@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import ArrangedCards from './ArrangedCards.jsx';
 import PropTypes from 'prop-types';
 
@@ -6,6 +6,7 @@ import {
     Button,
     Heading,
     Icon,
+    FlagGroup,
     Illustration,
     ProgressBar,
     ProgressRing,
@@ -55,6 +56,7 @@ import ToDoSection from './ToDoSection.jsx';
 import StudentsCard from './StudentsCard.jsx';
 import TutorRoster from './TutorRoster.jsx';
 import NoticeMessage from './NoticeMessage.jsx';
+import useSaves from '../shared/useSaves.js';
 import SemesterMap from './SemesterMap.jsx';
 import Clips from './Clips.jsx';
 import InboxPanel from './InboxPanel.jsx';
@@ -192,6 +194,10 @@ HomeSidebar.propTypes = {
 /**
  * The inner body of the Home page (greeting, date line, notice, Today card,
  * To do, Semester map, Clips, Next 5 days, and Students card).
+ *
+ * Take fill-in and a notice's action may answer with a promise: the button
+ * waits and takes no second press, and one that rejects is said by a danger
+ * Flag with Try again that stays.
  */
 export const HomePageBody = ({
     now,
@@ -278,6 +284,47 @@ export const HomePageBody = ({
     const handleRetry = () => onRetry?.('sessions');
 
     const [dismissedNotices, setDismissedNotices] = useState(() => new Set());
+    // A take or a notice's action whose promise rejects is said by a Flag with Try again; one already on its way is not sent twice.
+    const saves = useSaves();
+    const inFlight = useRef(new Map());
+    const tell = (key, title, send) => {
+        if (inFlight.current.has(key)) return inFlight.current.get(key);
+        const answer = send();
+        if (typeof answer?.then !== 'function') {
+            saves.forget(key);
+            return undefined;
+        }
+        let first = answer;
+        const run = () => {
+            const sent = first ?? send();
+            first = null;
+            return Promise.resolve(sent);
+        };
+        const pending = saves.save(key, run, { title }).then(() => true, () => false);
+        inFlight.current.set(key, pending);
+        pending.then(() => inFlight.current.delete(key));
+        return pending;
+    };
+    const takeFillIn = onTakeFillIn && ((event) => tell('take', 'Fill-in wasn’t taken', () => onTakeFillIn(event)));
+    const noticeAction = onNoticeAction && ((pressed) => tell(
+        `notice:${pressed.id}`,
+        pressed.id === 'fillin' ? 'Fill-in wasn’t taken' : `${pressed.actionText} didn’t go through`,
+        () => onNoticeAction(pressed),
+    ));
+    const failedFlags = Object.entries(saves.entries)
+        .filter(([, entry]) => entry.status === 'failed' && !entry.dismissed)
+        .map(([key, entry]) => ({
+            id: `failed-${key}`,
+            appearance: 'error',
+            icon: <Icon name="triangle-exclamation" color="danger" />,
+            defaultExpanded: true,
+            sound: false,
+            title: entry.title,
+            children: 'Check your connection, then Try again.',
+            actions: [{ text: 'Try again', onClick: () => saves.retry(key) }],
+            autohide: false,
+            onDismiss: () => saves.dismiss(key),
+        }));
     const noticeKey = notice ? (typeof notice === 'string' ? notice : notice.id) : null;
     const isDismissed = noticeKey ? dismissedNotices.has(noticeKey) : false;
     const activeNotice = notice && !isDismissed ? notice : null;
@@ -478,7 +525,7 @@ export const HomePageBody = ({
                                     </span>
                                 </div>
                                 <div>
-                                    <Button appearance="default" onClick={onTakeFillIn} data-agent-confirm={`Takes the fill-in at ${onboardedFillIn.school}\nPuts ${onboardedFillIn.time} on your schedule`}>
+                                    <Button appearance="default" onClick={takeFillIn} data-agent-confirm={`Takes the fill-in at ${onboardedFillIn.school}\nPuts ${onboardedFillIn.time} on your schedule`}>
                                         {onboardedFillIn.actionLabel}
                                     </Button>
                                 </div>
@@ -533,7 +580,7 @@ export const HomePageBody = ({
                                     </span>
                                 </div>
                                 <div>
-                                    <Button appearance="default" onClick={onTakeFillIn} data-agent-confirm={`Takes the fill-in at ${waitingFillIn.school}\nPuts ${waitingFillIn.time} on your schedule`}>
+                                    <Button appearance="default" onClick={takeFillIn} data-agent-confirm={`Takes the fill-in at ${waitingFillIn.school}\nPuts ${waitingFillIn.time} on your schedule`}>
                                         {waitingFillIn.actionLabel}
                                     </Button>
                                 </div>
@@ -643,37 +690,40 @@ export const HomePageBody = ({
     };
 
     return (
-        <Page
-            header={(
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                    <VisuallyHidden role="status" aria-live="polite">
-                        {isPageLoading ? 'Loading Home…' : ''}
-                    </VisuallyHidden>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                        <h1 className="plus-container-page-title">{greeting}</h1>
-                        <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
-                            {dateLine}
-                        </p>
+        <>
+            <Page
+                header={(
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
+                        <VisuallyHidden role="status" aria-live="polite">
+                            {isPageLoading ? 'Loading Home…' : ''}
+                        </VisuallyHidden>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                            <h1 className="plus-container-page-title">{greeting}</h1>
+                            <p style={{ margin: 0, font: 'var(--body-default)', color: 'var(--ds-text-subtle)' }}>
+                                {dateLine}
+                            </p>
+                        </div>
+                        {activeNotice && (
+                            <NoticeMessage
+                                notice={activeNotice}
+                                onDismiss={handleDismiss}
+                                onAction={noticeAction}
+                            />
+                        )}
                     </div>
-                    {activeNotice && (
-                        <NoticeMessage
-                            notice={activeNotice}
-                            onDismiss={handleDismiss}
-                            onAction={onNoticeAction}
-                        />
-                    )}
+                )}
+            >
+                <div className="plus-home-fit" ref={stackRef}>
+                    <span
+                        ref={probeRef}
+                        aria-hidden="true"
+                        style={{ position: 'fixed', visibility: 'hidden', pointerEvents: 'none', blockSize: 0, overflow: 'hidden', inlineSize: HOME_SPLIT_WIDTH }}
+                    />
+                    {renderStageContent()}
                 </div>
-            )}
-        >
-            <div className="plus-home-fit" ref={stackRef}>
-                <span
-                    ref={probeRef}
-                    aria-hidden="true"
-                    style={{ position: 'fixed', visibility: 'hidden', pointerEvents: 'none', blockSize: 0, overflow: 'hidden', inlineSize: HOME_SPLIT_WIDTH }}
-                />
-                {renderStageContent()}
-            </div>
-        </Page>
+            </Page>
+            {failedFlags.length ? <FlagGroup position="top-end" containerPosition="fixed" data-testid="home-save-flags" flags={failedFlags} /> : null}
+        </>
     );
 };
 
@@ -891,6 +941,7 @@ const HomePage = ({
         handleClose: handleInboxClose,
         handleOpenChange: handleInboxOpenChange,
         handleMarkAllRead: handleMarkAllReadLocal,
+        handleMarkRead,
     } = useInbox({
         open: controlledInboxOpen,
         defaultOpen: defaultInboxOpen,
@@ -1000,8 +1051,10 @@ const HomePage = ({
                     <InboxPanel
                         items={currentInboxItems}
                         onMarkAllRead={handleMarkAllReadLocal}
+                        onMarkRead={handleMarkRead}
                         onClose={handleInboxClose}
                         onOpenItem={(item) => {
+                            handleMarkRead(item.id);
                             handleInboxClose();
                             onSelectSidebarItem?.(item.area);
                         }}

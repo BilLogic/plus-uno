@@ -16,8 +16,8 @@ const studentsTable = () => screen.getByRole('table', { name: 'Students' });
 /** The body rows of the table, top to bottom: every row that is not the head row. */
 const bodyRows = () => within(studentsTable()).getAllByRole('row').filter((row) => !within(row).queryAllByRole('columnheader').length);
 
-/** The student named in each row, top to bottom: the name button's text, not the initials. */
-const names = () => bodyRows().map((row) => within(row).getAllByRole('button')[0].textContent);
+/** The student named in each row, top to bottom: the name link's text, not the initials. */
+const names = () => bodyRows().map((row) => within(row).getByRole('link').textContent);
 
 /** The pager the Dynamic table draws once its rows pass one page: a navigation named for the table. */
 const pager = () => screen.queryByRole('navigation', { name: 'Students pages' });
@@ -53,7 +53,7 @@ describe('StudentsPageBody', () => {
 
         it('lists all 27 students, one row each, with how the week stands and the last session', () => {
             render(<StudentsPageBody />);
-            expect(columnNames()).toEqual(['Student', 'This week', 'Last session', 'Actions']);
+            expect(columnNames()).toEqual(['Student', 'This week', 'Last session']);
             expect(bodyRows()).toHaveLength(27);
             expect(names().slice(0, 4)).toEqual(['Kiera Wintervale', 'Baxter Ellington', 'Milo Thorne', 'Jose Delgado']);
             expect(rowFor('Kiera Wintervale')).toHaveTextContent('Needs support');
@@ -74,9 +74,11 @@ describe('StudentsPageBody', () => {
             expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
         });
 
-        it('names each row action for its student', () => {
+        it('names each student as the row’s one link, with no menu that opens nothing', () => {
             render(<StudentsPageBody />);
-            expect(within(rowFor('Kiera Wintervale')).getByRole('button', { name: 'Actions for Kiera Wintervale' })).toBeInTheDocument();
+            const row = within(rowFor('Kiera Wintervale'));
+            expect(row.getByRole('link', { name: 'Kiera Wintervale' })).toHaveAttribute('href');
+            expect(row.queryAllByRole('button')).toEqual([]);
         });
 
         it('tags Needs support with the solid circle-info icon', () => {
@@ -161,7 +163,7 @@ describe('StudentsPageBody', () => {
         it('draws skeleton rows under the column heads and says it is loading', () => {
             render(<StudentsPageBody state="loading" />);
             expect(screen.getByText('Loading students…')).toHaveAttribute('role', 'status');
-            expect(columnNames()).toEqual(['Student', 'This week', 'Last session', 'Actions']);
+            expect(columnNames()).toEqual(['Student', 'This week', 'Last session']);
             expect(bodyRows()).toHaveLength(8);
             expect(screen.queryByText('Kiera Wintervale')).toBeNull();
             expect(pager()).toBeNull();
@@ -262,21 +264,17 @@ describe('StudentsPageBody', () => {
         });
     });
 
-    describe('row actions', () => {
-        it('opens a student from the name or the row, and reports the row action', async () => {
+    describe('rows', () => {
+        it('opens a student from the name or the row', async () => {
             const user = userEvent.setup();
             const onOpenStudent = vi.fn();
-            const onStudentActions = vi.fn();
-            render(<StudentsPageBody onOpenStudent={onOpenStudent} onStudentActions={onStudentActions} />);
+            render(<StudentsPageBody onOpenStudent={onOpenStudent} />);
 
-            await user.click(screen.getByRole('button', { name: 'Kiera Wintervale' }));
+            await user.click(screen.getByRole('link', { name: 'Kiera Wintervale' }));
             expect(onOpenStudent).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Kiera Wintervale' }));
             await user.click(within(rowFor('Milo Thorne')).getByText('Tue, Nov 17'));
             expect(onOpenStudent).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Milo Thorne' }));
-
-            await user.click(screen.getByRole('button', { name: 'Actions for Dev Patil' }));
-            expect(onStudentActions).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'Dev Patil' }));
-            expect(onOpenStudent, 'the row action does not open the student').toHaveBeenCalledTimes(2);
+            expect(onOpenStudent).toHaveBeenCalledTimes(2);
         });
     });
 });

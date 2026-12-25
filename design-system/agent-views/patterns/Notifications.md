@@ -169,7 +169,7 @@ A bold fill competes with the page; it is for what must be seen. Routine news st
 
 **Checked:** Review
 
-A Flag is for now; the Inbox is for later. The Inbox opens from the bell beside the account name, floating over the page beside the Sidebar at `--inbox-width` with no Blanket, carrying `Mark all as read` and close in the header, `Unread` (with count) and `All` tabs, and `NotificationItem` rows grouped by day. Clearing every unread item shows `"You are all caught up."` in `EmptyState`; pressing `Escape` or clicking outside closes the panel.
+A Flag is for now; the Inbox is for later. The Inbox opens from the bell beside the account name, floating over the page beside the Sidebar at `--inbox-width` with no Blanket, carrying `Mark all as read` and close in the header, `Unread` (with count) and `All` tabs, and `NotificationItem` rows grouped by day. Opening an update marks it as read and decrements the unread count on the bell, and an unread row's Mark as read action marks it read in place with keyboard focus moving to the next unread item (or to the row's own link on All). Clearing every unread item shows `"You are all caught up."` in `EmptyState`; pressing `Escape` or clicking outside closes the panel.
 
 ## In code
 

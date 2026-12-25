@@ -85,6 +85,8 @@ const SignUpModal = ({
     show = false,
     filled = false,
     week = [],
+    sending = false,
+    failed = false,
     onClose,
     onSignUp,
     onSeeOtherSlots,
@@ -101,10 +103,10 @@ const SignUpModal = ({
             title={`Sign up for ${days}?`}
             description={`${slot.school} · ${slot.period}`}
             onOpenChange={(open, details) => !open && onClose?.(details.event)}
-            secondaryButton={{ text: 'Not now', onClick: onClose }}
+            secondaryButton={{ text: 'Not now', onClick: onClose, disabled: sending }}
             primaryButton={filled
                 ? { text: 'See other slots', onClick: onSeeOtherSlots }
-                : { text: 'Sign up', onClick: onSignUp, 'data-agent-confirm': `Signs you up for ${days} at ${slot.school}\nAdds ${slot.sessions} sessions through ${monthDay(slot.lastDay)}` }}
+                : { text: failed ? 'Try again' : 'Sign up', isLoading: sending, onClick: onSignUp, 'data-agent-confirm': `Signs you up for ${days} at ${slot.school}\nAdds ${slot.sessions} sessions through ${monthDay(slot.lastDay)}` }}
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 {filled ? (
@@ -113,12 +115,21 @@ const SignUpModal = ({
                     </SectionMessage>
                 ) : null}
                 <Facts items={factsOf(slot, { filled, week })} />
+                {failed ? (
+                    <SectionMessage appearance="danger" title="Sign-up didn’t save" dismissible={false}>
+                        You are not signed up. Check your connection, then Try again.
+                    </SectionMessage>
+                ) : null}
             </div>
         </Modal>
     );
 };
 
 SignUpModal.propTypes = {
+    /** The sign-up is on its way: the primary button says so (its press returns the send), and Not now takes no press. */
+    sending: PropTypes.bool,
+    /** The sign-up failed: the Modal says so, and its button reads Try again. */
+    failed: PropTypes.bool,
     /**
      * The weekly slot, as its Open to you row holds it: `school`, `period`, `time`, `sortDate` (its first session),
      * `lastDay` (its last), `sessions` (the days it meets), `skipsBreaks` (a school break falls between its first and

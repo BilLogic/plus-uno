@@ -4,8 +4,8 @@ import { expect, within } from 'storybook/test';
 import { Breadcrumb, ButtonGroup, Checkbox, CloseButton, Radio, Range, Rating, Tabs as TabsComponent, Switch, Button, IconButton } from '@/components';
 
 /**
- * Control heights: 32 by default, 24 compact for buttons in table rows
- * and inline toolbars and for choice rows, and 48 spacious for footer buttons.
+ * Control heights: 32 by default, 24 compact for row actions,
+ * inline toolbars and choice rows, and 48 spacious for footer buttons.
  * Every control label is 14/20 and every icon draws at 16, whatever the size prop says.
  *
  * Button takes `spacing`: default draws 32, compact draws 24, and spacious draws 48.

@@ -373,6 +373,10 @@ Skills.play = async ({ canvasElement }) => {
     // The text area keeps its role while the list is open.
     await expect(canvas.getByRole('textbox', { name: 'Message to AI chat' })).toHaveAttribute('aria-controls');
     await waitFor(() => expect(body.getAllByRole('option')).toHaveLength(1));
+    // The list clears the field's focus ring by --stack-lg.
+    const skillsList = body.getByRole('listbox', { name: 'Skills' }).closest('.plus-prompt-skills');
+    const skillsBox = canvasElement.querySelector('.plus-field');
+    await waitFor(() => expect(Math.round(skillsBox.getBoundingClientRect().top - skillsList.getBoundingClientRect().bottom), 'skills list offset matches --stack-lg').toBe(Math.round(tokenLength(canvasElement, '--stack-lg'))));
     // Not `keys`: while it runs, ui-sdk's test kit takes what is announced.
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(canvas.getByText('Tidy a note')).toBeVisible());
@@ -437,6 +441,10 @@ Mentions.play = async ({ canvasElement }) => {
     await type('@ma');
     await waitFor(() => expect(body.getAllByRole('option')).toHaveLength(1));
     await expect(body.getByRole('listbox', { name: 'Mentions' })).toBeVisible();
+    // The "@" list shares TriggerList, so it clears the field by --stack-lg too.
+    const mentionsList = body.getByRole('listbox', { name: 'Mentions' }).closest('.plus-prompt-skills');
+    const mentionsBox = canvasElement.querySelector('.plus-field');
+    await waitFor(() => expect(Math.round(mentionsBox.getBoundingClientRect().top - mentionsList.getBoundingClientRect().bottom), 'mentions list offset matches --stack-lg').toBe(Math.round(tokenLength(canvasElement, '--stack-lg'))));
     await keys('Enter');
     await waitFor(() => expect(body.queryByRole('listbox')).toBeNull());
     await expect(field).toHaveValue('@Maya Chen ');
