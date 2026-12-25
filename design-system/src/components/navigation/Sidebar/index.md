@@ -127,7 +127,7 @@ Every part sits on one grid: icon centers on x `32`, labels start on x `48`, tra
 | State | What changes |
 | --- | --- |
 | Rest | The row in `--ds-text-subtle`, with no fill. |
-| Hovered | The neutral hovered fill and ink text. A row with tabs swaps its icon for the collapse angle and its trailing slot for Close all; a tab swaps its live dot for Close. |
+| Hovered | The neutral hovered fill and ink text. A row with tabs swaps its icon for the collapse angle and its trailing slot for Close all; a tab swaps its count or live dot for Close, a small icon in a 24 button, and stays filled while the pointer is on it. |
 | Pressed | The neutral pressed fill. |
 | Focused | Shows the focus ring inside the row's edge and the same swaps as hover; see Border. |
 | Disabled | A step past the person's answers, in `--ds-text-disabled`, with no hover and no press. It stays in the tab order, and its tooltip says why. Main rows are never disabled: one the person cannot reach yet is locked instead. |
@@ -220,7 +220,7 @@ Events: `onSelect`, `onHomeClick`, `onTabClick`, `onOpenTabSelect`, `onSelectTab
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-md` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-icon` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--ds-text-subtlest` · `--focus-ring-width` · `--frame-head-band` · `--frame-sidebar-group-gap` · `--frame-sidebar-pad` · `--frame-sidebar-row-gap` · `--frame-sidebar-row-radius` · `--frame-sidebar-title-gap` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--inline-lg` · `--inline-sm` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-md` · `--pad-y-sm` · `--page-pad` · `--plus-count-min` · `--radius-sm` · `--stack-md` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--body-sm` · `--body-sm-tracking` · `--border-width-default` · `--control-md` · `--control-sm` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-background-selected` · `--ds-background-selected-hovered` · `--ds-background-selected-pressed` · `--ds-border` · `--ds-icon` · `--ds-icon-selected` · `--ds-icon-subtle` · `--ds-icon-subtlest` · `--ds-motion-spatial-fast` · `--ds-motion-spatial-fast-duration` · `--ds-text` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--ds-text-subtlest` · `--focus-ring-width` · `--frame-head-band` · `--frame-sidebar-group-gap` · `--frame-sidebar-pad` · `--frame-sidebar-row-gap` · `--frame-sidebar-row-radius` · `--frame-sidebar-title-gap` · `--icon-lg` · `--icon-md` · `--icon-sm` · `--inline-lg` · `--inline-sm` · `--pad-x-lg` · `--pad-x-md` · `--pad-x-sm` · `--pad-x-xs` · `--pad-y-md` · `--pad-y-sm` · `--page-pad` · `--plus-count-min` · `--radius-sm` · `--stack-md` · `--type-weight-medium`
 
 From `design-system/src/components/navigation/Sidebar/Sidebar.scss`. Override these through the token layer, never with a literal.
 

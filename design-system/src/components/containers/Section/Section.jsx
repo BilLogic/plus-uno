@@ -51,8 +51,8 @@ import { FOCUSABLE } from '@/lib/focusable';
  * "More filters". Under 768 Search takes the row and the triggers fold into
  * one Filter button with the applied count, and the count and Reset filters
  * stay at the end of the Search row. A trigger can open a menu of its own
- * (`menu`). When the triggers no longer fit beside Search they wrap to their
- * own row, end-aligned. A Section with no views drops row 2 and the format
+ * (`menu`). Row 3 never wraps: by its own width the triggers fold into the
+ * Filter button, then Search fills up to it (`fitRow`). A Section with no views drops row 2 and the format
  * switch moves to the end of row 3; nothing to search or filter drops row 3.
  *
  * NARROW. Narrow follows the page width, not the Section's own box: the
@@ -657,7 +657,7 @@ Section.propTypes = {
      * @ds-context Governed by: Filtering (ds guide filtering); Forms (ds guide forms); Search (ds guide search)
      */
     search: PropTypes.node,
-    /** Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads "label: text". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button that calls `onOpenFilters`, never three and a "More filters". Under 768 two or more fold the same way. When they do not fit beside Search they wrap to their own row, end-aligned. */
+    /** Row 3, after Search: one to three `{ key, label, text, isSelected, onClick, menu }` triggers, each drawn as a FilterButton that reads "label: text". `menu` is `(trigger) => node`: hand the trigger to a Popup select, so the same button opens the list and keeps its selected state. Four or more categories belong in `filterMenu`; given four or more here, they fold into one Filter button, never three and a "More filters". Two or more fold the same way under 768, or when they do not fit beside Search; the button calls `onOpenFilters` if given, and otherwise opens these same triggers in a menu. */
     filters: PropTypes.arrayOf(PropTypes.shape({
         key: PropTypes.string,
         label: PropTypes.string,
