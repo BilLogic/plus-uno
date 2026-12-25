@@ -290,14 +290,14 @@ describe('escalationsOf', () => {
         }, REFLECTION_SESSION)).toEqual(['Your escalation about Mateo went to Sam R.']);
     });
 
-    it('never names the session for a Wrap-up concern', () => {
+    it('says a Wrap-up concern about the session went too, after the students', () => {
+        const wrapUp = { concern: { choices: ['School staff behavior'], description: 'The lead tutor joined late.' } };
         expect(escalationsOf({
             students: { concerns: { 'mateo-brandt': concern(['Behavioral concern']) } },
-            'wrap-up': { concern: { choices: ['School staff behavior'], description: 'The lead tutor joined late.' } },
-        }, REFLECTION_SESSION)).toEqual(['Your escalation about Mateo went to Sam R.']);
-        expect(escalationsOf({
-            'wrap-up': { concern: { choices: ['School staff behavior'], description: 'The lead tutor joined late.' } },
-        }, REFLECTION_SESSION)).toEqual([]);
+            'wrap-up': wrapUp,
+        }, REFLECTION_SESSION)).toEqual(['Your escalation about Mateo went to Sam R.', 'Your concern about the session went to Sam R.']);
+        expect(escalationsOf({ 'wrap-up': wrapUp }, REFLECTION_SESSION)).toEqual(['Your concern about the session went to Sam R.']);
+        expect(escalationsOf({ 'wrap-up': { concern: { choices: ['No'], description: '' } } }, REFLECTION_SESSION)).toEqual([]);
     });
 
     it('names nothing for a session with no supervisor', () => {

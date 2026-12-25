@@ -33,12 +33,11 @@ export const closedEscalationTip = (note) => `Escalation closed. ${note}`;
 /**
  * What the submitted reflection sent on to the supervisor, as the sentences
  * the confirmation shows before "You can still change any answer from
- * Reflections." As the confirmation board draws it, only the students count:
- * each present or late student a concern was raised about (students
- * `concerns[studentId]`, declared in `steps.js`), by first name in roster
- * order, joined with "and". One sentence names them all, or there is none.
- * With no supervisor to name there is no sentence, since no board draws one
- * without a recipient.
+ * Reflections." One sentence names every present or late student a concern
+ * was raised about (students `concerns[studentId]`, declared in `steps.js`),
+ * by first name in roster order, joined with "and". One more says a concern
+ * about the whole session went (Wrap-up's `concern`). With no supervisor to
+ * name there is no sentence.
  *
  * @param {object} flowAnswers every step's answers, by step id
  * @param {object} session the session fixture
@@ -51,8 +50,10 @@ export const escalationsOf = (flowAnswers = {}, session) => {
     const names = reflectedStudents(flowAnswers, session)
         .filter((student) => raisesConcern(concerns[student.id]))
         .map((student) => student.firstName);
-    if (!names.length) return [];
     // A name that ends in an initial ("Sam R.") already ends the sentence.
     const supervisor = recipient.replace(/\.$/, '');
-    return [`Your escalation about ${names.join(' and ')} went to ${supervisor}.`];
+    return [
+        names.length ? `Your escalation about ${names.join(' and ')} went to ${supervisor}.` : null,
+        raisesConcern(flowAnswers['wrap-up']?.concern) ? `Your concern about the session went to ${supervisor}.` : null,
+    ].filter(Boolean);
 };

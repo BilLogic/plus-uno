@@ -8,8 +8,8 @@ import { escalationsOf } from './escalations.js';
 
 /**
  * The body's sentences, as board 6.1 writes them: an escalated support
- * request, then the sentences `escalationsOf` returns (student concerns
- * only), then the reminder.
+ * request, then the sentences `escalationsOf` returns (concerns about
+ * students and about the session), then the reminder.
  */
 const bodyOf = ({ session, flowAnswers }) => {
     const supervisor = session.supervisor?.name ?? 'your supervisor';
