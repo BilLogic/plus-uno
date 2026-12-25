@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -43,6 +43,7 @@ const actorFor = (item) => {
 const InboxPanel = ({
     items = INBOX_ITEMS_TUTOR,
     onMarkAllRead,
+    onMarkRead,
     onClose,
     onSettings,
     onOpenItem,
@@ -51,9 +52,42 @@ const InboxPanel = ({
     testId = 'home-inbox',
 }) => {
     const [activeTab, setActiveTab] = useState(defaultTab);
+    const panelRef = useRef(null);
+    const focusTargetIdRef = useRef(null);
 
     const unreadItems = items.filter((item) => item.unread);
     const unreadCount = unreadItems.length;
+
+    const handleMarkRead = (item) => {
+        if (!onMarkRead) return;
+        if (activeTab === 'unread') {
+            const index = unreadItems.findIndex((it) => it.id === item.id);
+            const remaining = unreadItems.filter((it) => it.id !== item.id);
+            if (remaining.length === 0) {
+                focusTargetIdRef.current = 'empty';
+            } else if (index < remaining.length) {
+                focusTargetIdRef.current = remaining[index].id;
+            } else {
+                focusTargetIdRef.current = remaining[remaining.length - 1].id;
+            }
+        } else {
+            focusTargetIdRef.current = item.id;
+        }
+        onMarkRead(item.id);
+    };
+
+    useEffect(() => {
+        if (!focusTargetIdRef.current) return;
+        const targetId = focusTargetIdRef.current;
+        focusTargetIdRef.current = null;
+        if (targetId === 'empty') {
+            const emptyEl = panelRef.current?.querySelector('.plus-empty-state');
+            emptyEl?.focus();
+        } else {
+            const itemLink = panelRef.current?.querySelector(`[data-notification-id="${targetId}"] a`);
+            itemLink?.focus();
+        }
+    });
 
     const actions = (
         <>
@@ -77,6 +111,7 @@ const InboxPanel = ({
         if (groups.length === 0) {
             return (
                 <EmptyState
+                    tabIndex={-1}
                     spacing="compact"
                     header="You are all caught up."
                     description="Switch to All to see earlier updates."
@@ -93,13 +128,14 @@ const InboxPanel = ({
                         </div>
                         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
                             {group.items.map((item) => (
-                                <li key={item.id}>
+                                <li key={item.id} data-notification-id={item.id}>
                                     <NotificationItem
                                         actor={actorFor(item)}
                                         title={item.title}
                                         meta={item.meta}
                                         unread={item.unread}
                                         href={`#${item.area}`}
+                                        onMarkRead={onMarkRead ? () => handleMarkRead(item) : undefined}
                                         onClick={(event) => {
                                             event.preventDefault();
                                             onOpenItem?.(item);
@@ -115,7 +151,7 @@ const InboxPanel = ({
     };
 
     return (
-        <div data-testid={testId} style={{ display: 'flex', height: '100%', width: '100%' }}>
+        <div ref={panelRef} data-testid={testId} style={{ display: 'flex', height: '100%', width: '100%' }}>
             <PanelContainer width="var(--inbox-width)" className={className} style={{ height: '100%' }}>
                 <HeadingContextProvider value={2}>
                     <PanelHeader title="Inbox" actions={actions} />
@@ -123,6 +159,7 @@ const InboxPanel = ({
                 <div style={{ paddingInline: 'var(--pad-x-md)', paddingTop: 'var(--pad-y-sm)' }}>
                     <Tabs
                         appearance="pill"
+                        aria-label="Inbox"
                         value={activeTab}
                         onValueChange={setActiveTab}
                         style={{ display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: 0, width: '100%' }}
@@ -172,6 +209,8 @@ InboxPanel.propTypes = {
     ),
     /** Callback when Mark all as read is clicked. */
     onMarkAllRead: PropTypes.func,
+    /** Callback when an item is marked read. */
+    onMarkRead: PropTypes.func,
     /** Callback when close button is clicked. */
     onClose: PropTypes.func,
     /** Callback for notification settings. */

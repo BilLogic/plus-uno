@@ -1,11 +1,10 @@
 import { expectOverlayExit, settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays';
-import { readQuestion } from '@/storybook-docs/lib/read-question.js';
 import { inTestRunner, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { withReducedMotion } from '@/storybook-docs/lib/reduced-motion.js';
 import React, { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import Modal, { MODAL_HEIGHTS, MODAL_WIDTHS, MODAL_WIDTH_PX } from './Modal';
-import { askPerson, Button, ButtonItem, ColorPicker, DatePicker, DropdownMenu, FlagGroup, FooterActions, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Popup, Select, TextField, Tooltip, useFlagQueue } from '@/components';
+import { Button, ButtonItem, ColorPicker, DatePicker, DropdownMenu, FlagGroup, FooterActions, IconButton, PanelBody, PanelCloseAction, PanelContainer, PanelHeader, PanelOverlay, Popup, Select, TextField, Tooltip, useFlagQueue } from '@/components';
 import { footerTracks } from '@/storybook-docs/lib/full-bleed-footer.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes.js';
 import { probe, px, tokenLength } from '@/storybook-docs/lib/style-probes.js';
@@ -140,7 +139,7 @@ export const Overview = {
         await expect(overlayStyle.paddingTop, 'Overlay/pad-y').toBe(`${tokenLength(canvasElement, '--blanket-pad-y')}px`);
         await inEveryColorModeOf(canvasElement, async (mode, token) => {
             await expect(getComputedStyle(overlay).backgroundColor, `blanket fill (${mode})`).toBe(token('--ds-blanket'));
-            await expect(getComputedStyle(modal).backgroundColor, `overlay material (${mode})`).toBe(token('--ds-surface-material-overlay'));
+            await expect(getComputedStyle(modal).backgroundColor, `overlay surface (${mode})`).toBe(token('--ds-surface-overlay'));
             await expect(getComputedStyle(modal).outlineColor, `material edge (${mode})`).toBe(token('--ds-border-material'));
             await expect(getComputedStyle(modal).boxShadow, `shadow blocking (${mode})`).toBe(probe(canvasElement, 'boxShadow', 'var(--ds-shadow-blocking)'));
         });
@@ -576,7 +575,7 @@ BlockingShadow.play = async ({ canvasElement }) => {
     await settleAnimations(canvasElement.ownerDocument.body);
     await inEveryColorModeOf(canvasElement, async (mode) => {
         await expect(getComputedStyle(dialog).backgroundColor, `surface-overlay in ${mode}`)
-            .toBe(probe(canvasElement, 'backgroundColor', 'var(--ds-surface-material-overlay)'));
+            .toBe(probe(canvasElement, 'backgroundColor', 'var(--ds-surface-overlay)'));
         await expect(getComputedStyle(dialog).boxShadow, `shadow-blocking in ${mode}`)
             .toBe(probe(canvasElement, 'boxShadow', 'var(--ds-shadow-blocking)'));
     });
@@ -1039,56 +1038,6 @@ export const ConfirmKeys = {
         await waitFor(() => expect(page.queryByRole('alertdialog')).toBeNull());
         await expect(page.getByText('Student record'), 'Escape leaves the Panel open').toBeVisible();
         await waitFor(() => expect(opener).toHaveFocus());
-    },
-};
-
-/** An agent's question on a phone, in its own Modal and as a step in an open one: both answers read in full, at twice the text size too. */
-export const QuestionOnAPhone = {
-    name: 'Test: An agent’s question on a phone',
-    tags: ['!dev'],
-    parameters: { layout: 'fullscreen' },
-    render: function Render() {
-        const [isOpen, setOpen] = useState(false);
-        return (
-            <>
-                <Button text="Edit student" onClick={() => setOpen(true)} />
-                <Modal open={isOpen} width="4-col" title="Edit student" onOpenChange={setOpen}>Ana Ruiz</Modal>
-            </>
-        );
-    },
-    play: async ({ canvas, canvasElement }) => {
-        const { body, documentElement } = canvasElement.ownerDocument;
-        const page = within(body);
-        const checkEverySize = async (where) => {
-            const asked = askPerson({ label: 'Delete student', action: 'press', confirm: 'Deletes the student for everyone' }, new AbortController().signal);
-            const refuse = await page.findByRole('button', { name: 'Don\'t allow' });
-            await settleAnimations(body);
-            for (const width of [320, 375, 390]) {
-                for (const size of ['', '200%']) {
-                    await withTestViewport(width, 720, async () => {
-                        documentElement.style.fontSize = size;
-                        try {
-                            for (const button of [refuse, page.getByRole('button', { name: 'Allow' })]) {
-                                const label = button.querySelector('.plus-btn-text');
-                                // Whole pixels hide a label cut by less than one, which still ends in an ellipsis.
-                                const words = canvasElement.ownerDocument.createRange();
-                                words.selectNodeContents(label);
-                                await expect(rect(words).width, `${where} at ${width}${size && `, text at ${size}`}: "${label.textContent}" is cut`).toBeLessThanOrEqual(rect(label).width + 0.01);
-                            }
-                        } finally {
-                            documentElement.style.fontSize = '';
-                        }
-                    });
-                }
-            }
-            await readQuestion();
-            await userEvent.click(refuse);
-            await expect(await asked).toBe(false);
-        };
-        await checkEverySize('a question of its own');
-        await userEvent.click(canvas.getByRole('button', { name: 'Edit student' }));
-        await page.findByRole('dialog', { name: 'Edit student' });
-        await checkEverySize('a question in a Modal');
     },
 };
 
@@ -1701,7 +1650,7 @@ const blanketMotionPlay = (reduced = false) => async ({ canvas, canvasElement })
 export const BlanketMotionOpenClose = { render: BlanketMotionOverlay, play: blanketMotionPlay() };
 export const BlanketMotionReduced = { ...BlanketMotionOpenClose, decorators: [withReducedMotion], play: blanketMotionPlay(true) };
 
-/** Wrap: a Modal title longer than the Modal takes more lines and never ends in an ellipsis; the close button keeps its place and the footer is unmoved. */
+/** Wrap: a Modal title longer than the Modal takes more lines and never ends in an ellipsis; the close button stays on the title's first line and the footer is unmoved. */
 export const Overflow = {
     render: () => (
         <Demo.ModalStage title={`Move ${LONG_TUTOR}'s session from ${LONG_TOPIC}`} width="4-col" screenHeight={SCREEN.height} footer={footerActions}>

@@ -29,6 +29,7 @@ const renderScreenDocs = () => (
 
 /**
  * Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect.
+ * A goal check-in covers the page while it is open, so it is safe to share with the student.
  */
 export default {
     title: 'Screens/Toolkit/Sessions/Detail',

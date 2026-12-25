@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -105,14 +105,18 @@ describe('Training › OnboardingModuleView quiz', () => {
     const open = (props) => render(<OnboardingModuleView module={HELPING_STUDENTS} {...props} />);
     const next = () => screen.getByRole('button', { name: 'Next' });
 
-    it('says Not quite at once on a wrong pick, keeps Next waiting, and lets the tutor change it', async () => {
+    it('says Not quite at once on a wrong pick, keeps Next on the question, and lets the tutor change it', async () => {
         const user = userEvent.setup();
         const onAnswer = vi.fn();
         open({ currentStepId: 'quiz-1', onAnswer });
         expect(screen.getByText(`Quiz · question 1 of ${HELPING_STUDENTS.quiz.length}`)).toBeInTheDocument();
         await user.click(screen.getByRole('radio', { name: 'When their turn comes on the dashboard' }));
         expect(screen.getByRole('status', { name: 'Your answer' })).toHaveTextContent('Not quite. Help requests come first, even mid-rotation. Pick again.');
-        expect(next()).toBeDisabled();
+        await user.click(next());
+        expect(screen.getByText(`Quiz · question 1 of ${HELPING_STUDENTS.quiz.length}`)).toBeInTheDocument();
+        const wrong = screen.getByRole('radio', { name: 'When their turn comes on the dashboard' });
+        await waitFor(() => expect(wrong).toHaveFocus());
+        expect(wrong).toHaveAccessibleDescription(/^Not quite\..*Pick again\.$/);
         await user.click(screen.getByRole('radio', { name: 'Right away' }));
         expect(screen.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Right\./);
         expect(next()).toBeEnabled();
@@ -127,8 +131,10 @@ describe('Training › OnboardingModuleView quiz', () => {
         open({ currentStepId: 'quiz-2', onAnswer });
         await user.click(screen.getByRole('checkbox', { name: 'Needs motivation' }));
         expect(screen.getByRole('status', { name: 'Your answer' })).toBeEmptyDOMElement();
-        expect(next()).toBeDisabled();
+        await user.click(next());
+        expect(screen.getByText('Select all that apply.')).toBeInTheDocument();
         await user.click(screen.getByRole('checkbox', { name: 'Needs content help' }));
+        expect(screen.queryByText('Select all that apply.')).toBeNull();
         expect(screen.getByRole('status', { name: 'Your answer' })).toHaveTextContent(/^Right\./);
         expect(next()).toBeEnabled();
         expect(onAnswer).toHaveBeenCalledWith('needs-you-soon', ['needs-motivation', 'needs-content-help']);

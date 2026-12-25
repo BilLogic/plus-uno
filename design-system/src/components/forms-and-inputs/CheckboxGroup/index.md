@@ -90,7 +90,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `ChoiceGrid` · `ColorPick
 2. **Options.** Checkboxes in a stacked list, an inline row, bordered `card` rows, `soft` rows without a visible checkbox box, or 224px `tile` cards.
 3. **Tile checkbox and illustration.** When `appearance` is `tile`, each tile centers its decorative `illustration`, `label`, and `description`, and anchors its `Checkbox` at the top end so multi-select is clear before clicking.
 4. **Reveal.** Optional content under an option, shown while that option is selected.
-5. **Error.** One message under the group, tied to the `<fieldset>` with `aria-describedby`.
+5. **Error.** One message under the group, words alone with no sign, tied to the `<fieldset>` with `aria-describedby`.
 
 ### States
 
@@ -103,13 +103,13 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `ChoiceGrid` · `ColorPick
 | Focused | 2px ring in `--ds-border-focused`: around the box in plain/card, and outside the row or tile in `soft` and `tile` appearances. |
 | Invalid | Unselected options take `--ds-border-danger` (and in `soft`, selected options do too), with one error message announced for the group. |
 | Read-only | Full contrast, focusable, no hover, `aria-readonly` on each Checkbox; unchecked controls and tiles take `--ds-background-neutral`. In `soft`, the selected row keeps `--ds-background-selected`, its `--ds-border-selected` edge and the trailing check in `--ds-icon-selected`; unselected rows stay `--ds-background-neutral`, with no hover or pressed step and a default cursor. |
-| Disabled | Every option takes the disabled fill and edge and leaves the tab order. In `soft`, every row takes `--ds-background-disabled` and a `--ds-border-disabled` edge; a selected row keeps its trailing check, in `--ds-icon-disabled`. |
+| Disabled | Every option takes the disabled fill and edge and leaves the tab order, and the legend takes `--ds-text-disabled`. Disabling each option does the same; with one still on, the legend keeps `--ds-text`. In `soft`, every row takes `--ds-background-disabled` and a `--ds-border-disabled` edge; a selected row keeps its trailing check, in `--ds-icon-disabled`. |
 
 ### Tokens
 
 | Part | Token |
 | --- | --- |
-| Options gap | Stacked `--stack-md`; inline and tile gap `--inline-lg`. |
+| Options gap | Stacked `--stack-md`; inline `--inline-xl`, twice the label gap `--inline-md`; tile gap `--inline-lg`. |
 | Soft row | `--ds-background-neutral` fill at rest; selected `--ds-background-selected` fill, `--border-width-default` `--ds-border-selected` edge, and `--icon-md` trailing check in `--ds-icon-selected`. |
 | Choice tile width | `--choice-tile-width` (224px), inline and wrapping. |
 | Tile surface and edge | `--ds-surface` and `--ds-border`; selected `--ds-background-selected` and 2px `--ds-border-selected`; radius `--radius-control-md`. |
@@ -164,7 +164,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--checkbox-control-size` · `--inline-lg` · `--stack-md`
+`--checkbox-control-size` · `--inline-lg` · `--inline-xl` · `--stack-md`
 
 From `design-system/src/components/forms-and-inputs/CheckboxGroup/CheckboxGroup.scss`. Override these through the token layer, never with a literal.
 

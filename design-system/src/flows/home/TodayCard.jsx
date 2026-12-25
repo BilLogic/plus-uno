@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { borrowFocus } from '@/lib/focusable';
+import { isFocusNowhere } from '@/lib/personBusy';
 import PropTypes from 'prop-types';
 
 import {
@@ -20,6 +22,8 @@ import {
     toDate,
 } from './fixtures.js';
 import { isOver, sessionToShow } from './homeSession.js';
+import { JOIN_OPENS_MINUTES_BEFORE } from '../toolkit/fixtures.js';
+import { useWindowNarrow } from '@/lib/pageWidth';
 import { formatHour } from '../shared/sessionTimes.js';
 import './TodayCard.scss';
 
@@ -105,15 +109,23 @@ const TodayCard = ({
     const todays = session.sessions ?? [];
     const picked = pick && todays.find((s) => s.id === pick.id && (pick.wasOver || !isOver(s, now)));
 
-    const prevStatusRef = useRef(status);
+    // Try again takes its own button away: focus waits on the card, then goes to the card's first action.
+    const retried = useRef(false);
 
     useEffect(() => {
-        if (prevStatusRef.current === 'error' && status === 'ready') {
-            const primaryBtn = document.querySelector('[data-testid="next-session-card"] .plus-btn--primary')
-                || document.querySelector('[data-testid="next-session-card"] button');
-            primaryBtn?.focus();
+        if (!retried.current) return;
+        const card = document.querySelector('[data-testid="next-session-card"]');
+        // Someone who has moved on keeps their place.
+        if (!card || !(isFocusNowhere() || card.contains(document.activeElement))) {
+            retried.current = false;
+            return;
         }
-        prevStatusRef.current = status;
+        if (status === 'loading') {
+            borrowFocus(card).focus({ preventScroll: true });
+            return;
+        }
+        retried.current = false;
+        (card.querySelector('.plus-btn--primary') ?? card.querySelector('button'))?.focus({ preventScroll: true });
     }, [status]);
 
     const activeSelectedId = selectedSessionId !== undefined
@@ -240,7 +252,10 @@ const TodayCard = ({
                         </span>
                         <Button
                             appearance="default"
-                            onClick={() => onRetry?.()}
+                            onClick={() => {
+                                retried.current = true;
+                                onRetry?.();
+                            }}
                             style={{ flexShrink: 0 }}
                         >
                             Try again
@@ -290,7 +305,7 @@ const TodayCard = ({
         }
     } else if (diffStartMin <= 0) {
         state = 'starting-now';
-    } else if (diffStartMin <= 15) {
+    } else if (diffStartMin <= JOIN_OPENS_MINUTES_BEFORE) {
         state = 'starts-soon';
     } else {
         state = 'before';
@@ -540,6 +555,7 @@ const TodayCard = ({
                         >
                             {/* Track container with horizontal inset to keep hour labels inside card padding */}
                             <div
+                                className="plus-today-timeline"
                                 style={{
                                     position: 'relative',
                                     marginInline: 'var(--inline-md)',
@@ -673,6 +689,7 @@ const TodayCard = ({
                                     return (
                                         <div
                                             key={h}
+                                            className="plus-today-hour"
                                             style={{
                                                 position: 'absolute',
                                                 left: `${pct}%`,
@@ -723,6 +740,8 @@ export const Next5DaysCard = ({
     status = 'ready',
     asOf,
 }) => {
+    const isNarrow = useWindowNarrow();
+
     if (status === 'loading') {
         return (
             <Card
@@ -794,10 +813,12 @@ export const Next5DaysCard = ({
                 {/* 5-day grid */}
                 <div
                     style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(5, 1fr)',
+                        // Under 768 five across would break a time in two, so the days take rows of three.
+                        ...(isNarrow
+                            ? { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }
+                            : { display: 'flex', flexWrap: 'wrap' }),
                         gap: 'var(--inline-sm)',
-                        alignItems: 'start',
+                        alignItems: 'flex-start',
                     }}
                 >
                     {nextDays.map((tile) => {
@@ -817,6 +838,7 @@ export const Next5DaysCard = ({
                                     data-testid={isToday ? 'day-tile-today' : `day-tile-${tile.day.toLowerCase().replace(/\s+/g, '-')}`}
                                     data-today={isToday ? 'true' : undefined}
                                     style={{
+                                        flex: '1 1 0',
                                         display: 'flex',
                                         flexDirection: 'column',
                                         alignItems: 'center',
@@ -840,7 +862,7 @@ export const Next5DaysCard = ({
                                             className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
-                                                minBlockSize: 'var(--height-750)',
+                                                minBlockSize: isNarrow ? 'var(--height-500)' : 'var(--height-750)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 alignItems: 'center',
@@ -857,6 +879,7 @@ export const Next5DaysCard = ({
                                                 style={{
                                                     font: 'var(--body-default)',
                                                     color: 'var(--ds-text)',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                             >
                                                 {tile.time}
@@ -875,7 +898,7 @@ export const Next5DaysCard = ({
                                             className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
-                                                minBlockSize: 'var(--height-750)',
+                                                minBlockSize: isNarrow ? 'var(--height-500)' : 'var(--height-750)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 alignItems: 'center',
@@ -891,6 +914,7 @@ export const Next5DaysCard = ({
                                                 style={{
                                                     font: 'var(--body-default)',
                                                     color: 'var(--ds-text)',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                             >
                                                 {tile.time}
@@ -910,7 +934,7 @@ export const Next5DaysCard = ({
                                             className="plus-home-day-tile"
                                             style={{
                                                 inlineSize: '100%',
-                                                minBlockSize: 'var(--height-750)',
+                                                minBlockSize: isNarrow ? 'var(--height-500)' : 'var(--height-750)',
                                                 display: 'flex',
                                                 flexDirection: 'column',
                                                 alignItems: 'center',
@@ -924,6 +948,7 @@ export const Next5DaysCard = ({
                                                 style={{
                                                     font: 'var(--body-default)',
                                                     color: 'var(--ds-text-subtle)',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                             >
                                                 {tile.time}

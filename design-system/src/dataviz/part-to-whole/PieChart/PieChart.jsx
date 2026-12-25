@@ -40,7 +40,7 @@ const PieChart = ({
                 borderRadius: 0,
                 dataLabels: {
                     enabled: true,
-                    format: dataLabelFormat('{point.percentage:.1f}%', '{point.name}'),
+                    format: dataLabelFormat('{point.percentage:.1f}%', '{escape point.name}'),
                 },
                 showInLegend: showLegend,
             },

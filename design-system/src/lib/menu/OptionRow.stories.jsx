@@ -145,6 +145,61 @@ LeadingAndTrailing.play = async ({ canvasElement }) => {
 };
 
 /**
+ * A description grows the row. The checkbox or radio stays with the label's
+ * first line. On a selected row the leading icon, the trailing count and the
+ * selected check stay on the row's middle.
+ */
+export const DescribedSelection = () => (
+    <div role="listbox" aria-label="Described selection" aria-multiselectable="true" style={frame}>
+        <OptionRow
+            label="South High"
+            selected
+            description="Grade 9"
+            elemBefore={<Icon name="inbox" />}
+            elemAfter={<CountTag value={12} />}
+        />
+        <OptionRow
+            label="Physics"
+            description="Advanced placement"
+            check={false}
+            elemBefore={<OptionRow.Checkbox checked />}
+        />
+        <OptionRow
+            label="Tuesday"
+            description="After school"
+            elemBefore={<OptionRow.Radio checked />}
+        />
+    </div>
+);
+
+DescribedSelection.play = async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const middle = (el) => {
+        const box = el.getBoundingClientRect();
+        return (box.top + box.bottom) / 2;
+    };
+    const selected = canvas.getByRole('option', { name: /South High/ });
+    const rowMiddle = middle(selected);
+    for (const [selector, label] of [
+        ['.plus-option-row-leading .plus-icon', 'leading icon'],
+        ['.plus-count', 'trailing count'],
+        ['.plus-option-row-selected-mark', 'selected check'],
+    ]) {
+        const item = selected.querySelector(selector);
+        await expect(item, label).not.toBeNull();
+        await expect(Math.abs(middle(item) - rowMiddle), `${label} stays on the row's middle`).toBeLessThanOrEqual(1);
+    }
+
+    for (const name of ['Physics', 'Tuesday']) {
+        const row = canvas.getByRole('option', { name: new RegExp(name) });
+        const mark = row.querySelector('.plus-option-row-check');
+        const label = row.querySelector('.plus-option-row-label');
+        await expect(Math.abs(middle(mark) - middle(label)), `${name}: the control shares the label's first line`).toBeLessThanOrEqual(1);
+        await expect(Math.abs(middle(mark) - middle(row)), `${name}: the control is not centered on the grown row`).toBeGreaterThan(4);
+    }
+};
+
+/**
  * A long label truncates to one line. Its full text is a tooltip on hover, on
  * the row's keyboard focus and on its keyboard cursor, and only while it is
  * clipped; the row stays the one tab stop and no `title` is used.

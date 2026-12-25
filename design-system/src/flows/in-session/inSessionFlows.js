@@ -31,7 +31,7 @@ export const GET_READY_FOR_A_SESSION = {
         },
         {
             number: 3,
-            text: 'Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students.',
+            text: 'Once all four steps are checked (or when you click Next: Work with students), Session view moves into Work with students. A double press moves one stage.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'WorkWithStudents',
             parts: ['Student table'],
@@ -61,7 +61,7 @@ export const SWITCH_TO_ANOTHER_OF_TODAY_S_SESSIONS = {
         },
         {
             number: 2,
-            text: 'Select another session to open it where you left it (such as Get ready).',
+            text: 'Select another session to open it where you left it (such as Get ready). A double press never picks the stage under the menu.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GetReady',
             parts: ['Checklist row'],
@@ -135,7 +135,7 @@ export const TRY_AGAIN_WHEN_MY_STUDENTS_DID_NOT_LOAD = {
         },
         {
             number: 2,
-            text: 'When the roster fails to load ("Could not load students for this session. Try again, or reload the page."), click Try again.',
+            text: 'When the roster fails to load ("Couldn’t load students for this session. Try again, or reload the page."), click Try again.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'WorkLoadError',
             parts: ['Student table'],
@@ -172,14 +172,14 @@ export const TAKE_NOTES_ON_A_STUDENT = {
         },
         {
             number: 3,
-            text: 'Type your note about the student during the session; the "Notes save as you type" caption gives way as you type.',
+            text: 'Type your note about the student during the session; the "Notes save as you type" caption stays until "Saved" takes its place.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupTyping',
             parts: ['Student modal'],
         },
         {
             number: 4,
-            text: 'Once you stop typing, Today\'s note saves automatically and shows "Saved" with a check.',
+            text: 'Once you stop typing, Today\'s note saves automatically and shows "Saved" with a check. A note that does not save keeps its text and says so, with Try again; after the pop-up closes, a Flag says whose note it was.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupSaved',
             parts: ['Student modal'],
@@ -246,14 +246,14 @@ export const RUN_A_GOAL_CHECK_IN = {
         },
         {
             number: 2,
-            text: 'In the shareable check-in view, step through Progress and Effort to set or update the weekly goals and click Next.',
+            text: 'Share your screen: the check-in covers the page behind it, so the student sees no classmate\'s name. Step through Progress and Effort to set or update the weekly goals and click Next. A double press moves one step.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinUpdate',
             parts: ['Student modal', 'Goal check-in section'],
         },
         {
             number: 3,
-            text: 'On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in.',
+            text: 'On the Strategy step, pick options for "If I…" and "Then I will…", read the plan back, and click Finish goal check-in. Closing the check-in first keeps what was chosen. A check-in that does not save says so with Try again; a failure from elsewhere waits until the check-in ends, then shows as "A save failed", with no name.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinPlan',
             parts: ['Student modal', 'Goal check-in section'],
@@ -283,7 +283,7 @@ export const CATCH_UP_GOALS_FOR_A_STUDENT_WHO_MISSED_LAST_SESSION = {
         },
         {
             number: 2,
-            text: 'Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section.',
+            text: 'Click Start goal check-in and update their Progress and Effort goals in the Goal check-in section, which covers the page behind it while it is open.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'GoalCheckinUpdate',
             parts: ['Student modal', 'Goal check-in section'],
@@ -344,13 +344,13 @@ export const FIX_A_STUDENT_S_PREFERRED_NAME = {
         },
         {
             number: 3,
-            text: 'Confirm the updated name on the Student table row and the "Preferred name saved." Flag offering Undo.',
+            text: 'Confirm the updated name on the Student table row and the "Preferred name saved" Flag offering Undo.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'RosterNameSaved',
             parts: ['Student modal', 'Roster changes section'],
         },
     ],
-    doneWhen: 'Done when the "Preferred name saved." Flag appears and the updated name shows on the roster.',
+    doneWhen: 'Done when the "Preferred name saved" Flag appears and the updated name shows on the roster.',
     walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestUndoPreferredName' },
 };
 
@@ -374,7 +374,7 @@ export const REPORT_A_STUDENT_IN_THE_WRONG_CLASS = {
         },
         {
             number: 2,
-            text: 'Choose Report a roster change, select Moved to another class under "What changed?", fill in "Which class now?" (and optional "Anything to add?"), and click Send to Sam R.',
+            text: 'Choose Report a roster change, select Moved to another class under "What changed?", fill in "Which class now?" (and optional "Anything to add?"), and click Send to Sam R. Closing the pop-up keeps what is filled in until it is sent or the session ends. A report that does not send says so, in the pop-up or by a Flag with Try again, which sends the report as it stands now.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'RosterReportMoved',
             parts: ['Student modal', 'Roster changes section'],
@@ -411,9 +411,9 @@ export const ASK_THE_LEAD_TUTOR_FOR_HELP = {
     steps: [
         {
             number: 1,
-            text: 'Open the More menu beside the stage title and choose Request lead tutor.',
+            text: 'Click Need help? beside the stage title.',
             screen: 'Toolkit/Sessions/Detail',
-            state: 'NeedHelpMenuOpen',
+            state: 'NeedHelpButton',
             parts: ['Student table'],
         },
         {
@@ -425,13 +425,13 @@ export const ASK_THE_LEAD_TUTOR_FOR_HELP = {
         },
         {
             number: 3,
-            text: 'Confirm that the "Lead tutor requested" tag with its time replaces the More menu beside the stage title.',
+            text: 'Confirm that the "Lead tutor requested" tag with its time replaces Need help? beside the stage title.',
             screen: 'Toolkit/Sessions/Detail',
             state: 'NeedHelpRequested',
             parts: ['Student table'],
         },
     ],
-    doneWhen: 'Done when the "Lead tutor requested" tag replaces the More menu beside the stage title.',
+    doneWhen: 'Done when the "Lead tutor requested" tag replaces Need help? beside the stage title.',
     walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestRequestLead' },
 };
 
@@ -478,7 +478,7 @@ export const JOIN_MY_SESSION_ON_TIME = {
     steps: [
         {
             number: 1,
-            text: 'Select Open session before the join window opens; 15 minutes before the session, select Join Zoom when it appears, or Back to the session while live. Each is for the session the card shows.',
+            text: 'Select Open session before the join window opens; 10 minutes before the session, select Join Zoom when it appears, or Back to the session while live. Each is for the session the card shows.',
             screen: 'Home/Overview',
             state: 'Tutor',
             parts: ['Today card'],

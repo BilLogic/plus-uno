@@ -57,7 +57,7 @@ A radio group asks one question and offers a set of radio answers, one of which 
 
 ## Content
 
-<ComponentExample of={RadioGroupStories.LinearScale} title="Linear scale" description={<><code>leadingText</code> and <code>trailingText</code> label the scale's ends, for a Likert-style question.</>} />
+<ComponentExample of={RadioGroupStories.LinearScale} title="Linear scale" description={<><code>leadingText</code> and <code>trailingText</code> label the scale's ends, for a Likert-style question. The answers stay on one row, including on a phone, and the words at the ends wrap.</>} />
 
 <ComponentExample of={RadioGroupStories.Descriptions} title="Descriptions" description={<>Each option can carry a <code>description</code> under its label.</>} />
 
@@ -209,9 +209,9 @@ Use `RadioGroup` for one question with mutually exclusive answers visible all at
 
 1. **Legend.** The question. It names the group and carries an optional minority marker (`"(optional)"` or `"(required)"`) in plain text.
 2. **Options.** Radios in a stacked or inline set (`plain`, bordered `card`, `soft` without a visible dot, or pictured `tile`). Each has a label and an optional description.
-3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options.
+3. **Scale ends.** Optional `leadingText` and `trailingText` either side of the options. The answers stay on one row and the words at the ends wrap.
 4. **Reveal.** Optional content under an option, shown only while that option is chosen.
-5. **Error.** One message under the group, tied to it with `aria-describedby`.
+5. **Error.** One message under the group, words alone with no sign, tied to it with `aria-describedby`.
 
 ### States
 
@@ -227,7 +227,7 @@ Use `RadioGroup` for one question with mutually exclusive answers visible all at
 <tr><td>Focused</td><td>A 2px ring in <code>--ds-border-focused</code> on the one tab stop (around the row in <code>soft</code> and <code>tile</code>).</td></tr>
 <tr><td>Invalid</td><td>Unselected options take <code>--ds-border-danger</code> (and in <code>soft</code>, selected options do too), with one message for the group.</td></tr>
 <tr><td>Read-only</td><td>Full contrast, focusable, no hover, <code>aria-readonly</code> on the group; radios take the <code>--ds-background-neutral</code> fill and the answer does not change. In <code>soft</code>, the selected row keeps <code>--ds-background-selected</code>, its <code>--ds-border-selected</code> edge and the trailing check in <code>--ds-icon-selected</code>; unselected rows stay <code>--ds-background-neutral</code>, with no hover or pressed step and a default cursor.</td></tr>
-<tr><td>Disabled</td><td>Every option takes the disabled fill and edge and leaves the tab order. In <code>soft</code>, every row takes <code>--ds-background-disabled</code> and a <code>--ds-border-disabled</code> edge; a selected row keeps its trailing check, in <code>--ds-icon-disabled</code>.</td></tr>
+<tr><td>Disabled</td><td>Every option takes the disabled fill and edge and leaves the tab order, and the legend and scale ends take <code>--ds-text-disabled</code>. Disabling each option does the same; with one still on, the legend keeps <code>--ds-text</code>. In <code>soft</code>, every row takes <code>--ds-background-disabled</code> and a <code>--ds-border-disabled</code> edge; a selected row keeps its trailing check, in <code>--ds-icon-disabled</code>.</td></tr>
 </tbody>
 </DocsTable>
 
@@ -238,11 +238,11 @@ Use `RadioGroup` for one question with mutually exclusive answers visible all at
 <tr><th>Part</th><th>Token</th></tr>
 </thead>
 <tbody>
-<tr><td>Options gap</td><td>Stacked <code>--stack-md</code>; inline column gap <code>--radio-group-inline-gap</code>; tile gap <code>--inline-lg</code>.</td></tr>
+<tr><td>Options gap</td><td>Stacked <code>--stack-md</code>; inline column gap <code>--radio-group-inline-gap</code> (<code>--inline-xl</code>, twice the label gap <code>--inline-md</code>); tile gap <code>--inline-lg</code>.</td></tr>
 <tr><td>Soft row</td><td><code>--ds-background-neutral</code> fill at rest; selected <code>--ds-background-selected</code> fill, <code>--border-width-default</code> <code>--ds-border-selected</code> edge, and <code>--icon-md</code> trailing check in <code>--ds-icon-selected</code>.</td></tr>
 <tr><td>Choice tile width</td><td><code>--choice-tile-width</code> (224px), inline and wrapping.</td></tr>
 <tr><td>Radio size</td><td><code>--radio-control-size</code>.</td></tr>
-<tr><td>Scale ends</td><td><code>--ds-text</code>, body default; gap <code>--radio-group-inline-gap</code>.</td></tr>
+<tr><td>Scale ends</td><td><code>--ds-text</code>, body default; gap <code>--inline-md</code>, so each word sits by its end answer. The answers stay on one row and the end words wrap; on a narrow screen the answers draw in, to <code>--inline-lg</code> at 375.</td></tr>
 <tr><td>Reveal indent</td><td>The radio width plus <code>--stack-md</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -354,6 +354,10 @@ for short labels or a scale.
     dontExample={<RadioGroup name="dont-stack" legend="How often should we send reminders?" options={['Weekly', 'Every two weeks', 'Monthly', 'Never']} orientation="inline" />}
     dontCaption="A long row of options."
 />
+
+### Keep a scale on one row.
+
+A scale (`leadingText` and `trailingText`) keeps its answers on one line. The words at the ends wrap when the row is narrow, such as on a phone. A scale past about seven answers needs a different plan on a phone.
 
 ### Explain an error under the group.
 

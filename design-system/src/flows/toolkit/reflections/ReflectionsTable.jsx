@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 
 import {
-    Button,
     DynamicTable,
     EmptyState,
+    ROW_ACTION_WIDTH,
+    RowAction,
     StatusTag,
     Tabs,
     Table,
@@ -23,13 +24,12 @@ export const VIEWS = [
     { key: 'submitted', label: 'Submitted', keep: (row) => !row.owed },
 ];
 
-// An owed row's Button: the label names what it opens; the accessible name adds the session date.
+// What an owed row waits for: the word it draws, and the sentence a screen reader hears.
 const OWED_ACTIONS = {
-    write: { text: 'Write', name: (date) => `Write the reflection for ${date}` },
-    'explain-absence': { text: 'Explain absence', name: (date) => `Explain absence for ${date}` },
-    report: { text: 'Report what happened', name: (date) => `Report what happened for ${date}` },
+    write: { word: 'Write', label: (date) => `Write the reflection for ${date}` },
+    'explain-absence': { word: 'Explain', label: (date) => `Explain absence for ${date}` },
+    report: { word: 'Report', label: (date) => `Report what happened for ${date}` },
 };
-const VIEW_ACTION = { text: 'View', name: (date) => `View the reflection for ${date}` };
 
 /** Status sorts owed first: due soon, then overdue, then submitted. */
 const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);
@@ -37,20 +37,20 @@ const statusRank = (row) => (row.owed ? (row.due === 'Overdue' ? 1 : 0) : 2);
 const subtle = { color: 'var(--ds-text-subtle)' };
 
 // The columns. Every column but the school holds the width its longest value
-// needs, so dates, times, teachers, students, tags and buttons show whole; the
+// needs, so dates, times, teachers, students, tags and words show whole; the
 // school takes the room left, down to a floor that keeps its name readable. A
 // narrow page scrolls the table sideways instead of cutting text. The Action
 // column draws no heading, as the boards draw it, and is still announced
 // as "Action".
 export const HEAD = {
     cells: [
-        { key: 'date', content: 'Date', isSortable: true, width: 'calc(var(--width-500) * 1.25)' },
+        { key: 'date', content: 'Date', isSortable: true, width: 'calc(var(--width-500) * 1.35)' },
         { key: 'time', content: 'Time', isSortable: true, width: 'calc(var(--width-500) * 1.4)' },
         { key: 'school', content: 'School', isSortable: true, minWidth: 'calc(var(--width-500) * 1.55)' },
         { key: 'period', content: 'Teacher', isSortable: true, width: 'calc(var(--width-500) * 2.1)' },
         { key: 'students', content: 'Students', isSortable: true, width: 'calc(var(--width-500) * 1.5)' },
-        { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 1.85)' },
-        { key: 'action', content: 'Action', isLabelHidden: true, width: 'calc(var(--width-500) * 2.55)' },
+        { key: 'status', content: 'Status', isSortable: true, width: 'calc(var(--width-500) * 1.4)' },
+        { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH },
     ],
 };
 
@@ -59,15 +59,17 @@ const statusTag = (row) => (row.owed
     ? <StatusTag appearance={row.due === 'Overdue' ? 'danger' : 'warning'}>{row.due}</StatusTag>
     : <StatusTag appearance="success">Submitted</StatusTag>);
 
-// One table row: date, time, school, teacher, students, status, and the one Button.
+// One table row: date, time, school, teacher, students, status, and one word while it is owed. The row and its word open the same place.
 const tableRow = (row, onOpen) => {
-    const action = row.owed ? OWED_ACTIONS[row.owed] : VIEW_ACTION;
-    const actionId = row.owed ?? 'view';
+    const owed = OWED_ACTIONS[row.owed];
+    const open = () => onOpen?.(row, row.owed ?? 'view');
     return {
         key: row.id,
         'data-drill-row': row.id,
+        href: `#reflection-${row.id}`,
+        onOpen: open,
         cells: [
-            { key: row.sortDate, content: <span style={{ fontWeight: 'var(--type-weight-medium)' }}>{row.date}</span> },
+            { key: row.sortDate, content: row.date },
             { key: row.sortTime, content: formatRowTime(row) },
             { key: row.school, content: row.school },
             { key: row.period, content: <span style={subtle}>{row.period}</span> },
@@ -80,15 +82,7 @@ const tableRow = (row, onOpen) => {
             },
             {
                 key: 'action',
-                align: 'end',
-                content: (
-                    <Button
-                        text={action.text}
-                        spacing="compact"
-                        aria-label={action.name(row.date)}
-                        onClick={() => onOpen?.(row, actionId)}
-                    />
-                ),
+                content: owed ? <RowAction word={owed.word} label={owed.label(row.date)} onClick={open} /> : null,
             },
         ],
     };
@@ -97,7 +91,7 @@ const tableRow = (row, onOpen) => {
 /**
  * The All reflections section: view pills over a table with one row per session, owed first.
  */
-const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onViewChange }) => {
+const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onViewChange, sort, onSortChange, page, onPageChange }) => {
     const [uncontrolledView, setUncontrolledView] = useState('all');
     const isControlled = controlledView !== undefined;
     const view = isControlled ? controlledView : uncontrolledView;
@@ -118,11 +112,17 @@ const ReflectionsTable = ({ reflections = [], onOpen, view: controlledView, onVi
         >
             <DynamicTable
                 label="Reflections, owed first"
+                isEndFrozen
                 head={HEAD}
                 rows={shown.map((row) => tableRow(row, onOpen))}
                 defaultSortKey="status"
                 defaultSortOrder="ascending"
+                sortKey={sort && (sort.key ?? null)}
+                sortOrder={sort?.sortOrder}
+                onSort={onSortChange}
                 rowsPerPage={25}
+                page={page}
+                onPageChange={onPageChange}
                 emptyView={<EmptyState spacing="compact" header="All done" description="No reflections to write right now." />}
             />
         </Table>
@@ -138,12 +138,20 @@ ReflectionsTable.propTypes = {
         due: PropTypes.string,
         escalation: PropTypes.string,
     })).isRequired,
-    /** Handler called when a row's action button is clicked, receiving (row, actionId). */
+    /** Called when a row or its word is pressed, with the row and what it opens: `write`, `explain-absence`, `report` or `view`. */
     onOpen: PropTypes.func,
     /** Which view is selected: 'all', 'to-write', or 'submitted'. */
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),
     /** Called when the selected view changes. */
     onViewChange: PropTypes.func,
+    /** The sorted column and its order, when the page owns them. Left out, the list starts owed first and holds its own. */
+    sort: PropTypes.shape({ key: PropTypes.string, sortOrder: PropTypes.oneOf(['ascending', 'descending', 'none']) }),
+    /** Called with `{ key, sortOrder }` when a column head is pressed. */
+    onSortChange: PropTypes.func,
+    /** The page the list is on, when the page owns it. */
+    page: PropTypes.number,
+    /** Called with the page the pager asks for. */
+    onPageChange: PropTypes.func,
 };
 
 export { ReflectionsTable };

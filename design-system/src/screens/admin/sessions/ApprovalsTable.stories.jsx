@@ -1,9 +1,10 @@
 import React from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { anatomyPartsAreWhole } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
-import ApprovalsTable, { DecisionPanel, UnexcusedModal } from '@/flows/admin/sessions/ApprovalsTable.jsx';
+import GonePanel from '@/flows/shared/GonePanel.jsx';
+import ApprovalsTable, { DecisionPanel, goneWords, UnexcusedModal } from '@/flows/admin/sessions/ApprovalsTable.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED } from '@/flows/admin/sessions/fixtures.js';
 import * as stories from './ApprovalsTable.stories.jsx';
 
@@ -29,8 +30,12 @@ export const ANATOMY = [
 export const RULES = [
     'Call-offs under 12 hours wait for a decision; 12 hours or more is approved automatically and listed under Automated.',
     'A decision is Excused or Unexcused; Unexcused adds 1 to the tutor’s Unexcused this term count.',
+    'Each decision made in the Panel, and each bulk Excused, leaves the queue as its own Flag with Undo. It is recorded once: when the Flag’s time ends, it is dismissed or the page is left. A double press on “Excuse, next” or “Approve and next” decides one request: the second half does nothing to the one the Panel has moved on to.',
+    'A bulk Unexcused asks first, so it is recorded at once and each call-off’s Flag has no Undo.',
     'A filled call-off is still the supervisor’s to decide.',
     'Selected call-offs are decided together from the bulk bar: Excused at once, Unexcused after one confirming Modal. A weekly change is decided in the Panel only. Only rows in view count, and a bulk decision clears the selection.',
+    'A request another supervisor decides, or the tutor withdraws, is never decided here. If it was open, the Panel stays until it is closed, says so and leads back to the queue. If the Unexcused question was open, the question drops it and says so, and only the rest are recorded. A decision still counting down is dropped with its Flag, and a Flag says why.',
+    'A decision that does not save was not made: its request goes back in the queue, and a Flag says so, with Try again. One sent as the supervisor leaves the page has nowhere to say it yet.',
     'Decided and Automated are read only.',
 ];
 
@@ -107,6 +112,7 @@ export const PartPageStory = {
 /* ---------- Declared state stories for the Part ---------- */
 
 const request = (id) => CALL_OFFS.find((c) => c.id === id);
+const GONE = goneWords([request('amelia-blue')]);
 
 export const ToDecide = {
     tags: ['!dev'],
@@ -139,6 +145,14 @@ export const WeeklyChangeRequest = {
     render: () => <DecisionPanel request={request('diego-alvarez')} />,
 };
 
+export const NoLongerNeedsADecision = {
+    tags: ['!dev'],
+    name: 'No longer needs a decision',
+    render: () => (
+        <GonePanel title="Amelia Blue · call-off" icon="calendar-xmark" header={GONE.header} description={GONE.why} backText="Back to call-offs" onClose={fn()} />
+    ),
+};
+
 export const NothingToDecide = {
     tags: ['!dev'],
     name: 'Nothing to decide',
@@ -165,6 +179,26 @@ export const CountSeveralAsUnexcused = {
     ),
 };
 
+export const OneWentWhileAsking = {
+    tags: ['!dev'],
+    name: 'One went while asking',
+    render: () => (
+        <div inert style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 2)', width: '100%' }}>
+            <UnexcusedModal requests={UNEXCUSED.slice(1)} gone={UNEXCUSED.slice(0, 1)} onConfirm={fn()} onCancel={fn()} />
+        </div>
+    ),
+};
+
+export const NoneLeftToDecide = {
+    tags: ['!dev'],
+    name: 'None left to decide',
+    render: () => (
+        <div inert style={{ position: 'relative', minHeight: 'calc(var(--height-2000) * 2)', width: '100%' }}>
+            <UnexcusedModal requests={[]} gone={UNEXCUSED} onConfirm={fn()} onCancel={fn()} />
+        </div>
+    ),
+};
+
 export const Decided = {
     tags: ['!dev'],
     name: 'Decided',
@@ -177,4 +211,42 @@ export const Automated = {
     name: 'Automated',
     args: { defaultView: 'automated' },
     render: (args) => <ApprovalsTable {...args} />,
+};
+
+/** A send that fails the first time and lands the second. */
+const failsOnce = () => {
+    let sends = 0;
+    return fn(() => {
+        sends += 1;
+        return sends === 1
+            ? new Promise((resolve, reject) => setTimeout(() => reject(new Error('offline')), 300))
+            : Promise.resolve();
+    });
+};
+
+/** Test: a decision that does not save puts its request back and says so; Try again sends it. */
+export const TestDecisionNotSaved = {
+    name: 'Test: a decision that does not save is told',
+    tags: ['!dev'],
+    args: { onDecide: failsOnce(), defaultSelectedIds: [CALL_OFFS.find((c) => c.isMine && c.type !== 'weekly').id] },
+    // A failed send is still reported to the page's error handling; held here so the run doesn't count it as its own.
+    beforeEach: () => {
+        const report = globalThis.reportError;
+        globalThis.reportError = fn();
+        return () => { globalThis.reportError = report; };
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const { name } = CALL_OFFS.find((c) => c.id === args.defaultSelectedIds[0]);
+        await userEvent.click(await canvas.findByRole('button', { name: /^Unexcused/ }));
+        const dialog = await body.findByRole('alertdialog');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Unexcused, 1' }));
+        await body.findByText(`${name}’s decision didn’t save`);
+        await expect(canvas.getByRole('table')).toHaveTextContent(name);
+        await userEvent.click(body.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(canvas.getByRole('table')).not.toHaveTextContent(name));
+        await waitFor(() => expect(body.queryByText(`${name}’s decision didn’t save`)).toBeNull());
+        await expect(args.onDecide).toHaveBeenCalledTimes(2);
+    },
 };

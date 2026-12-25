@@ -22,7 +22,7 @@ As a tutor, I want to complete the three-step session reflection from Toolkit â€
    - **State:** `SessionInformation`
    - **Parts:** Session info card, Recording upload section
 
-3. On Students, answer Goal progress this week, Effort, and the supervisor concern question for each present or late student, optionally using Tidy up on Session note and answering the optional AI Follow-up question, then click Next: Wrap-up.
+3. On Students, answer Goal progress this week, Effort, and the supervisor concern question for each present or late student, optionally using Tidy up on Session note and answering the optional AI Follow-up question, then click Next: Wrap-up. A double press never submits.
    - **Screen:** Toolkit/Reflections/Detail
    - **State:** `Students`
    - **Parts:** Student questions section, AI note cleanup, AI question block

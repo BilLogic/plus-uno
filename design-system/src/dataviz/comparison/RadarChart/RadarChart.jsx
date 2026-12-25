@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import PlusChart from '@/dataviz/PlusChart';
 import chartTheme, { CHART_RADAR_FILL_OPACITY } from '@/dataviz/chartTheme';
-import { dataLabelFormat, tooltipPointFormat } from '@/dataviz/chartFormat';
+import { dataLabelFormat, escapeHtml, tooltipPointFormat } from '@/dataviz/chartFormat';
 import { seriesColor, sortCategories } from '@/dataviz/palette';
 import { iconClass } from '@/lib/icon';
 
@@ -90,10 +90,12 @@ const RadarChart = ({
         return baseSeries;
     });
 
+    const safeCategories = orderedCategories ? orderedCategories.map(escapeHtml) : orderedCategories;
+
     // overflow: 'allow' and allowOverlap prevent polar chart labels from being truncated.
     const xAxisConfig = {
         ...chartTheme.xAxis,
-        categories: orderedCategories,
+        categories: safeCategories,
         tickmarkPlacement: 'on',
         lineWidth: 0,
         labels: {
@@ -206,7 +208,31 @@ const RadarChart = ({
                 }
             }
         },
-        series: seriesWithTheme
+        series: seriesWithTheme,
+        responsive: {
+            rules: [{
+                condition: {
+                    maxWidth: 500
+                },
+                chartOptions: {
+                    legend: {
+                        align: 'center',
+                        verticalAlign: 'bottom',
+                        layout: 'horizontal'
+                    },
+                    pane: {
+                        size: '55%'
+                    },
+                    xAxis: {
+                        labels: {
+                            style: {
+                                width: '100px'
+                            }
+                        }
+                    }
+                }
+            }]
+        }
     };
 
     const wrapperStyle = {

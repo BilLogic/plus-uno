@@ -70,7 +70,7 @@ The composer for AI prompts: a growing text area with staged files and a picked 
 
 <ComponentExample of={PromptInputStories.CannotSendWhenEmpty} title="Empty" description="Nothing sends without text, a skill or an uploaded file." />
 
-<ComponentExample of={PromptInputStories.Skills} title="AI skills" description='With skills, "/" at the start of a word or the Skills button opens a list above the composer. The button types the "/" in the text. Arrows move, Enter or Tab picks, Escape keeps the text. The list closes when nothing matches, so Enter sends again. Backspace at the start removes the picked skill. The names here are examples.' />
+<ComponentExample of={PromptInputStories.Skills} title="AI skills" description='With skills, "/" at the start of a word or the Skills button opens a list above the composer. The button types the "/" in the text. Arrows move, Enter or Tab picks, Escape keeps the text and keeps the list shut until the next "/". The list closes when nothing matches, so Enter sends again. Backspace at the start removes the picked skill. If the list changes while it is open, Enter picks only what is on show. The names here are examples.' />
 
 <ComponentExample of={PromptInputStories.Mentions} title="Mentions" description='With mentions, "@" at the start of a word lists the people or records a person can name. A pick writes the name in the text. The names here are made up.' />
 
@@ -164,7 +164,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 4. **Tools** (optional). At the toolbar's start: the start slot, attach and Skills.
 5. **Actions** (optional). Extra controls beside the send button.
 6. **Send.** A default (32) primary icon button at the toolbar's end; while loading it becomes Stop.
-7. **Skill list** (while open). Icon, name and description, above the composer. It closes when nothing matches. The `@` list has the same rows, and the icon is optional there.
+7. **Skill list** (while open). Icon, name and description, `--stack-lg` above the composer. It closes when nothing matches. It scrolls past 256, or sooner when the screen has less room. The `@` list has the same rows and offset, and the icon is optional there.
 8. **Refusal** (after files are turned away that the drag could not tell were wrong). Below the field. Names the files and says what to choose. It goes when files are added, a file is removed or the message is sent.
 
 ### States
@@ -177,7 +177,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 <tr><td>Rest</td><td>The input fill and <code>--border-width-default</code> input edge. Send is held back until there is text, a skill or an uploaded file.</td></tr>
 <tr><td>Hovered</td><td>The edge turns <code>--ds-border-focused</code>.</td></tr>
 <tr><td>Pressed</td><td>No step of its own on the field; the send button takes its own pressed fill.</td></tr>
-<tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box.</td></tr>
+<tr><td>Focused</td><td>A <code>--focus-ring-width</code> ring in <code>--ds-border-focused</code>, <code>--focus-ring-width</code> off the box. On a button in the toolbar, the ring hugs the button; Send, whose fill is the ring's color, keeps a <code>--focus-ring-width</code> gap inside its edge.</td></tr>
 <tr><td>Disabled</td><td>The field takes <code>--ds-background-disabled</code> fill, <code>--ds-border-disabled</code> border and <code>--ds-text-disabled</code> text, never an opacity fade, and nothing sends.</td></tr>
 <tr><td>Files held over it</td><td>The resting fill with the focus ring. For files it doesn't take, the disabled colors on the field and everything in it, with no focus ring. The draft stays in view either way.</td></tr>
 <tr><td>Loading</td><td>Send becomes Stop, and a GenerativeBorder rings the field and sets <code>aria-busy</code>. Stop is never held back by <code>disabled</code>.</td></tr>
@@ -196,7 +196,7 @@ For a plain multiline field without send-on-Enter or loading behavior, use `Text
 <tr><td>Padding</td><td><code>--pad-x-xs</code> inside the box; <code>--stack-sm</code> between its rows.</td></tr>
 <tr><td>Text</td><td><code>--body-default</code> in <code>--ds-text</code>; placeholder <code>--ds-text-subtlest</code>.</td></tr>
 <tr><td>Attachments</td><td><code>--stack-sm</code> between files.</td></tr>
-<tr><td>Skill list</td><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code>, <code>--radius-control-lg</code>; the highlighted row <code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
+<tr><td>Skill list</td><td><code>--ds-surface-overlay</code>, <code>--ds-shadow-overlay</code>, <code>--radius-control-lg</code>, offset <code>--stack-lg</code> above the composer; the highlighted row <code>--ds-background-neutral-subtle-hovered</code>.</td></tr>
 <tr><td>Files held over it</td><td>The resting fill and the focus ring in <code>--ds-border-focused</code>, or the field's own disabled tokens for files it doesn't take.</td></tr>
 <tr><td>Actions and send</td><td><code>--stack-sm</code> between them.</td></tr>
 <tr><td>Loading ring</td><td>GenerativeBorder at <code>radius-control-lg</code>, the field's own radius.</td></tr>
@@ -236,6 +236,10 @@ Focus tells the user the field accepts input. The field draws its own focus ring
     dontExample={<PromptInput label="Message to AI chat" placeholder="Type here" />}
     dontCaption="The placeholder describes the control."
 />
+
+### Give each file its own `id`.
+
+Two pasted pictures are often both "image.png". Without an `id` they are told apart by their order.
 
 ### Leave the PromptInput enabled when idle.
 

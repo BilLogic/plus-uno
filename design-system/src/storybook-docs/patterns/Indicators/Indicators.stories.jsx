@@ -165,12 +165,14 @@ export const ChangeWhereUpIsBad = {
         await expectNotInert(canvasElement);
         await expectFullScale(canvasElement);
         const tag = canvasElement.querySelector('.plus-change-tag');
-        await expect(tag.textContent, 'the value is signed').toContain('+3');
+        const shown = () => canvasElement.querySelector('.plus-change-tag > [aria-hidden="true"]').textContent;
+        await expect(shown(), 'the caret says up, so the value has no plus').toBe('3');
         await expect(tag.className, 'up is danger when the good direction is down').toContain('danger');
         await expect(tag.textContent.includes('Up 3'), 'the words read the direction').toBe(true);
 
         await userEvent.click(canvas.getByRole('tab', { name: 'vs last month' }));
-        await expect(canvasElement.querySelector('.plus-change-tag').textContent).toContain('−2');
+        await expect(shown(), 'the caret says down, so the value has no minus').toBe('2');
+        await expect(canvasElement.querySelector('.plus-change-tag').textContent, 'the words say it').toContain('Down 2');
         await expect(canvasElement.querySelector('.plus-change-tag').className).toContain('success');
         await fitsCanvas(canvasElement);
     },

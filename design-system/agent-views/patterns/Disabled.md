@@ -27,7 +27,7 @@ Try these options in order; disable only when the earlier options do not fit.
 
 - **It blocks the main action.** When the prerequisite blocks the main action or several items, a warning SectionMessage above says how to turn it on. Click Add school to turn them on, or Remove school to reset.
 
-- **Self-evident.** Back on the first step, and the Danger button until the name matches: no reason needed beyond what is on screen.
+- **Self-evident.** The Danger button until the name matches: no reason needed beyond what is on screen.
 
 - **Sending.** The only time a button disables: it swaps its label for a spinner and Cancel stays live. Click Cancel to stop sending and Save session to try again.
 
@@ -48,7 +48,7 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 | A field that waits on another field on this screen | Disabled | The caption: "Choose a school first" |
 | An option that cannot apply | Disabled | The option's description line |
 | A prerequisite that blocks the main action or several items | Disabled, plus a warning `SectionMessage` above | The message says how to turn it on |
-| Back on step one; Danger until the name matches | Disabled | None, or the field caption |
+| Danger until the name matches | Disabled | None, or the field caption |
 | Content this person must read but cannot change | Read-only | The caption |
 | An action this role can never take | Hidden | None |
 | The Toolkit during onboarding | Locked, visible | The line under its title: "Complete your assigned training to unlock the Toolkit" |
@@ -73,6 +73,7 @@ Use Disabled when something on the page cannot be used right now. Reach for it l
 - A disabled field, choice or button leaves the tab order and gets no events; the reason beside it is ordinary text a screen reader reads with the field, tied through the caption.
 - A disabled item in a set people move through stays reachable, so they can tell it exists: tabs, the toggles of a disabled Toggle group, Accordion headers, Progress tracker steps, Previous and Next in Pagination, and menu and Tree rows. It carries `aria-disabled`, is announced as unavailable, and does nothing when pressed.
 - A locked Sidebar row and a sending button keep their tab stop with `aria-disabled` too. The line that says what unlocks the Toolkit describes the group, so it is not repeated on each row.
+- When something open is disabled, focus stays beside it: Tab goes on from there, and Enter presses nothing.
 - The warning `SectionMessage` is announced when it appears.
 - Disabled controls take the disabled color tokens, never an opacity fade; the caption keeps full contrast, so the reason stays readable.
 
@@ -116,7 +117,7 @@ Group waits on School; a time slot waits on a date. Anything blocked by somethin
 
 **Checked:** Automatic
 
-The field caption or the option's description line. When the prerequisite blocks the main action or several items, a warning `SectionMessage` above says how to turn it on. Self-evident cases need no reason: Back on the first step.
+The field caption or the option's description line. When the prerequisite blocks the main action or several items, a warning `SectionMessage` above says how to turn it on. Self-evident cases need no reason: Danger until the name matches. A first step has no Back to disable.
 
 ### Keep the reason in text on the page, never in a tooltip on a control that cannot take focus. {#keep-the-reason-in-text-on-the-page-never-in-a-tooltip-on-a-control-that-cannot-take-focus}
 
@@ -147,6 +148,12 @@ Tutors see what training unlocks. The Toolkit's title shows a lock, a line under
 **Checked:** Automatic
 
 A disabled field takes the disabled color tokens and leaves the tab order; read-only stays readable at full contrast. The two are never swapped.
+
+### Disable a whole group at once with `Fieldset`. {#disable-a-whole-group-at-once-with-fieldset}
+
+**Checked:** Automatic
+
+`disabled` on a `Fieldset`, or on a plain `<fieldset>`, disables the fields, menus, tables and lists inside it by mouse, touch and keyboard, and for an agent. Links, linked Tags and Breadcrumb levels still work for a person. A field that is disabled itself turns off only its control: a link or button in its label or caption stays on. Each field takes its disabled look, and a Fieldset inside another is disabled with it. A list, menu, popup or `+n` that is open closes without taking a pick or saving what was ticked, and stays closed when the group is enabled again. An agent reads `disabled: true` and is refused with a reason.
 
 ## In code
 

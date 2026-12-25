@@ -61,6 +61,8 @@ overlap, the ring between neighbors, and how many fit on the row.
 
 <ComponentExample of={AvatarGroupStories.Sizes} title="Sizes" description={<>Six sizes, the same as <code>Avatar</code>. 16 to 40 are the Media sizes; 96 and 128 are for profiles.</>} />
 
+<ComponentExample of={AvatarGroupStories.CoveredInitials} title="Covered initials" description={<>Avatars overlap by an eighth, and covered letters move toward the part that shows. The <code>+n</code> is on top, so its number stays in the middle.</>} />
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -91,7 +93,7 @@ overlap, the ring between neighbors, and how many fit on the row.
 
 <ComponentExample of={AvatarGroupStories.Rest} title="Rest" description={<>The <code>+n</code> is the only part of the group that is a control.</>} />
 
-<ComponentExample of={AvatarGroupStories.Hovered} title="Hovered" description={<>The <code>+n</code> steps to the subtle gray fill.</>} />
+<ComponentExample of={AvatarGroupStories.Hovered} title="Hovered" description={<>The <code>+n</code> moves one quiet gray step, and its number stays readable in light and dark.</>} />
 
 <ComponentExample of={AvatarGroupStories.Focused} title="Focused" description={<>Shows the focus ring on the <code>+n</code> button for keyboard focus.</>} />
 
@@ -143,7 +145,7 @@ a `+n` menu, reachable by name.
 
 ## Parts
 
-1. **Avatars.** Up to `max`; when people overflow, `max` minus one plus the `+n`. Each takes the group's size and keeps its type's shape, overlapping by a quarter.
+1. **Avatars.** Up to `max`; when people overflow, `max` minus one plus the `+n`. Each takes the group's size and keeps its type's shape, overlapping by an eighth. The letters of a covered avatar move 2 toward the part that shows. At 24 the widest pairs, such as WC, still touch the next avatar.
 2. **Ring.** A surface-colored ring around each avatar that separates neighbors.
 3. **Overflow.** A gray `+n` button that opens a menu of the people left out, by name.
 
@@ -155,7 +157,7 @@ a `+n` menu, reachable by name.
 </thead>
 <tbody>
 <tr><td>Rest</td><td>Overlapping avatars; the <code>+n</code> in <code>--ds-background-accent-gray-subtler</code>.</td></tr>
-<tr><td>Hovered</td><td>The <code>+n</code> takes <code>--ds-background-accent-gray-subtle</code>. The avatars do not change.</td></tr>
+<tr><td>Hovered</td><td>The <code>+n</code> takes <code>--ds-interaction-hovered</code> over its gray, so its number still reads. The avatars do not change.</td></tr>
 <tr><td>Pressed</td><td>Opens the menu and sets <code>aria-expanded</code>. Escape closes it.</td></tr>
 <tr><td>Focused</td><td>Shows the focus ring on the <code>+n</code> for keyboard focus; see <a href="?path=/docs/foundations-visual-border--docs">Border</a>.</td></tr>
 <tr><td>Disabled</td><td>None. With nothing to fold there is no <code>+n</code>, only pictures.</td></tr>
@@ -170,8 +172,8 @@ a `+n` menu, reachable by name.
 </thead>
 <tbody>
 <tr><td>Avatar size</td><td><code>--image-xxs</code> to <code>--image-lg</code>, then <code>--avatar-size-96</code> and <code>--avatar-size-128</code>, from the group's <code>size</code>.</td></tr>
-<tr><td>Overlap</td><td>A quarter of the avatar size.</td></tr>
-<tr><td>Overflow fill</td><td><code>--ds-background-accent-gray-subtler</code>; hovered <code>--ds-background-accent-gray-subtle</code>.</td></tr>
+<tr><td>Overlap</td><td>An eighth of the avatar size.</td></tr>
+<tr><td>Overflow fill</td><td><code>--ds-background-accent-gray-subtler</code>; hovered <code>--ds-interaction-hovered</code> over it.</td></tr>
 <tr><td>Focus ring</td><td><code>--ds-border-focused</code>.</td></tr>
 </tbody>
 </DocsTable>
@@ -247,7 +249,9 @@ Use it for a handful of people. For a roster, link to the list instead of foldin
 - **Name the group.** `label` names the group for assistive technology —
   "Session attendees" — the same way `Avatar`'s `label` names a person.
 - **The `+n` is a named button.** It announces the count of hidden people and
-  opens a menu of their names, reached with Tab and closed with Escape.
+  opens a menu of their names, reached with Tab and closed with Escape. In a disabled `Fieldset` it stays closed.
+- **Its menu closes for good.** When everyone fits on the row again, the open
+  menu goes, and it stays closed when `+n` comes back.
 - **Every shown avatar keeps its own name.** The group changes `size` and
   `shape`, never an avatar's accessible name.
 

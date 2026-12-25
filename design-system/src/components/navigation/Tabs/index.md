@@ -14,7 +14,7 @@ Also asked as: switch views, tab bar, segmented, view switcher.
 
 **Source:** `design-system/src/components/navigation/Tabs/Tabs.jsx`
 
-**Stories:** `design-system/src/components/navigation/Tabs/Tabs.stories.jsx` — Overview, Layout, Alignment, Appearance, UnderlineRadius, WithCount, WithPanels, InteractionStates, Interactive, Rest, Hovered, Pressed, Focused, Selected, SelectedPill, Disabled, Overflow, OverflowMore, NarrowScroll, NarrowMenu, TabsInsideAPanel
+**Stories:** `design-system/src/components/navigation/Tabs/Tabs.stories.jsx` — Overview, Layout, Alignment, Appearance, UnderlineRadius, WithCount, WithPanels, InteractionStates, Interactive, Rest, Hovered, Pressed, Focused, Selected, SelectedPill, Disabled, OneBaseline, Overflow, OverflowMore, FocusRecovery, MoreMenuResizeClosed, NarrowScroll, NarrowMenu, TabsInsideAPanel
 
 **Storybook page:** `design-system/src/components/navigation/Tabs/Tabs.mdx`
 
@@ -127,6 +127,7 @@ Switching tabs is a frequent action. The selected marker transitions quickly, an
 ## Accessibility
 
 - **More names its count after the word More.** The folded tab is "More, 5 more tabs", and the count stays a separate word from More.
+- **Focus recovery when tabs fold, unfold or leave.** When a focused tab folds into More, focus moves to the More tab. When More unfolds, focus moves to what took its place in the strip. When a tab is removed, focus moves to what took its place. In the open More menu, pressing End stays within the menu.
 - **A real tab widget, always.** `role="tablist"` on the strip, `role="tab"`
   and `aria-selected` on each tab, `aria-controls` pointing at the panel when
   one is declared, and roving tabindex: one stop for the whole strip, with
@@ -157,7 +158,7 @@ Same group: `Breadcrumb` · `CommandMenu` · `Link` · `NavigationMenu` · `Pagi
 
 1. **Tab strip.** A `tablist` of buttons, aligned left, center, right or justified.
 2. **Tab.** A button whose label names a view, on one line; the selected one is marked by an underline on the strip's baseline (`default`) or a filled pill (`pill`), whose strip has no baseline.
-3. **Baseline.** The hairline under an underline strip that the selected bar sits on.
+3. **Baseline.** The hairline under an underline strip that the selected bar sits on. The strip draws it once, so it keeps one shade under every tab: selected, hovered, pressed or disabled. A strip that wraps has one under each row.
 4. **Panel.** The content one tab controls, shown below the strip.
 
 ### States
@@ -249,7 +250,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-md` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-border` · `--ds-border-focused` · `--ds-border-selected` · `--ds-icon-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--inline-3xl` · `--inline-lg` · `--label-max-width` · `--pad-x-lg` · `--radius-control-md` · `--radius-full` · `--section-stack-sm` · `--stack-md` · `--tab-radius` · `--tabs-edge-fade` · `--type-weight-medium`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--border-width-selected` · `--control-md` · `--ds-background-neutral` · `--ds-background-neutral-hovered` · `--ds-background-neutral-pressed` · `--ds-background-neutral-subtle-hovered` · `--ds-background-neutral-subtle-pressed` · `--ds-border` · `--ds-border-focused` · `--ds-border-selected` · `--ds-icon-selected` · `--ds-motion-appearance-fast` · `--ds-motion-appearance-fast-duration` · `--ds-text` · `--ds-text-disabled` · `--ds-text-selected` · `--ds-text-subtle` · `--focus-ring-width` · `--icon-sm` · `--inline-3xl` · `--inline-lg` · `--label-max-width` · `--pad-x-lg` · `--radius-control-md` · `--radius-full` · `--section-stack-sm` · `--stack-md` · `--tab-radius` · `--tabs-edge-fade` · `--tabs-row` · `--type-weight-medium`
 
 From `design-system/src/components/navigation/Tabs/Tabs.scss`. Override these through the token layer, never with a literal.
 

@@ -1,9 +1,10 @@
-import React, { useState, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { Tree as SdkTree, toggleTreeChecked, visibleTreeRows } from '@ui-sdk/react/tree';
 import ClippedTooltip from '@/lib/ClippedTooltip';
 import { FieldBox, FieldCaption, FieldLabel, FieldFrame, fieldDescription, toneProps } from '@/lib/field';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import useFieldId from '../useFieldId';
 import AnchoredListboxSurface from '../_internal/AnchoredListboxSurface';
 import TreeRows, { useTreeChecks } from '@/lib/menu/TreeRows';
@@ -80,7 +81,7 @@ const TreeSelect = ({
     multiple = false,
     placeholder = 'Please select',
     spacing = 'default',
-    disabled = false,
+    disabled: disabledProp = false,
     labelMarker,
     required = false,
     invalid = false,
@@ -89,7 +90,7 @@ const TreeSelect = ({
     style,
     ...props
 }) => {
-
+    const [disabled, groupRef] = useDisabled(disabledProp);
     const [isOpen, setIsOpen] = useState(false);
     const [expanded, setExpanded] = useState([]);
     const wrapperRef = useRef(null);
@@ -204,8 +205,36 @@ const TreeSelect = ({
     const pickedRow = (surface) => {
         const target = selectedKeys.find((key) => byKey.has(key));
         const index = visibleTreeRows(nodes, expanded).findIndex(({ item }) => item.value === target);
-        return surface.querySelectorAll('[role="treeitem"]')[Math.max(index, 0)];
+        // A row on its way out stays, inert, while it closes.
+        const rows = [...surface.querySelectorAll('[role="treeitem"]')].filter((row) => !row.closest('[inert]'));
+        return rows[Math.max(index, 0)];
     };
+
+    // New options can take away the row with focus. The list then holds focus itself, where no key
+    // reaches the tree, so focus goes on to the row that opening would put it on. ui-sdk draws the
+    // rows in commits of its own, so the list is watched rather than this component's renders.
+    const [list, setList] = useState(null);
+    const reopenRow = useRef(null);
+    reopenRow.current = pickedRow;
+    useEffect(() => {
+        if (!list) return undefined;
+        let row = null;
+        const follow = ({ target }) => { if (target.matches('[role="treeitem"]')) row = target; };
+        const observer = new MutationObserver(() => {
+            if (!row || (row.isConnected && !row.closest('[inert]'))) return;
+            const focused = list.ownerDocument.activeElement;
+            // An inert row keeps focus for a moment before the browser takes it away, and the new rows may
+            // come a commit after the old ones go.
+            if (focused === row || focused === list.ownerDocument.body || focused?.contains(list)) reopenRow.current(list)?.focus({ preventScroll: true });
+        });
+        if (list.contains(list.ownerDocument.activeElement)) follow({ target: list.ownerDocument.activeElement });
+        list.addEventListener('focusin', follow);
+        observer.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['inert'] });
+        return () => {
+            list.removeEventListener('focusin', follow);
+            observer.disconnect();
+        };
+    }, [list]);
 
     const agentState = useMemo(() => ({
         value: selectedValues.length === 0 ? null : (multiple ? selectedValues : selectedValues[0]),
@@ -263,7 +292,7 @@ const TreeSelect = ({
      * `label` pointing at it names the combobox.
      */
     return (
-        <FieldFrame disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
+        <FieldFrame ref={groupRef} disabled={disabled} invalid={tone === 'invalid'} className={className} style={style}>
             {label && (
                 <FieldLabel id={labelId} htmlFor={fieldId} labelMarker={labelMarker} required={required} info={info} name={typeof label === 'string' ? label : undefined}>
                     {label}
@@ -319,10 +348,11 @@ const TreeSelect = ({
                     anchorRef={wrapperRef}
                     onClose={close}
                     controlRef={inputRef}
+                    disabled={disabled}
                     initialFocus={pickedRow}
                     className="plus-tree-select-menu"
                 >
-                    <div className="plus-listbox-body">
+                    <div ref={setList} className="plus-listbox-body">
                         <SdkTree
                             className="plus-listbox-options"
                             id={treeId}

@@ -174,3 +174,31 @@ export const Sent = {
     },
 };
 
+/** A send that fails the first time and lands the second. */
+const failsOnce = () => {
+    let sends = 0;
+    return fn(() => {
+        sends += 1;
+        return sends === 1
+            ? new Promise((resolve, reject) => setTimeout(() => reject(new Error('offline')), 300))
+            : Promise.resolve();
+    });
+};
+
+/** Test: a Submit that fails keeps the form and says so; Try again sends it. */
+export const TestSubmitFails = {
+    name: 'Test: a failed Submit is told',
+    tags: TEST,
+    args: { initialAnswers: { reason: 'Illness' }, onSubmit: failsOnce() },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const submit = await canvas.findByRole('button', { name: 'Submit' });
+        await userEvent.click(submit);
+        await waitFor(() => expect(submit).toHaveAttribute('aria-busy', 'true'));
+        await canvas.findByText('Your explanation didn’t submit');
+        await expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull();
+        await userEvent.click(await canvas.findByRole('button', { name: 'Try again' }));
+        await within(canvasElement.ownerDocument.body).findByRole('dialog', { name: 'Sent to Sam R.' });
+        await expect(args.onSubmit).toHaveBeenCalledTimes(2);
+    },
+};

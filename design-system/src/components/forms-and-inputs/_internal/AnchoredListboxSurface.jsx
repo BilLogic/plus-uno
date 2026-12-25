@@ -66,6 +66,8 @@ const revealInside = (surface, node) => {
  * press on the field, do not close it. Any other close calls
  * `onClose(reason, event)` with `'escape'` or `'outside'`.
  *
+ * `disabled` is the field's own answer: it closes the popup, and focus stays beside the field.
+ *
  * Pass `controlRef`, the field's own control, and the popup handles focus by
  * ui-sdk's rules, so the field never moves it:
  * - Opening by an agent leaves focus on another control the person is using.
@@ -92,6 +94,7 @@ export default function AnchoredListboxSurface({
     align = 'left',
     onClose,
     controlRef,
+    disabled = false,
     initialFocus,
     surfaceRef,
     preserveFieldFocus = false,
@@ -120,6 +123,7 @@ export default function AnchoredListboxSurface({
     const layer = useLayer({
         placement: PLACEMENTS[align] ?? 'bottom-start',
         anchor: anchorRef ? anchor : undefined,
+        disabled,
         open: Boolean(open && anchorRef),
         onOpenChange: (next, details) => {
             if (next) return;
@@ -167,7 +171,7 @@ export default function AnchoredListboxSurface({
     const { ref: layerRef, ...contentProps } = layer.contentProps;
     return (
         <AnchoredPopover
-            {...{ open: layer.open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style }}
+            {...{ open: layer.open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style, disabled }}
             {...props}
         >
             {agentName && <PopoverTitle hidden aria-label={agentName} />}
@@ -177,7 +181,7 @@ export default function AnchoredListboxSurface({
 }
 
 function AnchoredPopover({
-    open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style, children, ...props
+    open, layer, layerRef, contentProps, anchor, onClose, pressedOutside, controlRef, initialFocus, surfaceRef, preserveFieldFocus, hugContent, classes, reduced, keyboard, style, disabled, children, ...props
 }) {
     // One stable ref: a new one each render would hand the layer a null and the node again.
     const setRef = useCallback((node) => {
@@ -251,7 +255,7 @@ function AnchoredPopover({
                 ref={setRef}
                 initialFocus={controlRef && initialFocus && !elsewhere ? startFocus : 'none'}
                 // A press outside returns focus itself, once it is known not to be selecting text.
-                finalFocus={controlRef && !pressedOutside.current ? () => controlRef.current : 'none'}
+                finalFocus={!disabled && controlRef && !pressedOutside.current ? () => controlRef.current : 'none'}
                 // ui-sdk allows only dialog-like roles here, named by a trigger this popup does not have.
                 // A list is not a dialog, so without a caller's role the surface has none.
                 render={props.role ? undefined : ({ role: _role, 'aria-labelledby': _by, ...rest }) => <div {...rest} />}

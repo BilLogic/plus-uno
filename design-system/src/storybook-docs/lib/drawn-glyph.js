@@ -182,6 +182,10 @@ export const findBrokenIcons = (root) => {
 
 const warned = new WeakSet();
 
+/** How often, and how far apart, a finding is read again while it keeps changing. */
+const LOOKS = 20;
+const BETWEEN_LOOKS_MS = 150;
+
 /**
  * Storybook `afterEach`: a story fails when an icon in it, or in an overlay it opened, is not whole and centered.
  *
@@ -197,7 +201,16 @@ export const assertIconsWhole = async ({ canvasElement }) => {
         warned.add(doc);
         return;
     }
-    const broken = [...new Set(findBrokenIcons(doc.body))];
+    const measure = () => [...new Set(findBrokenIcons(doc.body))];
+    let broken = measure();
+    // A story can end while a slide or a panel is still traveling, which cuts an icon for a moment. What is
+    // wrong once the page holds still is wrong, so a finding counts when it reads the same twice in a row.
+    for (let looks = 0; broken.length && looks < LOOKS; looks += 1) {
+        await new Promise((resolve) => { setTimeout(resolve, BETWEEN_LOOKS_MS); });
+        const now = measure();
+        if (String(now) === String(broken)) break;
+        broken = now;
+    }
     if (broken.length) {
         throw new Error(`An icon's drawing is whole and centered in its square. Draw it with Icon, give it its full width, keep \`overflow: hidden\` off it, and give a colored ground \`icon-fit\` (the mixin in styles/_icon-glyph.scss, or the class \`plus-icon-fit\` beside inline styles):\n${broken.join('\n')}`);
     }

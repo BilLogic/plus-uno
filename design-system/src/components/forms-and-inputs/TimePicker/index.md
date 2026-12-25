@@ -2,7 +2,7 @@
 
 # TimePicker
 
-TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list, so it is not used here. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing "2:30p" or "1430" finds it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as "2:30 PM". Typing filters it. - **Typing a time that is not in the list** (`timeIsEditable`, on by default): Enter on the "Create" row reads it — "9:05", "905a", "21:05" — and picks it. Text that is not a real time is refused and the field is marked invalid. - **Value:** a 12-hour string, "02:30 PM", or null once cleared. A 24-hour `value` ("14:30") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.
+TimePicker — a time field: type a time, or pick one from the list of the day's times under it (Figma `Time picker`). It is the PLUS Select, searchable, so ui-sdk's combobox runs the keyboard, the focus, the list and what an agent can do. ui-sdk's time input is typed one part at a time and has no list, so it is not used here. What this file adds is reading a typed time and keeping the list in the order of the day. The box, the list and every state are drawn as Select's. There is no separate AM/PM control: each time in the list carries its own period, and typing "2:30p" or "1430" picks it. - **List:** `times`, 24-hour `HH:mm` strings, every half hour by default, shown as "2:30 PM". Typing filters it. - **Typing a time:** Enter and leaving the field save the time the text means, "2:30" as 2:30 AM and never 12:30, whether or not it is in the list ("9:05", "905a", "21:05"). A row clicked, or reached with the arrow keys, wins over the text. With `timeIsEditable` off, only a listed time is taken. - **Text that can't be saved** stays in the field, marked invalid, with a message under it that is announced. Typing again or picking a time clears it. - **Value:** a 12-hour string, "02:30 PM", or null once cleared. A 24-hour `value` ("14:30") is accepted and read the same way. Props it does not name (`aria-label`, `aria-labelledby`, `aria-describedby`, `data-*`) go to the combobox, which is the control a screen reader lands on: TimePicker has no `label` prop, so that is how a caller names it.
 
 Also asked as: time input, clock, time field, time selector.
 
@@ -12,7 +12,7 @@ Also asked as: time input, clock, time field, time selector.
 
 **Source:** `design-system/src/components/forms-and-inputs/TimePicker/TimePicker.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/TimePicker/TimePicker.stories.jsx` — Overview, Spacing, InteractionStates, PickTime, TwentyFourHourValueIsSplit, Default, WithValue, Compact, Invalid, ReadOnly, Disabled, HoveredState, KeyboardFocus, Interactive, Overflow
+**Stories:** `design-system/src/components/forms-and-inputs/TimePicker/TimePicker.stories.jsx` — Overview, Spacing, InteractionStates, PickTime, EnterSavesTheTypedTime, TabSavesTheTypedTime, PressingAwaySavesTheTypedTime, ChosenRowWinsOverTheText, TextThatIsNotATime, TwentyFourHourValueIsSplit, Default, WithValue, Compact, Invalid, ReadOnly, Disabled, HoveredState, KeyboardFocus, Interactive, Overflow
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/TimePicker/TimePicker.mdx`
 
@@ -49,7 +49,7 @@ TimePicker reads these motion tokens and no literal duration or curve.
 
 ### Show the format in the placeholder. {#show-the-format-in-the-placeholder}
 
-The placeholder shows hours and minutes with a colon (`__ : __`), so an empty field says what it holds. The field also parses compact typed digits (`1430` or `930a`) into the chosen time.
+The placeholder shows hours and minutes with a colon (`__ : __`), so an empty field says what it holds. The field also reads compact digits, such as `1430` or `930a`.
 
 Do: The placeholder shows hours and minutes with a colon.
 Don't: The placeholder has no colon.
@@ -65,6 +65,24 @@ Don't: An odd minute.
 
 Every option in the list carries `AM` or `PM` (`9:30 AM` and `9:30 PM` are separate rows). A typed time without `AM` or `PM` is read on the twenty-four-hour clock (`9:30` as morning, `21:30` as evening).
 
+### Save the time that was typed. {#save-the-time-that-was-typed}
+
+Enter and leaving the field both save what the text means, never a row that only contains it: `2:30` is not `12:30`. The time does not have to be in the list.
+
+| Typed | Saved |
+| --- | --- |
+| `2:30`, `230`, `2:30 AM`, `2:30a` | 2:30 AM |
+| `14:30`, `1430`, `2:30 PM`, `2:30p` | 2:30 PM |
+| `9` | 9:00 AM |
+| `12:30` | 12:30 PM |
+| `0:30`, `12:30 AM` | 12:30 AM |
+| `2:35`, a time between two rows | 2:35 AM |
+
+- **A chosen row wins.** Clicking a row picks it. So does moving to it with the arrow keys and then pressing Enter or leaving the field.
+- **Escape with the list open drops the typed text** and brings back the time the field had. With the list closed, Escape leaves the field alone, so in a `Modal` it closes the `Modal`.
+- **Text that is not a time**, such as `99:99` or `2:3`, is not saved. It stays in the field with "Enter a time, like 2:30 PM" under it, and the last saved time stays the value. The message goes when the person types again, picks a time, or opens the list and presses Escape.
+- **With `timeIsEditable={false}`**, only a time in the list is saved. Any other text gets "Choose a time from the list".
+
 ### Show a set time as read-only, not disabled. {#show-a-set-time-as-read-only-not-disabled}
 
 `readOnly` shows a time the person may read but not change; `disabled` dims a field that does not apply right now and removes it from the tab order. See [Read-only](?path=/docs/patterns-states-read-only--docs) and [Disabled](?path=/docs/patterns-states-disabled--docs).
@@ -79,8 +97,10 @@ The field is typed in, so it has no Tooltip: focus reaches the whole value. It k
 ## Accessibility
 
 - **There is no `label` prop.** Name the field with `aria-label` or `aria-labelledby`, forwarded straight to the combobox a screen reader lands on, same as `aria-describedby` and `data-*`.
-- **It is a combobox with a listbox**, the same as Select, on ui-sdk's combobox: arrow keys move through the times, Enter picks, Escape closes the list, Delete clears the time. Tab closes the list and moves on.
-- **A refused typed time marks the field invalid** with `aria-invalid`, so the person hears that it was not taken.
+- **It is a combobox with a listbox**, the same as Select, on ui-sdk's combobox: arrow keys move through the times, Enter picks, Escape closes the list and drops typed text, Delete clears the time. Tab saves a typed time, closes the list and moves on.
+- **Typed text that cannot be saved is announced.** The message under the field is an alert when it appears, and it describes the field, which sets `aria-invalid`. After Enter, focus stays in the field with the text selected, so typing starts over.
+- **A form's Reset puts the starting time back** in a field that keeps its own
+  (`defaultValue`). With `value`, the page resets it.
 
 ## Related
 
@@ -92,7 +112,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 ## Parts
 
 1. **Field.** A 40 box (32 at compact) on the input fill. It holds the chosen time, and takes typing.
-2. **List.** The day's times, every half hour by default (`times` changes them), each with its period. It opens under the field and filters as you type.
+2. **List.** The day's times, every half hour by default (`times` changes them), each with its period. It opens under the field and filters as you type. The highlighted row is the one Enter picks.
+3. **Message.** When typed text cannot be saved, a message under the field says how to fix it.
 
 ### States
 
@@ -101,7 +122,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Rest | `--ds-background-input` fill with a `--ds-border-input` border. |
 | Hovered | The border takes `--ds-border-focused`. |
 | Focused | A 2px ring in `--ds-border-focused`, 2px off the box. |
-| Invalid | The border takes `--ds-border-danger`, and a danger icon sits before the angle. |
+| Invalid | The border takes `--ds-border-danger`, and a danger icon sits before the angle. When typed text caused it, the text stays and a message sits under the field. |
 | Valid | With `isValid`, the border takes `--ds-border-success`. |
 | Read-only | The box takes `--ds-background-neutral`, at full contrast with no hover. The angle is not drawn and a press opens no list. |
 | Disabled | The box takes `--ds-background-disabled` fill, `--ds-border-disabled` border and `--ds-text-disabled` text, never an opacity fade, and leaves the tab order. |
@@ -120,7 +141,7 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | Do | Don't |
 | --- | --- |
 | Name the time by its role: "Reminder time", "Session start". | A generic name: "Time". |
-| Say what is expected when invalid: "Enter a time such as 2:30 PM". | "Invalid time". |
+| Say what is expected when invalid: "Enter a time, like 2:30 PM". | "Invalid time". |
 | Show the period with every time: "2:30 PM". | A bare "2:30" that could be either half of the day. |
 | Use sentence case in labels and messages. | Title case: "Reminder Time". |
 
@@ -131,13 +152,14 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `id` | string | — | The `id` of the combobox input. |
 | `name` | string | — | Submitted with a form, as the 12-hour value. |
 | `placeholder` | string | `'__ : __'` | Defaults to `__ : __`. |
-| `value` | string | — | A 12-hour string ("02:30 PM") or a 24-hour one ("14:30"). |
+| `value` | string | — | The time the page holds, a 12-hour string ("02:30 PM") or a 24-hour one ("14:30"). The field shows it until the page passes another. |
+| `defaultValue` | string | — | The time the field starts with when the page does not hold it. |
 | `times` | arrayOf | `DEFAULT_TIMES` | The times the list offers, as 24-hour `HH:mm`. Every half hour of the day by default. |
-| `timeIsEditable` | bool | `true` | Lets a typed time that is not in the list be picked. On by default. |
+| `timeIsEditable` | bool | `true` | Lets a typed time that is not in the list be saved. On by default. |
 | `spacing` | enum | `'default'` | `default` is 40; `compact` is 32. |
 | `disabled` | bool | `false` | Dims the field and blocks opening and changing it. |
 | `readOnly` | bool | `false` | Shows the time without letting the user change it. |
-| `invalid` | bool | `false` | Draws the field invalid; a typed text that is not a time does too. |
+| `invalid` | bool | `false` | Draws the field invalid; a typed text that is not a time does too, and says why. |
 | `isValid` | bool | `false` | Draws the field valid. |
 | `onValueChange` | func | — | `(value)` — a 12-hour string, "02:30 PM", or null once cleared. |
 | `onFocus` | func | — | Focus entering the field from outside it. |
@@ -153,7 +175,7 @@ The named string values each prop takes. A prop's full type is in Props: a prop 
 
 ## Behavior
 
-No ui-sdk component of its own. Composes: `Select`.
+ui-sdk: `core`. Composes: `Select`.
 States: `disabled`, `readOnly`, `invalid`, `isValid`.
 Events: `onValueChange`, `onFocus`, `onBlur`.
 

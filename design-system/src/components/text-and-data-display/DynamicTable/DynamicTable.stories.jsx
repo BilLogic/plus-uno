@@ -3,6 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { tokenColor, tokenLength, px } from '@/storybook-docs/lib/style-probes.js';
 import { glyphOf, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { inkOf } from '@/storybook-docs/lib/drawn-pixels.js';
 import {
     Avatar,
     Button,
@@ -17,6 +18,8 @@ import {
     StatusTag,
     Section,
     VisuallyHidden,
+    ROW_ACTION_WIDTH,
+    RowAction,
 } from '@/components';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { HeadingLevelContext } from '@/lib/headingLevel';
@@ -515,11 +518,11 @@ export const LongTextInLaterColumn = {
                 { content: index === 0 ? LONG_NOTE : 'None' },
                 { content: String(sessions) },
                 { content: index === 0 ? <StatusTag appearance="info">{WIDE_STATUS}</StatusTag> : <StatusTag appearance={appearance}>{status}</StatusTag> },
-                { content: <Button spacing="compact" text="Send reminder" onClick={() => {}} /> }
+                { content: <RowAction word="Remind" label={`Remind ${name}`} onClick={() => {}} /> }
             ]
         }))
     },
-    parameters: { docs: { description: { story: 'Long text in a later column stops at the cap and ends in an ellipsis, so the first column keeps the room and the table does not scroll sideways. A tag or a button wider than the cap stays whole.' } } },
+    parameters: { docs: { description: { story: 'Long text in a later column stops at the cap and ends in an ellipsis, so the first column keeps the room and the table does not scroll sideways. A tag wider than the cap stays whole, and so does the word on a row.' } } },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         for (const text of [LONG_EMAIL, LONG_SCHOOL, LONG_NEXT, LONG_NOTE]) {
@@ -811,6 +814,40 @@ export const StickyHeaderAndFrozenColumn = {
     }
 };
 
+/** On a phone the last column, each row's action, stays put while the rest scrolls under it; the first column scrolls. From 768 up the first one stays. */
+export const LastColumnStaysOnAPhone = {
+    args: {
+        head: { cells: [...head.cells, { key: 'school', content: 'School' }, { key: 'action', content: 'Action' }] },
+        rows: ROSTER.map((r) => {
+            const row = toRow(r);
+            return { ...row, cells: [...row.cells, { content: 'Lincoln Middle School' }, { key: 'action', content: <Button spacing="compact" text="Open" /> }] };
+        }),
+        label: 'Students',
+        isFrozen: true,
+        isEndFrozen: true,
+    },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        const scroll = canvasElement.querySelector('.plus-table-shell-scroll');
+        const cell = (at) => canvasElement.querySelector(`tbody tr td:${at}-child`);
+        await withTestViewport(375, 812, async () => {
+            await waitFor(() => expect(getComputedStyle(cell('last')).position).toBe('sticky'));
+            await expect(getComputedStyle(cell('first')).position, 'the first column scrolls').not.toBe('sticky');
+            const end = () => Math.round(cell('last').getBoundingClientRect().right - scroll.getBoundingClientRect().right);
+            await expect(end(), 'in view before a scroll').toBe(0);
+            await waitFor(() => expect(getComputedStyle(cell('last')).boxShadow, 'its edge shows while more lies under it').not.toBe('none'));
+            scroll.scrollLeft = 80;
+            await expect(end(), 'and it does not move').toBe(0);
+            scroll.scrollLeft = scroll.scrollWidth;
+            await waitFor(() => expect(getComputedStyle(cell('last')).boxShadow, 'no edge at the end').toBe('none'));
+        });
+        await withTestViewport(768, 812, async () => {
+            await waitFor(() => expect(getComputedStyle(cell('first')).position, 'from 768 up the first column stays').toBe('sticky'));
+            await expect(getComputedStyle(cell('last')).position).not.toBe('sticky');
+        });
+    },
+};
+
 const HeadRow = ({ children }) => (
     <table className="plus-table plus-table-40" style={{ tableLayout: 'fixed' }}>
         <thead><tr>{children}</tr></thead>
@@ -934,33 +971,6 @@ const baselineOf = (element) => {
     const { bottom } = mark.getBoundingClientRect();
     mark.remove();
     return bottom;
-};
-
-const drawnInk = new Map();
-
-/** A text's ink as shares of its font size, read from its pixels drawn large: a browser's text measurements carry padding. `middle` is its height above the baseline. */
-const inkOf = (text, { fontWeight, fontFamily }) => {
-    const key = [text, fontWeight, fontFamily].join();
-    if (!drawnInk.has(key)) {
-        const em = 400;
-        const canvas = document.createElement('canvas');
-        canvas.width = canvas.height = em * 2;
-        const pen = canvas.getContext('2d', { willReadFrequently: true });
-        pen.font = `${fontWeight} ${em}px ${fontFamily}`;
-        pen.fillText(text, em / 2, em * 1.5);
-        const { data } = pen.getImageData(0, 0, em * 2, em * 2);
-        let [left, right, top, bottom] = [em * 2, 0, em * 2, 0];
-        for (let y = 0; y < em * 2; y += 1) {
-            for (let x = 0; x < em * 2; x += 1) {
-                if (data[(y * em * 2 + x) * 4 + 3] > 127) {
-                    [left, right] = [Math.min(left, x), Math.max(right, x + 1)];
-                    [top, bottom] = [Math.min(top, y), Math.max(bottom, y + 1)];
-                }
-            }
-        }
-        drawnInk.set(key, { width: (right - left) / em, middle: (em * 1.5 - (top + bottom) / 2) / em });
-    }
-    return drawnInk.get(key);
 };
 
 /** How wide the sort arrow is drawn and where its middle is. `::before` draws it and has no box to ask for, so a span with the same glyph stands in for one measurement. */
@@ -1137,14 +1147,14 @@ export const OneLineHeaders = {
     },
 };
 
-/** Hidden header: a column of row buttons sets `isLabelHidden`, so its header draws nothing and is still read as "Action". The column keeps its `width`. */
+/** Hidden header: a column of row actions sets `isLabelHidden`, so its header draws nothing and is still read as "Action". The column keeps its `width`. */
 export const HiddenColumnHeader = {
     args: {
         head: {
             cells: [
                 { key: 'student', content: 'Student', isSortable: true },
                 { key: 'last', content: 'Last session', isSortable: true },
-                { key: 'action', content: 'Action', isLabelHidden: true, width: '120px' /* demo frame */ },
+                { key: 'action', content: 'Action', isLabelHidden: true, width: ROW_ACTION_WIDTH },
             ],
         },
         rows: ROSTER.slice(0, 3).map(([student, , last, lastKey]) => ({
@@ -1152,7 +1162,7 @@ export const HiddenColumnHeader = {
             cells: [
                 { key: student, content: student },
                 { key: lastKey, content: last },
-                { key: `${student}-open`, content: <Button spacing="compact" aria-label={`Open ${student}`}>Open</Button> },
+                { key: `${student}-open`, content: <RowAction word="Remind" label={`Remind ${student}`} onClick={() => {}} /> },
             ],
         })),
         label: 'Students',
@@ -1165,7 +1175,7 @@ export const HiddenColumnHeader = {
         const box = within(header).getByText('Action').getBoundingClientRect();
         await expect(box.width * box.height, 'the header text is not drawn').toBeLessThanOrEqual(1);
         await expect(within(header).queryByRole('button'), 'nothing to press in the header').toBeNull();
-        await expect(canvas.getAllByRole('button', { name: /^Open / })).toHaveLength(3);
+        await expect(canvas.getAllByRole('button', { name: /^Remind / })).toHaveLength(3);
     },
 };
 
@@ -1301,7 +1311,7 @@ export const FocusRingInCells = {
                 { key: name, content: <Button appearance="link" spacing="compact">{name}</Button> },
                 { key: 'tutor', content: <Button appearance="link" spacing="compact">{`Tutor of ${name}`}</Button> },
                 { key: 'lesson', content: LONG_SENTENCE },
-                { key: 'action', content: <Button spacing="compact" aria-label={`Open ${name}`}>Open</Button> }
+                { key: 'action', content: <RowAction word="Message" label={`Message ${name}`} onClick={() => {}} /> }
             ]
         }))
     },

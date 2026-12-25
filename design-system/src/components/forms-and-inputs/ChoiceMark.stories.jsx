@@ -1,6 +1,6 @@
 import { expect, within } from 'storybook/test';
 
-import { Checkbox, ChoiceGrid, DynamicTable, Radio } from '@/components';
+import { Checkbox, CheckboxGroup, ChoiceGrid, DynamicTable, Radio, RadioGroup } from '@/components';
 import OptionRow from '@/lib/menu/OptionRow.jsx';
 import { inEveryColorModeOf } from '@/storybook-docs/lib/color-modes';
 import { contrastRatio, paintedOver } from '@/storybook-docs/lib/contrast';
@@ -142,29 +142,148 @@ DotInTheMiddle.play = async ({ canvasElement }) => {
 /** A mark and the first line of its label share a middle. */
 export const LevelWithItsLabel = () => (
     <div>
-        <Checkbox label="Box" defaultChecked />
-        <Radio name="mark-level" label="Ring" defaultChecked />
-        <div role="listbox" aria-label="Marks">
-            <OptionRow label="Row box" elemBefore={<OptionRow.Checkbox checked />} />
-            <OptionRow label="Row ring" elemBefore={<OptionRow.Radio checked />} />
-            <OptionRow label="Small row ring" spacing="compact" elemBefore={<OptionRow.Radio checked />} />
+        <div data-testid="level-single-line">
+            <Checkbox id="level-single-box" label="Box" defaultChecked />
+            <Radio id="level-single-ring" name="mark-level-single" label="Ring" defaultChecked />
+            <Checkbox id="level-single-caption-box" label="Box with caption" description="Caption under box" />
+            <Radio id="level-single-caption-ring" name="mark-level-single-cap" label="Ring with caption" description="Caption under ring" />
+            <Checkbox id="level-no-label-box" aria-label="Standalone box" />
+            <Radio id="level-no-label-ring" name="mark-level-single-no" aria-label="Standalone ring" />
+            <div role="listbox" aria-label="Marks">
+                <OptionRow label="Row box" elemBefore={<OptionRow.Checkbox checked />} />
+                <OptionRow label="Row box with description" description="A second line" elemBefore={<OptionRow.Checkbox checked />} />
+                <OptionRow label="Row ring" elemBefore={<OptionRow.Radio checked />} />
+                <OptionRow label="Small row ring" spacing="compact" elemBefore={<OptionRow.Radio checked />} />
+            </div>
+        </div>
+
+        <div data-testid="level-narrow-stage" style={{ width: '375px' }}>
+            <Checkbox
+                id="level-wrap-box"
+                label="A longer checkbox label that wraps onto multiple lines when constrained to a mobile phone container of 375 pixels width"
+            />
+            <Radio
+                id="level-wrap-ring"
+                name="mark-level-wrap"
+                label="A longer radio label that wraps onto multiple lines when constrained to a mobile phone container of 375 pixels width"
+            />
+            <Checkbox
+                id="level-wrap-caption-box"
+                label="A wrapping checkbox label with caption that takes multiple lines when constrained to a mobile phone width"
+                description="Help text beneath the wrapping choice"
+            />
+            <Radio
+                id="level-wrap-caption-ring"
+                name="mark-level-wrap-cap"
+                label="A wrapping radio label with caption that takes multiple lines when constrained to a mobile phone width"
+                description="Help text beneath the wrapping choice"
+            />
+            <CheckboxGroup
+                legend="Wrapping checkbox group"
+                options={[{
+                    value: 'wg1',
+                    label: 'A multi-line checkbox group option label that definitely wraps to multiple lines at 375px width',
+                }]}
+            />
+            <RadioGroup
+                name="mark-level-wrap-rg"
+                legend="Wrapping radio group"
+                options={[{
+                    value: 'wr1',
+                    label: 'A multi-line radio group option label that definitely wraps to multiple lines at 375px width',
+                }]}
+            />
+            <Checkbox
+                id="level-wrap-card-box"
+                appearance="card"
+                label="A wrapping checkbox card option label that wraps onto multiple lines in 375px width"
+            />
+            <Radio
+                id="level-wrap-card-ring"
+                name="mark-level-wrap-card"
+                appearance="card"
+                label="A wrapping radio card option label that wraps onto multiple lines in 375px width"
+            />
+            <Checkbox
+                id="level-tile-box"
+                appearance="tile"
+                label="Tile option label that wraps onto several lines"
+            />
+            <Radio
+                id="level-tile-ring"
+                name="mark-level-tile"
+                appearance="tile"
+                label="Tile radio label that wraps onto several lines"
+            />
         </div>
     </div>
 );
 LevelWithItsLabel.play = async ({ canvasElement }) => {
-    const middle = (el) => {
-        const { top, bottom } = el.getBoundingClientRect();
-        return (top + bottom) / 2;
+    const middle = (elOrRect) => {
+        const rect = elOrRect.getBoundingClientRect ? elOrRect.getBoundingClientRect() : elOrRect;
+        return (rect.top + rect.bottom) / 2;
     };
-    const pairs = [
-        ...[...canvasElement.querySelectorAll('.plus-form-checkbox-row, .plus-form-radio-row')]
-            .map((row) => [row.querySelector('[role]'), row.querySelector('label')]),
-        ...[...canvasElement.querySelectorAll('.plus-option-row')]
-            .map((row) => [row.querySelector('.plus-option-row-check'), row.querySelector('.plus-option-row-label')]),
-    ];
-    await expect(pairs).toHaveLength(5);
-    for (const [mark, label] of pairs) {
+
+    const firstLine = (label) => {
+        const range = label.ownerDocument.createRange();
+        range.selectNodeContents(label);
+        const rects = range.getClientRects();
+        return rects[0] ?? label.getBoundingClientRect();
+    };
+
+    // 1. One-line labels and controls with no label do not move by a pixel:
+    // in a 24px row, a 16px control is at top: 4px, a 20px label is at top: 2px,
+    // and both share the row's vertical center.
+    const singleSection = canvasElement.querySelector('[data-testid="level-single-line"]');
+    const singleRows = singleSection.querySelectorAll('.plus-form-checkbox-row, .plus-form-radio-row');
+    await expect(singleRows.length).toBeGreaterThanOrEqual(6);
+
+    for (const row of singleRows) {
+        const mark = row.querySelector('[role="checkbox"], [role="radio"]');
+        const label = row.querySelector('label');
+        const rowBox = row.getBoundingClientRect();
+        const markBox = mark.getBoundingClientRect();
+
+        await expect(rowBox.height).toBeCloseTo(24, 1);
+        await expect(markBox.top - rowBox.top).toBeCloseTo(4, 1);
+        await expect(middle(mark)).toBeCloseTo(middle(row), 1);
+
+        if (label) {
+            const labelBox = label.getBoundingClientRect();
+            await expect(labelBox.top - rowBox.top).toBeCloseTo(2, 1);
+            await expect(middle(mark)).toBeCloseTo(middle(label), 1);
+        }
+    }
+
+    // Menu option rows share middle with their label
+    const optionRows = singleSection.querySelectorAll('.plus-option-row');
+    await expect(optionRows).toHaveLength(4);
+    for (const row of optionRows) {
+        const mark = row.querySelector('.plus-option-row-check');
+        const label = row.querySelector('.plus-option-row-label');
         await expect(middle(mark), label.textContent).toBeCloseTo(middle(label), 1);
+    }
+
+    // 2. Wrapping labels: control lines up with the first line of its label
+    const narrowStage = canvasElement.querySelector('[data-testid="level-narrow-stage"]');
+    // Checkbox and radio choices with wrapping labels (plain and card, with/without caption, in groups)
+    const wrappingChoices = [
+        ...narrowStage.querySelectorAll(
+            '.plus-form-checkbox-wrapper:not(.plus-choice-tile) > .plus-form-checkbox-row:has(> .plus-form-checkbox-label), ' +
+            '.plus-form-radio-wrapper:not(.plus-choice-tile) > .plus-form-radio-row:has(> .plus-form-radio-label)'
+        ),
+    ];
+    await expect(wrappingChoices.length).toBeGreaterThanOrEqual(8);
+
+    for (const row of wrappingChoices) {
+        const mark = row.querySelector('[role="checkbox"], [role="radio"]');
+        const label = row.querySelector('label');
+        const first = firstLine(label);
+
+        // Verify that the label actually wrapped
+        await expect(row.getBoundingClientRect().height).toBeGreaterThan(28);
+        // The mark must be level with the first line of the label
+        await expect(middle(mark), label.textContent).toBeCloseTo(middle(first), 1);
     }
 };
 
@@ -186,7 +305,7 @@ export const SeenOnEveryGround = () => (
             label="Students"
             isSelectable
             head={{ cells: [{ key: 'name', content: 'Name' }] }}
-            rows={[{ key: 'row', cells: [{ key: 'name', content: 'Row' }] }]}
+            rows={[{ key: 'row', href: '#row', cells: [{ key: 'name', content: 'Row' }] }]}
         />
     </div>
 );

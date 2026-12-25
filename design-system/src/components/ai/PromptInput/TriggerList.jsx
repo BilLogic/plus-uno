@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import {
     TriggerMenu,
@@ -7,7 +7,7 @@ import {
     TriggerMenuItemIcon,
     TriggerMenuList,
 } from '@ui-sdk/react/trigger-menu';
-import { useLayer } from '@/lib/overlay';
+import { readPx, useLayer } from '@/lib/overlay';
 import SkillIcon from './SkillIcon';
 import './TriggerList.scss';
 
@@ -18,7 +18,11 @@ const itemShape = PropTypes.shape({
     icon: PropTypes.string,
 });
 
-const plain = (item) => ({ value: item.value, label: item.label });
+/** For matching as ui-sdk does: no case, no accents. */
+const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Fallback offset in px when `--stack-lg` can't be read; matches `--stack-lg`. */
+const LIST_OFFSET = 12;
 
 /**
  * The lists above the composer: AI skills after a "/", and people or records
@@ -27,29 +31,55 @@ const plain = (item) => ({ value: item.value, label: item.label });
  * placed on its own.
  */
 const TriggerList = ({
-    editor, controller, anchor, skills, mentions, open, trigger, onOpenChange, onSkill,
+    editor, controller, anchor, skills, mentions, open, trigger, isShut, onOpenChange, onSkill,
 }) => {
+    const sideOffset = useMemo(() => (open ? readPx('--stack-lg', LIST_OFFSET) : LIST_OFFSET), [open]);
     const layer = useLayer({
         placement: 'top-start',
         anchor,
+        sideOffset,
         takesFocus: false,
         open,
         onOpenChange,
     });
 
-    const triggers = useMemo(() => {
-        const rules = [];
-        if (skills.length) rules.push({ char: '/', items: skills.map(plain), insert: () => '' });
-        if (mentions.length) rules.push({ char: '@', items: mentions.map(plain) });
-        return rules;
-    }, [skills, mentions]);
+    // The rows are the items, and ui-sdk hides those that don't match. Given `items` here instead, it reads them once,
+    // when a "/" or "@" starts, so Enter could pick one that has left the list.
+    const hasSkills = skills.length > 0;
+    const hasMentions = mentions.length > 0;
+    const triggers = useMemo(() => [
+        ...(hasSkills ? [{ char: '/', insert: () => '' }] : []),
+        ...(hasMentions ? [{ char: '@' }] : []),
+    ], [hasSkills, hasMentions]);
 
-    const sourceOf = (char) => (char === '/' ? skills : mentions);
+    const anyMatches = (match) => {
+        const query = fold(match.query);
+        return (match.trigger === '/' ? skills : mentions).some((item) => fold(item.label).includes(query));
+    };
+    // ui-sdk counts the rows once they are drawn, so it would open an empty list for a moment.
+    const handleOpenChange = (next, details) => {
+        const match = next && controller.getMatch?.();
+        if (match && (!anyMatches(match) || isShut(details))) details.cancel();
+        else layer.onOpenChange(next, details);
+    };
+    // Items that come while the text still asks for them open the list. After Escape it no longer does.
+    useEffect(() => {
+        const match = open ? null : controller.getMatch?.();
+        if (match && anyMatches(match)) controller.setOpen(true, { reason: 'input-change' });
+        // Only when the lists change: closing is no reason to open again.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [controller, skills, mentions]);
 
-    const renderRows = (state) => state.items.map((row) => {
-        const item = sourceOf(state.trigger).find((entry) => entry.value === row.value);
-        if (!item) return null;
-        const showIcon = Boolean(item.icon) || state.trigger === '/';
+    // On its way out the list has no trigger, and keeps the rows it had.
+    const lastTrigger = useRef(null);
+    const renderRows = (state) => {
+        const char = state.trigger ?? lastTrigger.current;
+        lastTrigger.current = char;
+        return (char === '/' ? skills : mentions).map((item) => renderRow(item, char));
+    };
+
+    const renderRow = (item, char) => {
+        const showIcon = Boolean(item.icon) || char === '/';
         return (
             <TriggerMenuItem key={item.value} value={item.value} label={item.label} className="plus-prompt-skills__option">
                 {showIcon ? <TriggerMenuItemIcon className="plus-prompt-skills__icon"><SkillIcon icon={item.icon} /></TriggerMenuItemIcon> : null}
@@ -59,10 +89,11 @@ const TriggerList = ({
                 </span>
             </TriggerMenuItem>
         );
-    });
+    };
 
     const handleSelect = (value, details) => {
-        if (details.trigger === '/') onSkill(skills.find((item) => item.value === value) ?? null);
+        const picked = details.trigger === '/' && skills.find((item) => item.value === value);
+        if (picked) onSkill(picked);
     };
 
     return (
@@ -71,7 +102,7 @@ const TriggerList = ({
             editor={editor}
             controller={controller}
             loop={false}
-            onOpenChange={layer.onOpenChange}
+            onOpenChange={handleOpenChange}
             container={layer.container}
             onSelect={handleSelect}
         >
@@ -92,6 +123,8 @@ TriggerList.propTypes = {
     mentions: PropTypes.arrayOf(itemShape).isRequired,
     open: PropTypes.bool.isRequired,
     trigger: PropTypes.string,
+    /** Whether the person shut the list for this "/" or "@". */
+    isShut: PropTypes.func.isRequired,
     onOpenChange: PropTypes.func.isRequired,
     onSkill: PropTypes.func.isRequired,
 };

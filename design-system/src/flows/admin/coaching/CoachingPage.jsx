@@ -12,6 +12,7 @@ import {
     StatusTag,
     Frame,
     Page,
+    PanelActionGroup,
     PanelBody,
     PanelCloseAction,
     PanelContainer,
@@ -23,6 +24,9 @@ import {
     PanelUpAction,
 } from '@/components';
 
+import { FrameOverlay, OverFrame } from '../../shared/FrameOverlay.jsx';
+import GonePanel from '../../shared/GonePanel.jsx';
+import { useGoneWhileOpen } from '../../shared/useGoneWhileOpen.js';
 import FlagsTable, { formatDay, pageOf, visibleRecordings } from './FlagsTable.jsx';
 import { DEFAULT_FILTERS, INBOX_COUNT, SUPERVISOR_ACCOUNT, SUPERVISOR_SIDEBAR_GROUPS } from './fixtures.js';
 
@@ -31,6 +35,9 @@ export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors
 
 const subtle = { color: 'var(--ds-text-subtle)' };
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+const GONE_HEADER = 'This recording no longer needs a review';
+const GONE_WHY = 'Another supervisor decided it.';
 
 /**
  * A recording's quick look, floating over the right edge of the list: its
@@ -60,13 +67,7 @@ const RecordingPanel = ({ recording, onPrevious, onNext, onClose, onReview }) =>
         <PanelContainer>
             <PanelHeader
                 title={recording.tutor}
-                actions={(
-                    <>
-                        <PanelUpAction ref={previousRef} onClick={step('previous', onPrevious)} disabled={!onPrevious} />
-                        <PanelDownAction ref={nextRef} onClick={step('next', onNext)} disabled={!onNext} />
-                        <PanelCloseAction onClick={onClose} />
-                    </>
-                )}
+                actions={<PanelCloseAction onClick={onClose} />}
             />
             <PanelSubheader>
                 <span className="body-sm" style={subtle}>
@@ -91,6 +92,10 @@ const RecordingPanel = ({ recording, onPrevious, onNext, onClose, onReview }) =>
                 </div>
             </PanelBody>
             <PanelFooter>
+                <PanelActionGroup>
+                    <PanelUpAction ref={previousRef} onClick={step('previous', onPrevious)} disabled={!onPrevious} />
+                    <PanelDownAction ref={nextRef} onClick={step('next', onNext)} disabled={!onNext} />
+                </PanelActionGroup>
                 <Button appearance="primary" text="Review recording" onClick={() => onReview?.(recording)} />
             </PanelFooter>
         </PanelContainer>
@@ -111,7 +116,8 @@ RecordingPanel.propTypes = {
  * list; Start reviewing and Review recording report the recording and open
  * nothing yet. Filters, search, sort, page and the open recording live in
  * memory, held here so the Panel steps through the rows as the table shows
- * them.
+ * them. When another supervisor decides the open recording, the Panel says so
+ * and leads back to the list.
  */
 export const CoachingPageBody = ({
     recordings = [],
@@ -151,6 +157,17 @@ export const CoachingPageBody = ({
     const openIndex = list.findIndex((r) => r.id === openId);
     const open = openIndex >= 0 && filters.status === 'To review' ? list[openIndex] : null;
 
+    // The open recording, once someone else decides it: the Panel says so until it is closed. A list on its way is no news.
+    const gone = useGoneWhileOpen({
+        open,
+        index: openIndex,
+        isGone: (r) => {
+            if (filters.status !== 'To review' || r.id !== openId) return false;
+            return status === 'ready' ? !recordings.some((other) => other.id === r.id) : null;
+        },
+        words: (r) => `${r.tutor}. ${GONE_HEADER}. ${GONE_WHY}`,
+    });
+
     const tutorButton = (id) => (id ? rootRef.current?.querySelector(`[data-recording-id="${id}"]`) : null);
 
     // The opener is kept from the first open; stepping through the list does not replace it.
@@ -164,10 +181,18 @@ export const CoachingPageBody = ({
         onOpenRecording?.(recording);
     };
 
+    const listTitle = () => {
+        const title = rootRef.current?.querySelector('.plus-container-section-title') ?? null;
+        if (title && !title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
+        return title;
+    };
+
     // Focus goes back to the row that opened the Panel, or, once that row is on another page, the row open now.
+    // A recording that went has no row: the one in its place takes focus, or the list's title, whichever row opened it.
     const close = () => {
-        const opener = tutorButton(openerIdRef.current);
-        triggerRef.current = opener ?? tutorButton(open?.id) ?? triggerRef.current;
+        const inPlace = () => tutorButton(list[Math.min(gone.index, list.length - 1)]?.id) ?? listTitle();
+        const back = () => tutorButton(openerIdRef.current) ?? tutorButton(open?.id);
+        triggerRef.current = (gone ? inPlace() : back()) ?? triggerRef.current;
         setOpenId(null);
     };
 
@@ -201,17 +226,19 @@ export const CoachingPageBody = ({
     return (
         <div ref={rootRef} style={{ position: 'relative', blockSize: '100%' }}>
             {exported && (
-                <FlagGroup position="top-end" containerPosition="absolute">
-                    <Flag
-                        id="coaching-export-flag"
-                        appearance="normal"
-                        icon={<Icon name="circle-check" color="success" />}
-                        title="CSV exported"
-                        onOpenChange={(open) => !open && setExported(false)}
-                    >
-                        Your scope, last 4 weeks.
-                    </Flag>
-                </FlagGroup>
+                <OverFrame>
+                    <FlagGroup position="top-end" containerPosition="absolute">
+                        <Flag
+                            id="coaching-export-flag"
+                            appearance="normal"
+                            icon={<Icon name="circle-check" color="success" />}
+                            title="CSV exported"
+                            onOpenChange={(open) => !open && setExported(false)}
+                        >
+                            {`${filters.scope === 'Mine' ? 'Your scope' : filters.scope}, last 4 weeks.`}
+                        </Flag>
+                    </FlagGroup>
+                </OverFrame>
             )}
             <Page header={header}>
                 <FlagsTable
@@ -249,10 +276,10 @@ export const CoachingPageBody = ({
             </Page>
             {host && (
                 <PanelOverlay
-                    open={Boolean(open)}
+                    open={Boolean(open || gone)}
                     onOpenChange={(next) => { if (!next) close(); }}
                     placement="end"
-                    label={open?.tutor ?? 'Recording'}
+                    label={(open ?? gone?.record)?.tutor ?? 'Recording'}
                     container={host}
                     triggerRef={triggerRef}
                 >
@@ -263,6 +290,16 @@ export const CoachingPageBody = ({
                             onNext={step(1)}
                             onClose={close}
                             onReview={onReviewRecording}
+                        />
+                    )}
+                    {gone && (
+                        <GonePanel
+                            title={gone.record.tutor}
+                            icon="flag"
+                            header={GONE_HEADER}
+                            description={GONE_WHY}
+                            backText="Back to recordings"
+                            onClose={close}
                         />
                     )}
                 </PanelOverlay>
@@ -327,7 +364,9 @@ const CoachingPage = ({ account = SUPERVISOR_ACCOUNT, inboxCount = INBOX_COUNT, 
                     />
                 )}
             >
-                <CoachingPageBody host={host} {...props} />
+                <FrameOverlay.Provider value={host}>
+                    <CoachingPageBody host={host} {...props} />
+                </FrameOverlay.Provider>
             </Frame>
         </div>
     );

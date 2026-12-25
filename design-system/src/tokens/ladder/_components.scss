@@ -35,10 +35,13 @@
     --panel-inline-sm: var(--space-025);
     --panel-inline-md: var(--space-075);
     --panel-inline-lg: var(--space-100);
+    --panel-hang-sm: var(--space-0375);
+    --panel-hang-md: var(--space-0625);
     --inbox-width: calc(var(--width-2000) + var(--space-250)); /* 360px */
 
     /* Containers / Card */
     --card-pad: var(--space-100);
+    --card-heading-min-width: var(--width-1000);
     --card-radius: var(--radius-xxl);
     --card-border-width: var(--border-width-default);
     --card-title-font-lg: var(--heading-md);
@@ -144,7 +147,7 @@
     --field-gap: var(--space-0625);
 
     /* Forms and inputs / Radio group */
-    --radio-group-inline-gap: var(--space-0625);
+    --radio-group-inline-gap: var(--inline-xl);
 
     /* Forms and inputs / Rating */
     --rating-gap: var(--space-0625);
@@ -245,6 +248,8 @@
     --table-cell-max-width: var(--size-300);
     --table-fit-cell-max-width: var(--size-750);
     --table-fill-cell-min-width: var(--size-750);
+    --table-row-action-width: var(--width-500);
+    --table-row-action-width-narrow: var(--space-400);
     --table-message-gap: var(--space-0625);
 
     /* Text and data display / Carousel */

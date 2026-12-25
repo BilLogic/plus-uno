@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
 import {
@@ -9,20 +10,20 @@ import {
     DynamicTable,
     EmptyState,
     FilterButton,
-    Flag,
     FlagGroup,
     FooterActions,
     Icon,
     IconButton,
     PopupSelect,
     ProgressBar,
+    ROW_ACTION_WIDTH,
+    RowAction,
     SearchField,
     Sidebar,
     Skeleton,
     StatusTag,
     Tag,
     Tooltip,
-    VisuallyHidden,
     Illustration,
     Frame,
     Modal,
@@ -32,6 +33,8 @@ import {
 } from '@/components';
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
 import AddTutorsModal from './AddTutorsModal.jsx';
+import { useFlagHome } from './useFlagHome.js';
+import { useSendOnce } from '../../shared/useSendOnce.js';
 
 import {
     ALL_FILTERS,
@@ -127,6 +130,34 @@ export const getExportModalContent = (mode, count, viewLabel, filters = {}, sear
     };
 };
 
+/** Whether a tutor owes work: something stands under Missing. */
+// A next session is the next one from today, a Thursday here, so Friday and Monday follow it.
+const DAYS_FROM_TODAY = ['Thu', 'Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed'];
+
+/** Where a next session such as "Fri 9:10 AM · Roosevelt" falls in time; one with none booked falls last. */
+const nextSessionOrder = (text) => {
+    const [, day, hour, minute, half] = /^(\w{3}) (\d{1,2}):(\d{2}) (AM|PM)/.exec(text ?? '') ?? [];
+    if (!day) return Number.MAX_SAFE_INTEGER;
+    const minutes = ((Number(hour) % 12) + (half === 'PM' ? 12 : 0)) * 60 + Number(minute);
+    return DAYS_FROM_TODAY.indexOf(day) * 24 * 60 + minutes;
+};
+
+const owesWork = (tutor) => Boolean(tutor.missing) && tutor.missing !== '—';
+
+/** What happens to a removed tutor's weekly seats, for the Flag; nothing to say when they had none. */
+const seatsLine = (seats) => {
+    if (!seats) return undefined;
+    return seats === 1 ? '1 weekly seat goes to a fill-in.' : `${seats} weekly seats go to fill-ins.`;
+};
+
+/** The same results with the ones that just arrived ahead of the ones already there. */
+const useNewestFirst = (results) => {
+    const [seen, setSeen] = useState([]);
+    const ordered = [...results.filter((result) => !seen.includes(result)), ...seen.filter((result) => results.includes(result))];
+    if (ordered.length !== seen.length || ordered.some((result, index) => result !== seen[index])) setSeen(ordered);
+    return ordered;
+};
+
 const getRemindFlagDescription = (result, tutorsList) => {
     const { status, tutorIds = [] } = result;
     const isSuccess = status === 'sent';
@@ -184,6 +215,8 @@ export const TutorsPageBody = ({
     onRemindSelected,
     remindResult = null,
     onDismissRemindResult,
+    removeResult = null,
+    onDismissRemoveResult,
     defaultExportModal,
     onExport,
     onRetry,
@@ -198,6 +231,7 @@ export const TutorsPageBody = ({
     onDownloadSkippedRows,
     onDownloadTemplate,
 }) => {
+    const sendOnce = useSendOnce();
     const listboxId = useId();
     const openerRef = useRef(null);
     const moreButtonRef = useRef(null);
@@ -218,12 +252,63 @@ export const TutorsPageBody = ({
     const [internalAddResult, setInternalAddResult] = useState(null);
     const addResult = addResultProp !== undefined ? addResultProp : internalAddResult;
 
+    const results = useNewestFirst([
+        addResult?.status && addResult,
+        remindResult?.status && remindResult,
+        removeResult,
+    ].filter(Boolean));
+    const flagFor = (result) => {
+        if (result === removeResult) {
+            return {
+                id: 'tutors-remove-flag',
+                icon: <Icon name="circle-check" color="success" />,
+                title: `Removed ${removeResult.name}`,
+                description: seatsLine(removeResult.seats),
+                onDismiss: (_id, details) => onDismissRemoveResult?.(details),
+            };
+        }
+        if (result === remindResult) {
+            const isSent = remindResult.status === 'sent';
+            return {
+                id: 'tutors-remind-flag',
+                icon: isSent ? <Icon name="circle-check" color="success" /> : <Icon name="triangle-exclamation" color="danger" />,
+                title: isSent ? 'Reminder sent' : 'Reminder didn’t send',
+                description: getRemindFlagDescription(remindResult, tutors),
+                // A failure stays until it is dismissed; good news closes itself.
+                autohide: isSent,
+                onDismiss: (_id, details) => onDismissRemindResult?.(details),
+            };
+        }
+        return {
+            id: 'tutors-add-flag',
+            icon: <Icon name="circle-check" color="success" />,
+            title: addResult.title,
+            description: addResult.body,
+            autohide: addResult.type === 'multiple' ? false : undefined,
+            actions: addResult.type === 'multiple' && (addResult.skippedCount ?? 0) > 0
+                ? [{ text: 'Download skipped rows', onClick: () => { onDownloadSkippedRows?.(); } }]
+                : undefined,
+            onDismiss: () => {
+                setInternalAddResult(null);
+                onDismissAddResult?.();
+            },
+        };
+    };
+    // What Add tutors raises while it is open. Newer than the page's own, and gone when it closes.
+    const [addTutorsFlags, setAddTutorsFlags] = useState([]);
+    const handleAddTutorsFlag = (flag) => setAddTutorsFlags((prev) => [
+        { ...flag, onDismiss: (id) => setAddTutorsFlags((now) => now.filter((other) => other.id !== id)) },
+        ...prev,
+    ]);
+    const { home: flagHome, isInPopUp: areFlagsInPopUp, pageSlot, popUpSlot } = useFlagHome();
+
     const handleOpenAddTutors = () => {
         onAddTutors?.();
         setAddTutorsModal((prev) => ({ ...prev, open: true }));
     };
 
     const handleCloseAddTutors = () => {
+        setAddTutorsFlags([]);
         setAddTutorsModal((prev) => ({ ...prev, open: false }));
     };
 
@@ -360,16 +445,16 @@ export const TutorsPageBody = ({
         }
     }, [isExportModalOpen, exportModalMode]);
 
-    const handleBulkRemind = () => {
-        onRemindSelected?.(selectedRowKeys);
-    };
+    // Remind counts and messages only the selected tutors who owe work, and leaves the bar when none does.
+    const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
+    const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
 
     const bulkActions = [
-        {
-            label: 'Remind',
-            onClick: handleBulkRemind,
-            'data-agent-confirm': `Sends a reminder to ${selectedRowKeys.length} ${selectedRowKeys.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
-        },
+        ...(remindIds.length > 0 ? [{
+            label: `Remind, ${remindIds.length}`,
+            onClick: (event) => sendOnce(event, remindIds, (ids) => onRemindSelected?.(ids)),
+            'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
+        }] : []),
         {
             label: 'Export',
             onClick: handleBulkExport,
@@ -452,7 +537,7 @@ export const TutorsPageBody = ({
             }
             if (mFilter && mFilter !== 'All') {
                 if (mFilter === 'Any') {
-                    if (!tutor.missing || tutor.missing === '—') return false;
+                    if (!owesWork(tutor)) return false;
                 } else if (!tutor.missing || !tutor.missing.toLowerCase().includes(mFilter.toLowerCase())) {
                     return false;
                 }
@@ -501,7 +586,7 @@ export const TutorsPageBody = ({
                 width: isOnboardingView ? 'calc(var(--width-500) * 2.1)' : 'calc(var(--width-500) * 1.55)',
             },
             { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.4)' },
-            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: 'calc(var(--width-500) * 1.1)' },
+            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: ROW_ACTION_WIDTH },
         ],
     }), [isOnboardingView]);
 
@@ -535,24 +620,18 @@ export const TutorsPageBody = ({
         }
 
         return filteredTutors.map((tutor) => {
-            const hasMissingItems = tutor.missing && tutor.missing !== '—';
+            const hasMissingItems = owesWork(tutor);
 
             return {
                 key: tutor.id,
+                'data-drill-row': tutor.id,
+                href: `#tutor-${tutor.id}`,
+                onOpen: () => onOpenTutor?.(tutor.id),
                 cells: [
                     {
                         key: `${tutor.surname}, ${tutor.name}`,
-                        content: (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                                <Avatar initials={tutor.initials} size={24} />
-                                <Button
-                                    appearance="link"
-                                    data-drill-row={tutor.id}
-                                    text={tutor.name}
-                                    onClick={() => onOpenTutor?.(tutor.id)}
-                                />
-                            </div>
-                        ),
+                        elemBefore: <Avatar initials={tutor.initials} size={24} />,
+                        content: tutor.name,
                     },
                     {
                         key: tutor.status,
@@ -596,28 +675,24 @@ export const TutorsPageBody = ({
                         ),
                     },
                     {
-                        key: tutor.nextSession,
+                        key: nextSessionOrder(tutor.nextSession),
                         content: <span style={{ color: 'var(--ds-text-subtle)' }}>{tutor.nextSession}</span>,
                     },
                     {
                         key: hasMissingItems ? 'remind' : '',
-                        overflow: 'wrap',
                         content: hasMissingItems ? (
-                            <Button
-                                appearance="subtle"
-                                spacing="compact"
-                                onClick={() => onRemind?.(tutor.id)}
+                            <RowAction
+                                word="Remind"
+                                label={`Remind ${tutor.name}`}
+                                onClick={(event) => sendOnce(event, tutor.id, () => onRemind?.(tutor.id))}
                                 data-agent-confirm={`Sends ${tutor.name} a reminder\nAsks in Slack for what’s missing: ${tutor.missing}`}
-                            >
-                                Remind{' '}
-                                <VisuallyHidden>{tutor.name}</VisuallyHidden>
-                            </Button>
+                            />
                         ) : null,
                     },
                 ],
             };
         });
-    }, [filteredTutors, status, isOnboardingView, onOpenTutor, onRemind]);
+    }, [filteredTutors, status, isOnboardingView, onOpenTutor, onRemind, sendOnce]);
 
     // Filter controls in Row 3
     const sectionFilters = [
@@ -809,57 +884,6 @@ export const TutorsPageBody = ({
         <div style={{ position: 'relative', blockSize: '100%' }}>
             <div style={{ blockSize: '100%' }}>
                 <Page title="Tutors">
-                        {remindResult && remindResult.status && (
-                            <FlagGroup position="top-end" containerPosition="absolute">
-                                <Flag
-                                    id="tutors-remind-flag"
-                                    appearance="normal"
-                                    icon={
-                                        remindResult.status === 'sent' ? (
-                                            <Icon name="circle-check" color="success" />
-                                        ) : (
-                                            <Icon name="triangle-exclamation" color="danger" />
-                                        )
-                                    }
-                                    title={remindResult.status === 'sent' ? 'Reminder sent' : 'Reminder didn’t send'}
-                                    // A failure stays until it is dismissed; good news closes itself.
-                                    autohide={remindResult.status === 'sent'}
-                                    onOpenChange={(open, details) => !open && onDismissRemindResult?.(details)}
-                                >
-                                    {getRemindFlagDescription(remindResult, tutors)}
-                                </Flag>
-                            </FlagGroup>
-                        )}
-                        {addResult && addResult.status && (
-                            <FlagGroup position="top-end" containerPosition="absolute">
-                                <Flag
-                                    id="tutors-add-flag"
-                                    appearance="normal"
-                                    icon={<Icon name="circle-check" color="success" />}
-                                    title={addResult.title}
-                                    autohide={false}
-                                    actions={
-                                        addResult.type === 'multiple' && (addResult.skippedCount ?? 0) > 0
-                                            ? [
-                                                {
-                                                    text: 'Download skipped rows',
-                                                    onClick: () => {
-                                                        onDownloadSkippedRows?.();
-                                                    },
-                                                },
-                                            ]
-                                            : undefined
-                                    }
-                                    onOpenChange={(open) => {
-                                        if (open) return;
-                                        setInternalAddResult(null);
-                                        onDismissAddResult?.();
-                                    }}
-                                >
-                                    {addResult.body}
-                                </Flag>
-                            </FlagGroup>
-                        )}
                         <Section
                             title="Tutor list"
                             isLoading={status === 'loading'}
@@ -928,6 +952,16 @@ export const TutorsPageBody = ({
                         </Section>
                     </Page>
             </div>
+            {/* One stack, in the page's corner, or in Add tutors while it is open: held to the screen there, so the pop-up doesn't cut it off. */}
+            <OverFrame><div ref={pageSlot} /></OverFrame>
+            {createPortal(
+                <FlagGroup
+                    position="top-end"
+                    containerPosition={areFlagsInPopUp ? 'fixed' : 'absolute'}
+                    flags={[...addTutorsFlags, ...results.map(flagFor)]}
+                />,
+                flagHome,
+            )}
             {isExportModalOpen && (
                 <OverFrame>
                     <Modal
@@ -967,6 +1001,8 @@ export const TutorsPageBody = ({
                         onImport={handleImportTutorsSuccess}
                         onOpenTutor={onOpenTutor}
                         onDownloadTemplate={onDownloadTemplate}
+                        onFlag={handleAddTutorsFlag}
+                        flagSlot={popUpSlot}
                     />
                 </OverFrame>
             )}
@@ -1041,11 +1077,11 @@ TutorsPageBody.propTypes = {
     onSelectionChange: PropTypes.func,
     /** Default selected row keys when uncontrolled. */
     defaultSelectedRowKeys: PropTypes.arrayOf(PropTypes.string),
-    /** Called with tutor id when a tutor name link is clicked. */
+    /** Called with the tutor's id when a row or the tutor's name in it is pressed. */
     onOpenTutor: PropTypes.func,
     /** Called with tutor id when row Remind is clicked. */
     onRemind: PropTypes.func,
-    /** Called with selected tutor ids when bulk Remind is clicked. */
+    /** Called with the ids of the selected tutors who owe work when bulk Remind is clicked. */
     onRemindSelected: PropTypes.func,
     /** Result of remind operation: { status: 'sent' | 'failed', tutorIds: string[] }. */
     remindResult: PropTypes.shape({
@@ -1054,6 +1090,13 @@ TutorsPageBody.propTypes = {
     }),
     /** Called when the remind result Flag is dismissed. */
     onDismissRemindResult: PropTypes.func,
+    /** The tutor just removed, for its Flag: their name, and how many weekly seats go to fill-ins. */
+    removeResult: PropTypes.shape({
+        name: PropTypes.string.isRequired,
+        seats: PropTypes.number,
+    }),
+    /** Called when the removed tutor's Flag is dismissed or its time ends. */
+    onDismissRemoveResult: PropTypes.func,
     /** Default Export modal state: { open: bool, mode: 'list' | 'selected' }. */
     defaultExportModal: PropTypes.shape({
         open: PropTypes.bool,

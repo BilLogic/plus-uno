@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { useFlagQueue } from '@/components';
 
 import { SUPERVISOR, TUTOR_WEEKLY, signedUpSession, slotDays, takenFillIn } from '../fixtures.js';
+import useSaves from '../../shared/useSaves.js';
 import { actionLabel } from './SessionsTable.jsx';
 import { isDecided, isLate } from './callOff.js';
 import {
@@ -79,6 +80,8 @@ const neighborOf = (rows, row) => {
     return after ?? [...rows.slice(0, at)].reverse().find(actionLabel) ?? null;
 };
 
+const isThenable = (value) => typeof value?.then === 'function';
+
 /**
  * The Sessions page's session: what the tutor took and signed up for this
  * visit, the fill-ins another tutor took first (`gone`), the weekly slots
@@ -92,13 +95,13 @@ const neighborOf = (rows, row) => {
  *
  * - `take(row, { from })`: a fill-in goes straight through. It leaves Open to
  *   you, lands in Mine and reads "You took this" in All sessions, and its own
- *   Flag, with a countdown and Undo, goes on top of the stack. One another
+ *   Flag, with Undo, goes on top of the stack, where it stays until dismissed or passed by a newer one. One another
  *   tutor took first leaves Open to you and All sessions, with a warning Flag.
  *   Returns the Flag's id and the row now in the taken one's place.
  * - `undo(flagId)`: gives that Flag's fill-in back and takes its Flag away. A
  *   call-off on it goes too, with its Flag, and `onWithdrawCallOff` hears it
  *   unless it was decided, so taking it again starts fresh.
- * - `dismiss(flagId)`: the Flag's ×, or its countdown ending; a take stays.
+ * - `dismiss(flagId)`: the Flag's ×, or a signed-up or call-off Flag leaving on its own; a take stays.
  * - `signUp(row, { from })`: signs the tutor up for a weekly slot, unless it
  *   filled meanwhile (`full`, or `alreadyFull`). Signed up, the slot leaves Open to you,
  *   reads "You signed up" with one more tutor in All sessions, adds its
@@ -133,6 +136,16 @@ const neighborOf = (rows, row) => {
  * records on it shows, and so does a new call-off. A record on a take that was
  * undone stays hidden, decided or not.
  *
+ * A handler that returns a promise is waited for (`saves`, `useSaves`): nothing
+ * on screen changes until it resolves, and `take`, `signUp`, `callOff`,
+ * `withdraw` and `undo` return it as `pending`, which resolves to whether it
+ * saved and never rejects. The same thing is not sent twice while it is on its
+ * way. One that rejects stays in `failures`, each `{ key, kind, title, about,
+ * dismissed }`, until `retry(key)` saves it or a new press replaces it;
+ * `dismissFailure(key)` keeps it as told and `forget(key)` drops it. `onDone` runs when the
+ * result lands, in the same pass as the lists change. A handler that returns
+ * nothing lands at once, and `pending` is null.
+ *
  * `week` is the tutor's weekly sessions as they stand now: their own
  * (`TUTOR_WEEKLY` unless another is given) and every slot they signed up for
  * this visit, each `{ weekday, school, time }`, for a sign-up's fit line.
@@ -155,6 +168,40 @@ export const useSessionsSession = (data, {
     const [reflected, setReflected] = useState([]);
     const queue = useFlagQueue();
     const seq = useRef(0);
+    const saves = useSaves();
+    // What is on its way, so it is not sent twice; and the visit, so an answer after Log out changes nothing.
+    const inFlight = useRef(new Map());
+    const visit = useRef(0);
+
+    // Sends to the host, then does `apply`: at once when the host answers at once, else when its promise resolves.
+    const tell = (key, about, send, apply) => {
+        if (inFlight.current.has(key)) return inFlight.current.get(key);
+        const started = visit.current;
+        const land = () => {
+            if (visit.current === started) apply();
+        };
+        let answer;
+        try {
+            answer = send();
+        } catch (error) {
+            answer = Promise.reject(error);
+        }
+        if (!isThenable(answer)) {
+            saves.forget(key);
+            land();
+            return null;
+        }
+        // The first run waits for the answer in hand; Try again sends afresh.
+        const run = () => {
+            const sent = answer ?? send();
+            answer = null;
+            return Promise.resolve(sent).then(land);
+        };
+        const pending = saves.save(key, run, about).then(() => true, () => false);
+        inFlight.current.set(key, pending);
+        pending.then(() => inFlight.current.delete(key));
+        return pending;
+    };
 
     const ids = (rows) => rows.map((row) => row.id);
     const taken = ids(takenRows);
@@ -207,34 +254,51 @@ export const useSessionsSession = (data, {
         if (flagId) queue.dismiss(flagId);
     };
 
-    const take = (row, { from = 'open' } = {}) => {
-        onTakeSession?.(row, { from });
+    const take = (row, { from = 'open', onDone } = {}) => {
         const next = neighborOf(from === 'all' ? all : open, row);
         seq.current += 1;
         const id = `take-fill-in-${row.id}-${seq.current}`;
         const result = row.alreadyTaken ? 'takenFirst' : 'taken';
-        if (row.alreadyTaken) add(setGone, row.id);
-        else addRow(setTakenRows, row);
-        queue.push({ id, result, session: row, from, next });
-        return { id, result, next };
+        const pending = tell(
+            `take:${row.id}`,
+            { kind: 'take', title: 'Fill-in wasn’t taken', about: `${row.school}, ${row.date}` },
+            () => onTakeSession?.(row, { from }),
+            () => {
+                if (row.alreadyTaken) add(setGone, row.id);
+                else addRow(setTakenRows, row);
+                queue.push({ id, result, session: row, from, next });
+                onDone?.({ result, next });
+            },
+        );
+        return { id, result, next, pending };
     };
 
     const flagById = (flagId) => queue.visible.find((f) => f.id === flagId) ?? queue.queued.find((f) => f.id === flagId);
 
-    const undo = (flagId) => {
+    const undo = (flagId, { onDone } = {}) => {
         const flag = flagById(flagId);
         if (!flag) return null;
         const { id } = flag.session;
         const record = callOffs[id];
-        setTakenRows((rows) => rows.filter((row) => row.id !== id));
-        if (record) {
-            forgetCallOff(id, { undone: true });
-            // A decided call-off can no longer be withdrawn.
-            if (!isDecided(record)) onWithdrawCallOff?.(takenFillIn(byId.get(id) ?? flag.session));
-        }
-        queue.dismiss(flagId);
-        onUndoTake?.(flag.session, { from: flag.from });
-        return flag;
+        const pending = tell(
+            `take:${id}`,
+            { kind: 'undo', title: 'Fill-in wasn’t given back', about: `${flag.session.school}, ${flag.session.date}` },
+            () => {
+                const answers = [
+                    // A decided call-off can no longer be withdrawn.
+                    record && !isDecided(record) ? onWithdrawCallOff?.(takenFillIn(byId.get(id) ?? flag.session)) : undefined,
+                    onUndoTake?.(flag.session, { from: flag.from }),
+                ];
+                return answers.some(isThenable) ? Promise.all(answers) : undefined;
+            },
+            () => {
+                setTakenRows((rows) => rows.filter((row) => row.id !== id));
+                if (record) forgetCallOff(id, { undone: true });
+                queue.dismiss(flagId);
+                onDone?.(flag);
+            },
+        );
+        return { ...flag, pending };
     };
 
     const dismiss = (flagId) => {
@@ -243,17 +307,24 @@ export const useSessionsSession = (data, {
         return flag ?? null;
     };
 
-    const signUp = (row, { from = 'open' } = {}) => {
+    const signUp = (row, { from = 'open', onDone } = {}) => {
         if (row.full || row.alreadyFull) {
             onSlotFilled?.(row, { from });
             return { result: 'filled' };
         }
-        onSignUp?.(row, { from });
         seq.current += 1;
         const id = `sign-up-${row.id}-${seq.current}`;
-        addRow(setSignedUpRows, row);
-        queue.push({ id, result: 'signedUp', session: row, from });
-        return { id, result: 'signedUp' };
+        const pending = tell(
+            `sign-up:${row.id}`,
+            { kind: 'signUp', title: 'Sign-up didn’t save', about: `${row.school}, ${weekdaysOf(row)}` },
+            () => onSignUp?.(row, { from }),
+            () => {
+                addRow(setSignedUpRows, row);
+                queue.push({ id, result: 'signedUp', session: row, from });
+                onDone?.({ id });
+            },
+        );
+        return { id, result: 'signedUp', pending };
     };
 
     const markFull = (row, { from = 'open' } = {}) => {
@@ -263,24 +334,38 @@ export const useSessionsSession = (data, {
         return { next };
     };
 
-    const callOff = (row, { mode, reason, at }) => {
+    const callOff = (row, { mode, reason, at, onDone }) => {
         const late = isLate(row, at);
         const sentAt = toDate(at);
-        onCallOff?.(row, { mode, reason, late, sentAt });
         seq.current += 1;
         const id = `call-off-${row.id}-${seq.current}`;
-        callOffFlags.current[row.id] = id;
-        setSent((all) => ({ ...all, [row.id]: { mode, reason, sentAt } }));
-        // Only a record of this very moment is this new one; the others stay taken back while the host still holds them.
-        setWithdrawn((was) => ({ ...was, [row.id]: (was[row.id] ?? []).filter((record) => !sameMoment(record.sentAt, sentAt)) }));
-        queue.push({ id, result: late ? 'calledOffLate' : 'calledOff', session: row, supervisor });
-        return { id, late };
+        const pending = tell(
+            `call-off:${row.id}`,
+            { kind: 'callOff', title: mode === 'swap' ? 'Swap request didn’t send' : 'Call-off didn’t send', about: `${row.school}, ${row.date}` },
+            () => onCallOff?.(row, { mode, reason, late, sentAt }),
+            () => {
+                callOffFlags.current[row.id] = id;
+                setSent((all) => ({ ...all, [row.id]: { mode, reason, sentAt } }));
+                // Only a record of this very moment is this new one; the others stay taken back while the host still holds them.
+                setWithdrawn((was) => ({ ...was, [row.id]: (was[row.id] ?? []).filter((record) => !sameMoment(record.sentAt, sentAt)) }));
+                queue.push({ id, result: late ? 'calledOffLate' : 'calledOff', session: row, supervisor });
+                onDone?.();
+            },
+        );
+        return { id, late, pending };
     };
 
-    const withdraw = (row) => {
-        forgetCallOff(row.id);
-        onWithdrawCallOff?.(row);
-    };
+    const withdraw = (row, { onDone } = {}) => ({
+        pending: tell(
+            `call-off:${row.id}`,
+            { kind: 'withdraw', title: 'Call-off wasn’t withdrawn', about: `${row.school}, ${row.date}` },
+            () => onWithdrawCallOff?.(row),
+            () => {
+                forgetCallOff(row.id);
+                onDone?.();
+            },
+        ),
+    });
 
     const reflect = (row) => add(setReflected, row.id);
 
@@ -294,10 +379,20 @@ export const useSessionsSession = (data, {
         setFilled([]);
         setReflected([]);
         queue.clear();
+        visit.current += 1;
+        inFlight.current.clear();
+        saves.reset();
     };
 
     return {
         open, all, mine, week, callOffs, earlier, flags: queue.visible, take, undo, dismiss, signUp, markFull, callOff, withdraw, reflect, reset,
+        failures: Object.entries(saves.entries)
+            .filter(([, entry]) => entry.status === 'failed')
+            .map(([key, entry]) => ({ key, ...entry })),
+        saveOf: (key) => saves.entries[key]?.status,
+        retry: saves.retry,
+        dismissFailure: saves.dismiss,
+        forget: saves.forget,
     };
 };
 

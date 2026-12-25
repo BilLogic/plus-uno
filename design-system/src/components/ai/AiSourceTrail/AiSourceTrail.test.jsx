@@ -17,4 +17,14 @@ describe('AiSourceTrail', () => {
         render(<AiSourceTrail sources={SAMPLE_SOURCES} />);
         screen.getAllByRole('listitem').forEach((step) => expect(step).not.toHaveAttribute('aria-disabled'));
     });
+
+    it('paints the recording span before the wave and positions its time from the same stretch', () => {
+        const { container } = render(<AiSourceTrail sources={SAMPLE_SOURCES} read={3} />);
+        const span = container.querySelector('.plus-ai-trail__span');
+        const wave = container.querySelector('.plus-ai-trail__wave svg');
+        const mark = container.querySelector('.plus-ai-trail__mark');
+        expect(span.compareDocumentPosition(wave) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        // SAMPLE_SOURCES[3].clip sits from 0.45 to 0.7 -> center 0.575 (57.5%).
+        expect(mark.style.insetInlineStart).toBe('57.5%');
+    });
 });

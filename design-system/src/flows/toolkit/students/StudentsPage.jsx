@@ -100,8 +100,6 @@ StudentsPageBody.propTypes = {
     onPageChange: PropTypes.func,
     /** A row or a student's name: called with the student. */
     onOpenStudent: PropTypes.func,
-    /** A row's Actions button: called with the student. */
-    onStudentActions: PropTypes.func,
 };
 
 /**

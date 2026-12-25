@@ -6,11 +6,14 @@ import Pagination from '@/components/navigation/Pagination';
 import Select from '@/components/forms-and-inputs/Select';
 import Spinner from '@/components/progress-and-loading/Spinner';
 import Checkbox from '@/components/forms-and-inputs/Checkbox';
+import { useDisabled } from '@/lib/disabled';
 import { useWindowNarrow } from '@/lib/pageWidth';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import HeadCell from '../Table/HeadCell';
 import TableBulkActions from '../Table/TableBulkActions';
 import { dynamicTable, MAX_COLUMN_WIDTH } from '../Table/tableBehavior';
+import { RowLink } from '../Table/RowParts';
+import { isRowPress } from '../Table/rowPress';
 import { TableCell, TableRow, TableFooter, TableShell } from '../Table/TableParts';
 import '../Table/Table.scss';
 import '../Table/DynamicTreeTable.scss';
@@ -106,12 +109,17 @@ const deriveState = (state, isLoading, rowCount) => {
  *
  * - **Data.** `head` is one object, `{ cells }`, never a list:
  *   `head={{ cells: [...] }}`, with one `{ key, content, isSortable, width, minWidth, align }`
- *   cell per column. `rows` is `{ key, cells, onClick }` with one `{ key, content }`
+ *   cell per column. `rows` is `{ key, cells, href, onOpen }` with one `{ key, content }`
  *   per column. A column sorts by its cells' `key`. A head cell's `shortLabel`
  *   is drawn in place of `content`, which stays the full name for the tooltip and screen readers.
+ * - **Rows that open.** Give a row an `href`, and `onOpen` to open it in place:
+ *   its first cell's `content` becomes the row's one link, and a press anywhere
+ *   on the row is a press on it. An avatar goes in that cell's `elemBefore`. A
+ *   row with no `href` does not react to the pointer. What a row asks of the
+ *   person is a `RowAction` in the last cell.
  * - **Hidden header.** `isLabelHidden` on a head cell keeps its `content` as
  *   the column's header for assistive technology and draws nothing, for a
- *   column of row buttons. The cell keeps its width. A sortable column stays
+ *   column of row actions. The cell keeps its width. A sortable column stays
  *   operable: its sort arrow shows and the button is named by the hidden text.
  * - **Stateful or stateless.** Left alone it holds its own sort and page,
  *   seeded by `defaultSortKey`, `defaultSortOrder` and `defaultPage`. Pass
@@ -190,6 +198,7 @@ const DynamicTable = ({
     stickyHeader = false,
     maxHeight,
     isFrozen = false,
+    isEndFrozen = false,
     columnWidths: widthsProp,
     defaultColumnWidths = {},
     onColumnWidthsChange,
@@ -275,7 +284,9 @@ const DynamicTable = ({
 
     const bodyState = deriveState(state, isLoading, rows.length);
 
+    const [disabled, groupRef] = useDisabled();
     const handle = usePrimitive(dynamicTable, {
+        disabled,
         selectable: isSelectable,
         rowKeys: visibleKeys.map(String),
         selected: selected.map(String),
@@ -331,6 +342,7 @@ const DynamicTable = ({
     }[bodyState] : null;
 
     const narrow = useWindowNarrow();
+    const pinsEnd = isEndFrozen && narrow;
     const rangeText = `${total === 0 ? 0 : start + 1}–${Math.min(start + rowsPerPage, total)} of ${total}${noun ? ` ${noun}` : ''}`;
     // One page shows the count alone: a pager that does nothing is not drawn.
     const pageSizeSelect = rowsPerPageOptions && onRowsPerPageChange ? (
@@ -417,6 +429,7 @@ const DynamicTable = ({
                 shouldTruncate={Boolean(cell.shouldTruncate) || isFixedSize || resized}
                 // A hidden label is read, not drawn; a type icon or a sort arrow still shows.
                 isIconOnlyHeader={Boolean(cell.isLabelHidden)}
+                disabled={disabled}
                 className={classes(columnClass(index))}
                 resizeHandle={withHandles && cell.isResizable && index < lastColumn
                     ? <ResizeHandle handle={handle} id={columns[index].key} label={columns[index].label} />
@@ -433,7 +446,9 @@ const DynamicTable = ({
                 hasRowKeys={visible.every((row) => row.key !== undefined)}
                 rowStart={start}
                 stickyHeader={stickyHeader}
-                stickyColumn={isFrozen}
+                // Two pinned columns leave a small screen no room between them, so there the last one stays and the first scrolls.
+                stickyColumn={isFrozen && !pinsEnd}
+                stickyEnd={pinsEnd}
                 maxHeight={maxHeight}
                 emptyState={emptyStateNode}
                 tableProps={{
@@ -524,7 +539,8 @@ const DynamicTable = ({
                                 className={classes(
                                     highlighted.includes(start + rowIndex) && 'plus-dynamic-table-row--highlighted'
                                 )}
-                                onClick={row.onClick}
+                                opens={Boolean(row.href)}
+                                onClick={row.onClick && ((event) => { if (isRowPress(event)) row.onClick(event); })}
                                 data-drill-row={row['data-drill-row']}
                             >
                                 {isSelectable && (
@@ -553,7 +569,9 @@ const DynamicTable = ({
                                             className={classes(columnClass(cellIndex), cellClassName)}
                                             {...rest}
                                         >
-                                            {content}
+                                            {row.href && cellIndex === 0
+                                                ? <RowLink href={row.href} onOpen={row.onOpen}>{content}</RowLink>
+                                                : content}
                                         </TableCell>
                                     );
                                 })}
@@ -565,7 +583,7 @@ const DynamicTable = ({
         );
     };
 
-    const table = usePart(handle, 'root', {}, { render: renderTable });
+    const table = usePart(handle, 'root', {}, { render: renderTable, ref: groupRef });
 
     return (
         <div
@@ -613,10 +631,15 @@ DynamicTable.propTypes = {
             isResizable: PropTypes.bool,
         })).isRequired,
     }).isRequired,
-    /** One `{ key, cells, onClick }` per row; each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
+    /** One `{ key, cells, href, onOpen }` per row; `href` makes the row open, by its first cell's name. Each cell `{ key, content }` plus any `TableCell` prop. A column sorts by its cells' `key`. */
     rows: PropTypes.arrayOf(PropTypes.shape({
         key: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
         cells: PropTypes.arrayOf(PropTypes.object).isRequired,
+        /** Where the row goes. The first cell's `content` becomes its link, and the whole row its press area. */
+        href: PropTypes.string,
+        /** Opens the row in place, in place of following `href`. */
+        onOpen: PropTypes.func,
+        /** A press on a row with no `href`, and never one on a control in it. It has no keyboard route of its own, so prefer `href` with `onOpen`. */
         onClick: PropTypes.func,
         /** Marks the row a Drill grows from. */
         'data-drill-row': PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
@@ -691,6 +714,8 @@ DynamicTable.propTypes = {
     maxHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
     /** Pin the first column (the title column too, beside the checkboxes). */
     isFrozen: PropTypes.bool,
+    /** On a screen under 768, pin the last column, so each row's action stays in view while the rest scrolls sideways. There the first column scrolls, `isFrozen` or not. */
+    isEndFrozen: PropTypes.bool,
     /** The widths of the resizable columns in px by column key, owned by the page. */
     columnWidths: PropTypes.objectOf(PropTypes.number),
     /** The widths at first when the table holds its own. */

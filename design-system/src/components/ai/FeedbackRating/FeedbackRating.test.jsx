@@ -107,6 +107,19 @@ describe('FeedbackRating', () => {
         expect(screen.getByRole('textbox', { name: /What is inaccurate/ })).toBeInTheDocument();
     });
 
+    it('starts again from a rating and comment the page kept, and leaves focus alone', () => {
+        const onFeedback = vi.fn();
+        const onCommentChange = vi.fn();
+        render(<FeedbackRating defaultValue="not-helpful" defaultComment="Show me" onCommentChange={onCommentChange} onFeedback={onFeedback} />);
+        const field = screen.getByRole('textbox', { name: /What would have helped/ });
+        expect(field).toHaveValue('Show me');
+        expect(field).not.toHaveFocus();
+        fireEvent.change(field, { target: { value: 'Show me the words' } });
+        expect(onCommentChange).toHaveBeenLastCalledWith('Show me the words');
+        fireEvent.click(button('Send'));
+        expect(onFeedback).toHaveBeenLastCalledWith({ rating: 'not-helpful', comment: 'Show me the words' });
+    });
+
     it('announces the rating politely', async () => {
         const { container } = render(<FeedbackRating onFeedback={() => {}} />);
         fireEvent.click(button('Helpful'));

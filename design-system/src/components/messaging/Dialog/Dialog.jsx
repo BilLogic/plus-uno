@@ -203,6 +203,7 @@ const Dialog = React.forwardRef(({
                     appearance={secondaryButton.appearance || 'default'}
                     spacing={secondaryButton.spacing}
                     onClick={secondaryButton.onClick}
+                    disabled={secondaryButton.disabled}
                     iconBefore={secondaryButton.icon}
                     data-agent-confirm={secondaryButton['data-agent-confirm']}
                     className="plus-dialog-button plus-dialog-button-secondary"
@@ -214,6 +215,7 @@ const Dialog = React.forwardRef(({
                     appearance={primaryButton.appearance || 'primary'}
                     spacing={primaryButton.spacing}
                     onClick={primaryButton.onClick}
+                    isLoading={primaryButton.isLoading}
                     iconBefore={primaryButton.icon}
                     data-agent-confirm={primaryButton['data-agent-confirm']}
                     className="plus-dialog-button plus-dialog-button-primary"
@@ -247,6 +249,7 @@ const Dialog = React.forwardRef(({
                                     value={tabState.current}
                                     onValueChange={tabState.select}
                                     aria-labelledby={labelledBy}
+                                    aria-label={resolvedAriaLabel}
                                 >
                                     {tabs.map((tab) => (
                                         <Tabs.Tab
@@ -316,6 +319,8 @@ const buttonShape = PropTypes.shape({
     appearance: PropTypes.string,
     spacing: PropTypes.string,
     icon: PropTypes.string,
+    /** The primary button only, while a send started on an earlier opening is still on its way. */
+    isLoading: PropTypes.bool,
     'data-agent-confirm': PropTypes.string,
 });
 
@@ -357,9 +362,9 @@ Dialog.propTypes = {
     showBottomButtons: PropTypes.bool,
     /** Custom footer content in place of the built-in pair, such as a three-button or leading-text FooterActions layout. */
     footer: PropTypes.node,
-    /** The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon` and `data-agent-confirm`, which says what the button does when only a person may press it. */
+    /** The confirming footer button, drawn on the right. Takes `text` (default "Confirm"), `onClick`, `appearance` (default `primary`), `spacing`, `icon`, `isLoading` (its send is still on its way, when the press that started it was made on an earlier opening) and `data-agent-confirm`, which says what the button does when only a person may press it. */
     primaryButton: buttonShape,
-    /** The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon` and `data-agent-confirm`. */
+    /** The secondary footer button, drawn in the left half when a primary button is also given. Takes `text` (default "Discard"), `onClick`, `appearance` (default `default`), `spacing`, `icon`, `disabled` (only while the primary's send is on its way) and `data-agent-confirm`. */
     secondaryButton: buttonShape,
     /** A rule under the header and over the footer. */
     dividers: PropTypes.bool,

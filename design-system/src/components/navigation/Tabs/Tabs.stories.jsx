@@ -4,11 +4,12 @@ import { expectFocusRing } from '@/storybook-docs/lib/button-states.js';
 import { expectGroundUnder } from '@/storybook-docs/lib/label-states.js';
 import { expectInk } from '@/storybook-docs/lib/navigation-states.js';
 
-import { px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
+import { alpha, px, tokenColor, tokenLength } from '@/storybook-docs/lib/style-probes.js';
 import { webAppSourceSnippets } from '@/storybook-docs/web-app-source-snippets.js';
-import { CountTag } from '@/components';
+import { Button, CountTag } from '@/components';
 import { PageWidthContext } from '@/lib/pageWidth';
 import Tabs from './Tabs';
+import { withForcedPseudo } from '@/storybook-docs/lib/force-pseudo.js';
 import { inEveryColorMode } from '@/storybook-docs/lib/color-modes.js';
 import { DemoLabel } from '@/storybook-docs/lib/docs-demo-parts';
 import { LONG_TOPIC, expectNoSilentClip, expectInsideWell, expectFullTextReachable } from '../../_internal/overflowPlays';
@@ -85,8 +86,8 @@ Overview.parameters = {
 
 /**
  * The selected tab is `text.selected` over the `border.selected` bar, the
- * Lagoon indicator; an unselected tab is `text.subtle` on the 1px
- * `color.border` baseline. Selection rests on the bar and the ink, never on a
+ * Lagoon indicator; an unselected tab is `text.subtle` over the strip's 1px
+ * `color.border` baseline, which the strip alone draws. Selection rests on the bar and the ink, never on a
  * fill. Held in every color mode; the tabs' color transition is switched off
  * first, so each mode is read settled rather than mid-fade.
  */
@@ -104,8 +105,10 @@ Overview.play = async ({ canvasElement }) => {
 
         const o = getComputedStyle(other);
         await expect(o.color, 'an unselected tab is subtle').toBe(tokenColor(canvasElement, '--ds-text-subtle'));
-        await expect(o.borderBottomColor, 'on the baseline').toBe(tokenColor(canvasElement, '--ds-border'));
-        await expect(px(o.borderBottomWidth)).toBe(1);
+        await expect(alpha(o.borderBottomColor), 'and draws no line of its own').toBe(0);
+        const strip = getComputedStyle(canvas.getByRole('tablist'));
+        await expect(strip.borderBottomColor, 'the strip draws the baseline').toBe(tokenColor(canvasElement, '--ds-border'));
+        await expect(px(strip.borderBottomWidth)).toBe(1);
     });
 };
 
@@ -416,6 +419,44 @@ export const Disabled = {
     },
 };
 
+/**
+ * The baseline is one see-through line, so it keeps one shade only while it is
+ * drawn once: no unselected tab, disabled or not, paints on its row of pixels,
+ * at rest, hovered or pressed. Every label sits on one line across the strip.
+ */
+export const OneBaseline = {
+    name: 'Test: The baseline is one shade and labels sit level',
+    tags: ['!dev'],
+    render: () => (
+        <div style={col}>
+            {['auto', 'scroll', 'wrap'].map((overflow) => <StateTabs key={overflow} overflow={overflow} />)}
+            <StateTabs alignment="justified" />
+        </div>
+    ),
+    play: async ({ canvasElement }) => {
+        for (const strip of within(canvasElement).getAllByRole('tablist')) {
+            const tabs = within(strip).getAllByRole('tab');
+            for (const tab of tabs) tab.style.transition = 'none';
+            const level = (tab) => {
+                const text = document.createRange();
+                text.selectNodeContents(tab.querySelector('.plus-tab-label'));
+                return text.getBoundingClientRect().top;
+            };
+            const tops = tabs.map(level);
+            await expect(Math.max(...tops) - Math.min(...tops), `labels sit level: ${tops.join(', ')}`).toBeLessThan(0.1);
+            for (const tab of tabs.slice(1)) {
+                const read = () => {
+                    const { borderBottomColor, backgroundClip, borderBottomWidth } = getComputedStyle(tab);
+                    return { line: alpha(borderBottomColor), backgroundClip, width: px(borderBottomWidth) };
+                };
+                for (const [state, paint] of [['at rest', read()], ...[':hover', ':active'].map((pseudo) => [pseudo, withForcedPseudo(tab, pseudo, read)])]) {
+                    await expect(paint, `${tab.textContent} ${state} leaves the baseline alone`).toEqual({ line: 0, backgroundClip: 'padding-box', width: 1 });
+                }
+            }
+        }
+    },
+};
+
 /** Truncate: a tab label longer than its cap keeps one line and ends in an ellipsis; its full text opens in a Tooltip on hover and focus, only while it is clipped. */
 export const Overflow = {
     render: () => (
@@ -473,6 +514,9 @@ export const OverflowMore = {
         await userEvent.click(more);
         const rows = await body.findAllByRole('menuitemradio');
         await expect(rows.map((row) => row.textContent)).toEqual(TOPICS.slice(visible.length));
+        rows[0].focus();
+        await userEvent.keyboard('{End}');
+        await expect(more, 'pressing End in the open menu does not jump out to More').not.toHaveFocus();
         // Choosing one selects it and More holds the selection.
         await userEvent.click(rows[rows.length - 1]);
         await waitFor(() => expect(body.queryAllByRole('menu')).toHaveLength(0));
@@ -488,6 +532,124 @@ OverflowMore.parameters = {
             story: 'The strip keeps one row (`overflow="collapse"`, and `auto` on a wide page): the tabs that fit show, and the rest fold into a More tab that names how many it holds and opens a menu of them.'
         }
     }
+};
+
+const TabsFocusRecoveryDemo = () => {
+    const [width, setWidth] = useState('800px');
+    const [tabList, setTabList] = useState(TOPICS.slice(0, 5));
+
+    return (
+        <div style={{ width }}>
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '8px' }}>
+                <Button
+                    data-testid="toggle-width"
+                    onClick={() => setWidth((prev) => (prev === '800px' ? '280px' : '800px'))}
+                >
+                    Toggle width
+                </Button>
+                <Button
+                    data-testid="remove-tab"
+                    onClick={() => setTabList((prev) => prev.filter((name) => name !== 'Sessions'))}
+                >
+                    Remove tab
+                </Button>
+            </div>
+            <Tabs aria-label="Student pages" defaultValue={tabList[0]}>
+                {tabList.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
+                {tabList.map((name) => <Tabs.Panel key={name} value={name}>{name} view</Tabs.Panel>)}
+            </Tabs>
+        </div>
+    );
+};
+
+/** Focus moves to what took its place when a tab folds, unfolds, or is removed. */
+export const FocusRecovery = {
+    render: () => <TabsFocusRecoveryDemo />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+
+        // 1. Fold: focus a tab that folds away, toggle to narrow, focus moves to More.
+        const feedback = await waitFor(() => canvas.getByRole('tab', { name: 'Feedback' }));
+        feedback.focus();
+        await expect(feedback).toHaveFocus();
+        const toggle = canvas.getByTestId('toggle-width');
+        toggle.click();
+        const more = await waitFor(() => canvas.getByRole('tab', { name: /^More/ }));
+        await expect(more).toHaveFocus();
+
+        // 2. Unfold: toggle back to wide, focus returns to the tab that took More's place.
+        toggle.click();
+        await waitFor(() => expect(canvas.queryByRole('tab', { name: /^More/ })).toBeNull());
+        await waitFor(() => {
+            const focused = canvasElement.ownerDocument.activeElement;
+            expect(focused).not.toBeNull();
+            expect(canvas.getAllByRole('tab')).toContain(focused);
+        });
+
+        // 3. Remove: focus a tab in the strip, remove it, focus moves to the next tab.
+        const sessions = canvas.getByRole('tab', { name: 'Sessions' });
+        sessions.focus();
+        await expect(sessions).toHaveFocus();
+        const remove = canvas.getByTestId('remove-tab');
+        remove.click();
+        await waitFor(() => expect(canvas.queryByRole('tab', { name: 'Sessions' })).toBeNull());
+        const nextTab = await waitFor(() => canvas.getByRole('tab', { name: 'Progress' }));
+        await expect(nextTab).toHaveFocus();
+    },
+};
+FocusRecovery.parameters = {
+    docs: {
+        description: {
+            story: 'Focus moves to what took its place when a tab folds into More, More unfolds away, or a tab is removed.',
+        },
+    },
+};
+
+const MoreMenuResizeDemo = () => {
+    const [width, setWidth] = useState('320px');
+    return (
+        <div style={{ width }}>
+            <Button
+                data-testid="toggle-width"
+                onClick={() => setWidth((prev) => (prev === '320px' ? '800px' : '320px'))}
+            >
+                Toggle width
+            </Button>
+            <Tabs aria-label="Student pages" defaultValue={TOPICS[0]}>
+                {TOPICS.map((name) => <Tabs.Tab key={name} value={name}>{name}</Tabs.Tab>)}
+                {TOPICS.map((name) => <Tabs.Panel key={name} value={name}>{name} view</Tabs.Panel>)}
+            </Tabs>
+        </div>
+    );
+};
+
+/** The More menu stays closed after a resize that folded and unfolded More. */
+export const MoreMenuResizeClosed = {
+    render: () => <MoreMenuResizeDemo />,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+
+        const more = await waitFor(() => canvas.getByRole('tab', { name: /^More/ }));
+        await userEvent.click(more);
+        await waitFor(() => expect(body.getByRole('menu')).toBeInTheDocument());
+
+        const toggle = canvas.getByTestId('toggle-width');
+        toggle.click();
+        await waitFor(() => expect(canvas.queryByRole('tab', { name: /^More/ })).toBeNull());
+        await waitFor(() => expect(body.queryByRole('menu')).toBeNull());
+
+        toggle.click();
+        await waitFor(() => expect(canvas.getByRole('tab', { name: /^More/ })).toBeInTheDocument());
+        await expect(body.queryByRole('menu')).toBeNull();
+    },
+};
+MoreMenuResizeClosed.parameters = {
+    docs: {
+        description: {
+            story: 'The More menu stays closed after a resize that folded and unfolded More.',
+        },
+    },
 };
 
 /* ------------------------------------------------------------------- narrow */

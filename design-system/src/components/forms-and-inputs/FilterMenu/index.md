@@ -105,8 +105,8 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | --- | --- |
 | Surface | Those of `Popup`: `--ds-surface-overlay`, `--ds-shadow-overlay`, `--popup-radius`. |
 | Pad, and the gap above the footer | 16: `--popup-pad`. |
-| Gap between categories | `--inline-lg` across, `--stack-lg` down. |
-| Height of the categories | Scroll past 320: `--dropdown-menu-max-height`. |
+| Gap between categories | `--inline-xl` across, twice the gap inside a choice; `--stack-lg` down. |
+| Height of the categories | Scroll past 320: `--dropdown-menu-max-height`. Sooner when the screen has less room. Clear and Apply stay in view until there is room for only one row; then the whole menu scrolls. |
 | Gap to the trigger | 4: `--popup-offset`. |
 
 ## Content guidelines
@@ -157,7 +157,7 @@ Events: `onApply`, `onOpenChange`.
 
 ## Tokens touched
 
-`--dropdown-menu-max-height` · `--grid-gutter` · `--heading-xs` · `--heading-xs-tracking` · `--inline-lg` · `--inline-md` · `--plus-filter-menu-columns` · `--plus-overlay-column` · `--plus-overlay-span` · `--popup-pad` · `--stack-lg`
+`--control-md` · `--control-sm` · `--dropdown-menu-max-height` · `--grid-gutter` · `--heading-xs` · `--heading-xs-tracking` · `--inline-md` · `--inline-xl` · `--plus-filter-menu-columns` · `--plus-overlay-column` · `--plus-overlay-span` · `--popup-pad` · `--stack-lg`
 
 From `design-system/src/components/forms-and-inputs/FilterMenu/FilterMenu.scss`. Override these through the token layer, never with a literal.
 

@@ -375,23 +375,30 @@ test("Tag: the accent's hovered, pressed and selected steps; the × on the neutr
 
   expectRule(file, '.plus-tag__remove:hover', { 'background-color': layer('--ds-background-neutral-subtle-hovered') });
   expectRule(file, '.plus-tag__remove:active', { 'background-color': layer('--ds-background-neutral-subtle-pressed') });
-  for (const remove of ['.plus-tag__remove:focus-visible', '.plus-tag--elevated .plus-tag__remove:focus-visible']) {
-    expectRule(file, remove, DS_RING_OUTSIDE);
-    expectNoFill(file, remove);
-  }
+  // The × is 4 from the name, so its ring hugs it, on an elevated tag as on any other.
+  const remove = '.plus-tag__remove:focus-visible';
+  expectRule(file, remove, { ...DS_RING_OUTSIDE, 'outline-offset': '0' });
+  expectNoFill(file, remove);
+  sheet(file).walkRules((rule) => {
+    if (rule.selector !== remove) assert.doesNotMatch(rule.selector, /__remove:focus-visible/, 'one ring rule for every ×');
+  });
 });
 
 /* ─── RichTextEditor toolbar ─────────────────────────────────────────────── */
 
-test('RichTextEditor: the toolbar draws no button state of its own — its subtle Icon buttons and Button keep theirs', () => {
-  const root = sheet('components/forms-and-inputs/RichTextEditor/RichTextEditor.scss');
+test('RichTextEditor: the toolbar draws no button state of its own but the ring that hugs a button — its subtle Icon buttons and Button keep the rest', () => {
+  const file = 'components/forms-and-inputs/RichTextEditor/RichTextEditor.scss';
+  const root = sheet(file);
+  const ring = '.plus-rich-text-editor-toolbar .plus-btn:focus-visible';
+  expectRule(file, ring, { ...DS_RING_OUTSIDE, 'outline-offset': '0' });
+  expectNoFill(file, ring);
   const overrides = [];
   root.walkRules((rule) => {
     if (/\.plus-btn|block-toggle/.test(rule.selector) && /:hover|:active|:focus-visible|\.active/.test(rule.selector)) {
       overrides.push(rule.selector);
     }
   });
-  assert.deepEqual(overrides, [], 'hover, press, focus and selected come from Button, not from the editor');
+  assert.deepEqual(overrides, [ring], 'hover, press and selected come from Button, not from the editor');
 });
 
 /* ─── Table shell rows ──────────────────────────────────────────────────── */
@@ -405,11 +412,16 @@ test('Table shell: row states are layered over the cell fill — neutral subtle 
   // Every cell draws the row's state as an image over its fill, never as the fill.
   expectRule(file, `${table} th`, { 'background-image': over(state) });
   expectRule(file, `${table} td`, { 'background-image': over(state) });
-  expectRule(file, `${row}:hover`, { [state]: layer('--ds-background-neutral-subtle-hovered') });
-  expectRule(file, `${row}:active`, { [state]: layer('--ds-background-neutral-subtle-pressed') });
+  // Only a row that does something when pressed reacts: one that opens, or a Tree table's parent that a press expands.
+  const reacts = ':is(.plus-table-row--clickable, .plus-tree-table-row--expands)';
+  // A press on the row's word or menu is not one on the row.
+  const pressed = ':active:not(:has(.plus-row-action :active))';
+  assert.equal(declarations(sheet(file), `${row}:hover`) ?? null, null, 'a row that opens nothing takes the hovered step');
+  expectRule(file, `${row}${reacts}:hover`, { [state]: layer('--ds-background-neutral-subtle-hovered') });
+  expectRule(file, `${row}${reacts}${pressed}`, { [state]: layer('--ds-background-neutral-subtle-pressed') });
   expectRule(file, `${row}[aria-selected=true]`, { [state]: layer('--ds-background-selected') });
-  expectRule(file, `${row}[aria-selected=true]:hover`, { [state]: layer('--ds-background-selected-hovered') });
-  expectRule(file, `${row}[aria-selected=true]:active`, { [state]: layer('--ds-background-selected-pressed') });
+  expectRule(file, `${row}[aria-selected=true]${reacts}:hover`, { [state]: layer('--ds-background-selected-hovered') });
+  expectRule(file, `${row}[aria-selected=true]${reacts}${pressed}`, { [state]: layer('--ds-background-selected-pressed') });
   // State is the whole row, never a stripe on one edge: no cell of a selected
   // row draws a layer of its own over the row's state.
   sheet(file).walkRules((rule) => {
@@ -420,7 +432,7 @@ test('Table shell: row states are layered over the cell fill — neutral subtle 
   });
   const leading = declarations(sheet(file), `${row}[aria-selected=true] > :first-child`) ?? {};
   assert.ok(!('background-image' in leading) && !('box-shadow' in leading), `${file}: a selected row's leading cell draws an edge`);
-  for (const selector of [`${row}:hover`, `${row}:active`, `${row}[aria-selected=true]`]) {
+  for (const selector of [`${row}${reacts}:hover`, `${row}${reacts}${pressed}`, `${row}[aria-selected=true]`]) {
     assert.ok(!('background-color' in declarations(sheet(file), selector)), `${file}: "${selector}" swaps the fill`);
   }
 });

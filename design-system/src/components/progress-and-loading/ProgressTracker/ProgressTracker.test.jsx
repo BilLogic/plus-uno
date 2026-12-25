@@ -189,6 +189,49 @@ describe('ProgressTracker keyboard and interaction', () => {
         expect(link).not.toHaveAttribute('type');
     });
 
+    it('opens a link step on Space once, leaves Enter unchanged, and arrow keys still move', async () => {
+        const user = userEvent.setup();
+        const onOneClick = vi.fn();
+        const onValueChange = vi.fn();
+
+        render(
+            <ProgressTracker
+                onValueChange={onValueChange}
+                items={[
+                    { id: 'one', label: 'Session information', status: 'visited', href: '#session', onClick: onOneClick },
+                    { id: 'two', label: 'Student reflection', status: 'current' },
+                    { id: 'three', label: 'Summary', status: 'unvisited', href: '#summary' },
+                ]}
+            />,
+        );
+
+        const linkOne = screen.getByRole('link', { name: 'Completed Session information' });
+        const stepTwo = screen.getByRole('button', { name: 'Student reflection' });
+        const linkThree = screen.getByRole('link', { name: 'Summary' });
+
+        linkOne.focus();
+        await user.keyboard(' ');
+        expect(onOneClick).toHaveBeenCalledTimes(1);
+        expect(onValueChange).toHaveBeenCalledTimes(1);
+
+        const spaceEvent = new KeyboardEvent('keydown', { key: ' ', cancelable: true, bubbles: true });
+        linkOne.dispatchEvent(spaceEvent);
+        expect(spaceEvent.defaultPrevented).toBe(true);
+
+        const repeatEvent = new KeyboardEvent('keydown', { key: ' ', repeat: true, cancelable: true, bubbles: true });
+        linkOne.dispatchEvent(repeatEvent);
+        expect(onOneClick).toHaveBeenCalledTimes(2);
+
+        await user.keyboard('{Enter}');
+        expect(onOneClick).toHaveBeenCalledTimes(3);
+        expect(onValueChange).toHaveBeenCalledTimes(3);
+
+        await user.keyboard('{ArrowRight}');
+        expect(stepTwo).toHaveFocus();
+        await user.keyboard('{ArrowRight}');
+        expect(linkThree).toHaveFocus();
+    });
+
     it('makes every step except a disabled one open when onValueChange alone is provided', async () => {
         const user = userEvent.setup();
         const onValueChange = vi.fn();

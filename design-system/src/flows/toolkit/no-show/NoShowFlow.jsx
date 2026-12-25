@@ -10,12 +10,15 @@ import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit from '../../shared/SaveAndExit.jsx';
 import { NO_SHOW_REASONS } from './NoShowFlow.fixtures.js';
 import SentConfirmation from './SentConfirmation.jsx';
+import SubmitFailedMessage from '../SubmitFailedMessage.jsx';
+import useSubmit from '../useSubmit.js';
 import NoShowModal, {
     EMPTY_NO_SHOW_ANSWERS as EMPTY,
     NOTES_ID,
     OTHER,
     REASON_ID,
     WHAT_HAPPENED_ID,
+    sentAnswers,
 } from './NoShowModal.jsx';
 
 /** The screens: the form, then the sent confirmation over it. */
@@ -39,6 +42,10 @@ export const NoShowFlowBody = ({
     initialAnswers,
     initialTried = false,
     onLeave,
+    onSubmit,
+    onDraftChange,
+    submitStatus,
+    onShownChange,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
@@ -52,10 +59,17 @@ export const NoShowFlowBody = ({
 
     const supervisor = session.supervisor?.name ?? 'your supervisor';
     const leave = useCallback(() => onLeave?.(), [onLeave]);
-    const set = (change) => setAnswers((all) => ({ ...all, ...change }));
+    const set = (change) => {
+        const next = { ...answers, ...change };
+        setAnswers(next);
+        onDraftChange?.({ screen: 'form', answers: next });
+    };
 
     const gaps = tried ? gapsOf(answers) : [];
     const isOther = answers.reason === OTHER;
+
+    const showSent = useCallback(() => setSent(true), []);
+    const { isSending, hasFailed, submit: send } = useSubmit({ onSubmit, onSent: showSent, submitStatus, onShownChange });
 
     const submit = () => {
         if (gapsOf(answers).length) {
@@ -63,7 +77,7 @@ export const NoShowFlowBody = ({
             showFirstField();
             return;
         }
-        setSent(true);
+        return send(sentAnswers(answers));
     };
 
     const pageHeader = (
@@ -120,9 +134,11 @@ export const NoShowFlowBody = ({
             header={pageHeader}
             actionsLabel="Missed session actions"
             leadingAction={<SaveAndExit appearance="link" spacing="default" onExit={leave} />}
-            actions={<Button text="Submit" appearance="primary" spacing="default" onClick={submit} data-agent-confirm={`Sends your explanation to ${supervisor}\nAsks for a decision on whether it is excused`} />}
+            actions={<Button text={hasFailed ? 'Try again' : 'Submit'} isLoading={isSending} appearance="primary" spacing="default" onClick={submit} data-agent-confirm={`Sends your explanation to ${supervisor}\nAsks for a decision on whether it is excused`} />}
             overlay={sent ? <SentConfirmation supervisor={supervisor} onLeave={leave} /> : null}
         >
+            {hasFailed ? <SubmitFailedMessage title="Your explanation didn’t submit" /> : null}
+            <div inert={isSending} style={{ display: 'contents' }}>
             <NoShowModal
                 session={session}
                 supervisor={supervisor}
@@ -131,6 +147,7 @@ export const NoShowFlowBody = ({
                 gaps={gaps}
                 showHeader={false}
             />
+            </div>
         </FlowShell>
     );
 };
@@ -150,6 +167,14 @@ NoShowFlowBody.propTypes = {
     initialTried: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
     onLeave: PropTypes.func,
+    /** Called with the answers when Submit sends them, as the confirmation opens. An answer that no longer shows is left out. */
+    onSubmit: PropTypes.func,
+    /** Called with `{ screen, answers }` each time the tutor changes an answer, so a host can keep the draft and hand it back through `initialAnswers`. */
+    onDraftChange: PropTypes.func,
+    /** Where the send stands, from a host that keeps it (`useSessionForms`): `saving`, `failed` or null. */
+    submitStatus: PropTypes.oneOf(['saving', 'failed']),
+    /** Called with true as the form opens and false as it closes. */
+    onShownChange: PropTypes.func,
     /** Optional: called with `{ inner }`, the inner Sidebar config, when hosted in an outer Frame (null on leaving). */
     onSidebarChange: PropTypes.func,
     /** Whether the flow renders its own Frame (default false for body). */
@@ -163,10 +188,12 @@ NoShowFlowBody.propTypes = {
  * optional. Submit with a blank required field keeps the tutor on the form and
  * marks each blank field in place. A complete Submit opens the sent
  * confirmation, which names the supervisor as the one who decides whether the
- * absence is excused and goes back to Reflections.
+ * absence is excused and goes back to Reflections. A send that takes time
+ * shows on Submit; one that fails keeps the form and offers Try again.
  *
- * Everything is in memory: nothing changes the URL and nothing is kept, so a
- * reload starts over.
+ * Everything is in memory, and a host that passes `onDraftChange` keeps the
+ * answers while the form is closed. Nothing changes the URL, so a reload starts
+ * over.
  */
 const NoShowFlow = (props) => (
     <NoShowFlowBody {...props} hasOwnFrame={true} />
@@ -187,6 +214,10 @@ NoShowFlow.propTypes = {
     initialTried: PropTypes.bool,
     /** Called by every way out: the Sidebar's Back, Save and exit, and the confirmation's Back to reflections. */
     onLeave: PropTypes.func,
+    /** Called with the answers when Submit sends them, as the confirmation opens. An answer that no longer shows is left out. */
+    onSubmit: PropTypes.func,
+    /** Called with `{ screen, answers }` each time the tutor changes an answer, so a host can keep the draft and hand it back through `initialAnswers`. */
+    onDraftChange: PropTypes.func,
 };
 
 export default NoShowFlow;

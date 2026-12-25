@@ -2,6 +2,7 @@ import React, { useContext, useState } from 'react';
 import PropTypes from 'prop-types';
 import { clsx } from 'clsx';
 import { useAgentLayer } from '@/lib/agentLayer';
+import { useDisabled } from '@/lib/disabled';
 import Button from '@/components/buttons/Button';
 import IconButton from '@/components/buttons/IconButton';
 import Icon from '@/components/images-and-icons/Icon';
@@ -154,7 +155,7 @@ const FileItem = ({
 }) => {
     const fieldContext = useContext(FileUploadContext);
     const readOnly = Boolean(readOnlyProp || fieldContext?.readOnly);
-    const disabled = Boolean(disabledProp || fieldContext?.disabled);
+    const [disabled, groupRef] = useDisabled(disabledProp || fieldContext?.disabled);
     const [confirmOpen, setConfirmOpen] = useState(false);
 
     const resolvedStatus = FILE_ITEM_STATUSES.includes(status) ? status : 'done';
@@ -240,7 +241,8 @@ const FileItem = ({
     };
 
     let removalControl = null;
-    if (showActions) {
+    // A confirm that is open when the item is disabled closes through its own trigger, so it stays closed and focus stays on the item.
+    if (showActions || (disabled && confirmOpen)) {
         if (resolvedRemoval === 'delete') {
             const confirmTitle = resolvedKind === 'folder' ? 'Delete folder?' : 'Delete attachment?';
             removalControl = (
@@ -255,6 +257,7 @@ const FileItem = ({
                             label={`Delete ${name}`}
                             appearance="subtle"
                             spacing="compact"
+                            disabled={disabled}
                         />
                     )}
                 >
@@ -326,6 +329,7 @@ const FileItem = ({
             },
         },
         <div
+            ref={groupRef}
             id={id}
             data-file-item-status={resolvedStatus}
             aria-disabled={disabled || undefined}
@@ -361,9 +365,9 @@ const FileItem = ({
                 </div>
             </div>
 
-            {showActions && (
+            {(showActions || removalControl) && (
                 <div className="plus-file-item__end">
-                    {resolvedStatus === 'error' && (
+                    {showActions && resolvedStatus === 'error' && (
                         <Button
                             appearance="subtle"
                             spacing="compact"

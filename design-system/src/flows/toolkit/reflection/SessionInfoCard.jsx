@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import { Avatar, Fieldset, Heading, Select, Tile, Card } from '@/components';
+import { useWindowNarrow } from '@/lib/pageWidth';
 
 import { ATTENDANCE_OPTIONS, ENGAGEMENT_OPTIONS } from '../fixtures.js';
 
@@ -57,23 +58,31 @@ export const gridColumns = {
     alignItems: 'center',
 };
 
+/** Under 768 three columns have no room: the name takes its own line, over its two fields. */
+const phoneColumns = { ...gridColumns, gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', rowGap: 'var(--stack-sm)' };
+const wholeLine = { gridColumn: '1 / -1' };
+
 /**
  * The students section on Session information: double-checks attendance and
  * engagement carried over from the session, counting present, late and absent.
  */
 const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
+    const isNarrow = useWindowNarrow();
+    const columns = isNarrow ? phoneColumns : gridColumns;
     const message = showErrors ? attendanceMessage(session, attendance) : '';
     const setRow = (studentId, next) => onChange({ ...attendance, [studentId]: next });
 
     const pickAttendance = (student, value) => {
         const row = attendance[student.id] ?? {};
-        if (value === 'Absent') {
-            setRow(student.id, { attendance: value, engagement: null });
+        const wasOff = row.attendance === 'Absent' || !row.attendance;
+        const kept = wasOff ? row.kept : row.engagement;
+        if (value === 'Absent' || !value) {
+            setRow(student.id, { attendance: value || null, engagement: null, kept });
             return;
         }
-        // Back from Absent, engagement starts again from what the session recorded; a first mark leaves it blank.
-        const engagement = row.attendance === 'Absent' ? (student.engagement ?? null) : row.engagement;
-        setRow(student.id, { attendance: value || null, engagement: value ? engagement : null });
+        // Turned on again, engagement is the tutor's own pick. With none, a student back from Absent starts from what the session recorded; a first mark leaves it blank.
+        const fallback = row.attendance === 'Absent' ? (student.engagement ?? null) : null;
+        setRow(student.id, { attendance: value, engagement: wasOff ? (kept ?? fallback) : row.engagement });
     };
 
     return (
@@ -93,8 +102,8 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
             )}
         >
             <Fieldset aria-labelledby={STUDENTS_TITLE_ID} error={message || undefined}>
-                <div data-testid="session-info-columns" className="body-sm" style={{ ...gridColumns, color: 'var(--ds-text-subtle)' }} aria-hidden="true">
-                    <span>Student</span>
+                <div data-testid="session-info-columns" className="body-sm" style={{ ...columns, color: 'var(--ds-text-subtle)' }} aria-hidden="true">
+                    <span style={isNarrow ? wholeLine : undefined}>Student</span>
                     <span>Attendance</span>
                     <span>Engagement</span>
                 </div>
@@ -103,8 +112,8 @@ const SessionInfoCard = ({ session, attendance, onChange, showErrors }) => {
                     const absent = row.attendance === 'Absent';
                     const engagementOff = absent || !row.attendance;
                     return (
-                        <div key={student.id} style={{ ...gridColumns, paddingBlock: 'var(--stack-sm)' }}>
-                            <span data-testid="session-info-student" style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0 }}>
+                        <div key={student.id} style={{ ...columns, paddingBlock: 'var(--stack-sm)' }}>
+                            <span data-testid="session-info-student" style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)', minInlineSize: 0, ...(isNarrow ? wholeLine : null) }}>
                                 <Avatar initials={student.initials} size={32} />
                                 <span className="body-default" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{student.name}</span>
                             </span>

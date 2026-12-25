@@ -597,7 +597,7 @@ export function measure(parts = {}) {
    */
   const textContextOf = (el) => ({
     besideIcon: Boolean(el.querySelector(ICON) || el.parentElement?.querySelector(ICON)),
-    inLabel: Boolean(el.closest('label, legend, .plus-field-label, .plus-fieldset-legend, .plus-datetime-section-label, .plus-option-row--group, .plus-setting-row__label, .plus-section-message-action, .plus-section-message-text a')),
+    inLabel: Boolean(el.closest('label, legend, .plus-field-label, .plus-fieldset-legend, .plus-option-row--group, .plus-setting-row__label, .plus-section-message-action, .plus-section-message-text a')),
     boundStyle: boundStyleOf(el),
     inChart: Boolean(el.closest('.highcharts-container, .highcharts-tooltip-container, .plus-chart-value')),
     linkButton: Boolean(el.closest('.plus-btn--link')),
@@ -753,6 +753,40 @@ export function measure(parts = {}) {
     return null;
   };
 
+  /**
+   * How the Frame's Page fits: the room it has, how wide its content is, what
+   * reaches farthest past it when it scrolls sideways, and each Primary with how
+   * much of it lies past the box that cuts it off. Null for anything else.
+   */
+  const pageFitOf = (el) => {
+    if (!SELECTORS.framePage || !el.matches(SELECTORS.framePage)) return null;
+    const page = el.getBoundingClientRect();
+    // The page's whole box: a scrollbar that takes room on a desktop is not content running past it.
+    const room = el.offsetWidth;
+    /** The box that cuts `node` off sideways: a scroller of its own, else the page. */
+    const cutBy = (node) => {
+      for (let box = node.parentElement; box && box !== el; box = box.parentElement) if (getComputedStyle(box).overflowX !== 'visible') return box;
+      return el;
+    };
+    const named = (node) => ({ selector: selectorOf(node), label: labelOf(node) });
+    let widest = null;
+    if (el.scrollWidth > room) {
+      let right = page.left + room;
+      for (const node of el.querySelectorAll('*')) {
+        const r = node.getBoundingClientRect();
+        if (r.right <= right || !visible(node) || node.closest('svg') || cutBy(node) !== el) continue;
+        right = r.right;
+        widest = named(node);
+      }
+    }
+    const hidden = [...el.querySelectorAll(SELECTORS.primaries)].filter(visible).map((node) => {
+      const r = node.getBoundingClientRect();
+      const box = cutBy(node).getBoundingClientRect();
+      return { ...named(node), cut: Math.max(0, r.right - Math.min(box.right, page.left + room), Math.max(box.left, page.left) - r.left) };
+    }).filter((action) => action.cut > 0);
+    return { room, content: el.scrollWidth, widest, hidden };
+  };
+
   const STACKED = '.plus-container-section, .plus-container-card';
   const PAGE_BODY = '.plus-container-page, .plus-container-page-content';
 
@@ -854,6 +888,7 @@ export function measure(parts = {}) {
       heading: heading ? { ...boxOf(heading), label: labelOf(heading), id: ids.get(heading) ?? null } : null,
       table: isTable ? tableOf(el) : null,
       popup: isPopup ? popupOf(el) : null,
+      pageFit: pageFitOf(el),
       fontWeight: cs.fontWeight,
       fontSize: px(cs.fontSize),
       lineHeight: cs.lineHeight === 'normal' ? null : px(cs.lineHeight),

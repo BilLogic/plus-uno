@@ -12,7 +12,7 @@ As a tutor, I want to read my two-week feedback wrap, reflection streak, and Doi
 
 ## Steps
 
-1. Open Toolkit › Feedback to review your reflection streak (sessions in a row with an on-time reflection, dots per session, and summary) and your Doing well and Try next lists of AI and supervisor items.
+1. Open Toolkit › Feedback to review your reflection streak (on-time reflections in a row, dots per session, and summary) and your Doing well and Try next lists of AI and supervisor items (Doing well has words, no bar).
    - **Screen:** Toolkit/Feedback/Overview
    - **State:** `Current`
    - **Parts:** Feedback streak, Feedback item
