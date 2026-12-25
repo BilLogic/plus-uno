@@ -116,7 +116,6 @@ Don't: A finished task left as a brand bar.
 
 ## Related
 
-- `ProgressRing`: use when showing determinate progress in a compact circular slot.
 - `ProgressTracker`: use when showing discrete named steps in a multi-step flow.
 
 Same group: `ProgressIndicator` · `ProgressRing` · `ProgressTracker` · `Skeleton` · `Spinner`

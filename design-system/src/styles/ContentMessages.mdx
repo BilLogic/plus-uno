@@ -27,14 +27,14 @@ import * as ContentMessagesStories from './ContentMessages.stories.jsx';
 
 <FoundationSection title="Anatomy">
 
-Every message has the same three parts.
+Every message, card notice and Inbox update has the same three parts. Names, counts and scope come from what was acted on, never typed in.
 
 <Canvas of={ContentMessagesStories.Anatomy} />
 
 <RefTable
     head={['Part', 'What it says', 'Length']}
     rows={[
-        ['Title', 'What happened.', '2 to 5 words'],
+        ['Title', 'What happened; a date goes in the body.', '2 to 5 words'],
         ['Body', 'Why, and what it means for the reader.', '1 or 2 sentences'],
         ['Action', 'A verb that says what the button does.', 'One verb'],
     ]}
@@ -66,7 +66,7 @@ Pick by what the reader needs. Each type has a home component.
 
 <RuleHead><VoiceTag word="honest" /></RuleHead>
 
-Say what broke, what’s safe, and the next step.
+Name the thing and say it didn’t: “Sessions didn’t load”, in every place that can fail. Then what’s safe, and the next step. A short line that stands in the thing’s own place, without naming it, starts with “Couldn’t”: “Couldn’t answer. Your question is still here.”
 
 <DoDontStory of={ContentMessagesStories.Errors} doCaption="Answers the first worry: did I lose my work?" dontCaption="Polite and short, but the tutor still wonders if the notes are gone." />
 
@@ -86,7 +86,7 @@ Say what happens to other people, then name both buttons.
 
 <RuleHead><VoiceTag word="warm" /></RuleHead>
 
-Name what finished, then what happens with it.
+Name what finished, then what happens with it. When several things were sent, name each one.
 
 <DoDontStory of={ContentMessagesStories.Success} doCaption="The tutor knows their work lands somewhere." dontCaption="Warm, but the tutor doesn’t know who reads it." />
 

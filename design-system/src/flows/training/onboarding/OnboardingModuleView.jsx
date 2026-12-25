@@ -441,7 +441,7 @@ export const OnboardingModuleViewBody = ({
             >
                 <EmptyState
                     image={<Illustration scene="couldnt-load" size={240} />}
-                    header="Couldn't load this module"
+                    header="This module didn't load"
                     description="Check your connection and try again."
                     primaryAction={<Button appearance="primary" text="Try again" onClick={onRetry} />}
                 />
@@ -551,17 +551,17 @@ export const OnboardingModuleViewBody = ({
                     style={{ margin: 'calc(var(--focus-ring-width) * -2)', padding: 'calc(var(--focus-ring-width) * 2)' }}
                 >
                     <div style={column('var(--stack-2xl)')}>
+                        {saveFailed ? (
+                            <SectionMessage appearance="danger" title="Couldn't save your progress." dismissible={false}>
+                                Check your connection, then choose Save and exit again.
+                            </SectionMessage>
+                        ) : null}
                         {isCover ? <CoverStep module={module} /> : null}
                         {current.kind === 'reading' ? <ReadingStep module={module} section={section} profile={profile} /> : null}
                         {isQuestion ? <QuizStep module={module} question={current.question} entry={questionEntry} onPick={handlePick} readOnly={completed} isHeld={heldIds.includes(current.question.id)} groupRef={setQuizRef} notice={notice} /> : null}
                         {current.kind === 'quiz-done' ? <QuizDoneStep module={module} answers={answers} /> : null}
                         {isReflect ? <ReflectStep module={module} value={reflection} onChange={handleReflection} readOnly={completed} notice={notice} /> : null}
                         {isDone ? <ModuleDoneStep module={module} /> : null}
-                        {saveFailed ? (
-                            <SectionMessage appearance="warning" title="Couldn't save your progress." dismissible={false}>
-                                Check your connection, then choose Save and exit again.
-                            </SectionMessage>
-                        ) : null}
                     </div>
                 </StepStage>
             </div>
@@ -611,7 +611,7 @@ OnboardingModuleViewBody.propTypes = {
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Whether progress is saved: shows Saved beside Save and exit. */
     saved: PropTypes.bool,
-    /** Whether Save and exit failed: shows the warning and hides Saved. */
+    /** Whether Save and exit failed: shows the message above the step and hides Saved. */
     saveFailed: PropTypes.bool,
     /** Called with the step id it goes back to. */
     onBack: PropTypes.func,

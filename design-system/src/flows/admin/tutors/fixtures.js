@@ -53,12 +53,14 @@ export const MISSING_OPTIONS = [
     { label: 'Lesson', value: 'Lesson' },
 ];
 
-export const UNIVERSITY_OPTIONS = [
-    { label: 'All', value: 'All' },
+/** The universities a tutor can belong to: Add tutors and the record pick from these. */
+export const UNIVERSITY_SELECT_OPTIONS = [
     { label: 'Carnegie Mellon', value: 'Carnegie Mellon' },
     { label: 'Pitt', value: 'Pitt' },
     { label: 'Duquesne', value: 'Duquesne' },
 ];
+
+export const UNIVERSITY_OPTIONS = [{ label: 'All', value: 'All' }, ...UNIVERSITY_SELECT_OPTIONS];
 
 export const NEXT_SESSION_OPTIONS = [
     { label: 'All', value: 'All' },

@@ -280,7 +280,7 @@ export const UnexcusedRowStatus = {
     render: () => <Status row={TODAY} callOff={{ sentAt: SENT_AT, decision: { outcome: 'unexcused', at: DECIDED_AT } }} />,
     play: async ({ canvasElement }) => {
         const tag = within(canvasElement).getByText('Called off · Unexcused');
-        await expect(tag.closest('.plus-status')).toHaveClass('plus-status--danger');
+        await expect(tag.closest('.plus-status')).toHaveClass('plus-status--warning');
         await expect(tag.closest('[tabindex="0"]')).toHaveAccessibleDescription('Sam R. recorded it as Unexcused Thu Nov 19, 3:05 PM.');
     },
 };

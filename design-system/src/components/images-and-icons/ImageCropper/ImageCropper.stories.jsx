@@ -336,10 +336,10 @@ export const Failed = {
     ),
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        await canvas.findByText('Couldn’t load this photo.');
+        await canvas.findByText('This photo didn’t load.');
 
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
-        await canvas.findByText('Couldn’t load this photo.');
+        await canvas.findByText('This photo didn’t load.');
 
         const group = canvas.getByRole('group', { name: 'Profile photo' });
         await expect(group.contains(document.activeElement)).toBe(true);

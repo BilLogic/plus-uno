@@ -64,7 +64,6 @@ Don't: A bold ground on the logo, which keeps its own.
 
 ## Related
 
-- `Avatar`: use when representing a person, team or agent.
 - `Object`: use when placing a compact record-kind glyph inline with a title.
 
 Same group: `Avatar` · `AvatarGroup` · `Icon` · `Illustration` · `Image` · `ImageCropper` · `Object`

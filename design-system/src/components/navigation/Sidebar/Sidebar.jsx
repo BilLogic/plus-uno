@@ -1052,7 +1052,7 @@ Sidebar.propTypes = {
     modulesLeft: PropTypes.number,
     /** Assigned lessons a tutor has left; the `lessons` row counts it */
     lessonsLeft: PropTypes.number,
-    /** The trailing slot by row id when using the role config: `{ compliance-monitor: { count: 3, countLabel: '3 open flags' }, lessons: { dot: true } }` */
+    /** The trailing slot by row id when using the role config: `{ coaching: { count: 3, countLabel: '3 recordings to review' }, lessons: { dot: true } }` */
     countTags: PropTypes.objectOf(PropTypes.shape({
         count: PropTypes.number,
         countLabel: PropTypes.string,

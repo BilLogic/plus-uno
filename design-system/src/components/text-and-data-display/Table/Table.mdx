@@ -46,8 +46,8 @@ import {
 
 export const rosterHeaders = [{ text: 'Session date', width: '30%' }, { text: 'Student', width: '40%' }, { text: 'Amount', align: 'number', width: '30%' }];
 export const sortHead = { cells: [{ key: 'student', content: 'Student', isSortable: true }, { key: 'date', content: 'Date', isSortable: true }] };
-export const keyedRows = [['Ava Thompson', 'Nov 2', 20261102], ['Marcus Lee', 'Oct 24', 20261024], ['Sofia Ramirez', 'Oct 9', 20261009]].map(([s, d, k]) => ({ key: s, cells: [{ key: s, content: s }, { key: k, content: d }] }));
-export const plainRows = [['Ava Thompson', 'Nov 2'], ['Marcus Lee', 'Oct 24'], ['Sofia Ramirez', 'Oct 9']].map(([s, d]) => ({ key: s, cells: [{ content: s }, { content: d }] }));
+export const keyedRows = [['s-104', 'Ava Thompson', 'Nov 2', 20261102], ['s-097', 'Marcus Lee', 'Oct 24', 20261024], ['s-081', 'Sofia Ramirez', 'Oct 9', 20261009]].map(([id, s, d, k]) => ({ key: id, cells: [{ key: s, content: s }, { key: k, content: d }] }));
+export const plainRows = [['s-104', 'Ava Thompson', 'Nov 2'], ['s-097', 'Marcus Lee', 'Oct 24'], ['s-081', 'Sofia Ramirez', 'Oct 9']].map(([id, s, d]) => ({ key: id, cells: [{ content: s }, { content: d }] }));
 export const treeHead = { cells: [{ key: 'name', content: 'Name' }, { key: 'type', content: 'Type' }] };
 export const treeItems = [{ id: 'a', cells: [{ content: 'Lincoln Middle' }, { content: 'School' }], children: [{ id: 'a1', cells: [{ content: 'Grade 7 · Math' }, { content: 'Class' }] }, { id: 'a2', cells: [{ content: 'Grade 8 · Math' }, { content: 'Class' }] }] }];
 export const lazyItems = [{ id: 'b', cells: [{ content: 'Roosevelt K-8' }, { content: 'School' }], hasChildren: true }];
@@ -526,6 +526,8 @@ Use `DynamicTable` for a table of sessions or records where people act on the
 data: sort a column, filter or search the rows, select some for a bulk action,
 or split a long result across numbered pages. It holds its own sort and page until the page passes `sortKey` or `page`.
 
+It opens sorted, with the arrow showing, by what people come to find: a list of work by what needs action first, a list of people by name.
+
 `head` is one object with `cells`, never a list of columns:
 
 ```jsx
@@ -814,6 +816,8 @@ Row states are layered over each cell's fill, never swapped for it.
 
 ### Right-align numbers.
 
+A column's heading and its cells share one alignment, numbers and row actions included.
+
 <DoDontPair
     doExample={<RightAlignedNumbers />}
     doCode={CODE.RightAlignedNumbers}
@@ -966,7 +970,7 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 - Selection is never color alone. The row's checkbox is checked, and the head row says "2 selected".
 - While its rows overflow it, sideways or past `maxHeight`, the scroll region takes a name from the table's label. It is a tab stop when it holds no control. It keeps its name while it holds focus after the last row goes.
 - When the row with focus is removed, focus moves to the next row, or to the previous row at the end. When the last row goes, it moves to the empty state, or to the table's scroll region if there is none.
-- In that row, focus lands on the name cell, never on a control, so removing or answering another row takes a deliberate move. The row's first control is one Tab away. In a Tree table, focus that was on a row itself goes to the next row itself. A key held down does nothing more until it is let go.
+- In that row, focus lands on the name cell, never on a control (<a target="_top" href="./?path=/docs/foundations-accessibility--docs#foundation-focus">Accessibility</a>). The row's first control is one Tab away. In a Tree table, focus that was on a row itself goes to the next row itself.
 - When empty, the empty state replaces the table with no table roles left behind, and keeps the table's accessible name when one was provided.
 - Name the table with its `label`, or `label` on the Table for the empty state box, when no caption names it.
 
@@ -989,7 +993,7 @@ With `totalRows`, `rows` is the current page only (`rowsPerPage`), and the foote
 - **A disabled row is announced.** It is `aria-disabled` and takes no pointer events.
 - **Row selection is named and announced.** Each checkbox is "Select row N" and the head's is "Select all rows", mixed when only some rows are selected; a status says how many are selected, from the first one. The bulk bar's count is not announced a second time.
 - **The row checkboxes are one Tab stop.** Tab reaches them once; Up and Down, Home and End move between them, Space toggles, Shift+Up and Shift+Down or a Shift press select a range, and Ctrl or Cmd+A selects every row on the page. "Select all rows" keeps its own Tab stop.
-- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Each change is announced, like "Student column, 240 wide."
+- **A resize handle is a separator.** It is named "Resize Student", reports its width with `aria-valuenow`, and takes arrow keys (8 px), Shift or Page Up and Down (40 px), and Home and End (the label's width, never under 64 px, and 960 px). Both limits hold for the width a column starts with too. Each change is announced, like "Student column, 240 wide."
 
 ### Tree table accessibility
 

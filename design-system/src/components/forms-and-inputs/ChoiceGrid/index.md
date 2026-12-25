@@ -12,7 +12,7 @@ Also asked as: matrix question.
 
 **Source:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.jsx`
 
-**Stories:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.stories.jsx` — Overview, Variants, Layout, Size, InteractionStates, TwoGridsWithoutIds, ReadOnly, Interactive, Keyboard, Unselected, Selected, Hovered, Focused, Disabled, Overflow, ShortLabelsStayWhole, EndFadesWhileMoreLiesPast, DisabledScrolls
+**Stories:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.stories.jsx` — Overview, Variants, Layout, Size, InteractionStates, TwoGridsWithoutIds, ReadOnly, Interactive, Keyboard, Unselected, Selected, Hovered, Focused, Disabled, Overflow, ShortLabelsStayWhole, EndFadesWhileMoreLiesPast, DisabledScrolls, RadioChoicesClearOfRowLabels, CheckboxChoicesClearOfRowLabels, WideRowLabelLeavesRoom, NarrowGridLeavesRoom, RowLabelsStayWhileChoicesScroll, FittingGridIsUntouched, DisabledKeepsRowLabels, RowLabelsStayUnderThePage
 
 **Storybook page:** `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.mdx`
 
@@ -99,7 +99,7 @@ The grid keeps to its width instead of scrolling the page sideways. See [Overflo
 - **Radio rows are grouped per row.** Each row's inputs share a `name` built from the grid's id and the row's id, which makes one answer per row and arrow-key movement along it. With no `id` or `name` the grid generates its own base, so two grids on a page never share ids or radio groups.
 - **The grid itself has no name.** There is no caption and no `aria-label` on the table. Put the question above it as a heading, and describe the scale in the column headers. To name the grid, pass `aria-label` or `aria-labelledby`: a screen reader hears it while the grid scrolls, or "Choice grid" without one.
 - **The row-header column is empty on purpose.** It carries a visually hidden "Row" so the header row is not a blank cell.
-- **On a narrow screen this is a wide table.** The grid scrolls sideways inside itself when its columns need more room than the screen has. Tab goes to the choices. When they are disabled the grid is one tab stop instead, only while it scrolls, and the arrow keys scroll it.
+- **On a narrow screen this is a wide table.** The grid scrolls sideways inside itself when its columns need more room than the screen has. The row labels stay at the start edge while the choices move under them, so each choice stays beside the question it answers; when they leave no room for a choice, they scroll away with the choices. Tab goes to the choices. When they are disabled the grid is one tab stop instead, only while it scrolls, and the arrow keys scroll it.
 
 ## Related
 
@@ -181,7 +181,7 @@ Events: `onValueChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--choice-grid-dot-size-10` · `--choice-grid-dot-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-3xl` · `--pad-x-md` · `--pad-y-md` · `--table-fill-cell-min-width` · `--table-radius`
+`--body-default` · `--body-default-tracking` · `--body-lg` · `--body-lg-tracking` · `--body-sm` · `--body-sm-tracking` · `--choice-grid-control-size-10` · `--choice-grid-control-size-12` · `--choice-grid-dot-size-10` · `--choice-grid-dot-size-12` · `--ds-surface-sunken` · `--ds-text` · `--ds-text-subtle` · `--focus-ring-offset` · `--focus-ring-width` · `--inline-3xl` · `--layer-card` · `--pad-x-md` · `--pad-y-md` · `--table-fill-cell-min-width` · `--table-radius`
 
 From `design-system/src/components/forms-and-inputs/ChoiceGrid/ChoiceGrid.scss`. Override these through the token layer, never with a literal.
 

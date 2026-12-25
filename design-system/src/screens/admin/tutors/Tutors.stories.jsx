@@ -196,7 +196,7 @@ export const Missing = {
         const canvas = within(canvasElement);
         await canvas.findByRole('button', { name: 'Missing: Any' });
         await expect(canvas.getByText('5 of 28 tutors')).toBeInTheDocument();
-        await expect(canvas.getByRole('link', { name: 'Dev Kapoor' })).toBeInTheDocument();
+        await expect(canvas.getByRole('link', { name: 'Hugo Baker' })).toBeInTheDocument();
     },
 };
 
@@ -221,7 +221,7 @@ export const TestFilterMissing = {
             expect(canvas.getByRole('button', { name: 'Missing: Any' })).toBeInTheDocument();
         });
         await expect(canvas.getByText('5 of 28 tutors')).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: 'Remind Dev Kapoor' })).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: 'Remind Hugo Baker' })).toBeInTheDocument();
     },
 };
 
@@ -302,12 +302,19 @@ export const TestRowAndHeaderActions = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const tutorLink = await canvas.findByRole('link', { name: 'Ben Carter' });
+        await expect(canvas.getByRole('columnheader', { name: /Tutor/ }), 'by last name from the start').toHaveAttribute('aria-sort', 'ascending');
+        const names = canvas.getAllByRole('row').slice(1, 4).map((row) => within(row).getByRole('link').textContent);
+        await expect(names).toEqual(['Leo Adair', 'Daniel Ahn', 'Diego Alvarez']);
+        const nav = canvas.getByRole('navigation', { name: 'Main' });
+        // Sessions is in Toolkit too, so each row is the last of its name: the Admin group's.
+        const order = ['Coaching', 'Tutors', 'Sessions', 'Students'].map((name) => within(nav).getAllByText(name).at(-1).closest('a, button'));
+        await expect([...order].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))).toEqual(order);
         await userEvent.click(tutorLink);
         await expect(args.onOpenTutor).toHaveBeenCalledWith('ben-carter');
 
-        const remindBtn = canvas.getByRole('button', { name: 'Remind Dev Kapoor' });
+        const remindBtn = canvas.getByRole('button', { name: 'Remind Hugo Baker' });
         await userEvent.click(remindBtn);
-        await expect(args.onRemind).toHaveBeenCalledWith('dev-kapoor');
+        await expect(args.onRemind).toHaveBeenCalledWith('hugo-baker');
 
         const moreBtn = canvas.getByRole('button', { name: 'More actions' });
         await userEvent.click(moreBtn);
@@ -326,7 +333,7 @@ export const BulkSelection = {
     args: {
         view: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'dev-kapoor'],
+        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'hugo-baker'],
     },
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
@@ -474,17 +481,17 @@ export const TestBulkRemind = {
     args: {
         defaultView: 'my-tutors',
         tutors: MY_TUTORS,
-        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'dev-kapoor'],
+        defaultSelectedRowKeys: ['ben-carter', 'amelia-blue', 'hugo-baker'],
     },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
         await userEvent.click(within(bulkBar).getByRole('button', { name: 'Remind, 1' }));
-        await expect(args.onRemindSelected).toHaveBeenCalledWith(['dev-kapoor']);
+        await expect(args.onRemindSelected).toHaveBeenCalledWith(['hugo-baker']);
         await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
 
         // With nobody left who owes work, Remind goes and Export stays.
-        const row = canvas.getByRole('link', { name: 'Dev Kapoor' }).closest('tr');
+        const row = canvas.getByRole('link', { name: 'Hugo Baker' }).closest('tr');
         await userEvent.click(within(row).getByRole('checkbox'));
         const smallerBar = await canvas.findByRole('columnheader', { name: /2 selected/ });
         await expect(within(smallerBar).queryByRole('button', { name: /^Remind/ })).toBeNull();
@@ -1086,7 +1093,7 @@ export const TestAddOneTutorFlow = {
         const canvas = within(canvasElement);
         const flagTitle = await canvas.findByText('Added Alex Chen');
         await expect(flagTitle).toBeInTheDocument();
-        await expect(canvas.getByText('Invite sent to set a password.')).toBeInTheDocument();
+        await expect(canvas.getByText('Alex gets an email invite to log in with Google.')).toBeInTheDocument();
         await expect(args.onAddTutorsSuccess).toHaveBeenCalledWith(
             expect.objectContaining({
                 firstName: 'Alex',

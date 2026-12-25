@@ -323,7 +323,7 @@ describe('Frame Show code source', () => {
 describe('Frame live cases', () => {
     it('BarInOrder renders Save and exit, Back and Next in FooterActions without Cancel', () => {
         render(<BarInOrder />);
-        expect(screen.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
@@ -332,7 +332,7 @@ describe('Frame live cases', () => {
     it('BarScrambled renders the anti-pattern Cancel beside Save and exit and Next', () => {
         render(<BarScrambled />);
         expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: 'Save and exit' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Save and exit' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
     });
 

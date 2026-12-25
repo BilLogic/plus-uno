@@ -113,7 +113,7 @@ The heatmap enters on the shared chart entrance.
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Session activity could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Session activity didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No sessions yet" description="Activity appears after the first week of sessions." />
     : <HeatmapChart xCategories={days} yCategories={hours} data={data} />}
 ```

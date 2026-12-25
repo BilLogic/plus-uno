@@ -20,6 +20,7 @@ import cornerRadius from './corner-radius.mjs';
 import fourGrid from './four-grid.mjs';
 import groupGap from './group-gap.mjs';
 import headingGap from './heading-gap.mjs';
+import iconBesideText from './icon-beside-text.mjs';
 import iconSize from './icon-size.mjs';
 import innerGap from './inner-gap.mjs';
 import listAxes from './list-axes.mjs';
@@ -67,6 +68,7 @@ export const RULES = [
   // Alignment.
   leftEdge,
   centerLine,
+  iconBesideText,
   listAxes,
   rowPitch,
   tableFlush,

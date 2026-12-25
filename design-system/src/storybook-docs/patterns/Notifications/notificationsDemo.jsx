@@ -106,7 +106,7 @@ export const SeverityRow = () => (
         <SectionMessage appearance="info" title="Schedule updated" dismissible={false}>Thursday moved to 4:30 PM.</SectionMessage>
         <SectionMessage appearance="success" title="Session logged" dismissible={false}>Maya's supervisor will see it Friday.</SectionMessage>
         <SectionMessage appearance="warning" title="Notes are due Friday" dismissible={false}>Two sessions have no note yet.</SectionMessage>
-        <SectionMessage appearance="danger" title="Couldn't save your note" dismissible={false}>Check your connection and try again.</SectionMessage>
+        <SectionMessage appearance="danger" title="Your note didn't save" dismissible={false}>Check your connection and try again.</SectionMessage>
     </div>
 );
 

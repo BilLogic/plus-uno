@@ -215,7 +215,7 @@ export const LoadError = {
     render: (args) => <ClipLibrarySection {...args} />,
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await expect(within(canvas.getByRole('alert')).getByRole('heading', { name: 'Could not load clips' })).toBeInTheDocument();
+        await expect(within(canvas.getByRole('alert')).getByRole('heading', { name: 'Clips didn’t load' })).toBeInTheDocument();
         await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
         await expect(args.onRetry).toHaveBeenCalled();
     },

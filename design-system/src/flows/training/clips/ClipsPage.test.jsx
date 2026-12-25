@@ -327,8 +327,8 @@ describe('Training › ClipsPage', () => {
         it('says the clips could not load as an alert, and Try again retries', async () => {
             const onRetry = vi.fn();
             render(<ClipsPage state="error" onRetry={onRetry} />);
-            expect(within(screen.getByRole('alert')).getByRole('heading', { name: 'Could not load clips' })).toBeInTheDocument();
-            expect(screen.getByText('Something went wrong loading the clip library. Try again.')).toBeInTheDocument();
+            expect(within(screen.getByRole('alert')).getByRole('heading', { name: 'Clips didn’t load' })).toBeInTheDocument();
+            expect(screen.getByText('Check your connection, then try again.')).toBeInTheDocument();
             await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
             expect(onRetry).toHaveBeenCalledTimes(1);
         });

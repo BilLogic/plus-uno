@@ -26,7 +26,7 @@ const renderScreenDocs = () => (
 );
 
 /**
- * Admin › Tutors: a supervisor's roster of tutors.
+ * Admin › Tutors: a supervisor's roster of tutors, listed by last name.
  */
 export default {
     title: 'Screens/Admin/Tutors/Overview',

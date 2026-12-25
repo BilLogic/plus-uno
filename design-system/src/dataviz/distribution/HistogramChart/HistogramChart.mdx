@@ -87,8 +87,6 @@ set both `yAxisLabel` and `xAxisLabel` to the measured unit (for example,
 
 - **Single series color.** Bins use `--chart-brand` with no legend; height and position carry the count from a zero baseline without hue.
 - **State sample size.** Small samples produce jagged shapes that look meaningful; note how many records are behind the chart.
-- **Screen readers and keyboard.** Renders a labeled group with a screen-reader summary of its type and axes, per-series and per-point labels, and arrow-key navigation. Name the chart in its surrounding Section or Card header.
-- **Contrast.** Colors follow the page's color mode and increased-contrast setting; the tooltip uses the Popup container's background and text tokens ([Foundations](?path=/docs/data-visualizations-foundations--docs)).
 
 </div>
 
@@ -100,7 +98,7 @@ set both `yAxisLabel` and `xAxisLabel` to the measured unit (for example,
 
 ```jsx
 {isLoading ? <Skeleton shape="rect" height={400} />
-    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores could not load.</SectionMessage>
+    : error ? <SectionMessage appearance="danger" dismissible={false} actions={[{ text: 'Retry', onClick: retry }]}>Scores didn't load.</SectionMessage>
     : data.length === 0 ? <EmptyState spacing="compact" header="No scores yet" description="Scores appear after a session is logged." />
     : <HistogramChart data={data} xAxisLabel="Score" yAxisLabel="Score" />}
 ```
