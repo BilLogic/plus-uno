@@ -8,6 +8,7 @@ import { FREE_BRANDS_ICONS, FREE_SOLID_ICONS } from '@/lib/icon-free.generated';
 import { FREE_REGULAR_ICONS } from '@/lib/icon-regular.generated';
 import Icon, { ICON_COLORS, ICON_SIZES, ICON_STYLES } from './Icon';
 import { findBrokenIcons, glyphInBox, iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { inkInBox } from '@/storybook-docs/lib/drawn-ink.js';
 import { GRID, iconFaces, measureGlyphs } from '@/storybook-docs/lib/icon-font.mjs';
 import { Ground } from '@/storybook-docs/lib/ground.jsx';
 import { typeStyle } from '@/storybook-docs/lib/type-style.js';
@@ -129,6 +130,21 @@ Sizes.play = async ({ canvasElement }) => {
 
 /** From wide to narrow: how Font Awesome draws each, on a grid 512 high. */
 const WIDTHS = { robot: 640, 'user-group': 576, 'circle-check': 512, info: 192 };
+
+/** A 12 icon draws in the middle of its box, as a 16 one does: its font's baseline would fall between two pixels. */
+export const DrawsInTheMiddle = () => (
+    <div style={{ display: 'flex', gap: 'var(--inline-lg)' }}>
+        {['plus', 'xmark', 'minus'].flatMap((name) => [12, 16].map((size) => <Icon key={`${name}-${size}`} name={name} size={size} />))}
+    </div>
+);
+DrawsInTheMiddle.play = async ({ canvasElement }) => {
+    await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+    for (const icon of canvasElement.querySelectorAll('.plus-icon')) {
+        const { x, y } = inkInBox(icon, icon);
+        await expect(Math.abs(x), `${icon.className} across`).toBeLessThan(0.1);
+        await expect(Math.abs(y), `${icon.className} down`).toBeLessThan(0.1);
+    }
+};
 
 export const WideIcons = () => (
     <div style={{ display: 'grid', gap: 'var(--stack-lg)', justifyItems: 'start' }}>
