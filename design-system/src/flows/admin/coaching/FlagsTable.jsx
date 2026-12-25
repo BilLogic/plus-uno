@@ -450,7 +450,6 @@ FlagsTable.propTypes = {
     openId: PropTypes.string,
     /** Called with a recording and its row's tutor button when the row or tutor is pressed. */
     onOpenRecording: PropTypes.func,
-    /** Called with a recording when its first flagged moment is pressed: the full review. */
     /** Called with the oldest High recording when Start reviewing is pressed. */
     onStartReviewing: PropTypes.func,
     /** Called when Export as CSV is chosen from More actions. */
