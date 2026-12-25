@@ -4,8 +4,8 @@ import { Button, Frame, InlineMessage, Modal, NotificationItem, Popup, Section, 
 
 /** What has focus, and what takes it, when a message, a button, a Modal or a floating Sidebar goes. */
 export default {
-    title: 'Behavior/Focus passes on',
-    tags: ['!autodocs'],
+    title: 'Components/Containers/Where focus goes next',
+    tags: ['!dev', '!autodocs'],
 };
 
 const press = async (el) => {
