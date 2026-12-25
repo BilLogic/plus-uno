@@ -142,10 +142,6 @@
       "reason": "its findings varied between fresh loads and between switches; it keeps a fresh load so it is measured the way it was before switching"
     },
     {
-      "at": "screens-toolkit-sessions-detail--need-help-menu-open",
-      "reason": "its findings differed at 768 in one of three runs that switched while fresh loads agreed, so it keeps a fresh load"
-    },
-    {
       "at": "screens-toolkit-sessions-detail--roster-report-moved",
       "reason": "its findings differed at 768 in one of three runs that switched while fresh loads agreed, so it keeps a fresh load"
     },
