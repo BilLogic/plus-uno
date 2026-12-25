@@ -4,9 +4,10 @@
  * before its pull request opens.
  *
  * It measures the stories beside the changed files twice, on this branch and on the
- * commit of `main` it started from, and fails only on what the change adds. What was
- * already there is not this change's to fix, and every finding counts, not only the
- * rules that block a batch: alignment is report-only there and is what this is for.
+ * commit of `main` it started from, and reports only what the change adds: what was
+ * already there is not this change's to fix. It fails on a rule that gates a batch.
+ * Every other rule, the alignment ones among them, is listed to be looked at: too
+ * many of their hits are false alarms to block on (`craft-rules.md`).
  *
  * It maps files to stories the way `test:changed-stories` does, by folder. A file
  * every story leans on has no folder of its own; it is named as not covered, and
@@ -178,10 +179,15 @@ async function main(argv) {
     if (dropped) console.log(`${dropped} finding(s) did not show on a second look and are left out.`);
   }
   const lines = report(fresh);
+  const blocking = report(fresh.filter((f) => f.severity === 'fail'));
+  const rest = report(fresh.filter((f) => f.severity !== 'fail'));
   console.log(`\nMeasured ${ids.size} stories against ${base.slice(0, 8)}: ${lines.length} new finding(s).`);
-  for (const line of lines) console.log(line);
+  if (blocking.length) console.log(`\nTo fix, or accept with a reason (${blocking.length}):`);
+  for (const line of blocking) console.log(line);
+  if (rest.length) console.log(`\nTo look at, each may be a false alarm (${rest.length}):`);
+  for (const line of rest) console.log(line);
   if (lines.length) console.log(`\nPictures with the findings drawn on: ${path.relative(REPO_ROOT, OUT)}/after-findings/overlays/`);
-  return lines.length ? 1 : 0;
+  return blocking.length ? 1 : 0;
 }
 
 if (isEntry(import.meta.url)) main(process.argv.slice(2)).then((code) => process.exit(code));

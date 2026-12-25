@@ -23,8 +23,11 @@ Judgment calls (copy, how motion feels, icon meaning) stay with review.
 
 **Before a pull request that changes what a screen draws**, run
 `npm run redline:changed`. It measures the stories beside your change on your
-branch and on `main`, and fails on any finding you added, report rules included.
-Fix it, or accept it on the story with the reason. A file every story leans on
+branch and on `main`, and lists what you added. It fails on a **gate** rule: fix
+it, or accept it on the story with the reason. Look at each other hit in its
+picture and say in the pull request which are real. They do not block: in a
+first check of the alignment rules most hits were false alarms, and an icon
+nudged off its text went unseen. A file every story leans on
 has no stories of its own: name what to measure, as in
 `npm run redline:changed -- --filter Flows/Home`.
 
