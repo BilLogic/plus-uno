@@ -55,7 +55,8 @@ describe('StudentsPageBody', () => {
             render(<StudentsPageBody />);
             expect(columnNames()).toEqual(['Student', 'This week', 'Last session', 'Actions']);
             expect(bodyRows()).toHaveLength(27);
-            expect(names().slice(0, 4)).toEqual(['Kiera Wintervale', 'Baxter Ellington', 'Milo Thorne', 'Jose Delgado']);
+            // Opens sorted by This week, those who need support first.
+            expect(names().slice(0, 4)).toEqual(['Dev Patil', 'Kiera Wintervale', 'Noah Turner', 'Omar Aziz']);
             expect(rowFor('Kiera Wintervale')).toHaveTextContent('Needs support');
             expect(rowFor('Kiera Wintervale')).toHaveTextContent('Tue, Nov 17');
             expect(rowFor('Baxter Ellington')).toHaveTextContent('Eligible for reward');
@@ -93,7 +94,7 @@ describe('StudentsPageBody', () => {
             render(<StudentsPageBody onViewChange={onViewChange} />);
             await user.click(screen.getByRole('tab', { name: 'Needs support' }));
             expect(onViewChange).toHaveBeenLastCalledWith('support');
-            expect(names()).toEqual(['Kiera Wintervale', 'Dev Patil', 'Noah Turner', 'Omar Aziz']);
+            expect(names()).toEqual(['Dev Patil', 'Kiera Wintervale', 'Noah Turner', 'Omar Aziz']);
             expect(screen.getByText('4 of 27 students')).toBeInTheDocument();
 
             await user.click(screen.getByRole('tab', { name: 'All students' }));
@@ -106,7 +107,7 @@ describe('StudentsPageBody', () => {
             render(<StudentsPageBody />);
             await user.click(screen.getByRole('tab', { name: 'Eligible for reward' }));
             expect(names()).toEqual([
-                'Baxter Ellington', 'Jose Delgado', 'Luis Morales', 'Amara Okoye', 'Caleb Moore', 'Leah Brooks',
+                'Amara Okoye', 'Baxter Ellington', 'Caleb Moore', 'Jose Delgado', 'Leah Brooks', 'Luis Morales',
             ]);
             expect(screen.getByText('6 of 27 students')).toBeInTheDocument();
         });
