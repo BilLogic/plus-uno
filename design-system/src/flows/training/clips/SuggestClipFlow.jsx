@@ -323,7 +323,7 @@ export const SuggestClipBody = ({
                                         {`${recording.label} · ${formatTime(win.start)} to ${formatTime(win.end)}`}
                                     </span>
                                     <p className="body-default" style={{ margin: 0 }}>
-                                        A supervisor reviews it first. Student names are muted and faces are blurred before other tutors see it.
+                                        A supervisor reviews it before other tutors see it.
                                     </p>
                                 </div>
                                 <div className="plus-clip-suggest__side">

@@ -22,7 +22,7 @@ export const CLIP_DETAILS = {
     'checking-in': detail('A quick confidence check before moving on.', 'Dana Morris', 'Sep 25', 4),
 };
 
-/** What is said, in order: the second it starts, who speaks and the words. Names are muted, so speakers are roles. */
+/** What is said, in order: the second it starts, who speaks and the words. Speakers are roles, not names. */
 export const TRANSCRIPT = [
     { at: 0, speaker: 'Student', text: 'I got stuck on the second one.' },
     { at: 7, speaker: 'Tutor', text: 'Before I show you, what do you think comes next?' },

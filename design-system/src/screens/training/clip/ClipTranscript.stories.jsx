@@ -9,11 +9,11 @@ import * as stories from './ClipTranscript.stories.jsx';
 export const ANATOMY = [
     { label: 'Line being said', selector: 'li[aria-current]', component: 'List item', description: 'Marked by an edge and a fill, and by aria-current', side: 'start', at: 'middle' },
     { label: 'Time', selector: 'li:first-child button', component: 'Button, link', description: 'Moves the video to the line', side: 'top', at: 'start' },
-    { label: 'Speaker', selector: 'li:first-child strong', component: 'Text', description: 'A role: names are muted', side: 'top', at: 'middle' },
+    { label: 'Speaker', selector: 'li:first-child strong', component: 'Text', description: 'A role, not a name', side: 'top', at: 'middle' },
 ];
 
 export const RULES = [
-    'Speakers are roles, because names are muted in clips.',
+    'Speakers are roles, not names.',
     'The line being said is marked by an edge as well as color.',
     'While a clip is picked, every line inside it is filled.',
 ];
