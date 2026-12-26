@@ -37,11 +37,13 @@ const assignedIn = (roster) => Object.fromEntries(roster.flatMap(([tutor, names]
 const emailOf = (name) => `${name.toLowerCase().replace(' ', '.')}@example.edu`;
 const tutorOf = (name, more = {}) => person(name, { email: emailOf(name), ...more });
 
-/** Every active tutor, as Add tutor looks through them: a name, and the account email that tells two apart. */
+const UNIVERSITIES = ['Carnegie Mellon', 'Pitt', 'Duquesne'];
+
+/** Every active tutor, as Add tutor looks through them: a name, with the university and account email that tell two apart. */
 export const EVERY_TUTOR = [
-    ...[...ROSTER, ...PEAK_ADDS].map(([name]) => tutorOf(name)),
-    ...['Priya Nair', 'Priya Raman', 'Robert Quinn', 'Ana Costa', 'Marcus Webb'].map((name) => tutorOf(name)),
-    tutorOf('Marcus Webb', { id: 'marcus-webb-2', email: 'marcus.webb2@example.edu' }),
+    ...[...ROSTER.map(([name]) => name), ...PEAK_ADDS.map(([name]) => name), 'Priya Nair', 'Priya Raman', 'Robert Quinn', 'Ana Costa', 'Marcus Webb']
+        .map((name, at) => tutorOf(name, { university: UNIVERSITIES[at % UNIVERSITIES.length] })),
+    tutorOf('Marcus Webb', { id: 'marcus-webb-2', university: 'Pitt', email: 'marcus.webb2@example.edu' }),
 ];
 
 const leadSession = (roster, { isUnderway = true, tutorAttendance = 'Present' } = {}) => ({
