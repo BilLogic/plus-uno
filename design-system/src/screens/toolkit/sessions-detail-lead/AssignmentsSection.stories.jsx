@@ -32,6 +32,7 @@ const DEFAULT_PROPS = { ...of(LEAD_SESSION), onMove: fn() };
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16881:41238"
         part="AssignmentsSection"
         flow="Toolkit"
         component={AssignmentsSection}

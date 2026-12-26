@@ -56,6 +56,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16878:194424"
         part="EscalationsTable"
         statePicker
         flow="Admin"

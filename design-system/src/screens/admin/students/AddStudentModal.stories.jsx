@@ -43,6 +43,7 @@ Framed.propTypes = AddStudentModal.propTypes;
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16881:197497"
         part="AddStudentModal"
         statePicker
         flow="Admin"

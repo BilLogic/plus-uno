@@ -13,6 +13,7 @@ import {
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16881:291244"
         name="AI accuracy"
         area="Research"
         purpose={AI_ACCURACY_PURPOSE}

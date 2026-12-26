@@ -44,6 +44,7 @@ const DEFAULT_PROPS = {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16881:197482"
         part="RequestsTable"
         statePicker
         flow="Admin"
