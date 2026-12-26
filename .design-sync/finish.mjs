@@ -1,7 +1,7 @@
 // Run on the converter's output folder before it is uploaded (or on the downloaded files, to republish):
 //   node .design-sync/finish.mjs <folder that holds components/bundle.js>
 // The converter writes the bundle out unminified, which takes it past the page's 6 MB limit.
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +17,7 @@ writeFileSync(file, header + code);
 const size = statSync(file).size;
 console.log(`components/bundle.js ${(statSync(file).size / 1e6).toFixed(2)} MB`);
 openPopupCards(process.argv[2]);
+addCards(process.argv[2]);
 if (size > 6e6) console.warn('Still over 6 MB. Publish it anyway and report the size: the art (.design-sync/build-lib.mjs, shrinkImages) is the first thing to cut.');
 
 // A popup's card shows one story, and the converter's previews never run `play`, so its menu stays shut.
@@ -50,4 +51,14 @@ function openPopupCards(folder) {
     if (missed) console.warn(`${name}: the preview's shape changed, card left closed`);
     else writeFileSync(path, html);
   }
+}
+
+// Cards for screen parts the converter cannot make one for, since they have no story under components/.
+// The badge guidance is read from the code, so the page says what BADGES.md says.
+function addCards(folder) {
+  cpSync(resolve(root, '.design-sync/extras/cards'), resolve(folder, 'components'), { recursive: true });
+  const rules = readFileSync(resolve(root, 'design-system/src/flows/training/certificates/BADGES.md'), 'utf8');
+  writeFileSync(resolve(folder, 'components/Badges/README.md'), rules
+    .replace(/^# Badges\n+/, 'The eleven milestone badges: six moments, each with a nickname over its plain meaning, and five skill areas on their competency tint.\n\n')
+    .concat('\nIn code: `window.PlusDS.BadgeArt` (`id`, `size`, `isLocked`) draws one, `MilestoneShelf` a named row, and `tutoringMilestones(history)` gives the names.\n'));
 }
