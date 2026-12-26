@@ -115,8 +115,12 @@ function SortableList({
   const drop = sortable.byPointer ? dropLine(currentOrder, sortable.draft) : null;
 
   const listRef = useRef(null);
-  // A removed row hands focus to the next row's remove button, else the one before, else the list.
-  useFocusRecovery(listRef, { items: '.plus-sortable-list__row' });
+  // A removed row hands focus to the next row's name, else the one before, else the list. Never to a
+  // button: a second press there would remove another row.
+  useFocusRecovery(listRef, {
+    items: '.plus-sortable-list__row:not([data-disabled])',
+    onto: (row) => row.querySelector('.plus-sortable-list__label'),
+  });
 
   const setListRef = useCallback(
     (node) => {

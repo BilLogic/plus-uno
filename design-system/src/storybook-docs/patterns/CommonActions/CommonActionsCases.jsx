@@ -13,7 +13,7 @@ import examplesSource from './CommonActionsExamples.jsx?raw';
  * source.
  */
 
-export const CODE = showCode(examplesSource, ['OnePrimary', 'TwoPrimaries', 'PageButtonsLeft', 'PageButtonsFarRight', 'ModalFooterTracks', 'ModalFooterInset', 'OneWordPerRow', 'ButtonOnEveryRow']);
+export const CODE = showCode(examplesSource, ['SendReturned', 'SendDropped', 'OnePrimary', 'TwoPrimaries', 'PageButtonsLeft', 'PageButtonsFarRight', 'ModalFooterTracks', 'ModalFooterInset', 'OneWordPerRow', 'ButtonOnEveryRow']);
 
 /** The stand-in screen a Modal example is drawn on. Docs geometry, px. */
 const SCREEN = { width: 1024, height: 460 }; // docs-literal
@@ -29,6 +29,12 @@ const OnScreen = ({ children }) => (
 );
 
 /** Do: one Primary, with the second action Default beside it. */
+/** Do: the press returns the save, so the button waits for it. */
+export const SendReturnedCase = () => <OnSurface><Example.SendReturned /></OnSurface>;
+
+/** Don't: the save is dropped, so a second press sends it again. */
+export const SendDroppedCase = () => <OnSurface><Example.SendDropped /></OnSurface>;
+
 export const OnePrimaryCase = () => <OnSurface><Example.OnePrimary /></OnSurface>;
 
 /** Don't: two Primary buttons in one row; neither reads as the next step. */

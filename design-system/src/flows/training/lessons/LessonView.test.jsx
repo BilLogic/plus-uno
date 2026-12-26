@@ -1013,7 +1013,7 @@ describe('Training › LessonView', () => {
             expect(screen.queryByText(/feedback left/)).not.toBeInTheDocument();
         });
 
-        it('asserts Finish on the last section when interactive and Next when read-only', () => {
+        it('asserts Finish on the last section when interactive and Back to lessons when read-only', () => {
             const lastSectionLesson = {
                 ...DRAWN_LESSON,
                 currentSectionId: 'wrap-up',
@@ -1036,7 +1036,7 @@ describe('Training › LessonView', () => {
                     readOnly={true}
                 />,
             );
-            expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Back to lessons' })).toBeInTheDocument();
             expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument();
         });
 
