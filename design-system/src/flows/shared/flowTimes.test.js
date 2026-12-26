@@ -42,6 +42,11 @@ const ALLOWLIST = [
         reason: 'Highlight clip length (47 seconds)',
     },
     {
+        file: 'research/ai-accuracy/fixtures.js',
+        match: (text) => /^\d{1,2}:\d{2}$/.test(text),
+        reason: 'Recording playback position offsets of sampled flags (e.g. 12:04 = 12 min 4 sec into the session recording)',
+    },
+    {
         file: 'training/clips/fixtures.js',
         match: (text) => /^\d{1,2}:\d{2}$/.test(text),
         reason: 'Video clip duration lengths (e.g. 0:52 = 52 seconds)',

@@ -39,9 +39,9 @@
  *      sources, and a page in one of a key's sources is titled under that key.
  *   9. Flows are titled under one of the six blueprint phases and one blueprint scenario
  *      (`Flows/<Phase>/<Scenario>/<Flow>`, plus `Flows/Overview`); a Flow page directly in
- *      a phase folder is red. Screens sit under one of the five app areas:
- *      Home and Login are `Screens/<Area>/<Page>`, Training, Toolkit and Admin
- *      are `Screens/<Area>/<Tab>/<Page>`, and a shared Part is
+ *      a phase folder is red. Screens sit under one of the six app areas:
+ *      Home and Login are `Screens/<Area>/<Page>`, Training, Toolkit, Admin
+ *      and Research are `Screens/<Area>/<Tab>/<Page>`, and a shared Part is
  *      `Screens/<Area>/Shared parts/<Part>`; an area with no tab folders
  *      holds pages only, never a subfolder. One `Screens/Overview` lists the
  *      shelf. A folder does not repeat its parent's name, a tab opens on
@@ -287,7 +287,7 @@ function screenShelfMessage(rel, title, segs, { areas, flatAreas }) {
   }
   return (
     `${rel}  is titled "${title}", outside the Screen shelf path shapes.\n` +
-    '      -> Use Screens/<Area>/<Page> for Home and Login, Screens/<Area>/<Tab>/<Page> for Training, Toolkit and Admin, ' +
+    '      -> Use Screens/<Area>/<Page> for Home and Login, Screens/<Area>/<Tab>/<Page> for Training, Toolkit, Admin and Research, ' +
     'or Screens/<Area>/Shared parts/<Part>.'
   );
 }

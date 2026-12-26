@@ -173,5 +173,50 @@
     "kind": "Screen",
     "title": "Screens/Admin/Students/Overview",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Program-administration/Read research results",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Program-administration/Turn a report into an experiment",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Program-administration/Spot-check decided flags",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Program-administration/Check how an experiment is doing",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Research/AI accuracy/Overview",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Research/AI accuracy/Reports table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Research/AI accuracy/Agreement table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Research/AI accuracy/Experiments table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Research/AI accuracy/Configurations table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   }
 ]

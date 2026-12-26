@@ -193,8 +193,12 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### No blueprint scenario
 
+- [Check how an experiment is doing](Program-administration/Check how an experiment is doing.md) — 4 steps
 - [Move between areas of the app](Program-administration/Move between areas of the app.md) — 13 steps
 - [Read my updates in the Inbox](Program-administration/Read my updates in the Inbox.md) — 3 steps
+- [Read research results](Program-administration/Read research results.md) — 3 steps
+- [Spot-check decided flags](Program-administration/Spot-check decided flags.md) — 3 steps
+- [Turn a report into an experiment](Program-administration/Turn a report into an experiment.md) — 3 steps
 
 ## Screens
 
@@ -236,6 +240,14 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Login card](Screens/Login/Overview/Login card.md)
 - [Try a demo](Screens/Login/Try a demo.md) — Login; 0 parts
 - [Login page](Screens/Login/Login page.md) — shared part
+
+### Research
+
+- [AI accuracy/Overview](Screens/Research/AI accuracy/Overview.md) — Research; 4 parts
+  - [Agreement table](Screens/Research/AI accuracy/Overview/Agreement table.md)
+  - [Configurations table](Screens/Research/AI accuracy/Overview/Configurations table.md)
+  - [Experiments table](Screens/Research/AI accuracy/Overview/Experiments table.md)
+  - [Reports table](Screens/Research/AI accuracy/Overview/Reports table.md)
 
 ### Toolkit
 

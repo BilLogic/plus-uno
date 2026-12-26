@@ -22,6 +22,5 @@ export const NOT_BUILT_FLOWS = [
     { phase: 'Post-session', name: 'Report my hours', role: 'Tutor' },
     { phase: 'Program Administration', name: 'Email tutors', role: 'Supervisor' },
     { phase: 'Program Administration', name: 'Send the weekly class report', role: 'Supervisor' },
-    { phase: 'Program Administration', name: 'Read research results', role: 'Supervisor' },
     { phase: 'Program Administration', name: 'Change my notification settings', role: 'Tutor' },
 ];

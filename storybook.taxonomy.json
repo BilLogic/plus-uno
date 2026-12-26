@@ -669,6 +669,19 @@
           "*"
         ],
         "*"
+      ],
+      "Research",
+      [
+        "AI accuracy",
+        [
+          "Overview",
+          "Reports table",
+          "Agreement table",
+          "Experiments table",
+          "Configurations table",
+          "*"
+        ],
+        "*"
       ]
     ],
     "Flows",
@@ -877,7 +890,11 @@
         "No blueprint scenario",
         [
           "Read my updates in the Inbox",
-          "Move between areas of the app"
+          "Move between areas of the app",
+          "Read research results",
+          "Turn a report into an experiment",
+          "Spot-check decided flags",
+          "Check how an experiment is doing"
         ]
       ]
     ],

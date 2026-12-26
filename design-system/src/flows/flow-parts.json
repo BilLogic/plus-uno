@@ -968,6 +968,224 @@
       "states": []
     }
   },
+  "Research": {
+    "AgreementTable": {
+      "name": "Agreement table",
+      "componentName": "AgreementTable",
+      "flow": "Research",
+      "description": "Agreement: how often supervisors called the AI's flags a violation, for one week. Four figures sum it up, then one row for each area, the most decided first. An area's row opens why supervisors disagreed. Spot-check opens a random sample of last week's flags to rate. A small sample gets no verdict.",
+      "source": "design-system/src/flows/research/ai-accuracy/AgreementTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/AgreementTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ChangeTag",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "Heading",
+          "HeadingContextProvider",
+          "Illustration",
+          "ProgressBar",
+          "RadioGroup",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Indicators",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "LastWeek",
+        "AnExperiment",
+        "NothingDecided",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "ConfigurationsTable": {
+      "name": "Configurations table",
+      "componentName": "ConfigurationsTable",
+      "flow": "Research",
+      "description": "Configurations: the model, temperature, prompt and rule set of every run the AI pipeline recorded, Live first. Read only: each row leads to its experiment. A draft has not run, so it is not here.",
+      "source": "design-system/src/flows/research/ai-accuracy/ConfigurationsTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/ConfigurationsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "ChangeTag",
+          "Code",
+          "DynamicTable",
+          "EmptyState",
+          "ProgressBar",
+          "Skeleton",
+          "StatusTag"
+        ],
+        "containers": [
+          "Card",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "Recorded",
+        "NoneYet",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "ExperimentsTable": {
+      "name": "Experiments table",
+      "componentName": "ExperimentsTable",
+      "flow": "Research",
+      "description": "Experiments: each change tried on the AI, newest first, with how far along it is and how it compares with Live. A row opens the comparison in a Panel. New experiment opens the form there. A change takes a color only once a finished run beats chance.",
+      "source": "design-system/src/flows/research/ai-accuracy/ExperimentsTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/ExperimentsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ChangeTag",
+          "Code",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "ProgressBar",
+          "SectionMessage",
+          "Select",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Indicators",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "All",
+        "Running",
+        "NoneYet",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "ReportsTable": {
+      "name": "Reports table",
+      "componentName": "ReportsTable",
+      "flow": "Research",
+      "description": "Reports: what supervisors say the AI gets wrong, new ones first. A row opens the report in a Panel, where a researcher turns it into a draft experiment, watches it, or closes it as not an AI issue. A report that led to an experiment names it and leads there.",
+      "source": "design-system/src/flows/research/ai-accuracy/ReportsTable.jsx",
+      "storyFile": "design-system/src/screens/research/ai-accuracy/ReportsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonItem",
+          "ChangeTag",
+          "DropdownMenu",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "Heading",
+          "HeadingContextProvider",
+          "Illustration",
+          "ProgressBar",
+          "Select",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelMoreAction",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "AI accuracy/Overview",
+        "AI accuracy"
+      ],
+      "states": [
+        "Open",
+        "Closed",
+        "NoneOpen",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    }
+  },
   "Toolkit": {
     "AiNoteCleanup": {
       "name": "AI note cleanup",
