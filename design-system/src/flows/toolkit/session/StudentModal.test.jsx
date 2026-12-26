@@ -95,7 +95,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(field()).toHaveValue('');
         expect(field()).toHaveAttribute('placeholder', 'Add notes about this student. They show up in your session reflection.');
         expect(field()).toHaveAttribute('rows', '3');
-        expect(screen.getByText('Fellow tutors and supervisors can read these notes.'), 'who reads it, before anything is typed').toBeInTheDocument();
+        expect(screen.getByText('Fellow tutors and supervisors can read these notes and see who wrote them.'), 'who reads it, before anything is typed').toBeInTheDocument();
         expect(screen.getByText('Notes save as you type')).toBeInTheDocument();
     });
 
@@ -148,7 +148,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         await user.click(screen.getByRole('button', { name: 'See all notes' }));
         expect(screen.getAllByRole('dialog')).toHaveLength(1);
         expect(screen.getByRole('heading', { name: 'All notes' })).toBeInTheDocument();
-        expect(screen.getByText('Every tutor’s notes about Iris, newest first. Fellow tutors and supervisors can read these notes.')).toBeInTheDocument();
+        expect(screen.getByText('Every tutor’s notes about Iris, newest first. Fellow tutors and supervisors can read these notes and see who wrote them.')).toBeInTheDocument();
         expect(screen.queryByRole('tab')).toBeNull();
         const notes = screen.getAllByRole('article');
         expect(notes).toHaveLength(STUDENT_NOTES['iris-calloway'].length);
