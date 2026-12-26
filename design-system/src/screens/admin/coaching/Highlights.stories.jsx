@@ -1,11 +1,11 @@
 import React from 'react';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { anatomyPartsAreWhole } from '@/storybook-docs/lib/anatomy-asserts.js';
 import PartPage from '@/storybook-docs/flow-parts/PartPage.jsx';
 import HighlightsView from '@/flows/admin/coaching/HighlightsView.jsx';
 import { ME } from '@/flows/admin/coaching/fixtures.js';
-import { BLURRING_HIGHLIGHT, HIGHLIGHTS } from '@/flows/admin/coaching/highlightFixtures.js';
+import { HIGHLIGHTS } from '@/flows/admin/coaching/highlightFixtures.js';
 import { NOW } from '@/flows/admin/coaching/reviewFixtures.js';
 import { useHighlights } from '@/flows/admin/coaching/useHighlights.jsx';
 import * as stories from './Highlights.stories.jsx';
@@ -31,7 +31,7 @@ export const RULES = [
     'Leads, the AI, the research team and the supervisor can suggest a moment. Each card says who did.',
     'Only the tutor sees a clip until they agree to share it. Their own coach review needs no yes.',
     'A tutor has 7 days to answer, with one Slack reminder on day 5. With no answer it is not shared.',
-    'Faces are blurred and student names removed first. Until then the highlight can be read, not approved.',
+    'Nothing blurs a face or removes a name. The supervisor watches the clip and checks for both before anyone but its tutor can see it.',
     'Approve and Skip land as a Flag with Undo, and nobody is asked until its time ends.',
 ];
 
@@ -104,11 +104,16 @@ export const Open = {
     render: (args) => <HeldHighlightsView {...args} />,
 };
 
-export const BlurringFaces = {
+export const NotChecked = {
     tags: ['!dev'],
-    name: 'Faces still being blurred',
-    args: { highlights: [BLURRING_HIGHLIGHT], defaultSelectedId: BLURRING_HIGHLIGHT.id },
+    name: 'Not checked for students',
+    args: { defaultSelectedId: 'grace-check' },
     render: (args) => <HeldHighlightsView {...args} />,
+    play: async ({ canvasElement }) => {
+        const page = within(canvasElement);
+        await userEvent.click(await page.findByRole('button', { name: 'Approve and ask Grace' }));
+        await expect(await page.findByText('Watch the clip and check this first')).toBeInTheDocument();
+    },
 };
 
 export const Waiting = {

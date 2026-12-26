@@ -87,7 +87,6 @@ export function useHighlights({ highlights, supervisor, today, onDecide, onUndoD
             places: ['library', ...(clip.lesson ? ['lesson'] : [])],
             status: 'waiting',
             askedOn: today,
-            isReady: false,
         };
         setAdded((all) => [highlight, ...all]);
         pending.note({ title: 'Added to highlights', why: `${firstNameOf(review.tutor)} has until ${answerBy(highlight)} to say whether it’s shared.` });
