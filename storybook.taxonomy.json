@@ -641,6 +641,15 @@
           "Reflections table",
           "*"
         ],
+        "Students",
+        [
+          "Overview",
+          "Roster table",
+          "Requests table",
+          "Add student modal",
+          "Roster check form",
+          "*"
+        ],
         "Coaching",
         [
           "Overview",
@@ -834,7 +843,12 @@
           "Remind tutors who owe work",
           "Export the tutor list",
           "Make a tutor a lead tutor",
-          "Move a tutor to another supervisor"
+          "Move a tutor to another supervisor",
+          "Approve roster requests",
+          "Check a teacher's roster",
+          "Update rosters from the school system",
+          "Resolve duplicate students",
+          "Add a student by searching first"
         ],
         "Tutor Profile & Maintenance",
         [
