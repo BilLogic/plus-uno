@@ -65,7 +65,11 @@ const MORE = 'More';
 /** Who sees tips and notes, as the info button's tooltip says it. */
 export const VISIBILITY = 'Fellow tutors and supervisors can read tips and notes.';
 
-/** Who reads what a tutor writes, in sight above Today's note, so it is known before anything is typed. */
+/**
+ * Who reads what a tutor writes, in sight above Today's note, so it is known before anything is typed.
+ * Before this goes live, tutors are told, and only notes written after the change are shared: the earlier
+ * ones were written when the help article said only their tutor could see them.
+ */
 export const NOTES_READERS = 'Fellow tutors and supervisors can read these notes.';
 
 /** A tip's confidence, read from its evidence: High at 3+ tutors and 5+ sessions, Medium at 2+ and 3+, else Low. */
