@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SCHOOL_STUDENTS } from './schoolStudents.js';
-import { findStudents, recordName, splitName } from './studentSearch.js';
+import { findStudents, splitName } from './studentSearch.js';
 
 const atSchool = SCHOOL_STUDENTS.filter((s) => s.school === 'Lincoln Middle');
 const inSession = atSchool.filter((s) => s.teacher === 'Ms. Whitaker');
@@ -18,8 +18,8 @@ describe('Add student: who a Zoom name may be', () => {
     it('ignores capitals, accents, brackets, order and where the spaces are', () => {
         expect(find('jose alvarez')).toEqual({ atSchool: ['José Alvarez'] });
         expect(find('smith rob (he/him)')).toEqual({ atSchool: ['Robert Smith'] });
-        expect(find('Alexander CalderonSolorio')).toEqual({ atSchool: ['Alexander Calderon Solorio'] });
-        expect(find('ivancito')).toEqual({ atSchool: ['Alexander Calderon Solorio'] });
+        expect(find('CalderonSolorio')).toEqual({ atSchool: ['Ivancito Calderon Solorio'] });
+        expect(find('ivancito')).toEqual({ atSchool: ['Ivancito Calderon Solorio'] });
     });
 
     it('offers nicknames, little names, one wrong letter and a last name as possible matches', () => {
@@ -28,6 +28,11 @@ describe('Add student: who a Zoom name may be', () => {
         expect(find('Anita')).toEqual({ maybe: ['Ana Silva'] });
         for (const typo of ['Bianka', 'Biana', 'Biancca', 'Bainca']) expect(find(typo), typo).toEqual({ maybe: ['Bianca Moss'] });
         expect(find('JJ Alvarez')).toEqual({ maybe: ['José Alvarez'] });
+    });
+
+    it('finds a student by a name they no longer go by as a possible match, under the name they do', () => {
+        expect(find('Alexander Calderon')).toEqual({ maybe: ['Ivancito Calderon Solorio'] });
+        expect(find('alexander')).toEqual({ maybe: ['Ivancito Calderon Solorio'] });
     });
 
     it('finds no one for letters inside a name, too few letters or marks alone', () => {
@@ -44,8 +49,7 @@ describe('Add student: who a Zoom name may be', () => {
         expect(find('ana silva', { inSession: [...inSession, ana], atSchool })).toEqual({ here: ['Ana Silva'] });
     });
 
-    it('names a record with the name they go by, and splits a typed name', () => {
-        expect(recordName({ name: 'Alexander Calderon Solorio', goesBy: 'Ivancito' })).toBe('Alexander (Ivancito) Calderon Solorio');
+    it('splits a typed name', () => {
         expect(splitName(' Bob  de la Cruz (he/him)')).toEqual({ first: 'Bob', last: 'de la Cruz' });
         expect(splitName('Bob')).toEqual({ first: 'Bob', last: '' });
     });

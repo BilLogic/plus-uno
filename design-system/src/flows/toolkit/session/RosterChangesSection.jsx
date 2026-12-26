@@ -99,6 +99,7 @@ const LINE = { margin: 0, color: 'var(--ds-text-subtle)' };
  */
 export const PreferredNameEdit = ({
     legalName,
+    isLegalNameHidden = false,
     defaultValue = '',
     onSave,
     onCancel,
@@ -188,7 +189,7 @@ export const PreferredNameEdit = ({
                     The name you typed is kept. Check your connection, then Try again.
                 </SectionMessage>
             ) : null}
-            <p id={helperId} className="body-sm" style={HELPER}>{`Legal name stays ${legalName}.`}</p>
+            <p id={helperId} className="body-sm" style={HELPER}>{isLegalNameHidden ? 'Their legal name stays on the record.' : `Legal name stays ${legalName}.`}</p>
         </div>
     );
 };
@@ -196,6 +197,8 @@ export const PreferredNameEdit = ({
 PreferredNameEdit.propTypes = {
     /** The student's legal name, which the caption says stays. */
     legalName: PropTypes.string.isRequired,
+    /** The record holds another legal name, not known here: the caption says it stays, without naming it. */
+    isLegalNameHidden: PropTypes.bool,
     /** The name the field starts from: the first name the student goes by now. */
     defaultValue: PropTypes.string,
     /** Save, or Enter: called with the name as typed, trimmed, when it is new. */

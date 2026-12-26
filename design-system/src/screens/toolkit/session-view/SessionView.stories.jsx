@@ -1667,7 +1667,7 @@ export const TestAddStudentDidNotSave = {
         await userEvent.click(canvas.getByRole('button', { name: 'Add student' }));
         const dialog = within(await body.findByRole('dialog', { name: 'Add student' }));
         await userEvent.type(dialog.getByRole('searchbox'), 'ivancito');
-        const name = 'Add Alexander (Ivancito) Calderon Solorio, Grade 7 · Mr. Osei';
+        const name = 'Add Ivancito Calderon Solorio, Grade 7 · Mr. Osei';
         await userEvent.click(await dialog.findByRole('button', { name }));
         await expect(await dialog.findByText('Ivancito wasn’t added')).toBeInTheDocument();
         await expect(canvas.queryByRole('row', { name: /Ivancito/, hidden: true })).toBeNull();
@@ -1678,9 +1678,11 @@ export const TestAddStudentDidNotSave = {
         await newPress();
         await userEvent.click(canvas.getByRole('button', { name: 'Add student' }));
         const again = within(await body.findByRole('dialog', { name: 'Add student' }));
-        await userEvent.type(again.getByRole('searchbox'), 'alexander');
+        await userEvent.type(again.getByRole('searchbox'), 'Alexander');
         await expect(await again.findByText('In session')).toBeInTheDocument();
         await expect(again.queryByRole('button', { name })).toBeNull();
+        // The legal name found them, and nothing on the screen says what it is.
+        await expect(canvasElement.ownerDocument.body).not.toHaveTextContent(/Alexander(?!” as)/i);
     },
 };
 

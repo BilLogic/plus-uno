@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { Button, Checkbox, EmptyState, FooterActions, Heading, Modal, SearchField, SectionMessage, StatusTag, TextField, useBlockedSubmit, VisuallyHidden } from '@/components';
 import { isSecondHalf } from '@/lib/onePress';
 
-import { findStudents, LEAST, lettersIn, recordName, splitName } from './studentSearch.js';
+import { findStudents, LEAST, lettersIn, splitName } from './studentSearch.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Forms', 'Search', 'Errors', 'Empty'];
@@ -19,11 +19,11 @@ const ROW = { display: 'flex', alignItems: 'center', justifyContent: 'space-betw
 const WHO = { ...column('0'), minInlineSize: 0, overflowWrap: 'anywhere' };
 const SUBTLE = { color: 'var(--ds-text-subtle)' };
 
-const firstOf = (student) => student.goesBy ?? student.name.split(' ')[0];
+const firstOf = (student) => student.name.split(' ')[0];
 
 /** One student found: their name over grade and teacher, then Add, or that they are here already. */
 const FoundRow = ({ student, sending, onAdd }) => {
-    const name = recordName(student);
+    const { name } = student;
     const where = [student.grade, student.teacher].filter(Boolean).join(' · ');
     return (
         <li style={ROW} data-found={student.id}>
@@ -49,7 +49,8 @@ const FoundRow = ({ student, sending, onAdd }) => {
 const foundShape = PropTypes.shape({
     id: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,
-    goesBy: PropTypes.string,
+    /** Names that only help find them, never shown: a legal first name, say. */
+    otherNames: PropTypes.arrayOf(PropTypes.string),
     grade: PropTypes.string,
     teacher: PropTypes.string,
     isHere: PropTypes.bool,
@@ -115,7 +116,8 @@ FoundGroup.propTypes = {
  * again before it is saved.
  *
  * It shows only what a tutor may already read about a student at their
- * school: name, grade and teacher.
+ * school: the name they go by, grade and teacher. A legal name can find them,
+ * but is never shown.
  */
 const AddToRosterModal = ({ open, inSession, atSchool, onAdd, onClose, inline, defaultSearch = '', defaultIsNew = false, defaultNoLast = false }) => {
     const formRef = useRef(null);
@@ -278,9 +280,9 @@ const AddToRosterModal = ({ open, inSession, atSchool, onAdd, onClose, inline, d
 AddToRosterModal.propTypes = {
     /** Whether it is open. */
     open: PropTypes.bool,
-    /** The session's students now: `{ id, name, goesBy, grade, teacher }` each. They are found first and can't be added again. */
+    /** The session's students now: `{ id, name, grade, teacher, otherNames }` each. They are found first and can't be added again. */
     inSession: PropTypes.arrayOf(foundShape).isRequired,
-    /** Every active student at this session's school, those in the session included, with only what a tutor may read: `{ id, name, goesBy, grade, teacher }`. */
+    /** Every active student at this session's school, those in the session included, with only what a tutor may read: `{ id, name, grade, teacher, otherNames }`. */
     atSchool: PropTypes.arrayOf(foundShape).isRequired,
     /** Called with `{ student }` for someone found, or `{ newStudent: { name, isLastNameMissing } }`. Reject to show the failure; what was typed stays. */
     onAdd: PropTypes.func.isRequired,

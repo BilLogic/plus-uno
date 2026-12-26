@@ -2,20 +2,23 @@ import { PRE_SESSION_ROSTER, REFLECTION_SESSION, WESTVIEW_CLASS } from '../fixtu
 
 const LINCOLN = REFLECTION_SESSION.school;
 
-const student = ([id, name, grade, teacher, goesBy], school = LINCOLN) => ({
+const student = ([id, name, grade, teacher, otherNames], school = LINCOLN) => ({
     id,
     school,
     name,
     grade,
     teacher,
-    ...(goesBy ? { goesBy } : null),
+    ...(otherNames ? { otherNames } : null),
 });
 
 /**
  * Every active student at the tutor's schools, as Add student looks through
- * them: name, the name they go by when it differs, grade and teacher. It is
- * what a tutor already reads about a record in Report a roster change, and
- * nothing more: no school ID, no inactive record and no other school.
+ * them: the name they go by, grade and teacher. It is what a tutor already
+ * reads about a record in Report a roster change, and nothing more: no school
+ * ID, no inactive record and no other school.
+ *
+ * `otherNames`, such as a legal first name, only help find the student. No
+ * screen shows them, and the product must match them on the server, never send them.
  */
 export const SCHOOL_STUDENTS = [
     ...PRE_SESSION_ROSTER.map(({ id, name }) => student([id, name, 'Grade 7', REFLECTION_SESSION.teacher])),
@@ -26,7 +29,7 @@ export const SCHOOL_STUDENTS = [
         ['robert-smith', 'Robert Smith', 'Grade 7', 'Mr. Osei'],
         ['jose-alvarez', 'José Alvarez', 'Grade 6', 'Ms. Park'],
         ['bianca-moss', 'Bianca Moss', 'Grade 8', 'Ms. Park'],
-        ['alexander-calderon-solorio', 'Alexander Calderon Solorio', 'Grade 7', 'Mr. Osei', 'Ivancito'],
+        ['ivancito-calderon-solorio', 'Ivancito Calderon Solorio', 'Grade 7', 'Mr. Osei', ['Alexander']],
         ['marcus-allen', 'Marcus Allen', 'Grade 6', 'Ms. Park'],
         ['maria-lopez', 'Maria Lopez', 'Grade 7', 'Mr. Osei'],
         ['mariana-cruz', 'Mariana Cruz', 'Grade 8', 'Ms. Park'],

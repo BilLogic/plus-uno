@@ -733,6 +733,7 @@ const StudentModal = ({
     const nameEdit = editingName && view === 'main' ? (
         <PreferredNameEdit
             legalName={student.legalName ?? student.name}
+            isLegalNameHidden={student.hasOtherLegalName}
             defaultValue={first}
             onSave={async (name) => {
                 await onSavePreferredName?.(student.id, name);
@@ -1033,6 +1034,8 @@ StudentModal.propTypes = {
         firstName: PropTypes.string,
         /** The legal name, which the preferred-name editor says stays; the name itself when none is saved. */
         legalName: PropTypes.string,
+        /** Set when the record holds a legal name this view was not given: the editor says it stays without naming it. */
+        hasOtherLegalName: PropTypes.bool,
         goalStatus: PropTypes.oneOf(GOAL_STATUSES),
     }).isRequired,
     /** Whether the pop-up is open. */

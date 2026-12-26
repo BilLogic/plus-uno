@@ -81,25 +81,20 @@ const isSameRunTogether = (typed, words) => {
 
 /** `sure`, `maybe` or null: how well a record fits what was typed. */
 const fitOf = (typed, student) => {
-    const names = wordsOf(student.name);
-    const words = student.goesBy ? [...wordsOf(student.goesBy), ...names] : names;
+    const words = wordsOf(student.name);
     if (everyWordFits(typed, words, startsName) || isSameRunTogether(typed, words)) return 'sure';
-    if (everyWordFits(typed, words, isLike)) return 'maybe';
+    // A name they no longer go by finds them too, but only as a possible match: nothing says that is why.
+    const known = [...words, ...(student.otherNames ?? []).flatMap(wordsOf)];
+    if (everyWordFits(typed, known, isLike)) return 'maybe';
     // The first name can be anything in Zoom ("JJ Alvarez"), so a whole last name is worth a look.
-    return typed.length > 1 && typed.some((word) => word.length > 1 && names.slice(1).includes(word)) ? 'maybe' : null;
-};
-
-/** The name with the one they go by in brackets, as a record is told from another: "Alexander (Ivancito) Calderon Solorio". */
-export const recordName = ({ name, goesBy }) => {
-    if (!goesBy) return name;
-    const [first, ...last] = name.split(' ');
-    return `${first} (${goesBy}) ${last.join(' ')}`;
+    return typed.length > 1 && typed.some((word) => word.length > 1 && words.slice(1).includes(word)) ? 'maybe' : null;
 };
 
 /**
  * Who a typed name may be, in the order a tutor should rule them out:
  * `here`, already in this session; `atSchool`, at this school and not here;
- * `maybe`, a nickname, a typo or the same last name, those here first.
+ * `maybe`, a nickname, a typo, another name on the record or the same last
+ * name, those here first.
  */
 export const findStudents = (text, { inSession, atSchool }) => {
     const typed = wordsOf(text);

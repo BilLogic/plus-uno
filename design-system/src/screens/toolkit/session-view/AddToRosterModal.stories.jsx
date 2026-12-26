@@ -29,7 +29,7 @@ export const RULES = [
     'Search comes first. A new record is offered only after a search, under everyone found, so the same student is not added twice.',
     'Students already in the session are listed first and can’t be added again.',
     'A nickname, a name one letter off or the same last name goes under Possible matches, with one hint: ask the student. The reason for the match is not explained.',
-    'Show only what a tutor may read about a student at their school: name, grade and teacher. Never a school ID, that a record is inactive, or that someone is at another school.',
+    'Show only what a tutor may read about a student at their school: the name they go by, grade and teacher. A legal name typed in the search finds them as a possible match, but is never shown. Never a school ID, that a record is inactive, or that someone is at another school.',
     'Add on someone found saves in one press, with Undo on the Flag. It asks nothing first.',
     'A name changed on the new student form is looked up again. Anyone the search didn’t show is offered above the footer; Add student still works.',
     'A last name is asked for. A tutor who can’t get it ticks so, and the student is tagged Last name needed for PLUS staff to fill in.',

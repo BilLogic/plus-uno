@@ -260,7 +260,7 @@ export const SessionFlowBody = ({
         ...shownWalkIns.map((walkIn) => walkIn.student),
     ].map((student) => {
         const walkIn = shownWalkIns.find((w) => w.student.id === student.id);
-        const named = shownAs(checkedGoals[student.id] && editingGoal !== student.id ? { ...student, goalStatus: 'Checked' } : student, names[student.id] ?? (student.goesBy ? { name: student.goesBy } : undefined));
+        const named = shownAs(checkedGoals[student.id] && editingGoal !== student.id ? { ...student, goalStatus: 'Checked' } : student, names[student.id]);
         const tag = rosterTagOf(named, { report: reports[student.id], walkIn, supervisor });
         return tag ? { ...named, tag } : named;
     }), [checkedGoals, editingGoal, isOpened, names, reports, roster, shown, shownWalkIns, supervisor]);
@@ -413,11 +413,11 @@ export const SessionFlowBody = ({
     const [addModal, setAddModal] = useState(() => (initialAdd ? { open: true, key: 0, preset: initialAdd } : { open: false, key: 0 }));
     const addButton = useRef(null);
     const atSchool = useMemo(() => schoolStudents.filter((s) => s.school === shown.school), [schoolStudents, shown.school]);
-    // By the name on the record, with the one they go by beside it, so either finds them.
     const inSession = useMemo(() => students.map((s) => {
         const record = atSchool.find((r) => r.id === s.id);
-        const goesBy = names[s.id]?.name ?? s.goesBy;
-        return { id: s.id, name: s.legalName ?? s.name, grade: record?.grade, teacher: record?.teacher, ...(goesBy ? { goesBy } : null) };
+        // A preferred name saved today: the one before it still finds them, unshown.
+        const was = names[s.id]?.was;
+        return { id: s.id, name: s.name, grade: record?.grade, teacher: record?.teacher, otherNames: [...(record?.otherNames ?? []), ...(was ? [was] : [])] };
     }), [atSchool, names, students]);
     const openAdd = () => {
         setFlags([]);
@@ -545,19 +545,19 @@ export const SessionFlowBody = ({
             firstName: name.split(' ')[0],
             initials: initialsOf(name),
             goalStatus: 'To set',
-            ...(found?.goesBy ? { goesBy: found.goesBy } : null),
+            ...(found?.otherNames ? { hasOtherLegalName: true } : null),
         };
         store.addStudent(sessionId, { student, addedBy: TUTOR.name.split(' ')[0], at: addedTime, ...(newStudent?.isLastNameMissing ? { isLastNameMissing: true } : null) });
         closeAdd();
         focusRowAction(student.id);
         const id = `added-${student.id}`;
-        const first = found?.goesBy ?? student.firstName;
+        const first = student.firstName;
         setFlags((all) => [...all.filter((f) => f.id !== id), {
             id,
             icon: <Icon name="circle-check" color="success" />,
             title: `${first} added`,
             children: `${first} is last in the list.`,
-            actions: [{ text: 'Undo', onClick: () => undoAdd(sessionId, { ...student, firstName: first }), 'data-agent-confirm': `Takes ${name} off this roster\nWhat was recorded for them is kept` }],
+            actions: [{ text: 'Undo', onClick: () => undoAdd(sessionId, student), 'data-agent-confirm': `Takes ${name} off this roster\nWhat was recorded for them is kept` }],
             timer: true,
             onDismiss: () => setFlags((all) => all.filter((f) => f.id !== id)),
         }]);
