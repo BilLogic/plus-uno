@@ -677,3 +677,154 @@ export const ADD_A_STUDENT_BY_SEARCHING_FIRST = {
     doneWhen: 'Done when the student is on the right roster with one record.',
     walk: { screen: 'Admin/Students/Overview', state: 'TestAddAStudentWhoExists' },
 };
+
+export const READ_RESEARCH_RESULTS = {
+    id: 'program-administration-read-research-results',
+    docsId: 'flows-program-administration-no-blueprint-scenario-read-research-results--docs',
+    name: 'Read research results',
+    story: 'As a researcher, I want to read how often supervisors agree with the AI so that I know which area to improve next.',
+    role: 'Researcher',
+    kind: 'Happy path',
+    scenario: 'No blueprint scenario',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'On AI accuracy, open Agreement and read last week’s four figures, then the areas under them.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'Agreement',
+            parts: ['Agreement table'],
+        },
+        {
+            number: 2,
+            text: 'Open an area that says Low agreement to see why supervisors disagreed.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'AreaOpen',
+            parts: ['Agreement table'],
+        },
+        {
+            number: 3,
+            text: 'Select Open the report to read what the supervisor sent.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'ReportOpen',
+            parts: ['Reports table'],
+        },
+    ],
+    doneWhen: 'Done when the reasons for a low area, and the report about it, are read.',
+    walk: null,
+};
+
+export const TURN_A_REPORT_INTO_AN_EXPERIMENT = {
+    id: 'program-administration-turn-a-report-into-an-experiment',
+    docsId: 'flows-program-administration-no-blueprint-scenario-turn-a-report-into-an-experiment--docs',
+    name: 'Turn a report into an experiment',
+    story: 'As a researcher, I want to turn what a supervisor reported into an experiment so that we test a fix instead of guessing.',
+    role: 'Researcher',
+    kind: 'Happy path',
+    scenario: 'No blueprint scenario',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'On AI accuracy, open the report marked New.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'OpenReports',
+            parts: ['Reports table'],
+        },
+        {
+            number: 2,
+            text: 'Read what supervisors marked, edit the filled-in experiment if it needs it, then select Create experiment. Select Not an AI issue instead to close the report.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'ReportOpen',
+            parts: ['Reports table'],
+        },
+        {
+            number: 3,
+            text: 'Open the draft from its Flag or from the report. Edit it or discard it until it starts.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'ExperimentDraft',
+            parts: ['Experiments table'],
+        },
+    ],
+    doneWhen: 'Done when the report names its draft experiment, or is closed as not an AI issue.',
+    walk: null,
+};
+
+export const SPOT_CHECK_DECIDED_FLAGS = {
+    id: 'program-administration-spot-check-decided-flags',
+    docsId: 'flows-program-administration-no-blueprint-scenario-spot-check-decided-flags--docs',
+    name: 'Spot-check decided flags',
+    story: 'As a researcher, I want to rate a random sample of decided flags so that I see how good the AI’s reasons are, not only its verdicts.',
+    role: 'Researcher',
+    kind: 'Happy path',
+    scenario: 'No blueprint scenario',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'On Agreement, select Spot-check.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'Agreement',
+            parts: ['Agreement table'],
+        },
+        {
+            number: 2,
+            text: 'Read the flag and the decision, open the recording at its moment if you need to, choose a rating, then select Save and next. Skip sends a flag to the end.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'SpotCheck',
+            parts: ['Agreement table'],
+        },
+        {
+            number: 3,
+            text: 'Read the count of each rating.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'SpotCheckDone',
+            parts: ['Agreement table'],
+        },
+    ],
+    doneWhen: 'Done when every flag in the sample has a rating.',
+    walk: null,
+};
+
+export const CHECK_HOW_AN_EXPERIMENT_IS_DOING = {
+    id: 'program-administration-check-how-an-experiment-is-doing',
+    docsId: 'flows-program-administration-no-blueprint-scenario-check-how-an-experiment-is-doing--docs',
+    name: 'Check how an experiment is doing',
+    story: 'As a researcher, I want to compare a running experiment with Live so that I know when it can be called.',
+    role: 'Researcher',
+    kind: 'Happy path',
+    scenario: 'No blueprint scenario',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'On Experiments, find the run and how many of its 30 flags are decided.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'Experiments',
+            parts: ['Experiments table'],
+        },
+        {
+            number: 2,
+            text: 'Open it to compare it with Live and see how long the rest will take.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'ExperimentRunning',
+            parts: ['Experiments table'],
+        },
+        {
+            number: 3,
+            text: 'Once all 30 are decided, read whether the gap is larger than chance would explain.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'ExperimentFinished',
+            parts: ['Experiments table'],
+        },
+        {
+            number: 4,
+            text: 'Open Configurations to see the model, prompt and rules each run used.',
+            screen: 'Research/AI accuracy/Overview',
+            state: 'Configurations',
+            parts: ['Configurations table'],
+        },
+    ],
+    doneWhen: 'Done when the run’s result against Live is read.',
+    walk: null,
+};

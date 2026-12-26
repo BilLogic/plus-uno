@@ -8,10 +8,6 @@
           "count": 1,
           "reason": "No ticket yet, found by #4324: `.plus-tree-select` is a leftover selector; the same lookup also takes `.plus-tree` and `[role=\"tree\"]`."
         },
-        "flag-off-screen design-system/src/flows/admin/coaching/CoachingPage.jsx": {
-          "count": 1,
-          "reason": "#4310: its Flags move to the screen."
-        },
         "flag-off-screen design-system/src/flows/admin/sessions/ApprovalsTable.jsx": {
           "count": 1,
           "reason": "#4310: its Flags move to the screen."

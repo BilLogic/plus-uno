@@ -13,6 +13,7 @@ import {
     Skeleton,
     StatusTag,
 } from '@/components';
+import { usePageNarrow } from '@/lib/pageWidth';
 
 import './Schedule.scss';
 import { useRowPanel } from '../../shared/useRowPanel.js';
@@ -28,10 +29,10 @@ import { loadingTable, LoadFailed } from './tableStates.jsx';
 import {
     ALL,
     byNeed,
-    callOffFor,
     comingTo,
     dayOfSession,
     DEFAULT_FILTERS,
+    factsFor,
     hasEnded,
     inRange,
     keptBy,
@@ -75,6 +76,11 @@ const HEAD = {
         { key: 'tutors', content: 'Tutors', width: WIDTH.tutors },
         { key: 'lead', content: 'Lead' },
     ],
+};
+
+// On a phone the last column is pinned, so what a session needs goes there; when it starts goes under its school.
+const NARROW_HEAD = {
+    cells: ['school', 'teacher', 'tutors', 'lead', 'status'].map((key) => HEAD.cells.find((cell) => cell.key === key)),
 };
 
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -131,10 +137,12 @@ const Schedule = ({
     panelContainer,
     onPanelOpenChange,
     onDecideCallOff,
+    onOpenSession,
     status = 'ready',
     onRetry,
 }) => {
     const today = dayOf(toDate(now));
+    const isNarrow = usePageNarrow();
     const [host, setHost] = useState(null);
     const [view, setView] = useState(defaultView);
     const [day, setDay] = useState(defaultDay ?? today);
@@ -145,10 +153,7 @@ const Schedule = ({
     const { decided, leadsMade, makeLead } = decisions;
     const waiting = useMemo(() => callOffs.filter((request) => !decided[request.id]), [callOffs, decided]);
     // A session's call-off, decided or not, and the tutor made lead since.
-    const factsOf = (session) => {
-        const request = callOffFor(session, callOffs);
-        return { request, leadName: request && leadsMade[request.id] ? request.fillIn : undefined };
-    };
+    const factsOf = (session) => factsFor(session, callOffs, leadsMade);
     const needs = (session) => needOf(session, { waiting, leadName: factsOf(session).leadName, now });
 
     const range = inRange(sessions, view, day);
@@ -263,30 +268,35 @@ const Schedule = ({
 
     const rows = ordered.map((session) => {
         const lead = leadOf(session, factsOf(session).leadName);
+        const name = <span data-session-id={session.id}>{session.school}</span>;
+        const starts = `${SHORT_WEEKDAYS[dateOf(dayOfSession(session)).getDay()]} ${formatTime(session.startsAt)}`;
+        const status = { key: 'status', content: <StatusCell session={session} need={needs(session)} now={now} /> };
+        const staff = [
+            { key: session.teacher, content: session.teacher },
+            { key: 'tutors', content: session.canceled ? '—' : `${comingTo(session).length} of ${session.seats}` },
+            { key: 'lead', content: lead && !session.canceled ? <Person name={lead.name} /> : '—' },
+        ];
         return {
             key: session.id,
             href: `#session-${session.id}`,
             onOpen: () => open(session),
             linkLabel: `${session.school}, ${dateLabel(dateOf(dayOfSession(session)))}, ${formatTime(session.startsAt)}`,
-            cells: [
-                { key: session.school, content: <span data-session-id={session.id}>{session.school}</span> },
-                { key: session.startsAt, content: `${SHORT_WEEKDAYS[dateOf(dayOfSession(session)).getDay()]} ${formatTime(session.startsAt)}` },
-                { key: 'status', content: <StatusCell session={session} need={needs(session)} now={now} /> },
-                { key: session.teacher, content: session.teacher },
-                { key: 'tutors', content: session.canceled ? '—' : `${comingTo(session).length} of ${session.seats}` },
-                { key: 'lead', content: lead && !session.canceled ? <Person name={lead.name} /> : '—' },
-            ],
+            cells: isNarrow
+                ? [{ key: session.school, content: name, secondary: starts }, ...staff, status]
+                : [{ key: session.school, content: name }, { key: session.startsAt, content: starts }, status, ...staff],
         };
     });
 
     const body = () => {
+        const head = isNarrow ? NARROW_HEAD : HEAD;
         if (status === 'error') return <LoadFailed what="Sessions" onRetry={onRetry} />;
         if (view === 'table') {
             return (
                 <DynamicTable
                     label={`Sessions, ${label}`}
                     noun="sessions"
-                    {...(status === 'loading' ? loadingTable(HEAD) : { head: HEAD, rows })}
+                    {...(status === 'loading' ? loadingTable(head) : { head, rows })}
+                    isEndFrozen={isNarrow}
                     rowsPerPage={ROWS_PER_PAGE}
                     page={page}
                     onPageChange={setPage}
@@ -337,6 +347,7 @@ const Schedule = ({
                         panel.focusNext.current = panel.panelElement;
                     }}
                     onDecideCallOff={() => onDecideCallOff?.(facts.request)}
+                    onOpenSession={onOpenSession ? () => onOpenSession(selected) : undefined}
                     onPrevious={panel.previous}
                     onNext={panel.next}
                     onClose={panel.close}
@@ -395,6 +406,8 @@ Schedule.propTypes = {
     onPanelOpenChange: PropTypes.func,
     /** Called with the request from "Decide call-off". */
     onDecideCallOff: PropTypes.func,
+    /** Called with the session from "Open session" in the Panel. */
+    onOpenSession: PropTypes.func,
     /** Whether the sessions are ready, on their way, or failed to load. */
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Called when Try again is pressed after the sessions failed to load. */

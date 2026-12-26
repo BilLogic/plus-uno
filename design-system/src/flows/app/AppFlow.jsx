@@ -35,18 +35,36 @@ import useInbox from '../home/useInbox.js';
 import CertificateModal from '../home/CertificateModal.jsx';
 import useCertificateModal from '../home/useCertificateModal.js';
 
-import { MY_TUTORS, SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
+import { MY_TUTORS } from '../admin/tutors/fixtures.js';
 import useTutorsSession from '../admin/tutors/useTutorsSession.js';
 import TutorsViews from '../admin/tutors/TutorsViews.jsx';
+import { CoachingPageBody } from '../admin/coaching/CoachingPage.jsx';
+import { COACHING_TODAY, SCOPE_OPTIONS, SCOPES } from '../admin/coaching/fixtures.js';
+import { SessionsPageBody as AdminSessionsPageBody } from '../admin/sessions/SessionsPage.jsx';
+import { StudentsPageBody } from '../admin/students/StudentsPage.jsx';
+import { RESEARCHER_ACCOUNT } from '../research/ai-accuracy/fixtures.js';
+import { AiAccuracyView } from '../research/ai-accuracy/AiAccuracyView.jsx';
+import ResearchWork from './ResearchWork.jsx';
+import SupervisorWork from './SupervisorWork.jsx';
 
 /** The patterns the Connected App follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation'];
+
+/** What each role starts from: its account, its Inbox and where Log in lands. */
+const ROLES = {
+    tutor: { account: TUTOR, inbox: INBOX_ITEMS_TUTOR, landing: 'home' },
+    supervisor: { account: SUPERVISOR_ACCOUNT, inbox: INBOX_ITEMS_SUPERVISOR, landing: 'home' },
+    // No board draws a researcher's Home, so Log in lands on their one page and the Sidebar has no Home row.
+    researcher: { account: RESEARCHER_ACCOUNT, inbox: [], landing: 'ai-accuracy' },
+};
+const ROLE_AT = { 'Home as a supervisor': 'supervisor', 'AI accuracy': 'researcher' };
 
 /**
  * Connected app: hosts the built Flows under a single Frame.
  *
  * Runs LoginFlow unchanged first; when LoginFlow completes with onDone,
- * enters the app. A tutor lands on Home; a supervisor lands on Home.
+ * enters the app. A tutor lands on Home; a supervisor lands on Home; a
+ * researcher lands on AI accuracy.
  *
  * Inside the app there is exactly one Frame and one Sidebar, owned by AppFlow,
  * which stay mounted across area changes. Moving between areas uses the Go to
@@ -71,6 +89,10 @@ export const FLOW_PATTERNS = ['Navigation'];
  * Back and Save and exit return to Sessions. What the tutor did in each
  * session is kept here until Log out, and so is what they wrote in a
  * reflection, a report or an explained absence they left before sending.
+ *
+ * A supervisor's work in Admin is held by `SupervisorWork` until Log out: what
+ * they decided on Home, in Coaching and in Sessions agrees everywhere, and the
+ * Sidebar counts what still waits.
  */
 const AppFlow = ({
     role = 'tutor',
@@ -154,7 +176,7 @@ const AppFlow = ({
 
     const rootRef = useRef(null);
 
-    const currentAccount = account ?? (currentRole === 'supervisor' ? SUPERVISOR_ACCOUNT : TUTOR);
+    const currentAccount = account ?? ROLES[currentRole].account;
 
     const {
         open: isInboxOpen,
@@ -171,7 +193,7 @@ const AppFlow = ({
         resetInbox,
     } = useInbox({
         onInbox,
-        defaultItems: currentRole === 'supervisor' ? INBOX_ITEMS_SUPERVISOR : INBOX_ITEMS_TUTOR,
+        defaultItems: ROLES[currentRole].inbox,
         inboxCount,
     });
 
@@ -365,10 +387,10 @@ const AppFlow = ({
     const handleLoginDone = (dest) => {
         setHasLoggedOut(false);
         setSignedIn(true);
-        const nextRole = dest === 'Home as a supervisor' ? 'supervisor' : 'tutor';
+        const nextRole = ROLE_AT[dest] ?? 'tutor';
         setCurrentRole(nextRole);
-        resetInbox(nextRole === 'supervisor' ? INBOX_ITEMS_SUPERVISOR : INBOX_ITEMS_TUTOR);
-        setArea('home');
+        resetInbox(ROLES[nextRole].inbox);
+        setArea(ROLES[nextRole].landing);
         onDone?.(dest);
     };
 
@@ -406,14 +428,21 @@ const AppFlow = ({
         doSignOut();
     };
 
+    // A supervisor's move to another area asks first when a tutor's record has unsaved edits.
+    const leaveFor = (next) => {
+        if (tutorsSession.isRecordDirty && area === 'tutors') {
+            tutorsSession.confirmLeave(() => setArea(next));
+            return;
+        }
+        setArea(next);
+    };
+
     const handleSelect = (rowId) => {
+        // A researcher has one page so far.
+        if (currentRole === 'researcher') return;
         if (currentRole === 'supervisor') {
-            if (rowId === 'home') {
-                if (tutorsSession.isRecordDirty && area === 'tutors') {
-                    tutorsSession.confirmLeave(() => setArea('home'));
-                    return;
-                }
-                setArea('home');
+            if (rowId === 'home' || rowId === 'coaching' || rowId === 'admin-sessions' || rowId === 'admin-students') {
+                leaveFor(rowId);
                 return;
             }
             if (rowId === 'tutors') {
@@ -588,8 +617,8 @@ const AppFlow = ({
 
     const isDrilledLesson = isDrilled && (area === 'lessons' || currentDrillController.current?.screen === 'lesson');
 
-    const activeId = currentRole === 'supervisor'
-        ? (area === 'home' ? 'home' : tutorsSession.sidebarActiveId)
+    const activeId = currentRole !== 'tutor'
+        ? (area === 'tutors' ? tutorsSession.sidebarActiveId : area)
         : (isDrilled
             ? (isDrilledLesson ? session.activeSectionId : (formSidebar?.activeId ?? (area === 'sessions' ? 'sessions' : 'toolkit-reflections')))
             : ({ lessons: 'lessons', reflections: 'toolkit-reflections', sessions: 'sessions' }[area] ?? 'home'));
@@ -608,18 +637,26 @@ const AppFlow = ({
         }))
         : REFLECTIONS_SIDEBAR_GROUPS), [owedReflections]);
 
-    const sidebarGroups = currentRole === 'supervisor'
-        ? SUPERVISOR_SIDEBAR_GROUPS
-        : tutorSidebarGroups;
+    const sidebarTabs = {
+        tutor: { sessions: openSessionTabs },
+        supervisor: tutorsSession.sidebarTabs,
+    }[currentRole];
 
-    const sidebarTabs = currentRole === 'supervisor'
-        ? tutorsSession.sidebarTabs
-        : { sessions: openSessionTabs };
+    const openTutorNamed = (name) => {
+        const [firstName, ...rest] = name.split(' ');
+        const tutor = tutorsSession.tutorsList.find((t) => t.name === name);
+        setArea('tutors');
+        tutorsSession.handleOpenTutor(tutor?.id ?? { name, firstName, lastName: rest.join(' ') });
+    };
+
+    // A supervisor's work in Admin, and a researcher's, lives from Log in to Log out, above the areas.
+    const Work = { supervisor: SupervisorWork, researcher: ResearchWork }[currentRole];
+    const withWork = (draw) => (Work ? <Work account={currentAccount}>{draw}</Work> : draw(null));
 
     return (
         <div ref={(el) => { rootRef.current = el; setHost(el); }} style={{ blockSize: '100%', position: 'relative' }}>
             <AreaStage areaKey={signedIn ? 'signed-in' : 'signed-out'} style={{ blockSize: '100%' }}>
-                {signedIn ? (
+                {signedIn ? withWork((work) => (
                     <>
                         {/* The certificate Modal, and an area's own (sign up, call off, add tutors, remove a tutor), draw after the Frame and cover all of it. */}
                         <div style={{ blockSize: '100%' }}>
@@ -630,7 +667,8 @@ const AppFlow = ({
                                     || (currentDrillController.current?.key === 'session' && Boolean(formSidebar?.toggleInPage)))}
                                 sidebar={(
                                     <Sidebar
-                                        user={currentRole === 'supervisor' ? 'supervisor' : 'tutor'}
+                                        // A researcher's rows are the Sidebar's only rows, so no role adds its own.
+                                        user={currentRole === 'researcher' ? undefined : currentRole}
                                         storageKey={null}
                                         activeId={activeId}
                                         lessonsLeft={lessonsLeft}
@@ -638,12 +676,12 @@ const AppFlow = ({
                                         inboxCount={effectiveInboxCount}
                                         inboxOpen={isInboxOpen}
                                         onInbox={handleInboxToggle}
-                                        groups={sidebarGroups}
+                                        groups={work ? work.groups : tutorSidebarGroups}
                                         tabs={sidebarTabs}
                                         onSelect={handleSelect}
                                         onOpenTabSelect={handleOpenTabSelect}
                                         onCloseTab={handleCloseTab}
-                                        onCloseAllTabs={currentRole === 'supervisor' ? undefined : handleCloseAllSessionTabs}
+                                        onCloseAllTabs={currentRole === 'tutor' ? handleCloseAllSessionTabs : undefined}
                                         onSignOut={handleSignOut}
                                     inner={isDrilled ? formSidebar?.inner : undefined}
                                     onBack={
@@ -662,6 +700,7 @@ const AppFlow = ({
                                             }
                                             : undefined
                                     }
+                                    {...(area === 'coaching' || area === 'admin-sessions' ? work?.inside : undefined)}
                                 />
                             )}
                         >
@@ -708,14 +747,67 @@ const AppFlow = ({
                                         )}
                                     />
                                 </FrameOverlay.Provider>
+                            ) : area === 'coaching' && work ? (
+                                <FrameOverlay.Provider value={host}>
+                                    <CoachingPageBody
+                                        coaching={work.coaching}
+                                        scopes={SCOPES}
+                                        scopeOptions={SCOPE_OPTIONS}
+                                        today={COACHING_TODAY}
+                                        defaultTab={work.coachingTab}
+                                        onTabChange={work.setCoachingTab}
+                                        host={host}
+                                        onSidebarChange={work.setInside}
+                                        onOpenEscalation={(escalation) => {
+                                            work.sessions.openIn('escalations', escalation.id);
+                                            setArea('admin-sessions');
+                                        }}
+                                    />
+                                </FrameOverlay.Provider>
+                            ) : area === 'admin-sessions' && work ? (
+                                <FrameOverlay.Provider value={host}>
+                                    <AdminSessionsPageBody
+                                        admin={work.sessions}
+                                        host={host}
+                                        onSidebarChange={work.setInside}
+                                        onOpenTutor={(picked) => openTutorNamed(picked.name ?? picked)}
+                                        onJoinZoom={onJoinZoom}
+                                    />
+                                </FrameOverlay.Provider>
+                            ) : area === 'admin-students' && work ? (
+                                <FrameOverlay.Provider value={host}>
+                                    <StudentsPageBody session={work.students} host={host} onExport={onExport} />
+                                </FrameOverlay.Provider>
+                            ) : area === 'ai-accuracy' && work ? (
+                                <FrameOverlay.Provider value={host}>
+                                    <AiAccuracyView session={work.research} host={host} />
+                                </FrameOverlay.Provider>
                             ) : area === 'home' ? (
                                 currentRole === 'supervisor' ? (
                                     <SupervisorHomePageBody
                                         now={now === DEFAULT_NOW ? SUPERVISOR_DEFAULT_NOW : now}
                                         account={currentAccount}
-                                        onCoaching={onCoaching}
-                                        onOpenSchedule={onOpenSchedule}
-                                        onAction={onAction}
+                                        onCoaching={() => {
+                                            work.setCoachingTab('flags');
+                                            setArea('coaching');
+                                            onCoaching?.();
+                                        }}
+                                        onOpenSchedule={() => {
+                                            work.sessions.go('schedule');
+                                            setArea('admin-sessions');
+                                            onOpenSchedule?.();
+                                        }}
+                                        callOffs={work.homeCallOffs}
+                                        onDecide={work.decideOnHome}
+                                        onMakeLead={work.makeLeadOnHome}
+                                        onAction={(action, item) => {
+                                            const tab = { 'review-flags': 'flags', 'prep-debrief': 'debrief' }[action];
+                                            if (tab) {
+                                                work.setCoachingTab(tab);
+                                                setArea('coaching');
+                                            }
+                                            onAction?.(action, item);
+                                        }}
                                         panelContainer={modalHost}
                                         missedDecisions={missedDecisions}
                                         onDecideMissed={decideMissed}
@@ -958,13 +1050,15 @@ const AppFlow = ({
                                 onOpenItem={(item) => {
                                     handleInboxMarkRead(item.id);
                                     handleInboxClose();
+                                    if (item.area === 'admin-sessions' && item.tab) work?.sessions.go(item.tab);
+                                    if (item.area === 'admin-students' && item.tab) work?.students.setTab(item.tab);
                                     handleSelect(item.area);
                                 }}
                             />
                         </PanelOverlay>
                     ) : null}
                 </>
-                ) : (
+                )) : (
                     <LoginFlow
                         role={role}
                         firstName={userFirstName}
@@ -981,14 +1075,14 @@ const AppFlow = ({
 };
 
 AppFlow.propTypes = {
-    /** The user's role: tutor or supervisor. */
-    role: PropTypes.oneOf(['tutor', 'supervisor']),
+    /** The user's role: tutor, supervisor or researcher. */
+    role: PropTypes.oneOf(['tutor', 'supervisor', 'researcher']),
     /** Whether agreements were previously accepted. */
     hasAccepted: PropTypes.bool,
     /** Whether the app starts in the signed-in state. */
     initialSignedIn: PropTypes.bool,
     /** Initial area when signed in. */
-    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors']),
+    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors', 'coaching', 'admin-sessions', 'admin-students', 'ai-accuracy']),
     /** Home's fixed "now" (Date object or ISO string). Defaults to the day the Sessions state is drawn on. */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** A day drawn for Home by hand, in place of the one read from Sessions; Home then no longer follows Sessions. */

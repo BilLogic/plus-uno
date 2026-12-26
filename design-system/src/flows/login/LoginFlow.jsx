@@ -10,12 +10,13 @@ import LoginPage from './LoginPage.jsx';
 /** The patterns the Login journey follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Forms', 'Errors', 'Notifications', 'Navigation'];
 
-const destinationFor = (role) => (role === 'supervisor' || role === 'school-admin' ? 'Home as a supervisor' : 'Home');
+const DESTINATIONS = { supervisor: 'Home as a supervisor', 'school-admin': 'Home as a supervisor', researcher: 'AI accuracy' };
+const destinationFor = (role) => DESTINATIONS[role] ?? 'Home';
 
 /**
  * The Login journey: wires Log in, Before you start, and Try a demo together
  * with in-memory state. Role decides whether Before you start shows: tutors who
- * have not accepted see it; supervisors, school admins, and returning tutors
+ * have not accepted see it; supervisors, school admins, researchers, and returning tutors
  * who already accepted skip it. A log-in that fails again is told again.
  */
 const LoginFlow = ({
@@ -172,8 +173,8 @@ const LoginFlow = ({
 };
 
 LoginFlow.propTypes = {
-    /** The person's role: tutor, supervisor, or school-admin. */
-    role: PropTypes.oneOf(['tutor', 'supervisor', 'school-admin']),
+    /** The person's role: tutor, supervisor, school-admin or researcher. */
+    role: PropTypes.oneOf(['tutor', 'supervisor', 'school-admin', 'researcher']),
     /** Whether the tutor has already accepted the agreements. */
     hasAccepted: PropTypes.bool,
     /** Which screen to show first: login, before-you-start, demo, or done. */

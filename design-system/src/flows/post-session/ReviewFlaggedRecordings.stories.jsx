@@ -35,10 +35,12 @@ export const ReviewFlaggedRecordings = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(canvas.getByRole('heading', { level: 1, name: 'Review flagged recordings' })).toBeInTheDocument();
-        const shown = [1, 2].map((n) => canvas.getByTestId(`step-row-${n}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
+        const shown = [1, 2, 3, 4].map((n) => canvas.getByTestId(`step-row-${n}`).querySelector('[data-scaled-screen-frame]')?.getAttribute('data-story-id'));
         await expect(shown).toEqual([
             'screens-admin-coaching-overview--mine',
             'screens-admin-coaching-overview--recording-open',
+            'screens-admin-coaching-overview--review',
+            'screens-admin-coaching-overview--review-escalated',
         ]);
         await expect(canvas.getByText(REVIEW_FLAGGED_RECORDINGS.doneWhen)).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: 'Coaching' })).toHaveAttribute('href', './?path=/docs/screens-admin-coaching-overview--docs');

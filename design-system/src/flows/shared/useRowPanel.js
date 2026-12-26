@@ -27,17 +27,21 @@ export function useRowPanel({ host, panel, order, linkFor, fallback, defaultSele
     const opener = useRef(null);
     const lastId = useRef(defaultSelectedId);
     const latest = useRef({});
-    latest.current = { linkFor, fallback };
+    latest.current = { linkFor, fallback, isActive };
+
+    const panelElement = () => (host?.ownerDocument ?? document).querySelector(panel)?.closest('[role="complementary"]') ?? null;
 
     // Read when focus goes back, so a row drawn again since still gets it.
     const triggerRef = useMemo(() => ({
         get current() {
+            // The list went out of sight with its Panel open: focus stays where whatever took its place put it.
+            const at = document.activeElement;
+            if (!latest.current.isActive && at && at !== document.body && !panelElement()?.contains(at)) return at;
             const from = opener.current?.isConnected ? opener.current : null;
             return from ?? latest.current.linkFor(lastId.current) ?? latest.current.fallback();
         },
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- read when focus goes back
     }), []);
-
-    const panelElement = () => (host?.ownerDocument ?? document).querySelector(panel)?.closest('[role="complementary"]') ?? null;
 
     const show = (id, from) => {
         opener.current = from ?? null;

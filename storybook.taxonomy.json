@@ -634,10 +634,16 @@
         "Sessions",
         [
           "Overview",
+          "Detail",
           "Schedule",
           "Approvals table",
           "Escalations table",
           "Reflections table",
+          "Tutor roster table",
+          "Tutor groups section",
+          "Live students table",
+          "Session reflections table",
+          "Cancel session modal",
           "*"
         ],
         "Students",
@@ -653,6 +659,26 @@
         [
           "Overview",
           "Flags table",
+          "Recording player",
+          "Transcript",
+          "Flag decision",
+          "Highlights",
+          "Coach review table",
+          "Follow-ups table",
+          "Debrief",
+          "*"
+        ],
+        "*"
+      ],
+      "Research",
+      [
+        "AI accuracy",
+        [
+          "Overview",
+          "Reports table",
+          "Agreement table",
+          "Experiments table",
+          "Configurations table",
           "*"
         ],
         "*"
@@ -737,7 +763,8 @@
         "Supervisor Program Administration",
         [
           "Settle my To do list (Supervisor)",
-          "Manage the session schedule"
+          "Manage the session schedule",
+          "Cancel a session"
         ]
       ],
       "In-session",
@@ -772,6 +799,10 @@
         "Wrap-Up",
         [
           "Wrap up the session and go to Reflect"
+        ],
+        "Supervisor Program Administration",
+        [
+          "Watch a session as it runs"
         ],
         "No blueprint scenario",
         [
@@ -814,7 +845,9 @@
           "Rate an AI feedback item",
           "Reply to my supervisor's feedback",
           "Look back at an earlier feedback period",
-          "Claim and share my Certified Tutor certificate"
+          "Claim and share my Certified Tutor certificate",
+          "Share highlights with a tutor",
+          "Give a tutor feedback and follow up"
         ],
         "Continued learning",
         [
@@ -828,7 +861,8 @@
         ],
         "Supervisor Program Administration",
         [
-          "Review flagged recordings"
+          "Review flagged recordings",
+          "Prepare a debrief"
         ]
       ],
       "Program Administration",
@@ -856,7 +890,11 @@
         "No blueprint scenario",
         [
           "Read my updates in the Inbox",
-          "Move between areas of the app"
+          "Move between areas of the app",
+          "Read research results",
+          "Turn a report into an experiment",
+          "Spot-check decided flags",
+          "Check how an experiment is doing"
         ]
       ]
     ],

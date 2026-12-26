@@ -1,0 +1,222 @@
+/* Review a recording: the player over its timeline, the decision under them, and the transcript beside. */
+
+// The columns' own width decides, so the transcript drops under the decision wherever they no longer fit side by side.
+.plus-recording-review {
+    --_transcript-max: none;
+
+    container: recording-review / inline-size;
+}
+
+.plus-recording-review__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--stack-xl) var(--grid-gutter);
+}
+
+@container recording-review (min-width: 900px) {
+    .plus-recording-review__columns {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+
+    // The transcript stays beside the decision while the page scrolls.
+    .plus-recording-review__transcript {
+        --_transcript-max: calc(100dvh - var(--width-1000));
+
+        position: sticky;
+        inset-block-start: 0;
+    }
+}
+
+.plus-recording-review__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-xl);
+    min-inline-size: 0;
+}
+
+/* The picture: who is on the call at this second, and what is said. */
+
+.plus-recording-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--stack-lg);
+    aspect-ratio: 5 / 2;
+    min-block-size: calc(var(--width-500) * 2.25);
+    inline-size: 100%;
+    padding: var(--pad-y-md) var(--pad-x-md);
+    box-sizing: border-box;
+    border-radius: var(--radius-lg);
+    background: var(--ds-background-accent-gray-bolder);
+    color: var(--ds-text-inverse);
+    print-color-adjust: exact;
+}
+
+.plus-recording-stage__people {
+    display: flex;
+    gap: var(--inline-2xl);
+}
+
+.plus-recording-stage__person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--stack-sm);
+}
+
+.plus-recording-stage__caption {
+    margin: 0;
+    max-inline-size: 100%;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.plus-recording-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--inline-md);
+}
+
+.plus-recording-controls__time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.plus-recording-controls__end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--inline-md);
+    margin-inline-start: auto;
+}
+
+/* The timeline: every lane shares the slider's one scale. */
+
+.plus-recording-lanes {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--inline-lg);
+    row-gap: var(--stack-sm);
+}
+
+.plus-recording-lane__name {
+    color: var(--ds-text-subtle);
+}
+
+.plus-recording-lane__track {
+    position: relative;
+    block-size: var(--control-md);
+    min-inline-size: 0;
+}
+
+.plus-recording-lane__track[data-rows='2'] {
+    block-size: calc(var(--control-sm) * 2 + var(--stack-sm));
+}
+
+.plus-recording-lane__span,
+.plus-recording-lane__span.plus-btn {
+    position: absolute;
+    inset-block-start: calc((var(--control-md) - var(--control-sm)) / 2);
+    inset-inline-start: var(--from);
+    width: calc(var(--span) - var(--inline-sm));
+    block-size: var(--control-sm);
+    min-inline-size: 0;
+    padding-inline: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.plus-recording-lane__span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    background: var(--ds-background-neutral);
+    color: var(--ds-text-subtle);
+    white-space: nowrap;
+}
+
+.plus-recording-lane__span--quiet {
+    background: var(--ds-background-warning);
+    color: var(--ds-text-warning);
+}
+
+// A mark sits on its second, and stays whole at the end of the track.
+.plus-recording-lane__mark.plus-btn {
+    position: absolute;
+    inset-inline-start: clamp(0px, calc(var(--from) - var(--control-md) / 2), calc(100% - var(--control-md) * 1.375));
+    inset-block-start: calc((var(--control-md) - var(--control-sm)) / 2);
+    padding-inline: var(--inline-sm);
+}
+
+.plus-recording-lane__track[data-rows='2'] .plus-recording-lane__mark.plus-btn {
+    inset-block-start: calc(var(--row) * (var(--control-sm) + var(--stack-sm)));
+}
+
+.plus-recording-lane__bar {
+    position: absolute;
+    inset-block-end: calc(var(--stack-sm));
+    inset-inline-start: var(--from);
+    inline-size: calc(var(--span) - var(--border-width-default));
+    block-size: calc(var(--loud) * var(--control-sm));
+    min-block-size: var(--border-width-default);
+    background: var(--ds-background-neutral-bold);
+    print-color-adjust: exact;
+}
+
+/* The transcript. */
+
+.plus-transcript__lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plus-transcript__line {
+    display: grid;
+    grid-template-columns: auto calc(var(--control-md) * 1.5) minmax(0, 1fr);
+    align-items: start;
+    column-gap: var(--inline-sm);
+    padding-block: var(--stack-sm);
+    border-radius: var(--radius-sm);
+}
+
+.plus-transcript__line[data-now] {
+    background: var(--ds-background-neutral);
+}
+
+.plus-transcript__line[data-picked] {
+    background: var(--ds-background-selected);
+}
+
+.plus-transcript__time.plus-btn {
+    font-variant-numeric: tabular-nums;
+    padding-inline: 0;
+}
+
+.plus-transcript__words {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.plus-transcript__event {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--inline-sm);
+}
+
+// Presenting fills the page, so its actions sit at the bottom of the screen however short the step is.
+.plus-frame__content:has(> .plus-debrief-present) {
+    align-content: stretch;
+}

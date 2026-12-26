@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
@@ -18,16 +18,20 @@ import { usePageNarrow } from '@/lib/pageWidth';
 
 import ApprovalsTable, { DECISION_FLAGS } from './ApprovalsTable.jsx';
 import { ESCALATIONS } from './escalationFixtures.js';
-import { isFor } from './escalationModel.js';
 import EscalationsTable from './EscalationsTable.jsx';
 import { AUTOMATED, CALL_OFFS, DECIDED, INBOX_COUNT, SUPERVISOR_ACCOUNT, sessionsSidebarGroups } from './fixtures.js';
-import { BESIDE_PANEL } from './panelPieces.jsx';
+import { BESIDE_PANEL, titleIn } from './panelPieces.jsx';
 import { REFLECTIONS } from './reflectionFixtures.js';
 import ReflectionsTable from './ReflectionsTable.jsx';
 import Schedule from './Schedule.jsx';
 import { NOW, SESSIONS } from './scheduleFixtures.js';
-import { useSharedCallOffDecisions } from './useCallOffDecisions.jsx';
-import { useEscalations } from './useEscalations.jsx';
+import { callOffFor, factsFor } from './scheduleModel.js';
+import { useAdminSessions } from './useAdminSessions.jsx';
+import { useFocusNext } from '../../shared/useFocusNext.js';
+import CancelSessionModal from '../session-view/CancelSessionModal.jsx';
+import { SessionViewBody, SessionViewHeader } from '../session-view/SessionView.jsx';
+import { emailOf, recordOf } from '../session-view/sessionViewFixtures.js';
+import { firstStageOf, hasStarted, stagesOf, switcherOptionsOf } from '../session-view/sessionViewModel.js';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Common actions', 'Notifications'];
@@ -80,6 +84,8 @@ PageFlags.propTypes = {
     hasPanel: PropTypes.bool,
 };
 
+const NONE = [];
+
 /** The page's tabs, in order. */
 const TABS = [
     { value: 'schedule', label: 'Schedule' },
@@ -88,32 +94,32 @@ const TABS = [
     { value: 'reflections', label: 'Reflections' },
 ];
 
+/** What the Sidebar shows while a session is open: its stages, and today's other sessions to switch to. */
+const sidebarFor = (session, stage, sessions, now, onSwitch) => ({
+    activeId: stage,
+    inner: {
+        areaLabel: 'Sessions',
+        label: 'Session stages',
+        rows: stagesOf(session),
+        switcher: { label: 'Switch session', value: session.id, options: switcherOptionsOf(sessions, session, now), onChange: onSwitch },
+    },
+});
+
 /**
- * Admin › Sessions: where a supervisor finds what is about to go wrong and
- * settles it. Schedule shows the week and names the sessions that need them;
- * Approvals holds the call-offs to decide; Escalations the concerns tutors
- * raised; Reflections what tutors submitted, to read.
- *
- * The page keeps what was decided, so a call-off decided in Approvals shows in
- * the Schedule, its Flag and Undo stay through a change of tab, and the
- * Sidebar's count follows. A tab keeps its filters once it has been opened, and
- * a record that belongs to another tab opens there. Everything is read from
- * the fixtures into memory and reported through callbacks.
+ * The page inside the Frame: its tabs, the session open in their place, the
+ * Flags and the Modal. A host that owns the Frame passes what `useAdminSessions`
+ * holds, `host` (the positioned element over the Frame, for Panels, Flags and
+ * the Modal), and draws the Sidebar's inner mode as `onSidebarChange` reports it.
  */
-const SessionsPage = ({
-    sessions = SESSIONS,
-    callOffs = CALL_OFFS,
+export const SessionsPageBody = ({
+    admin,
+    host,
+    onSidebarChange,
     decided = DECIDED,
     automated = AUTOMATED,
-    escalations = ESCALATIONS,
     reflections = REFLECTIONS,
-    now = NOW,
     status = 'ready',
     onRetry,
-    account = SUPERVISOR_ACCOUNT,
-    inboxCount = INBOX_COUNT,
-    defaultTab = 'schedule',
-    onTabChange,
     schedule,
     escalationsView,
     reflectionsView,
@@ -124,58 +130,62 @@ const SessionsPage = ({
     defaultSelectedIds,
     onLoadTerm,
     onExportView,
-    onDecide,
-    onUndo,
-    onMakeLead,
     onOpenTutor,
     onSeeAutomated,
     onViewChange,
-    onChangeEscalation,
-    onCloseEscalation,
-    onUndoCloseEscalation,
-    onInbox = () => {},
+    defaultOpenSession = null,
+    recordFor = recordOf,
+    recordStatus = 'ready',
+    onRetryRecord,
+    updatesStoppedAt,
+    onRetryUpdates,
+    onJoinZoom,
 }) => {
-    const [host, setHost] = useState(null);
-    const [tab, setTab] = useState(defaultTab);
+    const { sessions, callOffs, toSettle, withdrawn, now, account, decisions, held, cancellations, tab, go, openIn, askFor, view, setView, canceling, setCanceling } = admin;
     // A tab is drawn from its first visit on, then kept, so its filters and page are there on the way back.
-    const [visited, setVisited] = useState([defaultTab]);
-    // A record asked for from another tab: which tab opens it, and a number that is new for each ask.
-    const [ask, setAsk] = useState(null);
-    const asks = useRef(0);
+    const visits = useRef(new Set());
+    visits.current.add(tab);
     const [openPanels, setOpenPanels] = useState({});
 
-    const [waiting, setWaiting] = useState(callOffs);
-    const decisions = useSharedCallOffDecisions({ callOffs, onDecide, onUndo, onMakeLead, onQueueChange: setWaiting });
-    const held = useEscalations({
-        escalations,
-        supervisor: account.name,
-        now,
-        onChange: onChangeEscalation,
-        onClose: onCloseEscalation,
-        onUndoClose: onUndoCloseEscalation,
-        isHeld: decisions.isHeld,
-    });
-    const toDecide = waiting.filter((c) => c.isMine).length;
-    const openEscalations = held.rows.filter((e) => !e.closed && isFor(e, account.name)).length;
+    // What was asked for is open by the time the page is left: coming back doesn't open it again.
+    const { forgetAsk } = admin;
+    const forget = useRef(forgetAsk);
+    forget.current = forgetAsk;
+    useEffect(() => () => forget.current(), []);
 
-    const go = (next) => {
-        setTab(next);
-        setVisited((prev) => (prev.includes(next) ? prev : [...prev, next]));
-        onTabChange?.(next);
+    const focusNext = useFocusNext(host);
+    const surface = () => host?.querySelector('.plus-frame__surface');
+    const scrolledTo = useRef(0);
+    const titleOfView = () => {
+        const title = host?.querySelector('[data-session-view-title] h1') ?? null;
+        title?.setAttribute('tabindex', '-1');
+        return title;
     };
-    const openIn = (next, id) => {
-        asks.current += 1;
-        setAsk({ tab: next, id, at: asks.current });
-        go(next);
+    const showSession = (session) => {
+        setView({ id: session.id, stage: firstStageOf(session, now) });
+        focusNext.current = titleOfView;
     };
-    const askFor = (name) => (ask?.tab === name ? ask : undefined);
+    const openSession = (session) => {
+        scrolledTo.current = surface()?.scrollTop ?? 0;
+        showSession(session);
+    };
+    // A session opens at its top, and the page comes back where it was left.
+    const viewKey = view && `${view.id} ${view.stage}`;
+    const shownKey = useRef(viewKey);
+    useLayoutEffect(() => {
+        if (shownKey.current === viewKey) return;
+        shownKey.current = viewKey;
+        const el = surface();
+        if (el) el.scrollTop = viewKey ? 0 : scrolledTo.current;
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each session, stage or way back
+    }, [viewKey]);
 
     const report = useCallback((name, isOpen) => setOpenPanels((prev) => (Boolean(prev[name]) === isOpen ? prev : { ...prev, [name]: isOpen })), []);
     const reporters = useRef({});
-    TABS.forEach(({ value }) => { reporters.current[value] ??= (isOpen) => report(value, isOpen); });
+    [...TABS.map(({ value }) => value), 'session'].forEach((value) => { reporters.current[value] ??= (isOpen) => report(value, isOpen); });
 
     const sessionFor = (escalation) => sessions.find((s) => s.startsAt === escalation.sessionAt && s.school === escalation.school);
-    const shared = (name) => ({ panelContainer: host, isActive: tab === name, onPanelOpenChange: reporters.current[name], status, onRetry });
+    const shared = (name) => ({ panelContainer: host, isActive: tab === name && !view, onPanelOpenChange: reporters.current[name], status, onRetry });
 
     const content = {
         schedule: () => (
@@ -187,13 +197,14 @@ const SessionsPage = ({
                 decisions={decisions}
                 now={now}
                 openRequest={askFor('schedule')}
+                onOpenSession={openSession}
                 onDecideCallOff={(request) => openIn('approvals', request.id)}
             />
         ),
         approvals: () => (
             <ApprovalsTable
                 {...shared('approvals')}
-                callOffs={callOffs}
+                callOffs={toSettle}
                 decided={decided}
                 automated={automated}
                 decisions={decisions}
@@ -231,8 +242,176 @@ const SessionsPage = ({
         ),
     };
 
-    const flags = [...decisions.flags, ...held.flags];
+    const flags = [...cancellations.flags, ...decisions.flags, ...held.flags];
 
+    const opened = (view && sessions.find((s) => s.id === view.id)) || null;
+    const facts = opened ? factsFor(opened, callOffs, decisions.leadsMade) : {};
+    const stages = opened ? stagesOf(opened) : NONE;
+    // A session canceled while a later stage shows has only its roster left.
+    const stage = opened && (stages.some(({ id }) => id === view.stage) ? view.stage : stages[0].id);
+
+    // The Sidebar's handlers stay the same from draw to draw, so it is told only when what it shows changes.
+    const latest = useRef({});
+    latest.current = {
+        onSelect: (next) => {
+            setView((was) => ({ ...was, stage: next }));
+            focusNext.current = () => titleIn(host?.querySelector('[data-session-view-stage]'));
+        },
+        onSwitch: (id) => showSession(sessions.find((s) => s.id === id)),
+        onBack: () => {
+            const { id } = view;
+            setView(null);
+            // Where it was opened from, when that still shows; else the tab itself.
+            focusNext.current = () => host?.querySelector(`[data-session-id="${id}"]`)?.closest('a, button')
+                ?? host?.querySelector('[role="tab"][aria-selected="true"]');
+        },
+    };
+    const inside = useMemo(() => (opened && {
+        ...sidebarFor(opened, stage, sessions, now, (id) => latest.current.onSwitch(id)),
+        onSelect: (id) => latest.current.onSelect(id),
+        onBack: () => latest.current.onBack(),
+    }), [opened, stage, sessions, now]);
+    useLayoutEffect(() => { onSidebarChange?.(inside); }, [onSidebarChange, inside]);
+    useLayoutEffect(() => () => onSidebarChange?.(null), [onSidebarChange]);
+
+    const toCancel = (canceling && sessions.find((s) => s.id === canceling)) || null;
+    const isCanceling = Boolean(toCancel);
+    // Kept while the Modal closes, so it goes with its words.
+    const lastToCancel = useRef(null);
+    if (toCancel) lastToCancel.current = toCancel;
+    const { setHeld } = decisions;
+    useLayoutEffect(() => {
+        if (!isCanceling) return undefined;
+        setHeld(true);
+        return () => {
+            setHeld(false);
+            // The page takes focus again as the Modal goes: on the button that opened it, or the title once that has gone.
+            focusNext.current = () => host?.querySelector('[data-cancel-session]') ?? titleOfView();
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each opening
+    }, [isCanceling, setHeld]);
+    const closeCancel = () => {
+        cancellations.forget(canceling);
+        setCanceling(null);
+    };
+    const cancelSession = (answer) => {
+        const request = callOffFor(toCancel, toSettle);
+        return cancellations.cancel(toCancel, answer, request && !decisions.decided[request.id] ? [request] : []);
+    };
+    // Saved: the Modal closes on what it did.
+    const isDone = isCanceling && cancellations.wasCanceledHere(canceling);
+    useLayoutEffect(() => {
+        if (isDone) setCanceling(null);
+    }, [isDone, setCanceling]);
+    const undoCancel = async () => {
+        await cancellations.undo(opened);
+        focusNext.current = titleOfView;
+    };
+
+    const { request } = facts;
+    return (
+        <Page
+            header={opened ? (
+                <div data-session-view-title="">
+                    <SessionViewHeader session={opened} now={now} onJoinZoom={() => onJoinZoom?.(opened)} onCancel={() => setCanceling(opened.id)} />
+                </div>
+            ) : <SessionsHeader onLoadTerm={onLoadTerm} onExportView={onExportView} />}
+        >
+            {opened && host && (
+                <SessionViewBody
+                    key={opened.id}
+                    session={opened}
+                    stage={stage}
+                    now={now}
+                    record={recordFor(opened, now)}
+                    reflections={reflections}
+                    request={request ?? undefined}
+                    leadName={facts.leadName}
+                    isWaiting={Boolean(request) && !withdrawn.has(request.id) && !decisions.decided[request.id]}
+                    status={recordStatus}
+                    onRetry={onRetryRecord}
+                    updatesStoppedAt={updatesStoppedAt}
+                    onRetryUpdates={onRetryUpdates}
+                    emailOf={emailOf}
+                    defaultSelectedId={opened.id === defaultOpenSession?.id ? defaultOpenSession.tutorId : undefined}
+                    panelContainer={host}
+                    onPanelOpenChange={reporters.current.session}
+                    onMakeLead={() => {
+                        decisions.makeLead(request);
+                        // The button goes with the need it met.
+                        focusNext.current = titleOfView;
+                    }}
+                    onDecideCallOff={() => openIn('approvals', request.id)}
+                    onUndoCancel={undoCancel}
+                    onOpenTutor={onOpenTutor}
+                    onOpenEscalation={(id) => openIn('escalations', id)}
+                />
+            )}
+            {/* Kept while a session shows in its place, so its tabs and filters are there on the way back. */}
+            <div hidden={Boolean(opened)} style={opened ? undefined : { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)' }}>
+                <Tabs value={tab} onValueChange={go} aria-label="Sessions views">
+                    {TABS.map(({ value, label }) => <Tabs.Tab key={value} value={value}>{label}</Tabs.Tab>)}
+                    {TABS.map(({ value }) => (
+                        <Tabs.Panel key={value} value={value} keepMounted style={{ inlineSize: '100%' }}>
+                            {/* Tabs aligns its children to the start, so the content asks for the full width, a page stack under the tabs. */}
+                            <div style={{ inlineSize: '100%', paddingBlockStart: 'var(--page-stack-md)' }}>
+                                {host && visits.current.has(value) && content[value]()}
+                            </div>
+                        </Tabs.Panel>
+                    ))}
+                </Tabs>
+            </div>
+            {host && flags.length > 0 && createPortal(<PageFlags flags={flags} hasPanel={Boolean(openPanels[opened ? 'session' : tab])} />, host)}
+            {host && createPortal(
+                <CancelSessionModal
+                    session={toCancel ?? lastToCancel.current ?? undefined}
+                    show={isCanceling}
+                    hasStarted={isCanceling && hasStarted(toCancel, now)}
+                    sending={isCanceling && cancellations.isSending(canceling)}
+                    failed={isCanceling && cancellations.hasFailed(canceling)}
+                    onClose={closeCancel}
+                    onCancel={cancelSession}
+                />,
+                host,
+            )}
+        </Page>
+    );
+};
+
+/**
+ * Admin › Sessions: where a supervisor finds what is about to go wrong and
+ * settles it. Schedule shows the week and names the sessions that need them;
+ * Approvals holds the call-offs to decide; Escalations the concerns tutors
+ * raised; Reflections what tutors submitted, to read.
+ *
+ * The page keeps what was decided, so a call-off decided in Approvals shows in
+ * the Schedule, its Flag and Undo stay through a change of tab, and the
+ * Sidebar's count follows. A tab keeps its filters once it has been opened, and
+ * a record that belongs to another tab opens there. Everything is read from
+ * the fixtures into memory and reported through callbacks.
+ *
+ * Open session, in a session's Panel, puts that session in the page's place: the
+ * Sidebar lists its stages, and Back returns to the Schedule as it was left. A
+ * session canceled there shows canceled in the Schedule, and the call-off it no
+ * longer needs decided leaves Approvals until the cancellation is undone.
+ */
+const SessionsPage = ({
+    sessions = SESSIONS,
+    callOffs = CALL_OFFS,
+    escalations = ESCALATIONS,
+    now = NOW,
+    account = SUPERVISOR_ACCOUNT,
+    inboxCount = INBOX_COUNT,
+    onInbox = () => {},
+    ...rest
+}) => {
+    const [host, setHost] = useState(null);
+    const admin = useAdminSessions({ ...rest, sessions, callOffs, escalations, now, account });
+    // What the Sidebar shows while a session is open.
+    const [inside, setInside] = useState(() => {
+        const session = admin.view && admin.sessions.find((s) => s.id === admin.view.id);
+        return session ? sidebarFor(session, admin.view.stage, admin.sessions, now) : null;
+    });
     return (
         <div ref={setHost} style={{ position: 'relative', inlineSize: '100%', blockSize: '100%' }}>
             <div style={{ blockSize: '100%' }}>
@@ -241,28 +420,16 @@ const SessionsPage = ({
                     sidebar={(
                         <Sidebar
                             storageKey={null}
-                            groups={sessionsSidebarGroups(toDecide + openEscalations)}
+                            groups={sessionsSidebarGroups(admin.count)}
                             activeId="admin-sessions"
                             account={account}
                             inboxCount={inboxCount}
                             onInbox={onInbox}
+                            {...inside}
                         />
                     )}
                 >
-                    <Page header={<SessionsHeader onLoadTerm={onLoadTerm} onExportView={onExportView} />}>
-                        <Tabs value={tab} onValueChange={go} aria-label="Sessions views">
-                            {TABS.map(({ value, label }) => <Tabs.Tab key={value} value={value}>{label}</Tabs.Tab>)}
-                            {TABS.map(({ value }) => (
-                                <Tabs.Panel key={value} value={value} keepMounted style={{ inlineSize: '100%' }}>
-                                    {/* Tabs aligns its children to the start, so the content asks for the full width, a page stack under the tabs. */}
-                                    <div style={{ inlineSize: '100%', paddingBlockStart: 'var(--page-stack-md)' }}>
-                                        {host && visited.includes(value) && content[value]()}
-                                    </div>
-                                </Tabs.Panel>
-                            ))}
-                        </Tabs>
-                        {host && flags.length > 0 && createPortal(<PageFlags flags={flags} hasPanel={Boolean(openPanels[tab])} />, host)}
-                    </Page>
+                    <SessionsPageBody {...rest} admin={admin} host={host} onSidebarChange={setInside} />
                 </Frame>
             </div>
         </div>
@@ -340,6 +507,40 @@ SessionsPage.propTypes = {
     onUndoCloseEscalation: PropTypes.func,
     /** The Sidebar's bell. */
     onInbox: PropTypes.func,
+    /** A session open at first in the page's place: its `id`, the `stage` (`roster`, `assignments`, `work`, `reflect`; what is happening now when left out) and `tutorId`, whose Panel is open. */
+    defaultOpenSession: PropTypes.shape({ id: PropTypes.string.isRequired, stage: PropTypes.string, tutorId: PropTypes.string }),
+    /** What a session's lead and tutors have marked by a moment, or null before it starts: called with the session and `now`. Defaults to the fixtures'. */
+    recordFor: PropTypes.func,
+    /** Whether the open session's record is ready, on its way, or failed to load. */
+    recordStatus: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** Called when Try again is pressed after it failed to load. */
+    onRetryRecord: PropTypes.func,
+    /** When the open session's live updates stopped, while they are stopped, in local time. */
+    updatesStoppedAt: PropTypes.string,
+    /** Called when Try again is pressed on stopped updates. */
+    onRetryUpdates: PropTypes.func,
+    /** Called with the session from Join Zoom. */
+    onJoinZoom: PropTypes.func,
+    /** Called with the session and `{ reason, note }` to cancel it. A promise that fails leaves it on and says so. */
+    onCancelSession: PropTypes.func,
+    /** Called with the session to put it back on. A promise that fails leaves it canceled and says so. */
+    onUndoCancelSession: PropTypes.func,
+};
+
+const {
+    sessions: _sessions, callOffs: _callOffs, escalations: _escalations, now: _now, account: _account, inboxCount: _inboxCount, onInbox: _onInbox, defaultTab: _defaultTab, onTabChange: _onTabChange,
+    onDecide: _onDecide, onUndo: _onUndo, onMakeLead: _onMakeLead, onChangeEscalation: _onChange, onCloseEscalation: _onClose, onUndoCloseEscalation: _onUndoClose,
+    onCancelSession: _onCancel, onUndoCancelSession: _onUndoCancel,
+    ...bodyPropTypes
+} = SessionsPage.propTypes;
+SessionsPageBody.propTypes = {
+    ...bodyPropTypes,
+    /** What `useAdminSessions` holds. */
+    admin: PropTypes.object.isRequired,
+    /** The positioned element over the Frame that Panels, Flags and the Modal are drawn in; the page waits for it. */
+    host: PropTypes.object,
+    /** Called with what the Sidebar shows while a session is open (`inner`, `activeId`, `onSelect`, `onBack`), and null when none is. */
+    onSidebarChange: PropTypes.func,
 };
 
 export default SessionsPage;
