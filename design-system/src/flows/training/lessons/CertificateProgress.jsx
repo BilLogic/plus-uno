@@ -55,7 +55,7 @@ export const CertificateProgressButton = ({ lessons }) => {
                         {done === lessons.length ? null : (
                             <ProgressBar value={Math.round((done / lessons.length) * 100)} ariaLabel="Certified Tutor progress" />
                         )}
-                        <MilestoneShelf label="Competency area badges" milestones={badges} />
+                        <MilestoneShelf label="Competency area badges" milestones={badges} size={88} />
                     </div>
                 </Modal>
             ) : null}

@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { BADGE_ART } from './art.js';
+import BadgeArt from './BadgeArt.jsx';
 import { AREAS } from './milestones.js';
 
 /** The five skill area badges side by side: what a Certified Tutor earned on the way. */
@@ -11,7 +11,7 @@ const AreaBadgeRow = () => (
     >
         {AREAS.map(({ id, name }) => (
             <li key={id}>
-                <img src={BADGE_ART[id]} alt={name} width={56} height={56} />
+                <BadgeArt id={id} size={64} alt={name} />
             </li>
         ))}
     </ul>

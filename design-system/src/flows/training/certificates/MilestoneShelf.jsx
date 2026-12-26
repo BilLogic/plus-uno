@@ -1,17 +1,14 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-import { BADGE_ART } from './art.js';
-
-/** A badge still ahead: a pale gray cast of the art, so its shape shows and its color waits. */
-const LOCKED_STYLE = { filter: 'grayscale(1) contrast(0.55) brightness(1.18)', opacity: 0.6 };
+import BadgeArt from './BadgeArt.jsx';
 
 /**
  * A row of milestone badges. An earned badge is in color; one still ahead is
  * gray. Its line says what happened, or what would earn it, so color is never
  * the only sign.
  */
-const MilestoneShelf = ({ label, milestones }) => (
+const MilestoneShelf = ({ label, milestones, size = 112 }) => (
     <ul
         aria-label={label}
         style={{
@@ -27,13 +24,7 @@ const MilestoneShelf = ({ label, milestones }) => (
             const isEarned = done >= of;
             return (
                 <li key={id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-sm)', textAlign: 'center' }}>
-                    <img
-                        src={BADGE_ART[id]}
-                        alt=""
-                        width={112}
-                        height={112}
-                        style={isEarned ? undefined : LOCKED_STYLE}
-                    />
+                    <BadgeArt id={id} size={size} isLocked={!isEarned} />
                     <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>{name}</span>
                     <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
                         {note ?? (isEarned ? 'Earned' : `${done} of ${of} ${unit}`)}
@@ -56,6 +47,8 @@ MilestoneShelf.propTypes = {
         unit: PropTypes.string,
         note: PropTypes.string,
     })).isRequired,
+    /** The art's width and height in pixels; skill area badges show smaller than the moments. */
+    size: PropTypes.number,
 };
 
 export default MilestoneShelf;
