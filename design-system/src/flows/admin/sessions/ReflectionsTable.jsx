@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
 import { Button, DynamicTable, EmptyState, Illustration, PanelOverlay, StatusTag, Table } from '@/components';
+import { usePageNarrow } from '@/lib/pageWidth';
 
 import { useRowPanel } from '../../shared/useRowPanel.js';
 import { formatTime } from '../../shared/sessionTimes.js';
@@ -38,6 +39,13 @@ const HEAD = {
         { key: 'rating', content: 'Session went', isSortable: true, width: WIDTH.rating },
         { key: 'students', content: 'Students', minWidth: WIDTH.tutor },
     ],
+};
+
+// On a phone the last column is pinned, so who needs support stays in view; the session goes under its tutor.
+const NARROW_HEAD = {
+    cells: HEAD.cells
+        .filter(({ key }) => key !== 'session')
+        .map((cell) => (cell.key === 'students' ? { key: cell.key, content: cell.content, width: WIDTH.submitted } : cell)),
 };
 
 const SORTS = {
@@ -85,6 +93,8 @@ const ReflectionsTable = ({
     status = 'ready',
     onRetry,
 }) => {
+    const isNarrow = usePageNarrow();
+    const head = isNarrow ? NARROW_HEAD : HEAD;
     const [host, setHost] = useState(null);
     const firstFilters = { scope: 'mine', school: ALL, week: mondayOf(dayOf(toDate(now))) };
     const [filters, setFilters] = useState({ ...firstFilters, ...defaultFilters });
@@ -187,16 +197,22 @@ const ReflectionsTable = ({
                 <DynamicTable
                     label={`Reflections, ${weekLabel(filters.week)}`}
                     noun="reflections"
-                    {...(status === 'loading' ? loadingTable(HEAD) : {
-                        head: HEAD,
+                    isEndFrozen
+                    {...(status === 'loading' ? loadingTable(head) : {
+                        head,
                         rows: shown.map((r) => ({
                             key: r.id,
                             href: `#reflection-${r.id}`,
                             onOpen: () => panel.show(r.id),
                             linkLabel: `${r.tutor}, ${r.school}, ${dateLabel(toDate(r.sessionAt))}, ${formatTime(r.sessionAt)}`,
                             cells: [
-                                { key: r.tutor, elemBefore: <PersonAvatar name={r.tutor} />, content: <span data-reflection-id={r.id}>{r.tutor}</span> },
-                                { key: r.sessionAt, content: weekdayTime(r.sessionAt), secondary: r.school },
+                                {
+                                    key: r.tutor,
+                                    elemBefore: <PersonAvatar name={r.tutor} />,
+                                    content: <span data-reflection-id={r.id}>{r.tutor}</span>,
+                                    secondary: isNarrow ? `${weekdayTime(r.sessionAt)} · ${r.school}` : undefined,
+                                },
+                                ...(isNarrow ? [] : [{ key: r.sessionAt, content: weekdayTime(r.sessionAt), secondary: r.school }]),
                                 { key: r.submittedAt, content: weekdayTime(r.submittedAt), secondary: r.editedAt ? `Edited ${weekdayTime(r.editedAt)}` : undefined },
                                 { key: r.rating, content: `${r.rating} of 5` },
                                 {

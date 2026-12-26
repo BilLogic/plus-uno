@@ -156,6 +156,15 @@ export const SESSION_STAGES = [
     { id: 'reflect', text: 'Reflect' },
 ];
 
+/** The stages of a session for the tutor who leads it: the roster and the assignments come before the students do. */
+export const LEAD_SESSION_STAGES = [
+    { id: 'get-ready', text: 'Get ready' },
+    { id: 'roster', text: 'Roster' },
+    { id: 'assignments', text: 'Assignments' },
+    { id: 'work-with-students', text: 'Work with students' },
+    { id: 'reflect', text: 'Reflect' },
+];
+
 /** The lesson and clip behind the last feedback's tip. */
 const PROMPTING_LESSON = LESSONS_27.find((lesson) => lesson.id === 'prompting-students-to-explain');
 const EXPLAIN_IT_BACK = CLIPS.find((clip) => clip.id === 'explain-it-back');
@@ -212,6 +221,21 @@ export const JOIN_AND_RECORD_STEPS = [
         sub: 'Checks itself when your lead finishes assignments.',
     },
     { id: 'rooms', text: 'Move each student into their own room' },
+];
+
+/** Get ready's checklist for the lead tutor, Set up Zoom, in order. */
+export const LEAD_SETUP_STEPS = [
+    { id: 'lead-join', text: 'Join the Zoom room first, before tutors and the teacher' },
+    { id: 'lead-host', text: 'Claim host with the host key in View session info' },
+    { id: 'lead-co-host', text: 'Give each tutor co-host as they join' },
+];
+
+/** What the lead does in Zoom once assignments are set, in order; the first also says how many rooms (`roomsFor`). */
+export const LEAD_ZOOM_STEPS = [
+    { id: 'zoom-rooms', text: 'Create the breakout rooms' },
+    { id: 'zoom-ranges', text: 'Send each tutor their room range' },
+    { id: 'zoom-order', text: 'Remind tutors to go through rooms in dashboard order' },
+    { id: 'zoom-record', text: 'If you have students, start the Zoom recording in your first breakout room' },
 ];
 
 /** The tutor signed in on the Toolkit pages, as the Sidebar's account row shows them. */

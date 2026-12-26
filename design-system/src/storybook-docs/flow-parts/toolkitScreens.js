@@ -11,6 +11,7 @@ import { flowsForScreen as flowsForScreenIn } from './flowsForScreen.js';
 export const TOOLKIT_SCREEN_LINKS = {
     'Toolkit/Sessions/Overview': 'screens-toolkit-sessions-overview--docs',
     'Toolkit/Sessions/Detail': 'screens-toolkit-sessions-detail--docs',
+    'Toolkit/Sessions/Detail (Lead tutor)': 'screens-toolkit-sessions-detail-lead-tutor--docs',
     'Toolkit/Reflections/Detail': 'screens-toolkit-reflections-detail--docs',
     'Toolkit/Reflections/No-show': 'screens-toolkit-reflections-no-show--docs',
     'Toolkit/Reflections/Report what happened': 'screens-toolkit-reflections-report-what-happened--docs',
@@ -22,6 +23,7 @@ export const TOOLKIT_SCREEN_LINKS = {
 export const TOOLKIT_STATES_PREFIXES = {
     'Toolkit/Sessions/Overview': 'screens-toolkit-sessions-overview',
     'Toolkit/Sessions/Detail': 'screens-toolkit-sessions-detail',
+    'Toolkit/Sessions/Detail (Lead tutor)': 'screens-toolkit-sessions-detail-lead-tutor',
     'Toolkit/Reflections/Detail': 'screens-toolkit-reflections-detail',
     'Toolkit/Reflections/No-show': 'screens-toolkit-reflections-no-show',
     'Toolkit/Reflections/Report what happened': 'screens-toolkit-reflections-report-what-happened',

@@ -169,6 +169,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         title: 'Ben Carter called off Fri 9:10 AM, 20 hours before: approved automatically',
         meta: 'Call-offs · nothing to decide · 1:02 PM',
         area: 'admin-sessions',
+        tab: 'approvals',
         unread: false,
     },
     {
@@ -180,6 +181,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         title: 'Nina Becker called off Thu 3:30 PM at Lincoln, 6 hours before',
         meta: 'Call-offs · 9:05 AM',
         area: 'admin-sessions',
+        tab: 'approvals',
         unread: true,
     },
     {
@@ -191,6 +193,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         title: 'Amelia Blue called off Thu 2:10 PM at Garfield, 6 hours before',
         meta: 'Call-offs · 7:40 AM',
         area: 'admin-sessions',
+        tab: 'approvals',
         unread: true,
     },
     {
@@ -201,6 +204,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         title: 'New high escalation: Jalen T., well-being, Carver Wed 2:10 PM',
         meta: 'Escalations · raised by Grace Kim, Wed 3:12 PM · due today',
         area: 'admin-sessions',
+        tab: 'escalations',
         unread: true,
     },
     {
@@ -212,6 +216,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         title: 'Maya R. added Mateo Ruiz to Lincoln Tue 3:30 PM',
         meta: 'Students · missing grade and group · Tue',
         area: 'admin-students',
+        tab: 'requests',
         unread: true,
     },
     {
@@ -223,6 +228,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         title: 'Hannah Brown called off Tue Dec 1, 14 days ahead: approved',
         meta: 'Call-offs · nothing to decide · Tue',
         area: 'admin-sessions',
+        tab: 'approvals',
         unread: false,
     },
     {

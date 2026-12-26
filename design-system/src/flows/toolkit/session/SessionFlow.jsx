@@ -11,6 +11,8 @@ import {
     GOAL_STATUSES,
     JOIN_AND_RECORD_STEPS,
     LEAD_REQUEST_TIME,
+    LEAD_SESSION_STAGES,
+    LEAD_SETUP_STEPS,
     MATCH_RECORDS,
     NAME_SAVED_TIME,
     REFLECTION_SESSION,
@@ -36,6 +38,7 @@ import StudentModal, { NOTE_MAX } from './StudentModal.jsx';
 import StudentTable, { recordedShape } from './StudentTable.jsx';
 import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
 import { isRoomOpen, isUnderwayFor, roomOpensLater } from './joinWindow.js';
+import useLeadStages, { leadShape } from './useLeadStages.jsx';
 
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Common actions'];
@@ -63,6 +66,12 @@ const saveKey = (sessionId, studentId, kind) => `${sessionId}/${studentId}/${kin
 /** Work with students: the outcome messages, the Students list, then any walk-in prompt. */
 const WORK_STACK = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' };
 const WORK = SESSION_STAGES[1].id;
+
+/** A lead's own Students list, when they took none. */
+const NO_STUDENTS_OF_YOURS = {
+    header: 'You have no students of your own',
+    description: 'You’re free to move between rooms. To take a student, move them to yourself in Assignments.',
+};
 const REFLECT = 'reflect';
 
 /** How long the checked list stays on screen before the view moves on to Work with students, as the board times it. */
@@ -95,9 +104,9 @@ const useStable = (fn) => {
 };
 
 /** A story's or host's starting state for the opened session, leaving out what it does not set. */
-const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded, names, reports, goalReports) => {
+const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded, names, reports, goalReports, lead) => {
     const checked = checkedIds ? Object.fromEntries(checkedIds.map((stepId) => [stepId, true])) : undefined;
-    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt, checked, recorded, names, reports, goalReports }).filter(([, value]) => value != null));
+    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt, checked, recorded, names, reports, goalReports, lead }).filter(([, value]) => value != null));
     return Object.keys(given).length ? { [id]: given } : undefined;
 };
 
@@ -195,6 +204,8 @@ export const SessionFlowBody = ({
     initialFlag,
     roster,
     rosterStatus = 'ready',
+    lead,
+    initialLead,
     walkIns = NONE,
     outcomes = NONE,
     tip = GET_READY_TIPS.lastFeedback,
@@ -220,7 +231,7 @@ export const SessionFlowBody = ({
     hasOwnFrame = false,
 }) => {
     const attemptsRef = useRef({ note: 0, preferredName: 0, report: 0, goal: 0, goalReport: 0 });
-    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked, initialRecorded, initialNames, initialReports, initialGoalReports));
+    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked, initialRecorded, initialNames, initialReports, initialGoalReports, initialLead));
     const store = view ?? own;
     const [shownId, setShownId] = useState(session.id);
     // The student whose pop-up is open, or closing: `{ student, open, key }`; a drawn board's story may open on one.
@@ -229,6 +240,7 @@ export const SessionFlowBody = ({
         : null));
     const root = useRef(null);
     const focusAfterRender = useRef(null);
+    const isPhone = useUnder(PHONE);
     // Set by a move the tutor makes, so the stage's title takes focus once it is drawn; never on first open.
     const moved = useRef(false);
     // Set when the tutor checks a step, so only their own last check moves the view on, never a list that opens complete.
@@ -239,8 +251,12 @@ export const SessionFlowBody = ({
     const shown = list.find((s) => s.id === shownId) ?? session;
     // Read once per change, so the Sidebar the view reports to its host only changes when the session does.
     const state = useMemo(() => store.stateOf(shown.id), [store, shown.id]);
-    const at = SESSION_STAGES.findIndex((s) => s.id === state.stage);
-    const stage = SESSION_STAGES[at];
+    // The tutor who leads the opened session has Roster and Assignments before the students, and their own checklist.
+    const isLed = Boolean(lead) && shown.id === session.id;
+    const stages = isLed ? LEAD_SESSION_STAGES : SESSION_STAGES;
+    const setupSteps = isLed ? LEAD_SETUP_STEPS : JOIN_AND_RECORD_STEPS;
+    const at = stages.findIndex((s) => s.id === state.stage);
+    const stage = stages[at];
     const isReflect = stage.id === REFLECT;
     // A given roster and its loading state belong to the opened session; another session lists its own students.
     const isOpened = shown.id === session.id;
@@ -250,25 +266,38 @@ export const SessionFlowBody = ({
     const supervisor = (shown.supervisor ?? SUPERVISOR).name;
     const { goals: checkedGoals, names, reports, editingGoal } = state;
     const shownWalkIns = isOpened ? walkIns : NONE;
+    const [flags, setFlags] = useState([]);
+    const leading = useLeadStages({
+        lead: isLed ? lead : undefined,
+        session: shown,
+        state,
+        store,
+        now,
+        isPhone,
+        stageId: stage.id,
+        go: (stageId) => go(stageId),
+        addFlag: (flag) => setFlags((all) => [...all.filter((f) => !f.id.startsWith(`${flag.key}-`)), leadFlag(flag)]),
+        focusLater: (find) => { focusAfterRender.current = () => focusOn(find()); },
+        root,
+    });
     const students = useMemo(() => [
-        ...(isOpened && roster ? roster : rosterOf(shown)),
+        ...(isLed ? leading.own : (isOpened && roster) || rosterOf(shown)),
         ...shownWalkIns.map((walkIn) => walkIn.student),
     ].map((student) => {
         const walkIn = shownWalkIns.find((w) => w.student.id === student.id);
         const named = shownAs(checkedGoals[student.id] && editingGoal !== student.id ? { ...student, goalStatus: 'Checked' } : student, names[student.id]);
         const tag = rosterTagOf(named, { report: reports[student.id], walkIn, supervisor });
         return tag ? { ...named, tag } : named;
-    }), [checkedGoals, editingGoal, isOpened, names, reports, roster, shown, shownWalkIns, supervisor]);
-    const [flags, setFlags] = useState([]);
+    }), [checkedGoals, editingGoal, isLed, isOpened, leading.own, names, reports, roster, shown, shownWalkIns, supervisor]);
     const [dismissedOutcomes, setDismissedOutcomes] = useState([]);
     // Read by focus moves that run after a change has drawn, when the students' names may have changed.
     const studentsNow = useRef(students);
     studentsNow.current = students;
     const shownOutcomes = isOpened ? outcomes.filter((o) => !dismissedOutcomes.includes(o.id)) : NONE;
-    const studentsStatus = isOpened ? rosterStatus : 'ready';
+    const openedStatus = isLed ? leading.ownStatus : rosterStatus;
+    const studentsStatus = isOpened ? openedStatus : 'ready';
     // A tip belongs to the session opened, and one about a student only where that student is.
     const shownTip = isOpened && (!tip.studentId || students.some((s) => s.id === tip.studentId)) ? tip : null;
-    const isPhone = useUnder(PHONE);
     const leave = useCallback(() => onLeave?.(), [onLeave]);
 
     const go = useCallback((stageId) => {
@@ -291,8 +320,10 @@ export const SessionFlowBody = ({
     // Every step checked by the tutor's own hand: a beat later the view moves on to Work with students.
     // Unchecking a step, or leaving, within the beat stops it.
     // The wait keys on readiness and the session alone; `go` is read through a ref, since it changes with every store change.
-    const readyToMove = stage.id === GET_READY && isChecklistDone(state.checked);
+    const readyToMove = stage.id === GET_READY && isChecklistDone(state.checked, setupSteps);
     const goRef = useRef(go);
+    const nextStageRef = useRef(null);
+    nextStageRef.current = stages[1].id;
     useEffect(() => { goRef.current = go; }, [go]);
     // An edit never outlives the view it opened in: leaving the session ends it, and the student reads Checked again.
     const { clearGoalEdit } = store;
@@ -300,7 +331,7 @@ export const SessionFlowBody = ({
     useEffect(() => {
         if (!readyToMove || !armed.current) return undefined;
         let stopWaiting;
-        const moveOn = () => goRef.current(SESSION_STAGES[1].id);
+        const moveOn = () => goRef.current(nextStageRef.current);
         const timer = setTimeout(() => {
             // Not from under an open menu or pop-up: once it has closed.
             if (isAnythingOpen()) stopWaiting = oncePersonIsFree(moveOn, isAnythingOpen);
@@ -330,8 +361,8 @@ export const SessionFlowBody = ({
     // Keyed on what the ticks read, so a draft typed in Reflect leaves the Sidebar as it is.
     const { furthest, reflected, checked } = state;
     const rows = useMemo(
-        () => SESSION_STAGES.map((s) => ({ ...s, done: isStageDone({ furthest, reflected, checked }, s.id) })),
-        [checked, furthest, reflected]
+        () => stages.map((s) => ({ ...s, done: isStageDone({ furthest, reflected, checked }, s.id, setupSteps) })),
+        [checked, furthest, reflected, setupSteps, stages]
     );
 
     const inner = useMemo(() => ({
@@ -373,17 +404,20 @@ export const SessionFlowBody = ({
     };
 
     // A lead ten minutes in, with fewer than half the students marked here, is told once who to ask; asking ends it.
-    const here = students.filter((s) => ['Present', 'Late'].includes(state.recorded[s.id]?.attendance)).length;
-    const isShortOfStudents = isLead && isOpened && studentsStatus === 'ready' && students.length > 0
-        && here * 2 < students.length && !state.leadRequestedAt && isUnderwayFor(shown, now, FEW_STUDENTS_AFTER_MINUTES);
+    // The tutor who leads the opened session counts its whole roster, not only their own students.
+    const asksSupervisors = isLead || isLed;
+    const here = isLed ? leading.here.students : students.filter((s) => ['Present', 'Late'].includes(state.recorded[s.id]?.attendance)).length;
+    const expected = isLed ? leading.here.allStudents : students.length;
+    const isShortOfStudents = asksSupervisors && isOpened && studentsStatus === 'ready' && expected > 0
+        && here * 2 < expected && !state.leadRequestedAt && isUnderwayFor(shown, now, FEW_STUDENTS_AFTER_MINUTES);
     const askAboutFewStudents = () => {
         // The message goes with its button; the title says it was asked, and when.
         focusAfterRender.current = focusTitle;
         requestLead();
     };
 
-    const prev = SESSION_STAGES[at - 1];
-    const next = SESSION_STAGES[at + 1];
+    const prev = stages[at - 1];
+    const next = stages[at + 1];
 
     const reflectSession = useMemo(
         () => (isReflect ? reflectedSession(shown, students, state.recorded, rosterChangesOf(students, state)) : null),
@@ -421,6 +455,40 @@ export const SessionFlowBody = ({
         if (!heading) return;
         heading.tabIndex = -1;
         heading.focus({ preventScroll: true });
+    };
+
+    /** Focus on what a lead's action leaves behind; a title takes it like the page's own. */
+    const focusOn = (element) => {
+        if (!element) return;
+        if (element.matches('h1')) element.tabIndex = -1;
+        element.focus({ preventScroll: element.matches('h1') });
+    };
+
+    /** The Flag a lead's action raises, with Undo when it can be taken back. */
+    const leadFlag = ({ key, title, children, undo, confirm, sound }) => {
+        const id = `${key}-${Date.now()}`;
+        const dismiss = () => setFlags((all) => all.filter((f) => f.id !== id));
+        return {
+            id,
+            icon: <Icon name="circle-check" color="success" />,
+            title,
+            children,
+            sound,
+            ...(undo ? {
+                actions: [{
+                    text: 'Undo',
+                    onClick: () => {
+                        undo();
+                        focusAfterRender.current = focusTitle;
+                        dismiss();
+                    },
+                    'data-agent-confirm': confirm,
+                }],
+                timer: true,
+                defaultExpanded: true,
+            } : null),
+            onDismiss: dismiss,
+        };
     };
 
     /** Focus on the row's action once it is drawn. With another session shown there is none, and the Flag group places focus. */
@@ -665,14 +733,14 @@ export const SessionFlowBody = ({
     // A save that failed with its pop-up gone is a danger Flag that stays, with Try again. It is drawn only
     // with no pop-up open, so it never names a student over another's, or on a screen shared with one.
     const failures = Object.entries(store.saves.entries).filter(([, entry]) => entry.status === 'failed');
-    const failedFlags = failures.filter(([, entry]) => !entry.dismissed).map(([key, entry]) => ({
+    const failedFlags = failures.filter(([key, entry]) => !entry.dismissed && key !== leading.hiddenFailure).map(([key, entry]) => ({
         id: `failed-${key}`,
         appearance: 'error',
         icon: <Icon name="triangle-exclamation" color="danger" />,
         // Open, so Try again shows without a press.
         defaultExpanded: true,
         sound: false,
-        title: `${entry.first}’s ${SAVE_TITLES[entry.kind]}`,
+        title: entry.title ?? `${entry.first}’s ${SAVE_TITLES[entry.kind]}`,
         children: 'Your entries are kept. Check your connection, then Try again.',
         actions: [{ text: 'Try again', onClick: () => retrySave(key) }],
         onDismiss: () => store.saves.dismiss(key),
@@ -743,12 +811,12 @@ export const SessionFlowBody = ({
         <FlowShell
             hasOwnFrame={false}
             sidebar={sidebar}
-            header={(
+            header={leading.header ?? (
                 <SessionHeader
                     title={stage.text}
                     requestedAt={state.leadRequestedAt}
                     onRequestLead={requestLead}
-                    isLead={isLead}
+                    isLead={asksSupervisors}
                 />
             )}
             actionsLabel="Session stages"
@@ -764,7 +832,7 @@ export const SessionFlowBody = ({
                         onClick={() => go(prev.id)}
                     />
                 ) : null,
-                <Button
+                leading.primary ?? <Button
                     key={`next-${stage.id}`}
                     text={isPhone ? 'Next' : `Next: ${next.text}`}
                     appearance="primary"
@@ -776,6 +844,8 @@ export const SessionFlowBody = ({
             {stage.id === GET_READY ? (
                 <GetReady
                     tip={shownTip}
+                    title={isLed ? 'Set up Zoom' : undefined}
+                    steps={setupSteps}
                     checked={state.checked}
                     onCheck={checkStep}
                     onLearnMore={onLearnMore}
@@ -783,12 +853,13 @@ export const SessionFlowBody = ({
                     joinOpensAt={isOpened ? roomOpensLater(shown, now) : null}
                 />
             ) : null}
+            {leading.content}
             {stage.id === WORK ? (
                 <div style={WORK_STACK}>
                     {isShortOfStudents ? (
                         <SectionMessage
                             appearance="warning"
-                            title={here ? `Only ${here} of ${students.length} students marked here after ${FEW_STUDENTS_AFTER_MINUTES} minutes` : `No students marked here after ${FEW_STUDENTS_AFTER_MINUTES} minutes`}
+                            title={here ? `Only ${here} of ${expected} students marked here after ${FEW_STUDENTS_AFTER_MINUTES} minutes` : `No students marked here after ${FEW_STUDENTS_AFTER_MINUTES} minutes`}
                             dismissible={false}
                             actions={[{
                                 text: 'Ask supervisors',
@@ -810,7 +881,8 @@ export const SessionFlowBody = ({
                         status={studentsStatus}
                         onRecord={recordStudent}
                         onOpenStudent={openFromRow}
-                        onRetry={retryRoster}
+                        onRetry={isLed ? lead.onRetry : retryRoster}
+                        empty={isLed ? NO_STUDENTS_OF_YOURS : undefined}
                     />
                     {studentsStatus === 'ready' ? shownWalkIns.filter((w) => !state.walkIns[w.student.id]).map(({ student }) => (
                         <WalkInPrompt
@@ -832,6 +904,7 @@ export const SessionFlowBody = ({
         <div ref={root} data-session-view style={{ display: 'contents' }}>
             {content}
             {hasOwnFrame ? null : popupLayer}
+            {leading.overlay}
             {shownFlags.length ? <FlagGroup position="top-end" containerPosition="absolute" data-testid="session-flags" flags={shownFlags} /> : null}
         </div>
     );
@@ -888,11 +961,11 @@ const bodyPropTypes = {
         saveDraft: PropTypes.func.isRequired,
     }),
     /** The stage the opened session starts on, when the view keeps its own state: a drawn board's story. */
-    initialStage: PropTypes.oneOf(SESSION_STAGES.map((s) => s.id)),
+    initialStage: PropTypes.oneOf(LEAD_SESSION_STAGES.map((s) => s.id)),
     /** When a lead tutor was already requested in the opened session, such as "3:58 PM": a drawn board's story. */
     initialLeadRequestedAt: PropTypes.string,
     /** The Get ready steps already checked when the opened session first shows (`JOIN_AND_RECORD_STEPS` ids), such as the room range step once the lead has finished assignments. */
-    initialChecked: PropTypes.arrayOf(PropTypes.oneOf(JOIN_AND_RECORD_STEPS.map((step) => step.id))),
+    initialChecked: PropTypes.arrayOf(PropTypes.oneOf([...JOIN_AND_RECORD_STEPS, ...LEAD_SETUP_STEPS].map((step) => step.id))),
     /** What Work with students has recorded in the opened session when it first shows, by student id (`{ attendance, engagement }`): a drawn board's story. */
     initialRecorded: PropTypes.objectOf(recordedShape),
     /** Preferred names already saved in the opened session when it first shows, by student id (`{ name, was, at }`): a drawn board's story. */
@@ -926,6 +999,13 @@ const bodyPropTypes = {
     })),
     /** Whether the opened session's students are `ready`, still `loading`, or failed to load (`error`). */
     rosterStatus: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /**
+     * Given, the tutor leads the opened session: it has Roster and Assignments
+     * between Get ready and Work with students, which then lists the lead's own students.
+     */
+    lead: leadShape,
+    /** What the lead has done when the opened session first shows (`tutorAttendance`, `moves`, `confirmed`, `zoom`): a story's state. */
+    initialLead: PropTypes.object,
     /** Students added to the opened session's roster today (`WALK_IN`): `{ student, addedBy, at }` each. Each is listed last, tagged Added today, with the usual-class prompt under the list until it is answered. */
     walkIns: PropTypes.arrayOf(PropTypes.shape({
         student: PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired }).isRequired,

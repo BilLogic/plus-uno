@@ -1,0 +1,33 @@
+.plus-lead-roster {
+    display: grid;
+    // Side by side where both fit at a card's minimum width; stacked on a phone.
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-width-md)), 1fr));
+    align-items: start;
+    gap: var(--stack-xl) var(--inline-3xl);
+}
+
+.plus-lead-roster-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plus-lead-roster-row {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    min-block-size: var(--control-md);
+    padding-block: var(--pad-y-sm);
+    border-block-end: var(--border-width-default) solid var(--ds-border);
+
+    &:last-child {
+        border-block-end: 0;
+    }
+}
+
+.plus-lead-roster-name {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+}

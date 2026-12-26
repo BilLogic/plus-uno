@@ -693,6 +693,50 @@ export const DECIDE_WEEKLY_SLOT_CHANGES = {
     doneWhen: 'Done when the weekly change is approved or declined and leaves To decide.',
 };
 
+export const REQUEST_MORE_TUTORS_FOR_MY_SESSION = {
+    id: 'pre-session-request-more-tutors-for-my-session',
+    docsId: 'flows-pre-session-fill-in-request-request-more-tutors-for-my-session-lead-tutor--docs',
+    name: 'Request more tutors for my session (Lead tutor)',
+    story: "As a lead tutor, I want to ask for more tutors in Slack so that my session has enough of them.",
+    role: 'Lead tutor',
+    kind: 'Happy path',
+    scenario: 'Fill-in Request',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: "Press Request tutors in Roster or Assignments, then set how many, until when and why.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'RequestTutors',
+            parts: ['Request tutors panel (Lead tutor)'],
+        },
+        {
+            number: 2,
+            text: "Read the Slack message the answers wrote, and edit it if it needs more.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'RequestMessageEdited',
+            parts: ['Request tutors panel (Lead tutor)'],
+        },
+        {
+            number: 3,
+            text: "Press Send to Slack. The button now counts the spots as tutors fill them; press it to ask for more.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'RequestSent',
+            parts: ['Roster section (Lead tutor)'],
+        },
+        {
+            number: 4,
+            text: "A tutor who takes a spot shows in Roster and first in Assignments, with nobody yet.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'FillInArrived',
+            parts: ['Assignments section'],
+        },
+    ],
+    doneWhen: "Done when the request is posted and its spots are open under Fill-ins.",
+    changesForOthers: "Tutors see the request in Slack and the open spots under Fill-ins.",
+    walk: { screen: 'Toolkit/Sessions/Detail (Lead tutor)', state: 'RequestSent' },
+};
+
 export const MANAGE_THE_SESSION_SCHEDULE = {
     id: 'pre-session-manage-the-session-schedule',
     docsId: 'flows-pre-session-supervisor-program-administration-manage-the-session-schedule--docs',
@@ -727,6 +771,42 @@ export const MANAGE_THE_SESSION_SCHEDULE = {
     ],
     doneWhen: 'Done when no session in the week shows No lead or Call-off.',
     walk: { screen: 'Admin/Sessions/Overview', state: 'ScheduleWeek' },
+};
+
+export const CANCEL_A_SESSION = {
+    id: 'pre-session-cancel-a-session',
+    docsId: 'flows-pre-session-supervisor-program-administration-cancel-a-session--docs',
+    name: 'Cancel a session',
+    story: 'As a supervisor, I want to cancel a session that can’t run so that its tutors know not to come.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Select the session in the Schedule, then Open session. Before it starts it opens on its roster, with Cancel session at the top.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'BeforeItStarts',
+            parts: ['Tutor roster table'],
+        },
+        {
+            number: 2,
+            text: 'Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told by email, and that the school isn’t told. A cancellation that does not save keeps the reason and offers Try again.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'CancelTheSession',
+            parts: ['Cancel session modal'],
+        },
+        {
+            number: 3,
+            text: 'The session reads Canceled here and in the Schedule, and its call-off leaves Approvals. Undo cancellation puts both back until the session was due to start, and tells the tutors.',
+            screen: 'Admin/Sessions/Detail',
+            state: 'Canceled',
+            parts: ['Tutor roster table'],
+        },
+    ],
+    doneWhen: 'Done when the session reads Canceled with its reason, in the session and in the Schedule.',
+    walk: { screen: 'Admin/Sessions/Detail', state: 'TestCancelAndUndo' },
 };
 
 export const LEAVE_A_WEEKLY_SLOT = {

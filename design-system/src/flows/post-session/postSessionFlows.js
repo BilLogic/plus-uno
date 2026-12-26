@@ -892,13 +892,27 @@ export const REVIEW_FLAGGED_RECORDINGS = {
         },
         {
             number: 2,
-            text: 'Select a tutor to open the recording detail Panel, step through with Previous and Next, or click Start reviewing or Review recording. If another supervisor decides the open recording first, the Panel says so and leads back to the list. The full recording review screen is not built yet.',
+            text: 'Select a tutor to open the recording detail Panel, and step through with Previous and Next. Review recording, or Start reviewing on the list, opens the review. If another supervisor decides the open recording first, the Panel says so and leads back to the list.',
             screen: 'Admin/Coaching/Overview',
             state: 'RecordingOpen',
             parts: ['Flags table'],
         },
+        {
+            number: 3,
+            text: 'Watch the flagged part, read it in the transcript, then pick Unexcused, Excused or Not a violation. Change the area or severity where the AI got it wrong. Save goes on to the next flag. A decision that did not save stays on the card with every answer kept.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'Review',
+            parts: ['Recording player', 'Flag decision', 'Transcript'],
+        },
+        {
+            number: 4,
+            text: 'A High conduct flag goes to Sessions › Escalations instead of coaching, and the card says so before it saves. Undo takes back the decision and the escalation. After the last flag, go on to the next recording or back to Coaching.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'ReviewEscalated',
+            parts: ['Flag decision'],
+        },
     ],
-    doneWhen: 'Done when the flagged recording is opened in the detail Panel or reported via Review recording.',
+    doneWhen: 'Done when every flag in the recording has a decision and the recording leaves To review.',
 };
 
 export const REVIEW_A_TUTORS_REFLECTIONS = {
@@ -993,4 +1007,133 @@ export const DECIDE_WHETHER_A_NO_SHOW_IS_EXCUSED = {
     ],
     doneWhen: 'Done when the missed session leaves To do and is recorded as Excused or Unexcused.',
     walk: { screen: 'Home/Overview', state: 'Supervisor' },
+};
+
+export const SHARE_HIGHLIGHTS_WITH_A_TUTOR = {
+    id: 'post-session-share-highlights-with-a-tutor',
+    docsId: 'flows-post-session-personalized-coaching-share-highlights-with-a-tutor--docs',
+    name: 'Share highlights with a tutor',
+    story: 'As a supervisor, I want to share a good moment from a session so that its tutor hears what went well and others can learn from it.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    scenario: 'Personalized Coaching',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Found one yourself while reviewing? Select Add to highlights, set its start and end, give it a title and a skill. It joins the list as yours.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'ReviewAddHighlight',
+            parts: ['Recording player'],
+        },
+        {
+            number: 2,
+            text: 'Open Coaching › Highlights to see moments that leads, the AI and the research team suggested. Search, or change Status, Suggested by and Skill.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'Highlights',
+            parts: ['Highlights'],
+        },
+        {
+            number: 3,
+            text: 'Select one and choose where it goes: the tutor’s next coach review, the Clips library or a lesson. Anywhere other tutors would see it, the tutor is asked first. Approve or Skip lands as a Flag with Undo.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'HighlightOpen',
+            parts: ['Highlights'],
+        },
+        {
+            number: 4,
+            text: 'Set Status to Waiting on tutor to see who has not answered. A tutor has 7 days and gets one Slack reminder on day 5. With no answer, only they ever see it.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'HighlightsWaiting',
+            parts: ['Highlights'],
+        },
+    ],
+    doneWhen: 'Done when the highlight leaves To approve: shared if the tutor agrees, kept to their own coach review if not.',
+    walk: { screen: 'Admin/Coaching/Overview', state: 'Highlights' },
+};
+
+export const GIVE_A_TUTOR_FEEDBACK_AND_FOLLOW_UP = {
+    id: 'post-session-give-a-tutor-feedback-and-follow-up',
+    docsId: 'flows-post-session-personalized-coaching-give-a-tutor-feedback-and-follow-up--docs',
+    name: 'Give a tutor feedback and follow up',
+    story: 'As a supervisor, I want to check the feedback the AI drafted and follow up when it does not land so that each tutor gets advice they can use.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    scenario: 'Personalized Coaching',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Every two weeks, open Coaching › Feedback to check the coach reviews before tutors read them. Each suggestion is one row for every tutor who would get it. Accept all ready leaves only what needs a look.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'Feedback',
+            parts: ['Coach review table'],
+        },
+        {
+            number: 2,
+            text: 'Select a suggestion to change its words for everyone, or leave a tutor out. Accept or Skip it.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'FeedbackSuggestion',
+            parts: ['Coach review table'],
+        },
+        {
+            number: 3,
+            text: 'Set Group to Tutor and select one to read their whole review. Accept, skip or edit each item, or add your own. They get it once every item is checked.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'FeedbackTutor',
+            parts: ['Coach review table'],
+        },
+        {
+            number: 4,
+            text: 'Between reviews, set View to Follow-ups to see tutors who were flagged for the same thing again after advice on it.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'FollowUps',
+            parts: ['Follow-ups table'],
+        },
+        {
+            number: 5,
+            text: 'Assign a lesson with a due date, or send a note: on Slack now, in the Friday digest by email, or with the next coach review. A tutor gets up to 3 notes a week. Remind them later on Slack.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'FollowUpLesson',
+            parts: ['Follow-ups table'],
+        },
+    ],
+    doneWhen: 'Done when no coach review is left to check and every follow-up is In progress.',
+    walk: { screen: 'Admin/Coaching/Overview', state: 'Feedback' },
+};
+
+export const PREPARE_A_DEBRIEF = {
+    id: 'post-session-prepare-a-debrief',
+    docsId: 'flows-post-session-supervisor-program-administration-prepare-a-debrief--docs',
+    name: 'Prepare a debrief',
+    story: 'As a supervisor, I want to prepare the weekly meeting with my leads so that we talk about what changed and leave with one thing each to do.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Open Coaching › Debrief. Check last week’s actions and carry over what was not done. Keep, edit or remove the talking points, add the AI’s suggestions or your own, and give each lead an action. The draft saves itself.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'Debrief',
+            parts: ['Debrief'],
+        },
+        {
+            number: 2,
+            text: 'Select Send to leads and check what each one gets on Slack: the agenda, and only their own actions. Change something later and the page says so; the leads get it when you select Send update.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'DebriefSend',
+            parts: ['Debrief'],
+        },
+        {
+            number: 3,
+            text: 'In the meeting, select Present to share one step at a time. It leaves out who suggested a point.',
+            screen: 'Admin/Coaching/Overview',
+            state: 'DebriefPresenting',
+            parts: ['Debrief'],
+        },
+    ],
+    doneWhen: 'Done when the debrief says Sent and each lead has their actions.',
+    walk: { screen: 'Admin/Coaching/Overview', state: 'Debrief' },
 };

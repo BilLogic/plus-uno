@@ -15,15 +15,20 @@ export const COACHING_STATES_PREFIX = 'screens-admin-coaching-overview';
 /** The Screen's docs page id. */
 export const COACHING_DOCS_ID = 'screens-admin-coaching-overview--docs';
 
+const part = (key, docsId) => ({ name: FLOW_PARTS_DATA.Admin[key].name, purpose: FLOW_PARTS_DATA.Admin[key].description, docsId: `screens-admin-coaching-${docsId}--docs` });
+
 /**
  * Owned parts for the Coaching screen, with purposes read directly from flow-parts.json.
  */
 export const COACHING_PARTS = [
-    {
-        name: FLOW_PARTS_DATA.Admin.FlagsTable.name,
-        purpose: FLOW_PARTS_DATA.Admin.FlagsTable.description,
-        docsId: 'screens-admin-coaching-flags-table--docs',
-    },
+    part('FlagsTable', 'flags-table'),
+    part('RecordingPlayer', 'recording-player'),
+    part('Transcript', 'transcript'),
+    part('FlagDecision', 'flag-decision'),
+    part('HighlightsView', 'highlights'),
+    part('CoachReviewTable', 'coach-review-table'),
+    part('FollowUpsTable', 'follow-ups-table'),
+    part('DebriefView', 'debrief'),
 ];
 
 /** A Part's docs page by display name, for the Flow pages' step links. */

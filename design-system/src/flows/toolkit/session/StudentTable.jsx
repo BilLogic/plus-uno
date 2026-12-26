@@ -80,7 +80,7 @@ const nameAndTag = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', co
  * A field's StatusTag menu: the value in its tone, or "Not set", opening the
  * field's choices, each drawn as the tag it stands for.
  */
-const FieldMenu = ({ field, student, value, options, disabled = false, onPick, cell, confirmFor }) => (
+export const FieldMenu = ({ field, student, value, options, disabled = false, onPick, cell, confirmFor }) => (
     <StatusTag
         appearance={TONE[value] ?? 'neutral'}
         aria-label={`${field} for ${student.name}: ${value ?? NOT_SET}`}
@@ -285,6 +285,11 @@ const useLoadStatus = (isLoading) => {
     return hasLoaded ? 'Students loaded' : '';
 };
 
+const NO_STUDENTS = {
+    header: 'No students are assigned to you yet',
+    description: 'Your lead assigns them before the session, and they appear here with attendance, goals and notes.',
+};
+
 /**
  * The Students list in Work with students: one row per student to mark
  * attendance and engagement, with each student's goal status and the Notes
@@ -302,6 +307,7 @@ const StudentTable = ({
     onRecord,
     onOpenStudent,
     onRetry,
+    empty = NO_STUDENTS,
 }) => {
     const isLoading = status === 'loading';
     const loadStatus = useLoadStatus(isLoading);
@@ -323,8 +329,8 @@ const StudentTable = ({
                     emptyView={(
                         <EmptyState
                             spacing="compact"
-                            header="No students are assigned to you yet"
-                            description="Your lead assigns them before the session, and they appear here with attendance, goals and notes."
+                            header={empty.header}
+                            description={empty.description}
                         />
                     )}
                     errorView={<LoadError onRetry={onRetry} />}
@@ -362,6 +368,8 @@ StudentTable.propTypes = {
     onOpenStudent: PropTypes.func,
     /** Try again, when the students did not load. */
     onRetry: PropTypes.func,
+    /** What the empty list says; by default, that the lead assigns students. */
+    empty: PropTypes.shape({ header: PropTypes.string.isRequired, description: PropTypes.string.isRequired }),
 };
 
 export { StudentTable, StudentTable as StudentRows };
