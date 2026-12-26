@@ -269,21 +269,20 @@ export const REPORTS = [
     },
 ];
 
-/** Last week's random sample of decided flags. The first two are rated. */
+/** Last week's random sample of decided flags, without the tutors' names. The first two are rated. */
 export const SPOT_CHECK = [
-    ['Maya Osei', '2026-11-09T15:10', '12:04', 'Camera on', 'The tutor’s camera was off for six minutes.', 'Not a violation', 'Sam Rivera', '2026-11-10', { rating: 'poor', note: 'It judged the student’s tile.' }],
-    ['Leah Park', '2026-11-09T14:10', '3:31', 'Assigned student coverage', 'Did not visit one of three assigned students.', 'Unexcused', 'Dana Morris', '2026-11-10', { rating: 'good', note: '' }],
-    ['Ethan Cho', '2026-11-12T16:05', '41:20', 'Greeting & transitions', 'Left the breakout room without saying goodbye.', 'Unexcused', 'Sam Rivera', '2026-11-13'],
-    ['Sofia Reyes', '2026-11-10T13:40', '18:22', 'Conversational engagement', 'Four minutes without speaking to the student.', 'Not a violation', 'Dana Morris', '2026-11-11'],
-    ['Kofi Mensah', '2026-11-11T14:30', '22:47', 'Conversational engagement', 'Answered for the student three times in a row.', 'Unexcused', 'Priya Nair', '2026-11-12'],
-    ['Ben Carter', '2026-11-13T15:30', '7:15', 'Student non-compliance', 'The student played a game and the tutor did not redirect them.', 'Excused', 'Sam Rivera', '2026-11-16'],
-    ['Nina Becker', '2026-11-12T14:10', '29:58', 'Rotation patterns', 'Stayed with one student for nineteen minutes.', 'Excused', 'Dana Morris', '2026-11-13'],
-    ['Amelia Blue', '2026-11-10T15:30', '1:12', 'Greeting & transitions', 'Started the lesson without a greeting.', 'Unexcused', 'Priya Nair', '2026-11-11'],
-    ['Diego Alvarez', '2026-11-11T13:40', '33:09', 'Communication & conduct', 'Used a sarcastic tone when the student guessed.', 'Not a violation', 'Dana Morris', '2026-11-12'],
-    ['Jalen Brooks', '2026-11-13T14:10', '15:36', 'Camera on', 'The tutor’s camera was off for four minutes.', 'Unexcused', 'Sam Rivera', '2026-11-13'],
-].map(([tutor, sessionAt, moment, area, said, decision, decidedBy, decidedAt, rated], i) => ({
+    ['2026-11-09T15:10', '12:04', 'Camera on', 'The tutor’s camera was off for six minutes.', 'Not a violation', 'Sam Rivera', '2026-11-10', { rating: 'poor', note: 'It judged the student’s tile.' }],
+    ['2026-11-09T14:10', '3:31', 'Assigned student coverage', 'Did not visit one of three assigned students.', 'Unexcused', 'Dana Morris', '2026-11-10', { rating: 'good', note: '' }],
+    ['2026-11-12T16:05', '41:20', 'Greeting & transitions', 'Left the breakout room without saying goodbye.', 'Unexcused', 'Sam Rivera', '2026-11-13'],
+    ['2026-11-10T13:40', '18:22', 'Conversational engagement', 'Four minutes without speaking to the student.', 'Not a violation', 'Dana Morris', '2026-11-11'],
+    ['2026-11-11T14:30', '22:47', 'Conversational engagement', 'Answered for the student three times in a row.', 'Unexcused', 'Priya Nair', '2026-11-12'],
+    ['2026-11-13T15:30', '7:15', 'Student non-compliance', 'The student played a game and the tutor did not redirect them.', 'Excused', 'Sam Rivera', '2026-11-16'],
+    ['2026-11-12T14:10', '29:58', 'Rotation patterns', 'Stayed with one student for nineteen minutes.', 'Excused', 'Dana Morris', '2026-11-13'],
+    ['2026-11-10T15:30', '1:12', 'Greeting & transitions', 'Started the lesson without a greeting.', 'Unexcused', 'Priya Nair', '2026-11-11'],
+    ['2026-11-11T13:40', '33:09', 'Communication & conduct', 'Used a sarcastic tone when the student guessed.', 'Not a violation', 'Dana Morris', '2026-11-12'],
+    ['2026-11-13T14:10', '15:36', 'Camera on', 'The tutor’s camera was off for four minutes.', 'Unexcused', 'Sam Rivera', '2026-11-13'],
+].map(([sessionAt, moment, area, said, decision, decidedBy, decidedAt, rated], i) => ({
     id: `spot-${i + 1}`,
-    tutor,
     sessionAt,
     moment,
     area,

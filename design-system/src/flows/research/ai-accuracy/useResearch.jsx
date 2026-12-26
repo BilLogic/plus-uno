@@ -200,10 +200,10 @@ export function useResearch({
             if (!mounted.current) return;
             setRated((prev) => ({ ...prev, [flag.id]: rating }));
             setRatingDrafts((prev) => without(prev, flag.id));
-        }, { what: 'rating', tutor: flag.tutor }).catch(reportError);
+        }, { what: 'rating', area: flag.area }).catch(reportError);
     };
 
-    const saveFlags = Object.entries(saves.entries).filter(([, entry]) => entry.status === 'failed').map(([key, { what, isEdit, tutor }]) => {
+    const saveFlags = Object.entries(saves.entries).filter(([, entry]) => entry.status === 'failed').map(([key, { what, isEdit, area }]) => {
         const isRating = what === 'rating';
         return {
             id: `save-${key}`,
@@ -212,7 +212,7 @@ export function useResearch({
             defaultExpanded: true,
             sound: false,
             autohide: false,
-            title: isRating ? `Your rating of ${tutor}’s flag didn’t save` : isEdit ? 'The draft didn’t save' : 'The experiment wasn’t created',
+            title: isRating ? `Your rating of the ${area} flag didn’t save` : isEdit ? 'The draft didn’t save' : 'The experiment wasn’t created',
             children: isRating ? 'The flag is back in the spot-check, with your rating kept.' : 'What you wrote is kept.',
             actions: [{ text: 'Try again', onClick: () => saves.retry(key), 'data-agent-confirm': isRating ? 'Saves the rating' : 'Saves the experiment' }],
             onDismiss: () => saves.forget(key),
