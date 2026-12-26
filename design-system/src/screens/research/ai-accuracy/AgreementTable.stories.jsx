@@ -24,6 +24,7 @@ export const RULES = [
     'Under 10 decided flags an area says Small sample and gets no verdict.',
     'A change takes a color only when it is larger than chance would explain.',
     'Only finished weeks are listed. This week’s flags are still being decided.',
+    'A spot-check never names the tutor: the rating is of the AI.',
     'A spot-check needs a rating to save. A skipped flag comes back at the end.',
     'Live is whatever ran that week. When it changed, the line under the title says so.',
 ];

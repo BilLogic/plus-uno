@@ -32,7 +32,8 @@ const RATINGS = [
 /**
  * A random sample of last week's decided flags, rated one at a time. The flag
  * and what the supervisor decided come first, then the rating. Skipped ones
- * come back at the end, and the last rating leaves a summary.
+ * come back at the end, and the last rating leaves a summary. The tutor is not
+ * named: the rating is of the AI, and a name could sway it.
  */
 const SpotCheckPanel = ({ spotCheck, onOpenMoment, onClose }) => {
     const { sample, queue, ratingOf, draftOf, setDraft, skip, rate } = spotCheck;
@@ -86,7 +87,6 @@ const SpotCheckPanel = ({ spotCheck, onOpenMoment, onClose }) => {
                                     <Facts
                                         items={[
                                             { label: 'Decision', value: `${flag.decision}, by ${flag.decidedBy} on ${shortDay(flag.decidedAt)}` },
-                                            { label: 'Tutor', value: flag.tutor },
                                             { label: 'Session', value: momentOf(flag.sessionAt) },
                                             {
                                                 label: 'Moment',

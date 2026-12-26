@@ -171,7 +171,7 @@ describe('Flows › Research › AI accuracy page', () => {
         await user.click(check.getByRole('radio', { name: /^Good/ }));
         await user.dblClick(button(check, 'Save and next'));
         expect(onRate).toHaveBeenCalledTimes(1);
-        expect(await flags().findByText(`Your rating of ${sample[0].tutor}’s flag didn’t save`)).toBeInTheDocument();
+        expect(await flags().findByText(`Your rating of the ${sample[0].area} flag didn’t save`)).toBeInTheDocument();
         await user.click(button(check, 'Skip'));
         expect(check.getByRole('radio', { name: /^Good/ })).toBeChecked();
         await user.click(button(flags(), 'Try again'));

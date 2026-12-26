@@ -147,7 +147,7 @@ const ExperimentPanel = ({ run, report, onOpenReport, onEdit, onDiscard, onPrevi
                                     />
                                 </div>
                                 <SectionMessage title={verdict.title} headingLevel={3} dismissible={false}>{verdict.text}</SectionMessage>
-                                <div style={column('var(--stack-md)')}>
+                                <div style={column('var(--stack-lg)')}>
                                     <Heading size="xs" as="h3">{isRunning ? 'Reviewing it' : 'Reviewed by'}</Heading>
                                     <ul style={{ ...column('var(--stack-md)'), margin: 0, padding: 0, listStyle: 'none' }}>
                                         {run.reviewers.map(({ name, reviewed }) => <Reviewer key={name} name={name} reviewed={reviewed} isRunning={isRunning} />)}
