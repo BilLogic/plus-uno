@@ -16,19 +16,19 @@ As a supervisor, I want to cancel a session that can’t run so that its tutors 
    - **State:** `BeforeItStarts`
    - **Parts:** Tutor roster table
 
-2. Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told by email, and that the school isn’t told. A cancellation that does not save keeps the reason and offers Try again.
+2. Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told by email, and to tell the teacher yourself. A cancellation that does not save keeps the reason and offers Try again.
    - **Screen:** Admin/Sessions/Detail
    - **State:** `CancelTheSession`
    - **Parts:** Cancel session modal
 
-3. The session reads Canceled here and in the Schedule, and its call-off leaves Approvals. Undo cancellation puts both back until the session was due to start, and tells the tutors.
+3. The session reads Canceled here and in the Schedule, and its call-off leaves Approvals. Email the teacher from here, since the app does not tell the school. Undo cancellation puts both back until the session was due to start, and tells the tutors.
    - **Screen:** Admin/Sessions/Detail
-   - **State:** `Canceled`
+   - **State:** `CanceledByYou`
    - **Parts:** Tutor roster table
 
 ## Done when
 
-Done when the session reads Canceled with its reason, in the session and in the Schedule.
+Done when the session reads Canceled with its reason, in the session and in the Schedule, and the teacher knows.
 
 ## Walk
 

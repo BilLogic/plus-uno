@@ -8,13 +8,13 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Sessions › one session: where a supervisor follows a session from its roster to its reflections, joins it, or cancels it before it starts.
 
-**Summary:** main container `Frame`; 15 states; 5 parts.
+**Summary:** main container `Frame`; 16 states; 5 parts.
 
 **Source:** `design-system/src/flows/admin/sessions/`
 
 ## States
 
-Default, TutorsStudents, BeforeItStarts, RosterRunning, Assignments, Empty, Reflect, ReadAReflection, Overdue, ReflectEarly, CancelTheSession, Canceled, UpdatesStopped, Loading, Error
+Default, TutorsStudents, BeforeItStarts, RosterRunning, Assignments, Empty, Reflect, ReadAReflection, Overdue, ReflectEarly, CancelTheSession, Canceled, CanceledByYou, UpdatesStopped, Loading, Error
 
 ## Parts
 
@@ -22,7 +22,7 @@ Default, TutorsStudents, BeforeItStarts, RosterRunning, Assignments, Empty, Refl
 - **Tutor groups section:** Who works with whom in one session, to read: a card for each tutor with the students the lead gave them. An absent or late student says so. The lead moves students in their own view, never the supervisor here.
 - **Live students table:** Work with students as the supervisor follows it: one row for each tutor with how many of their students are here and how many are still to mark. A row opens that tutor's students in a Panel. Nothing here can be changed.
 - **Session reflections table:** The reflections one session's tutors owe, for its supervisor: who has sent theirs, when, and who is late. A sent one opens in a Panel to read. One still owed has an email link, to ask for it.
-- **Cancel session modal:** Cancel a session before it starts: which one, a reason, and a note its tutors can read. No reason is chosen at first, since tutors are told what it says; Other asks for the note. It says when the session starts, or another supervisor cancels it, while this is open.
+- **Cancel session modal:** Cancel a session before it starts: which one, a reason, and a note its tutors can read. The school hears from the supervisor who cancels, not from the app. No reason is chosen at first, since tutors are told what it says; Other asks for the note. It says when the session starts, or another supervisor cancels it, while this is open.
 
 ## Flows
 

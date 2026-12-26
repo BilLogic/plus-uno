@@ -748,19 +748,19 @@ export const CANCEL_A_SESSION = {
         },
         {
             number: 2,
-            text: 'Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told by email, and that the school isn’t told. A cancellation that does not save keeps the reason and offers Try again.',
+            text: 'Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told by email, and to tell the teacher yourself. A cancellation that does not save keeps the reason and offers Try again.',
             screen: 'Admin/Sessions/Detail',
             state: 'CancelTheSession',
             parts: ['Cancel session modal'],
         },
         {
             number: 3,
-            text: 'The session reads Canceled here and in the Schedule, and its call-off leaves Approvals. Undo cancellation puts both back until the session was due to start, and tells the tutors.',
+            text: 'The session reads Canceled here and in the Schedule, and its call-off leaves Approvals. Email the teacher from here, since the app does not tell the school. Undo cancellation puts both back until the session was due to start, and tells the tutors.',
             screen: 'Admin/Sessions/Detail',
-            state: 'Canceled',
+            state: 'CanceledByYou',
             parts: ['Tutor roster table'],
         },
     ],
-    doneWhen: 'Done when the session reads Canceled with its reason, in the session and in the Schedule.',
+    doneWhen: 'Done when the session reads Canceled with its reason, in the session and in the Schedule, and the teacher knows.',
     walk: { screen: 'Admin/Sessions/Detail', state: 'TestCancelAndUndo' },
 };
