@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
@@ -37,9 +37,12 @@ import {
 
 import './ApprovalsTable.scss';
 import { NO_HISTORY, SCOPE_OPTIONS, VIEW_OPTIONS } from './fixtures.js';
-import { decisionFlag, firstNameOf, goneWords, makeLeadConfirm, startOf, timeOf, useCallOffDecisions, weekdaysOf } from './useCallOffDecisions.jsx';
+import { decisionFlag, firstNameOf, goneWords, makeLeadConfirm, startOf, timeOf, useSharedCallOffDecisions, weekdaysOf } from './useCallOffDecisions.jsx';
+import { BESIDE_PANEL, Disclosure } from './panelPieces.jsx';
 import GonePanel from '../../shared/GonePanel.jsx';
+import { useFocusNext } from '../../shared/useFocusNext.js';
 import { useGoneWhileOpen } from '../../shared/useGoneWhileOpen.js';
+import { loadingTable, LoadFailed } from './tableStates.jsx';
 import { isSecondHalf } from '@/lib/onePress';
 import { usePageNarrow } from '@/lib/pageWidth';
 
@@ -50,7 +53,7 @@ export const RULE_NOTE = 'Under 12 h and recurring call-offs you decide. One-tim
 
 /** The stack of Flags the decisions leave, so a page or a test can find it. */
 export const DECISION_FLAGS = 'approvals-decision-flags';
-export { decisionFlag, goneWords };
+export { BESIDE_PANEL, decisionFlag, goneWords };
 
 const ROWS_PER_PAGE = 8;
 
@@ -84,21 +87,12 @@ const OUTCOMES = {
     auto: { label: 'Auto', appearance: 'neutral' },
 };
 
-/** What a decision's Flag calls it. */
-
-/** Clear of the open Panel at the same end, as far as the page has room: the whole Flag stays on it. */
-export const BESIDE_PANEL = 'min(var(--panel-width-default), calc(100% - var(--flag-width) - 2 * var(--popup-gap-screen)))';
-
 /** The table label each view gives its rows. */
 const TABLE_LABELS = {
     'to-decide': 'Call-offs to decide',
     decided: 'Decided call-offs',
     automated: 'Automated call-offs',
 };
-
-// How long focus is held on a control that is drawn again (a row coming back): tries, each so many ms apart.
-const FOCUS_HOLD_TRIES = 20;
-const FOCUS_HOLD_MS = 50;
 
 /** How each request type reads in the Type filter. */
 const TYPE_LABELS = { 'one-time': 'One-time', weekly: 'Weekly' };
@@ -210,29 +204,13 @@ Fact.propTypes = {
 };
 
 /** What doesn't change the answer, closed until asked for. */
-const MoreDetails = ({ lines }) => {
-    const [open, setOpen] = useState(false);
-    const id = useId();
-    return (
-        <div style={{ ...columnStyle, alignItems: 'flex-start' }}>
-            <Button
-                appearance="subtle"
-                spacing="compact"
-                iconBefore={open ? 'chevron-down' : 'chevron-right'}
-                text="More details"
-                aria-expanded={open}
-                aria-controls={open ? id : undefined}
-                onClick={() => setOpen((was) => !was)}
-                style={{ marginInlineStart: 'calc(-1 * var(--inline-md))' }}
-            />
-            {open && (
-                <div id={id} className="body-sm" style={columnStyle}>
-                    {lines.map((line) => <span key={line}>{line}</span>)}
-                </div>
-            )}
+const MoreDetails = ({ lines }) => (
+    <Disclosure label="More details">
+        <div className="body-sm" style={columnStyle}>
+            {lines.map((line) => <span key={line}>{line}</span>)}
         </div>
-    );
-};
+    </Disclosure>
+);
 
 MoreDetails.propTypes = { lines: PropTypes.arrayOf(PropTypes.string).isRequired };
 
@@ -481,42 +459,8 @@ UnexcusedModal.propTypes = {
     onCancel: PropTypes.func,
 };
 
-/**
- * Approvals: the queue of call-offs and weekly changes a supervisor decides.
- * A filtered table, one row per request; a row opens the decision Panel,
- * which decides Excused or Unexcused (Approve or Decline for a weekly
- * change).
- *
- * A decided request leaves the queue at once and lands as its own Flag,
- * newest on top, with a countdown and Undo. The decision is reported once:
- * when the Flag's time ends, when it is dismissed, or when the supervisor
- * leaves the page before that. Undo puts the request back in the queue
- * instead. Decisions live in memory and are reported through callbacks.
- *
- * Rows can be selected: the head row becomes the bulk bar, which excuses
- * every selected call-off at once (each with its own Flag and Undo) or marks
- * them Unexcused after one confirming Modal, which reports them at once. A weekly change is decided in
- * the Panel only, so the bulk decisions leave it out; either one clears every
- * row in view. Only rows in view count: a choice that search, a filter, the
- * Scope or another page hides is kept, never decided, and comes back with its
- * row. Search, a filter or the Scope sends the table back to page 1.
- *
- * A request that leaves `callOffs` from outside, because another supervisor
- * decided it or the tutor withdrew it, is never decided here. If it was open,
- * the Panel says so and leads back to the queue, and stays until the
- * supervisor closes it; if the Unexcused question was open, the question drops
- * it and says so, and only the rest are recorded. A decision still counting
- * down on its Flag is dropped with the Flag, and another Flag says why.
- *
- * While the Modal is open everything behind it is out of reach, the Flags and
- * the Panel included, and a decision whose Flag's time ends under it is held:
- * it is reported once the Modal closes.
- *
- * The View select beside Search switches the table: To decide (the queue),
- * Decided (this week's decisions, with who decided) and Automated (the
- * rule's approvals). Decided and Automated are read only.
- */
-const ApprovalsTable = ({
+/** The queue as drawn: `ApprovalsTable`, given the decisions it shows and changes. */
+const ApprovalsView = ({
     callOffs = [],
     decided: decidedRows = [],
     automated = [],
@@ -526,13 +470,16 @@ const ApprovalsTable = ({
     defaultSelectedId = null,
     defaultSelectedIds = [],
     panelContainer,
-    onDecide,
-    onUndo,
-    onMakeLead,
     onOpenTutor,
     onSeeAutomated,
     onViewChange,
-    onQueueChange,
+    openRequest,
+    isActive = true,
+    onPanelOpenChange,
+    status = 'ready',
+    onRetry,
+    decisions,
+    ownsFlags,
 }) => {
     const [host, setHost] = useState(null);
     // Where the Flags and the Panel float: put out of reach with the page while the Modal is open.
@@ -551,24 +498,43 @@ const ApprovalsTable = ({
     // The control the Panel was opened from: closing returns focus to it.
     const triggerRef = useRef(null);
     // Where focus goes once the next render lands (a row's link, the Panel, a step button).
-    const focusNext = useRef(null);
+    const focusNext = useFocusNext(host);
     // The bulk button the Modal was opened from.
     const openerRef = useRef(null);
     // Where the first call-off it asks about sat in the queue.
     const askedAtRef = useRef(0);
 
     const isQueue = view === 'to-decide';
-    const { decided, leadsMade, take, add, sendNow, makeLead, flags } = useCallOffDecisions({
-        callOffs,
-        onDecide,
-        onUndo,
-        onMakeLead,
-        onQueueChange,
-        isHeld: Boolean(confirming),
-        onPutBack: (request) => { if (isQueue) focusNext.current = () => decideButton(request.id); },
+    const { decided, leadsMade, take, add, sendNow, makeLead, flags, table: tableRef, setHeld } = decisions;
+    tableRef.current = {
+        onPutBack: (request) => { if (isQueue && isActive) focusNext.current = () => decideButton(request.id); },
         // eslint-disable-next-line no-use-before-define -- read when Try again is pressed, long after this render
         onRetry: (request, outcome) => leaveQueue([request], outcome),
-    });
+    };
+    const isHeld = Boolean(confirming);
+    useLayoutEffect(() => {
+        setHeld(isHeld);
+        return () => setHeld(false);
+    }, [isHeld, setHeld]);
+    // Gone with the queue: an Undo or a Try again after that has no row to give focus to.
+    useEffect(() => () => { tableRef.current = {}; }, [tableRef]);
+
+    // The Schedule asks for one request by id: whatever hides it is cleared, so its row is there behind the Panel.
+    const askedFor = openRequest?.at;
+    // Out of sight behind another tab, its Panel closes with it.
+    useEffect(() => { if (!isActive) setSelectedId(null); }, [isActive]);
+    useEffect(() => {
+        const request = askedFor && callOffs.find((c) => c.id === openRequest.id && !decided[c.id]);
+        if (!request) return;
+        setView('to-decide');
+        setFilters(NO_FILTERS);
+        setSearch('');
+        setPage(1);
+        if (!request.isMine) setScope(ALL);
+        setSelectedId(request.id);
+        focusNext.current = panelElement;
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each ask
+    }, [askedFor]);
     const waiting = callOffs.filter((c) => !decided[c.id]);
     const inScope = waiting.filter((c) => scope === ALL || c.isMine);
     const isFiltered = isQueue && (filters.school !== ALL || filters.type !== ALL);
@@ -610,37 +576,9 @@ const ApprovalsTable = ({
         if (title && !title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
         return title;
     };
-    const panelElement = () => host?.ownerDocument.querySelector('[data-approvals-panel]')?.closest('[role="complementary"]') ?? null;
+    const panelElement = () => (host?.ownerDocument ?? document).querySelector('[data-approvals-panel]')?.closest('[role="complementary"]') ?? null;
     const bulkUnexcusedButton = () => [...(host?.querySelectorAll('.plus-table-bulk-actions button') ?? [])]
         .find((b) => b.textContent.startsWith('Unexcused')) ?? null;
-
-    // A row that comes back is drawn again once the table's entry motion settles, so focus is held on it
-    // for a short while: put back whenever it falls to the page, until it lands somewhere else. Until the
-    // target has had focus once, a place the table chose doesn't count as somewhere else: it gives a
-    // removed row's focus to the next name or the empty state, and may do so while the Modal still covers the target.
-    const holding = useRef(null);
-    useEffect(() => () => clearTimeout(holding.current), []);
-    useEffect(() => {
-        const target = focusNext.current;
-        if (!target) return;
-        focusNext.current = null;
-        clearTimeout(holding.current);
-        const doc = host?.ownerDocument ?? document;
-        let tries = 0;
-        let landed = false;
-        const hold = () => {
-            const el = target();
-            const active = doc.activeElement;
-            landed = landed || (Boolean(el) && active === el);
-            const isHandedOver = !landed && active?.tabIndex < 0 && host?.contains(active);
-            const lost = !active || active === doc.body || !active.isConnected || isHandedOver;
-            if (el && active !== el && (tries === 0 || lost)) el.focus();
-            else if (tries > 0 && !lost && active !== el) return;
-            tries += 1;
-            if (tries < FOCUS_HOLD_TRIES) holding.current = setTimeout(hold, FOCUS_HOLD_MS);
-        };
-        hold();
-    });
 
     // Read from the queue as it is now, so a call-off someone else decided meanwhile is no longer among them.
     const asked = (confirming ?? []).map((r) => callOffs.find((c) => c.id === r.id) ?? r);
@@ -1084,13 +1022,15 @@ const ApprovalsTable = ({
         ),
     }[view];
 
-    const flagGroup = flags.length > 0 && (
+    const isPanelOpen = Boolean(selected || gone);
+    useEffect(() => { onPanelOpenChange?.(isPanelOpen); }, [isPanelOpen, onPanelOpenChange]);
+    const flagGroup = ownsFlags && flags.length > 0 && (
         <FlagGroup
             position="top-end"
             containerPosition="absolute"
             data-testid={DECISION_FLAGS}
             // On a narrow page the Panel leaves no room beside it: the Flags sit over its top.
-            style={(selected || gone) && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
+            style={isPanelOpen && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
             flags={flags}
         />
     );
@@ -1117,13 +1057,21 @@ const ApprovalsTable = ({
                 isTitleHidden
                 description={isQueue ? RULE_NOTE : undefined}
                 search={toolbar}
+                isLoading={status === 'loading'}
             >
-                {table}
+                {status === 'ready' ? table : (
+                    <DynamicTable
+                        label={TABLE_LABELS[view]}
+                        {...(status === 'loading' ? loadingTable(queueHead) : { head: queueHead, rows: [] })}
+                        state={status === 'error' ? 'error' : undefined}
+                        errorView={<LoadFailed what="Call-offs" onRetry={onRetry} />}
+                    />
+                )}
             </Table>
             {overlayHost && modal && createPortal(modal, overlayHost)}
             {layer && (
                 <PanelOverlay
-                    open={Boolean(selected || gone)}
+                    open={isPanelOpen}
                     // Under the Modal nothing closes the Panel: a press or an Escape there is the Modal's.
                     onOpenChange={(isOpen) => { if (!isOpen && !coveredRef.current) closePanel(); }}
                     placement="end"
@@ -1158,6 +1106,49 @@ const ApprovalsTable = ({
         </div>
     );
 };
+
+/** A queue on its own keeps its own decisions, and draws their Flags. */
+const OwnApprovals = ({ onDecide, onUndo, onMakeLead, onQueueChange, ...props }) => {
+    const decisions = useSharedCallOffDecisions({ callOffs: props.callOffs ?? [], onDecide, onUndo, onMakeLead, onQueueChange });
+    return <ApprovalsView {...props} decisions={decisions} ownsFlags />;
+};
+
+/**
+ * Approvals: the queue of call-offs and weekly changes a supervisor decides.
+ * A filtered table, one row per request; a row opens the decision Panel,
+ * which decides Excused or Unexcused (Approve or Decline for a weekly
+ * change).
+ *
+ * A decided request leaves the queue at once and lands as its own Flag,
+ * newest on top, with a countdown and Undo. The decision is reported once:
+ * when the Flag's time ends, when it is dismissed, or when the supervisor
+ * leaves the page before that. Undo puts the request back in the queue
+ * instead. Decisions live in memory and are reported through callbacks.
+ *
+ * Rows can be selected: the head row becomes the bulk bar, which excuses
+ * every selected call-off at once (each with its own Flag and Undo) or marks
+ * them Unexcused after one confirming Modal, which reports them at once. A weekly change is decided in
+ * the Panel only, so the bulk decisions leave it out; either one clears every
+ * row in view. Only rows in view count: a choice that search, a filter, the
+ * Scope or another page hides is kept, never decided, and comes back with its
+ * row. Search, a filter or the Scope sends the table back to page 1.
+ *
+ * A request that leaves `callOffs` from outside, because another supervisor
+ * decided it or the tutor withdrew it, is never decided here. If it was open,
+ * the Panel says so and leads back to the queue, and stays until the
+ * supervisor closes it; if the Unexcused question was open, the question drops
+ * it and says so, and only the rest are recorded. A decision still counting
+ * down on its Flag is dropped with the Flag, and another Flag says why.
+ *
+ * While the Modal is open everything behind it is out of reach, the Flags and
+ * the Panel included, and a decision whose Flag's time ends under it is held:
+ * it is reported once the Modal closes.
+ *
+ * The View select beside Search switches the table: To decide (the queue),
+ * Decided (this week's decisions, with who decided) and Automated (the
+ * rule's approvals). Decided and Automated are read only.
+ */
+const ApprovalsTable = ({ decisions, ...props }) => (decisions ? <ApprovalsView {...props} decisions={decisions} /> : <OwnApprovals {...props} />);
 
 ApprovalsTable.propTypes = {
     /** Every request waiting for a decision, the supervisor's own and other supervisors' (`isMine` tells them apart). See `CALL_OFFS` in the fixtures for the shape. */
@@ -1227,6 +1218,18 @@ ApprovalsTable.propTypes = {
     onViewChange: PropTypes.func,
     /** Called with the requests still waiting for a decision whenever one leaves the queue or comes back, `callOffs` changing included. */
     onQueueChange: PropTypes.func,
+    /** The decisions a page shares with its other tabs, from `useSharedCallOffDecisions`. The page then reports them and draws their Flags; left out, the queue keeps its own. */
+    decisions: PropTypes.object,
+    /** A request to open in the Panel, asked for from elsewhere: its `id`, and `at`, a number that is new for each ask. */
+    openRequest: PropTypes.shape({ id: PropTypes.string.isRequired, at: PropTypes.number.isRequired }),
+    /** False while another tab shows, which closes the Panel. */
+    isActive: PropTypes.bool,
+    /** Called with whether the Panel is open when that changes. */
+    onPanelOpenChange: PropTypes.func,
+    /** Whether the requests are ready, on their way, or failed to load. */
+    status: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** Called when Try again is pressed after the requests failed to load. */
+    onRetry: PropTypes.func,
 };
 
 export default ApprovalsTable;

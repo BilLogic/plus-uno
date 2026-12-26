@@ -78,6 +78,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Call-off Request
 
+- [Decide whether a no-show is excused](Post-session/Decide whether a no-show is excused.md) — 2 steps
 - [Explain why I missed a session](Post-session/Explain why I missed a session.md) — 4 steps
 
 ### Continued learning
@@ -101,6 +102,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Reporting an Issue
 
 - [Flag a concern about a student](Post-session/Flag a concern about a student.md) — 3 steps
+- [Handle an escalation](Post-session/Handle an escalation.md) — 3 steps
 
 ### Roster Changes
 
@@ -111,6 +113,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Edit a reflection I submitted](Post-session/Edit a reflection I submitted.md) — 3 steps
 - [Report a session that did not happen](Post-session/Report a session that did not happen.md) — 4 steps
 - [Retry a recording upload that failed](Post-session/Retry a recording upload that failed.md) — 2 steps
+- [Review a tutor's reflections](Post-session/Review a tutor's reflections.md) — 2 steps
 - [Save a reflection and finish it later](Post-session/Save a reflection and finish it later.md) — 3 steps
 - [Say I did not record the session](Post-session/Say I did not record the session.md) — 2 steps
 - [See which reflections I owe](Post-session/See which reflections I owe.md) — 4 steps
@@ -163,6 +166,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Supervisor Program Administration
 
+- [Manage the session schedule](Pre-session/Manage the session schedule.md) — 3 steps
 - [Settle my To do list (Supervisor)](Pre-session/Settle my To do list (Supervisor).md) — 3 steps
 
 ## Program-administration
@@ -193,8 +197,11 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 - [Coaching/Overview](Screens/Admin/Coaching/Overview.md) — Admin; 1 part
   - [Flags table](Screens/Admin/Coaching/Overview/Flags table.md)
-- [Sessions/Overview](Screens/Admin/Sessions/Overview.md) — Admin; 1 part
+- [Sessions/Overview](Screens/Admin/Sessions/Overview.md) — Admin; 4 parts
   - [Approvals table](Screens/Admin/Sessions/Overview/Approvals table.md)
+  - [Escalations table](Screens/Admin/Sessions/Overview/Escalations table.md)
+  - [Reflections table](Screens/Admin/Sessions/Overview/Reflections table.md)
+  - [Schedule](Screens/Admin/Sessions/Overview/Schedule.md)
 - [Tutors/Detail](Screens/Admin/Tutors/Detail.md) — Admin; 1 part
   - [Attendance strip](Screens/Admin/Tutors/Detail/Attendance strip.md)
 - [Tutors/Overview](Screens/Admin/Tutors/Overview.md) — Admin; 0 parts

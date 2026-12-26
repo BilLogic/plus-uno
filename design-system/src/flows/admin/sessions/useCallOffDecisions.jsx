@@ -163,9 +163,20 @@ export function useCallOffDecisions({ callOffs, onDecide, onUndo, onMakeLead, on
         sendNow({ request, outcome });
     };
 
+    // Sent once however often it is pressed. One that does not save was not made: the session needs a lead again.
+    const leadsSent = useRef(new Set());
     const makeLead = (request) => {
+        if (leadsSent.current.has(request.id)) return;
+        leadsSent.current.add(request.id);
         setLeadsMade((prev) => ({ ...prev, [request.id]: true }));
-        onMakeLead?.(request);
+        new Promise((resolve) => resolve(onMakeLead?.(request))).catch((error) => {
+            leadsSent.current.delete(request.id);
+            if (mounted.current) {
+                setLeadsMade(({ [request.id]: _made, ...rest }) => rest);
+                pending.note({ leadUnsaved: request });
+            }
+            reportError(error);
+        });
     };
 
     const flags = pending.waiting.map(({ id, isSent, decision, news }) => {
@@ -182,6 +193,28 @@ export function useCallOffDecisions({ callOffs, onDecide, onUndo, onMakeLead, on
                 title: `${request.name}’s decision didn’t save`,
                 children: 'It is back in the queue.',
                 actions: [{ text: 'Try again', onClick: () => tryAgain(news.unsaved), 'data-agent-confirm': `Marks ${request.name}’s request ${DECISION_WORDS[outcome]}` }],
+                onDismiss: pending.commit,
+            };
+        }
+        if (news?.leadUnsaved) {
+            const request = news.leadUnsaved;
+            return {
+                id,
+                appearance: 'error',
+                icon: <Icon name="triangle-exclamation" color="danger" />,
+                defaultExpanded: true,
+                sound: false,
+                autohide: false,
+                title: `${request.fillIn} wasn’t made lead`,
+                children: `${request.schoolShort} ${timeOf(request)} still needs a lead.`,
+                actions: [{
+                    text: 'Try again',
+                    onClick: () => {
+                        pending.commit(id);
+                        makeLead(request);
+                    },
+                    'data-agent-confirm': makeLeadConfirm(request),
+                }],
                 onDismiss: pending.commit,
             };
         }
@@ -214,4 +247,22 @@ export function useCallOffDecisions({ callOffs, onDecide, onUndo, onMakeLead, on
     });
 
     return { decided, leadsMade, take, add, sendNow, makeLead, flags };
+}
+
+/**
+ * Call-off decisions a page holds for its tabs, so one made in Approvals shows
+ * in the Schedule and outlives a change of tab. The queue says through `table`
+ * where focus goes on Undo and Try again, and through `setHeld` that a Modal
+ * covers the Flags.
+ */
+export function useSharedCallOffDecisions(options) {
+    const table = useRef({});
+    const [isHeld, setHeld] = useState(false);
+    const decisions = useCallOffDecisions({
+        ...options,
+        isHeld,
+        onPutBack: (request) => table.current.onPutBack?.(request),
+        onRetry: (request, outcome) => (table.current.onRetry ?? ((r, o) => decisions.take([r], o)))(request, outcome),
+    });
+    return { ...decisions, table, isHeld, setHeld };
 }

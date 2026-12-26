@@ -13,9 +13,6 @@ import { SUPERVISOR_SIDEBAR_GROUPS } from '../tutors/fixtures.js';
 
 export { INBOX_COUNT, SUPERVISOR_ACCOUNT } from '../tutors/fixtures.js';
 
-/** Open escalations for Sam's tutors: the Sidebar's Sessions count adds them to the call-offs to decide. */
-export const OPEN_ESCALATIONS = 1;
-
 /** The Scope filter: Sam's own tutors, or every tutor in the program. */
 export const SCOPE_OPTIONS = [
     { value: 'mine', label: 'My tutors', description: 'CMU, surnames A to K' },
@@ -223,16 +220,16 @@ export const AUTOMATED = [
 
 /**
  * The supervisor Sidebar from Admin › Tutors, with the Sessions row counting
- * Sam's call-offs to decide plus open escalations.
+ * what waits for Sam: call-offs to decide plus open escalations.
  */
-export const sessionsSidebarGroups = (toDecide) => SUPERVISOR_SIDEBAR_GROUPS.map((group) => (
+export const sessionsSidebarGroups = (waiting) => SUPERVISOR_SIDEBAR_GROUPS.map((group) => (
     group.id !== 'admin' ? group : {
         ...group,
         items: group.items.map((item) => (
             item.id !== 'admin-sessions' ? item : {
                 ...item,
-                count: toDecide + OPEN_ESCALATIONS || undefined,
-                countLabel: `${toDecide + OPEN_ESCALATIONS} sessions`,
+                count: waiting || undefined,
+                countLabel: `${waiting} sessions`,
             }
         )),
     }
