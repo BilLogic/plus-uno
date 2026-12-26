@@ -19,6 +19,13 @@ describe('tutoring milestones', () => {
         expect(earned[0].note).toBe('Lena met both goals');
     });
 
+    it('awards Grew from feedback only once a person confirms it', () => {
+        const what = 'you greeted Kiera by name';
+        const grew = (tookAdvice) => tutoringMilestones({ tookAdvice }).find((m) => m.id === 'grew-from-feedback');
+        expect(grew({ what }).done).toBe(0);
+        expect(grew({ what, confirmedBy: 'Sam R.' })).toMatchObject({ done: 1, note: 'Sam R. confirmed you greeted Kiera by name' });
+    });
+
     it('shows Led the room once a session has been led', () => {
         expect(ids(tutoringMilestones({ firstLed: 'You led Lincoln Middle, Oct 3' }))).toContain('led-the-room');
     });

@@ -206,7 +206,7 @@ export const FEEDBACK_ITEMS = {
 export const TUTOR_HISTORY = {
     firstSession: 'Your first session, Sep 9',
     firstFillIn: 'You covered Roosevelt Middle, Oct 7',
-    tookAdvice: 'You greeted Kiera by name, Nov 12',
-    goalReached: 'Lena met both goals, Nov 16',
+    tookAdvice: { what: 'you greeted Kiera by name', confirmedBy: SUPERVISOR },
+    goalReached: 'You helped Lena meet both goals',
     sessions: 58,
 };
