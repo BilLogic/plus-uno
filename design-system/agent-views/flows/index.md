@@ -175,6 +175,9 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Supervisor Program Administration
 
+- [Add a student by searching first](Program-administration/Add a student by searching first.md) — 4 steps
+- [Approve roster requests](Program-administration/Approve roster requests.md) — 7 steps
+- [Check a teacher's roster](Program-administration/Check a teacher's roster.md) — 5 steps
 - [Check whether tutors are keeping up (Supervisor)](Program-administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
 - [Export the tutor list](Program-administration/Export the tutor list.md) — 2 steps
 - [Find a tutor and open their record](Program-administration/Find a tutor and open their record.md) — 2 steps
@@ -182,7 +185,9 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Move a tutor to another supervisor](Program-administration/Move a tutor to another supervisor.md) — 1 step
 - [Remind tutors who owe work](Program-administration/Remind tutors who owe work.md) — 3 steps
 - [Remove a tutor](Program-administration/Remove a tutor.md) — 2 steps
+- [Resolve duplicate students](Program-administration/Resolve duplicate students.md) — 4 steps
 - [See a tutor's attendance](Program-administration/See a tutor's attendance.md) — 2 steps
+- [Update rosters from the school system](Program-administration/Update rosters from the school system.md) — 5 steps
 
 ### Tutor Profile & Maintenance
 
@@ -204,6 +209,11 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Escalations table](Screens/Admin/Sessions/Overview/Escalations table.md)
   - [Reflections table](Screens/Admin/Sessions/Overview/Reflections table.md)
   - [Schedule](Screens/Admin/Sessions/Overview/Schedule.md)
+- [Students/Overview](Screens/Admin/Students/Overview.md) — Admin; 4 parts
+  - [Add student modal](Screens/Admin/Students/Overview/Add student modal.md)
+  - [Requests table](Screens/Admin/Students/Overview/Requests table.md)
+  - [Roster check form](Screens/Admin/Students/Overview/Roster check form.md)
+  - [Roster table](Screens/Admin/Students/Overview/Roster table.md)
 - [Tutors/Detail](Screens/Admin/Tutors/Detail.md) — Admin; 1 part
   - [Attendance strip](Screens/Admin/Tutors/Detail/Attendance strip.md)
 - [Tutors/Overview](Screens/Admin/Tutors/Overview.md) — Admin; 0 parts

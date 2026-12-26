@@ -6,9 +6,10 @@ import { COACHING_DOCS_ID, COACHING_PURPOSE } from './coaching/coachingScreen.js
 import { TUTORS_DOCS_ID, TUTORS_PURPOSE } from './tutors/tutorsScreen.js';
 import { TUTOR_RECORD_DOCS_ID, TUTOR_RECORD_PURPOSE } from './tutor-record/tutorRecordScreen.js';
 import { SESSIONS_DOCS_ID, SESSIONS_PURPOSE } from './sessions/sessionsScreen.js';
+import { STUDENTS_DOCS_ID, STUDENTS_PURPOSE } from './students/studentsScreen.js';
 
 /** Purpose line for Admin Overview. */
-export const ADMIN_PURPOSE = 'Admin is the supervisor workspace for reviewing flagged recordings, managing the tutor roster and records, and running sessions: the schedule, late call-offs, weekly slot changes, escalations and reflections.';
+export const ADMIN_PURPOSE = 'Admin is the supervisor workspace for reviewing flagged recordings, managing the tutor roster and records, running sessions: the schedule, late call-offs, weekly slot changes, escalations and reflections, and keeping every school roster right.';
 
 /**
  * The Admin Screens in sidebar order, with docs ids and purposes read from
@@ -21,6 +22,7 @@ export const ADMIN_SCREEN_LIST = [
     { name: 'Tutors', key: 'Admin/Tutors/Overview', docsId: TUTORS_DOCS_ID, purpose: TUTORS_PURPOSE },
     { name: 'Tutor record', key: 'Admin/Tutors/Detail', docsId: TUTOR_RECORD_DOCS_ID, purpose: TUTOR_RECORD_PURPOSE },
     { name: 'Sessions', key: 'Admin/Sessions/Overview', docsId: SESSIONS_DOCS_ID, purpose: SESSIONS_PURPOSE },
+    { name: 'Students', key: 'Admin/Students/Overview', docsId: STUDENTS_DOCS_ID, purpose: STUDENTS_PURPOSE },
 ];
 
 const ADMIN_SCREEN_KEYS = new Set(ADMIN_SCREEN_LIST.map((scr) => scr.key));
