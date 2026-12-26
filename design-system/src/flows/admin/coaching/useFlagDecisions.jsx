@@ -90,7 +90,7 @@ export function useFlagDecisions({ supervisor, now, defaultDrafts = {}, defaultD
             at: now,
             ...(isEscalating(answer) ? { escalation: escalationOf(review, flag, { supervisor, now }) } : {}),
         };
-        return saves.save(flag.id, async () => {
+        const saving = saves.save(flag.id, async () => {
             try {
                 await onDecide?.(flag, decision);
             } catch (error) {
@@ -107,6 +107,8 @@ export function useFlagDecisions({ supervisor, now, defaultDrafts = {}, defaultD
                 undoWords: `Takes back your decision on ${review.tutor}’s flag${decision.escalation ? '\nWithdraws the escalation' : ''}`,
             });
         });
+        // `statusOf` turns to failed, and the flag's card says so with Try again: whoever saved only needs to know whether to go on.
+        return saving.then(() => true, () => false);
     };
 
     const addFlag = (review, { from, to, area }) => {

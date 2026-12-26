@@ -6,27 +6,37 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 ## Purpose
 
-Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first. The page starts in My tutors, which is not counted as a filter.
+Admin › Coaching: where a supervisor turns session recordings into better tutoring. Flags holds what the AI flagged, each decided in the recording's review. Highlights shares good moments, once their tutor agrees. Feedback checks coach reviews before tutors read them and follows up on advice that hasn't landed. Debrief prepares the weekly meeting with the leads.
 
-**Summary:** main container `Frame`; 2 states; 1 part.
+**Summary:** main container `Frame`; 29 states; 8 parts.
 
 **Source:** `design-system/src/flows/admin/coaching/`
 
 ## States
 
-Mine, RecordingOpen
+Mine, RecordingOpen, Review, ReviewSaveFailed, ReviewEscalated, ReviewLoading, ReviewError, ReviewVideoError, ReviewAddHighlight, Highlights, HighlightOpen, HighlightsWaiting, HighlightsEmpty, Feedback, FeedbackSuggestion, FeedbackByTutor, FeedbackTutor, FeedbackAddItem, FeedbackNotDrafted, FollowUps, FollowUpLesson, FollowUpNote, FollowUpRemind, FollowUpsEmpty, Debrief, DebriefSend, DebriefChanged, DebriefNotSaved, DebriefPresenting
 
 ## Parts
 
+- **Coach review table:** Coach reviews to check before tutors read them, one row for each suggestion or for each tutor: the same items, so a choice made in one shows in the other. Accept all ready leaves out what needs a look. A suggestion is edited for everyone it fits; a tutor's review item by item. Before the drafts are ready, it says when they will be and how the last ones went.
+- **Debrief:** Admin › Coaching, Debrief: the weekly meeting with the leads, prepared as a draft that saves itself. Last week's actions, this week's points, what the AI suggests and the new actions, then Send to the leads on Slack. After it is sent it can still change, and says so until the update is sent.
+- **Flag decision:** One flag and its decision: what the AI saw and how sure it is, then Unexcused, Excused or Not a violation. Area and severity start as the AI's, behind Change. Saving asks for whatever is missing, keeps the answers when it fails, and says before it saves when a High conduct flag will be escalated.
 - **Flags table:** Flags table: the recordings in a supervisor's scope that the AI flagged, one row per recording. A title row with More (Export as CSV) and Start reviewing; a View switch (To review, Decided); a search and three filters (Scope, Area, Severity) with a count and Reset filters once filtered; then the table with a pager. A recording's row, and its tutor's name, open it in the page's Panel; the full review is one press further, in the Panel. Filters, search, sort and page live in memory unless the page owns them.
+- **Follow-ups table:** Follow-ups: tutors whose earlier advice hasn't landed, and the next thing to try with each. A row's action assigns the lesson or sends the note, with its words and channel in a Modal, or reminds a tutor of what is under way.
+- **Highlights:** Admin › Coaching, Highlights: good moments people, the AI and the research team suggested, as cards. One opens in the Panel, where the supervisor picks where it goes. Only the tutor sees a clip until they agree to share it.
+- **Recording player:** A recording's player: the picture, its controls, then the timeline. The slider moves through the recording by key or pointer; the lanes under it share its scale, so a flag, a visit and a quiet stretch line up. A flag is numbered and named, never told by color alone.
+- **Transcript:** What was said and what happened, by visit. A line's time moves the recording there; its box picks it, and a second box picks everything between. A flagged stretch opens with its flag, which opens the decision. Flagged keeps only the visits that hold one.
 
 ## Flows
 
-- [Review flagged recordings](../../../Post-session/Review flagged recordings.md) — Variant; 2 steps
+- [Review flagged recordings](../../../Post-session/Review flagged recordings.md) — Variant; 4 steps
+- [Share highlights with a tutor](../../../Post-session/Share highlights with a tutor.md) — Happy path; 4 steps
+- [Give a tutor feedback and follow up](../../../Post-session/Give a tutor feedback and follow up.md) — Happy path; 5 steps
+- [Prepare a debrief](../../../Post-session/Prepare a debrief.md) — Happy path; 3 steps
 
 ## Screen frame
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Container:** `Frame`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Section`, `Table`
-- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `RowLink`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`
+- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Section`, `Table`
+- **Components:** `Accordion`, `AiIcon`, `Avatar`, `AvatarGroup`, `BarChart`, `Button`, `ButtonItem`, `Checkbox`, `CheckboxGroup`, `CheckboxItem`, `DatePicker`, `DropdownMenu`, `DropdownMenuSection`, `DynamicTable`, `EmptyState`, `Facts`, `FilterButton`, `FlagGroup`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `RadioGroup`, `RadioItem`, `Range`, `RowAction`, `RowLink`, `ScrollBar`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `StepStage`, `Tabs`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`

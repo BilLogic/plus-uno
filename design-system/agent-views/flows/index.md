@@ -94,10 +94,12 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Personalized Coaching
 
 - [Claim and share my Certified Tutor certificate](Post-session/Claim and share my Certified Tutor certificate.md) — 1 step
+- [Give a tutor feedback and follow up](Post-session/Give a tutor feedback and follow up.md) — 5 steps
 - [Look back at an earlier feedback period](Post-session/Look back at an earlier feedback period.md) — 2 steps
 - [Rate an AI feedback item](Post-session/Rate an AI feedback item.md) — 1 step
 - [Read my feedback](Post-session/Read my feedback.md) — 2 steps
 - [Reply to my supervisor's feedback](Post-session/Reply to my supervisor's feedback.md) — 2 steps
+- [Share highlights with a tutor](Post-session/Share highlights with a tutor.md) — 4 steps
 
 ### Reporting an Issue
 
@@ -124,7 +126,8 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Supervisor Program Administration
 
-- [Review flagged recordings](Post-session/Review flagged recordings.md) — 2 steps
+- [Prepare a debrief](Post-session/Prepare a debrief.md) — 3 steps
+- [Review flagged recordings](Post-session/Review flagged recordings.md) — 4 steps
 
 ## Pre-session
 
@@ -195,8 +198,15 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Admin
 
-- [Coaching/Overview](Screens/Admin/Coaching/Overview.md) — Admin; 1 part
+- [Coaching/Overview](Screens/Admin/Coaching/Overview.md) — Admin; 8 parts
+  - [Coach review table](Screens/Admin/Coaching/Overview/Coach review table.md)
+  - [Debrief](Screens/Admin/Coaching/Overview/Debrief.md)
+  - [Flag decision](Screens/Admin/Coaching/Overview/Flag decision.md)
   - [Flags table](Screens/Admin/Coaching/Overview/Flags table.md)
+  - [Follow-ups table](Screens/Admin/Coaching/Overview/Follow-ups table.md)
+  - [Highlights](Screens/Admin/Coaching/Overview/Highlights.md)
+  - [Recording player](Screens/Admin/Coaching/Overview/Recording player.md)
+  - [Transcript](Screens/Admin/Coaching/Overview/Transcript.md)
 - [Sessions/Overview](Screens/Admin/Sessions/Overview.md) — Admin; 4 parts
   - [Approvals table](Screens/Admin/Sessions/Overview/Approvals table.md)
   - [Escalations table](Screens/Admin/Sessions/Overview/Escalations table.md)

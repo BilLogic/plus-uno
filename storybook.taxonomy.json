@@ -644,6 +644,13 @@
         [
           "Overview",
           "Flags table",
+          "Recording player",
+          "Transcript",
+          "Flag decision",
+          "Highlights",
+          "Coach review table",
+          "Follow-ups table",
+          "Debrief",
           "*"
         ],
         "*"
@@ -805,7 +812,9 @@
           "Rate an AI feedback item",
           "Reply to my supervisor's feedback",
           "Look back at an earlier feedback period",
-          "Claim and share my Certified Tutor certificate"
+          "Claim and share my Certified Tutor certificate",
+          "Share highlights with a tutor",
+          "Give a tutor feedback and follow up"
         ],
         "Continued learning",
         [
@@ -819,7 +828,8 @@
         ],
         "Supervisor Program Administration",
         [
-          "Review flagged recordings"
+          "Review flagged recordings",
+          "Prepare a debrief"
         ]
       ],
       "Program Administration",

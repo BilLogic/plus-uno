@@ -174,12 +174,7 @@ const RecordingReview = ({
 
     const save = async () => {
         const saving = flag;
-        try {
-            await decisions.save(review, saving);
-        } catch {
-            return;
-        }
-        latest.current.afterSave(saving);
+        if (await decisions.save(review, saving)) latest.current.afterSave(saving);
     };
     const latest = useRef({});
     latest.current.afterSave = (saved) => {

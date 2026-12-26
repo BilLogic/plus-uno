@@ -96,7 +96,7 @@ const Decided = ({ flag, decision, supervisor, now, hasNext, onOpenEscalation, o
             </div>
             {decision.note && <p className="body-default" style={{ margin: 0 }}>{decision.note}</p>}
             {!isMine && (
-                <SectionMessage appearance="information" title={`${decision.by} decided this one`} headingLevel={3} dismissible={false}>
+                <SectionMessage appearance="info" title={`${decision.by} decided this one`} headingLevel={3} dismissible={false}>
                     Their decision stands. There is nothing left for you to do here.
                 </SectionMessage>
             )}

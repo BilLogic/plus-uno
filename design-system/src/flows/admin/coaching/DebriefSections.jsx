@@ -7,9 +7,6 @@ import { CHART_TRACK_THICKNESS } from '@/dataviz';
 import { dateLabel, dateOf } from '../../toolkit/sessions/slotDates.js';
 import { column, Person, row, subtle } from '../sessions/panelPieces.jsx';
 
-/** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
-export const PART_PATTERNS = ['Common actions', 'Generative AI', 'Indicators'];
-
 const ROW_HEIGHT = 28;
 const day = (iso) => dateLabel(dateOf(iso));
 
@@ -18,7 +15,7 @@ export const LIST = { ...column('var(--stack-md)'), margin: 0, padding: 0, listS
 
 /** The evidence behind a point: one bar for each week or school, its count at the end of the row. */
 export const PointChart = ({ chart: { label, rows } }) => (
-    <figure style={{ ...column(), margin: 0, maxInlineSize: 'var(--container-sm)' }}>
+    <figure style={{ ...column(), margin: 0 }}>
         <figcaption className="body-sm" style={subtle}>{label}</figcaption>
         <BarChart
             horizontal

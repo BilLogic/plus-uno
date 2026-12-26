@@ -162,9 +162,9 @@
     position: absolute;
     inset-block-end: calc(var(--stack-sm));
     inset-inline-start: var(--from);
-    inline-size: calc(var(--span) - 1px);
+    inline-size: calc(var(--span) - var(--border-width-default));
     block-size: calc(var(--loud) * var(--control-sm));
-    min-block-size: 1px;
+    min-block-size: var(--border-width-default);
     background: var(--ds-background-neutral-bold);
     print-color-adjust: exact;
 }
