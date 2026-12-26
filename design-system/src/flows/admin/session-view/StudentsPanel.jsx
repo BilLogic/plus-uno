@@ -32,7 +32,7 @@ const StudentsPanel = ({ tutor, students, onOpenTutor, onPrevious, onNext, onClo
             <PanelContainer data-students-panel="">
                 <PanelHeader title={tutor.name} actions={<PanelCloseAction onClick={onClose} />} />
                 <PanelBody>
-                    <div style={column('var(--stack-lg)')}>
+                    <div style={column('var(--stack-xl)')}>
                         <Heading size="xs" as="h3">{`${here} of ${all} students here`}</Heading>
                         <ul style={{ ...column('var(--stack-lg)'), margin: 0, padding: 0, listStyle: 'none' }}>
                             {students.map((student) => {

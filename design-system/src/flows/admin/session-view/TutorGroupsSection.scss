@@ -2,7 +2,7 @@
 .plus-tutor-groups {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--width-500) * 2.5)), 1fr));
-    gap: var(--stack-lg);
+    gap: var(--stack-xl);
     margin: 0;
     padding: 0;
     list-style: none;
