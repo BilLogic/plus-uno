@@ -90,6 +90,8 @@ async function exportNames(file) {
 }
 
 // Traced illustrations are megabytes of SVG paths. Redraw every large picture as a 360px WebP.
+// An SVG stays an SVG around that WebP: Illustration fetches its scene and inlines the text as
+// markup, so a bare WebP there is printed on the page as binary characters.
 async function shrinkImages(src) {
   const found = [...new Set(src.match(/data:image\/(?:svg\+xml|webp|png|jpeg)[;,][^"\n]{30000,}(?=")/g) || [])];
   if (!found.length) return src;
@@ -108,7 +110,10 @@ async function shrinkImages(src) {
       canvas.width = Math.round(img.naturalWidth * scale);
       canvas.height = Math.round(img.naturalHeight * scale);
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL('image/webp', 0.72);
+      const webp = canvas.toDataURL('image/webp', 0.72);
+      if (!from.startsWith('data:image/svg+xml')) return webp;
+      const box = `width='${canvas.width}' height='${canvas.height}'`;
+      return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${canvas.width} ${canvas.height}' ${box}%3E%3Cimage ${box} href='${webp}'/%3E%3C/svg%3E`;
     }, uri);
     if (small.length < literal.length) result = result.split(literal).join(small);
   }
