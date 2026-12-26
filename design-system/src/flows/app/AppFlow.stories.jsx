@@ -1578,7 +1578,7 @@ export const TestResearcherLogsIn = {
         await expect(args.onDone).toHaveBeenCalledWith('AI accuracy');
         const sidebar = within(await canvas.findByRole('navigation', { name: 'Main' }, { timeout: 4000 }));
         await canvas.findByRole('heading', { level: 1, name: 'AI accuracy' });
-        await expect(sidebar.queryByRole('button', { name: /^(Tutors|Lessons)/ })).toBeNull();
+        await expect(sidebar.queryByRole('button', { name: /^(Home|Tutors|Lessons)/ })).toBeNull();
         await expect(canvas.getByRole('button', { name: /Kai Chen, .*account menu/ })).toBeInTheDocument();
         await userEvent.click(await canvas.findByRole('link', { name: 'Camera on flags point at the student tile' }));
         await canvas.findByRole('complementary', { name: 'Report' });

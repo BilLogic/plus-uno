@@ -54,7 +54,7 @@ export const FLOW_PATTERNS = ['Navigation'];
 const ROLES = {
     tutor: { account: TUTOR, inbox: INBOX_ITEMS_TUTOR, landing: 'home' },
     supervisor: { account: SUPERVISOR_ACCOUNT, inbox: INBOX_ITEMS_SUPERVISOR, landing: 'home' },
-    // No board draws a researcher's Home, so Log in lands on their one page.
+    // No board draws a researcher's Home, so Log in lands on their one page and the Sidebar has no Home row.
     researcher: { account: RESEARCHER_ACCOUNT, inbox: [], landing: 'ai-accuracy' },
 };
 const ROLE_AT = { 'Home as a supervisor': 'supervisor', 'AI accuracy': 'researcher' };

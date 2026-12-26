@@ -12,9 +12,8 @@ export const RESEARCHER_ACCOUNT = { id: 'kai-chen', name: 'Kai Chen', role: 'Res
 
 export const INBOX_COUNT = 3;
 
-/** The Sidebar's rows for a researcher. `count` is how many reports are new. */
+/** The Sidebar's rows for a researcher, with no Home until they have a second page. `count` is how many reports are new. */
 export const researchSidebarGroups = (count = 0) => [
-    { id: 'home', items: [{ id: 'home', text: 'Home', icon: 'house' }] },
     {
         id: 'research',
         title: 'Research',
