@@ -7,10 +7,10 @@ import {
     Heading,
     HeadingContextProvider,
     Icon,
-    Tile,
     Card,
 } from '@/components';
 
+import CertificateFace from '../certificates/CertificateFace.jsx';
 import { LessonsTable, ModulesTable } from './OnboardingStepsTable.jsx';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
@@ -31,15 +31,14 @@ const CertificateCard = ({ certificate, modules, lessons, onPickFirstSession, on
         <Card surface="raised">
             <HeadingContextProvider>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-xl)' }}>
-                    <Tile size={48} icon="award" color="teal" />
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)', flex: '1 1 0', minInlineSize: 'min(100%, var(--width-1000))' }}>
-                        <span style={{ font: 'var(--body-sm)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text-subtle)' }}>
-                            {CERTIFICATE}
-                        </span>
-                        <Heading size="xs">{certificate.name}</Heading>
-                        <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
-                            {certificate.detail}
-                        </span>
+                    <div style={{ flex: '1 1 0', minInlineSize: 'min(100%, var(--width-2000))', maxInlineSize: 'calc(var(--width-2000) * 2)' }}>
+                        <CertificateFace frame="onboarding">
+                            <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>{CERTIFICATE}</span>
+                            <Heading size="sm">{certificate.name}</Heading>
+                            <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
+                                {certificate.detail}
+                            </span>
+                        </CertificateFace>
                     </div>
                     <span style={{ marginInlineStart: 'auto' }}>
                         <Button appearance="primary" text={certificate.action} onClick={onPickFirstSession} />

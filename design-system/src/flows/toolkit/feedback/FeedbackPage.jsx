@@ -17,11 +17,13 @@ import {
     Section,
 } from '@/components';
 
+import MilestoneShelf from '../../training/certificates/MilestoneShelf.jsx';
+import { tutoringMilestones } from '../../training/certificates/milestones.js';
 import { TUTOR } from '../fixtures.js';
 import { REFLECTIONS_SIDEBAR_GROUPS, REFLECTIONS_SIDEBAR_TABS } from '../reflections/ReflectionsPage.jsx';
 import FeedbackItem, { UNANSWERED } from './FeedbackItem.jsx';
 import FeedbackStreak from './FeedbackStreak.jsx';
-import { FEEDBACK_BY_PERIOD, FEEDBACK_PAGE, FEEDBACK_PERIODS, SUPERVISOR } from './fixtures.js';
+import { FEEDBACK_BY_PERIOD, FEEDBACK_PAGE, FEEDBACK_PERIODS, MILESTONE_COUNTS, SUPERVISOR } from './fixtures.js';
 
 export { FeedbackItem, FeedbackStreak };
 
@@ -264,6 +266,12 @@ export const FeedbackPageBody = ({
                     isEarlier={isEarlier}
                     isControlled={ratingsProp !== undefined}
                 />
+            )}
+            {/* All-time, so the Period select leaves it as it is. */}
+            {!data.status && (
+                <Section title="Milestones">
+                    <MilestoneShelf label="Tutoring milestones" milestones={tutoringMilestones(data.isNew ? {} : MILESTONE_COUNTS)} />
+                </Section>
             )}
         </Page>
     );

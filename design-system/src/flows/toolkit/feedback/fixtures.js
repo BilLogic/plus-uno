@@ -201,3 +201,6 @@ export const FEEDBACK_ITEMS = {
     exampleGreeted: NEW_TUTOR.doingWell[0],
     exampleWalkThrough: NEW_TUTOR.tryNext[0],
 };
+
+/** Sample all-time counts behind the milestone badges. */
+export const MILESTONE_COUNTS = { sessions: 14, bestStreak: 6 };

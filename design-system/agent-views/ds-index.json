@@ -64157,6 +64157,8 @@
 				"Flag",
 				"FlagGroup",
 				"Frame",
+				"Heading",
+				"HeadingContextProvider",
 				"Illustration",
 				"Image",
 				"Page",
@@ -64316,6 +64318,7 @@
 				"Frame",
 				"FrameToggle",
 				"Heading",
+				"HeadingContextProvider",
 				"Icon",
 				"IconButton",
 				"Illustration",
@@ -64836,6 +64839,7 @@
 				"Frame",
 				"FrameToggle",
 				"Heading",
+				"HeadingContextProvider",
 				"Icon",
 				"IconButton",
 				"Illustration",
@@ -74991,6 +74995,8 @@
 				"EmptyState",
 				"Flag",
 				"FlagGroup",
+				"Heading",
+				"HeadingContextProvider",
 				"Illustration",
 				"Image",
 				"ProgressBar",
@@ -75078,7 +75084,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Illustration`, `Image`, `ProgressBar`, `RowLink`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `VisuallyHidden`\n"
+					"- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Illustration`, `Image`, `ProgressBar`, `RowLink`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -88044,7 +88050,7 @@
 				"| `continue-banner` | The Continue card on Lessons. | 240 | Not placed yet. |\n",
 				"| `first-sign-in` | A tutor signs in for the first time and waits for a first session. | 240 | Home, waiting for the first session card; Reflections, a new tutor. |\n",
 				"| `module-complete` | An onboarding module is done. | 240 | Not placed yet. |\n",
-				"| `certified` | Onboarding is done and the tutor is certified. | 160 | Certificate modal. |\n",
+				"| `certified` | Onboarding is done and the tutor is certified. | 160 | Not placed: the certificate is drawn on its own frame. |\n",
 				"| `no-access` | A page or account the person cannot open. | 160 | Not placed yet. A message bar stays text only. |\n",
 				"| `no-matches` | A search or filter found nothing. | 160 or 240 | Tutors, Approvals, Flags, Sessions and Students tables; Clip library. |\n",
 				"| `what-a-goal-is` | What a goal is, before a student has any. | 160 | Student modal, Goals tab. |\n",
