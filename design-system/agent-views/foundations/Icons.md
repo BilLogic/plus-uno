@@ -73,27 +73,27 @@ Before proposing a new glyph through Intake, verify that no existing glyph fits,
 
 ## Common icons
 
-| Glyph | Name | Job |
-| --- | --- | --- |
-|  | `plus` | Add |
-|  | `minus` | Remove |
-|  | `check` | Confirm |
-|  | `xmark` | Close, cancel or dismiss |
-|  | `trash` | Delete |
-|  | `pen` | Edit |
-|  | `magnifying-glass` | Search |
-|  | `gear` | Settings |
-|  | `calendar-days` | Session or schedule |
-|  | `user` | Person or profile |
-|  | `clipboard` | Session note |
-|  | `bell` | Notification |
-|  | `circle-info` | Information |
-|  | `arrow-right` | Next or forward |
-|  | `arrow-left` | Back or previous |
-|  | `angle-down` | Open a list or menu |
-|  | `chevron-down` | Expand content in place |
-|  | `chevron-up` | Collapse |
-|  | `star` | Favorite or rating |
+| Name | Job |
+| --- | --- |
+| `plus` | Add |
+| `minus` | Remove |
+| `check` | Confirm |
+| `xmark` | Close, cancel or dismiss |
+| `trash` | Delete |
+| `pen` | Edit |
+| `magnifying-glass` | Search |
+| `gear` | Settings |
+| `calendar-days` | Session or schedule |
+| `user` | Person or profile |
+| `clipboard` | Session note |
+| `bell` | Notification |
+| `circle-info` | Information |
+| `arrow-right` | Next or forward |
+| `arrow-left` | Back or previous |
+| `angle-down` | Open a list or menu |
+| `chevron-down` | Expand content in place |
+| `chevron-up` | Collapse |
+| `star` | Favorite or rating |
 
 ## Do and don't
 

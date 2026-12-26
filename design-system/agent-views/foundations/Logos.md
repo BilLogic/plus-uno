@@ -40,6 +40,8 @@ The logomark is drawn on a 12 by 12 unit square (1 unit = 8 of the 96 drawing co
 
 The wordmark's cap height is half the logomark's height. The gap between them is a quarter of the logomark's height, and the wordmark is centered on the logomark. These proportions hold at every size.
 
+Cap height is ½ the logomark, the gap is ¼, and the wordmark is centered.
+
 ### Wordmark
 
 The wordmark is Google Sans Flex as it ships, with four small brand tweaks. Nothing is redrawn from scratch. Measures are a share of the cap height (the height of a capital), so they hold at any size.
@@ -75,6 +77,8 @@ Keep clear space around the logo, measured from the logomark's edge. Align the l
 | --- | --- | --- |
 | Clear space | Half the logomark’s height | On every side, measured from the edge of the logomark, not the edge of the Logo frame. |
 | Minimum size | 24 (lockup) · 16 (logomark) | Below 24, use the logomark alone. |
+
+Clear space is half the logomark's height on every side of the lockup.
 
 ## Do and don't
 

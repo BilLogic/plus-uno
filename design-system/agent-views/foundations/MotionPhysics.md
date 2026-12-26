@@ -128,7 +128,7 @@ When someone turns on reduce motion in their system settings, PLUS switches to R
 | Family | In Reduced mode |
 | --- | --- |
 | `spatial` | Replaced by an `appearance.fast` fade in the final place and size. Never a cut |
-| `appearance` | One short fade on `appearance.fast` (about ), so a change is still noticed |
+| `appearance` | One short fade on `appearance.fast` (about 108 ms), so a change is still noticed |
 | `linear` | Progress and countdowns keep moving, because they carry information. Skeleton shimmer stops |
 | Loops | Stop, and become a static label |
 | Decorative motion | Removed, not shortened: Expressive overshoot (the card and the Flag simply fade in), shape morphing, parallax |

@@ -4,6 +4,8 @@
 
 One rem ladder that every gap, size, radius and stroke reads from. Heights land on a multiple of 4 px (025).
 
+**This page owns.** The ladder and its names · fine primitives · the heights-snap rule · core sizes and every size role · how controls pair in a row. Not here: gaps and pads (Spacing); columns, breakpoints and widths (Grid); corners (Radius); strokes (Border).
+
 **Kind:** Foundation
 
 **Storybook page:** `design-system/src/styles/Dimensions.mdx`
