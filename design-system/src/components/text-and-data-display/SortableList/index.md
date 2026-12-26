@@ -36,7 +36,7 @@ Write concise labels that scan quickly while dragging or counting positions.
 ## Accessibility
 
 - **Keyboard announcements.** Each step of picking up, moving, dropping, or canceling announces the item label and position through ui-sdk's live region.
-- **Removal announcement and focus.** Removing a row announces that the item was removed and moves focus to the next enabled remove button (or previous, or the list itself if none remain). A double press, or a key held down, removes one row.
+- **Removal announcement and focus.** Removing a row announces that the item was removed and moves focus to the next row's name (the previous one at the end, or the list itself if none remain), never to a button, so a second press removes nothing.
 
 ## Related
 
