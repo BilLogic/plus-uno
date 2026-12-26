@@ -27,7 +27,8 @@ import { centerOf, pressKey, pressTwice, withTestViewport } from '@/storybook-do
  *
  * One story per drawn board (Get ready, Roster, Assignments, editing, tutor
  * absent, reassigned, fill-in, giving students, two leads, the busiest
- * session) and per state the boards leave out (before the start, loading, the
+ * session) and per state the boards leave out (copied, copying refused, more
+ * students than the school plans, before the start, loading, the
  * load failed, no one to reassign to, a failed save, a failed request), then
  * the whole flow. A story with a play is a test.
  *
@@ -61,6 +62,19 @@ const button = (canvas, name) => canvas.getByRole('button', { name });
 const markTutor = async (canvasElement, tutor, value) => {
     await userEvent.click(button(within(canvasElement), new RegExp(`^Attendance for ${tutor}`)));
     await userEvent.click(await page(canvasElement).findByRole('menuitem', { name: value }));
+};
+/** Stands in for the clipboard, which a test browser may refuse. */
+const stubClipboard = (writeText = () => Promise.resolve()) => {
+    const own = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const writes = fn(writeText);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: writes } });
+    return {
+        writes,
+        restore: () => {
+            if (own) Object.defineProperty(navigator, 'clipboard', own);
+            else delete navigator.clipboard;
+        },
+    };
 };
 const moveTo = async (canvasElement, student, tutor) => {
     await userEvent.click(button(within(canvasElement), `Move ${student}`));
@@ -170,6 +184,56 @@ export const Assignments = {
         await expect(namesIn(group(canvas, 'Jordan Diaz')).at(-1)).toContain('Harry PotterNot here yet');
         const zoom = within(canvas.getByRole('region', { name: 'Then in Zoom' }));
         await expect(zoom.getByRole('checkbox', { name: LEAD_ZOOM_STEPS[0].text })).toHaveAccessibleDescription('33 rooms: one for each student, and 10 spare');
+        await expect(button(foot(canvas), 'Looks good')).toBeEnabled();
+    },
+};
+
+/** Copy assignments: each tutor's rooms and who is in which, ready to paste in the Zoom chat. */
+export const CopyAssignments = {
+    name: 'Assignments: copied',
+    args: { initialStage: 'assignments', lead: led(LEAD_SESSION) },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const clipboard = stubClipboard();
+        try {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Copy assignments' }));
+            await expect(await canvas.findByText('Assignments copied')).toBeInTheDocument();
+            const [[text]] = clipboard.writes.mock.calls;
+            await expect(text).toContain('Jordan Diaz: Rooms 1–7\n1 Hermione\n2 Ron\n3 Harry');
+            await expect(text, 'the whole call reads the chat').not.toMatch(/Granger|here/);
+        } finally {
+            clipboard.restore();
+        }
+    },
+};
+
+/** The browser refused the clipboard: the text is there, selected, to copy by hand. */
+export const CopyRefused = {
+    name: 'Assignments: copying refused',
+    args: { initialStage: 'assignments', lead: led(LEAD_SESSION) },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const clipboard = stubClipboard(() => Promise.reject(new Error('refused')));
+        try {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Copy assignments' }));
+            await shown(canvas, 'Your browser didn’t allow copying');
+            const text = canvas.getByRole('textbox', { name: 'Assignments to copy' });
+            await expect(text).toHaveFocus();
+            await expect(text.selectionEnd - text.selectionStart).toBe(text.value.length);
+        } finally {
+            clipboard.restore();
+        }
+    },
+};
+
+/** More students than the school plans for a tutor: it says so, and Looks good still works. */
+export const AboveTheSchoolsNumber = {
+    name: 'Assignments: more students than planned',
+    args: { initialStage: 'assignments', lead: led({ ...LEAD_SESSION, assigned: { ...LEAD_SESSION.assigned, 'lila-hart': 'jordan-diaz' } }) },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await shown(canvas, 'More than 5 students for Jordan Diaz');
+        await expect(canvas.getByText(/Jordan has 6\. Lincoln Middle plans 5 for each tutor/)).toBeInTheDocument();
         await expect(button(foot(canvas), 'Looks good')).toBeEnabled();
     },
 };
@@ -430,6 +494,33 @@ export const TestReassignAndUndo = {
         await waitFor(() => expect(within(group(canvas, 'Need a tutor')).getAllByRole('listitem')).toHaveLength(3));
         await expect(within(group(canvas, 'Jordan Diaz')).getByText('Lila Hart')).toBeInTheDocument();
         await expect(args.lead.onAssign.mock.calls.at(-1)[0].map((m) => m.tutorId)).toEqual(['sam-okafor', 'sam-okafor', 'sam-okafor']);
+    },
+};
+
+/** Once copied, a move changes only that student's room, and the step says to send them again. */
+export const TestRoomsHold = {
+    name: 'Test: rooms hold once copied',
+    args: { initialStage: 'assignments', lead: led(LEAD_SESSION) },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const roomOf = (student) => canvasElement.querySelector(`[data-student="${student}"] .plus-assignment-room`).textContent;
+        const clipboard = stubClipboard();
+        try {
+            await userEvent.click(await canvas.findByRole('button', { name: 'Copy assignments' }));
+            await canvas.findByText('Assignments copied');
+            await expect(roomOf('amara-okoye')).toBe('Room 8');
+            await newPress();
+            await userEvent.click(button(canvas, 'Edit assignments'));
+            await moveTo(canvasElement, 'Hermione Granger', 'Diego Alvarez');
+            await waitFor(() => expect(roomOf('hermione-granger')).toBe('Room 13'));
+            await expect(roomOf('ron-weasley')).toBe('Room 2');
+            await expect(roomOf('amara-okoye')).toBe('Room 8');
+            await newPress();
+            await userEvent.click(button(foot(canvas), 'Done'));
+            await waitFor(() => expect(canvas.getByRole('checkbox', { name: LEAD_ZOOM_STEPS[1].text })).toHaveAccessibleDescription(/changed since you copied/));
+        } finally {
+            clipboard.restore();
+        }
     },
 };
 

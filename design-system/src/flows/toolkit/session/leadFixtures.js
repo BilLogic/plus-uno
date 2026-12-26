@@ -1,6 +1,7 @@
 /**
  * The lead tutor's session as the boards draw it: Lincoln Middle on Thu, Nov
- * 19, led by Maya R., with five tutors and 23 students. Fictional people only.
+ * 19, led by Maya R., with five tutors and 23 students, at a school that plans
+ * 5 students for each tutor. Fictional people only.
  */
 import { LEAD_TUTOR } from '../students/fixtures.js';
 
@@ -38,6 +39,7 @@ const leadSession = (roster, { isUnderway = true, tutorAttendance = 'Present' } 
     students: studentsIn(roster, isUnderway),
     assigned: assignedIn(roster),
     hostKey: '483920',
+    studentsPerTutor: 5,
 });
 
 /** Underway: every tutor here, 16 of 23 students here. */

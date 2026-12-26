@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Card, Facts, PageHeader, PanelOverlay, Popup, Section, SectionMessage, Skeleton } from '@/components';
+import { Button, Card, Facts, PageHeader, PanelOverlay, Popup, Section, SectionMessage, Skeleton, TextArea } from '@/components';
 
 import { LEAD_ZOOM_STEPS } from '../fixtures.js';
 import { OverFrame } from '../../shared/FrameOverlay.jsx';
@@ -9,7 +9,7 @@ import AssignmentsSection from './AssignmentsSection.jsx';
 import ChecklistRow from './ChecklistRow.jsx';
 import RosterSectionLeadTutor from './RosterSectionLeadTutor.jsx';
 import RequestTutorsPanelLeadTutor from './RequestTutorsPanelLeadTutor.jsx';
-import { countOf, groupsOf, isHere, listOf, roomsFor, shareOut, shortNameOf, takersOf } from './assignments.js';
+import { assignmentsText, countOf, firstRooms, groupsOf, isHere, listOf, overLimit, settleRooms, shareOut, shortNameOf, takersOf } from './assignments.js';
 import { closingTimes, isOpenRequest, REQUEST_CHANNEL } from './requestTutors.js';
 
 const NONE = [];
@@ -54,22 +54,63 @@ const LeadHeader = ({ title, isStacked = false, children }) => {
 
 LeadHeader.propTypes = { title: PropTypes.string.isRequired, isStacked: PropTypes.bool, children: PropTypes.node };
 
-/** Then in Zoom: what the lead does with the breakout rooms, once it is set who works with whom. */
-const ZoomSteps = ({ rooms, spare, checked, onCheck }) => {
+const copyText = async (text) => {
+    if (!navigator.clipboard?.writeText) throw new Error('No clipboard');
+    await navigator.clipboard.writeText(text);
+};
+
+/**
+ * Then in Zoom: what the lead does with the breakout rooms, once it is set
+ * who works with whom. Copy assignments puts each tutor's rooms and students
+ * on the clipboard for the Zoom chat; a browser that refuses gets the text to
+ * select by hand.
+ */
+const ZoomSteps = ({ rooms, spare, checked, onCheck, text, isStale, onCopied }) => {
     const ids = useId();
+    const byHand = useRef(null);
+    const [isRefused, setRefused] = useState(false);
+    const copy = async () => {
+        try {
+            await copyText(text);
+        } catch {
+            setRefused(true);
+            return;
+        }
+        setRefused(false);
+        onCopied();
+    };
+    useEffect(() => {
+        const field = isRefused ? byHand.current?.querySelector('textarea') : null;
+        field?.focus();
+        field?.select();
+    }, [isRefused]);
+    const subs = {
+        'zoom-rooms': `${rooms} rooms: one for each student, and ${spare} spare`,
+        'zoom-ranges': isStale ? 'Assignments changed since you copied them. Copy and send them again.' : undefined,
+    };
     return (
-        <Section title="Then in Zoom" named>
-            <div style={stack('--stack-sm')}>
-                {LEAD_ZOOM_STEPS.map((step, at) => (
-                    <ChecklistRow
-                        key={step.id}
-                        id={`${ids}-${step.id}`}
-                        text={step.text}
-                        sub={at === 0 ? `${rooms} rooms: one for each student, and ${spare} spare` : undefined}
-                        checked={Boolean(checked[step.id])}
-                        onChange={(next) => onCheck(step.id, next)}
-                    />
-                ))}
+        <Section title="Then in Zoom" named actions={text ? <Button text="Copy assignments" onClick={copy} /> : undefined}>
+            <div style={stack('--stack-lg')}>
+                {isRefused ? (
+                    <div ref={byHand} style={stack('--stack-md')}>
+                        <SectionMessage appearance="warning" title="Your browser didn’t allow copying" onDismiss={() => setRefused(false)}>
+                            Copy the text below yourself, then paste it in the Zoom chat.
+                        </SectionMessage>
+                        <TextArea id={`${ids}-text`} label="Assignments to copy" value={text} readOnly rows={8} />
+                    </div>
+                ) : null}
+                <div style={stack('--stack-sm')}>
+                    {LEAD_ZOOM_STEPS.map((step) => (
+                        <ChecklistRow
+                            key={step.id}
+                            id={`${ids}-${step.id}`}
+                            text={step.text}
+                            sub={subs[step.id]}
+                            checked={Boolean(checked[step.id])}
+                            onChange={(next) => onCheck(step.id, next)}
+                        />
+                    ))}
+                </div>
             </div>
         </Section>
     );
@@ -80,6 +121,11 @@ ZoomSteps.propTypes = {
     spare: PropTypes.number.isRequired,
     checked: PropTypes.objectOf(PropTypes.bool).isRequired,
     onCheck: PropTypes.func.isRequired,
+    /** What Copy assignments copies; null while no student has a tutor, and then there is no button. */
+    text: PropTypes.string,
+    /** Whether assignments changed since they were last copied. */
+    isStale: PropTypes.bool,
+    onCopied: PropTypes.func.isRequired,
 };
 
 /** Placeholder cards while the session's people load. */
@@ -169,7 +215,8 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
             return [studentId, { value: tutorId, base: said, from: holds(before, said) ? before.from : said, sent: false }];
         }));
         const all = { ...kept.moves, ...made };
-        update((was) => ({ moves: { ...was.moves, ...made } }));
+        const next = { ...assigned, ...Object.fromEntries(list.map(({ studentId, tutorId }) => [studentId, tutorId])) };
+        update((was) => ({ moves: { ...was.moves, ...made }, ...(was.rooms ? { rooms: settleRooms(was.rooms, students, next, needing.filter((s) => !made[s.id])) } : null) }));
         const unsent = Object.entries(all)
             .filter(([studentId, m]) => !m.sent && holds(m, lead.assigned[studentId]))
             .map(([studentId, m]) => ({ studentId, tutorId: m.value }));
@@ -207,17 +254,31 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
         });
     };
 
-    const working = groups.filter((g) => !g.tutor.isLead || g.students.length).length;
-    // Set once it is settled who is here, and kept: rooms are made once.
-    const rooms = kept.rooms ?? roomsFor(students.length, working);
-    const checkZoom = (stepId, value) => update((was) => ({
-        zoom: { ...was.zoom, [stepId]: value },
-        rooms: stepId === LEAD_ZOOM_STEPS[0].id && !value ? null : rooms,
-    }));
+    // Rooms are numbered from the lists as they stand until the lead shares them or makes them in Zoom.
+    // From then on a room holds, and only a student who is moved gets another.
+    const rooms = kept.rooms ? settleRooms(kept.rooms, students, assigned, needing) : firstRooms({ groups, students, assigned });
+    const checkZoom = (stepId, value) => update((was) => {
+        const zoom = { ...was.zoom, [stepId]: value };
+        if (stepId !== LEAD_ZOOM_STEPS[0].id) return { zoom };
+        return { zoom, rooms: value || was.confirmed || was.copied ? rooms : null };
+    });
+    // A preferred name saved in this session is the one the chat shows.
+    const called = groups.map((g) => ({ ...g, students: g.students.map((s) => (state.names[s.id] ? { ...s, name: s.name.replace(/^\S+/, state.names[s.id].name) } : s)) }));
+    const text = groups.some((g) => g.students.length) ? assignmentsText({ groups: called, rooms }) : null;
+    const copied = () => {
+        update(() => ({ copied: text, rooms }));
+        addFlag({
+            key: 'copied',
+            title: 'Assignments copied',
+            children: needing.length
+                ? `Paste them in the Zoom chat. ${countOf(needing.length, 'student')} without a tutor ${needing.length === 1 ? 'isn’t' : 'aren’t'} in them.`
+                : 'Paste them in the Zoom chat.',
+        });
+    };
 
     const confirm = () => {
-        update(() => ({ confirmed: true }));
-        saveLead('confirmed', 'Tutors weren’t told assignments are set', () => lead.onConfirmAssignments?.()).catch(toldByFlag);
+        update(() => ({ confirmed: true, rooms }));
+        saveLead('confirmed', 'Tutors weren’t told assignments are set', () => lead.onConfirmAssignments?.(rooms)).catch(toldByFlag);
         go('work-with-students');
     };
 
@@ -283,6 +344,18 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
         needs = (
             <SectionMessage appearance="warning" title={`${countOf(needing.length, 'student')} ${needing.length === 1 ? 'needs' : 'need'} a tutor`} dismissible={false}>
                 {without.length ? `${listOf(without)} ${without.length === 1 ? 'is' : 'are'} absent. ${next}` : next}
+            </SectionMessage>
+        );
+    }
+
+    const limit = lead.studentsPerTutor;
+    const full = needing.length ? NONE : overLimit(groups, limit);
+    let tooMany = null;
+    if (full.length) {
+        const everyone = leadTutor ? [...tutors, leadTutor] : tutors;
+        tooMany = (
+            <SectionMessage appearance="warning" title={`More than ${countOf(limit, 'student')} for ${full.length === 1 ? full[0].tutor.name : countOf(full.length, 'tutor')}`} dismissible={false}>
+                {`${listOf(full.map((g) => `${shortNameOf(g.tutor, everyone)} has ${g.count}`))}. ${session.school} plans ${limit} for each tutor. You can go on, move a student, or request tutors.`}
             </SectionMessage>
         );
     }
@@ -355,15 +428,24 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
                     {blocked ?? (
                         <>
                             {needs}
+                            {tooMany}
                             {students.length ? (
-                                <AssignmentsSection groups={groups} needing={needing} isEditing={isEditing} onMove={(studentId, tutorId) => move([{ studentId, tutorId }])} />
+                                <AssignmentsSection groups={groups} needing={needing} rooms={rooms} isEditing={isEditing} onMove={(studentId, tutorId) => move([{ studentId, tutorId }])} />
                             ) : (
                                 <SectionMessage appearance="info" title="No students on this roster" dismissible={false}>
                                     Students show here to assign once they are on the class roster.
                                 </SectionMessage>
                             )}
                             {students.length && !isEditing ? (
-                                <ZoomSteps rooms={rooms} spare={Math.max(0, rooms - students.length)} checked={kept.zoom ?? {}} onCheck={checkZoom} />
+                                <ZoomSteps
+                                    rooms={rooms.total}
+                                    spare={Math.max(0, rooms.total - students.length)}
+                                    checked={kept.zoom ?? {}}
+                                    onCheck={checkZoom}
+                                    text={text}
+                                    isStale={Boolean(kept.copied) && kept.copied !== text}
+                                    onCopied={copied}
+                                />
                             ) : null}
                         </>
                     )}
@@ -425,6 +507,8 @@ export const leadShape = PropTypes.shape({
     students: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string.isRequired, name: PropTypes.string.isRequired, initials: PropTypes.string.isRequired, attendance: PropTypes.string })).isRequired,
     /** Each student's tutor, by student id. */
     assigned: PropTypes.objectOf(PropTypes.string).isRequired,
+    /** The school's planned students per tutor. A longer list says so and blocks nothing; without it, nothing is said. */
+    studentsPerTutor: PropTypes.number,
     /** Moves another lead made, by student id: `{ by, at }`. */
     moves: PropTypes.objectOf(PropTypes.shape({ by: PropTypes.string.isRequired, at: PropTypes.string.isRequired })),
     /** The request for more tutors already out: `{ count, filled, closes }`. */
@@ -439,7 +523,7 @@ export const leadShape = PropTypes.shape({
     onMarkTutor: PropTypes.func,
     /** Saves who works with whom: called with every move not yet saved, `[{ studentId, tutorId }]`. */
     onAssign: PropTypes.func,
-    /** Looks good: assignments are set, so each tutor's room range step checks itself. */
+    /** Looks good: assignments are set, so each tutor's room range step checks itself. Called with the breakout rooms (`firstRooms` in assignments.js). */
     onConfirmAssignments: PropTypes.func,
     /** Sends the request: called with `{ count, closes, reasons, message }`. */
     onRequestTutors: PropTypes.func,

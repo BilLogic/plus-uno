@@ -15,7 +15,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Before Students Join
 
-- [Assign students to tutors (Lead tutor)](In-session/Assign students to tutors (Lead tutor).md) — 5 steps
+- [Assign students to tutors (Lead tutor)](In-session/Assign students to tutors (Lead tutor).md) — 6 steps
 - [Get ready for a session](In-session/Get ready for a session.md) — 3 steps
 - [Join my session on time](In-session/Join my session on time.md) — 1 step
 - [Read what works for a student](In-session/Read what works for a student.md) — 3 steps

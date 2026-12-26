@@ -528,7 +528,14 @@ export const ASSIGN_STUDENTS_TO_TUTORS = {
         },
         {
             number: 5,
-            text: "Press Looks good, and Work with students opens. Then in Zoom lists what to do with the breakout rooms, starting with how many to create.",
+            text: "Under Then in Zoom, create that many breakout rooms, then press Copy assignments and paste it in the Zoom chat: each tutor’s rooms, and who is in which.",
+            screen: 'Toolkit/Sessions/Detail (Lead tutor)',
+            state: 'CopyAssignments',
+            parts: ['Checklist row'],
+        },
+        {
+            number: 6,
+            text: "Press Looks good, and Work with students opens.",
             screen: 'Toolkit/Sessions/Detail (Lead tutor)',
             state: 'WorkNoStudents',
             parts: ['Student table'],
@@ -565,7 +572,7 @@ export const REASSIGN_STUDENTS_WHEN_A_TUTOR_IS_MISSING = {
         },
         {
             number: 3,
-            text: "Tell the tutors named in the message, in Zoom, that their lists changed.",
+            text: "Tell the tutors named in the message, in Zoom, that their lists changed. Copy assignments gives the new rooms; only moved students get another.",
             screen: 'Toolkit/Sessions/Detail (Lead tutor)',
             state: 'Reassigned',
             parts: ['Assignments section'],
