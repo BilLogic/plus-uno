@@ -1491,6 +1491,7 @@ export const TestSupervisorOpensSessionAndTutor = {
         await userEvent.click(await canvas.findByRole('link', { name: /^Nina Becker/ }));
         await userEvent.click(within(await canvas.findByRole('complementary')).getByRole('link', { name: "Open Nina's page" }));
         await canvas.findByRole('heading', { level: 1, name: /Nina Becker/ });
+        await waitFor(() => expect(canvasElement.querySelector('[data-drill-phase]')).toHaveAttribute('data-drill-phase', 'settled'), { timeout: 4000 });
     },
 };
 
