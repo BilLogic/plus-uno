@@ -6,7 +6,9 @@ import useAdminCoaching from '../admin/coaching/useAdminCoaching.js';
 import { ESCALATIONS } from '../admin/sessions/escalationFixtures.js';
 import { CALL_OFFS, MY_CALL_OFFS } from '../admin/sessions/fixtures.js';
 import { NOW, SESSIONS } from '../admin/sessions/scheduleFixtures.js';
+import { withRosters } from '../admin/sessions/sessionRosters.js';
 import useAdminSessions from '../admin/sessions/useAdminSessions.jsx';
+import { STUDENTS } from '../admin/students/studentFixtures.js';
 import useStudentsSession from '../admin/students/useStudentsSession.js';
 import { SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
 import { DEFAULT_SUPERVISOR_TODO_ITEMS } from '../home/fixtures.js';
@@ -34,7 +36,8 @@ const raisedIn = ({ recordings, decisions, reviewFor, supervisor }) => recording
  * What a signed-in supervisor has done in Admin, held above the areas so it is
  * there after a visit elsewhere, and gone at Log out. It joins the areas: an
  * escalation raised in Coaching is in Sessions, and a call-off decided on Home
- * is decided in Sessions, and the other way round, with one Undo. Home counts
+ * is decided in Sessions, and the other way round, with one Undo. A student who
+ * joins or leaves a class in Students is on or off its coming sessions. Home counts
  * the day and its jobs from what Sessions and Coaching hold.
  *
  * `children` is called with:
@@ -49,14 +52,16 @@ const SupervisorWork = ({ account, children }) => {
     const coaching = useAdminCoaching({ recordings: OPEN_RECORDINGS, decided: DECIDED_RECORDINGS });
     const [coachingTab, setCoachingTab] = useState('flags');
     const raised = raisedIn(coaching);
+    const students = useStudentsSession({ supervisor: account.name });
+    const { students: roster } = students;
+    const scheduled = useMemo(() => withRosters(SESSIONS, { before: STUDENTS, students: roster, now: NOW }), [roster]);
     const sessions = useAdminSessions({
-        sessions: SESSIONS,
+        sessions: scheduled,
         callOffs: CALL_OFFS,
         escalations: raised.length > 0 ? [...raised, ...ESCALATIONS] : ESCALATIONS,
         now: NOW,
         account,
     });
-    const students = useStudentsSession({ supervisor: account.name });
     const [inside, setInside] = useState(null);
 
     const { decisions, withdrawn, count } = sessions;
