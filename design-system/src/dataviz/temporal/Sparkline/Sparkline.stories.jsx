@@ -160,9 +160,6 @@ export const AccessibleKeyboardNavigation = {
         if (!chart.highlightedPoint) {
             await userEvent.tab();
         }
-        if (!chart.highlightedPoint) {
-            chart.highlightAdjacentPoint(true);
-        }
 
         // Highcharts highlights points on keyboard navigation
         await waitFor(() => {
