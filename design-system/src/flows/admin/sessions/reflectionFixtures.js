@@ -39,15 +39,15 @@ const NOTES = [
 /** The reflections the boards draw, by session and tutor. */
 const DRAWN = {
     '2026-11-18-1410-garfield Kofi Mensah': {
-        at: '15:22', rating: 4, note: 'Kiera gave up on the second ratio table; Baxter finished early and helped Milo.',
+        submittedAt: '2026-11-18T15:22', rating: 4, note: 'Kiera gave up on the second ratio table; Baxter finished early and helped Milo.',
         students: [['Kiera Wintervale', 'Needs support', 'Partially engaged'], ['Baxter Ellington', 'Ahead of goal', 'Fully engaged'], ['Milo Thorne', 'On track', 'Fully engaged']],
     },
     '2026-11-18-1410-carver Grace Kim': {
-        at: '15:12', rating: 2, note: 'Jalen said he feels stuck on fractions and doesn’t want to come back. I escalated it.',
+        submittedAt: '2026-11-18T15:12', rating: 2, note: 'Jalen said he feels stuck on fractions and doesn’t want to come back. I escalated it.',
         students: [['Jalen Thompson', 'Needs support', 'Not engaged'], ['Priya Anand', 'On track', 'Fully engaged'], ['Caleb Stone', 'On track', 'Partially engaged']],
     },
     '2026-11-16-1410-garfield Amelia Blue': {
-        at: '15:30', editedAt: '2026-11-17T09:05', rating: 2, note: 'Two of them had not seen negative rates before, so we never got to the exit ticket.',
+        submittedAt: '2026-11-16T15:30', editedAt: '2026-11-17T09:05', rating: 2, note: 'Two of them had not seen negative rates before, so we never got to the exit ticket.',
         students: [['Mateo Ruiz', 'Needs support', 'Partially engaged'], ['Nia Coleman', 'Needs support', 'Partially engaged'], ['Iris Calloway', 'On track', 'Fully engaged']],
     },
 };
@@ -89,7 +89,7 @@ export const REFLECTIONS = SESSIONS
     .map(({ session, tutor }, turn) => {
         const drawn = DRAWN[`${session.id} ${tutor.name}`];
         const escalationId = raisedFrom.get(`${session.startsAt} ${tutor.name}`);
-        const submittedAt = drawn ? `${dayOfSession(session)}T${drawn.at}` : after(session.endsAt, 8 + ((turn * 37) % 190));
+        const submittedAt = drawn?.submittedAt ?? after(session.endsAt, 8 + ((turn * 37) % 190));
         // One tutor in fourteen still owes theirs, and nobody has submitted one in the future.
         if (!drawn && !escalationId && (turn % 14 === 5 || submittedAt > NOW)) return null;
         const { students, ...said } = drawn ?? madeFor(turn);
