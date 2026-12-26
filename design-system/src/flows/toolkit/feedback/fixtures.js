@@ -202,5 +202,11 @@ export const FEEDBACK_ITEMS = {
     exampleWalkThrough: NEW_TUTOR.tryNext[0],
 };
 
-/** Sample all-time counts behind the milestone badges. */
-export const MILESTONE_COUNTS = { sessions: 58, bestStreak: 6 };
+/** The tutor's history behind the milestone badges: what happened for each moment, and sessions so far. */
+export const TUTOR_HISTORY = {
+    firstSession: 'Your first session, Sep 9',
+    firstFillIn: 'You covered Roosevelt Middle, Oct 7',
+    tookAdvice: 'You greeted Kiera by name, Nov 12',
+    goalReached: 'Lena met both goals, Nov 10–16',
+    sessions: 58,
+};

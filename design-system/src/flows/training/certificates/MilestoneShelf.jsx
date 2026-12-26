@@ -5,21 +5,22 @@ import { BADGE_ART } from './art.js';
 
 /**
  * A row of milestone badges. An earned badge is in color; one still ahead is
- * gray, and its line says how far along it is, so color is never the only sign.
+ * gray. Its line says what happened, or what would earn it, so color is never
+ * the only sign.
  */
 const MilestoneShelf = ({ label, milestones }) => (
     <ul
         aria-label={label}
         style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(calc(var(--width-1000) * 0.75), 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(var(--width-1000), 1fr))',
             gap: 'var(--grid-gutter)',
             margin: 0,
             padding: 0,
             listStyle: 'none',
         }}
     >
-        {milestones.map(({ id, name, done, of, unit }) => {
+        {milestones.map(({ id, name, done, of, unit, note }) => {
             const isEarned = done >= of;
             return (
                 <li key={id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-sm)', textAlign: 'center' }}>
@@ -32,7 +33,7 @@ const MilestoneShelf = ({ label, milestones }) => (
                     />
                     <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>{name}</span>
                     <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
-                        {isEarned ? 'Earned' : `${done} of ${of} ${unit}`}
+                        {note ?? (isEarned ? 'Earned' : `${done} of ${of} ${unit}`)}
                     </span>
                 </li>
             );
@@ -43,13 +44,14 @@ const MilestoneShelf = ({ label, milestones }) => (
 MilestoneShelf.propTypes = {
     /** The list's accessible name. */
     label: PropTypes.string.isRequired,
-    /** Each badge: its art `id`, `name`, how many are `done` `of` how many, and the `unit` counted. */
+    /** Each badge: its art `id`, `name`, how many are `done` `of` how many, and either a `note` or the `unit` counted. */
     milestones: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
         name: PropTypes.string.isRequired,
         done: PropTypes.number.isRequired,
         of: PropTypes.number.isRequired,
-        unit: PropTypes.string.isRequired,
+        unit: PropTypes.string,
+        note: PropTypes.string,
     })).isRequired,
 };
 
