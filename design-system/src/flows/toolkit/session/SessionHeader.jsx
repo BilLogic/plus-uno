@@ -9,7 +9,14 @@ import { isFocusNowhere } from '@/lib/personBusy';
 /** The ways to get help the Need help? popup lists, in its order: where to ask, and what each route does. */
 export const HELP_ROWS = [
     { title: 'Ask in the room first', text: 'Ask the lead in the main room or in the Zoom chat. They can see you there.' },
+    { title: 'Need another tutor for a student?', text: 'Such as a language you don’t share. Ask the lead: they can move the student to another tutor.' },
     { title: 'No lead on the call?', text: 'This posts to #in-session-support in Slack. Leads and supervisors read it.' },
+];
+
+/** What a lead reads there: rows for a room short of students or tutors. A lead has no lead to ask. */
+export const LEAD_HELP_ROWS = [
+    { title: 'Few or no students?', text: 'Wait 10 minutes from the start. Then this posts to #in-session-support in Slack and tags the supervisors.' },
+    { title: 'Until they answer', text: 'Keep every tutor in the room. Supervisors decide whether tutors stay, move or leave.' },
 ];
 
 /** The button that opens the popup, named as the popup is. */
@@ -24,10 +31,13 @@ const subtle = { margin: 0, color: 'var(--ds-text-subtle)' };
  * first, and a way to post the request. Not now, Escape or a click away close
  * it and return focus to the button; Request lead tutor sends the request,
  * and the tag that replaces the button takes
- * focus, with when the request was posted in its tooltip.
+ * focus, with when the request was posted in its tooltip. A lead has no lead
+ * to ask, so their popup is about a room short of students, and asks the
+ * supervisors.
  */
-const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
+const SessionHeader = ({ title, requestedAt = null, onRequestLead, isLead = false }) => {
     const [helpOpen, setHelpOpen] = useState(false);
+    const helpRows = isLead ? LEAD_HELP_ROWS : HELP_ROWS;
     const row = useRef(null);
     const tagId = useId();
     const asked = useRef(false);
@@ -61,7 +71,7 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
                 <span ref={row} style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-lg)' }}>
                     <Heading size="xxl">{title}</Heading>
                     {requestedAt ? (
-                        <TipTag id={tagId} tip={tip} appearance="neutral">{`Lead tutor requested · ${requestedAt}`}</TipTag>
+                        <TipTag id={tagId} tip={tip} appearance="neutral">{`${isLead ? 'Supervisors asked' : 'Lead tutor requested'} · ${requestedAt}`}</TipTag>
                     ) : (
                         <Button
                             text={HELP}
@@ -87,7 +97,7 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
                         title={HELP}
                     >
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
-                            {HELP_ROWS.map((help) => (
+                            {helpRows.map((help) => (
                                 <div
                                     key={help.title}
                                     style={{
@@ -104,7 +114,7 @@ const SessionHeader = ({ title, requestedAt = null, onRequestLead }) => {
                             ))}
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--inline-md)' }}>
                                 <Button text="Not now" spacing="compact" onClick={closeHelp} />
-                                <Button text="Request lead tutor" appearance="primary" spacing="compact" onClick={request} data-agent-confirm={'Asks for a lead tutor in Slack\nPosts to #in-session-support, which leads and supervisors read'} />
+                                <Button text={isLead ? 'Ask supervisors' : 'Request lead tutor'} appearance="primary" spacing="compact" onClick={request} data-agent-confirm={`Asks for ${isLead ? 'a supervisor' : 'a lead tutor'} in Slack\nPosts to #in-session-support, which leads and supervisors read`} />
                             </div>
                         </div>
                     </Popup>
@@ -119,7 +129,9 @@ SessionHeader.propTypes = {
     title: PropTypes.string.isRequired,
     /** When the lead tutor request was posted, such as "3:58 PM"; null until the tutor asks. */
     requestedAt: PropTypes.string,
-    /** Request lead tutor in the Need help? popup. */
+    /** Whether the reader leads this session: the popup asks supervisors instead of a lead. */
+    isLead: PropTypes.bool,
+    /** Request lead tutor in the Need help? popup, or Ask supervisors for a lead. */
     onRequestLead: PropTypes.func,
 };
 

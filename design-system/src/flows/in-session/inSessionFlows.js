@@ -487,3 +487,212 @@ export const JOIN_MY_SESSION_ON_TIME = {
     doneWhen: 'Done when the tutor opens the session, joins Zoom, or returns to the live session from the Today card.',
     walk: { screen: 'Home/Overview', state: 'Tutor' },
 };
+
+export const HELP_A_STUDENT_WHO_IS_NOT_PART_OF_GOAL_SETTING = {
+    id: 'in-session-help-a-student-who-is-not-part-of-goal-setting',
+    docsId: 'flows-in-session-goal-setting-help-a-student-who-is-not-part-of-goal-setting--docs',
+    name: 'Help a student who is not part of goal setting',
+    story: 'As a tutor, I want to see which students are not part of goal setting and mark that I helped them so that nobody is passed over because they have no goals to check.',
+    role: 'Tutor',
+    kind: 'Variant',
+    scenario: 'Goal Setting',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Read Goal-exempt in the Goals column, where the other students show a goal status. Open the tag and pick Helped once you have worked with the student.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'GoalExempt',
+            parts: ['Student table'],
+        },
+        {
+            number: 2,
+            text: 'Or open Notes and goals. The Goals tab says the student is not part of goal setting this term, and Mark helped takes the place of Start goal check-in. An absent student has no Mark helped.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'GoalExemptPopup',
+            parts: ['Student modal'],
+        },
+        {
+            number: 3,
+            text: 'The row reads Helped. It stays through later changes to attendance and engagement, and Undo helped or the tag puts it back.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'GoalExemptHelped',
+            parts: ['Student table'],
+        },
+    ],
+    doneWhen: 'Done when the student\'s Goals column reads Helped.',
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestMarkHelpedStays' },
+};
+
+export const REPORT_GOAL_DATA_THAT_LOOKS_WRONG = {
+    id: 'in-session-report-goal-data-that-looks-wrong',
+    docsId: 'flows-in-session-goal-setting-report-goal-data-that-looks-wrong--docs',
+    name: 'Report goal data that looks wrong',
+    story: 'As a tutor, I want to report goal numbers that do not match what the student did so that they get fixed without stopping the session.',
+    role: 'Tutor',
+    kind: 'Exception',
+    scenario: 'Goal Setting',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'In the student\'s Notes and goals, open More (⋯) and choose Report goal data. The form lists what PLUS shows this week, so you only say what you expected, then Send report. It posts to Slack with a link and leaves out the student\'s name.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'GoalReportForm',
+            parts: ['Student modal'],
+        },
+        {
+            number: 2,
+            text: 'If the report does not send, what you wrote is kept and Send report reads Try again. Closing the pop-up keeps it too.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'GoalReportSendFailed',
+            parts: ['Student modal'],
+        },
+        {
+            number: 3,
+            text: 'Back on Goals, a message says when the data was reported, and More offers no second report.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'GoalReportSent',
+            parts: ['Student modal'],
+        },
+    ],
+    doneWhen: 'Done when Goals says when the data was reported.',
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestReportGoalData' },
+};
+
+export const ASK_TO_REMATCH_A_STUDENT_WITH_ANOTHER_TUTOR = {
+    id: 'in-session-ask-to-rematch-a-student-with-another-tutor',
+    docsId: 'flows-in-session-help-request-ask-to-rematch-a-student-with-another-tutor--docs',
+    name: 'Ask to rematch a student with another tutor',
+    story: 'As a tutor, I want to ask for another tutor when I am not the right match for a student so that they get help they can follow.',
+    role: 'Tutor',
+    kind: 'Variant',
+    scenario: 'Help Request',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Click Need help? beside the stage title and read Need another tutor for a student? Ask the lead in the main room or the Zoom chat, since only a lead can move the student. With no lead on the call, Request lead tutor posts to Slack.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'NeedHelpRequest',
+            parts: ['Student table'],
+        },
+        {
+            number: 2,
+            text: 'After you ask in Slack, "Lead tutor requested" with its time takes the button\'s place. Stay with the student until the lead answers.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'NeedHelpRequested',
+            parts: ['Student table'],
+        },
+    ],
+    doneWhen: 'Done when the lead has the request, in the room or in Slack.',
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestRequestLead' },
+};
+
+export const GET_HELP_WHEN_FEW_STUDENTS_JOIN = {
+    id: 'in-session-get-help-when-few-students-join-lead-tutor',
+    docsId: 'flows-in-session-help-request-get-help-when-few-students-join-lead-tutor--docs',
+    name: 'Get help when few students join (Lead tutor)',
+    story: 'As a lead tutor, I want to know when to ask for help with a near-empty room so that tutors do not wait or leave without an answer.',
+    role: 'Lead tutor',
+    kind: 'Exception',
+    scenario: 'Help Request',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Ten minutes in, when fewer than half the students are marked here, Work with students says how many are. Click Ask supervisors and keep every tutor in the room. The message goes by itself as students are marked Present or Late.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'FewStudents',
+            parts: ['Student table'],
+        },
+        {
+            number: 2,
+            text: 'To ask sooner, click Need help? beside the stage title. For a lead it asks supervisors, not another lead.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'NeedHelpLead',
+            parts: ['Student table'],
+        },
+        {
+            number: 3,
+            text: '"Supervisors asked" with its time shows beside the title, and the message is gone. Supervisors decide whether tutors stay, move or leave, and answer in Slack.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'SupervisorsAsked',
+            parts: ['Student table'],
+        },
+    ],
+    doneWhen: 'Done when "Supervisors asked" shows beside the stage title, or enough students are marked here.',
+    walk: { screen: 'Toolkit/Sessions/Detail', state: 'TestFewStudentsAsk' },
+};
+
+export const WARM_UP_WITH_A_STUDENT = {
+    id: 'in-session-warm-up-with-a-student',
+    docsId: 'flows-in-session-student-just-joined-warm-up-with-a-student--docs',
+    name: 'Warm up with a student',
+    story: 'As a tutor, I want something to talk about when a student joins so that we start with them and not with the math.',
+    role: 'Tutor',
+    kind: 'Happy path',
+    scenario: 'Student Just Joined',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Before the student joins, open their Notes and goals. Read Tips for how they work best, and past notes for what they talked about last time.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'StudentPopupTipOpen',
+            parts: ['Student modal'],
+        },
+        {
+            number: 2,
+            text: 'Greet the student by their preferred name and ask about something from those notes. Then add what you learn to Today\'s note, for the next tutor to start from.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'StudentPopupTyping',
+            parts: ['Student modal'],
+        },
+        {
+            number: 3,
+            text: 'Close the pop-up and mark the student Present.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'WorkWithStudents',
+            parts: ['Student table'],
+        },
+    ],
+    doneWhen: 'Done when the student is marked Present and Today\'s note holds something to start from next time.',
+    walk: null,
+};
+
+export const RUN_THE_KICKOFF_INTERVIEW_WITH_A_NEW_STUDENT = {
+    id: 'in-session-run-the-kickoff-interview-with-a-new-student',
+    docsId: 'flows-in-session-student-just-joined-run-the-kickoff-interview-with-a-new-student--docs',
+    name: 'Run the kickoff interview with a new student',
+    story: 'As a tutor, I want a few things to talk about with a student nobody has tutored yet so that they feel welcome and the next tutor knows where to start.',
+    role: 'Tutor',
+    kind: 'Variant',
+    scenario: 'Student Just Joined',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Open Notes and goals for a student no tutor has written about. Tips reads "First time with" the student and lists topics to pick from. There is no script and nothing is required, so keep it to a minute or two.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'StudentPopupNoNotes',
+            parts: ['Student modal'],
+        },
+        {
+            number: 2,
+            text: 'Write what helped and what to follow up on in Today\'s note. It saves as you type, and tips for the next tutor start from it. Leave out diagnoses, labels and private details.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'FirstTimeNote',
+            parts: ['Student modal'],
+        },
+        {
+            number: 3,
+            text: 'On your next visit, set their first goals with Start goal check-in. Math help comes first if they ask for it.',
+            screen: 'Toolkit/Sessions/Detail',
+            state: 'GoalCheckinSet',
+            parts: ['Goal check-in section'],
+        },
+    ],
+    doneWhen: 'Done when Today\'s note holds what the next tutor should know.',
+    walk: null,
+};

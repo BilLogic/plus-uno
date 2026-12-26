@@ -23,11 +23,15 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Goal Setting
 
 - [Catch up goals for a student who missed last session](In-session/Catch up goals for a student who missed last session.md) — 2 steps
+- [Help a student who is not part of goal setting](In-session/Help a student who is not part of goal setting.md) — 3 steps
+- [Report goal data that looks wrong](In-session/Report goal data that looks wrong.md) — 3 steps
 - [Run a goal check-in](In-session/Run a goal check-in.md) — 3 steps
 
 ### Help Request
 
 - [Ask the lead tutor for help](In-session/Ask the lead tutor for help.md) — 3 steps
+- [Ask to rematch a student with another tutor](In-session/Ask to rematch a student with another tutor.md) — 2 steps
+- [Get help when few students join (Lead tutor)](In-session/Get help when few students join (Lead tutor).md) — 3 steps
 
 ### Roster Changes
 
@@ -38,7 +42,9 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Student Just Joined
 
 - [Mark attendance and engagement](In-session/Mark attendance and engagement.md) — 4 steps
+- [Run the kickoff interview with a new student](In-session/Run the kickoff interview with a new student.md) — 3 steps
 - [Try again when my students did not load](In-session/Try again when my students did not load.md) — 2 steps
+- [Warm up with a student](In-session/Warm up with a student.md) — 3 steps
 
 ### Wrap-Up
 
@@ -176,6 +182,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Supervisor Program Administration
 
 - [Check whether tutors are keeping up (Supervisor)](Program-administration/Check whether tutors are keeping up (Supervisor).md) — 1 step
+- [Email tutors](Program-administration/Email tutors.md) — 3 steps
 - [Export the tutor list](Program-administration/Export the tutor list.md) — 2 steps
 - [Find a tutor and open their record](Program-administration/Find a tutor and open their record.md) — 2 steps
 - [Make a tutor a lead tutor](Program-administration/Make a tutor a lead tutor.md) — 1 step

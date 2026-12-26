@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, FlagGroup, Icon, Sidebar, Frame } from '@/components';
+import { Button, FlagGroup, Icon, SectionMessage, Sidebar, Frame } from '@/components';
 import { isAnythingOpen } from '@/lib/overlay';
 import { oncePersonIsFree } from '@/lib/personBusy';
 
 import {
     GET_READY_TIPS,
+    GOAL_REPORT_TIME,
     GOAL_STATUSES,
     JOIN_AND_RECORD_STEPS,
     LEAD_REQUEST_TIME,
@@ -34,7 +35,7 @@ import { reportChangeText, reportErrors, reportToSend, RosterOutcomes, rosterTag
 import StudentModal, { NOTE_MAX } from './StudentModal.jsx';
 import StudentTable, { recordedShape } from './StudentTable.jsx';
 import useSessionView, { isChecklistDone, isStageDone } from './useSessionView.js';
-import { isRoomOpen, roomOpensLater } from './joinWindow.js';
+import { isRoomOpen, isUnderwayFor, roomOpensLater } from './joinWindow.js';
 
 /** The patterns every Screen of this flow follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation', 'Common actions'];
@@ -51,7 +52,11 @@ const SAVE_TITLES = {
     report: 'report wasn’t sent',
     goal: 'goal check-in didn’t save',
     preferredName: 'preferred name didn’t save',
+    goalReport: 'goal data report wasn’t sent',
 };
+
+/** How long a lead waits for students before asking the supervisors what to do. */
+export const FEW_STUDENTS_AFTER_MINUTES = 10;
 const SAVE_KINDS = Object.keys(SAVE_TITLES);
 const saveKey = (sessionId, studentId, kind) => `${sessionId}/${studentId}/${kind}`;
 
@@ -90,9 +95,9 @@ const useStable = (fn) => {
 };
 
 /** A story's or host's starting state for the opened session, leaving out what it does not set. */
-const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded, names, reports) => {
+const seedOf = (id, stage, leadRequestedAt, checkedIds, recorded, names, reports, goalReports) => {
     const checked = checkedIds ? Object.fromEntries(checkedIds.map((stepId) => [stepId, true])) : undefined;
-    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt, checked, recorded, names, reports }).filter(([, value]) => value != null));
+    const given = Object.fromEntries(Object.entries({ stage, leadRequestedAt, checked, recorded, names, reports, goalReports }).filter(([, value]) => value != null));
     return Object.keys(given).length ? { [id]: given } : undefined;
 };
 
@@ -185,6 +190,7 @@ export const SessionFlowBody = ({
     initialRecorded,
     initialNames,
     initialReports,
+    initialGoalReports,
     initialPopup,
     initialFlag,
     roster,
@@ -194,9 +200,11 @@ export const SessionFlowBody = ({
     tip = GET_READY_TIPS.lastFeedback,
     now = DRAWN_NOW,
     onJoinZoom,
+    isLead = false,
     leadRequestTime = LEAD_REQUEST_TIME,
     nameSavedTime = NAME_SAVED_TIME,
     reportSentTime = REPORT_SENT_TIME,
+    goalReportTime = GOAL_REPORT_TIME,
     fails = NONE,
     onLeave,
     onRequestLead,
@@ -205,13 +213,14 @@ export const SessionFlowBody = ({
     onSaveNote,
     onSavePreferredName,
     onSendReport,
+    onSendGoalReport,
     onFinishGoalCheckin,
     onRetryRoster,
     onSidebarChange,
     hasOwnFrame = false,
 }) => {
-    const attemptsRef = useRef({ note: 0, preferredName: 0, report: 0, goal: 0 });
-    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked, initialRecorded, initialNames, initialReports));
+    const attemptsRef = useRef({ note: 0, preferredName: 0, report: 0, goal: 0, goalReport: 0 });
+    const own = useSessionView(seedOf(session.id, initialStage, initialLeadRequestedAt, initialChecked, initialRecorded, initialNames, initialReports, initialGoalReports));
     const store = view ?? own;
     const [shownId, setShownId] = useState(session.id);
     // The student whose pop-up is open, or closing: `{ student, open, key }`; a drawn board's story may open on one.
@@ -363,6 +372,16 @@ export const SessionFlowBody = ({
         onRequestLead?.(shown);
     };
 
+    // A lead ten minutes in, with fewer than half the students marked here, is told once who to ask; asking ends it.
+    const here = students.filter((s) => ['Present', 'Late'].includes(state.recorded[s.id]?.attendance)).length;
+    const isShortOfStudents = isLead && isOpened && studentsStatus === 'ready' && students.length > 0
+        && here * 2 < students.length && !state.leadRequestedAt && isUnderwayFor(shown, now, FEW_STUDENTS_AFTER_MINUTES);
+    const askAboutFewStudents = () => {
+        // The message goes with its button; the title says it was asked, and when.
+        focusAfterRender.current = focusTitle;
+        requestLead();
+    };
+
     const prev = SESSION_STAGES[at - 1];
     const next = SESSION_STAGES[at + 1];
 
@@ -377,7 +396,8 @@ export const SessionFlowBody = ({
         const marked = draft.answers?.[SESSION_INFORMATION]?.attendance ?? {};
         Object.entries(marked).forEach(([studentId, row]) => {
             const was = state.recorded[studentId] ?? {};
-            const next = { attendance: row.attendance ?? null, engagement: row.engagement ?? null };
+            // Reflect shows no Helped, so what Work with students marked stays.
+            const next = { ...(was.helped ? { helped: true } : null), attendance: row.attendance ?? null, engagement: row.engagement ?? null };
             if ((was.attendance ?? null) !== next.attendance || (was.engagement ?? null) !== next.engagement) {
                 store.record(shown.id, studentId, next);
             }
@@ -415,7 +435,7 @@ export const SessionFlowBody = ({
     // The pop-up keeps the control that opened it, to hand focus back to on close.
     // A Flag still showing goes as a pop-up opens over it: what it confirms holds, and it never covers the pop-up's controls.
     const openStudent = (student, preset) => {
-        attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0 };
+        attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0, goalReport: 0 };
         setFlags([]);
         setPopup({ student, open: true, key: (popup?.key ?? 0) + 1, opener: document.activeElement, preset });
         onOpenStudent?.(student);
@@ -429,7 +449,7 @@ export const SessionFlowBody = ({
     // again, or, when that is gone, to the row's Notes and goals.
     const closePopup = () => {
         if (!popup?.open) return;
-        attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0 };
+        attemptsRef.current = { note: 0, preferredName: 0, report: 0, goal: 0, goalReport: 0 };
         store.clearGoalEdit(shown.id);
         const { opener, student } = popup;
         focusAfterRender.current = () => {
@@ -558,6 +578,13 @@ export const SessionFlowBody = ({
     const saveNoteFor = (sessionId, studentId, text) => saveFor(sessionId, studentId, 'note', () => tryHost('note', () => onSaveNote?.(studentId, text)));
     const handleSaveNote = (studentId, text) => saveNoteFor(shown.id, studentId, text);
 
+    // Sent, the pop-up stays open on Goals, which says when. The post links to the student and leaves out their name.
+    const sendGoalReportFor = (sessionId, studentId, expected) => saveFor(sessionId, studentId, 'goalReport', async () => {
+        await tryHost('goalReport', () => onSendGoalReport?.(studentId, expected));
+        store.sendGoalReport(sessionId, studentId, { expected, at: goalReportTime });
+    });
+    const handleSendGoalReport = (studentId, expected) => sendGoalReportFor(shown.id, studentId, expected);
+
     const finishCheckinFor = (sessionId, studentId, result) => saveFor(sessionId, studentId, 'goal', async () => {
         await tryHost('goal', () => onFinishGoalCheckin?.(studentId, result));
         store.finishCheckin(sessionId, studentId, result);
@@ -585,6 +612,7 @@ export const SessionFlowBody = ({
         const report = kind === 'report' ? now.reportDrafts[studentId] : undefined;
         const checkin = kind === 'goal' ? now.checkinDrafts[studentId] : undefined;
         const note = kind === 'note' ? now.notes[studentId] : undefined;
+        const goalReport = kind === 'goalReport' ? now.goalReportDrafts[studentId] : undefined;
         let sending;
         if (report) {
             if (Object.keys(reportErrors(report)).length) finish('report');
@@ -592,6 +620,9 @@ export const SessionFlowBody = ({
         } else if (checkin) {
             if (checkin.result) sending = finishCheckinFor(sessionId, studentId, checkin.result);
             else finish();
+        } else if (goalReport !== undefined) {
+            if (goalReport.trim()) sending = sendGoalReportFor(sessionId, studentId, goalReport.trim());
+            else finish('goal-report');
         } else if (note !== undefined) {
             if (note.length > NOTE_MAX) finish();
             else sending = saveNoteFor(sessionId, studentId, note);
@@ -685,6 +716,15 @@ export const SessionFlowBody = ({
             initialMoreOpen={popup.preset?.moreOpen}
             onSavePreferredName={handleSavePreferredName}
             onSendReport={handleSendReport}
+            helped={Boolean(state.recorded[popupStudent.id]?.helped)}
+            onHelped={state.recorded[popupStudent.id]?.attendance === 'Absent' ? undefined : (studentId, helped) => (
+                store.record(shown.id, studentId, { ...state.recorded[studentId], helped })
+            )}
+            initialTab={popup.preset?.tab}
+            goalsReportedAt={state.goalReports[popupStudent.id]?.at ?? null}
+            goalReportDraft={popup.preset?.expected ?? state.goalReportDrafts[popupStudent.id]}
+            onGoalReportChange={(studentId, expected) => store.keepGoalReport(shown.id, studentId, expected)}
+            onSendGoalReport={handleSendGoalReport}
             onClose={closePopup}
         />
     ) : null;
@@ -708,6 +748,7 @@ export const SessionFlowBody = ({
                     title={stage.text}
                     requestedAt={state.leadRequestedAt}
                     onRequestLead={requestLead}
+                    isLead={isLead}
                 />
             )}
             actionsLabel="Session stages"
@@ -744,6 +785,20 @@ export const SessionFlowBody = ({
             ) : null}
             {stage.id === WORK ? (
                 <div style={WORK_STACK}>
+                    {isShortOfStudents ? (
+                        <SectionMessage
+                            appearance="warning"
+                            title={here ? `Only ${here} of ${students.length} students marked here after ${FEW_STUDENTS_AFTER_MINUTES} minutes` : `No students marked here after ${FEW_STUDENTS_AFTER_MINUTES} minutes`}
+                            dismissible={false}
+                            actions={[{
+                                text: 'Ask supervisors',
+                                onClick: askAboutFewStudents,
+                                'data-agent-confirm': 'Asks supervisors in Slack what to do\nPosts to #in-session-support, which leads and supervisors read',
+                            }]}
+                        >
+                            Keep every tutor in the room. Supervisors decide whether tutors stay, move or leave.
+                        </SectionMessage>
+                    ) : null}
                     <RosterOutcomes
                         outcomes={shownOutcomes}
                         supervisor={supervisor}
@@ -844,14 +899,18 @@ const bodyPropTypes = {
     initialNames: PropTypes.objectOf(PropTypes.shape({ name: PropTypes.string.isRequired, was: PropTypes.string, at: PropTypes.string })),
     /** Roster changes already sent in the opened session when it first shows, by student id (`{ change, detail, match, note, at }`): a drawn board's story. */
     initialReports: PropTypes.objectOf(PropTypes.shape({ change: PropTypes.string.isRequired, at: PropTypes.string })),
+    /** Wrong goal data already reported in the opened session when it first shows, by student id (`{ expected, at }`): a drawn state's story. */
+    initialGoalReports: PropTypes.objectOf(PropTypes.shape({ expected: PropTypes.string, at: PropTypes.string })),
     /**
-     * A student pop-up open when the view first shows, for a drawn board's story: `{ studentId, view, report, nameEdit, moreOpen }`,
-     * the pop-up's own opening states (`main` or `report`, the report as filled, the name editor or the More menu open).
+     * A student pop-up open when the view first shows, for a drawn board's story: `{ studentId, view, tab, report, expected, nameEdit, moreOpen }`,
+     * the pop-up's own opening states (`main`, `report` or `goal-report`, the tab, each report as filled, the name editor or the More menu open).
      */
     initialPopup: PropTypes.shape({
         studentId: PropTypes.string.isRequired,
-        view: PropTypes.oneOf(['main', 'report']),
+        view: PropTypes.oneOf(['main', 'report', 'goal-report']),
+        tab: PropTypes.oneOf(['tips', 'goals']),
         report: PropTypes.object,
+        expected: PropTypes.string,
         nameEdit: PropTypes.bool,
         moreOpen: PropTypes.bool,
     }),
@@ -863,6 +922,7 @@ const bodyPropTypes = {
         name: PropTypes.string.isRequired,
         initials: PropTypes.string.isRequired,
         goalStatus: PropTypes.oneOf(GOAL_STATUSES),
+        goalExempt: PropTypes.bool,
     })),
     /** Whether the opened session's students are `ready`, still `loading`, or failed to load (`error`). */
     rosterStatus: PropTypes.oneOf(['ready', 'loading', 'error']),
@@ -897,8 +957,12 @@ const bodyPropTypes = {
     nameSavedTime: PropTypes.string,
     /** The time a roster change is sent at, as the Move pending tag and the wrap-up give it. */
     reportSentTime: PropTypes.string,
-    /** Actions that fail on their first attempt: `'note'`, `'preferredName'`, `'report'`, `'goal'`. */
-    fails: PropTypes.arrayOf(PropTypes.oneOf(['note', 'preferredName', 'report', 'goal'])),
+    /** The time wrong goal data is reported at, as the Goals tab gives it. */
+    goalReportTime: PropTypes.string,
+    /** Whether the reader leads the opened session: Need help? asks supervisors, and Work with students says when few students have come. */
+    isLead: PropTypes.bool,
+    /** Actions that fail on their first attempt: `'note'`, `'preferredName'`, `'report'`, `'goal'`, `'goalReport'`. */
+    fails: PropTypes.arrayOf(PropTypes.oneOf(['note', 'preferredName', 'report', 'goal', 'goalReport'])),
     /** Called by every way out: the Sidebar's Back, Save and exit, and Reflect's own ways back. */
     onLeave: PropTypes.func,
     /** Called with the session when the tutor sends Request lead tutor. */
@@ -913,6 +977,8 @@ const bodyPropTypes = {
     onSavePreferredName: PropTypes.func,
     /** Sends a roster change: called with the student's id and the report; reject to show the failure. */
     onSendReport: PropTypes.func,
+    /** Reports wrong goal data: called with the student's id and what the tutor expected; reject to show the failure. */
+    onSendGoalReport: PropTypes.func,
     /** Finishes a goal check-in: called with the student's id and the result; reject to show the failure. */
     onFinishGoalCheckin: PropTypes.func,
     /** Try again, when the opened session's students did not load. */

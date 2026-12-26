@@ -11,7 +11,7 @@ const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id
  * moved past, no reflection sent or drafted, no lead tutor asked for and
  * no student marked or noted. `checked` holds Get ready's checklist by step id;
  * `recorded` holds Work with students' attendance and engagement by student
- * id (`{ attendance, engagement }`); `notes` holds each student's Today's
+ * id (`{ attendance, engagement }`, with `helped` for a goal-exempt student); `notes` holds each student's Today's
  * note from the student pop-up, by student id; `goals` holds each finished
  * goal check-in, by student id (`{ effort, progress, strategy }`), which
  * marks the student Checked; `editingGoal` holds the student whose check-in
@@ -20,14 +20,16 @@ const indexOfStage = (id) => SESSION_STAGES.findIndex((stage) => stage.id === id
  * hides the goal check-in's share message; `names` holds each preferred
  * name saved, by student id (`{ name, was, at }`); `reports` each roster
  * change sent to the supervisor, by student id (`{ change, detail, match,
- * note, at }`); `walkIns` each walk-in's usual-class answer, by student id;
+ * note, at }`); `goalReports` each report of wrong goal data, by student id
+ * (`{ expected, at }`), and `goalReportDrafts` what is typed of one not yet
+ * sent; `walkIns` each walk-in's usual-class answer, by student id;
  * `furthest` is the index
  * of the furthest stage the tutor has been on; `reportDrafts` and
  * `checkinDrafts` hold, by student id, a roster change not yet sent and a
  * goal check-in not yet finished, so closing the pop-up keeps them; `draft` is the reflection as
  * Reflect last reported it (`{ screen, answers }`).
  */
-const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, reportDrafts: {}, checkinDrafts: {}, walkIns: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
+const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, goalReports: {}, reportDrafts: {}, goalReportDrafts: {}, checkinDrafts: {}, walkIns: {}, furthest: 0, reflected: false, draft: null, leadRequestedAt: null };
 
 const without = (map, key) => {
     const { [key]: _gone, ...rest } = map;
@@ -106,6 +108,17 @@ const useSessionView = (initial) => {
         reportDrafts: { ...s.reportDrafts, [studentId]: draft },
     })), [change]);
 
+    const sendGoalReport = useCallback((id, studentId, goalReport) => change(id, (s) => ({
+        ...s,
+        goalReports: { ...s.goalReports, [studentId]: goalReport },
+        goalReportDrafts: without(s.goalReportDrafts, studentId),
+    })), [change]);
+
+    const keepGoalReport = useCallback((id, studentId, expected) => change(id, (s) => ({
+        ...s,
+        goalReportDrafts: { ...s.goalReportDrafts, [studentId]: expected },
+    })), [change]);
+
     const keepCheckin = useCallback((id, studentId, draft) => change(id, (s) => ({
         ...s,
         checkinDrafts: { ...s.checkinDrafts, [studentId]: draft },
@@ -155,8 +168,8 @@ const useSessionView = (initial) => {
     }, [resetSaves, seed]);
 
     return useMemo(
-        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, keepReport, keepCheckin, answerWalkIn, hideShare, requestLead, markReflected, saveDraft, saves, reset }),
-        [answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, keepCheckin, keepReport, markReflected, record, requestLead, reset, saveDraft, saveNote, savePreferredName, saves, sendReport, startGoalEdit, stateOf]
+        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, keepReport, sendGoalReport, keepGoalReport, keepCheckin, answerWalkIn, hideShare, requestLead, markReflected, saveDraft, saves, reset }),
+        [answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, keepCheckin, keepGoalReport, keepReport, markReflected, record, requestLead, reset, saveDraft, saveNote, savePreferredName, saves, sendGoalReport, sendReport, startGoalEdit, stateOf]
     );
 };
 

@@ -235,15 +235,16 @@ export const EveryConfidence = {
     },
 };
 
-/** No notes yet: a student no tutor has written a note about, so there are no tips and no See all notes. */
+/** No notes yet: a student no tutor has written a note about, so topics for a first conversation take Tips' place, and there is no See all notes. */
 export const NoNotesYet = {
     tags: ['!dev'],
     name: 'No notes yet',
     args: forStudent(WREN),
     play: async ({ canvasElement }) => {
         const dialog = dialogOf(canvasElement);
-        await expect(dialog.getByText('No tips yet')).toBeInTheDocument();
-        await expect(dialog.getByText('Tips show up here once tutors reflect on Wren.')).toBeInTheDocument();
+        await expect(dialog.getByRole('heading', { name: 'First time with Wren' })).toBeInTheDocument();
+        await expect(dialog.getByText('Say hi to Wren by name and ask how their day is going.')).toBeInTheDocument();
+        await expect(dialog.queryByText('No tips yet')).toBeNull();
         await expect(dialog.queryByRole('button', { name: 'See all notes' })).toBeNull();
     },
 };

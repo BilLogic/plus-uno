@@ -761,6 +761,9 @@ export const TODAYS_SESSIONS = [WESTVIEW_TODAY, REFLECTION_SESSION];
 /** The time a lead tutor request is sent, as the boards draw it. */
 export const LEAD_REQUEST_TIME = '3:58 PM';
 
+/** When a report of wrong goal data is sent, as the Goals tab times it. */
+export const GOAL_REPORT_TIME = '3:46 PM';
+
 /** When a preferred name is saved in the student pop-up, as Reflect's wrap-up times it. */
 export const NAME_SAVED_TIME = '3:44 PM';
 
@@ -822,18 +825,24 @@ const GOAL_STATUS_OF = {
  * recorded: the session's students, each with their goal status,
  * and attendance and engagement not set.
  */
-export const rosterOf = (session) => session.students.map(({ id, name, firstName, initials }) => ({
+export const rosterOf = (session) => session.students.map(({ id, name, firstName, initials, goalExempt }) => ({
     id,
     name,
     firstName,
     initials,
     attendance: null,
     engagement: null,
-    goalStatus: GOAL_STATUS_OF[id] ?? null,
+    goalStatus: goalExempt ? null : GOAL_STATUS_OF[id] ?? null,
+    ...(goalExempt ? { goalExempt } : null),
 }));
 
 /** Today's Lincoln Middle roster before the session: the reflection's five students, nothing recorded yet. */
 export const PRE_SESSION_ROSTER = rosterOf(REFLECTION_SESSION);
+
+/** The same roster with Wren not part of goal setting this term. */
+export const GOAL_EXEMPT_ROSTER = PRE_SESSION_ROSTER.map((student) => (
+    student.id === 'wren-haddad' ? { ...student, goalStatus: null, goalExempt: true } : student
+));
 
 /**
  * What the tutor has recorded partway through the session, by student id

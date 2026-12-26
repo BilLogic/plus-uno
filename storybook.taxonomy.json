@@ -745,12 +745,16 @@
         "Student Just Joined",
         [
           "Mark attendance and engagement",
-          "Try again when my students did not load"
+          "Try again when my students did not load",
+          "Warm up with a student",
+          "Run the kickoff interview with a new student"
         ],
         "Goal Setting",
         [
           "Run a goal check-in",
-          "Catch up goals for a student who missed last session"
+          "Catch up goals for a student who missed last session",
+          "Help a student who is not part of goal setting",
+          "Report goal data that looks wrong"
         ],
         "Roster Changes",
         [
@@ -760,7 +764,9 @@
         ],
         "Help Request",
         [
-          "Ask the lead tutor for help"
+          "Ask the lead tutor for help",
+          "Ask to rematch a student with another tutor",
+          "Get help when few students join (Lead tutor)"
         ],
         "Wrap-Up",
         [
@@ -834,6 +840,7 @@
           "Remove a tutor",
           "Remind tutors who owe work",
           "Export the tutor list",
+          "Email tutors",
           "Make a tutor a lead tutor",
           "Move a tutor to another supervisor"
         ],
