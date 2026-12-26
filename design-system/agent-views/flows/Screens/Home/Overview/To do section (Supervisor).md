@@ -11,7 +11,7 @@ To do section (Supervisor): the supervisor's decisions and jobs, one line each. 
 ## Built from
 
 - **Containers:** `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `Section`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `ListRow`, `RowAction`, `RowLink`, `SectionMessage`, `Skeleton`, `StatusTag`, `Tile`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DropdownMenu`, `EmptyState`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `ListRow`, `RadioGroup`, `RowAction`, `RowLink`, `SectionMessage`, `Skeleton`, `StatusTag`, `Tile`
 - **Patterns:** `Common actions`, `Filtering`
 
 ## Where used

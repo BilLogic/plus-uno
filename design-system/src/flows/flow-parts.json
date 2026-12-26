@@ -327,6 +327,7 @@
           "Heading",
           "HeadingContextProvider",
           "ListRow",
+          "RadioGroup",
           "RowAction",
           "RowLink",
           "SectionMessage",

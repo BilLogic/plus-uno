@@ -15,9 +15,26 @@ describe('ToDoSectionSupervisor', () => {
         expect(decides.map((b) => b.getAttribute('aria-label'))).toEqual([
             'Decide Amelia Blue’s call-off, Thu 2:10 PM, Garfield',
             'Decide Nina Becker’s call-off, Thu 3:30 PM, Lincoln',
+            'Decide Ben Carter’s missed session, Thu, Nov 5',
             'Decide Diego Alvarez’s weekly change, Fri 1:40 PM, Carver',
         ]);
         expect(screen.queryByRole('button', { name: /^(Excuse|Unexcused|Approve|Decline)/ })).toBeNull();
+    });
+
+    it('asks whether a missed session counts against the tutor, and takes the row off once saved', async () => {
+        const user = userEvent.setup();
+        const onDecideMissed = vi.fn();
+        render(<ToDoSectionSupervisor onDecideMissed={onDecideMissed} />);
+
+        await user.click(screen.getByRole('button', { name: /^Decide Ben Carter/ }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        expect(screen.getByText('Choose Excused or Unexcused')).toBeInTheDocument();
+        expect(onDecideMissed).not.toHaveBeenCalled();
+
+        await user.click(screen.getByRole('radio', { name: /^Unexcused/ }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
+        expect(onDecideMissed).toHaveBeenCalledWith(expect.objectContaining({ id: 'ben-carter-nov-5' }), 'unexcused');
+        expect(row('missed-ben-carter')).toBeNull();
     });
 
     it('decides a call-off in the Panel, takes the row off with Undo, and brings it back', async () => {
