@@ -17,7 +17,7 @@ const SECTION = { marginBlockStart: 'var(--stack-md)' };
  * the notes arrive: every tutor's, so the others' and the blank ones drop.
  * Today's note is the host's `note`, never one of these, so it is not here.
  */
-export const pastNotesOf = (notes) => notes.filter((note) => note.author === OWN_NOTES_AUTHOR && note.text.trim() !== '');
+export const pastNotesOf = (notes) => notes.filter((note) => note.author === OWN_NOTES_AUTHOR && !note.current && note.text.trim() !== '');
 
 /**
  * Your past notes ({count}): a collapsed section under Today's note that

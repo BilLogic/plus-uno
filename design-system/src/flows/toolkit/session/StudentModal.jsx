@@ -69,6 +69,8 @@ export const VISIBILITY = 'Fellow tutors and supervisors can read tips and notes
  * Who reads what a tutor writes, in sight above Today's note, so it is known before anything is typed.
  */
 export const NOTES_READERS = 'Fellow tutors and supervisors can read these notes and see who wrote them.';
+/** Above Today's note: it is a draft until the reflection is submitted, so rough words are fine. */
+export const NOTE_SHARED_ON_SUBMIT = 'Rough is fine. Fellow tutors and supervisors see it, with your name, once you submit your reflection.';
 
 /** A tip's confidence, read from its evidence: High at 3+ tutors and 5+ sessions, Medium at 2+ and 3+, else Low. */
 export const confidenceOf = ({ tutors, sessions }) => {
@@ -939,7 +941,7 @@ const StudentModal = ({
             <Section
                 data-testid="student-popup-notes"
                 title="Notes"
-                description={NOTES_READERS}
+                description={NOTE_SHARED_ON_SUBMIT}
                 actions={notes.length ? <Button text="See all notes" appearance="subtle" spacing="compact" onClick={seeAll} /> : undefined}
             >
                 <div ref={noteField}>
