@@ -184,8 +184,13 @@
     flex: 0 0 auto;
 }
 
+// Search keeps room to read its placeholder; a trigger that no longer fits beside it wraps below.
+.plus-section-row--filters[data-step="tight"] {
+    flex-wrap: wrap;
+}
+
 .plus-section-row--filters[data-step="tight"] > .plus-section-row__search {
-    flex: 1 1 0;
+    flex: 1 1 calc(var(--field-width-md) * 0.75);
     min-width: 0;
 
     .plus-search-field {
