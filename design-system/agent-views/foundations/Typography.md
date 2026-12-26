@@ -40,11 +40,11 @@ Every text style binds to a typography variable (family, weight, size, line heig
 - **Code/small (12/16, regular, Google Sans Code, tabular figures):** machine values the reader scans or compares: a position in a recording ("22:48"), a range in a recording ("0:30 – 5:10", with an en dash, never "to" or "at"), and a model, prompt or rule-set version ("v14", "gemini-2.5-pro"). A clock time stays in sans with am or pm ("4:05 pm").
 - **Paragraph spacing:** space blocks with Section and stack tokens (Spacing), never a paragraph-spacing style.
 
-| Style | Size/line | Weight | Role | Sample |
-| --- | --- | --- | --- | --- |
-| Body/default/regular | 14/20 | 400 | Paragraphs and descriptions |  |
-| Body/default/medium | 14/20 | 500 | Control labels and text beside an icon |  |
-| Body/default + semibold (a run, not a style) | 14/20 | 600 | Inline emphasis in running text (strong), used sparingly |  |
+| Style | Size/line | Weight | Role |
+| --- | --- | --- | --- |
+| Body/default/regular | 14/20 | 400 | Paragraphs and descriptions |
+| Body/default/medium | 14/20 | 500 | Control labels and text beside an icon |
+| Body/default + semibold (a run, not a style) | 14/20 | 600 | Inline emphasis in running text (strong), used sparingly |
 
 ## In code
 

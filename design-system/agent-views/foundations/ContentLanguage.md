@@ -14,17 +14,21 @@ Use the word a tutor would say out loud.
 
 ### Pick everyday words
 
+Serves: Clear
+
 Verbs over nouns. Short words over long ones.
 
-Do: A verb the reader can act on.
-Don't: Correct, but “availability” is an abstract noun to decode.
+Do: “Pick a time that works for you.” (A verb the reader can act on.)
+Don't: “Choose your availability.” (Correct, but “availability” is an abstract noun to decode.)
 
 ### Spell out team terms
 
+Serves: Helpful
+
 New tutors don’t know our shorthand yet. Write the full name.
 
-Do: Clear on day one.
-Don't: Fine for a lead tutor; a new tutor has to ask.
+Do: “Your tutor improvement plan is ready.” (Clear on day one.)
+Don't: “Your TIP is ready.” (Fine for a lead tutor; a new tutor has to ask.)
 
 | Say | Not |
 | --- | --- |
@@ -41,58 +45,72 @@ PLUS reaches students, families and schools who never open the app. Write so eve
 
 ### Describe the work
 
+Serves: Honest
+
 Say what a student is learning. Leave out labels about who they are.
 
-Do: Specific, and it points forward.
-Don't: True, but it labels Leo and doesn’t say which skill.
+Do: “Leo is working on two-step equations.” (Specific, and it points forward.)
+Don't: “Leo is struggling with equations.” (True, but it labels Leo and doesn’t say which skill.)
 
 ### Don’t assume a household
 
+Serves: Warm
+
 Families look different. So do devices and quiet rooms.
 
-Do: Works for every family.
-Don't: Close, but leaves out a grandparent or older sibling.
+Do: “Ask someone at home to sign the form.” (Works for every family.)
+Don't: “Ask a parent or guardian to sign the form.” (Close, but leaves out a grandparent or older sibling.)
 
 ### Show the least you need
 
+Serves: Honest
+
 On shared screens, first name and last initial. No names in research exports. A view we ask people to share hides everything behind it.
 
-Do: Enough to find her.
-Don't: Fine in a private record; too much on a projected screen.
+Do: “Ana P. · Grade 7” (Enough to find her.)
+Don't: “Ana Pérez · Grade 7” (Fine in a private record; too much on a projected screen.)
 
 ## Sentences
 
 ### Say who acted
 
+Serves: Honest
+
 Name the person behind a change. Passive voice hides them.
 
-Do: The tutor knows who to thank or ask.
-Don't: Fine in a tight flag; in a notice, it hides who decided.
+Do: “Your lead tutor approved the swap.” (The tutor knows who to thank or ask.)
+Don't: “Swap approved.” (Fine in a tight flag; in a notice, it hides who decided.)
 
 ### Write as “we” and “you”
 
+Serves: Warm
+
 PLUS is “we”. The reader is “you”. Use contractions.
 
-Do: A promise from someone.
-Don't: Accurate, but no one is making the promise.
+Do: “We’ll remind you 30 min before.” (A promise from someone.)
+Don't: “A reminder will be sent 30 min before.” (Accurate, but no one is making the promise.)
 
 ## Screens
 
 ### Say each fact once
 
+Serves: Clear
+
 A number, name, status, date or instruction has one home on the screen: where the reader meets it first or acts on it. Hide any other copy; if nothing is lost, delete it.
 
-Do: The count lives on the tab, next to what it counts.
-Don't: The toolbar repeats the Count tag, so the reader reads 12 twice.
+Do: “Unexcused · 12” (The count lives on the tab, next to what it counts.)
+Don't: “Unexcused · 12 … 12 unexcused absences” (The toolbar repeats the Count tag, so the reader reads 12 twice.)
 
 Not a repeat: a summary and its detail at different depths (a count on a collapsed row, the list it opens to), the selected navigation item and the page title, a Modal naming what it acts on, and the same label on separate rows.
 
 ### Make facts agree
 
+Serves: Honest
+
 When two places state one fact, on one page or on two, they use the same words and the same number.
 
-Do: The form and the message after it say the same.
-Don't: Two answers to one question, so the reader has to guess.
+Do: “Log in with Google … Log in with Google” (The form and the message after it say the same.)
+Don't: “Log in with Google … Set a password” (Two answers to one question, so the reader has to guess.)
 
 A count names what it counts, and matches the list under it. A sentence over a list is true of every row. The words beside a button name the thing it opens. A label stays the same in every state of a card; only its value changes.
 
@@ -114,9 +132,11 @@ One way to write each thing, so every screen reads the same.
 
 ### Write times in local time
 
+Serves: Clear
+
 Write times in the reader's local time, 12-hour with AM or PM, and omit the time zone label.
 
-Do: 12-hour clock with AM or PM in local time.
-Don't: Missing AM or PM.
+Do: “Wed, Nov 13 · 3:30 PM” (12-hour clock with AM or PM in local time.)
+Don't: “Wed, Nov 13 at 3:30” (Missing AM or PM.)
 
 ## Related

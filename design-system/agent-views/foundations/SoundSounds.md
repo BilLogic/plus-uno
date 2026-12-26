@@ -10,11 +10,11 @@ Twelve tokens on one material: nine sounds and three for AI feedback.
 
 ## Material
 
-Every sound is struck on one material, Detent: a dry abacus bead, a short tick, then a soft knock. Before it lands it clicks three notches, the pickup, which takes . A token sets its notes and its level, nothing else.
+Every sound is struck on one material, Detent: a dry abacus bead, a short tick, then a soft knock. Before it lands it clicks three notches, the pickup, which takes 60 ms. A token sets its notes and its level, nothing else.
 
 ## Key
 
-Every sound is in C major, tuned to whole-number ratios on . Milestone is tuned a fourth lower, on . Any two sounds can play back to back without clashing.
+Every sound is in C major, tuned to whole-number ratios on C5 (523.25 Hz). Milestone is tuned a fourth lower, on G4 (392 Hz). Any two sounds can play back to back without clashing.
 
 ## The sound sheet
 
@@ -26,7 +26,7 @@ Each token sits on one of three levels, measured offline as its loudest 50 ms.
 
 ## AI feedback
 
-An AI sound counts in first: six rising ticks over , then the result.
+An AI sound counts in first: six rising ticks over 150 ms, then the result.
 
 ## In code
 
