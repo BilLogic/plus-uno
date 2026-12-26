@@ -28,7 +28,7 @@ import { ReportFlowBody } from '../report/ReportFlow.jsx';
 import DidNotHappenTick, { DID_NOT_HAPPEN_ID } from '../../shared/DidNotHappenTick.jsx';
 import { REFLECTION_SCREENS, REFLECTION_STEPS, SUBMITTED } from './steps.js';
 import { asAlreadyShared, sharedNotesOf, sharingChanged, withSharedNotes } from './sharedNotes.js';
-import { SHARED_NOTES_ID } from './SharedNotesSection.jsx';
+import { SHARED_NOTES_ID, markNotesSeen } from './SharedNotesSection.jsx';
 
 /** Where the tutor opened Reflect from: the area the Sidebar's Back returns to, and the confirmation's way back. */
 const ENTRIES = {
@@ -168,6 +168,12 @@ export const ReflectionFlowBody = ({
         const focusTitle = () => focusStepTitle(root.current);
         if (focusTarget.kind === 'title') focusTitle();
         else if (focusTarget.kind === 'submit') submitButton.current?.focus();
+        else if (focusTarget.kind === 'notes') {
+            const list = doc?.getElementById(SHARED_NOTES_ID);
+            list?.focus({ preventScroll: true });
+            list?.scrollIntoView?.({ block: 'nearest' });
+            markNotesSeen(list);
+        }
         else if (focusTarget.kind === 'question') {
             // Its section has had a frame to open. The marked field first, else the question's first control.
             const question = doc?.getElementById(focusTarget.section)?.querySelector(`[data-question="${focusTarget.question}"]`);
@@ -206,7 +212,13 @@ export const ReflectionFlowBody = ({
             // Saving from an earlier step would share a note Wrap-up has not shown: go there first.
             if (editing && !isLast && sharingChanged(answers, session)) {
                 setAt(lastStep);
-                setFocusTarget({ kind: 'id', id: SHARED_NOTES_ID });
+                setFocusTarget({ kind: 'notes' });
+                return undefined;
+            }
+            // Submit never sends notes that have not been on screen: the first press shows them.
+            const list = isLast ? root.current?.querySelector(`#${SHARED_NOTES_ID}`) : null;
+            if (list && !list.dataset.seen) {
+                setFocusTarget({ kind: 'notes' });
                 return undefined;
             }
             if (isLast || editing) return submit(sentAnswers(withSharedNotes(answers, session), session));

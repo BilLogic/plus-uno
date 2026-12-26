@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { fireEvent, render, screen } from '@testing-library/react';
 
@@ -81,5 +81,21 @@ describe('a sent reflection', () => {
         expect(screen.getByTestId('shared-notes-section')).toHaveTextContent('new rough note');
         await user.click(screen.getByRole('button', { name: 'Save changes' }));
         expect(onSubmit.mock.calls[0][0].students.shared[IRIS]).toBe('new rough note');
+    });
+});
+
+describe('a list not yet on screen', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('is brought into view and focused by the first Submit, and sent by the next', async () => {
+        vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+        const user = userEvent.setup();
+        const onSubmit = vi.fn();
+        render(<ReflectionFlow initialAnswers={SUBMITTED_REFLECTION_ANSWERS} initialScreen="wrap-up" onSubmit={onSubmit} />);
+        await user.click(screen.getByRole('button', { name: 'Submit' }));
+        expect(onSubmit).not.toHaveBeenCalled();
+        expect(screen.getByRole('group', { name: 'Notes you’re sharing' })).toHaveFocus();
+        await user.click(screen.getByRole('button', { name: 'Submit' }));
+        expect(onSubmit).toHaveBeenCalledTimes(1);
     });
 });
