@@ -71,7 +71,7 @@ const CanceledMessage = ({ session, now, onUndo }) => {
         >
             <div style={column()}>
                 <span>{[session.canceled, session.cancelNote].filter(Boolean).join(' · ')}</span>
-                {session.canceledAt && <span>{`You canceled it ${weekdayTime(session.canceledAt)}. Its tutors were told on Slack.`}</span>}
+                {session.canceledAt && <span>{`You canceled it ${weekdayTime(session.canceledAt)}. Its tutors were told by email.`}</span>}
                 {canUndo && <span>{`You can undo this until it starts, ${weekdayTime(session.startsAt)}.`}</span>}
             </div>
         </SectionMessage>

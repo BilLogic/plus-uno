@@ -748,7 +748,7 @@ export const CANCEL_A_SESSION = {
         },
         {
             number: 2,
-            text: 'Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told on Slack. A cancellation that does not save keeps the reason and offers Try again.',
+            text: 'Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told by email, and that the school isn’t told. A cancellation that does not save keeps the reason and offers Try again.',
             screen: 'Admin/Sessions/Detail',
             state: 'CancelTheSession',
             parts: ['Cancel session modal'],
