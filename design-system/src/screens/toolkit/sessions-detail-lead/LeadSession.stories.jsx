@@ -289,6 +289,31 @@ export const NoOneToReassign = {
         await shown(canvas, /No other tutor is here yet/);
         await expect(foot(canvas).queryByRole('button', { name: /^Reassign/ })).toBeNull();
         await expect(group(canvas, 'Need a tutor')).toBeVisible();
+        const rooms = canvas.getByRole('checkbox', { name: LEAD_ZOOM_STEPS[0].text });
+        await expect(rooms).toHaveAccessibleDescription('The number of rooms shows once a tutor is here');
+        await expect(canvas.queryByRole('button', { name: 'Copy assignments' })).toBeNull();
+    },
+};
+
+/** Checking off the rooms with nobody here holds nothing, so the first tutor to come still gets spare rooms. */
+export const TestNoTutorHoldsNoRooms = {
+    name: 'Test: no rooms are held before a tutor is here',
+    tags: ['!dev', '!autodocs'],
+    args: NoOneToReassign.args,
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await shown(canvas, /No other tutor is here yet/);
+        await userEvent.click(canvas.getByRole('checkbox', { name: LEAD_ZOOM_STEPS[0].text }));
+        await newPress();
+        await userEvent.click(button(foot(canvas), 'Back: Roster'));
+        await title(canvas, 'Roster');
+        await markTutor(canvasElement, 'Jordan Diaz', 'Present');
+        await newPress();
+        await userEvent.click(button(canvas, /^Assignments/));
+        await title(canvas, 'Assignments');
+        const rooms = canvas.getByRole('checkbox', { name: LEAD_ZOOM_STEPS[0].text });
+        await expect(rooms).toBeChecked();
+        await expect(rooms).toHaveAccessibleDescription(/^\d+ rooms: one for each student, and 3 spare$/);
     },
 };
 
