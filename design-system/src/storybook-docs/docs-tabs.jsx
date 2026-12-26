@@ -347,6 +347,13 @@ export function DocsTabs({ of, examplesTitle, children }) {
     [authored, present, win],
   );
 
+  // Notify the docs TOC enhancer when the active tab changes.
+  useEffect(() => {
+    try {
+      window.dispatchEvent(new CustomEvent('plus-docs-tab-change', { detail: active }));
+    } catch {}
+  }, [active]);
+
   // A link to a section in a closed tab opens that tab.
   useEffect(
     () =>

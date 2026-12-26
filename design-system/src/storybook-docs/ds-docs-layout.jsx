@@ -1,12 +1,59 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ArgTypes, Canvas, Controls, Source, Stories, Story, useOf } from '@storybook/addon-docs/blocks';
 import { Button, Icon } from '@/components';
+import COMPONENTS_DATA from '../../agent-views/components.json';
 import { GeneratedProps, useAgentEntry } from './generated-props.jsx';
 import { exampleSlug } from './lib/section-links.js';
 import { useScrollsSideways } from './lib/use-scrolls-sideways.js';
 import { typeStyle } from './lib/type-style.js';
 
 export { exampleSlug };
+
+/**
+ * Populates a Storybook story's argTypes with real type, default, required, and description
+ * from the generated `components.json`. Ensures no control offers "undefined" in options.
+ */
+export function populateStoryArgTypes(story, component) {
+    if (!story) return;
+    const compName = component?.displayName || component?.name;
+    if (!compName) return;
+    const compData = COMPONENTS_DATA.components?.find((c) => c.name === compName);
+    if (!compData || !Array.isArray(compData.props)) return;
+    if (!story.argTypes) story.argTypes = {};
+    for (const prop of compData.props) {
+        const existing = story.argTypes[prop.name] || {};
+        story.argTypes[prop.name] = {
+            ...existing,
+            name: prop.name,
+            description: prop.description || existing.description || '',
+            type: {
+                ...existing.type,
+                name: prop.type,
+                required: prop.required ?? existing.type?.required ?? false,
+            },
+            table: {
+                ...existing.table,
+                type: { summary: prop.type },
+                defaultValue: (prop.default != null && prop.default !== '')
+                    ? { summary: String(prop.default) }
+                    : existing.table?.defaultValue,
+            },
+        };
+        if (prop.type === 'enum' && Array.isArray(prop.values) && prop.values.length > 0) {
+            if (!story.argTypes[prop.name].control) {
+                story.argTypes[prop.name].control = { type: 'select' };
+            }
+            if (!story.argTypes[prop.name].options) {
+                story.argTypes[prop.name].options = prop.values.filter((v) => v !== undefined && v !== 'undefined');
+            }
+        }
+    }
+    for (const argType of Object.values(story.argTypes)) {
+        if (Array.isArray(argType.options)) {
+            argType.options = argType.options.filter((opt) => opt !== undefined && opt !== 'undefined');
+        }
+    }
+}
 
 /**
  * Shared Storybook docs layout primitives (PLUS DS).
@@ -645,6 +692,19 @@ export function DoDontGrid({ pairs }) {
  * Single card: inline Canvas + Controls so the playground reads as one panel.
  */
 export function DocsInteractivePlayground({ description, of: ofStory }) {
+    let resolved = null;
+    try {
+        resolved = ofStory ? useOf(ofStory) : null;
+    } catch {}
+    const story = resolved?.type === 'story' ? resolved.story : null;
+    const component = story?.component ?? resolved?.preparedMeta?.component;
+    if (story) {
+        populateStoryArgTypes(story, component);
+    }
+    if (resolved?.preparedMeta) {
+        populateStoryArgTypes(resolved.preparedMeta, component);
+    }
+
     // The canvas region must hold the component's TALLEST state (an open menu,
     // an expanded panel) without scrolling or cropping it. Storybook's own
     // .docs-story / .sbdocs-preview stop clipping inside this panel (see

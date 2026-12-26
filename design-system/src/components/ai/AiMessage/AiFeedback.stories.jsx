@@ -15,7 +15,7 @@ export default {
     tags: ['!dev', '!autodocs'],
     args: { onFeedback: fn() },
     argTypes: {
-        value: { description: 'The rating, owned by the page: `up`, `down` or null.', control: 'select', options: [undefined, 'up', 'down', null], table: { category: 'Content' } },
+        value: { description: 'The rating, owned by the page: `up`, `down` or null.', control: 'select', options: [null, 'up', 'down'], table: { category: 'Content' } },
         defaultValue: { description: 'The first rating when the component holds its own.', control: 'select', options: [null, 'up', 'down'], table: { category: 'Content' } },
         onFeedback: { description: "Called with `{ rating }` on a press, and `{ rating: 'down', comment }` when a comment is sent.", table: { category: 'Development' } },
         className: { table: { disable: true } },

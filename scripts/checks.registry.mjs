@@ -1613,7 +1613,7 @@ export const GENERATED = [
     name: 'Flow parts',
     generator: 'scripts/generate-flow-parts.mjs',
     check: 'check:flow-parts',
-    inputs: DOCS_SOURCE,
+    inputs: [...DOCS_SOURCE, 'design-system/agent-views/components.json'],
     outputs: ['design-system/src/flows/flow-parts.json'],
   },
   {

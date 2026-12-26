@@ -198,3 +198,16 @@ describe('AiChat for an agent', () => {
         expect(screen.getByRole('textbox', { name: 'Message to AI chat' })).toHaveValue('A question');
     });
 });
+
+describe('AiChat Popup docs story on a phone', () => {
+    it('does not open by default when the viewport is narrower than 768px, so the page text stays visible', async () => {
+        const { Popup } = await import('./AiChat.stories.jsx');
+        const previousWidth = window.innerWidth;
+        try {
+            window.innerWidth = 375;
+            expect(Popup.args.defaultOpen).toBe(false);
+        } finally {
+            window.innerWidth = previousWidth;
+        }
+    });
+});

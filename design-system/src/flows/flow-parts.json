@@ -104,6 +104,143 @@
         "NoneLeftToDecide",
         "Decided",
         "Automated"
+      ],
+      "props": [
+        {
+          "name": "callOffs",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Every request waiting for a decision, the supervisor's own and other supervisors' (`isMine` tells them apart). See `CALL_OFFS` in the fixtures for the shape."
+        },
+        {
+          "name": "decided",
+          "type": "arrayOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "This week's decided call-offs, newest first, for the Decided view. See `DECIDED` in the fixtures for the shape."
+        },
+        {
+          "name": "automated",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The call-offs the rule approved, newest first, for the Automated view. See `AUTOMATED` in the fixtures for the shape."
+        },
+        {
+          "name": "defaultView",
+          "type": "enum",
+          "required": false,
+          "default": "'to-decide'",
+          "values": [
+            "to-decide",
+            "decided",
+            "automated"
+          ],
+          "description": "The view the queue opens on: `to-decide`, `decided` or `automated`."
+        },
+        {
+          "name": "defaultScope",
+          "type": "enum",
+          "required": false,
+          "default": "'mine'",
+          "values": [
+            "mine",
+            "all"
+          ],
+          "description": "The Scope the queue opens on: `mine` (My tutors) or `all` (All tutors)."
+        },
+        {
+          "name": "defaultSearch",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Search text the queue opens with."
+        },
+        {
+          "name": "defaultSelectedId",
+          "type": "string",
+          "required": false,
+          "default": "null",
+          "values": null,
+          "description": "The request whose decision Panel is open at first."
+        },
+        {
+          "name": "defaultSelectedIds",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The requests selected at first, by id: the bulk bar shows while any is."
+        },
+        {
+          "name": "panelContainer",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The positioned page element the Panel, the Modal and the Flags float in; the queue's own box when left out."
+        },
+        {
+          "name": "onDecide",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called once a decision holds, with the request and `excused`, `unexcused`, `approved` or `declined`: when its Flag's time ends, the Flag is dismissed or the page is left. A bulk Unexcused reports once per call-off, on confirm. It can be called as the tab closes, so a request it starts then has to use `navigator.sendBeacon` or `fetch` with `keepalive: true`."
+        },
+        {
+          "name": "onUndo",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the request when Undo on its Flag puts it back in the queue."
+        },
+        {
+          "name": "onMakeLead",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the request when its fill-in is made lead."
+        },
+        {
+          "name": "onOpenTutor",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the request from \"Open <tutor>'s page\"."
+        },
+        {
+          "name": "onSeeAutomated",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called from \"See automated\" on Nothing to decide, which also switches to the Automated view."
+        },
+        {
+          "name": "onViewChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `to-decide`, `decided` or `automated` when the View select changes."
+        },
+        {
+          "name": "onQueueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the requests still waiting for a decision whenever one leaves the queue or comes back, `callOffs` changing included."
+        }
       ]
     },
     "AttendanceStrip": {
@@ -129,6 +266,32 @@
         "MissedWeeks",
         "ExcusedWeek",
         "NoSessionsYet"
+      ],
+      "props": [
+        {
+          "name": "weeks",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "List of weekly attendance statuses ('attended' | 'excused' | 'unexcused' | 'no-session')"
+        },
+        {
+          "name": "windowWeeks",
+          "type": "number",
+          "required": false,
+          "default": "10",
+          "values": null,
+          "description": "Total number of weeks in the window (default 10)"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class name"
+        }
       ]
     },
     "CancelSessionModal": {
@@ -439,6 +602,204 @@
         "Loading",
         "CouldntLoad",
         "CaughtUp"
+      ],
+      "props": [
+        {
+          "name": "recordings",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Recordings still to review, in every scope. Every count and the pager come from these rows."
+        },
+        {
+          "name": "decided",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Recordings already decided, in every scope."
+        },
+        {
+          "name": "supervisor",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "The signed-in supervisor: Mine is their scope, and the Supervisor column names them \"You\"."
+        },
+        {
+          "name": "scopes",
+          "type": "objectOf",
+          "required": false,
+          "default": "{}",
+          "values": null,
+          "description": "Each supervisor's scope as a sentence names it, by supervisor: `{ 'Sam Rivera': 'CMU, surnames A to K' }`."
+        },
+        {
+          "name": "scopeOptions",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The Scope filter's options, Mine then All tutors: `{ value, label, text, description }`, `text` the button's."
+        },
+        {
+          "name": "today",
+          "type": "shape",
+          "required": false,
+          "default": "{ date: ''",
+          "values": null,
+          "description": "Today, `{ date: '2026-11-19', long: 'Thu Nov 19' }`: a flag from this day is New."
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": false,
+          "default": "'ready'",
+          "values": [
+            "ready",
+            "loading",
+            "error"
+          ],
+          "description": "Whether the list is ready, on its way, or failed to load."
+        },
+        {
+          "name": "filters",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled filters: `{ status, scope, area, severity }`."
+        },
+        {
+          "name": "defaultFilters",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Filters the table starts with; anything left out is To review, Mine, all areas and severities."
+        },
+        {
+          "name": "onFilterChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with every filter when one changes."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled tutor search."
+        },
+        {
+          "name": "defaultSearch",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "The search the table starts with."
+        },
+        {
+          "name": "onSearchChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the search as it is typed."
+        },
+        {
+          "name": "sort",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled sort: `{ key, order }`, a column key and ascending, descending or none."
+        },
+        {
+          "name": "onSortChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `{ key, order }` when a column head is pressed."
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled page of the table, from 1."
+        },
+        {
+          "name": "onPageChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the page the pager asks for, and with 1 when the filters or search change."
+        },
+        {
+          "name": "openId",
+          "type": "string",
+          "required": false,
+          "default": "null",
+          "values": null,
+          "description": "The recording open in the page's Panel, marked in the table."
+        },
+        {
+          "name": "onOpenRecording",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with a recording and its row's tutor button when the row or tutor is pressed."
+        },
+        {
+          "name": "onReviewRecording",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with a recording when its first flagged moment is pressed: the full review."
+        },
+        {
+          "name": "onStartReviewing",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the oldest High recording when Start reviewing is pressed."
+        },
+        {
+          "name": "onExport",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when Export as CSV is chosen from More actions."
+        },
+        {
+          "name": "onRetry",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when Try again is pressed after the list failed to load."
+        },
+        {
+          "name": "moreButtonRef",
+          "type": "func or shape or any",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A ref to the More actions button, for focus to return to."
+        }
       ]
     },
     "FollowUpsTable": {
@@ -1098,6 +1459,75 @@
         "Tutor",
         "AllTab",
         "EmptyUnread"
+      ],
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": false,
+          "default": "INBOX_ITEMS_TUTOR",
+          "values": null,
+          "description": "The list of notification items to display."
+        },
+        {
+          "name": "onMarkAllRead",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Callback when Mark all as read is clicked."
+        },
+        {
+          "name": "onClose",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Callback when close button is clicked."
+        },
+        {
+          "name": "onSettings",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Callback for notification settings."
+        },
+        {
+          "name": "onOpenItem",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the row's item when a row is pressed: the page goes to `item.area`."
+        },
+        {
+          "name": "defaultTab",
+          "type": "enum",
+          "required": false,
+          "default": "'all'",
+          "values": [
+            "unread",
+            "all"
+          ],
+          "description": "Default tab when uncontrolled."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "testId",
+          "type": "string",
+          "required": false,
+          "default": "'home-inbox'",
+          "values": null,
+          "description": ""
+        }
       ]
     },
     "NoticeMessage": {
@@ -1126,6 +1556,32 @@
         "FeedbackReady",
         "NewClip",
         "AfterCancellation"
+      ],
+      "props": [
+        {
+          "name": "notice",
+          "type": "string or shape or bool or node",
+          "required": false,
+          "default": "HOME_NOTICES.fillin",
+          "values": null,
+          "description": "Notice data object or key in HOME_NOTICES."
+        },
+        {
+          "name": "onDismiss",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when the notice is dismissed."
+        },
+        {
+          "name": "onAction",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when the notice action is clicked."
+        }
       ]
     },
     "ProfileMenu": {
@@ -1147,6 +1603,48 @@
         "LeadTutor",
         "Supervisor",
         "Tutor"
+      ],
+      "props": [
+        {
+          "name": "account",
+          "type": "shape (required)",
+          "required": true,
+          "default": "TUTOR",
+          "values": null,
+          "description": "The logged-in account: name, preferredName, role."
+        },
+        {
+          "name": "onProfile",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Callback when Profile item is clicked."
+        },
+        {
+          "name": "onLogOut",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Callback when Log out item is clicked."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Default open state when uncontrolled."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": ""
+        }
       ]
     },
     "StudentsCard": {
@@ -1181,6 +1679,83 @@
         "Default",
         "DuringTheSession",
         "NoStudentHistory"
+      ],
+      "props": [
+        {
+          "name": "status",
+          "type": "enum",
+          "required": false,
+          "default": "'ready'",
+          "values": [
+            "ready",
+            "loading"
+          ],
+          "description": "Status of the students card: 'ready' or 'loading'."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Card heading text."
+        },
+        {
+          "name": "caption",
+          "type": "string",
+          "required": false,
+          "default": "'Next session'",
+          "values": null,
+          "description": "Caption text under title."
+        },
+        {
+          "name": "isLikely",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether Likely label appears beside caption."
+        },
+        {
+          "name": "students",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Array of student objects."
+        },
+        {
+          "name": "moreCount",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "values": null,
+          "description": "Count of additional students in this group."
+        },
+        {
+          "name": "onAllStudents",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when All students is clicked."
+        },
+        {
+          "name": "onMoreGroup",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when +N more in this group is clicked."
+        },
+        {
+          "name": "onSelectStudent",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when a student row is clicked."
+        }
       ]
     },
     "ToDoSection": {
@@ -1221,6 +1796,123 @@
         "Busiest",
         "AllCaughtUp",
         "CertificateEarned"
+      ],
+      "props": [
+        {
+          "name": "status",
+          "type": "enum",
+          "required": false,
+          "default": "'ready'",
+          "values": [
+            "ready",
+            "loading"
+          ],
+          "description": "Status of the To do section: 'ready' or 'loading'."
+        },
+        {
+          "name": "activeFilter",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "all",
+            "todo",
+            "done"
+          ],
+          "description": "Controlled active view tab."
+        },
+        {
+          "name": "defaultFilter",
+          "type": "enum",
+          "required": false,
+          "default": "'all'",
+          "values": [
+            "all",
+            "todo",
+            "done"
+          ],
+          "description": "Uncontrolled initial active view tab."
+        },
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": false,
+          "default": "DEFAULT_TODO_ITEMS",
+          "values": null,
+          "description": "Items array for the list."
+        },
+        {
+          "name": "onFilterChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when a tab is selected."
+        },
+        {
+          "name": "onAction",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Generic action callback for rows."
+        },
+        {
+          "name": "onWriteReflection",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when Write reflection is clicked."
+        },
+        {
+          "name": "onStartLesson",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when Start lesson is clicked."
+        },
+        {
+          "name": "onClaimCertificate",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when Claim certificate is clicked on the finished Certified Tutor row."
+        },
+        {
+          "name": "isReflectionsOwed",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether first owed reflection gets primary button styling (Free day)."
+        },
+        {
+          "name": "moreCount",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "values": null,
+          "description": "Count of additional reflections shown as footnote."
+        },
+        {
+          "name": "onSeeAllSessions",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when See all in Sessions link is clicked."
+        },
+        {
+          "name": "hasTabs",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether view tabs are shown above the list."
+        }
       ]
     },
     "ToDoSectionSupervisor": {
@@ -1272,6 +1964,134 @@
         "KindMenuOpen",
         "QuietDay",
         "Busiest"
+      ],
+      "props": [
+        {
+          "name": "items",
+          "type": "arrayOf",
+          "required": false,
+          "default": "DEFAULT_SUPERVISOR_TODO_ITEMS",
+          "values": null,
+          "description": "The list of to do items."
+        },
+        {
+          "name": "activeKind",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled active filter kind."
+        },
+        {
+          "name": "defaultKind",
+          "type": "string",
+          "required": false,
+          "default": "'all'",
+          "values": null,
+          "description": "Uncontrolled default filter kind."
+        },
+        {
+          "name": "onKindChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when the kind filter changes."
+        },
+        {
+          "name": "onAction",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when an item action is clicked: (actionValue, item)."
+        },
+        {
+          "name": "callOffsStatus",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "ready",
+            "failed"
+          ],
+          "description": "Call-offs status: 'ready' | 'failed'."
+        },
+        {
+          "name": "defaultCallOffsStatus",
+          "type": "enum",
+          "required": false,
+          "default": "'ready'",
+          "values": [
+            "ready",
+            "failed"
+          ],
+          "description": "Default call-offs status for uncontrolled usage."
+        },
+        {
+          "name": "onRetry",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Retry handler when call-offs failed to load."
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether the list is loading (renders skeleton)."
+        },
+        {
+          "name": "isFilterOpen",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled state for kind filter menu open."
+        },
+        {
+          "name": "defaultFilterOpen",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Default state for kind filter menu open."
+        },
+        {
+          "name": "onFilterOpenChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when filter menu open state changes."
+        },
+        {
+          "name": "moreNotice",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Text shown when additional items exist beyond the visible list."
+        },
+        {
+          "name": "seeAllLabel",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Label for the see-all link."
+        },
+        {
+          "name": "onSeeAll",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Callback when see-all link is clicked."
+        }
       ]
     },
     "TodayCard": {
@@ -1312,6 +2132,116 @@
         "SemesterOver",
         "Loading",
         "SessionsDidntLoad"
+      ],
+      "props": [
+        {
+          "name": "status",
+          "type": "enum",
+          "required": false,
+          "default": "'ready'",
+          "values": [
+            "ready",
+            "loading",
+            "error"
+          ],
+          "description": "Status of the session card: 'ready', 'loading', or 'error'."
+        },
+        {
+          "name": "asOf",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "As of note for Next 5 days when in error."
+        },
+        {
+          "name": "onRetry",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when Try again is clicked on error."
+        },
+        {
+          "name": "showNextDays",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether to show the Next 5 days card beside the next session card."
+        },
+        {
+          "name": "now",
+          "type": "string or instanceOf",
+          "required": false,
+          "default": "DEFAULT_NOW",
+          "values": null,
+          "description": "Fixed reference time string (ISO) or Date."
+        },
+        {
+          "name": "onBackToSession",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the session shown when Back to the session is selected while it is live."
+        },
+        {
+          "name": "onJoinZoom",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the session shown when Join Zoom is selected."
+        },
+        {
+          "name": "onOpenSession",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the session shown when Open session is selected: on a day with several, the one picked on the timeline."
+        },
+        {
+          "name": "onSelectSession",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when a session pill is selected on a multi-session day."
+        },
+        {
+          "name": "selectedSession",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled selected session object."
+        },
+        {
+          "name": "selectedSessionId",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Controlled selected session ID on multi-session days."
+        },
+        {
+          "name": "session",
+          "type": "shape",
+          "required": false,
+          "default": "HOME_SESSION_DEFAULT",
+          "values": null,
+          "description": "Session fixture object."
+        },
+        {
+          "name": "isLead",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether the viewer leads the session."
+        }
       ]
     },
     "TodayCardLeadTutor": {
@@ -1345,7 +2275,8 @@
         "LeadDoneEarlierToday",
         "LeadNoSessionToday",
         "LeadBeforeTheSession"
-      ]
+      ],
+      "props": []
     }
   },
   "Login": {
@@ -1379,6 +2310,82 @@
         "LoginFailed",
         "GooglePending",
         "CleverPending"
+      ],
+      "props": [
+        {
+          "name": "notice",
+          "type": "enum",
+          "required": false,
+          "default": "'none'",
+          "values": [
+            "none",
+            "logged-out",
+            "session-ended",
+            "failed",
+            "no-invite"
+          ],
+          "description": "Notice banner to show above the log-in options."
+        },
+        {
+          "name": "pending",
+          "type": "enum",
+          "required": false,
+          "default": "'none'",
+          "values": [
+            "none",
+            "google",
+            "clever"
+          ],
+          "description": "Which login provider is currently pending."
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The Google address the no-invitation message names."
+        },
+        {
+          "name": "onGoogle",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Handler called when \"Continue with Google\" is clicked."
+        },
+        {
+          "name": "onClever",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Handler called when \"Log in with Clever\" is clicked."
+        },
+        {
+          "name": "onDemo",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Handler called when \"Try a demo\" is clicked."
+        },
+        {
+          "name": "contactHref",
+          "type": "string",
+          "required": false,
+          "default": "'#contact'",
+          "values": null,
+          "description": "Where the no-invitation message's \"contact us\" link goes."
+        },
+        {
+          "name": "onDismissNotice",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Handler called when a dismissible notice is dismissed."
+        }
       ]
     },
     "LoginPage": {
@@ -1404,7 +2411,57 @@
         "Overview",
         "Try a demo"
       ],
-      "states": []
+      "states": [],
+      "props": [
+        {
+          "name": "title",
+          "type": "node (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The page's main title, rendered as a size lg h1 Heading."
+        },
+        {
+          "name": "description",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Supporting description line below the title."
+        },
+        {
+          "name": "contactHref",
+          "type": "string",
+          "required": false,
+          "default": "'#contact'",
+          "values": null,
+          "description": "Where \"Contact us\" goes."
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Screen content placed inside the centered column."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "style",
+          "type": "object",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        }
+      ]
     }
   },
   "Research": {
@@ -1730,6 +2787,129 @@
         "InReview",
         "Kept",
         "NoNote"
+      ],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "'Session note'",
+          "values": null,
+          "description": "The field's label.",
+          "deprecated": null
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "When the note was written, beside the label, such as \"3:52 PM\".",
+          "deprecated": null
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Shown in an empty field, such as \"Add a note about Maya\".",
+          "deprecated": null
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The note, when the page owns it. Pair it with `onValueChange`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultValue",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "The note to start with, when the field holds its own.",
+          "deprecated": null
+        },
+        {
+          "name": "onValueChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the note on each edit and when a review ends.",
+          "deprecated": null
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": false,
+          "default": "'idle'",
+          "values": [
+            "idle",
+            "working",
+            "review"
+          ],
+          "description": "Writing, being tidied or reviewing the changes.",
+          "deprecated": null
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "values": null,
+          "description": "While working, which step is under way: 0 reading, 1 fixing.",
+          "deprecated": null
+        },
+        {
+          "name": "segments",
+          "type": "arrayOf",
+          "required": false,
+          "default": "NO_SEGMENTS",
+          "values": null,
+          "description": "In review, the tidied note: strings and `{ id, from, to }` changes, in order. A new array starts a new review.",
+          "deprecated": null
+        },
+        {
+          "name": "onTidy",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called by \"Tidy up\": the page's cue to start.",
+          "deprecated": null
+        },
+        {
+          "name": "onResolve",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the final note once every change is decided.",
+          "deprecated": null
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "required": false,
+          "default": "2",
+          "values": null,
+          "description": "The field's height in rows.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names.",
+          "deprecated": null
+        }
       ]
     },
     "AiQuestionBlock": {
@@ -1756,6 +2936,129 @@
         "ReadingAPastTranscript",
         "CheckingAPastRecording",
         "QuestionReady"
+      ],
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Who the question is about: the student, \"the session\" or \"yourself\".",
+          "deprecated": null
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": false,
+          "default": "'generating'",
+          "values": [
+            "generating",
+            "ready",
+            "empty"
+          ],
+          "description": "Where the block is: being written, ready or quietly empty.",
+          "deprecated": null
+        },
+        {
+          "name": "sources",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "What the AI reads, in order. See AiSourceTrail.",
+          "deprecated": null
+        },
+        {
+          "name": "read",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "values": null,
+          "description": "How many sources the AI has finished reading.",
+          "deprecated": null
+        },
+        {
+          "name": "stepMs",
+          "type": "number",
+          "required": false,
+          "default": "AI_QUESTION_STEP_MS",
+          "values": null,
+          "description": "The least time one source stays on screen, in milliseconds.",
+          "deprecated": null
+        },
+        {
+          "name": "question",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The AI's question, once ready. Ready with none shows the empty state.",
+          "deprecated": null
+        },
+        {
+          "name": "acknowledgment",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "One optional line of acknowledgment before the question.",
+          "deprecated": null
+        },
+        {
+          "name": "answer",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The answer, when the page owns it. Pair it with `onAnswerChange`.",
+          "deprecated": null
+        },
+        {
+          "name": "defaultAnswer",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "The answer to start with, when the block holds its own.",
+          "deprecated": null
+        },
+        {
+          "name": "onAnswerChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the answer's text on each edit.",
+          "deprecated": null
+        },
+        {
+          "name": "onTimeout",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when generating runs past `timeoutMs` and the block gives up.",
+          "deprecated": null
+        },
+        {
+          "name": "timeoutMs",
+          "type": "number",
+          "required": false,
+          "default": "AI_QUESTION_TIMEOUT_MS",
+          "values": null,
+          "description": "How long generating may last, in milliseconds.",
+          "deprecated": null
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Extra class names added to the block beside the component's own.",
+          "deprecated": null
+        }
       ]
     },
     "AssignmentsSection": {
@@ -1834,6 +3137,64 @@
         "ClipboardBlocked",
         "AppleDidNotOpen",
         "AppleDidNotOpenClipboardBlocked"
+      ],
+      "props": [
+        {
+          "name": "show",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether the Modal is open."
+        },
+        {
+          "name": "onClose",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Close and Escape."
+        },
+        {
+          "name": "feedHref",
+          "type": "string (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The tutor's calendar feed link, over HTTPS. Apple gets the same link as `webcal://`."
+        },
+        {
+          "name": "helpHref",
+          "type": "string (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The help article Learn more opens."
+        },
+        {
+          "name": "copy",
+          "type": "func",
+          "required": false,
+          "default": "defaultCopy",
+          "values": null,
+          "description": "Writes the link to the clipboard and resolves, or rejects when the clipboard is refused."
+        },
+        {
+          "name": "openApple",
+          "type": "func",
+          "required": false,
+          "default": "defaultOpenApple",
+          "values": null,
+          "description": "Hands the `webcal://` link to the system; resolves true when something took it, false when nothing did."
+        },
+        {
+          "name": "initialMessage",
+          "type": "enum",
+          "required": false,
+          "default": "null",
+          "values": null,
+          "description": "The message the Modal opens with, for a story that draws a state. In use it opens with none."
+        }
       ]
     },
     "CallOffModal": {
@@ -1871,6 +3232,72 @@
         "SentLate",
         "StatusInTheRow",
         "UnexcusedRowStatus"
+      ],
+      "props": [
+        {
+          "name": "session",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The session, as its row of Mine holds it: `date` (\"Mon, Nov 23\"), `day` (`YYYY-MM-DD`), `start` (24-hour), `time` (\"1:45 to 2:45\"), `school` and `period` (its teacher first, \"Ms. Whitaker, period 8\")."
+        },
+        {
+          "name": "show",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether the Modal is open."
+        },
+        {
+          "name": "mode",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The choice it opens on, from the menu item the tutor picked: `swap` (Ask for a swap) or `calloff` (Call off this session)."
+        },
+        {
+          "name": "defaultReason",
+          "type": "string",
+          "required": false,
+          "default": "null",
+          "values": null,
+          "description": "A reason to start from, by its value (`illness`); none by default, so the tutor picks one."
+        },
+        {
+          "name": "now",
+          "type": "string or instanceOf",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The fixed \"now\" (an ISO string or a Date): whether the session is \"Today\" and starts in under 12 hours."
+        },
+        {
+          "name": "supervisor",
+          "type": "string",
+          "required": false,
+          "default": "SUPERVISOR.name",
+          "values": null,
+          "description": "The supervisor's name, as the choices and the warning write it."
+        },
+        {
+          "name": "onClose",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Keep session, Close, Escape or a press on the Blanket: nothing is sent."
+        },
+        {
+          "name": "onSend",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The primary Button with a reason picked: called with `{ mode, reason }`."
+        }
       ]
     },
     "ChecklistRow": {
@@ -1896,6 +3323,48 @@
         "WithSecondLine",
         "TrackedStepWaiting",
         "TrackedStepChecked"
+      ],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The row's id, unique on the page."
+        },
+        {
+          "name": "text",
+          "type": "string (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The step, in words: the checkbox's name."
+        },
+        {
+          "name": "sub",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Optional: a second line that says more about the step."
+        },
+        {
+          "name": "checked",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether the step is done."
+        },
+        {
+          "name": "onChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the new checked value when the tutor checks or unchecks the step."
+        }
       ]
     },
     "FeedbackItem": {
@@ -1937,6 +3406,96 @@
         "DoingWellOpen",
         "SupervisorOpen",
         "ExampleItems"
+      ],
+      "props": [
+        {
+          "name": "item",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The item: its `kind` (`well` or `try`), `source` (`ai` or `supervisor`), sentence, meter, why, excerpt, thread and Learn more links."
+        },
+        {
+          "name": "supervisor",
+          "type": "string",
+          "required": false,
+          "default": "'Sam R.'",
+          "values": null,
+          "description": "The supervisor's name, as their source tag and the reply field say it."
+        },
+        {
+          "name": "tutorName",
+          "type": "string",
+          "required": false,
+          "default": "'Jordan Diaz'",
+          "values": null,
+          "description": "The tutor's name on a reply they send."
+        },
+        {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Whether the item is open, when the page owns it."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether the item starts open, when it holds its own state."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "func",
+          "required": false,
+          "default": "(",
+          "values": null,
+          "description": "Called with the next open state when the row is pressed."
+        },
+        {
+          "name": "work",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "What the tutor did in the item, when the page holds it: `replies` sent, the `draft` of one (null when none is being written), a `rating` and `comment` not sent yet, and `ratedAs` once it is."
+        },
+        {
+          "name": "onWorkChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the parts of `work` that changed."
+        },
+        {
+          "name": "onRate",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A rating on an AI item: called with the item and `{ rating }` for Helpful, or `{ rating, comment }` on Send after Not helpful or Inaccurate."
+        },
+        {
+          "name": "onReply",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Send reply on a supervisor item: called with the item and the reply text."
+        },
+        {
+          "name": "onLearnMore",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A Learn more lesson or clip: called with the item and the link."
+        }
       ]
     },
     "FeedbackStreak": {
@@ -1963,6 +3522,32 @@
       "states": [
         "OnAStreak",
         "NoTipTried"
+      ],
+      "props": [
+        {
+          "name": "count",
+          "type": "number (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Sessions in a row with a reflection on time, ending with the latest."
+        },
+        {
+          "name": "sessions",
+          "type": "arrayOf (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "One entry per session in the period, oldest first: true when its reflection was on time."
+        },
+        {
+          "name": "triedTip",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The student the tutor tried last period's tip with, when they did."
+        }
       ]
     },
     "FillInFlag": {
@@ -1990,6 +3575,76 @@
         "Taken",
         "TakenBySomeoneElse",
         "SignedUp"
+      ],
+      "props": [
+        {
+          "name": "results",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The results to show, newest first, each its own Flag: `{ id, result, session }`, where `result` is `taken` (the tutor is on it, with a countdown, Undo and Add to calendar), `takenFirst` (another tutor took it first) or `signedUp` (the tutor signed up for a weekly slot), `calledOff` (a call-off or swap 12 or more hours out, approved) or `calledOffLate` (one under 12 hours out, sent to the supervisor), and `session` the fill-in, slot or session it is about, its `school` and `date` (a slot also its `time` and `sortDate`, its first session). A call-off also names its `supervisor`."
+        },
+        {
+          "name": "onUndo",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Undo on a taken Flag: called with the Flag's `id`, to give its fill-in back."
+        },
+        {
+          "name": "onSeeOpen",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "See Open to you on a taken-first Flag: called with the Flag's `id`, to send the tutor back to Open to you."
+        },
+        {
+          "name": "onViewInSchedule",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "View in schedule on a signed-up Flag: called with the Flag's `id`, to show the slot's new sessions."
+        },
+        {
+          "name": "onAddToCalendar",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Add to calendar on a signed-up or taken Flag: called with the Flag's `id`; the page opens Calendar sync."
+        },
+        {
+          "name": "onDismiss",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A Flag's ×, or the end of a Flag's countdown: called with the Flag's `id`."
+        },
+        {
+          "name": "autohide",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether a taken Flag leaves when its countdown ends, and a signed-up one on the Flag's own timing. Turn it off to hold the Flag in place, as its Part page draws it."
+        },
+        {
+          "name": "containerPosition",
+          "type": "enum",
+          "required": false,
+          "default": "'absolute'",
+          "values": [
+            "absolute",
+            "static",
+            "fixed"
+          ],
+          "description": "Where the stack sits: `absolute` to the page (default), `static` in its place, or `fixed` to the screen."
+        }
       ]
     },
     "FormFeedbackSection": {
@@ -2024,6 +3679,40 @@
         "RatedOnly",
         "RatedWithComments",
         "UnansweredOnSubmit"
+      ],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The section's `id`, which its fields' ids are built from. Generated for the fields when omitted."
+        },
+        {
+          "name": "formFeedback",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onAnswersChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "isMissing",
+          "type": "bool",
+          "required": false,
+          "default": "false }",
+          "values": null,
+          "description": ""
+        }
       ]
     },
     "GoalCheckInSection": {
@@ -2064,6 +3753,151 @@
         "EffortCheck",
         "BannerHidden",
         "WriteYourOwn"
+      ],
+      "props": [
+        {
+          "name": "firstName",
+          "type": "string (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The student's first name, as the share message says it."
+        },
+        {
+          "name": "goals",
+          "type": "goalsShape.isRequired (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The student's goals: whether Strategy is asked, this week's goals and the weeks before."
+        },
+        {
+          "name": "cycle",
+          "type": "enum (required)",
+          "required": true,
+          "default": null,
+          "values": [
+            "set",
+            "update",
+            "check"
+          ],
+          "description": "The cycle run, `cycleOf` the goal status: `set`, `update` or `check`."
+        },
+        {
+          "name": "step",
+          "type": "enum (required)",
+          "required": true,
+          "default": null,
+          "values": [
+            "progress",
+            "effort",
+            "strategy"
+          ],
+          "description": "The step shown: `progress`, `effort` or `strategy`."
+        },
+        {
+          "name": "furthest",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "progress",
+            "effort",
+            "strategy"
+          ],
+          "description": "The furthest step reached; every step up to it opens again from the tracker."
+        },
+        {
+          "name": "draft",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "What has been chosen: `{ effort, progress }` as typed, `{ if, ifOwn, then, thenOwn }` for Strategy."
+        },
+        {
+          "name": "held",
+          "type": "shape",
+          "required": false,
+          "default": "{}",
+          "values": null,
+          "description": "The goals the number fields last held, kept while a field is empty: `{ effort, progress }`."
+        },
+        {
+          "name": "tried",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Finish was pressed with the strategy missing: the caption turns into the error and each missing choice is marked."
+        },
+        {
+          "name": "failed",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether Finish goal check-in failed to save."
+        },
+        {
+          "name": "listOpen",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "if",
+            "then"
+          ],
+          "description": "The Strategy choice whose list opens drawn, `'if'` or `'then'`: a drawn state's story."
+        },
+        {
+          "name": "showShare",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": "Whether the share-your-screen message shows. Don't show again hides it here even with no `onHideShare`."
+        },
+        {
+          "name": "autoFocus",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Put focus on the first step's question as it opens, as Start goal check-in does."
+        },
+        {
+          "name": "onStepChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with a finished step's key when it is pressed in the tracker."
+        },
+        {
+          "name": "onDraftChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with what changed in the draft."
+        },
+        {
+          "name": "onHideShare",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Don't show again, on the share message."
+        },
+        {
+          "name": "formRef",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The ref `useGoalCheckin` returns, on the view: Finish brings a missing choice or a failed save into view inside it."
+        }
       ]
     },
     "LeaveSlotModal": {
@@ -2130,6 +3964,80 @@
         "Other",
         "Error",
         "Sent"
+      ],
+      "props": [
+        {
+          "name": "session",
+          "type": "shape",
+          "required": false,
+          "default": "MISSED_SESSION",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "supervisor",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "answers",
+          "type": "shape",
+          "required": false,
+          "default": "EMPTY_NO_SHOW_ANSWERS",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onAnswersChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "gaps",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "sent",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onLeave",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "showHeader",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "reasonOpen",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        }
       ]
     },
     "RecordingUploadSection": {
@@ -2157,6 +4065,76 @@
         "Uploaded",
         "MissingOnNext",
         "DidNotRecord"
+      ],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The file field's id, where a gap's link moves focus."
+        },
+        {
+          "name": "files",
+          "type": "arrayOf (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The files Zoom saved for the session, as `RECORDING_FILES` lists them."
+        },
+        {
+          "name": "recording",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The recording's answer: `{ state, percent }`."
+        },
+        {
+          "name": "onChange",
+          "type": "func (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Receives the next `{ state, percent }`."
+        },
+        {
+          "name": "disabled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Turns the field off, as \"I did not record this session\" does."
+        },
+        {
+          "name": "validation",
+          "type": "enum",
+          "required": false,
+          "default": "'none'",
+          "values": [
+            "none",
+            "invalid",
+            "valid"
+          ],
+          "description": "The field's validation state, passed to FileUpload."
+        },
+        {
+          "name": "validationMessage",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The message under the field for its validation state."
+        },
+        {
+          "name": "children",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Drawn between the field and the file list."
+        }
       ]
     },
     "ReflectionChartsCard": {
@@ -2184,6 +4162,16 @@
       "states": [
         "WithReflectionsOwed",
         "CaughtUp"
+      ],
+      "props": [
+        {
+          "name": "pastWeek",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The past week metrics: date range, reflection count, session ratings, student goal progress, and students needing support."
+        }
       ]
     },
     "ReflectionDueCard": {
@@ -2211,6 +4199,48 @@
         "CaughtUp",
         "OneToWrite",
         "NextIsOverdue"
+      ],
+      "props": [
+        {
+          "name": "owedCount",
+          "type": "number (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The number of owed reflections to write. If 0, the card shows \"You're caught up\"."
+        },
+        {
+          "name": "nextOwed",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The owed reflection \"Write reflection\" opens: its session date and its status, \"Due in 5 h\" or \"Overdue\". Null or omitted when caught up."
+        },
+        {
+          "name": "oldestOwed",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The oldest owed reflection's session date, named only when it is not the next one. Null or omitted when caught up."
+        },
+        {
+          "name": "onTime",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Reflections written within 24 hours of session end, and total count."
+        },
+        {
+          "name": "onWriteReflection",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Handler called when the \"Write reflection\" button is clicked."
+        }
       ]
     },
     "ReflectionsTable": {
@@ -2242,6 +4272,72 @@
         "WithReflectionsOwed",
         "CaughtUp",
         "ToWriteEmpty"
+      ],
+      "props": [
+        {
+          "name": "reflections",
+          "type": "arrayOf (required)",
+          "required": true,
+          "default": "[]",
+          "values": null,
+          "description": "The sessions to display: owed reflections first, then submitted newest first."
+        },
+        {
+          "name": "onOpen",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Handler called when a row's action button is clicked, receiving (row, actionId)."
+        },
+        {
+          "name": "view",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Which view is selected: 'all', 'to-write', or 'submitted'."
+        },
+        {
+          "name": "onViewChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called when the selected view changes."
+        },
+        {
+          "name": "sort",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The sorted column and its order, when the page owns them. Left out, the list starts owed first and holds its own."
+        },
+        {
+          "name": "onSortChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `{ key, sortOrder }` when a column head is pressed."
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The page the list is on, when the page owns it."
+        },
+        {
+          "name": "onPageChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the page the pager asks for."
+        }
       ]
     },
     "ReportCard": {
@@ -2271,6 +4367,56 @@
         "RecordingYes",
         "SubmitWithGaps",
         "Sent"
+      ],
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "What its fields' ids are built from. Generated when omitted."
+        },
+        {
+          "name": "session",
+          "type": "object (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The session reported on: its date and the recording's files."
+        },
+        {
+          "name": "answers",
+          "type": "object (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The report's answers, with every field present."
+        },
+        {
+          "name": "onAnswersChange",
+          "type": "func (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Receives the next answers."
+        },
+        {
+          "name": "showErrors",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "True once Submit found questions left: each is marked in place."
+        },
+        {
+          "name": "showRecordingError",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "True once Submit found Yes with no recording added: the upload says so."
+        }
       ]
     },
     "RequestTutorsPanelLeadTutor": {
@@ -2349,6 +4495,40 @@
         "ReportSame",
         "Sent",
         "Outcome"
+      ],
+      "props": [
+        {
+          "name": "report",
+          "type": "shape",
+          "required": false,
+          "default": "EMPTY_REPORT",
+          "values": null,
+          "description": "The report as filled so far: `{ change, detail, match, note }`."
+        },
+        {
+          "name": "records",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The school's other student records, for the record matcher: `{ id, name, initials, grade, teacher, lastSeen }` each."
+        },
+        {
+          "name": "errors",
+          "type": "objectOf",
+          "required": false,
+          "default": "{}",
+          "values": null,
+          "description": "What to fix, by field (`change`, `detail`, `match`), after a blocked send."
+        },
+        {
+          "name": "onChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the whole report on every change."
+        }
       ]
     },
     "RosterRecapSection": {
@@ -2377,6 +4557,64 @@
       "states": [
         "OpenPendingAndSaved",
         "Collapsed"
+      ],
+      "props": [
+        {
+          "name": "rosterChanges",
+          "type": "arrayOf",
+          "required": false,
+          "default": "ROSTER_CHANGES",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "supervisor",
+          "type": "string",
+          "required": false,
+          "default": "'Sam R.'",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "inAccordion",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onToggle",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": "'wrap-up-roster'",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "summary",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        }
       ]
     },
     "RosterSectionLeadTutor": {
@@ -2444,6 +4682,40 @@
       "states": [
         "CarriedOver",
         "MissingValues"
+      ],
+      "props": [
+        {
+          "name": "session",
+          "type": "object (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "attendance",
+          "type": "object (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onChange",
+          "type": "func (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "showErrors",
+          "type": "bool",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        }
       ]
     },
     "SessionsTable": {
@@ -2494,6 +4766,216 @@
         "EarlierReflected",
         "EarlierOwed",
         "EarlierUploadStopped"
+      ],
+      "props": [
+        {
+          "name": "open",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Open to you: fill-ins (`kind: 'fill-in'`) and weekly slots (`kind: 'weekly'`) that fit the tutor's week."
+        },
+        {
+          "name": "mine",
+          "type": "objectOf",
+          "required": false,
+          "default": "{}",
+          "values": null,
+          "description": "Mine, by range (`week`, `next`, `month`, `semester`): the weeks it lists, each `{ band, rows }`. A row is placed by `day` and `start`; `canceled` holds the school's note, and `tag` (`{ text, appearance, tip }`) a status the school set or the Fill-in tag of a fill-in the tutor took, which has no tip."
+        },
+        {
+          "name": "earlier",
+          "type": "earlierShape",
+          "required": false,
+          "default": "NO_EARLIER",
+          "values": null,
+          "description": "The Earlier group at the top of Mine: its `label`, its `rows` (each with `reflection`: `reflected`, `owed` or `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), and a `countTip` for its count."
+        },
+        {
+          "name": "all",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "All sessions: every session a tutor could join, the tutor's own (`kind: 'mine'`), fill-ins they took (`kind: 'took'`), slots they signed up for (`kind: 'signed'`) and full slots (`full`) included."
+        },
+        {
+          "name": "now",
+          "type": "string or instanceOf",
+          "required": false,
+          "default": "SESSIONS_DEFAULT_NOW",
+          "values": null,
+          "description": "The fixed \"now\" (an ISO string or a Date): which row is today and when its Zoom opens."
+        },
+        {
+          "name": "view",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The Schedule's pill, `mine` or `all`. When omitted, the list manages its own."
+        },
+        {
+          "name": "onViewChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the pill's key when the Schedule's pill changes."
+        },
+        {
+          "name": "range",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The range Mine shows. When omitted, the list manages its own, from This week."
+        },
+        {
+          "name": "onRangeChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the range's key when the tutor picks another in \"Show:\"."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The search over Mine. When omitted, the list manages its own."
+        },
+        {
+          "name": "onSearchChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the search text on every edit."
+        },
+        {
+          "name": "format",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The Schedule's format, `list` or `calendar`. When omitted, the list manages its own, from `defaultFormat`."
+        },
+        {
+          "name": "defaultFormat",
+          "type": "enum",
+          "required": false,
+          "default": "'calendar'",
+          "values": null,
+          "description": "The format the list opens in when it manages its own: `calendar`, as the board draws the Schedule, or `list`."
+        },
+        {
+          "name": "onFormatChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the format's key when the tutor picks another in the Calendar and List switch."
+        },
+        {
+          "name": "week",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The week the Calendar shows, by its Monday (`YYYY-MM-DD`). When omitted, the list manages its own, from the week `now` falls in."
+        },
+        {
+          "name": "onWeekChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the new week's Monday on Today, Previous week and Next week."
+        },
+        {
+          "name": "onTakeSession",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A fill-in's Take session: called with the row and where it was pressed, `{ from }`: `open` (Open to you), `all` (All sessions) or `calendar`."
+        },
+        {
+          "name": "onSignUp",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A weekly slot's Sign up: called with the row and where it was pressed, `{ from }`: `open`, `all` or `calendar`."
+        },
+        {
+          "name": "onOpenSession",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Today's Open session, or a scheduled session's school name: called with the row."
+        },
+        {
+          "name": "onStartReflection",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "An earlier session's Start reflection, when its reflection is owed: called with the row."
+        },
+        {
+          "name": "onUpload",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "An earlier session's Upload, when its recording upload stopped: called with the row."
+        },
+        {
+          "name": "onOpenReflection",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A reflected session's read-only open: called with the row."
+        },
+        {
+          "name": "callOffs",
+          "type": "objectOf",
+          "required": false,
+          "default": "{}",
+          "values": null,
+          "description": "The call-offs on the tutor's sessions, by session id: each `{ mode, reason, sentAt, decision? }`, where `decision` is the supervisor's, `{ outcome: 'excused' | 'unexcused', at }`. A row's status shows its call-off, and so does its block in the Calendar."
+        },
+        {
+          "name": "supervisor",
+          "type": "string",
+          "required": false,
+          "default": "SUPERVISOR.name",
+          "values": null,
+          "description": "The supervisor's name, as a call-off's status and tip write it."
+        },
+        {
+          "name": "onCallOff",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Call off this session or Ask for a swap in a row's More actions: called with the row and the choice, `calloff` or `swap`."
+        },
+        {
+          "name": "onWithdrawCallOff",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Withdraw call-off in a row's More actions: called with the row."
+        }
       ]
     },
     "SignUpModal": {
@@ -2522,6 +5004,64 @@
       "states": [
         "SignUpOneStep",
         "SlotFilled"
+      ],
+      "props": [
+        {
+          "name": "slot",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The weekly slot, as its Open to you row holds it: `school`, `period`, `time`, `sortDate` (its first session), `lastDay` (its last), `sessions` (the days it meets), `skipsBreaks` (a school break falls between its first and last), `tutors` (\"2 of 5\") and `leads` (\"1 of 1\")."
+        },
+        {
+          "name": "show",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether the Modal is open."
+        },
+        {
+          "name": "filled",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The last spot filled while the tutor was deciding: the warning, every spot taken, and See other slots."
+        },
+        {
+          "name": "week",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The tutor's weekly sessions as they stand now, slots signed up for during this visit included, each `{ weekday, school, time }` (1 is Monday): read for the fit line, which is left out when one overlaps the slot."
+        },
+        {
+          "name": "onClose",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Not now, Close or Escape."
+        },
+        {
+          "name": "onSignUp",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The primary Button, named for the day: asks to sign the tutor up."
+        },
+        {
+          "name": "onSeeOtherSlots",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "See other slots, once the slot filled: closes the Modal for Open to you."
+        }
       ]
     },
     "StudentModal": {
@@ -2599,6 +5139,271 @@
         "PastNotesOpen",
         "PastNotesFourOrMore",
         "AllPastNotesShown"
+      ],
+      "props": [
+        {
+          "name": "student",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The student, as Work with students lists them: `{ id, name, firstName, legalName, goalStatus }`, by their preferred name once one is saved."
+        },
+        {
+          "name": "show",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether the pop-up is open."
+        },
+        {
+          "name": "sessionsLeft",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Sessions left this period, for the header tag; none shows no tag."
+        },
+        {
+          "name": "tips",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The student's tips (`STUDENT_TIPS`): `{ kind, text, why, tutors, sessions, lastSeen }` each; none shows the empty state."
+        },
+        {
+          "name": "notes",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Every tutor's notes about the student, newest first (`STUDENT_NOTES`): `{ when, author, text }` each. Holds earlier sessions' notes only, never the current session's. Feeds Tips, All notes, and Your past notes."
+        },
+        {
+          "name": "goals",
+          "type": "goalsShape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The student's goals (`STUDENT_GOALS`), for the Goals tab and the goal check-in; none shows the empty state and no check-in."
+        },
+        {
+          "name": "updated",
+          "type": "string",
+          "required": false,
+          "default": "TIPS_UPDATED",
+          "values": null,
+          "description": "When the AI summary was last updated, as the Tips line writes it."
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "Today's note as the host keeps it."
+        },
+        {
+          "name": "initialTab",
+          "type": "enum",
+          "required": false,
+          "default": "'tips'",
+          "values": [
+            "tips",
+            "goals"
+          ],
+          "description": "The tab it opens on: `tips` (Tips and notes) or `goals`: a drawn state's story."
+        },
+        {
+          "name": "initialView",
+          "type": "enum",
+          "required": false,
+          "default": "'main'",
+          "values": [
+            "main",
+            "notes",
+            "checkin",
+            "report"
+          ],
+          "description": "The view it opens on: `main` (the tabs), `notes` (All notes), `checkin` (the goal check-in) or `report` (Report a roster change): a drawn state's story."
+        },
+        {
+          "name": "initialPastNotes",
+          "type": "enum",
+          "required": false,
+          "default": "'closed'",
+          "values": [
+            "closed",
+            "open",
+            "all"
+          ],
+          "description": "How Your past notes starts: `closed` (default), `open` (the latest 3 shown), or `all`: a drawn state's story."
+        },
+        {
+          "name": "initialReport",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "How Report a roster change is filled when it opens on `report`: `{ change, detail, match, note }`, a drawn state's story."
+        },
+        {
+          "name": "initialNameEdit",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether it opens with the preferred-name editor open: a drawn state's story."
+        },
+        {
+          "name": "initialMoreOpen",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether it opens with the header's More menu open: a drawn state's story."
+        },
+        {
+          "name": "initialCheckin",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Where the goal check-in opens on `checkin`: `{ step, draft, tried, listOpen }`, as `useGoalCheckin` takes it."
+        },
+        {
+          "name": "initialOpenTips",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The tip rows open when it first shows, by index (`'0'`, `'1'`, `'2'`): a drawn state's story."
+        },
+        {
+          "name": "initialSaveStatus",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "saved",
+            "failed"
+          ],
+          "description": "The note's save state when it first shows, `saved` or `failed`: a drawn state's story."
+        },
+        {
+          "name": "shareHidden",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether Don't show again has hidden the goal check-in's share message for the rest of the session."
+        },
+        {
+          "name": "onHideShare",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Don't show again, on the goal check-in's share message."
+        },
+        {
+          "name": "onFinishCheckin",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Finish goal check-in: called with the student's id and `{ effort, progress, strategy }`; the host marks the student Checked."
+        },
+        {
+          "name": "onEditGoals",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Edit goals: called with the student's id as Edit goals opens; the host shows the student un-checked until the update is saved."
+        },
+        {
+          "name": "onLeaveEdit",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Leave the goal edit: called with the student's id on Back or Close out of an edit; the earlier update stands and the student is Checked again."
+        },
+        {
+          "name": "onNoteChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the note's text on every change."
+        },
+        {
+          "name": "onSaveNote",
+          "type": "func",
+          "required": false,
+          "default": "DEFAULT_SAVE_NOTE",
+          "values": null,
+          "description": "Saves the note: called with the student's id and the text; reject to show the failure. Resolves by default."
+        },
+        {
+          "name": "supervisor",
+          "type": "string",
+          "required": false,
+          "default": "SUPERVISOR.name",
+          "values": null,
+          "description": "Who approves a roster change, as Send names them: the session's supervisor."
+        },
+        {
+          "name": "school",
+          "type": "string",
+          "required": false,
+          "default": "REFLECTION_SESSION.school",
+          "values": null,
+          "description": "The session's school, whose students alone the record matcher lists."
+        },
+        {
+          "name": "reportPending",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Whether a roster change sent for this student still waits for approval: the More menu then offers none."
+        },
+        {
+          "name": "records",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The school's other student records, for the record matcher (`MATCH_RECORDS`): `{ id, name, initials, grade, teacher, lastSeen }` each."
+        },
+        {
+          "name": "onSavePreferredName",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Save on the preferred-name editor: called with the student's id and the name typed, trimmed."
+        },
+        {
+          "name": "onSendReport",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Send on Report a roster change, once nothing is missing: called with the student's id and `{ change, detail, match, note }`."
+        },
+        {
+          "name": "onClose",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Close, Escape or a press on the Blanket. During the goal check-in, Close and Escape leave the check-in first and a press on the Blanket does nothing."
+        }
       ]
     },
     "StudentQuestionsSection": {
@@ -2635,6 +5440,264 @@
         "ReadOnly",
         "ConcernChosen",
         "CollapsedWithError"
+      ],
+      "props": [
+        {
+          "name": "student",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "isComplete",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "recorded",
+          "type": "shape",
+          "required": false,
+          "default": "{ attendance: 'Present'",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "note",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "noteAsRecorded",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "tidyState",
+          "type": "shape",
+          "required": false,
+          "default": "{ status: 'idle'",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "tidyFix",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "progress",
+          "type": "string or shape",
+          "required": false,
+          "default": "{ choice: null",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "effort",
+          "type": "string or shape",
+          "required": false,
+          "default": "{ choice: null",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "followUp",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "asked",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "read",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "held",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "followUpAnswer",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "concern",
+          "type": "shape",
+          "required": false,
+          "default": "{ choices: []",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "supervisor",
+          "type": "string",
+          "required": false,
+          "default": "'Sam R.'",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "showErrors",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "readOnly",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "inAccordion",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "summary",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onNoteChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onTidy",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onResolveTidy",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onProgressChoose",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onProgressOther",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onEffortChoose",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onEffortOther",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onFollowUpAnswer",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onConcernChoose",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onConcernDescribe",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onToggle",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        }
       ]
     },
     "StudentTable": {
@@ -2681,6 +5744,68 @@
         "Loading",
         "LoadError",
         "Peak"
+      ],
+      "props": [
+        {
+          "name": "students",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The session's roster, in its fixed order: `{ id, name, initials, goalStatus, tag }` each."
+        },
+        {
+          "name": "recorded",
+          "type": "objectOf",
+          "required": false,
+          "default": "{}",
+          "values": null,
+          "description": "What is recorded so far, by student id: `{ attendance, engagement }`; a student left out is not set."
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": false,
+          "default": "'ready'",
+          "values": [
+            "ready",
+            "loading",
+            "error"
+          ],
+          "description": "`ready`, or `loading` (placeholder rows) or `error` (the message with Try again) under the column heads."
+        },
+        {
+          "name": "onRecord",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with a student's id and their new `{ attendance, engagement }` when the tutor picks a value."
+        },
+        {
+          "name": "onOpenStudent",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Notes and goals: called with the student."
+        },
+        {
+          "name": "onRetry",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Try again, when the students did not load."
+        },
+        {
+          "name": "review",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "An agent's changes to review, from `useAgentReview`. Drawn here only when every one is a row of this table."
+        }
       ]
     },
     "StudentsTable": {
@@ -2723,6 +5848,104 @@
         "EligibleForReward",
         "Loading",
         "NoMatch"
+      ],
+      "props": [
+        {
+          "name": "students",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "Everyone tutored this semester: `{ id, name, initials, status, last, lastSort }`, `status` being `needs`, `reward` or `null` (On track)."
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "The list is on its way: skeleton rows under the column heads."
+        },
+        {
+          "name": "view",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The view, `all`, `support` or `reward`. When omitted, the list manages its own."
+        },
+        {
+          "name": "onViewChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the view's key when the tutor picks another."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The search by name. When omitted, the list manages its own."
+        },
+        {
+          "name": "defaultSearch",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "The search the list starts with when it manages its own."
+        },
+        {
+          "name": "onSearchChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the search text on every edit."
+        },
+        {
+          "name": "page",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The page shown, from 1. When omitted, the list manages its own."
+        },
+        {
+          "name": "onPageChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the page the table's pager asks for, and with 1 when a view, search or sort starts the list again."
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "required": false,
+          "default": "STUDENTS_PAGE_SIZE",
+          "values": null,
+          "description": "How many students a page lists."
+        },
+        {
+          "name": "onOpenStudent",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A row or a student's name: called with the student."
+        },
+        {
+          "name": "onStudentActions",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A row's Actions button: called with the student."
+        }
       ]
     },
     "SubmittedModal": {
@@ -2749,6 +5972,48 @@
         "Submitted",
         "WithAnEscalation",
         "FromReflections"
+      ],
+      "props": [
+        {
+          "name": "session",
+          "type": "object (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The session the reflection was for: names the supervisor and students in the escalation sentences."
+        },
+        {
+          "name": "flowAnswers",
+          "type": "object (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Every step's answers, by step id: what the escalation sentences are read from."
+        },
+        {
+          "name": "leaveLabel",
+          "type": "string (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The way back's label: \"Back to sessions\" or \"Back to reflections\"."
+        },
+        {
+          "name": "onEdit",
+          "type": "func (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "Edit reflection: back to the form with every answer kept."
+        },
+        {
+          "name": "onLeave",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The way back to where Reflect was opened."
+        }
       ]
     },
     "WholeSessionSection": {
@@ -2782,6 +6047,88 @@
         "Rated3",
         "Rated5",
         "RatedFollowUpUnansweredOnSubmit"
+      ],
+      "props": [
+        {
+          "name": "answers",
+          "type": "object",
+          "required": false,
+          "default": "{}",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onAnswersChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "supervisor",
+          "type": "string",
+          "required": false,
+          "default": "'Sam R.'",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "showErrors",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "open",
+          "type": "bool",
+          "required": false,
+          "default": "true",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "inAccordion",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "required": false,
+          "default": "'wrap-up-session'",
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "summary",
+          "type": "node",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onToggle",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        },
+        {
+          "name": "onFinish",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": ""
+        }
       ]
     }
   },
@@ -2819,6 +6166,56 @@
       ],
       "states": [
         "Done"
+      ],
+      "props": [
+        {
+          "name": "certificate",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The certificate: the tutor's `name`, the `detail` line (steps, time, date) and the one next step's `action` text."
+        },
+        {
+          "name": "modules",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The finished modules, folded under \"All 10 modules done\"."
+        },
+        {
+          "name": "lessons",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The finished lessons, folded under \"All 5 lessons done\"."
+        },
+        {
+          "name": "onPickFirstSession",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The certificate's one next step, Pick your first session."
+        },
+        {
+          "name": "onOpenModule",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A finished module's title, once its fold is open: called with the row."
+        },
+        {
+          "name": "onOpenLesson",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A finished lesson's title, once its fold is open: called with the row."
+        }
       ]
     },
     "ClipComments": {
@@ -2902,6 +6299,140 @@
         "NothingSaved",
         "Loading",
         "LoadError"
+      ],
+      "props": [
+        {
+          "name": "clips",
+          "type": "arrayOf",
+          "required": false,
+          "default": "CLIPS",
+          "values": null,
+          "description": "Every clip in the library, newest first; each names its `competency` by id."
+        },
+        {
+          "name": "competencies",
+          "type": "arrayOf",
+          "required": false,
+          "default": "COMPETENCIES",
+          "values": null,
+          "description": "The competencies, in the order the library groups them: `id`, `title`, CompetencyTag `subject`, thumbnail `color`."
+        },
+        {
+          "name": "savedIds",
+          "type": "arrayOf",
+          "required": false,
+          "default": "[]",
+          "values": null,
+          "description": "The ids of the clips the tutor saved, for the Saved view."
+        },
+        {
+          "name": "status",
+          "type": "enum",
+          "required": false,
+          "default": "'ready'",
+          "values": [
+            "ready",
+            "loading",
+            "error"
+          ],
+          "description": "`ready`, `loading` (the bar stays live; the clips draw as skeletons) or `error`."
+        },
+        {
+          "name": "view",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The view tab, `all` or `saved`. When omitted, the library holds its own, from `defaultView`."
+        },
+        {
+          "name": "defaultView",
+          "type": "enum",
+          "required": false,
+          "default": "'all'",
+          "values": null,
+          "description": "The view the library opens on when it holds its own."
+        },
+        {
+          "name": "onViewChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the view's key when the tab changes."
+        },
+        {
+          "name": "competency",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The competency filter: `all` or a competency id. When omitted, the library holds its own, from `defaultCompetency`."
+        },
+        {
+          "name": "defaultCompetency",
+          "type": "string",
+          "required": false,
+          "default": "'all'",
+          "values": null,
+          "description": "The competency the library opens on when it holds its own."
+        },
+        {
+          "name": "onCompetencyChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with `all` or a competency id when the filter changes (the menu, See all, Reset filters)."
+        },
+        {
+          "name": "search",
+          "type": "string",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The search text. When omitted, the library holds its own, from `defaultSearch`."
+        },
+        {
+          "name": "defaultSearch",
+          "type": "string",
+          "required": false,
+          "default": "''",
+          "values": null,
+          "description": "The search text the library opens with when it holds its own."
+        },
+        {
+          "name": "onSearchChange",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with the search text on every edit."
+        },
+        {
+          "name": "onOpenClip",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with a clip's id when its card is opened."
+        },
+        {
+          "name": "onOpenLessons",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Called with a competency id from its \"Lessons in this competency\" button."
+        },
+        {
+          "name": "onRetry",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Try again, when the clips could not load."
+        }
       ]
     },
     "ClipTranscript": {
@@ -3028,6 +6559,32 @@
       ],
       "states": [
         "ModuleToStart"
+      ],
+      "props": [
+        {
+          "name": "leadModule",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The lead module: its `title`, `time` (\"15 min\") and its one `action` (\"Start module\")."
+        },
+        {
+          "name": "record",
+          "type": "shape (required)",
+          "required": true,
+          "default": null,
+          "values": null,
+          "description": "The finished onboarding: `title` (\"Onboarding complete\") and `detail` (what was done and when)."
+        },
+        {
+          "name": "onStartLeadModule",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The lead module's Start module."
+        }
       ]
     },
     "OnboardingStepsTable": {
@@ -3063,6 +6620,56 @@
       "states": [
         "ModulesInProgress",
         "Loading"
+      ],
+      "props": [
+        {
+          "name": "modules",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The modules: `meta` (\"4 of 10 done\") and one row per module, in order."
+        },
+        {
+          "name": "lessons",
+          "type": "shape",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "The lessons: `meta` (\"2 of 5 done\") and one row per lesson."
+        },
+        {
+          "name": "isLoading",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Onboarding is loading: each table keeps its heading and draws skeleton rows."
+        },
+        {
+          "name": "onOpenModule",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A done or current module's title: called with the row."
+        },
+        {
+          "name": "onOpenLesson",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A lesson's title: called with the row."
+        },
+        {
+          "name": "onStartLesson",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "A lesson's Start: called with the row."
+        }
       ]
     }
   }

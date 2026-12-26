@@ -152,8 +152,24 @@ function extractProps(Component, stories, defaultProps = {}) {
  * Props table for a Part, displaying name, type, default, and description.
  * Shows GapRow when no properties are declared.
  */
-const PartProperties = ({ component: Component, stories, defaultProps }) => {
-    const propsList = extractProps(Component, stories, defaultProps);
+export const PartProperties = ({ component: Component, stories, defaultProps, props: computedProps }) => {
+    let propsList = [];
+    if (Array.isArray(computedProps)) {
+        propsList = computedProps.map((p) => {
+            let typeStr = p.type || '—';
+            if (p.required && !typeStr.includes('required')) {
+                typeStr = `${typeStr} (required)`;
+            }
+            return {
+                name: p.name,
+                type: typeStr,
+                defaultValue: (p.default != null && p.default !== '') ? String(p.default) : '—',
+                description: p.description || '—',
+            };
+        });
+    } else {
+        propsList = extractProps(Component, stories, defaultProps);
+    }
     if (propsList.length === 0) {
         return <GapRow message="No properties declared" />;
     }
@@ -194,6 +210,7 @@ PartProperties.propTypes = {
     component: PropTypes.any,
     stories: PropTypes.object,
     defaultProps: PropTypes.object,
+    props: PropTypes.arrayOf(PropTypes.object),
 };
 
 /** The width a full-width Part is designed at when its story names none: the Page's content area at a wide desktop viewport, in docs geometry rather than a design value. */
@@ -567,7 +584,7 @@ export const PartPage = ({
                     <div style={{ ...typeStyle('heading-xs'), color: 'var(--ds-text)', marginBottom: 'var(--stack-sm)' }}>
                         Properties
                     </div>
-                    <PartProperties component={Component} stories={stories} defaultProps={defaultProps} />
+                    <PartProperties component={Component} stories={stories} defaultProps={defaultProps} props={computed.props} />
                 </div>
             </section>
 

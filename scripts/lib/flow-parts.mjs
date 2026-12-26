@@ -12,6 +12,8 @@ import path from 'node:path';
 
 import { documents, text } from './corpus.mjs';
 import { blankComments, closeOf, importsOf, jsxElementsOf } from './jsx-scan.mjs';
+import { prettyType } from './component-render.mjs';
+import { resolveNamedOneOf } from '../doc-identifiers.mjs';
 import {
   buildFlows,
   builtFrom,
@@ -255,11 +257,120 @@ export function partPurpose(src, compName = null) {
 
 export const SCREENS_ROOT = 'design-system/src/screens';
 
+/** Defaults from signature or defaultProps. */
+function parsePartDefaults(source, name) {
+  const sig = source.match(new RegExp(`(?:export\\s+)?(?:const|function)\\s+${name}\\s*(?:=\\s*)?(?:\\(|\\(\\s*\\{)([\\s\\S]*?)(?:\\}|\\))\\s*(?:=>|\\{)`, 'm'));
+  const out = {};
+  if (sig) {
+    for (const m of sig[1].matchAll(/([A-Za-z_$][\w$]*)\s*=\s*([^,\n]+)/g)) {
+      out[m[1]] = m[2].replace(/\/\/.*$/, '').trim();
+    }
+  }
+  const defMatch = source.match(new RegExp(`${name}\\.defaultProps\\s*=\\s*\\{([\\s\\S]*?)\\};?`, 'm'));
+  if (defMatch) {
+    for (const m of defMatch[1].matchAll(/([A-Za-z_$][\w$]*)\s*:\s*([^,\n]+)/g)) {
+      if (!out[m[1]]) out[m[1]] = m[2].replace(/\/\/.*$/, '').trim();
+    }
+  }
+  return out;
+}
+
+/** Parses propTypes block of a flow-local part. */
+function parsePartProps(source, compName) {
+  const at = source.indexOf(`${compName}.propTypes`);
+  if (at === -1) return [];
+  const open = source.indexOf('{', at);
+  if (open === -1) return [];
+  let depth = 0;
+  let close = -1;
+  for (let i = open; i < source.length; i += 1) {
+    if (source[i] === '{') depth += 1;
+    else if (source[i] === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        close = i;
+        break;
+      }
+    }
+  }
+  if (close === -1) return [];
+  const body = source.slice(open + 1, close);
+
+  const entries = [];
+  let d = 0;
+  let buf = '';
+  let inBlockComment = false;
+  for (let i = 0; i < body.length; i += 1) {
+    const ch = body[i];
+    if (inBlockComment) {
+      buf += ch;
+      if (ch === '*' && body[i + 1] === '/') {
+        buf += '/';
+        i += 1;
+        inBlockComment = false;
+      }
+      continue;
+    }
+    if (ch === '/' && body[i + 1] === '*') {
+      inBlockComment = true;
+      buf += ch;
+      continue;
+    }
+    if ('([{'.includes(ch)) d += 1;
+    else if (')]}'.includes(ch)) d -= 1;
+    if (ch === ',' && d === 0) {
+      entries.push(buf);
+      buf = '';
+      continue;
+    }
+    buf += ch;
+  }
+  if (buf.trim()) entries.push(buf);
+
+  const defaults = parsePartDefaults(source, compName);
+  const props = [];
+
+  for (const raw of entries) {
+    const jsdoc = raw.match(/\/\*\*([\s\S]*?)\*\//);
+    const description = jsdoc
+      ? jsdoc[1].replace(/\n[ \t]*\* @[^\n]*/g, '').replace(/\s*\*\s?/g, ' ').replace(/\s+/g, ' ').trim()
+      : '';
+    const cleaned = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').trim();
+    if (!cleaned) continue;
+    const m = cleaned.match(/^(?:([A-Za-z_$][\w$]*)|'([^']+)'|"([^"]+)")\s*:\s*([\s\S]+)$/);
+    if (!m) continue;
+    const propName = m[1] ?? m[2] ?? m[3];
+    const rawType = resolveNamedOneOf(m[4].replace(/\s+/g, ' ').trim(), source);
+    const type = prettyType(rawType);
+    const required = /\.isRequired\s*$/.test(rawType);
+    const def = defaults[propName] ?? null;
+    const oneOf = rawType.match(/^PropTypes\.oneOf\(\[([\s\S]*?)\]\)/);
+    const values = oneOf
+      ? [...oneOf[1].matchAll(/'([^']+)'|(?<![\w.'])(-?\d+(?:\.\d+)?)(?![\w.'])/g)].map((v) => v[1] ?? v[2])
+      : null;
+
+    props.push({
+      name: propName,
+      type,
+      required,
+      default: def,
+      values,
+      description,
+    });
+  }
+
+  return props;
+}
+
 /**
  * Discovers and builds flow-local Parts data for all flows.
  */
 export function buildFlowParts(repoRoot) {
   const allFlows = buildFlows(repoRoot);
+  const componentsJsonPath = path.join(repoRoot, 'design-system/agent-views/components.json');
+  const coreComponents = fs.existsSync(componentsJsonPath)
+    ? JSON.parse(fs.readFileSync(componentsJsonPath, 'utf8')).components
+    : [];
   const storyFiles = [
     ...documents(FLOWS_ROOT, { root: repoRoot, ext: ['.stories.jsx'] }),
     ...(fs.existsSync(path.join(repoRoot, SCREENS_ROOT))
@@ -356,6 +467,15 @@ export function buildFlowParts(repoRoot) {
     // States from story exports
     const states = partStates(repoRoot, storyFile, src);
 
+    // Compute props for the part
+    let props = [];
+    if (isCore) {
+      const core = coreComponents.find((c) => c.name === coreName);
+      props = core?.props ?? [];
+    } else {
+      props = parsePartProps(compSrc, compName);
+    }
+
     if (!data[flowKey]) {
       data[flowKey] = {};
     }
@@ -375,6 +495,7 @@ export function buildFlowParts(repoRoot) {
       },
       whereUsed,
       states,
+      props,
     };
   }
 
