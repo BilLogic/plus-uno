@@ -7,7 +7,6 @@ import {
     Facts,
     Fieldset,
     FileUpload,
-    FooterActions,
     Frame,
     Page,
     PageHeader,
@@ -84,7 +83,7 @@ const ProfileSection = ({ id, title, profile, children }) => {
                             Your changes are kept. Check your connection, then Try again.
                         </SectionMessage>
                     ) : null}
-                    <FooterActions>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-md)' }}>
                         <Button
                             appearance="primary"
                             text={status === 'failed' ? 'Try again' : 'Save'}
@@ -93,10 +92,10 @@ const ProfileSection = ({ id, title, profile, children }) => {
                             onClick={save}
                             data-agent-confirm={`Saves ${title} on your profile\nYour supervisor sees the change`}
                         />
-                        <span role="status" className="body-sm" style={{ color: 'var(--ds-text-subtle)', alignSelf: 'center' }}>
+                        <span role="status" className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
                             {status === 'saved' ? 'Saved' : ''}
                         </span>
-                    </FooterActions>
+                    </div>
                 </div>
             )}
         >

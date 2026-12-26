@@ -29,4 +29,4 @@ No parts declared.
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Frame`, `Page`, `Section`
-- **Components:** `Avatar`, `Button`, `Facts`, `Fieldset`, `FileUpload`, `FooterActions`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextField`
+- **Components:** `Avatar`, `Button`, `Facts`, `Fieldset`, `FileUpload`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextField`

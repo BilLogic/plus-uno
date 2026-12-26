@@ -75248,7 +75248,6 @@
 				"Facts",
 				"Fieldset",
 				"FileUpload",
-				"FooterActions",
 				"PageHeader",
 				"SectionMessage",
 				"Select",
@@ -75308,7 +75307,7 @@
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
 					"- **Container:** `Frame`, `Page`, `Section`\n",
-					"- **Components:** `Avatar`, `Button`, `Facts`, `Fieldset`, `FileUpload`, `FooterActions`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextField`\n"
+					"- **Components:** `Avatar`, `Button`, `Facts`, `Fieldset`, `FileUpload`, `PageHeader`, `SectionMessage`, `Select`, `Sidebar`, `TextField`\n"
 				]
 			}
 		},
