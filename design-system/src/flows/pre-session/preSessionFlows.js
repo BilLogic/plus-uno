@@ -736,3 +736,39 @@ export const REQUEST_MORE_TUTORS_FOR_MY_SESSION = {
     changesForOthers: "Tutors see the request in Slack and the open spots under Fill-ins.",
     walk: { screen: 'Toolkit/Sessions/Detail (Lead tutor)', state: 'RequestSent' },
 };
+
+export const MANAGE_THE_SESSION_SCHEDULE = {
+    id: 'pre-session-manage-the-session-schedule',
+    docsId: 'flows-pre-session-supervisor-program-administration-manage-the-session-schedule--docs',
+    name: 'Manage the session schedule',
+    story: 'As a supervisor, I want to see which sessions are coming and which have a problem so that I can fix it before they start.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Open Sessions on Schedule. The week shows how many sessions start each hour, and names each one with no lead, a call-off to decide or a cancellation. Move by week with the arrows, or come back with Today.',
+            screen: 'Admin/Sessions/Overview',
+            state: 'ScheduleWeek',
+            parts: ['Schedule'],
+        },
+        {
+            number: 2,
+            text: 'Select an hour to open its day, where the sessions that need you come first and a line marks now. Or set View to Table to read the week as rows. Show, School and Search narrow every view the same way.',
+            screen: 'Admin/Sessions/Overview',
+            state: 'ScheduleDay',
+            parts: ['Schedule'],
+        },
+        {
+            number: 3,
+            text: 'Select a session to read its tutors, teacher and roster in the Panel, and what is wrong with it. Make the fill-in lead there, or select Decide call-off to open the request in Approvals. A lead that did not save goes back, and a Flag says so with Try again.',
+            screen: 'Admin/Sessions/Overview',
+            state: 'SessionWithNoLead',
+            parts: ['Schedule'],
+        },
+    ],
+    doneWhen: 'Done when no session in the week shows No lead or Call-off.',
+    walk: { screen: 'Admin/Sessions/Overview', state: 'ScheduleWeek' },
+};

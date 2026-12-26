@@ -1,6 +1,41 @@
 [
   {
     "kind": "Flow",
+    "title": "Pre-session/Manage the session schedule",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Post-session/Review a tutor's reflections",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Post-session/Handle an escalation",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
+    "title": "Post-session/Decide whether a no-show is excused",
+    "reason": "The Panel is on Home already. Its Flow frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Schedule",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Escalations table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Admin/Sessions/Reflections table",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Flow",
     "title": "In-session/Assign students to tutors (Lead tutor)",
     "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
   },

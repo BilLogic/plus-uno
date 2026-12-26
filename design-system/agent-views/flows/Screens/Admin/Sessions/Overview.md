@@ -6,29 +6,35 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 ## Purpose
 
-Admin › Sessions, its Approvals slice: where a supervisor decides late call-offs and weekly changes.
+Admin › Sessions: where a supervisor watches the schedule, decides call-offs, handles escalations and reads reflections.
 
-**Summary:** main container `Frame`; 7 states; 1 part.
+**Summary:** main container `Frame`; 21 states; 4 parts.
 
 **Source:** `design-system/src/flows/admin/sessions/`
 
 ## States
 
-CallOffsToDecide, DecideInThePanel, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, Decided, Automated
+ScheduleWeek, ScheduleDay, ScheduleTable, SessionWithNoLead, NoSessions, Loading, CouldntLoad, CallOffsToDecide, DecideInThePanel, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, Decided, Automated, Escalations, HandleAnEscalation, ClosedEscalations, NoOpenEscalations, Reflections, ReadAReflection, NoReflections
 
 ## Parts
 
+- **Schedule:** Schedule: every session of a week or a day, for a supervisor who looks for what is about to go wrong. The week counts sessions by hour and names only the ones that need them; an hour opens its day by the clock; the table lists the week with what needs them first. A session opens in a Panel, where they make a lead or go on to decide its call-off.
 - **Approvals table:** Approvals: the queue of call-offs and weekly changes a supervisor decides. A filtered table, one row per request; a row opens the decision Panel, which decides Excused or Unexcused (Approve or Decline for a weekly change).
+- **Escalations table:** Escalations: the concerns raised in reflections and coaching reviews, and the Panel where a supervisor says how urgent one is, who handles it and by when, then closes it with a note.
+- **Reflections table:** Reflections: what tutors submitted after their sessions, to read. One row each, newest first, with who needs support counted first; a row opens the whole reflection in a Panel. One that raised a concern says so and leads to its escalation.
 
 ## Flows
 
+- [Review a tutor's reflections](../../../Post-session/Review a tutor's reflections.md) — Happy path; 2 steps
+- [Handle an escalation](../../../Post-session/Handle an escalation.md) — Happy path; 3 steps
 - [Decide late call-offs](../../../Pre-session/Decide late call-offs.md) — Exception; 3 steps
 - [Name a new lead before deciding a lead's call-off](../../../Pre-session/Name a new lead before deciding a lead's call-off.md) — Exception; 2 steps
 - [Decide weekly slot changes](../../../Pre-session/Decide weekly slot changes.md) — Variant; 2 steps
+- [Manage the session schedule](../../../Pre-session/Manage the session schedule.md) — Happy path; 3 steps
 
 ## Screen frame
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Container:** `Frame`, `Modal`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Table`
-- **Components:** `Avatar`, `Button`, `ButtonItem`, `DateTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `RadioGroup`, `SearchField`, `SectionMessage`, `Sidebar`, `StatusTag`, `Tooltip`
+- **Container:** `Frame`, `Modal`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Section`, `Table`
+- **Components:** `Avatar`, `Button`, `ButtonItem`, `DatePicker`, `DateTag`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `Facts`, `FilterButton`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `LinkButton`, `PageHeader`, `PopupSelect`, `RadioGroup`, `ScrollBar`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Switch`, `Tabs`, `Tag`, `TextArea`, `Timeline`, `Tooltip`

@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AreaStage, FLAG_AUTO_CLOSE_MS } from '@/components';
-import SessionsPage from './SessionsPage.jsx';
+import Page from './SessionsPage.jsx';
 import { DECISION_FLAGS, coverageOf } from './ApprovalsTable.jsx';
 import { CALL_OFFS } from './fixtures.js';
 import { ALL_TUTORS } from '../tutors/fixtures.js';
@@ -14,6 +14,9 @@ afterEach(() => {
     cleanup();
     document.body.innerHTML = '';
 });
+
+/** The page on Approvals, the tab these tests are about. */
+const SessionsPage = (props) => <Page defaultTab="approvals" {...props} />;
 
 // Test-only queues: more one-time call-offs than the fixtures hold, copied from Nina Becker's.
 const NINA = CALL_OFFS.find((c) => c.id === 'nina-becker');
@@ -48,13 +51,13 @@ const openRequest = async (user, name) => {
 };
 
 describe('Flows › Admin › Sessions page', () => {
-    it('opens on Approvals under one Sessions h1, with no strip of unbuilt tabs', () => {
-        render(<SessionsPage />);
+    it('opens on Schedule under one Sessions h1, with its four tabs', () => {
+        render(<Page />);
         expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
         expect(screen.getByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
         expect(screen.getByText('Schedule, gaps, call-offs and escalations.')).toBeInTheDocument();
-        expect(screen.queryByRole('tablist')).toBeNull();
-        expect(screen.queryByRole('tab')).toBeNull();
+        expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Schedule', 'Approvals', 'Escalations', 'Reflections']);
+        expect(screen.getByRole('tab', { name: 'Schedule' })).toHaveAttribute('aria-selected', 'true');
     });
 
     it('offers Load term and Export this view under More, and no Extend schedule', async () => {

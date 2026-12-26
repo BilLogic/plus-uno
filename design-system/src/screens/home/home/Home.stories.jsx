@@ -1220,6 +1220,21 @@ export const SupervisorFilter = {
     },
 };
 
+/** A missed session open in its Panel, waiting for Excused or Unexcused. */
+export const SupervisorMissedSession = {
+    name: 'Supervisor missed session',
+    parameters: { homeRole: 'supervisor' },
+    render: renderSupervisor,
+    args: SUPERVISOR_ARGS,
+    argTypes: SUPERVISOR_ARG_TYPES,
+    play: async ({ canvasElement }) => {
+        await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Decide Ben Carter’s missed session, Thu, Nov 5' }));
+        const panel = within(await within(canvasElement.ownerDocument.body).findByRole('complementary', { name: 'Missed session' }));
+        await expect(panel.getByRole('radio', { name: 'Excused' })).toHaveAccessibleDescription('Count stays at 2');
+        await expect(panel.getByRole('radio', { name: 'Unexcused' })).toHaveAccessibleDescription('Count goes to 3');
+    },
+};
+
 /** The supervisor side column holds no five days, so it keeps the To do rows' facts on one line. */
 export const TestSupervisorFactsOneLine = {
     name: 'Test: supervisor row facts stay on one line at 1280',
