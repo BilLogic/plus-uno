@@ -16,4 +16,38 @@ const { code } = await esbuild.transform(src.slice(header.length), { minify: tru
 writeFileSync(file, header + code);
 const size = statSync(file).size;
 console.log(`components/bundle.js ${(statSync(file).size / 1e6).toFixed(2)} MB`);
+openPopupCards(process.argv[2]);
 if (size > 6e6) console.warn('Still over 6 MB. Publish it anyway and report the size: the art (.design-sync/build-lib.mjs, shrinkImages) is the first thing to cut.');
+
+// A popup's card shows one story, and the converter's previews never run `play`, so its menu stays shut.
+// Give those cards the real `storybook/test` and run the story's `play`, or press the trigger where no
+// story leaves its popup open. Running this twice changes nothing.
+function openPopupCards(folder) {
+  const play = ['Popup', 'DropdownMenu', 'CommandMenu', 'Tooltip', 'ColorPicker'];
+  const press = { Select: '[role=combobox]', PopupSelect: 'button', FilterMenu: 'button' };
+  for (const name of [...play, ...Object.keys(press)]) {
+    const path = resolve(folder, `components/${name}/preview.html`);
+    let html;
+    try { html = readFileSync(path, 'utf8'); } catch { console.warn(`${name}: no preview here, card left as it is`); continue; }
+    if (html.includes('plusOpen')) continue;
+    let missed = false;
+    const swap = (find, put) => {
+      const next = html.replace(find, put);
+      missed ||= next === html;
+      html = next;
+    };
+    const mount = 'render(h(window.__dsPreview[key]))';
+    if (press[name]) {
+      swap(mount, `${mount};setTimeout(function plusOpen(){var t=document.getElementById(id).querySelector('${press[name]}');if(t)window.PlusDS.storyTest.userEvent.click(t)},300)`);
+    } else {
+      swap(/\.split\(" "\)\.forEach\(function\s*\((\w+)\)\s*\{\s*(\w+)\[\1\] = inert;/g,
+        (all, k, m) => all.replace(`${m}[${k}] = inert;`, `${m}[${k}] = (window.PlusDS.storyTest || {})[${k}] || inert;`));
+      swap('if (!render) return () => null;', (line) => `${line}\n    const plusOpen = (story) => { if (st && st.play) { story.play = st.play; story.args = args; } return story; };`);
+      swap('return decorators.reduce((inner, dec) => () => {', 'return plusOpen(decorators.reduce((inner, dec) => () => {');
+      swap(/(return out === void 0 \? inner\(\) : out;\s*\}, render)\);/, '$1.bind(null)));');
+      swap(mount, `${mount};setTimeout(function(){var s=window.__dsPreview[key],el=document.getElementById(id),t=window.PlusDS.storyTest;if(s&&s.play&&t)s.play({canvasElement:el,canvas:t.within(el),args:s.args,userEvent:t.userEvent,step:function(_,f){return f({canvasElement:el})},globals:{},parameters:{},viewMode:'story'})},300)`);
+    }
+    if (missed) console.warn(`${name}: the preview's shape changed, card left closed`);
+    else writeFileSync(path, html);
+  }
+}

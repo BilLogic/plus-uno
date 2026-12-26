@@ -376,7 +376,7 @@
     },
     "DropdownMenu": {
       "cardMode": "single",
-      "primaryStory": "Default"
+      "primaryStory": "Open"
     },
     "Card": {
       "cardMode": "column"
@@ -408,7 +408,7 @@
     },
     "Popup": {
       "cardMode": "single",
-      "primaryStory": "Interactive"
+      "primaryStory": "Open"
     },
     "Section": {
       "cardMode": "column"
@@ -418,7 +418,7 @@
     },
     "ColorPicker": {
       "cardMode": "single",
-      "primaryStory": "Interactive"
+      "primaryStory": "Presets"
     },
     "FilterMenu": {
       "cardMode": "single",
@@ -450,14 +450,14 @@
     },
     "Tooltip": {
       "cardMode": "single",
-      "primaryStory": "Interactive"
+      "primaryStory": "Hovered"
     },
     "Breadcrumb": {
       "cardMode": "column"
     },
     "CommandMenu": {
       "cardMode": "single",
-      "primaryStory": "Interactive"
+      "primaryStory": "Suggested"
     },
     "Pagination": {
       "cardMode": "column"
