@@ -14,7 +14,7 @@ PLUS illustrations are scenes: a tutor and a student in an online session, or th
 
 ## Scenes
 
-Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. On a white-paper scene the paper outside the drawing is transparent and the soft shape behind it takes `--ds-surface-sunken`. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. Three names are aliases: the same art under the name of the moment it serves.
+Each scene is one picture with its own colors: skin, clothes and objects never change with the theme. The paper outside a drawing is transparent. The empty and error scenes also have a soft shape behind them, which takes `--ds-surface-sunken` and so follows Dark. Use 240 on a full view and 160 in a card, a notice or where space is tight; below 160 a scene stops reading. Three names are aliases: the same art under the name of the moment it serves.
 
 | Scene | When to use | Size | Where used |
 | --- | --- | --- | --- |
@@ -54,6 +54,19 @@ Each Training lesson has one 16:9 banner, shown at the top of its card on Lesson
 ## Onboarding covers
 
 Each onboarding module has one 16:9 cover, `design-system/src/assets/images/onboarding/banners/<module-id>.webp`, shown as the row thumbnail on Onboarding and at the top of the module page.
+
+## Drawing a new one
+
+New art has to sit beside the best of what is here. In this order:
+
+1. **Start from the idea.** Name one thing the picture says beyond its title, and sketch it roughly before finishing anything.
+2. **One huge, near object carries it.** The tinted glasses, the wobbly desk leg, the question-mark periscope.
+3. **The body does the acting and the face stays calm.** Lean, reach, crouch, hold.
+4. **Use the same people and the same hand.** Give the generator existing drawings as references: bold even ink, flat grainy color, dot eyes.
+5. **Check it at full size, then at the size the app uses it.** Look for a second right hand, a hand that joins no arm, a limb or prop cut by the frame, a pale or pink edge around a shape, and stray marks. A sheet of thumbnails hides all of these.
+6. **Read it small, by its outline.** Error and empty screens want calm before wit.
+
+Keep the drawing you replace until the new one is approved. The art for earned awards follows these rules too.
 
 ## Usage
 
