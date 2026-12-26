@@ -7,8 +7,11 @@
 export const successors = new WeakMap();
 /** Every list on the page: a call makes it look again at its items, so one that has just left is known. */
 export const lists = new Set();
-/** For the item last removed from a layer that still has focus. */
+/** For the item last removed, until its list has moved focus: at once, or after the layer holding focus closes. */
 export const waiting = { find: null };
+
+/** Whether a list is still to move focus on from a removed item. */
+export const isRecoveryPending = () => Boolean(waiting.find);
 
 /**
  * The element to focus instead of `trigger`, for a layer's `finalFocus`.

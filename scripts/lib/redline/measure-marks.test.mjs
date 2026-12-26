@@ -10,6 +10,7 @@ import { judge } from './judge.mjs';
 import { measure } from './measure.mjs';
 import { MEASURE_PARTS } from './parts.mjs';
 import closePress from './rules/close-press.mjs';
+import iconBesideText from './rules/icon-beside-text.mjs';
 import iconInButton from './rules/icon-in-button.mjs';
 
 const chromium = await (async () => {
@@ -68,4 +69,20 @@ test('close-press: a neighbor that covers one side of the reach is counted', { s
   const body = '<style>.x::after{content:"";position:absolute;inset:-4px}</style><div style="display:flex;flex-direction:column;width:32px"><button class="x plus-close-btn" style="width:16px;height:16px" aria-label="Close"><i class="fa-solid fa-xmark"></i></button><div style="position:relative;height:20px;background:#ccc"></div></div>';
   const [finding] = await judged(body, closePress);
   assert.equal(finding?.measured, '3 of 4 sides');
+});
+
+const row = (mark, words) => `<div style="display:flex;align-items:center;gap:8px;font:14px/20px sans-serif">${mark}${words}</div>`;
+const square = (style = '') => `<i class="fa-solid fa-square" style="${style}"></i>`;
+
+test('icon-beside-text: an icon centered on two lines is left alone, also with something beside them', { skip }, async () => {
+  const words = '<span style="display:flex;align-items:center;gap:8px"><span style="width:130px">Ask what they already got right</span><small>3 of 8</small></span>';
+  assert.deepEqual(await judged(row(square(), words), iconBesideText), []);
+});
+
+test('icon-beside-text: a turned icon, and words scrolled out of sight, are not compared', { skip }, async () => {
+  const low = 'position:relative;top:4px';
+  assert.equal((await judged(row(square(low), '<span>Lessons</span>'), iconBesideText)).length, 1);
+  assert.deepEqual(await judged(row(square(`${low};display:inline-block;transform:rotate(180deg)`), '<span>Lessons</span>'), iconBesideText), []);
+  const hidden = '<div style="height:8px;overflow:hidden"><div style="height:20px">Lessons</div></div>';
+  assert.deepEqual(await judged(row(square(low), hidden), iconBesideText), []);
 });

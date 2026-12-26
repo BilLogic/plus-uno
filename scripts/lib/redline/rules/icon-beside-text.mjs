@@ -16,9 +16,10 @@ import { round } from './shared.mjs';
 
 /**
  * How far apart, in px, the two middles may be. A lopsided glyph (a speech bubble with its tail) reads
- * level while its drawn middle sits 1.1 off; the drag handle people saw as high was 1.5.
+ * level while its drawn middle sits 1.1 off, and so do a check and a pen 1.29 off; the drag handle people saw as
+ * high was 1.5.
  */
-export const LIMIT = 1.25;
+export const LIMIT = 1.3;
 
 /** Icons that leave the column the other rows of their list keep. */
 function outOfColumn(elements) {

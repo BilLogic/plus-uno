@@ -869,6 +869,27 @@ export function measure(parts = {}) {
     const drawnAt = parseFloat(before.scale) || 1;
     return middle === null ? null : { x: start + middle.x * drawnAt, y: line + middle.y * drawnAt };
   };
+  /** Whether words are scrolled or cut out of sight under a box the mark is not in: what is drawn there is something else. */
+  const scrolledAway = (holder, rect, mark) => {
+    const y = rect.top + rect.height / 2;
+    for (let node = holder.parentElement; node && node !== document.body && !node.contains(mark); node = node.parentElement) {
+      if (getComputedStyle(node).overflowY === 'visible') continue;
+      const box = node.getBoundingClientRect();
+      if (y < box.top || y > box.bottom) return true;
+    }
+    return false;
+  };
+  /** Whether a mark is turned or flipped, itself or by a part round it: it is not drawn where its font draws it upright. */
+  const turned = (el) => {
+    for (let node = el; node && node !== document.body; node = node.parentElement) {
+      const cs = getComputedStyle(node);
+      if (cs.rotate !== 'none') return true;
+      if (cs.transform === 'none') continue;
+      const { a, b, c, d } = new DOMMatrixReadOnly(cs.transform);
+      if (b !== 0 || c !== 0 || a < 0 || d < 0) return true;
+    }
+    return false;
+  };
   /** The first line of the words a mark is read with: the nearest on its row, within three levels up. */
   const wordsBeside = (mark, box) => {
     let node = mark.parentElement;
@@ -883,7 +904,7 @@ export function measure(parts = {}) {
         range.selectNodeContents(text);
         // A label of several lines is read by its first.
         const rect = [...range.getClientRects()].find((r) => r.width > 1);
-        if (!rect) continue;
+        if (!rect || scrolledAway(holder, rect, mark)) continue;
         const gap = Math.max(rect.left - box.right, box.left - rect.right);
         if (gap < -0.5 || gap > BESIDE || rect.top >= box.bottom || rect.bottom <= box.top) continue;
         if (!best || gap < best.gap) best = { gap, rect, holder };
@@ -896,7 +917,8 @@ export function measure(parts = {}) {
   const centeredOnBlock = (mark, box, holder) => {
     let block = holder;
     while (block.parentElement && !block.parentElement.contains(mark)) block = block.parentElement;
-    if (block.contains(mark) || linesOf(block) < 2) return false;
+    // The words' own lines count too: something beside them, centered on the two, joins them into one line of the block.
+    if (block.contains(mark) || Math.max(linesOf(block), linesOf(holder)) < 2) return false;
     const r = block.getBoundingClientRect();
     return Math.abs(box.top + box.height / 2 - (r.top + r.height / 2)) <= 2;
   };
@@ -913,7 +935,7 @@ export function measure(parts = {}) {
     for (const mark of document.body.querySelectorAll(MARK)) {
       if (inChrome(mark) || !visible(mark)) continue;
       const box = mark.getBoundingClientRect();
-      if (box.width < 4 || box.height < 4) continue;
+      if (box.width < 4 || box.height < 4 || turned(mark)) continue;
       const words = wordsBeside(mark, box);
       if (!words) continue;
       // A mark in a tile or a disc taller than the line is centered on its block by design, not on a line.

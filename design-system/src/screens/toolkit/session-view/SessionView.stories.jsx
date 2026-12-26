@@ -1506,7 +1506,7 @@ export const RosterReportSendFailed = {
     play: async ({ canvasElement }) => {
         const report = await page(canvasElement).findByRole('dialog', { name: 'Report a roster change: Lena Duarte' });
         await userEvent.click(within(report).getByRole('button', { name: 'Send to Sam R.' }));
-        await expect(within(report).getByText('Report wasn’t sent')).toBeInTheDocument();
+        await expect(await within(report).findByText('Report wasn’t sent')).toBeInTheDocument();
         await expect(within(report).getByText('Your entries are kept. Check your connection, then Try again.')).toBeInTheDocument();
         const group = within(report).getByRole('radiogroup', { name: 'What changed?' });
         await expect(within(group).getByRole('radio', { name: 'Moved to another class' })).toHaveAttribute('aria-checked', 'true');
