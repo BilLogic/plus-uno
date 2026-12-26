@@ -8,13 +8,13 @@ A Screen in Home: what one page in the app shows across all its states.
 
 Home is the landing page after logging in for three roles: Tutor, Lead tutor, and Supervisor.
 
-**Summary:** main container `Frame`; 20 states; 8 parts.
+**Summary:** main container `Frame`; 21 states; 8 parts.
 
 **Source:** `design-system/src/flows/home/`
 
 ## States
 
-Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow, Lead, LeadError, TutorInbox, CertificateEarned, LeadInbox, TutorMenu, LeadMenu, Supervisor, SupervisorFilter, SupervisorLoading, SupervisorError, SupervisorInbox, SupervisorMenu
+Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow, Lead, LeadError, TutorInbox, CertificateEarned, LeadInbox, TutorMenu, LeadMenu, Supervisor, SupervisorFilter, SupervisorMissedSession, SupervisorLoading, SupervisorError, SupervisorInbox, SupervisorMenu
 
 ## Parts
 
@@ -35,6 +35,7 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 - [Finish onboarding to unlock sign-up](../../Onboarding/Finish onboarding to unlock sign-up.md) — Exception; 2 steps
 - [Work through what I owe](../../Post-session/Work through what I owe.md) — Happy path; 2 steps
 - [Claim and share my Certified Tutor certificate](../../Post-session/Claim and share my Certified Tutor certificate.md) — Happy path; 1 step
+- [Decide whether a no-show is excused](../../Post-session/Decide whether a no-show is excused.md) — Exception; 2 steps
 - [See when my next session starts](../../Pre-session/See when my next session starts.md) — Happy path; 2 steps
 - [Try again when my sessions did not load](../../Pre-session/Try again when my sessions did not load.md) — Exception; 1 step
 - [See when the session I lead starts (Lead tutor)](../../Pre-session/See when the session I lead starts (Lead tutor).md) — Variant; 4 steps

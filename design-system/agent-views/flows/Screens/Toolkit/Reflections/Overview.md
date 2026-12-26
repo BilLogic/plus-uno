@@ -18,7 +18,7 @@ Owed, Submitted, NewTutor, Loading, LoadError, WholeFlow, MissedSessionDecided
 
 ## Parts
 
-- **Reflections table:** The All reflections section: view pills over a table with one row per session, owed first.
+- **Reflections table:** Reflections: what tutors submitted after their sessions, to read. One row each, newest first, with who needs support counted first; a row opens the whole reflection in a Panel. One that raised a concern says so and leads to its escalation.
 - **Reflection charts card:** The Past week section of Reflections: three charts drawn from the tutor's own submitted answers.
 - **Reflection due card:** The card at the top of Reflections: how many reflections are owed, the next one to write and the oldest, the on-time meter and one primary action.
 

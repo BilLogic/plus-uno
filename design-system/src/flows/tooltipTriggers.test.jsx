@@ -39,7 +39,7 @@ describe('Calendar sync', () => {
 
 describe('Approvals', () => {
     it('puts the weekly change tip on the repeat icon, which is named for it', async () => {
-        const warnings = await tooltipWarnings(<AdminSessionsPage />);
+        const warnings = await tooltipWarnings(<AdminSessionsPage defaultTab="approvals" />);
         expect(screen.getAllByRole('img', { name: 'Weekly change' }).length).toBeGreaterThan(0);
         expect(warnings).toEqual([]);
     });
