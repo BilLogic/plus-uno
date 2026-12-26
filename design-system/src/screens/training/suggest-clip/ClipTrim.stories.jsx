@@ -41,6 +41,7 @@ const LiveTrim = ({ value: first, onChange, ...props }) => {
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16879:131188"
         statePicker
         part="ClipTrim"
         flow="Training"
