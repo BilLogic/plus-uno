@@ -1006,3 +1006,98 @@ export const SUGGEST_A_CLIP = {
     doneWhen: 'Done when the page says Sent for review, and Back to Clips shows the library with Suggest a clip ready for another.',
     walk: { screen: 'Training/Clips/Suggest a clip', state: 'WholeFlow' },
 };
+
+
+export const REVIEW_A_TUTORS_REFLECTIONS = {
+    id: 'post-session-review-a-tutors-reflections',
+    docsId: 'flows-post-session-session-reflection-review-a-tutor-s-reflections--docs',
+    name: "Review a tutor's reflections",
+    story: 'As a supervisor, I want to read what a tutor submitted after a session so that I know how it went without watching the recording.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    scenario: 'Session Reflection',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Open Sessions › Reflections to see what your tutors submitted this week, newest first. Search a tutor, student or word in a note, or change Scope, School and Week.',
+            screen: 'Admin/Sessions/Overview',
+            state: 'Reflections',
+            parts: ['Reflections table'],
+        },
+        {
+            number: 2,
+            text: 'Select a tutor to read the reflection in the Panel: how the session went, each student, and the note. It is read only. Where the tutor raised an escalation, Open escalation goes to it. Step through with Previous and Next.',
+            screen: 'Admin/Sessions/Overview',
+            state: 'ReadAReflection',
+            parts: ['Reflections table'],
+        },
+    ],
+    doneWhen: 'Done when the reflection has been read. Nothing is recorded.',
+    walk: { screen: 'Admin/Sessions/Overview', state: 'Reflections' },
+};
+
+export const HANDLE_AN_ESCALATION = {
+    id: 'post-session-handle-an-escalation',
+    docsId: 'flows-post-session-reporting-an-issue-handle-an-escalation--docs',
+    name: 'Handle an escalation',
+    story: 'As a supervisor, I want to act on a concern a tutor raised and record what I did so that no student or tutor is left waiting.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    scenario: 'Reporting an Issue',
+    path: null,
+    steps: [
+        {
+            number: 1,
+            text: 'Open Sessions › Escalations to see the open ones from your tutors and any handed to you, the soonest due first. Overdue ones say so.',
+            screen: 'Admin/Sessions/Overview',
+            state: 'Escalations',
+            parts: ['Escalations table'],
+        },
+        {
+            number: 2,
+            text: 'Select one to read what happened, then set its priority, owner and due day. Each saves as you change it; one that did not save goes back, and a Flag says so. Once handled, write the closing note, choose whether the tutor gets it by email, and select Close escalation. It asks for the note if it is empty. The close lands as a Flag with Undo. If someone else closes it first, the Panel says so and your note is not sent.',
+            screen: 'Admin/Sessions/Overview',
+            state: 'HandleAnEscalation',
+            parts: ['Escalations table'],
+        },
+        {
+            number: 3,
+            text: 'Set Status to Closed to read past ones with their notes.',
+            screen: 'Admin/Sessions/Overview',
+            state: 'ClosedEscalations',
+            parts: ['Escalations table'],
+        },
+    ],
+    doneWhen: 'Done when the escalation leaves Open and shows under Closed with its note.',
+    walk: { screen: 'Admin/Sessions/Overview', state: 'Escalations' },
+};
+
+export const DECIDE_WHETHER_A_NO_SHOW_IS_EXCUSED = {
+    id: 'post-session-decide-whether-a-no-show-is-excused',
+    docsId: 'flows-post-session-call-off-request-decide-whether-a-no-show-is-excused--docs',
+    name: 'Decide whether a no-show is excused',
+    story: 'As a supervisor, I want to decide whether a missed session is excused so that the tutor’s count is fair.',
+    role: 'Supervisor',
+    kind: 'Exception',
+    scenario: 'Call-off Request',
+    path: 'No-show, marked Absent',
+    steps: [
+        {
+            number: 1,
+            text: 'On Home, find the tutor’s missed session in To do and select Decide. It is there once the tutor has explained why.',
+            screen: 'Home/Overview',
+            state: 'Supervisor',
+            parts: ['To do section (Supervisor)'],
+        },
+        {
+            number: 2,
+            text: 'Read the reason and note in the Panel, pick Excused or Unexcused, then Save. Each answer says what it does to the tutor’s count. It lands as a Flag with Undo, and is recorded when the Flag’s time ends, it is dismissed or you leave the page. The same Panel opens from the tutor’s record.',
+            screen: 'Home/Overview',
+            state: 'SupervisorMissedSession',
+            parts: ['To do section (Supervisor)'],
+        },
+    ],
+    doneWhen: 'Done when the missed session leaves To do and is recorded as Excused or Unexcused.',
+    walk: { screen: 'Home/Overview', state: 'Supervisor' },
+};

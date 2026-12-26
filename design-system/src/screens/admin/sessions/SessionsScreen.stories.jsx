@@ -18,7 +18,7 @@ const renderScreenDocs = () => (
         area="Admin"
         purpose={SESSIONS_PURPOSE}
         stories={sessionsStates}
-        defaultState="CallOffsToDecide"
+        defaultState="ScheduleWeek"
         parts={SESSIONS_PARTS}
         flows={SESSIONS_FLOWS}
         statesStoryPrefix={SESSIONS_STATES_PREFIX}
@@ -26,7 +26,7 @@ const renderScreenDocs = () => (
 );
 
 /**
- * Admin › Sessions, its Approvals slice: where a supervisor decides late call-offs and weekly changes.
+ * Admin › Sessions: where a supervisor watches the schedule, decides call-offs, handles escalations and reads reflections.
  */
 export default {
     title: 'Screens/Admin/Sessions/Overview',
@@ -49,7 +49,7 @@ export const Sessions = {
         const canvas = within(canvasElement);
 
         await expect(canvas.getByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
-        await expect(canvas.getByText(/^Admin › Sessions, its Approvals slice: where a supervisor decides late call-offs and weekly changes/)).toBeInTheDocument();
+        await expect(canvas.getByText(/^Admin › Sessions: where a supervisor watches the schedule, decides call-offs, handles escalations and reads reflections/)).toBeInTheDocument();
 
         await expect(canvas.getByRole('heading', { level: 2, name: 'States' })).toBeInTheDocument();
         const combobox = canvas.getByRole('combobox');
@@ -57,7 +57,7 @@ export const Sessions = {
 
         const frame = canvasElement.querySelector('[data-scaled-screen-frame]');
         await expect(frame).toBeInTheDocument();
-        await expect(frame.getAttribute('data-story-id')).toBe('screens-admin-sessions-overview--call-offs-to-decide');
+        await expect(frame.getAttribute('data-story-id')).toBe('screens-admin-sessions-overview--schedule-week');
 
         await userEvent.click(combobox);
         const decidedOption = await within(document.body).findByRole('option', { name: /^Decided$/ });

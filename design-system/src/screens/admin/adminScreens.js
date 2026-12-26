@@ -8,7 +8,7 @@ import { TUTOR_RECORD_DOCS_ID, TUTOR_RECORD_PURPOSE } from './tutor-record/tutor
 import { SESSIONS_DOCS_ID, SESSIONS_PURPOSE } from './sessions/sessionsScreen.js';
 
 /** Purpose line for Admin Overview. */
-export const ADMIN_PURPOSE = 'Admin is the supervisor workspace for reviewing flagged recordings, managing the tutor roster and records, and deciding late call-offs and weekly slot changes.';
+export const ADMIN_PURPOSE = 'Admin is the supervisor workspace for reviewing flagged recordings, managing the tutor roster and records, and running sessions: the schedule, late call-offs, weekly slot changes, escalations and reflections.';
 
 /**
  * The Admin Screens in sidebar order, with docs ids and purposes read from
