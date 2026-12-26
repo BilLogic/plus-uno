@@ -1,6 +1,7 @@
 {
   "name": "plus-ds",
   "private": true,
+  "types": "dist/types/index.d.ts",
   "description": "PLUS Design System — internal component library",
   "sideEffects": [
     "*.css",
