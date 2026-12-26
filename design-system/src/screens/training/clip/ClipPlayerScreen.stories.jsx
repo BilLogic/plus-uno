@@ -8,6 +8,7 @@ import { CLIP_FLOWS, CLIP_PARTS, CLIP_PURPOSE, CLIP_STATES_PREFIX } from './clip
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16878:253088"
         name="Clip"
         area="Training"
         purpose={CLIP_PURPOSE}

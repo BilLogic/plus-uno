@@ -849,6 +849,7 @@ export const EMAIL_TUTORS = {
     id: 'program-administration-email-tutors',
     docsId: 'flows-program-administration-supervisor-program-administration-email-tutors--docs',
     name: 'Email tutors',
+    figmaNode: '16882:347244',
     story: 'As a supervisor, I want the emails of the tutors I pick so that I can write to them from my own mailbox, where they can reply.',
     role: 'Supervisor',
     kind: 'Happy path',
