@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { newPress } from '@/storybook-docs/lib/new-press.js';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
 import { chooseReason, reasonField } from '../toolkit/no-show/NoShowFlow.play.js';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
@@ -79,13 +80,7 @@ export default {
     },
     // A walk can end while the Sidebar still fades its rows in, or the page it
     // led to fades in. Wait for both, so the accessibility scan reads the settled colors.
-    afterEach: async ({ canvasElement }) => {
-        await waitFor(() => expect(canvasElement.querySelector('[data-swapping]')).toBeNull());
-        await waitFor(() => {
-            const fading = (canvasElement.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity);
-            expect(fading).toHaveLength(0);
-        }, { timeout: 4000 });
-    },
+    afterEach: async ({ canvasElement }) => { await settleAnimations(canvasElement); },
 };
 
 const TEST = ['!dev'];
@@ -805,7 +800,7 @@ export const TestDrillReducedMotion = {
         const restoredBtn = canvas.getByRole('link', { name: /^Wed, Nov 18(,|$)/ });
         await waitFor(() => expect(restoredBtn).toHaveFocus());
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
-        await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());
+        await settleAnimations(canvasElement);
     },
 };
 

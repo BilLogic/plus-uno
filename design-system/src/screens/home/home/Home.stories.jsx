@@ -451,7 +451,7 @@ export const TestWriteReflectionClimbBack = {
         const restoredBtn = canvas.getByRole('link', { name: 'Tuesday’s reflection' });
         await waitFor(() => expect(restoredBtn).toHaveFocus(), { timeout: 10000 });
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
-        await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());
+        await settleAnimations(canvasElement);
     },
 };
 
@@ -506,7 +506,7 @@ export const TestStartLessonClimbBack = {
         const restoredBtn = within(restoredRow).getByRole('link');
         await waitFor(() => expect(restoredBtn).toHaveFocus(), { timeout: 10000 });
         // The Sidebar fades back from its inner mode; the story ends at rest, not mid-fade.
-        await waitFor(() => expect(canvasElement.querySelector('.plus-container-sidebar__swap[data-swapping="true"]')).toBeNull());
+        await settleAnimations(canvasElement);
     },
 };
 

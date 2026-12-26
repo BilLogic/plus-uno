@@ -8,6 +8,7 @@ import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-examp
 import { Section } from '@/components';
 import { ViewPills } from '@/storybook-docs/lib/view-bar.jsx';
 import { expectSectionHeader } from '@/storybook-docs/lib/section-header-asserts.js';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays.js';
 import {
     AreaPagePicture,
     AreaPicture,
@@ -77,7 +78,7 @@ export const TierOpenItems = {
         await expect(canvas.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
         // The selection pill glides from the open item up to Home, behind the Toolkit title on the way.
         // Wait for it to land so axe does not sample that mid-flight fill.
-        await waitFor(() => expect(canvasElement.querySelector('[data-gliding]')).toBeNull());
+        await settleAnimations(canvasElement);
         await fitsCanvas(canvasElement);
     },
 };
