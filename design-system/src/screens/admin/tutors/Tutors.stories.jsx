@@ -363,7 +363,56 @@ export const BulkSelection = {
         const bulkBar = await canvas.findByRole('columnheader', { name: /3 selected/ });
         await expect(within(bulkBar).getByText('3 selected')).toBeInTheDocument();
         await expect(within(bulkBar).getByRole('button', { name: 'Remind, 1' })).toBeInTheDocument();
+        await expect(within(bulkBar).getByRole('button', { name: 'Copy emails' })).toBeInTheDocument();
         await expect(within(bulkBar).getByRole('button', { name: 'Export' })).toBeInTheDocument();
+    },
+};
+
+const pressCopyEmails = async (canvasElement) => {
+    const canvas = within(canvasElement);
+    await canvas.findByRole('heading', { level: 1, name: 'Tutors' });
+    await userEvent.click(await canvas.findByRole('button', { name: 'Copy emails' }));
+    return canvas;
+};
+
+/** Emails copied: the selected tutors' emails are on the clipboard, and the Flag says to paste them into Bcc. */
+export const EmailsCopied = {
+    name: 'Emails copied',
+    args: { ...BulkSelection.args, onCopyEmails: fn(() => Promise.resolve()) },
+    play: async ({ canvasElement, args }) => {
+        const canvas = await pressCopyEmails(canvasElement);
+        const flag = (await canvas.findByText('Copied 3 emails')).closest('.plus-flag');
+        await expect(within(flag).getByText('Paste them into Bcc in a new email, so tutors don’t see each other’s addresses.')).toBeInTheDocument();
+        const [emails] = args.onCopyEmails.mock.lastCall;
+        await expect(emails.split(', ')).toHaveLength(3);
+        await expect(emails).toContain('hugo.baker@example.edu');
+    },
+};
+
+/** Emails not copied: the browser refused, and the Flag says how to allow it. */
+export const EmailsNotCopied = {
+    name: "Emails weren't copied",
+    args: { ...BulkSelection.args, onCopyEmails: fn(() => Promise.reject(new Error('refused'))) },
+    play: async ({ canvasElement }) => {
+        const canvas = await pressCopyEmails(canvasElement);
+        await expect(await canvas.findByText('Emails weren’t copied')).toBeInTheDocument();
+        await expect(canvas.getByText('3 selected')).toBeInTheDocument();
+    },
+};
+
+/** Test: a tutor with no email is counted in the Flag, and one alone copies nothing. */
+export const TestCopyWithoutAnEmail = {
+    name: 'Test: copy emails when a tutor has none',
+    tags: ['!dev'],
+    args: {
+        ...BulkSelection.args,
+        tutors: MY_TUTORS.map((tutor) => (tutor.id === 'hugo-baker' ? { ...tutor, plusEmail: undefined, email: undefined } : tutor)),
+        onCopyEmails: fn(() => Promise.resolve()),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = await pressCopyEmails(canvasElement);
+        const flag = (await canvas.findByText('Copied 2 emails')).closest('.plus-flag');
+        await expect(within(flag).getByText(/^1 tutor has no email in PLUS\./)).toBeInTheDocument();
     },
 };
 

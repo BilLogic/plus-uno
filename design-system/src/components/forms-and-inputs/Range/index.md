@@ -122,8 +122,16 @@ Same group: `Calendar` · `Cascader` · `Checkbox` · `CheckboxGroup` · `Choice
 | `step` | number | `1` | How much the value moves per key press or drag step. Defaults to 1. |
 | `disabled` | bool | `false` | Prevents interaction and dims the slider. |
 | `onValueChange` | func | — | Called with `(value, details)` as the value moves. |
+| `format` | func | — | Writes the value for a screen reader, given the number: `(seconds) => '0:22 of 2:26'`. The number itself when left out. |
+| `thumbAlignment` | enum | — | `edge` keeps the whole thumb inside the track at both ends, for a slider in a tight row. Defaults to `center`. |
 | `className` | string | `''` | — |
 | `style` | object | — | — |
+
+## Variants
+
+**`thumbAlignment`** — `center` · `edge`
+
+The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.
 
 ## Behavior
 

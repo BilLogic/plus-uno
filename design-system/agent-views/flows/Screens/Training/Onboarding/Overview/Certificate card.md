@@ -11,7 +11,7 @@ Certificate and completed steps: what a tutor sees once all 15 onboarding steps 
 ## Built from
 
 - **Containers:** `Card`, `Table`
-- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Image`, `RowAction`, `RowLink`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`
+- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Image`, `RowAction`, `RowLink`, `Skeleton`, `StatusTag`, `Tooltip`
 - **Patterns:** none
 
 ## Where used

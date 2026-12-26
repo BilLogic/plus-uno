@@ -46,8 +46,8 @@ const ALL_PART_LINKS = {
 const ADMIN_FLOWS = ADMIN_FLOWS_BY_PHASE.flatMap(({ flows }) => flows);
 
 describe('Flows › Admin › Flow records', () => {
-    it('gives each of the 27 Flows a story, steps and a Done when line', () => {
-        expect(ADMIN_FLOWS).toHaveLength(27);
+    it('gives each of the 28 Flows a story, steps and a Done when line', () => {
+        expect(ADMIN_FLOWS).toHaveLength(28);
         for (const flow of ADMIN_FLOWS) {
             expect(flow.story, `${flow.name} has no user story`).toMatch(/^As an? /);
             expect(flow.steps.length, `${flow.name} has no steps`).toBeGreaterThan(0);

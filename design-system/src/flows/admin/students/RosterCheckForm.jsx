@@ -29,6 +29,9 @@ const namesIn = (text) => text.split('\n').map((line) => line.trim()).filter(Boo
  * it, every student starting at No issue, so a right roster takes one press.
  * It changes nothing by itself. What they mark becomes a roster request for a
  * supervisor, and the form says who decides and where the teacher hears.
+ *
+ * It names each student only by the name they go by. The link opens without a
+ * log-in, so a legal name beside a preferred one could reach anyone it is sent to.
  */
 const RosterCheckForm = ({ roster, students = [], supervisor, status = 'ready', onSend, onRetry, defaultAnswers = {}, defaultMissing = '', defaultFailed = false, defaultSent = false }) => {
     const [answers, setAnswers] = useState(defaultAnswers);
@@ -111,10 +114,7 @@ const RosterCheckForm = ({ roster, students = [], supervisor, status = 'ready', 
                     <ul style={{ ...column('var(--stack-md)'), margin: 0, padding: 0, listStyle: 'none' }}>
                         {students.map((s) => (
                             <li key={s.id} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'var(--inline-lg)', alignItems: 'center' }}>
-                                <span style={column('0')}>
-                                    <span className="body-default">{s.name}</span>
-                                    {s.legalName && <span className="body-sm" style={subtle}>{`Legal name ${s.legalName}`}</span>}
-                                </span>
+                                <span className="body-default">{s.name}</span>
                                 <Select
                                     aria-label={`${s.name}: anything wrong?`}
                                     options={ISSUES}

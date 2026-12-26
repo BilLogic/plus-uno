@@ -2,7 +2,7 @@
 
 # Highlights
 
-Admin › Coaching, Highlights: good moments people, the AI and the research team suggested, as cards. One opens in the Panel, where the supervisor picks where it goes. Only the tutor sees a clip until they agree to share it.
+Admin › Coaching, Highlights: good moments people, the AI and the research team suggested, as cards. One opens in the Panel, where the supervisor picks where it goes, and checks it for students' faces and names before anyone but its tutor can see it. Only the tutor sees a clip until they agree to share it.
 
 - **Screen:** Coaching/Overview
 - **Story file:** `design-system/src/screens/admin/coaching/Highlights.stories.jsx`
@@ -11,7 +11,7 @@ Admin › Coaching, Highlights: good moments people, the AI and the research tea
 ## Built from
 
 - **Containers:** `Card`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `Section`
-- **Components:** `AiIcon`, `Avatar`, `Button`, `CheckboxGroup`, `EmptyState`, `Facts`, `HeadingContextProvider`, `Icon`, `Illustration`, `SectionMessage`, `Skeleton`, `StatusTag`
+- **Components:** `AiIcon`, `Avatar`, `Button`, `CheckboxGroup`, `EmptyState`, `Facts`, `HeadingContextProvider`, `Icon`, `Illustration`, `Skeleton`, `StatusTag`
 - **Patterns:** `Common actions`, `Empty`, `Errors`, `Filtering`, `Loading`, `Notifications`, `Search`
 
 ## Where used
@@ -20,4 +20,4 @@ Coaching/Overview, Coaching
 
 ## States
 
-Default, Open, BlurringFaces, Waiting, Shared, NoneToApprove, NoMatch, Loading, CouldntLoad
+Default, Open, NotChecked, Waiting, Shared, NoneToApprove, NoMatch, Loading, CouldntLoad

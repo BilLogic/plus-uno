@@ -835,3 +835,38 @@ export const CHECK_HOW_AN_EXPERIMENT_IS_DOING = {
     doneWhen: 'Done when the run’s result against Live is read.',
     walk: null,
 };
+
+export const EMAIL_TUTORS = {
+    id: 'program-administration-email-tutors',
+    docsId: 'flows-program-administration-supervisor-program-administration-email-tutors--docs',
+    name: 'Email tutors',
+    story: 'As a supervisor, I want the emails of the tutors I pick so that I can write to them from my own mailbox, where they can reply.',
+    role: 'Supervisor',
+    kind: 'Happy path',
+    scenario: 'Supervisor Program Administration',
+    path: 'Standard',
+    steps: [
+        {
+            number: 1,
+            text: 'Filter the list to the tutors you want, select their rows and click Copy emails in the bulk bar.',
+            screen: 'Admin/Tutors/Overview',
+            state: 'BulkSelection',
+            parts: [],
+        },
+        {
+            number: 2,
+            text: 'Read how many were copied, and whether anyone has no email in PLUS. Paste them into Bcc in a new email. PLUS sends nothing itself.',
+            screen: 'Admin/Tutors/Overview',
+            state: 'EmailsCopied',
+            parts: [],
+        },
+        {
+            number: 3,
+            text: 'If the browser blocks the clipboard, the Flag says so and the rows stay selected, so you can allow it and copy again.',
+            screen: 'Admin/Tutors/Overview',
+            state: 'EmailsNotCopied',
+            parts: [],
+        },
+    ],
+    doneWhen: 'Done when a Flag says how many emails were copied.',
+};

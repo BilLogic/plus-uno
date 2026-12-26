@@ -702,6 +702,7 @@ export const CERTIFIED_TUTOR_CERTIFICATE = {
     id: 'certified-tutor',
     program: 'PLUS Tutoring',
     title: 'Certified Tutor',
+    earnedBy: 'All 27 lessons, across five skill areas',
     issuedLine: 'Issued through Accredible · Nov 19, 2026',
     link: 'certificates.example.edu/certified-tutor/jordan-diaz',
 };

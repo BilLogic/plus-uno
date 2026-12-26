@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import PropTypes from 'prop-types';
 
 import {
@@ -222,6 +222,7 @@ const StudentQuestionsSection = ({
     ...props
 }) => {
     const id = student.id;
+    const readersId = useId();
     const goals = GOALS[id];
     const resolvedFollowUp = followUp ?? followUpFor(student, progress?.choice);
 
@@ -281,18 +282,22 @@ const StudentQuestionsSection = ({
                     { label: 'Engagement', value: engagementLine(recorded, student) },
                 ]}
             />
-            <AiNoteCleanup
-                label="Session note"
-                time={student.note && note === student.note.text ? noteTime(student.note.time) : undefined}
-                placeholder={`Add a note about ${student.firstName}`}
-                value={note}
-                onValueChange={onNoteChange}
-                status={tidyState?.status}
-                step={tidyState?.step}
-                segments={tidyState?.status === 'review' && tidyFix ? tidyFix.segments : undefined}
-                onTidy={onTidy}
-                onResolve={onResolveTidy}
-            />
+            {/* Who reads the note, in sight beside the field and said on entering it. */}
+            <div role="group" aria-label="Session note" aria-describedby={readersId} style={stack('--stack-sm')}>
+                <AiNoteCleanup
+                    label="Session note"
+                    time={student.note && note === student.note.text ? noteTime(student.note.time) : undefined}
+                    placeholder={`Add a note about ${student.firstName}`}
+                    value={note}
+                    onValueChange={onNoteChange}
+                    status={tidyState?.status}
+                    step={tidyState?.step}
+                    segments={tidyState?.status === 'review' && tidyFix ? tidyFix.segments : undefined}
+                    onTidy={onTidy}
+                    onResolve={onResolveTidy}
+                />
+                <p id={readersId} className="body-sm" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>Fellow tutors and supervisors can read this note.</p>
+            </div>
             <ChoiceQuestion
                 legend="Goal progress this week"
                 options={GOAL_PROGRESS_OPTIONS}

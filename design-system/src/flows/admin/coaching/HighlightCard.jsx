@@ -20,14 +20,11 @@ export const suggestedBy = ({ source, by }) => ({
 }[source]);
 
 /** Where a highlight stands, for its card and its Panel. None while it only waits for the supervisor. */
-export const standingOf = (highlight) => {
-    if (!highlight.isReady && highlight.status === 'approve') return { text: 'Blurring faces', appearance: 'neutral' };
-    return {
-        waiting: { text: `Asked, until ${highlight.askedOn ? answerBy(highlight) : ''}`, appearance: 'info' },
-        shared: { text: 'Shared', appearance: 'success' },
-        private: { text: 'Not shared', appearance: 'neutral' },
-    }[highlight.status] ?? null;
-};
+export const standingOf = (highlight) => ({
+    waiting: { text: `Asked, until ${highlight.askedOn ? answerBy(highlight) : ''}`, appearance: 'info' },
+    shared: { text: 'Shared', appearance: 'success' },
+    private: { text: 'Not shared', appearance: 'neutral' },
+}[highlight.status] ?? null);
 
 /** Who or what suggested it, as a picture. */
 export const SourceMark = ({ source, by }) => {
@@ -40,8 +37,8 @@ SourceMark.propTypes = { source: PropTypes.string.isRequired, by: PropTypes.stri
 
 /**
  * One suggested moment: its clip, title, whose session it is from, who
- * suggested it and why. The whole card opens it. Its tag says what it waits
- * for: faces still being blurred, or the tutor's yes.
+ * suggested it and why. The whole card opens it. Once approved, its tag says
+ * whether its tutor has said yes.
  */
 const HighlightCard = ({ highlight, isOpen = false, onOpen }) => {
     const { title, tutor, school, session, length, why } = highlight;

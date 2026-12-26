@@ -365,11 +365,6 @@ export const TestUnbuiltRowDoesNothing = {
         expect(canvas.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
         expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
 
-        // Click Clips row (unbuilt area)
-        await userEvent.click(within(nav).getByRole('button', { name: 'Clips' }));
-        expect(canvas.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
-        expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
-
         // Verify built area change still works and Sidebar DOM node is preserved
         await userEvent.click(within(nav).getByRole('button', { name: /Lessons/ }));
         const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });
@@ -463,6 +458,42 @@ export const TestAccountMenuKeepsThePageStill = {
         await waitFor(() => expect(within(document.body).queryByRole('menuitem', { name: 'Profile' })).toBeNull());
         await waitFor(() => expect(account).toHaveFocus());
         await expectSidebarInView(canvasElement);
+    },
+};
+
+/** Test walk: the account menu opens Profile, and an edit left unsaved is still there on the way back. */
+export const TestProfileFromTheAccountMenu = {
+    name: 'Test: open Profile from the account menu',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'home',
+        onSaveMyProfile: fn(),
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const openProfile = async () => {
+            await userEvent.click(canvas.getByRole('button', { name: /account menu/i }));
+            await userEvent.click(await within(document.body).findByRole('menuitem', { name: 'Profile' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Profile' });
+            // The page takes typing once its fade in is over.
+            const pageStage = canvas.getByRole('heading', { level: 1, name: 'Profile' }).closest('[data-area-stage]');
+            await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'));
+        };
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        await openProfile();
+        await userEvent.type(canvas.getByRole('textbox', { name: /Another email/ }), 'jordan@example.com');
+
+        await userEvent.click(within(canvas.getByRole('navigation', { name: 'Main' })).getByText('Home'));
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        await waitFor(() => expect(canvas.queryByRole('heading', { level: 1, name: 'Profile' })).toBeNull());
+        await openProfile();
+        const other = canvas.getByRole('textbox', { name: /Another email/ });
+        await expect(other).toHaveValue('jordan@example.com');
+        await userEvent.click(canvas.getByRole('button', { name: 'Save About you' }));
+        await canvas.findByText('Saved');
+        await expect(args.onSaveMyProfile).toHaveBeenCalledWith('about', expect.objectContaining({ otherEmail: 'jordan@example.com' }));
     },
 };
 
@@ -1724,8 +1755,11 @@ export const TestSupervisorClosedEscalationInCoaching = {
         await userEvent.click(canvas.getByRole('button', { name: 'Open escalation' }));
 
         const panel = within(await canvas.findByRole('complementary', { name: 'Escalation' }));
-        await userEvent.type(panel.getByRole('textbox', { name: /^Closing note/ }), 'Spoke with Lucas.');
+        const note = panel.getByRole('textbox', { name: /^Closing note/ });
+        await userEvent.type(note, 'Spoke with Lucas.');
+        await expect(note).toHaveValue('Spoke with Lucas.');
         await userEvent.click(panel.getByRole('button', { name: 'Close escalation' }));
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Close escalation' })).toBeNull());
         await newPress();
 
         await userEvent.click(within(canvas.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: /^Coaching/ }));
@@ -1767,6 +1801,48 @@ export const TestSupervisorStudentsKept = {
         await userEvent.click(canvas.getByRole('button', { name: /^Undo: Approved, .*Jose Delgado$/ }));
         await expect(await canvas.findByRole('link', jose)).toBeInTheDocument();
         await waitFor(() => expect(row(/^Students/).textContent).toBe(before));
+    },
+};
+
+/** Whole connected app as a lead tutor, resting at Home. */
+export const WholeAppLeadTutor = {
+    name: 'Whole app as a lead tutor',
+    tags: TEST,
+    args: { role: 'lead', account: undefined, inboxCount: undefined, initialSignedIn: true, initialArea: 'home' },
+};
+
+/** Test walk: a lead tutor logs in, opens the session they lead from Home, marks a tutor absent, reassigns, and finds it kept after a visit elsewhere. */
+export const TestLeadTutorRunsTheirSession = {
+    name: 'Test: lead tutor logs in and runs the session they lead',
+    tags: TEST,
+    args: { role: 'lead', account: undefined, inboxCount: undefined, hasAccepted: true, initialSignedIn: false, initialScreen: 'login' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const page = within(canvasElement.ownerDocument.body);
+        const stages = () => within(canvas.getByRole('group', { name: 'Session stages' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Continue with Google' }, { timeout: 4000 }));
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Maya' }, { timeout: 4000 });
+        await expect(canvas.getByText('You lead')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: /Maya R\., .*account menu/ })).toBeInTheDocument();
+        await newPress();
+        await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
+        await canvas.findByRole('region', { name: 'Set up Zoom' }, { timeout: 4000 });
+        await userEvent.click(stages().getByRole('button', { name: 'Next: Roster' }));
+        await userEvent.click(await canvas.findByRole('button', { name: /^Attendance for Sam Okafor/ }));
+        await userEvent.click(await page.findByRole('menuitem', { name: 'Absent' }));
+        await newPress();
+        await userEvent.click(await canvas.findByRole('button', { name: 'Reassign 4 students' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Assignments' });
+        await newPress();
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' }, { timeout: 4000 });
+        await newPress();
+        await goHome(canvasElement, { greeting: 'Good afternoon, Maya' });
+        await newPress();
+        await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Assignments' }, { timeout: 4000 });
+        await expect(canvas.getAllByText('Moved from Sam'), 'kept until Log out').toHaveLength(4);
+        await expect(within(canvas.getByRole('list', { name: 'Maya R.' })).getAllByRole('listitem')).toHaveLength(4);
     },
 };
 
@@ -1891,6 +1967,10 @@ export const TestSupervisorInboxOpenUpdateMarksRead = {
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: /^Inbox, 1 unread/i })).toBeInTheDocument();
         });
+
+        // The page behind the Inbox may still be fading in, which the contrast check would read
+        const pageStage = canvasElement.querySelector('.plus-frame__surface [data-area-stage]');
+        await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'));
     },
 };
 

@@ -13,7 +13,7 @@ const Q = '[role="alertdialog"]';
 
 export const ANATOMY = [
     { label: 'Session', selector: `${Q} .plus-dialog-description`, component: 'Page-specific', description: 'Which session, by school, day and time', side: 'start', at: 'middle' },
-    { label: 'What happens', selector: `${Q} p.body-default`, component: 'Page-specific', description: 'How many tutors are told by email, that the school isn’t told, and until when it can be undone', side: 'end', at: 'start' },
+    { label: 'What happens', selector: `${Q} p.body-default`, component: 'Page-specific', description: 'How many tutors are told by email, who tells the teacher, and until when it can be undone', side: 'end', at: 'start' },
     { label: 'Reason', selector: `${Q} .plus-select-wrapper`, component: 'Select', description: 'None chosen at first. Other asks for the note', side: 'start', at: 'middle' },
     { label: 'Note', selector: `${Q} .plus-text-area`, component: 'TextArea', description: 'Tutors read it with the reason. Optional, except with Other', side: 'end', at: 'middle' },
     { label: 'Actions', selector: `${Q} .plus-footer-actions`, component: 'Button', description: 'Keep session leaves it as it is; Cancel session sends it', side: 'bottom', at: 'middle' },

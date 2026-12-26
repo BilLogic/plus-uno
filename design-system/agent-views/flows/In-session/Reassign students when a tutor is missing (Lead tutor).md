@@ -21,7 +21,7 @@ As a lead tutor, I want to share out an absent tutor’s students so that none o
    - **State:** `Reassigned`
    - **Parts:** Assignments section
 
-3. Tell the tutors named in the message, in Zoom, that their lists changed.
+3. Tell the tutors named in the message, in Zoom, that their lists changed. Copy assignments gives the new rooms; only moved students get another.
    - **Screen:** Toolkit/Sessions/Detail (Lead tutor)
    - **State:** `Reassigned`
    - **Parts:** Assignments section
