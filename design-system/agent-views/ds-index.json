@@ -57609,7 +57609,7 @@
 					"   - **State:** `StudentPopupOpened`\n",
 					"   - **Parts:** Student table, Student modal\n",
 					"\n",
-					"2. Focus Today's note, under the line that says fellow tutors and supervisors can read these notes. The empty field shows \"Notes save as you type\".\n",
+					"2. Focus Today's note, under the line that says fellow tutors and supervisors can read these notes and see who wrote them. The empty field shows \"Notes save as you type\".\n",
 					"   - **Screen:** Toolkit/Sessions/Detail\n",
 					"   - **State:** `StudentPopupNoteEmpty`\n",
 					"   - **Parts:** Student modal\n",

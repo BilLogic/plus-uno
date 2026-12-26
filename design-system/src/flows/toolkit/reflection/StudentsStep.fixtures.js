@@ -33,7 +33,7 @@ export const CONCERN_OPTIONS = [
 ];
 
 /** Who sees what on this step: the title's tooltip. */
-export const VISIBILITY_TIP = 'Fellow tutors and supervisors can read session notes. Tags and ratings are shared across tutors and supervisors. Written answers are seen only by you, your supervisor, and the AI.';
+export const VISIBILITY_TIP = 'Fellow tutors and supervisors can read session notes and see who wrote them. Tags and ratings are shared across tutors and supervisors. Written answers are seen only by you, your supervisor, and the AI.';
 
 /** Each student's weekly goals, shown while their section is open. */
 export const GOALS = {

@@ -696,6 +696,7 @@ describe('HomePageBody', () => {
             // 4 student rows
             expect(within(studentsCard).getByText('Kiera Wintervale')).toBeInTheDocument();
             expect(within(studentsCard).getByText('Warming up. Asked for a hint herself.')).toBeInTheDocument();
+            expect(within(studentsCard).getByText('· Priya S.'), 'a shared note names its author').toBeInTheDocument();
             expect(within(studentsCard).getByText('35 of 60 min')).toBeInTheDocument();
             expect(within(studentsCard).getByText('3 of 5 skills')).toBeInTheDocument();
 
