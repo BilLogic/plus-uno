@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
@@ -15,7 +15,10 @@ import {
     Section,
     PanelOverlay,
 } from '@/components';
+import MissedPanel from '../shared/MissedPanel.jsx';
 import ReportPanel from '../shared/ReportPanel.jsx';
+import { MISSED_RECORDS } from '../shared/missedSessions.js';
+import { useMissedDecisions } from '../shared/useMissedDecisions.jsx';
 import { SESSION_REPORTS } from '../shared/sessionReports.js';
 
 import {
@@ -61,6 +64,8 @@ const ToDoSectionSupervisor = ({
     moreNotice,
     seeAllLabel,
     onSeeAll,
+    missedDecisions,
+    onDecideMissed,
 }) => {
     const [host, setHost] = useState(null);
     // The session report open in its Panel, and the reports marked read, which leave the list.
@@ -68,6 +73,15 @@ const ToDoSectionSupervisor = ({
     const [readReports, setReadReports] = useState([]);
     const [reportLayer, setReportLayer] = useState(null);
     const reportTrigger = useRef(null);
+    // The missed session open in its Panel, and the decisions, kept here unless a host keeps them.
+    const [missedId, setMissedId] = useState(null);
+    const missed = useMissedDecisions({
+        held: missedDecisions,
+        onDecide: onDecideMissed,
+        // Undo brings the row back, and focus to it.
+        onPutBack: (record) => { putBack.current = record.id; },
+    });
+    const putBack = useRef(null);
     const sendOnce = useSendOnce();
     const isControlled = activeKindProp !== undefined;
     const [internalKind, setInternalKind] = useState(defaultKind);
@@ -111,9 +125,18 @@ const ToDoSectionSupervisor = ({
         onMakeLead,
         onOpenTutor,
         container: panelContainer,
+        otherFlags: missed.flags,
+        besidePanel: Boolean(missedId || reportId),
+    });
+    useEffect(() => {
+        const id = putBack.current;
+        if (!id) return;
+        putBack.current = null;
+        const item = items.find((i) => i.missedId === id);
+        listRef.current?.querySelector(`[data-testid="supervisor-todo-row-${item?.id}"] .plus-row-link`)?.focus();
     });
     // A decided call-off leaves the list, and comes back with Undo.
-    const visibleItems = loaded.filter((item) => !readReports.includes(item.reportId) && (!item.callOffId
+    const visibleItems = loaded.filter((item) => !readReports.includes(item.reportId) && !missed.decisions[item.missedId] && (!item.callOffId
         || (!decisions.isDecided(item.callOffId) && callOffs.some((c) => c.id === item.callOffId))));
 
     const counts = {
@@ -140,19 +163,38 @@ const ToDoSectionSupervisor = ({
         setReadReports((ids) => [...ids, reportId]);
         setReportId(null);
     };
+    const openMissed = (item) => {
+        reportTrigger.current = listRef.current?.querySelector(`[data-testid="supervisor-todo-row-${item.id}"] .plus-row-link`) ?? null;
+        setMissedId(item.missedId);
+        onAction?.(item.action, item);
+    };
+    const decideMissed = (record, outcome) => {
+        reportTrigger.current = listRef.current;
+        missed.take(record, outcome);
+        setMissedId(null);
+    };
+    const missedRecord = MISSED_RECORDS.find((record) => record.id === missedId);
     const openRecord = SESSION_REPORTS.find((record) => record.id === reportId);
 
     const reportElement = (
     <div ref={setReportLayer} style={{ display: 'contents' }}>
         {reportLayer && (
             <PanelOverlay
-                open={Boolean(openRecord)}
-                onOpenChange={(isOpen) => { if (!isOpen) setReportId(null); }}
+                open={Boolean(openRecord || missedRecord)}
+                onOpenChange={(isOpen) => { if (!isOpen) { setReportId(null); setMissedId(null); } }}
                 placement="end"
-                label="Session report"
+                label={missedRecord ? 'Missed session' : 'Session report'}
                 container={reportLayer}
                 triggerRef={reportTrigger}
             >
+                {missedRecord && (
+                    <MissedPanel
+                        record={missedRecord}
+                        onClose={() => setMissedId(null)}
+                        onDecide={decideMissed}
+                        onOpenTutor={onOpenTutor}
+                    />
+                )}
                 {openRecord && (
                     <ReportPanel
                         record={openRecord}
@@ -181,6 +223,7 @@ const ToDoSectionSupervisor = ({
                 href={isCallOff ? `#request-${item.callOffId}` : item.href}
                 onOpen={() => {
                     if (item.reportId) openReport(item);
+                    else if (item.missedId) openMissed(item);
                     else if (isCallOff) decisions.open(item.callOffId);
                     else run(item.openAction ?? item.action);
                 }}
@@ -191,6 +234,7 @@ const ToDoSectionSupervisor = ({
                 label={item.label}
                 onWord={(event) => {
                     if (item.reportId) openReport(item);
+                    else if (item.missedId) openMissed(item);
                     else if (isCallOff) decisions.open(item.callOffId);
                     else sendOnce(event, `${item.id}:${item.action}`, () => run(item.action));
                 }}
@@ -430,6 +474,10 @@ ToDoSectionSupervisor.propTypes = {
     seeAllLabel: PropTypes.string,
     /** Callback when see-all link is clicked. */
     onSeeAll: PropTypes.func,
+    /** Missed sessions already decided, by record id, from a host that keeps them; their rows leave the list. */
+    missedDecisions: PropTypes.object,
+    /** `(record, outcome)`: a missed session's decision is final, once its Flag's Undo is gone. */
+    onDecideMissed: PropTypes.func,
 };
 
 export default ToDoSectionSupervisor;

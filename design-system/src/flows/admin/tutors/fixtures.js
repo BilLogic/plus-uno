@@ -8,6 +8,7 @@
  */
 
 import { SESSION_REPORTS } from '../../shared/sessionReports.js';
+import { MISSED_RECORDS } from '../../shared/missedSessions.js';
 
 export const SUPERVISOR_ACCOUNT = {
     id: 'sam-rivera',
@@ -410,6 +411,7 @@ export const BEN_CARTER_RECORD = {
     onboarding: '15 of 15 (10 modules, 5 lessons)',
     attendance: ATTENDANCE_STRIP_BEN_CARTER,
     sessionReports: SESSION_REPORTS,
+    missedSessions: MISSED_RECORDS,
     reflectionsOwed: {
         count: 1,
         text: 'From Tue · 12 of 13 submitted',
@@ -417,6 +419,7 @@ export const BEN_CARTER_RECORD = {
     },
     unexcusedThisTerm: {
         count: 2,
+        excused: 1,
         text: '2 unexcused, 1 excused',
     },
     nextSession: {

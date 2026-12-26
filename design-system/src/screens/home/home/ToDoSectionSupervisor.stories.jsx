@@ -112,10 +112,10 @@ export const KindMenuOpen = {
         const body = within(document.body);
         const items = await body.findAllByRole('menuitem');
         expect(items).toHaveLength(5);
-        expect(items[0]).toHaveTextContent(/All.*8/);
+        expect(items[0]).toHaveTextContent(/All.*9/);
         expect(items[1]).toHaveTextContent(/Coaching.*2/);
         expect(items[2]).toHaveTextContent(/Training.*1/);
-        expect(items[3]).toHaveTextContent(/Session management.*4/);
+        expect(items[3]).toHaveTextContent(/Session management.*5/);
         expect(items[4]).toHaveTextContent(/Tutors.*1/);
     },
 };

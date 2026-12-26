@@ -67,11 +67,15 @@ const useSessionForms = ({ onSend } = {}) => {
             const draft = drafts[key];
             // A row drawn as already reported holds its report itself, until this visit sends a changed one.
             const drawn = drawnReport ? { 'session-information': { didNotHappen: true, report: drawnReport } } : SUBMITTED_REFLECTION_ANSWERS;
-            const submitted = action === 'view' ? { ...READ_ONLY, initialAnswers: sent[key] ?? drawn } : {};
+            // An explanation already sent reads back as text; one not sent yet is a blank form.
+            const explained = action === 'explain-absence' ? (sent[key] ?? drawnReport) : null;
+            let submitted = {};
+            if (action === 'view') submitted = { ...READ_ONLY, initialAnswers: sent[key] ?? drawn };
+            else if (explained) submitted = { readOnly: true, initialAnswers: explained };
             return {
                 ...submitted,
                 // Unsent edits of a submitted reflection open as they were left: being edited.
-                ...(draft ? { initialScreen: draft.screen, initialAnswers: draft.answers, initialEditing: action === 'view' || undefined } : {}),
+                ...(draft ? { initialScreen: draft.screen, initialAnswers: draft.answers, initialEditing: action === 'view' || Boolean(explained) || undefined } : {}),
                 submitStatus: saves.entries[key]?.status ?? null,
                 onShownChange: (isShown) => setShown((now) => {
                     if (isShown) return key;
@@ -114,9 +118,12 @@ const useSessionForms = ({ onSend } = {}) => {
             };
         },
         listed: (rows) => rows.map((row) => {
+            const explanation = sent[`absence/${row.session?.id ?? row.id}`];
+            if (explanation) return { ...row, owed: null, due: null, missed: row.missed ?? 'pending', explanation };
             const report = sent[`reflection/${row.session?.id ?? row.id}`]?.['session-information']?.report;
             return report ? { ...row, owed: null, due: null, didNotHappen: true, report } : row;
         }),
+        missed: (sessionId) => (sent[`absence/${sessionId}`] ? 'pending' : null),
         didNotHappen: (sessionId) => Boolean(sent[`reflection/${sessionId}`]?.['session-information']?.didNotHappen),
         reset: () => {
             visit.current += 1;

@@ -14,12 +14,15 @@ import { useGoneWhileOpen } from '../shared/useGoneWhileOpen.js';
  * The call-off Panel on Home: the same Panel, Flag and Undo as in Sessions, so
  * a decision made here reads and reports the same way.
  *
+ * `otherFlags` are the section's own, drawn in the same stack; `besidePanel`
+ * moves the stack off a Panel the section has open.
+ *
  * `order` is the call-off ids in the order their rows show; the Panel steps
  * through them. `fallbackFocus` is where focus lands when no row is left.
  *
  * @returns `isDecided(id)`, `hasLead(id)` (a lead was made here), `open(id)` and `element`, the Panel and its Flags.
  */
-export function useHomeCallOffs({ callOffs, order, linkFor, fallbackFocus, onDecide, onUndo, onMakeLead, onOpenTutor, container }) {
+export function useHomeCallOffs({ callOffs, order, linkFor, fallbackFocus, onDecide, onUndo, onMakeLead, onOpenTutor, container, otherFlags = [], besidePanel = false }) {
     const [selectedId, setSelectedId] = useState(null);
     const [layer, setLayer] = useState(null);
     const isNarrow = usePageNarrow();
@@ -88,12 +91,12 @@ export function useHomeCallOffs({ callOffs, order, linkFor, fallbackFocus, onDec
 
     const floating = (
         <div ref={setLayer} style={{ display: 'contents' }}>
-            {flags.length > 0 && (
+            {flags.length + otherFlags.length > 0 && (
                 <FlagGroup
                     position="top-end"
                     data-testid={DECISION_FLAGS}
-                    style={(selected || gone) && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
-                    flags={flags}
+                    style={(selected || gone || besidePanel) && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
+                    flags={[...otherFlags, ...flags]}
                 />
             )}
         </div>

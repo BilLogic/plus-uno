@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const Fact = ({ label, children }) => (
+export const Fact = ({ label, children }) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
         <dt className="body-sm" style={{ color: 'var(--ds-text-subtle)', fontWeight: 'var(--type-weight-regular)' }}>{label}</dt>
         <dd className="body-default" style={{ margin: 0 }}>{children}</dd>

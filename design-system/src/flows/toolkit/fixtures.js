@@ -278,8 +278,8 @@ const WESTVIEW_NOV_9 = {
     students: WESTVIEW_CLASS.students.map((student) => ({ ...student, attendance: null, engagement: null })),
 };
 
-/** The sample's today, Thu, Nov 19: the day a report sent now is dated. */
-export const REPORT_SENT_TODAY = 'Nov 19';
+/** The sample's today, Thu, Nov 19: the day anything sent now is dated. */
+export const SENT_TODAY = 'Nov 19';
 
 /** The report sent for it, as the list holds it once every reflection is in. */
 export const SENT_REPORT = {
@@ -303,6 +303,14 @@ const LINCOLN_NOV_18 = {
     date: 'Wed, Nov 18',
     startLabel: 'Wed Nov 18 3:30 PM',
     due: 'Thu, Nov 19 at 4:30 PM',
+};
+
+/** The explanation sent for Thu, Nov 5, as the list holds it once every reflection is in. */
+export const SENT_EXPLANATION = {
+    reason: 'Illness',
+    other: '',
+    notes: 'I had a fever and messaged the lead at 2:40 PM.',
+    sentOn: 'Nov 6',
 };
 
 /** Reflections owed on Thu, Nov 19 at 11:30 AM, nearest first. Each is due 24 hours after its session ends. */
@@ -329,7 +337,7 @@ const CAUGHT_UP_REFLECTIONS = [
     reflection(LINCOLN_ROW, 'Wed, Nov 18', '2026-11-18'),
     ...SUBMITTED_REFLECTIONS,
     reflection(WESTVIEW_ROW, 'Mon, Nov 9', '2026-11-09', { didNotHappen: true, report: SENT_REPORT, session: WESTVIEW_NOV_9 }),
-    reflection(LINCOLN_ROW, 'Thu, Nov 5', '2026-11-05'),
+    reflection(LINCOLN_ROW, 'Thu, Nov 5', '2026-11-05', { missed: 'pending', explanation: SENT_EXPLANATION, session: MISSED_SESSION }),
     reflection(LINCOLN_ROW, 'Tue, Nov 3', '2026-11-03'),
 ];
 

@@ -1299,7 +1299,7 @@ export const TestKindFilterNarrowsAndCounts = {
 
         // Initially all 7 items are present
         const todoList = canvas.getByTestId('supervisor-todo-list');
-        expect(within(todoList).getAllByRole('listitem')).toHaveLength(8);
+        expect(within(todoList).getAllByRole('listitem')).toHaveLength(9);
 
         // Open Kind filter menu
         const filterBtn = canvas.getByRole('button', { name: /Kind: All/ });
@@ -1314,7 +1314,7 @@ export const TestKindFilterNarrowsAndCounts = {
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: /Kind: Coaching/ })).toBeInTheDocument();
         });
-        expect(canvas.getByText('2 of 8 items')).toBeInTheDocument();
+        expect(canvas.getByText('2 of 9 items')).toBeInTheDocument();
 
         // Only 2 items shown
         expect(within(todoList).getAllByRole('listitem')).toHaveLength(2);
@@ -1334,7 +1334,7 @@ export const TestKindFilterNarrowsAndCounts = {
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: /Kind: All/ })).toBeInTheDocument();
         });
-        expect(within(todoList).getAllByRole('listitem')).toHaveLength(8);
+        expect(within(todoList).getAllByRole('listitem')).toHaveLength(9);
     },
 };
 

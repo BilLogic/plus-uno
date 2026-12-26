@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 
 import { Button, Link, SectionMessage, Sidebar, useBlockedSubmit } from '@/components';
 
-import { REPORT_SENT_TODAY, REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
+import { SENT_TODAY, REPORT_SESSION, SESSION_STAGES, TUTOR_SESSIONS } from '../fixtures.js';
 import { switcherOptions, switcherSessions, useSwitchSession } from '../sessionSwitcher.js';
 import FlowShell from '../../shared/FlowShell.jsx';
 import SaveAndExit, { SavedStatus } from '../../shared/SaveAndExit.jsx';
@@ -94,7 +94,7 @@ export const ReportFlowBody = ({
             return;
         }
         // Dated once: Save changes keeps the day the report was first sent.
-        const report = { ...sentAnswers(answers), sentOn: answers.sentOn ?? REPORT_SENT_TODAY };
+        const report = { ...sentAnswers(answers), sentOn: answers.sentOn ?? SENT_TODAY };
         setAnswers((now) => ({ ...now, sentOn: report.sentOn }));
         return send(report);
     };

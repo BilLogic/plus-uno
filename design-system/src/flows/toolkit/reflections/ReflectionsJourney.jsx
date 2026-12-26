@@ -52,11 +52,11 @@ const ReflectionsJourney = ({ state = 'owed', onSubmitForm }) => {
 
     if (open) {
         const { row, action } = open;
-        const props = { ...forms.propsOf(action, row.session?.id ?? row.id, undefined, row.report), session: row.session, onLeave: backToList };
+        const props = { ...forms.propsOf(action, row.session?.id ?? row.id, undefined, row.report ?? row.explanation), session: row.session, onLeave: backToList };
         return (
             <div ref={formRoot} style={{ display: 'contents' }}>
                 {action === 'write' || action === 'view' ? <ReflectionFlow from="reflections" {...props} /> : null}
-                {action === 'explain-absence' ? <NoShowFlow {...props} /> : null}
+                {action === 'explain-absence' ? <NoShowFlow {...props} decision={row.missed} /> : null}
             </div>
         );
     }

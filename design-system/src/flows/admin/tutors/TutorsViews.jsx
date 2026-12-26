@@ -19,6 +19,8 @@ export const TutorsViews = ({
     onImportTutorsSuccess,
     onInbox,
     onBackToList,
+    missedDecisions,
+    onDecideMissed,
     defaultExportModal = false,
     defaultAddTutorsModal = false,
     recordWrapper = (children) => (
@@ -39,6 +41,8 @@ export const TutorsViews = ({
                 const body = (
                     <TutorRecordPageBody
                         tutor={record}
+                        missedDecisions={missedDecisions}
+                        onDecideMissed={onDecideMissed}
                         account={account}
                         inboxCount={inboxCount}
                         tab={session.recordTab}
@@ -156,6 +160,10 @@ TutorsViews.propTypes = {
     onInbox: PropTypes.func,
     /** Handler called when navigating back to list. */
     onBackToList: PropTypes.func,
+    /** Missed sessions decided this visit, by record id. */
+    missedDecisions: PropTypes.object,
+    /** `(record, outcome)`: a missed session was decided on a record. */
+    onDecideMissed: PropTypes.func,
     /** Default open state of export modal. */
     defaultExportModal: PropTypes.bool,
     /** Default open state of add tutors modal. */
