@@ -162,7 +162,11 @@ const useClipsSession = ({
         reset,
         openFromOutside,
         /** Clips at its library, whatever was open in it. */
-        openLibrary: () => controller.climbTo(0),
+        // At one competency when it is named, else as it was left.
+        openLibrary: (competency) => {
+            if (competency) setLibrary({ ...NO_LIBRARY, competency });
+            controller.climbTo(0);
+        },
         libraryProps: {
             clips,
             savedIds: clips.map((c) => c.id).filter((id) => isOn(`save:${id}`)),

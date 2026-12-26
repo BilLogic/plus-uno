@@ -721,6 +721,10 @@ const AppFlow = ({
                                                 onResume={(id) => handleOpenLesson(id, 'top', controller)}
                                                 onStart={(id) => handleOpenLesson(id, topLesson?.id === id ? 'top' : undefined, controller)}
                                                 onOpenLesson={(id) => handleOpenLesson(id, 'catalog', controller)}
+                                                onOpenClips={(competency) => {
+                                                    clipsSession.openLibrary(competency);
+                                                    setArea('clips');
+                                                }}
                                             />
                                         );
                                     }}

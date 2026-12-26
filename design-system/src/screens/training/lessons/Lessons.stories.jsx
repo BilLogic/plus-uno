@@ -60,6 +60,7 @@ export default {
         onResume: fn(),
         onStart: fn(),
         onOpenLesson: fn(),
+        onOpenClips: fn(),
         onRetry: fn(),
         onInbox: fn(),
     },
@@ -426,6 +427,10 @@ export const TestHandlers = {
         const card = canvas.getByRole('button', { name: /Supporting a Growth Mindset/ });
         await userEvent.click(card);
         await expect(args.onOpenLesson).toHaveBeenCalledWith('supporting-a-growth-mindset');
+
+        // Each skill leads to the clips that show it
+        await userEvent.click(canvas.getByRole('button', { name: 'Clips of this skill, Understand Content' }));
+        await expect(args.onOpenClips).toHaveBeenCalledWith('understand-content');
     },
 };
 

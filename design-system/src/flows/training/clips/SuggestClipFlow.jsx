@@ -260,7 +260,7 @@ export const SuggestClipBody = ({
 
     const length = formatTime(win.end - win.start);
     const stack = { display: 'flex', flexDirection: 'column', gap: 'var(--stack-2xl)' };
-    const saveAndExit = isSent ? null : (
+    const saveSlot = isSent ? null : (
         <SaveAndExit appearance="link" spacing="default" saved={isStarted && saveStatus !== 'failed'} onExit={saveAndExit} />
     );
     // Keyed by step, so the rest of a double press never lands on the next step's button.
@@ -281,7 +281,7 @@ export const SuggestClipBody = ({
     }[screen];
 
     return (
-        <FlowShell {...shell} actionsLabel="Suggestion actions" leadingAction={saveAndExit} actions={actions}>
+        <FlowShell {...shell} actionsLabel="Suggestion actions" leadingAction={saveSlot} actions={actions}>
             <StepStage step={SUGGEST_SCREENS.indexOf(screen)} axis="down">
                 <div className="plus-clip-suggest-fit" style={stack}>
                     {saveStatus === 'failed' ? (
