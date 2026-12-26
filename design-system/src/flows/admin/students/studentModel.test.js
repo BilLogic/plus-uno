@@ -53,8 +53,8 @@ describe('Admin › Students: Undo', () => {
 
     it('works for 14 days', () => {
         expect(undoOf(move, [move], NOW)).toEqual({ can: true });
-        expect(undoOf(move, [move], '2026-12-03T09:00').can).toBe(true);
-        expect(undoOf(move, [move], '2026-12-04T09:00')).toEqual({ can: false, why: 'Final after 14 days' });
+        expect(undoOf(move, [move], '2026-12-03T09:00:00').can).toBe(true);
+        expect(undoOf(move, [move], '2026-12-04T09:00:00')).toEqual({ can: false, why: 'Final after 14 days' });
     });
 
     it('stops while a later decision has changed the same student, and not for one that changed nothing', () => {

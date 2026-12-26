@@ -84,11 +84,11 @@ export const STUDENTS = [
 export const REQUESTS = [
     {
         id: 'move-jose', type: 'move', studentId: 'jose-delgado', toClassId: 'osei-7', on: '2026-11-26',
-        from: 'Jordan Diaz', role: 'tutor', sentAt: '2026-11-19T11:52', note: 'His schedule changed this week.',
+        from: 'Jordan Diaz', role: 'tutor', sentAt: '2026-11-19T11:52:00', note: 'His schedule changed this week.',
     },
     {
         id: 'update-carver', type: 'school-update', school: 'Carver Middle', rosterSize: 13,
-        from: 'Carver Middle', role: 'school system', sentAt: '2026-11-19T06:00', note: null,
+        from: 'Carver Middle', role: 'school system', sentAt: '2026-11-19T06:00:00', note: null,
         changes: [
             { id: 'j1', kind: 'joins', name: 'Leila Farah', grade: 7, classId: 'grant-7', schoolId: '40391' },
             { id: 'j2', kind: 'joins', name: 'Owen Pike', grade: 8, classId: 'lopez-8', schoolId: '40394' },
@@ -100,58 +100,58 @@ export const REQUESTS = [
     },
     {
         id: 'details-mateo', type: 'details', studentId: 'mateo-ruiz',
-        from: 'Maya R.', role: 'lead tutor', sentAt: '2026-11-17T15:20', note: 'Added in session. He said Mr. Osei is his teacher.',
+        from: 'Maya R.', role: 'lead tutor', sentAt: '2026-11-17T15:20:00', note: 'Added in session. He said Mr. Osei is his teacher.',
     },
     {
         id: 'confirm-sam', type: 'confirm', studentId: 'sam-ng',
-        from: 'Diego Alvarez', role: 'tutor', sentAt: '2026-11-17T14:58', note: 'Joined my group, but says he is in Ms. Lopez’s class now. Not sure.', maybeClassId: 'lopez-8',
+        from: 'Diego Alvarez', role: 'tutor', sentAt: '2026-11-17T14:58:00', note: 'Joined my group, but says he is in Ms. Lopez’s class now. Not sure.', maybeClassId: 'lopez-8',
     },
     {
         id: 'left-ava', type: 'left', studentId: 'ava-brooks',
-        from: 'Ms. Whitaker', role: 'teacher', sentAt: '2026-11-16T09:14', note: 'Her family moved. Last day was Fri, Nov 13.',
+        from: 'Ms. Whitaker', role: 'teacher', sentAt: '2026-11-16T09:14:00', note: 'Her family moved. Last day was Fri, Nov 13.',
     },
     {
         id: 'missing-nora', type: 'missing', name: 'Nora Bell', classId: 'whitaker-7',
-        from: 'Ms. Whitaker', role: 'teacher', sentAt: '2026-11-16T09:14', note: null,
+        from: 'Ms. Whitaker', role: 'teacher', sentAt: '2026-11-16T09:14:00', note: null,
     },
     {
         id: 'note-whitaker', type: 'note', classId: 'whitaker-7',
-        from: 'Ms. Whitaker', role: 'teacher', sentAt: '2026-11-16T09:14', note: 'Two students start in December. I will send their names.',
+        from: 'Ms. Whitaker', role: 'teacher', sentAt: '2026-11-16T09:14:00', note: 'Two students start in December. I will send their names.',
     },
     {
         id: 'remove-priya', type: 'remove', studentId: 'priya-shah',
-        from: 'Hannah Brown', role: 'tutor', sentAt: '2026-11-18T16:31', note: 'Only visiting Nov 18.',
+        from: 'Hannah Brown', role: 'tutor', sentAt: '2026-11-18T16:31:00', note: 'Only visiting Nov 18.',
     },
     {
         id: 'duplicate-luis', type: 'duplicate', studentId: 'luis-morales', otherId: 'luis-morales-r',
-        from: 'Aisha Bello', role: 'tutor', sentAt: '2026-11-16T15:02', note: 'I think these are both Luis.', why: 'Same first and last name, same class, never in a session together.',
+        from: 'Aisha Bello', role: 'tutor', sentAt: '2026-11-16T15:02:00', note: 'I think these are both Luis.', why: 'Same first and last name, same class, never in a session together.',
     },
     {
         id: 'name-mia', type: 'name', studentId: 'mia-granger',
-        from: 'Jordan Diaz', role: 'tutor', sentAt: '2026-11-17T13:44', note: 'She asked to be called Mia.',
+        from: 'Jordan Diaz', role: 'tutor', sentAt: '2026-11-17T13:44:00', note: 'She asked to be called Mia.',
     },
 ];
 
 /** Decisions made before today, newest first. `before` is every record it changed, as each was, so Undo can put them back. */
 export const DECIDED = [
     {
-        id: 'decided-ethan', by: 'Sam Rivera', at: '2026-11-18T10:05', outcome: 'details-added',
-        request: { id: 'details-ethan', type: 'details', studentId: 'ethan-park', from: 'Felix Hart', role: 'tutor', sentAt: '2026-11-13T15:40', note: 'Added in session.' },
+        id: 'decided-ethan', by: 'Sam Rivera', at: '2026-11-18T10:05:00', outcome: 'details-added',
+        request: { id: 'details-ethan', type: 'details', studentId: 'ethan-park', from: 'Felix Hart', role: 'tutor', sentAt: '2026-11-13T15:40:00', note: 'Added in session.' },
         before: [{ ...STUDENTS.find((s) => s.id === 'ethan-park'), grade: null, group: null }],
     },
     {
-        id: 'decided-zoe', by: 'Dana Morris', at: '2026-11-17T09:30', outcome: 'approved',
-        request: { id: 'move-zoe', type: 'move', studentId: 'zoe-kim', toClassId: 'banks-8', on: '2026-11-12', from: 'Owen Hartley', role: 'tutor', sentAt: '2026-11-12T12:20', note: 'She moved up to Grade 8 math.' },
+        id: 'decided-zoe', by: 'Dana Morris', at: '2026-11-17T09:30:00', outcome: 'approved',
+        request: { id: 'move-zoe', type: 'move', studentId: 'zoe-kim', toClassId: 'banks-8', on: '2026-11-12', from: 'Owen Hartley', role: 'tutor', sentAt: '2026-11-12T12:20:00', note: 'She moved up to Grade 8 math.' },
         before: [{ ...STUDENTS.find((s) => s.id === 'zoe-kim'), classId: 'hale-6', grade: 6 }],
     },
     {
-        id: 'decided-kiera', by: 'Sam Rivera', at: '2026-11-13T11:12', outcome: 'name-kept',
-        request: { id: 'name-kiera', type: 'name', studentId: 'kiera-wintervale', from: 'Jordan Diaz', role: 'tutor', sentAt: '2026-11-12T16:03', note: 'Kiera is what her family uses.' },
+        id: 'decided-kiera', by: 'Sam Rivera', at: '2026-11-13T11:12:00', outcome: 'name-kept',
+        request: { id: 'name-kiera', type: 'name', studentId: 'kiera-wintervale', from: 'Jordan Diaz', role: 'tutor', sentAt: '2026-11-12T16:03:00', note: 'Kiera is what her family uses.' },
         before: [],
     },
     {
-        id: 'decided-milo', by: 'Dana Morris', at: '2026-11-02T14:22', outcome: 'declined', reason: 'Mr. Grant says Milo stays in his class this term.',
-        request: { id: 'move-milo', type: 'move', studentId: 'milo-thorne', toClassId: 'osei-7', on: '2026-11-05', from: 'Diego Alvarez', role: 'tutor', sentAt: '2026-10-30T15:10', note: null },
+        id: 'decided-milo', by: 'Dana Morris', at: '2026-11-02T14:22:00', outcome: 'declined', reason: 'Mr. Grant says Milo stays in his class this term.',
+        request: { id: 'move-milo', type: 'move', studentId: 'milo-thorne', toClassId: 'osei-7', on: '2026-11-05', from: 'Diego Alvarez', role: 'tutor', sentAt: '2026-10-30T15:10:00', note: null },
         before: [],
     },
 ];
@@ -159,12 +159,12 @@ export const DECIDED = [
 /** The school system sends Hawthorne's roster with most of it missing: what a broken export looks like. */
 export const BROKEN_UPDATE = {
     id: 'update-hawthorne', type: 'school-update', school: 'Hawthorne Middle', rosterSize: 6,
-    from: 'Hawthorne Middle', role: 'school system', sentAt: '2026-11-19T06:00', note: null,
+    from: 'Hawthorne Middle', role: 'school system', sentAt: '2026-11-19T06:00:00', note: null,
     changes: ['grace-liu', 'omar-aziz', 'tariq-aziz', 'zoe-kim', 'ruby-hayes'].map((studentId) => ({ id: `gone-${studentId}`, kind: 'leaves', studentId })),
 };
 
 /** Two records with two school IDs: only the data team can say which is right. */
 export const TWO_ID_DUPLICATE = {
     id: 'duplicate-aziz', type: 'duplicate', studentId: 'omar-aziz', otherId: 'tariq-aziz',
-    from: 'Owen Hartley', role: 'tutor', sentAt: '2026-11-19T10:10', note: 'One student, two spellings?', why: 'Same last name, same class, never in a session together.',
+    from: 'Owen Hartley', role: 'tutor', sentAt: '2026-11-19T10:10:00', note: 'One student, two spellings?', why: 'Same last name, same class, never in a session together.',
 };
