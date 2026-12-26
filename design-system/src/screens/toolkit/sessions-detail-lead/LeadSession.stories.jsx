@@ -724,3 +724,18 @@ export const TestAddTutorFails = {
         await expect(canvas.queryByText(/wasn’t added/)).toBeNull();
     },
 };
+
+/** Side by side, Tutors and Students start on one line, though only Tutors has a button. */
+export const TestRosterListsLineUp = {
+    name: 'Test: the two roster lists line up',
+    args: { initialStage: 'roster', lead: led(LEAD_SESSION) },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        await withTestViewport(1280, 800, async () => {
+            const canvas = within(canvasElement);
+            await canvas.findByRole('button', { name: 'Add tutor' });
+            const topOf = (name) => group(canvas, name).getBoundingClientRect().top;
+            await waitFor(() => expect(Math.abs(topOf('Tutors') - topOf('Students'))).toBeLessThan(1));
+        });
+    },
+};
