@@ -31,7 +31,7 @@ export const RULES = [
     'What a session needs follows the decisions made in Approvals. A decision there shows here at once.',
     'Tutors opens on My tutors. Search, School and Show narrow every view the same way, and Reset filters keeps Tutors as it is.',
     'Make lead saves at once. One that does not save goes back, and a Flag says so with Try again.',
-    'There is no Extend schedule, Edit session or Message tutors, because what they open is not designed.',
+    'There is no messaging in the app: a supervisor writes to a tutor by email or in Slack. Extend schedule and Edit session are left out until what they open is designed.',
 ];
 
 const DEFAULT_PROPS = {

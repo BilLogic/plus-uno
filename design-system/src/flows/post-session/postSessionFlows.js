@@ -949,7 +949,7 @@ export const HANDLE_AN_ESCALATION = {
         },
         {
             number: 2,
-            text: 'Select one to read what happened, then set its priority, owner and due day. Each saves as you change it; one that did not save goes back, and a Flag says so. Once handled, write the closing note, choose whether the tutor gets it, and select Close escalation. It asks for the note if it is empty. The close lands as a Flag with Undo. If someone else closes it first, the Panel says so and your note is not sent.',
+            text: 'Select one to read what happened, then set its priority, owner and due day. Each saves as you change it; one that did not save goes back, and a Flag says so. Once handled, write the closing note, choose whether the tutor gets it by email, and select Close escalation. It asks for the note if it is empty. The close lands as a Flag with Undo. If someone else closes it first, the Panel says so and your note is not sent.',
             screen: 'Admin/Sessions/Overview',
             state: 'HandleAnEscalation',
             parts: ['Escalations table'],

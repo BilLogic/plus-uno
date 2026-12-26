@@ -172,7 +172,7 @@ export function useEscalations({ escalations, supervisor, now, onChange, onClose
             id,
             icon: <Icon name="circle-check" color="success" />,
             title: `Closed ${escalation.about}’s escalation`,
-            children: isShared ? `${escalation.reporter.split(' ')[0]} sees your note.` : 'Only supervisors see your note.',
+            children: isShared ? `${escalation.reporter.split(' ')[0]} gets your note by email.` : 'Only supervisors see your note.',
             actions: [{ text: 'Undo', onClick: () => pending.undo(id), 'data-agent-confirm': `Opens ${escalation.about}’s escalation again` }],
             onDismiss: pending.commit,
             timer: true,

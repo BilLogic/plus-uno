@@ -16,7 +16,7 @@ As a supervisor, I want to act on a concern a tutor raised and record what I did
    - **State:** `Escalations`
    - **Parts:** Escalations table
 
-2. Select one to read what happened, then set its priority, owner and due day. Each saves as you change it; one that did not save goes back, and a Flag says so. Once handled, write the closing note, choose whether the tutor gets it, and select Close escalation. It asks for the note if it is empty. The close lands as a Flag with Undo. If someone else closes it first, the Panel says so and your note is not sent.
+2. Select one to read what happened, then set its priority, owner and due day. Each saves as you change it; one that did not save goes back, and a Flag says so. Once handled, write the closing note, choose whether the tutor gets it by email, and select Close escalation. It asks for the note if it is empty. The close lands as a Flag with Undo. If someone else closes it first, the Panel says so and your note is not sent.
    - **Screen:** Admin/Sessions/Overview
    - **State:** `HandleAnEscalation`
    - **Parts:** Escalations table

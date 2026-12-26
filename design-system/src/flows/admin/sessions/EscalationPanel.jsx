@@ -184,7 +184,7 @@ const EscalationPanel = ({ escalation, supervisor, now, draft, onDraft, onChange
                                         <Switch label={`Share this note with ${first}`} checked={draft.isShared} onCheckedChange={(isShared) => onDraft({ isShared })} />
                                         <span className="body-sm" style={subtle}>
                                             {draft.isShared
-                                                ? `${first} gets this note and sees Closed on the session.`
+                                                ? `${first} gets this note by email and sees Closed on the session.`
                                                 : `Only supervisors see this note. ${first} sees Closed on the session either way.`}
                                         </span>
                                     </>
@@ -202,7 +202,7 @@ const EscalationPanel = ({ escalation, supervisor, now, draft, onDraft, onChange
                                 text="Close escalation"
                                 onClick={closeIt}
                                 data-agent-confirm={draft.note.trim()
-                                    ? `Closes ${escalation.about}’s escalation\n${first ? `${first} ${draft.isShared ? 'gets your note' : 'sees it is closed'}` : 'Only supervisors see your note'}`
+                                    ? `Closes ${escalation.about}’s escalation\n${first ? `${first} ${draft.isShared ? 'gets your note by email' : 'sees it is closed'}` : 'Only supervisors see your note'}`
                                     : undefined}
                             />
                         )}

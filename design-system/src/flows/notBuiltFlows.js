@@ -4,9 +4,6 @@
  * A role in brackets on the map is the role; no bracket means Tutor, and Supervisor inside Admin.
  */
 export const NOT_BUILT_FLOWS = [
-    { phase: 'Application', name: 'Find out about tutoring with PLUS', role: 'Tutor' },
-    { phase: 'Application', name: 'Apply and interview to tutor', role: 'Tutor' },
-    { phase: 'Application', name: 'Create my account', role: 'Tutor' },
     { phase: 'Onboarding', name: 'Give or change my research and photo consent', role: 'Tutor' },
     { phase: 'Onboarding', name: 'Complete my profile', role: 'Tutor' },
     { phase: 'Onboarding', name: 'Sign up for a slot that overlaps another', role: 'Tutor' },
@@ -15,14 +12,12 @@ export const NOT_BUILT_FLOWS = [
     { phase: 'In-session', name: 'Help a student who is not part of goal setting', role: 'Tutor' },
     { phase: 'In-session', name: 'Report goal data that looks wrong', role: 'Tutor' },
     { phase: 'In-session', name: 'Ask to rematch a student with another tutor', role: 'Tutor' },
-    { phase: 'In-session', name: 'Report an urgent issue during a session', role: 'Tutor' },
     { phase: 'In-session', name: 'Get help when few students join', role: 'Lead tutor' },
     { phase: 'In-session', name: 'Assign students to tutors', role: 'Lead tutor' },
     { phase: 'In-session', name: 'Reassign students when a tutor is missing', role: 'Lead tutor' },
     { phase: 'In-session', name: 'Run the kickoff interview with a new student', role: 'Tutor' },
     { phase: 'In-session', name: 'Warm up with a student', role: 'Tutor' },
     { phase: 'In-session', name: 'Watch a session as it runs', role: 'Supervisor' },
-    { phase: 'In-session', name: 'Close the session from a dashboard', role: 'Lead tutor' },
     { phase: 'Post-session', name: 'Watch a clip', role: 'Tutor' },
     { phase: 'Post-session', name: 'Suggest a clip', role: 'Tutor' },
     { phase: 'Post-session', name: 'Report my hours', role: 'Tutor' },

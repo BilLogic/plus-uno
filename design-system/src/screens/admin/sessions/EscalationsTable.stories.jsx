@@ -39,7 +39,7 @@ export const RULES = [
     'A new escalation starts at Medium, and the supervisor changes it.',
     'Priority, owner and due date save as they change. One that does not save goes back, and a Flag says so with Try again.',
     'Closing asks for a note. It leaves the queue as its own Flag with Undo, and is recorded once: when the Flag’s time ends, it is dismissed or the page is left.',
-    'The tutor who raised it always sees Closed. They get the note only when it is shared, and the switch says which.',
+    'The tutor who raised it always sees Closed. They get the note, by email, only when it is shared, and the switch says which.',
     'A note stays with its escalation when the Panel steps away and back. If someone else closes the escalation first, the Panel says so and the note is not sent.',
     'Closed escalations are read only.',
 ];
