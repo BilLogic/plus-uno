@@ -18,7 +18,7 @@ describe('supervisorDayOf', () => {
         expect(fixes({ todayHero })).toEqual(SUPERVISOR_TODAY_HERO.needsFix.map(({ tag, text }) => `${tag}: ${text}`));
         expect(fillIns.count).toBe(SUPERVISOR_FILL_INS.count);
         expect(fillIns.countSubtitle).toBe(SUPERVISOR_FILL_INS.countSubtitle);
-        expect(fillIns.items[0]).toMatchObject({ schoolTime: 'Garfield Middle, 2:10 PM', detail: 'Amelia Blue called off 7:40 AM' });
+        expect(fillIns.items).toEqual(SUPERVISOR_FILL_INS.items.map((item) => ({ ...item, id: GARFIELD })));
         expect(todayHero.timelineSessions).toHaveLength(16);
     });
 
@@ -28,6 +28,11 @@ describe('supervisorDayOf', () => {
         expect(fixes(led)).toEqual(['Call-off: Garfield 2:10 PM', 'Call-off: Lincoln 3:30 PM']);
         expect(led.fillIns).toMatchObject({ count: 0, items: [] });
         expect(fixes(dayOf({ leadsMade: { 'amelia-blue': true }, decided: { 'amelia-blue': 'excused', 'nina-becker': 'excused' } }))).toEqual([]);
+    });
+
+    it('says how many seats are filled where tutors are short', () => {
+        const short = SESSIONS.map((session) => (session.id === '2026-11-19-1530-lakeview' ? { ...session, tutors: session.tutors.slice(0, 3) } : session));
+        expect(dayOf({ sessions: short }).fillIns.items[1]).toMatchObject({ needsLead: false, filled: 3, seats: 5, detail: '3 of 5 tutors' });
     });
 
     it('leaves a canceled session out of every count', () => {

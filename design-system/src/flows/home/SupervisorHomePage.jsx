@@ -570,21 +570,27 @@ export const SupervisorHomePageBody = ({
                                                     <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
                                                         {item.detail}
                                                     </span>
-                                                    <div
-                                                        role="img"
-                                                        style={{
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            gap: 'var(--inline-sm)',
-                                                            paddingBlockStart: 'var(--stack-sm)',
-                                                        }}
-                                                        aria-label="3 of 4 seats filled"
-                                                    >
-                                                        <Icon name="user" iconStyle="solid" color="brand" />
-                                                        <Icon name="user" iconStyle="solid" color="brand" />
-                                                        <Icon name="user" iconStyle="solid" color="brand" />
-                                                        <Icon name="user" iconStyle="regular" color="subtle" />
-                                                    </div>
+                                                    {item.needsLead && (
+                                                        <div style={{ paddingBlockStart: 'var(--stack-sm)' }}>
+                                                            <StatusTag appearance="warning">Needs a lead</StatusTag>
+                                                        </div>
+                                                    )}
+                                                    {item.filled < item.seats && (
+                                                        <div
+                                                            role="img"
+                                                            style={{
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                gap: 'var(--inline-sm)',
+                                                                paddingBlockStart: 'var(--stack-sm)',
+                                                            }}
+                                                            aria-label={`${item.filled} of ${item.seats} seats filled`}
+                                                        >
+                                                            {Array.from({ length: item.seats }, (_, i) => (
+                                                                <Icon key={i} name="user" iconStyle={i < item.filled ? 'solid' : 'regular'} color={i < item.filled ? 'brand' : 'subtle'} />
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                 </div>
                                                 <Icon name="chevron-right" color="subtle" />
                                             </div>
@@ -692,6 +698,7 @@ SupervisorHomePageBody.propTypes = {
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     account: PropTypes.object,
     todayHero: PropTypes.object,
+    /** Sessions still looking: each item has `needsLead` when it has no lead, and `filled` of `seats` when it is short of tutors. */
     fillIns: PropTypes.object,
     todoItems: PropTypes.array,
     keepingUp: PropTypes.object,

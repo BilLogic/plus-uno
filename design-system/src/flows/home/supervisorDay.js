@@ -4,7 +4,7 @@
  * Nothing here reads the clock; `now` is given.
  */
 
-import { dayOfSession, factsFor, hasEnded, needOf } from '../admin/sessions/scheduleModel.js';
+import { comingTo, dayOfSession, factsFor, hasEnded, needOf } from '../admin/sessions/scheduleModel.js';
 import { formatTime } from '../shared/sessionTimes.js';
 import { toDate } from '../toolkit/sessions/slotDates.js';
 import { SUPERVISOR_FILL_INS, SUPERVISOR_TODAY_HERO } from './fixtures.js';
@@ -66,11 +66,17 @@ export const supervisorDayOf = ({ sessions, callOffs, decided, leadsMade, now })
             ...SUPERVISOR_FILL_INS,
             count: toFill.length,
             countSubtitle: `of today's ${plural(today.length, 'session')} still looking`,
-            items: toFill.map(({ session, request }) => ({
-                id: session.id,
-                schoolTime: `${session.school}, ${formatTime(session.startsAt)}`,
-                detail: request ? `${request.name} called off ${request.asked}` : `${session.tutors.filter((tutor) => !tutor.hasCalledOff).length} of ${session.seats} tutors`,
-            })),
+            items: toFill.map(({ session, request, need }) => {
+                const filled = comingTo(session).length;
+                return {
+                    id: session.id,
+                    schoolTime: `${session.school}, ${formatTime(session.startsAt)}`,
+                    detail: request ? `${request.name} called off ${request.asked}` : `${filled} of ${session.seats} tutors`,
+                    needsLead: need.kind === 'lead',
+                    filled,
+                    seats: session.seats,
+                };
+            }),
         },
     };
 };

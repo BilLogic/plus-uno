@@ -954,6 +954,9 @@ export const SUPERVISOR_FILL_INS = {
             id: 'fill-in-garfield',
             schoolTime: 'Garfield Middle, 2:10 PM',
             detail: 'Amelia Blue called off 7:40 AM',
+            needsLead: true,
+            filled: 5,
+            seats: 5,
         },
     ],
 };
