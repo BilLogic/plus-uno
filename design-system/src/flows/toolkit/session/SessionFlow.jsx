@@ -91,6 +91,11 @@ const useUnder = (query) => {
     return matches;
 };
 
+/** Scrolls the page around `title` back to its top: the next stage would open where the last one was left. */
+const toTop = (title) => {
+    for (let box = title.parentElement; box; box = box.parentElement) if (box.scrollTop) box.scrollTop = 0;
+};
+
 /** A function that stays the same from draw to draw and calls the latest `fn`. */
 const useStable = (fn) => {
     const latest = useRef(fn);
@@ -198,7 +203,8 @@ export const SessionFlowBody = ({
     initialFlag,
     roster,
     rosterStatus = 'ready',
-    lead,
+    lead: openedLead,
+    leads,
     initialLead,
     walkIns = NONE,
     outcomes = NONE,
@@ -243,7 +249,8 @@ export const SessionFlowBody = ({
     // Read once per change, so the Sidebar the view reports to its host only changes when the session does.
     const state = useMemo(() => store.stateOf(shown.id), [store, shown.id]);
     // The tutor who leads the opened session has Roster and Assignments before the students, and their own checklist.
-    const isLed = Boolean(lead) && shown.id === session.id;
+    const lead = leads?.[shown.id] ?? (shown.id === session.id ? openedLead : undefined);
+    const isLed = Boolean(lead);
     const stages = isLed ? LEAD_SESSION_STAGES : SESSION_STAGES;
     const setupSteps = isLed ? LEAD_SETUP_STEPS : JOIN_AND_RECORD_STEPS;
     const at = stages.findIndex((s) => s.id === state.stage);
@@ -259,7 +266,7 @@ export const SessionFlowBody = ({
     const shownWalkIns = isOpened ? walkIns : NONE;
     const [flags, setFlags] = useState([]);
     const leading = useLeadStages({
-        lead: isLed ? lead : undefined,
+        lead,
         session: shown,
         state,
         store,
@@ -285,8 +292,8 @@ export const SessionFlowBody = ({
     const studentsNow = useRef(students);
     studentsNow.current = students;
     const shownOutcomes = isOpened ? outcomes.filter((o) => !dismissedOutcomes.includes(o.id)) : NONE;
-    const openedStatus = isLed ? leading.ownStatus : rosterStatus;
-    const studentsStatus = isOpened ? openedStatus : 'ready';
+    const openedStatus = isOpened ? rosterStatus : 'ready';
+    const studentsStatus = isLed ? leading.ownStatus : openedStatus;
     // A tip belongs to the session opened, and one about a student only where that student is.
     const shownTip = isOpened && (!tip.studentId || students.some((s) => s.id === tip.studentId)) ? tip : null;
     const leave = useCallback(() => onLeave?.(), [onLeave]);
@@ -345,6 +352,7 @@ export const SessionFlowBody = ({
         moved.current = false;
         const title = root.current?.querySelector('h1');
         if (!title) return;
+        toTop(title);
         title.tabIndex = -1;
         title.focus({ preventScroll: true });
     }, [shown.id, state.stage]);
@@ -941,6 +949,8 @@ const bodyPropTypes = {
      * between Get ready and Work with students, which then lists the lead's own students.
      */
     lead: leadShape,
+    /** The same for every session the tutor leads, by session id, so switching to one shows it as its lead: a host's way to give it. */
+    leads: PropTypes.objectOf(leadShape),
     /** What the lead has done when the opened session first shows (`tutorAttendance`, `moves`, `confirmed`, `zoom`): a story's state. */
     initialLead: PropTypes.object,
     /** Students added to the opened session's roster today (`WALK_IN`): `{ student, addedBy, at }` each. Each is listed last, tagged Added today, with the usual-class prompt under the list until it is answered. */

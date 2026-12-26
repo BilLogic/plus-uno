@@ -97,6 +97,21 @@
     min-inline-size: 0;
 }
 
+// The tutor's name, with their rooms under it when both don't fit on a line.
+.plus-assignment-who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--inline-md);
+    min-inline-size: 0;
+}
+
+.plus-assignment-room {
+    flex: none;
+    color: var(--ds-text-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
 .plus-assignment-give {
     display: flex;
     flex-direction: column;
