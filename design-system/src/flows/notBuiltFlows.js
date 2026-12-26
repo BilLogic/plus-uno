@@ -5,17 +5,4 @@
  */
 export const NOT_BUILT_FLOWS = [
     { phase: 'Onboarding', name: 'Give or change my research and photo consent', role: 'Tutor' },
-    { phase: 'Onboarding', name: 'Complete my profile', role: 'Tutor' },
-    { phase: 'Onboarding', name: 'Sign up for a slot that overlaps another', role: 'Tutor' },
-    { phase: 'Pre-session', name: 'Leave a weekly slot', role: 'Tutor' },
-    { phase: 'In-session', name: 'Help a student who is not part of goal setting', role: 'Tutor' },
-    { phase: 'In-session', name: 'Report goal data that looks wrong', role: 'Tutor' },
-    { phase: 'In-session', name: 'Ask to rematch a student with another tutor', role: 'Tutor' },
-    { phase: 'In-session', name: 'Get help when few students join', role: 'Lead tutor' },
-    { phase: 'In-session', name: 'Run the kickoff interview with a new student', role: 'Tutor' },
-    { phase: 'In-session', name: 'Warm up with a student', role: 'Tutor' },
-    { phase: 'Post-session', name: 'Report my hours', role: 'Tutor' },
-    { phase: 'Program Administration', name: 'Email tutors', role: 'Supervisor' },
-    { phase: 'Program Administration', name: 'Send the weekly class report', role: 'Supervisor' },
-    { phase: 'Program Administration', name: 'Change my notification settings', role: 'Tutor' },
 ];

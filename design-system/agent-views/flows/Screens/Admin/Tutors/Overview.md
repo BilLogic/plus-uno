@@ -8,13 +8,13 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Tutors: a supervisor's roster of tutors, listed by last name.
 
-**Summary:** main container `Frame`; 23 states; 0 parts.
+**Summary:** main container `Frame`; 25 states; 0 parts.
 
 **Source:** `design-system/src/flows/admin/tutors/`
 
 ## States
 
-MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, BulkSelection, ExportThisList, ExportSelectedRows, ReminderSent, ReminderDidntSend, ReminderSentToSelectedRows, SelectedRowsWerentReminded, AddOneTutor, FieldErrors, DuplicateEmail, AddDidntWork, ChooseACSV, ReadingTheFile, RowsNeedAttention, Done
+MyTutors, Loading, CouldntLoad, FilterWithNoMatch, Onboarding, NoTutorsOnboarding, AllTutors, Missing, BulkSelection, EmailsCopied, EmailsNotCopied, ExportThisList, ExportSelectedRows, ReminderSent, ReminderDidntSend, ReminderSentToSelectedRows, SelectedRowsWerentReminded, AddOneTutor, FieldErrors, DuplicateEmail, AddDidntWork, ChooseACSV, ReadingTheFile, RowsNeedAttention, Done
 
 ## Parts
 
@@ -27,6 +27,7 @@ No parts declared.
 - [Find a tutor and open their record](../../../Program-administration/Find a tutor and open their record.md) — Happy path; 2 steps
 - [Remind tutors who owe work](../../../Program-administration/Remind tutors who owe work.md) — Happy path; 3 steps
 - [Export the tutor list](../../../Program-administration/Export the tutor list.md) — Happy path; 2 steps
+- [Email tutors](../../../Program-administration/Email tutors.md) — Happy path; 3 steps
 
 ## Screen frame
 

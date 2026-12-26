@@ -2,7 +2,7 @@ import { composeStories } from '@storybook/react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { LEAD_SESSION } from './leadFixtures.js';
+import { LEAD_SESSION, LEAD_SESSION_BEFORE } from './leadFixtures.js';
 import SessionFlow from './SessionFlow.jsx';
 import * as stories from '@/screens/toolkit/sessions-detail-lead/LeadSession.stories.jsx';
 
@@ -47,6 +47,16 @@ describe('Flows › Toolkit › Session view (Lead tutor)', () => {
         render(<SessionFlow lead={LEAD_SESSION} initialStage="assignments" />);
         expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Assignments']);
         expect(screen.getByRole('heading', { level: 2, name: 'Jordan Diaz' })).toBeInTheDocument();
+    });
+
+    it('counts the whole roster, not the lead’s own students, when few have come, and asks supervisors', async () => {
+        const { rerender } = render(<SessionFlow lead={LEAD_SESSION} initialStage="work-with-students" now="2026-11-19T15:45:00" />);
+        expect(screen.queryByRole('button', { name: 'Ask supervisors' }), '16 of 23 are here').toBeNull();
+        rerender(<SessionFlow lead={LEAD_SESSION_BEFORE} initialStage="work-with-students" now="2026-11-19T15:45:00" />);
+        expect(screen.getByText('No students marked here after 10 minutes')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Ask supervisors' }));
+        expect(await screen.findByText(/^Supervisors asked/)).toBeInTheDocument();
+        expect(screen.queryByText('No students marked here after 10 minutes')).toBeNull();
     });
 
     for (const [key, Story] of Object.entries(composed)) {

@@ -455,7 +455,6 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
                 </div>
             ),
         },
-        'work-with-students': { header: <LeadHeader title="Work with students" /> },
     };
 
     const overlay = (
@@ -494,6 +493,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
         isLed: true,
         ...stages[stageId],
         overlay,
+        here,
         own,
         ownStatus: status,
         // Said inside the Panel while it is open.

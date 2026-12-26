@@ -132,10 +132,10 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(screen.getByText('Medium confidence')).toBeInTheDocument();
     });
 
-    it('shows the tips empty state and hides See all notes for a student with no notes yet', () => {
+    it('shows topics for a first conversation and hides See all notes for a student with no notes yet', () => {
         render(<Harness who={WREN} />);
-        expect(screen.getByText('No tips yet')).toBeInTheDocument();
-        expect(screen.getByText('Tips show up here once tutors reflect on Wren.')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'First time with Wren' })).toBeInTheDocument();
+        expect(screen.queryByText('No tips yet')).toBeNull();
         expect(screen.getByRole('button', { name: 'Who sees this' })).toBeInTheDocument();
         expect(screen.queryByText(/AI summary/)).toBeNull();
         expect(screen.queryByRole('button', { name: 'See all notes' })).toBeNull();

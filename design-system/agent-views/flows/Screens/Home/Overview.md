@@ -33,6 +33,7 @@ Tutor, TutorLoading, TutorError, NewTutor, Onboarded, Waiting, LockedToolkitRow,
 - [Log out](../../Onboarding/Log out.md) — Happy path; 3 steps
 - [Get started as a new tutor](../../Onboarding/Get started as a new tutor.md) — Happy path; 3 steps
 - [Finish onboarding to unlock sign-up](../../Onboarding/Finish onboarding to unlock sign-up.md) — Exception; 2 steps
+- [Complete my profile](../../Onboarding/Complete my profile.md) — Happy path; 5 steps
 - [Work through what I owe](../../Post-session/Work through what I owe.md) — Happy path; 2 steps
 - [Claim and share my Certified Tutor certificate](../../Post-session/Claim and share my Certified Tutor certificate.md) — Happy path; 1 step
 - [Decide whether a no-show is excused](../../Post-session/Decide whether a no-show is excused.md) — Exception; 2 steps

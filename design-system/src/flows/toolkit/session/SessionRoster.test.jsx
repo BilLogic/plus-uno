@@ -63,7 +63,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         await title('Work with students');
         const dialog = await open(user, 'Iris Calloway');
         const items = await more(user, dialog);
-        expect(items.map((item) => item.textContent)).toEqual(['Edit preferred name', 'Report a roster change']);
+        expect(items.map((item) => item.textContent)).toEqual(['Edit preferred name', 'Report a roster change', 'Report goal data']);
     });
 
     it('Escape closes the open More menu and leaves the pop-up open', async () => {
@@ -203,7 +203,7 @@ describe('Flows › Toolkit › Session view › Roster changes', () => {
         await user.click(within(report).getByRole('button', { name: 'Send to Sam R.' }));
         const again = await open(user, 'Lena Duarte');
         const items = await more(user, again);
-        expect(items.map((item) => item.textContent)).toEqual(['Edit preferred name']);
+        expect(items.map((item) => item.textContent)).toEqual(['Edit preferred name', 'Report goal data']);
     });
 
     it('Not now keeps the draft, and so does closing the pop-up', async () => {

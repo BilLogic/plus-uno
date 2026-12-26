@@ -4,7 +4,7 @@ import PropTypes from 'prop-types';
 import { FlagGroup, Icon, VisuallyHidden } from '@/components';
 
 import { formatRowTime } from './sessionTimes.js';
-import { monthDay, weekdaysOf } from './slotDates.js';
+import { monthDay, weekdaysOf, weekdaysOfDay } from './slotDates.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Notifications'];
@@ -56,6 +56,27 @@ export const calledOffFlag = ({ id, result, mode, supervisor }, { onDismiss, aut
     onDismiss: () => onDismiss?.(id),
 });
 
+/** A request to leave a weekly slot, sent or (`left`) approved at once for a sign-up made by mistake. */
+export const leaveFlag = ({ id, result, session, supervisor }, { onDismiss, autohide }) => ({
+    id,
+    icon: <Icon name="circle-check" color="success" />,
+    ...(result === 'left'
+        ? { title: `You left ${weekdaysOfDay(session.day)} at ${session.school}`, children: 'The slot is off your schedule.' }
+        : { title: `Leave request sent to ${supervisor}`, children: 'You hear back by email. Until then you stay on every session.' }),
+    sound: 'done.sent',
+    autohide,
+    onDismiss: () => onDismiss?.(id),
+});
+
+/** A request to leave taken back: nothing about the slot changes. */
+export const stayedFlag = ({ id, session }, { onDismiss, autohide }) => ({
+    id,
+    icon: <Icon name="circle-check" color="success" />,
+    title: `You're staying on ${weekdaysOfDay(session.day)} at ${session.school}`,
+    autohide,
+    onDismiss: () => onDismiss?.(id),
+});
+
 /** A call-off or swap taken back: the tutor is on the session again. */
 export const withdrawnFlag = ({ id, session }, { onDismiss, autohide }) => ({
     id,
@@ -89,6 +110,8 @@ const flagOf = (item, { onUndo, onRetry, onSeeOpen, onViewInSchedule, onAddToCal
     if (result === 'signedUp') return signedUpFlag({ id, session }, { onViewInSchedule, onAddToCalendar, onDismiss, autohide });
     // So does a call-off.
     if (result === 'calledOff' || result === 'calledOffLate') return calledOffFlag({ id, result, mode, supervisor }, { onDismiss, autohide });
+    if (result === 'leaveSent' || result === 'left') return leaveFlag({ id, result, session, supervisor }, { onDismiss, autohide });
+    if (result === 'stayed') return stayedFlag({ id, session }, { onDismiss, autohide });
     if (result === 'withdrawn') return withdrawnFlag({ id, session }, { onDismiss, autohide });
     const where = `${session.school}, ${flagDate(session.date)}`;
     const dismiss = () => onDismiss?.(id);

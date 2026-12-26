@@ -37,6 +37,22 @@ export const fitLine = (slot, week = []) => {
     return `${sameDay.map((session) => `${session.school}, ${formatRowTime(session)}`).join('; ')}. No overlap.`;
 };
 
+/** The most an overlap can be before both sessions can't be kept: a tutor can leave one a little early, not miss it. */
+export const SMALL_OVERLAP = 10;
+
+/** The tutor's own session this slot runs into the longest on its day, and by how many minutes; null when it fits. */
+export const overlapOf = (slot, week = []) => {
+    const [start, end] = spanOf(slot.time);
+    return week
+        .filter((session) => session.weekday === weekdayOf(slot))
+        .map((session) => {
+            const [s, e] = spanOf(session.time);
+            return { session, minutes: Math.min(e, end) - Math.max(s, start) };
+        })
+        .filter(({ minutes }) => minutes > 0)
+        .sort((a, b) => b.minutes - a.minutes)[0] ?? null;
+};
+
 /** Tutors on the slot: signed up of needed and its leads, or, once it filled, every spot taken. */
 const tutorsLine = (slot, filled) => {
     if (filled) {
@@ -77,6 +93,10 @@ const factsOf = (slot, { filled, week }) => {
  * Button becomes See other slots: the tutor is not signed up. The warning is
  * an alert, so a screen reader hears it.
  *
+ * When the slot runs into another of the tutor's sessions that day, a warning
+ * names it and the minutes. Up to `SMALL_OVERLAP` minutes the tutor can still
+ * Sign up anyway; over that the primary Button is See other slots.
+ *
  * It draws in place (`inline`), covering its positioned container, so the page
  * stays inside its story canvas; the host puts focus back when it closes. It asks a question, so it is a confirm: open, it
  * focuses its safe choice, Not now, and Escape closes it, but a press on the
@@ -95,6 +115,10 @@ const SignUpModal = ({
 }) => {
     if (!slot) return null;
     const days = weekdaysOf(slot);
+    const overlap = filled ? null : overlapOf(slot, week);
+    const blocked = overlap?.minutes > SMALL_OVERLAP;
+    let primary = { text: failed ? 'Try again' : overlap ? 'Sign up anyway' : 'Sign up', isLoading: sending, onClick: onSignUp, 'data-agent-confirm': `Signs you up for ${days} at ${slot.school}\nAdds ${slot.sessions} sessions through ${monthDay(slot.lastDay)}` };
+    if (filled || blocked) primary = { text: 'See other slots', onClick: onSeeOtherSlots };
 
     return (
         <Modal
@@ -106,14 +130,19 @@ const SignUpModal = ({
             description={`${slot.school} · ${slot.period}`}
             onOpenChange={(open, details) => !open && onClose?.(details.event)}
             secondaryButton={{ text: 'Not now', onClick: onClose, disabled: sending }}
-            primaryButton={filled
-                ? { text: 'See other slots', onClick: onSeeOtherSlots }
-                : { text: failed ? 'Try again' : 'Sign up', isLoading: sending, onClick: onSignUp, 'data-agent-confirm': `Signs you up for ${days} at ${slot.school}\nAdds ${slot.sessions} sessions through ${monthDay(slot.lastDay)}` }}
+            primaryButton={primary}
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-md)' }}>
                 {filled ? (
                     <SectionMessage appearance="warning" title="This slot just filled" dismissible={false}>
                         Another tutor took the last spot while you were deciding. You are not signed up.
+                    </SectionMessage>
+                ) : null}
+                {overlap ? (
+                    <SectionMessage appearance="warning" title={`Overlaps ${overlap.session.school} by ${overlap.minutes} minutes`} dismissible={false}>
+                        {blocked
+                            ? `You already tutor there on ${days}, ${formatRowTime(overlap.session)}. To switch, ask to leave that slot first.`
+                            : `You already tutor there on ${days}, ${formatRowTime(overlap.session)}. You would miss ${overlap.minutes} minutes of one of them every week.`}
                     </SectionMessage>
                 ) : null}
                 <Facts items={factsOf(slot, { filled, week })} />
@@ -154,7 +183,7 @@ SignUpModal.propTypes = {
     filled: PropTypes.bool,
     /**
      * The tutor's weekly sessions as they stand now, slots signed up for during this visit included, each
-     * `{ weekday, school, time }` (1 is Monday): read for the fit line, which is left out when one overlaps the slot.
+     * `{ weekday, school, time }` (1 is Monday): read for the fit line, or for the overlap warning when one runs into the slot.
      */
     week: PropTypes.arrayOf(PropTypes.shape({
         weekday: PropTypes.number.isRequired,

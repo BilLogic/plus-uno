@@ -441,3 +441,82 @@ export const COMPLETE_LEAD_TUTOR_ONBOARDING = {
     doneWhen: 'Done when Start module opens Module 11 (not built yet; the story stops at the card).',
     walk: null,
 };
+
+export const SIGN_UP_FOR_A_SLOT_THAT_OVERLAPS_ANOTHER = {
+    id: 'onboarding-sign-up-for-a-slot-that-overlaps-another',
+    docsId: 'flows-onboarding-session-sign-up-sign-up-for-a-slot-that-overlaps-another--docs',
+    name: 'Sign up for a slot that overlaps another',
+    story: 'As a tutor, I want to know when a weekly slot runs into one I already have so that I never owe two rooms at once.',
+    role: 'Tutor',
+    kind: 'Exception',
+    scenario: 'Session Sign Up',
+    path: 'Overlapping slots',
+    steps: [
+        {
+            number: 1,
+            text: 'Click Sign up on an open weekly slot. When it overlaps one of your weekly slots by 10 minutes or less, the Sign-up modal warns how long you would miss each week and which session it runs into. Sign up anyway keeps both.',
+            screen: 'Toolkit/Sessions/Overview',
+            state: 'SignUpSmallOverlap',
+            parts: ['Sign-up modal'],
+        },
+        {
+            number: 2,
+            text: 'When it overlaps by more than 10 minutes, the Modal says why you can\'t take both and See other slots takes the place of Sign up. To switch, ask to leave the slot you have first.',
+            screen: 'Toolkit/Sessions/Overview',
+            state: 'SignUpBlockedByOverlap',
+            parts: ['Sign-up modal'],
+        },
+    ],
+    doneWhen: 'Done when the tutor signs up knowing the minutes they would miss, or See other slots returns to Open to you.',
+    walk: { screen: 'Toolkit/Sessions/Overview', state: 'TestOverlapSeeOtherSlots' },
+};
+
+export const COMPLETE_MY_PROFILE = {
+    id: 'onboarding-complete-my-profile',
+    docsId: 'flows-onboarding-onboarding-modules-complete-my-profile--docs',
+    name: 'Complete my profile',
+    story: 'As a tutor, I want to keep my profile current so that PLUS can reach me and match me with the right students.',
+    role: 'Tutor',
+    kind: 'Happy path',
+    scenario: 'Onboarding Modules',
+    path: 'Standard',
+    steps: [
+        {
+            number: 1,
+            text: 'Choose Edit beside Profile under Optional on Home. After onboarding, choose Profile in the account menu at the bottom of the Sidebar.',
+            screen: 'Home/Overview',
+            state: 'NewTutor',
+            parts: ['Profile menu'],
+        },
+        {
+            number: 2,
+            text: 'Read what is still missing at the top, then fill in About you and Background. Clearances, onboarding, role and supervisor sit under Status, which only the supervisor changes.',
+            screen: 'Home/Profile',
+            state: 'Empty',
+            parts: [],
+        },
+        {
+            number: 3,
+            text: 'Save each section when it is ready. When an answer is missing or an email has a slip, Save goes to the first one and says what it needs.',
+            screen: 'Home/Profile',
+            state: 'MissingAnswers',
+            parts: [],
+        },
+        {
+            number: 4,
+            text: 'When a save fails, the answers stay and Save becomes Try again.',
+            screen: 'Home/Profile',
+            state: 'SaveFailed',
+            parts: [],
+        },
+        {
+            number: 5,
+            text: 'Saved shows beside Save, and the count at the top goes down. The message leaves once nothing is missing.',
+            screen: 'Home/Profile',
+            state: 'Saved',
+            parts: [],
+        },
+    ],
+    doneWhen: 'Done when both sections are saved and the message at the top is gone.',
+    walk: { screen: 'Home/Profile', state: 'TestFillInEverything' },
+};

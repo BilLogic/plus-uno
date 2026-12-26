@@ -460,6 +460,42 @@ export const TestAccountMenuKeepsThePageStill = {
     },
 };
 
+/** Test walk: the account menu opens Profile, and an edit left unsaved is still there on the way back. */
+export const TestProfileFromTheAccountMenu = {
+    name: 'Test: open Profile from the account menu',
+    tags: TEST,
+    args: {
+        hasAccepted: true,
+        initialSignedIn: true,
+        initialArea: 'home',
+        onSaveMyProfile: fn(),
+    },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const openProfile = async () => {
+            await userEvent.click(canvas.getByRole('button', { name: /account menu/i }));
+            await userEvent.click(await within(document.body).findByRole('menuitem', { name: 'Profile' }));
+            await canvas.findByRole('heading', { level: 1, name: 'Profile' });
+            // The page takes typing once its fade in is over.
+            const pageStage = canvas.getByRole('heading', { level: 1, name: 'Profile' }).closest('[data-area-stage]');
+            await waitFor(() => expect(pageStage).toHaveAttribute('data-area-phase', 'settled'));
+        };
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        await openProfile();
+        await userEvent.type(canvas.getByRole('textbox', { name: /Another email/ }), 'jordan@example.com');
+
+        await userEvent.click(within(canvas.getByRole('navigation', { name: 'Main' })).getByText('Home'));
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+        await waitFor(() => expect(canvas.queryByRole('heading', { level: 1, name: 'Profile' })).toBeNull());
+        await openProfile();
+        const other = canvas.getByRole('textbox', { name: /Another email/ });
+        await expect(other).toHaveValue('jordan@example.com');
+        await userEvent.click(canvas.getByRole('button', { name: 'Save About you' }));
+        await canvas.findByText('Saved');
+        await expect(args.onSaveMyProfile).toHaveBeenCalledWith('about', expect.objectContaining({ otherEmail: 'jordan@example.com' }));
+    },
+};
+
 /** Test walk: Write reflection opens with Drill, returns by Sidebar back arrow, Save and exit, and submit confirmation. */
 export const TestDrillWriteAndWaysOut = {
     name: 'Test: drill into Write reflection and return by each way out',

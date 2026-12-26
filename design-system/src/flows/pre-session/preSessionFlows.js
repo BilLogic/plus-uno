@@ -808,3 +808,39 @@ export const CANCEL_A_SESSION = {
     doneWhen: 'Done when the session reads Canceled with its reason, in the session and in the Schedule.',
     walk: { screen: 'Admin/Sessions/Detail', state: 'TestCancelAndUndo' },
 };
+
+export const LEAVE_A_WEEKLY_SLOT = {
+    id: 'pre-session-leave-a-weekly-slot',
+    docsId: 'flows-pre-session-call-off-request-leave-a-weekly-slot--docs',
+    name: 'Leave a weekly slot',
+    story: 'As a tutor, I want to ask to leave a weekly slot I can no longer keep so that my supervisor can find someone for every week after.',
+    role: 'Tutor',
+    kind: 'Variant',
+    scenario: 'Call-off Request',
+    path: 'Recurring withdrawal',
+    steps: [
+        {
+            number: 1,
+            text: 'Open More actions (⋯) on a session of the weekly slot, on its row or its Calendar block, and choose Leave this weekly slot. Call off this session is for one week only.',
+            screen: 'Toolkit/Sessions/Overview',
+            state: 'LeaveSlotMenu',
+            parts: ['Sessions table', 'Leave slot modal'],
+        },
+        {
+            number: 2,
+            text: 'Choose a Reason and click Ask to leave. The Modal says who decides and that you stay on every session until then. A session inside 12 hours needs its own call-off. A request that does not send keeps what you wrote.',
+            screen: 'Toolkit/Sessions/Overview',
+            state: 'LeaveSlotForm',
+            parts: ['Leave slot modal'],
+        },
+        {
+            number: 3,
+            text: 'Read the Flag. The slot\'s sessions show Leave requested until the supervisor decides, and Withdraw leave request in the same menu takes it back. A slot you signed up for by mistake on this visit is left at once.',
+            screen: 'Toolkit/Sessions/Overview',
+            state: 'LeaveSlotSent',
+            parts: ['Sessions table', 'Fill-in flag'],
+        },
+    ],
+    doneWhen: 'Done when the slot\'s sessions show Leave requested, or the slot leaves the week if it was a mistaken sign-up.',
+    walk: { screen: 'Toolkit/Sessions/Overview', state: 'TestLeaveWithdraw' },
+};

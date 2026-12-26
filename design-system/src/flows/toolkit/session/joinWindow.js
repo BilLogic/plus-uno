@@ -20,6 +20,16 @@ export const isRoomOpen = (session, now) => {
     return isThatDay(session, at) && minutesOf(at) >= opensAt(session) && minutesOf(at) < end;
 };
 
+/**
+ * Whether `session` has run for at least `minutes` at `now`, on its own day,
+ * and has not ended.
+ */
+export const isUnderwayFor = (session, now, minutes) => {
+    const at = toDate(now);
+    const [start, end] = hoursOf(session.time).map((hour) => Math.round(hour * 60));
+    return isThatDay(session, at) && minutesOf(at) >= start + minutes && minutesOf(at) < end;
+};
+
 /** "3:20 PM", when the room opens, while that is still ahead on the session's own day; otherwise null. */
 export const roomOpensLater = (session, now) => {
     const at = toDate(now);
