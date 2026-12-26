@@ -27,6 +27,9 @@ import { DRAWN_ANSWER, JOURNEY_LESSON_CONTENT } from '../training/lessons/lesson
 import useLessonSession from '../training/lessons/useLessonSession.js';
 
 import { HomePageBody } from '../home/HomePage.jsx';
+import { ProfilePageBody } from '../home/profile/ProfilePage.jsx';
+import { FULL_PROFILE } from '../home/profile/fixtures.js';
+import useProfile from '../home/profile/useProfile.js';
 import { SupervisorHomePageBody } from '../home/SupervisorHomePage.jsx';
 import { DEFAULT_NOW, INBOX_ITEMS_SUPERVISOR, INBOX_ITEMS_TUTOR, SUPERVISOR_ACCOUNT, SUPERVISOR_DEFAULT_NOW, TUTOR } from '../home/fixtures.js';
 import { homeSessionOf } from '../home/homeSession.js';
@@ -125,6 +128,7 @@ const AppFlow = ({
     onOpenSchedule,
     onAction,
     onSubmitForm,
+    onSaveMyProfile,
 }) => {
     const [currentRole, setCurrentRole] = useState(role);
     // A state drawn on another day has its own "now", as on Sessions.
@@ -139,6 +143,7 @@ const AppFlow = ({
     // What the tutor wrote about a session, in whichever area they opened the form.
     const sessionForms = useSessionForms({ onSend: onSubmitForm });
     // Missed sessions decided this visit, by record id: Home and the tutor's page read the same ones.
+    const profile = useProfile({ initialValues: FULL_PROFILE, onSave: onSaveMyProfile });
     const [missedDecisions, setMissedDecisions] = useState({});
     const decideMissed = (record, outcome) => setMissedDecisions((all) => ({ ...all, [record.id]: outcome }));
     const [lessonsFilter, setLessonsFilter] = useState('all');
@@ -268,7 +273,8 @@ const AppFlow = ({
     const prevDepthRef = useRef(currentDrillController.depth);
 
     const lessonsLeft = deriveLessonsCount({ lessons: session.lessonsList, assigned: session.assignedList });
-    const isDrilled = currentDrillController.depth > 0;
+    // Profile has nothing to drill into, whatever is open in another area.
+    const isDrilled = area !== 'profile' && currentDrillController.depth > 0;
 
     useEffect(() => {
         const isDeeper = currentDrillController.depth > prevDepthRef.current;
@@ -394,6 +400,7 @@ const AppFlow = ({
         handleInboxClose();
         reflectionsList.reset();
         sessionForms.reset();
+        profile.reset();
         setMissedDecisions({});
         onSignOut?.();
     };
@@ -592,7 +599,7 @@ const AppFlow = ({
         ? (area === 'home' ? 'home' : tutorsSession.sidebarActiveId)
         : (isDrilled
             ? (isDrilledLesson ? session.activeSectionId : (formSidebar?.activeId ?? (area === 'sessions' ? 'sessions' : 'toolkit-reflections')))
-            : ({ lessons: 'lessons', reflections: 'toolkit-reflections', sessions: 'sessions' }[area] ?? 'home'));
+            : ({ lessons: 'lessons', reflections: 'toolkit-reflections', sessions: 'sessions' }[area] ?? (area === 'profile' ? null : 'home')));
 
     const userFirstName = currentAccount?.firstName
         ?? (currentAccount?.name === LOGIN_USER.name ? LOGIN_USER.firstName : currentAccount?.name?.split(' ')[0])
@@ -644,6 +651,7 @@ const AppFlow = ({
                                         onOpenTabSelect={handleOpenTabSelect}
                                         onCloseTab={handleCloseTab}
                                         onCloseAllTabs={currentRole === 'supervisor' ? undefined : handleCloseAllSessionTabs}
+                                        onProfile={currentRole === 'supervisor' ? undefined : () => setArea('profile')}
                                         onSignOut={handleSignOut}
                                     inner={isDrilled ? formSidebar?.inner : undefined}
                                     onBack={
@@ -665,7 +673,9 @@ const AppFlow = ({
                                 />
                             )}
                         >
-                            {area === 'lessons' ? (
+                            {area === 'profile' ? (
+                                <ProfilePageBody account={currentAccount} profile={profile} />
+                            ) : area === 'lessons' ? (
                                 <DrillStack
                                     controller={lessonsDrillController}
                                     renderView={(entry, controller) => {
@@ -988,7 +998,7 @@ AppFlow.propTypes = {
     /** Whether the app starts in the signed-in state. */
     initialSignedIn: PropTypes.bool,
     /** Initial area when signed in. */
-    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors']),
+    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors', 'profile']),
     /** Home's fixed "now" (Date object or ISO string). Defaults to the day the Sessions state is drawn on. */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** A day drawn for Home by hand, in place of the one read from Sessions; Home then no longer follows Sessions. */
@@ -1072,6 +1082,8 @@ AppFlow.propTypes = {
     onExport: PropTypes.func,
     /** Callback when profile changes are saved. */
     onSaveProfile: PropTypes.func,
+    /** Called when a tutor saves a section of their own Profile, with the section and its answers; may return a promise. */
+    onSaveMyProfile: PropTypes.func,
     /** Callback when a tutor is removed. */
     onRemoveTutor: PropTypes.func,
     /** Callback when a new tutor is added. */

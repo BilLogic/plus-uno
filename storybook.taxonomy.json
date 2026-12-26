@@ -523,6 +523,7 @@
       "Home",
       [
         "Overview",
+        "Profile",
         "Today card",
         "Today card (Lead tutor)",
         "Notice message",
@@ -674,6 +675,7 @@
         "Onboarding Modules",
         [
           "Get started as a new tutor",
+          "Complete my profile",
           "Finish my onboarding modules",
           "Complete lead tutor onboarding (Lead tutor)"
         ],

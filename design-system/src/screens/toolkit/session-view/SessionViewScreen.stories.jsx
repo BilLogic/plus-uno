@@ -60,8 +60,9 @@ export const SessionView = {
         await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-sessions-detail--whole-flow');
 
         await userEvent.click(combobox);
-        // Get ready sits in the last group; the list draws its far end once it is reached.
-        await userEvent.keyboard('{End}');
+        // With more than 50 states the picker asks for a few letters before it lists any.
+        await userEvent.clear(combobox);
+        await userEvent.type(combobox, 'Get ready');
         const option = await within(document.body).findByRole('option', { name: /^Get ready$/ });
         await userEvent.click(option);
         await expect(frame.getAttribute('data-story-id')).toBe('screens-toolkit-sessions-detail--get-ready');

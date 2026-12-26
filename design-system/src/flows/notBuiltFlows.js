@@ -5,7 +5,6 @@
  */
 export const NOT_BUILT_FLOWS = [
     { phase: 'Onboarding', name: 'Give or change my research and photo consent', role: 'Tutor' },
-    { phase: 'Onboarding', name: 'Complete my profile', role: 'Tutor' },
     { phase: 'Pre-session', name: 'Request more tutors for my session', role: 'Lead tutor' },
     { phase: 'In-session', name: 'Assign students to tutors', role: 'Lead tutor' },
     { phase: 'In-session', name: 'Reassign students when a tutor is missing', role: 'Lead tutor' },
