@@ -207,6 +207,6 @@ export const TUTOR_HISTORY = {
     firstSession: 'Your first session, Sep 9',
     firstFillIn: 'You covered Roosevelt Middle, Oct 7',
     tookAdvice: 'You greeted Kiera by name, Nov 12',
-    goalReached: 'Lena met both goals, Nov 10–16',
+    goalReached: 'Lena met both goals, Nov 16',
     sessions: 58,
 };
