@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import OnboardingModuleView from './OnboardingModuleView.jsx';
-import { HELPING_STUDENTS, PROFILE_LIVE, PROFILE_REGULAR } from './moduleFixtures.js';
+import { HELPING_STUDENTS, PROFILE_LIVE, PROFILE_REGULAR, SESSION_RESPONSIBILITIES } from './moduleFixtures.js';
 import { blockFits, isRight, ordinal, rows, stepsOf, visibleBlocks } from './moduleSteps.js';
 
 afterEach(() => {
@@ -26,6 +26,14 @@ describe('Training › module steps', () => {
             ['Reflect', 'reflect'],
             ['Reflect', 'done'],
         ]);
+    });
+
+    it('ends a module with no reflection after its quiz, under the Quiz row', () => {
+        const steps = stepsOf(SESSION_RESPONSIBILITIES);
+        expect(steps.slice(-2).map((step) => [step.id, step.rowId, step.kind])).toEqual([['quiz-done', 'quiz', 'quiz-done'], ['module-done', 'quiz', 'done']]);
+        expect(rows(steps, []).map((row) => row.id)).toEqual(['before-you-start', 'before-a-session', 'during-a-session', 'after-a-session', 'quiz']);
+        expect(SESSION_RESPONSIBILITIES.questions).toBe(SESSION_RESPONSIBILITIES.quiz.length);
+        expect(SESSION_RESPONSIBILITIES.next.id).toBe('helping-students');
     });
 
     it('folds the quiz steps into one Sidebar row, ticked once all are done, with upcoming steps disabled', () => {

@@ -1,136 +1,80 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 
-import {
-    Button,
-    Flag,
-    FlagGroup,
-    Heading,
-    Icon,
-    PageHeader,
-    Sidebar,
-    StatusTag,
-    Frame,
-    Page,
-    PanelActionGroup,
-    PanelBody,
-    PanelCloseAction,
-    PanelContainer,
-    PanelDownAction,
-    PanelFooter,
-    PanelHeader,
-    PanelOverlay,
-    PanelUpAction,
-} from '@/components';
+import { FlagGroup, Frame, Heading, Page, PageHeader, Sidebar, Tabs } from '@/components';
+import { usePageNarrow } from '@/lib/pageWidth';
 
-import { FrameOverlay, OverFrame } from '../../shared/FrameOverlay.jsx';
-import GonePanel from '../../shared/GonePanel.jsx';
-import { useGoneWhileOpen } from '../../shared/useGoneWhileOpen.js';
-import FlagsTable, { formatDay, pageOf, visibleRecordings } from './FlagsTable.jsx';
-import { DEFAULT_FILTERS, INBOX_COUNT, SUPERVISOR_ACCOUNT, SUPERVISOR_SIDEBAR_GROUPS } from './fixtures.js';
+import { FrameOverlay } from '../../shared/FrameOverlay.jsx';
+import { BESIDE_PANEL } from '../sessions/panelPieces.jsx';
+import DebriefView from './DebriefView.jsx';
+import DebriefPresent, { presentSidebar, presentSteps } from './DebriefPresent.jsx';
+import FeedbackView from './FeedbackView.jsx';
+import FlagsQueue from './FlagsQueue.jsx';
+import { coachingSidebarGroups, INBOX_COUNT, SUPERVISOR_ACCOUNT } from './fixtures.js';
+import HighlightsView from './HighlightsView.jsx';
+import RecordingReview, { reviewSidebar } from './RecordingReview.jsx';
+import { useAdminCoaching } from './useAdminCoaching.js';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation', 'Indicators', 'Notifications', 'Common actions'];
 
-const subtle = { color: 'var(--ds-text-subtle)' };
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+/** The page's tabs, in order, each with the line under the page's title. */
+const TABS = [
+    { value: 'flags', label: 'Flags', line: 'Decide the moments the AI flagged in session recordings.' },
+    { value: 'highlights', label: 'Highlights', line: 'Share good moments from recordings, once their tutors agree.' },
+    { value: 'feedback', label: 'Feedback', line: 'Check what tutors are about to read, and follow up on it.' },
+    { value: 'debrief', label: 'Debrief', line: 'Plan the weekly meeting with your leads.' },
+];
 
-const GONE_HEADER = 'This recording no longer needs a review';
-const GONE_WHY = 'Another supervisor decided it.';
-
-/** One fact of the recording's Panel: a quiet label above its value. */
-const RecordingFact = ({ label, children }) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-        <h3 className="body-sm" style={{ margin: 0, ...subtle }}>{label}</h3>
-        <span className="body-default">{children}</span>
-    </div>
-);
-
-RecordingFact.propTypes = { label: PropTypes.string.isRequired, children: PropTypes.node };
-
-/**
- * A recording's quick look, floating over the right edge of the list: its
- * first flagged moment with its severity, area and time, its session, how many
- * flags it holds, and Review recording. Previous and Next step through the
- * list as it is filtered and sorted; when one runs out under focus, focus moves
- * to the other.
- */
-const RecordingPanel = ({ recording, onPrevious, onNext, onClose, onReview }) => {
-    const previousRef = useRef(null);
-    const nextRef = useRef(null);
-    const stepped = useRef(null);
-
-    useLayoutEffect(() => {
-        if (stepped.current === 'next' && !onNext) previousRef.current?.focus();
-        if (stepped.current === 'previous' && !onPrevious) nextRef.current?.focus();
-        stepped.current = null;
-    }, [recording.id, onNext, onPrevious]);
-
-    const step = (direction, go) => (go ? () => {
-        stepped.current = direction;
-        go();
-    } : undefined);
-
+/** The page's Flags, whichever tab made them. Drawn from inside the Page, whose width it reads. */
+const PageFlags = ({ flags, hasPanel }) => {
+    const isNarrow = usePageNarrow();
     return (
-        <PanelContainer>
-            <PanelHeader
-                title={recording.tutor}
-                actions={<PanelCloseAction onClick={onClose} />}
-            />
-            <PanelBody>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                        <Heading size="sm" as="h3">{recording.moment}</Heading>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--inline-md)' }}>
-                            <StatusTag appearance={recording.severity === 'High' ? 'danger' : 'neutral'}>{recording.severity}</StatusTag>
-                            <span className="body-sm" style={{ ...subtle, fontVariantNumeric: 'tabular-nums' }}>{`${recording.area}, at ${recording.at}`}</span>
-                        </div>
-                    </div>
-                    <RecordingFact label="Session">{`${formatDay(recording.session)}, flagged ${formatDay(recording.flagged)}`}</RecordingFact>
-                    <RecordingFact label="In this recording">
-                        {recording.flags > 1 ? `${plural(recording.flags, 'flag')}, decided in order` : '1 flag'}
-                    </RecordingFact>
-                </div>
-            </PanelBody>
-            <PanelFooter>
-                <PanelActionGroup>
-                    <PanelUpAction ref={previousRef} onClick={step('previous', onPrevious)} disabled={!onPrevious} />
-                    <PanelDownAction ref={nextRef} onClick={step('next', onNext)} disabled={!onNext} />
-                </PanelActionGroup>
-                <Button appearance="primary" text="Review recording" onClick={() => onReview?.(recording)} />
-            </PanelFooter>
-        </PanelContainer>
+        <FlagGroup
+            position="top-end"
+            data-testid="coaching-flags"
+            style={hasPanel && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
+            flags={flags}
+        />
     );
 };
 
-RecordingPanel.propTypes = {
-    recording: PropTypes.object.isRequired,
-    onPrevious: PropTypes.func,
-    onNext: PropTypes.func,
-    onClose: PropTypes.func.isRequired,
-    onReview: PropTypes.func,
-};
+PageFlags.propTypes = { flags: PropTypes.arrayOf(PropTypes.object).isRequired, hasPanel: PropTypes.bool };
 
 /**
- * Admin › Coaching, Flags: the recordings the AI flagged in the supervisor's
- * scope, to decide one by one. A recording opens in a floating Panel over the
- * list; Start reviewing and Review recording report the recording and open
- * nothing yet. Filters, search, sort, page and the open recording live in
- * memory, held here so the Panel steps through the rows as the table shows
- * them. When another supervisor decides the open recording, the Panel says so
- * and leads back to the list.
+ * Admin › Coaching: where a supervisor turns recordings into coaching. Flags
+ * lists what the AI flagged, and opens each recording's review over the page;
+ * Highlights holds good moments to share; Feedback the coach reviews about to
+ * go out, and what became of earlier advice; Debrief the weekly meeting with
+ * the leads, which can be presented from here.
+ *
+ * The page keeps every decision, so its Flag and Undo stay through a change of
+ * tab, a decided recording leaves the queue, and the Sidebar's count follows. A
+ * tab keeps its filters once it has been opened, and so does the queue behind a
+ * review. Everything is read from the fixtures into memory and reported
+ * through callbacks.
  */
 export const CoachingPageBody = ({
-    recordings = [],
-    decided = [],
-    supervisor = '',
-    scopes = {},
-    scopeOptions = [],
+    coaching,
+    host,
+    colleagues,
+    scopes,
+    scopeOptions,
     today,
     status = 'ready',
+    onSidebarChange,
+    defaultTab = 'flags',
+    onTabChange,
+    defaultReviewId = null,
+    review: reviewProps,
+    highlightsView,
+    feedbackView,
+    debriefView,
+    defaultIsPresenting = false,
     defaultFilters,
-    defaultSearch = '',
-    defaultOpenId = null,
+    defaultSearch,
+    defaultOpenId,
     onFilterChange,
     onSearchChange,
     onOpenRecording,
@@ -138,247 +82,318 @@ export const CoachingPageBody = ({
     onStartReviewing,
     onExport,
     onRetry,
-    host,
+    onAddHighlight,
+    onOpenEscalation,
 }) => {
-    const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS, ...defaultFilters }));
-    const [search, setSearch] = useState(defaultSearch);
-    const [sort, setSort] = useState({ key: undefined, order: 'none' });
-    const data = { recordings, decided, supervisor };
-    const [page, setPage] = useState(() => {
-        const index = visibleRecordings(data, filters, defaultSearch).findIndex((r) => r.id === defaultOpenId);
-        return pageOf(index);
+    const { recordings, waiting, decided, supervisor, now, decisions, highlights, feedback, follow, debrief, reviewFor, isFinished } = coaching;
+    const [tab, setTab] = useState(defaultTab);
+    // A tab is drawn from its first visit on, then kept, so its filters and page are there on the way back.
+    const [visited, setVisited] = useState([defaultTab]);
+    const [openPanels, setOpenPanels] = useState({});
+    // The review open over the page: its recording, its flag, and the recordings it goes through, as the list stood when it began.
+    const [reviewing, setReviewing] = useState(() => {
+        const first = recordings.find((r) => r.id === defaultReviewId);
+        return first ? { id: first.id, flagId: reviewProps?.defaultFlagId, queue: recordings.filter((r) => r.supervisor === supervisor) } : null;
     });
-    const [openId, setOpenId] = useState(defaultOpenId);
-    const [exported, setExported] = useState(false);
-    const rootRef = useRef(null);
-    const triggerRef = useRef(null);
-    const openerIdRef = useRef(defaultOpenId);
+    const [step, setStep] = useState(defaultIsPresenting ? presentSteps(debrief)[0].id : null);
+    const others = colleagues ?? [...new Set(recordings.map((r) => r.supervisor))].filter((name) => name !== supervisor);
 
-    const list = visibleRecordings(data, filters, search, sort);
-    const openIndex = list.findIndex((r) => r.id === openId);
-    const open = openIndex >= 0 && filters.status === 'To review' ? list[openIndex] : null;
+    const focusRow = useRef(null);
+    const presentRef = useRef(null);
+    const stopPresenting = () => {
+        setStep(null);
+        returnTo.current = 'present';
+    };
+    const returnTo = useRef(null);
+    const startReview = (recording, queue) => {
+        if (!recording) return;
+        setReviewing({ id: recording.id, flagId: undefined, queue });
+    };
+    const leaveReview = () => {
+        returnTo.current = reviewing.id;
+        setReviewing(null);
+    };
+    useEffect(() => {
+        if (reviewing || step !== null || returnTo.current === null) return;
+        const back = returnTo.current;
+        returnTo.current = null;
+        if (back === 'present') presentRef.current?.focus();
+        else focusRow.current?.(back);
+    }, [reviewing, step]);
 
-    // The open recording, once someone else decides it: the Panel says so until it is closed. A list on its way is no news.
-    const gone = useGoneWhileOpen({
-        open,
-        index: openIndex,
-        isGone: (r) => {
-            if (filters.status !== 'To review' || r.id !== openId) return false;
-            return status === 'ready' ? !recordings.some((other) => other.id === r.id) : null;
-        },
-        words: (r) => `${r.tutor}. ${GONE_HEADER}. ${GONE_WHY}`,
-    });
+    // Given to someone else: the review goes on to the next recording, or back to the list after the last.
+    const givenAway = reviewing && decisions.givenTo(reviewing.id);
+    useEffect(() => {
+        if (!givenAway) return;
+        const left = reviewing.queue.filter((r) => !decisions.givenTo(r.id) && !isFinished(r));
+        if (left.length > 0) setReviewing({ ...reviewing, id: left[0].id, flagId: undefined });
+        else leaveReview();
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the open one is given away
+    }, [givenAway]);
 
-    const tutorButton = (id) => (id ? rootRef.current?.querySelector(`[data-recording-id="${id}"]`) : null);
+    const go = (next) => {
+        setTab(next);
+        setVisited((prev) => (prev.includes(next) ? prev : [...prev, next]));
+        onTabChange?.(next);
+    };
+    const report = useCallback((name, isOpen) => setOpenPanels((prev) => (Boolean(prev[name]) === isOpen ? prev : { ...prev, [name]: isOpen })), []);
+    const reporters = useMemo(() => Object.fromEntries(TABS.map(({ value }) => [value, (isOpen) => report(value, isOpen)])), [report]);
 
-    // The opener is kept from the first open; stepping through the list does not replace it.
-    const openRecording = (recording, trigger) => {
-        if (filters.status !== 'To review') return;
-        if (!open) {
-            openerIdRef.current = recording.id;
-            triggerRef.current = trigger ?? tutorButton(recording.id);
+    const isPresenting = step !== null;
+    const isCovered = Boolean(reviewing) || isPresenting;
+    const shared = (name) => ({ isActive: tab === name && !isCovered, onPanelOpenChange: reporters[name], status, onRetry });
+
+    const content = {
+        flags: () => (
+            <FlagsQueue
+                {...shared('flags')}
+                host={host}
+                focusRef={focusRow}
+                recordings={waiting}
+                decided={decided}
+                supervisor={supervisor}
+                scopes={scopes}
+                scopeOptions={scopeOptions}
+                today={today}
+                defaultFilters={defaultFilters}
+                defaultSearch={defaultSearch}
+                defaultOpenId={defaultOpenId}
+                onFilterChange={onFilterChange}
+                onSearchChange={onSearchChange}
+                onOpenRecording={onOpenRecording}
+                onReviewRecording={(recording, queue) => {
+                    onReviewRecording?.(recording);
+                    startReview(recording, queue);
+                }}
+                onStartReviewing={(recording, queue) => {
+                    onStartReviewing?.(recording);
+                    startReview(recording, queue);
+                }}
+                onExport={(what) => {
+                    decisions.note({ title: 'CSV exported', why: what });
+                    onExport?.();
+                }}
+            />
+        ),
+        highlights: () => <HighlightsView {...highlightsView} {...shared('highlights')} panelContainer={host} held={highlights} onGoToFlags={() => go('flags')} />,
+        feedback: () => <FeedbackView {...feedbackView} {...shared('feedback')} panelContainer={host} held={feedback} follow={follow} now={now} />,
+        debrief: () => <DebriefView {...debriefView} status={status} onRetry={onRetry} held={debrief} presentRef={presentRef} onPresent={() => setStep(presentSteps(debrief)[0].id)} />,
+    };
+
+    const openRecording = reviewing ? reviewing.queue.find((r) => r.id === reviewing.id) : null;
+    const review = openRecording ? reviewFor(openRecording) : null;
+    const reviewFlags = review ? decisions.flagsOf(review) : [];
+    const flagId = reviewFlags.some((f) => f.id === reviewing?.flagId) ? reviewing.flagId : reviewFlags[0]?.id;
+    const queue = reviewing ? reviewing.queue.filter((r) => !decisions.givenTo(r.id)).map((r) => ({ id: r.id, tutor: r.tutor, isDone: isFinished(r) })) : [];
+    const selectRecording = (id) => setReviewing((was) => ({ ...was, id, flagId: undefined }));
+    const selectFlag = (id) => setReviewing((was) => ({ ...was, flagId: id }));
+
+    const sidebar = () => {
+        if (review) {
+            return {
+                inner: reviewSidebar({ recordings: queue, recordingId: review.id, flags: reviewFlags, isDecided: (f) => Boolean(decisions.decisionOf(f)), onSelectRecording: selectRecording }),
+                activeId: flagId,
+                onSelect: selectFlag,
+                onBack: leaveReview,
+            };
         }
-        setOpenId(recording.id);
-        onOpenRecording?.(recording);
+        if (isPresenting) return { inner: presentSidebar(debrief, step), activeId: step, onSelect: setStep, onBack: stopPresenting };
+        return null;
     };
-
-    const listTitle = () => {
-        const title = rootRef.current?.querySelector('.plus-container-section-title') ?? null;
-        if (title && !title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
-        return title;
-    };
-
-    // Focus goes back to the row that opened the Panel, or, once that row is on another page, the row open now.
-    // A recording that went has no row: the one in its place takes focus, or the list's title, whichever row opened it.
-    const close = () => {
-        const inPlace = () => tutorButton(list[Math.min(gone.index, list.length - 1)]?.id) ?? listTitle();
-        const back = () => tutorButton(openerIdRef.current) ?? tutorButton(open?.id);
-        triggerRef.current = (gone ? inPlace() : back()) ?? triggerRef.current;
-        setOpenId(null);
-    };
-
-    const step = (by) => {
-        const index = openIndex + by;
-        const next = list[index];
-        return next ? () => {
-            setPage(pageOf(index));
-            openRecording(next);
-        } : undefined;
-    };
-
-    const changeSort = (next) => {
-        setSort(next);
-        const index = open ? visibleRecordings(data, filters, search, next).findIndex((r) => r.id === open.id) : -1;
-        setPage(pageOf(index));
-    };
-
-    const header = (
-        <PageHeader
-            disableTitleStyles
-            title={(
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                    <Heading size="xxl">Coaching</Heading>
-                    <span className="body-default" style={subtle}>Decide the moments the AI flagged in session recordings.</span>
-                </div>
-            )}
-        />
-    );
+    // Reported only when what the Sidebar shows has changed; its handlers read the newest render.
+    const shownSidebar = sidebar();
+    const latest = useRef(null);
+    latest.current = shownSidebar;
+    const words = JSON.stringify(shownSidebar);
+    useEffect(() => {
+        if (!latest.current) return undefined;
+        const { inner, activeId } = latest.current;
+        onSidebarChange?.({
+            inner: { ...inner, ...(inner.switcher ? { switcher: { ...inner.switcher, onChange: (id) => latest.current?.inner.switcher?.onChange(id) } } : {}) },
+            activeId,
+            onSelect: (id) => latest.current?.onSelect(id),
+            onBack: () => latest.current?.onBack(),
+        });
+        return () => onSidebarChange?.(null);
+    }, [words, onSidebarChange]);
 
     return (
-        <div ref={rootRef} style={{ position: 'relative', blockSize: '100%' }}>
-            {exported && (
-                <OverFrame>
-                    <FlagGroup position="top-end" containerPosition="absolute">
-                        <Flag
-                            id="coaching-export-flag"
-                            appearance="normal"
-                            icon={<Icon name="circle-check" color="success" />}
-                            title="CSV exported"
-                            onOpenChange={(open) => !open && setExported(false)}
-                        >
-                            {`${filters.scope === 'Mine' ? 'Your scope' : filters.scope}, last 4 weeks.`}
-                        </Flag>
-                    </FlagGroup>
-                </OverFrame>
-            )}
-            <Page header={header}>
-                <FlagsTable
-                    recordings={recordings}
-                    decided={decided}
-                    supervisor={supervisor}
-                    scopes={scopes}
-                    scopeOptions={scopeOptions}
-                    today={today}
-                    status={status}
-                    filters={filters}
-                    onFilterChange={(next) => {
-                        setFilters(next);
-                        onFilterChange?.(next);
-                    }}
-                    search={search}
-                    onSearchChange={(next) => {
-                        setSearch(next);
-                        onSearchChange?.(next);
-                    }}
-                    sort={sort}
-                    onSortChange={changeSort}
-                    page={page}
-                    onPageChange={setPage}
-                    openId={open?.id ?? null}
-                    onOpenRecording={openRecording}
-                    onStartReviewing={onStartReviewing}
-                    onExport={() => {
-                        setExported(true);
-                        onExport?.();
-                    }}
-                    onRetry={onRetry}
-                />
-            </Page>
-            {host && (
-                <PanelOverlay
-                    open={Boolean(open || gone)}
-                    onOpenChange={(next) => { if (!next) close(); }}
-                    placement="end"
-                    label={(open ?? gone?.record)?.tutor ?? 'Recording'}
-                    container={host}
-                    triggerRef={triggerRef}
+        <>
+            {/* Kept behind a review or a presentation, so the list comes back as it was left. */}
+            <div style={{ display: isCovered ? 'none' : 'block', inlineSize: '100%', blockSize: '100%' }}>
+                <Page
+                    header={(
+                        <PageHeader
+                            disableTitleStyles
+                            title={(
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                    <Heading size="xxl">Coaching</Heading>
+                                    <p className="body-default" style={{ margin: 0, color: 'var(--ds-text-subtle)' }}>{TABS.find(({ value }) => value === tab).line}</p>
+                                </div>
+                            )}
+                        />
+                    )}
                 >
-                    {open && (
-                        <RecordingPanel
-                            recording={open}
-                            onPrevious={step(-1)}
-                            onNext={step(1)}
-                            onClose={close}
-                            onReview={onReviewRecording}
-                        />
-                    )}
-                    {gone && (
-                        <GonePanel
-                            title={gone.record.tutor}
-                            icon="flag"
-                            header={GONE_HEADER}
-                            description={GONE_WHY}
-                            backText="Back to recordings"
-                            onClose={close}
-                        />
-                    )}
-                </PanelOverlay>
+                    <Tabs value={tab} onValueChange={go} aria-label="Coaching views">
+                        {TABS.map(({ value, label }) => <Tabs.Tab key={value} value={value}>{label}</Tabs.Tab>)}
+                        {TABS.map(({ value }) => (
+                            <Tabs.Panel key={value} value={value} keepMounted style={{ inlineSize: '100%' }}>
+                                <div style={{ inlineSize: '100%', paddingBlockStart: 'var(--page-stack-md)' }}>
+                                    {visited.includes(value) && content[value]()}
+                                </div>
+                            </Tabs.Panel>
+                        ))}
+                    </Tabs>
+                </Page>
+            </div>
+            {review && (
+                <RecordingReview
+                    {...reviewProps}
+                    review={review}
+                    recordings={queue}
+                    decisions={decisions}
+                    flagId={flagId}
+                    supervisor={supervisor}
+                    colleagues={others}
+                    now={now}
+                    onSelectFlag={selectFlag}
+                    onSelectRecording={selectRecording}
+                    onAddHighlight={async (recording, clip) => {
+                        await onAddHighlight?.(recording, clip);
+                        highlights.add(recording, clip);
+                    }}
+                    onOpenEscalation={onOpenEscalation}
+                    onRetry={onRetry}
+                    onBack={leaveReview}
+                />
             )}
-        </div>
+            {isPresenting && <DebriefPresent held={debrief} step={step} onStep={setStep} onClose={stopPresenting} />}
+            {host && coaching.flags.length > 0 && createPortal(<PageFlags flags={coaching.flags} hasPanel={!isCovered && Boolean(openPanels[tab])} />, host)}
+        </>
     );
-};
-
-CoachingPageBody.propTypes = {
-    /** Recordings still to review, in every scope. Stories pass fixtures; never defaults to them. */
-    recordings: FlagsTable.propTypes.recordings,
-    /** Recordings already decided, in every scope. */
-    decided: FlagsTable.propTypes.decided,
-    /** The signed-in supervisor: Mine is their scope. */
-    supervisor: FlagsTable.propTypes.supervisor,
-    /** Each supervisor's scope as a sentence names it, by supervisor. */
-    scopes: FlagsTable.propTypes.scopes,
-    /** The Scope filter's options, with their descriptions. */
-    scopeOptions: FlagsTable.propTypes.scopeOptions,
-    /** Today, `{ date, long }`: a flag from this day is New. */
-    today: FlagsTable.propTypes.today,
-    /** Whether the Flags list is ready, on its way, or failed to load. */
-    status: PropTypes.oneOf(['ready', 'loading', 'error']),
-    /** Filters the page opens with; anything left out is To review, Mine, all areas and severities. */
-    defaultFilters: PropTypes.object,
-    /** The tutor search the page opens with. */
-    defaultSearch: PropTypes.string,
-    /** The recording open in the Panel when the page opens. */
-    defaultOpenId: PropTypes.string,
-    /** Called with every filter when one changes. */
-    onFilterChange: PropTypes.func,
-    /** Called with the tutor search as it is typed. */
-    onSearchChange: PropTypes.func,
-    /** Called with a recording when it opens in the Panel. */
-    onOpenRecording: PropTypes.func,
-    /** Called with a recording when its full review is asked for; nothing opens yet. */
-    onReviewRecording: PropTypes.func,
-    /** Called with the oldest High recording when Start reviewing is pressed; nothing opens yet. */
-    onStartReviewing: PropTypes.func,
-    /** Called when Export as CSV is chosen. */
-    onExport: PropTypes.func,
-    /** Called when Try again is pressed after the list failed to load. */
-    onRetry: PropTypes.func,
-    /** The positioned element the Panel floats in. */
-    host: PropTypes.object,
 };
 
 /** Admin › Coaching in its own Frame, with the supervisor Sidebar on Coaching. */
 const CoachingPage = ({ account = SUPERVISOR_ACCOUNT, inboxCount = INBOX_COUNT, onInbox = () => {}, ...props }) => {
     const [host, setHost] = useState(null);
+    const [report, setReport] = useState(null);
+    const coaching = useAdminCoaching(props);
     return (
-        <div ref={setHost} style={{ position: 'relative', blockSize: '100%' }}>
+        <div ref={setHost} style={{ position: 'relative', inlineSize: '100%', blockSize: '100%' }}>
             <Frame
+                sidebarDocked
                 sidebar={(
                     <Sidebar
                         storageKey={null}
-                        groups={SUPERVISOR_SIDEBAR_GROUPS}
+                        groups={coachingSidebarGroups(coaching.left)}
                         activeId="coaching"
                         account={account}
                         inboxCount={inboxCount}
                         onInbox={onInbox}
+                        {...report}
                     />
                 )}
             >
                 <FrameOverlay.Provider value={host}>
-                    <CoachingPageBody host={host} {...props} />
+                    <CoachingPageBody {...props} coaching={coaching} host={host} onSidebarChange={setReport} />
                 </FrameOverlay.Provider>
             </Frame>
         </div>
     );
 };
 
+CoachingPageBody.propTypes = {
+    /** What `useAdminCoaching` returns, kept by whoever outlives the page. */
+    coaching: PropTypes.object.isRequired,
+    /** The positioned element the Panel, the Modals and the Flags are drawn in. */
+    host: PropTypes.object,
+    /** Called with the inner Sidebar a review or a presentation needs, as Sidebar props, and with null once it is over. */
+    onSidebarChange: PropTypes.func,
+    /** Who else a recording can be given to. Everyone else in the recordings when left out. */
+    colleagues: PropTypes.arrayOf(PropTypes.string),
+    scopes: FlagsQueue.propTypes.scopes,
+    scopeOptions: FlagsQueue.propTypes.scopeOptions,
+    today: FlagsQueue.propTypes.today,
+    /** Whether the page's records are ready, on their way, or failed to load. */
+    status: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** The tab it opens on. */
+    defaultTab: PropTypes.oneOf(TABS.map(({ value }) => value)),
+    onTabChange: PropTypes.func,
+    /** The recording whose review is open at first. */
+    defaultReviewId: PropTypes.string,
+    /** How a review opens: any of `RecordingReview`'s `default` props and states, `defaultFlagId`, and drafts or decisions made before. */
+    review: PropTypes.object,
+    /** How Highlights opens: any of its `default` props. */
+    highlightsView: PropTypes.object,
+    /** How Feedback opens: any of its `default` props. */
+    feedbackView: PropTypes.object,
+    /** How Debrief opens: any of `useDebrief`'s `defaults`. */
+    debriefView: PropTypes.object,
+    /** Opens with the debrief presented. */
+    defaultIsPresenting: PropTypes.bool,
+    defaultFilters: PropTypes.object,
+    defaultSearch: PropTypes.string,
+    /** The recording open in the Flags Panel at first. */
+    defaultOpenId: PropTypes.string,
+    onFilterChange: PropTypes.func,
+    onSearchChange: PropTypes.func,
+    onOpenRecording: PropTypes.func,
+    /** Called with a recording when its review opens from the Panel. */
+    onReviewRecording: PropTypes.func,
+    /** Called with the oldest High recording when Start reviewing opens it. */
+    onStartReviewing: PropTypes.func,
+    onExport: PropTypes.func,
+    onRetry: PropTypes.func,
+    /** Saves a clip from a recording. A promise that fails keeps the Modal open. */
+    onAddHighlight: PropTypes.func,
+    /** Leads to the escalation a decision raised, in Sessions. */
+    onOpenEscalation: PropTypes.func,
+};
+
+const { coaching: _coaching, host: _host, onSidebarChange: _onSidebarChange, ...bodyPropTypes } = CoachingPageBody.propTypes;
+
 CoachingPage.propTypes = {
-    ...CoachingPageBody.propTypes,
+    ...bodyPropTypes,
+    /** Recordings still to review, in every scope. Stories pass fixtures; never defaults to them. */
+    recordings: FlagsQueue.propTypes.recordings,
+    /** Recordings already decided, in every scope. */
+    decided: FlagsQueue.propTypes.decided,
+    /** Suggested and shared moments. Defaults to the fixtures'. */
+    highlights: PropTypes.arrayOf(PropTypes.object),
+    /** The coach reviews to check, by suggestion and tutor. Defaults to the fixtures'. */
+    wraps: PropTypes.object,
+    /** Advice given before, and whether it landed. Defaults to the fixtures'. */
+    followUps: PropTypes.arrayOf(PropTypes.object),
+    /** Last week's debrief actions. Defaults to the fixtures'. */
+    lastWeek: PropTypes.arrayOf(PropTypes.object),
+    /** This week's debrief points. Defaults to the fixtures'. */
+    points: PropTypes.arrayOf(PropTypes.object),
+    /** Who the debrief goes to. Defaults to the fixtures'. */
+    leads: PropTypes.arrayOf(PropTypes.string),
+    /** The signed-in supervisor: My tutors is their scope. */
+    supervisor: PropTypes.string,
+    /** The moment it is, in local time. */
+    now: PropTypes.string,
+    /** Saves a flag's decision. A promise that fails keeps the draft. */
+    onDecideFlag: PropTypes.func,
+    onUndoFlag: PropTypes.func,
+    /** Gives a recording to another supervisor once its Flag's time ends. */
+    onReassign: PropTypes.func,
+    /** Called with a highlight and the places it goes, none for not a highlight, once its Flag's time ends. */
+    onDecideHighlight: PropTypes.func,
+    onUndoHighlight: PropTypes.func,
+    /** Called with what was accepted once its Flag's time ends. */
+    onSendWraps: PropTypes.func,
+    /** Sends a lesson or a note. A promise that fails keeps the Modal open. */
+    onFollowUp: PropTypes.func,
+    /** Saves the debrief's draft. */
+    onSaveDebrief: PropTypes.func,
+    /** Sends the debrief to the leads. A promise that fails keeps the draft. */
+    onSendDebrief: PropTypes.func,
     /** The signed-in supervisor's account. */
     account: PropTypes.shape({ id: PropTypes.string, name: PropTypes.string, role: PropTypes.string }),
     /** Unread inbox count for the bell. */
     inboxCount: PropTypes.number,
-    /** Called when the Sidebar's bell is pressed. */
     onInbox: PropTypes.func,
 };
 

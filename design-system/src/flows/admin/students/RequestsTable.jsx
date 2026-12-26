@@ -9,8 +9,9 @@ import { useRowPanel } from '../../shared/useRowPanel.js';
 import { subtle, titleIn } from '../sessions/panelPieces.jsx';
 import SessionsToolbar from '../sessions/SessionsToolbar.jsx';
 import { loadingTable, LoadFailed } from '../sessions/tableStates.jsx';
-import { aboutOf, ALL, askOf, classOf, findStudent, requestSchool, requestsShown, sentWord, TYPES } from './studentModel.js';
+import { aboutOf, ALL, askOf, classOf, findStudent, requestSchool, requestsShown, sentWord, TYPES, whyAlone } from './studentModel.js';
 import { SCHOOLS } from './studentFixtures.js';
+import ApproveMovesModal from './ApproveMovesModal.jsx';
 import DecidedTable from './DecidedTable.jsx';
 import RequestPanel from './RequestPanel.jsx';
 import { useRoster } from './useRoster.jsx';
@@ -73,6 +74,8 @@ const RequestsView = ({
     defaultFilters,
     defaultSearch = '',
     defaultSelectedId = null,
+    defaultPickedIds = [],
+    defaultIsApproving = false,
     openRequest,
     isActive = true,
     panelContainer,
@@ -80,13 +83,17 @@ const RequestsView = ({
     status = 'ready',
     onRetry,
     onFindOrAdd,
+    inlineModal,
 }) => {
-    const { students, open, standing, asked, decide, undo, askTeacher, draftOf, setDraft, table } = held;
+    const { students, open, standing, asked, decide, approveMoves, undo, askTeacher, draftOf, setDraft, table } = held;
     const [host, setHost] = useState(null);
     const [filters, setFilters] = useState({ ...DEFAULT_FILTERS, ...defaultFilters });
     const [search, setSearch] = useState(defaultSearch);
     const [sort, setSort] = useState({ key: 'sent', order: 'ascending' });
     const [page, setPage] = useState(1);
+    const [pickedIds, setPickedIds] = useState(defaultPickedIds);
+    // The requests the Modal asks about, by id; null while it is closed.
+    const [approving, setApproving] = useState(defaultIsApproving ? defaultPickedIds : null);
 
     const shown = requestsShown(open, students, filters, search, sort);
     const order = shown.map((r) => r.id);
@@ -103,7 +110,7 @@ const RequestsView = ({
     });
     const selected = status === 'ready' ? open.find((r) => r.id === panel.selectedId) ?? null : null;
     // Settled from this page, by adding the student it asked for: that is no news.
-    const requestIsMine = (r) => standing.some((d) => d.settles?.includes(r.id));
+    const requestIsMine = (r) => standing.some((d) => d.request.id === r.id || d.settles?.includes(r.id));
     const gone = useGoneWhileOpen({
         open: selected,
         index: panel.index,
@@ -154,6 +161,23 @@ const RequestsView = ({
         panel.focusNext.current = () => (neighbor && linkFor(neighbor)) ?? titleIn(host);
     };
 
+    // Only rows in view count as picked: a filter or another page never approves a row out of sight.
+    const from = (Math.min(page, Math.max(1, Math.ceil(shown.length / ROWS_PER_PAGE))) - 1) * ROWS_PER_PAGE;
+    const inView = shown.slice(from, from + ROWS_PER_PAGE);
+    const picked = inView.filter((r) => pickedIds.includes(r.id));
+    const pickedMoves = picked.filter((r) => !whyAlone(r, students, open));
+    const setPicked = (ids) => setPickedIds((prev) => [...prev.filter((id) => !inView.some((r) => r.id === id)), ...ids]);
+
+    const handleApprove = (moves) => {
+        const ids = moves.map((r) => r.id);
+        const next = order.slice(order.indexOf(ids[0])).find((id) => !ids.includes(id)) ?? order.findLast((id) => !ids.includes(id));
+        approveMoves(moves);
+        setApproving(null);
+        setPickedIds((prev) => prev.filter((id) => !ids.includes(id)));
+        panel.close();
+        panel.focusNext.current = () => (next && linkFor(next)) ?? titleIn(host);
+    };
+
     const toolbar = (
         <SessionsToolbar
             searchLabel="Search requests"
@@ -193,6 +217,10 @@ const RequestsView = ({
                     sortKey={sort.key}
                     sortOrder={sort.order}
                     onSort={({ key, sortOrder }) => setSort({ key, order: sortOrder })}
+                    isSelectable={status === 'ready' && open.length > 0}
+                    selectedRowKeys={picked.map((r) => r.id)}
+                    onSelectionChange={setPicked}
+                    bulkActions={pickedMoves.length > 0 ? [{ label: `Approve, ${pickedMoves.length}`, onClick: () => setApproving(picked.map((r) => r.id)) }] : []}
                     highlightedRowIndex={selected && panel.index >= 0 ? panel.index : undefined}
                     state={{ loading: undefined, error: 'error', ready: open.length === 0 ? 'empty' : shown.length === 0 ? 'no results' : undefined }[status]}
                     errorView={<LoadFailed what="Roster requests" onRetry={onRetry} />}
@@ -216,6 +244,17 @@ const RequestsView = ({
                 />
             </Table>
             {status === 'ready' && standing.length > 0 && <DecidedTable decisions={standing} students={students} now={now} onUndo={undo} />}
+            {approving && (
+                <ApproveMovesModal
+                    ids={approving}
+                    students={students}
+                    open={open}
+                    now={now}
+                    inline={inlineModal}
+                    onApprove={handleApprove}
+                    onClose={() => setApproving(null)}
+                />
+            )}
             {host && (
                 <PanelOverlay
                     open={isPanelOpen}
@@ -274,7 +313,8 @@ const OwnRequests = ({ students = [], requests = [], decided = [], supervisor, o
 /**
  * Roster requests: everything that would change a roster and waits for a
  * supervisor, whoever sent it. A row opens the request in a floating Panel that
- * shows what changes before anything is saved. Below the queue, Recently
+ * shows what changes before anything is saved. Several simple moves can be
+ * approved together, after one list of what each changes. Below the queue, Recently
  * decided keeps each decision with its Undo for 14 days.
  */
 const RequestsTable = ({ held, ...props }) => (held ? <RequestsView {...props} held={held} /> : <OwnRequests {...props} />);
@@ -304,6 +344,12 @@ RequestsTable.propTypes = {
     defaultSearch: PropTypes.string,
     /** The request whose Panel is open at first. */
     defaultSelectedId: PropTypes.string,
+    /** The requests ticked at first, by id. */
+    defaultPickedIds: PropTypes.arrayOf(PropTypes.string),
+    /** Opens asking about the ticked requests. */
+    defaultIsApproving: PropTypes.bool,
+    /** Draws the approval Modal in its nearest positioned ancestor, for docs and stories. */
+    inlineModal: PropTypes.oneOf([true, false, 'static']),
     /** A request to open in the Panel, asked for from elsewhere: its `id`, and `at`, a number that is new for each ask. */
     openRequest: PropTypes.shape({ id: PropTypes.string.isRequired, at: PropTypes.number.isRequired }),
     /** False while another tab shows, which closes the Panel. */

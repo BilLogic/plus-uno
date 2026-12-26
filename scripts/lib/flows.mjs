@@ -10,7 +10,7 @@
  *   titled `Flows/<Phase>/<Scenario>/<Flow>`, with flow data records naming ordered steps,
  *   Screens, states, and Parts.
  * - Screens by area: story files under `design-system/src/screens/<area>/<screen>/`
- *   titled `Screens/<Area>/<Page>` (`Screens/<Area>/<Tab>/<Page>` for Training, Toolkit and Admin),
+ *   titled `Screens/<Area>/<Page>` (`Screens/<Area>/<Tab>/<Page>` for Training, Toolkit, Admin and Research),
  *   with state stories under the same title, hidden, and Parts after the Screens in the same folder.
  * - Legacy area flows: folders under `design-system/src/flows/<area>/<flow>/`
  *   whose whole-flow story is titled `Flows/<Area>/<Flow>`, kept until they move.
