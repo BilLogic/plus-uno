@@ -340,6 +340,47 @@ export const TestCancelFails = {
     },
 };
 
+/** The Modal and the session are left while it is sent; it fails, and the Flag's Try again opens the Modal with the reason kept. */
+export const TestFailsAfterLeaving = {
+    name: 'Test: canceling fails after leaving',
+    tags: TEST,
+    args: { ...BEFORE, onCancelSession: fn() },
+    beforeEach: ({ args }) => {
+        const { reportError } = globalThis;
+        globalThis.reportError = () => {};
+        let refuse;
+        args.onCancelSession.mockReset();
+        args.onCancelSession.mockImplementationOnce(() => new Promise((_resolve, reject) => { refuse = () => reject(new globalThis.Error('offline')); }));
+        const onRefuse = () => refuse?.();
+        window.addEventListener('test-refuse', onRefuse);
+        return () => {
+            globalThis.reportError = reportError;
+            window.removeEventListener('test-refuse', onRefuse);
+        };
+    },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const modal = await chooseReason(canvasElement, 'Weather');
+        await userEvent.click(modal.getByRole('button', { name: 'Cancel session' }));
+        await userEvent.click(modal.getByRole('button', { name: 'Close' }));
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Cancel session' })).toHaveFocus());
+        await userEvent.click(canvas.getByRole('button', { name: 'Sessions' }));
+        window.dispatchEvent(new Event('test-refuse'));
+        const flags = await flagsOf(canvasElement);
+        await flags.findByText('Garfield 2:10 PM wasn’t canceled');
+        // A second press this soon on another control is taken for a double press.
+        await new Promise((resolve) => { setTimeout(resolve, 600); });
+        await userEvent.click(flags.getByRole('button', { name: 'Try again' }));
+        const again = await modalOf(canvasElement);
+        await expect(again.getByRole('combobox', { name: /^Reason/ })).toHaveTextContent('Weather');
+        await new Promise((resolve) => { setTimeout(resolve, 600); });
+        await userEvent.click(again.getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(canvas.getAllByRole('button', { name: /Garfield 2:10 PM.*Canceled/ }).length).toBeGreaterThan(0));
+        await expect(args.onCancelSession).toHaveBeenCalledTimes(2);
+        await settled();
+    },
+};
+
 /** An undo that fails leaves it canceled and says so, with Try again. */
 export const TestUndoFails = {
     name: 'Test: undoing fails',
