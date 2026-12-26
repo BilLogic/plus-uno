@@ -211,7 +211,7 @@ describe('Training › OnboardingPage', () => {
             expect(screen.getByRole('table', { name: 'Onboarding modules' })).toBeInTheDocument();
         });
 
-        it('draws no heading or count inside the folds, one h1, and a teal seal', () => {
+        it('draws no heading or count inside the folds, one h1, and the onboarding certificate face', () => {
             const { container } = render(<OnboardingPage state="done" />);
             fireEvent.click(screen.getByRole('button', { name: 'All 10 modules done' }));
             fireEvent.click(screen.getByRole('button', { name: 'All 5 lessons done' }));
@@ -222,7 +222,7 @@ describe('Training › OnboardingPage', () => {
             expect(screen.queryByText('10 of 10 done')).toBeNull();
             expect(screen.queryByText('5 of 5 done')).toBeNull();
             expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-            expect(container.querySelector('.plus-tile')).toHaveClass('plus-tile--teal');
+            expect(container.querySelector('[data-color-mode="light"] img').getAttribute('src')).toContain('frame-onboarding');
         });
     });
 

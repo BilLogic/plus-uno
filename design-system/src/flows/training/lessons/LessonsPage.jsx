@@ -18,6 +18,7 @@ import {
 } from '@/components';
 
 import AlsoAssignedTable from './AlsoAssignedTable';
+import CertificateProgressCard from './CertificateProgressCard';
 import { INBOX_COUNT, LESSONS_COUNT, SKILL_GROUPS, TUTOR } from './fixtures';
 import LessonsTopCard, { TOP_CARD } from './LessonsTopCard';
 import SkillGroup from './SkillGroup';
@@ -275,6 +276,8 @@ export const LessonsPageBody = ({
                     {tableLessons.length > 0 ? (
                         <AlsoAssignedTable assigned={tableLessons} onStart={onStart} />
                     ) : null}
+
+                    {lessons.length > 0 ? <CertificateProgressCard lessons={lessons} /> : null}
 
                     <Section
                         title="All lessons"
