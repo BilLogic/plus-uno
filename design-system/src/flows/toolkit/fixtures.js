@@ -450,10 +450,11 @@ const startOf = (time) => {
 };
 
 /**
- * The school breaks of the semester, each a week or two from its Monday to
- * its Friday: no weekly slot meets inside one.
+ * The school breaks of the semester, from the first day schools close to the
+ * last: no weekly slot meets inside one.
  */
 export const SCHOOL_BREAKS = [
+    { from: '2026-11-26', to: '2026-11-27' },
     { from: '2026-12-21', to: '2027-01-01' },
     { from: '2027-02-15', to: '2027-02-19' },
     { from: '2027-04-05', to: '2027-04-09' },
@@ -535,6 +536,12 @@ const ALL_SESSIONS = [
     sessionRow(WESTVIEW_ADEYEMI_TUESDAYS[0], 'Tue from Dec 1', ...WESTVIEW_ADEYEMI_TUESDAYS.slice(1)),
     sessionRow(ROOSEVELT_HADDAD_WEDNESDAYS[0], 'Wed, from Dec 2', ...ROOSEVELT_HADDAD_WEDNESDAYS.slice(1)),
     sessionRow('carver-middle-reyes-thursdays', 'Thu, from Dec 3', '2026-12-03', '3:30 to 4:30', 'Carver Middle', 'Ms. Reyes, period 2', '5 of 5', 'weekly', { full: true, lastDay: '2027-05-27', leads: '1 of 1' }),
+];
+
+/** Two Tuesday slots that run into the tutor's 3:30 at Lincoln Middle, by 10 minutes and by 30: Open to you leaves them out. */
+const OVERLAPPING_TUESDAYS = [
+    sessionRow('garfield-middle-shaw-tuesdays', 'Tue, from Dec 1', '2026-12-01', '4:20 to 5:20', 'Garfield Middle', 'Mr. Shaw, period 9', '1 of 3', 'weekly', { lastDay: '2027-05-25', leads: '1 of 1' }),
+    sessionRow('kennedy-middle-ito-tuesdays', 'Tue, from Dec 1', '2026-12-01', '3:00 to 4:00', 'Kennedy Middle', 'Ms. Ito, period 8', '2 of 4', 'weekly', { lastDay: '2027-05-25', leads: '1 of 1' }),
 ];
 
 /**
@@ -625,13 +632,14 @@ const myLaterWeek = ([mon, tue, thu, fri]) => [
 
 /**
  * The tutor's weekly sessions, by weekday (1 is Monday), as `myLaterWeek`
- * lays them out: what a weekly slot's sign-up checks for overlap that day.
+ * lays them out: what a weekly slot's sign-up checks for overlap that day,
+ * and what the tutor can ask to leave. `lastDay` is the slot's last session.
  */
 export const TUTOR_WEEKLY = [
-    { weekday: 1, ...WESTVIEW_OKAFOR },
-    { weekday: 2, ...LINCOLN_WHITAKER },
-    { weekday: 4, ...LINCOLN_WHITAKER },
-    { weekday: 5, ...WESTVIEW_OKAFOR },
+    { weekday: 1, ...WESTVIEW_OKAFOR, lastDay: '2027-05-24' },
+    { weekday: 2, ...LINCOLN_WHITAKER, lastDay: '2027-05-25' },
+    { weekday: 4, ...LINCOLN_WHITAKER, lastDay: '2027-05-27' },
+    { weekday: 5, ...WESTVIEW_OKAFOR, lastDay: '2027-05-28' },
 ];
 
 const MY_WEEK_OF_NOV_30 = myLaterWeek([
@@ -1216,7 +1224,8 @@ const slotFilled = (rows) => rows.map((row) => (row.id === WESTVIEW_ADEYEMI_TUES
  * reflection owed and one upload stopped), and `takenFirst` (as `open`, but
  * another tutor already took the Lincoln Middle fill-in), and `slotFilled` (as
  * `open`, but the Westview K-8 Tuesdays fill while the tutor decides), `busyWeek` (as `open`, with nine
- * sessions in the week of Dec 7), `mostInAWeek` (as `open`, with 23 sessions in the week of Dec 14)
+ * sessions in the week of Dec 7), `mostInAWeek` (as `open`, with 23 sessions in the week of Dec 14),
+ * `overlap` (as `open`, with two weekly slots in All sessions that run into the tutor's Tuesdays)
  * and `twoToday` (as `open`, with a second session today at Lincoln Middle). Each holds `open`
  * (Open to you), `mine` (the Schedule's Mine, by range), `earlier` (the Earlier group: its
  * label, its rows, whether it starts open) and `all` (the Schedule's All
@@ -1232,6 +1241,7 @@ export const SESSIONS_PAGE = {
     slotFilled: { open: slotFilled(OPEN_TO_YOU), mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: slotFilled(ALL_SESSIONS) },
     busyWeek: { open: OPEN_TO_YOU, mine: MY_RANGES_BUSY, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
     mostInAWeek: { open: OPEN_TO_YOU, mine: MY_RANGES_MAX, earlier: EARLIER_THIS_WEEK, all: ALL_SESSIONS },
+    overlap: { open: OPEN_TO_YOU, mine: MY_RANGES, earlier: EARLIER_THIS_WEEK, all: [...ALL_SESSIONS, ...OVERLAPPING_TUESDAYS] },
     twoToday: {
         open: OPEN_TO_YOU,
         mine: MY_RANGES_TWO_TODAY,

@@ -1487,7 +1487,7 @@ describe('Call off a session', () => {
         expect(actionsIn(rowFor(schedule(), 'Nov 26 and 27')), 'closed schools offer no action to press').toHaveLength(0);
 
         await user.click(screen.getByRole('button', { name: MORE_MON }));
-        expect(await menuTexts()).toEqual(['Call off this session', 'Ask for a swap']);
+        expect(await menuTexts()).toEqual(['Call off this session', 'Ask for a swap', 'Leave this weekly slot']);
     });
 
     it('opens one 8-column Modal that names the session and offers the two choices, Call off chosen from the menu', async () => {
@@ -1597,7 +1597,7 @@ describe('Call off a session', () => {
         expect(monRow()).toHaveTextContent('Moved from 2:15 PM');
         expect(within(monRow()).queryByText('Called off · Auto')).toBeNull();
         await user.click(within(monRow()).getByRole('button', { name: MORE_MON }));
-        expect(await menuTexts()).toEqual(['Call off this session', 'Ask for a swap']);
+        expect(await menuTexts()).toEqual(['Call off this session', 'Ask for a swap', 'Leave this weekly slot']);
     });
 
     it('Keep session, Close and Escape send nothing and hand focus back to the row\'s More actions', async () => {

@@ -8,6 +8,7 @@ export const PART_LINKS = {
     'Sign-up modal': 'screens-toolkit-sessions-sign-up-modal--docs',
     'Fill-in flag': 'screens-toolkit-sessions-fill-in-flag--docs',
     'Call-off modal': 'screens-toolkit-sessions-call-off-modal--docs',
+    'Leave slot modal': 'screens-toolkit-sessions-leave-slot-modal--docs',
     'Calendar sync modal': 'screens-toolkit-sessions-calendar-sync-modal--docs',
 
     // Session view

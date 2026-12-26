@@ -68,6 +68,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 ### Session Sign Up
 
 - [Finish onboarding to unlock sign-up](Onboarding/Finish onboarding to unlock sign-up.md) — 2 steps
+- [Sign up for a slot that overlaps another](Onboarding/Sign up for a slot that overlaps another.md) — 2 steps
 
 ### No blueprint scenario
 
@@ -135,6 +136,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Call off a session at short notice](Pre-session/Call off a session at short notice.md) — 3 steps
 - [Decide late call-offs](Pre-session/Decide late call-offs.md) — 3 steps
 - [Decide weekly slot changes](Pre-session/Decide weekly slot changes.md) — 2 steps
+- [Leave a weekly slot](Pre-session/Leave a weekly slot.md) — 3 steps
 - [Name a new lead before deciding a lead's call-off](Pre-session/Name a new lead before deciding a lead's call-off.md) — 2 steps
 - [Take back a call-off](Pre-session/Take back a call-off.md) — 2 steps
 - [Try again when call-offs did not load (Supervisor)](Pre-session/Try again when call-offs did not load (Supervisor).md) — 1 step
@@ -255,10 +257,11 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Roster changes section](Screens/Toolkit/Sessions/Detail/Roster changes section.md)
   - [Student modal](Screens/Toolkit/Sessions/Detail/Student modal.md)
   - [Student table](Screens/Toolkit/Sessions/Detail/Student table.md)
-- [Sessions/Overview](Screens/Toolkit/Sessions/Overview.md) — Toolkit; 5 parts
+- [Sessions/Overview](Screens/Toolkit/Sessions/Overview.md) — Toolkit; 6 parts
   - [Calendar sync modal](Screens/Toolkit/Sessions/Overview/Calendar sync modal.md)
   - [Call-off modal](Screens/Toolkit/Sessions/Overview/Call-off modal.md)
   - [Fill-in flag](Screens/Toolkit/Sessions/Overview/Fill-in flag.md)
+  - [Leave slot modal](Screens/Toolkit/Sessions/Overview/Leave slot modal.md)
   - [Sessions table](Screens/Toolkit/Sessions/Overview/Sessions table.md)
   - [Sign-up modal](Screens/Toolkit/Sessions/Overview/Sign-up modal.md)
 - [Students/Overview](Screens/Toolkit/Students/Overview.md) — Toolkit; 1 part

@@ -441,3 +441,32 @@ export const COMPLETE_LEAD_TUTOR_ONBOARDING = {
     doneWhen: 'Done when Start module opens Module 11 (not built yet; the story stops at the card).',
     walk: null,
 };
+
+export const SIGN_UP_FOR_A_SLOT_THAT_OVERLAPS_ANOTHER = {
+    id: 'onboarding-sign-up-for-a-slot-that-overlaps-another',
+    docsId: 'flows-onboarding-session-sign-up-sign-up-for-a-slot-that-overlaps-another--docs',
+    name: 'Sign up for a slot that overlaps another',
+    story: 'As a tutor, I want to know when a weekly slot runs into one I already have so that I never owe two rooms at once.',
+    role: 'Tutor',
+    kind: 'Exception',
+    scenario: 'Session Sign Up',
+    path: 'Overlapping slots',
+    steps: [
+        {
+            number: 1,
+            text: 'Click Sign up on an open weekly slot. When it overlaps one of your weekly slots by 10 minutes or less, the Sign-up modal warns how long you would miss each week and which session it runs into. Sign up anyway keeps both.',
+            screen: 'Toolkit/Sessions/Overview',
+            state: 'SignUpSmallOverlap',
+            parts: ['Sign-up modal'],
+        },
+        {
+            number: 2,
+            text: 'When it overlaps by more than 10 minutes, the Modal says why you can\'t take both and See other slots takes the place of Sign up. To switch, ask to leave the slot you have first.',
+            screen: 'Toolkit/Sessions/Overview',
+            state: 'SignUpBlockedByOverlap',
+            parts: ['Sign-up modal'],
+        },
+    ],
+    doneWhen: 'Done when the tutor signs up knowing the minutes they would miss, or See other slots returns to Open to you.',
+    walk: { screen: 'Toolkit/Sessions/Overview', state: 'TestOverlapSeeOtherSlots' },
+};

@@ -1006,6 +1006,41 @@
         "WriteYourOwn"
       ]
     },
+    "LeaveSlotModal": {
+      "name": "Leave slot modal",
+      "componentName": "LeaveSlotModal",
+      "flow": "Toolkit",
+      "description": "Leave a weekly slot, opened from the More actions of any session in it. It names the slot (\"Leave Tuesdays at Lincoln Middle?\"), says how many sessions the tutor would leave and what happens, and asks for a Reason. The supervisor approves it; until then the tutor stays on every session. A slot signed up for by mistake in the last 24 hours (`canUndoSignUp`) needs no approval: the primary Button reads Leave slot.",
+      "source": "design-system/src/flows/toolkit/sessions/LeaveSlotModal.jsx",
+      "storyFile": "design-system/src/screens/toolkit/sessions/LeaveSlotModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "CloseButton",
+          "Facts",
+          "SectionMessage",
+          "Select",
+          "TextArea"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Common actions",
+          "Forms",
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "LeaveForm",
+        "Mistake",
+        "NextSessionSoon",
+        "OtherReason",
+        "Failed"
+      ]
+    },
     "NoShowModal": {
       "name": "No-show modal",
       "componentName": "NoShowModal",
@@ -1372,6 +1407,7 @@
           "DropdownMenu",
           "DynamicTable",
           "EmptyState",
+          "Facts",
           "FooterActions",
           "HeadCell",
           "Heading",

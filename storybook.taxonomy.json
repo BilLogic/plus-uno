@@ -679,7 +679,8 @@
         ],
         "Session Sign Up",
         [
-          "Finish onboarding to unlock sign-up"
+          "Finish onboarding to unlock sign-up",
+          "Sign up for a slot that overlaps another"
         ],
         "No blueprint scenario",
         [
@@ -718,7 +719,8 @@
           "Try again when call-offs did not load (Supervisor)",
           "Decide late call-offs",
           "Name a new lead before deciding a lead's call-off",
-          "Decide weekly slot changes"
+          "Decide weekly slot changes",
+          "Leave a weekly slot"
         ],
         "Session Prep & Resources",
         [

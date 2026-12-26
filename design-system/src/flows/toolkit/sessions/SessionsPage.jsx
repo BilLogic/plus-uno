@@ -12,6 +12,7 @@ import SessionsTable, {
 } from './SessionsTable.jsx';
 import CalendarSyncModal from './CalendarSyncModal.jsx';
 import CallOffModal from './CallOffModal.jsx';
+import LeaveSlotModal from './LeaveSlotModal.jsx';
 import { callOffShape, canCallOff } from './callOff.js';
 import { moreLabel } from './CallOffMenu.jsx';
 import SignUpModal from './SignUpModal.jsx';
@@ -21,7 +22,7 @@ import { mondayOf } from './slotDates.js';
 import { weekOfNow } from './weekGrid.js';
 
 export {
-    CalendarSyncModal, CallOffModal, FORMATS, RANGES, SessionsTable, SessionsTable as SessionsList, SignUpModal, FillInFlag, FillInFlag as TakeFillInFlag, VIEWS, useSessionsSession,
+    CalendarSyncModal, CallOffModal, LeaveSlotModal, FORMATS, RANGES, SessionsTable, SessionsTable as SessionsList, SignUpModal, FillInFlag, FillInFlag as TakeFillInFlag, VIEWS, useSessionsSession,
 };
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -152,6 +153,10 @@ const TABLE_OF = { open: 'sessions-open', all: 'sessions-schedule', calendar: 's
  * the row's status, whose tip says why; when the session leaves the Schedule, to the
  * Open to you title.
  *
+ * Leave this weekly slot, in the same menu, opens the leave Modal: with a
+ * Reason it asks the supervisor, every session of the slot reads Leave
+ * requested, and the menu offers Withdraw leave request until it is approved.
+ *
  * A host may answer any of these later (a promise). Until it does, nothing on
  * the page says done: the pressed button or the Modal's primary button waits,
  * takes no second press, and Keep session and Not now take none either. A
@@ -180,6 +185,8 @@ const SessionsPageContent = ({
     const [signing, setSigning] = useState(null);
     // The session whose call-off Modal is open, or closing: `{ row, mode, open }`, read the same way.
     const [callingOff, setCallingOff] = useState(null);
+    // The session whose weekly slot the tutor is asking to leave, or closing: `{ row, open }`.
+    const [leavingSlot, setLeavingSlot] = useState(null);
     const pageRef = useRef(null);
     const focusAfterRender = useRef(null);
 
@@ -202,10 +209,15 @@ const SessionsPageContent = ({
     const signUpKey = signing ? `sign-up:${signing.row.id}` : null;
     const callOffSending = Boolean(callingOff?.open && session.saveOf(callOffKey) === 'saving');
     const signUpSending = Boolean(signing?.open && session.saveOf(signUpKey) === 'saving');
+    const leaveKey = leavingSlot ? `leave:${leavingSlot.row.slot}` : null;
+    const slotLeft = leavingSlot ? session.slotOf(leavingSlot.row, pageNow) : null;
+    const canLeave = Boolean(leavingSlot?.open && slotLeft);
+    const leaveSending = Boolean(leavingSlot?.open && session.saveOf(leaveKey) === 'saving');
+    const leaveFailed = Boolean(leavingSlot?.open && leavingSlot.tried && session.saveOf(leaveKey) === 'failed');
     const callOffFailed = Boolean(callingOff?.open && !schoolCanceled && callingOff.tried && session.saveOf(callOffKey) === 'failed');
     const signUpFailed = Boolean(signing?.open && signing.tried && session.saveOf(signUpKey) === 'failed');
     // A Modal that says the school canceled keeps the failed send quiet too: there is nothing left to retry.
-    const saidInModal = [(callOffFailed || schoolCanceled) && callOffKey, signUpFailed && signUpKey];
+    const saidInModal = [(callOffFailed || schoolCanceled) && callOffKey, signUpFailed && signUpKey, leaveFailed && leaveKey];
     const results = [
         ...session.failures
             .filter((failure) => !failure.dismissed && !saidInModal.includes(failure.key))
@@ -214,7 +226,7 @@ const SessionsPageContent = ({
     ];
     // Read by an answer that lands after the render it was sent from.
     const latest = useRef({});
-    latest.current = { callingOff, signing };
+    latest.current = { callingOff, signing, leavingSlot };
 
     useEffect(() => {
         const focus = focusAfterRender.current;
@@ -316,7 +328,16 @@ const SessionsPageContent = ({
     // Reopened while its call-off is still on its way, the Modal shows what is being sent, not an empty form
     // whose new choice would be dropped.
     const sentChoices = useRef({});
+    const openLeave = (row) => {
+        const key = `leave:${row.slot}`;
+        const onItsWay = session.saveOf(key) === 'saving' ? sentChoices.current[key] : null;
+        setLeavingSlot({ row, ...onItsWay, open: true, tried: Boolean(onItsWay) });
+    };
     const openCallOff = (row, mode) => {
+        if (mode === 'leave') {
+            openLeave(row);
+            return;
+        }
         const key = `call-off:${row.id}`;
         const onItsWay = session.saveOf(key) === 'saving' ? sentChoices.current[key] : null;
         setCallingOff(onItsWay ? { row, ...onItsWay, open: true, tried: true } : { row, mode, open: true });
@@ -352,9 +373,37 @@ const SessionsPageContent = ({
         return pending;
     };
 
-    const withdrawCallOff = (row) => {
+    // Keep slot, Close or Escape: nothing is sent. Closed while a request is on its way, it reports by Flag.
+    const closeLeave = () => {
+        if (!leavingSlot?.open) return;
+        if (leaveFailed) session.forget(leaveKey);
+        focusAfterRender.current = focusMore(leavingSlot.row);
+        setLeavingSlot({ ...leavingSlot, open: false });
+    };
+
+    const sendLeave = ({ reason, note }) => {
+        if (!canLeave) return undefined;
+        const { row } = leavingSlot;
+        const { pending } = session.leaveSlot(row, {
+            reason,
+            note,
+            at: pageNow,
+            onDone: () => {
+                const open = latest.current.leavingSlot;
+                if (!open?.open || open.row.id !== row.id) return;
+                focusAfterRender.current = focusMore(row);
+                setLeavingSlot({ ...open, open: false });
+            },
+        });
+        if (!pending) return undefined;
+        sentChoices.current[`leave:${row.slot}`] = { reason, note };
+        setLeavingSlot({ ...leavingSlot, reason, note, tried: true });
+        return pending;
+    };
+
+    const withdrawCallOff = (row, what) => {
         const after = afterSave();
-        const { pending } = session.withdraw(row, { onDone: () => after.focus(focusMore(row)) });
+        const { pending } = (what === 'leave' ? session.withdrawLeave : session.withdraw)(row, { onDone: () => after.focus(focusMore(row)) });
         after.wait(pending);
         return pending ?? undefined;
     };
@@ -405,6 +454,10 @@ const SessionsPageContent = ({
         if (callingOff?.open && !canSendCallOff && !schoolCanceled) {
             focusAfterRender.current = focusStatus(callingOff.row);
             setCallingOff({ ...callingOff, open: false });
+        }
+        if (leavingSlot?.open && !canLeave) {
+            focusAfterRender.current = () => focusFirst(openTitle());
+            setLeavingSlot({ ...leavingSlot, open: false });
         }
     });
 
@@ -458,6 +511,19 @@ const SessionsPageContent = ({
             onSend={sendCallOff}
         />
     );
+    const leaveModal = (
+        <LeaveSlotModal
+            session={leavingSlot?.row}
+            show={canLeave}
+            {...slotLeft}
+            defaultReason={leavingSlot?.reason}
+            defaultNote={leavingSlot?.note}
+            sending={leaveSending}
+            failed={leaveFailed}
+            onClose={closeLeave}
+            onSend={sendLeave}
+        />
+    );
 
     return (
         <div ref={pageRef} style={{ display: 'contents' }}>
@@ -493,6 +559,7 @@ const SessionsPageContent = ({
             />
             <OverFrame>{modal}</OverFrame>
             <OverFrame>{callOffModal}</OverFrame>
+            <OverFrame>{leaveModal}</OverFrame>
         </div>
     );
 };
@@ -516,10 +583,10 @@ SessionsPageContent.propTypes = {
 
 /** The page's own session, when no host holds one: a drawn state starts it afresh. */
 const OwnSessionsPageContent = ({
-    state, onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, callOffs, ...props
+    state, onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, onLeaveSlot, onWithdrawLeave, callOffs, ...props
 }) => {
     const session = useSessionsSession(SESSIONS_PAGE[state], {
-        onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, callOffs,
+        onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, onLeaveSlot, onWithdrawLeave, callOffs,
     });
     return <SessionsPageContent state={state} session={session} {...props} />;
 };
@@ -532,6 +599,8 @@ OwnSessionsPageContent.propTypes = {
     onSlotFilled: PropTypes.func,
     onCallOff: PropTypes.func,
     onWithdrawCallOff: PropTypes.func,
+    onLeaveSlot: PropTypes.func,
+    onWithdrawLeave: PropTypes.func,
     callOffs: PropTypes.objectOf(callOffShape),
 };
 
@@ -589,7 +658,7 @@ SessionsPageBody.propTypes = {
      * hears the take, sign-up and call-off callbacks through its own hook. When omitted, the page holds its own.
      */
     session: PropTypes.object,
-    /** Which drawn state the page opens in: `open` (seven sessions open to the tutor), `nothingOpen` (nothing open), `earlier` (the last two weeks under Earlier, a reflection owed), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in), `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides), `busyWeek` (nine sessions in the week of Dec 7) or `mostInAWeek` (23 sessions in the week of Dec 14). */
+    /** Which drawn state the page opens in: `open` (seven sessions open to the tutor), `nothingOpen` (nothing open), `earlier` (the last two weeks under Earlier, a reflection owed), `uploadStopped` (Fri, Nov 13, an upload stopped), `takenFirst` (another tutor already took the Lincoln Middle fill-in), `slotFilled` (the Westview K-8 Tuesdays fill while the tutor decides), `overlap` (two weekly slots in All sessions run into the tutor's Tuesdays), `busyWeek` (nine sessions in the week of Dec 7) or `mostInAWeek` (23 sessions in the week of Dec 14). */
     state: PropTypes.oneOf(Object.keys(SESSIONS_PAGE)),
     /** The fixed "now" (an ISO string or a Date): which row is today and when its Zoom opens. Defaults to the state's own day: Thu, Nov 19, or Fri, Nov 13 for `uploadStopped`. */
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
@@ -629,6 +698,10 @@ SessionsPageBody.propTypes = {
     onCallOff: PropTypes.func,
     /** Withdraw call-off in a row's More actions: called with the session. The page restores the row itself. */
     onWithdrawCallOff: PropTypes.func,
+    /** Ask to leave in the leave Modal: called with the session's row and `{ reason, note, instant, sentAt }`, `instant` when a mistaken sign-up needs no approval. */
+    onLeaveSlot: PropTypes.func,
+    /** Withdraw leave request in the row menu: called with the row, to take a waiting request back. */
+    onWithdrawLeave: PropTypes.func,
     /** The tutor's calendar feed link, over HTTPS, which Calendar sync copies and hands to Apple Calendar. A sample link until a host gives the tutor's own. */
     calendarFeedHref: PropTypes.string,
     /** The help article Calendar sync's Learn more opens. A sample link until a host gives the real one. */
