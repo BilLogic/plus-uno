@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import { AiIcon, Button, Card, TextArea } from '@/components';
@@ -88,14 +88,39 @@ SharedNote.propTypes = {
     onChoose: PropTypes.func.isRequired,
 };
 
+/** Marks the list as shown to the tutor: Submit holds once for a list that has not been. */
+export const markNotesSeen = (section) => { if (section) section.dataset.seen = 'true'; };
+
 /**
  * On Wrap-up, above Submit and never folded away: every student note as it
  * will be shared under the tutor's name. With no notes it draws nothing.
+ * Its `data-seen` says whether the end of the list has been on screen.
  */
 const SharedNotesSection = ({ notes, onChoose }) => {
+    const section = useRef(null);
+    const end = useRef(null);
+    // The notes as written: a new or rewritten note has not been seen, an edit made here has.
+    const written = JSON.stringify(notes.map((note) => [note.student.id, note.mine]));
+
+    useEffect(() => {
+        if (!end.current) return undefined;
+        delete section.current.dataset.seen;
+        const Observer = end.current.ownerDocument.defaultView.IntersectionObserver;
+        // Where nothing can say what is on screen, nothing holds Submit.
+        if (!Observer) {
+            markNotesSeen(section.current);
+            return undefined;
+        }
+        const observer = new Observer((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) markNotesSeen(section.current);
+        });
+        observer.observe(end.current);
+        return () => observer.disconnect();
+    }, [written]);
+
     if (!notes.length) return null;
     return (
-        <div id={SHARED_NOTES_ID} data-testid="shared-notes-section" tabIndex={-1} style={{ borderRadius: 'var(--card-radius)' }}>
+        <div ref={section} id={SHARED_NOTES_ID} data-testid="shared-notes-section" role="group" aria-label="Notes you’re sharing" tabIndex={-1} style={{ borderRadius: 'var(--card-radius)' }}>
             <Card
                 surface="default"
                 title="Notes you’re sharing"
@@ -107,6 +132,7 @@ const SharedNotesSection = ({ notes, onChoose }) => {
                         <SharedNote key={note.student.id} note={note} onChoose={(choice) => onChoose(note.student.id, choice)} />
                     ))}
                 </ul>
+                <div ref={end} aria-hidden="true" />
             </Card>
         </div>
     );
