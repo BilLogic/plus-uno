@@ -76,7 +76,7 @@ function classify(name, html) {
   return { kind: 'script', story: story || listed[0] };
 }
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 function serve() {
   const server = createServer((req, res) => {
     const file = join(storybookDir, decodeURIComponent(new URL(req.url, 'http://x').pathname));
