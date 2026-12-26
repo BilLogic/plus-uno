@@ -328,7 +328,7 @@ RemoveMovesFocus.play = async ({ canvasElement }) => {
   const removeMiddle = canvas.getByRole('button', { name: 'Remove Establishing Norms' });
   removeMiddle.focus();
   await userEvent.click(removeMiddle);
-  await expect(canvas.getByText('Generating Trust')).toHaveFocus();
+  await expect(canvas.getByRole('button', { name: 'Remove Generating Trust' })).toHaveFocus();
 };
 
 export const LongText = () => (

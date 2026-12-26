@@ -207,18 +207,17 @@ describe('SortableList', () => {
 
     render(<Controlled />);
 
-    screen.getByRole('button', { name: 'Remove Two' }).focus();
-    await user.keyboard('{Enter}');
-    expect(screen.getByText('Four')).toHaveFocus();
-    // A second press lands on the name, so it removes nothing.
-    await user.keyboard('{Enter}');
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    const removeTwo = screen.getByRole('button', { name: 'Remove Two' });
+    removeTwo.focus();
+    await user.click(removeTwo);
+    expect(screen.getByRole('button', { name: 'Remove Four' })).toHaveFocus();
 
-    // The last row hands focus to the name before it.
-    await user.click(screen.getByRole('button', { name: 'Remove Four' }));
-    expect(screen.getByText('One')).toHaveFocus();
+    const removeFour = screen.getByRole('button', { name: 'Remove Four' });
+    await user.click(removeFour);
+    expect(screen.getByRole('button', { name: 'Remove One' })).toHaveFocus();
 
-    await user.click(screen.getByRole('button', { name: 'Remove One' }));
+    const removeOne = screen.getByRole('button', { name: 'Remove One' });
+    await user.click(removeOne);
     const list = screen.getByRole('list', { name: 'Lessons' });
     expect(list).toHaveAttribute('tabindex', '-1');
     expect(list).toHaveFocus();
