@@ -14,6 +14,7 @@ import {
 } from '@/flows/admin/session-view/sessionViewFixtures.js';
 import { DECISION_FLAGS } from '@/flows/admin/sessions/ApprovalsTable.jsx';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays.js';
 import { centerOf, pressTwice } from '@/storybook-docs/lib/test-viewport.js';
 
 const TEST = ['!dev'];
@@ -27,11 +28,7 @@ const flagsOf = async (canvasElement) => within(await bodyOf(canvasElement).find
 const settled = async () => {
     // It starts a frame after the press that causes it.
     await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
-    await waitFor(() => expect((document.getAnimations?.() ?? []).filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)).toHaveLength(0));
-    // Its rows fade on a spring that `getAnimations` can't see.
-    await waitFor(() => expect(document.querySelector('[data-swapping="true"]')).toBeNull());
-    // The selected fill glides on its own spring, and can still be crossing a section title.
-    await waitFor(() => expect(document.querySelector('[data-gliding]')).toBeNull());
+    await settleAnimations(document.body, 5000);
 };
 const isTitle = (canvas, name) => waitFor(() => expect(canvas.getByRole('heading', { level: 1, name })).toHaveFocus());
 

@@ -52,6 +52,21 @@ describe('settleAnimations', () => {
         expect(Date.now() - start).toBeLessThan(1000);
     });
 
+    it.each(['data-swapping', 'data-gliding'])('waits out a spring marked "%s", which getAnimations does not list', async (mark) => {
+        const nav = document.createElement('nav');
+        nav.innerHTML = `<div ${mark}="true"></div>`;
+        nav.getAnimations = () => [];
+        let settled = false;
+        const run = settleAnimations(nav, 1000).then(() => {
+            settled = true;
+        });
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        expect(settled).toBe(false);
+        nav.firstChild.removeAttribute(mark);
+        await run;
+        expect(settled).toBe(true);
+    });
+
     it.each(['enter', 'exit-fade', 'reorder'])('waits for a table row in its "%s" motion between two of its phases', async (phase) => {
         const table = document.createElement('table');
         table.innerHTML = `<tbody><tr data-row-motion="${phase}"><td>No lead</td></tr></tbody>`;

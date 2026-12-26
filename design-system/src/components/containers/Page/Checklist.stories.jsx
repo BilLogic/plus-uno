@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { fitsCanvas } from '@/storybook-docs/lib/anatomy-asserts.js';
 import { FitStage } from '@/storybook-docs/lib/fit-stage.jsx';
 import { expectFullScale, expectNotInert } from '@/storybook-docs/lib/live-example-asserts.js';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays.js';
 import { CHECKLIST_FRAME_STAGE, ChecklistInPage, ChecklistInSidebar, ChecklistOnHome } from './checklistDemo.jsx';
 
 /**
@@ -155,7 +156,7 @@ export const ChecklistCompactInSidebar = {
         // Sessions to Home to finish so axe does not sample the mid-flight pill behind Toolkit.
         await userEvent.unhover(nextBtn);
         await expect(canvas.getByRole('heading', { name: 'Get ready for your first session' })).toBeInTheDocument();
-        await waitFor(() => expect(canvasElement.querySelector('[data-gliding]')).toBeNull());
+        await settleAnimations(canvasElement);
         await fitsCanvas(canvasElement);
     },
 };

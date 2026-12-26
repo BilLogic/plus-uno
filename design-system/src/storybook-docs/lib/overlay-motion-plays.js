@@ -70,11 +70,13 @@ const runningFiniteAnimations = (element) => {
  * opacity and height run on motion's JavaScript timeline, and so do a table
  * row's; each starts its fade on a timer after the room opens, so between
  * those phases nothing is running while the content is still at opacity 0.
- * The attribute each one carries for its whole motion is the signal.
+ * The attribute each one carries for its whole motion is the signal. So do a
+ * Sidebar swapping its sections and the gliding selection of a Sidebar or
+ * Tabs, which are springs written from script.
  */
 const midMotion = (element) => {
     if (!element?.querySelector) return false;
-    return element.querySelector('[data-presence-phase="entering"], tr[data-row-motion]') != null;
+    return element.querySelector('[data-presence-phase="entering"], tr[data-row-motion], [data-swapping], [data-gliding]') != null;
 };
 
 /**

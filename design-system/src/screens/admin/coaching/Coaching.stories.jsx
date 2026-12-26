@@ -6,6 +6,7 @@ import { expectFlagInWindow, WITHOUT_CHROME } from '@/storybook-docs/lib/flag-in
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
+import { settleAnimations } from '@/storybook-docs/lib/overlay-motion-plays.js';
 import CoachingPage from '@/flows/admin/coaching/CoachingPage.jsx';
 import { listen } from '@/lib/heard.js';
 import {
@@ -482,7 +483,7 @@ export const ExportCsvAllTutors = {
 const DRAFTS_READY = '2026-11-30T09:10';
 
 /** Waits until the Sidebar has finished turning into the review's or the presentation's own. */
-const settled = (canvasElement) => waitFor(() => expect(canvasElement.querySelector('[data-swapping]')).toBeNull(), { timeout: 3000 });
+const settled = (canvasElement) => settleAnimations(canvasElement, 3000);
 const level1 = async (canvasElement, name) => {
     const title = await within(canvasElement).findByRole('heading', { level: 1, name });
     await settled(canvasElement);
