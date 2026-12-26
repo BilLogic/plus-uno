@@ -157,7 +157,7 @@ authored half, counted rather than assumed.
 | [PopupSelect](PopupSelect/index.md) | 18 | ✅ | ✕ | ✅ |
 | [Radio](Radio/index.md) | 23 | ✅ | ✅ | ✅ |
 | [RadioGroup](RadioGroup/index.md) | 20 | ✅ | ✅ | ✅ |
-| [Range](Range/index.md) | 13 | ✅ | ✅ | ✅ |
+| [Range](Range/index.md) | 15 | ✅ | ✅ | ✅ |
 | [Rating](Rating/index.md) | 16 | ✅ | ✅ | ✅ |
 | [RichTextEditor](RichTextEditor/index.md) | 17 | ✅ | ✅ | ✅ |
 | [SearchField](SearchField/index.md) | 35 | ✅ | ✅ | ✅ |

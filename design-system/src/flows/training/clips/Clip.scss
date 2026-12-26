@@ -1,0 +1,338 @@
+/*
+ * The clip player and Suggest a clip. Widths follow the room each has, not the
+ * window: a container query cannot read a token, so each says why it is there.
+ */
+
+.plus-clip-time {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.plus-clip-video {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: var(--border-width-default) solid var(--ds-border);
+    border-radius: var(--card-radius);
+    background-color: var(--ds-surface);
+}
+
+.plus-clip-video__still {
+    position: relative;
+    aspect-ratio: 16 / 9;
+}
+
+.plus-clip-video__start {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    // A solid ground under the button, so the still never shows through it.
+    > * {
+        background-color: var(--ds-surface-raised);
+        box-shadow: var(--ds-shadow-raised);
+    }
+}
+
+.plus-clip-video__failed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 100%;
+    background-color: var(--ds-surface-sunken);
+}
+
+.plus-clip-video__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-md);
+    padding: var(--stack-lg) var(--inline-lg);
+    border-block-start: var(--border-width-default) solid var(--ds-border);
+
+    > .plus-form-range-wrapper {
+        flex: 1 1 0;
+        min-inline-size: 0;
+    }
+}
+
+.plus-clip-transcript {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plus-clip-transcript__line {
+    display: grid;
+    grid-template-columns: var(--width-500) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--inline-sm);
+    padding: var(--stack-md) var(--inline-md);
+    border-inline-start: var(--border-width-selected) solid transparent;
+    border-radius: var(--radius-md);
+
+    strong {
+        font-weight: var(--type-weight-medium);
+    }
+
+    > .plus-clip-time {
+        justify-self: start;
+    }
+
+    &[data-inside] {
+        background-color: var(--ds-background-neutral);
+    }
+
+    // The edge says it too, so the line being said is not told by the fill alone.
+    &[aria-current] {
+        border-inline-start-color: var(--ds-border-selected);
+        background-color: var(--ds-background-selected);
+    }
+}
+
+.plus-clip-comments,
+.plus-clip-comments__form,
+.plus-clip-comments__list {
+    display: flex;
+    flex-direction: column;
+}
+
+.plus-clip-comments {
+    gap: var(--stack-2xl);
+}
+
+.plus-clip-comments__form {
+    align-items: flex-start;
+    gap: var(--stack-lg);
+
+    > :first-child {
+        inline-size: 100%;
+    }
+}
+
+.plus-clip-comments__list {
+    gap: var(--stack-lg);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// A moment starts on the line of the name above it: the link's own padding is taken back.
+.plus-clip-comments__list .plus-clip-time {
+    margin-inline-start: calc(-1 * var(--pad-x-sm));
+}
+
+.plus-clip-comments__author {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--inline-sm);
+}
+
+/* The player: the clip beside its transcript, and what is next under the clip. */
+.plus-clip-fit {
+    container: plus-clip / inline-size;
+}
+
+.plus-clip-columns {
+    display: grid;
+    grid-template: 'clip' 'words' 'next' / minmax(0, 1fr);
+    gap: var(--page-stack-md);
+}
+
+.plus-clip-columns__clip {
+    grid-area: clip;
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-2xl);
+}
+
+.plus-clip-columns__words {
+    grid-area: words;
+    min-inline-size: 0;
+}
+
+.plus-clip-columns__next {
+    grid-area: next;
+    min-inline-size: 0;
+}
+
+/* 800 leaves the clip about 500 and the transcript about 260, room for six words a line. */
+@container plus-clip (width >= 800px) {
+    .plus-clip-columns {
+        grid-template: 'clip words' auto 'next words' 1fr / minmax(0, 2fr) minmax(0, 1fr);
+        column-gap: var(--grid-gutter);
+    }
+}
+
+.plus-clip-facts,
+.plus-clip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--stack-lg) var(--inline-md);
+}
+
+// The link's own padding is taken back, so its icon starts on the line of the tag above it when it wraps.
+.plus-clip-facts__lesson {
+    margin-inline-start: calc(-1 * var(--pad-x-sm));
+}
+
+.plus-clip-facts {
+    column-gap: var(--inline-lg);
+}
+
+.plus-clip-why {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--inline-lg);
+
+    p {
+        margin: 0;
+    }
+}
+
+.plus-clip-why__words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-sm);
+}
+
+.plus-clip-next {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--card-min-width-sm), 1fr));
+    gap: var(--grid-gutter);
+}
+
+/* Suggest a clip: the video beside its transcript, or beside the form. */
+.plus-clip-suggest-fit {
+    container: plus-clip-suggest / inline-size;
+}
+
+.plus-clip-suggest {
+    display: grid;
+    align-items: start;
+    gap: var(--stack-2xl) var(--inline-2xl);
+}
+
+/* 640 gives each side at least 300, enough for the player's row of controls. */
+@container plus-clip-suggest (width >= 640px) {
+    .plus-clip-suggest {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+/* A whole session's transcript scrolls in its own box, so the strip under it stays near the video. */
+.plus-clip-suggest__transcript {
+    block-size: var(--scroll-bar-max-height);
+}
+
+@container plus-clip-suggest (width >= 640px) {
+    // As tall as the video beside it: the box adds no height of its own to the row.
+    .plus-clip-suggest__transcript {
+        block-size: 0;
+        min-block-size: 100%;
+    }
+}
+
+.plus-clip-suggest__still {
+    overflow: hidden;
+    border-radius: var(--card-radius);
+    aspect-ratio: 16 / 9;
+}
+
+.plus-clip-suggest__side {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--stack-2xl);
+    min-inline-size: 0;
+}
+
+.plus-clip-trim {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-lg);
+}
+
+.plus-clip-trim__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--stack-lg) var(--inline-xl);
+}
+
+.plus-clip-trim__set {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--stack-lg) var(--inline-md);
+}
+
+.plus-clip-trim__field {
+    // Both stay on one row down to a phone's width.
+    inline-size: min(var(--field-width-sm), (100% - var(--inline-md)) / 2);
+}
+
+.plus-clip-trim__control {
+    display: flex;
+    align-items: center;
+    block-size: var(--control-xl);
+    cursor: pointer;
+    touch-action: none;
+}
+
+.plus-clip-trim__track {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: var(--radius-md);
+    background-color: var(--ds-background-neutral);
+    print-color-adjust: exact;
+}
+
+.plus-clip-trim__picked {
+    block-size: 100%;
+    border-block: var(--border-width-selected) solid var(--ds-border-selected);
+    background-color: var(--ds-background-selected);
+    box-sizing: border-box;
+}
+
+.plus-clip-trim__handle {
+    inline-size: var(--inline-md);
+    block-size: 100%;
+    border-radius: var(--radius-sm);
+    background-color: var(--ds-background-selected-bold);
+    cursor: ew-resize;
+
+    &:hover,
+    &[data-dragging] {
+        background-color: var(--ds-background-selected-bold-hovered);
+    }
+
+    // The focused element is the native input inside the handle, so the ring reads it through `:has()`.
+    // A gap keeps the ring off the handle, so it sits on the strip and the picked clip.
+    &:has(input:focus-visible) {
+        // @grounds: --ds-background-neutral --ds-background-selected
+        outline: var(--focus-ring-width) solid var(--ds-border-focused);
+        outline-offset: var(--focus-ring-width);
+    }
+}
+
+.plus-clip-trim__playhead {
+    position: absolute;
+    inset-block: 0;
+    inline-size: var(--border-width-selected);
+    background-color: var(--ds-text);
+    pointer-events: none;
+}
+
+.plus-clip-trim__ticks {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ds-text-subtle);
+}

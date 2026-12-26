@@ -152,6 +152,23 @@ const nextSessionOrder = (text) => {
 
 const owesWork = (tutor) => Boolean(tutor.missing) && tutor.missing !== '—';
 
+/** Puts text on the clipboard, or rejects where the browser has none or refuses. */
+const defaultCopy = async (text) => {
+    if (!navigator.clipboard?.writeText) throw new Error('No clipboard');
+    await navigator.clipboard.writeText(text);
+};
+
+/** What Copy emails says once pressed: how many it copied and who it had no email for, or why it copied none. */
+export const copyFlagText = ({ status, count = 0, missing = 0 }) => {
+    if (status === 'none') return { title: 'No emails to copy', description: 'The tutors you selected have no email in PLUS. Add one in their record.' };
+    if (status === 'failed') return { title: 'Emails weren’t copied', description: 'Your browser blocked the clipboard. Allow it for this page, then choose Copy emails again.' };
+    const paste = 'Paste them into Bcc in a new email, so tutors don’t see each other’s addresses.';
+    return {
+        title: `Copied ${count} ${count === 1 ? 'email' : 'emails'}`,
+        description: missing ? `${missing} ${missing === 1 ? 'tutor has' : 'tutors have'} no email in PLUS. ${paste}` : paste,
+    };
+};
+
 /** What happens to a removed tutor's weekly seats, for the Flag; nothing to say when they had none. */
 const seatsLine = (seats) => {
     if (!seats) return undefined;
@@ -221,6 +238,7 @@ export const TutorsPageBody = ({
     onOpenTutor,
     onRemind,
     onRemindSelected,
+    onCopyEmails = defaultCopy,
     remindResult = null,
     onDismissRemindResult,
     removeResult = null,
@@ -264,12 +282,25 @@ export const TutorsPageBody = ({
     const [internalAddResult, setInternalAddResult] = useState(null);
     const addResult = addResultProp !== undefined ? addResultProp : internalAddResult;
 
+    const [copyResult, setCopyResult] = useState(null);
+
     const results = useNewestFirst([
         addResult?.status && addResult,
         remindResult?.status && remindResult,
         removeResult,
+        copyResult,
     ].filter(Boolean));
     const flagFor = (result) => {
+        if (result === copyResult) {
+            const isCopied = copyResult.status === 'copied';
+            return {
+                id: 'tutors-copy-flag',
+                icon: isCopied ? <Icon name="circle-check" color="success" /> : <Icon name="triangle-exclamation" color="danger" />,
+                ...copyFlagText(copyResult),
+                autohide: isCopied,
+                onDismiss: () => setCopyResult(null),
+            };
+        }
         if (result === removeResult) {
             return {
                 id: 'tutors-remove-flag',
@@ -567,12 +598,32 @@ export const TutorsPageBody = ({
     const owingIds = new Set(tutors.filter(owesWork).map((tutor) => tutor.id));
     const remindIds = selectedRowKeys.filter((id) => owingIds.has(id));
 
+    const copyEmails = async () => {
+        const chosen = tutors.filter((tutor) => selectedRowKeys.includes(tutor.id));
+        const emails = chosen.map((tutor) => tutor.plusEmail || tutor.email).filter(Boolean);
+        const missing = chosen.length - emails.length;
+        if (!emails.length) {
+            setCopyResult({ status: 'none' });
+            return;
+        }
+        try {
+            await onCopyEmails(emails.join(', '));
+            setCopyResult({ status: 'copied', count: emails.length, missing });
+        } catch {
+            setCopyResult({ status: 'failed' });
+        }
+    };
+
     const bulkActions = [
         ...(remindIds.length > 0 ? [{
             label: `Remind, ${remindIds.length}`,
             onClick: (event) => sendOnce(event, remindIds, (ids) => onRemindSelected?.(ids)),
             'data-agent-confirm': `Sends a reminder to ${remindIds.length} ${remindIds.length === 1 ? 'tutor' : 'tutors'}\nMessages each one in Slack`,
         }] : []),
+        {
+            label: 'Copy emails',
+            onClick: copyEmails,
+        },
         {
             label: 'Export',
             onClick: handleBulkExport,
@@ -1128,6 +1179,8 @@ TutorsPageBody.propTypes = {
         open: PropTypes.bool,
         mode: PropTypes.oneOf(['list', 'selected']),
     }),
+    /** Copy emails on the selected tutors: called with their emails, comma separated; reject when the clipboard refuses. Copies to the clipboard by default. */
+    onCopyEmails: PropTypes.func,
     /** Called when Export is confirmed in the modal with { tutorIds, view, filters }. */
     onExport: PropTypes.func,
     /** Called when Try again is clicked in the error state. */

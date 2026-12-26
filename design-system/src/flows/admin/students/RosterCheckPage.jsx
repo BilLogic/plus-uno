@@ -18,6 +18,8 @@ export const FLOW_PATTERNS = ['Forms', 'Empty', 'Loading', 'Errors', 'Common act
  */
 const RosterCheckPage = ({ classId = 'whitaker-7', students = STUDENTS, supervisor = SUPERVISOR_ACCOUNT.name, ...form }) => {
     const roster = classOf(classId);
+    // Only what the page shows: a legal name, school ID or anything else on the record must not travel with an open link.
+    const onRoster = students.filter((s) => s.classId === classId && s.status === 'active').map(({ id, name }) => ({ id, name }));
     return (
         <Frame surfaceDirect>
             <Page
@@ -35,7 +37,7 @@ const RosterCheckPage = ({ classId = 'whitaker-7', students = STUDENTS, supervis
                     />
                 )}
             >
-                <RosterCheckForm roster={roster} students={students.filter((s) => s.classId === classId && s.status === 'active')} supervisor={supervisor} {...form} />
+                <RosterCheckForm roster={roster} students={onRoster} supervisor={supervisor} {...form} />
             </Page>
         </Frame>
     );

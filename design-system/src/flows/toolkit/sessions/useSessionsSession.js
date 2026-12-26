@@ -5,9 +5,9 @@ import { useFlagQueue } from '@/components';
 import { SUPERVISOR, TUTOR_WEEKLY, signedUpSession, slotDays, takenFillIn } from '../fixtures.js';
 import useSaves from '../../shared/useSaves.js';
 import { actionLabel } from './SessionsTable.jsx';
-import { isDecided, isLate } from './callOff.js';
+import { isDecided, isLate, leaveTag, startOf } from './callOff.js';
 import {
-    dateLabel as labelOf, dateOf, mondayOf, toDate, weekLabel as bandOf, weekdayOf, weekdaysOf,
+    dateLabel as labelOf, dateOf, monthDay, mondayOf, toDate, weekLabel as bandOf, weekdayOf, weekdaysOf, weekdaysOfDay,
 } from './slotDates.js';
 
 
@@ -80,6 +80,9 @@ const neighborOf = (rows, row) => {
     return after ?? [...rows.slice(0, at)].reverse().find(actionLabel) ?? null;
 };
 
+/** One weekly slot's key: its weekday, school and class, which a session of it shares wherever it is listed. */
+const slotKeyOf = ({ weekday, school, period }) => `${weekday} ${school} ${period}`;
+
 const isThenable = (value) => typeof value?.then === 'function';
 
 /**
@@ -122,6 +125,14 @@ const isThenable = (value) => typeof value?.then === 'function';
  *   was late.
  * - `withdraw(row)`: takes a call-off back, and its Flag with it; the row
  *   reads as before and a Flag says the tutor is back on. `onWithdrawCallOff` hears it.
+ * - `leaveSlot(row, { reason, note, at })`: asks the supervisor to take the
+ *   tutor off the weekly slot a session belongs to (`row.slot`). Every session
+ *   of it reads Leave requested and stays theirs until it is approved. A slot
+ *   signed up for this visit by mistake, its first session 12 or more hours
+ *   away, is left at once. `onLeaveSlot` hears it with
+ *   `{ reason, note, instant, sentAt }`; `withdrawLeave(row)` takes a waiting
+ *   request back, and `onWithdrawLeave` hears that. `slotOf(row, at)` says
+ *   what leaving covers.
  * - `earlier` is the Earlier group with each session reflected this visit
  *   reading Reflected; `reflect(row)` marks one, as its reflection is sent.
  * - `reset()`: forgets everything this visit took, signed up for and called
@@ -151,7 +162,7 @@ const isThenable = (value) => typeof value?.then === 'function';
  * this visit, each `{ weekday, school, time }`, for a sign-up's fit line.
  */
 export const useSessionsSession = (data, {
-    onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff,
+    onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff, onLeaveSlot, onWithdrawLeave,
     week: ownWeek = TUTOR_WEEKLY, callOffs: heldCallOffs = {}, supervisor = SUPERVISOR.name,
     didNotHappen = () => false,
     missed = () => null,
@@ -168,6 +179,8 @@ export const useSessionsSession = (data, {
     const [signedUpRows, setSignedUpRows] = useState([]);
     const [filled, setFilled] = useState([]);
     const [reflected, setReflected] = useState([]);
+    // Requests to leave a weekly slot that wait for the supervisor, by the slot's key: `{ reason, note, sentAt }`.
+    const [leaves, setLeaves] = useState({});
     const queue = useFlagQueue();
     const seq = useRef(0);
     const saves = useSaves();
@@ -225,14 +238,24 @@ export const useSessionsSession = (data, {
             if (filled.includes(row.id)) return { ...row, full: true, tutors: allTaken(row.tutors) };
             return row;
         });
-    const mine = withTaken(data.mine, [
+    const listed = withTaken(data.mine, [
         ...taken.map((id) => takenFillIn(byId.get(id))),
         ...signedUp.flatMap((id) => sessionsOfSlot(byId.get(id))),
     ]);
     const week = [
         ...ownWeek,
-        ...signedUp.map((id) => byId.get(id)).map((slot) => ({ weekday: weekdayOf(slot), school: slot.school, time: slot.time })),
+        ...signedUp.map((id) => byId.get(id)).map((slot) => ({ weekday: weekdayOf(slot), school: slot.school, period: slot.period, time: slot.time, lastDay: slot.lastDay, rowId: slot.id })),
     ];
+    const slots = new Map(week.map((slot) => [slotKeyOf(slot), slot]));
+    // Each session of a weekly slot knows it, so its menu can offer to leave; a fill-in is one session, never a slot.
+    const mine = Object.fromEntries(Object.entries(listed).map(([range, weeks]) => [range, weeks.map((band) => ({
+        ...band,
+        rows: band.rows.map((row) => {
+            const slot = slotKeyOf({ weekday: dateOf(row.day).getDay(), school: row.school, period: row.period });
+            if (row.canceled || taken.includes(row.id) || !slots.has(slot)) return row;
+            return { ...row, slot, ...(leaves[slot] ? { leave: leaveTag(leaves[slot], supervisor) } : {}) };
+        }),
+    }))]));
     const earlier = data.earlier && {
         ...data.earlier,
         rows: data.earlier.rows.map((row) => {
@@ -376,6 +399,62 @@ export const useSessionsSession = (data, {
         ),
     });
 
+    /**
+     * What leaving a session's weekly slot covers, as of `at`: the sessions left in it, whether the next one is under 12
+     * hours away, and whether the tutor signed up for it this visit, so a mistake needs no approval. Null when the
+     * tutor is no longer on the slot.
+     */
+    const slotOf = (row, at) => {
+        const slot = slots.get(row?.slot);
+        if (!slot) return null;
+        const next = Object.values(mine).flatMap((weeks) => weeks.flatMap((band) => band.rows))
+            .filter((r) => r.slot === row.slot && startOf(r) > toDate(at))
+            .sort((a, b) => a.day.localeCompare(b.day))[0];
+        const days = next && slot.lastDay ? slotDays({ sortDate: next.day, lastDay: slot.lastDay }) : [];
+        const soon = Boolean(next) && isLate(next, at);
+        return {
+            left: days.length ? `${days.length} ${days.length === 1 ? 'session' : 'sessions'}, ${monthDay(days[0])} to ${monthDay(days[days.length - 1])}` : 'Every session left',
+            nextIsSoon: soon && !callOffs[next.id],
+            canUndoSignUp: Boolean(slot.rowId) && !soon,
+        };
+    };
+
+    const leaveSlot = (row, { reason, note, at, onDone }) => {
+        const slot = slots.get(row.slot);
+        const instant = reason === 'mistake' && slotOf(row, at).canUndoSignUp;
+        const sentAt = toDate(at);
+        seq.current += 1;
+        const id = `leave-${row.slot}-${seq.current}`;
+        const pending = tell(
+            `leave:${row.slot}`,
+            { kind: 'leave', title: 'Leave request didn’t send', about: `${row.school}, ${weekdaysOfDay(row.day)}` },
+            () => onLeaveSlot?.(row, { reason, note, instant, sentAt }),
+            () => {
+                if (instant) {
+                    Object.keys(callOffs).filter((key) => key.startsWith(`${slot.rowId}-`)).forEach((key) => forgetCallOff(key));
+                    setSignedUpRows((rows) => rows.filter((r) => r.id !== slot.rowId));
+                } else setLeaves((held) => ({ ...held, [row.slot]: { reason, note, sentAt } }));
+                queue.push({ id, result: instant ? 'left' : 'leaveSent', session: row, supervisor });
+                onDone?.();
+            },
+        );
+        return { id, instant, pending };
+    };
+
+    const withdrawLeave = (row, { onDone } = {}) => ({
+        pending: tell(
+            `leave:${row.slot}`,
+            { kind: 'withdrawLeave', title: 'Leave request wasn’t withdrawn', about: `${row.school}, ${weekdaysOfDay(row.day)}` },
+            () => onWithdrawLeave?.(row),
+            () => {
+                setLeaves((held) => Object.fromEntries(Object.entries(held).filter(([key]) => key !== row.slot)));
+                seq.current += 1;
+                queue.push({ id: `stayed-${row.slot}-${seq.current}`, result: 'stayed', session: row });
+                onDone?.();
+            },
+        ),
+    });
+
     const reflect = (row) => add(setReflected, row.id);
 
     const reset = () => {
@@ -387,6 +466,7 @@ export const useSessionsSession = (data, {
         setSignedUpRows([]);
         setFilled([]);
         setReflected([]);
+        setLeaves({});
         queue.clear();
         visit.current += 1;
         inFlight.current.clear();
@@ -394,7 +474,7 @@ export const useSessionsSession = (data, {
     };
 
     return {
-        open, all, mine, week, callOffs, earlier, flags: queue.visible, take, undo, dismiss, signUp, markFull, callOff, withdraw, reflect, reset,
+        open, all, mine, week, callOffs, earlier, flags: queue.visible, take, undo, dismiss, signUp, markFull, callOff, withdraw, slotOf, leaveSlot, withdrawLeave, reflect, reset,
         failures: Object.entries(saves.entries)
             .filter(([, entry]) => entry.status === 'failed')
             .map(([key, entry]) => ({ key, ...entry })),

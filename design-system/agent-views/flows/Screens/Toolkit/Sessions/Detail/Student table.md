@@ -2,7 +2,7 @@
 
 # Student table
 
-The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. The list keeps the session's fixed order: no sorting, selection, search or pages. Its "Students" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.
+The Students list in Work with students: one row per student to mark attendance and engagement, with each student's goal status and the Notes and goals button. Attendance comes first; engagement stays disabled until it is set and is empty for an absent student. A student who is not part of goal setting shows Goal-exempt there, a menu to mark them Helped. The list keeps the session's fixed order: no sorting, selection, search or pages. Its "Students" heading is hidden, since the page title says enough. The Student column stays put when the table is too narrow and scrolls sideways.
 
 - **Screen:** Sessions/Detail
 - **Story file:** `design-system/src/screens/toolkit/session-view/StudentTable.stories.jsx`

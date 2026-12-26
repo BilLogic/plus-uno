@@ -132,6 +132,7 @@ describe('Flows › Toolkit › Reflection › Students', () => {
         const user = userEvent.setup();
         render(<composed.Students />);
         const iris = within(await screen.findByRole('region', { name: /^Iris Calloway/ }));
+        expect(iris.getByRole('group', { name: 'Session note' })).toHaveAccessibleDescription('Fellow tutors and supervisors can read this note.');
         iris.getByRole('textbox', { name: /Session note/ }).focus();
         await user.tab();
         await user.tab();

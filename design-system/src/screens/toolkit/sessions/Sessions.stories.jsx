@@ -86,6 +86,8 @@ export default {
         onAddToCalendar: fn(),
         onCallOff: fn(),
         onWithdrawCallOff: fn(),
+        onLeaveSlot: fn(),
+        onWithdrawLeave: fn(),
         onOpenSession: fn(),
         onStartReflection: fn(),
         onUpload: fn(),
@@ -378,6 +380,76 @@ export const SlotFilledWhileDeciding = {
         await expect(args.onSignUp).not.toHaveBeenCalled();
         await expect(args.onSlotFilled).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }), { from: 'open' });
         await expect(within(canvasElement).queryByText(SIGNED_UP)).toBeNull();
+    },
+};
+
+/** Opens a weekly slot's Sign up from All sessions, by its school. */
+const openSignUpFor = async (canvasElement, school) => {
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: `Sign up, ${school}, Tue, from Dec 1` }));
+    return confirmNamed(canvasElement, 'Sign up for Tuesdays?');
+};
+
+/**
+ * Sign up: small overlap. The Garfield Middle Tuesdays start 10 minutes
+ * before the tutor's own session at Lincoln Middle ends. A warning names it
+ * and the minutes, no fit line shows, and the tutor can still Sign up anyway.
+ */
+export const SignUpSmallOverlap = {
+    name: 'Sign up: small overlap',
+    args: { state: 'overlap', view: 'all', onSignUp: fn() },
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openSignUpFor(canvasElement, 'Garfield Middle');
+        await expect(dialog).toHaveTextContent('Overlaps Lincoln Middle by 10 minutes');
+        await expect(dialog).toHaveTextContent('You already tutor there on Tuesdays, 3:30–4:30 PM. You would miss 10 minutes of one of them every week.');
+        await expect(factsOf(dialog).filter((fact) => fact.startsWith('Your '))).toEqual([]);
+        await expect(within(dialog).getByRole('button', { name: 'Sign up anyway' })).toBeEnabled();
+        await expect(args.onSignUp).not.toHaveBeenCalled();
+    },
+};
+
+/**
+ * Sign up: too much overlap. The Kennedy Middle Tuesdays run 30 minutes into
+ * the tutor's own session, so the slot can't be added beside it: the primary
+ * Button is See other slots, and nothing is signed up for.
+ */
+export const SignUpBlockedByOverlap = {
+    name: 'Sign up: too much overlap',
+    args: { state: 'overlap', view: 'all', onSignUp: fn(), onSlotFilled: fn() },
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openSignUpFor(canvasElement, 'Kennedy Middle');
+        await expect(dialog).toHaveTextContent('Overlaps Lincoln Middle by 30 minutes');
+        await expect(dialog).toHaveTextContent('To switch, ask to leave that slot first.');
+        await expect(within(dialog).queryByRole('button', { name: /^Sign up/ })).toBeNull();
+        await expect(within(dialog).getByRole('button', { name: 'See other slots' })).toBeEnabled();
+        await expect(args.onSignUp).not.toHaveBeenCalled();
+        await expect(args.onSlotFilled).not.toHaveBeenCalled();
+    },
+};
+
+/** See other slots on a slot that overlaps too much closes the Modal; the slot was never full, so it stays listed. */
+export const TestOverlapSeeOtherSlots = {
+    name: 'See other slots leaves an overlapping slot listed',
+    tags: TEST,
+    args: { state: 'overlap', view: 'all' },
+    play: async ({ canvasElement }) => {
+        const dialog = await openSignUpFor(canvasElement, 'Kennedy Middle');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'See other slots' }));
+        await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('alertdialog')).toBeNull());
+        const button = within(canvasElement).getByRole('button', { name: 'Sign up, Kennedy Middle, Tue, from Dec 1' });
+        await waitFor(() => expect(button).toHaveFocus());
+    },
+};
+
+/** Sign up anyway signs the tutor up and says so. */
+export const TestSignUpAnyway = {
+    name: 'Sign up anyway signs up',
+    tags: TEST,
+    args: { state: 'overlap', view: 'all' },
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openSignUpFor(canvasElement, 'Garfield Middle');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Sign up anyway' }));
+        await expect(args.onSignUp).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Garfield Middle' }), { from: 'all' });
+        await expect(await flagOf(within(canvasElement), SIGNED_UP)).toHaveTextContent('Garfield Middle, 4:20–5:20 PM');
     },
 };
 
@@ -840,7 +912,7 @@ export const CallOffMenu = {
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
         await expect(actionsIn(rowFor(canvas, 'Your sessions', 'Nov 26 and 27')), 'closed schools offer no action to press').toHaveLength(0);
-        await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap']);
+        await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap', 'Leave this weekly slot']);
     },
 };
 
@@ -941,6 +1013,186 @@ export const CallOffWithdraw = {
     },
 };
 
+/** More actions on the tutor's Tuesday at Lincoln Middle, one session of a weekly slot. */
+const MORE_TUESDAY = 'More actions, Lincoln Middle, Tue, Nov 24';
+const LEAVE_TUESDAYS = 'Leave Tuesdays at Lincoln Middle?';
+const LEAVE_SENT = 'Leave request sent to Sam R.';
+
+/** Opens the leave Modal from Tuesday's More actions. */
+const openLeave = async (canvasElement) => {
+    await pickFromMenu(canvasElement, 'Leave this weekly slot', MORE_TUESDAY);
+    return dialogNamed(canvasElement, LEAVE_TUESDAYS);
+};
+
+/** Picks a reason in the leave Modal, then waits for the list to close. */
+const chooseLeaveReason = async (canvasElement, dialog, reason) => {
+    await userEvent.click(within(dialog).getByRole('combobox', { name: /^Reason/ }));
+    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole('option', { name: reason }));
+    await waitFor(() => expect(canvasElement.ownerDocument.body.querySelector('.plus-listbox--floating:not([hidden])')).toBeNull(), { timeout: 5000 });
+};
+
+/** Asks to leave the Tuesdays, and waits for the Modal to close. */
+const askToLeave = async (canvasElement, reason = 'Class schedule changed') => {
+    const dialog = await openLeave(canvasElement);
+    await chooseLeaveReason(canvasElement, dialog, reason);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Ask to leave' }));
+    await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+};
+
+/**
+ * Leave a weekly slot: the row menu. A session of a weekly slot offers Leave
+ * this weekly slot under Call off this session and Ask for a swap.
+ */
+export const LeaveSlotMenu = {
+    name: 'Leave a slot: the row menu',
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement }) => {
+        await expect(await openMenu(canvasElement, MORE_TUESDAY)).toEqual(['Call off this session', 'Ask for a swap', 'Leave this weekly slot']);
+    },
+};
+
+/**
+ * Leave a weekly slot: the form. It names the slot, says how many sessions
+ * the tutor would leave and that the supervisor approves it, and asks for a
+ * Reason.
+ */
+export const LeaveSlotForm = {
+    name: 'Leave a slot: the form',
+    args: { ...CALL_OFF_ARGS, onLeaveSlot: fn() },
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openLeave(canvasElement);
+        await expect(dialog).toHaveTextContent('Ms. Whitaker · 3:30–4:30 PM');
+        await expect(factsOf(dialog)).toEqual([
+            'You would leave: 23 sessions, Nov 24 to May 25',
+            'What happens: Sam R. approves it. Until then you stay on every session.',
+        ]);
+        await expect(within(dialog).queryByText(/under 12 hours/)).toBeNull();
+        await expect(within(dialog).getByRole('button', { name: 'Keep slot' })).toBeInTheDocument();
+        await expect(within(dialog).getByRole('button', { name: 'Ask to leave' })).toBeEnabled();
+        await expect(args.onLeaveSlot).not.toHaveBeenCalled();
+    },
+};
+
+/**
+ * Leave a weekly slot: sent. Every session of the slot reads Leave requested,
+ * the other sessions read as before, and the menu offers to take it back.
+ */
+export const LeaveSlotSent = {
+    name: 'Leave a slot: sent',
+    args: { ...CALL_OFF_ARGS, range: 'semester' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await askToLeave(canvasElement);
+        await expect(args.onLeaveSlot).toHaveBeenLastCalledWith(
+            expect.objectContaining({ school: 'Lincoln Middle', date: 'Tue, Nov 24' }),
+            { reason: 'class', note: '', instant: false, sentAt: new Date('2026-11-19T13:48:00') },
+        );
+        await expect(await flagOf(canvas, LEAVE_SENT)).toHaveTextContent('You hear back by email. Until then you stay on every session.');
+        const asked = bodyRows(canvas, 'Your sessions').filter((row) => within(row).queryByText('Leave requested'));
+        await expect(asked.map((row) => row.cells[0].textContent)).toEqual(['Tue, Nov 24', 'Tue, Dec 1', 'Tue, Dec 8']);
+        await expect(tipTagOf(asked[0], 'Leave requested'))
+            .toHaveAccessibleDescription('Sent Thu Nov 19, 1:48 PM. You stay on every session until Sam R. approves it.');
+        await waitFor(() => expect(canvas.getByRole('button', { name: MORE_TUESDAY })).toHaveFocus());
+        await userEvent.hover(await flagOf(canvas, LEAVE_SENT));
+    },
+};
+
+/** Ask to leave with no reason sends nothing: Reason says so and takes focus. */
+export const TestLeaveNeedsAReason = {
+    name: 'Leaving a slot needs a reason',
+    tags: TEST,
+    args: { ...CALL_OFF_ARGS, onLeaveSlot: fn() },
+    play: async ({ canvasElement, args }) => {
+        const dialog = await openLeave(canvasElement);
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Ask to leave' }));
+        const reason = within(dialog).getByRole('combobox', { name: /^Reason/ });
+        await expect(await within(dialog).findByText('Choose a reason.')).toBeInTheDocument();
+        await waitFor(() => expect(reason).toHaveFocus());
+        await expect(args.onLeaveSlot).not.toHaveBeenCalled();
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Keep slot' }));
+        await waitFor(() => expect(within(canvasElement).getByRole('button', { name: MORE_TUESDAY })).toHaveFocus());
+        await expect(args.onLeaveSlot).not.toHaveBeenCalled();
+    },
+};
+
+/** Withdraw leave request puts every session back as it was, and the menu offers to leave again. */
+export const TestLeaveWithdraw = {
+    name: 'A leave request can be withdrawn',
+    tags: TEST,
+    args: CALL_OFF_ARGS,
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await askToLeave(canvasElement);
+        await expect(await openMenu(canvasElement, MORE_TUESDAY)).toEqual(['Call off this session', 'Ask for a swap', 'Withdraw leave request']);
+        await pickFromMenu(canvasElement, 'Withdraw leave request', MORE_TUESDAY);
+        await expect(args.onWithdrawLeave).toHaveBeenLastCalledWith(expect.objectContaining({ date: 'Tue, Nov 24' }));
+        await flagOf(canvas, "You're staying on Tuesdays at Lincoln Middle");
+        await expect(rowFor(canvas, 'Your sessions', 'Tue, Nov 24')).toHaveTextContent('Scheduled');
+        await expect(await openMenu(canvasElement, MORE_TUESDAY)).toContain('Leave this weekly slot');
+    },
+};
+
+/** Under 12 hours before the slot's next session, the form says the request does not cover it. */
+export const TestLeaveNextSessionSoon = {
+    name: 'Leaving a slot warns about a session in under 12 hours',
+    tags: TEST,
+    args: { ...CALL_OFF_ARGS, now: '2026-11-24T08:00:00' },
+    play: async ({ canvasElement }) => {
+        const dialog = await openLeave(canvasElement);
+        await expect(dialog).toHaveTextContent('The next session starts in under 12 hours');
+        await expect(dialog).toHaveTextContent('Call off that session too.');
+    },
+};
+
+/** A slot signed up for by mistake this visit is left at once: its sessions go, and it is open again. */
+export const TestLeaveAMistake = {
+    name: 'A mistaken sign-up is left at once',
+    tags: TEST,
+    args: { range: 'semester' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        const signUp = await openWestviewSignUp(canvasElement);
+        await userEvent.click(within(signUp).getByRole('button', { name: 'Sign up' }));
+        await flagOf(canvas, SIGNED_UP);
+        await pickFromMenu(canvasElement, 'Leave this weekly slot', 'More actions, Westview K-8, Tue, Dec 1');
+        const dialog = await dialogNamed(canvasElement, 'Leave Tuesdays at Westview K-8?');
+        await chooseLeaveReason(canvasElement, dialog, 'Signed up by mistake');
+        await expect(factsOf(dialog)).toContain('What happens: You leave right away. It doesn’t count as a call-off.');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Leave slot' }));
+        await expect(args.onLeaveSlot).toHaveBeenLastCalledWith(expect.objectContaining({ school: 'Westview K-8' }), expect.objectContaining({ reason: 'mistake', instant: true }));
+        await flagOf(canvas, 'You left Tuesdays at Westview K-8');
+        await expect(bodyRows(canvas, 'Your sessions').filter((row) => within(row).queryByText('New'))).toHaveLength(0);
+        await expect(canvas.getByRole('button', { name: SIGN_UP_WESTVIEW })).toBeInTheDocument();
+    },
+};
+
+/** A leave request that fails keeps its reason in the Modal and sends again. */
+let leaveTries = 0;
+export const TestLeaveFailsThenSends = {
+    name: 'A leave request that fails keeps its reason',
+    tags: TEST,
+    args: {
+        ...CALL_OFF_ARGS,
+        onLeaveSlot: () => {
+            leaveTries += 1;
+            return leaveTries % 2 ? Promise.reject(new Error('offline')) : Promise.resolve();
+        },
+    },
+    play: async ({ canvasElement }) => {
+        leaveTries = 0;
+        const canvas = within(canvasElement);
+        const dialog = await openLeave(canvasElement);
+        await chooseLeaveReason(canvasElement, dialog, 'Job conflict');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Ask to leave' }));
+        await expect(await within(dialog).findByText('Request didn’t send')).toBeInTheDocument();
+        await expect(within(dialog).getByRole('combobox', { name: /^Reason/ })).toHaveTextContent('Job conflict');
+        await clickWhenPointable(within(dialog).getByRole('button', { name: 'Try again' }));
+        await waitFor(() => expect(within(canvasElement.ownerDocument.body).queryByRole('dialog')).toBeNull());
+        await flagOf(canvas, LEAVE_SENT);
+        await expect(rowFor(canvas, 'Your sessions', 'Tue, Nov 24')).toHaveTextContent('Leave requested');
+    },
+};
+
 /**
  * Call off: excused. The supervisor recorded today's late call-off at
  * Lincoln Middle as Excused: the row reads "Called off · Excused", its tip
@@ -1005,7 +1257,7 @@ export const CallOffThenWithdraw = {
         await expect(monday).toHaveTextContent('Moved from 2:15 PM');
         await expect(monday).not.toHaveTextContent('Called off');
         await waitFor(() => expect(within(monday).getByRole('button', { name: MORE_MONDAY })).toHaveFocus());
-        await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap']);
+        await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap', 'Leave this weekly slot']);
         await closeMenu(canvasElement);
     },
 };
@@ -2342,7 +2594,7 @@ export const CalendarSwap = liveStory({
     args: { ...CALL_OFF_ARGS, defaultFormat: 'calendar', week: '2026-11-23' },
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
-        await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap']);
+        await expect(await openMenu(canvasElement)).toEqual(['Call off this session', 'Ask for a swap', 'Leave this weekly slot']);
         await pickFromMenu(canvasElement, 'Ask for a swap');
         const dialog = await dialogNamed(canvasElement, CANT_MAKE_IT);
         await chooseIllness(canvasElement, dialog);

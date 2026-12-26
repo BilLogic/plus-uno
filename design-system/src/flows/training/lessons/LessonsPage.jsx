@@ -18,6 +18,7 @@ import {
 } from '@/components';
 
 import AlsoAssignedTable from './AlsoAssignedTable';
+import { CertificateProgressButton, CertificateProgressLine } from './CertificateProgress';
 import { INBOX_COUNT, LESSONS_COUNT, SKILL_GROUPS, TUTOR } from './fixtures';
 import LessonsTopCard, { TOP_CARD } from './LessonsTopCard';
 import SkillGroup from './SkillGroup';
@@ -106,6 +107,7 @@ export const LessonsPageBody = ({
     onResume,
     onStart,
     onOpenLesson,
+    onOpenClips,
     onRetry,
     onFilterChange,
 }) => {
@@ -277,7 +279,8 @@ export const LessonsPageBody = ({
 
                     <Section
                         title="All lessons"
-                        description={`${doneCount} of ${lessons.length} done`}
+                        description={lessons.length > 0 ? <CertificateProgressLine lessons={lessons} /> : `${doneCount} of ${lessons.length} done`}
+                        actions={lessons.length > 0 ? <CertificateProgressButton lessons={lessons} /> : null}
                         views={(
                             <Tabs appearance="pill" value={currentFilter} onValueChange={handleFilterChange} aria-label="Filter lessons">
                                 <Tabs.Tab value="all">{`All ${counts.all}`}</Tabs.Tab>
@@ -311,6 +314,7 @@ export const LessonsPageBody = ({
                                         doneCount={groupCountsMap[group.id]?.done}
                                         totalCount={groupCountsMap[group.id]?.total}
                                         onOpenLesson={onOpenLesson}
+                                        onOpenClips={onOpenClips}
                                     />
                                 ))}
                             </div>
@@ -355,6 +359,8 @@ LessonsPageBody.propTypes = {
     onResume: PropTypes.func,
     onStart: PropTypes.func,
     onOpenLesson: PropTypes.func,
+    /** "Clips in this competency": called with the skill group's id. */
+    onOpenClips: PropTypes.func,
     onRetry: PropTypes.func,
     onFilterChange: PropTypes.func,
 };
@@ -401,6 +407,7 @@ const LessonsPage = ({
     onResume,
     onStart,
     onOpenLesson,
+    onOpenClips,
     onRetry,
     onFilterChange,
     onInbox = () => {},
@@ -434,6 +441,7 @@ const LessonsPage = ({
                 onResume={onResume}
                 onStart={onStart}
                 onOpenLesson={onOpenLesson}
+                onOpenClips={onOpenClips}
                 onRetry={onRetry}
                 onFilterChange={onFilterChange}
             />

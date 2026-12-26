@@ -34,6 +34,11 @@ export const SESSIONS_PARTS = [
         docsId: 'screens-toolkit-sessions-call-off-modal--docs',
     },
     {
+        name: FLOW_PARTS_DATA.Toolkit.LeaveSlotModal.name,
+        purpose: FLOW_PARTS_DATA.Toolkit.LeaveSlotModal.description,
+        docsId: 'screens-toolkit-sessions-leave-slot-modal--docs',
+    },
+    {
         name: FLOW_PARTS_DATA.Toolkit.CalendarSyncModal.name,
         purpose: FLOW_PARTS_DATA.Toolkit.CalendarSyncModal.description,
         docsId: 'screens-toolkit-sessions-calendar-sync-modal--docs',

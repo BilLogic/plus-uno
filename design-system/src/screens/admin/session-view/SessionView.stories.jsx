@@ -17,6 +17,7 @@ import { clickWhenPointable } from '@/storybook-docs/lib/pick-option.js';
 import { centerOf, pressTwice } from '@/storybook-docs/lib/test-viewport.js';
 
 const TEST = ['!dev'];
+const BEFORE = { now: '2026-11-19T13:52', defaultOpenSession: { id: BEFORE_ID } };
 
 const bodyOf = (canvasElement) => within(canvasElement.ownerDocument.body);
 const modalOf = async (canvasElement) => within(await bodyOf(canvasElement).findByRole('alertdialog', { name: 'Cancel this session?' }));
@@ -191,12 +192,12 @@ export const CancelTheSession = {
         await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Cancel session' }));
         const modal = await modalOf(canvasElement);
         await expect(modal.getByText('Garfield Middle · Thu, Nov 19 · 2:10–3:10 PM')).toBeInTheDocument();
-        await expect(modal.getByText('Its 5 tutors are told by email. The school isn’t told. You can undo this until the session starts.')).toBeInTheDocument();
+        await expect(modal.getByText('Its 5 tutors are told by email. The school isn’t, so tell Ms. Rowe yourself. You can undo this until the session starts.')).toBeInTheDocument();
         await expect(modal.getByRole('combobox', { name: /^Reason/ })).toHaveTextContent('Choose a reason');
     },
 };
 
-/** Canceled, with Undo until it would have started. */
+/** Canceled by another supervisor, who tells the school, with Undo until it would have started. */
 export const Canceled = {
     name: 'Canceled',
     args: { now: '2026-11-19T13:52', defaultOpenSession: { id: CANCELED_ID } },
@@ -204,8 +205,24 @@ export const Canceled = {
         const canvas = within(canvasElement);
         await canvas.findByRole('heading', { level: 1, name: 'Monroe Middle' });
         await expect(canvas.getByRole('button', { name: 'Undo cancellation' })).toBeInTheDocument();
+        await expect(canvas.getByText('The supervisor who canceled it tells the school.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('link', { name: 'Email Ms. Hale' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Assignments' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Cancel session' })).toBeNull();
+    },
+};
+
+/** Canceled by this supervisor, who still has to tell the teacher. */
+export const CanceledByYou = {
+    name: 'Canceled by you',
+    args: {
+        ...BEFORE,
+        sessions: SESSIONS.map((session) => (session.id === BEFORE_ID ? { ...session, canceled: 'Weather', cancelNote: 'Snow day.', canceledAt: '2026-11-19T13:50' } : session)),
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await canvas.findByText('The school isn’t told. Tell Ms. Rowe yourself.');
+        await expect(canvas.getByRole('link', { name: 'Email Ms. Rowe' })).toHaveAttribute('href', expect.stringMatching(/^mailto:rowe@garfield\.example\?subject=PLUS%20tutoring%20is%20canceled/));
     },
 };
 
@@ -242,8 +259,6 @@ export const Error = {
     },
 };
 
-const BEFORE = { now: '2026-11-19T13:52', defaultOpenSession: { id: BEFORE_ID } };
-
 /** Opens the Modal and chooses a reason. */
 const chooseReason = async (canvasElement, reason) => {
     await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Cancel session' }));
@@ -276,6 +291,7 @@ export const TestCancelAndUndo = {
             await userEvent.click(modal.getByRole('button', { name: 'Cancel session' }));
             await canvas.findByText('Weather · Snow day.');
             await isTitle(canvas, 'Garfield Middle');
+            await expect(canvas.getByRole('link', { name: 'Email Ms. Rowe' })).toBeInTheDocument();
             await expect(args.onCancelSession).toHaveBeenCalledTimes(1);
             await expect(args.onCancelSession.mock.calls[0][1]).toEqual({ reason: 'Weather', note: 'Snow day.' });
             await expect(canvas.queryByRole('button', { name: 'Make Kofi Mensah lead' })).toBeNull();

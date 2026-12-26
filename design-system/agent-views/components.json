@@ -16012,6 +16012,27 @@
           "deprecated": null
         },
         {
+          "name": "format",
+          "type": "func",
+          "required": false,
+          "default": null,
+          "values": null,
+          "description": "Writes the value for a screen reader, given the number: `(seconds) => '0:22 of 2:26'`. The number itself when left out.",
+          "deprecated": null
+        },
+        {
+          "name": "thumbAlignment",
+          "type": "enum",
+          "required": false,
+          "default": null,
+          "values": [
+            "center",
+            "edge"
+          ],
+          "description": "`edge` keeps the whole thumb inside the track at both ends, for a slider in a tight row. Defaults to `center`.",
+          "deprecated": null
+        },
+        {
           "name": "className",
           "type": "string",
           "required": false,

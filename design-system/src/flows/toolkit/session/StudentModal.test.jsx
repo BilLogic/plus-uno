@@ -95,6 +95,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(field()).toHaveValue('');
         expect(field()).toHaveAttribute('placeholder', 'Add notes about this student. They show up in your session reflection.');
         expect(field()).toHaveAttribute('rows', '3');
+        expect(screen.getByText('Fellow tutors and supervisors can read these notes.'), 'who reads it, before anything is typed').toBeInTheDocument();
         expect(screen.getByText('Notes save as you type')).toBeInTheDocument();
     });
 
@@ -102,7 +103,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         render(<Harness />);
         expect(screen.getByText('AI summary of 14 notes from 5 tutors · Updated Nov 12')).toBeInTheDocument();
         const who = screen.getByRole('button', { name: 'Who sees this' });
-        expect(who).toHaveAccessibleDescription('Tutors and supervisors see tips and notes.');
+        expect(who).toHaveAccessibleDescription('Fellow tutors and supervisors can read tips and notes.');
         expect(screen.queryByText(/Only tutors/)).toBeNull();
         const tipsSection = screen.getByTestId('student-popup-tips');
         const rows = within(tipsSection).getAllByRole('button', { expanded: false }).filter((b) => b.closest('.plus-accordion'));
@@ -132,10 +133,10 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         expect(screen.getByText('Medium confidence')).toBeInTheDocument();
     });
 
-    it('shows the tips empty state and hides See all notes for a student with no notes yet', () => {
+    it('shows topics for a first conversation and hides See all notes for a student with no notes yet', () => {
         render(<Harness who={WREN} />);
-        expect(screen.getByText('No tips yet')).toBeInTheDocument();
-        expect(screen.getByText('Tips show up here once tutors reflect on Wren.')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'First time with Wren' })).toBeInTheDocument();
+        expect(screen.queryByText('No tips yet')).toBeNull();
         expect(screen.getByRole('button', { name: 'Who sees this' })).toBeInTheDocument();
         expect(screen.queryByText(/AI summary/)).toBeNull();
         expect(screen.queryByRole('button', { name: 'See all notes' })).toBeNull();
@@ -147,7 +148,7 @@ describe('Flows › Toolkit › Session view › Student pop-up', () => {
         await user.click(screen.getByRole('button', { name: 'See all notes' }));
         expect(screen.getAllByRole('dialog')).toHaveLength(1);
         expect(screen.getByRole('heading', { name: 'All notes' })).toBeInTheDocument();
-        expect(screen.getByText('All notes about Iris from every tutor, newest first.')).toBeInTheDocument();
+        expect(screen.getByText('Every tutor’s notes about Iris, newest first. Fellow tutors and supervisors can read these notes.')).toBeInTheDocument();
         expect(screen.queryByRole('tab')).toBeNull();
         const notes = screen.getAllByRole('article');
         expect(notes).toHaveLength(STUDENT_NOTES['iris-calloway'].length);
