@@ -1,0 +1,23 @@
+<!-- @dsCard group="toolkit" height=560 width=900 -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>body{margin:0;padding:24px;background:var(--ds-surface,#fff)}h4{margin:0 0 16px;font:var(--body-default);color:var(--ds-text-subtle)}section+section{margin-top:32px}</style></head><body>
+<div id="root"></div>
+<script>
+var h = React.createElement, ds = window.PlusDS;
+var session = { students: [
+  { id: 'iris-calloway', name: 'Iris Calloway', firstName: 'Iris' },
+  { id: 'mateo', name: 'Mateo Brandt', firstName: 'Mateo' },
+  { id: 'wren', name: 'Wren Haddad', firstName: 'Wren' },
+] };
+// Iris's rough note is the one the app's canned polish knows, so its row shows the AI line.
+var notes = { 'iris-calloway': 'iris quiet in wrd probs. paper?? got all 3 rt i think. needs more w/ 2 step', mateo: 'Explained his steps out loud without being asked.', wren: 'Left early, pick up fractions next time.' };
+function Demo() {
+  var s = React.useState({});
+  var answers = { students: { notes: notes }, 'wrap-up': { notes: s[0] } };
+  return h(ds.SharedNotesSection, { notes: ds.sharedNotesOf(answers, session), onChoose: function (id, choice) {
+    s[1](function (kept) { var next = Object.assign({}, kept); if (choice) next[id] = choice; else delete next[id]; return next; });
+  } });
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body></html>
