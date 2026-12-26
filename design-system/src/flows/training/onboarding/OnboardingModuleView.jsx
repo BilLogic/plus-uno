@@ -248,7 +248,7 @@ const ReflectStep = ({ module, value, onChange, readOnly, notice }) => {
                     readOnly={readOnly}
                     onChange={(event) => onChange(event.target.value)}
                 />
-                <div className="body-sm" style={meta}>Your answer finishes this module. Your supervisor can read it.</div>
+                <div className="body-sm" style={meta}>{readOnly ? null : 'Your answer finishes this module. '}Your supervisor can read it.</div>
             </div>
         </div>
     );
@@ -521,7 +521,15 @@ export const OnboardingModuleViewBody = ({
                         onClick={() => { go(previous.id); onBack?.(previous.id); }}
                     />
                 ) : null,
-                isReflect && !completed ? (
+                completed && (!next || next.kind === 'done') ? (
+                    <Button
+                        key="back-to-onboarding"
+                        appearance="primary"
+                        spacing="default"
+                        text="Back to onboarding"
+                        onClick={onExitToOnboarding}
+                    />
+                ) : isReflect && !completed ? (
                     <Button
                         key="finish"
                         appearance="primary"

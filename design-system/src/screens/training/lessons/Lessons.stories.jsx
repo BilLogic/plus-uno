@@ -655,8 +655,9 @@ export const TestOpenDoneLesson = {
 
         await canvas.findByRole('heading', { level: 2, name: 'Wrap-up' });
 
-        // On the last section the button still reads Next and leaves to Lessons
-        const lastNextBtn = canvas.getByRole('button', { name: 'Next' });
+        // On the last section the button says where it goes
+        const lastNextBtn = canvas.getByRole('button', { name: 'Back to lessons' });
+        await expect(canvas.queryByRole('button', { name: 'Next' })).toBeNull();
         await expect(canvas.queryByRole('button', { name: 'Finish' })).toBeNull();
         await userEvent.click(lastNextBtn);
 

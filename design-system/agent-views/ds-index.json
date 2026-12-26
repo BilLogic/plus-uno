@@ -64804,7 +64804,7 @@
 			"story": "As a tutor, I want to review a lesson I finished so that I can revisit its sections, my answer, and the feedback I received in read-only mode.",
 			"kind": "Happy path",
 			"role": "Tutor",
-			"doneWhen": "Done when the tutor steps through the completed sections with Back and Next and returns to Lessons with the catalog count unchanged.",
+			"doneWhen": "Done when the tutor steps through the completed sections with Back and Next, presses Back to lessons, and lands on Lessons with the catalog count unchanged.",
 			"walk": null,
 			"purpose": "As a tutor, I want to review a lesson I finished so that I can revisit its sections, my answer, and the feedback I received in read-only mode.",
 			"view": "design-system/agent-views/flows/Post-session/Review a lesson I finished.md",
@@ -64938,7 +64938,7 @@
 					"\n",
 					"## Done when\n",
 					"\n",
-					"Done when the tutor steps through the completed sections with Back and Next and returns to Lessons with the catalog count unchanged.\n"
+					"Done when the tutor steps through the completed sections with Back and Next, presses Back to lessons, and lands on Lessons with the catalog count unchanged.\n"
 				]
 			}
 		},
