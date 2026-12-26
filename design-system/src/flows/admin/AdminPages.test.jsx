@@ -12,6 +12,8 @@ import { COACHING_PART_LINKS } from '@/screens/admin/coaching/coachingScreen.js'
 import { TUTOR_RECORD_PART_LINKS } from '@/screens/admin/tutor-record/tutorRecordScreen.js';
 import { SESSIONS_PART_LINKS } from '@/screens/admin/sessions/sessionsScreen.js';
 import { SESSION_VIEW_PART_LINKS } from '@/screens/admin/session-view/sessionViewScreen.js';
+import * as studentsStories from '@/screens/admin/students/Students.stories.jsx';
+import { STUDENTS_PART_LINKS } from '@/screens/admin/students/studentsScreen.js';
 
 afterEach(() => {
     cleanup();
@@ -30,6 +32,7 @@ const SCREEN_STATE_KEYS = {
     'Admin/Tutors/Detail': stateKeysOf(tutorRecordStories),
     'Admin/Sessions/Overview': stateKeysOf(sessionsStories),
     'Admin/Sessions/Detail': stateKeysOf(sessionViewStories),
+    'Admin/Students/Overview': stateKeysOf(studentsStories),
 };
 
 const ALL_PART_LINKS = {
@@ -37,6 +40,7 @@ const ALL_PART_LINKS = {
     ...TUTOR_RECORD_PART_LINKS,
     ...SESSIONS_PART_LINKS,
     ...SESSION_VIEW_PART_LINKS,
+    ...STUDENTS_PART_LINKS,
 };
 
 const ADMIN_FLOWS = ADMIN_FLOWS_BY_PHASE.flatMap(({ flows }) => flows);
