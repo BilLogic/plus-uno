@@ -1,5 +1,42 @@
 {
   "Admin": {
+    "AddStudentModal": {
+      "name": "Add student modal",
+      "componentName": "AddStudentModal",
+      "flow": "Admin",
+      "description": "Add a student, by looking for them first. A name or school ID finds everyone PLUS has at any school, on the roster or off it; picking one puts them in a class with their history. A new record is offered only after a search, so the same student is not added twice.",
+      "source": "design-system/src/flows/admin/students/AddStudentModal.jsx",
+      "storyFile": "design-system/src/screens/admin/students/AddStudentModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "FooterActions",
+          "RadioGroup",
+          "SearchField",
+          "SectionMessage",
+          "Select",
+          "TextField"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "Search",
+        "Found",
+        "NewStudent",
+        "DidNotSave"
+      ]
+    },
     "ApprovalsTable": {
       "name": "Approvals table",
       "componentName": "ApprovalsTable",
@@ -346,6 +383,160 @@
         "ReflectionPanelOpen",
         "Escalated",
         "NoneYet",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "RequestsTable": {
+      "name": "Requests table",
+      "componentName": "RequestsTable",
+      "flow": "Admin",
+      "description": "Roster requests: everything that would change a roster and waits for a supervisor, whoever sent it. A row opens the request in a floating Panel that shows what changes before anything is saved. Below the queue, Recently decided keeps each decision with its Undo for 14 days.",
+      "source": "design-system/src/flows/admin/students/RequestsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/students/RequestsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CheckboxGroup",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "FlagGroup",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "RadioGroup",
+          "RowAction",
+          "SectionMessage",
+          "Select",
+          "StaticTable",
+          "StatusTag",
+          "TextArea",
+          "VisuallyHidden"
+        ],
+        "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "ToDecide",
+        "Move",
+        "Duplicate",
+        "TwoSchoolIds",
+        "SchoolUpdate",
+        "BrokenUpdate",
+        "NothingToDecide",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "RosterCheckForm": {
+      "name": "Roster check form",
+      "componentName": "RosterCheckForm",
+      "flow": "Admin",
+      "description": "What a teacher gets from the link in their email: their roster as PLUS has it, every student starting at No issue, so a right roster takes one press. It changes nothing by itself. What they mark becomes a roster request for a supervisor, and the form says who decides and where the teacher hears.",
+      "source": "design-system/src/flows/admin/students/RosterCheckForm.jsx",
+      "storyFile": "design-system/src/screens/admin/students/RosterCheckForm.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "EmptyState",
+          "Illustration",
+          "SectionMessage",
+          "Select",
+          "Skeleton",
+          "TextArea"
+        ],
+        "containers": [
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Forms",
+          "Loading"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "Right",
+        "WithIssues",
+        "Sent",
+        "DidNotSend",
+        "Expired",
+        "NoStudents",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "RosterTable": {
+      "name": "Roster table",
+      "componentName": "RosterTable",
+      "flow": "Admin",
+      "description": "All students: everyone across the supervisor's schools, found by search or filter. A row opens the student in a floating Panel, with any request that waits on them. With one teacher picked, the line above the table says when that teacher last checked the roster, and emails it to them to check again.",
+      "source": "design-system/src/flows/admin/students/RosterTable.jsx",
+      "storyFile": "design-system/src/screens/admin/students/RosterTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "HeadingContextProvider",
+          "Illustration",
+          "SectionMessage"
+        ],
+        "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Loading",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Students"
+      ],
+      "states": [
+        "Active",
+        "OneRoster",
+        "EmailedRoster",
+        "OffTheRoster",
+        "PanelOpen",
+        "Empty",
         "NoMatch",
         "Loading",
         "CouldntLoad"
