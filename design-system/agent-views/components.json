@@ -10535,14 +10535,9 @@
             "determining-what-students-know",
             "prompting-students-to-explain",
             "continue-banner",
-            "all-caught-up",
-            "couldnt-load",
-            "no-students-yet",
             "couldnt-load-object",
-            "no-students-yet-object",
             "goal-met",
             "connected",
-            "add-students",
             "first-sign-in",
             "module-complete",
             "certified",
@@ -10550,7 +10545,12 @@
             "no-matches",
             "what-a-goal-is",
             "demo-supervisor",
-            "demo-tutor"
+            "demo-tutor",
+            "all-caught-up",
+            "couldnt-load",
+            "no-students-yet",
+            "no-students-yet-object",
+            "add-students"
           ],
           "description": "Which scene: a drawn moment of online tutoring, for a full view met once or one card or notice.",
           "deprecated": null
@@ -10602,6 +10602,9 @@
         "Decorative",
         "Titled",
         "Interactive"
+      ],
+      "tokens": [
+        "--ds-surface-sunken"
       ],
       "behavior": {
         "parts": [],

@@ -32,7 +32,7 @@ export default {
 /** Waits for a scene's picture to load: traced scenes are drawn inline, raster scenes are a loaded image. */
 const expectDrawn = (frame, scene) => waitFor(() => {
     const picture = frame.querySelector('img.plus-illustration__scene');
-    const drawn = frame.querySelector('svg') || (picture && picture.complete && picture.naturalWidth > 0 && !picture.src.endsWith('.svg'));
+    const drawn = frame.querySelector('.plus-illustration__scene svg') || (picture && picture.complete && picture.naturalWidth > 0 && !picture.src.endsWith('.svg'));
     expect(drawn, `${scene} drawn`).toBeTruthy();
 }, { timeout: 5000 });
 
@@ -75,7 +75,7 @@ Scenes.play = async ({ canvasElement }) => {
         await expect(frame.getAttribute('aria-hidden'), `${scene} decorative`).toBe('true');
     }
     // The blob takes the page's sunken surface, so it follows the color mode.
-    const blob = canvas.getByTestId('couldnt-load').querySelector('.blob');
+    const blob = canvas.getByTestId('couldnt-load').querySelector('.plus-illustration__blob');
     const probe = document.createElement('span');
     probe.style.color = 'var(--ds-surface-sunken)';
     canvasElement.append(probe);
