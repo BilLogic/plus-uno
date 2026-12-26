@@ -8,6 +8,7 @@ import { SUGGEST_FLOWS, SUGGEST_PARTS, SUGGEST_PURPOSE, SUGGEST_STATES_PREFIX } 
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16879:131189"
         name="Suggest a clip"
         area="Training"
         purpose={SUGGEST_PURPOSE}
