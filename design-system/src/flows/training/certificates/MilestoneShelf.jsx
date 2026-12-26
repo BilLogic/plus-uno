@@ -20,12 +20,13 @@ const MilestoneShelf = ({ label, milestones, size = 144 }) => (
             listStyle: 'none',
         }}
     >
-        {milestones.map(({ id, name, done, of, unit, note }) => {
+        {milestones.map(({ id, name, meaning, done, of, unit, note }) => {
             const isEarned = done >= of;
             return (
                 <li key={id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'var(--stack-sm)', textAlign: 'center' }}>
                     <BadgeArt id={id} size={size} isLocked={!isEarned} />
                     <span style={{ font: 'var(--body-default)', fontWeight: 'var(--type-weight-medium)', color: 'var(--ds-text)' }}>{name}</span>
+                    {meaning ? <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)' }}>{meaning}</span> : null}
                     <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)', fontVariantNumeric: 'tabular-nums' }}>
                         {note ?? (isEarned ? 'Earned' : `${done} of ${of} ${unit}`)}
                     </span>
@@ -42,6 +43,8 @@ MilestoneShelf.propTypes = {
     milestones: PropTypes.arrayOf(PropTypes.shape({
         id: PropTypes.string.isRequired,
         name: PropTypes.string.isRequired,
+        /** What the nickname stands for, written under it. */
+        meaning: PropTypes.string,
         done: PropTypes.number.isRequired,
         of: PropTypes.number.isRequired,
         unit: PropTypes.string,

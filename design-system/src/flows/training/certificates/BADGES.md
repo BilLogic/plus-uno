@@ -13,6 +13,10 @@ The art is in `assets/images/certificates/badges/`, one transparent 288px webp p
 
 The art rules shared with other illustrations live with the Illustrations page.
 
+## Names
+
+Each of the six moments has a nickname with its plain meaning underneath ("Mic Check", "Showed up"). The five skill area badges keep their area names, because a tutor needs to know which lessons they cover.
+
 ## Color
 
 A tint means a skill area. Each of the five area badges sits on `--ds-background-competency-<subject>`. A moment belongs to no area, so all six share `--ds-background-neutral`. The name always says what the badge is, so nothing relies on color.

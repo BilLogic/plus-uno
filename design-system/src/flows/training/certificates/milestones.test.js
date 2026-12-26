@@ -9,7 +9,7 @@ describe('tutoring milestones', () => {
         const list = tutoringMilestones();
         expect(ids(list)).toEqual(['first-session', 'stepped-in', 'grew-from-feedback', 'goal-reached', 'hundred-sessions']);
         expect(list.every((m) => m.done < m.of)).toBe(true);
-        expect(list[1].note).toBe('Fill in for another tutor');
+        expect(list[1]).toMatchObject({ name: 'Short Notice', meaning: 'Stepped in', note: 'Fill in for another tutor' });
     });
 
     it('earns a moment only when the history says what happened', () => {
