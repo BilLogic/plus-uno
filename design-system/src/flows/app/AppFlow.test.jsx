@@ -256,9 +256,26 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
             expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
+        });
+
+        it('Clips opens from its row and from Home, and keeps its own Sidebar on an open clip', async () => {
+            const user = userEvent.setup();
+            render(<AppFlow {...defaultProps} initialSignedIn={true} />);
+            await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Jordan' });
+            const nav = screen.getByRole('navigation', { name: 'Main' });
+
+            await user.click(within(screen.getByTestId('home-clips-section')).getByRole('button', { name: /Asking before showing/ }));
+            const title = await screen.findByRole('heading', { level: 1, name: 'Asking before showing' });
+            await waitFor(() => expect(title).toHaveFocus());
+            expect(within(nav).getByRole('button', { name: 'Clips' })).toHaveAttribute('aria-current', 'page');
+
             await user.click(within(nav).getByRole('button', { name: 'Clips' }));
-            expect(screen.getByRole('heading', { level: 1, name: 'Good afternoon, Jordan' })).toBeInTheDocument();
-            expect(within(nav).getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+            expect(await screen.findByRole('heading', { level: 1, name: 'Clips' })).toBeInTheDocument();
+
+            await new Promise((resolve) => { setTimeout(resolve, 520); });
+            await user.click(screen.getByRole('button', { name: 'Suggest a clip' }));
+            await screen.findByRole('heading', { level: 1, name: 'Suggest a clip' });
+            expect(await screen.findByRole('button', { name: /Describe the moment/ })).toBeInTheDocument();
         });
 
         it('the Reflections row returns from Lessons', async () => {

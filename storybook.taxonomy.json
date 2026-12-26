@@ -553,7 +553,13 @@
         "Clips",
         [
           "Overview",
+          "Detail",
+          "Suggest a clip",
           "Clip library section",
+          "Clip video",
+          "Clip transcript",
+          "Clip comments",
+          "Clip trim",
           "*"
         ],
         "Onboarding",
@@ -808,7 +814,9 @@
           "Try again when my answer did not save",
           "Review a lesson I finished",
           "Browse session clips",
-          "Save a clip for later"
+          "Save a clip for later",
+          "Watch a clip",
+          "Suggest a clip"
         ],
         "Supervisor Program Administration",
         [

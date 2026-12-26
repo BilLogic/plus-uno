@@ -12,6 +12,7 @@ export const SCREEN_LABELS = {
     'Training/Lessons/Overview': 'Lessons',
     'Training/Lessons/Detail': 'Lesson',
     'Training/Clips/Overview': 'Clips',
+    'Training/Clips/Detail': 'Clip',
     'Training/Onboarding/Overview': 'Onboarding',
     'Training/Onboarding/Detail': 'Module',
     'Toolkit/Sessions/Overview': 'Sessions',

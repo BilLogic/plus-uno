@@ -24,6 +24,26 @@ export const CLIPS_PARTS = [
 /** A Part's docs page by display name, for the Flow pages' step links. */
 export const CLIPS_PART_LINKS = Object.fromEntries(CLIPS_PARTS.map((p) => [p.name, p.docsId]));
 
+const PART_DOCS = {
+    ClipVideo: 'clip-video',
+    ClipTranscript: 'clip-transcript',
+    ClipComments: 'clip-comments',
+    ClipTrim: 'clip-trim',
+};
+
+/** A Part of the clip player or of Suggest a clip, by its component's name. */
+export const clipPart = (component) => ({
+    name: FLOW_PARTS_DATA.Training[component].name,
+    purpose: FLOW_PARTS_DATA.Training[component].description,
+    docsId: `screens-training-clips-${PART_DOCS[component]}--docs`,
+});
+
+/** Every Clips Part's docs page by display name, for the Flow pages' step links. */
+export const ALL_CLIPS_PART_LINKS = {
+    ...CLIPS_PART_LINKS,
+    ...Object.fromEntries(Object.keys(PART_DOCS).map(clipPart).map((p) => [p.name, p.docsId])),
+};
+
 /** Flows that cross the Clips screen. */
 export const CLIPS_FLOWS = flowsForScreen('Training/Clips/Overview', postSessionFlows);
 

@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Clips: the view-only library of session clips, grouped by the eight tutoring competencies. A tutor browses by competency, opens one competency with See all, searches and filters into one grid, and keeps the clips they saved under Saved. Searching clips announces the result count.
 
-**Summary:** main container `Frame`; 8 states; 1 part.
+**Summary:** main container `Frame`; 8 states; 0 parts.
 
 **Source:** `design-system/src/flows/training/clips/`
 
@@ -18,12 +18,13 @@ Library, SeeAll, Filtered, Saved, SavedEmpty, FirstVisit, Loading, LoadError
 
 ## Parts
 
-- **Clip library section:** The library of clips: view tabs (All, Saved), then Search and the Competency filter on one bar, then one group of clips for each competency. Filtering, searching or the Saved view drops the groups for one grid whose cards carry their competency tag; the count follows the bar once a competency is picked. Suggest a clip sits in the page header, outside the library.
+No parts declared.
 
 ## Flows
 
 - [Browse session clips](../../../Post-session/Browse session clips.md) — Happy path; 3 steps
-- [Save a clip for later](../../../Post-session/Save a clip for later.md) — Happy path; 2 steps
+- [Save a clip for later](../../../Post-session/Save a clip for later.md) — Happy path; 3 steps
+- [Watch a clip](../../../Post-session/Watch a clip.md) — Happy path; 5 steps
 
 ## Screen frame
 

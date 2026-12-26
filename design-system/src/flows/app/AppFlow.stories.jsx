@@ -359,11 +359,6 @@ export const TestUnbuiltRowDoesNothing = {
         expect(canvas.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
         expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
 
-        // Click Clips row (unbuilt area)
-        await userEvent.click(within(nav).getByRole('button', { name: 'Clips' }));
-        expect(canvas.getByRole('heading', { level: 1, name: 'Reflections' })).toBeInTheDocument();
-        expect(within(nav).getByRole('button', { name: 'Reflections' })).toHaveAttribute('aria-current', 'page');
-
         // Verify built area change still works and Sidebar DOM node is preserved
         await userEvent.click(within(nav).getByRole('button', { name: /Lessons/ }));
         const lessonsH1 = await canvas.findByRole('heading', { level: 1, name: 'Lessons' });

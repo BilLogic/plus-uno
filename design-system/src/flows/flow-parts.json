@@ -1455,6 +1455,42 @@
         "Done"
       ]
     },
+    "ClipComments": {
+      "name": "Clip comments",
+      "componentName": "ClipComments",
+      "flow": "Training",
+      "description": "Comments on a clip, each at a moment of it. The box comments at where the video is; the moment is held once the person starts writing, so a clip that plays on does not move it. A comment that does not post stays in the box. A person can delete their own.",
+      "source": "design-system/src/flows/training/clips/ClipComments.jsx",
+      "storyFile": "design-system/src/screens/training/clips/ClipComments.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "Comment",
+          "EmptyState",
+          "Tag",
+          "TextArea",
+          "Toggle"
+        ],
+        "containers": [],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Detail",
+        "Clips"
+      ],
+      "states": [
+        "Thread",
+        "Own",
+        "DidNotPost",
+        "None"
+      ]
+    },
     "ClipLibrarySection": {
       "name": "Clip library section",
       "componentName": "ClipLibrarySection",
@@ -1500,6 +1536,106 @@
         "NothingSaved",
         "Loading",
         "LoadError"
+      ]
+    },
+    "ClipTranscript": {
+      "name": "Clip transcript",
+      "componentName": "ClipTranscript",
+      "flow": "Training",
+      "description": "What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.",
+      "source": "design-system/src/flows/training/clips/ClipTranscript.jsx",
+      "storyFile": "design-system/src/screens/training/clips/ClipTranscript.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "EmptyState",
+          "VisuallyHidden"
+        ],
+        "containers": [],
+        "patterns": [
+          "Empty",
+          "Navigation"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Detail",
+        "Clips/Suggest a clip",
+        "Clips"
+      ],
+      "states": [
+        "Playing",
+        "Picking",
+        "None"
+      ]
+    },
+    "ClipTrim": {
+      "name": "Clip trim",
+      "componentName": "ClipTrim",
+      "flow": "Training",
+      "description": "Picks where a clip starts and ends in a long recording. The strip shows four minutes at a time, with a handle at each end of the clip; Earlier and Later move the strip and the clip together. Start and End can be typed, and Start here puts the clip where the video is. The length says whether it is inside the aim, and never blocks.",
+      "source": "design-system/src/flows/training/clips/ClipTrim.jsx",
+      "storyFile": "design-system/src/screens/training/clips/ClipTrim.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "IconButton",
+          "TextField"
+        ],
+        "containers": [],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Suggest a clip",
+        "Clips"
+      ],
+      "states": [
+        "Picked",
+        "Short",
+        "Previewing",
+        "ShortRecording"
+      ]
+    },
+    "ClipVideo": {
+      "name": "Clip video",
+      "componentName": "ClipVideo",
+      "flow": "Training",
+      "description": "A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.",
+      "source": "design-system/src/flows/training/clips/ClipVideo.jsx",
+      "storyFile": "design-system/src/screens/training/clips/ClipVideo.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CompetencyTag",
+          "DropdownMenu",
+          "DropdownMenuSection",
+          "EmptyState",
+          "Icon",
+          "IconButton",
+          "RadioItem",
+          "Range",
+          "Tile"
+        ],
+        "containers": [
+          "Card"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors"
+        ]
+      },
+      "whereUsed": [
+        "Clips/Detail",
+        "Clips/Suggest a clip",
+        "Clips"
+      ],
+      "states": [
+        "Stopped",
+        "AtTheEnd",
+        "DidNotPlay"
       ]
     },
     "OnboardingModuleCard": {

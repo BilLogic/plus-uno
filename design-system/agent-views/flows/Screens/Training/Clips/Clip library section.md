@@ -4,7 +4,7 @@
 
 The library of clips: view tabs (All, Saved), then Search and the Competency filter on one bar, then one group of clips for each competency. Filtering, searching or the Saved view drops the groups for one grid whose cards carry their competency tag; the count follows the bar once a competency is picked. Suggest a clip sits in the page header, outside the library.
 
-- **Screen:** Clips/Overview
+- **Screen:** Clips
 - **Story file:** `design-system/src/screens/training/clips/ClipLibrarySection.stories.jsx`
 - **Source:** `design-system/src/flows/training/clips/ClipLibrarySection.jsx`
 

@@ -86,9 +86,11 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 - [Find a lesson to take](Post-session/Find a lesson to take.md) — 3 steps
 - [Go on when the AI feedback does not come](Post-session/Go on when the AI feedback does not come.md) — 2 steps
 - [Review a lesson I finished](Post-session/Review a lesson I finished.md) — 2 steps
-- [Save a clip for later](Post-session/Save a clip for later.md) — 2 steps
+- [Save a clip for later](Post-session/Save a clip for later.md) — 3 steps
+- [Suggest a clip](Post-session/Suggest a clip.md) — 4 steps
 - [Take a lesson](Post-session/Take a lesson.md) — 6 steps
 - [Try again when my answer did not save](Post-session/Try again when my answer did not save.md) — 2 steps
+- [Watch a clip](Post-session/Watch a clip.md) — 5 steps
 
 ### Personalized Coaching
 
@@ -259,8 +261,9 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Training
 
-- [Clips/Overview](Screens/Training/Clips/Overview.md) — Training; 1 part
-  - [Clip library section](Screens/Training/Clips/Overview/Clip library section.md)
+- [Clips/Detail](Screens/Training/Clips/Detail.md) — Training; 0 parts
+- [Clips/Overview](Screens/Training/Clips/Overview.md) — Training; 0 parts
+- [Clips/Suggest a clip](Screens/Training/Clips/Suggest a clip.md) — Training; 0 parts
 - [Lessons/Detail](Screens/Training/Lessons/Detail.md) — Training; 0 parts
 - [Lessons/Overview](Screens/Training/Lessons/Overview.md) — Training; 0 parts
 - [Onboarding/Detail](Screens/Training/Onboarding/Detail.md) — Training; 0 parts
