@@ -198,8 +198,8 @@ export function AreaStage({ areaKey, head, headStays = false, className = '', st
     const [phase, setPhase] = useState('settled');
     const targetKeyRef = useRef(areaKey);
 
-    // Keep live children reactive when staying in the same area.
-    const live = areaKey === shown.key && phase === 'settled';
+    // Keep live children reactive when staying in the same area, from its fade in on: a field typed in meanwhile keeps every letter.
+    const live = areaKey === shown.key && phase !== 'exiting';
     const liveContent = live ? children : shown.content;
     const liveHead = live || headStays ? head : shown.head;
 

@@ -1722,8 +1722,11 @@ export const TestSupervisorClosedEscalationInCoaching = {
         await userEvent.click(canvas.getByRole('button', { name: 'Open escalation' }));
 
         const panel = within(await canvas.findByRole('complementary', { name: 'Escalation' }));
-        await userEvent.type(panel.getByRole('textbox', { name: /^Closing note/ }), 'Spoke with Lucas.');
+        const note = panel.getByRole('textbox', { name: /^Closing note/ });
+        await userEvent.type(note, 'Spoke with Lucas.');
+        await expect(note).toHaveValue('Spoke with Lucas.');
         await userEvent.click(panel.getByRole('button', { name: 'Close escalation' }));
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Close escalation' })).toBeNull());
         await newPress();
 
         await userEvent.click(within(canvas.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: /^Coaching/ }));
