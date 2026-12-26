@@ -33,6 +33,7 @@ const DEFAULT_PROPS = { onOpenReport: fn(), onRetry: fn() };
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16882:362879"
         part="ExperimentsTable"
         statePicker
         flow="Research"
