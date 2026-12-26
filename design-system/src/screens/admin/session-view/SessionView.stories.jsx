@@ -28,6 +28,8 @@ const settled = async () => {
     // It starts a frame after the press that causes it.
     await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
     await waitFor(() => expect((document.getAnimations?.() ?? []).filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)).toHaveLength(0));
+    // Its springs write styles from script, so no Animation stands for them: the selected fill would still be crossing a section title.
+    await waitFor(() => expect(document.querySelectorAll('[data-gliding], [data-swapping]')).toHaveLength(0));
 };
 const isTitle = (canvas, name) => waitFor(() => expect(canvas.getByRole('heading', { level: 1, name })).toHaveFocus());
 
