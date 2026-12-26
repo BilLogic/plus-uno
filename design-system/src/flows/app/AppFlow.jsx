@@ -880,9 +880,7 @@ const AppFlow = ({
                                             setArea('admin-sessions');
                                             onOpenSchedule?.();
                                         }}
-                                        callOffs={work.homeCallOffs}
-                                        onDecide={work.decideOnHome}
-                                        onMakeLead={work.makeLeadOnHome}
+                                        {...work.home}
                                         onAction={(action, item) => {
                                             const tab = { 'review-flags': 'flags', 'prep-debrief': 'debrief' }[action];
                                             if (tab) {

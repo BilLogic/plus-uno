@@ -9,8 +9,9 @@ import { draftFor, isEscalating } from './reviewModel.js';
 const firstNameOf = (name) => name.split(' ')[0];
 
 /** The escalation a High conduct flag raises: about the tutor, High, and the supervisor's own until they give it away. */
-const escalationOf = (review, flag, { supervisor, now }) => ({
-    id: `coaching-${flag.id}`,
+const escalationOf = (review, flag, { supervisor, now, turn }) => ({
+    // One raised again after it was withdrawn is a new escalation, with none of what was done to the last.
+    id: ['coaching', flag.id, turn > 1 && turn].filter(Boolean).join('-'),
     about: review.tutor,
     concern: 'Tutor or lead behavior',
     source: 'Coaching review',
@@ -45,6 +46,8 @@ export function useFlagDecisions({ supervisor, now, defaultDrafts = {}, defaultD
     const [added, setAdded] = useState({});
     const [given, setGiven] = useState({});
     const made = useRef(0);
+    // How many times each flag has raised an escalation.
+    const raised = useRef({});
     const mounted = useRef(true);
     useEffect(() => {
         mounted.current = true;
@@ -88,7 +91,7 @@ export function useFlagDecisions({ supervisor, now, defaultDrafts = {}, defaultD
             answer,
             by: supervisor,
             at: now,
-            ...(isEscalating(answer) ? { escalation: escalationOf(review, flag, { supervisor, now }) } : {}),
+            ...(isEscalating(answer) ? { escalation: escalationOf(review, flag, { supervisor, now, turn: (raised.current[flag.id] ?? 0) + 1 }) } : {}),
         };
         const saving = saves.save(flag.id, async () => {
             try {
@@ -99,8 +102,10 @@ export function useFlagDecisions({ supervisor, now, defaultDrafts = {}, defaultD
                 return;
             }
             if (!mounted.current) return;
+            if (decision.escalation) raised.current[flag.id] = (raised.current[flag.id] ?? 0) + 1;
             setDecisions((all) => ({ ...all, [flag.id]: decision }));
             pending.note({
+                escalationId: decision.escalation?.id,
                 title: decision.escalation ? `${firstNameOf(review.tutor)}’s flag was escalated` : 'Decision saved',
                 why: decision.escalation ? 'It is in Sessions, Escalations, and won’t become coaching.' : `${decision.decision}, ${flag.area.toLowerCase()}.`,
                 undo: () => undo(flag, decision),
@@ -175,6 +180,8 @@ export function useFlagDecisions({ supervisor, now, defaultDrafts = {}, defaultD
         reassign,
         givenTo: (id) => given[id] ?? null,
         isDone: (review) => flagsOf(review).every((flag) => decisionOf(flag)),
+        /** Closes the Flag that offers to withdraw an escalation, once that escalation is closed. */
+        settle: (escalationId) => pending.waiting.filter(({ news }) => news?.escalationId === escalationId).forEach(({ id }) => pending.commit(id)),
         note: pending.note,
         flags,
     };

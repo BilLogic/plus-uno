@@ -4,6 +4,11 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-width-md)), 1fr));
     align-items: start;
     gap: var(--stack-xl) var(--inline-3xl);
+
+    // Only Tutors has a button; Students' title row is as tall, so the two lists start on one line.
+    .plus-container-section-title-row {
+        min-block-size: var(--control-md);
+    }
 }
 
 .plus-lead-roster-list {

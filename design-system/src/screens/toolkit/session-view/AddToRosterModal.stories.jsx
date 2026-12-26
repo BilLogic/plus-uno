@@ -54,6 +54,7 @@ Framed.propTypes = AddToRosterModal.propTypes;
 
 const renderPage = () => (
     <PartPage
+        figmaNode="16882:156373"
         part="AddToRosterModal"
         flow="Toolkit"
         component={Framed}

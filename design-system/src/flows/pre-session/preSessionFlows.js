@@ -816,6 +816,7 @@ export const LEAVE_A_WEEKLY_SLOT = {
     id: 'pre-session-leave-a-weekly-slot',
     docsId: 'flows-pre-session-call-off-request-leave-a-weekly-slot--docs',
     name: 'Leave a weekly slot',
+    figmaNode: '16882:307464',
     story: 'As a tutor, I want to ask to leave a weekly slot I can no longer keep so that my supervisor can find someone for every week after.',
     role: 'Tutor',
     kind: 'Variant',

@@ -13,6 +13,7 @@ import {
 
 const renderScreenDocs = () => (
     <ScreenPage
+        figmaNode="16881:129201"
         name="Profile"
         area="Home"
         purpose={PROFILE_PURPOSE}

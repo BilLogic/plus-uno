@@ -15,7 +15,7 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Before Students Join
 
-- [Assign students to tutors (Lead tutor)](In-session/Assign students to tutors (Lead tutor).md) — 6 steps
+- [Assign students to tutors (Lead tutor)](In-session/Assign students to tutors (Lead tutor).md) — 7 steps
 - [Get ready for a session](In-session/Get ready for a session.md) — 3 steps
 - [Join my session on time](In-session/Join my session on time.md) — 1 step
 - [Read what works for a student](In-session/Read what works for a student.md) — 3 steps
@@ -315,7 +315,8 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
   - [Roster changes section](Screens/Toolkit/Sessions/Detail/Roster changes section.md)
   - [Student modal](Screens/Toolkit/Sessions/Detail/Student modal.md)
   - [Student table](Screens/Toolkit/Sessions/Detail/Student table.md)
-- [Sessions/Detail (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor).md) — Toolkit; 5 parts
+- [Sessions/Detail (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor).md) — Toolkit; 6 parts
+  - [Add tutor modal (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor)/Add tutor modal (Lead tutor).md)
   - [Assignments section](Screens/Toolkit/Sessions/Detail (Lead tutor)/Assignments section.md)
   - [Request tutors panel (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor)/Request tutors panel (Lead tutor).md)
   - [Roster section (Lead tutor)](Screens/Toolkit/Sessions/Detail (Lead tutor)/Roster section (Lead tutor).md)

@@ -1,111 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, Checkbox, EmptyState, FooterActions, Heading, Modal, SearchField, SectionMessage, StatusTag, TextField, useBlockedSubmit, VisuallyHidden } from '@/components';
+import { Button, Checkbox, EmptyState, FooterActions, Modal, SearchField, SectionMessage, TextField, useBlockedSubmit, VisuallyHidden } from '@/components';
 import { isSecondHalf } from '@/lib/onePress';
 
+import FoundGroup, { foundShape } from './FoundGroup.jsx';
 import { findStudents, LEAST, lettersIn, splitName } from './studentSearch.js';
 
 /** The patterns this part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Forms', 'Search', 'Errors', 'Empty'];
 
-/** How many of a group show before Show more, and how many more each press shows. */
-const SHOWN = 5;
-const MORE = 10;
-
 const column = (gap) => ({ display: 'flex', flexDirection: 'column', gap });
-const LIST = { ...column('var(--stack-md)'), listStyle: 'none', margin: 0, padding: 0 };
-const ROW = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--inline-lg)' };
-const WHO = { ...column('0'), minInlineSize: 0, overflowWrap: 'anywhere' };
 const SUBTLE = { color: 'var(--ds-text-subtle)' };
 
 const firstOf = (student) => student.name.split(' ')[0];
-
-/** One student found: their name over grade and teacher, then Add, or that they are here already. */
-const FoundRow = ({ student, sending, onAdd }) => {
-    const { name } = student;
-    const where = [student.grade, student.teacher].filter(Boolean).join(' · ');
-    return (
-        <li style={ROW} data-found={student.id}>
-            <span style={WHO}>
-                <span className="body-default" style={student.isHere ? SUBTLE : undefined}>{name}</span>
-                {where && <span className="body-sm" style={SUBTLE}>{where}</span>}
-            </span>
-            {student.isHere ? (
-                <StatusTag appearance="neutral">In session</StatusTag>
-            ) : (
-                <Button
-                    text="Add"
-                    aria-label={`Add ${name}${where ? `, ${where}` : ''}`}
-                    isLoading={sending === student.id}
-                    onClick={(event) => { if (!isSecondHalf(event)) onAdd(student); }}
-                    data-agent-confirm={`Adds ${name} to today’s roster\nEvery tutor in the session sees them`}
-                />
-            )}
-        </li>
-    );
-};
-
-const foundShape = PropTypes.shape({
-    id: PropTypes.string.isRequired,
-    name: PropTypes.string.isRequired,
-    /** Names that only help find them, never shown: a legal first name, say. */
-    otherNames: PropTypes.arrayOf(PropTypes.string),
-    grade: PropTypes.string,
-    teacher: PropTypes.string,
-    isHere: PropTypes.bool,
-});
-
-FoundRow.propTypes = {
-    student: foundShape.isRequired,
-    sending: PropTypes.string,
-    onAdd: PropTypes.func.isRequired,
-};
-
-/** A group of students found, under how many there are. */
-const FoundGroup = ({ title, hint, students, ...row }) => {
-    const [limit, setLimit] = useState(SHOWN);
-    const list = useRef(null);
-    const firstNew = useRef(null);
-    useEffect(() => {
-        // The button may be gone after its press: focus goes to the first of the ones it showed.
-        if (firstNew.current === null) return;
-        list.current?.children[firstNew.current]?.querySelector('button')?.focus();
-        firstNew.current = null;
-    }, [limit]);
-    if (!students.length) return null;
-    const more = Math.min(students.length - limit, MORE);
-    return (
-        <section style={column('var(--stack-md)')} aria-label={title}>
-            <div style={column('0')}>
-                <Heading size="xs" as="h2">{`${title} (${students.length})`}</Heading>
-                {hint && <span className="body-sm" style={SUBTLE}>{hint}</span>}
-            </div>
-            <ul ref={list} style={LIST} aria-label={title}>
-                {students.slice(0, limit).map((student) => <FoundRow key={student.id} student={student} {...row} />)}
-            </ul>
-            {more > 0 && (
-                <div>
-                    <Button
-                        text={`Show ${more} more`}
-                        appearance="subtle"
-                        spacing="compact"
-                        onClick={() => {
-                            firstNew.current = limit;
-                            setLimit(limit + MORE);
-                        }}
-                    />
-                </div>
-            )}
-        </section>
-    );
-};
-
-FoundGroup.propTypes = {
-    title: PropTypes.string.isRequired,
-    hint: PropTypes.string,
-    students: PropTypes.arrayOf(foundShape).isRequired,
-};
+const confirmOf = (student) => `Adds ${student.name} to today’s roster\nEvery tutor in the session sees them`;
 
 /**
  * Add a student to today's session, by looking for them first. A name as it
@@ -186,7 +95,7 @@ const AddToRosterModal = ({ open, inSession, atSchool, onAdd, onClose, inline, d
         send('new', first, { newStudent: { name, isLastNameMissing: !last } });
     };
 
-    const row = { sending, onAdd: addFound };
+    const row = { sending, onAdd: addFound, confirmOf };
     const failure = failed && (
         <SectionMessage appearance="danger" title={`${failed} wasn’t added`} dismissible={false} headingLevel={2}>
             Check your connection, then try again.
@@ -228,7 +137,7 @@ const AddToRosterModal = ({ open, inSession, atSchool, onAdd, onClose, inline, d
                     <TextField label="Last name" autoComplete="off" disabled={form.noLast} value={form.noLast ? '' : form.last} onValueChange={(value) => set({ last: value })} invalid={Boolean(errors.last)} errorMessage={errors.last} />
                     <Checkbox label="I couldn’t get their last name" checked={form.noLast} onCheckedChange={(noLast) => set({ noLast: noLast === true })} />
                     <div role="status" style={{ display: 'contents' }}>
-                        {missed.length > 0 && <FoundGroup key={name} title="Is it one of these?" hint="Already in PLUS at this school. Ask the student if you aren’t sure." students={missed} {...row} />}
+                        {missed.length > 0 && <FoundGroup key={name} title="Is it one of these?" hint="Already in PLUS at this school. Ask the student if you aren’t sure." people={missed} {...row} />}
                     </div>
                 </div>
             ) : (
@@ -256,9 +165,9 @@ const AddToRosterModal = ({ open, inSession, atSchool, onAdd, onClose, inline, d
                     )}
                     {hasSearched && (
                         <>
-                            <FoundGroup key={`here-${query}`} title="In this session" students={found.here} {...row} />
-                            <FoundGroup key={`school-${query}`} title="At this school" students={found.atSchool} {...row} />
-                            <FoundGroup key={`maybe-${query}`} title="Possible matches" hint="Not sure? Ask the student if this is them." students={found.maybe} {...row} />
+                            <FoundGroup key={`here-${query}`} title="In this session" people={found.here} {...row} />
+                            <FoundGroup key={`school-${query}`} title="At this school" people={found.atSchool} {...row} />
+                            <FoundGroup key={`maybe-${query}`} title="Possible matches" hint="Not sure? Ask the student if this is them." people={found.maybe} {...row} />
                             <div data-add-new>
                                 <Button
                                     text={`Add “${query}” as a new student`}

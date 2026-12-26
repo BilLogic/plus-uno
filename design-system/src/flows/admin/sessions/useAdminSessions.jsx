@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { firstStageOf } from '../session-view/sessionViewModel.js';
 import { useCancellations } from '../session-view/useCancellations.jsx';
 import { isFor } from './escalationModel.js';
+import { callOffFor } from './scheduleModel.js';
 import { useSharedCallOffDecisions } from './useCallOffDecisions.jsx';
 import { useEscalations } from './useEscalations.jsx';
 
@@ -54,7 +55,22 @@ export function useAdminSessions({
     const toSettle = useMemo(() => callOffs.filter((c) => !withdrawn.has(c.id)), [callOffs, withdrawn]);
 
     const [waiting, setWaiting] = useState(callOffs);
-    const decisions = useSharedCallOffDecisions({ callOffs: toSettle, onDecide, onUndo, onMakeLead, onQueueChange: setWaiting });
+    const canceled = cancellations.sessions.filter((session) => session.canceled);
+    const decisions = useSharedCallOffDecisions({
+        callOffs: toSettle,
+        onDecide,
+        onUndo,
+        onMakeLead,
+        // Undo, or a decision that didn't save, can put a call-off back once its session is canceled.
+        onQueueChange: (left) => {
+            setWaiting(left);
+            canceled.forEach((session) => {
+                const request = callOffFor(session, left);
+                if (request) cancellations.withdraw(session, request);
+            });
+        },
+        isCanceled: (request) => canceled.some((session) => callOffFor(session, [request])),
+    });
     const held = useEscalations({
         escalations,
         supervisor: account.name,

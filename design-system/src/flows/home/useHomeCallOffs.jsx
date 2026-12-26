@@ -17,25 +17,39 @@ import { useGoneWhileOpen } from '../shared/useGoneWhileOpen.js';
  * `otherFlags` are the section's own, drawn in the same stack; `besidePanel`
  * moves the stack off a Panel the section has open.
  *
+ * `decisions` are the ones a host shares with Sessions, from
+ * `useSharedCallOffDecisions`: a decision, a lead made and an Undo then read the
+ * same on both. Left out, Home keeps its own.
+ *
  * `order` is the call-off ids in the order their rows show; the Panel steps
  * through them. `fallbackFocus` is where focus lands when no row is left.
  *
- * @returns `isDecided(id)`, `hasLead(id)` (a lead was made here), `open(id)` and `element`, the Panel and its Flags.
+ * @returns `isDecided(id)`, `hasLead(id)` (its fill-in was made lead), `open(id)` and `element`, the Panel and its Flags.
  */
-export function useHomeCallOffs({ callOffs, order, linkFor, fallbackFocus, onDecide, onUndo, onMakeLead, onOpenTutor, container, otherFlags = [], besidePanel = false }) {
+export function useHomeCallOffs({ callOffs, decisions: shared, order, linkFor, fallbackFocus, onDecide, onUndo, onMakeLead, onOpenTutor, container, otherFlags = [], besidePanel = false }) {
     const [selectedId, setSelectedId] = useState(null);
     const [layer, setLayer] = useState(null);
     const isNarrow = usePageNarrow();
     const triggerRef = useRef(null);
     const focusNext = useRef(null);
-    const { decided, leadsMade, take, add, makeLead, flags } = useCallOffDecisions({
+    const onPutBack = (request) => { focusNext.current = () => linkFor(request.id); };
+    const own = useCallOffDecisions({
         callOffs,
         onDecide,
         onUndo,
         onMakeLead,
-        onPutBack: (request) => { focusNext.current = () => linkFor(request.id); },
-        onRetry: (request, outcome) => take([request], outcome),
+        onPutBack,
+        onRetry: (request, outcome) => own.take([request], outcome),
     });
+    const { decided, leadsMade, take, add, makeLead, flags } = shared ?? own;
+    // Shared decisions ask whichever page shows them where focus goes. Only this page's answer is taken away with it.
+    const handlers = useRef(null);
+    const table = shared?.table;
+    if (table) {
+        handlers.current = { onPutBack };
+        table.current = handlers.current;
+    }
+    useEffect(() => () => { if (table?.current === handlers.current) table.current = {}; }, [table]);
 
     const shown = order
         .filter((id) => !decided[id])
