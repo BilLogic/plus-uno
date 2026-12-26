@@ -102,9 +102,9 @@ LastWeekList.propTypes = {
 
 /** This week's actions, grouped by the lead who takes them on. */
 export const ActionsByLead = ({ actions, leads, headingLevel = 3, onEdit, onRemove }) => (
-    <div style={column('var(--stack-xl)')}>
+    <div style={column('var(--stack-2xl)')}>
         {leads.filter((lead) => actions.some((action) => action.lead === lead.name)).map((lead) => (
-            <div key={lead.name} style={column('var(--stack-md)')}>
+            <div key={lead.name} style={column('var(--stack-lg)')}>
                 <Heading as={`h${headingLevel}`} size="xs"><Person name={lead.name} suffix={`, ${lead.school}`} /></Heading>
                 <ul style={LIST}>
                     {actions.filter((action) => action.lead === lead.name).map((action) => (
