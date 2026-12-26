@@ -350,11 +350,11 @@ describe('Chart accessibility and keyboard navigation', () => {
             LollipopChart: () => ({ categories: ['<Sample>'], data: [10] }),
             ParetoChart: () => ({ categories: ['<Sample>'], data: [10] }),
             RadarChart: () => ({ categories: ['<Sample>'], series: [{ name: 'Scores', data: [10] }] }),
-            SmartBarChart: () => ({ data: [{ category: '<Sample>', value: 10 }] }),
-            StackedBarChart: () => ({ data: [{ segments: [{ height: 10, label: '<Sample>' }] }], dates: ['D1'] }),
-            BubbleChart: () => ({ data: [{ x: 1, y: 2, z: 3, name: '<Sample>' }] }),
-            PackedBubbleChart: () => ({ data: [{ name: '<Sample>', value: 10 }] }),
-            ScatterChart: () => ({ data: [{ x: 1, y: 2, name: '<Sample>' }] }),
+            SmartBarChart: () => ({ data: [{ letter: '<Sample>', height: 10 }] }),
+            StackedBarChart: () => ({ data: [{ segments: [{ height: 10, name: '<Sample>' }] }], dates: ['D1'] }),
+            BubbleChart: () => ({ data: [{ name: '<Sample>', data: [[1, 2, 3], [4, 5, 6]] }] }),
+            PackedBubbleChart: () => ({ data: [{ name: 'Group', data: [{ name: '<Sample>', value: 10 }] }] }),
+            ScatterChart: () => ({ data: [{ name: '<Sample>', data: [[1, 2], [3, 4]] }] }),
             VennDiagram: () => ({ data: [{ sets: ['<Sample>'], value: 10 }] }),
             BoxPlotChart: () => ({ categories: ['<Sample>'], data: [{ low: 1, q1: 2, median: 3, q3: 4, high: 5 }] }),
             HeatmapChart: () => ({ xCategories: ['<Sample>'], yCategories: ['Y1'], data: [[0, 0, 10]] }),
@@ -362,17 +362,17 @@ describe('Chart accessibility and keyboard navigation', () => {
             VariwidthChart: () => ({ data: [['<Sample>', 10, 20]] }),
             ArcDiagram: () => ({ data: [['<From>', '<To>', 10]] }),
             DependencyWheel: () => ({ data: [['<From>', '<To>', 10]] }),
-            FunnelChart: () => ({ data: [['<Sample>', 10]] }),
+            FunnelChart: () => ({ data: [{ name: '<Sample>', y: 10 }] }),
             NetworkGraph: () => ({ data: [['<From>', '<To>']] }),
             OrganizationChart: () => ({ data: [['<From>', '<To>']] }),
             SankeyDiagram: () => ({ data: [['<From>', '<To>', 10]] }),
             TreegraphChart: () => ({ data: [{ id: '<Root>' }, { id: '<Child>', parent: '<Root>' }] }),
             WordCloud: () => ({ data: [{ name: '<Sample>', weight: 10 }] }),
-            DonutChart: () => ({ segments: [{ name: '<Sample>', value: 10 }] }),
+            DonutChart: () => ({ segments: [{ label: '<Sample>', value: 10 }] }),
             GaugeChart: () => ({ value: 75, label: '<Sample>' }),
-            ParliamentChart: () => ({ data: [{ name: '<Sample>', y: 10 }] }),
+            ParliamentChart: () => ({ data: [{ name: '<Sample>', value: 10 }] }),
             PieChart: () => ({ data: [{ name: '<Sample>', y: 10 }] }),
-            PyramidChart: () => ({ data: [['<Sample>', 10]] }),
+            PyramidChart: () => ({ data: [{ name: '<Sample>', value: 10 }] }),
             SunburstChart: () => ({ data: [{ id: '<Root>', name: '<Root>' }, { id: '<Child>', parent: '<Root>', name: '<Child>', value: 10 }] }),
             TreemapChart: () => ({ data: [{ id: '<Root>', name: '<Root>' }, { id: '<Child>', parent: '<Root>', name: '<Child>', value: 10 }] }),
             AreaChart: () => ({ categories: ['<Sample>'], data: [{ name: 'Scores', data: [10] }] }),
@@ -390,48 +390,45 @@ describe('Chart accessibility and keyboard navigation', () => {
             expect(CHARTS.length).toBe(41);
         });
 
-        it.each(CHARTS)('%s has accessible point description', (name, folder, Chart) => {
+        it.each(CHARTS)('%s reads every point and keeps names', (name, folder, Chart) => {
             const makeProps = SAMPLE_PROPS_BY_NAME[name];
             expect(makeProps, `sample props defined for ${name}`).toBeDefined();
             const { container } = render(h(Chart, makeProps()));
             const chart = lastChart();
             expect(chart).toBeDefined();
             const points = chart.series.flatMap((s) => s.points || []);
-            if (points.length > 0) {
-                const pt = points[0];
-                const desc = chart.options?.accessibility?.point?.descriptionFormatter
-                    ? chart.options.accessibility.point.descriptionFormatter(pt)
-                    : (pt.graphic?.element?.getAttribute('aria-label') || '');
-                expect(desc, `${name} point description`).toBeTruthy();
-                expect(desc, `${name} should not be raw highcharts ID`).not.toMatch(/^highcharts-[a-z0-9]+-\d+$/i);
-                expect(desc, `${name} should not contain raw HTML entities`).not.toMatch(/&(?:amp|lt|gt|quot|apos|#39);/);
+            // Every point a reader can reach is read, not only the first.
+            const describe_ = (pt) => (chart.options?.accessibility?.point?.descriptionFormatter
+                ? chart.options.accessibility.point.descriptionFormatter(pt)
+                : (pt.graphic?.element?.getAttribute('aria-label') || ''));
+            const reached = points.filter((pt) => chart.options?.accessibility?.point?.descriptionFormatter || pt.graphic);
+            expect(reached.length, `${name} has a point to read`).toBeGreaterThan(0);
+            const descriptions = reached.map(describe_);
+            descriptions.forEach((desc, i) => {
+                expect(desc, `${name} point ${i} description`).toBeTruthy();
+                expect(desc, `${name} point ${i} is a raw highcharts ID`).not.toMatch(/highcharts-[a-z0-9]+-\d+/i);
+                expect(desc, `${name} point ${i} has raw HTML entities`).not.toMatch(/&(?:amp|lt|gt|quot|apos|#39);/);
+                expect(desc, `${name} point ${i} reads a raw timestamp`).not.toMatch(/\b\d{12,}\b/);
                 if (name === 'HistogramChart') {
                     expect(desc, 'HistogramChart should not format numbers as 1970 dates').not.toContain('1970');
                 }
                 if (name === 'Sparkline') {
                     expect(desc, 'Sparkline with no categories should not read index').not.toMatch(/^\d+,\s*\d+/);
                 }
-            }
-            const CATEGORY_CHARTS = [
-                'BarChart',
-                'ColumnRangeChart',
-                'HeatmapChart',
-                'RadarChart',
-                'LollipopChart',
-                'BoxPlotChart',
-                'BulletChart',
-                'DumbbellChart',
-                'ParetoChart',
-                'AreaChart',
-                'ComboChart',
-                'LineChart',
-                'StreamgraphChart',
-                'WaterfallChart',
-                'XRangeChart',
-            ];
-            if (CATEGORY_CHARTS.includes(name)) {
-                const labels = [...container.querySelectorAll('.highcharts-axis-labels text')].map((el) => el.textContent);
-                expect(labels, `${name} preserves <Sample> on axis`).toContain('<Sample>');
+            });
+            // A name in angle brackets is read or drawn somewhere, whatever kind of chart holds it.
+            const wanted = JSON.stringify(makeProps()).match(/<(?:Sample|From|To|Root|Child)>/g) || [];
+            const heard = [
+                ...descriptions,
+                ...[...container.querySelectorAll('text')].map((el) => el.textContent),
+                ...[...container.querySelectorAll('[aria-label]')].map((el) => el.getAttribute('aria-label')),
+                ...points.map((pt) => pt.name || pt.id || ''),
+                // A series or chart name: Highcharts reads it from here, and draws it nowhere jsdom can see.
+                ...chart.series.map((series) => series.name),
+                chart.options.title?.text || '',
+            ].join(' | ');
+            for (const tag of new Set(wanted)) {
+                expect(heard, `${name} keeps ${tag}`).toContain(tag);
             }
         });
     });
