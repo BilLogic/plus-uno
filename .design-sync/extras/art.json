@@ -4,11 +4,6 @@
     "size": 216842,
     "sha256": "f6fa21c73436fc44fbe7de2ec6f8bd0056fb54d92a61d4b8a42e46b576e46351"
   },
-  "Illustrations/all-caught-up.svg": {
-    "blob": "87828cb3c762887e1620ec9adb4c9fa6",
-    "size": 223680,
-    "sha256": "e0b8e51a03a4ded9ab7863cef049f956ddd4e845f6bc5bc8c216b1f2ceafd1e3"
-  },
   "Illustrations/certified.webp": {
     "blob": "71fdb5a5198e215fac85b3b9cfdfdca9",
     "size": 64530,
@@ -23,11 +18,6 @@
     "blob": "b5ba1038e636934c32f27beb38413dfa",
     "size": 305758,
     "sha256": "3d6085ecdf4de6a3b3660863f08d21fcf2f04b4f4aaf38740c90920ca6c67dbe"
-  },
-  "Illustrations/couldnt-load.svg": {
-    "blob": "bcf27ef71d052baedc4f35249437b571",
-    "size": 147337,
-    "sha256": "418a1b87dfa32512a59cd58739dd84aee504dc0b0b3a73918f90a76c6424d84f"
   },
   "Illustrations/demo-supervisor.webp": {
     "blob": "f05deb4e7c59fb825c374c7916ebf5f3",
@@ -69,16 +59,6 @@
     "size": 64940,
     "sha256": "3b356e12b3596b5b54ec02d07a9561ab7eabccf492f6553405faf5b71412efe2"
   },
-  "Illustrations/no-students-yet-object.svg": {
-    "blob": "0efdc33a68ceb48c770cac6cf30cb4fb",
-    "size": 208881,
-    "sha256": "bf34dbff80c58b303e830bd9b4a30b85fb898284d6bd4ba801f2200bbcbc64ad"
-  },
-  "Illustrations/no-students-yet.svg": {
-    "blob": "359fb413c2fafd7fee2cde2d6e461f94",
-    "size": 164228,
-    "sha256": "d7074b82a5af30a9f98a9368c9d431becd6db7018331fe05262d9aea29425210"
-  },
   "Illustrations/prompting-students-to-explain.svg": {
     "blob": "de31df527f56022ac411d3ffcd9dbca8",
     "size": 459716,
@@ -110,9 +90,9 @@
     "sha256": "f7f1816d7c2f770069b74eef02d339d507c6927b4a65a5ee400eb3b9edfd5bd1"
   },
   "Lessons/addressing-microaggressions.webp": {
-    "blob": "82f02cd4f5ea984ee5e5bfdbdc955e9c",
-    "size": 54826,
-    "sha256": "34eaecaa4a596fe74571c788dce243c36e8847ab5dc3d99589a10885bce46680"
+    "blob": "916305bdbebefc515a5b8ed1c8bd2101",
+    "size": 72130,
+    "sha256": "4853d21931bd4cef7559fef8812367ca99f3ac3f30019d5fc9742f5bee861d89"
   },
   "Lessons/adjusting-task-difficulty.webp": {
     "blob": "26979937d873479e98a080db2068828a",
@@ -160,9 +140,9 @@
     "sha256": "d4a7e640b55b69e2d4650592841efc9c019fea04ae15499bdd8e0694b73c0cc1"
   },
   "Lessons/exploring-implicit-bias.webp": {
-    "blob": "24449bd0e64531d64fa9e650f669a2ff",
-    "size": 53668,
-    "sha256": "6e01713b0f1b114bf1951737c3090493703474ce798cdfecfe8e5cb7d07bc871"
+    "blob": "3a16ec85fe07a08946065c7efef1ccea",
+    "size": 66550,
+    "sha256": "b2939044e7010deeab3af33020303155a8fd3e5d622c4de214d20e95f97f98fb"
   },
   "Lessons/generating-trust.webp": {
     "blob": "95e65ca4bb4422771e8175fd04836ee1",
@@ -180,9 +160,9 @@
     "sha256": "18963bf578cd5fa86f5c73a3f4ae96387b5c30c5c8c0aaa6893d1b1a375b2061"
   },
   "Lessons/helping-students-manage-inequity.webp": {
-    "blob": "9bd62039a2a44926a8a97e5771926fd3",
-    "size": 76578,
-    "sha256": "ba2a6c95349e82e2fd87ed75528d3b813b4537913041ca2ab96597637124fabe"
+    "blob": "e4e4443a9dee9dd08be0d7119ebb48d1",
+    "size": 96410,
+    "sha256": "53390235dd4eabd051bfaee6bf044d4f4a7d8cbe7f1a0ebb608400a14f3952ef"
   },
   "Lessons/managing-time-effectively.webp": {
     "blob": "52f6d28e9e6dbcdaac09a74213406d45",
@@ -190,9 +170,9 @@
     "sha256": "cb4829e33b5efb1f13c6c748c215d49cf134d903bc6efad1319a43338d343755"
   },
   "Lessons/narrowing-opportunity-gaps.webp": {
-    "blob": "2afa8823d96daf0b0a9fafffc1960202",
-    "size": 57108,
-    "sha256": "b8ae5339dd3592f55309cbc4e0ea49d14c84a9ecfc500f69664ff4c896ff4684"
+    "blob": "ab89bb6558b64d2581ca213a5bc34e10",
+    "size": 65850,
+    "sha256": "7bfccfae43d30e7ab23f45a663c335d15e0c79aa79db9f052a0babefb50de0f8"
   },
   "Lessons/prompting-students-to-explain.webp": {
     "blob": "f7ddf8223ac64eae63cc7dc12a36d6a0",
@@ -200,9 +180,9 @@
     "sha256": "bf0249d3a9a7b0cd789c5a2ea2b001bd29659dceede2f110fd888466436907ac"
   },
   "Lessons/providing-feedback-to-build-trust.webp": {
-    "blob": "29ec061209400c740b12064dea6d00e8",
-    "size": 44620,
-    "sha256": "f58012426fe3b07db2f33a2295eaa726a78e50e6399b125732c3adfea6ec402f"
+    "blob": "165b113ee4b8a3742f6a0861edf4416b",
+    "size": 87472,
+    "sha256": "5786bd0cb40736a0dfe2199ee19c873111a16521ff3e2bada31d231b4b2bbba6"
   },
   "Lessons/reacting-to-errors.webp": {
     "blob": "5316eac3ebc60f0128635f541f3d9053",
@@ -255,14 +235,14 @@
     "sha256": "f13e4335d7c29e674928625ead644ae35b4120bdeb0cae30466acee294fce3ed"
   },
   "Onboarding/tutoring-session-overview.webp": {
-    "blob": "5488b90a72538c5fbea7297d58e8e097",
-    "size": 102096,
-    "sha256": "94088632b4dcc7a666b956713a2fcf379d58781d051b1df1103dd2e695260ae5"
+    "blob": "6ebfd510bf5eb3ffa0eb9c8943268867",
+    "size": 126304,
+    "sha256": "0a6f1f6af65d80fbe6d1ccac9be8a9af75730d08ca5e529b8c9a3e936b049c47"
   },
   "Onboarding/tutoring-session-responsibilities.webp": {
-    "blob": "4d3754d4ab44612726bb70f2f6feb1c7",
-    "size": 61206,
-    "sha256": "54203b225564f57974f44068fd9bf368e7a9aa6816322ec519e29ae10c18cc06"
+    "blob": "60fb1e7299df1708d8645b865c928903",
+    "size": 69188,
+    "sha256": "281a9aeb55aee7790611d0cfb38347ef4eb31f3578d780595247a8eaed661980"
   },
   "Onboarding/tutoring-tools.webp": {
     "blob": "afbfbf68586b80ca01910f9044c632c5",
@@ -270,9 +250,9 @@
     "sha256": "11f9d91ab1b632d63934bd9a5b85becc24343732af465e3d7f16500c50ac8120"
   },
   "Onboarding/welcome-to-plus.webp": {
-    "blob": "7a8387abbcdeee3edf69f8e172a584ff",
-    "size": 101026,
-    "sha256": "9b513724eb179653fa84bc4df40a8e088559c7d1e37ca3b34defc4f6a258004f"
+    "blob": "5ff58244b4c6994c5e95f050c7c019ba",
+    "size": 110066,
+    "sha256": "d7721953edc5fabae054d4c5be62d9b7beaf6fa237f3612bf38e1d769afd3eda"
   },
   "Onboarding/your-role-at-plus.webp": {
     "blob": "f154c7a5f6427ffc294fb8a50f3c1c18",
@@ -353,5 +333,25 @@
     "blob": "0ce530e6304b31917ab1d8f299c68aff",
     "size": 23696,
     "sha256": "c54b310bcac4c573fedb0c4fdcf48a730d96ab5c075ae684ec8f778e44d8dd16"
+  },
+  "Illustrations/all-caught-up.webp": {
+    "blob": "f0885fbd403d2f20dbd732e6b424ab02",
+    "size": 79192,
+    "sha256": "679e33e001369e0ecec53297aec9838b69531a3abad29b7d4285dcfbd53fc89d"
+  },
+  "Illustrations/couldnt-load.webp": {
+    "blob": "f90a8df3bc782b716182dfe334fafea5",
+    "size": 52852,
+    "sha256": "9c9727e11d1c8e84b0a37f4b02e29f692d9b0de958dae3a6ced689e0dd1f7686"
+  },
+  "Illustrations/no-students-yet-object.webp": {
+    "blob": "61782eb69d2ef75aa449a9d2178d1db7",
+    "size": 72662,
+    "sha256": "ba3b9715af1d34a03539a4bd7ea0c5304d44754d29c13e20389d2f8d2a17ecfd"
+  },
+  "Illustrations/no-students-yet.webp": {
+    "blob": "a8dd2aa3855d310bc6c07a4919634f4f",
+    "size": 61922,
+    "sha256": "6d80226644cd577b17ed0076d2329ce1729bb596061d202d92a989a2d2d9e819"
   }
 }
