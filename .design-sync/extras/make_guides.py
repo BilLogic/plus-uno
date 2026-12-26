@@ -10,7 +10,9 @@ def for_design_agent(t):
         code=m.group(1)
         return '' if '@/storybook-docs/' in code or 'STATUSES' in code else '### In code\n\n```jsx\n%s```\n' % code
     t=re.sub(r'^#{2,3} In code\n\nFrom [^\n]*\n\n```jsx\n(.*?)```\n?',example,t,flags=re.M|re.S)
-    t=re.sub(r'(?<=[.:] )[^.\n]*`(?:design-system|scripts)/[^\n]*?\.(?= [A-Z]|$)|^[^.\n|]*`(?:design-system|scripts)/[^\n]*?\.(?: |$)','',t,flags=re.M)
+    # Where a generated table comes from is upkeep, not guidance. Any other repo path keeps its sentence, as the file name alone.
+    t=re.sub(r'^The (?:token table is generated|sound sheet is read) from .*\n?','',t,flags=re.M)
+    t=re.sub(r'`(?:design-system|scripts)/(?:[^`/]*/)*([^`/]+)`',r'`\1`',t)
     t=re.sub(r'^#{3,4} Related\n+(?=#|\Z)','',t,flags=re.M)
     return t
 
