@@ -457,6 +457,8 @@ export const OnboardingModuleViewBody = ({
     const isJudged = Boolean(questionEntry) && isAnswered(current.question, questionEntry.selected);
     const questionWaits = isQuestion && !(isJudged && isRight(current.question, questionEntry.selected));
     const isReflect = current.kind === 'reflect';
+    // The step that finishes the module: Reflect, or the quiz summary when the module asks for no reflection.
+    const isLast = next?.kind === 'done';
     // A done module reads freely: no question waits on a right answer.
     const isHeldByQuiz = questionWaits && !completed;
     const handleNext = () => {
@@ -521,7 +523,7 @@ export const OnboardingModuleViewBody = ({
                         onClick={() => { go(previous.id); onBack?.(previous.id); }}
                     />
                 ) : null,
-                completed && (!next || next.kind === 'done') ? (
+                completed && (!next || isLast) ? (
                     <Button
                         key="back-to-onboarding"
                         appearance="primary"
@@ -529,15 +531,15 @@ export const OnboardingModuleViewBody = ({
                         text="Back to onboarding"
                         onClick={onExitToOnboarding}
                     />
-                ) : isReflect && !completed ? (
+                ) : isLast && !completed ? (
                     <Button
                         key="finish"
                         appearance="primary"
                         spacing="default"
                         text="Finish module"
-                        disabled={!reflection.trim()}
+                        disabled={isReflect && !reflection.trim()}
                         onClick={finish}
-                        data-agent-confirm={'Finishes the module\nLets your supervisor read your reflection'}
+                        data-agent-confirm={isReflect ? 'Finishes the module\nLets your supervisor read your reflection' : 'Finishes the module'}
                     />
                 ) : (
                     <Button
@@ -545,7 +547,7 @@ export const OnboardingModuleViewBody = ({
                         appearance="primary"
                         spacing="default"
                         text={isCover ? 'Start module' : 'Next'}
-                        disabled={!next || next.kind === 'upcoming' || next.kind === 'done'}
+                        disabled={!next || next.kind === 'upcoming'}
                         onClick={handleNext}
                     />
                 ),
@@ -638,7 +640,7 @@ OnboardingModuleViewBody.propTypes = {
     onAnswersChange: PropTypes.func,
     /** Called with the reflection text as it is written. */
     onReflectionChange: PropTypes.func,
-    /** Called with the written reflection when Finish module is chosen; the page then shows Module done. */
+    /** Called with the written reflection when Finish module is chosen (empty when the module asks for none); the page then shows Module done. */
     onComplete: PropTypes.func,
     /** Called with the next module's id by Start next module on Module done. */
     onStartNextModule: PropTypes.func,
