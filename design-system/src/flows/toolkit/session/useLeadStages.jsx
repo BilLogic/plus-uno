@@ -85,7 +85,7 @@ const ZoomSteps = ({ rooms, spare, checked, onCheck, text, isStale, onCopied }) 
         field?.select();
     }, [isRefused]);
     const subs = {
-        'zoom-rooms': `${rooms} rooms: one for each student, and ${spare} spare`,
+        'zoom-rooms': rooms === null ? 'The number of rooms shows once a tutor is here' : `${rooms} rooms: one for each student, and ${spare} spare`,
         'zoom-ranges': isStale ? 'Assignments changed since you copied them. Copy and send them again.' : undefined,
     };
     return (
@@ -117,7 +117,8 @@ const ZoomSteps = ({ rooms, spare, checked, onCheck, text, isStale, onCopied }) 
 };
 
 ZoomSteps.propTypes = {
-    rooms: PropTypes.number.isRequired,
+    /** How many to create; null while no tutor is here, since spare rooms go by how many come. */
+    rooms: PropTypes.number,
     spare: PropTypes.number.isRequired,
     checked: PropTypes.objectOf(PropTypes.bool).isRequired,
     onCheck: PropTypes.func.isRequired,
@@ -257,10 +258,12 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
     // Rooms are numbered from the lists as they stand until the lead shares them or makes them in Zoom.
     // From then on a room holds, and only a student who is moved gets another.
     const rooms = kept.rooms ? settleRooms(kept.rooms, students, assigned, needing) : firstRooms({ groups, students, assigned });
+    // With no tutor here there are no blocks, so there is no number to give and nothing to hold.
+    const hasRooms = Object.keys(rooms.blocks).length > 0;
     const checkZoom = (stepId, value) => update((was) => {
         const zoom = { ...was.zoom, [stepId]: value };
         if (stepId !== LEAD_ZOOM_STEPS[0].id) return { zoom };
-        return { zoom, rooms: value || was.confirmed || was.copied ? rooms : null };
+        return { zoom, rooms: hasRooms && (value || was.confirmed || was.copied) ? rooms : null };
     });
     // A preferred name saved in this session is the one the chat shows.
     const called = groups.map((g) => ({ ...g, students: g.students.map((s) => (state.names[s.id] ? { ...s, name: s.name.replace(/^\S+/, state.names[s.id].name) } : s)) }));
@@ -277,7 +280,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
     };
 
     const confirm = () => {
-        update(() => ({ confirmed: true, rooms }));
+        update(() => ({ confirmed: true, rooms: hasRooms ? rooms : null }));
         saveLead('confirmed', 'Tutors weren’t told assignments are set', () => lead.onConfirmAssignments?.(rooms)).catch(toldByFlag);
         go('work-with-students');
     };
@@ -441,7 +444,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
                             )}
                             {students.length && !isEditing ? (
                                 <ZoomSteps
-                                    rooms={rooms.total}
+                                    rooms={hasRooms ? rooms.total : null}
                                     spare={Math.max(0, rooms.total - students.length)}
                                     checked={kept.zoom ?? {}}
                                     onCheck={checkZoom}
