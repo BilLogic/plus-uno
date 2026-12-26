@@ -183,6 +183,9 @@ const StudentsCard = ({
                                                 }}
                                             >
                                                 {student.note}
+                                                {student.noteBy && (
+                                                    <span style={{ whiteSpace: 'nowrap' }}>{` · ${student.noteBy}`}</span>
+                                                )}
                                             </span>
                                         )}
                                     </div>
@@ -269,7 +272,10 @@ StudentsCard.propTypes = {
         id: PropTypes.string.isRequired,
         initials: PropTypes.string,
         name: PropTypes.string.isRequired,
+        /** The newest note on the student. */
         note: PropTypes.string,
+        /** Who wrote the note: a tutor's name, or "You". */
+        noteBy: PropTypes.string,
         minutesDone: PropTypes.number,
         minutesGoal: PropTypes.number,
         skillsDone: PropTypes.number,

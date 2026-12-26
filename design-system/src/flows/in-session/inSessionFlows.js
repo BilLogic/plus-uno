@@ -165,7 +165,7 @@ export const TAKE_NOTES_ON_A_STUDENT = {
         },
         {
             number: 2,
-            text: 'Focus Today\'s note, under the line that says fellow tutors and supervisors can read these notes. The empty field shows "Notes save as you type".',
+            text: 'Focus Today\'s note, under the line that says fellow tutors and supervisors can read these notes and see who wrote them. The empty field shows "Notes save as you type".',
             screen: 'Toolkit/Sessions/Detail',
             state: 'StudentPopupNoteEmpty',
             parts: ['Student modal'],

@@ -14,10 +14,10 @@ Our voice is helpful, honest, warm and clear. Who we are stays the same; how we 
 
 | Word | The idea | What it asks of the writer |
 | --- | --- | --- |
-|  | The purpose · Productivity | Point to the next step. Tell people what is coming, then show them how to get there. |
-|  | The truth · Learning | Say what happened. Give feedback straight, with the reason. Own our mistakes. |
-|  | The feeling · Uplift | Write the way a colleague talks. Notice the effort. Skip the jargon. |
-|  | The words · Simplicity | Keep it short. Use everyday words. Lead with the verb. One idea per sentence. |
+| Helpful | The purpose · Productivity | Point to the next step. Tell people what is coming, then show them how to get there. |
+| Honest | The truth · Learning | Say what happened. Give feedback straight, with the reason. Own our mistakes. |
+| Warm | The feeling · Uplift | Write the way a colleague talks. Notice the effort. Skip the jargon. |
+| Clear | The words · Simplicity | Keep it short. Use everyday words. Lead with the verb. One idea per sentence. |
 
 ## When to dial
 
@@ -25,10 +25,10 @@ The four words never change. How hard we lean on each one does.
 
 | Word | Lean in | Pull back |
 | --- | --- | --- |
-|  | A tutor is about to start a session. | The reader is browsing, not doing. |
-|  | Something failed, or a student is stuck. | Never. Soften how you say it, not what you say. |
-|  | A student did well. A tutor showed up. | Money, policy, or an error. |
-|  | A live session, a phone, a hurry. | Never. Clear is always on. |
+| Helpful | A tutor is about to start a session. | The reader is browsing, not doing. |
+| Honest | Something failed, or a student is stuck. | Never. Soften how you say it, not what you say. |
+| Warm | A student did well. A tutor showed up. | Money, policy, or an error. |
+| Clear | A live session, a phone, a hurry. | Never. Clear is always on. |
 
 ### Warm, pulled back
 

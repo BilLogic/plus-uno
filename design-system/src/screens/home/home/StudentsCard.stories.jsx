@@ -15,7 +15,7 @@ export const ANATOMY = [
     { label: 'All students', selector: '[data-testid="all-students-link"]', component: 'Link', description: 'Opens the Students page', side: 'end', at: 'top' },
     { label: 'Student row', selector: '[data-testid="students-card"] [data-testid^="student-row-"]', component: 'Page-specific', description: 'One link per student', side: 'bottom', at: 'start' },
     { label: 'Avatar', selector: '[data-testid="students-card"] .plus-avatar', component: 'Avatar', description: 'Initials, in the color every person has', side: 'start', at: 'middle' },
-    { label: 'Name and note', selector: '[data-testid="students-card"] [data-testid^="student-row-"] span', component: 'Page-specific', description: 'Name in medium weight, then one subtle line', side: 'start', at: 'middle' },
+    { label: 'Name and note', selector: '[data-testid="students-card"] [data-testid^="student-row-"] span', component: 'Page-specific', description: 'Name in medium weight, then the newest note and who wrote it', side: 'start', at: 'middle' },
     { label: 'Minutes', selector: '[data-testid="students-card"] .plus-progressbar:first-of-type', component: 'ProgressBar', description: '"35 of 60 min"', side: 'end', at: 'middle' },
     { label: 'Skills', selector: '[data-testid="students-card"] .plus-progressbar:last-of-type', component: 'ProgressBar', description: '"3 of 5 skills"', side: 'end', at: 'middle' },
     { label: 'More', selector: '[data-testid="students-more-link"]', component: 'Link', description: '"+2 more in this group" when the group is longer than the card', side: 'end', at: 'bottom' },
@@ -24,6 +24,7 @@ export const ANATOMY = [
 export const RULES = [
     'Before the session the group is "Likely", from past pairings; it is set when the session starts.',
     'Each student shows minutes and skills against the goal, so the card reads without opening a student.',
+    'Tutors share their notes on students, so each note ends with its author’s name.',
     'With no history the card says so and who assigns students. (Empty pattern)',
 ];
 

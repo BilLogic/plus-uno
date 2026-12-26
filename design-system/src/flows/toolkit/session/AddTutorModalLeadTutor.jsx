@@ -12,13 +12,14 @@ export const PART_PATTERNS = ['Search', 'Errors', 'Empty'];
 const column = (gap) => ({ display: 'flex', flexDirection: 'column', gap });
 const SUBTLE = { color: 'var(--ds-text-subtle)' };
 
-const confirmOf = (tutor) => `Adds ${tutor.name} to this session, marked Present\nThe session goes on their schedule`;
+const confirmOf = (tutor) => `Adds ${[tutor.name, tutor.university, tutor.email].filter(Boolean).join(', ')} to this session, marked Present\nThe session goes on their schedule`;
 
 /**
  * Add a tutor who joined but isn't on the session, by looking for them. It is
  * Add student's search, over tutors: whoever is already in the session shows
- * first with no Add, so nobody is added twice, and an account email tells two
- * with one name apart. Every tutor has an account, so none is ever created here.
+ * first with no Add, so nobody is added twice. Each shows their university and
+ * account email, and where two share a name it says to ask, since Add marks one
+ * of them Present. Every tutor has an account, so none is ever created here.
  */
 const AddTutorModalLeadTutor = ({ open, inSession, everyTutor, onAdd, onClose, inline, defaultSearch = '' }) => {
     const searchRef = useRef(null);
@@ -36,8 +37,13 @@ const AddTutorModalLeadTutor = ({ open, inSession, everyTutor, onAdd, onClose, i
 
     const query = search.trim();
     const hasSearched = lettersIn(query) >= LEAST;
-    const found = findStudents(query, { inSession, atSchool: everyTutor });
+    // The session may know less of a tutor than their account does, such as one who took an open spot.
+    const accounts = new Map(everyTutor.map((t) => [t.id, t]));
+    const found = findStudents(query, { inSession: inSession.map((t) => ({ ...accounts.get(t.id), ...t })), atSchool: everyTutor });
     const total = found.here.length + found.atSchool.length + found.maybe.length;
+
+    const names = Object.values(found).flat().map((t) => t.name);
+    const isShared = found.atSchool.some((t) => names.filter((name) => name === t.name).length > 1);
 
     const add = async (tutor) => {
         if (isSending.current) return;
@@ -87,7 +93,7 @@ const AddTutorModalLeadTutor = ({ open, inSession, everyTutor, onAdd, onClose, i
                 {hasSearched && (
                     <>
                         <FoundGroup key={`here-${query}`} title="In this session" people={found.here} {...row} />
-                        <FoundGroup key={`others-${query}`} title="Not in this session" people={found.atSchool} {...row} />
+                        <FoundGroup key={`others-${query}`} title="Not in this session" hint={isShared ? 'Some share a name. Ask the tutor which email is theirs.' : undefined} people={found.atSchool} {...row} />
                         <FoundGroup key={`maybe-${query}`} title="Possible matches" hint="Not sure? Ask the tutor if this is them." people={found.maybe} {...row} />
                     </>
                 )}
@@ -99,9 +105,9 @@ const AddTutorModalLeadTutor = ({ open, inSession, everyTutor, onAdd, onClose, i
 AddTutorModalLeadTutor.propTypes = {
     /** Whether it is open. */
     open: PropTypes.bool,
-    /** The session's tutors now, the lead included: `{ id, name, email }` each. They are found first and can't be added again. */
+    /** The session's tutors now, the lead included: `{ id, name, university, email }` each. They are found first and can't be added again. */
     inSession: PropTypes.arrayOf(foundShape).isRequired,
-    /** Every active tutor, those in the session included: `{ id, name, email }` each. Leave inactive accounts out. */
+    /** Every active tutor, those in the session included: `{ id, name, university, email }` each. Leave inactive accounts out. */
     everyTutor: PropTypes.arrayOf(foundShape).isRequired,
     /** Called with the tutor picked. Reject to show the failure; the search stays. */
     onAdd: PropTypes.func.isRequired,
