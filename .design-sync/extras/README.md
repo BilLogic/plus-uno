@@ -6,6 +6,8 @@ and smaller pictures. Three steps are left to the session that runs the sync:
 1. **Size.** Run `node .design-sync/finish.mjs <the folder that holds components/bundle.js>` on the
    converter's output before uploading it. If it is already uploaded, download `components/bundle.js`,
    run the command on that copy and republish that one file. It warns if the bundle stays over 6 MB.
+   The same run opens the eight popup cards (it needs their `components/<Name>/preview.html`, so
+   republish those too).
 2. **Guidance.** Run `python3 -I .design-sync/extras/make_guides.py . /tmp/guides`, then add the
    files in `/tmp/guides` to the same page as guidance sections, following the Design System type's
    own instructions for the index.
