@@ -4,8 +4,8 @@
 
 A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.
 
-- **Screen:** Clips
-- **Story file:** `design-system/src/screens/training/clips/ClipVideo.stories.jsx`
+- **Screen:** Clips/Detail
+- **Story file:** `design-system/src/screens/training/clip/ClipVideo.stories.jsx`
 - **Source:** `design-system/src/flows/training/clips/ClipVideo.jsx`
 
 ## Built from

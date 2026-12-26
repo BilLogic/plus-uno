@@ -1461,7 +1461,7 @@
       "flow": "Training",
       "description": "Comments on a clip, each at a moment of it. The box comments at where the video is; the moment is held once the person starts writing, so a clip that plays on does not move it. A comment that does not post stays in the box. A person can delete their own.",
       "source": "design-system/src/flows/training/clips/ClipComments.jsx",
-      "storyFile": "design-system/src/screens/training/clips/ClipComments.stories.jsx",
+      "storyFile": "design-system/src/screens/training/clip/ClipComments.stories.jsx",
       "builtFrom": {
         "components": [
           "Avatar",
@@ -1544,7 +1544,7 @@
       "flow": "Training",
       "description": "What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.",
       "source": "design-system/src/flows/training/clips/ClipTranscript.jsx",
-      "storyFile": "design-system/src/screens/training/clips/ClipTranscript.stories.jsx",
+      "storyFile": "design-system/src/screens/training/clip/ClipTranscript.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -1574,7 +1574,7 @@
       "flow": "Training",
       "description": "Picks where a clip starts and ends in a long recording. The strip shows four minutes at a time, with a handle at each end of the clip; Earlier and Later move the strip and the clip together. Start and End can be typed, and Start here puts the clip where the video is. The length says whether it is inside the aim, and never blocks.",
       "source": "design-system/src/flows/training/clips/ClipTrim.jsx",
-      "storyFile": "design-system/src/screens/training/clips/ClipTrim.stories.jsx",
+      "storyFile": "design-system/src/screens/training/suggest-clip/ClipTrim.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",
@@ -1605,7 +1605,7 @@
       "flow": "Training",
       "description": "A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.",
       "source": "design-system/src/flows/training/clips/ClipVideo.jsx",
-      "storyFile": "design-system/src/screens/training/clips/ClipVideo.stories.jsx",
+      "storyFile": "design-system/src/screens/training/clip/ClipVideo.stories.jsx",
       "builtFrom": {
         "components": [
           "Button",

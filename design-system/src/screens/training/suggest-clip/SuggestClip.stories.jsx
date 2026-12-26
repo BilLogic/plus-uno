@@ -13,7 +13,7 @@ const TEST = ['!dev'];
 /**
  * Training › Clips › Suggest a clip: two steps and what happens next.
  *
- * Run: npx vitest run --project=storybook design-system/src/screens/training/clips/SuggestClip.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/suggest-clip/SuggestClip.stories.jsx
  */
 export default {
     title: 'Screens/Training/Clips/Suggest a clip',

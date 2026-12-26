@@ -41,7 +41,7 @@ const renderPage = () => (
 /**
  * What is said in a clip or a recording, line by line, each line leading to its moment.
  *
- * Run: npx vitest run --project=storybook design-system/src/screens/training/clips/ClipTranscript.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/clip/ClipTranscript.stories.jsx
  */
 export default {
     title: 'Screens/Training/Clips/Clip transcript',

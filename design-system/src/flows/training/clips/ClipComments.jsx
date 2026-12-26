@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import {
     Avatar, Button, Comment, EmptyState, Tag, TextArea, Toggle, useBlockedSubmit,
 } from '@/components';
+import { isSecondHalf } from '@/lib/onePress';
 
 import { formatTime, initialsOf } from './clipTime.js';
 import './Clip.scss';
@@ -37,8 +38,9 @@ export const ClipComments = ({
         if (text.trim()) setBlank(false);
         setDraft({ text, at: text ? at : null });
     };
-    const post = async () => {
-        if (status === 'sending') return;
+    const post = async (event) => {
+        // The rest of a double press would land on the box this one emptied, and call it blank.
+        if (status === 'sending' || isSecondHalf(event)) return;
         const text = draft.text.trim();
         if (!text) {
             setBlank(true);

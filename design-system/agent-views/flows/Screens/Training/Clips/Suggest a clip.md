@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Suggest a clip: a tutor picks a moment from one of their own recordings, says what others can learn from it and which competency it shows, and sends it to a supervisor. It can be left and finished later; it reaches the library only once a supervisor approves it.
 
-**Summary:** main container `Frame`; 10 states; 0 parts.
+**Summary:** main container `Frame`; 10 states; 3 parts.
 
 **Source:** `design-system/src/flows/training/clips/`
 
@@ -18,7 +18,9 @@ Pick, TimeNotRead, Describe, AnswersMissing, NotSent, Sent, NoRecordings, NoTran
 
 ## Parts
 
-No parts declared.
+- **Clip video:** A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.
+- **Clip transcript:** What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.
+- **Clip trim:** Picks where a clip starts and ends in a long recording. The strip shows four minutes at a time, with a handle at each end of the clip; Earlier and Later move the strip and the clip together. Start and End can be typed, and Start here puts the clip where the video is. The length says whether it is inside the aim, and never blocks.
 
 ## Flows
 

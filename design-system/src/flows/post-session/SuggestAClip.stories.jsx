@@ -3,15 +3,15 @@ import { expect, within } from 'storybook/test';
 
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import SuggestClipFlow from '@/flows/training/clips/SuggestClipFlow.jsx';
-import * as suggestStates from '@/screens/training/clips/SuggestClip.stories.jsx';
-import { ALL_CLIPS_PART_LINKS } from '@/screens/training/clips/clipsScreen.js';
+import * as suggestStates from '@/screens/training/suggest-clip/SuggestClip.stories.jsx';
+import { SUGGEST_PART_LINKS } from '@/screens/training/suggest-clip/suggestClipScreen.js';
 import { SUGGEST_A_CLIP, SUGGEST_CLIP_STATES_PREFIX } from './postSessionFlows.js';
 
 const renderFlowDocs = () => (
     <FlowPage
         flow={SUGGEST_A_CLIP}
         screenStories={{ 'Suggest a clip': suggestStates }}
-        partLinks={ALL_CLIPS_PART_LINKS}
+        partLinks={SUGGEST_PART_LINKS}
         screenLinks={{
             'Suggest a clip': 'screens-training-clips-suggest-a-clip--docs',
         }}

@@ -4,8 +4,8 @@
 
 What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.
 
-- **Screen:** Clips
-- **Story file:** `design-system/src/screens/training/clips/ClipTranscript.stories.jsx`
+- **Screen:** Clips/Detail
+- **Story file:** `design-system/src/screens/training/clip/ClipTranscript.stories.jsx`
 - **Source:** `design-system/src/flows/training/clips/ClipTranscript.jsx`
 
 ## Built from

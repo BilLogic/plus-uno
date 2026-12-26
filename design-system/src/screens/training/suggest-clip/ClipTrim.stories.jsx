@@ -56,7 +56,7 @@ const renderPage = () => (
 /**
  * Picks where a clip starts and ends in a long recording, by handle, by typing, or from where the video is.
  *
- * Run: npx vitest run --project=storybook design-system/src/screens/training/clips/ClipTrim.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/suggest-clip/ClipTrim.stories.jsx
  */
 export default {
     title: 'Screens/Training/Clips/Clip trim',

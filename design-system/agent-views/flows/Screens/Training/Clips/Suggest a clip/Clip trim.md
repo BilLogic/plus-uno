@@ -4,8 +4,8 @@
 
 Picks where a clip starts and ends in a long recording. The strip shows four minutes at a time, with a handle at each end of the clip; Earlier and Later move the strip and the clip together. Start and End can be typed, and Start here puts the clip where the video is. The length says whether it is inside the aim, and never blocks.
 
-- **Screen:** Clips
-- **Story file:** `design-system/src/screens/training/clips/ClipTrim.stories.jsx`
+- **Screen:** Clips/Suggest a clip
+- **Story file:** `design-system/src/screens/training/suggest-clip/ClipTrim.stories.jsx`
 - **Source:** `design-system/src/flows/training/clips/ClipTrim.jsx`
 
 ## Built from

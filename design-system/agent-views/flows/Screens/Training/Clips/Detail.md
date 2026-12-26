@@ -8,7 +8,7 @@ A Screen in Training: what one page in the app shows across all its states.
 
 Training › Clip: one clip from the library, played beside its transcript and comments. A tutor reads why it works, likes or saves it, copies its link for Slack, comments at a moment, and goes on to the next clip in the same competency. Back lands on the card it was opened from.
 
-**Summary:** main container `Frame`; 10 states; 0 parts.
+**Summary:** main container `Frame`; 10 states; 3 parts.
 
 **Source:** `design-system/src/flows/training/clips/`
 
@@ -18,7 +18,9 @@ Clip, Comments, LikedAndSaved, Ended, FirstToComment, NoTranscript, VideoError, 
 
 ## Parts
 
-No parts declared.
+- **Clip video:** A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.
+- **Clip transcript:** What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.
+- **Clip comments:** Comments on a clip, each at a moment of it. The box comments at where the video is; the moment is held once the person starts writing, so a clip that plays on does not move it. A comment that does not post stays in the box. A person can delete their own.
 
 ## Flows
 

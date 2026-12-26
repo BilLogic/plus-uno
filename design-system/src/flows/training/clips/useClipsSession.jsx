@@ -67,6 +67,7 @@ const useClipsSession = ({
     };
 
     const openClip = useCallback((id) => {
+        setShared(null);
         setClipId(id);
         if (controller.current?.key === 'clip') return;
         controller.drill({ key: 'clip' }, { fromElement: document.querySelector(`[data-clip="${CSS.escape(id)}"]`), originId: id });
@@ -82,9 +83,14 @@ const useClipsSession = ({
         controller.climbTo(0);
         controller.drill({ key: 'clip' }, { originId: id });
     };
+    // Out of a clip, what was said about its link leaves with it.
+    const leaveClip = () => {
+        setShared(null);
+        controller.climb();
+    };
     const seeAll = (competency) => {
         setLibrary({ view: 'all', competency, search: '' });
-        controller.climb();
+        leaveClip();
     };
 
     const commentsOf = (clip) => [...clip.comments, ...(posted[clip.id] ?? [])]
@@ -176,7 +182,7 @@ const useClipsSession = ({
             isLiked: isOn(`like:${clipId}`),
             isSaved: isOn(`save:${clipId}`),
             commentDraft: commentDrafts[clipId] ?? { text: '', at: null },
-            onBack: controller.climb,
+            onBack: leaveClip,
             onOpenClip: openClip,
             onSeeAll: seeAll,
             onShare: share,

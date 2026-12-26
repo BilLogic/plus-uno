@@ -47,7 +47,7 @@ const renderPage = () => (
 /**
  * Comments on a clip, each at a moment of it, under the box that adds one.
  *
- * Run: npx vitest run --project=storybook design-system/src/screens/training/clips/ClipComments.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/clip/ClipComments.stories.jsx
  */
 export default {
     title: 'Screens/Training/Clips/Clip comments',

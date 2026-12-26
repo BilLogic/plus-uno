@@ -3,16 +3,17 @@ import { expect, within } from 'storybook/test';
 
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import ClipPage from '@/flows/training/clips/ClipPage.jsx';
-import * as clipStates from '@/screens/training/clips/ClipPlayer.stories.jsx';
+import * as clipStates from '@/screens/training/clip/ClipPlayer.stories.jsx';
 import * as clipsStates from '@/screens/training/clips/Clips.stories.jsx';
-import { ALL_CLIPS_PART_LINKS } from '@/screens/training/clips/clipsScreen.js';
+import { CLIP_PART_LINKS } from '@/screens/training/clip/clipPlayerScreen.js';
+import { CLIPS_PART_LINKS } from '@/screens/training/clips/clipsScreen.js';
 import { CLIPS_STATES_PREFIX, CLIP_STATES_PREFIX, WATCH_A_CLIP } from './postSessionFlows.js';
 
 const renderFlowDocs = () => (
     <FlowPage
         flow={WATCH_A_CLIP}
         screenStories={{ Clips: clipsStates, Clip: clipStates }}
-        partLinks={ALL_CLIPS_PART_LINKS}
+        partLinks={{ ...CLIPS_PART_LINKS, ...CLIP_PART_LINKS }}
         screenLinks={{
             Clips: 'screens-training-clips-overview--docs',
             Clip: 'screens-training-clips-detail--docs',

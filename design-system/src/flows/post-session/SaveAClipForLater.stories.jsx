@@ -3,7 +3,7 @@ import { expect, within } from 'storybook/test';
 
 import FlowPage from '@/storybook-docs/flow-parts/FlowPage.jsx';
 import ClipsPage from '@/flows/training/clips/ClipsPage.jsx';
-import * as clipStates from '@/screens/training/clips/ClipPlayer.stories.jsx';
+import * as clipStates from '@/screens/training/clip/ClipPlayer.stories.jsx';
 import * as clipsStates from '@/screens/training/clips/Clips.stories.jsx';
 import { CLIPS_PART_LINKS } from '@/screens/training/clips/clipsScreen.js';
 import { CLIP_STATES_PREFIX, CLIPS_STATES_PREFIX, SAVE_A_CLIP_FOR_LATER } from './postSessionFlows.js';

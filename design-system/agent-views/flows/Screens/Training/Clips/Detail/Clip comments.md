@@ -4,8 +4,8 @@
 
 Comments on a clip, each at a moment of it. The box comments at where the video is; the moment is held once the person starts writing, so a clip that plays on does not move it. A comment that does not post stays in the box. A person can delete their own.
 
-- **Screen:** Clips
-- **Story file:** `design-system/src/screens/training/clips/ClipComments.stories.jsx`
+- **Screen:** Clips/Detail
+- **Story file:** `design-system/src/screens/training/clip/ClipComments.stories.jsx`
 - **Source:** `design-system/src/flows/training/clips/ClipComments.jsx`
 
 ## Built from

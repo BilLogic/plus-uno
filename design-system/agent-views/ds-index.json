@@ -65163,7 +65163,10 @@
 				"Breadcrumb",
 				"Button",
 				"Card",
+				"Clip comments",
 				"Clip library section",
+				"Clip transcript",
+				"Clip video",
 				"Comment",
 				"CompetencyTag",
 				"DropdownMenu",
@@ -74310,7 +74313,11 @@
 				"LoadError",
 				"Gone"
 			],
-			"parts": [],
+			"parts": [
+				"Clip video",
+				"Clip transcript",
+				"Clip comments"
+			],
 			"flows": [
 				{
 					"name": "Save a clip for later",
@@ -74335,7 +74342,7 @@
 					"\n",
 					"Training › Clip: one clip from the library, played beside its transcript and comments. A tutor reads why it works, likes or saves it, copies its link for Slack, comments at a moment, and goes on to the next clip in the same competency. Back lands on the card it was opened from.\n",
 					"\n",
-					"**Summary:** main container `Frame`; 10 states; 0 parts.\n",
+					"**Summary:** main container `Frame`; 10 states; 3 parts.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/training/clips/`\n",
 					"\n",
@@ -74345,7 +74352,9 @@
 					"\n",
 					"## Parts\n",
 					"\n",
-					"No parts declared.\n",
+					"- **Clip video:** A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.\n",
+					"- **Clip transcript:** What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.\n",
+					"- **Clip comments:** Comments on a clip, each at a moment of it. The box comments at where the video is; the moment is held once the person starts writing, so a clip that plays on does not move it. A comment that does not post stays in the box. A person can delete their own.\n",
 					"\n",
 					"## Flows\n",
 					"\n",
@@ -74410,7 +74419,9 @@
 				"Loading",
 				"LoadError"
 			],
-			"parts": [],
+			"parts": [
+				"Clip library section"
+			],
 			"flows": [
 				{
 					"name": "Browse session clips",
@@ -74440,7 +74451,7 @@
 					"\n",
 					"Training › Clips: the view-only library of session clips, grouped by the eight tutoring competencies. A tutor browses by competency, opens one competency with See all, searches and filters into one grid, and keeps the clips they saved under Saved. Searching clips announces the result count.\n",
 					"\n",
-					"**Summary:** main container `Frame`; 8 states; 0 parts.\n",
+					"**Summary:** main container `Frame`; 8 states; 1 part.\n",
 					"\n",
 					"**Source:** `design-system/src/flows/training/clips/`\n",
 					"\n",
@@ -74450,7 +74461,7 @@
 					"\n",
 					"## Parts\n",
 					"\n",
-					"No parts declared.\n",
+					"- **Clip library section:** The library of clips: view tabs (All, Saved), then Search and the Competency filter on one bar, then one group of clips for each competency. Filtering, searching or the Saved view drops the groups for one grid whose cards carry their competency tag; the count follows the bar once a competency is picked. Suggest a clip sits in the page header, outside the library.\n",
 					"\n",
 					"## Flows\n",
 					"\n",
@@ -74464,113 +74475,6 @@
 					"\n",
 					"- **Container:** `Card`, `Frame`, `Page`, `Section`\n",
 					"- **Components:** `Button`, `CompetencyTag`, `EmptyState`, `Illustration`, `PageHeader`, `PopupSelect`, `SearchField`, `SectionMessage`, `Sidebar`, `Skeleton`, `Tabs`, `Tile`, `VisuallyHidden`\n"
-				]
-			}
-		},
-		{
-			"type": "screen",
-			"id": "Training/Clips/Suggest a clip",
-			"name": "Clips/Suggest a clip",
-			"area": "Training",
-			"title": "Screens/Training/Clips/Suggest a clip",
-			"purpose": "Training › Suggest a clip: a tutor picks a moment from one of their own recordings, says what others can learn from it and which competency it shows, and sends it to a supervisor. It can be left and finished later; it reaches the library only once a supervisor approves it.",
-			"view": "design-system/agent-views/flows/Screens/Training/Clips/Suggest a clip.md",
-			"source": "design-system/src/flows/training/clips",
-			"containers": [
-				"Card",
-				"Frame",
-				"FrameToggle",
-				"Page"
-			],
-			"components": [
-				"Button",
-				"CompetencyTag",
-				"DropdownMenu",
-				"DropdownMenuSection",
-				"EmptyState",
-				"FooterActions",
-				"Heading",
-				"Icon",
-				"IconButton",
-				"Illustration",
-				"PageHeader",
-				"ProgressTracker",
-				"RadioGroup",
-				"RadioItem",
-				"Range",
-				"ScrollBar",
-				"SectionMessage",
-				"Select",
-				"Sidebar",
-				"Skeleton",
-				"StepStage",
-				"TextArea",
-				"TextField",
-				"Tile",
-				"VisuallyHidden"
-			],
-			"patterns": [
-				"Forms",
-				"Errors",
-				"Empty",
-				"Loading",
-				"Common actions",
-				"Navigation"
-			],
-			"states": [
-				"Pick",
-				"TimeNotRead",
-				"Describe",
-				"AnswersMissing",
-				"NotSent",
-				"Sent",
-				"NoRecordings",
-				"NoTranscript",
-				"Loading",
-				"LoadError"
-			],
-			"parts": [],
-			"flows": [
-				{
-					"name": "Suggest a clip",
-					"phase": "Post-session",
-					"kind": "Happy path"
-				}
-			],
-			"text": {
-				"$lines": [
-					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
-					"\n",
-					"# Clips/Suggest a clip\n",
-					"\n",
-					"A Screen in Training: what one page in the app shows across all its states.\n",
-					"\n",
-					"## Purpose\n",
-					"\n",
-					"Training › Suggest a clip: a tutor picks a moment from one of their own recordings, says what others can learn from it and which competency it shows, and sends it to a supervisor. It can be left and finished later; it reaches the library only once a supervisor approves it.\n",
-					"\n",
-					"**Summary:** main container `Frame`; 10 states; 0 parts.\n",
-					"\n",
-					"**Source:** `design-system/src/flows/training/clips/`\n",
-					"\n",
-					"## States\n",
-					"\n",
-					"Pick, TimeNotRead, Describe, AnswersMissing, NotSent, Sent, NoRecordings, NoTranscript, Loading, LoadError\n",
-					"\n",
-					"## Parts\n",
-					"\n",
-					"No parts declared.\n",
-					"\n",
-					"## Flows\n",
-					"\n",
-					"- [Suggest a clip](../../../Post-session/Suggest a clip.md) — Happy path; 4 steps\n",
-					"\n",
-					"## Screen frame\n",
-					"\n",
-					"What this Screen draws belongs to its canvas and its parts.\n",
-					"\n",
-					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Page`\n",
-					"- **Components:** `Button`, `CompetencyTag`, `DropdownMenu`, `DropdownMenuSection`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `RadioItem`, `Range`, `ScrollBar`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `TextField`, `Tile`, `VisuallyHidden`\n"
 				]
 			}
 		},
@@ -75020,6 +74924,119 @@
 					"\n",
 					"- **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
 					"- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Image`, `Link`, `ProgressBar`, `RowAction`, `RowLink`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`\n"
+				]
+			}
+		},
+		{
+			"type": "screen",
+			"id": "Training/Clips/Suggest a clip",
+			"name": "Clips/Suggest a clip",
+			"area": "Training",
+			"title": "Screens/Training/Clips/Suggest a clip",
+			"purpose": "Training › Suggest a clip: a tutor picks a moment from one of their own recordings, says what others can learn from it and which competency it shows, and sends it to a supervisor. It can be left and finished later; it reaches the library only once a supervisor approves it.",
+			"view": "design-system/agent-views/flows/Screens/Training/Clips/Suggest a clip.md",
+			"source": "design-system/src/flows/training/clips",
+			"containers": [
+				"Card",
+				"Frame",
+				"FrameToggle",
+				"Page"
+			],
+			"components": [
+				"Button",
+				"CompetencyTag",
+				"DropdownMenu",
+				"DropdownMenuSection",
+				"EmptyState",
+				"FooterActions",
+				"Heading",
+				"Icon",
+				"IconButton",
+				"Illustration",
+				"PageHeader",
+				"ProgressTracker",
+				"RadioGroup",
+				"RadioItem",
+				"Range",
+				"ScrollBar",
+				"SectionMessage",
+				"Select",
+				"Sidebar",
+				"Skeleton",
+				"StepStage",
+				"TextArea",
+				"TextField",
+				"Tile",
+				"VisuallyHidden"
+			],
+			"patterns": [
+				"Forms",
+				"Errors",
+				"Empty",
+				"Loading",
+				"Common actions",
+				"Navigation"
+			],
+			"states": [
+				"Pick",
+				"TimeNotRead",
+				"Describe",
+				"AnswersMissing",
+				"NotSent",
+				"Sent",
+				"NoRecordings",
+				"NoTranscript",
+				"Loading",
+				"LoadError"
+			],
+			"parts": [
+				"Clip video",
+				"Clip transcript",
+				"Clip trim"
+			],
+			"flows": [
+				{
+					"name": "Suggest a clip",
+					"phase": "Post-session",
+					"kind": "Happy path"
+				}
+			],
+			"text": {
+				"$lines": [
+					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
+					"\n",
+					"# Clips/Suggest a clip\n",
+					"\n",
+					"A Screen in Training: what one page in the app shows across all its states.\n",
+					"\n",
+					"## Purpose\n",
+					"\n",
+					"Training › Suggest a clip: a tutor picks a moment from one of their own recordings, says what others can learn from it and which competency it shows, and sends it to a supervisor. It can be left and finished later; it reaches the library only once a supervisor approves it.\n",
+					"\n",
+					"**Summary:** main container `Frame`; 10 states; 3 parts.\n",
+					"\n",
+					"**Source:** `design-system/src/flows/training/clips/`\n",
+					"\n",
+					"## States\n",
+					"\n",
+					"Pick, TimeNotRead, Describe, AnswersMissing, NotSent, Sent, NoRecordings, NoTranscript, Loading, LoadError\n",
+					"\n",
+					"## Parts\n",
+					"\n",
+					"- **Clip video:** A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.\n",
+					"- **Clip transcript:** What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too.\n",
+					"- **Clip trim:** Picks where a clip starts and ends in a long recording. The strip shows four minutes at a time, with a handle at each end of the clip; Earlier and Later move the strip and the clip together. Start and End can be typed, and Start here puts the clip where the video is. The length says whether it is inside the aim, and never blocks.\n",
+					"\n",
+					"## Flows\n",
+					"\n",
+					"- [Suggest a clip](../../../Post-session/Suggest a clip.md) — Happy path; 4 steps\n",
+					"\n",
+					"## Screen frame\n",
+					"\n",
+					"What this Screen draws belongs to its canvas and its parts.\n",
+					"\n",
+					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Page`\n",
+					"- **Components:** `Button`, `CompetencyTag`, `DropdownMenu`, `DropdownMenuSection`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `RadioItem`, `Range`, `ScrollBar`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `TextField`, `Tile`, `VisuallyHidden`\n"
 				]
 			}
 		}

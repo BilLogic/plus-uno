@@ -14,7 +14,7 @@ const OPEN = clipContentOf(OPEN_CLIP_ID);
 /**
  * Training › Clips › a clip: the player with its transcript, comments and what to watch next.
  *
- * Run: npx vitest run --project=storybook design-system/src/screens/training/clips/ClipPlayer.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/clip/ClipPlayer.stories.jsx
  */
 export default {
     title: 'Screens/Training/Clips/Detail',

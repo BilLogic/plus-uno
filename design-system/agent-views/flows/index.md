@@ -261,9 +261,14 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 ### Training
 
-- [Clips/Detail](Screens/Training/Clips/Detail.md) — Training; 0 parts
-- [Clips/Overview](Screens/Training/Clips/Overview.md) — Training; 0 parts
-- [Clips/Suggest a clip](Screens/Training/Clips/Suggest a clip.md) — Training; 0 parts
+- [Clips/Detail](Screens/Training/Clips/Detail.md) — Training; 3 parts
+  - [Clip comments](Screens/Training/Clips/Detail/Clip comments.md)
+  - [Clip transcript](Screens/Training/Clips/Detail/Clip transcript.md)
+  - [Clip video](Screens/Training/Clips/Detail/Clip video.md)
+- [Clips/Overview](Screens/Training/Clips/Overview.md) — Training; 1 part
+  - [Clip library section](Screens/Training/Clips/Overview/Clip library section.md)
+- [Clips/Suggest a clip](Screens/Training/Clips/Suggest a clip.md) — Training; 3 parts
+  - [Clip trim](Screens/Training/Clips/Suggest a clip/Clip trim.md)
 - [Lessons/Detail](Screens/Training/Lessons/Detail.md) — Training; 0 parts
 - [Lessons/Overview](Screens/Training/Lessons/Overview.md) — Training; 0 parts
 - [Onboarding/Detail](Screens/Training/Onboarding/Detail.md) — Training; 0 parts

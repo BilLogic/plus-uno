@@ -51,7 +51,7 @@ const renderPage = () => (
 /**
  * The video on an open clip and on Suggest a clip, with its controls in a row under it.
  *
- * Run: npx vitest run --project=storybook design-system/src/screens/training/clips/ClipVideo.stories.jsx
+ * Run: npx vitest run --project=storybook design-system/src/screens/training/clip/ClipVideo.stories.jsx
  */
 export default {
     title: 'Screens/Training/Clips/Clip video',
