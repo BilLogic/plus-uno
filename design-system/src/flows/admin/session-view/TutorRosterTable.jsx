@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 
 import { DynamicTable, LinkButton, StatusTag, Table } from '@/components';
+import { usePageNarrow } from '@/lib/pageWidth';
 
 import { ATTENDANCE_TONE } from '../../toolkit/session/StudentTable.jsx';
 import { PersonAvatar } from '../sessions/panelPieces.jsx';
@@ -19,13 +20,17 @@ const WIDTH = {
     contact: 'calc(var(--width-500) * 1.25)',
 };
 
-const headFor = (isMarked) => ({
-    cells: [
+// On a phone the last column is pinned, so Role goes there: who called off stays in view.
+// Contact takes the spare width, so the names stay in view too.
+const inOrder = (cells, isNarrow) => (isNarrow ? [...cells.filter(({ key }) => key !== 'role'), cells.find(({ key }) => key === 'role')] : cells);
+
+const headFor = (isMarked, isNarrow) => ({
+    cells: inOrder([
         { key: 'tutor', content: 'Tutor', width: WIDTH.tutor },
         { key: 'role', content: 'Role', width: WIDTH.role },
         ...(isMarked ? [{ key: 'attendance', content: 'Attendance', width: WIDTH.attendance }] : []),
-        { key: 'contact', content: 'Contact', width: WIDTH.contact },
-    ],
+        { key: 'contact', content: 'Contact', ...(!isNarrow && { width: WIDTH.contact }) },
+    ], isNarrow),
 });
 
 /** A tutor's part in the session: who leads, who called off and, while nobody leads, who could. */
@@ -47,9 +52,10 @@ const attendanceOf = (tutor, attendance) => {
  * link, since contact stays outside the app.
  */
 const TutorRosterTable = ({ session, leadName, attendance, needsLead = false, emailOf, status = 'ready', onRetry }) => {
+    const isNarrow = usePageNarrow();
     const lead = leadOf(session, leadName);
     const isMarked = Boolean(attendance);
-    const head = headFor(isMarked);
+    const head = headFor(isMarked, isNarrow);
     const coming = comingTo(session).length;
     const calledOff = session.tutors.length - coming;
     const about = [
@@ -62,13 +68,14 @@ const TutorRosterTable = ({ session, leadName, attendance, needsLead = false, em
             <DynamicTable
                 label="Tutors on this session"
                 noun="tutors"
+                isEndFrozen
                 {...(status === 'loading' ? loadingTable(head) : {
                     head,
                     rows: session.tutors.map((tutor) => {
                         const email = emailOf?.(tutor);
                         return {
                             key: tutor.id,
-                            cells: [
+                            cells: inOrder([
                                 { key: 'tutor', elemBefore: <PersonAvatar name={tutor.name} />, content: tutor.name },
                                 { key: 'role', content: roleOf(tutor, lead, needsLead) },
                                 ...(isMarked ? [{ key: 'attendance', content: attendanceOf(tutor, attendance) }] : []),
@@ -78,7 +85,7 @@ const TutorRosterTable = ({ session, leadName, attendance, needsLead = false, em
                                         <LinkButton appearance="link" spacing="compact" href={`mailto:${email}`} text="Email" aria-label={`Email ${tutor.name}`} />
                                     ) : '—',
                                 },
-                            ],
+                            ], isNarrow),
                         };
                     }),
                 })}
