@@ -1,5 +1,7 @@
 import { expect, fn, userEvent, within } from 'storybook/test';
 
+import { iconFonts } from '@/storybook-docs/lib/drawn-glyph.js';
+import { inkInBox, letterFont } from '@/storybook-docs/lib/drawn-ink.js';
 import { withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
 import { expectFillsWindow } from '../expectFillsWindow.js';
 import { expectFitsPhone } from '../../expectFitsPhone.js';
@@ -72,7 +74,7 @@ export default {
 /**
  * Board 1, Onboarding: Ana Soto, 4 of 10 modules done and Module 5 (Helping
  * Students) in progress, Modules 6 to 10 locked, 2 of 5 lessons done beside
- * them, and "Also before your first session".
+ * them, and "Optional".
  */
 export const Onboarding = {
     name: 'Onboarding',
@@ -90,7 +92,7 @@ export const Onboarding = {
         await expect(within(current).getByText('In progress')).toBeInTheDocument();
         await at1280(() => expectTablesFit(canvasElement));
         // The card has the page's one Continue; the row keeps only its title
-        await expect(within(current).getAllByRole('button')).toHaveLength(1);
+        await expect(within(current).queryByRole('button'), 'the module under way has no word').toBeNull();
         await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
         await expect(args.onContinueModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'helping-students' }));
         const locked = within(modules).getByText('Tutoring Tools').closest('tr');
@@ -103,7 +105,7 @@ export const Onboarding = {
         await userEvent.click(within(next).getByRole('button', { name: 'Start: Using Motivational Strategies' }));
         await expect(args.onStartLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'using-motivational-strategies' }));
 
-        await expect(canvas.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Optional' })).toBeInTheDocument();
         await expect(canvas.getByText('Add graduation year and languages')).toBeInTheDocument();
         await expect(canvas.getByRole('link', { name: /Open Slack/ })).toBeInTheDocument();
     },
@@ -116,6 +118,17 @@ export const NotStarted = {
     play: async ({ canvasElement, args }) => {
         const canvas = within(canvasElement);
         await expectNextStep(canvas, 'Module 1 of 10 · 15 min', 'Welcome to PLUS');
+        // Each "Also before" icon draws on its title's middle line, not the box's top. jsdom lays nothing out.
+        if (window.__vitest_browser__) {
+            await expect(await iconFonts(), 'the icon fonts load').toBe(true);
+            for (const name of ['Profile', 'Tutor Slack']) {
+                const title = canvas.getByText(name, { selector: 'span' });
+                const icon = title.closest('li').querySelector('i');
+                if (await letterFont(title)) {
+                    await expect(Math.abs(inkInBox(icon, title).y - inkInBox(title, title).y), `${name}'s icon sits level with it`).toBeLessThan(1.25);
+                }
+            }
+        }
         await expect(canvas.getByText('0 of 15 steps done')).toBeInTheDocument();
         await expect(canvas.getByText('About 3 hr 36 min left to unlock the Toolkit')).toBeInTheDocument();
         await userEvent.click(within(cardOf(canvas)).getByRole('button', { name: 'Start' }));
@@ -163,7 +176,7 @@ export const Loading = {
         await expect(canvas.getByRole('status')).toHaveTextContent('Loading onboarding…');
         await expect(canvas.getByRole('heading', { level: 2, name: 'Onboarding modules' })).toBeInTheDocument();
         await expect(canvas.getByRole('heading', { level: 2, name: 'Lessons' })).toBeInTheDocument();
-        await expect(canvas.getByRole('heading', { level: 2, name: 'Also before your first session' })).toBeInTheDocument();
+        await expect(canvas.getByRole('heading', { level: 2, name: 'Optional' })).toBeInTheDocument();
         await expect(canvas.queryByText('Welcome to PLUS')).toBeNull();
     },
 };
@@ -204,7 +217,7 @@ export const DoneModulesOpen = {
         await expect(fold).toHaveAttribute('aria-expanded', 'true');
         const table = await canvas.findByRole('table', { name: 'Onboarding modules' });
         await at1280(() => expectTablesFit(canvasElement));
-        await userEvent.click(within(table).getByRole('button', { name: 'Tutoring Session Responsibilities' }));
+        await userEvent.click(within(table).getByRole('link', { name: 'Tutoring Session Responsibilities' }));
         await expect(args.onOpenModule).toHaveBeenCalledWith(expect.objectContaining({ id: 'tutoring-session-responsibilities' }));
     },
 };

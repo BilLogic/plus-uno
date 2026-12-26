@@ -467,7 +467,7 @@ describe('AddTutorsModal', () => {
             // Row 1: Leah Park
             expect(screen.getByText('Leah Park')).toBeInTheDocument();
             expect(screen.getByText('Already a tutor since Sep 14')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Skip duplicate' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Skip duplicate for Leah Park' })).toBeInTheDocument();
 
             // Row 2: Jae Min Cho
             expect(screen.getByText('Jae Min Cho')).toBeInTheDocument();
@@ -477,8 +477,8 @@ describe('AddTutorsModal', () => {
 
             // Row 3: Sofia Reyes
             expect(screen.getByText('Sofia Reyes')).toBeInTheDocument();
-            expect(screen.getByText('University “Carnegie Melon” isn’t one we know')).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Use Carnegie Mellon' })).toBeInTheDocument();
+            expect(screen.getByText('“Carnegie Melon” should be Carnegie Mellon')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Fix: use Carnegie Mellon for Sofia Reyes' })).toBeInTheDocument();
 
             // Success summary
             expect(screen.getByText(/21 tutors ready to import/)).toBeInTheDocument();
@@ -505,7 +505,7 @@ describe('AddTutorsModal', () => {
         it('updates counts when skipping duplicate row', () => {
             render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
 
-            const skipBtn = screen.getByRole('button', { name: 'Skip duplicate' });
+            const skipBtn = screen.getByRole('button', { name: 'Skip duplicate for Leah Park' });
             fireEvent.click(skipBtn);
 
             // Attention count drops from 3 to 2
@@ -538,7 +538,7 @@ describe('AddTutorsModal', () => {
         it('updates counts and moves tutor to ready when clicking "Use Carnegie Mellon"', () => {
             render(<AddTutorsModal show onClose={vi.fn()} defaultActiveTab="multiple" defaultStep="rows" />);
 
-            const useCmuBtn = screen.getByRole('button', { name: 'Use Carnegie Mellon' });
+            const useCmuBtn = screen.getByRole('button', { name: 'Fix: use Carnegie Mellon for Sofia Reyes' });
             fireEvent.click(useCmuBtn);
 
             // Attention count drops to 2
@@ -561,10 +561,10 @@ describe('AddTutorsModal', () => {
             fireEvent.keyDown(jaeMinInput, { key: 'Enter', code: 'Enter' });
 
             // Fix Sofia
-            fireEvent.click(screen.getByRole('button', { name: 'Use Carnegie Mellon' }));
+            fireEvent.click(screen.getByRole('button', { name: 'Fix: use Carnegie Mellon for Sofia Reyes' }));
 
             // Fix Leah (skip)
-            fireEvent.click(screen.getByRole('button', { name: 'Skip duplicate' }));
+            fireEvent.click(screen.getByRole('button', { name: 'Skip duplicate for Leah Park' }));
 
             // Attention count is 0, warning SectionMessage disappears
             expect(screen.queryByText(/rows need attention/)).toBeNull();

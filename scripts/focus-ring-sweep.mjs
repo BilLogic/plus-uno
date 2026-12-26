@@ -187,13 +187,14 @@ const main = async () => {
   const stories = selectStories(index, { filter })
     .filter((story) => filter || process.argv.includes('--all') || /^(Screens|Flows)\//.test(story.title))
     .filter((_, i) => i % shards === shard - 1);
-  const browser = await chromium.launch();
+  let browser = await chromium.launch();
   const hits = [];
   const errors = [];
   let stops = 0;
   const started = Date.now();
   for (const width of widths) {
     let next = 0;
+    let relaunch = null;
     await Promise.all(Array.from({ length: workers }, async () => {
       let page = null;
       let used = 0;
@@ -227,6 +228,11 @@ const main = async () => {
           errors.push({ story: story.id, width, message: String(error.message).split('\n')[0] });
           await page?.close().catch(() => {});
           page = null;
+          // Some stories take the browser down with them: the rest still need reading.
+          if (!browser.isConnected()) {
+            relaunch ??= chromium.launch().then((next) => { browser = next; relaunch = null; });
+            await relaunch;
+          }
         }
       }
       await page?.close();
@@ -235,7 +241,7 @@ const main = async () => {
   await browser.close();
   await server.close();
 
-  const accepted = (hit) => accept.some((ring) => hit.control.includes(ring.control) && hit.cause.includes(ring.cause));
+  const accepted = (hit) => accept.some((ring) => hit.control.includes(ring.control) && hit.cause.includes(ring.cause) && (!ring.label || hit.label.startsWith(ring.label)));
   const cuts = hits.filter((hit) => !accepted(hit));
   const byCause = {};
   for (const hit of cuts) {

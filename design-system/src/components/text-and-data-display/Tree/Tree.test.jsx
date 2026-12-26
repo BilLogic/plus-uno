@@ -286,7 +286,7 @@ describe('Tree', () => {
 
         // First expand rejects and shows Try again.
         await user.click(build);
-        await waitFor(() => expect(screen.getByText('Couldn’t load.')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Didn’t load.')).toBeInTheDocument());
         const retryButton = screen.getByRole('button', { name: 'Try again', hidden: true });
 
         // Clicking Try again retries and enters loading state.
@@ -329,7 +329,7 @@ describe('Tree', () => {
         const build = screen.getByRole('treeitem', { name: /^Build Relationships/ });
         build.focus();
         await user.keyboard('{ArrowRight}');
-        await waitFor(() => expect(screen.getByText('Couldn’t load.')).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText('Didn’t load.')).toBeInTheDocument());
         await waitFor(() => expect(heard()).toContain("Build Relationships didn't load. Try again."));
         expect(heard()).not.toMatch(/Arrow/);
 

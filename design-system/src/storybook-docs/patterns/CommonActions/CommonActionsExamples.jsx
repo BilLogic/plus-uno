@@ -98,7 +98,7 @@ export const ModalFooterInset = () => (
 
 const reflections = [
     { date: 'Tue, Nov 3', due: 'Overdue', word: 'Write', label: 'Write the reflection for Tue, Nov 3' },
-    { date: 'Mon, Nov 9', due: 'Overdue', word: 'Report', label: 'Report what happened for Mon, Nov 9' },
+    { date: 'Mon, Nov 9', due: 'Overdue', word: 'Explain', label: 'Explain absence for Mon, Nov 9' },
     { date: 'Tue, Nov 17' },
 ];
 
@@ -130,7 +130,7 @@ export const ButtonOnEveryRow = () => (
             cells: [
                 { content: row.date },
                 { content: statusOf(row) },
-                { align: 'number', content: <Button spacing="compact" text={{ Write: 'Write reflection', Report: 'Report what happened' }[row.word] ?? 'View'} /> },
+                { align: 'number', content: <Button spacing="compact" text={{ Write: 'Write reflection', Explain: 'Explain absence' }[row.word] ?? 'View'} /> },
             ],
         }))}
     />

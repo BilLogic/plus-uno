@@ -439,7 +439,7 @@ export const DEFAULT_TODO_ITEMS = [
         kind: 'certified-tutor',
         title: 'Certified Tutor · 18 of 27 lessons',
         fact: 'Next: Using Motivational Strategies',
-        due: '12 min',
+        due: '14 min',
         actionText: 'Start',
         actionKind: 'lesson',
         lessonId: 'using-motivational-strategies',
@@ -591,7 +591,7 @@ export const BUSIEST_TODO_ITEMS = [
         kind: 'certified-tutor',
         title: 'Certified Tutor · 18 of 27 lessons',
         fact: 'Next: Using Motivational Strategies',
-        due: '12 min',
+        due: '14 min',
         actionText: 'Start',
         actionKind: 'lesson',
         lessonId: 'using-motivational-strategies',
@@ -630,7 +630,7 @@ export const CAUGHT_UP_TODO_ITEMS = [
         kind: 'certified-tutor',
         title: 'Certified Tutor · 18 of 27 lessons',
         fact: 'Next: Using Motivational Strategies',
-        due: '12 min',
+        due: '14 min',
         actionText: 'Start',
         actionKind: 'lesson',
         lessonId: 'using-motivational-strategies',
@@ -994,6 +994,30 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
         avatar: { initials: 'NB', name: 'Nina Becker' },
     },
     {
+        id: 'missed-ben-carter',
+        kind: 'session-management',
+        title: 'Ben Carter missed a session',
+        fact: 'Lincoln · Thu, Nov 5',
+        due: 'New',
+        word: 'Decide',
+        label: 'Decide Ben Carter’s missed session, Thu, Nov 5',
+        action: 'decide-absence',
+        missedId: 'ben-carter-nov-5',
+        avatar: { initials: 'BC', name: 'Ben Carter' },
+    },
+    {
+        id: 'report-ben-carter',
+        kind: 'session-management',
+        title: 'Ben Carter’s session didn’t happen',
+        fact: 'Westview · Mon, Nov 9',
+        due: 'New',
+        word: 'Read',
+        label: 'Read Ben Carter’s report, Mon, Nov 9',
+        action: 'read-report',
+        reportId: 'ben-carter-nov-9',
+        avatar: { initials: 'BC', name: 'Ben Carter' },
+    },
+    {
         id: 'change-diego-alvarez',
         kind: 'session-management',
         title: 'Diego Alvarez asked to leave Fridays',
@@ -1048,8 +1072,7 @@ export const DEFAULT_SUPERVISOR_TODO_ITEMS = [
 
 /** Quiet day To do items: two jobs (Debrief, Onboarding). */
 export const SUPERVISOR_TODO_QUIET_ITEMS = [
-    DEFAULT_SUPERVISOR_TODO_ITEMS[1],
-    DEFAULT_SUPERVISOR_TODO_ITEMS[4],
+    ...DEFAULT_SUPERVISOR_TODO_ITEMS.filter((item) => ['debrief-thursday', 'onboarding-new-tutors'].includes(item.id)),
 ];
 
 /** Busiest day To do items: seven rows. */
@@ -1106,7 +1129,7 @@ export const NEW_TUTOR_TODO = {
         total: 5,
         statusLabel: '2 of 5 done',
         currentTitle: 'Using Motivational Strategies',
-        currentSubtitle: '12 min',
+        currentSubtitle: '14 min',
         actionLabel: 'Start',
         lesson: {
             id: 'using-motivational-strategies',
@@ -1141,15 +1164,15 @@ export const ONBOARDED_TODO = {
         actionLabel: 'Sign up for sessions',
     },
     certified: {
-        id: 'building-cultural-competence',
+        id: 'supporting-a-growth-mindset',
         completed: 5,
         total: 27,
         title: 'Certified Tutor · 5 of 27 lessons',
-        subtitle: 'Next: Building Cultural Competence · 12 min',
+        subtitle: 'Next: Supporting a Growth Mindset · 13 min',
         actionLabel: 'Start',
         lesson: {
-            id: 'building-cultural-competence',
-            title: 'Building Cultural Competence',
+            id: 'supporting-a-growth-mindset',
+            title: 'Supporting a Growth Mindset',
         },
     },
 };
@@ -1235,7 +1258,7 @@ export const LEAD_TODO_ITEMS = [
         kind: 'certified-tutor',
         title: 'Certified Tutor · 18 of 27 lessons',
         fact: 'Next: Using Motivational Strategies',
-        due: '12 min',
+        due: '14 min',
         actionText: 'Start',
         actionKind: 'lesson',
         lessonId: 'using-motivational-strategies',

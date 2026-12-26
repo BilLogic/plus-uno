@@ -4,7 +4,6 @@ import PropTypes from 'prop-types';
 import { REFLECTIONS_PAGE } from '../fixtures.js';
 import NoShowFlow from '../no-show/NoShowFlow.jsx';
 import ReflectionFlow from '../reflection/ReflectionFlow.jsx';
-import ReportFlow from '../report/ReportFlow.jsx';
 import useSessionForms from '../useSessionForms.js';
 import SubmitFailedFlags from '../SubmitFailedFlags.jsx';
 import ReflectionsPage, { BANNER } from './ReflectionsPage.jsx';
@@ -53,18 +52,17 @@ const ReflectionsJourney = ({ state = 'owed', onSubmitForm }) => {
 
     if (open) {
         const { row, action } = open;
-        const props = { ...forms.propsOf(action, row.session?.id ?? row.id), session: row.session, onLeave: backToList };
+        const props = { ...forms.propsOf(action, row.session?.id ?? row.id, undefined, row.report ?? row.explanation), session: row.session, onLeave: backToList };
         return (
             <div ref={formRoot} style={{ display: 'contents' }}>
                 {action === 'write' || action === 'view' ? <ReflectionFlow from="reflections" {...props} /> : null}
-                {action === 'explain-absence' ? <NoShowFlow {...props} /> : null}
-                {action === 'report' ? <ReportFlow {...props} /> : null}
+                {action === 'explain-absence' ? <NoShowFlow {...props} decision={row.missed} /> : null}
             </div>
         );
     }
 
     // The fixtures list rows in the table's own order, owed first.
-    const firstOwed = rows.find((row) => row.owed);
+    const firstOwed = forms.listed(rows).find((row) => row.owed);
     return (
         <>
             <ReflectionsPage
@@ -73,6 +71,7 @@ const ReflectionsJourney = ({ state = 'owed', onSubmitForm }) => {
                 onOpen={openRow}
                 onWriteReflection={() => openRow(firstOwed, firstOwed.owed, BANNER)}
                 {...listProps}
+                listed={forms.listed}
             />
             <SubmitFailedFlags failures={forms.failures} />
         </>
@@ -82,7 +81,7 @@ const ReflectionsJourney = ({ state = 'owed', onSubmitForm }) => {
 ReflectionsJourney.propTypes = {
     /** Which drawn state the list opens in: `owed` (board 1.1) or `caughtUp` (board 1.2), the two with reflections to open. */
     state: PropTypes.oneOf(['owed', 'caughtUp']),
-    /** Sends a form: called with `reflection`, `report` or `absence`, the session's id and the answers. Return a promise and the form waits for it, and says when it fails. */
+    /** Sends a form: called with `reflection` or `absence`, the session's id and the answers. Return a promise and the form waits for it, and says when it fails. */
     onSubmitForm: PropTypes.func,
 };
 

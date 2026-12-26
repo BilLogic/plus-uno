@@ -8,13 +8,13 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Reflections: the tutor's own reflections on one page. Before the first session it says when the first one is due and links to the Help Center.
 
-**Summary:** main container `Frame`; 6 states; 3 parts.
+**Summary:** main container `Frame`; 7 states; 3 parts.
 
 **Source:** `design-system/src/flows/toolkit/reflections/`
 
 ## States
 
-Owed, Submitted, NewTutor, Loading, LoadError, WholeFlow
+Owed, Submitted, NewTutor, Loading, LoadError, WholeFlow, MissedSessionDecided
 
 ## Parts
 

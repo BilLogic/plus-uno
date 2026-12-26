@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import Tag, { TagContext, resolveTagKind, useTagContext } from '../Tag';
 import DropdownMenu from '../../buttons/DropdownMenu';
 import { ButtonItem, CheckboxItem, CustomItem } from '@/lib/menu';
+import { useFocusRecovery } from '@/lib/useFocusRecovery';
 import Icon from '../../images-and-icons/Icon';
 import './TagGroup.scss';
 
@@ -167,6 +168,8 @@ export const TagGroup = ({
     const cap = typeof maxVisible === 'number' && maxVisible >= 0 ? maxVisible : Infinity;
 
     const listRef = useRef(null);
+    // A removed tag hands focus to the next tag, not to its ×, so a second Enter removes nothing. The last one hands it to the list.
+    useFocusRecovery(listRef, { items: TAG_ITEMS, onto: (item) => item.querySelector('.plus-tag') });
     const [fit, setFit] = useState({ count: items.length, squeeze: false });
     const [menuOpen, setMenuOpen] = useState(false);
 

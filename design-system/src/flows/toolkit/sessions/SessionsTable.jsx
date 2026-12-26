@@ -18,6 +18,8 @@ import {
     Table,
 } from '@/components';
 
+import { MISSED_TAGS } from '../../shared/missedSessions.js';
+import { MissedTag } from '../../shared/MissedFacts.jsx';
 import { JOIN_OPENS_MINUTES_BEFORE, SESSIONS_DEFAULT_NOW, SUPERVISOR } from '../fixtures.js';
 import { callOffShape, callOffTag, hasCallOffMenu } from './callOff.js';
 import { takeConfirm } from './takeConfirm.js';
@@ -414,10 +416,19 @@ const earlierStatus = (row) => {
             ),
         };
     }
-    const reflected = <StatusTag appearance="success" iconBefore="check">Reflected</StatusTag>;
+    // The same tags Reflections gives a missed session, and one reported as not happening.
+    if (MISSED_TAGS[row.reflection]) {
+        const { text: outcome } = MISSED_TAGS[row.reflection];
+        return { text: outcome, content: <MissedTag decision={row.reflection} /> };
+    }
+    const didNotHappen = row.reflection === 'didNotHappen';
+    const text = didNotHappen ? 'Didn’t happen' : 'Reflected';
+    const tag = didNotHappen
+        ? <StatusTag appearance="neutral">{text}</StatusTag>
+        : <StatusTag appearance="success" iconBefore="check">{text}</StatusTag>;
     return {
-        text: 'Reflected',
-        content: closed ? <DescribedText id={`${row.id}-escalation`} tip={closed}>{reflected}</DescribedText> : reflected,
+        text,
+        content: closed ? <DescribedText id={`${row.id}-escalation`} tip={closed}>{tag}</DescribedText> : tag,
     };
 };
 
@@ -818,7 +829,7 @@ SessionsTable.propTypes = {
      */
     mine: PropTypes.objectOf(PropTypes.arrayOf(weekShape)),
     /**
-     * The Earlier group at the top of Mine: its `label`, its `rows` (each with `reflection`: `reflected`, `owed` or
+     * The Earlier group at the top of Mine: its `label`, its `rows` (each with `reflection`: `reflected`, `didNotHappen`, `pending`, `excused`, `unexcused`, `owed` or
      * `upload` with its `uploadTip`, and an optional `escalation`, `{ state, tip }`), and a `countTip` for its count.
      */
     earlier: earlierShape,

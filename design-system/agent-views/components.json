@@ -1362,6 +1362,7 @@
       ],
       "tokens": [
         "--ai-question-lead",
+        "--ai-question-ring-room",
         "--ai-question-word",
         "--ai-question-word-step",
         "--ai-question-words",
@@ -2358,7 +2359,7 @@
       "import": "import { ButtonGroup } from '@/components';",
       "group": "buttons",
       "source": "design-system/src/components/buttons/ButtonGroup/ButtonGroup.jsx",
-      "summary": "Button group: a plain row of spaced buttons for related actions. A container for `Button` children, each keeping its own `appearance` and `spacing`. `label` names the group for assistive technology. To switch between views of the same content, use `SegmentedControl`.",
+      "summary": "Button group: a plain row of spaced buttons for related actions. A container for `Button` children, each keeping its own `appearance` and `spacing`. `label` names the group for assistive technology. To switch between views of the same content, use `SegmentedControl`. With `stack`, the group takes its parent's width and stacks its buttons when one would be cut.",
       "props": [
         {
           "name": "children",
@@ -2376,6 +2377,15 @@
           "default": null,
           "values": null,
           "description": "The group's accessible name. Strongly recommended.",
+          "deprecated": null
+        },
+        {
+          "name": "stack",
+          "type": "bool",
+          "required": false,
+          "default": "false",
+          "values": null,
+          "description": "Stack the buttons, each on a full row, when a label would not fit in one row. For answers that must be read whole.",
           "deprecated": null
         },
         {
@@ -2418,6 +2428,7 @@
         "Interactive",
         "Overflow",
         "OverflowMixed",
+        "Stacked",
         "BesideLongText",
         "InATable"
       ],
@@ -4956,6 +4967,7 @@
         "--focus-ring-width",
         "--inline-2xl",
         "--inline-sm",
+        "--modal-pad",
         "--modal-radius",
         "--pad-x-lg",
         "--pad-x-sm",
@@ -6798,6 +6810,7 @@
         "Overflow",
         "TestBodyFieldFocusRing",
         "TestBodyScrollbar",
+        "TestBodyFade",
         "TestFirstLine"
       ],
       "tokens": [
@@ -6823,7 +6836,8 @@
         "--modal-shadow",
         "--modal-stack-md",
         "--modal-stack-sm",
-        "--plus-overlay-max-height"
+        "--plus-overlay-max-height",
+        "--plus-scrollbar-width"
       ],
       "behavior": {
         "parts": [
@@ -9901,6 +9915,7 @@
         "--ds-surface-overlay",
         "--ds-surface-sunken",
         "--ds-text",
+        "--focus-ring-offset",
         "--focus-ring-width",
         "--frame-head-band",
         "--frame-panel-width",
@@ -10267,6 +10282,7 @@
         "Names",
         "Styles",
         "Sizes",
+        "DrawsInTheMiddle",
         "WideIcons",
         "SweepFindsBrokenIcons",
         "WidthsMatchTheFont",
@@ -10469,7 +10485,8 @@
         "HoveredState",
         "PressedState",
         "KeyboardFocus",
-        "Interactive"
+        "Interactive",
+        "TestGlyphsSitInTheMiddle"
       ],
       "tokens": [
         "--border-width-default",
@@ -13753,7 +13770,8 @@
         "OverlayOpensAndCloses",
         "OverlayOpensInView",
         "OverlayTextOnlyFocus",
-        "OverlayControlFocus"
+        "OverlayControlFocus",
+        "TestEvenSides"
       ],
       "tokens": [
         "--body-sm",
@@ -13776,7 +13794,8 @@
         "--panel-pad",
         "--panel-pad-y",
         "--panel-subheader-pad-y",
-        "--panel-width-default"
+        "--panel-width-default",
+        "--plus-scrollbar-width"
       ],
       "behavior": {
         "parts": [
@@ -16625,15 +16644,12 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "TabStop"
+        "TabStop",
+        "HiddenUntilUsed"
       ],
       "tokens": [
-        "--ds-border",
-        "--ds-border-bold",
         "--focus-ring-width",
-        "--plus-scrollbar-ring-offset",
-        "--radius-md",
-        "--scroll-bar-size"
+        "--plus-scrollbar-ring-offset"
       ],
       "behavior": {
         "parts": [
@@ -18318,6 +18334,7 @@
         "--body-sm",
         "--body-sm-tracking",
         "--border-width-default",
+        "--control-sm",
         "--dropdown-menu-pad",
         "--ds-background-neutral-subtle-hovered",
         "--ds-border",
@@ -21574,11 +21591,13 @@
         "Hovered",
         "Pressed",
         "Focused",
-        "Disabled"
+        "Disabled",
+        "TestRemovePressArea"
       ],
       "tokens": [
         "--body-sm",
         "--border-width-default",
+        "--control-sm",
         "--ds-background-accent-blue-subtler",
         "--ds-background-accent-blue-subtlest",
         "--ds-background-accent-blue-subtlest-pressed",
@@ -23003,7 +23022,8 @@
         "FieldReadOnly",
         "Overflow",
         "FastTyping",
-        "FirstLetterAfterRequired"
+        "FirstLetterAfterRequired",
+        "TestInfoPressArea"
       ],
       "behavior": {
         "parts": [

@@ -421,6 +421,10 @@ test('every rule in RULES produces findings with an at that resolves to a box', 
   // 34. icon-beside-text
   checkRule('icon-beside-text', [el({ box: box(0, 0, 100, 20), pairs: [{ selector: 'i', label: 'Add', mark: 8.5, words: 10, box: box(0, 2, 16, 16) }] })]);
 
+  // icon-in-button and close-press: a trash can drawn 2 px off, and a × a press reaches on three sides.
+  checkRule('icon-in-button', [el({ box: box(0, 0, 32, 32), iconDrawn: { glyph: 'fa-trash', x: -2, y: 0 } })]);
+  checkRule('close-press', [el({ box: box(0, 0, 16, 16), pressReach: 3 })]);
+
   // Confirm that every registered rule in RULES was exercised
   for (const rule of RULES) {
     assert.ok(exercisedRules.has(rule.id), `rule ${rule.id} was exercised and verified`);

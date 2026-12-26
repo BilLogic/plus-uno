@@ -152,7 +152,7 @@ Events: `onOpenChange`, `onAction`, `onQueryChange`.
 
 ## Tokens touched
 
-`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--ds-border` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-2xl` · `--inline-sm` · `--modal-radius` · `--pad-x-lg` · `--pad-x-sm` · `--pad-y-lg` · `--type-weight-semibold`
+`--body-default` · `--body-default-tracking` · `--border-width-default` · `--dropdown-menu-max-height` · `--dropdown-menu-pad` · `--ds-border` · `--ds-text-subtle` · `--focus-ring-width` · `--inline-2xl` · `--inline-sm` · `--modal-pad` · `--modal-radius` · `--pad-x-lg` · `--pad-x-sm` · `--pad-y-lg` · `--type-weight-semibold`
 
 From `design-system/src/components/navigation/CommandMenu/CommandMenu.scss`. Override these through the token layer, never with a literal.
 

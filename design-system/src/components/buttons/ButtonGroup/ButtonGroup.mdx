@@ -70,6 +70,8 @@ children, each keeping its own appearance and spacing.
 
 <ComponentExample of={ButtonGroupStories.Overflow} title="Truncate" description="Buttons that do not fit one row shrink, the longest label first, and a cut label ends in an ellipsis; the group stays on one line." />
 
+<ComponentExample of={ButtonGroupStories.Stacked} title="Stack" description="With `stack`, buttons that must be read whole take a row each when one would be cut, and keep one row when all fit." />
+
 </div>
 
 <div className="sb-ds-doc-section">
@@ -187,7 +189,7 @@ view changes at once, such as Day, Week and Month, use `SegmentedControl`.
 
 ### Let `ButtonGroup` buttons that do not fit shrink and end their labels in an ellipsis.
 
-The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, so keep the labels short enough that the ellipsis is the exception; the full label stays in the accessible name. See [Overflow](?path=/docs/patterns-states-overflow--docs).
+The group keeps one row inside its slot. The longest label gives way first, so a short button beside it stays whole. A clipped label has no Tooltip, so keep the labels short enough that the ellipsis is the exception; the full label stays in the accessible name. Where each label must be read whole, as with the answers to a question, set `stack`: the buttons take a row each instead. See [Overflow](?path=/docs/patterns-states-overflow--docs).
 
 </div>
 

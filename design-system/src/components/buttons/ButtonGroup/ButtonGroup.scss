@@ -22,3 +22,23 @@
         min-width: 0;
     }
 }
+
+// `stack`: the group takes its parent's width, never its labels', and `data-stacked`
+// (set by the component when a label would be cut) gives each button its own row.
+.plus-button-group[data-stack] {
+    display: grid;
+    inline-size: 100%;
+    flex-shrink: 1;
+    justify-content: start;
+}
+
+.plus-button-group[data-stacked] {
+    grid-auto-flow: row;
+    grid-auto-columns: minmax(0, 1fr);
+    justify-content: stretch;
+}
+
+// While the component measures: each button at its natural width.
+.plus-button-group[data-measuring] {
+    grid-auto-columns: max-content;
+}

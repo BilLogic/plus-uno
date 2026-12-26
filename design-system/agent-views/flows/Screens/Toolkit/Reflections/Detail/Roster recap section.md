@@ -2,7 +2,7 @@
 
 # Roster recap section
 
-An optional section on the Wrap-up step listing move requests and preferred-name edits sent during the session, with their status and edit or undo actions.
+An optional section on the Wrap-up step listing move requests and preferred-name edits sent during the session, with their status. A move still waiting keeps Edit and Withdraw in its "…" menu; a saved change has Undo.
 
 - **Screen:** Reflections/Detail
 - **Story file:** `design-system/src/screens/toolkit/reflection/RosterRecapSection.stories.jsx`
@@ -11,7 +11,7 @@ An optional section on the Wrap-up step listing move requests and preferred-name
 ## Built from
 
 - **Containers:** none
-- **Components:** `Accordion`, `Button`, `StatusTag`, `Tile`
+- **Components:** `Accordion`, `ButtonItem`, `DropdownMenu`, `IconButton`, `RowAction`, `StatusTag`, `Tile`
 - **Patterns:** none
 
 ## Where used

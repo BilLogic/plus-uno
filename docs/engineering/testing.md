@@ -22,6 +22,10 @@ the tests repeated what their authors had already thought of.
    sent the half-written draft.
 4. **A test that did not run is not green.** A missing browser, font or folder fails
    the test, or the job that lacks it names the tests it left out.
+5. **A check of focus says which element has it.** When focus is lost it falls back to
+   the page, which holds every word on it, so "the focused element says Science" passes.
+   Compare with the element, or read it through `focused()` in
+   `storybook-docs/lib/focused.js`.
 
 ## Where a test goes
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import NoShowFlow from '@/flows/toolkit/no-show/NoShowFlow.jsx';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { setTestViewport, withTestViewport } from '@/storybook-docs/lib/test-viewport.js';
@@ -306,7 +307,7 @@ export const Owed = {
         await expect(within(missed).getByRole('button', { name: 'Explain absence for Thu, Nov 5' })).toBeInTheDocument();
         const unrecorded = rowFor(canvas, 'Mon, Nov 9');
         await expect(unrecorded).toHaveTextContent('Overdue');
-        await expect(within(unrecorded).getByRole('button', { name: 'Report what happened for Mon, Nov 9' })).toBeInTheDocument();
+        await expect(within(unrecorded).getByRole('button', { name: 'Write the reflection for Mon, Nov 9' })).toBeInTheDocument();
         await expect(within(rowFor(canvas, 'Tue, Nov 3')).getByRole('button', { name: 'Write the reflection for Tue, Nov 3' })).toBeInTheDocument();
         const escalated = rowFor(canvas, 'Thu, Nov 12');
         await expect(escalated).toHaveTextContent('Submitted');
@@ -369,7 +370,7 @@ export const Submitted = {
             'Tue, Nov 10', 'Mon, Nov 9', 'Thu, Nov 5', 'Tue, Nov 3',
         ]);
         for (const row of rows) {
-            await expect(row).toHaveTextContent('Submitted');
+            await expect(row).toHaveTextContent(/Submitted|Didn’t happen|Pending/);
             await expect(within(row).getByRole('link')).toHaveAttribute('href');
             await expect(row.querySelector('.plus-row-action'), 'a sent row asks for nothing').toBeNull();
         }
@@ -564,7 +565,7 @@ export const CaughtUpToWrite = {
 /**
  * The seam test: each row, and the word on an owed one, reports the row and what
  * it opens through `onOpen`, and the banner's Write reflection calls its own handler.
- * Wiring those to the Reflect, No-show and Report forms is the journey's job;
+ * Wiring those to the Reflect and No-show forms is the journey's job;
  * this story holds the contract it builds on.
  */
 export const RowActions = {
@@ -577,7 +578,7 @@ export const RowActions = {
         const cases = [
             ['Write the reflection for Wed, Nov 18', 'Wed, Nov 18', 'write'],
             ['Explain absence for Thu, Nov 5', 'Thu, Nov 5', 'explain-absence'],
-            ['Report what happened for Mon, Nov 9', 'Mon, Nov 9', 'report'],
+            ['Write the reflection for Mon, Nov 9', 'Mon, Nov 9', 'write'],
         ];
         for (const [name, date, action] of cases) {
             await userEvent.click(canvas.getByRole('button', { name }));
@@ -586,7 +587,7 @@ export const RowActions = {
         await expect(args.onOpen, 'a word never opens the row too').toHaveBeenCalledTimes(cases.length);
 
         // The row opens the same place as its word; a sent one has no word and opens to be read.
-        for (const [date, action] of [['Mon, Nov 9', 'report'], ['Tue, Nov 17', 'view']]) {
+        for (const [date, action] of [['Mon, Nov 9', 'write'], ['Tue, Nov 17', 'view']]) {
             await userEvent.click(canvas.getByRole('link', { name: date }));
             await expect(args.onOpen).toHaveBeenLastCalledWith(expect.objectContaining({ date }), action);
         }
@@ -769,7 +770,9 @@ export const JourneyWrite = {
 /**
  * Explain absence on the Thu, Nov 5 row opens the No-show form for that
  * session. Save and exit returns focus to the row's name; opened again, a
- * reason chosen and sent, Back to reflections does too, the list as drawn.
+ * reason chosen and sent, Back to reflections does too. The row then reads
+ * Pending, asks for nothing, and opens what was sent as text with Edit
+ * explanation, whose Save changes keeps what was changed.
  */
 export const JourneyExplainAbsence = {
     name: 'Test: explain an absence and come back',
@@ -795,51 +798,76 @@ export const JourneyExplainAbsence = {
         const back = within(sent).getByRole('button', { name: 'Back to reflections' });
         await waitFor(() => expect(back).toHaveFocus());
         await userEvent.click(back);
-        await expectBackOnRow(canvas, 'Thu, Nov 5');
-        await expectRowAsDrawn(canvas, 'Thu, Nov 5', 'Overdue', 'Explain');
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const row = rowFor(canvas, 'Thu, Nov 5');
+        await expect(row).toHaveTextContent('Pending');
+        await expect(within(row).queryByRole('button')).toBeNull();
+        await expect(canvas.getByRole('heading', { name: '3 reflections to write' })).toBeInTheDocument();
+
+        await userEvent.click(within(row).getByRole('link', { name: 'Thu, Nov 5' }));
+        await expectFormOpen(canvas, 'Missed session');
+        await expect(canvas.getByText('Sent to Sam R. on Nov 19')).toBeInTheDocument();
+        await expect(canvas.getByText('Illness')).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Edit explanation' }));
+        await userEvent.type(canvas.getByRole('textbox', { name: /^Anything to add/ }), 'I had a fever.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
+        await expect(await canvas.findByText('I had a fever.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('dialog')).toBeNull();
     },
 };
 
 /**
- * Report what happened on the Mon, Nov 9 row opens the report for that
- * session: its own session line on the form, Westview K-8 on Mon, Nov 9 in the session
- * switcher, and the due line 24 hours after it ended. The footer has no
- * Back: the Sidebar's back arrow returns to the list with focus on the row's
- * name. Opened again, answered and sent, Back to reflections does too, the
- * list as drawn.
+ * Mon, Nov 9 did not happen. Its reflection opens on Session information, and
+ * ticking Session did not happen turns the page into the report for that
+ * session; unticking turns it back. Sent, the row reads Didn't happen, asks for
+ * nothing, and opens the report as text with Edit report, whose Save changes
+ * keeps what was changed.
  */
 export const JourneyReport = {
-    name: 'Test: report what happened and come back',
+    name: 'Test: report a session that did not happen and change it',
     tags: TEST,
     render: renderJourney,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const name = 'Report what happened for Mon, Nov 9';
+        const name = 'Write the reflection for Mon, Nov 9';
+        const tick = () => canvas.getByRole('checkbox', { name: 'Session did not happen' });
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
 
         await userEvent.click(canvas.getByRole('button', { name }));
-        await expectFormOpen(canvas, 'Report what happened');
-        await expect(canvas.getByText(/^Westview K-8 · Mr\. Okafor · Mon, Nov 9 · /)).toBeInTheDocument();
-        await expect(canvas.getByRole('button', { name: /^Switch session: / }))
-            .toHaveAccessibleName('Switch session: Mon Nov 9 2:15 PM · Mr. Okafor');
-        await expect(canvas.queryByText(/Lincoln Middle/), 'nothing of the Lincoln sample is left').toBeNull();
-        await expect(canvas.getByText('Reflect · due Tue, Nov 10 at 3:15 PM')).toBeInTheDocument();
-        const footer = within(canvas.getByRole('group', { name: 'Report actions' }));
-        await expect(footer.queryByRole('button', { name: 'Back' }), 'the report has no Back').toBeNull();
-        await userEvent.click(canvas.getByRole('button', { name: 'Reflections' }));
-        await expectBackOnRow(canvas, 'Mon, Nov 9');
+        await expectFormOpen(canvas, 'Session information');
+        await userEvent.click(tick());
+        await waitFor(() => expect(tick()).toHaveFocus());
+        await expect(tick()).toBeChecked();
+        await expect(canvas.getByRole('textbox', { name: 'What happened?' })).toBeInTheDocument();
+        await userEvent.click(tick());
+        await waitFor(() => expect(tick()).toHaveFocus());
+        await expect(canvas.queryByRole('textbox', { name: 'What happened?' })).toBeNull();
 
-        await userEvent.click(canvas.getByRole('button', { name }));
-        await expectFormOpen(canvas, 'Report what happened');
+        await userEvent.click(tick());
         await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: 'Zoom failed to connect.', recording: 'No' });
         await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
-
         const sent = await canvas.findByRole('dialog', { name: 'Report sent' });
         const back = within(sent).getByRole('button', { name: 'Back to reflections' });
         await waitFor(() => expect(back).toHaveFocus());
         await userEvent.click(back);
-        await expectBackOnRow(canvas, 'Mon, Nov 9');
-        await expectRowAsDrawn(canvas, 'Mon, Nov 9', 'Overdue', 'Report');
+
+        await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
+        const row = rowFor(canvas, 'Mon, Nov 9');
+        await expect(row).toHaveTextContent('Didn’t happen');
+        await expect(row).not.toHaveTextContent('Overdue');
+        await expect(within(row).queryByRole('button')).toBeNull();
+        await expect(canvas.getByRole('heading', { name: '3 reflections to write' })).toBeInTheDocument();
+
+        await userEvent.click(within(row).getByRole('link', { name: 'Mon, Nov 9' }));
+        await expectFormOpen(canvas, 'Session didn’t happen');
+        await expect(canvas.getByText('Zoom failed to connect.')).toBeInTheDocument();
+        await expect(canvas.getByText('Sent to Sam R. on Nov 19')).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Edit report' }));
+        await rewrite(canvas.getByRole('textbox', { name: 'What happened?' }), 'The school closed early.');
+        await userEvent.click(canvas.getByRole('button', { name: 'Save changes' }));
+        await expect(await canvas.findByText('The school closed early.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('dialog')).toBeNull();
+        await expect(canvas.getByRole('button', { name: 'Edit report' })).toBeInTheDocument();
     },
 };
 
@@ -974,36 +1002,30 @@ export const KeepsTwoReflectionsApart = {
     },
 };
 
-/** Save and exit keeps a report. Once it is sent, the row opens a blank one. */
+/** Save and exit keeps a report begun, tick and all. */
 export const KeepsAReport = {
     name: 'Test: save and exit keeps a report',
     tags: TEST,
     render: renderJourney,
     play: async ({ canvasElement }) => {
         const canvas = within(canvasElement);
-        const title = 'Report what happened';
+        const title = 'Session information';
         await canvas.findByRole('heading', { level: 1, name: 'Reflections' });
         await openRow(canvasElement, NOV_9, title);
+        await userEvent.click(canvas.getByRole('checkbox', { name: 'Session did not happen' }));
         await answerReport(canvas, { reason: 'Technical difficulties', whatHappened: 'No Zoom.', recording: 'No' });
         await expect(canvas.getByText('Saved')).toBeInTheDocument();
         await saveAndExit(canvasElement, NOV_9);
 
         await openRow(canvasElement, NOV_9, title);
+        await expect(canvas.getByRole('checkbox', { name: 'Session did not happen' })).toBeChecked();
         await expect(canvas.getByRole('textbox', { name: 'What happened?' })).toHaveValue('No Zoom.');
         await expect(canvas.getByRole('checkbox', { name: 'Technical difficulties' })).toBeChecked();
         await expect(canvas.getByRole('radio', { name: 'No' })).toBeChecked();
-        await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
-        const sent = within(await canvas.findByRole('dialog', { name: 'Report sent' }));
-        await userEvent.click(sent.getByRole('button', { name: 'Back to reflections' }));
-        await expectOnList(canvas);
-
-        await openRow(canvasElement, NOV_9, title);
-        await expect(canvas.getByRole('textbox', { name: 'What happened?' })).toHaveValue('');
-        await expect(canvas.queryByText('Saved')).toBeNull();
     },
 };
 
-/** Save and exit keeps a missed session's explanation. Once it is sent, the row opens a blank one. */
+/** Save and exit keeps a missed session's explanation. Once it is sent, the row opens what was sent. */
 export const KeepsAnExplanation = {
     name: 'Test: save and exit keeps an explanation',
     tags: TEST,
@@ -1024,11 +1046,13 @@ export const KeepsAnExplanation = {
         await expect(notes()).toHaveValue('I called.');
         await userEvent.click(canvas.getByRole('button', { name: 'Submit' }));
         await userEvent.click(within(await canvas.findByRole('dialog')).getByRole('button', { name: 'Back to reflections' }));
-        await expectOnList(canvas);
+        await canvas.findByRole('heading', { name: '3 reflections to write' });
 
-        await openRow(canvasElement, NOV_5, title);
-        await expect(notes()).toHaveValue('');
-        await expect(canvas.queryByRole('textbox', { name: /^What happened/ })).toBeNull();
+        await userEvent.click(within(rowFor(canvas, 'Thu, Nov 5')).getByRole('link', { name: 'Thu, Nov 5' }));
+        await expectFormOpen(canvas, title);
+        await expect(canvas.getByText('No bus.')).toBeInTheDocument();
+        await expect(canvas.getByText('I called.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('textbox')).toBeNull();
     },
 };
 
@@ -1167,5 +1191,23 @@ export const TestActionsOnScreenAt768 = {
                 }
             });
         }
+    },
+};
+
+/** A missed session once the supervisor has decided: the outcome, and nothing left to change. */
+export const MissedSessionDecided = {
+    name: 'Missed session: unexcused',
+    render: () => (
+        <NoShowFlow
+            readOnly
+            decision="unexcused"
+            initialAnswers={{ reason: 'Illness', notes: 'I had a fever and messaged the lead at 2:40 PM.', sentOn: 'Nov 6' }}
+        />
+    ),
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await expect(await canvas.findByText('Unexcused')).toBeInTheDocument();
+        await expect(canvas.getByText('Sent to Sam R. on Nov 6')).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: 'Edit explanation' })).toBeNull();
     },
 };

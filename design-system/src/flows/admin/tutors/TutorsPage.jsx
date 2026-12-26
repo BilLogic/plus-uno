@@ -16,7 +16,6 @@ import {
     IconButton,
     PopupSelect,
     ProgressBar,
-    ROW_ACTION_WIDTH,
     RowAction,
     SearchField,
     Sidebar,
@@ -30,6 +29,8 @@ import {
     Page,
     Section,
     Table,
+    useOwnWidth,
+    ROW_ACTION_WIDTH,
 } from '@/components';
 import { fitColumns, useNarrowTable } from '@/flows/shared/narrowTable.js';
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
@@ -50,6 +51,11 @@ import {
     UNIVERSITY_OPTIONS,
     VIEW_OPTIONS,
 } from './fixtures';
+
+// On a phone the shared row action is narrower than "Remind" and its focus ring
+// (#4325). The table scrolls sideways there, so the column can be wider.
+const PHONE_BELOW = 480;
+const PHONE_ACTION_WIDTH = 'calc(var(--width-500) * 2 + 2 * var(--table-pad-x-cell))';
 
 /** The patterns this screen follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Navigation', 'Indicators', 'Notifications', 'Common actions'];
@@ -242,6 +248,7 @@ export const TutorsPageBody = ({
     // Measured on the page's own box, which is drawn while the list loads too; its side padding is the difference.
     const pageRef = useRef(null);
     const narrow = useNarrowTable(pageRef);
+    const phone = useOwnWidth(pageRef) < PHONE_BELOW;
 
     // Add tutors modal state
     const [addTutorsModal, setAddTutorsModal] = useState({
@@ -600,9 +607,9 @@ export const TutorsPageBody = ({
                 width: `calc(var(--width-500) * ${narrow ? (isOnboardingView ? 1.65 : 1.4) : (isOnboardingView ? 2.1 : 1.5)})`,
             },
             { key: 'nextSession', content: 'Next session', isSortable: true, width: isOnboardingView ? 'calc(var(--width-500) * 1.8)' : 'calc(var(--width-500) * 2.45)' },
-            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: ROW_ACTION_WIDTH },
+            { key: 'actions', content: 'Action', isLabelHidden: true, isSortable: false, width: phone ? PHONE_ACTION_WIDTH : ROW_ACTION_WIDTH },
         ],
-    }), [isOnboardingView, narrow]);
+    }), [isOnboardingView, narrow, phone]);
 
     // Table rows
     const rows = useMemo(() => {

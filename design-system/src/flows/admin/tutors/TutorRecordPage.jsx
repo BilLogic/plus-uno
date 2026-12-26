@@ -10,7 +10,6 @@ import {
     EmptyState,
     Facts,
     Fieldset,
-    Flag,
     FlagGroup,
     FooterActions,
     Heading,
@@ -33,7 +32,13 @@ import {
     SlideViews,
     useBlockedSubmit,
     Select,
+    PanelOverlay,
 } from '@/components';
+import ReportPanel from '../../shared/ReportPanel.jsx';
+import MissedPanel from '../../shared/MissedPanel.jsx';
+import { useMissedDecisions } from '../../shared/useMissedDecisions.jsx';
+import { BESIDE_PANEL } from '../sessions/ApprovalsTable.jsx';
+import { MissedTag } from '../../shared/MissedFacts.jsx';
 import { useWindowNarrow } from '@/lib/pageWidth';
 
 import { FrameOverlayHost, OverFrame } from '../../shared/FrameOverlay.jsx';
@@ -184,12 +189,27 @@ export const TutorRecordPageBody = ({
     takenEmails = [],
     onDirtyChange,
     onBeforeLeave,
+    missedDecisions,
+    onDecideMissed,
 }) => {
     // Under 768 the summary's four stats sit two to a row and the facts stack.
     const isNarrow = useWindowNarrow();
     // Uncontrolled fallback for tab
     const [ownTab, setOwnTab] = useState(defaultTab);
     const activeTab = controlledTab ?? ownTab;
+    // The session report open in its Panel.
+    const [openReport, setOpenReport] = useState(null);
+    const [reportLayer, setReportLayer] = useState(null);
+    const reportTrigger = useRef(null);
+    // The missed session open in its Panel, and the decisions, kept here unless a host keeps them.
+    const [openMissed, setOpenMissed] = useState(null);
+    const { decisions: decisionsMade, take: decideMissed, flags: missedFlags } = useMissedDecisions({ held: missedDecisions, onDecide: onDecideMissed });
+    const missedSessions = tutor?.missedSessions ?? [];
+    const decisionOf = (record) => record.decision ?? decisionsMade[record.id];
+    // The term's counts, with what was decided since the record was read.
+    const decidedSince = (outcome) => missedSessions.filter((record) => !record.decision && decisionsMade[record.id] === outcome).length;
+    const unexcusedSince = decidedSince('unexcused');
+    const excusedSince = decidedSince('excused');
 
     // Uncontrolled fallback for profile edit
     const [ownProfileStatus, setOwnProfileStatus] = useState('view');
@@ -577,6 +597,19 @@ export const TutorRecordPageBody = ({
         { label: 'Supervisor', value: tutor.supervisor },
     ];
 
+    // One stack: a saved profile and a decision's Undo never sit on each other.
+    const flags = [
+        ...missedFlags,
+        ...(profileState === 'saved' && !isFlagDismissed ? [{
+            id: 'flag-profile-saved',
+            appearance: 'normal',
+            icon: <Icon name="circle-check" color="success" />,
+            title: 'Profile saved',
+            children: flagMessage,
+            onDismiss: handleDismissFlag,
+        }] : []),
+    ];
+
     // PageHeader component for the Page container's header slot
     const pageHeader = (
         <PageHeader
@@ -626,19 +659,14 @@ export const TutorRecordPageBody = ({
     return (
         <div style={{ position: 'relative', blockSize: '100%' }}>
             {/* Success notification flag */}
-            {profileState === 'saved' && !isFlagDismissed && (
+            {flags.length > 0 && (
                 <OverFrame>
-                    <FlagGroup position="top-end" containerPosition="absolute">
-                        <Flag
-                            id="flag-profile-saved"
-                            appearance="normal"
-                            icon={<Icon name="circle-check" color="success" />}
-                            title="Profile saved"
-                            onOpenChange={(open) => !open && handleDismissFlag()}
-                        >
-                            {flagMessage}
-                        </Flag>
-                    </FlagGroup>
+                    <FlagGroup
+                        position="top-end"
+                        containerPosition="absolute"
+                        style={(openMissed || openReport) && !isNarrow ? { insetInlineEnd: BESIDE_PANEL } : undefined}
+                        flags={flags}
+                    />
                 </OverFrame>
             )}
 
@@ -706,10 +734,12 @@ export const TutorRecordPageBody = ({
                                                 Unexcused this term
                                             </span>
                                             <Heading size="md" as="div">
-                                                {tutor.unexcusedThisTerm.count}
+                                                {tutor.unexcusedThisTerm.count + unexcusedSince}
                                             </Heading>
                                             <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>
-                                                {tutor.unexcusedThisTerm.text}
+                                                {unexcusedSince || excusedSince
+                                                    ? `${tutor.unexcusedThisTerm.count + unexcusedSince} unexcused, ${(tutor.unexcusedThisTerm.excused ?? 0) + excusedSince} excused`
+                                                    : tutor.unexcusedThisTerm.text}
                                             </span>
                                         </div>
 
@@ -864,12 +894,65 @@ export const TutorRecordPageBody = ({
 
                                     {activeTab === 'status' && (
                                         <Tabs.Panel value="status">
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-xl)' }}>
                                             <Section title="Status">
                                                 <div style={{ display: 'grid', gridTemplateColumns: isNarrow ? '1fr' : 'repeat(2, 1fr)', gap: 'var(--grid-gutter)' }}>
                                                     <Facts items={statusLeftFacts} />
                                                     <Facts items={statusRightFacts} />
                                                 </div>
                                             </Section>
+                                            {missedSessions.length ? (
+                                                <Section title="Missed sessions">
+                                                    <ul style={{ display: 'flex', flexDirection: 'column', margin: 0, padding: 0, listStyle: 'none' }}>
+                                                        {missedSessions.map((record) => (
+                                                            <li key={record.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--inline-lg)', paddingBlock: 'var(--stack-md)', borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)' }}>
+                                                                <span style={{ display: 'flex', flexDirection: 'column' }}>
+                                                                    <span className="body-default">{`${record.date} · ${record.school}`}</span>
+                                                                    <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>{record.explanation.reason}</span>
+                                                                </span>
+                                                                <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--inline-lg)' }}>
+                                                                    <MissedTag decision={decisionOf(record) ?? 'pending'} />
+                                                                    <Button
+                                                                        appearance="link"
+                                                                        spacing="compact"
+                                                                        text="Read"
+                                                                        aria-label={`Read the missed session for ${record.date}`}
+                                                                        onClick={(event) => {
+                                                                            reportTrigger.current = event.currentTarget;
+                                                                            setOpenMissed(record);
+                                                                        }}
+                                                                    />
+                                                                </span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </Section>
+                                            ) : null}
+                                            {tutor.sessionReports?.length ? (
+                                                <Section title="Sessions that didn’t happen">
+                                                    <ul style={{ display: 'flex', flexDirection: 'column', margin: 0, padding: 0, listStyle: 'none' }}>
+                                                        {tutor.sessionReports.map((record) => (
+                                                            <li key={record.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--inline-lg)', paddingBlock: 'var(--stack-md)', borderBlockEnd: 'var(--border-width-default) solid var(--ds-border)' }}>
+                                                                <span style={{ display: 'flex', flexDirection: 'column' }}>
+                                                                    <span className="body-default">{`${record.date} · ${record.school}`}</span>
+                                                                    <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>{record.report.reasons.join(', ')}</span>
+                                                                </span>
+                                                                <Button
+                                                                    appearance="link"
+                                                                    spacing="compact"
+                                                                    text="Read"
+                                                                    aria-label={`Read the report for ${record.date}`}
+                                                                    onClick={(event) => {
+                                                                        reportTrigger.current = event.currentTarget;
+                                                                        setOpenReport(record);
+                                                                    }}
+                                                                />
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                </Section>
+                                            ) : null}
+                                            </div>
                                         </Tabs.Panel>
                                     )}
 
@@ -914,6 +997,24 @@ export const TutorRecordPageBody = ({
                     </div>
                 </Tabs>
             </Page>
+
+            <OverFrame>
+                <div ref={setReportLayer} style={{ display: 'contents' }}>
+                    {reportLayer && (
+                        <PanelOverlay
+                            open={Boolean(openReport || openMissed)}
+                            onOpenChange={(isOpen) => { if (!isOpen) { setOpenReport(null); setOpenMissed(null); } }}
+                            placement="end"
+                            label={openMissed ? 'Missed session' : 'Session report'}
+                            container={reportLayer}
+                            triggerRef={reportTrigger}
+                        >
+                            {openMissed && <MissedPanel record={openMissed} decision={decisionOf(openMissed)} onClose={() => setOpenMissed(null)} onDecide={decideMissed} />}
+                            {openReport && <ReportPanel record={openReport} onClose={() => setOpenReport(null)} />}
+                        </PanelOverlay>
+                    )}
+                </div>
+            </OverFrame>
 
             {/* Remove Tutor Confirmation Modal */}
             {isModalOpen && (
@@ -995,6 +1096,10 @@ export const TutorRecordPageBody = ({
 };
 
 TutorRecordPageBody.propTypes = {
+    /** Missed sessions decided this visit, by record id, from a host that keeps them. */
+    missedDecisions: PropTypes.object,
+    /** `(record, outcome)`: a missed session's decision is final, once its Flag's Undo is gone. */
+    onDecideMissed: PropTypes.func,
     /** The tutor record to display. Optional when loading or failed. */
     tutor: PropTypes.shape({
         id: PropTypes.string.isRequired,
@@ -1049,6 +1154,9 @@ TutorRecordPageBody.propTypes = {
             needed: PropTypes.number.isRequired,
         })).isRequired,
         removeImpact: PropTypes.string.isRequired,
+        /** Sessions this tutor reported as not happening. */
+        sessionReports: PropTypes.array,
+        missedSessions: PropTypes.array,
     }),
     /** Supervisor account */
     account: PropTypes.object,

@@ -100,7 +100,7 @@ export const nextStepOf = (modulesDone, lessonsDone) => {
     };
 };
 
-/** "Also before your first session": the profile still missing, and the tutor Slack. */
+/** "Optional": the profile still missing, and the tutor Slack. */
 export const ALSO_BEFORE = [
     { id: 'profile', title: 'Profile', meta: 'Add graduation year and languages', action: 'Edit profile', icon: 'id-card' },
     { id: 'slack', title: 'Tutor Slack', meta: 'Questions go to #in-session-support', action: 'Open Slack', icon: 'fa-brands fa-slack', href: 'https://slack.com/', external: true },

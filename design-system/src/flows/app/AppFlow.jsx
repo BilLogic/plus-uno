@@ -15,7 +15,7 @@ import { ReflectionFlowBody } from '../toolkit/reflection/ReflectionFlow.jsx';
 import { SessionFlowBody } from '../toolkit/session/SessionFlow.jsx';
 import useSessionView from '../toolkit/session/useSessionView.js';
 import { NoShowFlowBody } from '../toolkit/no-show/NoShowFlow.jsx';
-import { ReportFlowBody } from '../toolkit/report/ReportFlow.jsx';
+import { MISSED_TAGS } from '../shared/missedSessions.js';
 import useReflectionsList from '../toolkit/reflections/useReflectionsList.js';
 import useSessionForms from '../toolkit/useSessionForms.js';
 import SubmitFailedFlags from '../toolkit/SubmitFailedFlags.jsx';
@@ -138,6 +138,9 @@ const AppFlow = ({
     const reflectionsList = useReflectionsList();
     // What the tutor wrote about a session, in whichever area they opened the form.
     const sessionForms = useSessionForms({ onSend: onSubmitForm });
+    // Missed sessions decided this visit, by record id: Home and the tutor's page read the same ones.
+    const [missedDecisions, setMissedDecisions] = useState({});
+    const decideMissed = (record, outcome) => setMissedDecisions((all) => ({ ...all, [record.id]: outcome }));
     const [lessonsFilter, setLessonsFilter] = useState('all');
     const [completionFlag, setCompletionFlag] = useState(false);
     const [sessionsView, setSessionsView] = useState(VIEWS[0].key);
@@ -178,7 +181,7 @@ const AppFlow = ({
     const reflectionsDrillController = useDrillStack({ key: 'reflections' });
     const lessonsDrillController = useDrillStack({ key: 'lessons' });
     const sessionsDrillController = useDrillStack({ key: 'sessions' });
-    const sessionsSession = useSessionsSession(SESSIONS_PAGE[sessionsState]);
+    const sessionsSession = useSessionsSession(SESSIONS_PAGE[sessionsState], { didNotHappen: sessionForms.didNotHappen, missed: sessionForms.missed });
     // Home's day is read from Sessions on every render, never kept beside it.
     const homeDay = homeSession ?? homeSessionOf(sessionsSession, now);
     // Joined into a string so `useMemo` tracks the ids themselves, not the new array each render builds.
@@ -391,6 +394,7 @@ const AppFlow = ({
         handleInboxClose();
         reflectionsList.reset();
         sessionForms.reset();
+        setMissedDecisions({});
         onSignOut?.();
     };
 
@@ -689,6 +693,8 @@ const AppFlow = ({
                                 <FrameOverlay.Provider value={modalHost}>
                                     <TutorsViews
                                         session={tutorsSession}
+                                        missedDecisions={missedDecisions}
+                                        onDecideMissed={decideMissed}
                                         account={currentAccount}
                                         inboxCount={effectiveInboxCount}
                                         onExport={onExport}
@@ -711,6 +717,14 @@ const AppFlow = ({
                                         onOpenSchedule={onOpenSchedule}
                                         onAction={onAction}
                                         panelContainer={modalHost}
+                                        missedDecisions={missedDecisions}
+                                        onDecideMissed={decideMissed}
+                                        onOpenTutor={(picked) => {
+                                            // A session report names its tutor's record; other Panels on Home don't yet.
+                                            if (!picked.tutorId) return;
+                                            setArea('tutors');
+                                            tutorsSession.handleOpenTutor(picked.tutorId);
+                                        }}
                                     />
                                 ) : (
                                     <DrillStack
@@ -811,6 +825,21 @@ const AppFlow = ({
 
                                             if (entry.key === 'form') {
                                                 const { form, row, session: reflectionSession } = entry;
+                                                // A missed session's row opens what was sent about it, not a reflection.
+                                                if (MISSED_TAGS[row.reflection]) {
+                                                    return (
+                                                        <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
+                                                            <NoShowFlowBody
+                                                                {...sessionForms.propsOf('explain-absence', reflectionSession.id, undefined, row.explanation)}
+                                                                decision={row.reflection}
+                                                                session={reflectionSession}
+                                                                onLeave={() => controller.climb()}
+                                                                onSwitchSession={switchSession}
+                                                                onSidebarChange={setFormSidebar}
+                                                            />
+                                                        </div>
+                                                    );
+                                                }
                                                 return (
                                                     <div data-drill-record data-drill-content style={{ blockSize: '100%' }}>
                                                         <ReflectionFlowBody
@@ -855,7 +884,7 @@ const AppFlow = ({
                                         if (entry.key === 'form') {
                                             const { form, row } = entry;
                                             const shared = {
-                                                ...sessionForms.propsOf(form, row.session?.id ?? row.id),
+                                                ...sessionForms.propsOf(form, row.session?.id ?? row.id, undefined, row.report ?? row.explanation),
                                                 session: row.session,
                                                 onLeave: () => controller.climb(),
                                                 onSwitchSession: switchSession,
@@ -866,10 +895,7 @@ const AppFlow = ({
                                                     return <ReflectionFlowBody from="reflections" {...shared} />;
                                                 }
                                                 if (form === 'explain-absence') {
-                                                    return <NoShowFlowBody {...shared} />;
-                                                }
-                                                if (form === 'report') {
-                                                    return <ReportFlowBody {...shared} />;
+                                                    return <NoShowFlowBody {...shared} decision={row.missed} />;
                                                 }
                                                 return null;
                                             })();
@@ -885,6 +911,7 @@ const AppFlow = ({
                                             <ReflectionsPageBody
                                                 state={reflectionsState}
                                                 {...reflectionsList.listProps}
+                                                listed={sessionForms.listed}
                                                 onOpen={(row, action) => {
                                                     const fromElement = rootRef.current?.querySelector(`[data-drill-row="${CSS.escape(String(row.id))}"]`);
                                                     controller.drill(
@@ -1063,7 +1090,7 @@ AppFlow.propTypes = {
     onOpenSchedule: PropTypes.func,
     /** Callback when an action is triggered in supervisor To do. */
     onAction: PropTypes.func,
-    /** Sends a reflection, report or absence form: called with the form, the session's id and the answers. Return a promise and the form waits for it, and says when it fails. */
+    /** Sends a reflection or absence form: called with the form, the session's id and the answers. Return a promise and the form waits for it, and says when it fails. */
     onSubmitForm: PropTypes.func,
 };
 

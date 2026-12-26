@@ -208,7 +208,7 @@ describe('Training › LessonsPage', () => {
             expect(within(table).getByText('Assigned by Sam R. · Nov 17')).toBeInTheDocument();
             expect(within(table).getByText('12 min')).toBeInTheDocument();
 
-            const startBtn = within(table).getByRole('button', { name: 'Start' });
+            const startBtn = within(table).getByRole('link', { name: 'Asking Questions to Guide Thinking' });
             fireEvent.click(startBtn);
             expect(onStart).toHaveBeenCalledWith('asking-questions-to-guide-thinking');
 
@@ -549,6 +549,7 @@ describe('Training › LessonsPage', () => {
             );
 
             expect(screen.getByRole('heading', { level: 3, name: 'No lessons done yet' })).toBeInTheDocument();
+            expect(screen.getByText('Lessons show up here once you finish them.')).toBeInTheDocument();
             expect(screen.queryByText(/You finished all/)).not.toBeInTheDocument();
 
             const showAllBtn = screen.getByRole('button', { name: 'Show all' });

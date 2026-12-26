@@ -107,6 +107,68 @@ function freezeEntrance(chart) {
     });
 }
 
+/**
+ * Keeps keyboard focus in a chart whose focused point is removed: Highcharts
+ * drops the element, and the browser would leave focus on the page's body.
+ * After each redraw, focus that was on a point and is now on nothing goes to the
+ * point nearest its old place in the same series, then in another series, and to
+ * the chart itself when no point is left.
+ *
+ * @returns {() => void} stops watching
+ */
+function keepPointFocus(chart) {
+    const root = chart.renderTo;
+    let held = null;
+    let frame = 0;
+    // The points a reader can be on, in order.
+    const reachable = (series) => (series?.visible
+        ? (series.points ?? []).filter((point) => point.graphic && point.visible !== false && point.isInside !== false)
+        : []);
+    const onFocusIn = ({ target }) => {
+        // Highcharts names the point it is on just after it focuses it.
+        queueMicrotask(() => {
+            const point = target.point ?? chart.highlightedPoint;
+            held = point?.series && target === point.graphic?.element
+                ? { element: target, series: point.series.index, index: reachable(point.series).indexOf(point) }
+                : null;
+        });
+    };
+    // Focus that leaves an element still on the page left on purpose.
+    const onFocusOut = ({ target }) => {
+        queueMicrotask(() => {
+            if (held?.element === target && target.isConnected) held = null;
+        });
+    };
+    const recover = () => {
+        const active = document.activeElement;
+        if (!held || !chart.series || (held.element.isConnected && active === held.element)) return;
+        if (held.element.isConnected || (active && active !== document.body && !root.contains(active))) return;
+        const { series, index } = held;
+        held = null;
+        const from = [chart.series[series], ...chart.series].find((each) => reachable(each).length);
+        const points = reachable(from);
+        points[Math.min(Math.max(index, 0), points.length - 1)]?.highlight?.();
+        // No point left, or one Highcharts keeps out of reach: the chart itself takes focus.
+        if (!root.contains(document.activeElement)) {
+            if (!chart.container.hasAttribute('tabindex')) chart.container.setAttribute('tabindex', '-1');
+            chart.container.focus();
+        }
+    };
+    root.addEventListener('focusin', onFocusIn);
+    root.addEventListener('focusout', onFocusOut);
+    // A frame later, the removed element is gone and Highcharts has settled.
+    const stop = Highcharts.addEvent(chart, 'render', () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(recover);
+    });
+    return () => {
+        cancelAnimationFrame(frame);
+        root.removeEventListener('focusin', onFocusIn);
+        root.removeEventListener('focusout', onFocusOut);
+        stop();
+    };
+}
+
 /** Lays the theme's flat value axis under a chart's own axis options, one axis or a list of them. */
 const withLyingAxis = (axis) => {
     if (Array.isArray(axis)) return axis.map(withLyingAxis);
@@ -170,11 +232,8 @@ function remeasureText(chart) {
  *   when a face of its own font arrives after it was drawn.
  * - **Opt-out:** preserves an explicit `animation: false` (such as Sparkline,
  *   or Donut when `animate` is false).
- * - **Focus recovery on point removal:** When dynamic data updates remove a
- *   point that currently holds keyboard focus, Highcharts destroys the SVG DOM
- *   element, causing browser focus to drop to the document body. Safely recovering
- *   focus (e.g. to the chart container vs. an adjacent point) requires product-level
- *   UX rules and shared focus state, split off for a separate decision.
+ * - **A focused point that goes away:** focus moves to the nearest point left,
+ *   or to the chart when none are (`keepPointFocus`).
  *
  * Expressive entrances come from the surrounding `ChartMotionArea expressive`.
  */
@@ -238,6 +297,9 @@ const PlusChart = forwardRef(function PlusChart(
     const handleChart = useCallback(
         (chart) => {
             freezeEntrance(chart);
+            // The chart and its listeners go together when it is destroyed.
+            const stopKeepingFocus = keepPointFocus(chart);
+            Highcharts.addEvent(chart, 'destroy', stopKeepingFocus);
             callback?.(chart);
         },
         [callback],

@@ -10,6 +10,7 @@ import {
     Tabs,
     Table,
 } from '@/components';
+import { MissedTag } from '../../shared/MissedFacts.jsx';
 
 import { fitColumns, teacherOf, useNarrowTable } from '../../shared/narrowTable.js';
 import { formatRowTime } from '../../shared/sessionTimes.js';
@@ -29,7 +30,6 @@ export const VIEWS = [
 const OWED_ACTIONS = {
     write: { word: 'Write', label: (date) => `Write the reflection for ${date}` },
     'explain-absence': { word: 'Explain', label: (date) => `Explain absence for ${date}` },
-    report: { word: 'Report', label: (date) => `Report what happened for ${date}` },
 };
 
 /** Status sorts owed first: due soon, then overdue, then submitted. */
@@ -56,14 +56,14 @@ export const HEAD = {
 };
 
 // A row's one tag: how long is left, Overdue, or Submitted. A closed escalation adds no second tag; it is in this one's tooltip.
-const statusTag = (row) => (row.owed
+const statusTag = (row) => (row.missed ? <MissedTag decision={row.missed} /> : row.didNotHappen ? <StatusTag appearance="neutral">Didn’t happen</StatusTag> : row.owed
     ? <StatusTag appearance={row.due === 'Overdue' ? 'danger' : 'warning'}>{row.due}</StatusTag>
     : <StatusTag appearance="success">Submitted</StatusTag>);
 
 // One table row: date, time, school, teacher, students, status, and one word while it is owed. The row and its word open the same place.
 const tableRow = (row, onOpen, narrow) => {
     const owed = OWED_ACTIONS[row.owed];
-    const open = () => onOpen?.(row, row.owed ?? 'view');
+    const open = () => onOpen?.(row, row.owed ?? (row.missed ? 'explain-absence' : 'view'));
     return {
         key: row.id,
         'data-drill-row': row.id,
@@ -141,10 +141,14 @@ ReflectionsTable.propTypes = {
         id: PropTypes.string.isRequired,
         date: PropTypes.string.isRequired,
         owed: PropTypes.oneOf(OWED_KINDS),
+        /** The session did not happen and its report is sent. */
+        didNotHappen: PropTypes.bool,
+        /** The session was missed and its explanation is sent: where the decision stands. */
+        missed: PropTypes.oneOf(['pending', 'excused', 'unexcused']),
         due: PropTypes.string,
         escalation: PropTypes.string,
     })).isRequired,
-    /** Called when a row or its word is pressed, with the row and what it opens: `write`, `explain-absence`, `report` or `view`. */
+    /** Called when a row or its word is pressed, with the row and what it opens: `write`, `explain-absence` or `view`. */
     onOpen: PropTypes.func,
     /** Which view is selected: 'all', 'to-write', or 'submitted'. */
     view: PropTypes.oneOf(VIEWS.map((v) => v.key)),

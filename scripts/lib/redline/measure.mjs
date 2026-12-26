@@ -810,7 +810,7 @@ export function measure(parts = {}) {
     return baseline - (pen.measureText('H').actualBoundingBoxAscent * size) / 2000;
   };
   const inks = new Map();
-  /** The middle of a glyph's drawing from its baseline, in px, read from a large drawing: at its own size some systems round a glyph's edges to whole pixels. */
+  /** The middle of a glyph's drawing from where it starts on its baseline, in px both ways, read from a large drawing: at its own size some systems round a glyph's edges to whole pixels. */
   const glyphMiddle = (font, size, glyph) => {
     const key = `${font}|${glyph}`;
     if (!inks.has(key)) {
@@ -824,19 +824,24 @@ export function measure(parts = {}) {
       const { data } = pen.getImageData(0, 0, 1024, 1024);
       let top = null;
       let bottom = 0;
+      let left = 1024;
+      let right = 0;
       for (let at = 3; at < data.length; at += 4) {
         if (data[at] < 128) continue;
         const y = Math.floor(at / 4096);
+        const x = (at >> 2) % 1024;
         top ??= y;
         bottom = y + 1;
+        left = Math.min(left, x);
+        right = Math.max(right, x + 1);
       }
       pen.setTransform(1, 0, 0, 1, 0, 0);
-      inks.set(key, top === null ? null : (top + bottom) / 2 / times - size * 1.25);
+      inks.set(key, top === null ? null : { x: (left + right) / 2 / times - size / 4, y: (top + bottom) / 2 / times - size * 1.25 });
     }
     return inks.get(key);
   };
-  /** The vertical middle of what an icon draws, by standing a real element in for `::before`, or null. */
-  const iconMiddle = (icon) => {
+  /** The middle of what an icon draws, `x` and `y` on the page, by standing a real element in for `::before`, or null. */
+  const iconCenter = (icon) => {
     const before = getComputedStyle(icon, '::before');
     const glyph = before.content.match(/"((?:[^"\\]|\\.)*)"/)?.[1];
     if (!glyph) return null;
@@ -845,8 +850,8 @@ export function measure(parts = {}) {
     if (!document.fonts.check(font, glyph)) return null;
     const standIn = document.createElement('span');
     standIn.textContent = glyph;
-    const { left, letterSpacing, lineHeight, position, scale, translate } = before;
-    Object.assign(standIn.style, { font: 'inherit', fontSize: before.fontSize, left, letterSpacing, lineHeight, position, scale, translate });
+    const { left, letterSpacing, lineHeight, position, scale, top: nudge, translate } = before;
+    Object.assign(standIn.style, { font: 'inherit', fontSize: before.fontSize, left, letterSpacing, lineHeight, position, scale, top: nudge, translate });
     const baseline = document.createElement('span');
     Object.assign(baseline.style, { display: 'inline-block', width: '0', height: '0' });
     standIn.append(baseline);
@@ -856,11 +861,34 @@ export function measure(parts = {}) {
     icon.append(standIn);
     // Read from the icon's own top: the stand-in can reflow the row, which moves the icon while it is in.
     const line = top + baseline.getBoundingClientRect().bottom - icon.getBoundingClientRect().top;
+    const start = standIn.getBoundingClientRect().left;
     standIn.remove();
     if (style === null) icon.removeAttribute('style');
     else icon.setAttribute('style', style);
     const middle = glyphMiddle(font, size, glyph);
-    return middle === null ? null : line + middle * (parseFloat(before.scale) || 1);
+    const drawnAt = parseFloat(before.scale) || 1;
+    return middle === null ? null : { x: start + middle.x * drawnAt, y: line + middle.y * drawnAt };
+  };
+  /** Whether words are scrolled or cut out of sight under a box the mark is not in: what is drawn there is something else. */
+  const scrolledAway = (holder, rect, mark) => {
+    const y = rect.top + rect.height / 2;
+    for (let node = holder.parentElement; node && node !== document.body && !node.contains(mark); node = node.parentElement) {
+      if (getComputedStyle(node).overflowY === 'visible') continue;
+      const box = node.getBoundingClientRect();
+      if (y < box.top || y > box.bottom) return true;
+    }
+    return false;
+  };
+  /** Whether a mark is turned or flipped, itself or by a part round it: it is not drawn where its font draws it upright. */
+  const turned = (el) => {
+    for (let node = el; node && node !== document.body; node = node.parentElement) {
+      const cs = getComputedStyle(node);
+      if (cs.rotate !== 'none') return true;
+      if (cs.transform === 'none') continue;
+      const { a, b, c, d } = new DOMMatrixReadOnly(cs.transform);
+      if (b !== 0 || c !== 0 || a < 0 || d < 0) return true;
+    }
+    return false;
   };
   /** The first line of the words a mark is read with: the nearest on its row, within three levels up. */
   const wordsBeside = (mark, box) => {
@@ -876,7 +904,7 @@ export function measure(parts = {}) {
         range.selectNodeContents(text);
         // A label of several lines is read by its first.
         const rect = [...range.getClientRects()].find((r) => r.width > 1);
-        if (!rect) continue;
+        if (!rect || scrolledAway(holder, rect, mark)) continue;
         const gap = Math.max(rect.left - box.right, box.left - rect.right);
         if (gap < -0.5 || gap > BESIDE || rect.top >= box.bottom || rect.bottom <= box.top) continue;
         if (!best || gap < best.gap) best = { gap, rect, holder };
@@ -889,7 +917,8 @@ export function measure(parts = {}) {
   const centeredOnBlock = (mark, box, holder) => {
     let block = holder;
     while (block.parentElement && !block.parentElement.contains(mark)) block = block.parentElement;
-    if (block.contains(mark) || linesOf(block) < 2) return false;
+    // The words' own lines count too: something beside them, centered on the two, joins them into one line of the block.
+    if (block.contains(mark) || Math.max(linesOf(block), linesOf(holder)) < 2) return false;
     const r = block.getBoundingClientRect();
     return Math.abs(box.top + box.height / 2 - (r.top + r.height / 2)) <= 2;
   };
@@ -906,7 +935,7 @@ export function measure(parts = {}) {
     for (const mark of document.body.querySelectorAll(MARK)) {
       if (inChrome(mark) || !visible(mark)) continue;
       const box = mark.getBoundingClientRect();
-      if (box.width < 4 || box.height < 4) continue;
+      if (box.width < 4 || box.height < 4 || turned(mark)) continue;
       const words = wordsBeside(mark, box);
       if (!words) continue;
       // A mark in a tile or a disc taller than the line is centered on its block by design, not on a line.
@@ -914,7 +943,7 @@ export function measure(parts = {}) {
       if (paints(tile) && tile.getBoundingClientRect().height > words.rect.height * 1.5) continue;
       // So is an icon centered on a row of two or more lines. A checkbox or radio still takes its label's first line.
       if (mark.tagName !== 'INPUT' && centeredOnBlock(mark, box, words.holder)) continue;
-      const drawnMiddle = mark.tagName === 'INPUT' ? box.top + box.height / 2 : iconMiddle(mark);
+      const drawnMiddle = mark.tagName === 'INPUT' ? box.top + box.height / 2 : (iconCenter(mark)?.y ?? null);
       if (drawnMiddle === null) continue;
       const cs = getComputedStyle(words.holder);
       found.push({
@@ -932,6 +961,50 @@ export function measure(parts = {}) {
     }
     return found;
   }
+  /** The one icon a button holds and nothing else a reader sees, or null. */
+  const onlyIcon = (button) => {
+    const icons = button.querySelectorAll('i[class*="fa-"]');
+    if (icons.length !== 1) return null;
+    const said = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+    for (let text = said.nextNode(); text; text = said.nextNode()) {
+      if (text.textContent.trim() && visible(text.parentElement) && !screenReaderOnly(text.parentElement)) return null;
+    }
+    // A count or a dot beside the icon makes the button a different shape, and off center on purpose.
+    const others = [...button.querySelectorAll('*')].filter((el) => !el.contains(icons[0]) && !icons[0].contains(el) && visible(el) && !screenReaderOnly(el));
+    return others.length ? null : icons[0];
+  };
+  /** How far a lone icon's drawing is from the middle of its button. */
+  const iconInButton = (button) => {
+    const icon = onlyIcon(button);
+    if (!icon) return null;
+    const cs = getComputedStyle(icon);
+    // A turned glyph is not drawn where its font draws it upright.
+    if (cs.transform !== 'none' || cs.rotate !== 'none') return null;
+    const center = iconCenter(icon);
+    if (!center) return null;
+    const box = button.getBoundingClientRect();
+    return {
+      glyph: [...icon.classList].find((c) => /^fa-(?!solid|regular|brands)/.test(c)) ?? '',
+      x: Math.round((center.x - (box.left + box.width / 2)) * 100) / 100,
+      y: Math.round((center.y - (box.top + box.height / 2)) * 100) / 100,
+    };
+  };
+  /**
+   * Which presses 11 from the middle of a button reach it (short of 12, since a press on the line between two stacked areas rounds to the lower one): all four is a press area of 24 by 24, whether
+   * the box draws it or a part reaches past its box. It scrolls the button into view, so it runs last.
+   */
+  const pressReach = (button) => {
+    const moved = [];
+    for (let node = button.parentElement; node; node = node.parentElement) moved.push([node, node.scrollLeft, node.scrollTop]);
+    button.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const box = button.getBoundingClientRect();
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    const reaches = ([across, down]) => button.contains(document.elementFromPoint(x + across, y + down));
+    // A button something else covers, a shut drawer's or a toast's, cannot be pressed at all.
+    const reached = reaches([0, 0]) ? [[-11, 0], [11, 0], [0, -11], [0, 11]].filter(reaches).length : null;
+    for (const [node, left, top] of moved) node.scrollTo({ left, top, behavior: 'instant' });
+    return reached;
+  };
   // Pass one: what to measure. A control's drawn box stands in for the control.
   const picked = new Map();
   const textOnly = [];
@@ -1110,6 +1183,14 @@ export function measure(parts = {}) {
       ...said,
     });
   });
+  const byId = new Map(out.map((e) => [e.id, e]));
+  for (const [el, { control, source }] of picked) {
+    if (control !== 'button') continue;
+    const drawn = iconInButton(source);
+    if (drawn) byId.get(ids.get(el)).iconDrawn = drawn;
+    const closes = source.matches('.plus-close-btn, .plus-tag__remove') || /\bfa-xmark\b/.test(onlyIcon(source)?.className ?? '');
+    if (closes && !source.disabled) byId.get(ids.get(el)).pressReach = pressReach(source);
+  }
   for (const { icon, pair } of iconPairs()) {
     let owner = null;
     for (let node = icon; node && !owner; node = node.parentElement) owner = ids.get(node) ?? null;

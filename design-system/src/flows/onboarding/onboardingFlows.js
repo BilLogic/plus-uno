@@ -381,7 +381,7 @@ export const FINISH_MY_ONBOARDING_MODULES = {
         },
         {
             number: 7,
-            text: 'Module done shows the module\'s cover, how many modules are left before you can sign up for sessions and which is next. Choose Start next module, or Back to onboarding.',
+            text: 'Module done shows the module\'s cover, how many modules and lessons are left before you can sign up for sessions and which module is next. Choose Start next module, or Back to onboarding.',
             screen: 'Training/Onboarding/Detail',
             state: 'ModuleDone',
             parts: [],

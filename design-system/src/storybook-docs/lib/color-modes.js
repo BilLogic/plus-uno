@@ -57,12 +57,14 @@ export const COLOR_MODES = [
  *
  * @param {(mode: string) => (void | Promise<void>)} check  called with a label
  *   such as "dark, more contrast", for assertion messages
+ * @param {typeof COLOR_MODES} [modes]  a part of `COLOR_MODES`, for a check
+ *   split over more than one story
  */
-export const inEveryColorMode = async (check) => {
+export const inEveryColorMode = async (check, modes = COLOR_MODES) => {
     const root = document.documentElement;
     const saved = ['data-color-mode', 'data-contrast-mode'].map((name) => [name, root.getAttribute(name)]);
     try {
-        for (const [colorMode, contrastMode] of COLOR_MODES) {
+        for (const [colorMode, contrastMode] of modes) {
             applyColorModes(colorMode, contrastMode);
             await check(`${colorMode}, ${contrastMode} contrast`);
         }

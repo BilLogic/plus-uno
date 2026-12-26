@@ -101,6 +101,11 @@ NamesAControl.play = async ({ canvasElement }) => {
     await expectInTree(label, 'the label');
     // The hidden label takes no room, so the button is the icon and its padding, not the width of "Delete session".
     await expect(button.getBoundingClientRect().width, 'the button stays icon-sized').toBeLessThan(56);
+    // jsdom lays nothing out.
+    if (navigator.userAgent.includes('jsdom')) return;
+    const icon = button.querySelector('i').getBoundingClientRect();
+    const box = button.getBoundingClientRect();
+    await expect(icon.left + icon.width / 2, 'the icon is in the middle').toBeCloseTo(box.left + box.width / 2, 0);
 };
 
 /* ----------------------------------------------------------------- header cell */

@@ -416,9 +416,9 @@ export const TestHandlers = {
         await userEvent.click(resumeBtn);
         await expect(args.onResume).toHaveBeenCalledWith('responding-to-negative-self-talk');
 
-        // Start on table row
+        // The table row opens by its name
         const table = canvas.getByRole('table', { name: 'Also assigned to you' });
-        const startBtn = within(table).getByRole('button', { name: 'Start' });
+        const startBtn = within(table).getByRole('link', { name: 'Asking Questions to Guide Thinking' });
         await userEvent.click(startBtn);
         await expect(args.onStart).toHaveBeenCalledWith('asking-questions-to-guide-thinking');
 
@@ -696,7 +696,7 @@ export const TestFeedbackFailurePath = {
         await userEvent.click(getFeedbackBtn);
 
         await canvas.findByText('Feedback didn’t come through.');
-        await expect(canvas.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
+        await expect(canvas.getByText('Your answer is saved.')).toBeInTheDocument();
         await expect(canvas.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
 
         const nextBtn = canvas.getByRole('button', { name: 'Next' });

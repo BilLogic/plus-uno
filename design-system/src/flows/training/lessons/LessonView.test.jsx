@@ -3,6 +3,7 @@ import { composeStories } from '@storybook/react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { focused } from '@/storybook-docs/lib/focused.js';
 
 import { heard } from '@/lib/heard';
 import LessonView from './LessonView';
@@ -598,7 +599,7 @@ describe('Training › LessonView', () => {
             expect(screen.getByText('3 of 3 feedback left · nothing used')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
             expect(screen.getByText('Feedback didn’t come through.')).toBeInTheDocument();
-            expect(screen.getByText('Your answer is saved and nothing was used.')).toBeInTheDocument();
+            expect(screen.getByText('Your answer is saved.')).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
         });
 
@@ -664,7 +665,7 @@ describe('Training › LessonView', () => {
                 />,
             );
 
-            expect(document.activeElement).toHaveTextContent('Reading your answer…');
+            expect(focused()).toHaveTextContent('Reading your answer…');
         });
 
         it('moves focus to feedback card heading when transitioning to shown', () => {
@@ -691,7 +692,7 @@ describe('Training › LessonView', () => {
                 />,
             );
 
-            expect(document.activeElement).toHaveTextContent('AI feedback');
+            expect(focused()).toHaveTextContent('AI feedback');
         });
 
         it('moves focus to answer textarea when transitioning from rated to idle after Revise', () => {
@@ -833,7 +834,7 @@ describe('Training › LessonView', () => {
 
             const card = screen.getByRole('article', { name: 'AI feedback' });
             expect(card).toContainElement(document.activeElement);
-            expect(document.activeElement).toHaveTextContent('AI feedback');
+            expect(focused()).toHaveTextContent('AI feedback');
         });
 
         it('returns focus to the answer field on Revise', async () => {
@@ -945,6 +946,8 @@ describe('Training › LessonView', () => {
             await user.click(wrongRadio);
 
             expect(wrongRadio).toBeChecked();
+            expect(screen.getAllByText('Not quite. Pick again.').some((el) => !el.closest('.visually-hidden'))).toBe(true);
+            await waitFor(() => expect(heard()).toBe('Not quite. Pick again.'));
             expect(onAnswerChange).toHaveBeenCalledWith('“This is easy, you’ll get it.”');
             expect(screen.queryByText('Right. A small step she can finish raises her expectancy of success.')).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();

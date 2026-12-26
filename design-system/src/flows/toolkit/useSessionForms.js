@@ -6,7 +6,7 @@ import { SUBMITTED_REFLECTION_ANSWERS } from './reflection/ReflectionFlow.fixtur
 import { SUBMITTED } from './reflection/steps.js';
 
 /** The form each action opens: starting a reflection, finishing its upload and reading it are one form, with one draft. */
-const FORM_OF = { write: 'reflection', upload: 'reflection', view: 'reflection', report: 'report', 'explain-absence': 'absence' };
+const FORM_OF = { write: 'reflection', upload: 'reflection', view: 'reflection', 'explain-absence': 'absence' };
 
 /** A submitted reflection opens read-only on Students. */
 const READ_ONLY = { readOnly: true, initialScreen: 'students' };
@@ -39,8 +39,10 @@ const isThenable = (value) => typeof value?.then === 'function';
  * @returns {{
  *   failures: { id: string, title: string, retry: () => void, dismiss: () => void }[],
  *   propsOf: (action: 'write' | 'upload' | 'view' | 'report' | 'explain-absence', sessionId: string, onSubmit?: (answers: object) => void) => object,
+ *   listed: (rows: object[]) => object[],
+ *   didNotHappen: (sessionId: string) => boolean,
  *   reset: () => void,
- * }} `propsOf` gives the props that tie the form an action opens to what is kept of it; `onSubmit` also hears what was sent
+ * }} `listed` marks the list's rows whose report was sent this visit; `propsOf` gives the props that tie the form an action opens to what is kept of it; `onSubmit` also hears what was sent
  */
 const useSessionForms = ({ onSend } = {}) => {
     const saves = useSaves();
@@ -60,14 +62,20 @@ const useSessionForms = ({ onSend } = {}) => {
                 retry: () => saves.retry(key),
                 dismiss: () => saves.dismiss(key),
             })),
-        propsOf: (action, sessionId, onSubmit) => {
+        propsOf: (action, sessionId, onSubmit, drawnReport) => {
             const key = `${FORM_OF[action]}/${sessionId}`;
             const draft = drafts[key];
-            const submitted = action === 'view' ? { ...READ_ONLY, initialAnswers: sent[key] ?? SUBMITTED_REFLECTION_ANSWERS } : {};
+            // A row drawn as already reported holds its report itself, until this visit sends a changed one.
+            const drawn = drawnReport ? { 'session-information': { didNotHappen: true, report: drawnReport } } : SUBMITTED_REFLECTION_ANSWERS;
+            // An explanation already sent reads back as text; one not sent yet is a blank form.
+            const explained = action === 'explain-absence' ? (sent[key] ?? drawnReport) : null;
+            let submitted = {};
+            if (action === 'view') submitted = { ...READ_ONLY, initialAnswers: sent[key] ?? drawn };
+            else if (explained) submitted = { readOnly: true, initialAnswers: explained };
             return {
                 ...submitted,
                 // Unsent edits of a submitted reflection open as they were left: being edited.
-                ...(draft ? { initialScreen: draft.screen, initialAnswers: draft.answers, initialEditing: action === 'view' || undefined } : {}),
+                ...(draft ? { initialScreen: draft.screen, initialAnswers: draft.answers, initialEditing: action === 'view' || Boolean(explained) || undefined } : {}),
                 submitStatus: saves.entries[key]?.status ?? null,
                 onShownChange: (isShown) => setShown((now) => {
                     if (isShown) return key;
@@ -105,10 +113,18 @@ const useSessionForms = ({ onSend } = {}) => {
                         const result = first ?? send();
                         first = null;
                         return Promise.resolve(result).then(landed);
-                    }, { form: FORM_OF[action] });
+                    }, { form: answers?.['session-information']?.didNotHappen ? 'report' : FORM_OF[action] });
                 },
             };
         },
+        listed: (rows) => rows.map((row) => {
+            const explanation = sent[`absence/${row.session?.id ?? row.id}`];
+            if (explanation) return { ...row, owed: null, due: null, missed: row.missed ?? 'pending', explanation };
+            const report = sent[`reflection/${row.session?.id ?? row.id}`]?.['session-information']?.report;
+            return report ? { ...row, owed: null, due: null, didNotHappen: true, report } : row;
+        }),
+        missed: (sessionId) => (sent[`absence/${sessionId}`] ? 'pending' : null),
+        didNotHappen: (sessionId) => Boolean(sent[`reflection/${sessionId}`]?.['session-information']?.didNotHappen),
         reset: () => {
             visit.current += 1;
             saves.reset();

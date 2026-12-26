@@ -153,6 +153,8 @@ const isThenable = (value) => typeof value?.then === 'function';
 export const useSessionsSession = (data, {
     onTakeSession, onUndoTake, onSignUp, onSlotFilled, onCallOff, onWithdrawCallOff,
     week: ownWeek = TUTOR_WEEKLY, callOffs: heldCallOffs = {}, supervisor = SUPERVISOR.name,
+    didNotHappen = () => false,
+    missed = () => null,
 } = {}) => {
     // The rows taken and signed up for, as they were when pressed: a refreshed list may no longer hold them.
     const [takenRows, setTakenRows] = useState([]);
@@ -233,7 +235,12 @@ export const useSessionsSession = (data, {
     ];
     const earlier = data.earlier && {
         ...data.earlier,
-        rows: data.earlier.rows.map((row) => (reflected.includes(row.id) ? { ...row, reflection: 'reflected' } : row)),
+        rows: data.earlier.rows.map((row) => {
+            // A sent report outranks the rest: there is no reflection left for a session that did not happen.
+            if (didNotHappen(row.id)) return { ...row, reflection: 'didNotHappen' };
+            if (missed(row.id)) return { ...row, reflection: missed(row.id) };
+            return reflected.includes(row.id) ? { ...row, reflection: 'reflected' } : row;
+        }),
     };
     const isWithdrawn = (id, record) => (withdrawn[id] ?? []).some((was) => sameMoment(record.sentAt, was.sentAt)
         && (was.undone || !record.decision || sameDecision(record.decision, was.decision)));
