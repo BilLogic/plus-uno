@@ -36,42 +36,6 @@
   },
   {
     "kind": "Flow",
-<<<<<<< HEAD
-    "title": "In-session/Assign students to tutors (Lead tutor)",
-    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
-  },
-  {
-    "kind": "Flow",
-    "title": "In-session/Reassign students when a tutor is missing (Lead tutor)",
-    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
-  },
-  {
-    "kind": "Flow",
-    "title": "Pre-session/Request more tutors for my session (Lead tutor)",
-    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
-  },
-  {
-    "kind": "Screen",
-    "title": "Screens/Toolkit/Sessions/Detail (Lead tutor)",
-    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
-  },
-  {
-    "kind": "Part",
-    "title": "Screens/Toolkit/Sessions/Roster section (Lead tutor)",
-    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
-  },
-  {
-    "kind": "Part",
-    "title": "Screens/Toolkit/Sessions/Assignments section",
-    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
-  },
-  {
-    "kind": "Part",
-    "title": "Screens/Toolkit/Sessions/Request tutors panel (Lead tutor)",
-    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
-  },
-  {
-    "kind": "Flow",
     "title": "In-session/Watch a session as it runs",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   },
@@ -162,8 +126,6 @@
   },
   {
     "kind": "Flow",
-=======
->>>>>>> claude/project-thread-sq7vdd-followup
     "title": "Program-administration/Approve roster requests",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   },
@@ -211,14 +173,6 @@
     "kind": "Screen",
     "title": "Screens/Admin/Students/Overview",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
-<<<<<<< HEAD
-=======
-  },
-  {
-    "kind": "Flow",
-    "title": "In-session/Assign students to tutors (Lead tutor)",
-    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
->>>>>>> claude/project-thread-sq7vdd-followup
   },
   {
     "kind": "Flow",
@@ -257,7 +211,6 @@
   },
   {
     "kind": "Part",
-<<<<<<< HEAD
     "title": "Screens/Research/AI accuracy/Experiments table",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   },
@@ -265,9 +218,40 @@
     "kind": "Part",
     "title": "Screens/Research/AI accuracy/Configurations table",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
-=======
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Assign students to tutors (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Flow",
+    "title": "In-session/Reassign students when a tutor is missing (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Flow",
+    "title": "Pre-session/Request more tutors for my session (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Toolkit/Sessions/Detail (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Roster section (Lead tutor)",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Assignments section",
+    "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
+  },
+  {
+    "kind": "Part",
     "title": "Screens/Toolkit/Sessions/Request tutors panel (Lead tutor)",
     "reason": "Built from the Claude design boards ahead of Figma; to be drawn when Figma catches up with code."
->>>>>>> claude/project-thread-sq7vdd-followup
   }
 ]
