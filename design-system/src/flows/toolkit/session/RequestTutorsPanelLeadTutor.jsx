@@ -134,6 +134,9 @@ const RequestTutorsPanelLeadTutor = ({ session, times, max, here, absent = 0, se
                                     You changed an answer after editing it.
                                 </SectionMessage>
                             ) : null}
+                            {!isStale && message !== written ? (
+                                <Button text="Use the standard message" appearance="link" onClick={() => change({ edited: null, editedFrom: null })} />
+                            ) : null}
                         </div>
                         {hasFailed ? (
                             <SectionMessage appearance="danger" title="Slack didn’t get your request" dismissible={false}>

@@ -46,15 +46,13 @@ SessionInfo.propTypes = {
     hostKey: PropTypes.string,
 };
 
-/** A lead's stage title row: the title, and the stage's own actions. */
-const LeadHeader = ({ title, children }) => (
-    <PageHeader
-        title={title}
-        actions={children ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-md)' }}>{children}</div> : undefined}
-    />
-);
+/** A lead's stage title row: the title, and the stage's own actions beside it, or under it where two don't fit (`isStacked`). */
+const LeadHeader = ({ title, isStacked = false, children }) => {
+    const actions = children ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--inline-md)' }}>{children}</div> : undefined;
+    return <PageHeader title={title} actions={isStacked ? undefined : actions} bottomBar={isStacked ? actions : undefined} />;
+};
 
-LeadHeader.propTypes = { title: PropTypes.string.isRequired, children: PropTypes.node };
+LeadHeader.propTypes = { title: PropTypes.string.isRequired, isStacked: PropTypes.bool, children: PropTypes.node };
 
 /** Then in Zoom: what the lead does with the breakout rooms, once it is set who works with whom. */
 const ZoomSteps = ({ rooms, spare, checked, onCheck }) => {
@@ -330,7 +328,7 @@ const useLeadStages = ({ lead, session, state, store, now, isPhone, stageId, go,
         },
         assignments: {
             header: (
-                <LeadHeader title="Assignments">
+                <LeadHeader title="Assignments" isStacked={isPhone}>
                     {requestButton}
                     {status === 'ready' && students.length && !isEditing ? <Button text="Edit assignments" onClick={startEditing} data-edit-assignments="" /> : null}
                 </LeadHeader>

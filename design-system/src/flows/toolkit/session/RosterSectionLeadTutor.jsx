@@ -34,9 +34,9 @@ Row.propTypes = {
  */
 const RosterSectionLeadTutor = ({ tutors, students, onMarkTutor }) => (
     <div className="plus-lead-roster">
-        <Section title={`Tutors (${tutors.length})`} named>
+        <Section title={`Tutors (${tutors.length})`}>
             {tutors.length ? (
-                <ul className="plus-lead-roster-list">
+                <ul className="plus-lead-roster-list" aria-label="Tutors">
                     {tutors.map((tutor) => (
                         <Row key={tutor.id} person={tutor}>
                             <FieldMenu
@@ -55,9 +55,9 @@ const RosterSectionLeadTutor = ({ tutors, students, onMarkTutor }) => (
                 <EmptyState spacing="compact" header="No tutors yet" description="Tutors who sign up for this session show here. Request tutors asks for more in Slack." />
             )}
         </Section>
-        <Section title={`Students (${students.length})`} named>
+        <Section title={`Students (${students.length})`}>
             {students.length ? (
-                <ul className="plus-lead-roster-list">
+                <ul className="plus-lead-roster-list" aria-label="Students">
                     {students.map((student) => (
                         <Row key={student.id} person={student}>
                             <span className="body-sm" style={{ color: isHere(student.attendance) ? 'var(--ds-text)' : 'var(--ds-text-subtle)' }}>

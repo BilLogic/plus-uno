@@ -1,7 +1,9 @@
 import { composeStories } from '@storybook/react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { LEAD_SESSION } from './leadFixtures.js';
+import SessionFlow from './SessionFlow.jsx';
 import * as stories from '@/screens/toolkit/sessions-detail-lead/LeadSession.stories.jsx';
 
 /**
@@ -24,6 +26,21 @@ describe('Flows › Toolkit › Session view (Lead tutor)', () => {
     it('opens on its own', async () => {
         render(<composed.WholeFlow />);
         expect(await screen.findByRole('heading', { level: 1, name: 'Get ready' })).toBeInTheDocument();
+    });
+
+    it('lets a later change by another lead win over this one’s, and a refetch of the same one hold', async () => {
+        const view = (lead) => <SessionFlow lead={lead} initialStage="roster" />;
+        const attendanceOf = (name) => screen.getByRole('button', { name: new RegExp(`^Attendance for ${name}`) });
+        const withSam = (attendance) => ({ ...LEAD_SESSION, tutors: LEAD_SESSION.tutors.map((t) => (t.id === 'sam-okafor' ? { ...t, attendance } : t)) });
+        const { rerender } = render(view(LEAD_SESSION));
+        fireEvent.click(attendanceOf('Sam Okafor'));
+        fireEvent.click(await within(document.body).findByRole('menuitem', { name: 'Absent' }));
+        expect(await screen.findByText('4 students need a tutor')).toBeInTheDocument();
+        rerender(view({ ...LEAD_SESSION }));
+        expect(attendanceOf('Sam Okafor')).toHaveTextContent('Absent');
+        rerender(view(withSam('Late')));
+        expect(attendanceOf('Sam Okafor')).toHaveTextContent('Late');
+        expect(screen.queryByText('4 students need a tutor')).toBeNull();
     });
 
     for (const [key, Story] of Object.entries(composed)) {

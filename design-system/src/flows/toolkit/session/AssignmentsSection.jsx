@@ -262,7 +262,7 @@ const AssignmentsSection = ({ groups, needing = NONE, isEditing = false, onMove 
                         header={(
                             <div className="plus-assignment-head">
                                 {tutor ? <Avatar initials={tutor.initials} size={32} /> : <Icon name="triangle-exclamation" color="warning" />}
-                                <Heading size="xs" tabIndex={-1} data-group-name={id}>{group.name}</Heading>
+                                <Heading size="xs" data-group-name="">{group.name}</Heading>
                                 {tutor?.isLead ? <span className="body-sm" style={{ color: 'var(--ds-text-subtle)' }}>You</span> : null}
                                 <span className="plus-assignment-head-end">
                                     {isAbsent ? <StatusTag appearance="danger">Absent</StatusTag> : null}
@@ -291,11 +291,7 @@ const AssignmentsSection = ({ groups, needing = NONE, isEditing = false, onMove 
                                         group={group}
                                         others={others}
                                         isOpen={givingTo === id}
-                                        onOpenChange={(next) => {
-                                            setGivingTo(next ? id : null);
-                                            // Give students is gone once the tutor has some: the tutor's name takes its place.
-                                            if (!next && group.students.length) focusAfter.current = () => root.current?.querySelector(`[data-group-name="${CSS.escape(id)}"]`);
-                                        }}
+                                        onOpenChange={(next) => setGivingTo(next ? id : null)}
                                         onGive={onMove}
                                     />
                                 ) : null}

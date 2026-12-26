@@ -19,6 +19,11 @@
     min-inline-size: 0;
 }
 
+.plus-assignment-head {
+    // As high as a tutor's avatar, so a head without one lines up beside it.
+    min-block-size: var(--control-md);
+}
+
 .plus-assignment-head-end {
     display: inline-flex;
     align-items: center;
