@@ -197,8 +197,9 @@ A Flow is one user story as a series of Screens built from Core, with a Storyboo
 
 - [Coaching/Overview](Screens/Admin/Coaching/Overview.md) — Admin; 1 part
   - [Flags table](Screens/Admin/Coaching/Overview/Flags table.md)
-- [Sessions/Overview](Screens/Admin/Sessions/Overview.md) — Admin; 4 parts
+- [Sessions/Overview](Screens/Admin/Sessions/Overview.md) — Admin; 5 parts
   - [Approvals table](Screens/Admin/Sessions/Overview/Approvals table.md)
+  - [Detail](Screens/Admin/Sessions/Overview/Detail.md)
   - [Escalations table](Screens/Admin/Sessions/Overview/Escalations table.md)
   - [Reflections table](Screens/Admin/Sessions/Overview/Reflections table.md)
   - [Schedule](Screens/Admin/Sessions/Overview/Schedule.md)

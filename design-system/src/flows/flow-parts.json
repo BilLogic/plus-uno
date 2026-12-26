@@ -335,6 +335,97 @@
         "Loading",
         "CouldntLoad"
       ]
+    },
+    "SessionsPage": {
+      "name": "Detail",
+      "componentName": "SessionsPage",
+      "flow": "Admin",
+      "description": "Admin › Sessions: where a supervisor finds what is about to go wrong and settles it. Schedule shows the week and names the sessions that need them; Approvals holds the call-offs to decide; Escalations the concerns tutors raised; Reflections what tutors submitted, to read.",
+      "source": "design-system/src/flows/admin/sessions/SessionsPage.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/SessionView.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "ButtonItem",
+          "DatePicker",
+          "DateTag",
+          "DropdownMenu",
+          "DynamicTable",
+          "EmptyState",
+          "Facts",
+          "FilterButton",
+          "FlagGroup",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "IconButton",
+          "Illustration",
+          "LinkButton",
+          "PageHeader",
+          "PopupSelect",
+          "RadioGroup",
+          "ScrollBar",
+          "SearchField",
+          "SectionMessage",
+          "Select",
+          "Sidebar",
+          "Skeleton",
+          "StatusTag",
+          "Switch",
+          "Tabs",
+          "Tag",
+          "TextArea",
+          "Timeline",
+          "Tooltip"
+        ],
+        "containers": [
+          "Frame",
+          "Modal",
+          "Page",
+          "PanelActionGroup",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelDownAction",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "PanelUpAction",
+          "Section",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Loading",
+          "Navigation",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Default",
+        "TutorsStudents",
+        "BeforeItStarts",
+        "RosterRunning",
+        "Assignments",
+        "Empty",
+        "Reflect",
+        "ReadAReflection",
+        "Overdue",
+        "ReflectEarly",
+        "CancelTheSession",
+        "Canceled",
+        "UpdatesStopped",
+        "Loading",
+        "Error"
+      ]
     }
   },
   "Home": {

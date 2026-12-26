@@ -35,11 +35,13 @@ import useInbox from '../home/useInbox.js';
 import CertificateModal from '../home/CertificateModal.jsx';
 import useCertificateModal from '../home/useCertificateModal.js';
 
-import { MY_TUTORS, SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
+import { MY_TUTORS } from '../admin/tutors/fixtures.js';
 import useTutorsSession from '../admin/tutors/useTutorsSession.js';
 import TutorsViews from '../admin/tutors/TutorsViews.jsx';
 import { CoachingPageBody } from '../admin/coaching/CoachingPage.jsx';
-import { COACHING_TODAY, DECIDED_RECORDINGS, ME, OPEN_RECORDINGS, SCOPE_OPTIONS, SCOPES } from '../admin/coaching/fixtures.js';
+import { COACHING_TODAY, SCOPE_OPTIONS, SCOPES } from '../admin/coaching/fixtures.js';
+import { SessionsPageBody as AdminSessionsPageBody } from '../admin/sessions/SessionsPage.jsx';
+import SupervisorWork from './SupervisorWork.jsx';
 
 /** The patterns the Connected App follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation'];
@@ -73,6 +75,10 @@ export const FLOW_PATTERNS = ['Navigation'];
  * Back and Save and exit return to Sessions. What the tutor did in each
  * session is kept here until Log out, and so is what they wrote in a
  * reflection, a report or an explained absence they left before sending.
+ *
+ * A supervisor's work in Admin is held by `SupervisorWork` until Log out: what
+ * they decided on Home, in Coaching and in Sessions agrees everywhere, and the
+ * Sidebar counts what still waits.
  */
 const AppFlow = ({
     role = 'tutor',
@@ -419,7 +425,7 @@ const AppFlow = ({
 
     const handleSelect = (rowId) => {
         if (currentRole === 'supervisor') {
-            if (rowId === 'home' || rowId === 'coaching') {
+            if (rowId === 'home' || rowId === 'coaching' || rowId === 'admin-sessions') {
                 leaveFor(rowId);
                 return;
             }
@@ -615,18 +621,26 @@ const AppFlow = ({
         }))
         : REFLECTIONS_SIDEBAR_GROUPS), [owedReflections]);
 
-    const sidebarGroups = currentRole === 'supervisor'
-        ? SUPERVISOR_SIDEBAR_GROUPS
-        : tutorSidebarGroups;
-
     const sidebarTabs = currentRole === 'supervisor'
         ? tutorsSession.sidebarTabs
         : { sessions: openSessionTabs };
 
+    const openTutorNamed = (name) => {
+        const [firstName, ...rest] = name.split(' ');
+        const tutor = tutorsSession.tutorsList.find((t) => t.name === name);
+        setArea('tutors');
+        tutorsSession.handleOpenTutor(tutor?.id ?? { name, firstName, lastName: rest.join(' ') });
+    };
+
+    // A supervisor's work in Admin lives from Log in to Log out, above the areas.
+    const withWork = (draw) => (currentRole === 'supervisor'
+        ? <SupervisorWork account={currentAccount}>{draw}</SupervisorWork>
+        : draw(null));
+
     return (
         <div ref={(el) => { rootRef.current = el; setHost(el); }} style={{ blockSize: '100%', position: 'relative' }}>
             <AreaStage areaKey={signedIn ? 'signed-in' : 'signed-out'} style={{ blockSize: '100%' }}>
-                {signedIn ? (
+                {signedIn ? withWork((work) => (
                     <>
                         {/* The certificate Modal, and an area's own (sign up, call off, add tutors, remove a tutor), draw after the Frame and cover all of it. */}
                         <div style={{ blockSize: '100%' }}>
@@ -645,7 +659,7 @@ const AppFlow = ({
                                         inboxCount={effectiveInboxCount}
                                         inboxOpen={isInboxOpen}
                                         onInbox={handleInboxToggle}
-                                        groups={sidebarGroups}
+                                        groups={work ? work.groups : tutorSidebarGroups}
                                         tabs={sidebarTabs}
                                         onSelect={handleSelect}
                                         onOpenTabSelect={handleOpenTabSelect}
@@ -669,6 +683,7 @@ const AppFlow = ({
                                             }
                                             : undefined
                                     }
+                                    {...(area === 'coaching' || area === 'admin-sessions' ? work?.inside : undefined)}
                                 />
                             )}
                         >
@@ -715,16 +730,31 @@ const AppFlow = ({
                                         )}
                                     />
                                 </FrameOverlay.Provider>
-                            ) : area === 'coaching' ? (
-                                <FrameOverlay.Provider value={modalHost}>
+                            ) : area === 'coaching' && work ? (
+                                <FrameOverlay.Provider value={host}>
                                     <CoachingPageBody
-                                        recordings={OPEN_RECORDINGS}
-                                        decided={DECIDED_RECORDINGS}
-                                        supervisor={ME}
+                                        coaching={work.coaching}
                                         scopes={SCOPES}
                                         scopeOptions={SCOPE_OPTIONS}
                                         today={COACHING_TODAY}
-                                        host={modalHost}
+                                        defaultTab={work.coachingTab}
+                                        onTabChange={work.setCoachingTab}
+                                        host={host}
+                                        onSidebarChange={work.setInside}
+                                        onOpenEscalation={(escalation) => {
+                                            work.sessions.openIn('escalations', escalation.id);
+                                            setArea('admin-sessions');
+                                        }}
+                                    />
+                                </FrameOverlay.Provider>
+                            ) : area === 'admin-sessions' && work ? (
+                                <FrameOverlay.Provider value={host}>
+                                    <AdminSessionsPageBody
+                                        admin={work.sessions}
+                                        host={host}
+                                        onSidebarChange={work.setInside}
+                                        onOpenTutor={(picked) => openTutorNamed(picked.name ?? picked)}
+                                        onJoinZoom={onJoinZoom}
                                     />
                                 </FrameOverlay.Provider>
                             ) : area === 'home' ? (
@@ -733,11 +763,26 @@ const AppFlow = ({
                                         now={now === DEFAULT_NOW ? SUPERVISOR_DEFAULT_NOW : now}
                                         account={currentAccount}
                                         onCoaching={() => {
+                                            work.setCoachingTab('flags');
                                             setArea('coaching');
                                             onCoaching?.();
                                         }}
-                                        onOpenSchedule={onOpenSchedule}
-                                        onAction={onAction}
+                                        onOpenSchedule={() => {
+                                            work.sessions.go('schedule');
+                                            setArea('admin-sessions');
+                                            onOpenSchedule?.();
+                                        }}
+                                        callOffs={work.homeCallOffs}
+                                        onDecide={work.decideOnHome}
+                                        onMakeLead={work.makeLeadOnHome}
+                                        onAction={(action, item) => {
+                                            const tab = { 'review-flags': 'flags', 'prep-debrief': 'debrief' }[action];
+                                            if (tab) {
+                                                work.setCoachingTab(tab);
+                                                setArea('coaching');
+                                            }
+                                            onAction?.(action, item);
+                                        }}
                                         panelContainer={modalHost}
                                         missedDecisions={missedDecisions}
                                         onDecideMissed={decideMissed}
@@ -980,13 +1025,14 @@ const AppFlow = ({
                                 onOpenItem={(item) => {
                                     handleInboxMarkRead(item.id);
                                     handleInboxClose();
+                                    if (item.area === 'admin-sessions' && item.tab) work?.sessions.go(item.tab);
                                     handleSelect(item.area);
                                 }}
                             />
                         </PanelOverlay>
                     ) : null}
                 </>
-                ) : (
+                )) : (
                     <LoginFlow
                         role={role}
                         firstName={userFirstName}
@@ -1010,7 +1056,7 @@ AppFlow.propTypes = {
     /** Whether the app starts in the signed-in state. */
     initialSignedIn: PropTypes.bool,
     /** Initial area when signed in. */
-    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors', 'coaching']),
+    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors', 'coaching', 'admin-sessions']),
     /** Home's fixed "now" (Date object or ISO string). Defaults to the day the Sessions state is drawn on. */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** A day drawn for Home by hand, in place of the one read from Sessions; Home then no longer follows Sessions. */

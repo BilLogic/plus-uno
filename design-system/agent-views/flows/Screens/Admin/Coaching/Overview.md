@@ -8,13 +8,13 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Coaching, Flags: the recordings the AI flagged in Sam Rivera's scope (CMU, surnames A to K) on Thu Nov 19, one row per recording, High first and then the oldest session first. The page starts in My tutors, which is not counted as a filter.
 
-**Summary:** main container `Frame`; 2 states; 1 part.
+**Summary:** main container `Frame`; 29 states; 1 part.
 
 **Source:** `design-system/src/flows/admin/coaching/`
 
 ## States
 
-Mine, RecordingOpen
+Mine, RecordingOpen, Review, ReviewSaveFailed, ReviewEscalated, ReviewLoading, ReviewError, ReviewVideoError, ReviewAddHighlight, Highlights, HighlightOpen, HighlightsWaiting, HighlightsEmpty, Feedback, FeedbackSuggestion, FeedbackByTutor, FeedbackTutor, FeedbackAddItem, FeedbackNotDrafted, FollowUps, FollowUpLesson, FollowUpNote, FollowUpRemind, FollowUpsEmpty, Debrief, DebriefSend, DebriefChanged, DebriefNotSaved, DebriefPresenting
 
 ## Parts
 
@@ -28,5 +28,5 @@ Mine, RecordingOpen
 
 What this Screen draws belongs to its canvas and its parts.
 
-- **Container:** `Frame`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Section`, `Table`
-- **Components:** `Button`, `ButtonItem`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FilterButton`, `Flag`, `FlagGroup`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `RowLink`, `SearchField`, `Sidebar`, `Skeleton`, `StatusTag`, `Tooltip`
+- **Container:** `Card`, `Frame`, `FrameToggle`, `Modal`, `Page`, `PanelActionGroup`, `PanelBody`, `PanelCloseAction`, `PanelContainer`, `PanelDownAction`, `PanelFooter`, `PanelHeader`, `PanelOverlay`, `PanelUpAction`, `Section`, `Table`
+- **Components:** `Accordion`, `AiIcon`, `Avatar`, `AvatarGroup`, `BarChart`, `Button`, `ButtonItem`, `Checkbox`, `CheckboxGroup`, `CheckboxItem`, `DatePicker`, `DropdownMenu`, `DropdownMenuSection`, `DynamicTable`, `EmptyState`, `Facts`, `FilterButton`, `FlagGroup`, `FooterActions`, `Heading`, `HeadingContextProvider`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `PopupSelect`, `RadioGroup`, `RadioItem`, `Range`, `RowAction`, `RowLink`, `ScrollBar`, `SearchField`, `SectionMessage`, `SegmentedControl`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `StepStage`, `Tabs`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`

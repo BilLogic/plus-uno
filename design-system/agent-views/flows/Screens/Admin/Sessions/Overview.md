@@ -8,7 +8,7 @@ A Screen in Admin: what one page in the app shows across all its states.
 
 Admin › Sessions: where a supervisor watches the schedule, decides call-offs, handles escalations and reads reflections.
 
-**Summary:** main container `Frame`; 21 states; 4 parts.
+**Summary:** main container `Frame`; 21 states; 5 parts.
 
 **Source:** `design-system/src/flows/admin/sessions/`
 
@@ -22,6 +22,7 @@ ScheduleWeek, ScheduleDay, ScheduleTable, SessionWithNoLead, NoSessions, Loading
 - **Approvals table:** Approvals: the queue of call-offs and weekly changes a supervisor decides. A filtered table, one row per request; a row opens the decision Panel, which decides Excused or Unexcused (Approve or Decline for a weekly change).
 - **Escalations table:** Escalations: the concerns raised in reflections and coaching reviews, and the Panel where a supervisor says how urgent one is, who handles it and by when, then closes it with a note.
 - **Reflections table:** Reflections: what tutors submitted after their sessions, to read. One row each, newest first, with who needs support counted first; a row opens the whole reflection in a Panel. One that raised a concern says so and leads to its escalation.
+- **Detail:** Admin › Sessions: where a supervisor finds what is about to go wrong and settles it. Schedule shows the week and names the sessions that need them; Approvals holds the call-offs to decide; Escalations the concerns tutors raised; Reflections what tutors submitted, to read.
 
 ## Flows
 
