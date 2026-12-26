@@ -18,7 +18,7 @@ import {
 } from '@/components';
 
 import AlsoAssignedTable from './AlsoAssignedTable';
-import CertificateProgressCard from './CertificateProgressCard';
+import { CertificateProgressButton, CertificateProgressLine } from './CertificateProgress';
 import { INBOX_COUNT, LESSONS_COUNT, SKILL_GROUPS, TUTOR } from './fixtures';
 import LessonsTopCard, { TOP_CARD } from './LessonsTopCard';
 import SkillGroup from './SkillGroup';
@@ -276,11 +276,10 @@ export const LessonsPageBody = ({
                         <AlsoAssignedTable assigned={tableLessons} onStart={onStart} />
                     ) : null}
 
-                    {lessons.length > 0 ? <CertificateProgressCard lessons={lessons} /> : null}
-
                     <Section
                         title="All lessons"
-                        description={`${doneCount} of ${lessons.length} done`}
+                        description={lessons.length > 0 ? <CertificateProgressLine lessons={lessons} /> : `${doneCount} of ${lessons.length} done`}
+                        actions={lessons.length > 0 ? <CertificateProgressButton lessons={lessons} /> : null}
                         views={(
                             <Tabs appearance="pill" value={currentFilter} onValueChange={handleFilterChange} aria-label="Filter lessons">
                                 <Tabs.Tab value="all">{`All ${counts.all}`}</Tabs.Tab>

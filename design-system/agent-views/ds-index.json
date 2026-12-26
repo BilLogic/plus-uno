@@ -64145,6 +64145,7 @@
 			"containers": [
 				"Card",
 				"Frame",
+				"Modal",
 				"Page",
 				"Section",
 				"Table"
@@ -64157,10 +64158,9 @@
 				"Flag",
 				"FlagGroup",
 				"Frame",
-				"Heading",
-				"HeadingContextProvider",
 				"Illustration",
 				"Image",
+				"Modal",
 				"Page",
 				"ProgressBar",
 				"RowLink",
@@ -64189,6 +64189,7 @@
 					"containers": [
 						"Card",
 						"Frame",
+						"Modal",
 						"Page",
 						"Section",
 						"Table"
@@ -64209,6 +64210,7 @@
 					"containers": [
 						"Card",
 						"Frame",
+						"Modal",
 						"Page",
 						"Section",
 						"Table"
@@ -64229,6 +64231,7 @@
 					"containers": [
 						"Card",
 						"Frame",
+						"Modal",
 						"Page",
 						"Section",
 						"Table"
@@ -64299,6 +64302,7 @@
 				"Card",
 				"Frame",
 				"FrameToggle",
+				"Modal",
 				"Page",
 				"Popup",
 				"Section",
@@ -64318,11 +64322,11 @@
 				"Frame",
 				"FrameToggle",
 				"Heading",
-				"HeadingContextProvider",
 				"Icon",
 				"IconButton",
 				"Illustration",
 				"Image",
+				"Modal",
 				"Page",
 				"PageHeader",
 				"Popup",
@@ -64363,6 +64367,7 @@
 					"containers": [
 						"Card",
 						"Frame",
+						"Modal",
 						"Page",
 						"Section",
 						"Table"
@@ -64471,6 +64476,7 @@
 					"containers": [
 						"Card",
 						"Frame",
+						"Modal",
 						"Page",
 						"Section",
 						"Table"
@@ -64820,6 +64826,7 @@
 				"Card",
 				"Frame",
 				"FrameToggle",
+				"Modal",
 				"Page",
 				"Popup",
 				"Section",
@@ -64839,11 +64846,11 @@
 				"Frame",
 				"FrameToggle",
 				"Heading",
-				"HeadingContextProvider",
 				"Icon",
 				"IconButton",
 				"Illustration",
 				"Image",
+				"Modal",
 				"Page",
 				"PageHeader",
 				"Popup",
@@ -64884,6 +64891,7 @@
 					"containers": [
 						"Card",
 						"Frame",
+						"Modal",
 						"Page",
 						"Section",
 						"Table"
@@ -72201,6 +72209,7 @@
 					"containers": [
 						"Card",
 						"Frame",
+						"Modal",
 						"Page",
 						"Section",
 						"Table"
@@ -72265,6 +72274,7 @@
 					"containers": [
 						"Card",
 						"Frame",
+						"Modal",
 						"Page",
 						"Section",
 						"Table"
@@ -74985,6 +74995,7 @@
 			"containers": [
 				"Card",
 				"Frame",
+				"Modal",
 				"Page",
 				"Section",
 				"Table"
@@ -74995,8 +75006,6 @@
 				"EmptyState",
 				"Flag",
 				"FlagGroup",
-				"Heading",
-				"HeadingContextProvider",
 				"Illustration",
 				"Image",
 				"ProgressBar",
@@ -75083,8 +75092,8 @@
 					"\n",
 					"What this Screen draws belongs to its canvas and its parts.\n",
 					"\n",
-					"- **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
-					"- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Heading`, `HeadingContextProvider`, `Illustration`, `Image`, `ProgressBar`, `RowLink`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `VisuallyHidden`\n"
+					"- **Container:** `Card`, `Frame`, `Modal`, `Page`, `Section`, `Table`\n",
+					"- **Components:** `Button`, `DynamicTable`, `EmptyState`, `Flag`, `FlagGroup`, `Illustration`, `Image`, `ProgressBar`, `RowLink`, `Sidebar`, `Skeleton`, `StatusTag`, `Tabs`, `Tile`, `VisuallyHidden`\n"
 				]
 			}
 		},
