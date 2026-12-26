@@ -643,3 +643,9 @@ test('the page without its folded sections ranks its own subject, and a folded c
   assert.equal(withoutFolded(foldedViewOf(page, 'Dialog')).rules.length, 1);
   assert.equal(withoutFolded(null), null);
 });
+
+test('a VoiceTag cell keeps its word in the text copy', () => {
+  const src = '<FoundationSection title="Voice">\n\n<RefTable head={[\'Word\', \'Idea\']} rows={[[<VoiceTag word="warm" />, \'The feeling\']]} />\n\n</FoundationSection>\n';
+  const page = readDocsPage(src, { kind: 'foundation' });
+  assert.match(pageText(page), /\| Warm \| The feeling \|/);
+});

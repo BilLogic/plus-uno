@@ -461,6 +461,9 @@ function elementText(el) {
       return block(elementsIn(el.children).map(elementText).map((t) => t.trim()).filter(Boolean).join('\n'));
     case 'Do':
       return block(doLine('Do', valueText(attrs.caption)));
+    case 'VoiceTag':
+      // Self-closing: the word it shows is its prop, so without this a table cell comes out empty.
+      return valueText(attrs.word).replace(/^./, (c) => c.toUpperCase());
     case 'Dont':
       return block(doLine("Don't", valueText(attrs.caption)));
     case 'C':
