@@ -40,7 +40,7 @@ export const CancelASession = {
         await expect(shown).toEqual([
             'screens-admin-sessions-detail--before-it-starts',
             'screens-admin-sessions-detail--cancel-the-session',
-            'screens-admin-sessions-detail--canceled',
+            'screens-admin-sessions-detail--canceled-by-you',
         ]);
         await expect(canvas.getByText(CANCEL_A_SESSION.doneWhen)).toBeInTheDocument();
     },

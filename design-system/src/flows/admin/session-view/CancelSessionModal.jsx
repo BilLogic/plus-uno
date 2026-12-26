@@ -40,7 +40,7 @@ const blockedBy = (session, hasStarted) => {
 
 /**
  * Cancel a session before it starts: which one, a reason, and a note its tutors
- * can read. No reason is chosen at first, since tutors are told what it says;
+ * can read. The school hears from the supervisor who cancels, not from the app. No reason is chosen at first, since tutors are told what it says;
  * Other asks for the note. It says when the session starts, or another
  * supervisor cancels it, while this is open.
  */
@@ -118,7 +118,7 @@ const CancelSessionModal = ({ session, show = false, hasStarted = false, sending
             ) : (
                 <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                     <p className="body-default" style={{ margin: 0 }}>
-                        {`Its ${tutorsLine(session)} are told by email. The school isn’t told. You can undo this until the session starts.`}
+                        {`Its ${tutorsLine(session)} are told by email. The school isn’t, so tell ${session.teacher} yourself. You can undo this until the session starts.`}
                     </p>
                     <Select
                         label="Reason"
