@@ -47,7 +47,7 @@ export const ClipsPageBody = ({
             <div ref={bodyRef} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--page-stack-md)' }}>
                 {isWelcomeOpen ? (
                     <SectionMessage appearance="info" title="Welcome to Clips" onDismiss={dismissWelcome}>
-                        Short video moments from real PLUS sessions, grouped by competency. Student names are muted and faces are blurred.
+                        Short video moments from real PLUS sessions, grouped by competency.
                     </SectionMessage>
                 ) : null}
                 <ClipLibrarySection
