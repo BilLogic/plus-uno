@@ -1,0 +1,241 @@
+import React, { useEffect, useRef, useState } from 'react';
+
+import { Icon, useFlagQueue } from '@/components';
+import { reportFailure } from '@/lib/reportFailure';
+
+import { aboutOf, applyDecision, askOf, classOf, findStudent, OUTCOMES, readUpdate, restore, teachersClass, toldHow, undoOf } from './studentModel.js';
+
+const NO_DRAFT = { isDeclining: false, reason: '' };
+
+/** What a decision did, for its Flag: a title and one line. */
+export const decisionWords = ({ request, outcome, ...choice }, name) => {
+    const told = toldHow(request);
+    switch (outcome) {
+        case 'approved': return {
+            title: { move: `Moved ${name} to ${teachersClass(request.toClassId)}`, left: `Marked ${name} as left the school`, remove: `Took ${name} off the roster` }[request.type],
+            line: told,
+        };
+        case 'declined': return { title: `Declined the request for ${name}`, line: `${told.replace(/ sees it /, ' sees your reason ')}` };
+        case 'merged': return { title: `Combined ${name}’s records`, line: 'Sessions and notes are in one place now.' };
+        case 'kept-separate': return { title: `Kept ${name}’s records separate`, line: 'They won’t be suggested as duplicates again.' };
+        case 'data-team': return { title: `Sent ${name}’s records to the data team`, line: 'They get both records by email.' };
+        case 'details-added': return { title: `Added ${name}’s details`, line: told };
+        case 'class-confirmed': return { title: `${name} is in ${teachersClass(choice.classId)}`, line: told };
+        case 'name-kept': return { title: `Kept the name ${name}`, line: told };
+        case 'name-reverted': return { title: `Put back the name ${name}`, line: told };
+        case 'applied': return { title: `Applied ${choice.include.length} of ${request.changes.length} changes`, line: `${request.school}’s roster is up to date.` };
+        case 'skipped': return { title: `Skipped ${request.school}’s update`, line: 'The roster stays as it is.' };
+        case 'closed': return { title: `Closed the request for ${name}`, line: 'Nothing changed on the roster.' };
+        case 'added': return { title: `Added ${name} to ${teachersClass(choice.classId)}`, line: 'Their tutors see them at the next session.' };
+        default: return { title: OUTCOMES[outcome].label, line: told };
+    }
+};
+
+/**
+ * The students and their roster requests with every decision made on this page.
+ *
+ * A decision shows at once and is saved right away, so another supervisor sees
+ * it; Undo is a second save that puts every record back. It works from the Flag
+ * and, for 14 days, from Recently decided. A save that fails takes the decision
+ * back and says so; an Undo that fails leaves it standing and says so.
+ *
+ * @param {object} options
+ * @param {object[]} options.students Every student, as the server has them.
+ * @param {object[]} options.requests What waits for a decision.
+ * @param {object[]} options.decided What was decided before, newest first.
+ * @param {string} options.supervisor The signed-in supervisor's name.
+ * @param {string} options.now The moment it is, in local time.
+ * @param {(request: object, decision: object) => unknown} [options.onDecide] Saves one; its promise may fail.
+ * @param {(decision: object) => unknown} [options.onUndo] Takes one back; its promise may fail.
+ * @param {(roster: object, request?: object) => unknown} [options.onAskTeacher] Emails a teacher their roster to check; its promise may fail.
+ * @param {(decision: object) => unknown} [options.onAdd] Adds a student; its promise may fail.
+ */
+export function useRoster({ students, requests, decided, supervisor, now, onDecide, onUndo, onAskTeacher, onAdd }) {
+    const [made, setMade] = useState([]);
+    const [undone, setUndone] = useState([]);
+    const [asked, setAsked] = useState({});
+    const [drafts, setDrafts] = useState({});
+    const { visible, push, dismiss } = useFlagQueue();
+    const table = useRef({});
+    const saving = useRef(new Map());
+    const added = useRef(0);
+    const mounted = useRef(true);
+    useEffect(() => {
+        mounted.current = true;
+        return () => { mounted.current = false; };
+    }, []);
+
+    const isStanding = (d) => !undone.includes(d.id);
+    const mine = made.filter(isStanding);
+    const past = decided.filter((d) => isStanding(d) && !mine.some((m) => m.request.id === d.request.id));
+    const standing = [...mine, ...past];
+    const takenBack = decided.filter((d) => !isStanding(d));
+
+    const rows = [...mine].reverse().reduce((next, d) => applyDecision(next, d, now), takenBack.reduce(restore, students));
+    const settled = new Set(mine.flatMap((d) => [d.request.id, ...(d.settles ?? [])]));
+    const back = takenBack.map((d) => d.request).filter((r) => r.type !== 'add' && !requests.some(({ id }) => id === r.id));
+    const open = [...requests, ...back].filter((r) => !settled.has(r.id));
+
+    // Read when a save comes back, which can be long after the render that sent it.
+    const latest = useRef({});
+    latest.current = { requests, visible };
+
+    const say = (flag) => {
+        added.current += 1;
+        const id = `roster-flag-${added.current}`;
+        push({ id, ...flag });
+        return id;
+    };
+    const quiet = (id) => latest.current.visible.filter((f) => f.decision?.id === id || (f.kind === 'unsaved' && f.decision?.request.id === id)).forEach((f) => dismiss(f.id));
+    const send = (callback, ...args) => new Promise((resolve) => resolve(callback?.(...args)));
+
+    const record = (request, choice) => {
+        added.current += 1;
+        const settles = request.type === 'school-update' && choice.outcome === 'applied'
+            ? readUpdate(request, rows, open, standing).filter(({ id, settles: asks }) => asks && choice.include.includes(id)).map(({ settles: asks }) => asks.id)
+            : [];
+        return { ...choice, id: `made-${added.current}`, by: supervisor, at: now, request, settles };
+    };
+
+    const decide = (request, choice) => {
+        const decision = record(request, choice);
+        const name = aboutOf(request, applyDecision(rows, decision, now));
+        quiet(request.id);
+        setMade((prev) => [decision, ...prev]);
+        say({ kind: 'done', decision, name });
+        const save = send(onDecide, request, decision).then(() => true, (error) => {
+            if (mounted.current) {
+                setMade((prev) => prev.filter((d) => d !== decision));
+                quiet(decision.id);
+                say({ kind: 'unsaved', decision, name, isTaken: !latest.current.requests.some((r) => r.id === request.id) });
+            }
+            reportError(error);
+            return false;
+        });
+        saving.current.set(decision.id, save);
+        return decision;
+    };
+
+    const undo = (decision) => {
+        if (undone.includes(decision.id)) return;
+        const name = aboutOf(decision.request, rows);
+        setUndone((prev) => [...prev, decision.id]);
+        quiet(decision.id);
+        table.current.onPutBack?.(decision);
+        // One still being saved is taken back once it is: the two never cross on their way.
+        Promise.resolve(saving.current.get(decision.id) ?? true).then((isSaved) => isSaved && send(onUndo, decision)).catch((error) => {
+            if (mounted.current) {
+                setUndone((prev) => prev.filter((id) => id !== decision.id));
+                say({ kind: 'not-undone', decision, name });
+            }
+            reportError(error);
+        });
+    };
+
+    const askTeacher = (classId, request) => {
+        if (asked[classId]) return;
+        const roster = classOf(classId);
+        setAsked((prev) => ({ ...prev, [classId]: now }));
+        const id = say({ kind: 'asked', roster });
+        send(onAskTeacher, roster, request).catch((error) => {
+            if (mounted.current) {
+                dismiss(id);
+                setAsked(({ [classId]: _was, ...rest }) => rest);
+                say({ kind: 'not-asked', roster, request });
+            }
+            reportError(error);
+        });
+    };
+
+    /** Adds a student once the save comes back, so the form can keep what was typed when it fails. */
+    const add = async ({ newStudent, studentId, classId }) => {
+        added.current += 1;
+        const student = newStudent && { id: `new-${added.current}`, tutors: [], lastSession: null, sessions: 0, notes: 0, status: 'active', classId, ...newStudent };
+        const request = { id: `add-${added.current}`, type: 'add', studentId: student?.id ?? studentId, from: supervisor, role: 'supervisor', sentAt: now };
+        const decision = record(request, { outcome: 'added', student, classId });
+        await reportFailure(send)(onAdd, decision);
+        if (!mounted.current) return;
+        setMade((prev) => [decision, ...prev]);
+        say({ kind: 'done', decision, name: student?.name ?? findStudent(rows, studentId).name });
+    };
+
+    const failure = { appearance: 'error', icon: <Icon name="triangle-exclamation" color="danger" />, defaultExpanded: true, sound: false, autohide: false };
+    const flags = visible.map(({ id, kind, decision, name, roster, request, isTaken }) => {
+        const onDismiss = () => dismiss(id);
+        if (kind === 'done') {
+            const { title, line } = decisionWords(decision, name);
+            return {
+                id,
+                icon: <Icon name="circle-check" color="success" />,
+                title,
+                children: line,
+                actions: undoOf(decision, standing, now).can
+                    ? [{ text: 'Undo', onClick: () => undo(decision), 'data-agent-confirm': `Takes back: ${title}\nPuts every record back as it was` }]
+                    : [],
+                onDismiss,
+            };
+        }
+        if (kind === 'unsaved') {
+            return {
+                ...failure,
+                id,
+                title: isTaken ? `${name} was already decided` : `The decision on ${name} didn’t save`,
+                children: isTaken ? 'Another supervisor got there first. Theirs stands.' : 'It is back in the list, with what you wrote.',
+                actions: isTaken ? [] : [{ text: 'Try again', onClick: () => decide(decision.request, decision), 'data-agent-confirm': `${OUTCOMES[decision.outcome].label}: ${askOf(decision.request)}, ${name}` }],
+                onDismiss,
+            };
+        }
+        if (kind === 'not-undone') {
+            return {
+                ...failure,
+                id,
+                title: `Undo didn’t save for ${name}`,
+                children: 'The decision still stands.',
+                actions: [{
+                    text: 'Try again',
+                    onClick: () => {
+                        dismiss(id);
+                        undo(decision);
+                    },
+                    'data-agent-confirm': `Takes back the decision on ${name}`,
+                }],
+                onDismiss,
+            };
+        }
+        if (kind === 'not-asked') {
+            return {
+                ...failure,
+                id,
+                title: `The email to ${roster.teacher} didn’t send`,
+                children: 'Their roster is not checked yet.',
+                actions: [{
+                    text: 'Try again',
+                    onClick: () => {
+                        dismiss(id);
+                        askTeacher(roster.id, request);
+                    },
+                    'data-agent-confirm': `Emails ${roster.teacher} their roster to check`,
+                }],
+                onDismiss,
+            };
+        }
+        return { id, icon: <Icon name="envelope" />, title: `Emailed ${roster.teacher}`, children: 'What they report shows in Roster requests.', onDismiss };
+    });
+
+    return {
+        students: rows,
+        open,
+        standing,
+        asked,
+        flags,
+        table,
+        decide,
+        undo,
+        askTeacher,
+        add,
+        draftOf: (id) => drafts[id] ?? NO_DRAFT,
+        setDraft: (id, next) => setDrafts((prev) => ({ ...prev, [id]: { ...NO_DRAFT, ...prev[id], ...next } })),
+    };
+}
+
+export default useRoster;
