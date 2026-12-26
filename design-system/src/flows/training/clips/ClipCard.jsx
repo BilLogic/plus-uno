@@ -7,7 +7,7 @@ import { CompetencyTag, Tile, Card } from '@/components';
  * The thumbnail drawn in place of a video still: the competency's accent, a
  * play mark and the clip's length. No media loads; the still is a placeholder.
  */
-export const ClipThumbnail = ({ length, color }) => (
+export const ClipThumbnail = ({ length, color, hasPlay = true }) => (
     <div
         aria-hidden="true"
         style={{
@@ -20,8 +20,8 @@ export const ClipThumbnail = ({ length, color }) => (
             backgroundColor: `var(--ds-background-accent-${color}-subtler)`,
         }}
     >
-        <Tile icon="play" size={32} color="white" />
-        <span
+        {hasPlay ? <Tile icon="play" size={32} color="white" /> : null}
+        {length ? <span
             className="body-sm"
             style={{
                 position: 'absolute',
@@ -38,13 +38,16 @@ export const ClipThumbnail = ({ length, color }) => (
             {length}
             {/* Keeps the length a separate word from the title that follows it. */}
             {'\u200B'}
-        </span>
+        </span> : null}
     </div>
 );
 
 ClipThumbnail.propTypes = {
-    length: PropTypes.string.isRequired,
+    /** The length on the still's corner. Leave it out where the length stands elsewhere. */
+    length: PropTypes.string,
     color: PropTypes.string.isRequired,
+    /** Draws the play mark. Off where the still carries a real Play button. */
+    hasPlay: PropTypes.bool,
 };
 
 /** The title stops at two lines, with an ellipsis. */
@@ -90,6 +93,7 @@ export const clipAccessibleName = (clip, competency, hasCompetencyTag) => [
 export const ClipCard = ({ clip, competency, hasCompetencyTag = false, onOpen }) => (
     <Card
         data-clip={clip.id}
+        data-drill-row={clip.id}
         surface="sunken"
         role="button"
         aria-label={clipAccessibleName(clip, competency, hasCompetencyTag)}

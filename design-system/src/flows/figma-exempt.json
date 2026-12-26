@@ -1,6 +1,46 @@
 [
   {
     "kind": "Flow",
+    "title": "Post-session/Watch a clip",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Flow",
+    "title": "Post-session/Suggest a clip",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Training/Clips/Detail",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Training/Clips/Suggest a clip",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Training/Clips/Clip video",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Training/Clips/Clip transcript",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Training/Clips/Clip comments",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Training/Clips/Clip trim",
+    "reason": "Built after the last Figma pass; its frame is drawn in the update that follows the merge."
+  },
+  {
+    "kind": "Flow",
     "title": "Pre-session/Manage the session schedule",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   },

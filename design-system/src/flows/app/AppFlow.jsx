@@ -26,6 +26,9 @@ import { LessonViewBody } from '../training/lessons/LessonView.jsx';
 import { SKILL_GROUPS } from '../training/lessons/fixtures.js';
 import { DRAWN_ANSWER, JOURNEY_LESSON_CONTENT } from '../training/lessons/lessonFixtures.js';
 import useLessonSession from '../training/lessons/useLessonSession.js';
+import ClipsViews from '../training/clips/ClipsViews.jsx';
+import useClipsSession, { useClipsFocus } from '../training/clips/useClipsSession.jsx';
+import { CLIPS } from '../training/clips/fixtures.js';
 
 import { HomePageBody } from '../home/HomePage.jsx';
 import { SupervisorHomePageBody } from '../home/SupervisorHomePage.jsx';
@@ -47,6 +50,9 @@ import { RESEARCHER_ACCOUNT } from '../research/ai-accuracy/fixtures.js';
 import { AiAccuracyView } from '../research/ai-accuracy/AiAccuracyView.jsx';
 import ResearchWork from './ResearchWork.jsx';
 import SupervisorWork from './SupervisorWork.jsx';
+
+/** Home shows the newest clips; See all opens the library. */
+const HOME_CLIPS = CLIPS.slice(0, 3);
 
 /** The patterns the Connected App follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation'];
@@ -104,6 +110,9 @@ const ROLE_AT = { 'Home as a supervisor': 'supervisor', 'AI accuracy': 'research
  *
  * Home reads the same session: its Today card and Next 5 days follow what
  * was taken, signed up for, called off, undone or withdrawn in Sessions.
+ *
+ * Clips keeps what the tutor saved, liked, wrote and started to suggest here
+ * too. A clip on Home opens in Clips, and Back from it lands on the library.
  *
  * Open session on Sessions (its button or the school's name), Home's Today
  * card and a tutor's session tab all open the session view in Sessions, each
@@ -304,8 +313,13 @@ const AppFlow = ({
         onInbox,
     });
 
+    const clipsSession = useClipsSession({ account: currentAccount });
+    useClipsFocus(clipsSession.controller, rootRef);
+
     const currentDrillController = area === 'lessons'
         ? lessonsDrillController
+        : area === 'clips'
+        ? clipsSession.controller
         : area === 'tutors'
             ? tutorsSession.drillController
             : area === 'home'
@@ -320,6 +334,8 @@ const AppFlow = ({
 
     const lessonsLeft = deriveLessonsCount({ lessons: session.lessonsList, assigned: session.assignedList });
     const isDrilled = currentDrillController.depth > 0;
+    // An open clip keeps the app's own Sidebar: only a form or a lesson lists its steps there.
+    const isSidebarInner = isDrilled && !(area === 'clips' && currentDrillController.current?.key === 'clip');
 
     useEffect(() => {
         const isDeeper = currentDrillController.depth > prevDepthRef.current;
@@ -428,6 +444,7 @@ const AppFlow = ({
         reflectionsDrillController.climbTo(0);
         lessonsDrillController.climbTo(0);
         sessionsDrillController.climbTo(0);
+        clipsSession.reset();
         sessionsSession.reset();
         sessionView.reset();
         setSessionsView(VIEWS[0].key);
@@ -483,7 +500,7 @@ const AppFlow = ({
             return;
         }
 
-        if (isDrilled) {
+        if (isSidebarInner) {
             if (area === 'lessons' || currentDrillController.current?.screen === 'lesson') {
                 session.handleOpenSection(rowId);
             } else {
@@ -503,6 +520,10 @@ const AppFlow = ({
         } else if (rowId === 'lessons') {
             setCompletionFlag(false);
             setArea('lessons');
+        } else if (rowId === 'clips') {
+            setCompletionFlag(false);
+            clipsSession.openLibrary();
+            setArea('clips');
         }
         // Unbuilt areas do nothing
     };
@@ -644,13 +665,28 @@ const AppFlow = ({
         );
     };
 
+    // A clip's lesson, by its title: opens in Lessons, or at the Lessons list when it has no content yet.
+    const openClipLesson = (title) => {
+        const lesson = session.lessonsList.find((l) => l.title === title) ?? session.assignedList.find((l) => l.title === title);
+        setCompletionFlag(false);
+        setArea('lessons');
+        lessonsDrillController.climbTo(0);
+        if (lesson && session.openLesson(lesson.id)) lessonsDrillController.drill({ screen: 'lesson', lessonId: lesson.id }, { originId: lesson.id });
+    };
+    const openLessonsOf = () => {
+        setCompletionFlag(false);
+        lessonsDrillController.climbTo(0);
+        setLessonsFilter('all');
+        setArea('lessons');
+    };
+
     const isDrilledLesson = isDrilled && (area === 'lessons' || currentDrillController.current?.screen === 'lesson');
 
     const activeId = currentRole !== 'tutor'
         ? (area === 'tutors' ? tutorsSession.sidebarActiveId : area)
-        : (isDrilled
-            ? (isDrilledLesson ? session.activeSectionId : (formSidebar?.activeId ?? (area === 'sessions' ? 'sessions' : 'toolkit-reflections')))
-            : ({ lessons: 'lessons', reflections: 'toolkit-reflections', sessions: 'sessions' }[area] ?? 'home'));
+        : (isSidebarInner
+            ? (isDrilledLesson ? session.activeSectionId : (formSidebar?.activeId ?? ({ sessions: 'sessions', clips: 'clips' }[area] ?? 'toolkit-reflections')))
+            : ({ lessons: 'lessons', clips: 'clips', reflections: 'toolkit-reflections', sessions: 'sessions' }[area] ?? 'home'));
 
     const userFirstName = currentAccount?.firstName
         ?? (currentAccount?.name === LOGIN_USER.name ? LOGIN_USER.firstName : currentAccount?.name?.split(' ')[0])
@@ -712,9 +748,9 @@ const AppFlow = ({
                                         onCloseTab={handleCloseTab}
                                         onCloseAllTabs={currentRole === 'tutor' ? handleCloseAllSessionTabs : undefined}
                                         onSignOut={handleSignOut}
-                                    inner={isDrilled ? formSidebar?.inner : undefined}
+                                    inner={isSidebarInner ? formSidebar?.inner : undefined}
                                     onBack={
-                                        isDrilled
+                                        isSidebarInner
                                             ? () => {
                                                 if (area === 'lessons' || currentDrillController.current?.screen === 'lesson') {
                                                     session.handleExitToLessons();
@@ -753,10 +789,18 @@ const AppFlow = ({
                                                 onResume={(id) => handleOpenLesson(id, 'top', controller)}
                                                 onStart={(id) => handleOpenLesson(id, topLesson?.id === id ? 'top' : undefined, controller)}
                                                 onOpenLesson={(id) => handleOpenLesson(id, 'catalog', controller)}
+                                                onOpenClips={(competency) => {
+                                                    clipsSession.openLibrary(competency);
+                                                    setArea('clips');
+                                                }}
                                             />
                                         );
                                     }}
                                 />
+                            ) : area === 'clips' ? (
+                                <FrameOverlay.Provider value={modalHost}>
+                                    <ClipsViews session={clipsSession} onOpenLesson={openClipLesson} onOpenLessons={openLessonsOf} onSidebarChange={setFormSidebar} />
+                                </FrameOverlay.Provider>
                             ) : area === 'tutors' ? (
                                 <FrameOverlay.Provider value={modalHost}>
                                     <TutorsViews
@@ -878,6 +922,15 @@ const AppFlow = ({
                                                     session={homeDay}
                                                     account={currentAccount}
                                                     todoItems={homeTodoItems}
+                                                    clips={HOME_CLIPS}
+                                                    onSeeAllClips={() => {
+                                                        clipsSession.openLibrary();
+                                                        setArea('clips');
+                                                    }}
+                                                    onSelectClip={(clip) => {
+                                                        clipsSession.openFromOutside(clip.id);
+                                                        setArea('clips');
+                                                    }}
                                                     onClaimCertificate={certificateModal.claim}
                                                     onOpenSession={(shown) => {
                                                         openHomeSession(shown);
@@ -1113,7 +1166,7 @@ AppFlow.propTypes = {
     /** Whether the app starts in the signed-in state. */
     initialSignedIn: PropTypes.bool,
     /** Initial area when signed in. */
-    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors', 'coaching', 'admin-sessions', 'admin-students', 'ai-accuracy']),
+    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'clips', 'tutors', 'coaching', 'admin-sessions', 'admin-students', 'ai-accuracy']),
     /** Home's fixed "now" (Date object or ISO string). Defaults to the day the Sessions state is drawn on. */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** A day drawn for Home by hand, in place of the one read from Sessions; Home then no longer follows Sessions. */

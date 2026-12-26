@@ -32357,6 +32357,27 @@
 					"deprecated": null
 				},
 				{
+					"name": "format",
+					"type": "func",
+					"required": false,
+					"default": null,
+					"values": null,
+					"description": "Writes the value for a screen reader, given the number: `(seconds) => '0:22 of 2:26'`. The number itself when left out.",
+					"deprecated": null
+				},
+				{
+					"name": "thumbAlignment",
+					"type": "enum",
+					"required": false,
+					"default": null,
+					"values": [
+						"center",
+						"edge"
+					],
+					"description": "`edge` keeps the whole thumb inside the track at both ends, for a slider in a tight row. Defaults to `center`.",
+					"deprecated": null
+				},
+				{
 					"name": "className",
 					"type": "string",
 					"required": false,
@@ -32505,8 +32526,16 @@
 					"| `step` | number | `1` | How much the value moves per key press or drag step. Defaults to 1. |\n",
 					"| `disabled` | bool | `false` | Prevents interaction and dims the slider. |\n",
 					"| `onValueChange` | func | — | Called with `(value, details)` as the value moves. |\n",
+					"| `format` | func | — | Writes the value for a screen reader, given the number: `(seconds) => '0:22 of 2:26'`. The number itself when left out. |\n",
+					"| `thumbAlignment` | enum | — | `edge` keeps the whole thumb inside the track at both ends, for a slider in a tight row. Defaults to `center`. |\n",
 					"| `className` | string | `''` | — |\n",
 					"| `style` | object | — | — |\n",
+					"\n",
+					"## Variants\n",
+					"\n",
+					"**`thumbAlignment`** — `center` · `edge`\n",
+					"\n",
+					"The named string values each prop takes. A prop's full type is in Props: a prop listed here may also take a boolean or a number, and a prop missing here may still have named values.\n",
 					"\n",
 					"## Behavior\n",
 					"\n",
@@ -66490,8 +66519,11 @@
 			"story": "As a tutor, I want to save a clip for later so that I can keep saved clips under the Saved view.",
 			"kind": "Happy path",
 			"role": "Tutor",
-			"doneWhen": "Done when saved clips appear under the Saved tab (not built yet: saving a clip from a clip card or player).",
-			"walk": null,
+			"doneWhen": "Done when the clip appears under the Saved tab.",
+			"walk": {
+				"screen": "Training/Clips/Detail",
+				"state": "WholeFlow"
+			},
 			"purpose": "As a tutor, I want to save a clip for later so that I can keep saved clips under the Saved view.",
 			"view": "design-system/agent-views/flows/Post-session/Save a clip for later.md",
 			"sourceFile": "design-system/src/flows/post-session/SaveAClipForLater.stories.jsx",
@@ -66503,35 +66535,75 @@
 				"Section"
 			],
 			"parts": [
+				"Avatar",
+				"Breadcrumb",
 				"Button",
 				"Card",
+				"Clip comments",
 				"Clip library section",
+				"Clip transcript",
+				"Clip video",
+				"Comment",
 				"CompetencyTag",
+				"DropdownMenu",
+				"DropdownMenuSection",
 				"EmptyState",
 				"Frame",
+				"Heading",
+				"Icon",
+				"IconButton",
 				"Illustration",
 				"Page",
 				"PageHeader",
 				"PopupSelect",
+				"RadioItem",
+				"Range",
 				"SearchField",
 				"Section",
 				"SectionMessage",
 				"Sidebar",
 				"Skeleton",
 				"Tabs",
+				"Tag",
+				"TextArea",
 				"Tile",
+				"Toggle",
 				"VisuallyHidden"
 			],
 			"patterns": [
-				"Filtering",
-				"Search",
+				"Common actions",
+				"Forms",
 				"Empty",
 				"Loading",
 				"Errors",
 				"Notifications",
-				"Navigation"
+				"Navigation",
+				"Filtering",
+				"Search"
 			],
 			"screens": [
+				{
+					"name": "Training/Clips/Detail",
+					"area": "Training",
+					"id": "Training/Clips/Detail",
+					"state": "LikedAndSaved",
+					"parts": [],
+					"containers": [
+						"Card",
+						"Frame",
+						"Page",
+						"Section"
+					],
+					"patterns": [
+						"Common actions",
+						"Forms",
+						"Empty",
+						"Loading",
+						"Errors",
+						"Notifications",
+						"Navigation"
+					]
+				},
 				{
 					"name": "Training/Clips/Overview",
 					"area": "Training",
@@ -66596,19 +66668,29 @@
 					"\n",
 					"## Steps\n",
 					"\n",
-					"1. Switch to the Saved tab to see saved clips in one grid with no groups, where each card carries its competency tag. Not built yet: a save control on a clip card has no screen or button.\n",
+					"1. Open a clip and choose Save. It stays pressed, and a save that fails goes back with a message and Try again.\n",
+					"   - **Screen:** Training/Clips/Detail\n",
+					"   - **State:** `LikedAndSaved`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"2. Switch to the Saved tab to see saved clips in one grid with no groups, where each card carries its competency tag.\n",
 					"   - **Screen:** Training/Clips/Overview\n",
 					"   - **State:** `Saved`\n",
 					"   - **Parts:** Clip library section\n",
 					"\n",
-					"2. When nothing is saved yet, the Saved view shows Nothing saved yet and Browse all clips goes back to All.\n",
+					"3. When nothing is saved yet, the Saved view shows Nothing saved yet and Browse all clips goes back to All.\n",
 					"   - **Screen:** Training/Clips/Overview\n",
 					"   - **State:** `SavedEmpty`\n",
 					"   - **Parts:** Clip library section\n",
 					"\n",
 					"## Done when\n",
 					"\n",
-					"Done when saved clips appear under the Saved tab (not built yet: saving a clip from a clip card or player).\n"
+					"Done when the clip appears under the Saved tab.\n",
+					"\n",
+					"## Walk\n",
+					"\n",
+					"- **Screen:** Training/Clips/Detail\n",
+					"- **State:** `WholeFlow`\n"
 				]
 			}
 		},
@@ -66922,6 +67004,451 @@
 					"## Done when\n",
 					"\n",
 					"Done when every flag in the recording has a decision and the recording leaves To review.\n"
+				]
+			}
+		},
+		{
+			"type": "flow",
+			"name": "Watch a clip",
+			"phase": "Post-session",
+			"area": "Post-session",
+			"title": "Flows/Post-session/Continued learning/Watch a clip",
+			"story": "As a tutor, I want to watch how another tutor handled a moment, and see why it worked, so that I can try it in my next session.",
+			"kind": "Happy path",
+			"role": "Tutor",
+			"doneWhen": "Done when the tutor has watched the clip and is back at its card in the library, or on the next clip.",
+			"walk": {
+				"screen": "Training/Clips/Detail",
+				"state": "WholeFlow"
+			},
+			"purpose": "As a tutor, I want to watch how another tutor handled a moment, and see why it worked, so that I can try it in my next session.",
+			"view": "design-system/agent-views/flows/Post-session/Watch a clip.md",
+			"sourceFile": "design-system/src/flows/post-session/WatchAClip.stories.jsx",
+			"source": "design-system/src/flows/post-session",
+			"containers": [
+				"Card",
+				"Frame",
+				"Page",
+				"Section"
+			],
+			"parts": [
+				"Avatar",
+				"Breadcrumb",
+				"Button",
+				"Card",
+				"Clip comments",
+				"Clip library section",
+				"Clip transcript",
+				"Clip video",
+				"Comment",
+				"CompetencyTag",
+				"DropdownMenu",
+				"DropdownMenuSection",
+				"EmptyState",
+				"Frame",
+				"Heading",
+				"Icon",
+				"IconButton",
+				"Illustration",
+				"Page",
+				"PageHeader",
+				"PopupSelect",
+				"RadioItem",
+				"Range",
+				"SearchField",
+				"Section",
+				"SectionMessage",
+				"Sidebar",
+				"Skeleton",
+				"Tabs",
+				"Tag",
+				"TextArea",
+				"Tile",
+				"Toggle",
+				"VisuallyHidden"
+			],
+			"patterns": [
+				"Filtering",
+				"Search",
+				"Empty",
+				"Loading",
+				"Errors",
+				"Notifications",
+				"Navigation",
+				"Common actions",
+				"Forms"
+			],
+			"screens": [
+				{
+					"name": "Training/Clips/Overview",
+					"area": "Training",
+					"id": "Training/Clips/Overview",
+					"state": "Library",
+					"parts": [
+						"Clip library section"
+					],
+					"containers": [
+						"Card",
+						"Frame",
+						"Page",
+						"Section"
+					],
+					"patterns": [
+						"Filtering",
+						"Search",
+						"Empty",
+						"Loading",
+						"Errors",
+						"Notifications",
+						"Navigation"
+					]
+				},
+				{
+					"name": "Training/Clips/Detail",
+					"area": "Training",
+					"id": "Training/Clips/Detail",
+					"state": "Clip",
+					"parts": [
+						"Clip video",
+						"Clip transcript"
+					],
+					"containers": [
+						"Card",
+						"Frame",
+						"Page",
+						"Section"
+					],
+					"patterns": [
+						"Common actions",
+						"Forms",
+						"Empty",
+						"Loading",
+						"Errors",
+						"Notifications",
+						"Navigation"
+					]
+				},
+				{
+					"name": "Training/Clips/Detail",
+					"area": "Training",
+					"id": "Training/Clips/Detail",
+					"state": "Comments",
+					"parts": [
+						"Clip comments"
+					],
+					"containers": [
+						"Card",
+						"Frame",
+						"Page",
+						"Section"
+					],
+					"patterns": [
+						"Common actions",
+						"Forms",
+						"Empty",
+						"Loading",
+						"Errors",
+						"Notifications",
+						"Navigation"
+					]
+				},
+				{
+					"name": "Training/Clips/Detail",
+					"area": "Training",
+					"id": "Training/Clips/Detail",
+					"state": "LikedAndSaved",
+					"parts": [],
+					"containers": [
+						"Card",
+						"Frame",
+						"Page",
+						"Section"
+					],
+					"patterns": [
+						"Common actions",
+						"Forms",
+						"Empty",
+						"Loading",
+						"Errors",
+						"Notifications",
+						"Navigation"
+					]
+				},
+				{
+					"name": "Training/Clips/Detail",
+					"area": "Training",
+					"id": "Training/Clips/Detail",
+					"state": "Ended",
+					"parts": [
+						"Clip video"
+					],
+					"containers": [
+						"Card",
+						"Frame",
+						"Page",
+						"Section"
+					],
+					"patterns": [
+						"Common actions",
+						"Forms",
+						"Empty",
+						"Loading",
+						"Errors",
+						"Notifications",
+						"Navigation"
+					]
+				}
+			],
+			"text": {
+				"$lines": [
+					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
+					"\n",
+					"# Watch a clip\n",
+					"\n",
+					"As a tutor, I want to watch how another tutor handled a moment, and see why it worked, so that I can try it in my next session.\n",
+					"\n",
+					"- **Kind:** Happy path\n",
+					"- **Role:** Tutor\n",
+					"- **Storybook:** `Flows/Post-session/Continued learning/Watch a clip`\n",
+					"- **Source:** `design-system/src/flows/post-session/WatchAClip.stories.jsx`\n",
+					"\n",
+					"## Steps\n",
+					"\n",
+					"1. Open a clip from its card in the library or on Home.\n",
+					"   - **Screen:** Training/Clips/Overview\n",
+					"   - **State:** `Library`\n",
+					"   - **Parts:** Clip library section\n",
+					"\n",
+					"2. Play it and read along: the line being said is marked, and each line leads to its moment. Why this works says what to look for, and the lesson behind it is one press away.\n",
+					"   - **Screen:** Training/Clips/Detail\n",
+					"   - **State:** `Clip`\n",
+					"   - **Parts:** Clip video, Clip transcript\n",
+					"\n",
+					"3. Read the comments and add one. It is about the moment where writing started, and a comment that does not post stays in the box.\n",
+					"   - **Screen:** Training/Clips/Detail\n",
+					"   - **State:** `Comments`\n",
+					"   - **Parts:** Clip comments\n",
+					"\n",
+					"4. Like it, save it, or choose Share to Slack to copy its link. Each shows at once, and one that fails says so.\n",
+					"   - **Screen:** Training/Clips/Detail\n",
+					"   - **State:** `LikedAndSaved`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"5. At the end it stops. Play it again, open the next clip in the same competency, or go back to the card it came from.\n",
+					"   - **Screen:** Training/Clips/Detail\n",
+					"   - **State:** `Ended`\n",
+					"   - **Parts:** Clip video\n",
+					"\n",
+					"## Done when\n",
+					"\n",
+					"Done when the tutor has watched the clip and is back at its card in the library, or on the next clip.\n",
+					"\n",
+					"## Walk\n",
+					"\n",
+					"- **Screen:** Training/Clips/Detail\n",
+					"- **State:** `WholeFlow`\n"
+				]
+			}
+		},
+		{
+			"type": "flow",
+			"name": "Suggest a clip",
+			"phase": "Post-session",
+			"area": "Post-session",
+			"title": "Flows/Post-session/Continued learning/Suggest a clip",
+			"story": "As a tutor, I want to suggest a moment from my own session so that other tutors can learn from it.",
+			"kind": "Happy path",
+			"role": "Tutor",
+			"doneWhen": "Done when the page says Sent for review, and Back to Clips shows the library with Suggest a clip ready for another.",
+			"walk": {
+				"screen": "Training/Clips/Suggest a clip",
+				"state": "WholeFlow"
+			},
+			"purpose": "As a tutor, I want to suggest a moment from my own session so that other tutors can learn from it.",
+			"view": "design-system/agent-views/flows/Post-session/Suggest a clip.md",
+			"sourceFile": "design-system/src/flows/post-session/SuggestAClip.stories.jsx",
+			"source": "design-system/src/flows/post-session",
+			"containers": [
+				"Card",
+				"Frame",
+				"FrameToggle",
+				"Page"
+			],
+			"parts": [
+				"Button",
+				"Card",
+				"Clip transcript",
+				"Clip trim",
+				"Clip video",
+				"CompetencyTag",
+				"DropdownMenu",
+				"DropdownMenuSection",
+				"EmptyState",
+				"FooterActions",
+				"Frame",
+				"FrameToggle",
+				"Heading",
+				"Icon",
+				"IconButton",
+				"Illustration",
+				"Page",
+				"PageHeader",
+				"ProgressTracker",
+				"RadioGroup",
+				"RadioItem",
+				"Range",
+				"ScrollBar",
+				"SectionMessage",
+				"Select",
+				"Sidebar",
+				"Skeleton",
+				"StepStage",
+				"TextArea",
+				"TextField",
+				"Tile",
+				"VisuallyHidden"
+			],
+			"patterns": [
+				"Forms",
+				"Errors",
+				"Empty",
+				"Loading",
+				"Common actions",
+				"Navigation"
+			],
+			"screens": [
+				{
+					"name": "Training/Clips/Suggest a clip",
+					"area": "Training",
+					"id": "Training/Clips/Suggest a clip",
+					"state": "Pick",
+					"parts": [
+						"Clip video",
+						"Clip transcript",
+						"Clip trim"
+					],
+					"containers": [
+						"Card",
+						"Frame",
+						"FrameToggle",
+						"Page"
+					],
+					"patterns": [
+						"Forms",
+						"Errors",
+						"Empty",
+						"Loading",
+						"Common actions",
+						"Navigation"
+					]
+				},
+				{
+					"name": "Training/Clips/Suggest a clip",
+					"area": "Training",
+					"id": "Training/Clips/Suggest a clip",
+					"state": "Describe",
+					"parts": [],
+					"containers": [
+						"Card",
+						"Frame",
+						"FrameToggle",
+						"Page"
+					],
+					"patterns": [
+						"Forms",
+						"Errors",
+						"Empty",
+						"Loading",
+						"Common actions",
+						"Navigation"
+					]
+				},
+				{
+					"name": "Training/Clips/Suggest a clip",
+					"area": "Training",
+					"id": "Training/Clips/Suggest a clip",
+					"state": "AnswersMissing",
+					"parts": [],
+					"containers": [
+						"Card",
+						"Frame",
+						"FrameToggle",
+						"Page"
+					],
+					"patterns": [
+						"Forms",
+						"Errors",
+						"Empty",
+						"Loading",
+						"Common actions",
+						"Navigation"
+					]
+				},
+				{
+					"name": "Training/Clips/Suggest a clip",
+					"area": "Training",
+					"id": "Training/Clips/Suggest a clip",
+					"state": "Sent",
+					"parts": [],
+					"containers": [
+						"Card",
+						"Frame",
+						"FrameToggle",
+						"Page"
+					],
+					"patterns": [
+						"Forms",
+						"Errors",
+						"Empty",
+						"Loading",
+						"Common actions",
+						"Navigation"
+					]
+				}
+			],
+			"text": {
+				"$lines": [
+					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
+					"\n",
+					"# Suggest a clip\n",
+					"\n",
+					"As a tutor, I want to suggest a moment from my own session so that other tutors can learn from it.\n",
+					"\n",
+					"- **Kind:** Happy path\n",
+					"- **Role:** Tutor\n",
+					"- **Storybook:** `Flows/Post-session/Continued learning/Suggest a clip`\n",
+					"- **Source:** `design-system/src/flows/post-session/SuggestAClip.stories.jsx`\n",
+					"\n",
+					"## Steps\n",
+					"\n",
+					"1. Choose Suggest a clip on Clips, then a recording and where the clip starts and ends: by handle, by typing a time, or from where the video is. Preview clip plays just that part.\n",
+					"   - **Screen:** Training/Clips/Suggest a clip\n",
+					"   - **State:** `Pick`\n",
+					"   - **Parts:** Clip video, Clip transcript, Clip trim\n",
+					"\n",
+					"2. Say why this moment helps and pick the competency it shows best. Save and exit keeps it, and Clips then says Continue your suggestion.\n",
+					"   - **Screen:** Training/Clips/Suggest a clip\n",
+					"   - **State:** `Describe`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"3. Submit with an answer missing says what is needed. One that does not send keeps every answer, with Try again.\n",
+					"   - **Screen:** Training/Clips/Suggest a clip\n",
+					"   - **State:** `AnswersMissing`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"4. Sent for review shows what was sent and what happens next: a supervisor reviews it before it is published in Clips.\n",
+					"   - **Screen:** Training/Clips/Suggest a clip\n",
+					"   - **State:** `Sent`\n",
+					"   - **Parts:** none\n",
+					"\n",
+					"## Done when\n",
+					"\n",
+					"Done when the page says Sent for review, and Back to Clips shows the library with Suggest a clip ready for another.\n",
+					"\n",
+					"## Walk\n",
+					"\n",
+					"- **Screen:** Training/Clips/Suggest a clip\n",
+					"- **State:** `WholeFlow`\n"
 				]
 			}
 		},
@@ -80800,6 +81327,124 @@
 		},
 		{
 			"type": "screen",
+			"id": "Training/Clips/Detail",
+			"name": "Clips/Detail",
+			"area": "Training",
+			"title": "Screens/Training/Clips/Detail",
+			"purpose": "Training › Clip: one clip from the library, played beside its transcript and comments. A tutor reads why it works, likes or saves it, copies its link for Slack, comments at a moment, and goes on to the next clip in the same competency. Back lands on the card it was opened from.",
+			"view": "design-system/agent-views/flows/Screens/Training/Clips/Detail.md",
+			"source": "design-system/src/flows/training/clips",
+			"containers": [
+				"Card",
+				"Frame",
+				"Page",
+				"Section"
+			],
+			"components": [
+				"Avatar",
+				"Breadcrumb",
+				"Button",
+				"Comment",
+				"CompetencyTag",
+				"DropdownMenu",
+				"DropdownMenuSection",
+				"EmptyState",
+				"Heading",
+				"Icon",
+				"IconButton",
+				"Illustration",
+				"PageHeader",
+				"RadioItem",
+				"Range",
+				"Sidebar",
+				"Skeleton",
+				"Tabs",
+				"Tag",
+				"TextArea",
+				"Tile",
+				"Toggle",
+				"VisuallyHidden"
+			],
+			"patterns": [
+				"Common actions",
+				"Forms",
+				"Empty",
+				"Loading",
+				"Errors",
+				"Notifications",
+				"Navigation"
+			],
+			"states": [
+				"Clip",
+				"Comments",
+				"LikedAndSaved",
+				"Ended",
+				"FirstToComment",
+				"NoTranscript",
+				"VideoError",
+				"Loading",
+				"LoadError",
+				"Gone"
+			],
+			"parts": [
+				"Clip video",
+				"Clip transcript",
+				"Clip comments"
+			],
+			"flows": [
+				{
+					"name": "Save a clip for later",
+					"phase": "Post-session",
+					"kind": "Happy path"
+				},
+				{
+					"name": "Watch a clip",
+					"phase": "Post-session",
+					"kind": "Happy path"
+				}
+			],
+			"text": {
+				"$lines": [
+					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
+					"\n",
+					"# Clips/Detail\n",
+					"\n",
+					"A Screen in Training: what one page in the app shows across all its states.\n",
+					"\n",
+					"## Purpose\n",
+					"\n",
+					"Training › Clip: one clip from the library, played beside its transcript and comments. A tutor reads why it works, likes or saves it, copies its link for Slack, comments at a moment, and goes on to the next clip in the same competency. Back lands on the card it was opened from.\n",
+					"\n",
+					"**Summary:** main container `Frame`; 10 states; 3 parts.\n",
+					"\n",
+					"**Source:** `design-system/src/flows/training/clips/`\n",
+					"\n",
+					"## States\n",
+					"\n",
+					"Clip, Comments, LikedAndSaved, Ended, FirstToComment, NoTranscript, VideoError, Loading, LoadError, Gone\n",
+					"\n",
+					"## Parts\n",
+					"\n",
+					"- **Clip video:** A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.\n",
+					"- **Clip transcript:** What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too. The times are one tab stop: Up, Down, Home and End move between them.\n",
+					"- **Clip comments:** Comments on a clip, each at a moment of it. The box comments at where the video is; the moment is held once the person starts writing, so a clip that plays on does not move it. A comment that does not post stays in the box. A person can delete their own.\n",
+					"\n",
+					"## Flows\n",
+					"\n",
+					"- [Save a clip for later](../../../Post-session/Save a clip for later.md) — Happy path; 3 steps\n",
+					"- [Watch a clip](../../../Post-session/Watch a clip.md) — Happy path; 5 steps\n",
+					"\n",
+					"## Screen frame\n",
+					"\n",
+					"What this Screen draws belongs to its canvas and its parts.\n",
+					"\n",
+					"- **Container:** `Card`, `Frame`, `Page`, `Section`\n",
+					"- **Components:** `Avatar`, `Breadcrumb`, `Button`, `Comment`, `CompetencyTag`, `DropdownMenu`, `DropdownMenuSection`, `EmptyState`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `RadioItem`, `Range`, `Sidebar`, `Skeleton`, `Tabs`, `Tag`, `TextArea`, `Tile`, `Toggle`, `VisuallyHidden`\n"
+				]
+			}
+		},
+		{
+			"type": "screen",
 			"id": "Training/Clips/Overview",
 			"name": "Clips/Overview",
 			"area": "Training",
@@ -80860,6 +81505,11 @@
 					"name": "Save a clip for later",
 					"phase": "Post-session",
 					"kind": "Happy path"
+				},
+				{
+					"name": "Watch a clip",
+					"phase": "Post-session",
+					"kind": "Happy path"
 				}
 			],
 			"text": {
@@ -80889,7 +81539,8 @@
 					"## Flows\n",
 					"\n",
 					"- [Browse session clips](../../../Post-session/Browse session clips.md) — Happy path; 3 steps\n",
-					"- [Save a clip for later](../../../Post-session/Save a clip for later.md) — Happy path; 2 steps\n",
+					"- [Save a clip for later](../../../Post-session/Save a clip for later.md) — Happy path; 3 steps\n",
+					"- [Watch a clip](../../../Post-session/Watch a clip.md) — Happy path; 5 steps\n",
 					"\n",
 					"## Screen frame\n",
 					"\n",
@@ -81346,6 +81997,119 @@
 					"\n",
 					"- **Container:** `Card`, `Frame`, `Page`, `Section`, `Table`\n",
 					"- **Components:** `Accordion`, `Button`, `DynamicTable`, `Heading`, `HeadingContextProvider`, `Icon`, `Image`, `Link`, `ProgressBar`, `RowAction`, `RowLink`, `Sidebar`, `Skeleton`, `StatusTag`, `Tile`, `Tooltip`, `VisuallyHidden`\n"
+				]
+			}
+		},
+		{
+			"type": "screen",
+			"id": "Training/Clips/Suggest a clip",
+			"name": "Clips/Suggest a clip",
+			"area": "Training",
+			"title": "Screens/Training/Clips/Suggest a clip",
+			"purpose": "Training › Suggest a clip: a tutor picks a moment from one of their own recordings, says what others can learn from it and which competency it shows, and sends it to a supervisor. It can be left and finished later; it reaches the library only once a supervisor approves it.",
+			"view": "design-system/agent-views/flows/Screens/Training/Clips/Suggest a clip.md",
+			"source": "design-system/src/flows/training/clips",
+			"containers": [
+				"Card",
+				"Frame",
+				"FrameToggle",
+				"Page"
+			],
+			"components": [
+				"Button",
+				"CompetencyTag",
+				"DropdownMenu",
+				"DropdownMenuSection",
+				"EmptyState",
+				"FooterActions",
+				"Heading",
+				"Icon",
+				"IconButton",
+				"Illustration",
+				"PageHeader",
+				"ProgressTracker",
+				"RadioGroup",
+				"RadioItem",
+				"Range",
+				"ScrollBar",
+				"SectionMessage",
+				"Select",
+				"Sidebar",
+				"Skeleton",
+				"StepStage",
+				"TextArea",
+				"TextField",
+				"Tile",
+				"VisuallyHidden"
+			],
+			"patterns": [
+				"Forms",
+				"Errors",
+				"Empty",
+				"Loading",
+				"Common actions",
+				"Navigation"
+			],
+			"states": [
+				"Pick",
+				"TimeNotRead",
+				"Describe",
+				"AnswersMissing",
+				"NotSent",
+				"Sent",
+				"NoRecordings",
+				"NoTranscript",
+				"Loading",
+				"LoadError"
+			],
+			"parts": [
+				"Clip video",
+				"Clip transcript",
+				"Clip trim"
+			],
+			"flows": [
+				{
+					"name": "Suggest a clip",
+					"phase": "Post-session",
+					"kind": "Happy path"
+				}
+			],
+			"text": {
+				"$lines": [
+					"<!-- DO NOT EDIT BY HAND. Generated by npm run generate:flow-views -->\n",
+					"\n",
+					"# Clips/Suggest a clip\n",
+					"\n",
+					"A Screen in Training: what one page in the app shows across all its states.\n",
+					"\n",
+					"## Purpose\n",
+					"\n",
+					"Training › Suggest a clip: a tutor picks a moment from one of their own recordings, says what others can learn from it and which competency it shows, and sends it to a supervisor. It can be left and finished later; it reaches the library only once a supervisor approves it.\n",
+					"\n",
+					"**Summary:** main container `Frame`; 10 states; 3 parts.\n",
+					"\n",
+					"**Source:** `design-system/src/flows/training/clips/`\n",
+					"\n",
+					"## States\n",
+					"\n",
+					"Pick, TimeNotRead, Describe, AnswersMissing, NotSent, Sent, NoRecordings, NoTranscript, Loading, LoadError\n",
+					"\n",
+					"## Parts\n",
+					"\n",
+					"- **Clip video:** A clip or a recording, playing: the video, then one row with Play or Pause, where it is, the bar to move through it, and the speed. The controls sit under the video, so they never cover what the clip shows. No media loads yet: a still stands in, and the clock runs.\n",
+					"- **Clip transcript:** What is said, line by line. Each line's time moves the video there. The line being said is marked with an edge and a fill; with a `range`, every line inside the picked clip is filled too. The times are one tab stop: Up, Down, Home and End move between them.\n",
+					"- **Clip trim:** Picks where a clip starts and ends in a long recording. The strip shows four minutes at a time, with a handle at each end of the clip; Earlier and Later move the strip and the clip together. Start and End can be typed, and Start here puts the clip where the video is. The length says whether it is inside the aim, and never blocks.\n",
+					"\n",
+					"## Flows\n",
+					"\n",
+					"- [Suggest a clip](../../../Post-session/Suggest a clip.md) — Happy path; 4 steps\n",
+					"\n",
+					"## Screen frame\n",
+					"\n",
+					"What this Screen draws belongs to its canvas and its parts.\n",
+					"\n",
+					"- **Container:** `Card`, `Frame`, `FrameToggle`, `Page`\n",
+					"- **Components:** `Button`, `CompetencyTag`, `DropdownMenu`, `DropdownMenuSection`, `EmptyState`, `FooterActions`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressTracker`, `RadioGroup`, `RadioItem`, `Range`, `ScrollBar`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StepStage`, `TextArea`, `TextField`, `Tile`, `VisuallyHidden`\n"
 				]
 			}
 		}
@@ -105196,6 +105960,13 @@
 					"MenuContextTrigger"
 				],
 				"need": "no PLUS menu opens on a right-click",
+				"partly": true
+			},
+			{
+				"names": [
+					"slider"
+				],
+				"need": "a start and an end on one track",
 				"partly": true
 			},
 			{

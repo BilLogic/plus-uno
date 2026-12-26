@@ -101,6 +101,10 @@ Range.propTypes = {
     disabled: PropTypes.bool,
     /** Called with `(value, details)` as the value moves. */
     onValueChange: PropTypes.func,
+    /** Writes the value for a screen reader, given the number: `(seconds) => '0:22 of 2:26'`. The number itself when left out. */
+    format: PropTypes.func,
+    /** `edge` keeps the whole thumb inside the track at both ends, for a slider in a tight row. Defaults to `center`. */
+    thumbAlignment: PropTypes.oneOf(['center', 'edge']),
     className: PropTypes.string,
     style: PropTypes.object
 };
