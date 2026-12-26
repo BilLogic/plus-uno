@@ -3,8 +3,8 @@
  *
  * A scene is one picture at the frame's width, its height from its own
  * proportions. It carries its own colors, so nothing here paints it; only the
- * soft blob behind a traced empty or error scene takes a token inside the
- * file itself.
+ * soft blob behind an empty or error scene takes a token: here for a raster
+ * scene, inside the file for a traced one.
  */
 
 .plus-illustration {
@@ -15,7 +15,16 @@
     overflow: visible;
 }
 
+.plus-illustration__blob {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: var(--ds-surface-sunken);
+}
+
 .plus-illustration__scene {
+    position: relative;
     display: block;
     inline-size: 100%;
     block-size: auto;
