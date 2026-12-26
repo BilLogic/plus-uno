@@ -16,7 +16,7 @@ As a supervisor, I want to cancel a session that can’t run so that its tutors 
    - **State:** `BeforeItStarts`
    - **Parts:** Tutor roster table
 
-2. Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told on Slack. A cancellation that does not save keeps the reason and offers Try again.
+2. Select Cancel session and choose a reason. Other asks for a note. The Modal says how many tutors are told by email, and that the school isn’t told. A cancellation that does not save keeps the reason and offers Try again.
    - **Screen:** Admin/Sessions/Detail
    - **State:** `CancelTheSession`
    - **Parts:** Cancel session modal

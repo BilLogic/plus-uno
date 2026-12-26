@@ -29,7 +29,7 @@ const tutorsLine = (session) => {
 };
 
 /** What canceling does, for an agent to be refused with. */
-const confirmFor = (session) => `Cancels ${session.school}, ${whenOf(session)}\nTells its ${tutorsLine(session)} on Slack`;
+const confirmFor = (session) => `Cancels ${session.school}, ${whenOf(session)}\nEmails its ${tutorsLine(session)}`;
 
 /** Why it can't be canceled any more, or null. */
 const blockedBy = (session, hasStarted) => {
@@ -118,7 +118,7 @@ const CancelSessionModal = ({ session, show = false, hasStarted = false, sending
             ) : (
                 <div ref={body} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-lg)' }}>
                     <p className="body-default" style={{ margin: 0 }}>
-                        {`Its ${tutorsLine(session)} are told on Slack. You can undo this until the session starts.`}
+                        {`Its ${tutorsLine(session)} are told by email. The school isn’t told. You can undo this until the session starts.`}
                     </p>
                     <Select
                         label="Reason"

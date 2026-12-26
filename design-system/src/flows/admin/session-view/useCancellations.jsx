@@ -10,7 +10,7 @@ import { hasStarted } from './sessionViewModel.js';
 const nameOf = (session) => `${session.schoolShort} ${formatTime(session.startsAt)}`;
 
 /** What undoing does, for an agent to be refused with. */
-export const undoConfirm = (session) => `Puts ${nameOf(session)} back on\nTells its tutors on Slack`;
+export const undoConfirm = (session) => `Puts ${nameOf(session)} back on\nEmails its tutors`;
 
 /**
  * The sessions a supervisor cancels, and puts back on until they start.
@@ -119,14 +119,14 @@ export function useCancellations({ sessions, now, isModalOpen, onCancel, onUndoC
     const failure = { appearance: 'error', icon: <Icon name="triangle-exclamation" color="danger" />, defaultExpanded: true, sound: false, autohide: false };
     const success = { icon: <Icon name="circle-check" color="success" /> };
     const flagOf = {
-        canceled: (session) => ({ ...success, title: `Canceled ${nameOf(session)}`, children: 'Its tutors are told on Slack.' }),
+        canceled: (session) => ({ ...success, title: `Canceled ${nameOf(session)}`, children: 'Its tutors are told by email.' }),
         'not-canceled': (session, id) => ({
             ...failure,
             title: `${nameOf(session)} wasn’t canceled`,
             children: 'It still runs. Your reason is kept.',
             actions: [{ text: 'Try again', onClick: () => { dismiss(id); latest.current.onReopen?.(session); } }],
         }),
-        'back-on': (session) => ({ ...success, title: `${nameOf(session)} is back on`, children: 'Its tutors are told on Slack.' }),
+        'back-on': (session) => ({ ...success, title: `${nameOf(session)} is back on`, children: 'Its tutors are told by email.' }),
         'not-back-on': (session) => ({
             ...failure,
             title: `${nameOf(session)} is still canceled`,
