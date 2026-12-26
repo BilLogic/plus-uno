@@ -3,7 +3,6 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { MotionPreferenceContext } from '@/lib/motionPreference';
-import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { chooseReason, reasonField } from '../toolkit/no-show/NoShowFlow.play.js';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
 import { answerStudents, openSection } from '../toolkit/reflection/StudentsStep.play.js';
