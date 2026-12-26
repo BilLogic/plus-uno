@@ -89,7 +89,7 @@ async function exportNames(file) {
   return { names: list.split(',').map((s) => s.trim().split(/\s+as\s+/).pop()).filter(Boolean) };
 }
 
-// Traced illustrations are megabytes of SVG paths. Redraw every large picture as a 480px WebP.
+// Traced illustrations are megabytes of SVG paths. Redraw every large picture as a 360px WebP.
 async function shrinkImages(src) {
   const found = [...new Set(src.match(/data:image\/(?:svg\+xml|webp|png|jpeg)[;,][^"\n]{30000,}(?=")/g) || [])];
   if (!found.length) return src;
@@ -103,12 +103,12 @@ async function shrinkImages(src) {
       const img = new Image();
       img.src = from;
       await img.decode();
-      const scale = Math.min(1, 480 / Math.max(img.naturalWidth, img.naturalHeight));
+      const scale = Math.min(1, 360 / Math.max(img.naturalWidth, img.naturalHeight));
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(img.naturalWidth * scale);
       canvas.height = Math.round(img.naturalHeight * scale);
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL('image/webp', 0.8);
+      return canvas.toDataURL('image/webp', 0.72);
     }, uri);
     if (small.length < literal.length) result = result.split(literal).join(small);
   }

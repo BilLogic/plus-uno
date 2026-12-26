@@ -85,16 +85,29 @@ screen, rebuild that area from the components above, using the screen as the ref
 Titles and states:
 
 <!-- screens:start -->
+- `Admin/Coaching/Coach review table`: Default, ByTutor, SuggestionOpen, TutorOpen, DraftsNotReady, NoMatch, Loading, CouldntLoad
+- `Admin/Coaching/Debrief`: Default, SendModal, Sent, Changed, NotSaved, Empty, Loading, CouldntLoad
+- `Admin/Coaching/Flag decision`: Default, NotAViolation, Escalates, Saving, DidntSave, Decided, YourFlag
 - `Admin/Coaching/Flags table`: Mine, RecordingOpen, Decided, Loading, CouldntLoad, CaughtUp
-- `Admin/Coaching/Overview`: Mine, RecordingOpen
+- `Admin/Coaching/Follow-ups table`: Default, AssignALesson, SendANote, None, NoMatch, Loading, CouldntLoad
+- `Admin/Coaching/Highlights`: Default, Open, BlurringFaces, Waiting, Shared, NoneToApprove, NoMatch, Loading, CouldntLoad
+- `Admin/Coaching/Overview`: Mine, RecordingOpen, Review, ReviewSaveFailed, ReviewEscalated, ReviewLoading, ReviewError, ReviewVideoError, ReviewAddHighlight, Highlights, HighlightOpen, HighlightsWaiting, HighlightsEmpty, Feedback, FeedbackSuggestion, FeedbackByTutor, FeedbackTutor, FeedbackAddItem, FeedbackNotDrafted, FollowUps, FollowUpLesson, FollowUpNote, FollowUpRemind, FollowUpsEmpty, Debrief, DebriefSend, DebriefChanged, DebriefNotSaved, DebriefPresenting
+- `Admin/Coaching/Recording player`: Default, Playing, AllLanes, VideoLoading, VideoCouldntLoad
+- `Admin/Coaching/Transcript`: Default, Flagged, LinesPicked
 - `Admin/Sessions/Approvals table`: ToDecide, AllTutors, DecisionPanelNoLead, DecisionPanelFilled, WeeklyChangeRequest, NoLongerNeedsADecision, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, OneWentWhileAsking, NoneLeftToDecide, Decided, Automated
+- `Admin/Sessions/Cancel session modal`: Form, Sending, Failed, AlreadyCanceled, Started
+- `Admin/Sessions/Detail`: Default, TutorsStudents, BeforeItStarts, RosterRunning, Assignments, Empty, Reflect, ReadAReflection, Overdue, ReflectEarly, CancelTheSession, Canceled, UpdatesStopped, Loading, Error
 - `Admin/Sessions/Escalations table`: Open, AllTutors, Closed, EscalationPanelOpen, SharedNote, FromACoachingReview, ClosedPanel, NoOpenEscalations, NoMatch, Loading, CouldntLoad
+- `Admin/Sessions/Live students table`: Running, NotAssigned, BeforeItStarts, Loading, CouldntLoad, TutorsStudents
 - `Admin/Sessions/Overview`: ScheduleWeek, ScheduleDay, ScheduleTable, SessionWithNoLead, NoSessions, Loading, CouldntLoad, CallOffsToDecide, DecideInThePanel, NothingToDecide, RowsSelected, CountSeveralAsUnexcused, Decided, Automated, Escalations, HandleAnEscalation, ClosedEscalations, NoOpenEscalations, Reflections, ReadAReflection, NoReflections
 - `Admin/Sessions/Reflections table`: ThisWeek, AllTutors, ReflectionPanelOpen, Escalated, NoneYet, NoMatch, Loading, CouldntLoad
 - `Admin/Sessions/Schedule`: Week, Day, TableView, SessionWithNoLead, CanceledSession, NothingNeedsYou, NoMatch, NoSessions, Loading, CouldntLoad
+- `Admin/Sessions/Session reflections table`: Due, Overdue, NotEnded, Loading, CouldntLoad
+- `Admin/Sessions/Tutor groups section`: Assigned, NotAssigned, BeforeItStarts, NoLead, Loading, CouldntLoad
+- `Admin/Sessions/Tutor roster table`: BeforeItStarts, Running, PartlyMarked, Canceled, Loading, CouldntLoad
 - `Admin/Students/Add student modal`: Search, Found, NewStudent, DidNotSave
-- `Admin/Students/Overview`: AllStudents, StudentOpen, OneTeachersRoster, RosterRequests, MoveRequest, LeftTheSchool, DeclineRequest, ConfirmTheClass, MissingDetails, PreferredName, DuplicateStudents, DuplicateWithTwoSchoolIds, SchoolUpdate, SchoolUpdateThatLooksBroken, NothingToDecide, AddStudent, AddStudentFound, AddStudentNew, Loading, CouldntLoad, NoStudents, NoMatch, TeacherRosterCheck, TeacherRosterCheckSent, TeacherRosterCheckExpired, MissingStudent
-- `Admin/Students/Requests table`: ToDecide, Move, Duplicate, TwoSchoolIds, SchoolUpdate, BrokenUpdate, NothingToDecide, NoMatch, Loading, CouldntLoad
+- `Admin/Students/Overview`: AllStudents, StudentOpen, OneTeachersRoster, RosterRequests, MoveRequest, LeftTheSchool, DeclineRequest, ConfirmTheClass, MissingDetails, PreferredName, DuplicateStudents, DuplicateWithTwoSchoolIds, SchoolUpdate, SchoolUpdateThatLooksBroken, SeveralMovesPicked, ApproveSeveralMoves, NothingToDecide, AddStudent, AddStudentFound, AddStudentNew, Loading, CouldntLoad, NoStudents, NoMatch, TeacherRosterCheck, TeacherRosterCheckSent, TeacherRosterCheckExpired, MissingStudent
+- `Admin/Students/Requests table`: ToDecide, Move, Duplicate, TwoSchoolIds, SchoolUpdate, BrokenUpdate, SeveralMoves, NothingToDecide, NoMatch, Loading, CouldntLoad
 - `Admin/Students/Roster check form`: Right, WithIssues, Sent, DidNotSend, Expired, NoStudents, Loading, CouldntLoad
 - `Admin/Students/Roster table`: Active, OneRoster, EmailedRoster, OffTheRoster, PanelOpen, Empty, NoMatch, Loading, CouldntLoad
 - `Admin/Tutors/Attendance strip`: Default, AllAttended, MissedWeeks, ExcusedWeek, NoSessionsYet
@@ -113,6 +126,11 @@ Titles and states:
 - `Login/Login card`: Default, NoInvitation, LoggedOut, SessionEnded, LoginFailed, GooglePending, CleverPending
 - `Login/Overview`: Login, NoInvitation, LoggedOut, SessionEnded, LoginFailed, GooglePending, CleverPending
 - `Login/Try a demo`: Demo, NothingPicked
+- `Research/AI accuracy/Agreement table`: LastWeek, AnExperiment, NothingDecided, NoMatch, Loading, CouldntLoad
+- `Research/AI accuracy/Configurations table`: Recorded, NoneYet, Loading, CouldntLoad
+- `Research/AI accuracy/Experiments table`: All, Running, NoneYet, NoMatch, Loading, CouldntLoad
+- `Research/AI accuracy/Overview`: OpenReports, ReportOpen, ReportInTesting, ReportClosed, NoReports, Agreement, AreaOpen, AgreementOfAnExperiment, NoFlagsDecided, SpotCheck, SpotCheckDone, Experiments, ExperimentRunning, ExperimentFinished, NoClearDifference, ExperimentDraft, NewExperiment, NoExperiments, Configurations, NoConfigurations, Loading, CouldntLoad
+- `Research/AI accuracy/Reports table`: Open, Closed, NoneOpen, NoMatch, Loading, CouldntLoad
 - `Toolkit/Feedback/Feedback item`: TryNextClosed, SupervisorClosed, TryNextOpen, DoingWellOpen, SupervisorOpen, ExampleItems
 - `Toolkit/Feedback/Feedback streak`: OnAStreak, NoTipTried
 - `Toolkit/Feedback/Overview`: Current, Earlier, NewTutor, NoRecordings, Loading, LoadError
@@ -132,11 +150,15 @@ Titles and states:
 - `Toolkit/Reflections/Student questions section`: Collapsed, Open, OpenWithAnswers, OpenWithError, Done, ReadOnly, ConcernChosen, CollapsedWithError
 - `Toolkit/Reflections/Submitted modal`: Submitted, WithAnEscalation, FromReflections
 - `Toolkit/Reflections/Whole session section`: Open, UnansweredOnSubmit, Rated2, Rated3, Rated5, RatedFollowUpUnansweredOnSubmit
+- `Toolkit/Sessions/Assignments section`: Editing, NeedATutor, FillInTutor, BeforeTheStart, Folded, ReadOnly
 - `Toolkit/Sessions/Checklist row`: Unchecked, Checked, WithSecondLine, TrackedStepWaiting, TrackedStepChecked
+- `Toolkit/Sessions/Detail (Lead tutor)`: GetReady, SessionInfo, RosterBefore, Roster, RosterTutorAbsent, RosterLoading, RosterFailed, AssignmentsBefore, Assignments, EditAssignments, NeedATutor, Reassigned, NoOneToReassign, FillInArrived, GiveStudents, TwoLeads, StudentAdded, Peak, SaveFailed, RequestTutors, RequestSent, RequestFailed, RequestMessageEdited, WorkNoStudents, WorkWithStudents, WholeFlow
 - `Toolkit/Sessions/Detail`: WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, SessionSwitcherTutor, SessionSwitcherOtherDay, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, GoalCheckinReview, GoalCheckinUpdate, GoalCheckinSet, GoalCheckinCheck, GoalCheckinPlan, GoalCheckinSaveFailed, NeedHelpButton, NeedHelpRequest, NeedHelpRequested, RosterWalkIn, RosterPopupMore, RosterEditName, RosterNameSaveFailed, RosterNameSaved, RosterReportMoved, RosterReportSendFailed, RosterReportSame, RosterSent, RosterOutcome
 - `Toolkit/Sessions/Goal check-in section`: ProgressUpdate, EffortUpdate, ProgressSet, Strategy, StrategyListOpen, StrategyMissing, StrategyChosen, ProgressCheck, EffortCheck, BannerHidden, WriteYourOwn
 - `Toolkit/Sessions/Overview`: OpenToYouSchedule, NothingOpen, Earlier, Taken, TakenBySomeoneElse, SignUpOneStep, SlotFilledWhileDeciding, SignedUp, CallOffMenu, CallOffForm, CallOffLate, CallOffSent, CallOffWithdraw, CallOffExcused, ScheduleCalendar, ScheduleCalendarNextWeek, ScheduleCalendarCalledOff, ScheduleCalendarSignUps, ScheduleCalendarBusy, ScheduleCalendarMax, CalendarSyncOpen, CalendarSwap
+- `Toolkit/Sessions/Request tutors panel (Lead tutor)`: AlreadySent, LateInTheSession, DidNotSend
 - `Toolkit/Sessions/Roster changes section`: WalkIn, WalkInOnAPhone, PopupMore, EditName, NameSaved, ReportMoved, ReportSame, Sent, Outcome
+- `Toolkit/Sessions/Roster section (Lead tutor)`: BeforeTheStart, TutorAbsent, Empty
 - `Toolkit/Sessions/Student modal`: NoteEmpty, Typing, Saved, SaveFailed, TooLong, TipOpen, EveryConfidence, NoNotesYet, AllNotes, Goals, GoalsChecked, GoalsEmpty, NoPastNotes, PastNotes, PastNotesOpen, PastNotesFourOrMore, AllPastNotesShown
 - `Toolkit/Sessions/Student table`: ToDo, Done, BeforeAttendance, Absent, AttendanceListOpen, EngagementListOpen, NoStudents, Loading, LoadError, Peak
 - `Toolkit/Students/Overview`: StudentsList, NoMatch, Loading, LeadView
@@ -144,6 +166,6 @@ Titles and states:
 - `Training/Clips/Overview`: Library, SeeAll, Filtered, Saved, SavedEmpty, FirstVisit, Loading, LoadError
 - `Training/Lessons/Detail`: Lesson, AnswerTooShort, ReadingTheAnswer, FeedbackToRate, RatingPicked, RatingSubmitted, AllFeedbackUsed, FeedbackDidntCome, Loading, CouldntLoadThisLesson, SaveAndExitDidntSave, CheckYourself, DoneLessonReopened
 - `Training/Lessons/Overview`: Lessons, ManyLessonsAssigned, FirstVisit, NothingAssigned, EveryLessonDone, Loading, CouldntLoadLessons, FilterWithNoMatch, LessonComplete
-- `Training/Onboarding/Detail`: BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Reflect, ModuleDone, DoneModuleReopened, Loading, CouldntLoadThisModule, SaveAndExitDidntSave, QuizNotQuite, QuizSelectAll, QuizDone
+- `Training/Onboarding/Detail`: BeforeYouStart, BeforeStudentsJoin, Tutoring, TutoringRegularData, Reflect, ModuleDone, DoneModuleReopened, Loading, CouldntLoadThisModule, SaveAndExitDidntSave, QuizNotQuite, QuizSelectAll, QuizDone, DuringASession, AfterASession, QuizDoneFinishes
 - `Training/Onboarding/Overview`: Onboarding, NotStarted, LessonsLeft, OneStepLeft, Loading, Done, DoneModulesOpen, LeadTutor, FinishedModule
 <!-- screens:end -->
