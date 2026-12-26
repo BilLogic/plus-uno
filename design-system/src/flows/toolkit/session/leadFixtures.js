@@ -3,6 +3,7 @@
  * 19, led by Maya R., with five tutors and 23 students, at a school that plans
  * 5 students for each tutor. Fictional people only.
  */
+import { REFLECTION_SESSION } from '../fixtures.js';
 import { LEAD_TUTOR } from '../students/fixtures.js';
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z]+/g, '-');
@@ -62,6 +63,18 @@ export const FILL_IN_TUTOR = person('Priya Nair', { attendance: 'Present', isFil
 
 /** The request the fill-in answered: 1 of its 2 spots filled. */
 export const SENT_REQUEST = { count: 2, filled: 1, closes: '4:20 PM', reasons: ['Tutor did not show up'], message: 'Lincoln Middle needs 2 more tutors by 4:20 PM.' };
+
+/** The four students the lead takes in the app: those Home lists as their group. */
+const OWN_STUDENTS = ['Rio Okoye', 'Tariq Aziz', 'Milo Thorne', 'Noor Haddad'];
+
+/** The sessions the app's lead account leads, by session id: today's at Lincoln Middle, before it starts. */
+export const LED_SESSIONS = {
+    [REFLECTION_SESSION.id]: {
+        ...LEAD_SESSION_BEFORE,
+        students: [...LEAD_SESSION_BEFORE.students, ...OWN_STUDENTS.map((name) => person(name, { firstName: name.split(' ')[0], attendance: null }))],
+        assigned: { ...LEAD_SESSION_BEFORE.assigned, ...Object.fromEntries(OWN_STUDENTS.map((name) => [slug(name), LEAD_TUTOR.id])) },
+    },
+};
 
 /** A student added to the roster after everyone was assigned. */
 export const ADDED_STUDENT = person('Mateo Ruiz', { firstName: 'Mateo', attendance: 'Present' });

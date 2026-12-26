@@ -13,6 +13,7 @@ import {
 import { FrameOverlay } from '../shared/FrameOverlay.jsx';
 import { ReflectionFlowBody } from '../toolkit/reflection/ReflectionFlow.jsx';
 import { SessionFlowBody } from '../toolkit/session/SessionFlow.jsx';
+import { LED_SESSIONS } from '../toolkit/session/leadFixtures.js';
 import useSessionView from '../toolkit/session/useSessionView.js';
 import { NoShowFlowBody } from '../toolkit/no-show/NoShowFlow.jsx';
 import { MISSED_TAGS } from '../shared/missedSessions.js';
@@ -28,7 +29,7 @@ import useLessonSession from '../training/lessons/useLessonSession.js';
 
 import { HomePageBody } from '../home/HomePage.jsx';
 import { SupervisorHomePageBody } from '../home/SupervisorHomePage.jsx';
-import { DEFAULT_NOW, INBOX_ITEMS_SUPERVISOR, INBOX_ITEMS_TUTOR, SUPERVISOR_ACCOUNT, SUPERVISOR_DEFAULT_NOW, TUTOR } from '../home/fixtures.js';
+import { DEFAULT_NOW, INBOX_ITEMS_LEAD, INBOX_ITEMS_SUPERVISOR, INBOX_ITEMS_TUTOR, LEAD_ACCOUNT, LEAD_STUDENTS, SUPERVISOR_ACCOUNT, SUPERVISOR_DEFAULT_NOW, TUTOR } from '../home/fixtures.js';
 import { homeSessionOf } from '../home/homeSession.js';
 import InboxPanel from '../home/InboxPanel.jsx';
 import useInbox from '../home/useInbox.js';
@@ -56,6 +57,27 @@ const ROLES = {
     supervisor: { account: SUPERVISOR_ACCOUNT, inbox: INBOX_ITEMS_SUPERVISOR, landing: 'home' },
     // No board draws a researcher's Home, so Log in lands on their one page.
     researcher: { account: RESEARCHER_ACCOUNT, inbox: [], landing: 'ai-accuracy' },
+};
+const [LED_SESSION] = Object.values(LED_SESSIONS);
+const LED_TUTORS = LED_SESSION.tutors;
+/** A tutor who leads today's session: every page is a tutor's, and that session opens as its lead. */
+const LEAD = {
+    account: LEAD_ACCOUNT,
+    inbox: INBOX_ITEMS_LEAD,
+    landing: 'home',
+    sessions: LED_SESSIONS,
+    home: {
+        isLead: true,
+        students: LEAD_STUDENTS,
+        studentsTitle: `${LEAD_STUDENTS.length} students in your group`,
+        studentsMoreCount: 0,
+        tutorRoster: {
+            title: 'Tutor roster',
+            filledCount: LED_TUTORS.length,
+            totalCount: LED_TUTORS.length,
+            tutors: LED_TUTORS,
+        },
+    },
 };
 const ROLE_AT = { 'Home as a supervisor': 'supervisor', 'AI accuracy': 'researcher' };
 
@@ -89,6 +111,10 @@ const ROLE_AT = { 'Home as a supervisor': 'supervisor', 'AI accuracy': 'research
  * Back and Save and exit return to Sessions. What the tutor did in each
  * session is kept here until Log out, and so is what they wrote in a
  * reflection, a report or an explained absence they left before sending.
+ *
+ * A lead tutor (`role="lead"`) has a tutor's pages. Home says they lead and
+ * lists the tutors they lead, and today's session opens with Roster and
+ * Assignments.
  *
  * A supervisor's work in Admin is held by `SupervisorWork` until Log out: what
  * they decided on Home, in Coaching and in Sessions agrees everywhere, and the
@@ -148,7 +174,10 @@ const AppFlow = ({
     onAction,
     onSubmitForm,
 }) => {
-    const [currentRole, setCurrentRole] = useState(role);
+    const isLead = role === 'lead';
+    const [currentRole, setCurrentRole] = useState(isLead ? 'tutor' : role);
+    const starts = (of) => (isLead && of === 'tutor' ? LEAD : ROLES[of]);
+    const { account: roleAccount, inbox: roleInbox, sessions: ledSessions, home: leadHome } = starts(currentRole);
     // A state drawn on another day has its own "now", as on Sessions.
     const now = givenNow ?? SESSIONS_PAGE[sessionsState].now ?? DEFAULT_NOW;
 
@@ -176,7 +205,7 @@ const AppFlow = ({
 
     const rootRef = useRef(null);
 
-    const currentAccount = account ?? ROLES[currentRole].account;
+    const currentAccount = account ?? roleAccount;
 
     const {
         open: isInboxOpen,
@@ -193,7 +222,7 @@ const AppFlow = ({
         resetInbox,
     } = useInbox({
         onInbox,
-        defaultItems: ROLES[currentRole].inbox,
+        defaultItems: roleInbox,
         inboxCount,
     });
 
@@ -389,8 +418,8 @@ const AppFlow = ({
         setSignedIn(true);
         const nextRole = ROLE_AT[dest] ?? 'tutor';
         setCurrentRole(nextRole);
-        resetInbox(ROLES[nextRole].inbox);
-        setArea(ROLES[nextRole].landing);
+        resetInbox(starts(nextRole).inbox);
+        setArea(starts(nextRole).landing);
         onDone?.(dest);
     };
 
@@ -844,6 +873,7 @@ const AppFlow = ({
 
                                             return (
                                                 <HomePageBody
+                                                    {...leadHome}
                                                     now={now}
                                                     session={homeDay}
                                                     account={currentAccount}
@@ -895,6 +925,7 @@ const AppFlow = ({
                                                             session={entry.session}
                                                             sessions={todaysSessions}
                                                             view={sessionView}
+                                                            leads={ledSessions}
                                                             now={now}
                                                             onJoinZoom={onJoinZoom}
                                                             onLeave={() => climbOutOfSessionView(entry)}
@@ -1060,7 +1091,7 @@ const AppFlow = ({
                 </>
                 )) : (
                     <LoginFlow
-                        role={role}
+                        role={isLead ? 'tutor' : role}
                         firstName={userFirstName}
                         hasAccepted={hasAccepted}
                         initialScreen={hasLoggedOut ? 'login' : initialScreen}
@@ -1075,8 +1106,8 @@ const AppFlow = ({
 };
 
 AppFlow.propTypes = {
-    /** The user's role: tutor, supervisor or researcher. */
-    role: PropTypes.oneOf(['tutor', 'supervisor', 'researcher']),
+    /** The user's role: tutor, supervisor or researcher, or lead: a tutor who leads today's session. */
+    role: PropTypes.oneOf(['tutor', 'lead', 'supervisor', 'researcher']),
     /** Whether agreements were previously accepted. */
     hasAccepted: PropTypes.bool,
     /** Whether the app starts in the signed-in state. */

@@ -2,6 +2,7 @@ import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { MotionPreferenceContext } from '@/lib/motionPreference';
+import { newPress } from '@/storybook-docs/lib/new-press.js';
 import { chooseReason, reasonField } from '../toolkit/no-show/NoShowFlow.play.js';
 import { answerSessionInformation } from '../toolkit/reflection/SessionInformationStep.play.js';
 import { answerStudents, openSection } from '../toolkit/reflection/StudentsStep.play.js';
@@ -1526,6 +1527,48 @@ export const TestSupervisorStudentsKept = {
         await userEvent.click(canvas.getByRole('button', { name: /^Undo: Approved, .*Jose Delgado$/ }));
         await expect(await canvas.findByRole('link', jose)).toBeInTheDocument();
         await waitFor(() => expect(row(/^Students/).textContent).toBe(before));
+    },
+};
+
+/** Whole connected app as a lead tutor, resting at Home. */
+export const WholeAppLeadTutor = {
+    name: 'Whole app as a lead tutor',
+    tags: TEST,
+    args: { role: 'lead', account: undefined, inboxCount: undefined, initialSignedIn: true, initialArea: 'home' },
+};
+
+/** Test walk: a lead tutor logs in, opens the session they lead from Home, marks a tutor absent, reassigns, and finds it kept after a visit elsewhere. */
+export const TestLeadTutorRunsTheirSession = {
+    name: 'Test: lead tutor logs in and runs the session they lead',
+    tags: TEST,
+    args: { role: 'lead', account: undefined, inboxCount: undefined, hasAccepted: true, initialSignedIn: false, initialScreen: 'login' },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const page = within(canvasElement.ownerDocument.body);
+        const stages = () => within(canvas.getByRole('group', { name: 'Session stages' }));
+        await userEvent.click(await canvas.findByRole('button', { name: 'Continue with Google' }, { timeout: 4000 }));
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Maya' }, { timeout: 4000 });
+        await expect(canvas.getByText('You lead')).toBeInTheDocument();
+        await expect(canvas.getByRole('button', { name: /Maya R\., .*account menu/ })).toBeInTheDocument();
+        await newPress();
+        await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
+        await canvas.findByRole('region', { name: 'Set up Zoom' }, { timeout: 4000 });
+        await userEvent.click(stages().getByRole('button', { name: 'Next: Roster' }));
+        await userEvent.click(await canvas.findByRole('button', { name: /^Attendance for Sam Okafor/ }));
+        await userEvent.click(await page.findByRole('menuitem', { name: 'Absent' }));
+        await newPress();
+        await userEvent.click(await canvas.findByRole('button', { name: 'Reassign 4 students' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Assignments' });
+        await newPress();
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and exit' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' }, { timeout: 4000 });
+        await newPress();
+        await goHome(canvasElement, { greeting: 'Good afternoon, Maya' });
+        await newPress();
+        await userEvent.click(canvas.getByRole('button', { name: 'Open session' }));
+        await canvas.findByRole('heading', { level: 1, name: 'Assignments' }, { timeout: 4000 });
+        await expect(canvas.getAllByText('Moved from Sam'), 'kept until Log out').toHaveLength(4);
+        await expect(within(canvas.getByRole('list', { name: 'Maya R.' })).getAllByRole('listitem')).toHaveLength(4);
     },
 };
 
