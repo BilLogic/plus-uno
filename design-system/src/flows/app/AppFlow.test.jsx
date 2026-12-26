@@ -278,14 +278,13 @@ describe('Flows › App › App journey (AppFlow)', () => {
             expect(await screen.findByRole('button', { name: /Describe the moment/ })).toBeInTheDocument();
         });
 
-        it('Clips of this skill opens Clips on that skill, at its title', async () => {
+        it('Clips in this competency opens Clips on it, at its title', async () => {
             const user = userEvent.setup();
             render(<AppFlow {...defaultProps} initialSignedIn={true} initialArea="lessons" />);
-            await user.click(await screen.findByRole('button', { name: 'Clips of this skill, Understand Content' }));
+            await user.click(await screen.findByRole('button', { name: 'Clips in this competency: Understand Content' }));
             const title = await screen.findByRole('heading', { level: 1, name: 'Clips' });
             await waitFor(() => expect(title).toHaveFocus());
-            expect(screen.getByRole('heading', { name: /Understand Content/ })).toBeInTheDocument();
-            expect(screen.queryByRole('heading', { name: /Motivation to Learn/ })).toBeNull();
+            expect(screen.getByRole('button', { name: 'Competency: Understand Content' })).toBeInTheDocument();
         });
 
         it('the Reflections row returns from Lessons', async () => {

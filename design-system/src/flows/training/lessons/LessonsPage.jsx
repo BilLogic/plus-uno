@@ -357,7 +357,7 @@ LessonsPageBody.propTypes = {
     onResume: PropTypes.func,
     onStart: PropTypes.func,
     onOpenLesson: PropTypes.func,
-    /** "Clips of this skill": called with the skill group's id. */
+    /** "Clips in this competency": called with the skill group's id. */
     onOpenClips: PropTypes.func,
     onRetry: PropTypes.func,
     onFilterChange: PropTypes.func,

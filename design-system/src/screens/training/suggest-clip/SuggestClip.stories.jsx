@@ -156,6 +156,9 @@ export const LoadError = {
     },
 };
 
+/** The view that opens fades in; the accessibility check that follows a story reads it at rest. */
+const settled = () => waitFor(() => expect(document.getAnimations().filter((motion) => motion.playState === 'running')).toHaveLength(0), { timeout: 5000 });
+
 /** Suggesting, from the library to Sent and back. */
 export const WholeFlow = {
     name: 'Whole flow',
@@ -165,6 +168,7 @@ export const WholeFlow = {
         const canvas = within(canvasElement);
         await userEvent.click(await canvas.findByRole('button', { name: 'Suggest a clip' }));
         await expect(await canvas.findByRole('heading', { level: 1, name: 'Suggest a clip' })).toBeInTheDocument();
+        await settled();
     },
 };
 

@@ -429,7 +429,7 @@ export const TestHandlers = {
         await expect(args.onOpenLesson).toHaveBeenCalledWith('supporting-a-growth-mindset');
 
         // Each skill leads to the clips that show it
-        await userEvent.click(canvas.getByRole('button', { name: 'Clips of this skill, Understand Content' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Clips in this competency: Understand Content' }));
         await expect(args.onOpenClips).toHaveBeenCalledWith('understand-content');
     },
 };

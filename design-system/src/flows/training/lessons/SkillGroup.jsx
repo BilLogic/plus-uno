@@ -54,10 +54,10 @@ export const SkillGroup = ({
             actions={onOpenClips ? (
                 <Button
                     appearance="link"
-                    spacing="compact"
+                    spacing="default"
                     iconBefore="circle-play"
-                    text="Clips of this skill"
-                    aria-label={`Clips of this skill, ${group.title}`}
+                    text="Clips in this competency"
+                    aria-label={`Clips in this competency: ${group.title}`}
                     onClick={() => onOpenClips(group.id)}
                 />
             ) : undefined}
@@ -97,7 +97,7 @@ SkillGroup.propTypes = {
     doneCount: PropTypes.number,
     totalCount: PropTypes.number,
     onOpenLesson: PropTypes.func,
-    /** Opens Clips on this skill: called with the group's id. Without it the group has no link to its clips. */
+    /** Opens Clips on this group's competency: called with the group's id. Without it the group has no link to its clips. */
     onOpenClips: PropTypes.func,
 };
 
