@@ -1395,6 +1395,33 @@ export const RosterWalkIn = {
     },
 };
 
+/** Add student: a name from Zoom finds who is here, and who else is at this school. */
+export const AddStudentFound = {
+    name: 'Add student: who it may be',
+    args: { ...POPUP_ARGS, initialAdd: { defaultSearch: 'Lena' } },
+    play: async ({ canvasElement }) => {
+        const dialog = within(await page(canvasElement).findByRole('dialog', { name: 'Add student' }));
+        await expect(within(dialog.getByRole('list', { name: 'In this session' })).queryByRole('button')).toBeNull();
+        await expect(within(dialog.getByRole('list', { name: 'At this school' })).getAllByRole('button')).toHaveLength(2);
+    },
+};
+
+/** Add student: a nickname finds the record it stands for. */
+export const AddStudentPossible = {
+    name: 'Add student: a possible match',
+    args: { ...POPUP_ARGS, initialAdd: { defaultSearch: 'Bob Smith' } },
+};
+
+/** Add student: no one matches, so a new record, filled from the search. */
+export const AddStudentNew = {
+    name: 'Add student: someone new',
+    args: { ...POPUP_ARGS, initialAdd: { defaultSearch: 'Zoe Quill', defaultIsNew: true } },
+    play: async ({ canvasElement }) => {
+        const dialog = within(await page(canvasElement).findByRole('dialog', { name: 'New student' }));
+        await expect(dialog.getByRole('textbox', { name: 'Last name' })).toHaveValue('Quill');
+    },
+};
+
 /** Roster board 2: the More menu open in Iris's pop-up header, with Edit preferred name and Report a roster change. */
 export const RosterPopupMore = {
     name: 'Pop-up More: name and roster',
@@ -1594,6 +1621,80 @@ export const TestUndoPreferredName = {
         await userEvent.click(within(flag).getByRole('button', { name: 'Undo' }));
         await expect(rowOf(canvasElement, 'Iris Calloway')).toBeInTheDocument();
         await waitFor(() => expect(within(canvasElement).getByRole('button', { name: 'Notes and goals, Iris Calloway' })).toHaveFocus());
+    },
+};
+
+/** Test: a student Zoom calls Bob is found as Robert and added in one press; Undo takes them off again and gives focus back. */
+export const TestAddStudentAndUndo = {
+    name: 'Test: add a student found by a nickname, then undo',
+    tags: TEST,
+    args: { ...POPUP_ARGS, onAddStudent: fn(), onRemoveStudent: fn() },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        const body = page(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await userEvent.click(canvas.getByRole('button', { name: 'Add student' }));
+        const dialog = within(await body.findByRole('dialog', { name: 'Add student' }));
+        const search = dialog.getByRole('searchbox', { name: 'Find a student by name' });
+        await waitFor(() => expect(search).toHaveFocus());
+        await expect(dialog.queryByRole('button', { name: /as a new student/ })).toBeNull();
+        await userEvent.type(search, 'Bob Smith');
+        await userEvent.click(await dialog.findByRole('button', { name: 'Add Robert Smith, Grade 7 · Mr. Osei' }));
+        await waitFor(() => expect(args.onAddStudent).toHaveBeenCalledWith(expect.any(String), { studentId: 'robert-smith' }));
+        await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+        const row = within(rowOf(canvasElement, 'Robert Smith'));
+        await expect(row.getByText('Added today')).toBeInTheDocument();
+        await waitFor(() => expect(row.getByRole('button', { name: /Notes and goals/ })).toHaveFocus());
+        await expect(canvas.getByRole('heading', { name: "Is this Robert's usual class?" })).toBeInTheDocument();
+        const flag = await flagNamed(canvasElement, 'Robert added');
+        await userEvent.click(within(flag).getByRole('button', { name: 'Undo' }));
+        await waitFor(() => expect(canvas.queryByRole('row', { name: /Robert Smith/ })).toBeNull());
+        await expect(args.onRemoveStudent).toHaveBeenCalledWith('robert-smith');
+        await waitFor(() => expect(canvas.getByRole('button', { name: 'Add student' })).toHaveFocus());
+    },
+};
+
+/** An add that doesn't save keeps the Modal and the name; tried again it goes through, and the student can't be added twice. */
+export const TestAddStudentDidNotSave = {
+    name: 'Test: an add that did not save, tried again',
+    tags: TEST,
+    args: { ...POPUP_ARGS, onAddStudent: fn() },
+    play: async ({ args, canvasElement }) => {
+        args.onAddStudent.mockImplementationOnce(() => Promise.reject(new Error('offline')));
+        const canvas = within(canvasElement);
+        const body = page(canvasElement);
+        await pageTitle(canvas, 'Work with students');
+        await userEvent.click(canvas.getByRole('button', { name: 'Add student' }));
+        const dialog = within(await body.findByRole('dialog', { name: 'Add student' }));
+        await userEvent.type(dialog.getByRole('searchbox'), 'ivancito');
+        const name = 'Add Alexander (Ivancito) Calderon Solorio, Grade 7 · Mr. Osei';
+        await userEvent.click(await dialog.findByRole('button', { name }));
+        await expect(await dialog.findByText('Ivancito wasn’t added')).toBeInTheDocument();
+        await expect(canvas.queryByRole('row', { name: /Ivancito/, hidden: true })).toBeNull();
+        await newPress();
+        await userEvent.click(dialog.getByRole('button', { name }));
+        await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+        await expect(rowOf(canvasElement, 'Ivancito Calderon Solorio')).toBeInTheDocument();
+        await newPress();
+        await userEvent.click(canvas.getByRole('button', { name: 'Add student' }));
+        const again = within(await body.findByRole('dialog', { name: 'Add student' }));
+        await userEvent.type(again.getByRole('searchbox'), 'alexander');
+        await expect(await again.findByText('In session')).toBeInTheDocument();
+        await expect(again.queryByRole('button', { name })).toBeNull();
+    },
+};
+
+/** A new student with no last name joins the list with a tag that says so. */
+export const TestAddNewStudentWithoutLastName = {
+    name: 'Test: a new student without a last name',
+    tags: TEST,
+    args: { ...POPUP_ARGS, initialAdd: { defaultSearch: 'Zoe', defaultIsNew: true, defaultNoLast: true } },
+    play: async ({ canvasElement }) => {
+        const body = page(canvasElement);
+        const dialog = within(await body.findByRole('dialog', { name: 'New student' }));
+        await userEvent.click(dialog.getByRole('button', { name: 'Add student' }));
+        await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
+        await expect(within(rowOf(canvasElement, 'Zoe')).getByText('Last name needed')).toBeInTheDocument();
     },
 };
 

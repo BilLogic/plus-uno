@@ -33,5 +33,10 @@
     "kind": "Part",
     "title": "Screens/Admin/Sessions/Reflections table",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Part",
+    "title": "Screens/Toolkit/Sessions/Add to roster modal",
+    "reason": "Built from its design card. Its Figma frame follows once this merges."
   }
 ]

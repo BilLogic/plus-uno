@@ -8,13 +8,13 @@ A Screen in Toolkit: what one page in the app shows across all its states.
 
 Toolkit › Session view: the tutor's view of one session, from Get ready to Reflect. A goal check-in covers the page while it is open, so it is safe to share with the student.
 
-**Summary:** main container `Frame`; 43 states; 5 parts.
+**Summary:** main container `Frame`; 46 states; 6 parts.
 
 **Source:** `design-system/src/flows/toolkit/session/`
 
 ## States
 
-WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, SessionSwitcherTutor, SessionSwitcherOtherDay, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, GoalCheckinReview, GoalCheckinUpdate, GoalCheckinSet, GoalCheckinCheck, GoalCheckinPlan, GoalCheckinSaveFailed, NeedHelpButton, NeedHelpRequest, NeedHelpRequested, RosterWalkIn, RosterPopupMore, RosterEditName, RosterNameSaveFailed, RosterNameSaved, RosterReportMoved, RosterReportSendFailed, RosterReportSame, RosterSent, RosterOutcome
+WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssignmentsReady, SessionSwitcherTutor, SessionSwitcherOtherDay, WorkWithStudents, WorkBeforeAttendance, WorkAttendanceOpen, WorkEngagementOpen, WorkNoStudents, WorkLoading, WorkLoadError, WorkPeak, StudentPopupOpened, StudentPopupNoteEmpty, StudentPopupTyping, StudentPopupSaved, StudentPopupNoNotes, StudentPopupTipOpen, StudentPopupAllNotes, StudentPopupSaveFailed, StudentPopupTooLong, GoalCheckinReview, GoalCheckinUpdate, GoalCheckinSet, GoalCheckinCheck, GoalCheckinPlan, GoalCheckinSaveFailed, NeedHelpButton, NeedHelpRequest, NeedHelpRequested, RosterWalkIn, AddStudentFound, AddStudentPossible, AddStudentNew, RosterPopupMore, RosterEditName, RosterNameSaveFailed, RosterNameSaved, RosterReportMoved, RosterReportSendFailed, RosterReportSame, RosterSent, RosterOutcome
 
 ## Parts
 
@@ -23,6 +23,7 @@ WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssign
 - **Checklist row:** One step of a session's setup checklist: a bordered row with a checkbox and the step in words, and an optional second line under it. One click anywhere on the row checks it; another unchecks it.
 - **Goal check-in section:** The goal check-in: the view the student pop-up switches to, safe to share with the student. A message asks the tutor to share their screen, with Don't show again; the steps tracker names where the check-in is (Progress, Effort and, for a student prompted for one, Strategy), and a finished step opens again. A set or update cycle asks for each goal as a number, with its unit, steppers and a slider moving together, and last week under it (none when setting first goals); a check cycle reads the goals back with last week's bar. Strategy asks "If I…" and "Then I will…".
 - **Roster changes section:** Roster changes in the session view. Report a roster change is the form the student pop-up switches to from its More menu, sent to the supervisor to approve; around it, the preferred-name editor, the record matcher, the walk-in prompt and the supervisor's decisions at the next session.
+- **Add to roster modal:** Add a student to today's session, by looking for them first. A name as it reads in Zoom finds who is already here, who is at this school, and who it may be by a nickname, a typo or a last name. Add puts that student on the roster. A new record is always the last choice, never the first, so the same student is not added twice; a name changed on the way is looked up again before it is saved.
 
 ## Flows
 
@@ -34,7 +35,7 @@ WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssign
 - [Read what works for a student](../../../In-session/Read what works for a student.md) — Variant; 3 steps
 - [Run a goal check-in](../../../In-session/Run a goal check-in.md) — Happy path; 3 steps
 - [Catch up goals for a student who missed last session](../../../In-session/Catch up goals for a student who missed last session.md) — Exception; 2 steps
-- [Add a student who joined unexpectedly](../../../In-session/Add a student who joined unexpectedly.md) — Variant; 1 step
+- [Add a student who joined unexpectedly](../../../In-session/Add a student who joined unexpectedly.md) — Variant; 3 steps
 - [Fix a student's preferred name](../../../In-session/Fix a student's preferred name.md) — Variant; 3 steps
 - [Report a student in the wrong class](../../../In-session/Report a student in the wrong class.md) — Variant; 4 steps
 - [Ask the lead tutor for help](../../../In-session/Ask the lead tutor for help.md) — Happy path; 3 steps
@@ -45,4 +46,4 @@ WholeFlow, GetReady, GetReadyFirstSession, GetReadySupervisorTip, GetReadyAssign
 What this Screen draws belongs to its canvas and its parts.
 
 - **Container:** `Frame`, `FrameToggle`, `Modal`, `Page`, `Popup`, `Section`, `Table`
-- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`
+- **Components:** `Accordion`, `AiIcon`, `Avatar`, `BulletChart`, `Button`, `ButtonGroup`, `ButtonItem`, `Checkbox`, `CloseButton`, `Comment`, `DropdownMenu`, `DynamicTable`, `EmptyState`, `FlagGroup`, `FooterActions`, `HeadCell`, `Heading`, `Icon`, `IconButton`, `Illustration`, `PageHeader`, `ProgressBar`, `ProgressTracker`, `RadioGroup`, `Range`, `SearchField`, `SectionMessage`, `Select`, `Sidebar`, `Skeleton`, `StatusTag`, `Tag`, `TextArea`, `TextField`, `Tooltip`, `VisuallyHidden`
