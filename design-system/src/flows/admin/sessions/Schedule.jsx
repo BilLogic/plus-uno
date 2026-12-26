@@ -13,6 +13,7 @@ import {
     Skeleton,
     StatusTag,
 } from '@/components';
+import { usePageNarrow } from '@/lib/pageWidth';
 
 import './Schedule.scss';
 import { useRowPanel } from '../../shared/useRowPanel.js';
@@ -77,6 +78,11 @@ const HEAD = {
     ],
 };
 
+// On a phone the last column is pinned, so what a session needs goes there; when it starts goes under its school.
+const NARROW_HEAD = {
+    cells: ['school', 'teacher', 'tutors', 'lead', 'status'].map((key) => HEAD.cells.find((cell) => cell.key === key)),
+};
+
 const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** A range in one line: "16 sessions at 11 schools · up to 4 at once". */
@@ -135,6 +141,7 @@ const Schedule = ({
     onRetry,
 }) => {
     const today = dayOf(toDate(now));
+    const isNarrow = usePageNarrow();
     const [host, setHost] = useState(null);
     const [view, setView] = useState(defaultView);
     const [day, setDay] = useState(defaultDay ?? today);
@@ -263,30 +270,35 @@ const Schedule = ({
 
     const rows = ordered.map((session) => {
         const lead = leadOf(session, factsOf(session).leadName);
+        const name = <span data-session-id={session.id}>{session.school}</span>;
+        const starts = `${SHORT_WEEKDAYS[dateOf(dayOfSession(session)).getDay()]} ${formatTime(session.startsAt)}`;
+        const status = { key: 'status', content: <StatusCell session={session} need={needs(session)} now={now} /> };
+        const staff = [
+            { key: session.teacher, content: session.teacher },
+            { key: 'tutors', content: session.canceled ? '—' : `${comingTo(session).length} of ${session.seats}` },
+            { key: 'lead', content: lead && !session.canceled ? <Person name={lead.name} /> : '—' },
+        ];
         return {
             key: session.id,
             href: `#session-${session.id}`,
             onOpen: () => open(session),
             linkLabel: `${session.school}, ${dateLabel(dateOf(dayOfSession(session)))}, ${formatTime(session.startsAt)}`,
-            cells: [
-                { key: session.school, content: <span data-session-id={session.id}>{session.school}</span> },
-                { key: session.startsAt, content: `${SHORT_WEEKDAYS[dateOf(dayOfSession(session)).getDay()]} ${formatTime(session.startsAt)}` },
-                { key: 'status', content: <StatusCell session={session} need={needs(session)} now={now} /> },
-                { key: session.teacher, content: session.teacher },
-                { key: 'tutors', content: session.canceled ? '—' : `${comingTo(session).length} of ${session.seats}` },
-                { key: 'lead', content: lead && !session.canceled ? <Person name={lead.name} /> : '—' },
-            ],
+            cells: isNarrow
+                ? [{ key: session.school, content: name, secondary: starts }, ...staff, status]
+                : [{ key: session.school, content: name }, { key: session.startsAt, content: starts }, status, ...staff],
         };
     });
 
     const body = () => {
+        const head = isNarrow ? NARROW_HEAD : HEAD;
         if (status === 'error') return <LoadFailed what="Sessions" onRetry={onRetry} />;
         if (view === 'table') {
             return (
                 <DynamicTable
                     label={`Sessions, ${label}`}
                     noun="sessions"
-                    {...(status === 'loading' ? loadingTable(HEAD) : { head: HEAD, rows })}
+                    {...(status === 'loading' ? loadingTable(head) : { head, rows })}
+                    isEndFrozen={isNarrow}
                     rowsPerPage={ROWS_PER_PAGE}
                     page={page}
                     onPageChange={setPage}

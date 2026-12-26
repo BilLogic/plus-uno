@@ -1202,3 +1202,48 @@ export const TestCloseOnAPhone = {
         await expect(args.onCloseEscalation).not.toHaveBeenCalled();
     },
 };
+
+/** On a phone each table pins the column its rows are triaged by, inside the page. */
+const expectKeptOnAPhone = (canvasElement, table, header) => withTestViewport(375, 740, async () => {
+    const canvas = within(canvasElement);
+    await waitFor(async () => {
+        const head = within(canvas.getByRole('table', { name: table })).getByRole('columnheader', { name: header });
+        await expect(head.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+    });
+});
+
+/** On a phone: an escalation's Priority and Due show without scrolling sideways. */
+export const TestEscalationsOnAPhone = {
+    name: 'Test: Escalations on a phone shows Priority and Due',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: { defaultTab: 'escalations', escalations: ESCALATIONS.map((e) => ({ ...e, isMine: true })) },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        await expectKeptOnAPhone(canvasElement, 'Open escalations', /^Due/);
+    },
+};
+
+/** On a phone: the Schedule's table shows what each session needs. */
+export const TestScheduleOnAPhone = {
+    name: 'Test: the Schedule table on a phone shows what a session needs',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: { defaultTab: 'schedule', schedule: { defaultView: 'table' } },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        await expectKeptOnAPhone(canvasElement, /^Sessions/, 'Status');
+    },
+};
+
+/** On a phone: a reflection's row says who needs support. */
+export const TestReflectionsOnAPhone = {
+    name: 'Test: Reflections on a phone says who needs support',
+    tags: TEST,
+    parameters: WITHOUT_CHROME,
+    args: { defaultTab: 'reflections' },
+    play: async ({ canvasElement }) => {
+        if (!window.__vitest_browser__) return;
+        await expectKeptOnAPhone(canvasElement, /^Reflections/, 'Students');
+    },
+};
