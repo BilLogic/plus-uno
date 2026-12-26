@@ -309,6 +309,12 @@ async function openStory(browser, origin, story, size) {
   return page;
 }
 
+/**
+ * A Modal body keeps room for a scrollbar that the app measures and a copy
+ * cannot, so the copy keeps none and the body lines up with the footer.
+ */
+const bodyFit = (ship) => `${ship} .plus-dialog:not(.plus-dialog-body-only) .plus-dialog-body{scrollbar-gutter:auto;padding-inline-end:var(--modal-pad)}`;
+
 /** Where the element opening at `start` closes: the index after its end tag. */
 function elementEnd(html, start) {
   const name = html.slice(start).match(/^<([a-z][\w-]*)/)[1];
@@ -329,7 +335,7 @@ function splice(html, capture) {
   const end = elementEnd(html, open.index) - '</div>'.length;
   // The board runtime reads {{ }} as a template.
   const body = capture.html.replaceAll('{{', '{&#123;');
-  const style = `<style>\nhtml,body{margin:0}\n.ship{position:relative;width:100%;height:100vh;overflow:hidden}\n${capture.rules.join('\n').replaceAll('{{', '{ {')}\n.ship i[class*="fa-"]::before,.ship i[class*="fa-"]::after{content:none!important}\n.ship .plus-browser-frame{border:0;border-radius:0;box-shadow:none}\n</style>`;
+  const style = `<style>\nhtml,body{margin:0}\n.ship{position:relative;width:100%;height:100vh;overflow:hidden}\n${capture.rules.join('\n').replaceAll('{{', '{ {')}\n.ship i[class*="fa-"]::before,.ship i[class*="fa-"]::after{content:none!important}\n.ship .plus-browser-frame{border:0;border-radius:0;box-shadow:none}\n${bodyFit('.ship')}\n</style>`;
   return (html.slice(0, start) + `\n${body}\n` + html.slice(end)).replace(SHIP_STYLE, () => style);
 }
 
@@ -389,7 +395,7 @@ async function capturePart(browser, origin, board) {
   }
   const done = results.filter((r) => r?.html).length;
   if (done) {
-    const block = `\n/* fresh:start */\n${[...rules].join('\n').replaceAll('{{', '{ {')}\n/* fresh:end */`;
+    const block = `\n/* fresh:start */\n${[...rules].join('\n').replaceAll('{{', '{ {')}\n${bodyFit('.ship.fresh')}\n/* fresh:end */`;
     next = next.replace(SHIP_STYLE, (style) => {
       const old = style.replace(FRESH, '').replaceAll(':where(.ship) ', ':where(.ship:not(.fresh)) ');
       return `${old.slice(0, old.lastIndexOf('</style>'))}${block.slice(1)}\n</style>`;
