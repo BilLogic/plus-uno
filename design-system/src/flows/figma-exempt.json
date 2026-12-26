@@ -36,22 +36,27 @@
   },
   {
     "kind": "Flow",
-    "title": "Program Administration/Read research results",
+    "title": "Program-administration/Read research results",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   },
   {
     "kind": "Flow",
-    "title": "Program Administration/Turn a report into an experiment",
+    "title": "Program-administration/Turn a report into an experiment",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   },
   {
     "kind": "Flow",
-    "title": "Program Administration/Spot-check decided flags",
+    "title": "Program-administration/Spot-check decided flags",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   },
   {
     "kind": "Flow",
-    "title": "Program Administration/Check how an experiment is doing",
+    "title": "Program-administration/Check how an experiment is doing",
+    "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
+  },
+  {
+    "kind": "Screen",
+    "title": "Screens/Research/AI accuracy/Overview",
     "reason": "Built from the Claude design board. Its Figma frame follows once this group merges."
   },
   {
