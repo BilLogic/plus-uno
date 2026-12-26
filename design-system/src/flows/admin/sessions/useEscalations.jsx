@@ -79,10 +79,13 @@ export function useEscalations({ escalations, supervisor, now, onChange, onClose
     const stillOpen = escalations.filter((escalation) => !escalation.closed).map((escalation) => escalation.id).join(' ');
     useLayoutEffect(() => {
         const open = new Set(stillOpen.split(' '));
+        const known = new Set(escalations.map((escalation) => escalation.id));
         const dropped = pending.drop(({ escalation }) => !open.has(escalation.id));
         dropped.forEach(({ escalation }) => {
             reopen(escalation.id);
-            pending.note({ title: `${escalation.about}’s escalation was already closed`, why: 'Another supervisor closed it first. Your note was not added.' });
+            pending.note(known.has(escalation.id)
+                ? { title: `${escalation.about}’s escalation was already closed`, why: 'Another supervisor closed it first. Your note was not added.' }
+                : { title: `${escalation.about}’s escalation was withdrawn`, why: 'It was taken back before it closed. Your note was not added.' });
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps -- only one that opened or closed is news
     }, [stillOpen]);

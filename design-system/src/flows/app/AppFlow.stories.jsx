@@ -10,6 +10,7 @@ import { answerWrapUp } from '../toolkit/reflection/WrapUpStep.play.js';
 import { answerReport } from '../toolkit/report/ReportFlow.play.js';
 import { TUTOR } from '../toolkit/fixtures.js';
 import { OPEN_SESSION_TABS } from '../toolkit/sessions/SessionsPage.jsx';
+import { DECISION_FLAGS } from '../admin/sessions/ApprovalsTable.jsx';
 import { openTutorsModals } from '../admin/tutors/TutorsFlow.play.js';
 import { MY_TUTORS, SUPERVISOR_ACCOUNT } from '../admin/tutors/fixtures.js';
 import {
@@ -1498,6 +1499,152 @@ export const TestSupervisorDecisionsAgree = {
     },
 };
 
+/** The supervisor's app from Home, and the moves the walks below share. */
+const SUPERVISOR_HOME = { ...HOME_ARGS, role: 'supervisor', account: SUPERVISOR_ACCOUNT };
+const supervisorMoves = (canvasElement) => {
+    const canvas = within(canvasElement);
+    const row = (name) => within(canvas.getByRole('navigation', { name: 'Main' })).getAllByRole('button', { name }).at(-1);
+    const arrive = async (name) => {
+        const title = await canvas.findByRole('heading', { level: 1, name }, { timeout: 4000 });
+        await waitFor(() => expect(title).toHaveFocus(), { timeout: 4000 });
+        await newPress();
+    };
+    return {
+        canvas,
+        panel: async () => within(await canvas.findByRole('complementary')),
+        toHome: async () => {
+            await userEvent.click(row('Home'));
+            await arrive('Good afternoon, Sam');
+        },
+        to: async (area) => {
+            await userEvent.click(row(new RegExp(`^${area}`)));
+            await arrive(area);
+        },
+        today: () => within(canvas.getByTestId('today-sessions-hero')),
+        fillIns: () => within(canvas.getByTestId('fill-ins-card')),
+        toDo: (id) => canvas.queryByTestId(`supervisor-todo-row-${id}`),
+    };
+};
+
+/** Test walk: a lead made in Sessions shows on Home's call-off and cards, and is still there on the next visit. */
+export const TestSupervisorLeadShowsOnHome = {
+    name: 'Test: a lead made in Sessions shows on Home',
+    tags: TEST,
+    args: SUPERVISOR_HOME,
+    play: async ({ canvasElement }) => {
+        const { canvas, panel, toHome, to, today, fillIns, toDo } = supervisorMoves(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' }, { timeout: 4000 });
+        await expect(toDo('calloff-amelia-blue')).toHaveTextContent('Garfield · no lead yet');
+        await expect(today().getByText('No lead')).toBeInTheDocument();
+        await expect(fillIns().getByText('Garfield Middle, 2:10 PM')).toBeInTheDocument();
+
+        await to('Sessions');
+        await userEvent.click(canvas.getByRole('tab', { name: 'Approvals' }));
+        await userEvent.click(await canvas.findByRole('link', { name: /^Amelia Blue/ }));
+        await userEvent.click((await panel()).getByRole('button', { name: 'Make Kofi lead' }));
+
+        await toHome();
+        await expect(toDo('calloff-amelia-blue')).toHaveTextContent('Garfield · Kofi leads');
+        await expect(today().queryByText('No lead')).toBeNull();
+        await expect(fillIns().queryByText('Garfield Middle, 2:10 PM')).toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: /^Decide Amelia Blue/ }));
+        await expect((await panel()).queryByRole('button', { name: 'Make Kofi lead' })).toBeNull();
+    },
+};
+
+/** Test walk: a decision made on one page can be undone from the other, and both queues agree. */
+export const TestSupervisorUndoFromAnotherPage = {
+    name: 'Test: a call-off decided in Sessions is undone from Home, and the other way round',
+    tags: TEST,
+    args: SUPERVISOR_HOME,
+    play: async ({ canvasElement }) => {
+        const { canvas, panel, toHome, to, toDo } = supervisorMoves(canvasElement);
+        const undo = async () => {
+            const flags = within(await canvas.findByTestId(DECISION_FLAGS));
+            await userEvent.click(await flags.findByRole('button', { name: 'Undo' }));
+        };
+        const decideNina = async () => {
+            const nina = await panel();
+            await userEvent.click(nina.getByRole('radio', { name: 'Excused' }));
+            await userEvent.click(nina.getByRole('button', { name: /^Save/ }));
+        };
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' }, { timeout: 4000 });
+        await to('Sessions');
+        await userEvent.click(canvas.getByRole('tab', { name: 'Approvals' }));
+        await userEvent.click(await canvas.findByRole('link', { name: /^Nina Becker/ }));
+        await decideNina();
+        await toHome();
+        await expect(toDo('calloff-nina-becker')).toBeNull();
+        await undo();
+        await waitFor(() => expect(toDo('calloff-nina-becker')).toBeInTheDocument());
+        await waitFor(() => expect(within(toDo('calloff-nina-becker')).getByRole('link', { name: 'Nina Becker called off' })).toHaveFocus());
+
+        await newPress();
+        await userEvent.click(canvas.getByRole('button', { name: /^Decide Nina Becker/ }));
+        await decideNina();
+        await to('Sessions');
+        await expect(canvas.queryByRole('link', { name: /^Nina Becker/ })).toBeNull();
+        await undo();
+        await expect(await canvas.findByRole('link', { name: /^Nina Becker/ })).toBeInTheDocument();
+    },
+};
+
+/** Test walk: a session canceled in Sessions leaves Home's counts and To do, stays gone after an Undo of its call-off, and comes back with the cancellation. */
+export const TestSupervisorCanceledSessionLeavesHome = {
+    name: 'Test: a canceled session is gone from Home, and back when it is put back on',
+    tags: TEST,
+    args: SUPERVISOR_HOME,
+    play: async ({ canvasElement }) => {
+        const { canvas, panel, toHome, to, today, toDo } = supervisorMoves(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        await canvas.findByRole('heading', { level: 1, name: 'Good afternoon, Sam' }, { timeout: 4000 });
+        await expect(today().getByText('Today · 16 sessions at 11 schools')).toBeInTheDocument();
+        // Decided first, so its Undo is still there once the session is canceled.
+        await userEvent.click(canvas.getByRole('button', { name: /^Decide Amelia Blue/ }));
+        const amelia = await panel();
+        await userEvent.click(amelia.getByRole('radio', { name: 'Excused' }));
+        await userEvent.click(amelia.getByRole('button', { name: /^Save/ }));
+        await userEvent.click((await panel()).getByRole('button', { name: 'Close' }));
+
+        await to('Sessions');
+        const openGarfield = async () => {
+            await userEvent.click(await canvas.findByRole('button', { name: /^Garfield 2:10 PM/ }));
+            await userEvent.click((await panel()).getByRole('button', { name: 'Open session' }));
+        };
+        const back = async () => userEvent.click(within(canvas.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: 'Sessions' }));
+        await openGarfield();
+        await userEvent.click(await canvas.findByRole('button', { name: 'Cancel session' }));
+        const modal = within(await body.findByRole('alertdialog', { name: 'Cancel this session?' }));
+        await userEvent.click(modal.getByRole('combobox', { name: /^Reason/ }));
+        const [reason] = await body.findAllByRole('option');
+        await waitFor(() => expect(getComputedStyle(reason).pointerEvents).not.toBe('none'));
+        await userEvent.click(reason);
+        await userEvent.click(modal.getByRole('button', { name: 'Cancel session' }));
+        await canvas.findByRole('button', { name: 'Undo cancellation' });
+
+        await back();
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+        await toHome();
+        await expect(today().getByText(/^Today · 15 sessions at/)).toBeInTheDocument();
+        await expect(today().queryByText('Garfield 2:10 PM')).toBeNull();
+        const flags = within(canvas.getByTestId(DECISION_FLAGS));
+        await expect(flags.queryByRole('button', { name: 'Make Kofi lead' })).toBeNull();
+        await userEvent.click(flags.getByRole('button', { name: 'Undo' }));
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull());
+        await expect(toDo('calloff-amelia-blue')).toBeNull();
+
+        await to('Sessions');
+        await openGarfield();
+        await userEvent.click(await canvas.findByRole('button', { name: 'Undo cancellation' }));
+        await canvas.findByRole('button', { name: 'Cancel session' });
+        await back();
+        await canvas.findByRole('heading', { level: 1, name: 'Sessions' });
+        await toHome();
+        await expect(today().getByText('Today · 16 sessions at 11 schools')).toBeInTheDocument();
+        await expect(toDo('calloff-amelia-blue')).toBeInTheDocument();
+    },
+};
+
 /** Test walk: a session swaps the Sidebar to its stages and Back returns; a call-off leads to its tutor's record. */
 export const TestSupervisorOpensSessionAndTutor = {
     name: 'Test: Sessions opens a session, and a tutor’s record',
@@ -1554,6 +1701,39 @@ export const TestSupervisorEscalatesAFlag = {
         await expect(panel.getByRole('heading', { name: 'Lucas Ferreira' })).toBeInTheDocument();
         await userEvent.click(panel.getByRole('button', { name: 'Close' }));
         await expect(await within(canvas.getByRole('table', { name: 'Open escalations' })).findByRole('link', { name: /^Lucas Ferreira/ })).toBeInTheDocument();
+    },
+};
+
+/** Test walk: an escalation given away and closed in Sessions reads so in Coaching, and its decision can't be taken back. */
+export const TestSupervisorClosedEscalationInCoaching = {
+    name: 'Test: an escalation closed in Sessions is closed in Coaching',
+    tags: TEST,
+    args: { ...SUPERVISOR_HOME, initialArea: 'coaching' },
+    play: async ({ canvasElement }) => {
+        const { canvas } = supervisorMoves(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Start reviewing' }, { timeout: 4000 }));
+        await canvas.findByRole('heading', { level: 1, name: 'Lucas Ferreira, Carver Middle' });
+        await userEvent.click(await canvas.findByRole('radio', { name: 'Unexcused' }));
+        await userEvent.click(canvas.getByRole('button', { name: 'Save and escalate' }));
+        await canvas.findByRole('heading', { level: 2, name: 'Flag 2 of 3' });
+        await userEvent.click(canvas.getByRole('button', { name: 'Previous flag' }));
+        await newPress();
+        await expect(await canvas.findByRole('button', { name: 'Change decision' })).toBeInTheDocument();
+        await userEvent.click(canvas.getByRole('button', { name: 'Open escalation' }));
+
+        const panel = within(await canvas.findByRole('complementary', { name: 'Escalation' }));
+        const note = panel.getByRole('textbox', { name: /^Closing note/ });
+        await userEvent.type(note, 'Spoke with Lucas.');
+        await expect(note).toHaveValue('Spoke with Lucas.');
+        await userEvent.click(panel.getByRole('button', { name: 'Close escalation' }));
+        await waitFor(() => expect(canvas.queryByRole('button', { name: 'Close escalation' })).toBeNull());
+        await newPress();
+
+        await userEvent.click(within(canvas.getByRole('navigation', { name: 'Main' })).getByRole('button', { name: /^Coaching/ }));
+        await userEvent.click(await canvas.findByRole('button', { name: /^(Start|Keep|Continue) reviewing/ }, { timeout: 4000 }));
+        await expect(await canvas.findByText('You closed it. Your decision stands.')).toBeInTheDocument();
+        await expect(canvas.queryByRole('button', { name: 'Change decision' })).toBeNull();
+        await expect(canvas.queryByRole('button', { name: 'Undo' })).toBeNull();
     },
 };
 

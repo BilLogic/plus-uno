@@ -96,6 +96,7 @@ export const SupervisorHomePageBody = ({
     onCoaching,
     onAction,
     callOffs,
+    callOffDecisions,
     onDecide,
     onUndo,
     onMakeLead,
@@ -436,43 +437,45 @@ export const SupervisorHomePageBody = ({
                                 {renderTimeline()}
 
                                 {/* Needs a fix section */}
-                                <div
-                                    style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: 'var(--inline-lg)',
-                                        paddingBlockStart: 'var(--pad-y-sm)',
-                                        borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
-                                        flexWrap: 'wrap',
-                                    }}
-                                >
-                                    <span
+                                {todayHero.needsFix.length > 0 && (
+                                    <div
                                         style={{
-                                            font: 'var(--body-sm)',
-                                            fontWeight: 'var(--type-weight-medium)',
-                                            color: 'var(--ds-text)',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 'var(--inline-lg)',
+                                            paddingBlockStart: 'var(--pad-y-sm)',
+                                            borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
+                                            flexWrap: 'wrap',
                                         }}
                                     >
-                                        Needs a fix
-                                    </span>
-                                    {todayHero.needsFix.map((fix) => (
-                                        <div
-                                            key={fix.id}
+                                        <span
                                             style={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: 'var(--inline-sm)',
+                                                font: 'var(--body-sm)',
+                                                fontWeight: 'var(--type-weight-medium)',
+                                                color: 'var(--ds-text)',
                                             }}
                                         >
-                                            <StatusTag appearance={fix.appearance || 'warning'}>
-                                                {fix.tag}
-                                            </StatusTag>
-                                            <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)' }}>
-                                                {fix.text}
-                                            </span>
-                                        </div>
-                                    ))}
-                                </div>
+                                            Needs a fix
+                                        </span>
+                                        {todayHero.needsFix.map((fix) => (
+                                            <div
+                                                key={fix.id}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: 'var(--inline-sm)',
+                                                }}
+                                            >
+                                                <StatusTag appearance={fix.appearance || 'warning'}>
+                                                    {fix.tag}
+                                                </StatusTag>
+                                                <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text)' }}>
+                                                    {fix.text}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                             </>
                         )}
                     </Card>
@@ -485,6 +488,7 @@ export const SupervisorHomePageBody = ({
                         onKindChange={onKindChange}
                         onAction={onAction}
                         callOffs={callOffs}
+                        callOffDecisions={callOffDecisions}
                         onDecide={onDecide}
                         onUndo={onUndo}
                         onMakeLead={onMakeLead}
@@ -533,58 +537,66 @@ export const SupervisorHomePageBody = ({
                                     </span>
                                 </div>
 
-                                <div
-                                    style={{
-                                        paddingBlockStart: 'var(--pad-y-sm)',
-                                        borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        gap: 'var(--stack-sm)',
-                                    }}
-                                >
-                                    {fillIns.items.map((item) => (
-                                        <div
-                                            key={item.id}
-                                            style={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'space-between',
-                                                gap: 'var(--inline-md)',
-                                            }}
-                                        >
-                                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
-                                                <span
-                                                    style={{
-                                                        font: 'var(--body-default)',
-                                                        fontWeight: 'var(--type-weight-medium)',
-                                                        color: 'var(--ds-text)',
-                                                    }}
-                                                >
-                                                    {item.schoolTime}
-                                                </span>
-                                                <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
-                                                    {item.detail}
-                                                </span>
-                                                <div
-                                                    role="img"
-                                                    style={{
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        gap: 'var(--inline-sm)',
-                                                        paddingBlockStart: 'var(--stack-sm)',
-                                                    }}
-                                                    aria-label="3 of 4 seats filled"
-                                                >
-                                                    <Icon name="user" iconStyle="solid" color="brand" />
-                                                    <Icon name="user" iconStyle="solid" color="brand" />
-                                                    <Icon name="user" iconStyle="solid" color="brand" />
-                                                    <Icon name="user" iconStyle="regular" color="subtle" />
+                                {fillIns.items.length > 0 && (
+                                    <div
+                                        style={{
+                                            paddingBlockStart: 'var(--pad-y-sm)',
+                                            borderBlockStart: 'var(--border-width-default) solid var(--ds-border)',
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            gap: 'var(--stack-sm)',
+                                        }}
+                                    >
+                                        {fillIns.items.map((item) => (
+                                            <div
+                                                key={item.id}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'space-between',
+                                                    gap: 'var(--inline-md)',
+                                                }}
+                                            >
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--stack-sm)' }}>
+                                                    <span
+                                                        style={{
+                                                            font: 'var(--body-default)',
+                                                            fontWeight: 'var(--type-weight-medium)',
+                                                            color: 'var(--ds-text)',
+                                                        }}
+                                                    >
+                                                        {item.schoolTime}
+                                                    </span>
+                                                    <span style={{ font: 'var(--body-sm)', color: 'var(--ds-text-subtle)' }}>
+                                                        {item.detail}
+                                                    </span>
+                                                    {item.needsLead && (
+                                                        <div style={{ paddingBlockStart: 'var(--stack-sm)' }}>
+                                                            <StatusTag appearance="warning">Needs a lead</StatusTag>
+                                                        </div>
+                                                    )}
+                                                    {item.filled < item.seats && (
+                                                        <div
+                                                            role="img"
+                                                            style={{
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                gap: 'var(--inline-sm)',
+                                                                paddingBlockStart: 'var(--stack-sm)',
+                                                            }}
+                                                            aria-label={`${item.filled} of ${item.seats} seats filled`}
+                                                        >
+                                                            {Array.from({ length: item.seats }, (_, i) => (
+                                                                <Icon key={i} name="user" iconStyle={i < item.filled ? 'solid' : 'regular'} color={i < item.filled ? 'brand' : 'subtle'} />
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                 </div>
+                                                <Icon name="chevron-right" color="subtle" />
                                             </div>
-                                            <Icon name="chevron-right" color="subtle" />
-                                        </div>
-                                    ))}
-                                </div>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         )}
                     </Card>
@@ -686,6 +698,7 @@ SupervisorHomePageBody.propTypes = {
     now: PropTypes.oneOfType([PropTypes.string, PropTypes.instanceOf(Date)]),
     account: PropTypes.object,
     todayHero: PropTypes.object,
+    /** Sessions still looking: each item has `needsLead` when it has no lead, and `filled` of `seats` when it is short of tutors. */
     fillIns: PropTypes.object,
     todoItems: PropTypes.array,
     keepingUp: PropTypes.object,
@@ -697,6 +710,7 @@ SupervisorHomePageBody.propTypes = {
     onCoaching: PropTypes.func,
     onAction: PropTypes.func,
     callOffs: PropTypes.array,
+    callOffDecisions: PropTypes.object,
     onDecide: PropTypes.func,
     onUndo: PropTypes.func,
     onMakeLead: PropTypes.func,

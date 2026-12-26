@@ -49,6 +49,7 @@ const ToDoSectionSupervisor = ({
     onKindChange,
     onAction,
     callOffs = MY_CALL_OFFS,
+    callOffDecisions,
     onDecide,
     onUndo,
     onMakeLead,
@@ -117,6 +118,7 @@ const ToDoSectionSupervisor = ({
     const ofKind = (list) => (activeKind === 'all' ? list : list.filter((i) => i.kind === activeKind));
     const decisions = useHomeCallOffs({
         callOffs,
+        decisions: callOffDecisions,
         order: ofKind(loaded).filter((i) => i.callOffId).map((i) => i.callOffId),
         linkFor,
         fallbackFocus: () => listRef.current,
@@ -444,6 +446,8 @@ ToDoSectionSupervisor.propTypes = {
     onAction: PropTypes.func,
     /** The requests the Decide rows open, the same data Sessions reads. */
     callOffs: PropTypes.array,
+    /** Decisions a host shares with Sessions, from `useSharedCallOffDecisions`. Left out, the section keeps its own and reports them below. */
+    callOffDecisions: PropTypes.object,
     /** Called once a decision holds, as in Sessions: (request, outcome). */
     onDecide: PropTypes.func,
     /** Called with the request when Undo puts it back. */

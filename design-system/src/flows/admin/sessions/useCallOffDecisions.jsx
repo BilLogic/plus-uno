@@ -21,7 +21,7 @@ const DECISION_WORDS = { excused: 'Excused', unexcused: 'Unexcused', approved: '
 export const makeLeadConfirm = (request) => `Makes ${request.fillIn} the lead\nMessages them on Slack`;
 
 /** What a decision's Flag says: who it is about, then what follows from it. */
-export const decisionFlag = (request, outcome, leadMade) => {
+export const decisionFlag = (request, outcome, leadMade, isCanceled = false) => {
     const first = firstNameOf(request.name);
     const weeklySeat = `${request.schoolShort} ${weekdaysOf(request)}`;
     const session = `${request.schoolShort} ${timeOf(request)}`;
@@ -31,7 +31,7 @@ export const decisionFlag = (request, outcome, leadMade) => {
         declined: `${first} stays on ${weeklySeat}.`,
     }[outcome];
     // A Flag holds two lines, so who leads is all it says when that is in question. The Panel has the count.
-    const body = request.noLead ? (leadMade ? `${request.fillIn} leads ${session}.` : `${session} still needs a lead.`) : line;
+    const body = request.noLead && !isCanceled ? (leadMade ? `${request.fillIn} leads ${session}.` : `${session} still needs a lead.`) : line;
     return { title: `${DECISION_WORDS[outcome]} ${request.name}`, body };
 };
 
@@ -55,13 +55,14 @@ export const goneWords = (requests) => {
 /**
  * Call-off decisions, the same wherever the Panel opens: each one lands as its
  * own Flag with Undo, is reported through `onDecide` when the Flag's time ends,
- * and one that fails or no longer needs a decision says so.
+ * and one that fails or no longer needs a decision says so. `isCanceled` says
+ * whether a request's session is canceled, so its Flag no longer asks for a lead.
  *
  * @returns `decided` (outcome by request id) and `leadsMade`; `take` marks
  *   requests decided and `add` gives each its Flag; `sendNow` is for a decision
  *   that asked first; `makeLead`; and `flags` for a `FlagGroup`.
  */
-export function useCallOffDecisions({ callOffs, onDecide, onUndo, onMakeLead, onQueueChange, onPutBack, onRetry, isHeld = false }) {
+export function useCallOffDecisions({ callOffs, onDecide, onUndo, onMakeLead, onQueueChange, onPutBack, onRetry, isCanceled = () => false, isHeld = false }) {
     const [decided, setDecided] = useState({});
     const [leadsMade, setLeadsMade] = useState({});
 
@@ -221,7 +222,7 @@ export function useCallOffDecisions({ callOffs, onDecide, onUndo, onMakeLead, on
         if (news) return { id, icon: <Icon name="calendar-xmark" />, title: news.title, children: news.why, onDismiss: pending.commit };
         const { request, outcome } = decision;
         const leadMade = Boolean(leadsMade[request.id]);
-        const text = decisionFlag(request, outcome, leadMade);
+        const text = decisionFlag(request, outcome, leadMade, isCanceled(request));
         const what = request.type === 'weekly' ? 'weekly change' : 'call-off';
         return {
             id,
@@ -229,7 +230,7 @@ export function useCallOffDecisions({ callOffs, onDecide, onUndo, onMakeLead, on
             title: text.title,
             children: text.body,
             actions: [
-                ...(request.noLead && !leadMade
+                ...(request.noLead && !leadMade && !isCanceled(request)
                     ? [{ text: `Make ${firstNameOf(request.fillIn)} lead`, onClick: () => makeLead(request), 'data-agent-confirm': makeLeadConfirm(request) }]
                     : []),
                 ...(isSent

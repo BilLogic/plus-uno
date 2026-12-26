@@ -1169,6 +1169,7 @@ export const Supervisor = {
         // Fill-ins needed today
         await expect(canvas.getByRole('heading', { level: 2, name: 'Fill-ins needed today' })).toBeInTheDocument();
         await expect(within(canvas.getByTestId('fill-ins-card')).getByText('1')).toBeInTheDocument();
+        await expect(within(canvas.getByTestId('fill-ins-card')).getByText('Needs a lead')).toBeInTheDocument();
         await expect(canvas.getByText("of today's 16 sessions still looking")).toBeInTheDocument();
         await expect(canvas.getByText('Garfield Middle, 2:10 PM')).toBeInTheDocument();
 
