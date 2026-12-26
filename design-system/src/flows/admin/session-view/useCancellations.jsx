@@ -21,7 +21,8 @@ export const undoConfirm = (session) => `Puts ${nameOf(session)} back on\nEmails
  * done here.
  *
  * @returns `sessions` as they stand now; `withdrawn`, the ids of the call-offs
- *   that no longer need a decision since their session is canceled; `isSending(id)`
+ *   that no longer need a decision since their session is canceled, which
+ *   `withdraw` adds one to; `isSending(id)`
  *   and `hasFailed(id)` for the Modal, and `wasCanceledHere(id)` once it has saved; `cancel`, `undo`, `forget`; and `flags`.
  */
 export function useCancellations({ sessions, now, isModalOpen, onCancel, onUndoCancel, onReopen }) {
@@ -98,6 +99,13 @@ export function useCancellations({ sessions, now, isModalOpen, onCancel, onUndoC
         },
     );
 
+    /** A call-off put back in the queue after its session was canceled here needs no decision either. */
+    const withdraw = (session, request) => setChanges((prev) => {
+        const change = prev[session.id];
+        if (!change?.canceled || change.withdrawn.includes(request.id)) return prev;
+        return { ...prev, [session.id]: { ...change, withdrawn: [...change.withdrawn, request.id] } };
+    });
+
     /** Puts a canceled session back on. */
     const undo = (session) => {
         if (hasStarted(session, latest.current.now)) return undefined;
@@ -143,6 +151,7 @@ export function useCancellations({ sessions, now, isModalOpen, onCancel, onUndoC
         hasFailed: (id) => attempts[id] === 'failed',
         wasCanceledHere: (id) => Boolean(changes[id]?.canceled) && shown.some((s) => s.id === id && s.canceled === changes[id].canceled),
         cancel,
+        withdraw,
         undo,
         forget: (id) => { if (!busy.current.has(id)) mark(id, null); },
         flags: news.map(({ id, kind, session }) => ({ id, ...flagOf[kind](session, id), onDismiss: () => dismiss(id) })),

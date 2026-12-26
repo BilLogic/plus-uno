@@ -506,18 +506,21 @@ const ApprovalsView = ({
 
     const isQueue = view === 'to-decide';
     const { decided, leadsMade, take, add, sendNow, makeLead, flags, table: tableRef, setHeld } = decisions;
-    tableRef.current = {
+    const handlers = useRef(null);
+    handlers.current = {
         onPutBack: (request) => { if (isQueue && isActive) focusNext.current = () => decideButton(request.id); },
         // eslint-disable-next-line no-use-before-define -- read when Try again is pressed, long after this render
         onRetry: (request, outcome) => leaveQueue([request], outcome),
     };
+    tableRef.current = handlers.current;
     const isHeld = Boolean(confirming);
     useLayoutEffect(() => {
         setHeld(isHeld);
         return () => setHeld(false);
     }, [isHeld, setHeld]);
     // Gone with the queue: an Undo or a Try again after that has no row to give focus to.
-    useEffect(() => () => { tableRef.current = {}; }, [tableRef]);
+    // Home may have taken over by then, and keeps its own.
+    useEffect(() => () => { if (tableRef.current === handlers.current) tableRef.current = {}; }, [tableRef]);
 
     // The Schedule asks for one request by id: whatever hides it is cleared, so its row is there behind the Panel.
     const askedFor = openRequest?.at;
