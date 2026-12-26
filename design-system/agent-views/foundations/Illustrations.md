@@ -60,9 +60,9 @@ Each onboarding module has one 16:9 cover, `design-system/src/assets/images/onbo
 New art has to sit beside the best of what is here. In this order:
 
 1. **Start from the idea.** Name one thing the picture says beyond its title, and sketch it roughly before finishing anything.
-2. **One huge, near object carries it.** The tinted glasses, the wobbly desk leg, the question-mark periscope.
+2. **One huge, near object carries it.** The tinted glasses, the wobbly desk leg, the question-mark periscope. Make sure the object works the way it would in life: the paper sits under the leg, the periscope looks over the wall.
 3. **The body does the acting and the face stays calm.** Lean, reach, crouch, hold.
-4. **Use the same people and the same hand.** Give the generator existing drawings as references: bold even ink, flat grainy color, dot eyes.
+4. **Use the same people and the same hand.** Attach an existing drawing as the color and texture reference for every new picture: bold even warm-brown ink (about `#392119`), flat grainy color, dot eyes. Long edit chains without one drift darker, flatter and more saturated.
 5. **Check it at full size, then at the size the app uses it.** Look for a second right hand, a hand that joins no arm, a limb or prop cut by the frame, a pale or pink edge around a shape, and stray marks. A sheet of thumbnails hides all of these.
 6. **Read it small, by its outline.** Error and empty screens want calm before wit.
 
