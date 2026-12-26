@@ -32,7 +32,7 @@ const indexOfStage = (id) => LEAD_SESSION_STAGES.findIndex((stage) => stage.id =
  * Reflect last reported it (`{ screen, answers }`). `lead` holds what only a
  * lead tutor does (`useLeadStages`): tutors marked and students moved, by id.
  */
-const FRESH = { stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, goalReports: {}, reportDrafts: {}, goalReportDrafts: {}, checkinDrafts: {}, walkIns: {}, added: [], furthest: 0, reflected: false, draft: null, leadRequestedAt: null, lead: {} };
+const FRESH = { posted: {}, stage: SESSION_STAGES[0].id, checked: {}, recorded: {}, notes: {}, goals: {}, editingGoal: null, shareHidden: false, names: {}, reports: {}, goalReports: {}, reportDrafts: {}, goalReportDrafts: {}, checkinDrafts: {}, walkIns: {}, added: [], furthest: 0, reflected: false, draft: null, leadRequestedAt: null, lead: {} };
 
 const without = (map, key) => {
     const { [key]: _gone, ...rest } = map;
@@ -172,7 +172,17 @@ const useSessionView = (initial) => {
 
     const requestLead = useCallback((id, time) => change(id, (s) => ({ ...s, leadRequestedAt: time })), [change]);
 
-    const markReflected = useCallback((id) => change(id, (s) => ({ ...s, reflected: true })), [change]);
+    // `notes` are the reflection's session notes as sent: with Today's notes, they are now shared.
+    const markReflected = useCallback((id, notes) => change(id, (s) => ({
+        ...s,
+        reflected: true,
+        posted: { ...s.notes, ...notes },
+    })), [change]);
+
+    /** The signed-in tutor's shared notes about a student, from every session they have reflected on, as `STUDENT_NOTES` rows. */
+    const postedNotes = useCallback((studentId, currentId) => Object.entries(byId)
+        .filter(([, s]) => s.posted?.[studentId]?.trim())
+        .map(([id, s]) => ({ when: 'Today', author: 'You', text: s.posted[studentId], current: id === currentId })), [byId]);
 
     const saveDraft = useCallback((id, draft) => change(id, (s) => ({ ...s, draft })), [change]);
 
@@ -185,8 +195,8 @@ const useSessionView = (initial) => {
     }, [resetSaves, seed]);
 
     return useMemo(
-        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, keepReport, sendGoalReport, keepGoalReport, keepCheckin, answerWalkIn, addStudent, removeStudent, hideShare, requestLead, markReflected, saveDraft, updateLead, saves, reset }),
-        [addStudent, answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, keepCheckin, keepGoalReport, keepReport, markReflected, record, removeStudent, requestLead, reset, saveDraft, saveNote, savePreferredName, saves, sendGoalReport, sendReport, startGoalEdit, stateOf, updateLead]
+        () => ({ stateOf, goTo, check, record, saveNote, finishCheckin, startGoalEdit, clearGoalEdit, savePreferredName, sendReport, keepReport, sendGoalReport, keepGoalReport, keepCheckin, answerWalkIn, addStudent, removeStudent, hideShare, requestLead, markReflected, postedNotes, saveDraft, updateLead, saves, reset }),
+        [addStudent, answerWalkIn, check, clearGoalEdit, finishCheckin, goTo, hideShare, keepCheckin, keepGoalReport, keepReport, markReflected, postedNotes, record, removeStudent, requestLead, reset, saveDraft, saveNote, savePreferredName, saves, sendGoalReport, sendReport, startGoalEdit, stateOf, updateLead]
     );
 };
 

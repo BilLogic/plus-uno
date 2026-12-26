@@ -307,7 +307,11 @@ export const StudentsScreen = ({ session, answers, onAnswersChange, flowAnswers,
                             supervisor={supervisor}
                             showErrors={showErrors}
                             summary={summary}
-                            onNoteChange={(text) => update('notes', id, text)}
+                            onNoteChange={(text) => {
+                                const next = withAnswer(latest.current, 'notes', id, text);
+                                // Out of a Tidy up review the tutor has decided each change: Wrap-up does not polish it again.
+                                commit(tidy[id]?.status === 'review' ? withAnswer(next, 'tidied', id, text) : next);
+                            }}
                             onTidy={() => startTidy(student)}
                             onResolveTidy={() => setTidy((all) => ({ ...all, [id]: { status: 'idle', step: 0 } }))}
                             onProgressChoose={(choice, details) => pick('progress', id, { ...progress, choice }, details)}

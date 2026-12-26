@@ -850,7 +850,7 @@ export const SessionFlowBody = ({
             show={popup.open}
             sessionsLeft={SESSIONS_LEFT[popupStudent.id]}
             tips={STUDENT_TIPS[popupStudent.id]}
-            notes={STUDENT_NOTES[popupStudent.id]}
+            notes={[...store.postedNotes(popupStudent.id, shown.id), ...(STUDENT_NOTES[popupStudent.id] ?? [])]}
             goals={fixtureGoals && finished ? { ...fixtureGoals, ...finished } : fixtureGoals}
             shareHidden={state.shareHidden}
             onHideShare={() => store.hideShare(shown.id)}
@@ -910,7 +910,7 @@ export const SessionFlowBody = ({
             initialScreen={state.draft?.screen}
             initialAnswers={reflectAnswers(state.draft?.answers, students, state.recorded, state.notes)}
             onLeave={leave}
-            onSubmit={() => store.markReflected(shown.id)}
+            onSubmit={(sent) => store.markReflected(shown.id, sent?.[STUDENTS_STEP]?.notes)}
             onDraftChange={saveReflectDraft}
         />
     ) : (
