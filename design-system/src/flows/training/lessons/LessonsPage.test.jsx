@@ -617,6 +617,18 @@ describe('Training › LessonsPage', () => {
         });
     });
 
+    describe('certificate progress', () => {
+        it('takes one line under All lessons and opens the badge set on demand', () => {
+            render(<LessonsPage lessons={RETURNING_LESSONS} assigned={RETURNING_ASSIGNED} />);
+            expect(screen.getByText(/Next badge: Relationship, 1 lesson to go/)).toBeInTheDocument();
+            expect(screen.queryByRole('list', { name: 'Competency area badges' })).toBeNull();
+
+            fireEvent.click(screen.getByRole('button', { name: '1 of 5 badges' }));
+            const dialog = screen.getByRole('dialog', { name: 'Certified Tutor' });
+            expect(within(within(dialog).getByRole('list', { name: 'Competency area badges' })).getAllByRole('listitem')).toHaveLength(5);
+        });
+    });
+
     describe('deriveLessonsCount helper', () => {
         it('derives count for returning tutor lessons and assigned', () => {
             expect(deriveLessonsCount({ lessons: RETURNING_LESSONS, assigned: RETURNING_ASSIGNED })).toBe(LESSONS_COUNT);
