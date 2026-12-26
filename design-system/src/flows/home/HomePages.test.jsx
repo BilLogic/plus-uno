@@ -54,7 +54,7 @@ const BOARD_WORDS = /\.dc\.html|HM-[A-Z]|Final, \d|\b\d{1,2} (Nov|Dec)\b/;
 
 describe('Flows › Home › Flow records', () => {
     it('gives each Flow a story, steps and a Done when line', () => {
-        expect(HOME_FLOWS).toHaveLength(16);
+        expect(HOME_FLOWS).toHaveLength(17);
         for (const flow of HOME_FLOWS) {
             expect(flow.story, `${flow.name} has no user story`).toMatch(/^As an? /);
             expect(flow.steps.length, `${flow.name} has no steps`).toBeGreaterThan(0);

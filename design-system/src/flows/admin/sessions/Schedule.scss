@@ -1,0 +1,269 @@
+/* The Schedule: a week's hours in a table, a day by the clock, and the sessions both name. */
+
+.plus-schedule-week {
+    inline-size: 100%;
+    min-inline-size: var(--content-min-width);
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-block-start: var(--border-width-default) solid var(--ds-border);
+
+    th,
+    td {
+        padding: var(--stack-sm) var(--inline-sm);
+        text-align: start;
+        vertical-align: top;
+        font-weight: inherit;
+        border-block-end: var(--border-width-default) solid var(--ds-border);
+    }
+
+    // The column of hours, as wide as "12 PM" with its padding.
+    thead td,
+    tbody th {
+        inline-size: calc(var(--width-500) * 0.75);
+        padding-inline: 0 var(--inline-md);
+        color: var(--ds-text-subtlest);
+        text-align: end;
+        white-space: nowrap;
+    }
+
+    tbody th {
+        // On the line of its hour's first count, a compact button 24 high.
+        line-height: var(--control-sm);
+        padding-block-start: var(--stack-sm);
+    }
+
+    thead th {
+        padding: var(--stack-md) var(--inline-md);
+    }
+
+    thead th,
+    tbody td {
+        border-inline-start: var(--border-width-default) solid var(--ds-border);
+    }
+
+    tbody tr {
+        block-size: calc(var(--control-sm) * 2);
+    }
+
+    [data-today] {
+        background: var(--ds-surface-sunken);
+    }
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+}
+
+.plus-schedule-week__day {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--inline-sm);
+    white-space: nowrap;
+}
+
+.plus-schedule-week__total {
+    color: var(--ds-text-subtle);
+}
+
+// An hour's count fills its cell, so its bar lines up under the ones around it.
+.plus-schedule-week__hour.plus-btn {
+    display: flex;
+    justify-content: flex-start;
+    inline-size: 100%;
+    padding-inline: var(--inline-sm);
+
+    .plus-btn-text {
+        display: grid;
+        grid-template-columns: calc(var(--width-500) * 0.9375) minmax(0, 1fr);
+        align-items: center;
+        gap: var(--inline-sm);
+        inline-size: 100%;
+        text-align: start;
+    }
+}
+
+.plus-schedule-week__bar {
+    block-size: var(--stack-sm);
+    border-radius: var(--radius-full);
+    background: linear-gradient(var(--ds-icon-subtle), var(--ds-icon-subtle)) 0 / var(--filled) 100% no-repeat, var(--ds-background-neutral);
+
+    @media (forced-colors: active) {
+        display: none;
+    }
+}
+
+// A session named in an hour or above a day: where, then what it needs.
+.plus-schedule-named.plus-btn {
+    font: var(--body-sm);
+    letter-spacing: var(--body-sm-tracking);
+    max-inline-size: 100%;
+    block-size: auto;
+    min-block-size: var(--control-sm);
+    padding-inline: var(--inline-sm);
+    white-space: normal;
+
+    .plus-btn-text {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: var(--inline-sm);
+        white-space: normal;
+        text-align: start;
+    }
+}
+
+.plus-schedule-named__where {
+    white-space: nowrap;
+}
+
+.plus-schedule-named__what {
+    color: var(--ds-text-subtle);
+    white-space: nowrap;
+}
+
+.plus-schedule-named[data-needs] .plus-schedule-named__what {
+    color: var(--ds-text-warning);
+}
+
+.plus-schedule-day {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-lg);
+}
+
+.plus-schedule-day__needs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--inline-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .plus-schedule-named.plus-btn {
+        background: var(--ds-background-warning);
+    }
+}
+
+.plus-schedule-day__clock {
+    // Tall enough that an hour's block holds its two lines.
+    --schedule-hour: calc(var(--height-300) * 1.5);
+    // The column of hours, then every lane at least as wide as "12:50 PM · 5 of 5".
+    --schedule-axis: calc(var(--width-500) * 0.75);
+
+    position: relative;
+    min-inline-size: calc(var(--schedule-axis) + var(--schedule-lanes) * var(--width-500) * 1.75);
+    block-size: calc(var(--schedule-hour) * var(--schedule-hours) + var(--stack-3xl));
+    margin-block-start: var(--stack-md);
+
+    ul {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: var(--schedule-axis) 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border-inline-start: var(--border-width-default) solid var(--ds-border);
+    }
+
+    li {
+        position: absolute;
+        inset-block-start: calc(var(--schedule-hour) * var(--schedule-at));
+        inset-inline-start: calc(100% / var(--schedule-across) * var(--schedule-lane));
+        inline-size: calc(100% / var(--schedule-across));
+        block-size: calc(var(--schedule-hour) * var(--schedule-long));
+        padding: calc(var(--stack-sm) / 2) var(--inline-sm);
+        box-sizing: border-box;
+    }
+}
+
+.plus-schedule-day__hour {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--schedule-hour) * var(--schedule-at));
+    display: grid;
+    grid-template-columns: calc(var(--schedule-axis) - var(--inline-md)) minmax(0, 1fr);
+    gap: var(--inline-md);
+    color: var(--ds-text-subtlest);
+    text-align: end;
+
+    &::after {
+        content: '';
+        border-block-start: var(--border-width-default) solid var(--ds-border);
+    }
+}
+
+// Behind the blocks, so it never strikes out a session's name; it starts in the hours, where nothing covers it.
+.plus-schedule-day__now {
+    position: absolute;
+    inset-inline: calc(var(--schedule-axis) - var(--inline-md)) 0;
+    inset-block-start: calc(var(--schedule-hour) * var(--schedule-at));
+    border-block-start: var(--border-width-selected) solid var(--ds-border-selected);
+}
+
+.plus-schedule-block.plus-btn {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: var(--stack-sm) var(--inline-md);
+    border: var(--border-width-default) solid var(--ds-border-bold);
+    border-radius: var(--radius-md);
+    background: var(--ds-surface);
+    color: var(--ds-text);
+    text-align: start;
+
+    .plus-btn-text {
+        display: block;
+        inline-size: 100%;
+        text-align: start;
+    }
+
+    &:hover {
+        background: var(--ds-surface-hovered);
+    }
+
+    &:active {
+        background: var(--ds-surface-pressed);
+    }
+}
+
+.plus-schedule-block__school,
+.plus-schedule-block__line {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.plus-schedule-block__line {
+    color: var(--ds-text-subtle);
+    font-variant-numeric: tabular-nums;
+}
+
+.plus-schedule-block.plus-btn[data-kind='needs'] {
+    border-color: var(--ds-border-warning);
+    background: linear-gradient(var(--ds-background-warning), var(--ds-background-warning)), var(--ds-surface);
+
+    .plus-schedule-block__line {
+        color: var(--ds-text-warning);
+    }
+}
+
+// Over, or not going to happen: as quiet as the lines under it.
+.plus-schedule-block.plus-btn[data-kind='past'],
+.plus-schedule-block.plus-btn[data-kind='canceled'] {
+    border-color: var(--ds-border);
+    color: var(--ds-text-subtle);
+}
+
+.plus-schedule-block.plus-btn[data-kind='past'] {
+    background: var(--ds-surface-sunken);
+}
+
+.plus-schedule-block.plus-btn[data-kind='canceled'] .plus-schedule-block__school {
+    text-decoration: line-through;
+}

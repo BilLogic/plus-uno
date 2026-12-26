@@ -634,7 +634,10 @@
         "Sessions",
         [
           "Overview",
+          "Schedule",
           "Approvals table",
+          "Escalations table",
+          "Reflections table",
           "*"
         ],
         "Coaching",
@@ -724,7 +727,8 @@
         ],
         "Supervisor Program Administration",
         [
-          "Settle my To do list (Supervisor)"
+          "Settle my To do list (Supervisor)",
+          "Manage the session schedule"
         ]
       ],
       "In-session",
@@ -778,15 +782,18 @@
           "Upload a recording after I submitted",
           "Say I did not record the session",
           "Report a session that did not happen",
-          "Edit a reflection I submitted"
+          "Edit a reflection I submitted",
+          "Review a tutor's reflections"
         ],
         "Call-off Request",
         [
-          "Explain why I missed a session"
+          "Explain why I missed a session",
+          "Decide whether a no-show is excused"
         ],
         "Reporting an Issue",
         [
-          "Flag a concern about a student"
+          "Flag a concern about a student",
+          "Handle an escalation"
         ],
         "Roster Changes",
         [

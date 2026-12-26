@@ -1058,6 +1058,11 @@ export function nearestFlow(kit, flows) {
   // product picks. The kit's noisier parts would otherwise hand a brief to a sibling flow that draws them.
   const best = Math.max(...scored.map((s) => s.wordShare));
   const near = scored.filter((s) => s.wordShare >= best * FLOW_WORDS_NEAR).sort((a, b) => b.score - a.score || a.flow.name.localeCompare(b.flow.name));
+  // A phase Flow is an example only when it is the goal the brief states, so among the near ones that goal
+  // goes first: a sibling with more of the kit's parts would otherwise take its place and then be turned down.
+  const goal = flowForGoal(kit.brief ?? '', flows);
+  const stated = near.findIndex((s) => s.flow === goal);
+  if (stated > 0) near.unshift(...near.splice(stated, 1));
   const answerable = briefWords.filter((word) => said.some((set) => set.has(word)));
   const answerableWeight = answerable.reduce((sum, word) => sum + rarity(word), 0);
   const pickSaid = said[near[0].at];
@@ -1067,5 +1072,5 @@ export function nearestFlow(kit, flows) {
   const about = text(near[0].flow);
   const itself = new Set(tokenize([about.name, about.summary, ...near[0].flow.screens.map((s) => s.name)].join(' ')));
   const own = briefWords.filter((word) => itself.has(word)).length;
-  return (near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT)) && share >= FLOW_WORDS_SHARE && own >= FLOW_WORDS_OWN && (!near[0].flow.phase || flowForGoal(kit.brief ?? '', flows) === near[0].flow) ? near[0] : null;
+  return (near[0].score >= FLOW_FIT || (near[0].wordShare >= FLOW_WORDS_ALONE && near[0].answered >= FLOW_WORDS_ALONE_COUNT)) && share >= FLOW_WORDS_SHARE && own >= FLOW_WORDS_OWN && (!near[0].flow.phase || goal === near[0].flow) ? near[0] : null;
 }
