@@ -15,7 +15,7 @@ export const FLOW_PATTERNS = ['Forms', 'Empty', 'Loading', 'Errors', 'Common act
 const RosterCheckPage = ({ classId = 'whitaker-7', students = STUDENTS, supervisor = SUPERVISOR_ACCOUNT.name, ...form }) => {
     const roster = classOf(classId);
     return (
-        <Frame>
+        <Frame surfaceDirect>
             <Page
                 header={(
                     <PageHeader

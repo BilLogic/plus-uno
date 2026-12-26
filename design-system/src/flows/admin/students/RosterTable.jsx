@@ -76,7 +76,7 @@ const cellsFor = (student, requests, now) => [
  * waits on them. With one teacher picked, the line above the table says when
  * that teacher last checked the roster, and emails it to them to check again.
  */
-const StudentsTable = ({
+const RosterTable = ({
     students = [],
     requests = [],
     asked = {},
@@ -251,7 +251,7 @@ const StudentsTable = ({
     );
 };
 
-StudentsTable.propTypes = {
+RosterTable.propTypes = {
     /** Every student, as `STUDENTS` describes them. */
     students: PropTypes.arrayOf(PropTypes.object),
     /** The requests that wait for a decision: a student with one says so. */
@@ -284,4 +284,4 @@ StudentsTable.propTypes = {
     onRetry: PropTypes.func,
 };
 
-export default StudentsTable;
+export default RosterTable;

@@ -76,6 +76,7 @@ export const STUDENTS = [
  *
  * - `move`: `toClassId`, and `on`, the day it starts.
  * - `left`, `remove`, `confirm`, `details`, `name`: the student; the note says why.
+ * - `missing`: a `name` a teacher says belongs in `classId`; `note`: something else they wrote.
  * - `duplicate`: `studentId` and `otherId`, two records of one student, and `why`.
  * - `school-update`: the school and its `changes`: `joins` (a student as the
  *   school has them), `moves` and `leaves`. `rosterSize` is how many PLUS has there.
@@ -108,6 +109,14 @@ export const REQUESTS = [
     {
         id: 'left-ava', type: 'left', studentId: 'ava-brooks',
         from: 'Ms. Whitaker', role: 'teacher', sentAt: '2026-11-16T09:14', note: 'Her family moved. Last day was Fri, Nov 13.',
+    },
+    {
+        id: 'missing-nora', type: 'missing', name: 'Nora Bell', classId: 'whitaker-7',
+        from: 'Ms. Whitaker', role: 'teacher', sentAt: '2026-11-16T09:14', note: null,
+    },
+    {
+        id: 'note-whitaker', type: 'note', classId: 'whitaker-7',
+        from: 'Ms. Whitaker', role: 'teacher', sentAt: '2026-11-16T09:14', note: 'Two students start in December. I will send their names.',
     },
     {
         id: 'remove-priya', type: 'remove', studentId: 'priya-shah',

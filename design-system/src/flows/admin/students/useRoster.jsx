@@ -147,12 +147,12 @@ export function useRoster({ students, requests, decided, supervisor, now, onDeci
         });
     };
 
-    /** Adds a student once the save comes back, so the form can keep what was typed when it fails. */
-    const add = async ({ newStudent, studentId, classId }) => {
+    /** Adds a student once the save comes back, so the form can keep what was typed when it fails. `asker` is the request it answers. */
+    const add = async ({ newStudent, studentId, classId }, asker) => {
         added.current += 1;
         const student = newStudent && { id: `new-${added.current}`, tutors: [], lastSession: null, sessions: 0, notes: 0, status: 'active', classId, ...newStudent };
         const request = { id: `add-${added.current}`, type: 'add', studentId: student?.id ?? studentId, from: supervisor, role: 'supervisor', sentAt: now };
-        const decision = record(request, { outcome: 'added', student, classId });
+        const decision = { ...record(request, { outcome: 'added', student, classId }), settles: asker ? [asker.id] : [] };
         await reportFailure(send)(onAdd, decision);
         if (!mounted.current) return;
         setMade((prev) => [decision, ...prev]);

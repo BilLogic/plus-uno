@@ -1,6 +1,7 @@
 import React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
+import { Button } from '@/components';
 import RosterCheckPage from '@/flows/admin/students/RosterCheckPage.jsx';
 import StudentsPage from '@/flows/admin/students/StudentsPage.jsx';
 import { BROKEN_UPDATE, REQUESTS, STUDENTS, TWO_ID_DUPLICATE } from '@/flows/admin/students/studentFixtures.js';
@@ -248,6 +249,12 @@ export const TeacherRosterCheck = {
 /** After the teacher sends it: who reads it, and where they hear back. */
 export const TeacherRosterCheckSent = { name: 'Teacher’s roster check, sent', render: () => <RosterCheckPage defaultSent /> };
 
+/** The link ran out. */
+export const TeacherRosterCheckExpired = { name: 'Teacher’s roster check, link expired', render: () => <RosterCheckPage status="expired" /> };
+
+/** A student a teacher says is missing: looked for before they are added. */
+export const MissingStudent = { name: 'Missing from the roster', args: openAt('missing-nora') };
+
 /* ---------- Walkthroughs ---------- */
 
 /** A move is approved, shows on the roster, and Undo puts it back in the queue. */
@@ -350,6 +357,27 @@ export const TestAddAStudentWhoExists = {
     },
 };
 
+/** A teacher named a missing student: finding or adding them settles the request, and Undo brings it back. */
+export const TestAddAMissingStudent = {
+    name: 'Test: add a student a teacher is missing',
+    tags: TEST,
+    args: { ...openAt('missing-nora'), onAdd: fn() },
+    play: async ({ args, canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click((await panelOf(canvasElement)).getByRole('button', { name: 'Find or add' }));
+        const body = bodyOf(canvasElement);
+        const dialog = within(await body.findByRole('dialog', { name: 'Add student' }));
+        await userEvent.click(await dialog.findByRole('radio', { name: 'Add a new student' }));
+        await userEvent.click(dialog.getByRole('button', { name: 'Add student' }));
+        await waitFor(() => expect(args.onAdd).toHaveBeenCalledTimes(1));
+        await expect(args.onAdd.mock.calls[0][0]).toMatchObject({ classId: 'whitaker-7', student: { name: 'Nora Bell' }, settles: ['missing-nora'] });
+        await waitFor(() => expect(queue(canvas).queryByRole('link', { name: /^Nora Bell/ })).toBeNull());
+        await expect(body.queryByRole('heading', { name: 'Someone else decided this' })).toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: /^Undo: Added/ }));
+        await expect(await requestRow(canvas, 'Nora Bell, Missing from the roster')).toBeInTheDocument();
+    },
+};
+
 /** A teacher marks one student and names another, then sees who reads it. */
 export const TestTeacherReports = {
     name: 'Test: a teacher reports what is wrong',
@@ -376,7 +404,7 @@ export const TestDecidedBySomeoneElse = {
         const [requests, setRequests] = React.useState(REQUESTS);
         return (
             <>
-                <button type="button" className="visually-hidden" onClick={() => setRequests((all) => all.filter((r) => r.id !== 'move-jose'))}>Decide elsewhere</button>
+                <Button text="Decide elsewhere" onClick={() => setRequests((all) => all.filter((r) => r.id !== 'move-jose'))} />
                 <StudentsPage {...args} requests={requests} students={STUDENTS} />
             </>
         );

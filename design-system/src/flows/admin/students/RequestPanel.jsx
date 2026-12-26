@@ -27,6 +27,7 @@ import { momentOf } from '../sessions/escalationModel.js';
 import { column, PanelSteps, row, subtle } from '../sessions/panelPieces.jsx';
 import { GROUPS } from './studentFixtures.js';
 import {
+    aboutOf,
     classOf,
     classOptions,
     classWords,
@@ -102,7 +103,7 @@ const Duplicate = ({ request, first, second, draft, onDraft, now }) => {
     return (
         <>
             <StaticTable
-                headers={[{ text: <VisuallyHidden>Detail</VisuallyHidden>, width: '28%' }, first.name, second.name]}
+                headers={[{ text: <VisuallyHidden>Detail</VisuallyHidden>, width: '32%' }, first.name, second.name]}
                 rows={lines.map(([label, read]) => [label, { content: read(first), overflow: 'wrap' }, { content: read(second), overflow: 'wrap' }])}
                 size={32}
             />
@@ -212,7 +213,7 @@ Update.propTypes = {
  * the two answers. Nothing is saved until one is pressed. Declining asks for a
  * reason, which the person who asked reads.
  */
-const RequestPanel = ({ request, students, open = [], standing = [], asked = {}, now, draft, onDraft, onDecide, onAskTeacher, onPrevious, onNext, onClose }) => {
+const RequestPanel = ({ request, students, open = [], standing = [], asked = {}, now, draft, onDraft, onDecide, onAskTeacher, onFindOrAdd, onPrevious, onNext, onClose }) => {
     const id = useId();
     const formRef = useRef(null);
     const [missedFor, setMissedFor] = useState(null);
@@ -220,9 +221,10 @@ const RequestPanel = ({ request, students, open = [], standing = [], asked = {},
     const { type } = request;
     const student = findStudent(students, request.studentId);
     const other = request.otherId ? findStudent(students, request.otherId) : null;
+    const about = aboutOf(request, students);
     const stale = staleOf(request, students);
     const isMissed = missedFor === request.id;
-    const canDecline = ['move', 'left', 'remove'].includes(type) && !stale;
+    const canDecline = ['move', 'left', 'remove', 'missing'].includes(type) && !stale;
     const isDeclining = canDecline && draft.isDeclining;
 
     const items = type === 'school-update' ? readUpdate(request, students, open, standing) : [];
@@ -255,7 +257,7 @@ const RequestPanel = ({ request, students, open = [], standing = [], asked = {},
         if (isDeclining) {
             return [
                 { text: 'Go back', onClick: () => onDraft({ isDeclining: false }) },
-                { text: 'Decline request', primary: true, onClick: guarded(Boolean(draft.reason.trim()), { outcome: 'declined', reason: draft.reason.trim() }), says: `Declines the request for ${student.name}\n${request.from} reads your reason` },
+                { text: 'Decline request', primary: true, onClick: guarded(Boolean(draft.reason.trim()), { outcome: 'declined', reason: draft.reason.trim() }), says: `Declines the request for ${about}\n${request.from} reads your reason` },
             ];
         }
         switch (type) {
@@ -280,6 +282,13 @@ const RequestPanel = ({ request, students, open = [], standing = [], asked = {},
                     { text: 'Use legal name', onClick: guarded(true, { outcome: 'name-reverted' }), says: `Shows ${student.legalName} again` },
                     { text: `Keep ${student.name.split(' ')[0]}`, primary: true, onClick: guarded(true, { outcome: 'name-kept' }), says: `Keeps the name ${student.name}` },
                 ];
+            case 'missing':
+                return [
+                    { text: 'Decline', id: `${id}-decline`, onClick: () => onDraft({ isDeclining: true }) },
+                    { text: 'Find or add', primary: true, onClick: () => onFindOrAdd?.() },
+                ];
+            case 'note':
+                return [{ text: 'Mark as read', primary: true, onClick: guarded(true, { outcome: 'closed' }), says: `Closes ${request.from}’s note` }];
             case 'school-update': {
                 const skip = { text: 'Skip update', onClick: guarded(true, { outcome: 'skipped' }), says: `Skips ${request.school}’s update\nThe roster stays as it is` };
                 if (items.length === 0) return [{ ...skip, text: 'Close update', primary: true }];
@@ -305,6 +314,13 @@ const RequestPanel = ({ request, students, open = [], standing = [], asked = {},
         switch (type) {
             case 'duplicate': return <Duplicate request={request} first={student} second={other} draft={draft} onDraft={onDraft} now={now} />;
             case 'school-update': return <Update request={request} items={items} include={include} matches={matches} showErrors={isMissed} onDraft={onDraft} />;
+            case 'note': return <Note>{`Sent with the roster check for ${classWords(request.classId)}. To answer, write to ${classOf(request.classId).email}.`}</Note>;
+            case 'missing': return (
+                <>
+                    <Facts items={[{ label: 'Class', value: classWords(request.classId) }, { label: 'School', value: classOf(request.classId).school }]} />
+                    <Note>Look for them first: they may be in PLUS with another teacher or at another school.</Note>
+                </>
+            );
             case 'name': return (
                 <>
                     <Facts items={[{ label: 'Shows as', value: student.name }, { label: 'Legal name', value: student.legalName }, { label: 'School ID', value: student.schoolId ?? 'Not given yet' }]} />
@@ -370,7 +386,7 @@ const RequestPanel = ({ request, students, open = [], standing = [], asked = {},
         // The Panel floats outside the page's heading outline: its title opens at h2.
         <HeadingContextProvider value={2}>
             <PanelContainer data-request-panel="">
-                <PanelHeader title={type === 'school-update' ? request.school : student?.name ?? 'A student'} actions={<PanelCloseAction onClick={onClose} />} />
+                <PanelHeader title={about} actions={<PanelCloseAction onClick={onClose} />} />
                 <PanelBody>
                     <div ref={formRef} style={column('var(--stack-xl)')}>
                         <div style={column()}>
@@ -428,6 +444,8 @@ RequestPanel.propTypes = {
     onDecide: PropTypes.func.isRequired,
     /** Called with a class id when its roster is to be emailed to its teacher. */
     onAskTeacher: PropTypes.func,
+    /** Called when a missing student is to be looked for and added. */
+    onFindOrAdd: PropTypes.func,
     onPrevious: PropTypes.func,
     onNext: PropTypes.func,
     onClose: PropTypes.func.isRequired,

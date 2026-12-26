@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import { Button, DynamicTable, EmptyState, Illustration, PanelOverlay, Table } from '@/components';
+import { Button, DynamicTable, EmptyState, FlagGroup, Illustration, PanelOverlay, Table } from '@/components';
 
 import GonePanel from '../../shared/GonePanel.jsx';
 import { useGoneWhileOpen } from '../../shared/useGoneWhileOpen.js';
@@ -9,15 +9,16 @@ import { useRowPanel } from '../../shared/useRowPanel.js';
 import { subtle, titleIn } from '../sessions/panelPieces.jsx';
 import SessionsToolbar from '../sessions/SessionsToolbar.jsx';
 import { loadingTable, LoadFailed } from '../sessions/tableStates.jsx';
-import { aboutOf, ALL, askOf, classWords, findStudent, requestSchool, requestsShown, sentWord, TYPES } from './studentModel.js';
+import { aboutOf, ALL, askOf, classOf, findStudent, requestSchool, requestsShown, sentWord, TYPES } from './studentModel.js';
 import { SCHOOLS } from './studentFixtures.js';
 import DecidedTable from './DecidedTable.jsx';
 import RequestPanel from './RequestPanel.jsx';
+import { useRoster } from './useRoster.jsx';
 
 /** The patterns this Part follows, declared for its Part page (`npm run generate:flow-parts`). */
 export const PART_PATTERNS = ['Filtering', 'Search', 'Empty', 'Loading', 'Errors', 'Common actions', 'Notifications'];
 
-const ROWS_PER_PAGE = 8;
+const ROWS_PER_PAGE = 10;
 
 const DEFAULT_FILTERS = { type: ALL, school: ALL };
 const TYPE_OPTIONS = [{ value: ALL, label: 'All types' }, ...Object.entries(TYPES).map(([value, label]) => ({ value, label }))];
@@ -46,7 +47,7 @@ const cellsFor = (request, students, now) => {
         {
             key: aboutOf(request, students),
             content: <span data-request-id={request.id}>{aboutOf(request, students)}</span>,
-            secondary: request.type === 'school-update' ? 'Whole school' : `${classWords(student?.classId)} · ${requestSchool(request, students) ?? 'No school'}`,
+            secondary: request.type === 'school-update' ? 'Whole school' : `${classOf(request.classId ?? student?.classId)?.teacher ?? 'No class'} · ${requestSchool(request, students) ?? 'No school'}`,
         },
         {
             key: askOf(request),
@@ -65,13 +66,8 @@ const cellsFor = (request, students, now) => {
     ];
 };
 
-/**
- * Roster requests: everything that would change a roster and waits for a
- * supervisor, whoever sent it. A row opens the request in a floating Panel that
- * shows what changes before anything is saved. Below the queue, Recently
- * decided keeps each decision with its Undo for 14 days.
- */
-const RequestsTable = ({
+/** The table as drawn: `RequestsTable`, given the roster it shows and changes. */
+const RequestsView = ({
     held,
     now,
     defaultFilters,
@@ -83,6 +79,7 @@ const RequestsTable = ({
     onPanelOpenChange,
     status = 'ready',
     onRetry,
+    onFindOrAdd,
 }) => {
     const { students, open, standing, asked, decide, undo, askTeacher, draftOf, setDraft, table } = held;
     const [host, setHost] = useState(null);
@@ -105,17 +102,24 @@ const RequestsTable = ({
         onStep: (id) => setPage(Math.floor(order.indexOf(id) / ROWS_PER_PAGE) + 1),
     });
     const selected = status === 'ready' ? open.find((r) => r.id === panel.selectedId) ?? null : null;
+    // Settled from this page, by adding the student it asked for: that is no news.
+    const requestIsMine = (r) => standing.some((d) => d.settles?.includes(r.id));
     const gone = useGoneWhileOpen({
         open: selected,
         index: panel.index,
-        isGone: (r) => r.id === panel.selectedId && !open.some(({ id }) => id === r.id),
-        words: (r) => `The request for ${aboutOf(r, students)} was decided by someone else.`,
+        isGone: (r) => r.id === panel.selectedId && !requestIsMine(r) && !open.some(({ id }) => id === r.id),
+        words: (r) => (requestIsMine(r) ? '' : `The request for ${aboutOf(r, students)} was decided by someone else.`),
     });
     const isPanelOpen = Boolean(selected || gone);
     useEffect(() => { onPanelOpenChange?.(isPanelOpen); }, [isPanelOpen, onPanelOpenChange]);
 
-    // Undo brings a request back: focus goes to its row, or the queue's title when a filter hides it.
-    table.current.onPutBack = (decision) => { if (isActive) panel.focusNext.current = () => linkFor(decision.request.id) ?? titleIn(host); };
+    // Undo brings a request back: the table turns to its page and focus goes to its row, or the queue's title when a filter hides it.
+    table.current.onPutBack = ({ request }) => {
+        if (!isActive) return;
+        const at = requestsShown([...open, request], students, filters, search, sort).findIndex((r) => r.id === request.id);
+        if (at >= 0) setPage(Math.floor(at / ROWS_PER_PAGE) + 1);
+        panel.focusNext.current = () => linkFor(request.id) ?? titleIn(host);
+    };
     useEffect(() => () => { table.current.onPutBack = undefined; }, [table]);
 
     // A student's Panel asks for the request that waits on them: whatever hides it is cleared.
@@ -234,6 +238,7 @@ const RequestsTable = ({
                             onDraft={(next) => setDraft(selected.id, next)}
                             onDecide={handleDecide}
                             onAskTeacher={(classId) => askTeacher(classId, selected)}
+                            onFindOrAdd={() => onFindOrAdd?.(selected)}
                             onPrevious={panel.previous}
                             onNext={panel.next}
                             onClose={panel.close}
@@ -255,9 +260,42 @@ const RequestsTable = ({
     );
 };
 
+/** A table on its own keeps its own decisions, and draws their Flags. */
+const OwnRequests = ({ students = [], requests = [], decided = [], supervisor, onDecide, onUndo, onAskTeacher, ...props }) => {
+    const held = useRoster({ students, requests, decided, supervisor, now: props.now, onDecide, onUndo, onAskTeacher });
+    return (
+        <div style={{ position: 'relative' }}>
+            <RequestsView {...props} held={held} />
+            {held.flags.length > 0 && <FlagGroup position="top-end" flags={held.flags} />}
+        </div>
+    );
+};
+
+/**
+ * Roster requests: everything that would change a roster and waits for a
+ * supervisor, whoever sent it. A row opens the request in a floating Panel that
+ * shows what changes before anything is saved. Below the queue, Recently
+ * decided keeps each decision with its Undo for 14 days.
+ */
+const RequestsTable = ({ held, ...props }) => (held ? <RequestsView {...props} held={held} /> : <OwnRequests {...props} />);
+
 RequestsTable.propTypes = {
-    /** The roster with every decision made on the page, from `useRoster`. */
-    held: PropTypes.object.isRequired,
+    /** The roster with every decision made on the page, from `useRoster`. The page then draws their Flags; left out, the table keeps its own. */
+    held: PropTypes.object,
+    /** Every student, as `STUDENTS` describes them. Read without `held`, as are the next six. */
+    students: PropTypes.arrayOf(PropTypes.object),
+    /** What waits for a decision, as `REQUESTS` describes them. */
+    requests: PropTypes.arrayOf(PropTypes.object),
+    /** What was decided before, newest first. */
+    decided: PropTypes.arrayOf(PropTypes.object),
+    /** The signed-in supervisor's name. */
+    supervisor: PropTypes.string,
+    /** Called at once with the request and the decision. A promise that fails puts the request back and says so. */
+    onDecide: PropTypes.func,
+    /** Called with a decision to take back. */
+    onUndo: PropTypes.func,
+    /** Called with a class when its roster is to be emailed to its teacher. */
+    onAskTeacher: PropTypes.func,
     /** The moment it is, in local time. */
     now: PropTypes.string.isRequired,
     /** Filters it opens with: `type` and `school`. */
@@ -274,6 +312,8 @@ RequestsTable.propTypes = {
     panelContainer: PropTypes.object,
     /** Called with whether the Panel is open when that changes. */
     onPanelOpenChange: PropTypes.func,
+    /** Called with a request for a missing student, to look for them and add them. */
+    onFindOrAdd: PropTypes.func,
     /** Whether the requests are ready, on their way, or failed to load. */
     status: PropTypes.oneOf(['ready', 'loading', 'error']),
     /** Called when Try again is pressed after they failed to load. */

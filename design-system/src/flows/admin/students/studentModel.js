@@ -18,6 +18,8 @@ export const TYPES = {
     duplicate: 'Possible duplicate',
     details: 'Missing details',
     name: 'Preferred name',
+    missing: 'Missing from the roster',
+    note: 'Note from a teacher',
     'school-update': 'School update',
 };
 
@@ -70,6 +72,9 @@ const change = (students, id, next) => {
 /** The record that stays when two become one: its own details win, the other's fill what it lacks. */
 export const combined = (kept, dropped) => ({
     ...kept,
+    // Someone still on a roster stays on it, whichever record is kept.
+    ...(kept.status !== 'active' && dropped.status === 'active' ? { status: 'active', classId: dropped.classId } : {}),
+    upcoming: kept.upcoming ?? dropped.upcoming,
     grade: kept.grade ?? dropped.grade,
     group: kept.group ?? dropped.group,
     schoolId: kept.schoolId ?? dropped.schoolId,
@@ -197,6 +202,7 @@ export const askOf = (request) => {
 /** Who a request is about: the student as they are now, or the school. */
 export const aboutOf = (request, students) => {
     if (request.type === 'school-update') return request.school;
+    if (request.type === 'note') return request.from;
     return findStudent(students, request.studentId)?.name ?? request.name ?? 'A student';
 };
 
@@ -211,7 +217,11 @@ export const toldHow = ({ from, role }) => {
 /** Why nothing is left to do for a request whose student has changed since, or '' when something is. */
 export const staleOf = (request, students) => {
     const student = findStudent(students, request.studentId);
-    if (request.type === 'school-update') return '';
+    if (['school-update', 'note'].includes(request.type)) return '';
+    if (request.type === 'missing') {
+        const there = students.find((s) => s.status === 'active' && s.classId === request.classId && sameName(s.name, request.name));
+        return there ? `${there.name} is already in ${teachersClass(request.classId)}.` : '';
+    }
     if (!student) return 'This student is no longer in PLUS.';
     if (request.type === 'duplicate' && student === findStudent(students, request.otherId)) return 'These are already one record.';
     if (student.status !== 'active' && ['move', 'left', 'remove', 'confirm'].includes(request.type)) return `${student.name} is already off the roster.`;
@@ -281,7 +291,7 @@ export const studentsShown = (students, filters, search, sort) => {
     return rows.sort((a, b) => compare(a, b) * (sort.order === 'descending' ? -1 : 1) || STUDENT_SORTS.name(a, b));
 };
 
-export const requestSchool = (request, students) => request.school ?? schoolOf(findStudent(students, request.studentId));
+export const requestSchool = (request, students) => request.school ?? classOf(request.classId)?.school ?? schoolOf(findStudent(students, request.studentId));
 
 const requestSorts = (students) => ({
     about: byText((r) => aboutOf(r, students)),
@@ -299,7 +309,7 @@ export const requestsShown = (requests, students, filters, search, sort) => {
         .filter((r) => (
             (filters.type === ALL || r.type === filters.type)
             && (filters.school === ALL || requestSchool(r, students) === filters.school)
-            && has(query, [aboutOf(r, students), r.from, askOf(r), r.note, classWords(findStudent(students, r.studentId)?.classId)])
+            && has(query, [aboutOf(r, students), r.from, askOf(r), r.note, classWords(r.classId ?? findStudent(students, r.studentId)?.classId)])
         ))
         .sort((a, b) => compare(a, b) * (sort.order === 'descending' ? -1 : 1) || sorts.sent(a, b));
 };

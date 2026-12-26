@@ -11,7 +11,7 @@ import { INBOX_COUNT, SUPERVISOR_ACCOUNT, SUPERVISOR_SIDEBAR_GROUPS } from '../t
 import AddStudentModal from './AddStudentModal.jsx';
 import RequestsTable from './RequestsTable.jsx';
 import { DECIDED, REQUESTS, STUDENTS } from './studentFixtures.js';
-import StudentsTable from './StudentsTable.jsx';
+import RosterTable from './RosterTable.jsx';
 import { useRoster } from './useRoster.jsx';
 
 /** The patterns this page follows, declared for its agent view (`npm run generate:flow-views`). */
@@ -86,7 +86,7 @@ const StudentsPage = ({
     const [ask, setAsk] = useState(null);
     const asks = useRef(0);
     const [openPanels, setOpenPanels] = useState({});
-    const [isAdding, setAdding] = useState(Boolean(addStudent));
+    const [adding, setAdding] = useState(addStudent ? {} : null);
     const held = useRoster({ students, requests, decided, supervisor: account.name, now, onDecide, onUndo, onAskTeacher, onAdd });
 
     const go = (next) => {
@@ -107,7 +107,7 @@ const StudentsPage = ({
 
     const content = {
         students: () => (
-            <StudentsTable
+            <RosterTable
                 {...studentsView}
                 {...shared('students')}
                 students={held.students}
@@ -115,10 +115,10 @@ const StudentsPage = ({
                 asked={held.asked}
                 onAskTeacher={(classId) => held.askTeacher(classId)}
                 onOpenRequest={openRequest}
-                onAddStudent={() => setAdding(true)}
+                onAddStudent={() => setAdding({})}
             />
         ),
-        requests: () => <RequestsTable {...requestsView} {...shared('requests')} held={held} openRequest={ask ?? undefined} />,
+        requests: () => <RequestsTable {...requestsView} {...shared('requests')} held={held} onFindOrAdd={(request) => setAdding({ request })} openRequest={ask ?? undefined} />,
     };
 
     return (
@@ -152,7 +152,7 @@ const StudentsPage = ({
                                 actions={(
                                     <>
                                         <Button appearance="default" text="Export" onClick={() => onExport?.(held.students)} />
-                                        <Button appearance="primary" text="Add student" onClick={() => setAdding(true)} disabled={status !== 'ready'} />
+                                        <Button appearance="primary" text="Add student" onClick={() => setAdding({})} disabled={status !== 'ready'} />
                                     </>
                                 )}
                             />
@@ -173,14 +173,22 @@ const StudentsPage = ({
                     </Page>
                 </Frame>
             </div>
-            {isAdding && <AddStudentModal open {...addStudent} students={held.students} onAdd={held.add} onClose={() => setAdding(false)} />}
+            {adding && (
+                <AddStudentModal
+                    open
+                    {...(adding.request ? { defaultSearch: adding.request.name, defaultClassId: adding.request.classId } : addStudent)}
+                    students={held.students}
+                    onAdd={(choice) => held.add(choice, adding.request)}
+                    onClose={() => setAdding(null)}
+                />
+            )}
         </div>
     );
 };
 
 StudentsPage.propTypes = {
     /** Every student. Defaults to the fixtures'. */
-    students: StudentsTable.propTypes.students,
+    students: RosterTable.propTypes.students,
     /** What waits for a decision. Defaults to the fixtures'. */
     requests: PropTypes.arrayOf(PropTypes.object),
     /** What was decided before, newest first. Defaults to the fixtures'. */

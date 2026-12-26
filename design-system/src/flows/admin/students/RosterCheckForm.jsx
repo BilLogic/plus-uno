@@ -84,6 +84,18 @@ const RosterCheckForm = ({ roster, students = [], supervisor, status = 'ready', 
         );
     }
 
+    if (status === 'expired') {
+        return (
+            <div data-testid="roster-check-form">
+                <EmptyState
+                    icon="link-slash"
+                    header="This link no longer works"
+                    description={`Links to a roster stop working after 14 days, to keep students’ names private. Ask ${supervisor} for a new one.`}
+                />
+            </div>
+        );
+    }
+
     if (status === 'error') return <div data-testid="roster-check-form"><LoadFailed what="Your roster" onRetry={onRetry} /></div>;
 
     return (
@@ -161,8 +173,8 @@ RosterCheckForm.propTypes = {
     students: PropTypes.arrayOf(PropTypes.object),
     /** Who reads what is sent. */
     supervisor: PropTypes.string.isRequired,
-    /** Whether the roster is ready, on its way, or failed to load. */
-    status: PropTypes.oneOf(['ready', 'loading', 'error']),
+    /** Whether the roster is ready, on its way, failed to load, or its link ran out. */
+    status: PropTypes.oneOf(['ready', 'loading', 'error', 'expired']),
     /** Called with `{ classId, issues, missing, more }`. A promise that fails keeps the answers and says so. */
     onSend: PropTypes.func,
     /** Called when Try again is pressed after the roster failed to load. */

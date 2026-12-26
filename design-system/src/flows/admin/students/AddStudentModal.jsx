@@ -37,13 +37,13 @@ const splitName = (text) => {
  * class with their history. A new record is offered only after a search, so the
  * same student is not added twice.
  */
-const AddStudentModal = ({ open, students, onAdd, onClose, inline, defaultSearch = '', defaultPick = null, defaultFailed = false }) => {
+const AddStudentModal = ({ open, students, onAdd, onClose, inline, defaultSearch = '', defaultPick = null, defaultClassId = null, defaultFailed = false }) => {
     const formRef = useRef(null);
     const searchRef = useRef(null);
     const { showFirstField } = useBlockedSubmit(formRef);
     const [search, setSearch] = useState(defaultSearch);
     const [pick, setPick] = useState(defaultPick);
-    const [form, setForm] = useState({ ...splitName(defaultSearch), schoolId: '', classId: null, group: null });
+    const [form, setForm] = useState({ ...splitName(defaultSearch), schoolId: '', classId: defaultClassId, group: null });
     const [isTried, setTried] = useState(false);
     const [isSaving, setSaving] = useState(false);
     const [hasFailed, setFailed] = useState(defaultFailed);
@@ -61,7 +61,10 @@ const AddStudentModal = ({ open, students, onAdd, onClose, inline, defaultSearch
     };
 
     useEffect(() => {
-        if (open) searchRef.current?.focus();
+        if (!open) return undefined;
+        // After the Modal has placed focus on its first control, Close.
+        const timer = setTimeout(() => searchRef.current?.focus(), 0);
+        return () => clearTimeout(timer);
     }, [open]);
 
     const pickOne = (value) => {
@@ -69,7 +72,7 @@ const AddStudentModal = ({ open, students, onAdd, onClose, inline, defaultSearch
         setTried(false);
         setFailed(false);
         const student = findStudent(students, value);
-        setForm((prev) => ({ ...prev, ...(value === NEW ? splitName(query) : {}), classId: value === NEW ? null : student?.status === 'active' ? null : student?.classId ?? null }));
+        setForm((prev) => ({ ...prev, ...(value === NEW ? splitName(query) : {}), classId: defaultClassId ?? (value === NEW || student?.status === 'active' ? null : student?.classId ?? null) }));
     };
 
     const name = `${form.first.trim()} ${form.last.trim()}`.trim();
@@ -118,7 +121,7 @@ const AddStudentModal = ({ open, students, onAdd, onClose, inline, defaultSearch
     const verb = isMove ? 'Move student' : 'Add student';
     const options = [
         ...shown.map((s) => ({ value: s.id, label: s.name, description: whereWords(s) })),
-        { value: NEW, label: matches.length > 0 ? 'None of these' : 'Add a new student', description: matches.length > 0 ? 'Adds a new student' : 'No one in PLUS matches' },
+        { value: NEW, label: matches.length > 0 ? 'None of these' : 'Add a new student', description: matches.length > 0 ? 'Adds a new student' : undefined },
     ];
 
     return (
@@ -163,7 +166,7 @@ const AddStudentModal = ({ open, students, onAdd, onClose, inline, defaultSearch
                     {!hasSearched && <span className="body-sm" style={isTried ? { color: 'var(--ds-text-danger)' } : subtle} role={isTried ? 'alert' : undefined}>Search first. They may already be in PLUS at another school.</span>}
                     {hasSearched && (
                         <span className="body-sm" style={subtle} role="status">
-                            {matches.length > SHOWN ? `${matches.length} students match. Type more of the name to narrow them.` : `${matches.length === 1 ? '1 student matches' : `${matches.length} students match`}`}
+                            {matches.length > SHOWN ? `${matches.length} students match. Type more of the name to narrow them.` : { 0: 'No one in PLUS matches', 1: '1 student matches' }[matches.length] ?? `${matches.length} students match`}
                         </span>
                     )}
                 </div>
@@ -231,6 +234,8 @@ AddStudentModal.propTypes = {
     defaultSearch: PropTypes.string,
     /** The student it opens on, by id, or `new`. */
     defaultPick: PropTypes.string,
+    /** The class it opens on, by id. */
+    defaultClassId: PropTypes.string,
     /** Opens saying the last try failed. */
     defaultFailed: PropTypes.bool,
 };
