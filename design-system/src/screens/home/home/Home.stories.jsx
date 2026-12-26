@@ -1220,6 +1220,30 @@ export const SupervisorFilter = {
     },
 };
 
+/** The supervisor side column holds no five days, so it keeps the To do rows' facts on one line. */
+export const TestSupervisorFactsOneLine = {
+    name: 'Test: supervisor row facts stay on one line at 1280',
+    tags: ['!dev'],
+    parameters: { homeRole: 'supervisor' },
+    render: renderSupervisor,
+    args: SUPERVISOR_ARGS,
+    argTypes: SUPERVISOR_ARG_TYPES,
+    play: async ({ canvasElement }) => {
+        // Widths are only real in a browser: jsdom lays nothing out, so the unit run skips it.
+        if (navigator.userAgent.includes('jsdom')) return;
+        const canvas = within(canvasElement);
+        const fact = await canvas.findByText('Carver · from Nov 27');
+        const lines = () => {
+            const range = document.createRange();
+            range.selectNodeContents(fact);
+            return new Set([...range.getClientRects()].map((box) => Math.round(box.top))).size;
+        };
+        await withTestViewport(1280, 800, async () => {
+            await waitFor(() => expect(lines()).toBe(1));
+        });
+    },
+};
+
 /**
  * The supervisor Home screen in loading state.
  * Section headings stay; card contents are skeleton placeholders; Kind filter is hidden.
