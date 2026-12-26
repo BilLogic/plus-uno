@@ -14,6 +14,19 @@ const buttonRow = {
     marginBlockStart: 'var(--stack-lg)',
 };
 
+/** Stands in for a save that takes two seconds. */
+const saveSession = () => new Promise((done) => {
+    setTimeout(done, 2000);
+});
+
+export const SendReturned = () => (
+    <Button appearance="primary" text="Save session" onClick={() => saveSession()} />
+);
+
+export const SendDropped = () => (
+    <Button appearance="primary" text="Save session" onClick={() => { saveSession(); }} />
+);
+
 export const OnePrimary = () => (
     <>
         <Fieldset legend="Session">

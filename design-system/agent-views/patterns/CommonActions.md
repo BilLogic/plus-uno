@@ -67,6 +67,9 @@ Two presses that begin within half a second are one double press. The half secon
 
 A second press on the same control counts, so stepping, paging and undo keep up with the person. An action that must run once and stays on screen, such as a save, returns its promise to the Button, which takes no press until it settles.
 
+Do: The press returns the save: the button spins and takes no second press.
+Don't: The braces drop the save: the button looks ready and a second press sends again.
+
 ## Usage
 
 | Action | Appearance | Place | Word |

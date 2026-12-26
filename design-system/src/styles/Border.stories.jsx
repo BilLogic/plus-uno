@@ -107,6 +107,28 @@ export const FocusRingDoDont = {
     },
 };
 
+/** A parent that clips its content, with and without room for the ring. */
+const ClippedRing = ({ room }) => (
+    <div style={{ overflow: 'hidden', padding: room, width: 'fit-content' }}>
+        <RingDemo style={{ borderRadius: 'var(--radius-control-md)' }}>
+            <Button text="Save session" appearance="default" />
+        </RingDemo>
+    </div>
+);
+
+/** Nothing cuts the ring off: a parent that clips leaves it room. */
+export const FocusRingCutDoDont = {
+    render: () => (
+        <DoDont>
+            <Do caption="The clipping parent leaves 4 px, so the ring shows whole."><ClippedRing room="var(--pad-x-xs)" /></Do>
+            <Dont caption="The parent clips at the button’s edge, and the ring is cut away."><ClippedRing room={0} /></Dont>
+        </DoDont>
+    ),
+    play: async ({ canvas }) => {
+        await expect(canvas.getAllByRole('button', { name: 'Save session' })).toHaveLength(2);
+    },
+};
+
 /** Space separates items inside a group; a 1 px divider separates two groups or two controls. */
 export const Dividers = {
     render: () => (

@@ -190,7 +190,7 @@ export const LinkLeft = {
     render: () => (
         <div style={stageStyle}>
             <FooterActions>
-                <LinkButton text="Save and exit" href="#save-and-exit" />
+                <Button appearance="link" text="Save and exit" />
                 <Button text="Save draft" />
                 <Button text="Schedule" appearance="primary" />
             </FooterActions>
@@ -199,7 +199,7 @@ export const LinkLeft = {
     play: async ({ canvasElement }) => {
         const footer = canvasElement.querySelector('[data-probe="footer"]');
         const tracks = footerTracks(footer);
-        const saveExit = within(footer).getByRole('link', { name: 'Save and exit' });
+        const saveExit = within(footer).getByRole('button', { name: 'Save and exit' });
         const draft = within(footer).getByRole('button', { name: 'Save draft' });
         const schedule = within(footer).getByRole('button', { name: 'Schedule' });
         await expect(rect(saveExit).left, 'hugs left content edge').toBeCloseTo(tracks.box.left, 0);
