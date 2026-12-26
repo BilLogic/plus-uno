@@ -121,7 +121,9 @@ describe('Clips: suggest', () => {
         await screen.findByRole('heading', { level: 2, name: 'Sent for review' });
         expect(onSuggestSubmit).toHaveBeenLastCalledWith(expect.objectContaining({ start: 0, end: 150, why: 'He asks first.' }));
         await press('Back to Clips');
-        expect(await screen.findByRole('button', { name: 'Suggest a clip' })).toBeVisible();
+        const suggest = await screen.findByRole('button', { name: 'Suggest a clip' });
+        // The library fades in.
+        await waitFor(() => expect(suggest).toBeVisible());
     });
 
     it('keeps a draft on Save and exit, and the library goes on with it', async () => {

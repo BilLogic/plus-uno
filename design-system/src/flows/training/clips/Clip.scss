@@ -315,9 +315,11 @@
     }
 
     // The focused element is the native input inside the handle, so the ring reads it through `:has()`.
+    // A gap keeps the ring off the handle, so it sits on the strip and the picked clip.
     &:has(input:focus-visible) {
+        // @grounds: --ds-background-neutral --ds-background-selected
         outline: var(--focus-ring-width) solid var(--ds-border-focused);
-        outline-offset: var(--focus-ring-offset);
+        outline-offset: var(--focus-ring-width);
     }
 }
 
