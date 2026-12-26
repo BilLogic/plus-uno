@@ -111,11 +111,14 @@ const Decided = ({ flag, decision, supervisor, now, hasNext, onOpenEscalation, o
                     dismissible={false}
                     actions={onOpenEscalation ? [{ text: 'Open escalation', onClick: () => onOpenEscalation(escalation) }] : undefined}
                 >
-                    {`${escalation.owner === supervisor ? 'You own it' : `${escalation.owner} owns it`}. Due ${dueWords(escalation, now)}. It won’t become coaching.`}
+                    {escalation.closed
+                        ? `${escalation.closed.by === supervisor ? 'You' : escalation.closed.by} closed it. Your decision stands.`
+                        : `${escalation.owner === supervisor ? 'You own it' : `${escalation.owner} owns it`}. Due ${dueWords(escalation, now)}. It won’t become coaching.`}
                 </SectionMessage>
             )}
             <div style={{ ...row, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                {isMine && <Button appearance="default" text="Change decision" onClick={onChangeDecision} data-agent-confirm={escalation ? 'Withdraws the escalation' : undefined} />}
+                {/* A closed escalation is on record, so the decision that raised it can't take it back. */}
+                {isMine && !escalation?.closed && <Button appearance="default" text="Change decision" onClick={onChangeDecision} data-agent-confirm={escalation ? 'Withdraws the escalation' : undefined} />}
                 {hasNext && <Button appearance="primary" text="Next flag" onClick={onNextFlag} />}
             </div>
         </div>
