@@ -7,6 +7,7 @@ import { ESCALATIONS } from '../admin/sessions/escalationFixtures.js';
 import { CALL_OFFS, MY_CALL_OFFS } from '../admin/sessions/fixtures.js';
 import { NOW, SESSIONS } from '../admin/sessions/scheduleFixtures.js';
 import useAdminSessions from '../admin/sessions/useAdminSessions.jsx';
+import useStudentsSession from '../admin/students/useStudentsSession.js';
 import { SUPERVISOR_SIDEBAR_GROUPS } from '../admin/tutors/fixtures.js';
 
 /** The escalations a supervisor's decisions in Coaching raised, as Sessions lists them. */
@@ -35,7 +36,7 @@ const raisedIn = ({ recordings, decisions, reviewFor, supervisor }) => recording
  *
  * `children` is called with:
  *
- * - `coaching`, `sessions`: what each area's page body takes.
+ * - `coaching`, `sessions`, `students`: what each area's page body takes.
  * - `coachingTab`, `setCoachingTab`: the tab Coaching opens on.
  * - `homeCallOffs`, `decideOnHome`, `makeLeadOnHome`: the call-offs still waiting, and Home's answers to them.
  * - `inside`, `setInside`: the Sidebar props of a record open in the page's place, or null.
@@ -52,6 +53,7 @@ const SupervisorWork = ({ account, children }) => {
         now: NOW,
         account,
     });
+    const students = useStudentsSession({ supervisor: account.name });
     const [inside, setInside] = useState(null);
 
     const { decisions, withdrawn, count } = sessions;
@@ -62,20 +64,23 @@ const SupervisorWork = ({ account, children }) => {
     const decideOnHome = useCallback((request, outcome) => decisions.take([request], outcome), [decisions]);
 
     const { left } = coaching;
+    const requests = students.open.length;
     const groups = useMemo(() => {
         const counts = {
             coaching: { count: left || undefined, countLabel: `${left} recordings to review` },
             'admin-sessions': { count: count || undefined, countLabel: `${count} sessions` },
+            'admin-students': { count: requests || undefined, countLabel: `${requests} roster ${requests === 1 ? 'request' : 'requests'}` },
         };
         return SUPERVISOR_SIDEBAR_GROUPS.map((group) => (group.id !== 'admin' ? group : {
             ...group,
             items: group.items.map((item) => ({ ...item, ...counts[item.id] })),
         }));
-    }, [left, count]);
+    }, [left, count, requests]);
 
     return children({
         coaching,
         sessions,
+        students,
         coachingTab,
         setCoachingTab,
         homeCallOffs,

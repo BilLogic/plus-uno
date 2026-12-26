@@ -75,10 +75,14 @@ export default {
         onAddTutorsSuccess: fn(),
         onImportTutorsSuccess: fn(),
     },
-    // A walk can end while the Sidebar still fades its rows in. Wait for the
-    // swap to finish, so the accessibility scan reads the settled colors.
+    // A walk can end while the Sidebar still fades its rows in, or the page it
+    // led to fades in. Wait for both, so the accessibility scan reads the settled colors.
     afterEach: async ({ canvasElement }) => {
         await waitFor(() => expect(canvasElement.querySelector('[data-swapping]')).toBeNull());
+        await waitFor(() => {
+            const fading = (canvasElement.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity);
+            expect(fading).toHaveLength(0);
+        }, { timeout: 4000 });
     },
 };
 
@@ -1490,6 +1494,59 @@ export const TestSupervisorOpensSessionAndTutor = {
     },
 };
 
+/** Test walk: a roster request decided in Students stays decided after a visit elsewhere, and can still be undone. */
+export const TestSupervisorStudentsKept = {
+    name: 'Test: a roster decision is kept through another area',
+    tags: TEST,
+    args: {
+        ...HOME_ARGS,
+        role: 'supervisor',
+        account: SUPERVISOR_ACCOUNT,
+        initialArea: 'admin-students',
+    },
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        const sidebar = within(await canvas.findByRole('navigation', { name: 'Main' }, { timeout: 4000 }));
+        const row = (name) => sidebar.getAllByRole('button', { name }).at(-1);
+        await canvas.findByRole('heading', { level: 1, name: 'Students' });
+        const before = row(/^Students/).textContent;
+        await userEvent.click(canvas.getByRole('tab', { name: /^Roster requests/ }));
+        const jose = { name: 'Jose Delgado, Move to Mr. Osei’s class' };
+        await userEvent.click(await canvas.findByRole('link', jose));
+        await userEvent.click(within(await canvas.findByRole('complementary')).getByRole('button', { name: 'Approve' }));
+        await waitFor(() => expect(row(/^Students/).textContent).not.toBe(before));
+
+        await userEvent.click(row(/^Coaching/));
+        await canvas.findByRole('heading', { level: 1, name: 'Coaching' });
+        await userEvent.click(row(/^Students/));
+        await canvas.findByRole('heading', { level: 1, name: 'Students' });
+        await expect(canvas.getByRole('tab', { name: /^Roster requests/, selected: true })).toBeInTheDocument();
+        await expect(canvas.queryByRole('link', jose)).toBeNull();
+        await userEvent.click(canvas.getByRole('button', { name: /^Undo: Approved, .*Jose Delgado$/ }));
+        await expect(await canvas.findByRole('link', jose)).toBeInTheDocument();
+        await waitFor(() => expect(row(/^Students/).textContent).toBe(before));
+    },
+};
+
+/** Test walk: a researcher logs in to AI accuracy, opens a report, and logs out. */
+export const TestResearcherLogsIn = {
+    name: 'Test: researcher logs in and lands on AI accuracy',
+    tags: TEST,
+    args: { role: 'researcher', initialSignedIn: false, initialScreen: 'login' },
+    play: async ({ canvasElement, args }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(await canvas.findByRole('button', { name: 'Continue with Google' }, { timeout: 4000 }));
+        await expect(args.onDone).toHaveBeenCalledWith('AI accuracy');
+        const sidebar = within(await canvas.findByRole('navigation', { name: 'Main' }, { timeout: 4000 }));
+        await canvas.findByRole('heading', { level: 1, name: 'AI accuracy' });
+        await expect(sidebar.queryByRole('button', { name: /^Tutors/ })).toBeNull();
+        await userEvent.click(await canvas.findByRole('link', { name: 'Camera on flags point at the student tile' }));
+        await canvas.findByRole('complementary', { name: 'Report' });
+        await logOut(canvasElement);
+        await canvas.findByRole('heading', { level: 1, name: 'Log in to PLUS' });
+    },
+};
+
 /**
  * Test walk: tutor walks the whole app under reduced motion.
  */
@@ -1584,8 +1641,6 @@ export const TestSupervisorInboxOpenUpdateMarksRead = {
         await waitFor(() => {
             expect(canvas.getByRole('button', { name: /^Inbox, 1 unread/i })).toBeInTheDocument();
         });
-        // The accessibility scan reads the page the item led to once it has faded in.
-        await waitFor(() => expect((canvasElement.getAnimations?.({ subtree: true }) ?? []).filter((a) => a.playState === 'running')).toHaveLength(0), { timeout: 4000 });
     },
 };
 

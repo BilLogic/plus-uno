@@ -131,6 +131,154 @@
         "NoSessionsYet"
       ]
     },
+    "CancelSessionModal": {
+      "name": "Cancel session modal",
+      "componentName": "CancelSessionModal",
+      "flow": "Admin",
+      "description": "Cancel a session before it starts: which one, a reason, and a note its tutors can read. No reason is chosen at first, since tutors are told what it says; Other asks for the note. It says when the session starts, or another supervisor cancels it, while this is open.",
+      "source": "design-system/src/flows/admin/session-view/CancelSessionModal.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/CancelSessionModal.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "CloseButton",
+          "SectionMessage",
+          "Select",
+          "TextArea"
+        ],
+        "containers": [
+          "Modal"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Form",
+        "Sending",
+        "Failed",
+        "AlreadyCanceled",
+        "Started"
+      ]
+    },
+    "CoachReviewTable": {
+      "name": "Coach review table",
+      "componentName": "CoachReviewTable",
+      "flow": "Admin",
+      "description": "Coach reviews to check before tutors read them, one row for each suggestion or for each tutor: the same items, so a choice made in one shows in the other. Accept all ready leaves out what needs a look. A suggestion is edited for everyone it fits; a tutor's review item by item. Before the drafts are ready, it says when they will be and how the last ones went.",
+      "source": "design-system/src/flows/admin/coaching/CoachReviewTable.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/CoachReviewTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "AiIcon",
+          "Avatar",
+          "AvatarGroup",
+          "Button",
+          "Checkbox",
+          "DynamicTable",
+          "EmptyState",
+          "Heading",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "RadioGroup",
+          "RowAction",
+          "SectionMessage",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Generative AI",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "ByTutor",
+        "SuggestionOpen",
+        "TutorOpen",
+        "DraftsNotReady",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "DebriefView": {
+      "name": "Debrief",
+      "componentName": "DebriefView",
+      "flow": "Admin",
+      "description": "Admin › Coaching, Debrief: the weekly meeting with the leads, prepared as a draft that saves itself. Last week's actions, this week's points, what the AI suggests and the new actions, then Send to the leads on Slack. After it is sent it can still change, and says so until the update is sent.",
+      "source": "design-system/src/flows/admin/coaching/DebriefView.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/Debrief.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "AiIcon",
+          "BarChart",
+          "Button",
+          "DatePicker",
+          "EmptyState",
+          "Heading",
+          "SectionMessage",
+          "Select",
+          "Skeleton",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card",
+          "Modal",
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Forms",
+          "Generative AI",
+          "Loading",
+          "Notifications",
+          "Saving"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "SendModal",
+        "Sent",
+        "Changed",
+        "NotSaved",
+        "Empty",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
     "EscalationsTable": {
       "name": "Escalations table",
       "componentName": "EscalationsTable",
@@ -201,6 +349,48 @@
         "CouldntLoad"
       ]
     },
+    "FlagDecision": {
+      "name": "Flag decision",
+      "componentName": "FlagDecision",
+      "flow": "Admin",
+      "description": "One flag and its decision: what the AI saw and how sure it is, then Unexcused, Excused or Not a violation. Area and severity start as the AI's, behind Change. Saving asks for whatever is missing, keeps the answers when it fails, and says before it saves when a High conduct flag will be escalated.",
+      "source": "design-system/src/flows/admin/coaching/FlagDecision.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/FlagDecision.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "Heading",
+          "IconButton",
+          "RadioGroup",
+          "SectionMessage",
+          "Select",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Card"
+        ],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Forms",
+          "Notifications"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "NotAViolation",
+        "Escalates",
+        "Saving",
+        "DidntSave",
+        "Decided",
+        "YourFlag"
+      ]
+    },
     "FlagsTable": {
       "name": "Flags table",
       "componentName": "FlagsTable",
@@ -249,6 +439,200 @@
         "Loading",
         "CouldntLoad",
         "CaughtUp"
+      ]
+    },
+    "FollowUpsTable": {
+      "name": "Follow-ups table",
+      "componentName": "FollowUpsTable",
+      "flow": "Admin",
+      "description": "Follow-ups: tutors whose earlier advice hasn't landed, and the next thing to try with each. A row's action assigns the lesson or sends the note, with its words and channel in a Modal, or reminds a tutor of what is under way.",
+      "source": "design-system/src/flows/admin/coaching/FollowUpsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/FollowUpsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "CheckboxGroup",
+          "DatePicker",
+          "DynamicTable",
+          "EmptyState",
+          "Icon",
+          "Illustration",
+          "RadioGroup",
+          "RowAction",
+          "Select",
+          "StatusTag",
+          "TextArea"
+        ],
+        "containers": [
+          "Modal",
+          "Table"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Forms",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "AssignALesson",
+        "SendANote",
+        "None",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "HighlightsView": {
+      "name": "Highlights",
+      "componentName": "HighlightsView",
+      "flow": "Admin",
+      "description": "Admin › Coaching, Highlights: good moments people, the AI and the research team suggested, as cards. One opens in the Panel, where the supervisor picks where it goes. Only the tutor sees a clip until they agree to share it.",
+      "source": "design-system/src/flows/admin/coaching/HighlightsView.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/Highlights.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "AiIcon",
+          "Avatar",
+          "Button",
+          "CheckboxGroup",
+          "EmptyState",
+          "Facts",
+          "HeadingContextProvider",
+          "Icon",
+          "Illustration",
+          "SectionMessage",
+          "Skeleton",
+          "StatusTag"
+        ],
+        "containers": [
+          "Card",
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Errors",
+          "Filtering",
+          "Loading",
+          "Notifications",
+          "Search"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "Open",
+        "BlurringFaces",
+        "Waiting",
+        "Shared",
+        "NoneToApprove",
+        "NoMatch",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "LiveStudentsTable": {
+      "name": "Live students table",
+      "componentName": "LiveStudentsTable",
+      "flow": "Admin",
+      "description": "Work with students as the supervisor follows it: one row for each tutor with how many of their students are here and how many are still to mark. A row opens that tutor's students in a Panel. Nothing here can be changed.",
+      "source": "design-system/src/flows/admin/session-view/LiveStudentsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/LiveStudentsTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Button",
+          "DynamicTable",
+          "EmptyState",
+          "Heading",
+          "HeadingContextProvider",
+          "StatusTag"
+        ],
+        "containers": [
+          "PanelBody",
+          "PanelCloseAction",
+          "PanelContainer",
+          "PanelFooter",
+          "PanelHeader",
+          "PanelOverlay",
+          "Table"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Running",
+        "NotAssigned",
+        "BeforeItStarts",
+        "Loading",
+        "CouldntLoad",
+        "TutorsStudents"
+      ]
+    },
+    "RecordingPlayer": {
+      "name": "Recording player",
+      "componentName": "RecordingPlayer",
+      "flow": "Admin",
+      "description": "A recording's player: the picture, its controls, then the timeline. The slider moves through the recording by key or pointer; the lanes under it share its scale, so a flag, a visit and a quiet stretch line up. A flag is numbered and named, never told by color alone.",
+      "source": "design-system/src/flows/admin/coaching/RecordingPlayer.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/RecordingPlayer.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Avatar",
+          "Button",
+          "CheckboxItem",
+          "DropdownMenu",
+          "DropdownMenuSection",
+          "EmptyState",
+          "Icon",
+          "IconButton",
+          "Illustration",
+          "RadioItem",
+          "Range",
+          "Skeleton"
+        ],
+        "containers": [],
+        "patterns": [
+          "Common actions",
+          "Errors",
+          "Loading"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "Playing",
+        "AllLanes",
+        "VideoLoading",
+        "VideoCouldntLoad"
       ]
     },
     "ReflectionsTable": {
@@ -527,95 +911,147 @@
         "CouldntLoad"
       ]
     },
-    "SessionsPage": {
-      "name": "Detail",
-      "componentName": "SessionsPage",
+    "SessionReflectionsTable": {
+      "name": "Session reflections table",
+      "componentName": "SessionReflectionsTable",
       "flow": "Admin",
-      "description": "Admin › Sessions: where a supervisor finds what is about to go wrong and settles it. Schedule shows the week and names the sessions that need them; Approvals holds the call-offs to decide; Escalations the concerns tutors raised; Reflections what tutors submitted, to read.",
-      "source": "design-system/src/flows/admin/sessions/SessionsPage.jsx",
-      "storyFile": "design-system/src/screens/admin/session-view/SessionView.stories.jsx",
+      "description": "The reflections one session's tutors owe, for its supervisor: who has sent theirs, when, and who is late. A sent one opens in a Panel to read. One still owed has an email link, to ask for it.",
+      "source": "design-system/src/flows/admin/session-view/SessionReflectionsTable.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/SessionReflectionsTable.stories.jsx",
       "builtFrom": {
         "components": [
-          "Avatar",
-          "Button",
-          "ButtonItem",
-          "DatePicker",
-          "DateTag",
-          "DropdownMenu",
           "DynamicTable",
           "EmptyState",
-          "Facts",
-          "FilterButton",
-          "FlagGroup",
-          "Heading",
-          "HeadingContextProvider",
-          "Icon",
-          "IconButton",
-          "Illustration",
           "LinkButton",
-          "PageHeader",
-          "PopupSelect",
-          "RadioGroup",
-          "ScrollBar",
-          "SearchField",
-          "SectionMessage",
-          "Select",
-          "Sidebar",
-          "Skeleton",
-          "StatusTag",
-          "Switch",
-          "Tabs",
-          "Tag",
-          "TextArea",
-          "Timeline",
-          "Tooltip"
+          "StatusTag"
         ],
         "containers": [
-          "Frame",
-          "Modal",
-          "Page",
-          "PanelActionGroup",
-          "PanelBody",
-          "PanelCloseAction",
-          "PanelContainer",
-          "PanelDownAction",
-          "PanelFooter",
-          "PanelHeader",
           "PanelOverlay",
-          "PanelUpAction",
-          "Section",
           "Table"
         ],
         "patterns": [
-          "Common actions",
           "Empty",
           "Errors",
-          "Filtering",
           "Loading",
-          "Navigation",
-          "Notifications",
-          "Search"
+          "Read-only"
         ]
       },
       "whereUsed": [
         "Sessions"
       ],
       "states": [
-        "Default",
-        "TutorsStudents",
-        "BeforeItStarts",
-        "RosterRunning",
-        "Assignments",
-        "Empty",
-        "Reflect",
-        "ReadAReflection",
+        "Due",
         "Overdue",
-        "ReflectEarly",
-        "CancelTheSession",
-        "Canceled",
-        "UpdatesStopped",
+        "NotEnded",
         "Loading",
-        "Error"
+        "CouldntLoad"
+      ]
+    },
+    "Transcript": {
+      "name": "Transcript",
+      "componentName": "Transcript",
+      "flow": "Admin",
+      "description": "What was said and what happened, by visit. A line's time moves the recording there; its box picks it, and a second box picks everything between. A flagged stretch opens with its flag, which opens the decision. Flagged keeps only the visits that hold one.",
+      "source": "design-system/src/flows/admin/coaching/Transcript.jsx",
+      "storyFile": "design-system/src/screens/admin/coaching/Transcript.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "Accordion",
+          "Avatar",
+          "Button",
+          "Checkbox",
+          "EmptyState",
+          "ScrollBar",
+          "SegmentedControl",
+          "Select",
+          "StatusTag"
+        ],
+        "containers": [
+          "Section"
+        ],
+        "patterns": [
+          "Common actions",
+          "Empty",
+          "Selection"
+        ]
+      },
+      "whereUsed": [
+        "Coaching/Overview",
+        "Coaching"
+      ],
+      "states": [
+        "Default",
+        "Flagged",
+        "LinesPicked"
+      ]
+    },
+    "TutorGroupsSection": {
+      "name": "Tutor groups section",
+      "componentName": "TutorGroupsSection",
+      "flow": "Admin",
+      "description": "Who works with whom in one session, to read: a card for each tutor with the students the lead gave them. An absent or late student says so. The lead moves students in their own view, never the supervisor here.",
+      "source": "design-system/src/flows/admin/session-view/TutorGroupsSection.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/TutorGroupsSection.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "EmptyState",
+          "Skeleton"
+        ],
+        "containers": [
+          "Card",
+          "Section"
+        ],
+        "patterns": [
+          "Empty",
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "Assigned",
+        "NotAssigned",
+        "BeforeItStarts",
+        "NoLead",
+        "Loading",
+        "CouldntLoad"
+      ]
+    },
+    "TutorRosterTable": {
+      "name": "Tutor roster table",
+      "componentName": "TutorRosterTable",
+      "flow": "Admin",
+      "description": "The tutors on one session, for its supervisor: who leads, who called off, who could step in and, once it starts, who the lead has marked. Each has an email link, since contact stays outside the app.",
+      "source": "design-system/src/flows/admin/session-view/TutorRosterTable.jsx",
+      "storyFile": "design-system/src/screens/admin/session-view/TutorRosterTable.stories.jsx",
+      "builtFrom": {
+        "components": [
+          "DynamicTable",
+          "LinkButton",
+          "StatusTag"
+        ],
+        "containers": [
+          "Table"
+        ],
+        "patterns": [
+          "Errors",
+          "Loading",
+          "Read-only"
+        ]
+      },
+      "whereUsed": [
+        "Sessions"
+      ],
+      "states": [
+        "BeforeItStarts",
+        "Running",
+        "PartlyMarked",
+        "Canceled",
+        "Loading",
+        "CouldntLoad"
       ]
     }
   },

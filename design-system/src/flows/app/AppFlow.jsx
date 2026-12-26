@@ -41,16 +41,30 @@ import TutorsViews from '../admin/tutors/TutorsViews.jsx';
 import { CoachingPageBody } from '../admin/coaching/CoachingPage.jsx';
 import { COACHING_TODAY, SCOPE_OPTIONS, SCOPES } from '../admin/coaching/fixtures.js';
 import { SessionsPageBody as AdminSessionsPageBody } from '../admin/sessions/SessionsPage.jsx';
+import { StudentsPageBody } from '../admin/students/StudentsPage.jsx';
+import { RESEARCHER_ACCOUNT } from '../research/ai-accuracy/fixtures.js';
+import { AiAccuracyView } from '../research/ai-accuracy/AiAccuracyView.jsx';
+import ResearchWork from './ResearchWork.jsx';
 import SupervisorWork from './SupervisorWork.jsx';
 
 /** The patterns the Connected App follows, declared for its agent view (`npm run generate:flow-views`). */
 export const FLOW_PATTERNS = ['Navigation'];
 
+/** What each role starts from: its account, its Inbox and where Log in lands. */
+const ROLES = {
+    tutor: { account: TUTOR, inbox: INBOX_ITEMS_TUTOR, landing: 'home' },
+    supervisor: { account: SUPERVISOR_ACCOUNT, inbox: INBOX_ITEMS_SUPERVISOR, landing: 'home' },
+    // No board draws a researcher's Home, so Log in lands on their one page.
+    researcher: { account: RESEARCHER_ACCOUNT, inbox: [], landing: 'ai-accuracy' },
+};
+const ROLE_AT = { 'Home as a supervisor': 'supervisor', 'AI accuracy': 'researcher' };
+
 /**
  * Connected app: hosts the built Flows under a single Frame.
  *
  * Runs LoginFlow unchanged first; when LoginFlow completes with onDone,
- * enters the app. A tutor lands on Home; a supervisor lands on Home.
+ * enters the app. A tutor lands on Home; a supervisor lands on Home; a
+ * researcher lands on AI accuracy.
  *
  * Inside the app there is exactly one Frame and one Sidebar, owned by AppFlow,
  * which stay mounted across area changes. Moving between areas uses the Go to
@@ -162,7 +176,7 @@ const AppFlow = ({
 
     const rootRef = useRef(null);
 
-    const currentAccount = account ?? (currentRole === 'supervisor' ? SUPERVISOR_ACCOUNT : TUTOR);
+    const currentAccount = account ?? ROLES[currentRole].account;
 
     const {
         open: isInboxOpen,
@@ -179,7 +193,7 @@ const AppFlow = ({
         resetInbox,
     } = useInbox({
         onInbox,
-        defaultItems: currentRole === 'supervisor' ? INBOX_ITEMS_SUPERVISOR : INBOX_ITEMS_TUTOR,
+        defaultItems: ROLES[currentRole].inbox,
         inboxCount,
     });
 
@@ -373,10 +387,10 @@ const AppFlow = ({
     const handleLoginDone = (dest) => {
         setHasLoggedOut(false);
         setSignedIn(true);
-        const nextRole = dest === 'Home as a supervisor' ? 'supervisor' : 'tutor';
+        const nextRole = ROLE_AT[dest] ?? 'tutor';
         setCurrentRole(nextRole);
-        resetInbox(nextRole === 'supervisor' ? INBOX_ITEMS_SUPERVISOR : INBOX_ITEMS_TUTOR);
-        setArea('home');
+        resetInbox(ROLES[nextRole].inbox);
+        setArea(ROLES[nextRole].landing);
         onDone?.(dest);
     };
 
@@ -424,8 +438,10 @@ const AppFlow = ({
     };
 
     const handleSelect = (rowId) => {
+        // A researcher has one page so far.
+        if (currentRole === 'researcher') return;
         if (currentRole === 'supervisor') {
-            if (rowId === 'home' || rowId === 'coaching' || rowId === 'admin-sessions') {
+            if (rowId === 'home' || rowId === 'coaching' || rowId === 'admin-sessions' || rowId === 'admin-students') {
                 leaveFor(rowId);
                 return;
             }
@@ -601,7 +617,7 @@ const AppFlow = ({
 
     const isDrilledLesson = isDrilled && (area === 'lessons' || currentDrillController.current?.screen === 'lesson');
 
-    const activeId = currentRole === 'supervisor'
+    const activeId = currentRole !== 'tutor'
         ? (area === 'tutors' ? tutorsSession.sidebarActiveId : area)
         : (isDrilled
             ? (isDrilledLesson ? session.activeSectionId : (formSidebar?.activeId ?? (area === 'sessions' ? 'sessions' : 'toolkit-reflections')))
@@ -621,9 +637,10 @@ const AppFlow = ({
         }))
         : REFLECTIONS_SIDEBAR_GROUPS), [owedReflections]);
 
-    const sidebarTabs = currentRole === 'supervisor'
-        ? tutorsSession.sidebarTabs
-        : { sessions: openSessionTabs };
+    const sidebarTabs = {
+        tutor: { sessions: openSessionTabs },
+        supervisor: tutorsSession.sidebarTabs,
+    }[currentRole];
 
     const openTutorNamed = (name) => {
         const [firstName, ...rest] = name.split(' ');
@@ -632,10 +649,9 @@ const AppFlow = ({
         tutorsSession.handleOpenTutor(tutor?.id ?? { name, firstName, lastName: rest.join(' ') });
     };
 
-    // A supervisor's work in Admin lives from Log in to Log out, above the areas.
-    const withWork = (draw) => (currentRole === 'supervisor'
-        ? <SupervisorWork account={currentAccount}>{draw}</SupervisorWork>
-        : draw(null));
+    // A supervisor's work in Admin, and a researcher's, lives from Log in to Log out, above the areas.
+    const Work = { supervisor: SupervisorWork, researcher: ResearchWork }[currentRole];
+    const withWork = (draw) => (Work ? <Work account={currentAccount}>{draw}</Work> : draw(null));
 
     return (
         <div ref={(el) => { rootRef.current = el; setHost(el); }} style={{ blockSize: '100%', position: 'relative' }}>
@@ -664,7 +680,7 @@ const AppFlow = ({
                                         onSelect={handleSelect}
                                         onOpenTabSelect={handleOpenTabSelect}
                                         onCloseTab={handleCloseTab}
-                                        onCloseAllTabs={currentRole === 'supervisor' ? undefined : handleCloseAllSessionTabs}
+                                        onCloseAllTabs={currentRole === 'tutor' ? handleCloseAllSessionTabs : undefined}
                                         onSignOut={handleSignOut}
                                     inner={isDrilled ? formSidebar?.inner : undefined}
                                     onBack={
@@ -756,6 +772,14 @@ const AppFlow = ({
                                         onOpenTutor={(picked) => openTutorNamed(picked.name ?? picked)}
                                         onJoinZoom={onJoinZoom}
                                     />
+                                </FrameOverlay.Provider>
+                            ) : area === 'admin-students' && work ? (
+                                <FrameOverlay.Provider value={host}>
+                                    <StudentsPageBody session={work.students} host={host} onExport={onExport} />
+                                </FrameOverlay.Provider>
+                            ) : area === 'ai-accuracy' && work ? (
+                                <FrameOverlay.Provider value={host}>
+                                    <AiAccuracyView session={work.research} host={host} />
                                 </FrameOverlay.Provider>
                             ) : area === 'home' ? (
                                 currentRole === 'supervisor' ? (
@@ -1026,6 +1050,7 @@ const AppFlow = ({
                                     handleInboxMarkRead(item.id);
                                     handleInboxClose();
                                     if (item.area === 'admin-sessions' && item.tab) work?.sessions.go(item.tab);
+                                    if (item.area === 'admin-students' && item.tab) work?.students.setTab(item.tab);
                                     handleSelect(item.area);
                                 }}
                             />
@@ -1049,14 +1074,14 @@ const AppFlow = ({
 };
 
 AppFlow.propTypes = {
-    /** The user's role: tutor or supervisor. */
-    role: PropTypes.oneOf(['tutor', 'supervisor']),
+    /** The user's role: tutor, supervisor or researcher. */
+    role: PropTypes.oneOf(['tutor', 'supervisor', 'researcher']),
     /** Whether agreements were previously accepted. */
     hasAccepted: PropTypes.bool,
     /** Whether the app starts in the signed-in state. */
     initialSignedIn: PropTypes.bool,
     /** Initial area when signed in. */
-    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors', 'coaching', 'admin-sessions']),
+    initialArea: PropTypes.oneOf(['home', 'reflections', 'sessions', 'lessons', 'tutors', 'coaching', 'admin-sessions', 'admin-students', 'ai-accuracy']),
     /** Home's fixed "now" (Date object or ISO string). Defaults to the day the Sessions state is drawn on. */
     now: PropTypes.oneOfType([PropTypes.instanceOf(Date), PropTypes.string]),
     /** A day drawn for Home by hand, in place of the one read from Sessions; Home then no longer follows Sessions. */

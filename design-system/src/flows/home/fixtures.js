@@ -216,6 +216,7 @@ export const INBOX_ITEMS_SUPERVISOR = [
         title: 'Maya R. added Mateo Ruiz to Lincoln Tue 3:30 PM',
         meta: 'Students · missing grade and group · Tue',
         area: 'admin-students',
+        tab: 'requests',
         unread: true,
     },
     {
